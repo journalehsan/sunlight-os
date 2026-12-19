@@ -10,6 +10,10 @@ use sunlight_ipc::cpu_accounting::CpuCounters;
 #[path = "telemetry_frames.rs"]
 mod frames;
 
+#[cfg(feature = "native_stack_snapshot")]
+#[path = "native_stack_snapshot.rs"]
+mod native_stack_snapshot;
+
 pub const TELEMETRY_MAGIC: u64 = 0x5355_4E4C_5449_4D45;
 /// Version 6 appends full-width per-process uptimes after the version 5 page.
 pub const TELEMETRY_VERSION: u32 = 6;
@@ -278,6 +282,8 @@ pub fn capture_telemetry_snapshot(
     let global_timekeeper_ticks = crate::timekeeping::global_ticks();
     let uptime_secs = crate::timekeeping::uptime_secs();
     let sample_now = sched.now_ns();
+    #[cfg(feature = "native_stack_snapshot")]
+    native_stack_snapshot::capture(sched, pmm, uptime_secs);
 
     let (total_frames, free_frames) = pmm.stats();
     let (_swap_total, swap_used_blocks, swap_used_bytes) = crate::memory::zram::stats();

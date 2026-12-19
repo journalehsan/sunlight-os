@@ -1168,6 +1168,10 @@ fn map_main_stack(
         .map_err(|_| SpawnError::NoMemory)?;
 
     let committed = seed.unwrap_or(stack_pages);
+    #[cfg(feature = "native_stack_snapshot")]
+    if !process.is_linux_compat() {
+        crate::serial_println!("[M02-SEED] pid={} vm={} pages={}", process.pid, identity.generation, committed);
+    }
     let stack_start = super::layout::USER_STACK_TOP - committed as u64 * 4096;
     if demand {
         let floor = super::layout::USER_STACK_TOP - super::layout::USER_STACK_SIZE;
