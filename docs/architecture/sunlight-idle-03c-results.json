@@ -1,0 +1,1143 @@
+{
+  "milestone": "SUNLIGHT-IDLE-03C",
+  "date": "2026-12-19",
+  "production": "blocked",
+  "idle_04": "blocked",
+  "production_changes": false,
+  "evidence_root": "target/idle-03c",
+  "acceptance": {
+    "idle_blocking": "pass",
+    "median": "pass quiet",
+    "tail": "pass quiet; historical unresolved",
+    "ordering": "pass exercised",
+    "wakeup": "pass exercised",
+    "storage_completion": "ordinary pass; delayed write panic both implementations",
+    "pending_shutdown": "pass pending copied operations; pending device sector unproven",
+    "filesystem": "partial: persistence failed both; media startup IO error unattributed",
+    "responsiveness": "pass completed workloads; one startup failure",
+    "resources": "pass normal S5 only"
+  },
+  "retained": {
+    "read_ns": {
+      "block": {
+        "n": 1024,
+        "min": 454327,
+        "median": 9984854.5,
+        "max": 24658940,
+        "standard_deviation": 1995969.7001153075,
+        "p90": 11548410,
+        "p95": 12732503,
+        "p99": 15664181,
+        "p99.9": 19496364
+      },
+      "event": {
+        "n": 1024,
+        "min": 426710,
+        "median": 621028.0,
+        "max": 2583849,
+        "standard_deviation": 278295.90591871965,
+        "p90": 812772,
+        "p95": 1016871,
+        "p99": 2228438,
+        "p99.9": 2561901
+      },
+      "poll": {
+        "n": 1024,
+        "min": 391640,
+        "median": 685348.0,
+        "max": 8253225,
+        "standard_deviation": 812445.7587688102,
+        "p90": 1574872,
+        "p95": 2588620,
+        "p99": 4467105,
+        "p99.9": 7007964
+      }
+    },
+    "historical_p99_ms": 23.17,
+    "historical_cause": null,
+    "vfs_percent": 0.254,
+    "memorydb_percent": 0,
+    "reaped": 8,
+    "audio": "quiet and loaded EOF; zero sampled underruns"
+  },
+  "scheduler": {
+    "quiet_ns": {
+      "n": 512,
+      "min": 2831,
+      "median": 34141.0,
+      "max": 1438674,
+      "standard_deviation": 73732.21341248718,
+      "p90": 69490,
+      "p95": 91965,
+      "p99": 247392
+    },
+    "loaded": [
+      {
+        "run": "stress-p",
+        "id": 1296,
+        "pid": 43,
+        "total_ns": 50644460,
+        "ready_ns": 12852682657,
+        "dispatch_ns": 12900338373,
+        "delay_ns": 47655716,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1285,
+        "execution_tick": 1290,
+        "other_pulls_during_gap": 60,
+        "queued_on_core": 0
+      },
+      {
+        "run": "stress-p",
+        "id": 1245,
+        "pid": 45,
+        "total_ns": 39266459,
+        "ready_ns": 12813990663,
+        "dispatch_ns": 12849986042,
+        "delay_ns": 35995379,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1281,
+        "execution_tick": 1285,
+        "other_pulls_during_gap": 49,
+        "queued_on_core": 0
+      },
+      {
+        "run": "stress-p",
+        "id": 1443,
+        "pid": 45,
+        "total_ns": 72937235,
+        "ready_ns": 12960716887,
+        "dispatch_ns": 13029965968,
+        "delay_ns": 69249081,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1296,
+        "execution_tick": 1303,
+        "other_pulls_during_gap": 75,
+        "queued_on_core": 0
+      },
+      {
+        "run": "stress-p",
+        "id": 1759,
+        "pid": 45,
+        "total_ns": 67950798,
+        "ready_ns": 13261105842,
+        "dispatch_ns": 13324342058,
+        "delay_ns": 63236216,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1326,
+        "execution_tick": 1332,
+        "other_pulls_during_gap": 70,
+        "queued_on_core": 0
+      },
+      {
+        "run": "stress-p",
+        "id": 1465,
+        "pid": 46,
+        "total_ns": 53203757,
+        "ready_ns": 12979996098,
+        "dispatch_ns": 13030552520,
+        "delay_ns": 50556422,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1298,
+        "execution_tick": 1303,
+        "other_pulls_during_gap": 53,
+        "queued_on_core": 0
+      },
+      {
+        "run": "stress-trace",
+        "id": 1817,
+        "pid": 43,
+        "total_ns": 71849328,
+        "ready_ns": 15707357522,
+        "dispatch_ns": 15774753783,
+        "delay_ns": 67396261,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1570,
+        "execution_tick": 1577,
+        "other_pulls_during_gap": 59,
+        "queued_on_core": 0
+      },
+      {
+        "run": "stress-trace",
+        "id": 1987,
+        "pid": 43,
+        "total_ns": 83225002,
+        "ready_ns": 15919724204,
+        "dispatch_ns": 15994359865,
+        "delay_ns": 74635661,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1591,
+        "execution_tick": 1599,
+        "other_pulls_during_gap": 53,
+        "queued_on_core": 0
+      },
+      {
+        "run": "stress-trace",
+        "id": 1266,
+        "pid": 44,
+        "total_ns": 63710552,
+        "ready_ns": 14934904413,
+        "dispatch_ns": 14994227810,
+        "delay_ns": 59323397,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1493,
+        "execution_tick": 1499,
+        "other_pulls_during_gap": 56,
+        "queued_on_core": 0
+      },
+      {
+        "run": "stress-trace",
+        "id": 1767,
+        "pid": 44,
+        "total_ns": 58022484,
+        "ready_ns": 15649362396,
+        "dispatch_ns": 15704849917,
+        "delay_ns": 55487521,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1564,
+        "execution_tick": 1570,
+        "other_pulls_during_gap": 49,
+        "queued_on_core": 0
+      },
+      {
+        "run": "stress-trace",
+        "id": 1934,
+        "pid": 44,
+        "total_ns": 75520626,
+        "ready_ns": 15845418211,
+        "dispatch_ns": 15916565186,
+        "delay_ns": 71146975,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1584,
+        "execution_tick": 1591,
+        "other_pulls_during_gap": 53,
+        "queued_on_core": 0
+      },
+      {
+        "run": "stress-trace",
+        "id": 2005,
+        "pid": 44,
+        "total_ns": 54181757,
+        "ready_ns": 15944542306,
+        "dispatch_ns": 15994984129,
+        "delay_ns": 50441823,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1594,
+        "execution_tick": 1599,
+        "other_pulls_during_gap": 35,
+        "queued_on_core": 0
+      },
+      {
+        "run": "stress-trace",
+        "id": 1597,
+        "pid": 45,
+        "total_ns": 67540631,
+        "ready_ns": 15443154777,
+        "dispatch_ns": 15504534555,
+        "delay_ns": 61379778,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1543,
+        "execution_tick": 1550,
+        "other_pulls_during_gap": 47,
+        "queued_on_core": 0
+      },
+      {
+        "run": "stress-trace",
+        "id": 1877,
+        "pid": 45,
+        "total_ns": 72569272,
+        "ready_ns": 15776593179,
+        "dispatch_ns": 15844470451,
+        "delay_ns": 67877272,
+        "ready_record_cpu": 0,
+        "execution_cpu": 0,
+        "ready_tick": 1577,
+        "execution_tick": 1584,
+        "other_pulls_during_gap": 57,
+        "queued_on_core": 0
+      }
+    ]
+  },
+  "publication": {
+    "n": 36,
+    "queue_ns": 345937853,
+    "other_service_ns": 342629068,
+    "nested_read_syscall_ns": 288796586,
+    "majority": 36,
+    "detail": "tails.json",
+    "notification_ns": null,
+    "queue_lock_ns": null,
+    "userspace_start_ns": null
+  },
+  "pending": {
+    "pending1": {
+      "stage_format": "ns,pid,data",
+      "crossing": {
+        "1380": {
+          "1": [
+            11870786064,
+            47,
+            2
+          ],
+          "2": [
+            11870788155,
+            47,
+            1
+          ],
+          "4": [
+            11872361589,
+            3,
+            2
+          ],
+          "5": [
+            11884608801,
+            3,
+            0
+          ],
+          "6": [
+            11884610773,
+            47,
+            1
+          ],
+          "queue_cpu": 1,
+          "7": [
+            11884635066,
+            47,
+            0
+          ]
+        },
+        "1381": {
+          "1": [
+            11871257900,
+            44,
+            1
+          ],
+          "2": [
+            11871259909,
+            44,
+            1
+          ],
+          "4": [
+            11884619463,
+            3,
+            1
+          ],
+          "5": [
+            11885072233,
+            3,
+            0
+          ],
+          "6": [
+            11885074179,
+            44,
+            1
+          ],
+          "queue_cpu": 1,
+          "7": [
+            11887387711,
+            44,
+            0
+          ]
+        },
+        "1382": {
+          "1": [
+            11871688169,
+            45,
+            1
+          ],
+          "2": [
+            11871690406,
+            45,
+            1
+          ],
+          "4": [
+            11885082487,
+            3,
+            1
+          ],
+          "5": [
+            11885560633,
+            3,
+            0
+          ],
+          "6": [
+            11885562497,
+            45,
+            0
+          ],
+          "queue_cpu": 0,
+          "7": [
+            11896095628,
+            45,
+            0
+          ]
+        },
+        "1383": {
+          "1": [
+            11872125247,
+            46,
+            1
+          ],
+          "2": [
+            11872127125,
+            46,
+            1
+          ],
+          "4": [
+            11887361341,
+            3,
+            1
+          ],
+          "5": [
+            11895838639,
+            3,
+            0
+          ],
+          "6": [
+            11895841055,
+            46,
+            1
+          ],
+          "queue_cpu": 1,
+          "7": [
+            11905329509,
+            46,
+            0
+          ]
+        }
+      },
+      "lower_ns": 11872377820,
+      "upper_ns": 11880530707,
+      "verified_prefix": 12288,
+      "fsck": "fsck.fat 4.2 (2021-01-31)\ntarget/idle-03c/pending1/MEDIA.raw: 5 files, 2254/129022 clusters\n",
+      "accepted_completed_by_opcode": {
+        "0": 4,
+        "1": 238,
+        "2": 3,
+        "26": 1
+      },
+      "cancelled_accepted": 0,
+      "global_cancellation_counter": null,
+      "entry_descriptions": 4,
+      "entry_refs": 4,
+      "entry_pending_blocks": 0,
+      "entry_leases": 2,
+      "settled_unresolved": 0,
+      "settled_refs": 0,
+      "retained_dma_bytes": 40960,
+      "storage_exit": null,
+      "vfs_exit": null,
+      "s5_written": true,
+      "qemu_exit": "QMP quit after -no-shutdown",
+      "trace": "pending1/trace.bin"
+    },
+    "device1": {
+      "stage_format": "ns,pid,data",
+      "crossing": {
+        "1423": {
+          "1": [
+            12114453030,
+            47,
+            2
+          ],
+          "2": [
+            12114455042,
+            47,
+            1
+          ],
+          "4": [
+            12117571446,
+            3,
+            2
+          ],
+          "5": [
+            12132279403,
+            3,
+            0
+          ],
+          "6": [
+            12132281385,
+            47,
+            0
+          ],
+          "queue_cpu": 0,
+          "7": [
+            12132337843,
+            47,
+            0
+          ]
+        },
+        "1424": {
+          "1": [
+            12115147881,
+            44,
+            1
+          ],
+          "2": [
+            12115149911,
+            44,
+            1
+          ],
+          "4": [
+            12132291723,
+            3,
+            1
+          ],
+          "5": [
+            12132966304,
+            3,
+            0
+          ],
+          "6": [
+            12132968193,
+            44,
+            0
+          ],
+          "queue_cpu": 0,
+          "7": [
+            12140383794,
+            44,
+            0
+          ]
+        },
+        "1425": {
+          "1": [
+            12116654361,
+            45,
+            1
+          ],
+          "2": [
+            12116657205,
+            45,
+            1
+          ],
+          "4": [
+            12132976814,
+            3,
+            1
+          ],
+          "5": [
+            12140241278,
+            3,
+            0
+          ],
+          "6": [
+            12140243531,
+            45,
+            0
+          ],
+          "queue_cpu": 0,
+          "7": [
+            12151093984,
+            45,
+            0
+          ]
+        },
+        "1426": {
+          "1": [
+            12117231960,
+            46,
+            1
+          ],
+          "2": [
+            12117234383,
+            46,
+            1
+          ],
+          "4": [
+            12140259038,
+            3,
+            1
+          ],
+          "5": [
+            12143408202,
+            3,
+            0
+          ],
+          "6": [
+            12143410094,
+            46,
+            0
+          ],
+          "queue_cpu": 0,
+          "7": [
+            12157214653,
+            46,
+            0
+          ]
+        }
+      },
+      "lower_ns": 12117608573,
+      "upper_ns": 12127391685,
+      "verified_prefix": 12288,
+      "fsck": "fsck.fat 4.2 (2021-01-31)\ntarget/idle-03c/device1/MEDIA.raw: 5 files, 2254/129022 clusters\n",
+      "accepted_completed_by_opcode": {
+        "0": 4,
+        "1": 281,
+        "2": 3,
+        "26": 1
+      },
+      "cancelled_accepted": 0,
+      "global_cancellation_counter": null,
+      "entry_descriptions": 4,
+      "entry_refs": 4,
+      "entry_pending_blocks": 0,
+      "entry_leases": 2,
+      "settled_unresolved": 0,
+      "settled_refs": 0,
+      "retained_dma_bytes": 40960,
+      "storage_exit": null,
+      "vfs_exit": null,
+      "s5_written": true,
+      "qemu_exit": "QMP quit after -no-shutdown",
+      "trace": "device1/trace.bin"
+    }
+  },
+  "delayed_write": {
+    "device2": {
+      "iso": "edb13315c388bbebaa7d4331686abeca856cd7ca7d30416916d9786c9b7694c1",
+      "iops_write": 40,
+      "panic": "vfs_n1i_test.rs:50; DMA pinned",
+      "shutdown_entered": false,
+      "fixture": "retired"
+    },
+    "delay-poll": {
+      "iso": "f7f21cc1d4efc8e210128ecfe6e3c74b9af2d5908ee533565d3cfef1124c9968",
+      "iops_write": 40,
+      "panic": "vfs_n1i_test.rs:50; DMA pinned",
+      "shutdown_entered": false,
+      "fixture": "retired"
+    }
+  },
+  "persistence": {
+    "ordinary": {
+      "input_sha256": [
+        "0eb6697732b39578c11ff51a2c1ab8733ed598b14c9993602d8d57e98e45647a",
+        "e60d915f9d6a8432bc9fb2b37fdf76c593c13525095d2a56e45c888bc10085a8"
+      ],
+      "mkdir": "/state/users/0",
+      "exit": 11,
+      "protected": "/boot",
+      "kv_in_session": true,
+      "kv_closed": false,
+      "s5": true
+    },
+    "candidate": {
+      "input_sha256": [
+        "0eb6697732b39578c11ff51a2c1ab8733ed598b14c9993602d8d57e98e45647a",
+        "e60d915f9d6a8432bc9fb2b37fdf76c593c13525095d2a56e45c888bc10085a8"
+      ],
+      "mkdir": "/state/users/0",
+      "exit": 11,
+      "protected": "/boot",
+      "kv_in_session": true,
+      "kv_closed": false,
+      "s5": true
+    }
+  },
+  "video": {
+    "traced": {
+      "timing": "traced-timing.json",
+      "frames": 150,
+      "missed": [],
+      "max_interval_ms": 40.79692632662329,
+      "reads": 109,
+      "dispatch_count": 0,
+      "refill_ns": null
+    },
+    "loaded-traced": {
+      "timing": "loaded-traced-timing.json",
+      "frames": 150,
+      "missed": [],
+      "max_interval_ms": 40.576871647564104,
+      "reads": 109,
+      "dispatch_count": 0,
+      "refill_ns": null
+    },
+    "alias-traced": {
+      "timing": "alias-traced-timing.json",
+      "frames": 150,
+      "missed": [],
+      "max_interval_ms": 40.77109315479893,
+      "reads": 109,
+      "dispatch_count": 109,
+      "refill_ns": null
+    },
+    "alias-loaded2": {
+      "timing": "alias-loaded2-timing.json",
+      "frames": 150,
+      "missed": [],
+      "max_interval_ms": 40.89244549729867,
+      "reads": 109,
+      "dispatch_count": 109,
+      "refill_ns": null
+    },
+    "vl30r": {
+      "timing": "vl30r-timing.json",
+      "frames": 150,
+      "missed": [
+        {
+          "index": 22,
+          "deadline_ns": 10493333334,
+          "observed_ns": 10540000000,
+          "submission_tsc": 102152508295,
+          "interval_ms": 79.83548210782604,
+          "io_ms": 0.0,
+          "wait_ms": 74.83801340222348,
+          "commit_ms": 2.228378979993104
+        }
+      ],
+      "max_interval_ms": 79.83548210782604,
+      "reads": 109,
+      "dispatch_count": 0,
+      "refill_ns": null
+    },
+    "alias-loaded-traced": {
+      "status": "failed before playback",
+      "error": "Io(Failed)",
+      "exit": 101,
+      "attribution": null
+    }
+  },
+  "ordinary": {
+    "receipt": {
+      "status": "PASS",
+      "options": {
+        "out": "/home/ehsantor/Projects/sunlightos-kernel/target/idle-03c/final1",
+        "probe": "target/idle-03c/probe/target/x86_64-unknown-none/release/idle03b-probe",
+        "cpus": 2,
+        "mode": "30",
+        "seconds": 8,
+        "smoke": false,
+        "limine": false,
+        "efi": false,
+        "periodic": false,
+        "coarse": false,
+        "ordinary": true,
+        "legacy": false,
+        "batch": false,
+        "extended": false,
+        "tasks": false,
+        "states": false,
+        "native_close": false,
+        "geometry_only": false,
+        "apps": false,
+        "record": false
+      },
+      "mode": "release",
+      "command": [
+        "taskset",
+        "-c",
+        "0,2,4,6",
+        "qemu-system-x86_64",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host,migratable=off,+invtsc",
+        "-smp",
+        "2",
+        "-m",
+        "2048",
+        "-display",
+        "none",
+        "-nic",
+        "none",
+        "-boot",
+        "d",
+        "-cdrom",
+        "target/idle-03a/candidate/ordinaryiso/auto.iso",
+        "-serial",
+        "file:/home/ehsantor/Projects/sunlightos-kernel/target/idle-03c/final1/serial.log",
+        "-qmp",
+        "unix:/home/ehsantor/Projects/sunlightos-kernel/target/idle-03c/final1/qmp.sock,server=on,wait=off",
+        "-device",
+        "virtio-rng-pci,disable-modern=on",
+        "-no-reboot",
+        "-audiodev",
+        "none,id=snd0",
+        "-device",
+        "intel-hda",
+        "-device",
+        "hda-micro,audiodev=snd0",
+        "-device",
+        "virtio-gpu-pci,id=scene",
+        "-drive",
+        "file=/home/ehsantor/Projects/sunlightos-kernel/target/idle-03c/final1/BOOT.raw,format=raw,if=none,id=BOOT",
+        "-device",
+        "virtio-blk-pci,drive=BOOT,disable-modern=on,addr=0xa",
+        "-drive",
+        "file=/home/ehsantor/Projects/sunlightos-kernel/target/idle-03c/final1/MEDIA.raw,format=raw,if=none,id=MEDIA",
+        "-device",
+        "virtio-blk-pci,drive=MEDIA,disable-modern=on,addr=0xb"
+      ],
+      "iso_sha256": "aa85fcbfb63199668190645a70b580d0b54f2b7ea66acf71e8712d1a62f703f9",
+      "probe_sha256": "09284a028377be71e0b59e124f65fbdda3ee9532c5740af06d0c70239593153c",
+      "actions": {
+        "tasks": "Tasks Monitor phase=window_visible_on_screen"
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62546800 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "wallpaper": "[VORTEX] wallpaper decode ok",
+      "backend": "display_backend=VirtIO requested=1280x800 virtio_scanout=1280x800 svga=none final=1280x800 reason=virtio-attach-ok-scanout-deferred",
+      "shutdown_exit": 0,
+      "guest_s5": true,
+      "qemu_exit": 0,
+      "health": {
+        "artifact_match": true,
+        "shutdown_observations_complete": true,
+        "unexpected": []
+      }
+    },
+    "idle": {
+      "seconds": 15.0003,
+      "wall": 15.0,
+      "busy": 8.98801,
+      "idle": 91.01199,
+      "core": [
+        9.59197,
+        8.38405
+      ],
+      "residual": 1.10883,
+      "events_s": [
+        1145.05,
+        0.0,
+        0.0,
+        484.92,
+        484.92,
+        199.93,
+        0.0
+      ],
+      "ticks_s": 100.0,
+      "publish_us": 1489.327,
+      "host_pct": {
+        "qemu-system-x86": 2.05624,
+        "call_rcu": 0.0,
+        "IO mon_iothread": 0.00451,
+        "vcpu": 10.35297,
+        "vcpu_wait": 0.04311,
+        "kvm-nx-lpage-re": 0.0
+      },
+      "collector_cpu_ms": 1.297,
+      "states": {
+        "2": 32,
+        "0": 2,
+        "6": 1,
+        "5": 1
+      },
+      "ranking": [
+        [
+          "sunlightd",
+          "12:42",
+          1.41699,
+          2,
+          2310144,
+          12
+        ],
+        [
+          "audiod",
+          "22:62",
+          1.39482,
+          0,
+          2895872,
+          22
+        ],
+        [
+          "init",
+          "1:24",
+          1.28739,
+          2,
+          2146304,
+          1
+        ],
+        [
+          "tty_server",
+          "4:26",
+          1.13477,
+          0,
+          16076800,
+          4
+        ],
+        [
+          "timer_server",
+          "6:30",
+          0.53229,
+          2,
+          2105344,
+          6
+        ],
+        [
+          "sunlight-account-broker",
+          "37:90",
+          0.44415,
+          2,
+          3260416,
+          37
+        ],
+        [
+          "sunlight-sessiond",
+          "35:86",
+          0.34463,
+          2,
+          2228224,
+          35
+        ],
+        [
+          "sunlight-vortex-shell",
+          "38:92",
+          0.30663,
+          2,
+          0,
+          38
+        ],
+        [
+          "vfs_server",
+          "3:25",
+          0.27722,
+          2,
+          96571392,
+          3
+        ],
+        [
+          "sunlight-display",
+          "24:66",
+          0.25207,
+          2,
+          15634432,
+          24
+        ],
+        [
+          "mezzo",
+          "26:70",
+          0.22603,
+          2,
+          2121728,
+          26
+        ],
+        [
+          "sunlight-vortex-shell",
+          "40:92",
+          0.12326,
+          2,
+          0,
+          40
+        ],
+        [
+          "sunlight-gpu-comp",
+          "33:82",
+          0.02913,
+          2,
+          2121728,
+          33
+        ],
+        [
+          "thermald",
+          "20:58",
+          0.02723,
+          2,
+          2125824,
+          20
+        ],
+        [
+          "sunlight-mouse",
+          "8:34",
+          0.01637,
+          2,
+          2113536,
+          8
+        ],
+        [
+          "gcd",
+          "17:52",
+          0.01398,
+          2,
+          2142208,
+          17
+        ],
+        [
+          "niced",
+          "15:48",
+          0.0113,
+          2,
+          2146304,
+          15
+        ],
+        [
+          "timezone_service",
+          "13:44",
+          0.0106,
+          2,
+          2461696,
+          13
+        ],
+        [
+          "sunlight-kv",
+          "23:64",
+          0.00906,
+          2,
+          3219456,
+          23
+        ],
+        [
+          "networkd",
+          "14:46",
+          0.0074,
+          2,
+          2142208,
+          14
+        ],
+        [
+          "powerd",
+          "18:54",
+          0.00556,
+          2,
+          2117632,
+          18
+        ],
+        [
+          "timed",
+          "34:84",
+          0.00497,
+          2,
+          2146304,
+          34
+        ],
+        [
+          "net_server",
+          "29:76",
+          0.00309,
+          2,
+          3387392,
+          29
+        ],
+        [
+          "rand_service",
+          "31:78",
+          0.00024,
+          2,
+          2113536,
+          31
+        ],
+        [
+          "sunlight-kbd",
+          "7:32",
+          0.0,
+          2,
+          2113536,
+          7
+        ],
+        [
+          "deviced",
+          "11:40",
+          0.0,
+          2,
+          2596864,
+          11
+        ],
+        [
+          "resolved",
+          "16:50",
+          0.0,
+          2,
+          2121728,
+          16
+        ],
+        [
+          "uac_service",
+          "19:56",
+          0.0,
+          2,
+          4321280,
+          19
+        ],
+        [
+          "sunlight-sm",
+          "21:60",
+          0.0,
+          2,
+          2154496,
+          21
+        ],
+        [
+          "sunlight-clipd",
+          "25:68",
+          0.0,
+          2,
+          2461696,
+          25
+        ],
+        [
+          "pty_server",
+          "27:72",
+          0.0,
+          2,
+          2129920,
+          27
+        ],
+        [
+          "sunlight-dialogd",
+          "28:74",
+          0.0,
+          2,
+          0,
+          28
+        ],
+        [
+          "sunlight-dialogd",
+          "30:74",
+          0.0,
+          6,
+          0,
+          30
+        ],
+        [
+          "sunlight-tls",
+          "32:80",
+          0.0,
+          2,
+          3579904,
+          32
+        ],
+        [
+          "wiseowl-memorydb",
+          "36:88",
+          0.0,
+          2,
+          2519040,
+          36
+        ],
+        [
+          "wayland",
+          "39:94",
+          0.0,
+          5,
+          10575872,
+          39
+        ]
+      ]
+    },
+    "first_after_client_idle_ns": 959826,
+    "screen": "final1/tasks.png",
+    "file_sync": "Ok",
+    "directory_sync": "Failed",
+    "entries": 4,
+    "chdir": "Ok",
+    "reopened_verified_bytes": 4096,
+    "reaped_pid": 44
+  },
+  "followups": [
+    "SUNLIGHT-STORAGE-PERSISTENCE-01",
+    "SUNLIGHT-SCHED-PERF-01"
+  ]
+}
