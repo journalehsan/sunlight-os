@@ -67,3 +67,53 @@ PC BIOS KVM2, 2048 MiB, VirtIO, root Terminal, fresh 64 MiB FAT32 BOOT/MEDIA per
 Closed FIRST.BIN SHA-256 725bcd6c66d02acf6ebeab9c92410e010ea22e336876256aaf05a211f4ce1902. MEDIA SHA-256 8a080a1fe38b74858e2bfa27b2019c084671996092b2f66369b3fb70958f0020 after each shutdown. Read-only FAT check: 9 files, 3613/129022 clusters, exit zero. No evidence for close-only durability or successful creation of a persistent file by this caller.
 
 All tested directory syncs returned Failed. Native sys_dir_sync validates the string then returns EIO (5), without consulting the backend. Elsewhere libc Failed can mean either generic failure or EIO; no raw errno inferred. NoEntry is ENOENT (2). See [earlier /mnt policy analysis](../apps/helios-git-persistent-storage-semantics.md): mutation_leaf checks the parent, authorize_write applies ordinary user policy even for root, with scoped exceptions. Existing file writes and namespace changes have distinct checks. These refusals are consistent with limited authority; neither device failure nor exact rejection site proved. Do not broaden permissions to pass this fixture.
+
+## MemoryDB compatibility
+
+[IDLE-02](sunlight-idle-02.md) p2 recorded initial lookup ENOENT (2), then mkdir 0700 EACCES (13). The fresh ordinary boots again logged Access and suspended startup. /state belongs to the VFS RAM root here, without an attached trusted volume. In target/idle-02/trustedFresh and trustedExisting the primary trusted FAT leases committed before startup. Fresh mkdir still failed: directory.rs passes Actor::User even for uid 0; service state needs scoped authority. Precreation moved failure to dir_sync /state/wiseowl-memorydb → Failed (EIO 5). This is independent of admission and of the directory's existence.
+
+wiseowl-memorydb/src/bin_parts/wiseowl-memorydb-native-body.rs requires durable directory preparation, staging, file synchronization, publication and directory barriers for identity and database recovery. Neither ordinary nor precreated trusted configuration meets that contract. No readiness, identity adoption, permission exception or volatile replacement. Parking on a private endpoint until restart solved CPU consumption only. Hosted restart fixtures do not qualify native storage.
+
+## Media
+
+players.py reused the existing app harnesses with ordinary S5 and unchanged binaries. The native file probe separately opened every listed FAT source, read sequentially through EOF, sought to zero, reread 16 bytes, closed, reopened and closed successfully on seeded and verify. Host extraction agreed with both native FNV values; SHA-256 in ledger. These seek receipts are not player UI seek tests.
+
+| Source | Bytes / FNV-1a | Player result |
+|---|---|---|
+| WAV | 1152044 / 3864654022 | Melody Mina visible, playback and EOF twice |
+| Ogg Vorbis | 11869 / 3501816581 | Same |
+| MP3 | 145197 / 2766326397 | Same |
+| MJPEG AVI | 430092 / 64202392 | Timed MJPEG WIDE.AVI as MAIN.AVI, 640×360/30, EOF 150 and cleanup twice |
+
+audio ran WAV, OGG, MP3 twice in one guest, closing and waiting for process cleanup each time. video and relaunch used separate fresh guests with target/media04b/original.elf. All three reached settlement and S5. No source error or player media-error observed. Decode and initialization evidenced by playback progress, not a physical audio or pixel-fidelity test.
+
+## Prior evidence and incident disposition
+
+Reviewed [02](sunlight-idle-02.md), [03](sunlight-idle-03.md), [03A](sunlight-idle-03a.md), [03B](sunlight-idle-03b.md), [03C](sunlight-idle-03c.md) and companion ledgers. Polling, tick blocking and event delivery are distinct. Retain quiet event median/P99 0.621/2.228 ms versus polling 0.685/4.467; old 23.17 ms tail open. 03C final1 settled VFS **0.277%**, MemoryDB **0.000%**, guest **8.988%**. No new latency claim.
+
+Paths in this table relative to target/idle-03c. ISO SHA-256 prefixes identify distinct builds; full delayed hashes in ledger. Diagnostic release evidence is not ordinary release evidence.
+
+| Artifact and operation | Application and storage outcome | Health and uncertainty |
+|---|---|---|
+| pending1, device1 event trace edb13315c388, FAT concurrent S5 | Each had three reads and one write outstanding across entry. All accepted completed, 12,288 changed bytes verified each, clean FAT checks. | Both settled and exited zero. No proof of outstanding hardware sector at entry. |
+| ordinary bef9435ba90f polling and candidate c6b26b898d3b event, cloned SUNSTATE/SUNAUX | Both stopped at mkdir /state/users/0 exit 11. Protected /boot, runtime /mnt, no protected /state. KV worked in session, absent from closed state images. | S5 both. Failed intended topology, no demonstrated loss of an acknowledged trusted write. Native final1 NoEntry is separate from shell exit status. |
+| device2 event edb13315c388 and delay-poll f7f21cc1d4ef, historical delayed FAT writes | PID 3 kernel panic vfs_n1i_test.rs:50, write did not settle, DMA pinned. Completion and durability unknown. | Before shutdown, both guests lost, fixtures retired. Separate unresolved reliability blocker; no delay or panic replay. |
+| alias-loaded-traced edb13315c388 FAT concurrent AVI launch | Io(Failed), exit 101 before playback. No failing operation trace. | Application failure, no kernel panic established, no clean shutdown credit. alias-loaded2 passed 150 submissions; cause open. |
+| 03B live-kvm/vl30r, frame 22 | 79.835 ms interval, source IO measured zero, wait to publish 74.838 ms | Timing outlier during completed playback, no specific storage error identified. |
+
+## Regression and decision
+
+checks.sh and separate.sh logs: host filesystem 147, FAT 26, block 78, sm 6, MemoryDB 86, media 38, audio 36 passed. SunFS library selected zero; codecs integration passed 12. The additional host SunFS namespace suite entered its simulated crash/fault matrix contrary to scope. Stopped that process, excluded the incomplete lab run; no guest injection or production disk involved. VFS 109 passed, retained boot_root_seed_precedes_registration_and_writable_service_publication failure at file_channel.rs:111 (None unwrap). Unfiltered libc stopped with two secret_store tests stalled; skipping three as in 03B gave 126 passes and one dirent empty-stream errno mismatch (5 vs 123), then 127 passed serially. Parallel discrepancy open. Combined service build had conflicting allocators; separate release builds as in tools/build.sh passed for VFS and sm, as did ordinary release kernel. No full green regression claim.
+
+| Gate | Assessment |
+|---|---|
+| Event idle correction | Retain; ordinary CPU and progress pass. |
+| Ordinary filesystem | Partial: tmpfs workflow and FAT reads/updates pass; no general save qualification. |
+| Restart | Pass only for synchronized existing FAT data plus S5. Protected state remains unqualified on both implementations. |
+| Directory support | Volatile mutations pass. FAT caller restrictions and missing native barrier limit durable workflows. |
+| MemoryDB | Blocked independently by provisioning, authority and sync. |
+| Multimedia | Ordinary access and replay pass; loaded failure remains open. |
+| Storage reliability | Withhold approval: unresolved settlement panic on both implementations. |
+| Historical disposition | Preserve failures, including regression discrepancies. No common cause or event-specific defect established; new ordinary operations were not paired polling comparisons. |
+
+Prioritize safe write settlement and DMA ownership first. Then qualify trusted provisioning, scoped service authority and real directory synchronization with native two-boot identity recovery. Separately capture exact namespace rejection and loaded media request errors and resolve regression discrepancies. **IDLE-04 may proceed independently only as diagnostic observation** of background activity, keeping failed-startup CPU separate from healthy readiness. This revises the earlier blanket hold only for diagnostics; no production gate waived. IDLE-04 not started.

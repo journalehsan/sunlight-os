@@ -1,0 +1,656 @@
+{
+  "milestone": "SUNLIGHT-STORAGE-PERSISTENCE-02",
+  "date": "2026-12-19",
+  "source_head": "2d34a783e9ce8c59447a2d70fcb4fe81e6cb8b6e",
+  "report": "docs/architecture/sunlight-storage-persistence-02.md",
+  "evidence_directory": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02",
+  "prior": {
+    "storage-persistence-01": {
+      "report": "docs/architecture/sunlight-storage-persistence-01.md",
+      "ledger": "docs/architecture/sunlight-storage-persistence-01-results.json",
+      "ledger_sha256": "69025019db8d82d90c63171de598585c97cca4ecb2478234f0bbc73ab04ac9a6",
+      "reviewed_fields": [
+        "runs",
+        "restart",
+        "memorydb",
+        "regression"
+      ]
+    },
+    "idle-02": {
+      "report": "docs/architecture/sunlight-idle-02.md",
+      "ledger": "docs/architecture/sunlight-idle-02-results.json",
+      "ledger_sha256": "209fd7b4b5ee20b25b5b5d7d9818e03580ef8da63b1fb87f2d3579579b249e0f",
+      "reviewed_fields": [
+        "root_cause",
+        "decisions"
+      ]
+    },
+    "idle-03c": {
+      "report": "docs/architecture/sunlight-idle-03c.md",
+      "ledger": "docs/architecture/sunlight-idle-03c-results.json",
+      "ledger_sha256": "a9f3786066b44ca5951d846f0376c4a101bb76f276d9cb763f0a84b16ff3f157",
+      "reviewed_fields": [
+        "delayed_write",
+        "video",
+        "acceptance"
+      ]
+    },
+    "memory-02a": {
+      "report": "docs/architecture/sunlight-memory-02a.md",
+      "ledger": "docs/architecture/sunlight-memory-02a-results.json",
+      "ledger_sha256": "9853cf68531aecffe9ac5e9078566b08584e56a51c6d2c001252f6d42d9ab02c",
+      "reviewed_fields": [
+        "decisions",
+        "gates"
+      ]
+    }
+  },
+  "scope": {
+    "production_changes": false,
+    "permission_changes": false,
+    "migration": false,
+    "fault_injection": false,
+    "commit": false,
+    "push": false
+  },
+  "environment": {
+    "firmware": "PC BIOS",
+    "acceleration": "TCG",
+    "vcpus": 2,
+    "memory_mib": 2048,
+    "disks": "Two disposable 64 MiB FAT32 VirtIO images",
+    "mounts": {
+      "BOOT": "/boot protected",
+      "MEDIA": "/mnt runtime",
+      "/state": "no trusted volume"
+    },
+    "client": "Native libc from root Terminal with ordinary caller privileges",
+    "limits": [
+      "KVM device absent. Periodic guest clock. No timing or polling-versus-event comparison.",
+      "First attempt stopped at sandbox QMP bind, before guest execution.",
+      "First reboot preflight used the wrong results directory and stopped before launch.",
+      "Hosted tests use their existing backend fixtures. Native VFS policies remained in force."
+    ]
+  },
+  "operation_matrix": {
+    "Open existing": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Implemented and verified",
+      "sunfs_hosted_engine": "Implemented and verified",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Implemented and verified",
+      "bootstrap_ramfs": "Implemented and verified",
+      "vfs_and_native_contract": "Native OPEN routes to retained description and checks path/access."
+    },
+    "Create new": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Refused by existing configuration",
+      "sunfs_hosted_engine": "Implemented and verified",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Implemented and verified",
+      "bootstrap_ramfs": "Unsupported",
+      "vfs_and_native_contract": "OPEN create resolves missing leaf and authorizes parent and target."
+    },
+    "Read": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Implemented and verified",
+      "sunfs_hosted_engine": "Implemented and verified",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Implemented and verified",
+      "bootstrap_ramfs": "Implemented and verified",
+      "vfs_and_native_contract": "Native READ checks descriptor rights and returns byte count."
+    },
+    "Write existing": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Implemented and verified",
+      "sunfs_hosted_engine": "Implemented and verified",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Implemented and verified",
+      "bootstrap_ramfs": "Unsupported",
+      "vfs_and_native_contract": "Native WRITE uses the retained handle and backend completion."
+    },
+    "Append": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Implemented and verified",
+      "sunfs_hosted_engine": "Unsupported",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Implemented and verified",
+      "bootstrap_ramfs": "Unsupported",
+      "vfs_and_native_contract": "Native append uses live EOF. SunFS exposes offset writes and seek, with no append-open contract."
+    },
+    "Truncate": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Refused by existing configuration",
+      "sunfs_hosted_engine": "Unsupported",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Implemented but unqualified",
+      "bootstrap_ramfs": "Unsupported",
+      "vfs_and_native_contract": "Native truncate-on-open takes a mutation authorization check even for an existing file. FAT zeroes length, then retires the old chain."
+    },
+    "Rename": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Refused by existing configuration",
+      "sunfs_hosted_engine": "Implemented and verified",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Implemented and verified",
+      "bootstrap_ramfs": "Unsupported",
+      "vfs_and_native_contract": "Native rename checks both parents and same-mount scope. Replacement and no-replace are separate choices."
+    },
+    "Remove": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Refused by existing configuration",
+      "sunfs_hosted_engine": "Implemented but unqualified",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Implemented but unqualified",
+      "bootstrap_ramfs": "Unsupported",
+      "vfs_and_native_contract": "Native unlink routes through parent and path policy. Directory removal has filesystem-specific bounds."
+    },
+    "Directory creation": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Refused by existing configuration",
+      "sunfs_hosted_engine": "Implemented and verified",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Implemented and verified",
+      "bootstrap_ramfs": "Unsupported",
+      "vfs_and_native_contract": "Native mkdir uses parent traversal, mode and namespace policy."
+    },
+    "Directory enumeration": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Implemented and verified",
+      "sunfs_hosted_engine": "Implemented but unqualified",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Implemented and verified",
+      "bootstrap_ramfs": "Implemented and verified",
+      "vfs_and_native_contract": "Native directory listing is available on admitted mounts. SunFS engine exposes `entries_at`."
+    },
+    "File synchronization": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Implemented and verified",
+      "sunfs_hosted_engine": "Implemented but unqualified",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Unsupported",
+      "bootstrap_ramfs": "Unsupported",
+      "vfs_and_native_contract": "Native file sync requires a writable regular-file description. SunFS `fsync` commits the full epoch."
+    },
+    "Directory synchronization": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Unsupported",
+      "sunfs_hosted_engine": "Implemented and verified",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Unsupported",
+      "bootstrap_ramfs": "Unsupported",
+      "vfs_and_native_contract": "Native syscall 154 returns EIO for valid path strings. FAT backend has a volume barrier."
+    },
+    "Ordinary unmount": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Implemented but unqualified",
+      "sunfs_hosted_engine": "Unsupported",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Refused by existing configuration",
+      "bootstrap_ramfs": "Unavailable in the tested environment",
+      "vfs_and_native_contract": "Admin withdrawal of eligible leased FAT volumes exists. The live RAM root and protected boot/state mounts have reserved lifecycles."
+    },
+    "Persistence across reboot": {
+      "fat_backend": "Implemented and verified",
+      "fat_native_ordinary_mnt": "Implemented and verified",
+      "sunfs_hosted_engine": "Implemented but unqualified",
+      "sunfs_native": "Unavailable in the tested environment",
+      "tmpfs_native_tmp": "Unsupported",
+      "bootstrap_ramfs": "Unsupported",
+      "vfs_and_native_contract": "Recoverability depends on backend, topology and application barriers."
+    }
+  },
+  "outcomes": [
+    {
+      "operation": "create /mnt/NEW.BIN",
+      "filesystem": "FAT32",
+      "configuration": "Public writable runtime FAT32 /mnt on leased VirtIO MEDIA, ordinary root Terminal",
+      "required_access": "searchable writable parent and target creation authority",
+      "native_result": "Failed",
+      "source_predicted_fs_error": "ReadOnlyFilesystem",
+      "source_predicted_vfs_errno": 30,
+      "measured_vfs_errno": null,
+      "responsible_layer": "Ring 3 guarded VFS path policy"
+    },
+    {
+      "operation": "create /mnt/WORK/NEW.BIN",
+      "filesystem": "FAT32",
+      "configuration": "Public writable runtime FAT32 /mnt on leased VirtIO MEDIA, ordinary root Terminal",
+      "required_access": "searchable writable parent and target creation authority",
+      "native_result": "Failed",
+      "source_predicted_fs_error": "ReadOnlyFilesystem",
+      "source_predicted_vfs_errno": 30,
+      "measured_vfs_errno": null,
+      "responsible_layer": "Ring 3 guarded VFS path policy"
+    },
+    {
+      "operation": "rename FIRST.BIN to FINAL.BIN",
+      "filesystem": "FAT32",
+      "configuration": "Public writable runtime FAT32 /mnt on leased VirtIO MEDIA, ordinary root Terminal",
+      "required_access": "same mount and authorized source Delete and destination Create",
+      "native_result": "Failed",
+      "source_predicted_fs_error": "ReadOnlyFilesystem",
+      "source_predicted_vfs_errno": 30,
+      "measured_vfs_errno": null,
+      "responsible_layer": "Ring 3 guarded VFS path policy"
+    },
+    {
+      "operation": "mkdir /mnt/AUDIT",
+      "filesystem": "FAT32",
+      "configuration": "Public writable runtime FAT32 /mnt on leased VirtIO MEDIA, ordinary root Terminal",
+      "required_access": "searchable writable parent and target mkdir authority",
+      "native_result": "Failed",
+      "source_predicted_fs_error": "ReadOnlyFilesystem",
+      "source_predicted_vfs_errno": 30,
+      "measured_vfs_errno": null,
+      "responsible_layer": "Ring 3 guarded VFS path policy"
+    },
+    {
+      "operation": "unlink /mnt/WORK/DEL.BIN",
+      "filesystem": "FAT32",
+      "configuration": "Public writable runtime FAT32 /mnt on leased VirtIO MEDIA, ordinary root Terminal",
+      "required_access": "searchable writable parent and target delete authority",
+      "native_result": "Failed",
+      "source_predicted_fs_error": "ReadOnlyFilesystem",
+      "source_predicted_vfs_errno": 30,
+      "measured_vfs_errno": null,
+      "responsible_layer": "Ring 3 guarded VFS path policy"
+    },
+    {
+      "operation": "truncate-on-open existing FIRST.BIN using Edit flags",
+      "filesystem": "FAT32",
+      "configuration": "Public writable runtime FAT32 /mnt on leased VirtIO MEDIA, ordinary root Terminal",
+      "required_access": "writable file plus truncate path authority",
+      "native_result": "Failed",
+      "source_predicted_fs_error": "ReadOnlyFilesystem",
+      "source_predicted_vfs_errno": 30,
+      "measured_vfs_errno": null,
+      "responsible_layer": "Ring 3 guarded VFS path policy"
+    },
+    {
+      "operation": "create file below missing AUDIT",
+      "filesystem": "FAT32",
+      "configuration": "Public writable runtime FAT32 /mnt on leased VirtIO MEDIA, ordinary root Terminal",
+      "required_access": "existing searchable parent",
+      "native_result": "NoEntry",
+      "native_errno": 2,
+      "responsible_layer": "VFS path traversal",
+      "evidence": "STORAGE-PERSISTENCE-01"
+    },
+    {
+      "operation": "dir_sync /mnt/WORK and /tmp",
+      "filesystem": "FAT32 and tmpfs",
+      "configuration": "ordinary runtime FAT32 and volatile root tmpfs",
+      "required_access": "valid path string for current stub; real directory barrier required by application",
+      "native_result": "Failed",
+      "native_errno": 5,
+      "responsible_layer": "kernel syscall 154 stub"
+    },
+    {
+      "operation": "file_sync",
+      "filesystem": "tmpfs",
+      "configuration": "ordinary volatile /tmp",
+      "required_access": "writable regular descriptor",
+      "native_result": "Unsupported",
+      "native_errno": 95,
+      "responsible_layer": "backend has no durability barrier",
+      "evidence": "STORAGE-PERSISTENCE-01"
+    },
+    {
+      "operation": "MemoryDB mkdir and startup",
+      "filesystem": "tmpfs or FAT32",
+      "configuration": "ordinary RAM /state or historical fresh trusted SUNSTATE lease",
+      "required_access": "persistent /state plus service-scoped create",
+      "native_result": "Access",
+      "native_errno": 13,
+      "responsible_layer": "VFS ordinary user state policy",
+      "evidence": "IDLE-02"
+    },
+    {
+      "operation": "MemoryDB dir_sync after preprovisioning",
+      "filesystem": "FAT32",
+      "configuration": "prior trusted SUNSTATE lease with precreated service directory",
+      "required_access": "native directory barrier before reading or creating identity",
+      "native_result": "Failed",
+      "native_errno": 5,
+      "user_result": "PersistenceUnavailable",
+      "responsible_layer": "kernel syscall 154 stub",
+      "evidence": "IDLE-02"
+    }
+  ],
+  "host_functional_tests": {
+    "sunfs-format": {
+      "test": "formatter_checker_clean_geometries",
+      "result": "pass",
+      "log": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/sunfs-format.log"
+    },
+    "sunfs-hierarchy": {
+      "test": "hierarchy_dot_type_depth_and_entry_bounds",
+      "result": "pass",
+      "log": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/sunfs-hierarchy.log"
+    },
+    "sunfs-rename": {
+      "test": "rename_open_replacement_directory_cycles_and_types",
+      "result": "pass",
+      "log": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/sunfs-rename.log"
+    },
+    "fat-length": {
+      "test": "tests::fsinfo::allocation_extension_truncate_and_delete_survive_remount",
+      "result": "pass",
+      "log": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/fat-length.log"
+    },
+    "vfs-tree": {
+      "test": "vfs::storage_tests::attached_fat_keeps_renamed_roots_and_descendants",
+      "result": "pass",
+      "log": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/vfs-tree.log"
+    },
+    "vfs-length": {
+      "test": "vfs::storage_tests::fat_truncate_and_extension_refresh_all_open_snapshots",
+      "result": "pass",
+      "log": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/vfs-length.log"
+    },
+    "vfs-replace": {
+      "test": "vfs::storage_tests::fat_rename_replacement_rebinds_source_and_revokes_destination_alias",
+      "result": "pass",
+      "log": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/vfs-replace.log"
+    },
+    "vfs-append": {
+      "test": "directory::attachment::device::tests::fat_append_uses_live_eof_and_survives_remount",
+      "result": "pass",
+      "log": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/vfs-append.log"
+    },
+    "fat-directory-barrier": {
+      "test": "vfs::tests::mounts_fat32_volume_at_directory",
+      "result": "pass",
+      "log": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/fat-directory-barrier.log"
+    },
+    "ramfs-no-barrier": {
+      "test": "vfs::tests::ramfs_never_claims_file_or_directory_durability",
+      "result": "pass",
+      "log": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/ramfs-no-barrier.log"
+    },
+    "tmpfs-append": {
+      "test": "runtime::tests::file_channel::copied_tmpfs_append_uses_live_eof_for_independent_writers",
+      "result": "pass",
+      "log": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/tmpfs-append.log"
+    }
+  },
+  "native_runs": {
+    "tcg": {
+      "iso_sha256": "aa85fcbfb63199668190645a70b580d0b54f2b7ea66acf71e8712d1a62f703f9",
+      "probe_sha256": "528b29b410bc0105b3f278878ef82765d527fff0f6b571ffd96e3db691723d21",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=63251200 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "health": {
+        "artifact_match": true,
+        "shutdown_observations_complete": true,
+        "unexpected": []
+      },
+      "shutdown_exit": 0,
+      "guest_s5": true,
+      "evidence_directory": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/tcg",
+      "operations": [
+        "initial",
+        "stat [47, 109, 110, 116, 47, 70, 73, 82, 83, 84, 46, 66, 73, 78]: Ok((4096, 0, 0, 33261))",
+        "bytes 4096 fnv 2908495301 close Ok(())",
+        "overwrite",
+        "open flags 0x2: Ok(Fd(3))",
+        "write Ok(4096) file_sync Ok(()) close Ok(())",
+        "stat [47, 109, 110, 116, 47, 70, 73, 82, 83, 84, 46, 66, 73, 78]: Ok((4096, 0, 0, 33261))",
+        "bytes 4096 fnv 653848005 close Ok(())",
+        "append",
+        "open flags 0x402: Ok(Fd(3))",
+        "write Ok(1024) file_sync Ok(()) close Ok(())",
+        "stat [47, 109, 110, 116, 47, 70, 73, 82, 83, 84, 46, 66, 73, 78]: Ok((5120, 0, 0, 33261))",
+        "bytes 5120 fnv 2820533701 close Ok(())",
+        "truncate and write using Edit flags",
+        "open flags 0x241: Err(Failed)",
+        "stat [47, 109, 110, 116, 47, 70, 73, 82, 83, 84, 46, 66, 73, 78]: Ok((5120, 0, 0, 33261))",
+        "bytes 5120 fnv 2820533701 close Ok(())",
+        "create root Err(Failed)",
+        "create nested Err(Failed)",
+        "rename Err(Failed)",
+        "mkdir Err(Failed)",
+        "remove Err(Failed)",
+        "dirsync FAT Err(Failed) tmpfs Err(Failed)",
+        "list [47, 109, 110, 116] Ok(4)",
+        "entry HR06.ELF",
+        "entry S5.ELF",
+        "entry FIRST.BIN",
+        "entry WORK",
+        "list [47, 109, 110, 116, 47, 87, 79, 82, 75] Ok(3)",
+        "entry .",
+        "entry ..",
+        "entry DEL.BIN"
+      ]
+    },
+    "verify": {
+      "iso_sha256": "aa85fcbfb63199668190645a70b580d0b54f2b7ea66acf71e8712d1a62f703f9",
+      "probe_sha256": "528b29b410bc0105b3f278878ef82765d527fff0f6b571ffd96e3db691723d21",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62624900 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "health": {
+        "artifact_match": true,
+        "shutdown_observations_complete": true,
+        "unexpected": []
+      },
+      "shutdown_exit": 0,
+      "guest_s5": true,
+      "evidence_directory": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/verify",
+      "operations": [
+        "initial",
+        "stat [47, 109, 110, 116, 47, 70, 73, 82, 83, 84, 46, 66, 73, 78]: Ok((5120, 0, 0, 33261))",
+        "bytes 5120 fnv 2820533701 close Ok(())",
+        "list [47, 109, 110, 116] Ok(4)",
+        "entry HR06.ELF",
+        "entry S5.ELF",
+        "entry FIRST.BIN",
+        "entry WORK",
+        "list [47, 109, 110, 116, 47, 87, 79, 82, 75] Ok(3)",
+        "entry .",
+        "entry ..",
+        "entry DEL.BIN"
+      ]
+    }
+  },
+  "fat": {
+    "independent_check": "/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/fat-independent.json",
+    "observations": {
+      "before": {
+        "image_sha256": "8f8264cf17b3dc11ab4a9b331a94100a3d89ca8442a368f3f3b92b686551e80f",
+        "content_sha256": "f302957da5220938a7e3e51a8718c79b9e00dc13ab2119e8cfc978f041720382",
+        "listing": " Volume in drive : is MEDIA      \n Volume Serial Number is 3C8A-D4B1\nDirectory for ::/\n\nHR06     ELF     55640 2026-12-19  23:36 \nS5       ELF     47136 2026-12-19  23:36 \nFIRST    BIN      4096 2026-12-19  23:36 \nWORK         <DIR>     2026-12-19  23:36 \n        4 files             106 872 bytes\n\nDirectory for ::/WORK\n\n.            <DIR>     2026-12-19  23:36 \n..           <DIR>     2026-12-19  23:36 \nDEL      BIN      4096 2026-12-19  23:36 \n        3 files               4 096 bytes\n\nTotal files listed:\n        7 files             110 968 bytes\n                         65 946 624 bytes free\n\n",
+        "entries": {
+          "MEDIA      ": {
+            "attributes": 8,
+            "created": "0090bc935d",
+            "access_date_raw": "935d",
+            "modified_raw": "90bc935d",
+            "first_cluster": 0,
+            "length": 0
+          },
+          "HR06    ELF": {
+            "attributes": 32,
+            "created": "0090bc935d",
+            "access_date_raw": "935d",
+            "modified_raw": "90bc935d",
+            "first_cluster": 3,
+            "length": 55640
+          },
+          "S5      ELF": {
+            "attributes": 32,
+            "created": "0090bc935d",
+            "access_date_raw": "935d",
+            "modified_raw": "90bc935d",
+            "first_cluster": 112,
+            "length": 47136
+          },
+          "FIRST   BIN": {
+            "attributes": 32,
+            "created": "0090bc935d",
+            "access_date_raw": "935d",
+            "modified_raw": "90bc935d",
+            "first_cluster": 205,
+            "length": 4096
+          },
+          "WORK       ": {
+            "attributes": 16,
+            "created": "0090bc935d",
+            "access_date_raw": "935d",
+            "modified_raw": "90bc935d",
+            "first_cluster": 213,
+            "length": 0
+          }
+        },
+        "fsck": "fsck.fat 4.2 (2021-01-31)\n/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/tcg/before.raw: 6 files, 220/129022 clusters\n"
+      },
+      "after": {
+        "image_sha256": "f1f9543e22ed9f89a9cf376e1fff3ab92cbff764ddb267c28a63b58cb2461470",
+        "content_sha256": "aac9acd6d8151ff56c7c9e031eaa3a72e45ba1f3d5a7a2f0a746bf08010908e3",
+        "listing": " Volume in drive : is MEDIA      \n Volume Serial Number is 3C8A-D4B1\nDirectory for ::/\n\nHR06     ELF     55640 2026-12-19  23:36 \nS5       ELF     47136 2026-12-19  23:36 \nFIRST    BIN      5120 2026-12-19  20:06 \nWORK         <DIR>     2026-12-19  23:36 \n        4 files             107 896 bytes\n\nDirectory for ::/WORK\n\n.            <DIR>     2026-12-19  23:36 \n..           <DIR>     2026-12-19  23:36 \nDEL      BIN      4096 2026-12-19  23:36 \n        3 files               4 096 bytes\n\nTotal files listed:\n        7 files             111 992 bytes\n                         65 945 600 bytes free\n\n",
+        "entries": {
+          "MEDIA      ": {
+            "attributes": 8,
+            "created": "0090bc935d",
+            "access_date_raw": "935d",
+            "modified_raw": "90bc935d",
+            "first_cluster": 0,
+            "length": 0
+          },
+          "HR06    ELF": {
+            "attributes": 32,
+            "created": "0090bc935d",
+            "access_date_raw": "935d",
+            "modified_raw": "90bc935d",
+            "first_cluster": 3,
+            "length": 55640
+          },
+          "S5      ELF": {
+            "attributes": 32,
+            "created": "0090bc935d",
+            "access_date_raw": "935d",
+            "modified_raw": "90bc935d",
+            "first_cluster": 112,
+            "length": 47136
+          },
+          "FIRST   BIN": {
+            "attributes": 32,
+            "created": "0090bc935d",
+            "access_date_raw": "935d",
+            "modified_raw": "dba0935d",
+            "first_cluster": 205,
+            "length": 5120
+          },
+          "WORK       ": {
+            "attributes": 16,
+            "created": "0090bc935d",
+            "access_date_raw": "935d",
+            "modified_raw": "90bc935d",
+            "first_cluster": 213,
+            "length": 0
+          }
+        },
+        "fsck": "fsck.fat 4.2 (2021-01-31)\nFree cluster summary uninitialized (should be 128800)\n/home/ehsantor/Projects/sunlightos-kernel/target/storage-persistence-02/tcg/MEDIA.raw: 6 files, 222/129022 clusters\n"
+      }
+    },
+    "same_image_across_clean_shutdown_and_reboot": true,
+    "read_only_fsck_exit": 0,
+    "limitations": [
+      "Native runtime path policy denies namespace changes and truncate-on-open for the audited caller.",
+      "Native directory barrier unavailable despite FAT backend volume flush.",
+      "32-bit file size, FAT timestamps and synthesized Unix metadata.",
+      "Staged FAT rename and raw alias revocation differ from an atomic durable POSIX replacement.",
+      "FSInfo reported an uninitialized free-cluster summary after allocation."
+    ]
+  },
+  "sunfs": {
+    "verified": [
+      "host format/checker agreement",
+      "hierarchical create and mkdir",
+      "rename and open destination lifetime",
+      "sync_all and clean remount"
+    ],
+    "implemented_unqualified": [
+      "file fsync",
+      "enumeration",
+      "unlink and rmdir",
+      "orphan reaping and segment cleaning",
+      "native timestamp semantics"
+    ],
+    "native_unavailable_for": [
+      "homes",
+      "persistent app data",
+      "system configuration",
+      "/state",
+      "MemoryDB",
+      "Calendar",
+      "Reminders",
+      "Edit",
+      "app install",
+      "desktop boot"
+    ],
+    "required_integration": [
+      "Ring 3 backend and leased device",
+      "metadata and credentials",
+      "larger capacity and file sizing",
+      "native barriers and shutdown"
+    ]
+  },
+  "memorydb": {
+    "identity": [
+      "trusted persistent service directory",
+      "mkdir 0700 with suitable authority",
+      "exclusive 0600 identity stage writes",
+      "file sync",
+      "directory sync",
+      "rename-no-replace",
+      "reload and validate the committed set",
+      "retain identity across daemon and system restart"
+    ],
+    "fat": "Fresh configuration refuses service mkdir. Trusted precreated configuration fails native dir_sync.",
+    "sunfs": "Hosted transactions are available. No live native VFS route.",
+    "database": "NativeFsStore acknowledges in-memory updates and performs best-effort disk mirroring without verified durability."
+  },
+  "edit": {
+    "save_and_save_as": "Open destination with O_WRONLY|O_CREAT|O_TRUNC, write loop, close with ignored result.",
+    "new_document": "Scratch backing in /tmp with /root fallback. Save As writes the final destination.",
+    "rename_replacement": "Absent from current save workflow.",
+    "restart": "Requires a successful write and retained path. Reboot additionally requires durable file and namespace.",
+    "memory02a": "Both modes reported Could not open for writing on /mnt/NOTE.TXT and reopened the original. New same-flags probe supports authorization attribution. Historical exact errno unknown."
+  },
+  "target_layout": {
+    "ESP": "FAT32 boot assets",
+    "primary": "SunFS system and installed applications",
+    "/state": "persistent scoped service data",
+    "home": "persistent UID-scoped user data",
+    "/tmp": "volatile tmpfs",
+    "RAMFS": "immutable bootstrap resources"
+  },
+  "priorities": [
+    "Resolve delayed-write settlement and investigate multimedia request failure separately.",
+    "Qualify leased secondary SunFS integration and clean lifecycle in Ring 3.",
+    "Carry errno and authenticated file and directory barriers through native VFS.",
+    "Qualify persistent provisioning and app recovery before installer and root integration."
+  ],
+  "historical_incidents": {
+    "delayed_write_panic": {
+      "status": "unresolved",
+      "runs": [
+        "device2",
+        "delay-poll"
+      ],
+      "outcome": "panic at vfs_n1i_test.rs:50 with unsettled write and pinned DMA"
+    },
+    "multimedia_io": {
+      "status": "unresolved",
+      "run": "alias-loaded-traced",
+      "outcome": "Io(Failed), exit 101 before playback, request unknown"
+    }
+  },
+  "readiness": {
+    "fat_continued_boot": "retain existing role",
+    "sunfs_primary_storage": "withhold",
+    "persistent_application_storage": "withhold general approval",
+    "memorydb_integration": "blocked",
+    "document_persistence": "blocked on ordinary /mnt and native SunFS",
+    "event_driven_vfs": "retain earlier ordinary progress evidence, withhold production"
+  }
+}
