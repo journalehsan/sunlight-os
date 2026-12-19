@@ -1,0 +1,2572 @@
+{
+  "milestone": "SUNLIGHT-IDLE-03A",
+  "date": "2026-12-19",
+  "base_commit": "87b1df4a9",
+  "decisions": {
+    "vfs_wakeup_correctness": "ordinary native and deterministic host PASS; native forced termination, deferred work and teardown race matrix incomplete",
+    "idle_cpu_preservation": "VFS PASS in six primary runs; guest busy variable, host vCPU corroborated",
+    "read_latency_recovery": "pooled median PASS; tail and repeatability NOT QUALIFIED",
+    "storage_completion_correctness": "ordinary native and normal ACPI settlement PASS; forced pending-work lifecycle NOT QUALIFIED",
+    "production_readiness": "BLOCKED",
+    "sunlight_idle_04_readiness": "BLOCKED"
+  },
+  "architecture": {
+    "transport": "Synchronous copied file publications use a fixed registration table, not the ordinary IPC FIFO. Legacy receive returns a level hint after checking the FIFO; an already-registered absolute wait uses existing FIFO-first completion.",
+    "prior_blocker": "A BSP logical-tick scan discovered parked receivers; last_wake_tick gated repeat hints even at the final receive check; copied caller and VFS receive used a local dispatch bit without immediate post-SYSRET notification.",
+    "handoff_experiment": {
+      "quiet_4k_median_ms": 3.37,
+      "enumeration_ms": 9.83,
+      "sequential_ms": 621,
+      "decision": "Yielded after completion; did not signal a receiver already asleep or reopen a spent hint."
+    },
+    "correction": "One fresh bit for accepted synchronous copied work; exact-owner parked wake, final receive recheck, and existing post-SYSRET park. Retained/deferred retries and dedicated path stat remain tick-limited. No scheduler policy, ABI, permissions or capacities change."
+  },
+  "changed": [
+    "kernel/Cargo.toml",
+    "kernel/src/arch/x86_64/syscall.rs",
+    "kernel/src/ipc/vfs_registration.rs",
+    "kernel/src/ipc/vfs_registration/file.rs",
+    "kernel/src/ipc/vfs_registration/wakeup.rs",
+    "kernel/src/ipc/vfs_registration/wakeup_tests.rs",
+    "kernel/src/ipc/vfs_registration/wake_trace.rs",
+    "kernel/src/sched/mod.rs",
+    "docs/architecture/sunlight-idle-03a.md",
+    "docs/architecture/sunlight-idle-03a-results.json"
+  ],
+  "history_not_pooled": {
+    "evidence": "docs/architecture/sunlight-idle-03-results.json",
+    "vfs_cpu_pct": {
+      "polling": [
+        44.71,
+        45.22
+      ],
+      "tick_block": [
+        0.24,
+        0.29
+      ]
+    },
+    "guest_cpu_pct": {
+      "polling": [
+        54.49,
+        57.96
+      ],
+      "tick_block": [
+        9.92,
+        11.32
+      ]
+    },
+    "host_vcpu_pct": {
+      "polling": [
+        53.47,
+        54.48
+      ],
+      "tick_block": [
+        10.16,
+        10.59
+      ]
+    },
+    "memorydb_pct": 0,
+    "clean_kvm2_s5": 5,
+    "quiet_read4k_median_ms": {
+      "polling": 1.48,
+      "tick_block": 9.91
+    },
+    "quiet_sequential_mib_s": {
+      "polling": 1.8,
+      "tick_block": 0.4
+    }
+  },
+  "units": {
+    "distributions": "Milliseconds except sequential MiB/s and block-sector counts; nearest-rank tails; population SD; retain n including one-sample batches.",
+    "cpu": "Percent of reported capacity; VFS and MemoryDB are process charges; host vCPU counters separate. core lists per-core busy percent (100 minus idle residency).",
+    "events_s": "Context switches, diagnostic scheduler entries, diagnostic wakeups, idle entries, idle exits, timer IRQs, diagnostic IPC wakeups; zeros in diagnostic-only fields are not measured.",
+    "video_vectors": "n, min, median, P95, P99, max in ms.",
+    "foreground_hash": "FNV-1a 32-bit over the 512 KiB fixture; expected 2398395845."
+  },
+  "environment": {
+    "primary": "PC BIOS/KVM2, VirtIO GPU 2D, 1280x800, ordinary damage-only compositor, corrected MemoryDB, no Tasks Monitor; qualified TSC and LAPIC one-shot.",
+    "design": "Six fresh event boots plus one replay per archived reference with the same workload and fixture. Reference binaries are from different historical revisions; hosts partially overlapped. Full logs and independent guest identities retained.",
+    "idle_measurements": "60–90 s telemetry window before the probe. Primary probe's timed first request is path stat. A separate three-guest replay measures the first read after each quiet interval."
+  },
+  "acceptance": {
+    "vfs_idle_target_pct": 1,
+    "quiet_4k_median_threshold_fresh_ms": 4.1172,
+    "quiet_4k_median_threshold_historical_ms": 1.628,
+    "reference_sample_limit": "One fresh guest for each control; candidate medians vary from 0.802 to 6.838 ms.",
+    "tails": "P95/P99 materially regress vs fresh polling; no tail pass.",
+    "throughput": "Fresh comparison improves on both archived controls; historical throughput parity not demonstrated."
+  },
+  "primary": {
+    "kvm-block-1": {
+      "status": "PASS",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62548500 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "guest_s5": true,
+      "iso_sha256": "df2eb82966285b47ff9eeeccd5b930e9e3a99f66f291d8a0aff8b8538c7bc47a",
+      "probe_sha256": "38bae60a82e93e9b20727292ea3c895ea25e49f5fe3236c634376f475bb85fcb",
+      "health": {
+        "artifact_match": true,
+        "shutdown_observations_complete": true,
+        "unexpected": []
+      },
+      "hashes": [
+        "2398395845",
+        "2398395845"
+      ],
+      "concurrent": [],
+      "mutations": [
+        "I03 mkdir /tmp/i03 Ok(())",
+        "I03 sync Err(Unsupported)",
+        "I03 absent=true dirsync=Err(Failed)",
+        "I03 mutations Ok(())",
+        "I03 mkdir /mnt/i03 Err(Failed)",
+        "I03 mutations Err(NoEntry)"
+      ],
+      "cpu": {
+        "window": "60-90",
+        "seconds": 30,
+        "busy": 8.22049,
+        "idle": 91.77951,
+        "core": [
+          9.7274,
+          6.71358
+        ],
+        "events_s": [
+          1049.67,
+          0,
+          0,
+          423.8,
+          423.8,
+          199.93,
+          0
+        ],
+        "ticks_s": 100,
+        "host_vcpu_pct": 8.80776,
+        "vfs_pct": 0.15111,
+        "vfs_last_state": 2,
+        "memorydb_pct": 0
+      },
+      "read4k_ms": {
+        "n": 32,
+        "min": 3.68219,
+        "median": 10.23692,
+        "p95": 22.83619,
+        "p99": 24.25382,
+        "max": 24.25382,
+        "sd": 4.45354
+      },
+      "seq_mib_s": {
+        "n": 1,
+        "min": 0.28981,
+        "median": 0.28981,
+        "p95": 0.28981,
+        "p99": 0.28981,
+        "max": 0.28981,
+        "sd": 0
+      }
+    },
+    "kvm-event-1": {
+      "status": "PASS",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62532600 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "guest_s5": true,
+      "iso_sha256": "aa85fcbfb63199668190645a70b580d0b54f2b7ea66acf71e8712d1a62f703f9",
+      "probe_sha256": "38bae60a82e93e9b20727292ea3c895ea25e49f5fe3236c634376f475bb85fcb",
+      "health": {
+        "artifact_match": true,
+        "shutdown_observations_complete": true,
+        "unexpected": []
+      },
+      "hashes": [
+        "2398395845",
+        "2398395845"
+      ],
+      "concurrent": [],
+      "mutations": [
+        "I03 mkdir /tmp/i03 Ok(())",
+        "I03 sync Err(Unsupported)",
+        "I03 absent=true dirsync=Err(Failed)",
+        "I03 mutations Ok(())",
+        "I03 mkdir /mnt/i03 Err(Failed)",
+        "I03 mutations Err(NoEntry)"
+      ],
+      "cpu": {
+        "window": "60-90",
+        "seconds": 30.0003,
+        "busy": 3.75389,
+        "idle": 96.24611,
+        "core": [
+          4.0616,
+          3.44618
+        ],
+        "events_s": [
+          1098.16,
+          0,
+          0,
+          480.16,
+          480.16,
+          199.93,
+          0
+        ],
+        "ticks_s": 100,
+        "host_vcpu_pct": 4.43015,
+        "vfs_pct": 0.13029,
+        "vfs_last_state": 2,
+        "memorydb_pct": 0
+      },
+      "read4k_ms": {
+        "n": 32,
+        "min": 1.61898,
+        "median": 6.83782,
+        "p95": 23.17167,
+        "p99": 29.03607,
+        "max": 29.03607,
+        "sd": 6.01322
+      },
+      "seq_mib_s": {
+        "n": 1,
+        "min": 0.57869,
+        "median": 0.57869,
+        "p95": 0.57869,
+        "p99": 0.57869,
+        "max": 0.57869,
+        "sd": 0
+      }
+    },
+    "kvm-event-2": {
+      "status": "PASS",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62545600 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "guest_s5": true,
+      "iso_sha256": "aa85fcbfb63199668190645a70b580d0b54f2b7ea66acf71e8712d1a62f703f9",
+      "probe_sha256": "38bae60a82e93e9b20727292ea3c895ea25e49f5fe3236c634376f475bb85fcb",
+      "health": {
+        "artifact_match": true,
+        "shutdown_observations_complete": true,
+        "unexpected": []
+      },
+      "hashes": [
+        "2398395845",
+        "2398395845"
+      ],
+      "concurrent": [],
+      "mutations": [
+        "I03 mkdir /tmp/i03 Ok(())",
+        "I03 sync Err(Unsupported)",
+        "I03 absent=true dirsync=Err(Failed)",
+        "I03 mutations Ok(())",
+        "I03 mkdir /mnt/i03 Err(Failed)",
+        "I03 mutations Err(NoEntry)"
+      ],
+      "cpu": {
+        "window": "60-90",
+        "seconds": 30,
+        "busy": 4.52057,
+        "idle": 95.47943,
+        "core": [
+          4.85437,
+          4.18677
+        ],
+        "events_s": [
+          1091.63,
+          0,
+          0,
+          474.33,
+          474.33,
+          199.9,
+          0
+        ],
+        "ticks_s": 100,
+        "host_vcpu_pct": 5.25199,
+        "vfs_pct": 0.16133,
+        "vfs_last_state": 2,
+        "memorydb_pct": 0
+      },
+      "read4k_ms": {
+        "n": 32,
+        "min": 1.02973,
+        "median": 3.21096,
+        "p95": 15.185,
+        "p99": 22.43409,
+        "max": 22.43409,
+        "sd": 4.31405
+      },
+      "seq_mib_s": {
+        "n": 1,
+        "min": 0.78772,
+        "median": 0.78772,
+        "p95": 0.78772,
+        "p99": 0.78772,
+        "max": 0.78772,
+        "sd": 0
+      }
+    },
+    "kvm-event-3": {
+      "status": "PASS",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62552200 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "guest_s5": true,
+      "iso_sha256": "aa85fcbfb63199668190645a70b580d0b54f2b7ea66acf71e8712d1a62f703f9",
+      "probe_sha256": "38bae60a82e93e9b20727292ea3c895ea25e49f5fe3236c634376f475bb85fcb",
+      "health": {
+        "artifact_match": true,
+        "shutdown_observations_complete": true,
+        "unexpected": []
+      },
+      "hashes": [
+        "2398395845",
+        "2398395845"
+      ],
+      "concurrent": [],
+      "mutations": [
+        "I03 mkdir /tmp/i03 Ok(())",
+        "I03 sync Err(Unsupported)",
+        "I03 absent=true dirsync=Err(Failed)",
+        "I03 mutations Ok(())",
+        "I03 mkdir /mnt/i03 Err(Failed)",
+        "I03 mutations Err(NoEntry)"
+      ],
+      "cpu": {
+        "window": "60-90",
+        "seconds": 29.0066,
+        "busy": 10.87542,
+        "idle": 89.12458,
+        "core": [
+          12.13203,
+          9.61882
+        ],
+        "events_s": [
+          1022.18,
+          0,
+          0,
+          416.18,
+          416.22,
+          190.13,
+          0
+        ],
+        "ticks_s": 99.98,
+        "host_vcpu_pct": 6.00209,
+        "vfs_pct": 0.63715,
+        "vfs_last_state": 0,
+        "memorydb_pct": 0
+      },
+      "read4k_ms": {
+        "n": 32,
+        "min": 1.02425,
+        "median": 1.31919,
+        "p95": 1.88,
+        "p99": 2.11257,
+        "max": 2.11257,
+        "sd": 0.25235
+      },
+      "seq_mib_s": {
+        "n": 1,
+        "min": 2.24737,
+        "median": 2.24737,
+        "p95": 2.24737,
+        "p99": 2.24737,
+        "max": 2.24737,
+        "sd": 0
+      }
+    },
+    "kvm-event-4": {
+      "status": "PASS",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62539500 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "guest_s5": true,
+      "iso_sha256": "aa85fcbfb63199668190645a70b580d0b54f2b7ea66acf71e8712d1a62f703f9",
+      "probe_sha256": "38bae60a82e93e9b20727292ea3c895ea25e49f5fe3236c634376f475bb85fcb",
+      "health": {
+        "artifact_match": true,
+        "shutdown_observations_complete": true,
+        "unexpected": []
+      },
+      "hashes": [
+        "2398395845",
+        "2398395845"
+      ],
+      "concurrent": [],
+      "mutations": [
+        "I03 mkdir /tmp/i03 Ok(())",
+        "I03 sync Err(Unsupported)",
+        "I03 absent=true dirsync=Err(Failed)",
+        "I03 mutations Ok(())",
+        "I03 mkdir /mnt/i03 Err(Failed)",
+        "I03 mutations Err(NoEntry)"
+      ],
+      "cpu": {
+        "window": "60-90",
+        "seconds": 30.58,
+        "busy": 14.60065,
+        "idle": 85.39935,
+        "core": [
+          16.37936,
+          12.82193
+        ],
+        "events_s": [
+          1011.9,
+          0,
+          0,
+          397.48,
+          397.48,
+          187.18,
+          0
+        ],
+        "ticks_s": 100,
+        "host_vcpu_pct": 6.54759,
+        "vfs_pct": 0.50016,
+        "vfs_last_state": 2,
+        "memorydb_pct": 0
+      },
+      "read4k_ms": {
+        "n": 32,
+        "min": 1.21695,
+        "median": 1.86062,
+        "p95": 5.53599,
+        "p99": 7.29998,
+        "max": 7.29998,
+        "sd": 1.39505
+      },
+      "seq_mib_s": {
+        "n": 1,
+        "min": 0.7297,
+        "median": 0.7297,
+        "p95": 0.7297,
+        "p99": 0.7297,
+        "max": 0.7297,
+        "sd": 0
+      }
+    },
+    "kvm-event-5": {
+      "status": "PASS",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62541600 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "guest_s5": true,
+      "iso_sha256": "aa85fcbfb63199668190645a70b580d0b54f2b7ea66acf71e8712d1a62f703f9",
+      "probe_sha256": "38bae60a82e93e9b20727292ea3c895ea25e49f5fe3236c634376f475bb85fcb",
+      "health": {
+        "artifact_match": true,
+        "shutdown_observations_complete": true,
+        "unexpected": []
+      },
+      "hashes": [
+        "2398395845",
+        "2398395845"
+      ],
+      "concurrent": [],
+      "mutations": [
+        "I03 mkdir /tmp/i03 Ok(())",
+        "I03 sync Err(Unsupported)",
+        "I03 absent=true dirsync=Err(Failed)",
+        "I03 mutations Ok(())",
+        "I03 mkdir /mnt/i03 Err(Failed)",
+        "I03 mutations Err(NoEntry)"
+      ],
+      "cpu": {
+        "window": "60-90",
+        "seconds": 30.02,
+        "busy": 13.81542,
+        "idle": 86.18458,
+        "core": [
+          15.56996,
+          12.06088
+        ],
+        "events_s": [
+          1019.72,
+          0,
+          0,
+          399.97,
+          399.97,
+          188.97,
+          0
+        ],
+        "ticks_s": 100,
+        "host_vcpu_pct": 6.51603,
+        "vfs_pct": 0.69132,
+        "vfs_last_state": 2,
+        "memorydb_pct": 0
+      },
+      "read4k_ms": {
+        "n": 32,
+        "min": 0.88506,
+        "median": 1.09475,
+        "p95": 1.35711,
+        "p99": 1.41596,
+        "max": 1.41596,
+        "sd": 0.14935
+      },
+      "seq_mib_s": {
+        "n": 1,
+        "min": 2.72323,
+        "median": 2.72323,
+        "p95": 2.72323,
+        "p99": 2.72323,
+        "max": 2.72323,
+        "sd": 0
+      }
+    },
+    "kvm-event-6": {
+      "status": "PASS",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62544900 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "guest_s5": true,
+      "iso_sha256": "aa85fcbfb63199668190645a70b580d0b54f2b7ea66acf71e8712d1a62f703f9",
+      "probe_sha256": "38bae60a82e93e9b20727292ea3c895ea25e49f5fe3236c634376f475bb85fcb",
+      "health": {
+        "artifact_match": true,
+        "shutdown_observations_complete": true,
+        "unexpected": []
+      },
+      "hashes": [
+        "2398395845",
+        "2398395845"
+      ],
+      "concurrent": [],
+      "mutations": [
+        "I03 mkdir /tmp/i03 Ok(())",
+        "I03 sync Err(Unsupported)",
+        "I03 absent=true dirsync=Err(Failed)",
+        "I03 mutations Ok(())",
+        "I03 mkdir /mnt/i03 Err(Failed)",
+        "I03 mutations Err(NoEntry)"
+      ],
+      "cpu": {
+        "window": "60-90",
+        "seconds": 30.0101,
+        "busy": 15.26689,
+        "idle": 84.73311,
+        "core": [
+          17.68537,
+          12.8484
+        ],
+        "events_s": [
+          1015.22,
+          0,
+          0,
+          390,
+          390,
+          188.44,
+          0
+        ],
+        "ticks_s": 100,
+        "host_vcpu_pct": 6.58646,
+        "vfs_pct": 0.46811,
+        "vfs_last_state": 2,
+        "memorydb_pct": 0
+      },
+      "read4k_ms": {
+        "n": 32,
+        "min": 0.62089,
+        "median": 0.80203,
+        "p95": 1.2693,
+        "p99": 1.2977,
+        "max": 1.2977,
+        "sd": 0.18031
+      },
+      "seq_mib_s": {
+        "n": 1,
+        "min": 3.69821,
+        "median": 3.69821,
+        "p95": 3.69821,
+        "p99": 3.69821,
+        "max": 3.69821,
+        "sd": 0
+      }
+    },
+    "kvm-poll-1": {
+      "status": "PASS",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62545400 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "guest_s5": true,
+      "iso_sha256": "f7f21cc1d4efc8e210128ecfe6e3c74b9af2d5908ee533565d3cfef1124c9968",
+      "probe_sha256": "38bae60a82e93e9b20727292ea3c895ea25e49f5fe3236c634376f475bb85fcb",
+      "health": {
+        "artifact_match": true,
+        "shutdown_observations_complete": true,
+        "unexpected": []
+      },
+      "hashes": [
+        "2398395845",
+        "2398395845"
+      ],
+      "concurrent": [],
+      "mutations": [
+        "I03 mkdir /tmp/i03 Ok(())",
+        "I03 sync Err(Unsupported)",
+        "I03 absent=true dirsync=Err(Failed)",
+        "I03 mutations Ok(())",
+        "I03 mkdir /mnt/i03 Err(Failed)",
+        "I03 mutations Err(NoEntry)"
+      ],
+      "cpu": {
+        "window": "60-90",
+        "seconds": 30,
+        "busy": 52.98062,
+        "idle": 47.01938,
+        "core": [
+          5.99207,
+          99.96917
+        ],
+        "events_s": [
+          1100.33,
+          0,
+          0,
+          119.93,
+          119.93,
+          199.93,
+          0
+        ],
+        "ticks_s": 100,
+        "host_vcpu_pct": 53.07482,
+        "vfs_pct": 45.64047,
+        "vfs_last_state": 0,
+        "memorydb_pct": 0
+      },
+      "read4k_ms": {
+        "n": 32,
+        "min": 2.42071,
+        "median": 3.74291,
+        "p95": 6.11429,
+        "p99": 10.9665,
+        "max": 10.9665,
+        "sd": 1.56909
+      },
+      "seq_mib_s": {
+        "n": 1,
+        "min": 0.71146,
+        "median": 0.71146,
+        "p95": 0.71146,
+        "p99": 0.71146,
+        "max": 0.71146,
+        "sd": 0
+      }
+    }
+  },
+  "reference_latency_ms": {
+    "kvm-block-1": {
+      "idle/idle1": {
+        "n": 1,
+        "min": 10.55993,
+        "median": 10.55993,
+        "p95": 10.55993,
+        "p99": 10.55993,
+        "max": 10.55993,
+        "sd": 0
+      },
+      "idle/idle10": {
+        "n": 1,
+        "min": 34.12552,
+        "median": 34.12552,
+        "p95": 34.12552,
+        "p99": 34.12552,
+        "max": 34.12552,
+        "sd": 0
+      },
+      "idle/idle60": {
+        "n": 1,
+        "min": 8.80031,
+        "median": 8.80031,
+        "p95": 8.80031,
+        "p99": 8.80031,
+        "max": 8.80031,
+        "sd": 0
+      },
+      "single/stat": {
+        "n": 32,
+        "min": 5.69506,
+        "median": 9.63558,
+        "p95": 13.38204,
+        "p99": 16.39676,
+        "max": 16.39676,
+        "sd": 1.93022
+      },
+      "single/openclose": {
+        "n": 32,
+        "min": 3.7628,
+        "median": 10.12072,
+        "p95": 18.41097,
+        "p99": 25.07455,
+        "max": 25.07455,
+        "sd": 3.87394
+      },
+      "single/small": {
+        "n": 32,
+        "min": 1.72003,
+        "median": 9.78052,
+        "p95": 14.45186,
+        "p99": 14.88107,
+        "max": 14.88107,
+        "sd": 2.91945
+      },
+      "single/4k": {
+        "n": 32,
+        "min": 3.68219,
+        "median": 10.23692,
+        "p95": 22.83619,
+        "p99": 24.25382,
+        "max": 24.25382,
+        "sd": 4.45354
+      },
+      "single/random": {
+        "n": 32,
+        "min": 14.93487,
+        "median": 21.82662,
+        "p95": 36.5226,
+        "p99": 53.04927,
+        "max": 53.04927,
+        "sd": 7.64759
+      },
+      "single/dir": {
+        "n": 16,
+        "min": 2.25921,
+        "median": 10.04246,
+        "p95": 23.84485,
+        "p99": 23.84485,
+        "max": 23.84485,
+        "sd": 4.54662
+      },
+      "single/seq512k": {
+        "n": 1,
+        "min": 1725.27291,
+        "median": 1725.27291,
+        "p95": 1725.27291,
+        "p99": 1725.27291,
+        "max": 1725.27291,
+        "sd": 0
+      },
+      "concurrent/stat": {
+        "n": 32,
+        "min": 7.45626,
+        "median": 12.75872,
+        "p95": 37.71818,
+        "p99": 46.44487,
+        "max": 46.44487,
+        "sd": 10.07331
+      },
+      "concurrent/openclose": {
+        "n": 32,
+        "min": 2.11164,
+        "median": 4.96453,
+        "p95": 9.91697,
+        "p99": 13.01146,
+        "max": 13.01146,
+        "sd": 2.67892
+      },
+      "concurrent/small": {
+        "n": 32,
+        "min": 4.69141,
+        "median": 9.81492,
+        "p95": 19.66904,
+        "p99": 36.05379,
+        "max": 36.05379,
+        "sd": 5.48452
+      },
+      "concurrent/4k": {
+        "n": 32,
+        "min": 1.61643,
+        "median": 9.62869,
+        "p95": 15.15817,
+        "p99": 16.64523,
+        "max": 16.64523,
+        "sd": 3.6835
+      },
+      "concurrent/random": {
+        "n": 32,
+        "min": 14.52084,
+        "median": 20.66064,
+        "p95": 44.49191,
+        "p99": 47.15775,
+        "max": 47.15775,
+        "sd": 8.3176
+      },
+      "concurrent/dir": {
+        "n": 16,
+        "min": 1.08767,
+        "median": 9.69903,
+        "p95": 12.77276,
+        "p99": 12.77276,
+        "max": 12.77276,
+        "sd": 2.65466
+      },
+      "concurrent/seq512k": {
+        "n": 1,
+        "min": 1346.8664,
+        "median": 1346.8664,
+        "p95": 1346.8664,
+        "p99": 1346.8664,
+        "max": 1346.8664,
+        "sd": 0
+      }
+    },
+    "kvm-poll-1": {
+      "idle/idle1": {
+        "n": 1,
+        "min": 5.34656,
+        "median": 5.34656,
+        "p95": 5.34656,
+        "p99": 5.34656,
+        "max": 5.34656,
+        "sd": 0
+      },
+      "idle/idle10": {
+        "n": 1,
+        "min": 4.29522,
+        "median": 4.29522,
+        "p95": 4.29522,
+        "p99": 4.29522,
+        "max": 4.29522,
+        "sd": 0
+      },
+      "idle/idle60": {
+        "n": 1,
+        "min": 15.70339,
+        "median": 15.70339,
+        "p95": 15.70339,
+        "p99": 15.70339,
+        "max": 15.70339,
+        "sd": 0
+      },
+      "single/stat": {
+        "n": 32,
+        "min": 5.10083,
+        "median": 7.92442,
+        "p95": 36.99032,
+        "p99": 41.25297,
+        "max": 41.25297,
+        "sd": 8.29997
+      },
+      "single/openclose": {
+        "n": 32,
+        "min": 1.2582,
+        "median": 2.24314,
+        "p95": 3.93159,
+        "p99": 4.18491,
+        "max": 4.18491,
+        "sd": 0.80429
+      },
+      "single/small": {
+        "n": 32,
+        "min": 1.00973,
+        "median": 1.8356,
+        "p95": 6.73839,
+        "p99": 14.39908,
+        "max": 14.39908,
+        "sd": 2.40606
+      },
+      "single/4k": {
+        "n": 32,
+        "min": 2.42071,
+        "median": 3.74291,
+        "p95": 6.11429,
+        "p99": 10.9665,
+        "max": 10.9665,
+        "sd": 1.56909
+      },
+      "single/random": {
+        "n": 32,
+        "min": 3.21933,
+        "median": 7.12623,
+        "p95": 14.93516,
+        "p99": 18.52347,
+        "max": 18.52347,
+        "sd": 3.43539
+      },
+      "single/dir": {
+        "n": 16,
+        "min": 0.44025,
+        "median": 0.92216,
+        "p95": 4.28686,
+        "p99": 4.28686,
+        "max": 4.28686,
+        "sd": 1.19671
+      },
+      "single/seq512k": {
+        "n": 1,
+        "min": 702.77627,
+        "median": 702.77627,
+        "p95": 702.77627,
+        "p99": 702.77627,
+        "max": 702.77627,
+        "sd": 0
+      },
+      "concurrent/stat": {
+        "n": 32,
+        "min": 3.86478,
+        "median": 10.17757,
+        "p95": 20.10852,
+        "p99": 20.58596,
+        "max": 20.58596,
+        "sd": 4.18806
+      },
+      "concurrent/openclose": {
+        "n": 32,
+        "min": 2.69535,
+        "median": 6.07425,
+        "p95": 10.3787,
+        "p99": 10.73755,
+        "max": 10.73755,
+        "sd": 2.07111
+      },
+      "concurrent/small": {
+        "n": 32,
+        "min": 0.8116,
+        "median": 1.70287,
+        "p95": 9.07087,
+        "p99": 25.81072,
+        "max": 25.81072,
+        "sd": 4.43602
+      },
+      "concurrent/4k": {
+        "n": 32,
+        "min": 2.13399,
+        "median": 5.42867,
+        "p95": 9.65114,
+        "p99": 12.49231,
+        "max": 12.49231,
+        "sd": 2.4525
+      },
+      "concurrent/random": {
+        "n": 32,
+        "min": 2.85082,
+        "median": 6.27642,
+        "p95": 13.54618,
+        "p99": 14.93475,
+        "max": 14.93475,
+        "sd": 2.74448
+      },
+      "concurrent/dir": {
+        "n": 16,
+        "min": 0.41962,
+        "median": 0.88383,
+        "p95": 8.84809,
+        "p99": 8.84809,
+        "max": 8.84809,
+        "sd": 2.56423
+      },
+      "concurrent/seq512k": {
+        "n": 1,
+        "min": 746.78922,
+        "median": 746.78922,
+        "p95": 746.78922,
+        "p99": 746.78922,
+        "max": 746.78922,
+        "sd": 0
+      }
+    }
+  },
+  "groups": {
+    "kvm_event_pooled_ms": {
+      "idle/idle1": {
+        "n": 6,
+        "min": 5.46984,
+        "median": 9.02377,
+        "p95": 369.35471,
+        "p99": 369.35471,
+        "max": 369.35471,
+        "sd": 134.49153
+      },
+      "idle/idle10": {
+        "n": 6,
+        "min": 8.16868,
+        "median": 11.54343,
+        "p95": 73.74699,
+        "p99": 73.74699,
+        "max": 73.74699,
+        "sd": 23.36168
+      },
+      "idle/idle60": {
+        "n": 6,
+        "min": 5.27081,
+        "median": 11.60041,
+        "p95": 24.16032,
+        "p99": 24.16032,
+        "max": 24.16032,
+        "sd": 5.75359
+      },
+      "single/stat": {
+        "n": 192,
+        "min": 1.7731,
+        "median": 9.96267,
+        "p95": 22.99874,
+        "p99": 38.09288,
+        "max": 53.08777,
+        "sd": 5.77723
+      },
+      "single/openclose": {
+        "n": 192,
+        "min": 0.48764,
+        "median": 1.16956,
+        "p95": 7.21112,
+        "p99": 14.36257,
+        "max": 17.56486,
+        "sd": 2.4631
+      },
+      "single/small": {
+        "n": 192,
+        "min": 0.33382,
+        "median": 0.8676,
+        "p95": 4.27368,
+        "p99": 6.34259,
+        "max": 21.90343,
+        "sd": 1.88847
+      },
+      "single/4k": {
+        "n": 192,
+        "min": 0.62089,
+        "median": 1.42363,
+        "p95": 8.93496,
+        "p99": 23.17167,
+        "max": 29.03607,
+        "sd": 3.86162
+      },
+      "single/random": {
+        "n": 192,
+        "min": 0.75545,
+        "median": 2.18482,
+        "p95": 13.46498,
+        "p99": 36.03067,
+        "max": 56.37084,
+        "sd": 6.31638
+      },
+      "single/dir": {
+        "n": 96,
+        "min": 0.23668,
+        "median": 0.67671,
+        "p95": 5.16334,
+        "p99": 14.85604,
+        "max": 14.85604,
+        "sd": 2.37463
+      },
+      "single/seq512k": {
+        "n": 6,
+        "min": 135.20037,
+        "median": 428.61142,
+        "p95": 864.01613,
+        "p99": 864.01613,
+        "max": 864.01613,
+        "sd": 283.60356
+      },
+      "concurrent/stat": {
+        "n": 192,
+        "min": 1.50452,
+        "median": 5.61192,
+        "p95": 16.15309,
+        "p99": 28.70381,
+        "max": 42.81664,
+        "sd": 5.33486
+      },
+      "concurrent/openclose": {
+        "n": 192,
+        "min": 0.62922,
+        "median": 1.95564,
+        "p95": 12.52814,
+        "p99": 24.67131,
+        "max": 51.59004,
+        "sd": 5.30294
+      },
+      "concurrent/small": {
+        "n": 192,
+        "min": 0.34903,
+        "median": 0.80648,
+        "p95": 5.32392,
+        "p99": 24.85954,
+        "max": 28.81788,
+        "sd": 3.30463
+      },
+      "concurrent/4k": {
+        "n": 192,
+        "min": 0.76533,
+        "median": 1.5038,
+        "p95": 7.01747,
+        "p99": 13.0113,
+        "max": 21.92619,
+        "sd": 2.39677
+      },
+      "concurrent/random": {
+        "n": 192,
+        "min": 0.96922,
+        "median": 2.20466,
+        "p95": 12.73877,
+        "p99": 30.41955,
+        "max": 70.03019,
+        "sd": 6.56714
+      },
+      "concurrent/dir": {
+        "n": 96,
+        "min": 0.25004,
+        "median": 0.66594,
+        "p95": 2.12814,
+        "p99": 3.68861,
+        "max": 3.68861,
+        "sd": 0.61254
+      },
+      "concurrent/seq512k": {
+        "n": 6,
+        "min": 124.02656,
+        "median": 241.84273,
+        "p95": 1388.7645,
+        "p99": 1388.7645,
+        "max": 1388.7645,
+        "sd": 439.58314
+      }
+    },
+    "kvm_event_per_guest_medians_ms": {
+      "idle/idle1": {
+        "n": 6,
+        "min": 5.46984,
+        "median": 9.02377,
+        "p95": 369.35471,
+        "p99": 369.35471,
+        "max": 369.35471,
+        "sd": 134.49153
+      },
+      "idle/idle10": {
+        "n": 6,
+        "min": 8.16868,
+        "median": 11.54342,
+        "p95": 73.74699,
+        "p99": 73.74699,
+        "max": 73.74699,
+        "sd": 23.36168
+      },
+      "idle/idle60": {
+        "n": 6,
+        "min": 5.27081,
+        "median": 11.60041,
+        "p95": 24.16032,
+        "p99": 24.16032,
+        "max": 24.16032,
+        "sd": 5.75359
+      },
+      "single/stat": {
+        "n": 6,
+        "min": 9.28565,
+        "median": 9.92368,
+        "p95": 13.61505,
+        "p99": 13.61505,
+        "max": 13.61505,
+        "sd": 1.43282
+      },
+      "single/openclose": {
+        "n": 6,
+        "min": 0.56714,
+        "median": 1.28734,
+        "p95": 4.32577,
+        "p99": 4.32577,
+        "max": 4.32577,
+        "sd": 1.26094
+      },
+      "single/small": {
+        "n": 6,
+        "min": 0.38607,
+        "median": 0.97681,
+        "p95": 2.53489,
+        "p99": 2.53489,
+        "max": 2.53489,
+        "sd": 0.69863
+      },
+      "single/4k": {
+        "n": 6,
+        "min": 0.80203,
+        "median": 1.5899,
+        "p95": 6.83782,
+        "p99": 6.83782,
+        "max": 6.83782,
+        "sd": 2.08088
+      },
+      "single/random": {
+        "n": 6,
+        "min": 1.13966,
+        "median": 2.4407,
+        "p95": 10.4148,
+        "p99": 10.4148,
+        "max": 10.4148,
+        "sd": 3.1515
+      },
+      "single/dir": {
+        "n": 6,
+        "min": 0.27832,
+        "median": 0.70754,
+        "p95": 1.3208,
+        "p99": 1.3208,
+        "max": 1.3208,
+        "sd": 0.36842
+      },
+      "single/seq512k": {
+        "n": 6,
+        "min": 135.20037,
+        "median": 428.61142,
+        "p95": 864.01613,
+        "p99": 864.01613,
+        "max": 864.01613,
+        "sd": 283.60356
+      },
+      "concurrent/stat": {
+        "n": 6,
+        "min": 2.32373,
+        "median": 6.40967,
+        "p95": 8.53018,
+        "p99": 8.53018,
+        "max": 8.53018,
+        "sd": 2.56513
+      },
+      "concurrent/openclose": {
+        "n": 6,
+        "min": 1.08823,
+        "median": 2.36296,
+        "p95": 8.73675,
+        "p99": 8.73675,
+        "max": 8.73675,
+        "sd": 2.60948
+      },
+      "concurrent/small": {
+        "n": 6,
+        "min": 0.43879,
+        "median": 0.87106,
+        "p95": 2.70329,
+        "p99": 2.70329,
+        "max": 2.70329,
+        "sd": 0.75086
+      },
+      "concurrent/4k": {
+        "n": 6,
+        "min": 0.92214,
+        "median": 1.49978,
+        "p95": 5.12931,
+        "p99": 5.12931,
+        "max": 5.12931,
+        "sd": 1.42747
+      },
+      "concurrent/random": {
+        "n": 6,
+        "min": 1.32845,
+        "median": 2.26196,
+        "p95": 8.02641,
+        "p99": 8.02641,
+        "max": 8.02641,
+        "sd": 2.30494
+      },
+      "concurrent/dir": {
+        "n": 6,
+        "min": 0.30813,
+        "median": 0.58266,
+        "p95": 1.57501,
+        "p99": 1.57501,
+        "max": 1.57501,
+        "sd": 0.44431
+      },
+      "concurrent/seq512k": {
+        "n": 6,
+        "min": 124.02656,
+        "median": 241.84273,
+        "p95": 1388.7645,
+        "p99": 1388.7645,
+        "max": 1388.7645,
+        "sd": 439.58314
+      }
+    },
+    "kvm_event_sequential_mib_s": {
+      "single/seq512k": {
+        "n": 6,
+        "min": 0.57869,
+        "median": 1.51755,
+        "p95": 3.69821,
+        "p99": 3.69821,
+        "max": 3.69821,
+        "sd": 1.17738
+      },
+      "concurrent/seq512k": {
+        "n": 6,
+        "min": 0.36003,
+        "median": 2.10577,
+        "p95": 4.03139,
+        "p99": 4.03139,
+        "max": 4.03139,
+        "sd": 1.16571
+      }
+    }
+  },
+  "first_read_after_idle": {
+    "scope": "One additional fresh guest per implementation. All use the same executable and fixtures; each waits with the FAT descriptor open. One read per delay per guest; not a distribution or proof of service-wide quiet.",
+    "first-read-block": {
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62532600 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "status": "PASS",
+      "guest_s5": true,
+      "probe_sha256": "a45dc26f4e0ced51c3ac5d5788c0e05c39e0f4d75e90c7e1dabf84899b8a4659",
+      "iso_sha256": "df2eb82966285b47ff9eeeccd5b930e9e3a99f66f291d8a0aff8b8538c7bc47a",
+      "latency_ms": {
+        "idle/first_read_1s": {
+          "n": 1,
+          "min": 9.40998,
+          "median": 9.40998,
+          "p95": 9.40998,
+          "p99": 9.40998,
+          "max": 9.40998,
+          "sd": 0
+        },
+        "idle/first_read_10s": {
+          "n": 1,
+          "min": 9.82384,
+          "median": 9.82384,
+          "p95": 9.82384,
+          "p99": 9.82384,
+          "max": 9.82384,
+          "sd": 0
+        },
+        "idle/first_read_60s": {
+          "n": 1,
+          "min": 2.07732,
+          "median": 2.07732,
+          "p95": 2.07732,
+          "p99": 2.07732,
+          "max": 2.07732,
+          "sd": 0
+        }
+      },
+      "client_quiet_ns": {
+        "1": 1000087071,
+        "10": 10000115190,
+        "60": 60000036254
+      },
+      "first_read_fnv32": [
+        3983519173
+      ]
+    },
+    "first-read-event": {
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62527900 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "status": "PASS",
+      "guest_s5": true,
+      "probe_sha256": "a45dc26f4e0ced51c3ac5d5788c0e05c39e0f4d75e90c7e1dabf84899b8a4659",
+      "iso_sha256": "aa85fcbfb63199668190645a70b580d0b54f2b7ea66acf71e8712d1a62f703f9",
+      "latency_ms": {
+        "idle/first_read_1s": {
+          "n": 1,
+          "min": 1.22108,
+          "median": 1.22108,
+          "p95": 1.22108,
+          "p99": 1.22108,
+          "max": 1.22108,
+          "sd": 0
+        },
+        "idle/first_read_10s": {
+          "n": 1,
+          "min": 2.40998,
+          "median": 2.40998,
+          "p95": 2.40998,
+          "p99": 2.40998,
+          "max": 2.40998,
+          "sd": 0
+        },
+        "idle/first_read_60s": {
+          "n": 1,
+          "min": 1.08416,
+          "median": 1.08416,
+          "p95": 1.08416,
+          "p99": 1.08416,
+          "max": 1.08416,
+          "sd": 0
+        }
+      },
+      "client_quiet_ns": {
+        "1": 1000079721,
+        "10": 10000150310,
+        "60": 60000129836
+      },
+      "first_read_fnv32": [
+        3983519173
+      ]
+    },
+    "first-read-poll": {
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62542600 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "status": "PASS",
+      "guest_s5": true,
+      "probe_sha256": "a45dc26f4e0ced51c3ac5d5788c0e05c39e0f4d75e90c7e1dabf84899b8a4659",
+      "iso_sha256": "f7f21cc1d4efc8e210128ecfe6e3c74b9af2d5908ee533565d3cfef1124c9968",
+      "latency_ms": {
+        "idle/first_read_1s": {
+          "n": 1,
+          "min": 1.3909,
+          "median": 1.3909,
+          "p95": 1.3909,
+          "p99": 1.3909,
+          "max": 1.3909,
+          "sd": 0
+        },
+        "idle/first_read_10s": {
+          "n": 1,
+          "min": 2.33216,
+          "median": 2.33216,
+          "p95": 2.33216,
+          "p99": 2.33216,
+          "max": 2.33216,
+          "sd": 0
+        },
+        "idle/first_read_60s": {
+          "n": 1,
+          "min": 3.64077,
+          "median": 3.64077,
+          "p95": 3.64077,
+          "p99": 3.64077,
+          "max": 3.64077,
+          "sd": 0
+        }
+      },
+      "client_quiet_ns": {
+        "1": 1000092194,
+        "10": 10000220866,
+        "60": 60000131438
+      },
+      "first_read_fnv32": [
+        3983519173
+      ]
+    }
+  },
+  "isolation": {
+    "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62548800 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+    "status": "PASS",
+    "guest_s5": true,
+    "latency_ms": {
+      "idle/ordinary_roundtrip": {
+        "n": 32,
+        "min": 0.06224,
+        "median": 0.10148,
+        "p95": 0.2001,
+        "p99": 0.24112,
+        "max": 0.24112,
+        "sd": 0.03735
+      },
+      "idle/ordinary_delivery": {
+        "n": 32,
+        "min": 0.02905,
+        "median": 0.04776,
+        "p95": 0.1559,
+        "p99": 0.16415,
+        "max": 0.16415,
+        "sd": 0.03195
+      },
+      "idle/absolute_roundtrip": {
+        "n": 32,
+        "min": 0.059,
+        "median": 0.09636,
+        "p95": 0.16499,
+        "p99": 0.22498,
+        "max": 0.22498,
+        "sd": 0.03432
+      },
+      "idle/absolute_delivery": {
+        "n": 32,
+        "min": 0.02842,
+        "median": 0.05227,
+        "p95": 0.07256,
+        "p99": 0.16759,
+        "max": 0.16759,
+        "sd": 0.02526
+      },
+      "idle/empty_4096": {
+        "n": 32,
+        "min": 0.12052,
+        "median": 0.1464,
+        "p95": 0.1779,
+        "p99": 0.18458,
+        "max": 0.18458,
+        "sd": 0.01424
+      },
+      "idle/tmp_path_stat": {
+        "n": 32,
+        "min": 0.97094,
+        "median": 9.90249,
+        "p95": 10.53983,
+        "p99": 10.56967,
+        "max": 10.56967,
+        "sd": 3.20682
+      },
+      "idle/tmp_open": {
+        "n": 32,
+        "min": 0.1597,
+        "median": 0.21867,
+        "p95": 0.40605,
+        "p99": 0.40754,
+        "max": 0.40754,
+        "sd": 0.05618
+      },
+      "idle/tmp_close": {
+        "n": 32,
+        "min": 0.00965,
+        "median": 0.0155,
+        "p95": 0.07248,
+        "p99": 0.07488,
+        "max": 0.07488,
+        "sd": 0.01442
+      },
+      "idle/tmp_fstat": {
+        "n": 32,
+        "min": 0.12689,
+        "median": 0.17508,
+        "p95": 0.24011,
+        "p99": 0.25733,
+        "max": 0.25733,
+        "sd": 0.02926
+      },
+      "idle/tmp_64": {
+        "n": 32,
+        "min": 0.11423,
+        "median": 0.15681,
+        "p95": 0.23114,
+        "p99": 0.23412,
+        "max": 0.23412,
+        "sd": 0.02924
+      },
+      "idle/tmp_512": {
+        "n": 32,
+        "min": 0.11897,
+        "median": 0.14388,
+        "p95": 0.20508,
+        "p99": 0.20799,
+        "max": 0.20799,
+        "sd": 0.02304
+      },
+      "idle/tmp_4096": {
+        "n": 32,
+        "min": 0.12089,
+        "median": 0.15705,
+        "p95": 0.18569,
+        "p99": 0.32704,
+        "max": 0.32704,
+        "sd": 0.03223
+      },
+      "idle/tmp_16384": {
+        "n": 32,
+        "min": 0.54369,
+        "median": 0.66279,
+        "p95": 0.89807,
+        "p99": 1.00979,
+        "max": 1.00979,
+        "sd": 0.10501
+      },
+      "idle/tmp_65536": {
+        "n": 8,
+        "min": 1.99891,
+        "median": 2.80029,
+        "p95": 3.54099,
+        "p99": 3.54099,
+        "max": 3.54099,
+        "sd": 0.47291
+      },
+      "idle/tmp_repeat_offset": {
+        "n": 32,
+        "min": 0.13172,
+        "median": 0.1696,
+        "p95": 0.23354,
+        "p99": 0.29747,
+        "max": 0.29747,
+        "sd": 0.03368
+      },
+      "idle/tmp_random_offset": {
+        "n": 32,
+        "min": 0.13214,
+        "median": 0.16687,
+        "p95": 0.2427,
+        "p99": 0.40977,
+        "max": 0.40977,
+        "sd": 0.05035
+      },
+      "idle/tmp_open_read_close": {
+        "n": 32,
+        "min": 0.31766,
+        "median": 0.37538,
+        "p95": 0.63005,
+        "p99": 0.64793,
+        "max": 0.64793,
+        "sd": 0.07746
+      },
+      "idle/fat_path_stat": {
+        "n": 32,
+        "min": 1.3961,
+        "median": 9.84876,
+        "p95": 10.41575,
+        "p99": 10.43735,
+        "max": 10.43735,
+        "sd": 2.90674
+      },
+      "idle/fat_open": {
+        "n": 32,
+        "min": 0.35977,
+        "median": 0.49725,
+        "p95": 0.78734,
+        "p99": 1.01249,
+        "max": 1.01249,
+        "sd": 0.13187
+      },
+      "idle/fat_close": {
+        "n": 32,
+        "min": 0.01136,
+        "median": 0.01897,
+        "p95": 0.09098,
+        "p99": 0.09922,
+        "max": 0.09922,
+        "sd": 0.01863
+      },
+      "idle/fat_fstat": {
+        "n": 32,
+        "min": 0.2396,
+        "median": 0.26743,
+        "p95": 0.39925,
+        "p99": 0.45394,
+        "max": 0.45394,
+        "sd": 0.0541
+      },
+      "idle/fat_64": {
+        "n": 32,
+        "min": 0.26921,
+        "median": 0.31016,
+        "p95": 0.44959,
+        "p99": 0.70334,
+        "max": 0.70334,
+        "sd": 0.08051
+      },
+      "idle/fat_512": {
+        "n": 32,
+        "min": 0.23806,
+        "median": 0.29987,
+        "p95": 0.44029,
+        "p99": 0.453,
+        "max": 0.453,
+        "sd": 0.05418
+      },
+      "idle/fat_4096": {
+        "n": 32,
+        "min": 0.41874,
+        "median": 0.55288,
+        "p95": 0.90769,
+        "p99": 1.04855,
+        "max": 1.04855,
+        "sd": 0.13253
+      },
+      "idle/fat_16384": {
+        "n": 32,
+        "min": 1.9725,
+        "median": 2.71747,
+        "p95": 3.82954,
+        "p99": 4.54908,
+        "max": 4.54908,
+        "sd": 0.59889
+      },
+      "idle/fat_65536": {
+        "n": 8,
+        "min": 9.29713,
+        "median": 11.93665,
+        "p95": 14.0734,
+        "p99": 14.0734,
+        "max": 14.0734,
+        "sd": 1.58461
+      },
+      "idle/fat_repeat_offset": {
+        "n": 32,
+        "min": 0.4858,
+        "median": 0.57601,
+        "p95": 0.69031,
+        "p99": 1.02178,
+        "max": 1.02178,
+        "sd": 0.08816
+      },
+      "idle/fat_random_offset": {
+        "n": 32,
+        "min": 0.57146,
+        "median": 0.73611,
+        "p95": 1.08542,
+        "p99": 1.0927,
+        "max": 1.0927,
+        "sd": 0.14296
+      },
+      "idle/fat_open_read_close": {
+        "n": 32,
+        "min": 0.72311,
+        "median": 0.86501,
+        "p95": 1.2358,
+        "p99": 1.29728,
+        "max": 1.29728,
+        "sd": 0.1232
+      },
+      "idle/concurrent_4096": {
+        "n": 384,
+        "min": 0.63482,
+        "median": 1.14965,
+        "p95": 2.53783,
+        "p99": 6.9744,
+        "max": 51.68886,
+        "sd": 2.93149
+      }
+    },
+    "concurrent": [
+      [
+        "1572864",
+        "281837744"
+      ]
+    ],
+    "throughput_three_clients_mib_s": 5.322,
+    "details": "IPC is 32 matched round trips per receive mode. 64 KiB has 8 samples; large reads are iterated 4 KiB copied calls. Repeated FAT offsets still exercised the block path. No physical I/O, cache hit, separate RAMFS or SunFS result."
+  },
+  "trace": {
+    "method": "Default-off fixed trace, QMP readout after the probe. Read ID joins submit/pull/reply/consume; PID and bounded intervals associate ready/dispatch and native block spans. Return probe is pre-SYSRET; client-side timing brackets the full syscall. Logical tick IDs are exact; ns modulo 10 ms is a nominal phase proxy, not an interrupt-edge timestamp.",
+    "invalid_captures": [
+      "kvm-trace",
+      "isolation-trace"
+    ],
+    "overhead": {
+      "trace": "isolation-trace",
+      "release": "isolation-release",
+      "fat_4k_median_ms": [
+        0.561,
+        0.553
+      ],
+      "guest_busy_pct": [
+        7.38,
+        7.35
+      ],
+      "vfs_pct": [
+        0.242,
+        0.237
+      ],
+      "complete_trace_03_vs_same_release": {
+        "fat_4k_median_ms": [0.69017, 0.55288],
+        "guest_busy_pct": [8.11653, 7.34862],
+        "vfs_pct": [0.28508, 0.23657]
+      },
+      "limit": "One isolated pair, early trace filled during boot/probe; rough estimate only."
+    },
+    "captures": {
+      "isolation-trace-03": {
+        "pid": 43,
+        "reserved": 62826,
+        "present": 62826,
+        "capacity": 65536,
+        "stage_counts": {
+          "1": 3144,
+          "2": 3144,
+          "3": 2938,
+          "4": 3417,
+          "5": 3419,
+          "6": 3144,
+          "7": 2867,
+          "8": 2291,
+          "9": 8258,
+          "10": 15102,
+          "11": 15102
+        },
+        "pulls_by_operation": {
+          "0": 277,
+          "1": 2291,
+          "2": 131,
+          "3": 141,
+          "4": 172,
+          "6": 273,
+          "9": 108,
+          "12": 2,
+          "14": 2,
+          "15": 5,
+          "19": 4,
+          "20": 2,
+          "24": 9
+        },
+        "cuts": {
+          "read_complete": 928,
+          "same_cpu_submit_pull": 291,
+          "same_logical_tick_pull": 921,
+          "direct_ready_seen": 919,
+          "read_without_block_receipts": 480,
+          "cross_cpu_submit_pull": 637,
+          "later_tick_pull": 7,
+          "read_with_block_receipts": 448
+        },
+        "distributions_ms_except_sector_count": {
+          "submit_to_queued": {
+            "n": 928,
+            "min": 0.00146,
+            "median": 0.00187,
+            "p95": 0.00253,
+            "p99": 0.00301,
+            "max": 0.00578,
+            "sd": 0.00036
+          },
+          "queue_to_pull": {
+            "n": 928,
+            "min": 0.03385,
+            "median": 0.10569,
+            "p95": 0.19456,
+            "p99": 0.2167,
+            "max": 0.36027,
+            "sd": 0.03652
+          },
+          "pull_to_reply": {
+            "n": 928,
+            "min": 0.01482,
+            "median": 0.02968,
+            "p95": 0.67759,
+            "p99": 0.78882,
+            "max": 1.15418,
+            "sd": 0.25508
+          },
+          "reply_to_consume": {
+            "n": 928,
+            "min": 0.01473,
+            "median": 0.03345,
+            "p95": 0.11335,
+            "p99": 0.2075,
+            "max": 0.84826,
+            "sd": 0.04615
+          },
+          "submit_to_consume": {
+            "n": 928,
+            "min": 0.07823,
+            "median": 0.26518,
+            "p95": 0.87624,
+            "p99": 1.12966,
+            "max": 1.41719,
+            "sd": 0.28099
+          },
+          "queue_to_observed_service_ready": {
+            "n": 919,
+            "min": 0.0014,
+            "median": 0.00184,
+            "p95": 0.00229,
+            "p99": 0.00263,
+            "max": 0.00499,
+            "sd": 0.00028
+          },
+          "service_ready_to_dispatch": {
+            "n": 919,
+            "min": 0.00345,
+            "median": 0.01792,
+            "p95": 0.06696,
+            "p99": 0.07278,
+            "max": 0.11595,
+            "sd": 0.02038
+          },
+          "service_dispatch_to_pull": {
+            "n": 919,
+            "min": 0.03918,
+            "median": 0.07556,
+            "p95": 0.1398,
+            "p99": 0.1671,
+            "max": 0.33983,
+            "sd": 0.02947
+          },
+          "reply_to_client_ready": {
+            "n": 928,
+            "min": 0.00139,
+            "median": 0.00181,
+            "p95": 0.00254,
+            "p99": 0.00286,
+            "max": 0.00615,
+            "sd": 0.00036
+          },
+          "client_ready_to_consume": {
+            "n": 928,
+            "min": 0.0132,
+            "median": 0.03133,
+            "p95": 0.11151,
+            "p99": 0.20581,
+            "max": 0.84614,
+            "sd": 0.04608
+          },
+          "client_ready_to_dispatch": {
+            "n": 928,
+            "min": 0.00231,
+            "median": 0.01179,
+            "p95": 0.07408,
+            "p99": 0.18031,
+            "max": 0.83025,
+            "sd": 0.0421
+          },
+          "consume_to_before_return": {
+            "n": 928,
+            "min": 0.00188,
+            "median": 0.0026,
+            "p95": 0.00839,
+            "p99": 0.00973,
+            "max": 0.01225,
+            "sd": 0.00203
+          },
+          "block_syscall": {
+            "n": 5782,
+            "min": 0.01531,
+            "median": 0.02518,
+            "p95": 0.04051,
+            "p99": 0.09153,
+            "max": 0.26004,
+            "sd": 0.01455
+          },
+          "block_syscalls_per_read": {
+            "n": 448,
+            "min": 0.07913,
+            "median": 0.32313,
+            "p95": 0.54878,
+            "p99": 0.73882,
+            "max": 0.91446,
+            "sd": 0.13126
+          },
+          "block_sectors_per_read": {
+            "n": 448,
+            "min": 3,
+            "median": 13,
+            "p95": 19,
+            "p99": 19,
+            "max": 19,
+            "sd": 4.38139
+          }
+        },
+        "queue_to_pull_ms_by_phase_ms": {
+          "0": {
+            "n": 79,
+            "min": 0.03385,
+            "median": 0.10638,
+            "p95": 0.21438,
+            "p99": 0.22905,
+            "max": 0.22905,
+            "sd": 0.0415
+          },
+          "1": {
+            "n": 84,
+            "min": 0.07679,
+            "median": 0.11402,
+            "p95": 0.2096,
+            "p99": 0.22711,
+            "max": 0.22711,
+            "sd": 0.03673
+          },
+          "2": {
+            "n": 92,
+            "min": 0.04986,
+            "median": 0.11093,
+            "p95": 0.19361,
+            "p99": 0.21186,
+            "max": 0.21186,
+            "sd": 0.03134
+          },
+          "3": {
+            "n": 96,
+            "min": 0.07254,
+            "median": 0.10944,
+            "p95": 0.20929,
+            "p99": 0.21285,
+            "max": 0.21285,
+            "sd": 0.03252
+          },
+          "4": {
+            "n": 93,
+            "min": 0.07253,
+            "median": 0.10699,
+            "p95": 0.16535,
+            "p99": 0.27159,
+            "max": 0.27159,
+            "sd": 0.03231
+          },
+          "5": {
+            "n": 100,
+            "min": 0.06555,
+            "median": 0.09686,
+            "p95": 0.19671,
+            "p99": 0.21172,
+            "max": 0.2167,
+            "sd": 0.03411
+          },
+          "6": {
+            "n": 109,
+            "min": 0.06675,
+            "median": 0.10294,
+            "p95": 0.17443,
+            "p99": 0.20921,
+            "max": 0.23083,
+            "sd": 0.03244
+          },
+          "7": {
+            "n": 102,
+            "min": 0.05505,
+            "median": 0.09583,
+            "p95": 0.16414,
+            "p99": 0.19456,
+            "max": 0.1952,
+            "sd": 0.03081
+          },
+          "8": {
+            "n": 105,
+            "min": 0.04385,
+            "median": 0.1024,
+            "p95": 0.16722,
+            "p99": 0.1896,
+            "max": 0.19386,
+            "sd": 0.02769
+          },
+          "9": {
+            "n": 68,
+            "min": 0.03483,
+            "median": 0.10991,
+            "p95": 0.32458,
+            "p99": 0.36027,
+            "max": 0.36027,
+            "sd": 0.06162
+          }
+        }
+      },
+      "isolation-trace": {
+        "pid": 43,
+        "reserved": 59712,
+        "present": 16384,
+        "capacity": 16384,
+        "stage_counts": {
+          "1": 1305,
+          "2": 1305,
+          "3": 1415,
+          "4": 1424,
+          "5": 1426,
+          "7": 1179,
+          "8": 955,
+          "9": 3023,
+          "10": 2176,
+          "11": 2176
+        },
+        "pulls_by_operation": {
+          "0": 125,
+          "1": 955,
+          "2": 85,
+          "3": 3,
+          "4": 96,
+          "6": 120,
+          "9": 18,
+          "12": 2,
+          "14": 2,
+          "15": 5,
+          "19": 4,
+          "24": 9
+        },
+        "cuts": {},
+        "distributions_ms_except_sector_count": {},
+        "queue_to_pull_ms_by_phase_ms": {}
+      },
+      "isolation-trace-02": {
+        "pid": 43,
+        "reserved": 60433,
+        "present": 60433,
+        "capacity": 65536,
+        "stage_counts": {
+          "1": 3244,
+          "2": 3244,
+          "3": 3016,
+          "4": 3542,
+          "5": 3544,
+          "7": 2942,
+          "8": 2341,
+          "9": 8356,
+          "10": 15102,
+          "11": 15102
+        },
+        "pulls_by_operation": {
+          "0": 302,
+          "1": 2341,
+          "2": 131,
+          "3": 141,
+          "4": 197,
+          "6": 298,
+          "9": 108,
+          "12": 2,
+          "14": 2,
+          "15": 5,
+          "19": 4,
+          "20": 2,
+          "24": 9
+        },
+        "cuts": {
+          "read_complete": 928,
+          "cross_cpu_submit_pull": 680,
+          "same_logical_tick_pull": 913,
+          "direct_ready_seen": 911,
+          "read_without_block_receipts": 480,
+          "later_tick_pull": 15,
+          "same_cpu_submit_pull": 248,
+          "read_with_block_receipts": 448
+        },
+        "distributions_ms_except_sector_count": {
+          "submit_to_queued": {
+            "n": 928,
+            "min": 0.00144,
+            "median": 0.0018,
+            "p95": 0.00278,
+            "p99": 0.00439,
+            "max": 0.01001,
+            "sd": 0.00059
+          },
+          "queue_to_pull": {
+            "n": 928,
+            "min": 0.01024,
+            "median": 0.10147,
+            "p95": 0.18006,
+            "p99": 0.22495,
+            "max": 1.57929,
+            "sd": 0.067
+          },
+          "pull_to_reply": {
+            "n": 928,
+            "min": 0.0146,
+            "median": 0.02606,
+            "p95": 0.72815,
+            "p99": 1.01677,
+            "max": 1.42916,
+            "sd": 0.28727
+          },
+          "reply_to_consume": {
+            "n": 928,
+            "min": 0.01397,
+            "median": 0.0284,
+            "p95": 0.12082,
+            "p99": 0.26993,
+            "max": 0.38757,
+            "sd": 0.04356
+          },
+          "submit_to_consume": {
+            "n": 928,
+            "min": 0.10611,
+            "median": 0.24419,
+            "p95": 0.92936,
+            "p99": 1.23503,
+            "max": 2.13159,
+            "sd": 0.31804
+          },
+          "queue_to_observed_service_ready": {
+            "n": 911,
+            "min": 0.00143,
+            "median": 0.00171,
+            "p95": 0.00231,
+            "p99": 0.00269,
+            "max": 0.00394,
+            "sd": 0.00028
+          },
+          "service_ready_to_dispatch": {
+            "n": 911,
+            "min": 0.00345,
+            "median": 0.01662,
+            "p95": 0.06458,
+            "p99": 0.07697,
+            "max": 0.10497,
+            "sd": 0.02009
+          },
+          "service_dispatch_to_pull": {
+            "n": 911,
+            "min": 0.04827,
+            "median": 0.07229,
+            "p95": 0.13373,
+            "p99": 0.17849,
+            "max": 1.56134,
+            "sd": 0.06415
+          },
+          "consume_to_before_return": {
+            "n": 928,
+            "min": 0.00187,
+            "median": 0.00245,
+            "p95": 0.00794,
+            "p99": 0.00966,
+            "max": 0.01982,
+            "sd": 0.00193
+          },
+          "block_syscall": {
+            "n": 5782,
+            "min": 0.01663,
+            "median": 0.02711,
+            "p95": 0.04026,
+            "p99": 0.0967,
+            "max": 0.44095,
+            "sd": 0.01404
+          },
+          "block_syscalls_per_read": {
+            "n": 448,
+            "min": 0.07615,
+            "median": 0.37924,
+            "p95": 0.62839,
+            "p99": 0.84103,
+            "max": 1.15628,
+            "sd": 0.15032
+          },
+          "block_sectors_per_read": {
+            "n": 448,
+            "min": 3,
+            "median": 13,
+            "p95": 19,
+            "p99": 19,
+            "max": 19,
+            "sd": 4.38139
+          }
+        },
+        "queue_to_pull_ms_by_phase_ms": {
+          "0": {
+            "n": 100,
+            "min": 0.0354,
+            "median": 0.10264,
+            "p95": 0.17057,
+            "p99": 0.19711,
+            "max": 0.19718,
+            "sd": 0.02889
+          },
+          "1": {
+            "n": 96,
+            "min": 0.06051,
+            "median": 0.10451,
+            "p95": 0.18568,
+            "p99": 0.21179,
+            "max": 0.21179,
+            "sd": 0.02951
+          },
+          "2": {
+            "n": 99,
+            "min": 0.04938,
+            "median": 0.10608,
+            "p95": 0.16638,
+            "p99": 0.20425,
+            "max": 0.20425,
+            "sd": 0.02557
+          },
+          "3": {
+            "n": 91,
+            "min": 0.04395,
+            "median": 0.10573,
+            "p95": 0.19728,
+            "p99": 0.21298,
+            "max": 0.21298,
+            "sd": 0.03228
+          },
+          "4": {
+            "n": 78,
+            "min": 0.03733,
+            "median": 0.12454,
+            "p95": 0.29419,
+            "p99": 1.57929,
+            "max": 1.57929,
+            "sd": 0.17084
+          },
+          "5": {
+            "n": 87,
+            "min": 0.02912,
+            "median": 0.0984,
+            "p95": 0.20533,
+            "p99": 0.22843,
+            "max": 0.22843,
+            "sd": 0.03757
+          },
+          "6": {
+            "n": 84,
+            "min": 0.01024,
+            "median": 0.09493,
+            "p95": 0.13659,
+            "p99": 0.18674,
+            "max": 0.18674,
+            "sd": 0.0264
+          },
+          "7": {
+            "n": 90,
+            "min": 0.03556,
+            "median": 0.0941,
+            "p95": 0.15537,
+            "p99": 1.06977,
+            "max": 1.06977,
+            "sd": 0.10515
+          },
+          "8": {
+            "n": 99,
+            "min": 0.03491,
+            "median": 0.09702,
+            "p95": 0.15454,
+            "p99": 0.25257,
+            "max": 0.25257,
+            "sd": 0.02873
+          },
+          "9": {
+            "n": 104,
+            "min": 0.04438,
+            "median": 0.09274,
+            "p95": 0.16743,
+            "p99": 0.20552,
+            "max": 0.20908,
+            "sd": 0.03022
+          }
+        }
+      },
+      "kvm-trace": {
+        "pid": 43,
+        "reserved": 47808,
+        "present": 16384,
+        "capacity": 16384,
+        "stage_counts": {
+          "1": 1310,
+          "2": 1309,
+          "3": 1420,
+          "4": 1451,
+          "5": 1453,
+          "7": 1163,
+          "8": 1001,
+          "9": 2957,
+          "10": 2160,
+          "11": 2160
+        },
+        "pulls_by_operation": {
+          "0": 146,
+          "1": 1001,
+          "2": 3,
+          "3": 3,
+          "4": 119,
+          "6": 142,
+          "9": 15,
+          "12": 2,
+          "14": 2,
+          "15": 5,
+          "19": 4,
+          "24": 9
+        },
+        "cuts": {},
+        "distributions_ms_except_sector_count": {},
+        "queue_to_pull_ms_by_phase_ms": {}
+      }
+    }
+  },
+  "storage": {
+    "normal": "Permissions controls, tmpfs mutation, FAT native block completion and matching data; successful ordinary release-sync and vacant leases by S5 in all eight primary boots.",
+    "pending": "No native forced pending shutdown, disconnect/hot removal, delayed transport or exact process-death edge tested in this matrix; relevant host retirement, retry, cancellation and completion tests retained.",
+    "integrated_tcg2_control": {
+      "candidate": "target/idle-03a/storage.log",
+      "idle_03_reference": "target/idle-03a/storage-baseline.log",
+      "result": "Same outcome on both builds; no candidate-specific regression demonstrated in this scenario.",
+      "observed_both": [
+        "In-session KV put/get and independent Helios passed.",
+        "Shared sequence exited 11 at mkdir /state/users/0; /state protected attachment, capacity and StorageCtl checks failed.",
+        "ACPI S5, zero unresolved obligations and 40960 retained DMA bytes; zero reclaimed.",
+        "Closed state image lacked ::sunlight-kv/kv.store; persistence and successful withdrawal were not qualified."
+      ]
+    }
+  },
+  "application_smoke": {
+    "observed": ["Terminal in the primary runs", "Files and Edit visible", "Open File dialog visible and populated from /tmp"],
+    "candidate_first": "target/idle-03a/apps/results.json",
+    "candidate_reordered": "target/idle-03a/apps-retry/results.json",
+    "picker_capture": "target/idle-03a/apps-retry/edit-open-picker.png",
+    "limits": "Initial Files-to-Edit transition timed out. Reordered run showed Edit, the dialog, and Files, then timed out on Terminal focus. Neither app-only run reached S5. No successful file selection, save/reopen or full navigation."
+  },
+  "tests": {
+    "registration": {
+      "pass": 158,
+      "fail": 0,
+      "log": "target/idle-03a/vfs-registration.log"
+    },
+    "absolute_receive_boundaries": {
+      "pass": 3,
+      "fail": 0,
+      "log": "target/idle-03a/deadline-boundaries.log"
+    },
+    "ipc": {
+      "pass": 194,
+      "fail": 0,
+      "log": "target/idle-03a/host-vfs-ipc.log"
+    },
+    "vfs_service": {
+      "pass": 109,
+      "fail": 1,
+      "log": "target/idle-03a/host-vfs-ipc.log"
+    },
+    "regression": {
+      "test": "boot_root_seed_precedes_registration_and_writable_service_publication",
+      "comparison_commit": "0b71b1158",
+      "candidate": "target/idle-03a/seed-candidate.log",
+      "pre_idle_03": "target/idle-03a/seed-baseline-02.log",
+      "result": "Pre-existing relative to IDLE-03. First RESOLVE_PATH in unchanged fixture unwraps None (file_channel.rs:111; caller at line 566). Underlying fixture versus behavior cause unestablished."
+    }
+  },
+  "multimedia": {
+    "audio": {
+      "status": "COLLECTED",
+      "players": {
+        "WAV": {
+          "last_sample_ms": 5826,
+          "max_sample_underruns": 0,
+          "open_to_eof_observed_s": 12.139718256003107,
+          "close": "close WAV pid=43"
+        },
+        "OGG": {
+          "last_sample_ms": 1813,
+          "max_sample_underruns": 0,
+          "open_to_eof_observed_s": 8.123010543000419,
+          "close": "close OGG pid=45"
+        },
+        "MP3": {
+          "last_sample_ms": 5825,
+          "max_sample_underruns": 0,
+          "open_to_eof_observed_s": 12.135860422997212,
+          "close": "close MP3 pid=47"
+        }
+      }
+    },
+    "video": {
+      "media-MAIN": {
+        "status": "PASS",
+        "fixture": "MAIN.AVI",
+        "sha256": "6572a2e4dbf4b23f5e3e44cdbcebf1c8c601602c8797830177485289c592d8a3",
+        "dimensions": [
+          320,
+          240
+        ],
+        "fps": [
+          24,
+          1
+        ],
+        "extracted": 120,
+        "decoded": 120,
+        "submitted": 120,
+        "replies": 120,
+        "duplicates": 0,
+        "expected_ms": 5000,
+        "elapsed_ms": 5000,
+        "tsc_elapsed_ms": 4995.889799500963,
+        "host_elapsed": 5.026581148998957,
+        "cleanup": [
+          3,
+          0,
+          0,
+          0,
+          598176,
+          2787,
+          2787,
+          0
+        ],
+        "ms": {
+          "interval": [
+            119,
+            39.27101,
+            40.10068,
+            50.23029,
+            50.45806,
+            50.60001
+          ],
+          "io": [
+            120,
+            0,
+            1.56072,
+            2.89641,
+            3.80916,
+            4.01489
+          ]
+        }
+      },
+      "media-WIDE": {
+        "status": "PASS",
+        "fixture": "WIDE.AVI",
+        "sha256": "6c77a9046d10619b11365daf34a95f420907d63e2140690a6a41382d4e78d89f",
+        "dimensions": [
+          640,
+          360
+        ],
+        "fps": [
+          30,
+          1
+        ],
+        "extracted": 150,
+        "decoded": 150,
+        "submitted": 150,
+        "replies": 150,
+        "duplicates": 0,
+        "expected_ms": 5000,
+        "elapsed_ms": 5000,
+        "tsc_elapsed_ms": 4990.540208796173,
+        "host_elapsed": 5.0324118150019785,
+        "cleanup": [
+          3,
+          0,
+          0,
+          0,
+          1261176,
+          3476,
+          3476,
+          0
+        ],
+        "ms": {
+          "interval": [
+            149,
+            26.68408,
+            30.28774,
+            40.45292,
+            40.94721,
+            40.99476
+          ],
+          "io": [
+            150,
+            0,
+            1.50654,
+            5.83379,
+            9.11183,
+            9.27278
+          ]
+        }
+      }
+    },
+    "limitations": "Native audio sampled underruns only; wall start-to-EOF includes startup/drain. AVI probe I/O measures file-backed extraction, not isolated buffer refill or VFS syscall time. No physical playback/scanout or media-specific S5 credit."
+  },
+  "secondary": {
+    "secondary-coarse": {
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62558000 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "status": "PASS",
+      "guest_s5": true,
+      "error": null
+    },
+    "secondary-four": {
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62565600 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "status": "PASS",
+      "guest_s5": true,
+      "error": null
+    },
+    "secondary-one": {
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62547400 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "status": "PASS",
+      "guest_s5": true,
+      "error": null
+    },
+    "secondary-ovmf": {
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62575600 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "status": "PASS",
+      "guest_s5": true,
+      "error": null
+    },
+    "secondary-periodic": {
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-periodic tick_hz=100 lapic_hz=62538900 divider=16 min_event_ns=10000000 eligible=false reason=compatibility-override",
+      "status": "PASS",
+      "guest_s5": true,
+      "error": null
+    },
+    "tcg-blocking": {
+      "clock": null,
+      "status": "FAIL",
+      "guest_s5": null,
+      "error": "RuntimeError(\"missing '\\\\\\\\[TTY\\\\\\\\]  Login screen ready', QEMU exit=1\")"
+    },
+    "tcg-candidate": {
+      "clock": null,
+      "status": "FAIL",
+      "guest_s5": null,
+      "error": "RuntimeError(\"missing '\\\\\\\\[TTY\\\\\\\\]  Login screen ready', QEMU exit=1\")"
+    },
+    "tcg-candidate-02": {
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62590400 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "status": "PASS",
+      "guest_s5": true,
+      "error": null
+    }
+  },
+  "remaining": [
+    "Replicate first reads after idle; establish quiet tail/throughput repeatability and separately quantify the prior tick notification/dispatch phase.",
+    "Native VFS absolute-receive path, receiver/caller termination in the exact wait/processing phases, forced delayed storage and shutdown while pending.",
+    "RAMFS compatibility backend, separate cache-hit/physical I/O and SunFS where supported.",
+    "Exact production-build empty receive, per-VFS dispatch, remote IPI and useful-requests-per-wake counters at saturation.",
+    "Complete Files/editor/picker selection, save/reopen and navigation; correlate multimedia VFS and audio refill/underrun traces."
+  ],
+  "evidence": {
+    "manifest": "target/idle-03a/measurements.json",
+    "replay": "target/idle-03a/replay.py",
+    "matrix": "target/idle-03a/matrix.sh",
+    "analysis": "target/idle-03a/analyze.py",
+    "isolator": "target/idle-03a/isolation/src/main.rs",
+    "first_read_probe": "target/idle-03a/isolation/src/bin/timed.rs",
+    "candidate_elf_sha256": "2daaabf979941b3553a481e9a0e695cd5097ab71997f62a6e3d3e0a3703d3954",
+    "primary_pattern": "target/idle-03a/kvm-{event-1..event-6,block-1,poll-1}/",
+    "builds": [
+      "target/idle-03a/build-release.log",
+      "target/idle-03a/build-trace-02.log",
+      "target/idle-03a/build-trace-03.log"
+    ],
+    "prior_handoff": "target/idle-03/{blocking,handoff}.rs"
+  }
+}

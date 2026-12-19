@@ -781,6 +781,9 @@ pub(crate) fn cancel_backing(
 
 #[path = "vfs_registration/wakeup.rs"]
 mod wakeup;
+#[cfg(feature = "vfs_wake_trace")]
+#[path = "vfs_registration/wake_trace.rs"]
+pub(crate) mod wake_trace;
 pub(super) use wakeup::{take_control_wakeup, wake_control_receivers};
 
 #[cfg(all(not(test), any(feature = "vfs_c2j3a_candidate", all(debug_assertions, feature = "vfs_service_private_mmap"))))]

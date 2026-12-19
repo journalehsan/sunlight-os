@@ -1954,6 +1954,8 @@ impl Scheduler {
                 self.set_core_current_task(cpu_id, Some(next));
                 self.increment_context_switches(cpu_id);
                 self.processes[next].state = ProcessState::Running;
+                #[cfg(feature = "vfs_wake_trace")]
+                trace_vfs_dispatch(&self.processes[next]);
                 #[cfg(feature = "time_hr_smp_test")]
                 self.trace_sleep_dispatch(next);
                 self.processes[next].priority_wake_pending = false;
@@ -2102,6 +2104,8 @@ impl Scheduler {
             }
             self.set_core_current_task(cpu_id, Some(next));
             self.processes[next].state = ProcessState::Running;
+            #[cfg(feature = "vfs_wake_trace")]
+            trace_vfs_dispatch(&self.processes[next]);
             #[cfg(feature = "time_hr_smp_test")]
             self.trace_sleep_dispatch(next);
             self.processes[next].priority_wake_pending = false;
@@ -4575,6 +4579,14 @@ pub(crate) fn diagnostic_dispatch_notifications() -> (u64, u64) {
         DISPATCH_NOTIFICATIONS_SENT.load(Ordering::Relaxed),
         DISPATCH_NOTIFICATIONS_BUSY.load(Ordering::Relaxed),
     )
+}
+
+#[cfg(feature = "vfs_wake_trace")]
+fn trace_vfs_dispatch(process: &Process) {
+    if process.trusted_vfs_service || process.name_str().eq_ignore_ascii_case("HR06.ELF") {
+        use crate::ipc::vfs_registration::wake_trace::{record, Stage};
+        record(Stage::Dispatch, 0, process.pid as u64, 0);
+    }
 }
 
 /// Publish an interrupt for a native pipe/TTY syscall retry after SYSRET.

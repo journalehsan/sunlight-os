@@ -3224,10 +3224,13 @@ fn ipc_recv(frame: &mut SyscallFrame) -> u64 {
                 0
             }
             Err(IpcError::WouldBlock) => {
-                #[cfg(feature = "ipc_park_experiment")]
-                sched::request_park_after_sysret();
-                #[cfg(not(feature = "ipc_park_experiment"))]
-                sched::request_reschedule();
+                if cfg!(feature = "ipc_park_experiment")
+                    || sched.current_process().trusted_vfs_service
+                {
+                    sched::request_park_after_sysret();
+                } else {
+                    sched::request_reschedule();
+                }
                 IpcError::WouldBlock as u64
             }
             Err(e) => e as u64,
@@ -7509,7 +7512,7 @@ fn service_file(
     match result {
         Ok(crate::ipc::FileCall::Pending) => {
             frame.rcx = frame.rcx.saturating_sub(2);
-            crate::sched::request_reschedule();
+            sched::request_park_after_sysret();
             frame.rax
         }
         Ok(crate::ipc::FileCall::Complete(completion)) => complete(frame, completion),
@@ -7923,7 +7926,18 @@ fn sys_vfs_retention(frame: &mut SyscallFrame) -> u64 {
         if matches!(op, 0x102 | 0x105) && copy_from_user(frame.rsi, &mut bytes).is_err() {
             return u64::MAX;
         }
-        let Ok(result) = crate::vfs_n1j_test::native_block(caller, op, lba, frame.r8, &mut bytes) else {
+        #[cfg(feature = "vfs_wake_trace")]
+        if op == 0x101 {
+            use crate::ipc::vfs_registration::wake_trace::{record, Stage};
+            record(Stage::BlockBegin, 0, caller.pid, lba);
+        }
+        let block = crate::vfs_n1j_test::native_block(caller, op, lba, frame.r8, &mut bytes);
+        #[cfg(feature = "vfs_wake_trace")]
+        if op == 0x101 {
+            use crate::ipc::vfs_registration::wake_trace::{record, Stage};
+            record(Stage::BlockEnd, 0, caller.pid, u64::from(block.is_ok()));
+        }
+        let Ok(result) = block else {
             return u64::MAX;
         };
         if op == 0x101 && copy_to_user(frame.rsi, &bytes).is_err() {
@@ -12897,10 +12911,16 @@ fn sys_read_with_nonblocking(frame: &mut SyscallFrame, dontwait: bool) -> u64 {
                 if completion.errno != 0 {
                     return service_errno_raw(completion.errno, is_linux);
                 }
-                match copy_to_user(frame.rsi, &completion.payload) {
+                let result = match copy_to_user(frame.rsi, &completion.payload) {
                     Ok(()) => completion.result0,
                     Err(error) => error,
+                };
+                #[cfg(feature = "vfs_wake_trace")]
+                {
+                    use crate::ipc::vfs_registration::wake_trace::{record, Stage};
+                    record(Stage::ReadReturn, 0, authority.0.pid, result);
                 }
+                result
             },
         );
     }

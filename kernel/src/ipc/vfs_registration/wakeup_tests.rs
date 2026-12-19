@@ -285,3 +285,84 @@ fn metadata_ack_quiets_hints_but_later_file_owner_exit_wakes_again() {
         .is_some());
     assert_eq!(runtime.next_control(identity.registration), Ok(Some(event)));
 }
+
+fn add_reader(sched: &mut Scheduler, identity: AdmissionIdentity, pid: u64) -> AdmissionIdentity {
+    let mut reader = setup().1.processes.pop().unwrap();
+    reader.pid = pid as usize;
+    reader.foreground.incarnation = identity.caller.incarnation;
+    reader.address_space.generation = identity.caller.address_space_generation;
+    reader.trusted_vfs_service = false;
+    reader.ipc_endpoint = None;
+    reader.state = ProcessState::Running;
+    sched.processes.push(reader);
+    AdmissionIdentity { caller: Caller { pid, ..identity.caller }, ..identity }
+}
+
+fn publish_read(runtime: &mut Runtime, sched: &mut Scheduler, identity: AdmissionIdentity) {
+    runtime.publish_file(
+        identity,
+        super::super::file::FileOperation::Read { token: 1, length: 1 },
+        None,
+        sched,
+    ).unwrap();
+}
+
+#[test]
+fn fresh_file_wakes_parked_owner_after_earlier_hint_in_same_tick() {
+    let (mut runtime, mut sched, identity) = setup();
+    let first = add_reader(&mut sched, identity, 10);
+    let second = add_reader(&mut sched, identity, 11);
+    sched.global_tick = 20;
+    runtime.queue_namespace(identity, LOOKUP_METADATA).unwrap();
+    assert!(runtime.take_control_wakeup(&sched.processes[0], 0, 20).is_some());
+    runtime.next_control(identity.registration).unwrap().unwrap();
+
+    publish_read(&mut runtime, &mut sched, first);
+    assert_eq!(wake_file_waiter(&runtime, &mut sched, identity.registration), None);
+    assert_eq!(sched.processes[0].state, ProcessState::Ready);
+    publish_read(&mut runtime, &mut sched, second);
+    assert_eq!(wake_file_waiter(&runtime, &mut sched, identity.registration), None);
+    assert_eq!(sched.processes[0].state, ProcessState::Ready);
+    assert!(runtime.take_control_wakeup(&sched.processes[0], 0, 20).is_some());
+
+    sched.processes[0].state = ProcessState::BlockedOnIpc;
+    wake_file_waiter(&runtime, &mut sched, identity.registration);
+    assert_eq!(sched.processes[0].state, ProcessState::BlockedOnIpc);
+    assert!(runtime.take_control_wakeup(&sched.processes[0], 0, 20).is_none());
+    assert!(runtime.take_control_wakeup(&sched.processes[0], 0, 21).is_some());
+}
+
+#[test]
+fn file_pulled_before_park_and_retired_caller_leave_no_fresh_work() {
+    let (mut runtime, mut sched, identity) = setup();
+    let first = add_reader(&mut sched, identity, 10);
+    let second = add_reader(&mut sched, identity, 11);
+    sched.global_tick = 20;
+    sched.processes[0].state = ProcessState::Running;
+    publish_read(&mut runtime, &mut sched, first);
+    wake_file_waiter(&runtime, &mut sched, identity.registration);
+    assert_eq!(sched.processes[0].state, ProcessState::Running);
+    let mut frame = [0; sunlight_ipc::vfs_rpc::file_transport::FRAME_BYTES];
+    assert!(runtime.next_file(identity.registration, &mut frame).unwrap().is_some());
+    assert!(!runtime.fresh_file_ready(identity.registration));
+    publish_read(&mut runtime, &mut sched, second);
+    assert!(runtime.fresh_file_ready(identity.registration));
+    runtime.retire_process(second.caller);
+    assert!(!runtime.fresh_file_ready(identity.registration));
+    sched.processes[0].state = ProcessState::BlockedOnIpc;
+    wake_file_waiter(&runtime, &mut sched, identity.registration);
+    assert_eq!(sched.processes[0].state, ProcessState::BlockedOnIpc);
+}
+
+#[test]
+fn queued_file_is_visible_to_final_receive_check_with_no_wake_needed() {
+    let (mut runtime, mut sched, identity) = setup();
+    let reader = add_reader(&mut sched, identity, 10);
+    sched.processes[0].state = ProcessState::Running;
+    sched.global_tick = 20;
+    publish_read(&mut runtime, &mut sched, reader);
+    wake_file_waiter(&runtime, &mut sched, identity.registration);
+    assert_eq!(sched.processes[0].state, ProcessState::Running);
+    assert!(runtime.take_control_wakeup(&sched.processes[0], 0, 20).is_some());
+    assert!(runtime.take_control_wakeup(&sched.processes[0], 0, 20).is_none());
+}

@@ -5,6 +5,8 @@
 use super::*;
 use crate::process::ProcessState;
 use sunlight_ipc::vfs_rpc::file_transport as api;
+#[cfg(feature = "vfs_wake_trace")]
+use super::wake_trace::{record, Stage};
 
 /// Queue budget. Once NEXT hands a mutation to the service, only an
 /// authenticated completion, failed copyout or owner loss can settle it.
@@ -24,6 +26,7 @@ pub(super) struct Publication {
     pub(super) identity: AdmissionIdentity,
     pub(super) op: u64,
     pub(super) replied: bool,
+    pub(super) fresh_wake: bool,
     failed: bool,
     woken: bool,
     started_tick: u64,
@@ -631,6 +634,8 @@ impl Runtime {
             return Err(Error::Capacity);
         }
         let request_id = self.file_ids.allocate().ok_or(Error::Capacity)?;
+        #[cfg(feature = "vfs_wake_trace")]
+        record(Stage::Submit, request_id, identity.caller.pid, operation.op());
         let (op, token, arg0, arg1, payload, receipt_words) = match &operation {
             FileOperation::ObserveMount { path } => {
                 let receipt = receipt.ok_or(Error::NotReady)?;
@@ -825,6 +830,7 @@ impl Runtime {
             identity,
             op,
             replied: false,
+            fresh_wake: true,
             failed: false,
             woken: false,
             started_tick: sched.global_tick,
@@ -847,6 +853,8 @@ impl Runtime {
         // unparked caller: publication and the parking transition are atomic
         // under the scheduler lock, exactly as the stat and chdir channels.
         sched.processes[idx].state = ProcessState::BlockedOnIpc;
+        #[cfg(feature = "vfs_wake_trace")]
+        record(Stage::Queued, request_id, identity.caller.pid, identity.registration.epoch);
         Ok(())
     }
 
@@ -897,6 +905,7 @@ impl Runtime {
                 registration,
             },
             op: api::CLOSE,
+            fresh_wake: false,
             writev_fd: None,
             observation: None,
             dispatched: false,
@@ -950,6 +959,14 @@ impl Runtime {
     /// Wake readiness and NEXT must select the same work. In-flight
     /// mutations cannot be pulled again until explicitly made retryable.
     pub(super) fn pullable_file(&self, registration: Registration) -> Option<usize> {
+        self.select_file(registration, false)
+    }
+
+    pub(super) fn fresh_file_ready(&self, registration: Registration) -> bool {
+        self.select_file(registration, true).is_some()
+    }
+
+    fn select_file(&self, registration: Registration, fresh_only: bool) -> Option<usize> {
         // Match the single synchronous service dispatcher. Even a nested
         // pull cannot overtake the current operation or replay its frame.
         if self.file_publications.iter().flatten().any(|p| {
@@ -962,7 +979,9 @@ impl Runtime {
             .enumerate()
             .filter_map(|(slot, publication)| Some((slot, publication.as_ref()?)))
             .filter(|(_, publication)| {
-                if publication.identity.registration != registration {
+                if publication.identity.registration != registration
+                    || (fresh_only && !publication.fresh_wake)
+                {
                     return false;
                 }
                 if let Some(cleanup) = publication.cleanup {
@@ -1022,6 +1041,7 @@ impl Runtime {
             return Err(Error::Protocol);
         }
         output.copy_from_slice(&publication.buffer);
+        publication.fresh_wake = false;
         match publication.cleanup {
             Some(Cleanup::Reserved) => publication.cleanup = Some(Cleanup::Dispatched),
             Some(Cleanup::ReleasePending) => {
@@ -1035,6 +1055,8 @@ impl Runtime {
             publication.dispatched = publication.single_delivery();
         }
         let id = publication.id;
+        #[cfg(feature = "vfs_wake_trace")]
+        record(Stage::Pull, id, registration.owner.pid, publication.op);
         #[cfg(feature = "vfs_c1e10_test")]
         if publication.op == api::PUBLISH_STORAGE {
             crate::serial_println!("[VFS-C1E10] pulled publication {}", id);
@@ -1324,6 +1346,8 @@ impl Runtime {
                 })
             })
             .ok_or(Error::Identity)?;
+        #[cfg(feature = "vfs_wake_trace")]
+        record(Stage::Reply, reply.request_id, registration.owner.pid, reply.errno);
         #[cfg(feature = "vfs_c2j3a_native_io_test")]
         if reply.op == api::SYNC {
             crate::serial_println!(
@@ -1483,6 +1507,13 @@ impl Runtime {
                 && sched.processes[idx].state == ProcessState::BlockedOnIpc
             {
                 super::super::wake_terminal(sched, idx);
+                #[cfg(feature = "vfs_wake_trace")]
+                record(
+                    Stage::ClientReady,
+                    reply.request_id,
+                    caller.pid as u64,
+                    u64::from(sched.processes[idx].queued_on_core),
+                );
             }
         }
         Ok(())
@@ -1547,6 +1578,7 @@ impl Runtime {
                 registration,
             },
             op: api::TRANSFER,
+            fresh_wake: false,
             observation: None,
             writev_fd: None,
             dispatched: false,
@@ -1795,6 +1827,11 @@ impl Runtime {
             }
             if sched.processes[idx].state == ProcessState::BlockedOnIpc {
                 super::super::wake_terminal(sched, idx);
+                #[cfg(feature = "vfs_wake_trace")]
+                record(
+                    Stage::ClientReady, publication.id, sched.processes[idx].pid as u64,
+                    u64::from(sched.processes[idx].queued_on_core),
+                );
             }
             publication.woken = true;
         }
@@ -2022,7 +2059,11 @@ pub(crate) fn file_call(
                     runtime.file_publications[slot].as_mut().unwrap().failed = true;
                 }
             }
+            #[cfg(feature = "vfs_wake_trace")]
+            let request_id = runtime.file_publications[slot].as_ref().unwrap().id;
             if let Some(completion) = runtime.take_file_at(slot, op) {
+                #[cfg(feature = "vfs_wake_trace")]
+                record(Stage::Consume, request_id, pid as u64, completion.errno);
                 return Ok(FileCall::Complete(completion));
             }
             // The accepted operation is now served by this task. Every later
@@ -2102,6 +2143,8 @@ pub(crate) fn file_call(
             return Err(Error::NotReady);
         }
     }
+    drop(runtime);
+    super::wakeup::wake_new_file_receiver(sched, identity.registration);
     Ok(FileCall::Pending)
 }
 

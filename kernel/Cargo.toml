@@ -943,6 +943,7 @@ memory_accounting_test = []
 verbose_diag = []
 # Bounded CPU audit reports and wakeup/scheduler event counters.
 cpu_accounting_diag = []
+vfs_wake_trace = []
 # Isolated D3.8-W userspace receive and service lifecycle regression probe.
 idle_wakeup_test = []
 # Isolated real ring-3 scheduler lifecycle gate; never enabled by default.
