@@ -41,6 +41,7 @@ pub struct MemoryAccountingSnapshot {
 
     pub ramfs_file_data_bytes: u64,
     pub ramfs_metadata_bytes: u64,
+    /// Pinned boot backing outside the managed pool, or the unmeasured sentinel.
     pub retained_boot_image_bytes: u64,
 
     pub filesystem_cache_bytes: u64,
@@ -107,6 +108,21 @@ impl MemoryAccountingSnapshot {
 
     pub fn used_bytes(&self) -> u64 {
         self.managed_bytes.saturating_sub(self.free_bytes)
+    }
+
+    pub fn pinned_boot_bytes(&self) -> Option<u64> {
+        (self.flags & Self::FLAG_RETAINED_BOOT_IMAGE_MEASURED != 0
+            && self.retained_boot_image_bytes != RETAINED_BOOT_UNMEASURED)
+            .then_some(self.retained_boot_image_bytes)
+    }
+
+    /// Managed capacity plus the separate measured pinned boot backing.
+    pub fn tracked_capacity_bytes(&self) -> u64 {
+        self.managed_bytes.saturating_add(self.pinned_boot_bytes().unwrap_or(0))
+    }
+
+    pub fn tracked_resident_bytes(&self) -> u64 {
+        self.used_bytes().saturating_add(self.pinned_boot_bytes().unwrap_or(0))
     }
 
     pub fn kernel_total_bytes(&self) -> u64 {

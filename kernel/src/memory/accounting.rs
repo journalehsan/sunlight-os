@@ -130,7 +130,7 @@ pub struct PhysicalMemoryAccountingSnapshotV1 {
     pub ramfs_file_data_bytes: u64,
     /// u64::MAX means unavailable (metadata charged under kernel heap).
     pub ramfs_metadata_bytes: u64,
-    /// u64::MAX means not measured; 0 means released / no separate residency.
+    /// Pinned boot backing outside PMM. u64::MAX means not measured.
     pub retained_boot_image_bytes: u64,
 
     pub filesystem_cache_bytes: u64,
@@ -296,11 +296,39 @@ pub fn set_reserved_firmware_bytes(bytes: u64) {
     RESERVED_FIRMWARE_BYTES.store(bytes, Ordering::Relaxed);
 }
 
-/// Record static INITRAMFS file-data size (exact sum of file payload bytes).
-/// Page-rounds for primary class carving from the kernel image reservation.
-pub fn set_ramfs_static_file_bytes(bytes: u64) {
-    RAMFS_STATIC_FILE_BYTES.store(bytes, Ordering::Relaxed);
-    let pages = bytes.div_ceil(FRAME_BYTES);
+/// Count the union of embedded payload pages inside the kernel image.
+#[cfg(not(feature = "boot_resources"))]
+pub fn count_embedded_ramfs_pages(
+    entries: &[sunlight_fs::RamEntry],
+    image_start: u64,
+    image_frames: u64,
+) -> u64 {
+    let image_end = image_start + image_frames * FRAME_BYTES;
+    let spans = || entries.iter().filter_map(|entry| {
+        if entry.data.is_empty() {
+            return None;
+        }
+        let start = entry.data.as_ptr() as u64;
+        let end = start + entry.data.len() as u64;
+        assert!(image_start <= start && end <= image_end);
+        Some((start / FRAME_BYTES, end.div_ceil(FRAME_BYTES)))
+    });
+    let mut pages = 0;
+    let mut cursor = image_start / FRAME_BYTES;
+    while let Some((start, end)) = spans()
+        .filter(|&(_, end)| end > cursor)
+        .map(|(start, end)| (start.max(cursor), end))
+        .min()
+    {
+        pages += end - start;
+        cursor = end;
+    }
+    pages
+}
+
+#[cfg(any(not(feature = "boot_resources"), test))]
+pub fn set_ramfs_static_pages(pages: u64) {
+    RAMFS_STATIC_FILE_BYTES.store(pages * FRAME_BYTES, Ordering::Relaxed);
     RAMFS_STATIC_PAGES.store(pages, Ordering::Relaxed);
 }
 
@@ -430,17 +458,6 @@ pub fn capture_snapshot(
     } else {
         PhysicalMemoryAccountingSnapshotV1::RETAINED_BOOT_UNMEASURED
     };
-    // Retained boot image is informational when static assets live inside kernel
-    // image; if nonzero and separate, it would need its own class. Phase 1: 0.
-    let retained_in_equation = if retained
-        == PhysicalMemoryAccountingSnapshotV1::RETAINED_BOOT_UNMEASURED
-        || retained == 0
-    {
-        0
-    } else {
-        retained
-    };
-
     // Sum exact non-overlapping accounted classes (without unclassified).
     let accounted_without_unclassified = user_private
         .saturating_add(shared)
@@ -455,8 +472,7 @@ pub fn capture_snapshot(
         .saturating_add(graphics)
         .saturating_add(device_dma)
         .saturating_add(zram_phys)
-        .saturating_add(other)
-        .saturating_add(retained_in_equation);
+        .saturating_add(other);
 
     let used_managed = managed_bytes.saturating_sub(free_bytes);
     let unclassified = used_managed.saturating_sub(accounted_without_unclassified);
@@ -647,7 +663,10 @@ pub fn run_memory_accounting_gate(pmm: &mut super::pmm::PhysicalMemoryManager) {
     }
 
     // Boot image residency measured at init.
-    crate::serial_println!("[MEMORY-ACCOUNTING] BOOT_IMAGE_RESIDENCY PASS retained=0");
+    crate::serial_println!(
+        "[MEMORY-ACCOUNTING] BOOT_IMAGE_RESIDENCY PASS retained={}",
+        base.retained_boot_image_bytes
+    );
 
     // --- Task-private alloc/free ---
     let mut priv_frames: [Option<PhysAddr>; 8] = [None; 8];
@@ -816,7 +835,7 @@ mod tests {
         let _guard = reset_counters();
         // 100 frames of kernel image, 10 pages of static RAMFS.
         note_alloc(PhysicalMemoryClass::ReservedKernelImage, 100);
-        set_ramfs_static_file_bytes(10 * FRAME_BYTES);
+        set_ramfs_static_pages(10);
         set_retained_boot_image_bytes(0);
         let snap = capture_snapshot(200, 100, 0, 0, 0, 0, 0, 0);
         assert_eq!(snap.ramfs_file_data_bytes, 10 * FRAME_BYTES);

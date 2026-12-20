@@ -606,16 +606,18 @@ pub extern "C" fn _start() -> ! {
         // embedded in the kernel image. No second copy is created at mount time.
         #[cfg(not(feature = "boot_resources"))]
         {
-        let ramfs_bytes = sunlight_fs::initramfs_static_file_data_bytes(BOOT_INITRAMFS);
-        memory::accounting::set_ramfs_static_file_bytes(ramfs_bytes);
-        // Boot-image residency: static assets live inside the kernel image only.
-        // retained_boot_image_bytes = 0 (measured): no separate retained copy.
-        memory::accounting::set_retained_boot_image_bytes(0);
-        serial_println!(
-            "[MEMORY-ACCOUNTING] RAMFS static file data={} KiB (embedded in kernel image)",
-            ramfs_bytes / 1024
-        );
-        serial_println!("[MEMORY-ACCOUNTING] boot image residency: retained=0 (no second copy)");
+            let ramfs_pages = memory::accounting::count_embedded_ramfs_pages(
+                BOOT_INITRAMFS,
+                executable_address.virtual_base,
+                kernel_span.frame_count as u64,
+            );
+            memory::accounting::set_ramfs_static_pages(ramfs_pages);
+            memory::accounting::set_retained_boot_image_bytes(0);
+            serial_println!(
+                "[MEMORY-ACCOUNTING] RAMFS static file data={} KiB (embedded in kernel image)",
+                ramfs_pages * 4
+            );
+            serial_println!("[MEMORY-ACCOUNTING] boot image residency: retained=0 (no second copy)");
         }
         #[cfg(feature = "boot_resources")]
         boot_resources::initial_accounting(entries, total, free);
@@ -804,10 +806,6 @@ pub extern "C" fn _start() -> ! {
     #[cfg(feature = "boot_resources")]
     let boot_seed = sunlight_fs::boot_resources::entries(module.bytes)
         .expect("invalid boot resource inventory");
-    #[cfg(feature = "boot_resources")]
-    memory::accounting::set_ramfs_static_file_bytes(
-        sunlight_fs::initramfs_static_file_data_bytes(boot_seed)
-    );
     #[cfg(all(not(feature = "boot_resources"), feature = "vfs_c2i1_candidate"))]
     let boot_seed = BOOT_INITRAMFS;
 

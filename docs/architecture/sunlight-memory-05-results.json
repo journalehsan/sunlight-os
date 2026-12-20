@@ -1,0 +1,4396 @@
+{
+  "milestone": "SUNLIGHT-MEMORY-05",
+  "date": "2026-12-20",
+  "source_commit": "1c95445cb",
+  "release_version": "0.3.10904-alpha.3",
+  "previous": "sunlight-memory-03-results.json",
+  "eager_default": true,
+  "production_changes": false,
+  "page_bytes": 4096,
+  "evidence_root": "target/memory-05",
+  "release_hashes": {
+    "target/memory-05/demand-module.elf": "c1e2b3d740c474cd3c3991df1733018cdbe3cdc46fff41caf0978d8182aefdfa",
+    "target/memory-05/demand.elf": "cae402b35bcd38a3665614d170196776f8fcba114ac24fe39829cebdb27777e8",
+    "target/memory-05/eager-module.elf": "62ec5e3a70d309c970a0233343fdfac18f8502dd4ceb712462be5d98cf80f6de",
+    "target/memory-05/eager.elf": "822c8b9a3e09ae47690e98170864a03c573d88aa269222c50074f8a6b04832c0",
+    "target/memory-05/demand-module.iso": "0e692e0cb8396729e0a15fa85711e91084c91b716def203f00f0add745912e8d",
+    "target/memory-05/demand.iso": "54392a9a75d816c75a7681cc64be4a79c2d1c1896e224f05414dc241696a3ca6",
+    "target/memory-05/eager-module.iso": "81bd0670765af0e1e48ccd9a0171f45ebe659c5efdb542c421f6693902e69761",
+    "target/memory-05/eager.iso": "543b072ddf729c28fbd8d29457e98f579704717e139fb6b59a73a44bfd98a64b",
+    "target/memory-05/resources.bin": "0c79b89be0ca5e6a25a3199a25e986e10744e723846ff22aa561f81e839cc834"
+  },
+  "predecessor_hash_verification": "target/memory-05/memory-03-artifacts-verified.log",
+  "frozen_pfn_census": {
+    "eager-probe": {
+      "path": "target/memory-05/eager-probe/settled.ownership.json",
+      "raw_class_pages": {
+        "heap": 4096,
+        "other": 31,
+        "pt": 392,
+        "private": 63971,
+        "shared": 1004,
+        "image": 77453
+      },
+      "frame_delta": 0,
+      "allocated": 146947,
+      "vfs": {
+        "private_mapped": 23577,
+        "self_private": 23577,
+        "low_private_executable": 134,
+        "low_private_nx": 22803,
+        "shared_mapped": 1,
+        "main_stack": 512
+      },
+      "resources": {
+        "vfs_ro_pt_load_pfn_count": 22736,
+        "module": null,
+        "duplicate_payload": {
+          "standalone": 22719,
+          "nested": 22718,
+          "loaded_vfs": 22718,
+          "unique_frames": 68155
+        },
+        "witness_count": 16
+      },
+      "allocator": [
+        {
+          "meta_va": 98140216,
+          "start": 97878016,
+          "end": 98140160,
+          "backed_pages": 64,
+          "capacity_bytes": 262144,
+          "live_backing_bytes": 125016,
+          "free_bytes": 137128,
+          "whole_free_pages": 32,
+          "free_list_blocks": 6,
+          "largest_free_block": 135152
+        }
+      ],
+      "pause_s": 1.2221714499992231
+    },
+    "eager-module-probe-r2": {
+      "path": "target/memory-05/eager-module-probe-r2/settled.ownership.json",
+      "raw_class_pages": {
+        "heap": 4096,
+        "other": 31,
+        "pt": 392,
+        "private": 41250,
+        "shared": 1004,
+        "image": 32015
+      },
+      "frame_delta": 0,
+      "allocated": 78788,
+      "vfs": {
+        "private_mapped": 856,
+        "self_private": 856,
+        "low_private_executable": 135,
+        "low_private_nx": 81,
+        "shared_mapped": 1,
+        "outside_owner_map_mapped": 21921,
+        "main_stack": 512
+      },
+      "resources": {
+        "vfs_ro_pt_load_pfn_count": 14,
+        "module": {
+          "va": 137438953472,
+          "physical": 1806626816,
+          "bytes": 89785609,
+          "unique_frames": 21921,
+          "virtual_maps_known": 2,
+          "outside_pmm_frames": 21921,
+          "sha256": "0c79b89be0ca5e6a25a3199a25e986e10744e723846ff22aa561f81e839cc834"
+        },
+        "duplicate_payload": null,
+        "witness_count": 0
+      },
+      "allocator": null,
+      "pause_s": 0.7436158910004451
+    },
+    "demand-probe": {
+      "path": "target/memory-05/demand-probe/settled.ownership.json",
+      "raw_class_pages": {
+        "heap": 4096,
+        "other": 31,
+        "pt": 392,
+        "private": 47108,
+        "shared": 1004,
+        "image": 77454
+      },
+      "frame_delta": 0,
+      "allocated": 130085,
+      "vfs": {
+        "private_mapped": 23108,
+        "self_private": 23108,
+        "low_private_executable": 134,
+        "low_private_nx": 22803,
+        "shared_mapped": 1,
+        "main_stack": 43
+      },
+      "resources": {
+        "vfs_ro_pt_load_pfn_count": 22736,
+        "module": null,
+        "duplicate_payload": {
+          "standalone": 22719,
+          "nested": 22718,
+          "loaded_vfs": 22718,
+          "unique_frames": 68155
+        },
+        "witness_count": 16
+      },
+      "allocator": [
+        {
+          "meta_va": 98140216,
+          "start": 97878016,
+          "end": 98140160,
+          "backed_pages": 64,
+          "capacity_bytes": 262144,
+          "live_backing_bytes": 125016,
+          "free_bytes": 137128,
+          "whole_free_pages": 32,
+          "free_list_blocks": 6,
+          "largest_free_block": 135152
+        }
+      ],
+      "pause_s": 1.3522016119986802
+    },
+    "demand-module-probe": {
+      "path": "target/memory-05/demand-module-probe/settled.ownership.json",
+      "raw_class_pages": {
+        "heap": 4096,
+        "other": 31,
+        "pt": 392,
+        "private": 24387,
+        "shared": 1004,
+        "image": 32016
+      },
+      "frame_delta": 0,
+      "allocated": 61926,
+      "vfs": {
+        "private_mapped": 387,
+        "self_private": 387,
+        "low_private_executable": 135,
+        "low_private_nx": 81,
+        "shared_mapped": 1,
+        "outside_owner_map_mapped": 21921,
+        "main_stack": 43
+      },
+      "resources": {
+        "vfs_ro_pt_load_pfn_count": 14,
+        "module": {
+          "va": 137438953472,
+          "physical": 1806618624,
+          "bytes": 89785609,
+          "unique_frames": 21921,
+          "virtual_maps_known": 2,
+          "outside_pmm_frames": 21921,
+          "sha256": "0c79b89be0ca5e6a25a3199a25e986e10744e723846ff22aa561f81e839cc834"
+        },
+        "duplicate_payload": null,
+        "witness_count": 0
+      },
+      "allocator": [
+        {
+          "meta_va": 5075000,
+          "start": 4812800,
+          "end": 5074944,
+          "backed_pages": 64,
+          "capacity_bytes": 262144,
+          "live_backing_bytes": 205264,
+          "free_bytes": 56880,
+          "whole_free_pages": 13,
+          "free_list_blocks": 5,
+          "largest_free_block": 54904
+        }
+      ],
+      "pause_s": 1.1475663979999808
+    }
+  },
+  "archive_verification": {
+    "entries": 629,
+    "logical_bytes": 158670043,
+    "archive_bytes": 89785609,
+    "pinned_pages": 21921,
+    "inventory_bytes": 34533,
+    "descriptor_bytes": 275400,
+    "stored_payload_bytes": 89475676,
+    "sha256": "0c79b89be0ca5e6a25a3199a25e986e10744e723846ff22aa561f81e839cc834",
+    "unique_blocks": 22950,
+    "compressed_blocks": 5151
+  },
+  "elf_readouts": {
+    "eager": {
+      "evidence": "target/memory-05/eager.inventory.json",
+      "kernel": {
+        "bytes": 304899056,
+        "sha256": "822c8b9a3e09ae47690e98170864a03c573d88aa269222c50074f8a6b04832c0",
+        "offset": 0,
+        "loads": [
+          [
+            5,
+            4096,
+            18446744071562067968,
+            1526110,
+            1526110
+          ],
+          [
+            4,
+            1531904,
+            18446744071563595776,
+            285916392,
+            285916392
+          ],
+          [
+            6,
+            287449088,
+            18446744071849512960,
+            17449320,
+            29802001
+          ]
+        ],
+        "sections": {
+          "": {
+            "kind": 0,
+            "flags": 0,
+            "va": 0,
+            "offset": 0,
+            "size": 0,
+            "align": 0
+          },
+          ".text": {
+            "kind": 1,
+            "flags": 6,
+            "va": 18446744071562067968,
+            "offset": 4096,
+            "size": 1526110,
+            "align": 16
+          },
+          ".note.gnu.build-id": {
+            "kind": 7,
+            "flags": 2,
+            "va": 18446744071563595776,
+            "offset": 1531904,
+            "size": 36,
+            "align": 4
+          },
+          ".rodata": {
+            "kind": 1,
+            "flags": 2097202,
+            "va": 18446744071563595840,
+            "offset": 1531968,
+            "size": 285916328,
+            "align": 64
+          },
+          ".data": {
+            "kind": 1,
+            "flags": 2097155,
+            "va": 18446744071849512960,
+            "offset": 287449088,
+            "size": 17429968,
+            "align": 64
+          },
+          ".got": {
+            "kind": 1,
+            "flags": 3,
+            "va": 18446744071866942928,
+            "offset": 304879056,
+            "size": 72,
+            "align": 8
+          },
+          ".telemetry": {
+            "kind": 1,
+            "flags": 3,
+            "va": 18446744071866945536,
+            "offset": 304881664,
+            "size": 16744,
+            "align": 8
+          },
+          ".bss": {
+            "kind": 8,
+            "flags": 3,
+            "va": 18446744071866966016,
+            "offset": 304898408,
+            "size": 12348945,
+            "align": 64
+          },
+          ".shstrtab": {
+            "kind": 3,
+            "flags": 0,
+            "va": 0,
+            "offset": 304898408,
+            "size": 71,
+            "align": 1
+          }
+        },
+        "ro_boundary_pages": [],
+        "segment_pages": {
+          "execute": 373,
+          "read_only": 69804,
+          "writable_with_file": 4261,
+          "pure_zero_fill": 3015
+        }
+      },
+      "vfs": {
+        "bytes": 93680280,
+        "sha256": "2ad4d17a0a87cd76cfb2785ef62d7c2434124f882d9311b99740e026cc7a78fc",
+        "offset": 36885800,
+        "loads": [
+          [
+            5,
+            4096,
+            4194304,
+            547541,
+            547541
+          ],
+          [
+            4,
+            552960,
+            4743168,
+            93122592,
+            93122592
+          ],
+          [
+            6,
+            93675552,
+            97865760,
+            24,
+            24
+          ],
+          [
+            6,
+            93679616,
+            97869824,
+            32,
+            270448
+          ]
+        ],
+        "sections": {
+          "": {
+            "kind": 0,
+            "flags": 0,
+            "va": 0,
+            "offset": 0,
+            "size": 0,
+            "align": 0
+          },
+          ".text": {
+            "kind": 1,
+            "flags": 6,
+            "va": 4194304,
+            "offset": 4096,
+            "size": 547541,
+            "align": 16
+          },
+          ".rodata": {
+            "kind": 1,
+            "flags": 50,
+            "va": 4743168,
+            "offset": 552960,
+            "size": 93122592,
+            "align": 8
+          },
+          ".got": {
+            "kind": 1,
+            "flags": 3,
+            "va": 97865760,
+            "offset": 93675552,
+            "size": 24,
+            "align": 8
+          },
+          ".tdata": {
+            "kind": 1,
+            "flags": 2,
+            "va": 97869824,
+            "offset": 93675576,
+            "size": 0,
+            "align": 1
+          },
+          ".tbss": {
+            "kind": 1,
+            "flags": 2,
+            "va": 97869824,
+            "offset": 93675576,
+            "size": 0,
+            "align": 1
+          },
+          ".data": {
+            "kind": 1,
+            "flags": 3,
+            "va": 97869824,
+            "offset": 93679616,
+            "size": 32,
+            "align": 8
+          },
+          ".bss": {
+            "kind": 8,
+            "flags": 3,
+            "va": 97873920,
+            "offset": 93679648,
+            "size": 266352,
+            "align": 4096
+          },
+          ".shstrtab": {
+            "kind": 3,
+            "flags": 0,
+            "va": 0,
+            "offset": 93679648,
+            "size": 54,
+            "align": 1
+          }
+        },
+        "ro_boundary_pages": [
+          23893
+        ],
+        "segment_pages": {
+          "execute": 134,
+          "read_only": 22735,
+          "writable_with_file": 2,
+          "pure_zero_fill": 66
+        }
+      },
+      "seed_summary": {
+        "offset": 93623912,
+        "stride": 48,
+        "table_bytes": 30192,
+        "path_bytes": 19413,
+        "logical_bytes": 158670043,
+        "unique_content_bytes": 93018292,
+        "unique_linked_payload_bytes": 93018292,
+        "pages_touching_payload": 22718,
+        "categories": {
+          "directories": {
+            "logical_bytes": 0,
+            "linked_span_bytes": 0,
+            "paths": 146
+          },
+          "app_metadata": {
+            "logical_bytes": 5313,
+            "linked_span_bytes": 5313,
+            "paths": 12
+          },
+          "bundled_app_executables": {
+            "logical_bytes": 7184720,
+            "linked_span_bytes": 7184720,
+            "paths": 2
+          },
+          "icons": {
+            "logical_bytes": 9477,
+            "linked_span_bytes": 7627,
+            "paths": 16
+          },
+          "documentation": {
+            "logical_bytes": 483798,
+            "linked_span_bytes": 361515,
+            "paths": 28
+          },
+          "audio": {
+            "logical_bytes": 64137702,
+            "linked_span_bytes": 41284939,
+            "paths": 18
+          },
+          "other": {
+            "logical_bytes": 1726068,
+            "linked_span_bytes": 1722064,
+            "paths": 325
+          },
+          "fonts": {
+            "logical_bytes": 946130,
+            "linked_span_bytes": 946130,
+            "paths": 20
+          },
+          "configuration": {
+            "logical_bytes": 5388,
+            "linked_span_bytes": 5388,
+            "paths": 24
+          },
+          "wallpaper_and_login": {
+            "logical_bytes": 20138638,
+            "linked_span_bytes": 20138638,
+            "paths": 6
+          },
+          "other_executables": {
+            "logical_bytes": 61505,
+            "linked_span_bytes": 58327,
+            "paths": 8
+          },
+          "other_images": {
+            "logical_bytes": 63971304,
+            "linked_span_bytes": 21323768,
+            "paths": 24
+          }
+        }
+      },
+      "nonseed_rodata_residual_bytes": 54695,
+      "matching": {
+        "matching_nonempty_paths": 481,
+        "unique_matched_content_bytes": 93018292,
+        "standalone_linked_payload_bytes": 93018292,
+        "nested_linked_payload_bytes": 93018292,
+        "resident_linked_payload_bytes": 93018292,
+        "standalone_pages": 22719,
+        "nested_pages": 22718,
+        "standalone_and_nested_page_union": 45437,
+        "resident_pages": 22718,
+        "repeat_payload_bytes_beyond_one_linked_location": 186036584,
+        "kernel_paths_excluded_from_vfs": []
+      }
+    },
+    "eager-module": {
+      "evidence": "target/memory-05/eager-module.inventory.json",
+      "kernel": {
+        "bytes": 118785008,
+        "sha256": "62ec5e3a70d309c970a0233343fdfac18f8502dd4ceb712462be5d98cf80f6de",
+        "offset": 0,
+        "loads": [
+          [
+            5,
+            4096,
+            18446744071562067968,
+            1538590,
+            1538590
+          ],
+          [
+            4,
+            1544192,
+            18446744071563608064,
+            99788448,
+            99788448
+          ],
+          [
+            6,
+            101335040,
+            18446744071663398912,
+            17449320,
+            29802001
+          ]
+        ],
+        "sections": {
+          "": {
+            "kind": 0,
+            "flags": 0,
+            "va": 0,
+            "offset": 0,
+            "size": 0,
+            "align": 0
+          },
+          ".text": {
+            "kind": 1,
+            "flags": 6,
+            "va": 18446744071562067968,
+            "offset": 4096,
+            "size": 1538590,
+            "align": 16
+          },
+          ".note.gnu.build-id": {
+            "kind": 7,
+            "flags": 2,
+            "va": 18446744071563608064,
+            "offset": 1544192,
+            "size": 36,
+            "align": 4
+          },
+          ".rodata": {
+            "kind": 1,
+            "flags": 2097202,
+            "va": 18446744071563608128,
+            "offset": 1544256,
+            "size": 99788384,
+            "align": 64
+          },
+          ".data": {
+            "kind": 1,
+            "flags": 2097155,
+            "va": 18446744071663398912,
+            "offset": 101335040,
+            "size": 17430032,
+            "align": 64
+          },
+          ".got": {
+            "kind": 1,
+            "flags": 3,
+            "va": 18446744071680828944,
+            "offset": 118765072,
+            "size": 72,
+            "align": 8
+          },
+          ".telemetry": {
+            "kind": 1,
+            "flags": 3,
+            "va": 18446744071680831488,
+            "offset": 118767616,
+            "size": 16744,
+            "align": 8
+          },
+          ".bss": {
+            "kind": 8,
+            "flags": 3,
+            "va": 18446744071680851968,
+            "offset": 118784360,
+            "size": 12348945,
+            "align": 64
+          },
+          ".shstrtab": {
+            "kind": 3,
+            "flags": 0,
+            "va": 0,
+            "offset": 118784360,
+            "size": 71,
+            "align": 1
+          }
+        },
+        "ro_boundary_pages": [],
+        "segment_pages": {
+          "execute": 376,
+          "read_only": 24363,
+          "writable_with_file": 4261,
+          "pure_zero_fill": 3015
+        }
+      },
+      "vfs": {
+        "bytes": 615064,
+        "sha256": "996bf6dc6856a4ac9091a2e729caf24ca69183c7cce88bba65a1c767bad26b26",
+        "offset": 36898208,
+        "loads": [
+          [
+            5,
+            4096,
+            4194304,
+            551509,
+            551509
+          ],
+          [
+            4,
+            557056,
+            4747264,
+            55600,
+            55600
+          ],
+          [
+            6,
+            612656,
+            4802864,
+            24,
+            24
+          ],
+          [
+            6,
+            614400,
+            4804608,
+            32,
+            270448
+          ]
+        ],
+        "sections": {
+          "": {
+            "kind": 0,
+            "flags": 0,
+            "va": 0,
+            "offset": 0,
+            "size": 0,
+            "align": 0
+          },
+          ".text": {
+            "kind": 1,
+            "flags": 6,
+            "va": 4194304,
+            "offset": 4096,
+            "size": 551509,
+            "align": 16
+          },
+          ".rodata": {
+            "kind": 1,
+            "flags": 50,
+            "va": 4747264,
+            "offset": 557056,
+            "size": 55600,
+            "align": 8
+          },
+          ".got": {
+            "kind": 1,
+            "flags": 3,
+            "va": 4802864,
+            "offset": 612656,
+            "size": 24,
+            "align": 8
+          },
+          ".tdata": {
+            "kind": 1,
+            "flags": 2,
+            "va": 4804608,
+            "offset": 612680,
+            "size": 0,
+            "align": 1
+          },
+          ".tbss": {
+            "kind": 1,
+            "flags": 2,
+            "va": 4804608,
+            "offset": 612680,
+            "size": 0,
+            "align": 1
+          },
+          ".data": {
+            "kind": 1,
+            "flags": 3,
+            "va": 4804608,
+            "offset": 614400,
+            "size": 32,
+            "align": 8
+          },
+          ".bss": {
+            "kind": 8,
+            "flags": 3,
+            "va": 4808704,
+            "offset": 614432,
+            "size": 266352,
+            "align": 4096
+          },
+          ".shstrtab": {
+            "kind": 3,
+            "flags": 0,
+            "va": 0,
+            "offset": 614432,
+            "size": 54,
+            "align": 1
+          }
+        },
+        "ro_boundary_pages": [
+          1172
+        ],
+        "segment_pages": {
+          "execute": 135,
+          "read_only": 13,
+          "writable_with_file": 2,
+          "pure_zero_fill": 66
+        }
+      }
+    },
+    "demand": {
+      "evidence": "target/memory-05/demand.inventory.json",
+      "kernel": {
+        "bytes": 304903152,
+        "sha256": "cae402b35bcd38a3665614d170196776f8fcba114ac24fe39829cebdb27777e8",
+        "offset": 0,
+        "loads": [
+          [
+            5,
+            4096,
+            18446744071562067968,
+            1529598,
+            1529598
+          ],
+          [
+            4,
+            1536000,
+            18446744071563599872,
+            285916472,
+            285916472
+          ],
+          [
+            6,
+            287453184,
+            18446744071849517056,
+            17449320,
+            29802001
+          ]
+        ],
+        "sections": {
+          "": {
+            "kind": 0,
+            "flags": 0,
+            "va": 0,
+            "offset": 0,
+            "size": 0,
+            "align": 0
+          },
+          ".text": {
+            "kind": 1,
+            "flags": 6,
+            "va": 18446744071562067968,
+            "offset": 4096,
+            "size": 1529598,
+            "align": 16
+          },
+          ".note.gnu.build-id": {
+            "kind": 7,
+            "flags": 2,
+            "va": 18446744071563599872,
+            "offset": 1536000,
+            "size": 36,
+            "align": 4
+          },
+          ".rodata": {
+            "kind": 1,
+            "flags": 2097202,
+            "va": 18446744071563599936,
+            "offset": 1536064,
+            "size": 285916408,
+            "align": 64
+          },
+          ".data": {
+            "kind": 1,
+            "flags": 2097155,
+            "va": 18446744071849517056,
+            "offset": 287453184,
+            "size": 17429968,
+            "align": 64
+          },
+          ".got": {
+            "kind": 1,
+            "flags": 3,
+            "va": 18446744071866947024,
+            "offset": 304883152,
+            "size": 72,
+            "align": 8
+          },
+          ".telemetry": {
+            "kind": 1,
+            "flags": 3,
+            "va": 18446744071866949632,
+            "offset": 304885760,
+            "size": 16744,
+            "align": 8
+          },
+          ".bss": {
+            "kind": 8,
+            "flags": 3,
+            "va": 18446744071866970112,
+            "offset": 304902504,
+            "size": 12348945,
+            "align": 64
+          },
+          ".shstrtab": {
+            "kind": 3,
+            "flags": 0,
+            "va": 0,
+            "offset": 304902504,
+            "size": 71,
+            "align": 1
+          }
+        },
+        "ro_boundary_pages": [],
+        "segment_pages": {
+          "execute": 374,
+          "read_only": 69804,
+          "writable_with_file": 4261,
+          "pure_zero_fill": 3015
+        }
+      },
+      "vfs": {
+        "bytes": 93680280,
+        "sha256": "2ad4d17a0a87cd76cfb2785ef62d7c2434124f882d9311b99740e026cc7a78fc",
+        "offset": 36889976,
+        "loads": [
+          [
+            5,
+            4096,
+            4194304,
+            547541,
+            547541
+          ],
+          [
+            4,
+            552960,
+            4743168,
+            93122592,
+            93122592
+          ],
+          [
+            6,
+            93675552,
+            97865760,
+            24,
+            24
+          ],
+          [
+            6,
+            93679616,
+            97869824,
+            32,
+            270448
+          ]
+        ],
+        "sections": {
+          "": {
+            "kind": 0,
+            "flags": 0,
+            "va": 0,
+            "offset": 0,
+            "size": 0,
+            "align": 0
+          },
+          ".text": {
+            "kind": 1,
+            "flags": 6,
+            "va": 4194304,
+            "offset": 4096,
+            "size": 547541,
+            "align": 16
+          },
+          ".rodata": {
+            "kind": 1,
+            "flags": 50,
+            "va": 4743168,
+            "offset": 552960,
+            "size": 93122592,
+            "align": 8
+          },
+          ".got": {
+            "kind": 1,
+            "flags": 3,
+            "va": 97865760,
+            "offset": 93675552,
+            "size": 24,
+            "align": 8
+          },
+          ".tdata": {
+            "kind": 1,
+            "flags": 2,
+            "va": 97869824,
+            "offset": 93675576,
+            "size": 0,
+            "align": 1
+          },
+          ".tbss": {
+            "kind": 1,
+            "flags": 2,
+            "va": 97869824,
+            "offset": 93675576,
+            "size": 0,
+            "align": 1
+          },
+          ".data": {
+            "kind": 1,
+            "flags": 3,
+            "va": 97869824,
+            "offset": 93679616,
+            "size": 32,
+            "align": 8
+          },
+          ".bss": {
+            "kind": 8,
+            "flags": 3,
+            "va": 97873920,
+            "offset": 93679648,
+            "size": 266352,
+            "align": 4096
+          },
+          ".shstrtab": {
+            "kind": 3,
+            "flags": 0,
+            "va": 0,
+            "offset": 93679648,
+            "size": 54,
+            "align": 1
+          }
+        },
+        "ro_boundary_pages": [
+          23893
+        ],
+        "segment_pages": {
+          "execute": 134,
+          "read_only": 22735,
+          "writable_with_file": 2,
+          "pure_zero_fill": 66
+        }
+      },
+      "seed_summary": {
+        "offset": 93623912,
+        "stride": 48,
+        "table_bytes": 30192,
+        "path_bytes": 19413,
+        "logical_bytes": 158670043,
+        "unique_content_bytes": 93018292,
+        "unique_linked_payload_bytes": 93018292,
+        "pages_touching_payload": 22718,
+        "categories": {
+          "directories": {
+            "logical_bytes": 0,
+            "linked_span_bytes": 0,
+            "paths": 146
+          },
+          "app_metadata": {
+            "logical_bytes": 5313,
+            "linked_span_bytes": 5313,
+            "paths": 12
+          },
+          "bundled_app_executables": {
+            "logical_bytes": 7184720,
+            "linked_span_bytes": 7184720,
+            "paths": 2
+          },
+          "icons": {
+            "logical_bytes": 9477,
+            "linked_span_bytes": 7627,
+            "paths": 16
+          },
+          "documentation": {
+            "logical_bytes": 483798,
+            "linked_span_bytes": 361515,
+            "paths": 28
+          },
+          "audio": {
+            "logical_bytes": 64137702,
+            "linked_span_bytes": 41284939,
+            "paths": 18
+          },
+          "other": {
+            "logical_bytes": 1726068,
+            "linked_span_bytes": 1722064,
+            "paths": 325
+          },
+          "fonts": {
+            "logical_bytes": 946130,
+            "linked_span_bytes": 946130,
+            "paths": 20
+          },
+          "configuration": {
+            "logical_bytes": 5388,
+            "linked_span_bytes": 5388,
+            "paths": 24
+          },
+          "wallpaper_and_login": {
+            "logical_bytes": 20138638,
+            "linked_span_bytes": 20138638,
+            "paths": 6
+          },
+          "other_executables": {
+            "logical_bytes": 61505,
+            "linked_span_bytes": 58327,
+            "paths": 8
+          },
+          "other_images": {
+            "logical_bytes": 63971304,
+            "linked_span_bytes": 21323768,
+            "paths": 24
+          }
+        }
+      },
+      "nonseed_rodata_residual_bytes": 54695,
+      "matching": {
+        "matching_nonempty_paths": 481,
+        "unique_matched_content_bytes": 93018292,
+        "standalone_linked_payload_bytes": 93018292,
+        "nested_linked_payload_bytes": 93018292,
+        "resident_linked_payload_bytes": 93018292,
+        "standalone_pages": 22719,
+        "nested_pages": 22718,
+        "standalone_and_nested_page_union": 45437,
+        "resident_pages": 22718,
+        "repeat_payload_bytes_beyond_one_linked_location": 186036584,
+        "kernel_paths_excluded_from_vfs": []
+      }
+    },
+    "demand-module": {
+      "evidence": "target/memory-05/demand-module.inventory.json",
+      "kernel": {
+        "bytes": 118789104,
+        "sha256": "c1e2b3d740c474cd3c3991df1733018cdbe3cdc46fff41caf0978d8182aefdfa",
+        "offset": 0,
+        "loads": [
+          [
+            5,
+            4096,
+            18446744071562067968,
+            1542094,
+            1542094
+          ],
+          [
+            4,
+            1548288,
+            18446744071563612160,
+            99788528,
+            99788528
+          ],
+          [
+            6,
+            101339136,
+            18446744071663403008,
+            17449320,
+            29802001
+          ]
+        ],
+        "sections": {
+          "": {
+            "kind": 0,
+            "flags": 0,
+            "va": 0,
+            "offset": 0,
+            "size": 0,
+            "align": 0
+          },
+          ".text": {
+            "kind": 1,
+            "flags": 6,
+            "va": 18446744071562067968,
+            "offset": 4096,
+            "size": 1542094,
+            "align": 16
+          },
+          ".note.gnu.build-id": {
+            "kind": 7,
+            "flags": 2,
+            "va": 18446744071563612160,
+            "offset": 1548288,
+            "size": 36,
+            "align": 4
+          },
+          ".rodata": {
+            "kind": 1,
+            "flags": 2097202,
+            "va": 18446744071563612224,
+            "offset": 1548352,
+            "size": 99788464,
+            "align": 64
+          },
+          ".data": {
+            "kind": 1,
+            "flags": 2097155,
+            "va": 18446744071663403008,
+            "offset": 101339136,
+            "size": 17430032,
+            "align": 64
+          },
+          ".got": {
+            "kind": 1,
+            "flags": 3,
+            "va": 18446744071680833040,
+            "offset": 118769168,
+            "size": 72,
+            "align": 8
+          },
+          ".telemetry": {
+            "kind": 1,
+            "flags": 3,
+            "va": 18446744071680835584,
+            "offset": 118771712,
+            "size": 16744,
+            "align": 8
+          },
+          ".bss": {
+            "kind": 8,
+            "flags": 3,
+            "va": 18446744071680856064,
+            "offset": 118788456,
+            "size": 12348945,
+            "align": 64
+          },
+          ".shstrtab": {
+            "kind": 3,
+            "flags": 0,
+            "va": 0,
+            "offset": 118788456,
+            "size": 71,
+            "align": 1
+          }
+        },
+        "ro_boundary_pages": [],
+        "segment_pages": {
+          "execute": 377,
+          "read_only": 24363,
+          "writable_with_file": 4261,
+          "pure_zero_fill": 3015
+        }
+      },
+      "vfs": {
+        "bytes": 615064,
+        "sha256": "996bf6dc6856a4ac9091a2e729caf24ca69183c7cce88bba65a1c767bad26b26",
+        "offset": 36902384,
+        "loads": [
+          [
+            5,
+            4096,
+            4194304,
+            551509,
+            551509
+          ],
+          [
+            4,
+            557056,
+            4747264,
+            55600,
+            55600
+          ],
+          [
+            6,
+            612656,
+            4802864,
+            24,
+            24
+          ],
+          [
+            6,
+            614400,
+            4804608,
+            32,
+            270448
+          ]
+        ],
+        "sections": {
+          "": {
+            "kind": 0,
+            "flags": 0,
+            "va": 0,
+            "offset": 0,
+            "size": 0,
+            "align": 0
+          },
+          ".text": {
+            "kind": 1,
+            "flags": 6,
+            "va": 4194304,
+            "offset": 4096,
+            "size": 551509,
+            "align": 16
+          },
+          ".rodata": {
+            "kind": 1,
+            "flags": 50,
+            "va": 4747264,
+            "offset": 557056,
+            "size": 55600,
+            "align": 8
+          },
+          ".got": {
+            "kind": 1,
+            "flags": 3,
+            "va": 4802864,
+            "offset": 612656,
+            "size": 24,
+            "align": 8
+          },
+          ".tdata": {
+            "kind": 1,
+            "flags": 2,
+            "va": 4804608,
+            "offset": 612680,
+            "size": 0,
+            "align": 1
+          },
+          ".tbss": {
+            "kind": 1,
+            "flags": 2,
+            "va": 4804608,
+            "offset": 612680,
+            "size": 0,
+            "align": 1
+          },
+          ".data": {
+            "kind": 1,
+            "flags": 3,
+            "va": 4804608,
+            "offset": 614400,
+            "size": 32,
+            "align": 8
+          },
+          ".bss": {
+            "kind": 8,
+            "flags": 3,
+            "va": 4808704,
+            "offset": 614432,
+            "size": 266352,
+            "align": 4096
+          },
+          ".shstrtab": {
+            "kind": 3,
+            "flags": 0,
+            "va": 0,
+            "offset": 614432,
+            "size": 54,
+            "align": 1
+          }
+        },
+        "ro_boundary_pages": [
+          1172
+        ],
+        "segment_pages": {
+          "execute": 135,
+          "read_only": 13,
+          "writable_with_file": 2,
+          "pure_zero_fill": 66
+        }
+      }
+    }
+  },
+  "top_objects": [
+    {
+      "sha256": "954fa2f2e85f9a305e919acebe954aa14881707b434aaba0a49478ff71c900f1",
+      "bytes": 5760044,
+      "category": "audio",
+      "source": [
+        {
+          "file": "SunlightEmpires.sunapp/Resources/music/combat.wav",
+          "line": 688
+        }
+      ],
+      "paths": [
+        "/Applications/SunlightEmpires.sunapp/Resources/music/combat.wav"
+      ],
+      "offsets": [
+        27438213
+      ],
+      "virtual_pages_touched": 1408,
+      "writable_by_mode_paths": [
+        "/Applications/SunlightEmpires.sunapp/Resources/music/combat.wav"
+      ]
+    },
+    {
+      "sha256": "ec30c4e3c75260490aa2682c3397dce3754c37387c966faad4dab540cfc8f9c9",
+      "bytes": 5760044,
+      "category": "audio",
+      "source": [
+        {
+          "file": "SunlightEmpires.sunapp/Resources/music/menu.wav",
+          "line": 689
+        }
+      ],
+      "paths": [
+        "/Applications/SunlightEmpires.sunapp/Resources/music/menu.wav"
+      ],
+      "offsets": [
+        33198318
+      ],
+      "virtual_pages_touched": 1407,
+      "writable_by_mode_paths": [
+        "/Applications/SunlightEmpires.sunapp/Resources/music/menu.wav"
+      ]
+    },
+    {
+      "sha256": "504524ec0f9d55d72b71cfb02c48892e4187337e02a4f4c4b92b4ccc2a34a1b6",
+      "bytes": 5760044,
+      "category": "audio",
+      "source": [
+        {
+          "file": "SunlightEmpires.sunapp/Resources/music/peace.wav",
+          "line": 690
+        }
+      ],
+      "paths": [
+        "/Applications/SunlightEmpires.sunapp/Resources/music/peace.wav"
+      ],
+      "offsets": [
+        38958424
+      ],
+      "virtual_pages_touched": 1407,
+      "writable_by_mode_paths": [
+        "/Applications/SunlightEmpires.sunapp/Resources/music/peace.wav"
+      ]
+    },
+    {
+      "sha256": "1df52e733ac5a90d5040f053644c94a5b0d45991455c7368460aabf4a6e9bf6d",
+      "bytes": 4429976,
+      "category": "bundled_app_executables",
+      "source": [
+        {
+          "file": "Git.sunapp/Program/git",
+          "line": 715
+        }
+      ],
+      "paths": [
+        "/Applications/Git.sunapp/Program/git"
+      ],
+      "offsets": [
+        44719796
+      ],
+      "virtual_pages_touched": 1083,
+      "writable_by_mode_paths": [
+        "/Applications/Git.sunapp/Program/git"
+      ]
+    },
+    {
+      "sha256": "f436d10ebbce59c7db3adbedeff0ccdedfc8840e34b320ca5c615cfa5149041d",
+      "bytes": 4201187,
+      "category": "audio",
+      "source": [
+        {
+          "file": "assets/sounds/002-Zamfir-EinsamerHirte.mp3",
+          "line": 550
+        },
+        {
+          "file": "assets/sounds/002-Zamfir-EinsamerHirte.mp3",
+          "line": 557
+        }
+      ],
+      "paths": [
+        "/home/user/Music/002-Zamfir-EinsamerHirte.mp3",
+        "/root/Music/002-Zamfir-EinsamerHirte.mp3"
+      ],
+      "offsets": [
+        7292692
+      ],
+      "virtual_pages_touched": 1027,
+      "writable_by_mode_paths": [
+        "/home/user/Music/002-Zamfir-EinsamerHirte.mp3",
+        "/root/Music/002-Zamfir-EinsamerHirte.mp3"
+      ]
+    },
+    {
+      "sha256": "8855a3a01e329a7a0527249189b785465d122cbd4340782c4843c93962afcd6d",
+      "bytes": 3973253,
+      "category": "wallpaper_and_login",
+      "source": [
+        {
+          "file": "docs/images/wallpaper2.simg",
+          "line": 874
+        }
+      ],
+      "paths": [
+        "/var/sunlightos/wallpapers/wallpaper2.simg"
+      ],
+      "offsets": [
+        55448246
+      ],
+      "virtual_pages_touched": 971,
+      "writable_by_mode_paths": [
+        "/var/sunlightos/wallpapers/wallpaper2.simg"
+      ]
+    },
+    {
+      "sha256": "d27e6fb1b280dbc08cac885fa6df137e3244cdbc5f971da0a18a97392eeeb309",
+      "bytes": 3618590,
+      "category": "wallpaper_and_login",
+      "source": [
+        {
+          "file": "docs/images/wallpaper4.simg",
+          "line": 888
+        }
+      ],
+      "paths": [
+        "/var/sunlightos/wallpapers/wallpaper4.simg"
+      ],
+      "offsets": [
+        62677738
+      ],
+      "virtual_pages_touched": 884,
+      "writable_by_mode_paths": [
+        "/var/sunlightos/wallpapers/wallpaper4.simg"
+      ]
+    },
+    {
+      "sha256": "d992fe44faf1c2f0dcd0fd1401d19f504348c1c5602bffbb5aaaa8b6e0be2a0d",
+      "bytes": 3456044,
+      "category": "audio",
+      "source": [
+        {
+          "file": "assets/sounds/the-living-sunlight-48k.wav",
+          "line": 622
+        },
+        {
+          "file": "assets/sounds/the-living-sunlight-48k.wav",
+          "line": 629
+        }
+      ],
+      "paths": [
+        "/home/user/Music/The Living Sunlight.wav",
+        "/root/Music/The Living Sunlight.wav"
+      ],
+      "offsets": [
+        23905862
+      ],
+      "virtual_pages_touched": 845,
+      "writable_by_mode_paths": [
+        "/home/user/Music/The Living Sunlight.wav",
+        "/root/Music/The Living Sunlight.wav"
+      ]
+    },
+    {
+      "sha256": "d6f407be8bfccbc036dd708c12a121f47adb58daff7dc73c4859ffa189cc93ba",
+      "bytes": 3444342,
+      "category": "audio",
+      "source": [
+        {
+          "file": "assets/sounds/014-SecretGarden-SongFromASecretGarden.mp3",
+          "line": 564
+        },
+        {
+          "file": "assets/sounds/014-SecretGarden-SongFromASecretGarden.mp3",
+          "line": 571
+        }
+      ],
+      "paths": [
+        "/home/user/Music/014-SecretGarden-SongFromASecretGarden.mp3",
+        "/root/Music/014-SecretGarden-SongFromASecretGarden.mp3"
+      ],
+      "offsets": [
+        11493978
+      ],
+      "virtual_pages_touched": 842,
+      "writable_by_mode_paths": [
+        "/home/user/Music/014-SecretGarden-SongFromASecretGarden.mp3",
+        "/root/Music/014-SecretGarden-SongFromASecretGarden.mp3"
+      ]
+    },
+    {
+      "sha256": "d9bedcaf8792d47574cc4022b1db99f83fe15edf5831bd055d7e6f3201d9d25c",
+      "bytes": 3385188,
+      "category": "other_images",
+      "source": [
+        {
+          "file": "docs/images/Samples/03_blue_garden.simg",
+          "line": 3306
+        },
+        {
+          "file": "docs/images/Samples/03_blue_garden.simg",
+          "line": 3348
+        },
+        {
+          "file": "docs/images/Samples/03_blue_garden.simg",
+          "line": 3390
+        }
+      ],
+      "paths": [
+        "/usr/share/sunlightos/sample-pictures/03_blue_garden.simg",
+        "/root/Pictures/Sample Pictures/03_blue_garden.simg",
+        "/home/user/Pictures/Sample Pictures/03_blue_garden.simg"
+      ],
+      "offsets": [
+        76706111
+      ],
+      "virtual_pages_touched": 827,
+      "writable_by_mode_paths": [
+        "/usr/share/sunlightos/sample-pictures/03_blue_garden.simg",
+        "/root/Pictures/Sample Pictures/03_blue_garden.simg",
+        "/home/user/Pictures/Sample Pictures/03_blue_garden.simg"
+      ]
+    },
+    {
+      "sha256": "1b8849e01984f2a01fa6e77d529b3d3fdd7fd014ecb17aed513649309b920a25",
+      "bytes": 3256155,
+      "category": "wallpaper_and_login",
+      "source": [
+        {
+          "file": "docs/images/wallpaper3.simg",
+          "line": 881
+        }
+      ],
+      "paths": [
+        "/var/sunlightos/wallpapers/wallpaper3.simg"
+      ],
+      "offsets": [
+        59421541
+      ],
+      "virtual_pages_touched": 796,
+      "writable_by_mode_paths": [
+        "/var/sunlightos/wallpapers/wallpaper3.simg"
+      ]
+    },
+    {
+      "sha256": "367c72c3f80d14d903a69a9a7fca0fb38e99dbd0d3cac5c939a2881f86b715f3",
+      "bytes": 3250176,
+      "category": "audio",
+      "source": [
+        {
+          "file": "assets/sounds/081-Mantovani-Greensleeves.mp3",
+          "line": 578
+        },
+        {
+          "file": "assets/sounds/081-Mantovani-Greensleeves.mp3",
+          "line": 585
+        }
+      ],
+      "paths": [
+        "/home/user/Music/081-Mantovani-Greensleeves.mp3",
+        "/root/Music/081-Mantovani-Greensleeves.mp3"
+      ],
+      "offsets": [
+        14938421
+      ],
+      "virtual_pages_touched": 794,
+      "writable_by_mode_paths": [
+        "/home/user/Music/081-Mantovani-Greensleeves.mp3",
+        "/root/Music/081-Mantovani-Greensleeves.mp3"
+      ]
+    },
+    {
+      "sha256": "11cc161167b318e00676f66744cea53988a0238e065c0b68c8977581fd88e00a",
+      "bytes": 3209855,
+      "category": "wallpaper_and_login",
+      "source": [
+        {
+          "file": "docs/images/wallpaper1.simg",
+          "line": 867
+        }
+      ],
+      "paths": [
+        "/var/sunlightos/wallpapers/wallpaper1.simg"
+      ],
+      "offsets": [
+        52238349
+      ],
+      "virtual_pages_touched": 785,
+      "writable_by_mode_paths": [
+        "/var/sunlightos/wallpapers/wallpaper1.simg"
+      ]
+    },
+    {
+      "sha256": "16fefd0248aed1395a7e0d1a71493ba7010b8f243957df3dbdb66baf9b7d6cbb",
+      "bytes": 3111341,
+      "category": "other_images",
+      "source": [
+        {
+          "file": "docs/images/Samples/05_sleepy_koala.simg",
+          "line": 3316
+        },
+        {
+          "file": "docs/images/Samples/05_sleepy_koala.simg",
+          "line": 3358
+        },
+        {
+          "file": "docs/images/Samples/05_sleepy_koala.simg",
+          "line": 3400
+        }
+      ],
+      "paths": [
+        "/usr/share/sunlightos/sample-pictures/05_sleepy_koala.simg",
+        "/root/Pictures/Sample Pictures/05_sleepy_koala.simg",
+        "/home/user/Pictures/Sample Pictures/05_sleepy_koala.simg"
+      ],
+      "offsets": [
+        82381188
+      ],
+      "virtual_pages_touched": 761,
+      "writable_by_mode_paths": [
+        "/usr/share/sunlightos/sample-pictures/05_sleepy_koala.simg",
+        "/root/Pictures/Sample Pictures/05_sleepy_koala.simg",
+        "/home/user/Pictures/Sample Pictures/05_sleepy_koala.simg"
+      ]
+    },
+    {
+      "sha256": "e58fe099a42fc69f119a181febc9956d947875ea4af72d5492ae24cb911c5652",
+      "bytes": 3055470,
+      "category": "wallpaper_and_login",
+      "source": [
+        {
+          "file": "docs/images/sunlight-login-background.simg",
+          "line": 3183
+        }
+      ],
+      "paths": [
+        "/usr/share/sunlightos/backgrounds/login-background.simg"
+      ],
+      "offsets": [
+        68221069
+      ],
+      "virtual_pages_touched": 747,
+      "writable_by_mode_paths": [
+        "/usr/share/sunlightos/backgrounds/login-background.simg"
+      ]
+    },
+    {
+      "sha256": "cb8d0713cf2ddf0fdf61e0cb9833f9efa3b9f03c059ab990448eeac39b1fe193",
+      "bytes": 3025315,
+      "category": "wallpaper_and_login",
+      "source": [
+        {
+          "file": "docs/images/wallpaper.simg",
+          "line": 860
+        }
+      ],
+      "paths": [
+        "/var/sunlightos/wallpapers/wallpaper.simg"
+      ],
+      "offsets": [
+        49212992
+      ],
+      "virtual_pages_touched": 740,
+      "writable_by_mode_paths": [
+        "/var/sunlightos/wallpapers/wallpaper.simg"
+      ]
+    }
+  ],
+  "primary": {
+    "eager": {
+      "boot_wallpaper_host_s": 24.916377,
+      "core_host_s": 23.364327,
+      "vfs_started_through_phase3_host_s": 0.030373,
+      "idle_vfs_machine_percent": 0.406992,
+      "overall_cpu_machine_percent": 6.082403,
+      "settled": {
+        "managed_used_pages": 146947,
+        "free_pages": 301828,
+        "managed_pages": 448775,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 146947,
+        "configured_ram_minus_free_pages": 222460,
+        "telemetry_pages": {
+          "private": 50817,
+          "shared": 14158,
+          "core": 38715,
+          "heap": 4096,
+          "kernel_stack": 0,
+          "pt": 392,
+          "ramfs": 38738,
+          "retained": 0,
+          "fs_cache": 0,
+          "other_cache": 0,
+          "graphics": 0,
+          "dma": 0,
+          "zram": 0,
+          "logical": 0,
+          "other": 31,
+          "unclassified": 0,
+          "managed": 448775,
+          "free": 301828,
+          "used": 146947
+        },
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      },
+      "repeats": [
+        "target/memory-05/eager-1/results.json",
+        "target/memory-05/eager-2/results.json"
+      ],
+      "native_asset_perf": {
+        "3": {
+          "samples": 3,
+          "open_cycles": 764236,
+          "first_read_cycles": 702491,
+          "cross_block_read_cycles": 487616,
+          "mean_syscall_cycles_per_read": 650029.42973,
+          "stream_mib_per_s": 15.18508
+        },
+        "4": {
+          "samples": 3,
+          "open_cycles": 1019027,
+          "first_read_cycles": 1040611,
+          "cross_block_read_cycles": 626446,
+          "mean_syscall_cycles_per_read": 691703.44888,
+          "stream_mib_per_s": 13.815738
+        },
+        "5": {
+          "samples": 3,
+          "open_cycles": 2152607,
+          "first_read_cycles": 505198,
+          "cross_block_read_cycles": 572000,
+          "mean_syscall_cycles_per_read": 792851.746076,
+          "stream_mib_per_s": 12.070727
+        }
+      }
+    },
+    "eager-module": {
+      "boot_wallpaper_host_s": 16.606264,
+      "core_host_s": 15.150279,
+      "vfs_started_through_phase3_host_s": 0.030399,
+      "idle_vfs_machine_percent": 0.262635,
+      "overall_cpu_machine_percent": 5.366382,
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 393605,
+        "managed_pages": 472393,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130683,
+        "telemetry_pages": {
+          "private": 28096,
+          "shared": 14158,
+          "core": 0,
+          "heap": 4096,
+          "kernel_stack": 0,
+          "pt": 392,
+          "ramfs": 32015,
+          "retained": 21921,
+          "fs_cache": 0,
+          "other_cache": 0,
+          "graphics": 0,
+          "dma": 0,
+          "zram": 0,
+          "logical": 0,
+          "other": 31,
+          "unclassified": 0,
+          "managed": 472393,
+          "free": 393605,
+          "used": 78788
+        },
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      },
+      "repeats": [
+        "target/memory-05/eager-module-1/results.json",
+        "target/memory-05/eager-module-2/results.json"
+      ],
+      "native_asset_perf": {
+        "3": {
+          "samples": 3,
+          "open_cycles": 1364549,
+          "first_read_cycles": 1240997,
+          "cross_block_read_cycles": 869129,
+          "mean_syscall_cycles_per_read": 856422.737838,
+          "stream_mib_per_s": 11.096789
+        },
+        "4": {
+          "samples": 3,
+          "open_cycles": 1179100,
+          "first_read_cycles": 888903,
+          "cross_block_read_cycles": 942904,
+          "mean_syscall_cycles_per_read": 842273.089581,
+          "stream_mib_per_s": 11.447326
+        },
+        "5": {
+          "samples": 3,
+          "open_cycles": 1280221,
+          "first_read_cycles": 864379,
+          "cross_block_read_cycles": 815057,
+          "mean_syscall_cycles_per_read": 1183943.088643,
+          "stream_mib_per_s": 8.124528
+        }
+      }
+    },
+    "demand": {
+      "boot_wallpaper_host_s": 22.652277,
+      "core_host_s": 21.224377,
+      "vfs_started_through_phase3_host_s": 0.015209,
+      "idle_vfs_machine_percent": 0.510145,
+      "overall_cpu_machine_percent": 5.08908,
+      "settled": {
+        "managed_used_pages": 130085,
+        "free_pages": 318689,
+        "managed_pages": 448774,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 130085,
+        "configured_ram_minus_free_pages": 205599,
+        "telemetry_pages": {
+          "private": 34937,
+          "shared": 13175,
+          "core": 38716,
+          "heap": 4096,
+          "kernel_stack": 0,
+          "pt": 392,
+          "ramfs": 38738,
+          "retained": 0,
+          "fs_cache": 0,
+          "other_cache": 0,
+          "graphics": 0,
+          "dma": 0,
+          "zram": 0,
+          "logical": 0,
+          "other": 31,
+          "unclassified": 0,
+          "managed": 448774,
+          "free": 318689,
+          "used": 130085
+        },
+        "vfs": [
+          "vfs_server",
+          23108,
+          1,
+          23109,
+          25
+        ]
+      },
+      "repeats": [
+        "target/memory-05/demand-1/results.json",
+        "target/memory-05/demand-2/results.json"
+      ],
+      "native_asset_perf": {
+        "3": {
+          "samples": 3,
+          "open_cycles": 940441,
+          "first_read_cycles": 606012,
+          "cross_block_read_cycles": 602006,
+          "mean_syscall_cycles_per_read": 566037.659459,
+          "stream_mib_per_s": 16.97156
+        },
+        "4": {
+          "samples": 3,
+          "open_cycles": 1042877,
+          "first_read_cycles": 595481,
+          "cross_block_read_cycles": 591697,
+          "mean_syscall_cycles_per_read": 578179.854917,
+          "stream_mib_per_s": 16.694017
+        },
+        "5": {
+          "samples": 3,
+          "open_cycles": 1036323,
+          "first_read_cycles": 662187,
+          "cross_block_read_cycles": 658665,
+          "mean_syscall_cycles_per_read": 572187.915051,
+          "stream_mib_per_s": 16.899017
+        }
+      }
+    },
+    "demand-module": {
+      "boot_wallpaper_host_s": 21.472386,
+      "core_host_s": 19.89377,
+      "vfs_started_through_phase3_host_s": 0.015186,
+      "idle_vfs_machine_percent": 0.262427,
+      "overall_cpu_machine_percent": 5.93324,
+      "settled": {
+        "managed_used_pages": 61926,
+        "free_pages": 410446,
+        "managed_pages": 472372,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 83847,
+        "configured_ram_minus_free_pages": 113842,
+        "telemetry_pages": {
+          "private": 12216,
+          "shared": 13175,
+          "core": 0,
+          "heap": 4096,
+          "kernel_stack": 0,
+          "pt": 392,
+          "ramfs": 32016,
+          "retained": 21921,
+          "fs_cache": 0,
+          "other_cache": 0,
+          "graphics": 0,
+          "dma": 0,
+          "zram": 0,
+          "logical": 0,
+          "other": 31,
+          "unclassified": 0,
+          "managed": 472372,
+          "free": 410446,
+          "used": 61926
+        },
+        "vfs": [
+          "vfs_server",
+          387,
+          21922,
+          22309,
+          25
+        ]
+      },
+      "repeats": [
+        "target/memory-05/demand-module-1/results.json",
+        "target/memory-05/demand-module-2/results.json"
+      ],
+      "native_asset_perf": {
+        "3": {
+          "samples": 3,
+          "open_cycles": 818910,
+          "first_read_cycles": 678888,
+          "cross_block_read_cycles": 686916,
+          "mean_syscall_cycles_per_read": 699775.410811,
+          "stream_mib_per_s": 13.738882
+        },
+        "4": {
+          "samples": 3,
+          "open_cycles": 831690,
+          "first_read_cycles": 769267,
+          "cross_block_read_cycles": 750472,
+          "mean_syscall_cycles_per_read": 756648.287244,
+          "stream_mib_per_s": 12.9244
+        },
+        "5": {
+          "samples": 3,
+          "open_cycles": 1324486,
+          "first_read_cycles": 724440,
+          "cross_block_read_cycles": 758119,
+          "mean_syscall_cycles_per_read": 773466.848569,
+          "stream_mib_per_s": 12.425748
+        }
+      }
+    }
+  },
+  "runs": {
+    "demand-1": {
+      "evidence": "target/memory-05/demand-1/results.json",
+      "status": "PASS",
+      "failure": null,
+      "shutdown": true,
+      "max_sampled_managed_used_pages": 130085,
+      "min_sampled_free_pages": 318689,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "demand",
+        "name": "demand-1",
+        "ram": 2048,
+        "idle": 15,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62578300 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 21.104460627000662,
+        "vfs_start": 21.710128996001004,
+        "vfs_phase3": 21.740527798001494,
+        "namespace": 21.831637449000482,
+        "tty": 21.892350916001305,
+        "core": 22.92696196200086,
+        "wallpaper": 24.35729601300045
+      },
+      "idle_cpu": {
+        "capacity_ns": 30000205618,
+        "vfs_runtime_ns": 148694726,
+        "vfs_percent": 0.49564568954415356,
+        "overall_percent": 5.168243670535765
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 130085,
+        "free_pages": 318689,
+        "managed_pages": 448774,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 130085,
+        "configured_ram_minus_free_pages": 205599,
+        "vfs": [
+          "vfs_server",
+          23108,
+          1,
+          23109,
+          25
+        ]
+      }
+    },
+    "demand-2": {
+      "evidence": "target/memory-05/demand-2/results.json",
+      "status": "PASS",
+      "failure": null,
+      "shutdown": true,
+      "max_sampled_managed_used_pages": 130085,
+      "min_sampled_free_pages": 318693,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "demand",
+        "name": "demand-2",
+        "ram": 2048,
+        "idle": 15,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62524000 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 18.15989440299927,
+        "vfs_start": 18.58320046799963,
+        "vfs_phase3": 18.583220135999,
+        "namespace": 18.64371971000037,
+        "tty": 18.70421725899905,
+        "core": 19.521792485998958,
+        "wallpaper": 20.947256989999005
+      },
+      "idle_cpu": {
+        "capacity_ns": 29999809672,
+        "vfs_runtime_ns": 157392152,
+        "vfs_percent": 0.5246438351470618,
+        "overall_percent": 5.009916697580841
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 130085,
+        "free_pages": 318693,
+        "managed_pages": 448778,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 130085,
+        "configured_ram_minus_free_pages": 205595,
+        "vfs": [
+          "vfs_server",
+          23108,
+          1,
+          23109,
+          25
+        ]
+      }
+    },
+    "demand-module-1": {
+      "evidence": "target/memory-05/demand-module-1/results.json",
+      "status": "PASS",
+      "failure": null,
+      "shutdown": true,
+      "max_sampled_managed_used_pages": 61926,
+      "min_sampled_free_pages": 410446,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "demand-module",
+        "name": "demand-module-1",
+        "ram": 2048,
+        "idle": 15,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62534900 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 13.125092061000032,
+        "vfs_start": 13.548755330999484,
+        "vfs_phase3": 13.548777255999084,
+        "namespace": 13.609243004999371,
+        "tty": 13.669797634998758,
+        "core": 14.519066265998845,
+        "wallpaper": 16.09836114999962
+      },
+      "idle_cpu": {
+        "capacity_ns": 28543346567,
+        "vfs_runtime_ns": 98007747,
+        "vfs_percent": 0.3433645973149845,
+        "overall_percent": 7.334324806959837
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 61926,
+        "free_pages": 410446,
+        "managed_pages": 472372,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 83847,
+        "configured_ram_minus_free_pages": 113842,
+        "vfs": [
+          "vfs_server",
+          387,
+          21922,
+          22309,
+          25
+        ]
+      }
+    },
+    "demand-module-2": {
+      "evidence": "target/memory-05/demand-module-2/results.json",
+      "status": "PASS",
+      "failure": null,
+      "shutdown": true,
+      "max_sampled_managed_used_pages": 61926,
+      "min_sampled_free_pages": 410481,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "demand-module",
+        "name": "demand-module-2",
+        "ram": 2048,
+        "idle": 15,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62553100 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 23.782069468999907,
+        "vfs_start": 24.266165559998626,
+        "vfs_phase3": 24.29651499299871,
+        "namespace": 24.357067395998456,
+        "tty": 24.417591881998305,
+        "core": 25.268474305999916,
+        "wallpaper": 26.84641035399909
+      },
+      "idle_cpu": {
+        "capacity_ns": 29999934767,
+        "vfs_runtime_ns": 54446443,
+        "vfs_percent": 0.18148853796805992,
+        "overall_percent": 4.532155078202408
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 61926,
+        "free_pages": 410481,
+        "managed_pages": 472407,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 83847,
+        "configured_ram_minus_free_pages": 113807,
+        "vfs": [
+          "vfs_server",
+          387,
+          21922,
+          22309,
+          25
+        ]
+      }
+    },
+    "demand-module-probe": {
+      "evidence": "target/memory-05/demand-module-probe/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 43, 'code': 1, 'reap': \"process_reaped pid=43 name='M05.ELF' user_frames=10 page_tables=8 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 61926,
+      "min_sampled_free_pages": 410446,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "demand-module",
+        "name": "demand-module-probe",
+        "ram": 2048,
+        "idle": 3,
+        "owner": true,
+        "heap": true,
+        "work": false,
+        "probe": true
+      },
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62581900 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "checkpoints_host_s": {
+        "PMM": 24.04895013500027,
+        "vfs_start": 25.708981163001226,
+        "vfs_phase3": 25.863751795001008,
+        "namespace": 25.987669056001323,
+        "tty": 26.232841282000663,
+        "core": 27.853850333000082,
+        "wallpaper": 29.688646141999925
+      },
+      "idle_cpu": {
+        "capacity_ns": 6008236213,
+        "vfs_runtime_ns": 11788556,
+        "vfs_percent": 0.19620660010825045,
+        "overall_percent": 7.57683985551385
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 61926,
+        "free_pages": 410446,
+        "managed_pages": 472372,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 83847,
+        "configured_ram_minus_free_pages": 113842,
+        "vfs": [
+          "vfs_server",
+          387,
+          21922,
+          22309,
+          25
+        ]
+      }
+    },
+    "demand-module-probe-r2": {
+      "evidence": "target/memory-05/demand-module-probe-r2/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 43, 'code': 1, 'reap': \"process_reaped pid=43 name='M05.ELF' user_frames=10 page_tables=8 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 61926,
+      "min_sampled_free_pages": 410448,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "demand-module",
+        "name": "demand-module-probe-r2",
+        "ram": 2048,
+        "idle": 2,
+        "owner": true,
+        "heap": false,
+        "work": false,
+        "probe": true,
+        "probe_media": "MEDIA-probe-r2.master"
+      },
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62605400 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "checkpoints_host_s": {
+        "PMM": 33.0886737510009,
+        "vfs_start": 34.43013806199997,
+        "vfs_phase3": 34.521571874000074,
+        "namespace": 34.58248649000052,
+        "tty": 34.673676132000764,
+        "core": 36.01396312900033,
+        "wallpaper": 37.75369660100114
+      },
+      "idle_cpu": {
+        "capacity_ns": 4007362431,
+        "vfs_runtime_ns": 144702763,
+        "vfs_percent": 3.610922782541802,
+        "overall_percent": 15.631635191122047
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 61926,
+        "free_pages": 410448,
+        "managed_pages": 472374,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 83847,
+        "configured_ram_minus_free_pages": 113840,
+        "vfs": [
+          "vfs_server",
+          387,
+          21922,
+          22309,
+          25
+        ]
+      }
+    },
+    "demand-module-probe-r3": {
+      "evidence": "target/memory-05/demand-module-probe-r3/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 41, 'code': 143, 'reap': \"process_reaped pid=41 name='sunlight-terminal' user_frames=4334 page_tables=17 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 67195,
+      "min_sampled_free_pages": 405177,
+      "native_asset_probe_passes": 3,
+      "topology": {
+        "profile": "demand-module",
+        "name": "demand-module-probe-r3",
+        "ram": 2048,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": true,
+        "probe_media": "MEDIA-probe-r3.master"
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-periodic tick_hz=100 lapic_hz=63276600 divider=16 min_event_ns=10000000 eligible=false reason=lapic-calibration-or-periodic-readback",
+      "checkpoints_host_s": {
+        "PMM": 21.956210831000135,
+        "vfs_start": 22.989665585000694,
+        "vfs_phase3": 23.081013897000958,
+        "namespace": 23.111468844999763,
+        "tty": 23.202676089000306,
+        "core": 24.575285991000783,
+        "wallpaper": 26.222551671000474
+      },
+      "idle_cpu": {
+        "capacity_ns": 4009687679,
+        "vfs_runtime_ns": 87013600,
+        "vfs_percent": 2.170084230143851,
+        "overall_percent": 10.906290015811479
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 61926,
+        "free_pages": 410446,
+        "managed_pages": 472372,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 83847,
+        "configured_ram_minus_free_pages": 113842,
+        "vfs": [
+          "vfs_server",
+          387,
+          21922,
+          22309,
+          25
+        ]
+      },
+      "actions": {
+        "resource-probe-0": {
+          "pid": 43,
+          "code": 0
+        },
+        "resource-probe-1": {
+          "pid": 44,
+          "code": 0
+        },
+        "resource-probe-2": {
+          "pid": 45,
+          "code": 0
+        }
+      }
+    },
+    "demand-probe": {
+      "evidence": "target/memory-05/demand-probe/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 43, 'code': 1, 'reap': \"process_reaped pid=43 name='M05.ELF' user_frames=10 page_tables=8 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 130085,
+      "min_sampled_free_pages": 318689,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "demand",
+        "name": "demand-probe",
+        "ram": 2048,
+        "idle": 3,
+        "owner": true,
+        "heap": true,
+        "work": false,
+        "probe": true
+      },
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62566400 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "checkpoints_host_s": {
+        "PMM": 40.14911309499985,
+        "vfs_start": 41.430159446999824,
+        "vfs_phase3": 41.522337643000355,
+        "namespace": 41.614353595001376,
+        "tty": 41.76739279400135,
+        "core": 43.60096542100109,
+        "wallpaper": 45.275225643999875
+      },
+      "idle_cpu": {
+        "capacity_ns": 5987291271,
+        "vfs_runtime_ns": 12916338,
+        "vfs_percent": 0.2157292407429964,
+        "overall_percent": 6.151663286935485
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 130085,
+        "free_pages": 318689,
+        "managed_pages": 448774,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 130085,
+        "configured_ram_minus_free_pages": 205599,
+        "vfs": [
+          "vfs_server",
+          23108,
+          1,
+          23109,
+          25
+        ]
+      }
+    },
+    "demand-probe-r3": {
+      "evidence": "target/memory-05/demand-probe-r3/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 41, 'code': 143, 'reap': \"process_reaped pid=41 name='sunlight-terminal' user_frames=4334 page_tables=17 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 135354,
+      "min_sampled_free_pages": 313420,
+      "native_asset_probe_passes": 3,
+      "topology": {
+        "profile": "demand",
+        "name": "demand-probe-r3",
+        "ram": 2048,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": true,
+        "probe_media": "MEDIA-probe-r3.master",
+        "low_app": false,
+        "guard": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62571900 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 21.996229198000947,
+        "vfs_start": 22.72462395600087,
+        "vfs_phase3": 22.785588274000474,
+        "namespace": 22.846334981999462,
+        "tty": 22.906989750999855,
+        "core": 23.973495005000586,
+        "wallpaper": 25.409046583999952
+      },
+      "idle_cpu": {
+        "capacity_ns": 3999959026,
+        "vfs_runtime_ns": 103859188,
+        "vfs_percent": 2.5965062973122564,
+        "overall_percent": 21.68181594768166
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 130085,
+        "free_pages": 318689,
+        "managed_pages": 448774,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 130085,
+        "configured_ram_minus_free_pages": 205599,
+        "vfs": [
+          "vfs_server",
+          23108,
+          1,
+          23109,
+          25
+        ]
+      },
+      "actions": {
+        "resource-probe-0": {
+          "pid": 43,
+          "code": 0
+        },
+        "resource-probe-1": {
+          "pid": 44,
+          "code": 0
+        },
+        "resource-probe-2": {
+          "pid": 45,
+          "code": 0
+        }
+      }
+    },
+    "eager-1": {
+      "evidence": "target/memory-05/eager-1/results.json",
+      "status": "PASS",
+      "failure": null,
+      "shutdown": true,
+      "max_sampled_managed_used_pages": 146947,
+      "min_sampled_free_pages": 301828,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-1",
+        "ram": 2048,
+        "idle": 15,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62529900 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 17.411626267999964,
+        "vfs_start": 17.86524394099979,
+        "vfs_phase3": 17.895601304000593,
+        "namespace": 17.925883204001366,
+        "tty": 17.98642742100128,
+        "core": 18.992484788001093,
+        "wallpaper": 20.388481803000104
+      },
+      "idle_cpu": {
+        "capacity_ns": 29999902384,
+        "vfs_runtime_ns": 62724504,
+        "vfs_percent": 0.20908236032612285,
+        "overall_percent": 6.457346514677913
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 146947,
+        "free_pages": 301828,
+        "managed_pages": 448775,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 146947,
+        "configured_ram_minus_free_pages": 222460,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      }
+    },
+    "eager-2": {
+      "evidence": "target/memory-05/eager-2/results.json",
+      "status": "PASS",
+      "failure": null,
+      "shutdown": true,
+      "max_sampled_managed_used_pages": 146947,
+      "min_sampled_free_pages": 301828,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-2",
+        "ram": 2048,
+        "idle": 15,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62567800 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 26.130245809999906,
+        "vfs_start": 26.705363082000986,
+        "vfs_phase3": 26.735750869000185,
+        "namespace": 26.76607499900092,
+        "tty": 26.856944559000112,
+        "core": 27.73616856800072,
+        "wallpaper": 29.44427258200085
+      },
+      "idle_cpu": {
+        "capacity_ns": 29999997004,
+        "vfs_runtime_ns": 181470696,
+        "vfs_percent": 0.6049023804095844,
+        "overall_percent": 5.707459479984953
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 146947,
+        "free_pages": 301828,
+        "managed_pages": 448775,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 146947,
+        "configured_ram_minus_free_pages": 222460,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      }
+    },
+    "eager-media": {
+      "evidence": "target/memory-05/eager-media/results.json",
+      "status": "FAIL",
+      "failure": "RuntimeError(\"missing '\\\\\\\\[TERM\\\\\\\\] focus gained', QEMU exit=None\")",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 159380,
+      "min_sampled_free_pages": 289395,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-media",
+        "ram": 2048,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": true,
+        "probe": false,
+        "probe_media": "MEDIA-probe-r3.master",
+        "low_app": false,
+        "guard": false,
+        "media_only": true
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62591300 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 16.646975792000376,
+        "vfs_start": 17.13185839200014,
+        "vfs_phase3": 17.162285079000867,
+        "namespace": 17.222844862000784,
+        "tty": 17.283384764999937,
+        "core": 18.133539182001186,
+        "wallpaper": 19.496955632999743
+      },
+      "idle_cpu": {
+        "capacity_ns": 4000088574,
+        "vfs_runtime_ns": 79311341,
+        "vfs_percent": 1.9827396202052199,
+        "overall_percent": 10.150803325686558
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 146947,
+        "free_pages": 301828,
+        "managed_pages": 448775,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 146947,
+        "configured_ram_minus_free_pages": 222460,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      },
+      "workload-recovered": {
+        "managed_used_pages": 146947,
+        "free_pages": 301828,
+        "managed_pages": 448775,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 146947,
+        "configured_ram_minus_free_pages": 222460,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      },
+      "actions": {
+        "melody": {
+          "pid": 43,
+          "visible_after_command_s": 1.6890407259998028,
+          "interaction": {
+            "playback_or_error": "[MEDIA][playback] submitted_frames=48128 consumed_frames=38919 buffered_frames=9209 buffer_ms=191 write_frames=1024 underruns=0 position_ms=810"
+          },
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 43,
+            "code": 0,
+            "reap": "process_reaped pid=43 name='melody-mina' user_frames=5426 page_tables=19 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "voice-recorder": {
+          "pid": 45,
+          "visible_after_command_s": 0.001924222000525333,
+          "interaction": {
+            "x": 220,
+            "y": 155
+          },
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 45,
+            "code": 0,
+            "reap": "process_reaped pid=45 name='voice-recorder' user_frames=5899 page_tables=20 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "terminal-close": {
+          "pid": 41,
+          "code": 143
+        }
+      }
+    },
+    "eager-module-1": {
+      "evidence": "target/memory-05/eager-module-1/results.json",
+      "status": "PASS",
+      "failure": null,
+      "shutdown": true,
+      "max_sampled_managed_used_pages": 78788,
+      "min_sampled_free_pages": 393605,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-1",
+        "ram": 2048,
+        "idle": 15,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62532200 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 10.641846615000759,
+        "vfs_start": 11.095944035001594,
+        "vfs_phase3": 11.126356280001346,
+        "namespace": 11.186953113001437,
+        "tty": 11.247589164000601,
+        "core": 12.158374930000718,
+        "wallpaper": 13.554533582000658
+      },
+      "idle_cpu": {
+        "capacity_ns": 29999899867,
+        "vfs_runtime_ns": 61516639,
+        "vfs_percent": 0.20505614776290812,
+        "overall_percent": 6.319990897988286
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 393605,
+        "managed_pages": 472393,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130683,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      }
+    },
+    "eager-module-2": {
+      "evidence": "target/memory-05/eager-module-2/results.json",
+      "status": "PASS",
+      "failure": null,
+      "shutdown": true,
+      "max_sampled_managed_used_pages": 78788,
+      "min_sampled_free_pages": 393585,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-2",
+        "ram": 2048,
+        "idle": 15,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62549500 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 16.504035433001263,
+        "vfs_start": 17.11140928900022,
+        "vfs_phase3": 17.14179429500109,
+        "namespace": 17.2023713030012,
+        "tty": 17.26305899200088,
+        "core": 18.14218374900156,
+        "wallpaper": 19.65799501100082
+      },
+      "idle_cpu": {
+        "capacity_ns": 29999958485,
+        "vfs_runtime_ns": 96063739,
+        "vfs_percent": 0.320212906454627,
+        "overall_percent": 4.412772143207851
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 393585,
+        "managed_pages": 472373,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130703,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      }
+    },
+    "eager-module-media": {
+      "evidence": "target/memory-05/eager-module-media/results.json",
+      "status": "FAIL",
+      "failure": "RuntimeError(\"missing '\\\\\\\\[TERM\\\\\\\\] focus gained', QEMU exit=None\")",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 91221,
+      "min_sampled_free_pages": 381152,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-media",
+        "ram": 2048,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": true,
+        "probe": false,
+        "probe_media": "MEDIA-probe-r3.master",
+        "low_app": false,
+        "guard": false,
+        "media_only": true
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62547100 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 20.24999606900019,
+        "vfs_start": 21.192566611000075,
+        "vfs_phase3": 21.28421398700084,
+        "namespace": 21.345250289999967,
+        "tty": 21.436528411000836,
+        "core": 22.968684143001155,
+        "wallpaper": 24.45801002100052
+      },
+      "idle_cpu": {
+        "capacity_ns": 4000212444,
+        "vfs_runtime_ns": 89575907,
+        "vfs_percent": 2.239278744666592,
+        "overall_percent": 11.425613074264012
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 393585,
+        "managed_pages": 472373,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130703,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      },
+      "workload-recovered": {
+        "managed_used_pages": 78788,
+        "free_pages": 393585,
+        "managed_pages": 472373,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130703,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      },
+      "actions": {
+        "melody": {
+          "pid": 43,
+          "visible_after_command_s": 2.333832156000426,
+          "interaction": {
+            "playback_or_error": "[MEDIA][playback] submitted_frames=48128 consumed_frames=38923 buffered_frames=9205 buffer_ms=191 write_frames=1024 underruns=0 position_ms=810"
+          },
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 43,
+            "code": 0,
+            "reap": "process_reaped pid=43 name='melody-mina' user_frames=5426 page_tables=19 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "voice-recorder": {
+          "pid": 45,
+          "visible_after_command_s": 0.08403559299949848,
+          "interaction": {
+            "x": 220,
+            "y": 155
+          },
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 45,
+            "code": 0,
+            "reap": "process_reaped pid=45 name='voice-recorder' user_frames=5899 page_tables=20 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "terminal-close": {
+          "pid": 41,
+          "code": 143
+        }
+      }
+    },
+    "eager-module-probe": {
+      "evidence": "target/memory-05/eager-module-probe/results.json",
+      "status": "FAIL",
+      "failure": "TypeError(\"'NoneType' object is not subscriptable\")",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 78788,
+      "min_sampled_free_pages": 393585,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-probe",
+        "ram": 2048,
+        "idle": 3,
+        "owner": true,
+        "heap": true,
+        "work": false,
+        "probe": true
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62567000 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 20.99269762699987,
+        "vfs_start": 22.02652387099988,
+        "vfs_phase3": 22.11814874799893,
+        "namespace": 22.179142609000337,
+        "tty": 22.270546251998894,
+        "core": 24.263853984999514,
+        "wallpaper": 25.818019713999092
+      },
+      "idle_cpu": {
+        "capacity_ns": 5993980236,
+        "vfs_runtime_ns": 184339879,
+        "vfs_percent": 3.0754168639537705,
+        "overall_percent": 16.64086791626852
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 393585,
+        "managed_pages": 472373,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130703,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      }
+    },
+    "eager-module-probe-r2": {
+      "evidence": "target/memory-05/eager-module-probe-r2/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 43, 'code': 1, 'reap': \"process_reaped pid=43 name='M05.ELF' user_frames=518 page_tables=8 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 78788,
+      "min_sampled_free_pages": 393585,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-probe-r2",
+        "ram": 2048,
+        "idle": 2,
+        "owner": true,
+        "heap": false,
+        "work": false,
+        "probe": true,
+        "probe_media": "MEDIA-probe-r2.master"
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62571800 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 25.1200846440006,
+        "vfs_start": 26.06298689399955,
+        "vfs_phase3": 26.15462938500059,
+        "namespace": 26.21572875200036,
+        "tty": 26.337920534999284,
+        "core": 28.080827992000195,
+        "wallpaper": 29.632503392000217
+      },
+      "idle_cpu": {
+        "capacity_ns": 4000049403,
+        "vfs_runtime_ns": 142945993,
+        "vfs_percent": 3.5736056882895455,
+        "overall_percent": 14.707688324018433
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 393585,
+        "managed_pages": 472373,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130703,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      }
+    },
+    "eager-module-probe-r3": {
+      "evidence": "target/memory-05/eager-module-probe-r3/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 41, 'code': 143, 'reap': \"process_reaped pid=41 name='sunlight-terminal' user_frames=4827 page_tables=17 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 85564,
+      "min_sampled_free_pages": 386813,
+      "native_asset_probe_passes": 3,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-probe-r3",
+        "ram": 2048,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": true,
+        "probe_media": "MEDIA-probe-r3.master"
+      },
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62562400 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "checkpoints_host_s": {
+        "PMM": 27.787087806000272,
+        "vfs_start": 29.16087090700057,
+        "vfs_phase3": 29.252767255000435,
+        "namespace": 29.313820717001363,
+        "tty": 29.405159875001118,
+        "core": 30.684070498000438,
+        "wallpaper": 32.36150341400025
+      },
+      "idle_cpu": {
+        "capacity_ns": 3998271065,
+        "vfs_runtime_ns": 69553622,
+        "vfs_percent": 1.7395924605727051,
+        "overall_percent": 14.044884948289518
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 393589,
+        "managed_pages": 472377,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130699,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      },
+      "actions": {
+        "resource-probe-0": {
+          "pid": 43,
+          "code": 0
+        },
+        "resource-probe-1": {
+          "pid": 44,
+          "code": 0
+        },
+        "resource-probe-2": {
+          "pid": 45,
+          "code": 0
+        }
+      }
+    },
+    "eager-module-ram1024": {
+      "evidence": "target/memory-05/eager-module-ram1024/results.json",
+      "status": "PASS",
+      "failure": null,
+      "shutdown": true,
+      "max_sampled_managed_used_pages": 78788,
+      "min_sampled_free_pages": 131471,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-ram1024",
+        "ram": 1024,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62559400 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "checkpoints_host_s": {
+        "PMM": 32.36965159899955,
+        "vfs_start": 33.59095289599827,
+        "vfs_phase3": 33.68307975099924,
+        "namespace": 33.77519911099989,
+        "tty": 34.053514686998824,
+        "core": 36.076036825999836,
+        "wallpaper": 37.65970433499933
+      },
+      "idle_cpu": {
+        "capacity_ns": 4004056043,
+        "vfs_runtime_ns": 11728560,
+        "vfs_percent": 0.2929169790344016,
+        "overall_percent": 11.705204471834612
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 131471,
+        "managed_pages": 210259,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130673,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      }
+    },
+    "eager-module-ram1024-app": {
+      "evidence": "target/memory-05/eager-module-ram1024-app/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 41, 'code': 143, 'reap': \"process_reaped pid=41 name='calculator' user_frames=727 page_tables=8 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 79643,
+      "min_sampled_free_pages": 130586,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-ram1024-app",
+        "ram": 1024,
+        "idle": 1,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false,
+        "probe_media": "MEDIA-probe-r3.master",
+        "low_app": true,
+        "guard": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62572400 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 14.205172162000963,
+        "vfs_start": 14.934627816001012,
+        "vfs_phase3": 14.965098333999777,
+        "namespace": 15.02599621599984,
+        "tty": 15.08672358900003,
+        "core": 16.18146614500074,
+        "wallpaper": 17.648164042000644
+      },
+      "idle_cpu": {
+        "capacity_ns": 2000067701,
+        "vfs_runtime_ns": 100347323,
+        "vfs_percent": 5.017196315396125,
+        "overall_percent": 21.15194054623654
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 131441,
+        "managed_pages": 210229,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130703,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      },
+      "calculator": {
+        "managed_used_pages": 79643,
+        "free_pages": 130586,
+        "managed_pages": 210229,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 101564,
+        "configured_ram_minus_free_pages": 131558,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      }
+    },
+    "eager-module-ram512": {
+      "evidence": "target/memory-05/eager-module-ram512/results.json",
+      "status": "FAIL",
+      "failure": "RuntimeError(\"missing '\\\\\\\\[PMM\\\\\\\\] OK', QEMU exit=None\")",
+      "shutdown": false,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-ram512",
+        "ram": 512,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false,
+        "probe_media": "MEDIA-probe-r2.master"
+      },
+      "clock": null,
+      "checkpoints_host_s": {},
+      "low_memory_receipts": []
+    },
+    "eager-module-ram512-guard": {
+      "evidence": "target/memory-05/eager-module-ram512-guard/results.json",
+      "status": "FAIL",
+      "failure": "RuntimeError(\"missing 'Calculator phase=window_visible_on_screen[^\\\\\\\\n]* pid=(\\\\\\\\d+)', QEMU exit=None\")",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 78676,
+      "min_sampled_free_pages": 479,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-ram512-guard",
+        "ram": 512,
+        "idle": 1,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false,
+        "probe_media": "MEDIA-probe-r3.master",
+        "low_app": true,
+        "guard": true
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62554800 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 26.378627219999544,
+        "vfs_start": 27.229304694999882,
+        "vfs_phase3": 27.32085877999998,
+        "namespace": 27.351341575000333,
+        "tty": 27.351391775000593,
+        "core": 28.6297444110005,
+        "wallpaper": 30.121391173999655
+      },
+      "idle_cpu": {
+        "capacity_ns": 2000000082,
+        "vfs_runtime_ns": 121399950,
+        "vfs_percent": 6.069997251130113,
+        "overall_percent": 26.266533223072138
+      },
+      "low_memory_receipts": [
+        "[SYSCALL] spawn: load failed: NoMemory"
+      ],
+      "settled": {
+        "managed_used_pages": 78676,
+        "free_pages": 479,
+        "managed_pages": 79155,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100597,
+        "configured_ram_minus_free_pages": 130593,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      }
+    },
+    "eager-module-ram768": {
+      "evidence": "target/memory-05/eager-module-ram768/results.json",
+      "status": "PASS",
+      "failure": null,
+      "shutdown": true,
+      "max_sampled_managed_used_pages": 78788,
+      "min_sampled_free_pages": 65905,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-ram768",
+        "ram": 768,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false,
+        "probe_media": "MEDIA-probe-r2.master"
+      },
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62571900 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "checkpoints_host_s": {
+        "PMM": 28.765811774001122,
+        "vfs_start": 30.27027026900032,
+        "vfs_phase3": 30.39393950900012,
+        "namespace": 30.486241425000117,
+        "tty": 30.70258429200112,
+        "core": 32.38506424500156,
+        "wallpaper": 34.25295997000103
+      },
+      "idle_cpu": {
+        "capacity_ns": 3999788475,
+        "vfs_runtime_ns": 10705466,
+        "vfs_percent": 0.26765080370906363,
+        "overall_percent": 8.824488649990423
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 65905,
+        "managed_pages": 144693,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130703,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      }
+    },
+    "eager-module-ram768-app": {
+      "evidence": "target/memory-05/eager-module-ram768-app/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 41, 'code': 143, 'reap': \"process_reaped pid=41 name='calculator' user_frames=727 page_tables=8 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 79643,
+      "min_sampled_free_pages": 65050,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-ram768-app",
+        "ram": 768,
+        "idle": 1,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false,
+        "probe_media": "MEDIA-probe-r3.master",
+        "low_app": true,
+        "guard": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62554100 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 14.130920616998992,
+        "vfs_start": 14.859214101999896,
+        "vfs_phase3": 14.88976220099903,
+        "namespace": 14.950511359000302,
+        "tty": 15.011349591999533,
+        "core": 16.13542397600031,
+        "wallpaper": 17.68488357500064
+      },
+      "idle_cpu": {
+        "capacity_ns": 2000010471,
+        "vfs_runtime_ns": 144799849,
+        "vfs_percent": 7.239954545217978,
+        "overall_percent": 24.112000961618964
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 65905,
+        "managed_pages": 144693,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130703,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      },
+      "calculator": {
+        "managed_used_pages": 79643,
+        "free_pages": 65050,
+        "managed_pages": 144693,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 101564,
+        "configured_ram_minus_free_pages": 131558,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      }
+    },
+    "eager-module-ui": {
+      "evidence": "target/memory-05/eager-module-ui/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 44, 'code': 143, 'reap': \"process_reaped pid=44 name='sunlight-files' user_frames=5962 page_tables=20 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 91607,
+      "min_sampled_free_pages": 380766,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-ui",
+        "ram": 2048,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": true,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62554600 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 16.692065257999275,
+        "vfs_start": 17.176087219999317,
+        "vfs_phase3": 17.206428311999844,
+        "namespace": 17.266966699000477,
+        "tty": 17.327505904000645,
+        "core": 18.20652596800028,
+        "wallpaper": 19.722800059998917
+      },
+      "idle_cpu": {
+        "capacity_ns": 4000011800,
+        "vfs_runtime_ns": 3933679,
+        "vfs_percent": 0.09834168489202957,
+        "overall_percent": 5.294503781213845
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 393585,
+        "managed_pages": 472373,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130703,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      },
+      "actions": {
+        "files": {
+          "pid": 44,
+          "visible_after_command_s": 0.0015881439994700486,
+          "content_pixels_changed": true
+        }
+      }
+    },
+    "eager-module-ui-r2": {
+      "evidence": "target/memory-05/eager-module-ui-r2/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 41, 'code': 143, 'reap': \"process_reaped pid=41 name='sunlight-terminal' user_frames=4827 page_tables=17 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 91607,
+      "min_sampled_free_pages": 380786,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "eager-module-ui-r2",
+        "ram": 2048,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": true,
+        "probe": false,
+        "probe_media": "MEDIA-probe-r2.master"
+      },
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62576100 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "checkpoints_host_s": {
+        "PMM": 35.32606105400009,
+        "vfs_start": 36.82637182200051,
+        "vfs_phase3": 36.92016233200047,
+        "namespace": 37.04286490999948,
+        "tty": 37.258545781000066,
+        "core": 39.18692633899991,
+        "wallpaper": 41.12427684700015
+      },
+      "idle_cpu": {
+        "capacity_ns": 4013304526,
+        "vfs_runtime_ns": 124889547,
+        "vfs_percent": 3.1118881258800344,
+        "overall_percent": 20.016389905020628
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 393605,
+        "managed_pages": 472393,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130683,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      },
+      "calculator-closed": {
+        "managed_used_pages": 85038,
+        "free_pages": 387355,
+        "managed_pages": 472393,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 106959,
+        "configured_ram_minus_free_pages": 136933,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      },
+      "actions": {
+        "files": {
+          "pid": 44,
+          "visible_after_command_s": 0.328182535000451,
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 44,
+            "code": 143,
+            "reap": "process_reaped pid=44 name='sunlight-files' user_frames=5962 page_tables=20 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "edit": {
+          "pid": 46,
+          "visible_after_command_s": 0.08262709000155155,
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 46,
+            "code": 143,
+            "reap": "process_reaped pid=46 name='sunlight-edit' user_frames=1267 page_tables=9 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "calculator": {
+          "pid": 47,
+          "visible_after_command_s": 0.002516147000278579,
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 47,
+            "code": 143,
+            "reap": "process_reaped pid=47 name='calculator' user_frames=727 page_tables=8 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "calculator-relaunch": {
+          "pid": 48,
+          "visible_after_command_s": 0.0022508319998451043,
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 48,
+            "code": 143,
+            "reap": "process_reaped pid=48 name='calculator' user_frames=727 page_tables=8 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "calendar": {
+          "pid": 49,
+          "visible_after_command_s": 0.002076566999676288,
+          "interaction": {
+            "x": 240,
+            "y": 208
+          },
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 49,
+            "code": 143,
+            "reap": "process_reaped pid=49 name='sunlight-calendar' user_frames=797 page_tables=8 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "reminders": {
+          "pid": 50,
+          "visible_after_command_s": 0.0026867529995797668,
+          "interaction": {
+            "x": 240,
+            "y": 138
+          },
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 50,
+            "code": 143,
+            "reap": "process_reaped pid=50 name='sunlight-reminders' user_frames=831 page_tables=8 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "preferences": {
+          "pid": 51,
+          "visible_after_command_s": 0.08325677199900383,
+          "interaction": {
+            "x": 120,
+            "y": 135
+          },
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 51,
+            "code": 143,
+            "reap": "process_reaped pid=51 name='control-panel' user_frames=5206 page_tables=19 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "tasks": {
+          "pid": 52,
+          "visible_after_command_s": 0.08442386499882559,
+          "interaction": {
+            "x": 130,
+            "y": 125
+          },
+          "content_pixels_changed": true,
+          "error": "RuntimeError(\"missing 'app_window_detached pid=52\\\\\\\\b win_id=10\\\\\\\\b', QEMU exit=None\")"
+        },
+        "melody": {
+          "error": "RuntimeError(\"missing '\\\\\\\\[EXEC\\\\\\\\] /bin/melody\\\\\\\\-mina fg pid=(\\\\\\\\d+)', QEMU exit=None\")"
+        },
+        "voice-recorder": {
+          "error": "RuntimeError(\"missing '\\\\\\\\[EXEC\\\\\\\\] /bin/voice\\\\\\\\-recorder fg pid=(\\\\\\\\d+)', QEMU exit=None\")"
+        }
+      }
+    },
+    "eager-probe": {
+      "evidence": "target/memory-05/eager-probe/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 43, 'code': 1, 'reap': \"process_reaped pid=43 name='M05.ELF' user_frames=518 page_tables=8 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 146947,
+      "min_sampled_free_pages": 301848,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-probe",
+        "ram": 2048,
+        "idle": 3,
+        "owner": true,
+        "heap": true,
+        "work": false,
+        "probe": true
+      },
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62605200 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "checkpoints_host_s": {
+        "PMM": 40.993511767999735,
+        "vfs_start": 42.49097508600062,
+        "vfs_phase3": 42.58262338399982,
+        "namespace": 42.643682309000724,
+        "tty": 42.765467499000806,
+        "core": 44.324625983999795,
+        "wallpaper": 46.03854274400146
+      },
+      "idle_cpu": {
+        "capacity_ns": 5989845152,
+        "vfs_runtime_ns": 215013963,
+        "vfs_percent": 3.589641427177916,
+        "overall_percent": 14.79379463931758
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 146947,
+        "free_pages": 301848,
+        "managed_pages": 448795,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 146947,
+        "configured_ram_minus_free_pages": 222440,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      }
+    },
+    "eager-probe-r2": {
+      "evidence": "target/memory-05/eager-probe-r2/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 43, 'code': 1, 'reap': \"process_reaped pid=43 name='M05.ELF' user_frames=518 page_tables=8 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 146947,
+      "min_sampled_free_pages": 301828,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-probe-r2",
+        "ram": 2048,
+        "idle": 2,
+        "owner": true,
+        "heap": false,
+        "work": false,
+        "probe": true,
+        "probe_media": "MEDIA-probe-r2.master"
+      },
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62598000 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "checkpoints_host_s": {
+        "PMM": 39.499849796999115,
+        "vfs_start": 40.81257873999857,
+        "vfs_phase3": 40.873653401999036,
+        "namespace": 40.934607701999994,
+        "tty": 41.025761049999346,
+        "core": 42.46113676599998,
+        "wallpaper": 44.20426668399887
+      },
+      "idle_cpu": {
+        "capacity_ns": 4006285457,
+        "vfs_runtime_ns": 210599240,
+        "vfs_percent": 5.256720776898948,
+        "overall_percent": 18.841958994236492
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 146947,
+        "free_pages": 301828,
+        "managed_pages": 448775,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 146947,
+        "configured_ram_minus_free_pages": 222460,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      }
+    },
+    "eager-probe-r3": {
+      "evidence": "target/memory-05/eager-probe-r3/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 41, 'code': 143, 'reap': \"process_reaped pid=41 name='sunlight-terminal' user_frames=4827 page_tables=17 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 153723,
+      "min_sampled_free_pages": 295052,
+      "native_asset_probe_passes": 3,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-probe-r3",
+        "ram": 2048,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": true,
+        "probe_media": "MEDIA-probe-r3.master"
+      },
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62595200 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "checkpoints_host_s": {
+        "PMM": 48.90088110200122,
+        "vfs_start": 50.12018517700017,
+        "vfs_phase3": 50.18120508500033,
+        "namespace": 50.24232846800078,
+        "tty": 50.33352803700109,
+        "core": 51.67719380000017,
+        "wallpaper": 53.38752201300122
+      },
+      "idle_cpu": {
+        "capacity_ns": 4006358627,
+        "vfs_runtime_ns": 115493711,
+        "vfs_percent": 2.882760175827864,
+        "overall_percent": 14.24649334069713
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 146947,
+        "free_pages": 301828,
+        "managed_pages": 448775,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 146947,
+        "configured_ram_minus_free_pages": 222460,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      },
+      "actions": {
+        "resource-probe-0": {
+          "pid": 43,
+          "code": 0
+        },
+        "resource-probe-1": {
+          "pid": 44,
+          "code": 0
+        },
+        "resource-probe-2": {
+          "pid": 45,
+          "code": 0
+        }
+      }
+    },
+    "eager-ram1024": {
+      "evidence": "target/memory-05/eager-ram1024/results.json",
+      "status": "PASS",
+      "failure": null,
+      "shutdown": true,
+      "max_sampled_managed_used_pages": 146947,
+      "min_sampled_free_pages": 39684,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-ram1024",
+        "ram": 1024,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62565800 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 43.06683767300092,
+        "vfs_start": 44.287681416999476,
+        "vfs_phase3": 44.38080404900029,
+        "namespace": 44.47289673500018,
+        "tty": 44.595060830000875,
+        "core": 46.246845700999984,
+        "wallpaper": 47.79827532300078
+      },
+      "idle_cpu": {
+        "capacity_ns": 4000066978,
+        "vfs_runtime_ns": 143064451,
+        "vfs_percent": 3.576551387435293,
+        "overall_percent": 14.41489047986636
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 146947,
+        "free_pages": 39684,
+        "managed_pages": 186631,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 146947,
+        "configured_ram_minus_free_pages": 222460,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      }
+    },
+    "eager-ram1024-app": {
+      "evidence": "target/memory-05/eager-ram1024-app/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 41, 'code': 143, 'reap': \"process_reaped pid=41 name='calculator' user_frames=727 page_tables=8 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 147802,
+      "min_sampled_free_pages": 38829,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-ram1024-app",
+        "ram": 1024,
+        "idle": 1,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false,
+        "probe_media": "MEDIA-probe-r3.master",
+        "low_app": true,
+        "guard": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62574600 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 22.52150276499924,
+        "vfs_start": 23.281005034999907,
+        "vfs_phase3": 23.311553813999126,
+        "namespace": 23.372452223999062,
+        "tty": 23.43314217799889,
+        "core": 24.558804229998714,
+        "wallpaper": 25.996193376999145
+      },
+      "idle_cpu": {
+        "capacity_ns": 2000137923,
+        "vfs_runtime_ns": 104905604,
+        "vfs_percent": 5.244918502552686,
+        "overall_percent": 21.618818433852574
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 146947,
+        "free_pages": 39684,
+        "managed_pages": 186631,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 146947,
+        "configured_ram_minus_free_pages": 222460,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      },
+      "calculator": {
+        "managed_used_pages": 147802,
+        "free_pages": 38829,
+        "managed_pages": 186631,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 147802,
+        "configured_ram_minus_free_pages": 223315,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      }
+    },
+    "eager-ram512": {
+      "evidence": "target/memory-05/eager-ram512/results.json",
+      "status": "FAIL",
+      "failure": "RuntimeError(\"missing '\\\\\\\\[PMM\\\\\\\\] OK', QEMU exit=None\")",
+      "shutdown": false,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-ram512",
+        "ram": 512,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false,
+        "probe_media": "MEDIA-probe-r2.master"
+      },
+      "clock": null,
+      "checkpoints_host_s": {},
+      "low_memory_receipts": []
+    },
+    "eager-ram512-guard": {
+      "evidence": "target/memory-05/eager-ram512-guard/results.json",
+      "status": "FAIL",
+      "failure": "RuntimeError(\"missing '\\\\\\\\[PMM\\\\\\\\] OK', QEMU exit=None\")",
+      "shutdown": false,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-ram512-guard",
+        "ram": 512,
+        "idle": 1,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false,
+        "probe_media": "MEDIA-probe-r3.master",
+        "low_app": false,
+        "guard": true
+      },
+      "clock": null,
+      "checkpoints_host_s": {},
+      "low_memory_receipts": [
+        "\u001b[31mPANIC\u001b[37;1m\u001b[0m: High memory allocator: Out of memory"
+      ]
+    },
+    "eager-ram768": {
+      "evidence": "target/memory-05/eager-ram768/results.json",
+      "status": "FAIL",
+      "failure": "RuntimeError(\"missing '\\\\\\\\[SESSION-FOUNDATION\\\\\\\\] SERVICE_READY PASS', QEMU exit=None\")",
+      "shutdown": false,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-ram768",
+        "ram": 768,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": false,
+        "probe": false
+      },
+      "clock": null,
+      "checkpoints_host_s": {
+        "PMM": 44.705361717000415,
+        "vfs_start": 46.45689287800087,
+        "vfs_phase3": 46.54846187899966,
+        "namespace": 46.60950248200061,
+        "tty": 46.700866451001275
+      },
+      "low_memory_receipts": [
+        "[AUDIOD] device init failed stage=dma-allocation-failed code=2"
+      ]
+    },
+    "eager-ui": {
+      "evidence": "target/memory-05/eager-ui/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 44, 'code': 143, 'reap': \"process_reaped pid=44 name='sunlight-files' user_frames=5962 page_tables=20 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 159766,
+      "min_sampled_free_pages": 289009,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-ui",
+        "ram": 2048,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": true,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62543500 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "checkpoints_host_s": {
+        "PMM": 24.551650512999913,
+        "vfs_start": 25.435426154001107,
+        "vfs_phase3": 25.466034713001136,
+        "namespace": 25.58789072500076,
+        "tty": 25.679258303000097,
+        "core": 26.777675170000293,
+        "wallpaper": 28.17079063700112
+      },
+      "idle_cpu": {
+        "capacity_ns": 3983503518,
+        "vfs_runtime_ns": 96727353,
+        "vfs_percent": 2.428198006175327,
+        "overall_percent": 10.02241474611395
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 146947,
+        "free_pages": 301828,
+        "managed_pages": 448775,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 146947,
+        "configured_ram_minus_free_pages": 222460,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      },
+      "actions": {
+        "files": {
+          "pid": 44,
+          "visible_after_command_s": 0.0014107169990893453,
+          "content_pixels_changed": true
+        }
+      }
+    },
+    "eager-ui-r2": {
+      "evidence": "target/memory-05/eager-ui-r2/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError({'pid': 41, 'code': 143, 'reap': \"process_reaped pid=41 name='sunlight-terminal' user_frames=4827 page_tables=17 swap_blocks=0 ipc_cleared=0\"})",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 158767,
+      "min_sampled_free_pages": 290008,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager",
+        "name": "eager-ui-r2",
+        "ram": 2048,
+        "idle": 2,
+        "owner": false,
+        "heap": false,
+        "work": true,
+        "probe": false,
+        "probe_media": "MEDIA-probe-r2.master"
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62561200 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 23.58968782499869,
+        "vfs_start": 24.41066635899915,
+        "vfs_phase3": 24.441292342999077,
+        "namespace": 24.532663825999407,
+        "tty": 24.654388320999715,
+        "core": 25.687722288999794,
+        "wallpaper": 27.142646140999204
+      },
+      "idle_cpu": {
+        "capacity_ns": 3999899236,
+        "vfs_runtime_ns": 103632199,
+        "vfs_percent": 2.5908702416122567,
+        "overall_percent": 10.993253781055998
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 146947,
+        "free_pages": 301828,
+        "managed_pages": 448775,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 146947,
+        "configured_ram_minus_free_pages": 222460,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      },
+      "calculator-closed": {
+        "managed_used_pages": 153197,
+        "free_pages": 295578,
+        "managed_pages": 448775,
+        "module_pages": 0,
+        "resident_counted_plus_module_pages": 153197,
+        "configured_ram_minus_free_pages": 228710,
+        "vfs": [
+          "vfs_server",
+          23577,
+          1,
+          23578,
+          25
+        ]
+      },
+      "actions": {
+        "files": {
+          "pid": 44,
+          "visible_after_command_s": 0.001278099998671678,
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 44,
+            "code": 143,
+            "reap": "process_reaped pid=44 name='sunlight-files' user_frames=5962 page_tables=20 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "edit": {
+          "pid": 46,
+          "visible_after_command_s": 0.003346006000356283,
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 46,
+            "code": 143,
+            "reap": "process_reaped pid=46 name='sunlight-edit' user_frames=1267 page_tables=9 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "calculator": {
+          "pid": 47,
+          "visible_after_command_s": 0.08268637299988768,
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 47,
+            "code": 143,
+            "reap": "process_reaped pid=47 name='calculator' user_frames=727 page_tables=8 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "calculator-relaunch": {
+          "pid": 48,
+          "visible_after_command_s": 0.0018524189999880036,
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 48,
+            "code": 143,
+            "reap": "process_reaped pid=48 name='calculator' user_frames=727 page_tables=8 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "calendar": {
+          "pid": 49,
+          "visible_after_command_s": 0.0015482369999517687,
+          "interaction": {
+            "x": 240,
+            "y": 208
+          },
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 49,
+            "code": 143,
+            "reap": "process_reaped pid=49 name='sunlight-calendar' user_frames=797 page_tables=8 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "reminders": {
+          "pid": 50,
+          "visible_after_command_s": 0.0015452220013685292,
+          "interaction": {
+            "x": 240,
+            "y": 138
+          },
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 50,
+            "code": 143,
+            "reap": "process_reaped pid=50 name='sunlight-reminders' user_frames=831 page_tables=8 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "preferences": {
+          "pid": 51,
+          "visible_after_command_s": 0.0011325380000926089,
+          "interaction": {
+            "x": 120,
+            "y": 135
+          },
+          "content_pixels_changed": true,
+          "close": {
+            "pid": 51,
+            "code": 143,
+            "reap": "process_reaped pid=51 name='control-panel' user_frames=5206 page_tables=19 swap_blocks=0 ipc_cleared=0"
+          }
+        },
+        "tasks": {
+          "pid": 52,
+          "visible_after_command_s": 0.0013342279999051243,
+          "interaction": {
+            "x": 130,
+            "y": 125
+          },
+          "content_pixels_changed": true,
+          "error": "RuntimeError(\"missing 'app_window_detached pid=52\\\\\\\\b win_id=10\\\\\\\\b', QEMU exit=None\")"
+        },
+        "melody": {
+          "error": "RuntimeError(\"missing '\\\\\\\\[EXEC\\\\\\\\] /bin/melody\\\\\\\\-mina fg pid=(\\\\\\\\d+)', QEMU exit=None\")"
+        },
+        "voice-recorder": {
+          "error": "RuntimeError(\"missing '\\\\\\\\[EXEC\\\\\\\\] /bin/voice\\\\\\\\-recorder fg pid=(\\\\\\\\d+)', QEMU exit=None\")"
+        }
+      }
+    },
+    "probe-module-initial": {
+      "evidence": "target/memory-05/probe-module-initial/results.json",
+      "status": "FAIL",
+      "failure": "FileNotFoundError(2, 'No such file or directory')",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 78788,
+      "min_sampled_free_pages": 393585,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "probe-module-initial",
+        "ram": 2048,
+        "idle": 2,
+        "owner": true,
+        "heap": true,
+        "work": false,
+        "probe": true
+      },
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62607400 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "checkpoints_host_s": {
+        "PMM": 35.60598611599926,
+        "vfs_start": 36.825864175998504,
+        "vfs_phase3": 36.88692957999956,
+        "namespace": 36.94789459799904,
+        "tty": 37.069728835000205,
+        "core": 38.53603215600015,
+        "wallpaper": 40.31297050499961
+      },
+      "idle_cpu": {
+        "capacity_ns": 4007039382,
+        "vfs_runtime_ns": 223521340,
+        "vfs_percent": 5.578216700441703,
+        "overall_percent": 18.01306785858787
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 393585,
+        "managed_pages": 472373,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130703,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      }
+    },
+    "smoke-module": {
+      "evidence": "target/memory-05/smoke-module/results.json",
+      "status": "FAIL",
+      "failure": "AssertionError()",
+      "shutdown": false,
+      "max_sampled_managed_used_pages": 78788,
+      "min_sampled_free_pages": 393585,
+      "native_asset_probe_passes": 0,
+      "topology": {
+        "profile": "eager-module",
+        "name": "smoke-module",
+        "ram": 2048,
+        "idle": 12,
+        "owner": true,
+        "heap": false,
+        "work": false,
+        "probe": false
+      },
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62542100 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "checkpoints_host_s": {
+        "PMM": 9.69496337199962,
+        "vfs_start": 10.059740386999692,
+        "vfs_phase3": 10.059758297000371,
+        "namespace": 10.090078740000536,
+        "tty": 10.150796927000556,
+        "core": 10.971761693999724,
+        "wallpaper": 12.344797494000886
+      },
+      "idle_cpu": {
+        "capacity_ns": 24000245058,
+        "vfs_runtime_ns": 73017747,
+        "vfs_percent": 0.30423750600688554,
+        "overall_percent": 7.940809855875764
+      },
+      "low_memory_receipts": [],
+      "settled": {
+        "managed_used_pages": 78788,
+        "free_pages": 393585,
+        "managed_pages": 472373,
+        "module_pages": 21921,
+        "resident_counted_plus_module_pages": 100709,
+        "configured_ram_minus_free_pages": 130703,
+        "vfs": [
+          "vfs_server",
+          856,
+          21922,
+          22778,
+          25
+        ]
+      }
+    }
+  },
+  "handoff_overlap_model": {
+    "eager": {
+      "rounded_staging_bytes": 304902144,
+      "rounded_module_bytes": 0,
+      "rounded_kernel_image_bytes": 317247488,
+      "simultaneous_fixed_backing_bytes_proxy": 622149632
+    },
+    "eager-module": {
+      "rounded_staging_bytes": 118788096,
+      "rounded_module_bytes": 89788416,
+      "rounded_kernel_image_bytes": 131133440,
+      "simultaneous_fixed_backing_bytes_proxy": 339709952
+    },
+    "demand": {
+      "rounded_staging_bytes": 304906240,
+      "rounded_module_bytes": 0,
+      "rounded_kernel_image_bytes": 317251584,
+      "simultaneous_fixed_backing_bytes_proxy": 622157824
+    },
+    "demand-module": {
+      "rounded_staging_bytes": 118792192,
+      "rounded_module_bytes": 89788416,
+      "rounded_kernel_image_bytes": 131137536,
+      "simultaneous_fixed_backing_bytes_proxy": 339718144
+    }
+  },
+  "savings": {
+    "ordinary_stack_pages": 16862,
+    "module_stack_pages": 16862,
+    "managed_pages_removed": 68159,
+    "separately_pinned_pages_added": 21921,
+    "resident_net_pages_saved": 46238,
+    "resident_net_bytes_saved": 189390848,
+    "resident_net_mib": 180.6171875
+  },
+  "verdicts": {
+    "exact_duplicate_backing_volume": "Exact for the three linked seed locations at desktop; 186036584 repeated payload bytes, 68155 distinct touched PFNs. Nested executable assets, loader staging and decoded representations are separate.",
+    "vfs_read_only_memory": "22735 exclusively read-only pages, plus the read-only segment's shared writable boundary page; 93018292 exact seed bytes in the segment.",
+    "ramfs_ownership": "Static payloads are borrowed and independent writes use quota-backed per-inode overlays. Native live-destination replacement failed in ordinary and prototype guests.",
+    "experimental": "Existing boot_resources pair is reproducible for constrained boot/read/write experimentation; not fully qualified.",
+    "production_activation": "Blocked; keep eager stacks and embedded resources as production defaults.",
+    "05A": "Ready for design/qualification of boot resource accounting, bounded raw-versus-compressed comparison and replacement-service admission/lifetime. No VM sharing or automatic state transfer approved.",
+    "06": "Ready for targeted diagnosis only. Defer cache, resource backing, restart or IPC policy changes until 05A gates pass."
+  },
+  "changed_files": [
+    "docs/architecture/sunlight-memory-05.md",
+    "docs/architecture/sunlight-memory-05-results.json"
+  ],
+  "limitations": [
+    "The duplicate subtotal covers the two linked seed sites and the independent VFS VM backing; no global equal-object census.",
+    "The Limine staging overlap is a model; no matched continuous live boot or workload peak.",
+    "Pilot published physical breakdown incorrectly carves kernel RAMFS and adds a module outside the managed pool.",
+    "No supported replacement VFS mount, writable state handoff or full provider restart was verified.",
+    "Ordinary and pilot replace over a live destination returned a bad description and VFS retirement panic; tests retired disposable guests.",
+    "Two simultaneous open descriptions passed; simultaneous independent same-resource processes not repeated in this milestone.",
+    "Published traversal returns ENOENT for MiniType assets; checksum proof is linked-image and archive, and screen evidence uses compiled fonts.",
+    "Media apps recovered exact baseline, but overhead of decoder alone, complete all-apps lifecycle and physical audio not qualified."
+  ],
+  "regression": {
+    "locked_release_profiles_built": [
+      "eager",
+      "eager-module",
+      "demand",
+      "demand-module"
+    ],
+    "host_ordinary_and_module": {
+      "ramfs": 147,
+      "ipc": 194,
+      "telemetry": 13,
+      "vfs_passed": 108,
+      "vfs_failed": 1,
+      "vfs_historical_failure": "boot_root_seed_precedes_registration_and_writable_service_publication"
+    },
+    "host_sdk": {
+      "standalone_passed": 127,
+      "secret_store_filtered": 3,
+      "feature_unified_failed": 9
+    },
+    "host_desktop_and_media": {
+      "standalone_results": [
+        38,
+        279
+      ],
+      "melody_mina": 27
+    },
+    "evidence": [
+      "target/memory-05/test-ordinary.log",
+      "target/memory-05/test-module.log",
+      "target/memory-05/test-sdk-standalone.log",
+      "target/memory-05/test-sdk-desktop-media.log",
+      "target/memory-05/test-sdk-desktop-media-filtered.log",
+      "target/memory-05/test-desktop-media.log",
+      "target/memory-05/pack.log"
+    ]
+  },
+  "raw_ledger": "target/memory-05/ledger.json"
+}

@@ -1230,6 +1230,10 @@ impl TasksApp {
         n += write_mib_bytes_into(acct.kernel_total_bytes(), &mut line1[n..]);
         n += copy_tail(b"  PT ", &mut line1[n..]);
         n += write_mib_bytes_into(acct.page_table_bytes, &mut line1[n..]);
+        if let Some(bytes) = acct.pinned_boot_bytes().filter(|bytes| *bytes > 0) {
+            n += copy_tail(b"  Boot ", &mut line1[n..]);
+            n += write_mib_bytes_into(bytes, &mut line1[n..]);
+        }
         let s1 = core::str::from_utf8(&line1[..n]).unwrap_or("");
         let mut detail_y = rect.y;
         Self::draw_info_lines(canvas, s1, rect, &mut detail_y, theme.text_muted);
@@ -1281,6 +1285,7 @@ impl TasksApp {
             acct.zram_physical_bytes,
             acct.other_accounted_bytes
                 .saturating_add(acct.unclassified_bytes),
+            acct.pinned_boot_bytes().unwrap_or(0),
             acct.free_bytes,
         ];
         let colors = [
@@ -1293,11 +1298,12 @@ impl TasksApp {
             theme.danger,
             theme.danger.darken(80),
             theme.border,
+            theme.accent,
             theme.bg,
         ];
         let mut x = rect.x;
         for (i, bytes) in categories.iter().enumerate() {
-            let w = ((*bytes as u128 * rect.w as u128) / acct.managed_bytes.max(1) as u128)
+            let w = ((*bytes as u128 * rect.w as u128) / acct.tracked_capacity_bytes().max(1) as u128)
                 .min(rect.right().saturating_sub(x).max(0) as u128) as u32;
             canvas.fill_rect(Rect::new(x, rect.bottom() - 5, w, 4), colors[i]);
             x += w as i32;
@@ -1509,12 +1515,12 @@ impl App for TasksApp {
 
         let acct = &self.snapshot.mem_acct;
         let usable_kb = if acct.usable_bytes > 0 {
-            acct.usable_bytes / 1024
+            acct.tracked_capacity_bytes() / 1024
         } else {
             self.snapshot.total_ram_kb
         };
         let used_kb = if acct.managed_bytes > 0 {
-            acct.used_bytes() / 1024
+            acct.tracked_resident_bytes() / 1024
         } else {
             self.snapshot.used_ram_kb
         };

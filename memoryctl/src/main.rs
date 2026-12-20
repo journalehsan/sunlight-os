@@ -83,7 +83,7 @@ fn print_accounting(acct: &MemoryAccountingSnapshot, details: bool) {
     emit_line(&mut w);
     let _ = write!(w, "Managed:   {} MiB", mib(acct.managed_bytes));
     emit_line(&mut w);
-    let _ = write!(w, "Used:      {} MiB", mib(acct.used_bytes()));
+    let _ = write!(w, "Managed used:      {} MiB", mib(acct.used_bytes()));
     emit_line(&mut w);
     let _ = write!(w, "Free:      {} MiB", mib(acct.free_bytes));
     emit_line(&mut w);
@@ -143,12 +143,14 @@ fn print_accounting(acct: &MemoryAccountingSnapshot, details: bool) {
         );
     }
     emit_line(&mut w);
-    if details {
+    if let Some(bytes) = acct.pinned_boot_bytes() {
         let _ = write!(
             w,
-            "Retained boot image:   {} bytes",
-            acct.retained_boot_image_bytes
+            "Pinned boot backing:   {} bytes",
+            bytes
         );
+        emit_line(&mut w);
+        let _ = write!(w, "Tracked resident:     {} MiB", mib(acct.tracked_resident_bytes()));
         emit_line(&mut w);
     }
     let _ = write!(

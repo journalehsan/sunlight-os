@@ -41,16 +41,38 @@ pub(crate) struct Resource {
 }
 
 impl Resource {
-    fn block(&self, index: usize) -> Result<(&[u8], u32), FsError> {
+    fn validate(&self, payload: usize, scratch: &mut [u8; BLOCK]) -> Result<(), FsError> {
+        for (index, descriptor) in self.descriptors.chunks_exact(DESCRIPTOR).enumerate() {
+            let start = word(descriptor, 0)?;
+            let size = word(descriptor, 4)?;
+            let expected = BLOCK.min(self.len - index * BLOCK);
+            if start < payload || !(1..=expected).contains(&size) {
+                return Err(FsError::Io);
+            }
+            let input = self.archive.get(start..start + size).ok_or(FsError::Io)?;
+            let block = Self::decode(input, &mut scratch[..expected])?;
+            if checksum(block) != word(descriptor, 8)? as u32 {
+                return Err(FsError::Io);
+            }
+        }
+        Ok(())
+    }
+
+    fn block(&self, index: usize) -> &[u8] {
         let at = index * DESCRIPTOR;
-        let start = word(self.descriptors, at)?;
-        let size = word(self.descriptors, at + 4)?;
-        let expected = BLOCK.min(self.len - index * BLOCK);
-        if start < word(self.archive, 16)? || !(1..=expected).contains(&size) {
+        let start = u32::from_le_bytes(self.descriptors[at..at + 4].try_into().unwrap()) as usize;
+        let size = u32::from_le_bytes(self.descriptors[at + 4..at + 8].try_into().unwrap()) as usize;
+        &self.archive[start..start + size]
+    }
+
+    fn decode<'a>(input: &'a [u8], target: &'a mut [u8]) -> Result<&'a [u8], FsError> {
+        if input.len() == target.len() {
+            return Ok(input);
+        }
+        if lz4_flex::block::decompress_into(input, target).map_err(|_| FsError::Io)? != target.len() {
             return Err(FsError::Io);
         }
-        let bytes = self.archive.get(start..start + size).ok_or(FsError::Io)?;
-        Ok((bytes, word(self.descriptors, at + 8)? as u32))
+        Ok(target)
     }
 
     pub(crate) fn read(&self, offset: usize, output: &mut [u8]) -> Result<usize, FsError> {
@@ -61,24 +83,16 @@ impl Resource {
             let position = offset + done;
             let index = position / BLOCK;
             let expected = BLOCK.min(self.len - index * BLOCK);
-            let (input, sum) = self.block(index)?;
-            let block = if input.len() == expected {
-                input
-            } else {
-                let target = &mut scratch[..expected];
-                if lz4_flex::block::decompress_into(input, target).map_err(|_| FsError::Io)?
-                    != expected
-                {
-                    return Err(FsError::Io);
-                }
-                target
-            };
-            if checksum(block) != sum {
-                return Err(FsError::Io);
-            }
             let within = position % BLOCK;
             let take = (expected - within).min(count - done);
-            output[done..done + take].copy_from_slice(&block[within..within + take]);
+            let input = self.block(index);
+            let dest = &mut output[done..done + take];
+            if input.len() != expected && take == expected {
+                Self::decode(input, dest)?;
+            } else {
+                let block = Self::decode(input, &mut scratch[..expected])?;
+                dest.copy_from_slice(&block[within..within + take]);
+            }
             done += take;
         }
         Ok(done)
@@ -96,11 +110,12 @@ pub fn entries(archive: &'static [u8]) -> Result<&'static [RamEntry], FsError> {
     {
         return Err(FsError::Io);
     }
-    let mut entries = Vec::new();
+    let mut entries: Vec<RamEntry> = Vec::new();
     entries
         .try_reserve_exact(count)
         .map_err(|_| FsError::NoMemory)?;
     let mut cursor = HEADER;
+    let mut scratch = [0; BLOCK];
     for _ in 0..count {
         let record = archive.get(cursor..cursor + ENTRY).ok_or(FsError::Io)?;
         cursor += ENTRY;
@@ -131,8 +146,12 @@ pub fn entries(archive: &'static [u8]) -> Result<&'static [RamEntry], FsError> {
                     descriptors: &archive[start..end],
                     len,
                 };
-                for index in 0..len.div_ceil(BLOCK) {
-                    resource.block(index)?;
+                if !entries.iter().any(|entry| {
+                    entry.resource.as_ref().is_some_and(|prior| {
+                        prior.len == len && core::ptr::eq(prior.descriptors, resource.descriptors)
+                    })
+                }) {
+                    resource.validate(payload, &mut scratch)?;
                 }
                 let mut entry = RamEntry::file(path, uid, gid, mode, b"");
                 entry.resource = Some(resource);
@@ -146,4 +165,64 @@ pub fn entries(archive: &'static [u8]) -> Result<&'static [RamEntry], FsError> {
         return Err(FsError::Io);
     }
     Ok(Box::leak(entries.into_boxed_slice()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn archive(corrupt: bool) -> &'static [u8] {
+        let raw = [0x41; BLOCK];
+        let tail = [0x52; 127];
+        let compressed = lz4_flex::block::compress(&raw);
+        let path = b"/fixture";
+        let inventory = HEADER + ENTRY + path.len();
+        let payload = inventory + 2 * DESCRIPTOR;
+        let end = payload + compressed.len() + tail.len();
+        let mut image = Vec::new();
+        image.extend_from_slice(MAGIC);
+        for word in [end, 1, payload, inventory, path.len(), 0, 0] {
+            image.extend_from_slice(&(word as u32).to_le_bytes());
+        }
+        image.extend_from_slice(&0o644u16.to_le_bytes());
+        image.extend_from_slice(&[0, 0]);
+        for word in [raw.len() + tail.len(), inventory] {
+            image.extend_from_slice(&(word as u32).to_le_bytes());
+        }
+        image.extend_from_slice(path);
+        for word in [
+            payload,
+            compressed.len(),
+            checksum(&raw) as usize,
+            payload + compressed.len(),
+            tail.len(),
+            checksum(&tail) as usize,
+        ] {
+            image.extend_from_slice(&(word as u32).to_le_bytes());
+        }
+        image.extend_from_slice(&compressed);
+        image.extend_from_slice(&tail);
+        if corrupt {
+            image[end - 1] ^= 1;
+        }
+        Box::leak(image.into_boxed_slice())
+    }
+
+    #[test]
+    fn validated_archive_reads_full_and_partial_blocks() {
+        let file = &entries(archive(false)).unwrap()[0];
+        let mut output = [0; BLOCK + 128];
+        assert_eq!(file.read(0, &mut output), Ok(BLOCK + 127));
+        assert_eq!(&output[..BLOCK], &[0x41; BLOCK]);
+        assert_eq!(&output[BLOCK..BLOCK + 127], &[0x52; 127]);
+        assert_eq!(output[BLOCK + 127], 0);
+        assert_eq!(file.read(BLOCK - 2, &mut output[..4]), Ok(4));
+        assert_eq!(&output[..4], &[0x41, 0x41, 0x52, 0x52]);
+        assert_eq!(file.read(BLOCK + 127, &mut output), Ok(0));
+    }
+
+    #[test]
+    fn corrupt_archive_is_rejected_before_files_are_published() {
+        assert!(matches!(entries(archive(true)), Err(FsError::Io)));
+    }
 }

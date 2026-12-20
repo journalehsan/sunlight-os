@@ -555,6 +555,7 @@ fn main() {
         "services/vfs_server", "sunlight-fs", "sunlight-mm", "sunlight-fat",
         "sunlight-block", "sunlight-libc", "ipc", "assets", "docs/images/Samples",
         "Git.sunapp",
+        "sunlight-telemetry", "sunlight-top", "memoryctl", "services/sunlight-tasks",
     ] {
         println!("cargo:rerun-if-changed={}", workspace_root.join(input).display());
     }
@@ -1574,6 +1575,10 @@ fn main() {
             continue;
         }
         let path = release_dir.join(bin.output);
+        if matches!(bin.output, "sunlight-top" | "memoryctl" | "sunlight-tasks") {
+            build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
+            continue;
+        }
         if matches!(
             bin.output,
             "sunlight-gpu-comp" | "sunlight-sm" | "block-probe" | "sunlightd" | "sunlight-display" | "mezzo" | "sunlight-sessiond" | "wayland"

@@ -79,19 +79,27 @@ pub fn render_header(c: &mut Canvas, snap: &SystemSnapshot, term_width: u16) {
     c.fg_orange();
     c.push_str("MEM:");
     c.reset();
-    let mem_pct = if snap.total_ram_kb > 0 {
-        ((snap.used_ram_kb.saturating_mul(100)) / snap.total_ram_kb).min(100) as u8
+    let (used_kb, total_kb) = if snap.mem_acct.managed_bytes > 0 {
+        (
+            snap.mem_acct.tracked_resident_bytes() / 1024,
+            snap.mem_acct.tracked_capacity_bytes() / 1024,
+        )
+    } else {
+        (snap.used_ram_kb, snap.total_ram_kb)
+    };
+    let mem_pct = if total_kb > 0 {
+        ((used_kb.saturating_mul(100)) / total_kb).min(100) as u8
     } else {
         0
     };
     c.push(b'[');
     c.progress_bar(mem_pct, 15);
     c.push(b']');
-    push_kb_human(c, snap.used_ram_kb);
+    push_kb_human(c, used_kb);
     c.fg_dim();
     c.push(b'/');
     c.reset();
-    push_kb_human(c, snap.total_ram_kb);
+    push_kb_human(c, total_kb);
     c.clear_eol();
 
     // ZRAM and NET on row 4
