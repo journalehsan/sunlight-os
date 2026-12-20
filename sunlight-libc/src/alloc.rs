@@ -10,6 +10,9 @@ use core::mem::{align_of, size_of};
 use core::ptr;
 use core::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
+#[cfg(feature = "heap-diagnostics")]
+pub mod diagnostics;
+
 #[cfg(not(feature = "dynamic-heap"))]
 const STATIC_HEAP_SIZE: usize = 256 * 1024;
 #[cfg(feature = "dynamic-heap")]
@@ -89,10 +92,14 @@ struct Heap {
 /// IPC, so callers may safely sample it from diagnostics paths.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct HeapStats {
+    /// Arena capacity reported by the profile. Adaptive Display reports the
+    /// currently backed prefix, which can grow inside its logical arena.
     pub heap_capacity: usize,
     pub allocated_backing_bytes: usize,
     pub requested_user_bytes: usize,
+    /// Logical free bytes, including the Display arena's growable suffix.
     pub free_bytes: usize,
+    /// Largest logical free block before alignment and allocation metadata.
     pub largest_free_block: usize,
     pub allocation_count: u64,
     pub free_count: u64,
@@ -114,7 +121,7 @@ impl Heap {
     }
 
     /// Initialize the sole bounded heap while the external lock is held.
-    #[cfg(not(feature = "adaptive-heap"))]
+    #[cfg(not(any(feature = "adaptive-heap", feature = "adaptive-display-heap")))]
     unsafe fn initialize(&mut self) -> bool {
         if self.initialized {
             return true;
@@ -124,7 +131,7 @@ impl Heap {
         let base = ptr::addr_of_mut!(STATIC_HEAP.0).cast::<u8>();
 
         #[cfg(feature = "dynamic-heap")]
-        let base = match crate::mman::mmap(
+        let base = match map_heap(
             ptr::null_mut(),
             DYNAMIC_HEAP_SIZE,
             crate::mman::PROT_READ | crate::mman::PROT_WRITE,
@@ -193,7 +200,17 @@ impl Heap {
 
     /// Allocate a raw backing block.  `align` is a validated power of two and
     /// at least `FreeBlock` alignment.  All arithmetic is checked.
+    #[cfg(any(test, not(feature = "adaptive-display-heap")))]
     unsafe fn allocate_backing(&mut self, size: usize, align: usize) -> (*mut u8, usize) {
+        self.allocate_backing_with(size, align, |_| true)
+    }
+
+    unsafe fn allocate_backing_with(
+        &mut self,
+        size: usize,
+        align: usize,
+        ensure_backing: impl FnOnce(usize) -> bool,
+    ) -> (*mut u8, usize) {
         if size == 0 || !valid_align(align) || !self.initialized {
             return (ptr::null_mut(), 0);
         }
@@ -238,6 +255,10 @@ impl Heap {
 
             let prefix = allocation_start - block_start;
             let trailing = block_end - requested_end;
+            let write_end = requested_end + cmp::min(trailing, FREE_BLOCK_SIZE);
+            if !ensure_backing(write_end) {
+                return (ptr::null_mut(), 0);
+            }
             let (backing_size, replacement) = if trailing >= FREE_BLOCK_SIZE {
                 let tail = requested_end as *mut FreeBlock;
                 ptr::write(
@@ -274,7 +295,18 @@ impl Heap {
         (ptr::null_mut(), 0)
     }
 
+    #[cfg(any(test, not(feature = "adaptive-display-heap")))]
     unsafe fn release_backing(&mut self, address: usize, size: usize, align: usize) -> bool {
+        self.release_backing_with(address, size, align, |_| {})
+    }
+
+    unsafe fn release_backing_with(
+        &mut self,
+        address: usize,
+        size: usize,
+        align: usize,
+        on_free_tail: impl FnOnce(usize),
+    ) -> bool {
         if !self.initialized
             || size < FREE_BLOCK_SIZE
             || !valid_align(align)
@@ -367,6 +399,9 @@ impl Heap {
         }
         #[cfg(any(test, debug_assertions))]
         debug_assert!(self.invariants_hold());
+        if merged_address + final_size == self.end {
+            on_free_tail(merged_address + FREE_BLOCK_SIZE);
+        }
         true
     }
 
@@ -426,15 +461,20 @@ impl Heap {
     }
 }
 
-#[cfg(not(feature = "adaptive-heap"))]
+#[cfg(not(any(feature = "adaptive-heap", feature = "adaptive-display-heap")))]
 type ProcessHeap = Heap;
 
-#[cfg(feature = "adaptive-heap")]
+#[cfg(all(feature = "adaptive-heap", not(feature = "adaptive-display-heap")))]
 mod adaptive;
-#[cfg(feature = "adaptive-heap")]
+#[cfg(all(feature = "adaptive-heap", not(feature = "adaptive-display-heap")))]
 use adaptive::ProcessHeap;
 
-#[cfg(not(feature = "adaptive-heap"))]
+#[cfg(feature = "adaptive-display-heap")]
+mod display;
+#[cfg(feature = "adaptive-display-heap")]
+use display::ProcessHeap;
+
+#[cfg(not(any(feature = "adaptive-heap", feature = "adaptive-display-heap")))]
 impl Heap {
     unsafe fn allocate(&mut self, size: usize, align: usize) -> (*mut u8, usize) {
         if !self.initialize() {
@@ -659,11 +699,33 @@ unsafe fn allocate(user_size: usize, user_align: usize) -> *mut u8 {
     );
     let allocated = ALLOCATED_BACKING_BYTES.fetch_add(actual_backing_size, Ordering::Relaxed)
         + actual_backing_size;
-    REQUESTED_USER_BYTES.fetch_add(user_size, Ordering::Relaxed);
+    let requested = REQUESTED_USER_BYTES.fetch_add(user_size, Ordering::Relaxed);
+    #[cfg(feature = "heap-diagnostics")]
+    diagnostics::allocation(requested + user_size, user_size, allocated);
+    #[cfg(not(feature = "heap-diagnostics"))]
+    let _ = requested;
     ALLOCATION_COUNT.fetch_add(1, Ordering::Relaxed);
     LIVE_ALLOCATION_COUNT.fetch_add(1, Ordering::Relaxed);
     record_high_water(allocated);
     user_addr as *mut u8
+}
+
+#[cfg(feature = "dynamic-heap")]
+#[inline]
+fn map_heap(
+    address: *mut u8,
+    length: usize,
+    protection: u32,
+    flags: u32,
+    fd: i32,
+    offset: u64,
+) -> Result<*mut u8, crate::sys::Errno> {
+    #[cfg(feature = "heap-diagnostics")]
+    let start = diagnostics::cycles();
+    let result = crate::mman::mmap(address, length, protection, flags, fd, offset);
+    #[cfg(feature = "heap-diagnostics")]
+    diagnostics::mapping(result.is_ok(), diagnostics::cycles().wrapping_sub(start));
+    result
 }
 
 unsafe fn release(ptr: *mut u8) -> bool {
@@ -681,11 +743,16 @@ unsafe fn release(ptr: *mut u8) -> bool {
     // Invalidate the header while the block is still unavailable.  If the
     // release is rejected, restore the state before dropping the lock.
     (*header).state = FREED;
-    if region.release_backing(info.backing_addr, info.backing_size, info.backing_align) {
+    #[cfg(feature = "adaptive-display-heap")]
+    let released = heap.release(info.backing_addr, info.backing_size, info.backing_align);
+    #[cfg(not(feature = "adaptive-display-heap"))]
+    let released = region.release_backing(info.backing_addr, info.backing_size, info.backing_align);
+    if released {
         ALLOCATED_BACKING_BYTES.fetch_sub(info.backing_size, Ordering::Relaxed);
         REQUESTED_USER_BYTES.fetch_sub(info.user_size, Ordering::Relaxed);
         FREE_COUNT.fetch_add(1, Ordering::Relaxed);
         LIVE_ALLOCATION_COUNT.fetch_sub(1, Ordering::Relaxed);
+        #[cfg(not(feature = "adaptive-display-heap"))]
         heap.trim(info.backing_addr);
         true
     } else {

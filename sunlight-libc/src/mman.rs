@@ -11,6 +11,7 @@ pub const MAP_SHARED: u32 = 0x01;
 pub const MAP_PRIVATE: u32 = 0x02;
 pub const MAP_FIXED: u32 = 0x10;
 pub const MAP_ANONYMOUS: u32 = 0x20;
+pub(crate) const MAP_FIXED_NOREPLACE: u32 = 0x10_0000;
 /// Keep an anonymous resource's exact boundaries for allocation-free release.
 /// Used by native thread stack/TLS storage; requires the T2 kernel ABI.
 pub const MAP_NATIVE_THREAD: u32 = 0x4000_0000;
@@ -19,7 +20,16 @@ pub const MAP_FAILED: *mut u8 = !0 as *mut u8;
 
 const PAGE_SIZE: usize = 4096;
 const SUPPORTED_PROT: u32 = PROT_READ | PROT_WRITE | PROT_EXEC;
-const SUPPORTED_FLAGS: u32 = MAP_PRIVATE | MAP_FIXED | MAP_ANONYMOUS | MAP_NATIVE_THREAD;
+const FIXED_FLAGS: u32 = MAP_FIXED | MAP_FIXED_NOREPLACE;
+const SUPPORTED_FLAGS: u32 = MAP_PRIVATE
+    | MAP_FIXED
+    | MAP_ANONYMOUS
+    | MAP_NATIVE_THREAD
+    | if cfg!(feature = "adaptive-display-heap") {
+        MAP_FIXED_NOREPLACE
+    } else {
+        0
+    };
 
 /// Validate anonymous mappings and the opt-in eager private file mapping ABI.
 fn validate_mmap_request(
@@ -55,10 +65,13 @@ fn validate_mmap_request(
         return Err(Errno::Inval);
     }
 
-    if flags & MAP_NATIVE_THREAD != 0 && flags & MAP_FIXED != 0 {
+    if flags & FIXED_FLAGS == FIXED_FLAGS
+        || flags & MAP_NATIVE_THREAD != 0 && flags & FIXED_FLAGS != 0
+        || flags & MAP_FIXED_NOREPLACE != 0 && flags & MAP_ANONYMOUS == 0
+    {
         return Err(Errno::Inval);
     }
-    if flags & MAP_FIXED != 0 {
+    if flags & FIXED_FLAGS != 0 {
         if addr.is_null() || (addr as usize) & (PAGE_SIZE - 1) != 0 {
             return Err(Errno::Inval);
         }

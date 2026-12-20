@@ -61,7 +61,7 @@ impl ProcessHeap {
         }
         let region = self.regions.iter_mut().find(|region| !region.initialized)?;
         let map = |length| {
-            mman::mmap(
+            super::map_heap(
                 ptr::null_mut(),
                 length,
                 mman::PROT_READ | mman::PROT_WRITE,

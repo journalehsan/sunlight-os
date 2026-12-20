@@ -637,6 +637,8 @@ deadline-clock = []
 display-latency = ["deadline-clock"]
 gpu-comp-test = []
 input-diagnostics = []
+adaptive-heap = ["sunlight-libc/adaptive-display-heap"]
+heap-diagnostics = ["sunlight-libc/heap-diagnostics"]
 helios_wayland_test = []
 
 [[bin]]

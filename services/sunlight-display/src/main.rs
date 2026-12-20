@@ -9579,6 +9579,8 @@ pub extern "C" fn _start() -> ! {
     let mut activation = None;
     let mut replay_pending = option_env!("SUNLIGHT_DISPLAY_REPLAY") == Some("1");
     loop {
+        #[cfg(feature = "heap-diagnostics")]
+        sunlight_libc::alloc::diagnostics::set_operation(1);
         if option_env!("SUNLIGHT_APP_OBSERVE") == Some("1") {
             let mut running = None;
             let mut publication = 0;
@@ -9660,6 +9662,8 @@ pub extern "C" fn _start() -> ! {
 
         #[cfg(feature = "display-latency")]
         latency::start(&msg);
+        #[cfg(feature = "heap-diagnostics")]
+        sunlight_libc::alloc::diagnostics::set_operation(msg.label as usize);
         if let Some(reason) = mode_transaction_revert_reason(&state, monotonic_millis()) {
             let _ = revert_mode_transaction(&mut state, reason);
             redraw_scene(&mut state);
