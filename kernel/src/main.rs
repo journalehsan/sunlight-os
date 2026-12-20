@@ -632,6 +632,8 @@ pub extern "C" fn _start() -> ! {
     // Initialize ZRAM metadata early; smoke-fill after heap setup because
     // compressed pages are heap-backed.
     memory::zram::init();
+    #[cfg(feature = "kernel_heap_profile")]
+    heap::checkpoint("post-pmm");
     serial_println!("[PMM] OK");
     splash.log("[PMM] OK");
     splash.set_progress(100); // 10%
@@ -710,10 +712,16 @@ pub extern "C" fn _start() -> ! {
         let mut pmm = PMM.lock();
         heap::init_heap(&mut vmm, &mut pmm);
     }
+    #[cfg(feature = "kernel_heap_profile")]
+    heap::checkpoint("initial-backing");
     {
         let v: alloc::vec::Vec<u32> = (0..16).collect();
         serial_println!("[HEAP] Test alloc OK: Vec of {} items", v.len());
     }
+    #[cfg(feature = "kernel_heap_profile")]
+    heap::checkpoint("early-boot-test");
+    #[cfg(feature = "incremental_kernel_heap")]
+    heap::finish_boot_backing(&mut vmm, &mut PMM.lock());
     serial_println!("[HEAP] OK");
     splash.log("[HEAP] OK");
     splash.set_progress(400); // 40%
@@ -849,6 +857,8 @@ pub extern "C" fn _start() -> ! {
     // during their init.  APs will not be scheduled until LAPIC timers are
     // wired (phase 1 SMP, future work).
     splash.set_status("Starting Application Processors");
+    #[cfg(feature = "kernel_heap_profile")]
+    heap::checkpoint("pre-smp");
     splash.log("[SMP] Starting APs...");
     splash.redraw();
     crate::memory::tlb::register_kernel_root();

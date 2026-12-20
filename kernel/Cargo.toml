@@ -940,6 +940,9 @@ ipc_park_experiment = []
 swap1_test = ["mm2b_smp_test"]
 # Physical memory accounting Phase 1 native ISO gate.
 memory_accounting_test = []
+kernel_heap_profile = []
+incremental_kernel_heap = []
+incremental_kernel_heap_test = ["incremental_kernel_heap"]
 # Verbose per-tick / per-alloc diagnostics over the serial port. OFF by default:
 # these logs are written while the global scheduler lock is held and block the
 # UART, stalling every core. Enable only for debugging.
