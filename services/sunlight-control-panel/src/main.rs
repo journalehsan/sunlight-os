@@ -1762,6 +1762,14 @@ impl ControlPanelApp {
             .clone();
         match save_desktop_config(&self.wallpaper_config) {
             Ok(()) => {
+                use sunlight_wallpaper::{CONFIG_CHANGED, CONFIG_CHANGED_ENDPOINT};
+                if let Some(cap) = sunlight_ipc::nameserver_lookup(CONFIG_CHANGED_ENDPOINT) {
+                    let _ = sunlight_ipc::ipc_call_timeout(
+                        cap,
+                        sunlight_ipc::IpcMsg::with_label(CONFIG_CHANGED),
+                        25,
+                    );
+                }
                 for idx in 0..self.wallpaper_items.len() {
                     self.wallpaper_items[idx].selected = idx == self.wallpaper_selected;
                 }

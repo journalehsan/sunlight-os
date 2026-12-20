@@ -104,14 +104,13 @@ mod wallpaper_buffer;
 mod wallpaper_worker;
 use wallpaper_buffer::Wallpaper;
 
-use sunlight_wallpaper::{is_supported_wallpaper, load_desktop_config, DesktopConfig};
+use sunlight_wallpaper::{is_supported_wallpaper, DesktopConfig};
 
 // ---------------------------------------------------------------------------
 // Wallpaper asset
 // ---------------------------------------------------------------------------
 
 const FALLBACK_BG: u32 = 0x00121214;
-const DESKTOP_CONFIG_PATH: &[u8] = b"/root/.config/sunlight/desktop.toml";
 
 // ---------------------------------------------------------------------------
 // Icon theme — embedded SunlightOS SVG sources, rasterized and cached at draw size.
@@ -1645,8 +1644,6 @@ impl PanelCivilTime {
 
 struct VortexShell {
     wallpaper: Option<Wallpaper>,
-    wallpaper_config: DesktopConfig,
-    wallpaper_error: bool,
     display_ep: CapabilityToken,
     desktop_paths: DesktopPaths,
     desktop_icons: Vec<DesktopIcon>,
@@ -1845,13 +1842,14 @@ struct VortexShell {
 
 impl VortexShell {
     fn new(display_ep: CapabilityToken) -> Self {
-        let wallpaper_config = load_desktop_config();
         let wallpaper_worker_started = wallpaper_worker::start();
-        let (wallpaper, wallpaper_error) = if wallpaper_worker_started {
-            (None, false)
+        let (wallpaper, icon_overrides) = if wallpaper_worker_started {
+            debug_log("[VORTEX] wallpaper preparation scheduled\n");
+            (None, Vec::new())
         } else {
             // Startup-only fallback if a native thread cannot be created.
-            let (decoded, error) = load_wallpaper_from_config(&wallpaper_config);
+            let (config, overrides) = wallpaper_worker::load_initial_config();
+            let (decoded, _) = load_wallpaper_from_config(&config);
             let wallpaper = decoded.and_then(|image| {
                 Wallpaper::prepare(
                     &image.pixels,
@@ -1862,20 +1860,17 @@ impl VortexShell {
                     None,
                 )
             });
-            (wallpaper, error)
+            if wallpaper.is_some() {
+                debug_log("[VORTEX] wallpaper loaded\n");
+            } else if config.wallpaper.is_empty() {
+                debug_log("[VORTEX] solid desktop color (no wallpaper image)\n");
+            } else {
+                debug_log("[VORTEX] wallpaper unavailable — using solid fallback\n");
+            }
+            (wallpaper, overrides)
         };
-        let icon_overrides = load_desktop_icon_overrides();
         let desktop_paths = resolve_desktop_paths();
         ensure_directory(&desktop_paths.desktop_dir);
-        if wallpaper_worker_started {
-            debug_log("[VORTEX] wallpaper preparation scheduled\n");
-        } else if wallpaper.is_some() {
-            debug_log("[VORTEX] wallpaper loaded\n");
-        } else if wallpaper_config.wallpaper.is_empty() {
-            debug_log("[VORTEX] solid desktop color (no wallpaper image)\n");
-        } else {
-            debug_log("[VORTEX] wallpaper unavailable — using solid fallback\n");
-        }
         let desktop_theme = DesktopTheme::load();
         let dock_theme = DockTheme::load();
         let symbols = SymbolTheme::load();
@@ -1895,8 +1890,6 @@ impl VortexShell {
         };
         let mut shell = Self {
             wallpaper,
-            wallpaper_config,
-            wallpaper_error,
             display_ep,
             desktop_paths,
             desktop_icons: Vec::new(),
@@ -2079,11 +2072,11 @@ impl VortexShell {
     fn maybe_reload_wallpaper(&mut self, _now: u64, width: u32, height: u32) {
         if let Some(mut prepared) = wallpaper_worker::take(width, height) {
             let started = monotonic_millis();
-            core::mem::swap(&mut self.wallpaper, &mut prepared.image);
-            core::mem::swap(&mut self.wallpaper_config, &mut prepared.config);
-            self.wallpaper_error = prepared.error;
-            if self.icon_overrides != prepared.overrides {
-                core::mem::swap(&mut self.icon_overrides, &mut prepared.overrides);
+            if let Some(image) = &mut prepared.image {
+                core::mem::swap(&mut self.wallpaper, image);
+            }
+            if let Some(overrides) = &mut prepared.overrides {
+                core::mem::swap(&mut self.icon_overrides, overrides);
                 for entry in &mut self.running_apps {
                     entry.icon = None;
                 }
@@ -6558,12 +6551,6 @@ fn parse_desktop_icon_overrides(bytes: &[u8]) -> Vec<IconOverride> {
         }
     }
     overrides
-}
-
-fn load_desktop_icon_overrides() -> Vec<IconOverride> {
-    read_file_bytes(DESKTOP_CONFIG_PATH, 4096)
-        .map(|bytes| parse_desktop_icon_overrides(&bytes))
-        .unwrap_or_default()
 }
 
 fn icon_override_for<'a>(overrides: &'a [IconOverride], name: &str) -> Option<&'a str> {

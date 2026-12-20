@@ -10,6 +10,9 @@ pub const LEGACY_WALLPAPER_DIR: &str = "/var/sunlightos/wallpapers";
 pub const USER_WALLPAPER_DIR: &str = "/root/.local/share/sunlight/wallpapers";
 pub const CONFIG_PATH: &str = "/root/.config/sunlight/desktop.toml";
 pub const CONFIG_TMP_PATH: &str = "/root/.config/sunlight/desktop.toml.tmp";
+pub const CONFIG_CHANGED_ENDPOINT: &str = "vortex.desktop-config";
+pub const CONFIG_CHANGED: u64 = 1;
+pub const DESKTOP_CONFIG_LIMIT: usize = 1024;
 /// Default desktop image (SIMG v2 in ramfs). Empty path in config still means
 /// solid desktop color if the user clears the wallpaper in settings.
 pub const DEFAULT_WALLPAPER_PATH: &str = "/var/sunlightos/wallpapers/wallpaper.simg";
@@ -72,7 +75,7 @@ pub enum WallpaperError {
 }
 
 pub fn load_desktop_config() -> DesktopConfig {
-    let Some(bytes) = read_file_bytes(CONFIG_PATH.as_bytes(), 1024) else {
+    let Some(bytes) = read_file_bytes(CONFIG_PATH.as_bytes(), DESKTOP_CONFIG_LIMIT) else {
         return DesktopConfig::default();
     };
     parse_desktop_config(&bytes).unwrap_or_default()
