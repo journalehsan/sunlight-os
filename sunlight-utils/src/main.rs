@@ -9,7 +9,7 @@
 #![no_std]
 #![no_main]
 
-use libc::{DirEntry, Errno, Fd, FT_DIR, STDOUT};
+use libc::{Errno, Fd, FT_DIR, STDOUT};
 use sunlight_ipc::swap_policy::FillError;
 use sunlight_ipc::{
     get_time_utc, ipc_call_timeout, nameserver_lookup, query_display_metrics,
@@ -394,42 +394,27 @@ fn cmd_ls(args: &[&str]) -> i32 {
         }
     }
     debug_log2("[UTILS] ls start path=", path);
-    let mut entries = [DirEntry::zeroed(); MAX_DIR_ENTRIES];
-    match libc::read_dir(path.as_bytes(), &mut entries) {
-        Ok(n) => {
-            let mut shown = 0u64;
-            debug_log_u64("[UTILS] ls entries=", n as u64);
-            for entry in &entries[..n] {
-                let name = entry.name_bytes();
-                if !show_all && name.first() == Some(&b'.') {
-                    continue;
-                }
-                if long_format {
-                    let _ = write_all(if entry.file_type == FT_DIR {
-                        b"drwxr-xr-x " as &[u8]
-                    } else {
-                        b"-rw-r--r-- "
-                    });
-                    print_u64(entry.size);
-                    let _ = write_all(b" ");
-                }
-                debug_log_bytes("[UTILS] ls write name=", entry.name_bytes());
-                let _ = write_all(entry.name_bytes());
-                if entry.file_type == FT_DIR && (classify || !long_format) {
-                    let _ = write_all(b"/");
-                }
-                debug_log_static("[UTILS] ls write newline");
-                let _ = write_all(b"\n");
-                shown += 1;
-            }
-            debug_log_u64("[UTILS] ls shown=", shown);
+    use sunlight_utils::ls::{list, Error};
+    match list(
+        show_all,
+        long_format,
+        classify,
+        |entries, offset| libc::read_dir_from(path.as_bytes(), entries, offset),
+        write_all,
+    ) {
+        Ok((received, shown, pages)) => {
+            debug_log_u64("[UTILS] ls entries=", received as u64);
+            debug_log_u64("[UTILS] ls shown=", shown as u64);
+            debug_log_u64("[UTILS] ls pages=", pages as u64);
             0
         }
-        Err(_) => {
+        Err(Error::Read(_)) => {
             print2("ls: cannot access ", path);
             let _ = write_all(b"\n");
             1
         }
+        Err(Error::Write(Errno::BrokenPipe)) => 0,
+        Err(Error::Write(_)) => 1,
     }
 }
 
@@ -2436,6 +2421,7 @@ fn copy_into(dst: &mut [u8], src: &[u8]) -> usize {
 fn write_all(mut data: &[u8]) -> Result<(), Errno> {
     while !data.is_empty() {
         match libc::write(STDOUT, data) {
+            Ok(0) => return Err(Errno::Failed),
             Ok(n) => data = &data[n.min(data.len())..],
             Err(Errno::Again) => libc::yield_now(),
             Err(e) => return Err(e),
@@ -2457,6 +2443,7 @@ fn debug_log_start(argv0: &str) {
         unsafe { libc::sys::syscall2(libc::sys::SYS_DEBUG_LOG, msg.as_ptr() as u64, pos as u64) };
 }
 
+#[cfg(feature = "vfs-l1c-r3-test")]
 fn debug_log_static(s: &str) {
     let _ =
         unsafe { libc::sys::syscall2(libc::sys::SYS_DEBUG_LOG, s.as_ptr() as u64, s.len() as u64) };
@@ -2499,26 +2486,6 @@ fn debug_log_u64(prefix: &str, value: u64) {
     while dlen > 0 && pos < msg.len() {
         dlen -= 1;
         msg[pos] = digits[dlen];
-        pos += 1;
-    }
-    let _ =
-        unsafe { libc::sys::syscall2(libc::sys::SYS_DEBUG_LOG, msg.as_ptr() as u64, pos as u64) };
-}
-
-fn debug_log_bytes(prefix: &str, value: &[u8]) {
-    let mut msg = [0u8; 128];
-    let p = prefix.as_bytes();
-    let mut pos = p.len().min(msg.len());
-    msg[..pos].copy_from_slice(&p[..pos]);
-    for &b in value {
-        if pos >= msg.len() {
-            break;
-        }
-        msg[pos] = if b.is_ascii_graphic() || b == b' ' {
-            b
-        } else {
-            b'?'
-        };
         pos += 1;
     }
     let _ =

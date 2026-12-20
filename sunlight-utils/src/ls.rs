@@ -1,0 +1,204 @@
+use sunlight_libc::{DirEntry, Errno, FT_DIR};
+
+pub const PAGE_ENTRIES: usize = 64;
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Error {
+    Read(Errno),
+    Write(Errno),
+}
+
+pub fn list(
+    show_all: bool,
+    long_format: bool,
+    classify: bool,
+    mut read: impl FnMut(&mut [DirEntry], usize) -> Result<usize, Errno>,
+    mut write: impl FnMut(&[u8]) -> Result<(), Errno>,
+) -> Result<(usize, usize, usize), Error> {
+    let mut entries = [DirEntry::zeroed(); PAGE_ENTRIES];
+    let mut offset = 0usize;
+    let mut shown = 0;
+    let mut pages = 0;
+    loop {
+        let count = read(&mut entries, offset).map_err(Error::Read)?;
+        pages += 1;
+        if count == 0 {
+            return Ok((offset, shown, pages));
+        }
+        let page = entries.get(..count).ok_or(Error::Read(Errno::Failed))?;
+        offset = offset
+            .checked_add(count)
+            .ok_or(Error::Read(Errno::Failed))?;
+        for entry in page {
+            let name = entry
+                .name
+                .get(..usize::from(entry.name_len))
+                .ok_or(Error::Read(Errno::Failed))?;
+            if !show_all && name.first() == Some(&b'.') {
+                continue;
+            }
+            let directory = entry.file_type == FT_DIR;
+            let mut row = [0; 11 + 20 + 1 + 64 + 1 + 1];
+            let mut length = 0;
+            if long_format {
+                let mode = if directory {
+                    b"drwxr-xr-x "
+                } else {
+                    b"-rw-r--r-- "
+                };
+                row[..mode.len()].copy_from_slice(mode);
+                let mut digits = [0; 20];
+                let mut first = digits.len();
+                let mut size = entry.size;
+                loop {
+                    first -= 1;
+                    digits[first] = b'0' + (size % 10) as u8;
+                    size /= 10;
+                    if size == 0 {
+                        break;
+                    }
+                }
+                length = mode.len() + digits.len() - first;
+                row[mode.len()..length].copy_from_slice(&digits[first..]);
+                row[length] = b' ';
+                length += 1;
+            }
+            row[length..length + name.len()].copy_from_slice(name);
+            length += name.len();
+            if directory && (classify || !long_format) {
+                row[length] = b'/';
+                length += 1;
+            }
+            row[length] = b'\n';
+            write(&row[..=length]).map_err(Error::Write)?;
+            shown += 1;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{format, vec::Vec};
+
+    fn record(name: &[u8], directory: bool, size: u64) -> DirEntry {
+        let mut entry = DirEntry::zeroed();
+        entry.name[..name.len()].copy_from_slice(name);
+        entry.name_len = name.len() as u8;
+        entry.file_type = if directory { FT_DIR } else { 1 };
+        entry.size = size;
+        entry
+    }
+
+    #[test]
+    fn short_pages_continue_and_hidden_entries_still_advance_offset() {
+        for population in [0, 1, 16, 32, 48, 49, 50, 51, 64, 128, 256, 512, 1024, 4096] {
+            let names: Vec<_> = (0..population)
+                .map(|index| format!("{}élan {index:04}!", if index % 7 == 0 { "." } else { "" }))
+                .collect();
+            let expected: Vec<_> = names
+                .iter()
+                .filter(|name| !name.starts_with('.'))
+                .flat_map(|name| name.bytes().chain([b'\n']))
+                .collect();
+            let mut output = Vec::new();
+            let mut offsets = Vec::new();
+            let stats = list(
+                false,
+                false,
+                false,
+                |page, offset| {
+                    offsets.push(offset);
+                    let count = (names.len() - offset).min(51);
+                    for (slot, name) in page.iter_mut().zip(&names[offset..offset + count]) {
+                        *slot = record(name.as_bytes(), false, 0);
+                    }
+                    Ok(count)
+                },
+                |row| {
+                    output.extend_from_slice(row);
+                    Ok(())
+                },
+            )
+            .unwrap();
+            assert_eq!(output, expected);
+            assert_eq!(
+                offsets,
+                (0..population)
+                    .step_by(51)
+                    .chain([population])
+                    .collect::<Vec<_>>()
+            );
+            assert_eq!(
+                stats,
+                (
+                    population,
+                    expected.iter().filter(|&&byte| byte == b'\n').count(),
+                    offsets.len()
+                )
+            );
+        }
+    }
+
+    #[test]
+    fn formats_full_width_names_and_preserves_partial_read_failure() {
+        let name = [b'x'; 64];
+        let mut output = Vec::new();
+        let result = list(
+            true,
+            true,
+            true,
+            |page, offset| match offset {
+                0 => {
+                    page[0] = record(&name, true, u64::MAX);
+                    page[1] = record(b".empty", false, 0);
+                    Ok(2)
+                }
+                2 => Err(Errno::Access),
+                _ => panic!("unexpected offset"),
+            },
+            |row| {
+                output.extend_from_slice(row);
+                Ok(())
+            },
+        );
+        assert_eq!(result, Err(Error::Read(Errno::Access)));
+        assert_eq!(
+            output,
+            format!(
+                "drwxr-xr-x {} {}/\n-rw-r--r-- 0 .empty\n",
+                u64::MAX,
+                core::str::from_utf8(&name).unwrap()
+            )
+            .as_bytes()
+        );
+    }
+
+    #[test]
+    fn stops_after_sink_failure_and_rejects_invalid_counts() {
+        assert_eq!(
+            list(
+                false,
+                false,
+                false,
+                |page, offset| {
+                    assert_eq!(offset, 0);
+                    page[0] = record(b"entry", false, 0);
+                    Ok(1)
+                },
+                |_| Err(Errno::BrokenPipe)
+            ),
+            Err(Error::Write(Errno::BrokenPipe))
+        );
+        assert_eq!(
+            list(
+                false,
+                false,
+                false,
+                |page, _| Ok(page.len() + 1),
+                |_| panic!("invalid page reached output")
+            ),
+            Err(Error::Read(Errno::Failed))
+        );
+    }
+}

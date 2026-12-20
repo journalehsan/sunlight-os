@@ -1,0 +1,915 @@
+{
+  "milestone": "SUNLIGHT-UTILS-UX-01A",
+  "readiness": "hold",
+  "root_cause": "ls treated one successful ReadDir page as a complete listing; the 4096-byte VFS reply fits 51 records, including FAT dot entries",
+  "historical_replay": {
+    "host_fixture_files": 1024,
+    "independent_fat_directory_files": 1024,
+    "fat_manifest_matches_host": true,
+    "raw_fat_entries_including_dots": 1026,
+    "mounted_vfs_entries_including_dots": 1026,
+    "userspace_all_pages": 1026,
+    "userspace_order_matches_raw_fat": true,
+    "ls_single_call_received": [
+      51,
+      51
+    ],
+    "ls_rows_processed": [
+      49,
+      49
+    ],
+    "stdout_written_and_captured_rows": 49,
+    "stdout_matches_original": true,
+    "stdout_sha256": "c81f812e03cb39860e50e3b5afdc404cb97a2c1993b2f5a4a56a5950664f5530",
+    "stderr": "",
+    "status": "0",
+    "pipe_stdout": "49",
+    "capture": "redirected file, exported in 96-byte chunks through EOF; no PTY/scrollback dependency",
+    "shutdown": "terminal detach/reap observed; QMP power-button attempt did not yield S5"
+  },
+  "host": {
+    "ls_regressions": 3,
+    "ramfs_and_tmpfs_manifest_populations": [
+      0,
+      1,
+      16,
+      32,
+      48,
+      49,
+      50,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      4096,
+      8192
+    ],
+    "broad_utility_test": "unqualified; other applet tests failed or hung; focused tests passed"
+  },
+  "native": {
+    "fat": {
+      "run": "fixed-fat",
+      "cases": [
+        {
+          "id": "00",
+          "command": "ls /mnt/f0",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 0,
+          "census_manifest_match": true,
+          "census_count": 2,
+          "stdout_rows": 0,
+          "stdout_bytes": 0,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "01",
+          "command": "ls /mnt/f1",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 1,
+          "census_manifest_match": true,
+          "census_count": 3,
+          "stdout_rows": 1,
+          "stdout_bytes": 6,
+          "stdout_sha256": "27629410d8d246bb68d75a93ee2a0e855be08f7983eb74e20c67bac20bc00461",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "02",
+          "command": "ls /mnt/f16",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 16,
+          "census_manifest_match": true,
+          "census_count": 18,
+          "stdout_rows": 16,
+          "stdout_bytes": 162,
+          "stdout_sha256": "717c22545ab58ef6f95ee241989c91488ee98ad957abd297330e94f5eb91aa27",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "03",
+          "command": "ls /mnt/f32",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 32,
+          "census_manifest_match": true,
+          "census_count": 34,
+          "stdout_rows": 32,
+          "stdout_bytes": 325,
+          "stdout_sha256": "77c4bec0ec58ed769b0737555c9d33b4602610d7bc5d98c9f71f4bf5ea79f0dc",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "04",
+          "command": "ls /mnt/f48",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 48,
+          "census_manifest_match": true,
+          "census_count": 50,
+          "stdout_rows": 48,
+          "stdout_bytes": 487,
+          "stdout_sha256": "7e7efc24cb7e3ce268ec13f955f95d0ff4bd2fac43b40ae4f51a60cbea18e47e",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "05",
+          "command": "ls /mnt/f49",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 49,
+          "census_manifest_match": true,
+          "census_count": 51,
+          "stdout_rows": 49,
+          "stdout_bytes": 493,
+          "stdout_sha256": "1dafd8329060f034474d76fbc1bf30f36d15db8d30d32f775ea2f4b550cb6e77",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "06",
+          "command": "ls /mnt/f50",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 50,
+          "census_manifest_match": true,
+          "census_count": 52,
+          "stdout_rows": 50,
+          "stdout_bytes": 558,
+          "stdout_sha256": "8cf8dcefa09746f78d095477d5f6c18b3f36374160d8b0c604f60296ff56554b",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "07",
+          "command": "ls /mnt/f64",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 64,
+          "census_manifest_match": true,
+          "census_count": 66,
+          "stdout_rows": 64,
+          "stdout_bytes": 650,
+          "stdout_sha256": "21f6c264f0729d203892817b8b34bd00871f9b384e691d7b17d1e674b4eca4f4",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "08",
+          "command": "ls /mnt/f128",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 128,
+          "census_manifest_match": true,
+          "census_count": 130,
+          "stdout_rows": 128,
+          "stdout_bytes": 1299,
+          "stdout_sha256": "47795717d8ba3d6070b454bced3f23551b20d7706f007aee3826307c3b61ade8",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "09",
+          "command": "ls /mnt/f256",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 256,
+          "census_manifest_match": true,
+          "census_count": 258,
+          "stdout_rows": 256,
+          "stdout_bytes": 2599,
+          "stdout_sha256": "e56d17900769c282a70c11c6ba8fea8223b979b15ad98458f398e0f062d0e7de",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "10",
+          "command": "ls /mnt/f512",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 512,
+          "census_manifest_match": true,
+          "census_count": 514,
+          "stdout_rows": 512,
+          "stdout_bytes": 5198,
+          "stdout_sha256": "1b90a1aa3a45d17f809d0d0be683db7fa81c32a39f63a765a4082ed12dcd28ee",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "11",
+          "command": "ls /mnt/f1024",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 1024,
+          "census_manifest_match": true,
+          "census_count": 1026,
+          "stdout_rows": 1024,
+          "stdout_bytes": 10396,
+          "stdout_sha256": "b6ae75bd656fad819a7784848c505ecf6430160cf06c2456d8b59ad539f223da",
+          "stdout_matches": true,
+          "pass": true,
+          "command_bracket_ns": 490000000
+        },
+        {
+          "id": "12",
+          "command": "ls /mnt/f4096",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 4096,
+          "census_manifest_match": true,
+          "census_count": 4098,
+          "stdout_rows": 4096,
+          "stdout_bytes": 41583,
+          "stdout_sha256": "9317a8d8706acf02cf039d3fd8f85b0d1b9c073dcb8a9289e7b029ba82571db7",
+          "stdout_matches": true,
+          "pass": true,
+          "command_bracket_ns": 2760000000
+        },
+        {
+          "id": "13",
+          "command": "ls /mnt/large",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 1024,
+          "census_manifest_match": true,
+          "census_count": 1026,
+          "stdout_rows": 1024,
+          "stdout_bytes": 6144,
+          "stdout_sha256": "dd59422bc1c4550da1c8532041aab7537d1dcd63f1a9323f88262921a7c7938d",
+          "stdout_matches": true,
+          "pass": true,
+          "command_bracket_ns": 570000000
+        },
+        {
+          "id": "14",
+          "command": "ls /mnt/large | cat",
+          "stderr": "",
+          "status": 1,
+          "entries_expected": 1024,
+          "census_manifest_match": true,
+          "census_count": 1026,
+          "stdout_rows": 1,
+          "stdout_bytes": 26,
+          "stdout_sha256": "74fe4b409772303a89482c4172e86b8bf5be605e6855898b8197a3fe35e7bd8e",
+          "stdout_matches": false,
+          "pass": false,
+          "command_bracket_ns": 120000000
+        },
+        {
+          "id": "15",
+          "command": "ls /mnt/large | wc -l",
+          "stderr": "",
+          "status": 0,
+          "expected_count": 1024,
+          "stdout_rows": 1,
+          "stdout_bytes": 9,
+          "stdout_sha256": "e78980407ff6e4be0b4f78b072fce5c9dabc692c8fcba3eb95cfa4e4d6e17e73",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "16",
+          "command": "ls /nonexistent",
+          "stderr": "",
+          "status": 1,
+          "stdout_rows": 1,
+          "stdout_bytes": 31,
+          "stdout_sha256": "f6602e819cabf8729d0681c74134d22fc287dbf18a228e553b36757df91a7d01",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "17",
+          "command": "ls -alF /mnt/large",
+          "stderr": "",
+          "status": 0,
+          "stdout_rows": 1026,
+          "stdout_bytes": 19489,
+          "stdout_sha256": "e9972fea3e933df7eba74239187a2c1e3776606da20088e0ecf796a00e4feb3a",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "18",
+          "command": "ls -a /bin",
+          "stderr": "",
+          "status": 0,
+          "stdout_rows": 131,
+          "stdout_bytes": 1179,
+          "stdout_sha256": "138dd3d1703f1fbccce5cf7964112f29b752aea6459fec1f31c1ce6fa45a6bfe",
+          "stdout_matches": true,
+          "pass": true
+        }
+      ],
+      "scans": [
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f0",
+          "entries": 2,
+          "read_operations": 2,
+          "first_page_ns": 0,
+          "elapsed_ns": 0,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f1",
+          "entries": 3,
+          "read_operations": 2,
+          "first_page_ns": 0,
+          "elapsed_ns": 0,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f16",
+          "entries": 18,
+          "read_operations": 2,
+          "first_page_ns": 10000000,
+          "elapsed_ns": 110000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f32",
+          "entries": 34,
+          "read_operations": 2,
+          "first_page_ns": 0,
+          "elapsed_ns": 30000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f48",
+          "entries": 50,
+          "read_operations": 2,
+          "first_page_ns": 0,
+          "elapsed_ns": 60000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f49",
+          "entries": 51,
+          "read_operations": 2,
+          "first_page_ns": 0,
+          "elapsed_ns": 30000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f50",
+          "entries": 52,
+          "read_operations": 3,
+          "first_page_ns": 0,
+          "elapsed_ns": 30000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f64",
+          "entries": 66,
+          "read_operations": 3,
+          "first_page_ns": 10000000,
+          "elapsed_ns": 70000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f128",
+          "entries": 130,
+          "read_operations": 4,
+          "first_page_ns": 0,
+          "elapsed_ns": 160000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f256",
+          "entries": 258,
+          "read_operations": 7,
+          "first_page_ns": 0,
+          "elapsed_ns": 570000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f512",
+          "entries": 514,
+          "read_operations": 12,
+          "first_page_ns": 0,
+          "elapsed_ns": 430000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f1024",
+          "entries": 1026,
+          "read_operations": 22,
+          "first_page_ns": 0,
+          "elapsed_ns": 2100000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/f4096",
+          "entries": 4098,
+          "read_operations": 82,
+          "first_page_ns": 0,
+          "elapsed_ns": 4830000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/mnt/large",
+          "entries": 1026,
+          "read_operations": 22,
+          "first_page_ns": 0,
+          "elapsed_ns": 990000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/bin",
+          "entries": 131,
+          "read_operations": 4,
+          "first_page_ns": 0,
+          "elapsed_ns": 130000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "SCAN",
+          "directory": "/mnt/f4096",
+          "entries": 4098,
+          "read_operations": 82,
+          "first_page_ns": 10000000,
+          "elapsed_ns": 1800000000,
+          "entries_per_second": 2276.7
+        },
+        {
+          "mode": "SCAN",
+          "directory": "/mnt/f4096",
+          "entries": 4098,
+          "read_operations": 82,
+          "first_page_ns": 0,
+          "elapsed_ns": 1630000000,
+          "entries_per_second": 2514.1
+        },
+        {
+          "mode": "SCAN",
+          "directory": "/mnt/f4096",
+          "entries": 4098,
+          "read_operations": 82,
+          "first_page_ns": 0,
+          "elapsed_ns": 1250000000,
+          "entries_per_second": 3278.4
+        }
+      ],
+      "kernel_faults": [],
+      "time_markers_ns": {
+        "a11": 15690000000,
+        "b11": 16180000000,
+        "a12": 21600000000,
+        "b12": 24360000000,
+        "a13": 26930000000,
+        "b13": 27500000000,
+        "a14": 28060000000,
+        "b14": 28180000000,
+        "fa0": 32850000000,
+        "fb0": 35390000000,
+        "fa1": 37190000000,
+        "fb1": 39940000000,
+        "fa2": 41350000000,
+        "fb2": 44340000000,
+        "ptya": 44440000000,
+        "ptyb": 44660000000
+      },
+      "created": [],
+      "create_failures": [],
+      "script_end": true,
+      "resource_reaps": [
+        "[SCHED] process_reaped pid=46 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=52 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=58 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=64 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=70 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=76 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=82 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=88 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=94 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=100 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=106 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=113 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=121 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=129 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=136 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=143 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=149 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=154 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=160 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=167 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=172 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=177 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=181 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0"
+      ],
+      "directory_ipc_operations": "One READ_DIRECTORY service request per successful page call in source; individual IPC sends/retries not traced",
+      "acpi_s5": true,
+      "vfs_settled": true,
+      "qemu_exit": 0
+    },
+    "tmp": {
+      "run": "fixed-tmp",
+      "cases": [
+        {
+          "id": "00",
+          "command": "ls /tmp/t0",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 0,
+          "census_manifest_match": true,
+          "census_count": 0,
+          "stdout_rows": 0,
+          "stdout_bytes": 0,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "01",
+          "command": "ls /tmp/t1",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 1,
+          "census_manifest_match": true,
+          "census_count": 1,
+          "stdout_rows": 1,
+          "stdout_bytes": 6,
+          "stdout_sha256": "27629410d8d246bb68d75a93ee2a0e855be08f7983eb74e20c67bac20bc00461",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "02",
+          "command": "ls /tmp/t16",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 16,
+          "census_manifest_match": true,
+          "census_count": 16,
+          "stdout_rows": 15,
+          "stdout_bytes": 162,
+          "stdout_sha256": "9a68ddeb3dde424fbed9d62a4edb3689cfaff2f48d4367855c7d3fed77b28449",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "03",
+          "command": "ls /tmp/t32",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 32,
+          "census_manifest_match": true,
+          "census_count": 32,
+          "stdout_rows": 30,
+          "stdout_bytes": 325,
+          "stdout_sha256": "9d159c639c57d615d5ab50bc46c42603499feeea2e72b8175de6256a2a7708d8",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "04",
+          "command": "ls /tmp/t48",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 48,
+          "census_manifest_match": true,
+          "census_count": 48,
+          "stdout_rows": 45,
+          "stdout_bytes": 487,
+          "stdout_sha256": "a01e1438b08c2b22091db18bbaf6901f238ba98b893ffaa2a7a9817bcd9a39b2",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "05",
+          "command": "ls /tmp/t49",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 49,
+          "census_manifest_match": true,
+          "census_count": 49,
+          "stdout_rows": 46,
+          "stdout_bytes": 493,
+          "stdout_sha256": "ac12ce33f66c61e17afc0caa3e52378c2f6ea8c648eb01d236236ea580bf1af6",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "06",
+          "command": "ls /tmp/t50",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 50,
+          "census_manifest_match": true,
+          "census_count": 50,
+          "stdout_rows": 47,
+          "stdout_bytes": 558,
+          "stdout_sha256": "7813da51ce26d15e0cc943f90e4d5b27879f42b62ca5b776dc22170eb996f1d3",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "07",
+          "command": "ls /tmp/t64",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 64,
+          "census_manifest_match": true,
+          "census_count": 64,
+          "stdout_rows": 60,
+          "stdout_bytes": 650,
+          "stdout_sha256": "19d8f4f689402dd9290cacf5ec37af3fb15809ad14e665d1560225439aeb24f5",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "08",
+          "command": "ls /tmp/t128",
+          "stderr": "",
+          "status": 0,
+          "entries_expected": 128,
+          "census_manifest_match": true,
+          "census_count": 128,
+          "stdout_rows": 120,
+          "stdout_bytes": 1299,
+          "stdout_sha256": "2e1d75b2a48df87f9fc78895b59c8ceacf32936d5e4abe35f3f10c72b67a5b0e",
+          "stdout_matches": true,
+          "pass": true
+        },
+        {
+          "id": "09",
+          "command": "ls /tmp/t256",
+          "stderr": null,
+          "status": null,
+          "entries_expected": 256,
+          "census_manifest_match": false,
+          "census_count": 203,
+          "stdout_rows": null,
+          "stdout_bytes": null,
+          "stdout_sha256": null,
+          "stdout_matches": false,
+          "pass": false
+        },
+        {
+          "id": "10",
+          "command": "ls /tmp/t512",
+          "stderr": null,
+          "status": null,
+          "entries_expected": 512,
+          "census_manifest_match": false,
+          "census_count": 0,
+          "stdout_rows": null,
+          "stdout_bytes": null,
+          "stdout_sha256": null,
+          "stdout_matches": false,
+          "pass": false
+        },
+        {
+          "id": "11",
+          "command": "ls /tmp/t1024",
+          "stderr": null,
+          "status": null,
+          "entries_expected": 1024,
+          "census_manifest_match": false,
+          "census_count": 0,
+          "stdout_rows": null,
+          "stdout_bytes": null,
+          "stdout_sha256": null,
+          "stdout_matches": false,
+          "pass": false,
+          "command_bracket_ns": null
+        },
+        {
+          "id": "12",
+          "command": "ls /tmp/t4096",
+          "stderr": null,
+          "status": null,
+          "entries_expected": 4096,
+          "census_manifest_match": false,
+          "census_count": 0,
+          "stdout_rows": null,
+          "stdout_bytes": null,
+          "stdout_sha256": null,
+          "stdout_matches": false,
+          "pass": false,
+          "command_bracket_ns": null
+        },
+        {
+          "id": "13",
+          "command": "ls -alF /tmp/t50",
+          "stderr": null,
+          "status": null,
+          "stdout_rows": null,
+          "stdout_bytes": null,
+          "stdout_sha256": null,
+          "stdout_matches": false,
+          "pass": false
+        }
+      ],
+      "scans": [
+        {
+          "mode": "NAMES",
+          "directory": "/tmp/t0",
+          "entries": 0,
+          "read_operations": 1,
+          "first_page_ns": 0,
+          "elapsed_ns": 0,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/tmp/t1",
+          "entries": 1,
+          "read_operations": 2,
+          "first_page_ns": 0,
+          "elapsed_ns": 0,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/tmp/t16",
+          "entries": 16,
+          "read_operations": 2,
+          "first_page_ns": 0,
+          "elapsed_ns": 10000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/tmp/t32",
+          "entries": 32,
+          "read_operations": 2,
+          "first_page_ns": 0,
+          "elapsed_ns": 70000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/tmp/t48",
+          "entries": 48,
+          "read_operations": 2,
+          "first_page_ns": 0,
+          "elapsed_ns": 50000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/tmp/t49",
+          "entries": 49,
+          "read_operations": 2,
+          "first_page_ns": 0,
+          "elapsed_ns": 30000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/tmp/t50",
+          "entries": 50,
+          "read_operations": 2,
+          "first_page_ns": 0,
+          "elapsed_ns": 30000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/tmp/t64",
+          "entries": 64,
+          "read_operations": 3,
+          "first_page_ns": 0,
+          "elapsed_ns": 30000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/tmp/t128",
+          "entries": 128,
+          "read_operations": 4,
+          "first_page_ns": 0,
+          "elapsed_ns": 170000000,
+          "entries_per_second": null
+        },
+        {
+          "mode": "NAMES",
+          "directory": "/tmp/t256",
+          "entries": 203,
+          "read_operations": 5,
+          "first_page_ns": 0,
+          "elapsed_ns": 280000000,
+          "entries_per_second": null
+        }
+      ],
+      "kernel_faults": [],
+      "time_markers_ns": {},
+      "created": [
+        1,
+        2,
+        17,
+        34,
+        50,
+        51,
+        52,
+        67,
+        132,
+        210
+      ],
+      "create_failures": [
+        "/tmp/t256/Q0203 fffffffffffffff3"
+      ],
+      "script_end": false,
+      "resource_reaps": [
+        "[SCHED] process_reaped pid=47 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=55 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=63 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=71 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=79 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=87 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=95 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=102 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "[SCHED] process_reaped pid=110 name='ls' user_frames=553 page_tables=8 swap_blocks=0 ipc_cleared=0"
+      ],
+      "directory_ipc_operations": "One READ_DIRECTORY service request per successful page call in source; individual IPC sends/retries not traced",
+      "acpi_s5": false,
+      "vfs_settled": false,
+      "qemu_exit": null
+    },
+    "edge": {
+      "run": "fixed-edge",
+      "pipe_byte_identity": true,
+      "early_pipe_consumer_stdout": "F0001\n",
+      "statuses": [
+        "0",
+        "0",
+        "0"
+      ],
+      "stderr": [
+        "",
+        "",
+        ""
+      ],
+      "overlong_fat_names_on_disk": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaX",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaY"
+      ],
+      "overlong_fat_names_in_native_records": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "overlong_fat_names_on_stdout": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "acpi_s5": true,
+      "vfs_settled": true,
+      "qemu_exit": 0
+    }
+  },
+  "performance_scope": {
+    "clock": "10 ms guest clock; zero first-page value is below one observed tick, not zero latency",
+    "repeat_fat4096_redirected_ns": [
+      2540000000,
+      2750000000,
+      2990000000
+    ],
+    "fat1024_terminal_bracket_ns": 220000000,
+    "terminal_bracket_includes": "launch, enumeration, shell dispatch and native relay; not a full PTY byte capture or scanout fence",
+    "applet_page_buffer_bytes": 5120,
+    "applet_row_buffer_bytes": 98,
+    "additional_applet_directory_descriptors": 0,
+    "service_output_reserve_max_bytes": 4080,
+    "peak_allocation_and_memory_recovery": "not directly sampled; process reaps and zero VFS descriptions/refs at S5 observed"
+  },
+  "retained_attempts": [
+    {
+      "run": "baseline",
+      "limit": "old applet reproduced byte-for-byte; QMP power button did not cause S5"
+    },
+    {
+      "run": "release-matrix",
+      "limit": "first release ELF used preexisting multicall binary; discarded as fixed-app evidence"
+    },
+    {
+      "run": "fixed-tmp",
+      "limit": "creation returned native ENOMEM while making the 256-entry fixture; script stopped without S5"
+    }
+  ]
+}

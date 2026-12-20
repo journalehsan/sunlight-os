@@ -20,6 +20,7 @@ pub mod fold;
 pub mod grep;
 pub mod head;
 pub mod join;
+pub mod ls;
 pub mod native;
 pub mod nl;
 pub mod od;
