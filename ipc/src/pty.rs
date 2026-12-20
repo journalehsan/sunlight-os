@@ -1,5 +1,43 @@
 use crate::{shm_alloc, shm_free, CapabilityToken, IpcMsg, PtyMsg, ShmError};
 
+pub mod relay {
+    use crate::{raw_syscall, SunlightSyscall};
+
+    pub const WAIT: u64 = 10;
+    pub const PUBLISH: u64 = 11;
+    pub const INPUT: u64 = 1 << 0;
+    pub const OUTPUT_SPACE: u64 = 1 << 1;
+    pub const CLOSED: u64 = 1 << 2;
+    pub const CONTROL: u64 = 1 << 3;
+    pub const CHILD_OUTPUT: u64 = 1 << 4;
+    pub const CHILD_INPUT_SPACE: u64 = 1 << 5;
+    pub const CHILD_EXIT: u64 = 1 << 6;
+    pub const CANCEL: u64 = 1 << 7;
+    pub const BROKER_LEVELS: u64 = INPUT | OUTPUT_SPACE | CLOSED;
+    pub const INTERESTS: u64 =
+        BROKER_LEVELS | CONTROL | CHILD_OUTPUT | CHILD_INPUT_SPACE | CHILD_EXIT | CANCEL;
+
+    pub fn wait(interest: u64) -> Option<u64> {
+        let ready = crate::foreground(WAIT, interest);
+        (ready != u64::MAX).then_some(ready)
+    }
+
+    pub fn publish(session: u64, generation: u64, owner: u64, state: u64) {
+        unsafe {
+            raw_syscall(
+                SunlightSyscall::Foreground,
+                PUBLISH,
+                session,
+                generation,
+                state,
+                owner,
+                0,
+                0,
+            );
+        }
+    }
+}
+
 pub struct PtyBuffer {
     pointer: *mut u8,
     token: CapabilityToken,

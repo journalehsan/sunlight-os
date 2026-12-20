@@ -731,6 +731,7 @@ sunlight-sensors = { path = "../sunlight-sensors" }
 lz4_flex = { version = "0.11", default-features = false }
 
 [features]
+idle_foreground_diag = []
 time_hr_test = []
 time_hr_smp_test = ["time_hr_test"]
 time_hr_oneshot = []

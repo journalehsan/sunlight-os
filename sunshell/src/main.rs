@@ -216,6 +216,7 @@ mod sunlight {
         debug_log, endpoint_create, ipc_call, ipc_call_timeout, ipc_recv, ipc_reply_and_wait,
         launch_trace::{LaunchSource, LaunchTrace},
         monotonic_millis, nameserver_lookup, nameserver_register, process_yield, sysinfo,
+        pty::relay,
         tty_stdin_push, tty_stdout_pull, unpack_ipv4, CapabilityToken, IpcMsg, PtyMsg, ResolvedMsg,
         ShellMsg, TzMsg, VfsMsg,
     };
@@ -3436,68 +3437,59 @@ mod sunlight {
             if matches!(sunlight_ipc::foreground(1, 0), 2 | 126) {
                 return bytes.len();
             }
-            if let Some(buffer) = unsafe { PTY_OUTPUT_BUFFER.as_mut() } {
-                let chunk = buffer.copy_from(&bytes[written..]);
-                let reply = ipc_call(
-                    service_cap,
-                    buffer.request(
-                        PtyMsg::WRITE_SLAVE_BULK,
-                        session_id,
-                        generation,
-                        slave_cap,
-                        chunk,
-                    ),
-                );
-                if reply.label == PtyMsg::ERROR && reply.words[0] == PtyMsg::ERR_WOULD_BLOCK {
+            match pty_write_once(
+                service_cap,
+                slave_cap,
+                session_id,
+                generation,
+                &bytes[written..],
+            ) {
+                Some(0) => {
                     if !pty_wait_writable(service_cap, slave_cap, session_id, generation) {
                         if matches!(sunlight_ipc::foreground(1, 0), 2 | 126) {
                             return bytes.len();
                         }
                         break;
                     }
-                    continue;
                 }
-                if reply.label != PtyMsg::REPLY {
-                    break;
-                }
-                let accepted = (reply.words[2] as usize).min(chunk);
-                if accepted == 0 {
-                    break;
-                }
-                written += accepted;
-                continue;
+                Some(accepted) => written += accepted,
+                None => break,
             }
-            let chunk = (bytes.len() - written).min(8);
-            let mut msg = IpcMsg::with_label(PtyMsg::WRITE_SLAVE)
+        }
+        written
+    }
+
+    fn pty_write_once(
+        service_cap: CapabilityToken,
+        slave_cap: CapabilityToken,
+        session_id: u64,
+        generation: u64,
+        bytes: &[u8],
+    ) -> Option<usize> {
+        let (request, chunk) = if let Some(buffer) = unsafe { PTY_OUTPUT_BUFFER.as_mut() } {
+            let chunk = buffer.copy_from(bytes);
+            (
+                buffer.request(PtyMsg::WRITE_SLAVE_BULK, session_id, generation, slave_cap, chunk),
+                chunk,
+            )
+        } else {
+            let chunk = bytes.len().min(8);
+            let mut word = [0; 8];
+            word[..chunk].copy_from_slice(&bytes[..chunk]);
+            let request = IpcMsg::with_label(PtyMsg::WRITE_SLAVE)
                 .word(0, session_id)
                 .word(1, generation)
                 .word(2, chunk as u64)
+                .word(3, u64::from_le_bytes(word))
                 .with_cap(0, slave_cap);
-            let mut word = 0u64;
-            for (byte_index, &byte) in bytes[written..written + chunk].iter().enumerate() {
-                word |= (byte as u64) << (byte_index * 8);
-            }
-            msg = msg.word(3, word);
-            let reply = ipc_call(service_cap, msg);
-            if reply.label == PtyMsg::ERROR && reply.words[0] == PtyMsg::ERR_WOULD_BLOCK {
-                if !pty_wait_writable(service_cap, slave_cap, session_id, generation) {
-                    if matches!(sunlight_ipc::foreground(1, 0), 2 | 126) {
-                        return bytes.len();
-                    }
-                    break;
-                }
-                continue;
-            }
-            if reply.label != PtyMsg::REPLY {
-                break;
-            }
-            let accepted = (reply.words[2] as usize).min(chunk);
-            if accepted == 0 {
-                break;
-            }
-            written += accepted;
+            (request, chunk)
+        };
+        let reply = ipc_call(service_cap, request);
+        match reply.label {
+            PtyMsg::REPLY if reply.words[2] != 0 => Some((reply.words[2] as usize).min(chunk)),
+            PtyMsg::ERROR if reply.words[0] == PtyMsg::ERR_WOULD_BLOCK => Some(0),
+            _ => None,
         }
-        written
     }
 
     fn pty_read(
@@ -3554,6 +3546,108 @@ mod sunlight {
             }
         }
         sunlight_libc::exit(129)
+    }
+
+    fn relay_foreground(
+        shell: &mut Shell,
+        last_pid: u64,
+        tab: u32,
+        service: CapabilityToken,
+        slave: CapabilityToken,
+        session: u64,
+        generation: u64,
+    ) -> u64 {
+        if shell.fg_pids.is_empty() {
+            shell.fg_pids.push(last_pid);
+        }
+        let mut code = 127;
+        let mut cancelled = false;
+        let mut input = [0; 64];
+        let mut output = [0; PtyMsg::BULK_BYTES];
+        let mut input_pending = 0..0;
+        let mut output_pending = 0..0;
+        loop {
+            let done = shell.fg_pids.is_empty();
+            if done && output_pending.is_empty() {
+                let pulled = tty_stdout_pull(tab, &mut output);
+                if pulled == 0 {
+                    return code;
+                }
+                if cancelled {
+                    continue;
+                }
+                output_pending = 0..pulled;
+            }
+            let mut interest = relay::CONTROL;
+            if !done {
+                interest |= relay::CHILD_EXIT;
+            }
+            if !cancelled {
+                interest |= relay::CANCEL;
+                if !done {
+                    interest |= if input_pending.is_empty() {
+                        relay::INPUT
+                    } else {
+                        relay::CHILD_INPUT_SPACE
+                    };
+                }
+                interest |= if output_pending.is_empty() {
+                    relay::CHILD_OUTPUT
+                } else {
+                    relay::OUTPUT_SPACE
+                };
+            }
+            let Some(ready) = relay::wait(interest) else {
+                pty_hangup(shell);
+            };
+            if ready & relay::CLOSED != 0 {
+                pty_hangup(shell);
+            }
+            if ready & relay::CANCEL != 0 {
+                cancelled = true;
+                output_pending = 0..0;
+            }
+            if ready & relay::CHILD_EXIT != 0 {
+                shell.fg_pids.retain(|&child| {
+                    let status = match sunlight_libc::try_waitpid(child) {
+                        Ok(None) => return true,
+                        Ok(Some(status)) => status,
+                        Err(_) => 127,
+                    };
+                    if child == last_pid {
+                        code = status;
+                    }
+                    false
+                });
+            }
+            if cancelled {
+                continue;
+            }
+            if !done && ready & (relay::INPUT | relay::CHILD_INPUT_SPACE) != 0 {
+                if ready & relay::INPUT != 0 {
+                    let Some(count) = pty_read(service, slave, session, generation, &mut input)
+                    else {
+                        pty_hangup(shell);
+                    };
+                    input_pending = 0..count;
+                }
+                if !input_pending.is_empty() {
+                    input_pending.start += tty_stdin_push(tab, &input[input_pending.clone()]);
+                }
+            }
+            if ready & relay::CHILD_OUTPUT != 0 {
+                output_pending = 0..tty_stdout_pull(tab, &mut output);
+            }
+            if !output_pending.is_empty() && ready & (relay::CHILD_OUTPUT | relay::OUTPUT_SPACE) != 0
+            {
+                match pty_write_once(service, slave, session, generation, &output[output_pending.clone()])
+                {
+                    Some(count) => output_pending.start += count,
+                    None if matches!(sunlight_ipc::foreground(1, 0), 2 | 126) => {}
+                    None => pty_hangup(shell),
+                }
+            }
+        }
     }
 
     fn pty_write_shell_output(
@@ -3772,89 +3866,28 @@ mod sunlight {
 
         let shell_tab = shell_id as u32;
         let mut in_buf = [0u8; 64];
-        let mut child_buf = [0u8; PtyMsg::BULK_BYTES];
         // Track what the user is typing so we can extract the app name when it launches.
         let mut cmd_buf = [0u8; 64];
         let mut cmd_len = 0usize;
-        #[cfg(feature = "native-tests")]
-        let mut live_trace = false;
-
         loop {
-            let mut progress = false;
-
             if let Some(pid) = shell.fg_pid {
-                // Relay foreground app stdout to the terminal content area.
-                let pulled = tty_stdout_pull(shell_tab, &mut child_buf);
-                #[cfg(feature = "native-tests")]
-                if live_trace {
-                    debug_log(&alloc::format!(
-                        "[SSHL-LIVE] relay pid={} tab={} pulled={}",
-                        pid,
-                        shell_tab,
-                        pulled
-                    ));
-                    live_trace = false;
-                }
-                if pulled > 0 {
-                    if pty_write(
-                        service_cap,
-                        slave_cap,
-                        session_id,
-                        generation,
-                        &child_buf[..pulled],
-                    ) != pulled
-                    {
-                        pty_hangup(&shell);
-                    }
-                    progress = true;
-                }
-                // Forward keystrokes from terminal (app mode) to the app's stdin.
-                let Some(n) = pty_read(service_cap, slave_cap, session_id, generation, &mut in_buf)
-                else {
-                    pty_hangup(&shell);
+                let code = relay_foreground(
+                    &mut shell, pid, shell_tab, service_cap, slave_cap, session_id, generation,
+                );
+                shell.fg_pid = None;
+                let code = match sunlight_ipc::foreground(1, 0) {
+                    2 => 130,
+                    126 => 2,
+                    _ => code,
                 };
-                if n > 0 {
-                    let _ = tty_stdin_push(shell_tab, &in_buf[..n]);
-                    progress = true;
+                if foreground_scope != 0 {
+                    let _ = sunlight_ipc::foreground(2, foreground_scope);
+                    foreground_scope = 0;
                 }
-                if let Ok(Some(code)) = sunlight_libc::try_waitpid(pid) {
-                    loop {
-                        let pulled = tty_stdout_pull(shell_tab, &mut child_buf);
-                        if pulled == 0 {
-                            break;
-                        }
-                        if pty_write(
-                            service_cap,
-                            slave_cap,
-                            session_id,
-                            generation,
-                            &child_buf[..pulled],
-                        ) != pulled
-                        {
-                            pty_hangup(&shell);
-                        }
-                    }
-                    shell.fg_pid = None;
-                    for child_pid in shell.fg_pids.drain(..).filter(|p| *p != pid) {
-                        let _ = sunlight_libc::waitpid(child_pid);
-                    }
-                    let cancellation = sunlight_ipc::foreground(1, 0);
-                    let code = match cancellation {
-                        2 => 130,
-                        126 => 2,
-                        _ => code,
-                    };
-                    if foreground_scope != 0 {
-                        let _ = sunlight_ipc::foreground(2, foreground_scope);
-                        foreground_scope = 0;
-                    }
-                    shell.env.set("?", &alloc::format!("{}", code));
-                    // Tell terminal to exit app mode, add separator, then show new prompt.
-                    send_osc_app_done(service_cap, slave_cap, session_id, generation);
-                    let _ = pty_write(service_cap, slave_cap, session_id, generation, b"\n");
-                    send_osc_prompt(service_cap, slave_cap, session_id, generation, &shell);
-                    progress = true;
-                }
+                shell.env.set("?", &alloc::format!("{}", code));
+                send_osc_app_done(service_cap, slave_cap, session_id, generation);
+                let _ = pty_write(service_cap, slave_cap, session_id, generation, b"\n");
+                send_osc_prompt(service_cap, slave_cap, session_id, generation, &shell);
             } else {
                 let ready = ipc_call(
                     service_cap,
@@ -3871,7 +3904,6 @@ mod sunlight {
                     pty_hangup(&shell);
                 };
                 if n > 0 {
-                    progress = true;
                     for &byte in &in_buf[..n] {
                         let is_enter = byte == b'\n' || byte == b'\r';
 
@@ -3921,11 +3953,6 @@ mod sunlight {
                                 foreground_scope = 0;
                             }
                             if shell.fg_pid.is_some() && fg_before.is_none() {
-                                #[cfg(feature = "native-tests")]
-                                {
-                                    live_trace =
-                                        cmd_buf[..cmd_len].starts_with(b"sshl --probe emit 65536");
-                                }
                                 // A foreground app just launched.
                                 let (name, name_len) = fg_app_name(&cmd_buf[..cmd_len]);
                                 send_osc_app_start(
@@ -3968,9 +3995,6 @@ mod sunlight {
                 }
             }
 
-            if !progress {
-                process_yield();
-            }
         }
     }
 

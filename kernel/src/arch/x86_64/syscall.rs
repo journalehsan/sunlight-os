@@ -2036,6 +2036,8 @@ fn ipc_call(frame: &mut SyscallFrame, entry_cpu: usize) -> u64 {
     if let Some(result) = crate::ipc::take_terminal_result(&mut sched, idx) {
         return match result {
             Ok(reply) => {
+                #[cfg(feature = "idle_foreground_diag")]
+                relay_diagnostics::ipc_reply(&sched.processes[idx], msg.label, &reply);
                 reply.to_registers(frame);
                 0
             }
@@ -2089,6 +2091,8 @@ fn ipc_call(frame: &mut SyscallFrame, entry_cpu: usize) -> u64 {
         Ok(((endpoint_id, target_owner), result)) => {
             match result {
                 Ok(reply) => {
+                    #[cfg(feature = "idle_foreground_diag")]
+                    relay_diagnostics::ipc_reply(&sched.processes[idx], msg.label, &reply);
                     reply.to_registers(frame);
                     0
                 }
@@ -3601,6 +3605,10 @@ fn process_exit_scoped(code: i32, thread_only: bool) -> ! {
 /// Syscall: ProcessYield
 fn process_yield() -> u64 {
     sched::with_scheduler(|s| {
+        #[cfg(feature = "idle_foreground_diag")]
+        if s.current_process().foreground.session_owner {
+            relay_diagnostics::count(32, 1);
+        }
         #[cfg(all(debug_assertions, feature = "syscall_stack_auth_test"))]
         crate::capability::gate::t1_progress(s);
         // Phase 1 + Phase 4: account + penalize extremely short voluntary yields
@@ -3639,7 +3647,22 @@ fn sys_tty_stdin_push(frame: &mut SyscallFrame) -> u64 {
     }
     let pushed = crate::process::tty_io::push_stdin(tab, &kbuf[..len]);
     if pushed != 0 {
-        crate::sched::with_scheduler(|sched| sched.wake_linux_poll_tty(tab));
+        crate::sched::with_scheduler(|sched| {
+            #[cfg(feature = "idle_foreground_diag")]
+            if sched.current_process().foreground.session_owner {
+                relay_diagnostics::count(24, 1);
+                relay_diagnostics::count(25, pushed as u64);
+            }
+            sched.wake_linux_poll_tty(tab);
+        });
+    } else {
+        #[cfg(feature = "idle_foreground_diag")]
+        crate::sched::with_scheduler(|sched| {
+            if sched.current_process().foreground.session_owner {
+                relay_diagnostics::count(24, 1);
+                relay_diagnostics::count(26, 1);
+            }
+        });
     }
     pushed as u64
 }
@@ -3654,6 +3677,14 @@ fn sys_tty_stdout_pull(frame: &mut SyscallFrame) -> u64 {
     }
     let mut kbuf = [0u8; 4096];
     let n = crate::process::tty_io::pull_stdout(tab, &mut kbuf[..len]);
+    #[cfg(feature = "idle_foreground_diag")]
+    crate::sched::with_scheduler(|sched| {
+        if sched.current_process().foreground.session_owner {
+            relay_diagnostics::count(27, 1);
+            relay_diagnostics::count(28, n as u64);
+            relay_diagnostics::count(29, u64::from(n == 0));
+        }
+    });
     if n > 0 {
         // Notify even if the subsequent user copy fails: space is already free.
         crate::sched::with_scheduler(|sched| sched.wake_tty_writers(tab));
@@ -4990,6 +5021,10 @@ fn sys_waitpid(frame: &mut SyscallFrame) -> u64 {
     let mut sched = crate::sched::SCHEDULER.lock();
     let me = sched.current_process().pid;
     let generation = sched.current_process().foreground.incarnation;
+    #[cfg(feature = "idle_foreground_diag")]
+    if sched.current_process().foreground.session_owner {
+        relay_diagnostics::count(33, 1);
+    }
 
     use crate::process::ChildWait;
     let child = sched.processes.iter().position(|child| {
@@ -6289,9 +6324,87 @@ fn sys_tty_publish_winsize(frame: &mut SyscallFrame) -> u64 {
 
 // 160: caller-owned scope begin/status/end/cancel, or trusted PTY delivery.
 fn sys_foreground(frame: &mut SyscallFrame) -> u64 {
+    use ::sunlight_ipc::pty::relay;
+
     let mut sched = crate::sched::SCHEDULER.lock();
     let current = sched.current_process_index().unwrap();
     let broker = sched.processes[current].foreground.incarnation;
+    if frame.rdi == relay::PUBLISH {
+        if !sched.processes[current].trusted_pty_service
+            || frame.r8 & !(relay::BROKER_LEVELS | relay::CONTROL) != 0
+        {
+            return u64::MAX;
+        }
+        if let Some(index) = sched.processes.iter().position(|p| {
+            p.foreground.session_owner
+                && p.foreground.incarnation == frame.r9
+                && p.foreground.matches_session(broker, frame.rsi, frame.rdx)
+                && !p.is_exiting()
+        }) {
+            let foreground = &mut sched.processes[index].foreground;
+            foreground.relay_ready = (foreground.relay_ready & relay::CONTROL) | frame.r8;
+            let events = foreground.relay_ready;
+            sched.wake_pty_relay(index, events);
+        }
+        return 0;
+    }
+    if frame.rdi == relay::WAIT {
+        let owner = &sched.processes[current];
+        let foreground = owner.foreground;
+        let interest = frame.rsi | relay::CLOSED;
+        let Some(tab) = owner.tty_tab.map(usize::from) else {
+            return u64::MAX;
+        };
+        if !foreground.session_owner
+            || foreground.owned == 0
+            || interest & !relay::INTERESTS != 0
+        {
+            return u64::MAX;
+        }
+        let mut ready = foreground.relay_ready & interest;
+        if interest & relay::CANCEL != 0 && foreground.cancel != 0 {
+            ready |= relay::CANCEL;
+        }
+        if interest & relay::CHILD_OUTPUT != 0 && crate::process::tty_io::stdout_has_data(tab) {
+            ready |= relay::CHILD_OUTPUT;
+        }
+        if interest & relay::CHILD_INPUT_SPACE != 0 && crate::process::tty_io::stdin_has_space(tab) {
+            ready |= relay::CHILD_INPUT_SPACE;
+        }
+        if interest & relay::CHILD_EXIT != 0
+            && sched.processes.iter().any(|child| {
+                crate::sched::Scheduler::pty_relay_child(owner, child)
+                    && child.wait_exit_code().is_some()
+            })
+        {
+            ready |= relay::CHILD_EXIT;
+        }
+        let now = sched.global_tick;
+        let owner = &mut sched.processes[current];
+        owner.foreground.relay_ready &= !(ready & relay::CONTROL);
+        if ready != 0 {
+            #[cfg(feature = "idle_foreground_diag")]
+            {
+                relay_diagnostics::count(30, 1);
+                for event in 0..8 {
+                    if ready & (1 << event) != 0 {
+                        relay_diagnostics::count(36 + event, 1);
+                    }
+                }
+            }
+            owner.foreground.relay_wait = 0;
+            return ready;
+        }
+        owner.foreground.relay_wait = interest;
+        #[cfg(feature = "idle_foreground_diag")]
+        relay_diagnostics::count(31, 1);
+        owner.block_start_tick = now;
+        sched.set_state(current, ProcessState::BlockedOnIo);
+        crate::sched::request_park_after_sysret();
+        frame.rcx = frame.rcx.saturating_sub(2);
+        crate::sched::request_reschedule_after_sysret();
+        return frame.rax;
+    }
     if frame.rdi == 9 {
         if !sched.processes[current].trusted_pty_service || frame.rdx == 0 {
             return u64::MAX;
@@ -6328,6 +6441,7 @@ fn sys_foreground(frame: &mut SyscallFrame) -> u64 {
         f.session_broker = broker;
         f.session = frame.rdx;
         f.generation = frame.r8;
+        f.relay_ready = relay::CLOSED;
         return 0;
     }
     if frame.rdi == 4 {
@@ -6418,6 +6532,47 @@ fn sys_foreground(frame: &mut SyscallFrame) -> u64 {
             0
         }
         _ => u64::MAX,
+    }
+}
+
+#[cfg(feature = "idle_foreground_diag")]
+pub(crate) mod relay_diagnostics {
+    use crate::process::Process;
+    use core::sync::atomic::{AtomicU64, Ordering::Relaxed};
+    use ::sunlight_ipc::{PtyMsg, SgpMsg};
+
+    #[no_mangle]
+    pub static IDLE04C_COUNTS: [AtomicU64; 48] = [const { AtomicU64::new(0) }; 48];
+
+    pub fn count(index: usize, increment: u64) {
+        IDLE04C_COUNTS[index].fetch_add(increment, Relaxed);
+    }
+
+    pub fn ipc_reply(caller: &Process, label: u64, reply: &super::IpcMsg) {
+        let base = match label {
+            PtyMsg::READ_MASTER | PtyMsg::READ_MASTER_BULK => 0,
+            PtyMsg::WRITE_MASTER => 4,
+            PtyMsg::READ_SLAVE => 8,
+            PtyMsg::WRITE_SLAVE | PtyMsg::WRITE_SLAVE_BULK => 12,
+            PtyMsg::WAIT_SLAVE_READABLE => 16,
+            PtyMsg::WAIT_SLAVE_WRITABLE => 20,
+            SgpMsg::COMMIT_FRAME => {
+                if caller.name_str() == "sunlight-terminal" {
+                    count(34, 1);
+                    count(35, u64::from(reply.label == SgpMsg::REPLY));
+                }
+                return;
+            }
+            _ => return,
+        };
+        count(base, 1);
+        if reply.label == PtyMsg::REPLY && base < 16 {
+            count(base + 1, reply.words[2]);
+            count(base + 2, u64::from(reply.words[2] == 0));
+        } else if reply.label == PtyMsg::ERROR {
+            count(base + 2, u64::from(reply.words[0] == PtyMsg::ERR_WOULD_BLOCK));
+            count(base + 3, u64::from(reply.words[0] != PtyMsg::ERR_WOULD_BLOCK));
+        }
     }
 }
 
@@ -13060,7 +13215,11 @@ fn sys_read_with_nonblocking(frame: &mut SyscallFrame, dontwait: bool) -> u64 {
                     let tab = fd_entry.handle.tty_tab() as usize;
                     let mut kbuf = [0u8; 256];
                     let to_read = count.min(256);
-                    let n = crate::process::tty_io::read_stdin(tab, &mut kbuf[..to_read]);
+                    let (n, became_writable) =
+                        crate::process::tty_io::read_stdin(tab, &mut kbuf[..to_read]);
+                    if became_writable {
+                        sched.wake_pty_relay_tab(tab, ::sunlight_ipc::pty::relay::CHILD_INPUT_SPACE);
+                    }
                     if n == 0 {
                         let is_linux = sched.current_process().is_linux_compat();
                         let nonblocking = dontwait
@@ -13421,8 +13580,11 @@ fn sys_write_with_nonblocking(frame: &mut SyscallFrame, dontwait: bool) -> u64 {
                             }
                         }
                     }
-                    let written =
+                    let (written, became_readable) =
                         crate::process::tty_io::write_stdout(tab, &kernel_buf[..write_size]);
+                    if became_readable {
+                        sched.wake_pty_relay_tab(tab, ::sunlight_ipc::pty::relay::CHILD_OUTPUT);
+                    }
                     if sched.current_process().name_str() == "yazi" {
                         if written < write_size {
                             crate::serial_println!(

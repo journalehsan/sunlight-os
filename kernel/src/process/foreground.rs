@@ -15,6 +15,8 @@ pub struct Foreground {
     pub member: u64,
     pub cancel: u8,
     pub forced_exit: Option<i32>,
+    pub relay_ready: u64,
+    pub relay_wait: u64,
 }
 
 impl Foreground {
@@ -60,6 +62,38 @@ impl Foreground {
 }
 
 impl crate::sched::Scheduler {
+    pub(crate) fn wake_pty_relay(&mut self, index: usize, events: u64) {
+        let process = &mut self.processes[index];
+        if process.state == super::ProcessState::BlockedOnIo
+            && process.foreground.relay_wait & events != 0
+        {
+            #[cfg(feature = "idle_foreground_diag")]
+            crate::arch::x86_64::syscall::relay_diagnostics::count(44, 1);
+            process.foreground.relay_wait = 0;
+            let pid = process.pid;
+            self.wake_io_pid(pid);
+        }
+    }
+
+    pub(crate) fn wake_pty_relay_tab(&mut self, tab: usize, events: u64) {
+        for index in 0..self.processes.len() {
+            let owner = &self.processes[index];
+            if owner.foreground.relay_wait & events != 0
+                && owner.tty_tab.map(usize::from) == Some(tab)
+            {
+                self.wake_pty_relay(index, events);
+            }
+        }
+    }
+
+    pub(crate) fn pty_relay_child(owner: &super::Process, child: &super::Process) -> bool {
+        child.ppid == owner.pid
+            && child.foreground.parent_generation == owner.foreground.incarnation
+            && owner.foreground.owned != 0
+            && child.foreground.member == owner.foreground.owned
+            && child.child_wait == super::ChildWait::Pending
+    }
+
     /// Protect scoped targets even through the older numeric signal API.
     /// Parent links carry stable publication incarnations, not just PIDs.
     pub fn can_signal_foreground(&self, sender: usize, target: usize) -> bool {

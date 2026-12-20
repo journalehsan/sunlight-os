@@ -105,6 +105,50 @@ pub(super) fn probe(raw: &[*const u8]) -> ! {
             }
             if args[0] == "count" { libc::write_all(libc::STDOUT, format!("{total}\n").as_bytes()) } else { Ok(()) }
         }
+        Some("duplex") => {
+            let result = unsafe { libc::sys::syscall3(49, 1, 4, 0x800) };
+            libc::sys::check(result).unwrap();
+            let mut sent = 0;
+            let started = monotonic_millis();
+            while sent < 32 * 1024 {
+                match libc::write(libc::STDOUT, &[b'Z'; 4096]) {
+                    Ok(bytes) if bytes > 0 => sent += bytes,
+                    Err(libc::Errno::Again) if sent >= 16 * 1024 => break,
+                    Err(libc::Errno::Again) if monotonic_millis() - started < 2000 => {
+                        process_yield()
+                    }
+                    _ => fail("duplex output write"),
+                }
+            }
+            if sent == 32 * 1024 {
+                fail("duplex output did not reach backpressure");
+            }
+            let size = format!("{sent}\n");
+            let flag = libc::open_with_flags(
+                b"/tmp/sshl-duplex-full",
+                libc::O_CREAT | libc::O_WRONLY | libc::O_TRUNC,
+            ).unwrap();
+            libc::write_all(flag, size.as_bytes()).unwrap();
+            libc::close(flag).unwrap();
+            let mut received = [0; 4];
+            let mut offset = 0;
+            while offset < received.len() {
+                let count = libc::read(libc::STDIN, &mut received[offset..]).unwrap();
+                if count == 0 {
+                    fail("duplex input EOF");
+                }
+                offset += count;
+            }
+            if &received != b"\x1b[Dq" {
+                fail("duplex escape sequence changed");
+            }
+            let flag = libc::open_with_flags(
+                b"/tmp/sshl-duplex-input",
+                libc::O_CREAT | libc::O_WRONLY | libc::O_TRUNC,
+            ).unwrap();
+            libc::close(flag).unwrap();
+            Ok(())
+        }
         Some("args") => {
             for arg in &args[1..] { if libc::write_all(libc::STDOUT, format!("<{arg}>\n").as_bytes()).is_err() { libc::exit(1); } }
             Ok(())
@@ -511,6 +555,7 @@ pub(super) fn pty_liveness_suite() -> ! {
         fail("PTY 64 KiB reproduction count");
     }
     debug_log("[SSHL-PTY] original 65536 PASS");
+    duplex_and_repeat(&pty);
     let _ = libc::unlink(b"/tmp/sshl-pty-close-pid");
     pty.send("sshl --probe pidpattern 65536 997\n");
     let child = wait_for_producer("delayed TTY producer startup");
@@ -557,6 +602,61 @@ pub(super) fn pty_liveness_suite() -> ! {
     drop(pty);
     debug_log("[SSHL-PTY] native gate PASS");
     libc::exit(0)
+}
+
+fn duplex_and_repeat(pty: &PtyRunner) {
+    let full = "/tmp/sshl-duplex-full";
+    let input = b"/tmp/sshl-duplex-input";
+    let _ = libc::unlink(full.as_bytes());
+    let _ = libc::unlink(input);
+    pty.wait_counts((1, 3));
+    pty.send("sshl --probe duplex\n");
+    let start = monotonic_millis();
+    let sent: usize = loop {
+        if let Ok(fd) = libc::open(full.as_bytes()) {
+            libc::close(fd).unwrap();
+            let bytes = file(full);
+            if let Some(number) = core::str::from_utf8(&bytes)
+                .ok()
+                .and_then(|text| text.strip_suffix('\n'))
+                .and_then(|text| text.parse().ok())
+            {
+                break number;
+            }
+        }
+        if monotonic_millis() - start > 2000 {
+            fail("duplex producer did not publish output backpressure");
+        }
+        process_yield();
+    };
+    pty.send("\x1b[Dq");
+    let start = monotonic_millis();
+    loop {
+        if let Ok(fd) = libc::open(input) {
+            libc::close(fd).unwrap();
+            break;
+        }
+        if monotonic_millis() - start > 2000 {
+            fail("duplex keyboard stalled behind output");
+        }
+        process_yield();
+    }
+    let output = pty.prompt();
+    if output.iter().filter(|&&byte| byte == b'Z').count() != sent {
+        fail("duplex output count");
+    }
+    debug_log(&format!("[SSHL-PTY] duplex bytes={sent} escape=4 pre-drain-input PASS"));
+    for _ in 0..100 {
+        pty.send("sshl --probe stdio\n");
+        let receipt = pty.prompt();
+        if receipt.windows(4).filter(|part| *part == b"out\n").count() != 1
+            || receipt.windows(4).filter(|part| *part == b"err\n").count() != 1
+        {
+            fail("foreground repeated output");
+        }
+        pty.wait_counts((1, 3));
+    }
+    debug_log("[SSHL-PTY] foreground repeat=100 live=1 descriptors=3 PASS");
 }
 
 // Producers publish a PID witness before blocking; interrupts follow that barrier.
@@ -1575,24 +1675,33 @@ pub(super) fn script_suite() -> ! {
         if libc::poll(&mut fds, 0) != Ok(0) {
             fail("native capture poll empty");
         }
-        if libc::poll(&mut fds, 1).is_ok() || libc::poll(&mut [], 0).is_ok() {
-            fail("native capture poll bounds");
+        if libc::poll(&mut fds, 1) != Ok(0)
+            || libc::poll(&mut [], 0) != Ok(0)
+            || libc::poll(&mut [libc::PollFd::default(); 257], 0).is_ok()
+        {
+            fail("native capture poll timeout or descriptor count");
         }
         fds[0].fd = writer.0 as i32;
-        if libc::poll(&mut fds, 0).is_ok() {
-            fail("native capture poll writer rejection");
+        fds[0].events = 4;
+        if libc::poll(&mut fds, 0) != Ok(1) || fds[0].revents != 4 {
+            fail("native capture poll writer readiness");
         }
         fds[0].fd = -1;
-        if libc::poll(&mut fds, 0).is_ok() {
-            fail("native capture poll invalid descriptor");
+        if libc::poll(&mut fds, 0) != Ok(0) || fds[0].revents != 0 {
+            fail("native capture poll disabled descriptor");
         }
         fds[0].fd = reader.0 as i32;
+        fds[0].events = 1;
         libc::close(writer).unwrap();
-        if libc::poll(&mut fds, -1) != Ok(1) || fds[0].revents != 1 {
+        if libc::poll(&mut fds, -1) != Ok(1)
+            || fds[0].revents & 0x10 == 0
+            || libc::read(reader, &mut [0; 1]) != Ok(0)
+        {
             fail("native capture poll EOF readiness");
         }
         libc::close(reader).unwrap();
     }
+    debug_log("[SSHL-SUB] native capture poll timeout descriptors EOF PASS");
     {
         let mut context = native_script::context();
         let mut runtime = native_script::NativeRuntime::new();

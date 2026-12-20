@@ -135,12 +135,13 @@ pub fn push_stdin(tab: usize, bytes: &[u8]) -> usize {
 
 /// Drain a tab's stdin ring into `out` (called from `sys_read` on fd0).
 /// Returns the number of bytes read; 0 means "empty → EAGAIN".
-pub fn read_stdin(tab: usize, out: &mut [u8]) -> usize {
+pub fn read_stdin(tab: usize, out: &mut [u8]) -> (usize, bool) {
     if tab >= MAX_TTY_TABS {
-        return 0;
+        return (0, false);
     }
     let mut rings = STDIN.lock();
     let ring = &mut rings[tab];
+    let was_full = ring.len == STDIN_CAP;
     let mut n = 0;
     while n < out.len() {
         match ring.pop() {
@@ -151,17 +152,18 @@ pub fn read_stdin(tab: usize, out: &mut [u8]) -> usize {
             None => break,
         }
     }
-    n
+    (n, was_full && n != 0)
 }
 
 /// Push process output into a tab's stdout ring (called from `sys_write` on fd1).
 /// Returns the number of bytes accepted.
-pub fn write_stdout(tab: usize, bytes: &[u8]) -> usize {
+pub fn write_stdout(tab: usize, bytes: &[u8]) -> (usize, bool) {
     if tab >= MAX_TTY_TABS {
-        return 0;
+        return (0, false);
     }
     let mut rings = STDOUT.lock();
     let ring = &mut rings[tab];
+    let was_empty = ring.len == 0;
     let mut n = 0;
     for &b in bytes {
         if !ring.push(b) {
@@ -169,7 +171,15 @@ pub fn write_stdout(tab: usize, bytes: &[u8]) -> usize {
         }
         n += 1;
     }
-    n
+    (n, was_empty && n != 0)
+}
+
+pub(crate) fn stdin_has_space(tab: usize) -> bool {
+    tab < MAX_TTY_TABS && STDIN.lock()[tab].len < STDIN_CAP
+}
+
+pub(crate) fn stdout_has_data(tab: usize) -> bool {
+    tab < MAX_TTY_TABS && STDOUT.lock()[tab].len != 0
 }
 
 pub(crate) fn stdout_has_space(tab: usize) -> bool {

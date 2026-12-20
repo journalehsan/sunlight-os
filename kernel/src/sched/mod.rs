@@ -605,6 +605,24 @@ impl Scheduler {
     }
 
     pub(crate) fn notify_waiting_parent(&mut self, index: usize) {
+        use ::sunlight_ipc::pty::relay;
+
+        if self.processes[index].trusted_pty_service {
+            let broker = self.processes[index].foreground.incarnation;
+            for owner in 0..self.processes.len() {
+                let foreground = &mut self.processes[owner].foreground;
+                if foreground.session_owner && foreground.session_broker == broker {
+                    foreground.relay_ready = relay::CLOSED;
+                    self.wake_pty_relay(owner, relay::CLOSED);
+                }
+            }
+        }
+        if let Some(owner) = self.processes.iter().position(|parent| {
+            parent.foreground.relay_wait & relay::CHILD_EXIT != 0
+                && Self::pty_relay_child(parent, &self.processes[index])
+        }) {
+            self.wake_pty_relay(owner, relay::CHILD_EXIT);
+        }
         let child = &self.processes[index];
         let parent_pid = child.ppid;
         if self.processes.iter().any(|parent| {
@@ -2831,6 +2849,12 @@ impl Scheduler {
         let Some(idx) = self.process_index_by_pid(pid) else {
             return;
         };
+        #[cfg(feature = "idle_foreground_diag")]
+        if self.processes[idx].state == ProcessState::BlockedOnIo
+            && self.processes[idx].foreground.relay_wait != 0
+        {
+            crate::arch::x86_64::syscall::relay_diagnostics::count(45, 1);
+        }
         if self.processes[idx].state == ProcessState::BlockedOnDeadline {
             self.interrupt_absolute_deadline(idx);
             return;

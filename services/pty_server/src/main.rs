@@ -15,6 +15,7 @@ use sunlight_ipc::{
 
 #[cfg(not(test))]
 use sunlight_ipc::{
+    pty::relay,
     endpoint_create, entropy_u64, ipc_complete_deferred_reply, ipc_defer_reply,
     ipc_deferred_reply_is_live, ipc_recv_result, ipc_recv_timeout_result, ipc_reply,
     nameserver_register, process_is_alive_generation, secure_entropy_ready, EndpointId, IpcError,
@@ -156,6 +157,8 @@ struct PtySession {
     slave_open: bool,
     control_open: bool,
     closing: bool,
+    #[cfg(not(test))]
+    relay_owner: u64,
     output: ByteRing<BUFFER_CAP>,
     input: ByteRing<BUFFER_CAP>,
 }
@@ -177,6 +180,8 @@ impl PtySession {
             slave_open: false,
             control_open: false,
             closing: false,
+            #[cfg(not(test))]
+            relay_owner: 0,
             output: ByteRing::new(),
             input: ByteRing::new(),
         }
@@ -195,6 +200,10 @@ impl PtySession {
         self.slave_open = false;
         self.control_open = false;
         self.closing = true;
+        #[cfg(not(test))]
+        {
+            self.relay_owner = 0;
+        }
         self.output.clear();
         self.input.clear();
     }
@@ -212,6 +221,15 @@ impl PtySession {
             PtyRole::Slave => self.slave,
             PtyRole::Control => self.control,
         }
+    }
+
+    #[cfg(not(test))]
+    fn relay_levels(&self) -> u64 {
+        if !self.master_open || !self.slave_open {
+            return relay::CLOSED;
+        }
+        (u64::from(self.input.len() != 0) * relay::INPUT)
+            | (u64::from(self.output.len() < BUFFER_CAP) * relay::OUTPUT_SPACE)
     }
 }
 
@@ -801,6 +819,13 @@ pub extern "C" fn _start() -> ! {
             msg = recv_request(&server, endpoint);
             continue;
         };
+        let relay_before = server
+            .locate(current_msg.words[0], current_msg.words[1])
+            .ok()
+            .map(|index| {
+                let session = &server.sessions[index];
+                (index, session.relay_owner, session.relay_levels())
+            });
         let mut reply = handle_message(&mut server, &current_msg);
         // Claim a delegated bearer slave after its first authenticated use.
         // Descendants receive lifecycle membership, not this role authority.
@@ -871,6 +896,31 @@ pub extern "C" fn _start() -> ! {
             }
         }
         if reply.label == PtyMsg::REPLY {
+            if let Some((index, old_owner, old_levels)) = relay_before {
+                let session = &mut server.sessions[index];
+                match current_msg.label {
+                    PtyMsg::BIND_FOREGROUND_OWNER => session.relay_owner = session.slave.generation,
+                    PtyMsg::ATTACH_SLAVE => session.relay_owner = 0,
+                    _ => {}
+                }
+                let levels = session.relay_levels();
+                let control = current_msg.label == PtyMsg::SET_WINDOW_SIZE && reply.words[2] != 0;
+                if old_owner != 0 && old_owner != session.relay_owner {
+                    relay::publish(session.id, session.generation, old_owner, relay::CLOSED);
+                }
+                if session.relay_owner != 0
+                    && (old_levels != levels
+                        || control
+                        || current_msg.label == PtyMsg::BIND_FOREGROUND_OWNER)
+                {
+                    relay::publish(
+                        session.id,
+                        session.generation,
+                        session.relay_owner,
+                        levels | (u64::from(control) * relay::CONTROL),
+                    );
+                }
+            }
             match current_msg.label {
                 PtyMsg::WRITE_MASTER | PtyMsg::CLOSE_MASTER | PtyMsg::CLOSE_SLAVE => {
                     let index = current_msg.words[0] as usize - 1;
