@@ -8,6 +8,8 @@ import time
 import re
 import argparse
 
+from desktop_tty_ux_gate import normal_close_patterns
+
 arguments = argparse.ArgumentParser()
 arguments.add_argument("--cpus", default=os.environ.get("DOCSERV_TEST_CPUS", "2"))
 arguments.add_argument("--log", default=os.environ.get("DOCSERV_TEST_LOG", "target/docserv-serial.log"))
@@ -35,7 +37,8 @@ def screenshot():
         stream.readline()
         for request in [{"execute": "qmp_capabilities"},
                         {"execute": "screendump", "arguments": {"filename": str(pathlib.Path("target/docview-native.ppm").resolve())}},
-                        {"execute": "send-key", "arguments": {"keys": [{"type": "qcode", "data": "q"}]}}]:
+                        {"execute": "send-key", "arguments": {"keys": [
+                            {"type": "qcode", "data": "ctrl"}, {"type": "qcode", "data": "q"}]}}]:
             stream.write(json.dumps(request).encode() + b"\n")
             stream.flush()
             while True:
@@ -58,9 +61,16 @@ try:
             if ui_gate and not captured:
                 screenshot()
                 captured = True
-            if ui_gate and ("[DOCVIEW] native close OK" not in output or "[FILES] native PDF thumbnail worker OK" not in output):
-                time.sleep(0.1)
-                continue
+            if ui_gate:
+                viewer = re.search(r"process_mark_finished pid=(\d+) name='sunlight-docview' "
+                                   r"reason=exit code=0\b", output)
+                if ("[DOCVIEW] native close OK" not in output
+                        or "[FILES] native PDF thumbnail worker OK" not in output
+                        or not viewer
+                        or not all(re.search(pattern, output)
+                                   for pattern in normal_close_patterns(int(viewer[1])))):
+                    time.sleep(0.1)
+                    continue
             print("Native document service gate passed", flush=True)
             break
         if "failed to spawn sunlight-docserv" in output:

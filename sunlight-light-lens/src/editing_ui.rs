@@ -1369,12 +1369,6 @@ impl LightLensApp {
                             self.side_action(3);
                             return self.editable();
                         }
-                        KEY_Q => {
-                            if self.confirm_leave() {
-                                request_close();
-                            }
-                            return true;
-                        }
                         0x2c => {
                             self.history(shift);
                             return true;

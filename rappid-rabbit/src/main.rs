@@ -69,7 +69,7 @@ use sunlight_ui::widgets::{
     DocumentFontFamily, DocumentNodeId, RenderInteraction, RenderObjectKind,
 };
 use sunlight_ui::{
-    request_close, set_client_cursor, App, AxisSizing, Canvas, Color, Column, CursorShape, Event,
+    set_client_cursor, App, AxisSizing, Canvas, Color, Column, CursorShape, Event,
     LayoutBox, LayoutInvalidation, Point, Rect, Row, Size, Sizing, Theme, VecText, Window,
     WindowConfig, WindowDecoration, WindowEvent,
 };
@@ -153,7 +153,6 @@ const URL_BAR_RADIUS: u32 = 8;
 const URL_SITE_W: u32 = 26;
 const URL_ACTION_W: u32 = 26;
 
-const KEY_Q: u8 = 0x10;
 const KEY_L: u8 = 0x26;
 const KEY_F6: u8 = 0x40;
 const KEY_UP: u8 = 0x48;
@@ -3726,10 +3725,6 @@ impl RabbitApp {
                 }
                 if ctrl && keycode == 0x13 {
                     self.reload();
-                    return true;
-                }
-                if ctrl && keycode == KEY_Q {
-                    request_close();
                     return true;
                 }
                 if ctrl && keycode == KEY_L {

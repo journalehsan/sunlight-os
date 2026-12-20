@@ -30,7 +30,7 @@ use sunlight_ipc::{
     SgpMsg,
 };
 
-use crate::event::{Event, WindowEvent};
+use crate::event::{DesktopShortcut, Event, WindowEvent};
 use crate::paint::Canvas;
 use crate::theme::Theme;
 use crate::Rect;
@@ -361,6 +361,7 @@ pub struct Window {
     /// Last cursor shape sent to the compositor, to avoid redundant IPC.
     current_cursor: CursorShape,
     window_valid: bool,
+    window_close_requested: bool,
     physical_controls: bool,
 }
 
@@ -506,6 +507,7 @@ impl Window {
             },
             current_cursor: CursorShape::Pointer,
             window_valid: true,
+            window_close_requested: false,
             physical_controls: false,
         })
     }
@@ -590,9 +592,6 @@ impl Window {
             return Event::Tick;
         };
 
-        if timeout_ms.is_none() && words[3] & SgpMsg::EVENT_FLAG_CLOSE_REQUESTED != 0 {
-            request_close();
-        }
         let desktop_state = words[3];
         self.event_counters.active_workspace_id =
             ((desktop_state & SgpMsg::EVENT_DESKTOP_ACTIVE_WORKSPACE_MASK)
@@ -750,6 +749,7 @@ impl Window {
             return None;
         }
         self.window_valid = true;
+        self.window_close_requested |= reply.words[3] & SgpMsg::EVENT_FLAG_CLOSE_REQUESTED != 0;
 
         if reply.words[3] & SgpMsg::EVENT_FLAG_RESIZED != 0 {
             let Some(resized) = decode_resize_surface_reply(&reply) else {
@@ -923,9 +923,26 @@ impl Window {
     /// `ProcessExit::exit`, which diverges and therefore never runs the
     /// `Window` destructor. Without this the process dies but its window stays
     /// registered in the compositor — visible, frozen, and unable to receive
-    /// input — until something force-closes it (Ctrl+W).
-    fn notify_close(&self) {
-        let _ = self.display_call(IpcMsg::with_label(SgpMsg::CLOSE_WINDOW).word(0, self.win_id));
+    /// input until Display detects the exit.
+    pub fn notify_close(&self) {
+        let _ = ipc_call(
+            self.display_ep,
+            IpcMsg::with_label(SgpMsg::CLOSE_WINDOW).word(0, self.win_id),
+        );
+    }
+
+    /// Custom event loops can opt in before presenting their first frame.
+    pub fn manage_close(&self) -> bool {
+        let reply = ipc_call(
+            self.display_ep,
+            IpcMsg::with_label(SgpMsg::MANAGE_WINDOW_CLOSE).word(0, self.win_id),
+        );
+        reply.label == SgpMsg::REPLY && reply.words[0] == 1
+    }
+
+    /// Consume a compositor close request for this window. The owner may cancel it.
+    pub fn take_window_close_requested(&mut self) -> bool {
+        core::mem::take(&mut self.window_close_requested)
     }
 
     /// Permit bounded owner cleanup when the compositor closes this window.
@@ -1061,6 +1078,7 @@ impl Window {
     /// Run the event loop with a custom theme.
     pub fn run_with<A: App>(&mut self, app: &mut A, theme: &Theme) {
         take_close_requested();
+        let _ = self.manage_close();
         launch_trace::log_phase_now(
             self.launch_trace,
             self.title,
@@ -1104,6 +1122,7 @@ impl Window {
         );
 
         let mut local_tick_streak = 0u8;
+        let mut shortcut_keys = 0u128;
         loop {
             let timeout_ms = app.poll_timeout_ms();
             // Runnable apps receive a bounded local burst, then one bounded
@@ -1137,8 +1156,31 @@ impl Window {
                 .map(|event| app.window_event(event))
                 .unwrap_or(false);
 
-            // Redraw requested?
-            let needs_redraw = app.update(event) || event_poll_redraw || window_event_redraw;
+            let close_redraw = self.take_window_close_requested() && app.close_requested();
+            let key_redraw = if matches!(event, Event::FocusChanged { .. }) {
+                shortcut_keys = 0;
+                app.update(event)
+            } else if let Event::KeyPress {
+                keycode, pressed, extended: false, ..
+            } = event {
+                let key = 1u128 << (keycode & 0x7f);
+                if shortcut_keys & key != 0 {
+                    if !pressed {
+                        shortcut_keys &= !key;
+                    }
+                    false
+                } else if let Some(redraw) = DesktopShortcut::from_event(event)
+                    .and_then(|shortcut| app.desktop_shortcut(shortcut))
+                {
+                    shortcut_keys |= key;
+                    redraw
+                } else {
+                    app.update(event)
+                }
+            } else {
+                app.update(event)
+            };
+            let needs_redraw = close_redraw || key_redraw || event_poll_redraw || window_event_redraw;
 
             // Apply any cursor shape the app requested during update().
             if let Some(shape) = take_requested_cursor() {
@@ -1396,6 +1438,22 @@ impl Drop for Window {
 /// }
 /// ```
 pub trait App {
+    /// Handle an application shortcut. Some(redraw) consumes the chord;
+    /// None leaves it with the normal input handler.
+    fn desktop_shortcut(&mut self, shortcut: DesktopShortcut) -> Option<bool> {
+        match shortcut {
+            DesktopShortcut::Quit => Some(self.close_requested()),
+            _ => None,
+        }
+    }
+
+    /// Handle a title-bar or Alt+F4 close request. Editors can prompt and
+    /// call request_close only once the user confirms.
+    fn close_requested(&mut self) -> bool {
+        request_close();
+        false
+    }
+
     /// Desktop-only modal rectangles, published with the painted frame. The
     /// compositor restores each region above applications and gives the desktop
     /// input until the next commit clears them. Ordinary windows ignore them.

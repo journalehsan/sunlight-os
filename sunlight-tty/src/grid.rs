@@ -592,6 +592,17 @@ impl TerminalGrid {
         self.main_cursor_col = self.saved_main_cursor.1.min(self.cols.saturating_sub(1));
     }
 
+    /// Return to shell presentation even when a foreground app exited before
+    /// it could restore the main screen.
+    pub fn finish_foreground_app(&mut self) {
+        self.exit_alt_screen();
+        self.reset_attrs();
+        self.cursor_visible = true;
+        self.parser = Vt100Parser::new();
+        self.utf8_len = 0;
+        self.utf8_width = 0;
+    }
+
     fn reset_attrs(&mut self) {
         self.cur_fg = CellColor::Ansi(7);
         self.cur_bg = CellColor::Ansi(0);

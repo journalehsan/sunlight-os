@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 from voice_recorder_qmp import Qmp
+from desktop_tty_ux_gate import normal_close_patterns
 
 
 def move_pointer(qmp, destination, screenshot):
@@ -388,16 +389,21 @@ def run(options):
                         key("r")
                         wait(r"\[VOICE-RECORDER\] state=Recording", offset)
                     offset = mark("close recorder")
-                    key("esc")
+                    key("ctrl", "q")
                     wait(r"\[VOICE-RECORDER\] cleanup-complete", offset)
-                    wait(rf"process_resource_cleanup_summary pid={pid}\b", offset)
+                    for pattern in normal_close_patterns(int(pid)):
+                        wait(pattern, offset)
                     shot("recorder-closed")
                     if saved_path := report.get("saved_file"):
                         offset = mark("play saved recording in Mina")
                         enter(f'/bin/melody-mina "{saved_path}"\n')
                         wait(r"\[MEDIA\]\[eof\]", offset)
                         shot("saved-playback")
-                        key("esc")
+                        pid = wait(r"app=melody-mina phase=app_main_started [^\n]*pid=(\d+)", offset)[1]
+                        close_offset = mark(f"close saved recording pid={pid}")
+                        key("alt", "f4")
+                        for pattern in normal_close_patterns(int(pid)):
+                            wait(pattern, close_offset, 25)
                 else:
                     for index, ext in enumerate(options.tracks.split(",")):
                         offset = mark(f"open {ext}")
@@ -424,8 +430,9 @@ def run(options):
                             shot(f"{index}-{ext}-result")
                         pid = wait(r"app=melody-mina phase=app_main_started [^\n]*pid=(\d+)", offset)[1]
                         close_offset = mark(f"close {ext} pid={pid}")
-                        key("esc")
-                        wait(rf"process_resource_cleanup_summary pid={pid}\b", close_offset, 25)
+                        key("alt", "f4")
+                        for pattern in normal_close_patterns(int(pid)):
+                            wait(pattern, close_offset, 25)
                         shot(f"{index}-{ext}-closed")
                 if options.capture_timeline:
                     time.sleep(1)

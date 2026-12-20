@@ -52,7 +52,7 @@ pub mod app;
 pub mod clipboard;
 
 // Top-level re-exports for convenience
-pub use event::{Event, WindowEvent};
+pub use event::{DesktopShortcut, Event, WindowEvent};
 pub use font::{UiGlyph, UiSymbol, VecText};
 pub use geom::{Point, Rect, Size};
 pub use horizon::{

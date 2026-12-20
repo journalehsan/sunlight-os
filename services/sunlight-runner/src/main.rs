@@ -20,7 +20,6 @@ static F_SMALL: VecFont = VecFont(FontRole::UiSmall);
 const WIN_W: u32 = 420;
 const WIN_H: u32 = 180;
 const KEY_ENTER: u8 = 0x1C;
-const KEY_Q: u8 = 0x10;
 const MAX_ARGS: usize = 8;
 const MAX_PATH_LEN: usize = 96;
 
@@ -276,17 +275,6 @@ impl App for RunnerApp {
         } = event
         {
             return self.launch();
-        }
-
-        if let Event::KeyPress {
-            keycode: KEY_Q,
-            pressed: true,
-            ctrl: true,
-            ..
-        } = event
-        {
-            request_close();
-            return true;
         }
 
         if let Event::Click { x, y } = event {

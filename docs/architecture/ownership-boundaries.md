@@ -6,7 +6,10 @@ the ring-3 Wayland process for protocol handling, and display for presentation.
 The kernel authenticates socket admission against the existing Account session
 and embedded service identity.
 Display owns physical input routing and native focus, resize, and close
-requests. The Wayland listener polls only its own windows and converts
+requests. Native clients can opt in to deciding whether to accept each
+close request and performing their own teardown; see
+[desktop lifecycle shortcuts](../desktop/lifecycle-shortcuts.md).
+The Wayland listener polls only its own windows and converts
 their native snapshots and lifecycle notifications to client protocol
 events. The listener owns the XKB keymap and uses the existing anonymous
 file and descriptor-transfer mechanisms to publish it. Native access to

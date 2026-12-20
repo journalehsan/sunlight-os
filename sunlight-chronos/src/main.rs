@@ -764,6 +764,10 @@ fn log_loader_error(error: &LoaderError) {
 }
 
 impl App for ChronosApp {
+    fn desktop_shortcut(&mut self, _: sunlight_ui::DesktopShortcut) -> Option<bool> {
+        None
+    }
+
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
         let width = canvas.width;
         let height = canvas.height;

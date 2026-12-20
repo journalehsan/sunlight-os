@@ -165,3 +165,9 @@ failure. Strictly nonblocking network refresh is not established: the reused
 network client retains bounded synchronous IPC, as described above. Connected
 Ethernet operation and service-failure input latency need separate native
 coverage before claiming the full responsiveness requirement without limits.
+
+## Lifecycle test convention
+
+Close graphical windows through Alt+F4 or their application quit action and
+verify process settlement as described in [desktop lifecycle shortcuts](lifecycle-shortcuts.md).
+The text TTY retains its own tab bindings.

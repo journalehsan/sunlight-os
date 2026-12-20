@@ -3,9 +3,11 @@ from collections import Counter
 import csv
 import io
 from pathlib import Path
+import re
 import subprocess
 import time
 from PIL import Image
+from desktop_tty_ux_gate import normal_close_patterns
 
 
 def verify_ui(request, type_text, wait_for, serial, output, http_url, requests):
@@ -206,5 +208,14 @@ def verify_ui(request, type_text, wait_for, serial, output, http_url, requests):
     settings = capture("shield-preferences")
     rendered = ' '.join(r['text'] for r in words(settings, panel=True))
     assert "saved" in rendered.lower(), rendered
+    visible = re.search(r"Content Shield fixture phase=window_visible_on_screen[^\r\n]* pid=(\d+)",
+                        serial.read_text(errors="replace"))
+    assert visible, "Content Shield fixture did not publish a window PID"
     key("alt-f4")
+    deadline = time.monotonic() + 30
+    for pattern in normal_close_patterns(int(visible[1])):
+        while not re.search(pattern, serial.read_text(errors="replace")):
+            if time.monotonic() >= deadline:
+                raise RuntimeError(f"Browser did not settle: {pattern}")
+            time.sleep(.1)
     print(f"PASS: native screenshots {enabled}, {disabled}, {restored}", flush=True)

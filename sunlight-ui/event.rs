@@ -132,6 +132,45 @@ impl Event {
     }
 }
 
+/// Application-owned desktop shortcuts. Matching a chord does not execute it:
+/// the application decides whether it supports the action in its current view.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DesktopShortcut {
+    CloseTab,
+    ReopenTab,
+    NewTab,
+    NewWindow,
+    Quit,
+    NextTab,
+    PreviousTab,
+}
+
+impl DesktopShortcut {
+    pub fn from_event(event: Event) -> Option<Self> {
+        let Event::KeyPress {
+            keycode,
+            pressed: true,
+            extended: false,
+            ctrl: true,
+            alt: false,
+            super_key: false,
+            shift,
+        } = event else {
+            return None;
+        };
+        match (keycode, shift) {
+            (0x11, false) => Some(Self::CloseTab),
+            (0x14, true) => Some(Self::ReopenTab),
+            (0x14, false) => Some(Self::NewTab),
+            (0x31, false) => Some(Self::NewWindow),
+            (0x10, false) => Some(Self::Quit),
+            (0x0f, false) => Some(Self::NextTab),
+            (0x0f, true) => Some(Self::PreviousTab),
+            _ => None,
+        }
+    }
+}
+
 /// Window-system events delivered once at the application host boundary.
 /// Widgets continue receiving ordinary [`Event`] values and react to layout
 /// constraints rather than compositor protocol details.
@@ -149,4 +188,38 @@ pub enum WindowEvent {
 pub trait HandleEvent {
     /// Process an event. Return `true` if the event was consumed.
     fn handle_event(&mut self, event: Event) -> bool;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{DesktopShortcut, Event};
+
+    #[test]
+    fn desktop_chords_use_exact_modifiers_and_only_match_a_make() {
+        use DesktopShortcut::*;
+        for (code, shift, action) in [
+            (0x11, false, CloseTab),
+            (0x14, true, ReopenTab),
+            (0x14, false, NewTab),
+            (0x31, false, NewWindow),
+            (0x10, false, Quit),
+            (0x0f, false, NextTab),
+            (0x0f, true, PreviousTab),
+        ] {
+            for (pressed, ctrl, alt, super_key, expected) in [
+                (true, true, false, false, Some(action)),
+                (false, true, false, false, None),
+                (true, false, false, false, None),
+                (true, true, true, false, None),
+                (true, true, false, true, None),
+            ] {
+                let event = Event::key_press(code, pressed, shift, ctrl, alt, super_key);
+                assert_eq!(DesktopShortcut::from_event(event), expected);
+            }
+        }
+        assert_eq!(
+            DesktopShortcut::from_event(Event::key_press(0x3e, true, false, false, true, false)),
+            None
+        );
+    }
 }

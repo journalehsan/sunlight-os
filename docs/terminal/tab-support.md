@@ -236,7 +236,7 @@ between tabs in them. There is no shared/global terminal or PTY singleton.
 - **Last tab is un-closeable**: `close_tab` is a no-op when `tab_count == 1`
   (it returns `false` before touching the tab at all, so no PTY/process
   syscalls happen). There is therefore always at least one tab open; closing
-  the terminal requires closing the *window* (title bar or `Ctrl+W`), not a
+  the terminal requires closing the *window* (title bar or `Alt+F4`), not a
   tab. `handle_click`/`draw_tab_bar` hide the `x` button entirely on a lone
   tab so this is visible rather than a silent no-op.
 - **Switch tab** (`switch_tab`/`next_tab`/`prev_tab`): changes `active` and
@@ -275,56 +275,25 @@ body switches to it (`switch_tab`). Everything else (drag-reorder,
 detachable tabs, split panes, animations, session restore) was intentionally
 left out per the task's non-goals.
 
-## Keyboard shortcuts (Phase 5)
+## Keyboard shortcuts
 
 | Shortcut | Action |
 |---|---|
 | `Ctrl+Tab` | next tab |
 | `Ctrl+Shift+Tab` | previous tab |
-| `Ctrl+T` / `Ctrl+Shift+T` | new tab |
-| `Ctrl+Shift+W` | close the active tab (no-op if it's the last tab) |
-| `Alt+1`..`Alt+9` | jump to tab N (best-effort) |
+| `Ctrl+T` | new tab |
+| `Ctrl+W` | close active tab; close the window if no tabs remain |
+| `Ctrl+Shift+T` | reserved for reopen; Terminal cannot restore a closed PTY |
+| `Ctrl+N` | new independent Terminal window |
+| `Ctrl+Q` | quit this Terminal instance |
+| `Alt+F4` | close focused window through Display |
+| `Alt+1`..`Alt+9` | jump to tab N at the shell prompt |
 
-`Ctrl+Shift+W` required a small, deliberately narrow `sunlight-display`
-change: that compositor globally intercepts `Ctrl+W` to close the focused
-window, and previously did so *regardless* of Shift, so `Ctrl+Shift+W` never
-reached this app either. The interceptor's `KEY_W` branch now also requires
-`!shift`, so:
-
-- Plain `Ctrl+W` still force-closes the focused window immediately,
-  everywhere, exactly as before this patch.
-- `Ctrl+Shift+W` is left unconsumed and is forwarded to the focused app like
-  any other keypress. `sunlight-terminal` is the first (and currently only)
-  app that binds it, to close the active tab.
-
-This is the one exception to "no `sunlight-display` changes" from the
-original tab-support patch — it was accepted as a follow-up specifically
-because it's additive (nothing that worked before stops working) and scoped
-to a single modifier check.
-
-### Input-stack limitation
-
-`sunlight-ui`'s `Window::poll_event` resolves a pressed key to `Event::Key(char)`
-whenever the keyboard driver produced an ASCII value, and that ASCII value is
-computed independently of the Ctrl modifier (only Shift is factored in). So
-`Ctrl+T`/`Ctrl+1..9` cannot be observed as an accurately-tagged event the way
-`Ctrl+Tab` can (Tab has no ASCII mapping, so it always falls through to
-`Event::KeyPress`, which *does* carry full modifier bits).
-
-To still offer `Ctrl+T` and `Alt+1..9`, `TerminalApp` tracks `ctrl`/`alt`
-state itself (the `Mods` struct) from every `Event::KeyPress` it observes
-(including presses of the modifier keys themselves) and consults that
-tracked state when a plain `Event::Key(ch)` arrives. This is best-effort: if
-a modifier key-up event is ever dropped by the input stack, the tracked state
-can desync until the next `KeyPress` resynchronizes it. A correct fix would
-mean changing the shared `sunlight-ui` event translation to always tag
-`Event::Key` with modifiers, which affects every GUI app, not just the
-terminal, and was out of scope here.
-
-Regular input (including `Ctrl+C`) is unaffected by any of this: it is only
-consulted for the exact character/keycode combinations listed in the table
-above; everything else still reaches `TerminalTab::handle_char`/
-`handle_raw_key` → the active tab's PTY, exactly as before.
+Tab and window bindings use the physical event's modifiers. When a
+foreground program or alternate screen owns the PTY, control letters
+reach that program as control bytes. Ctrl+Tab and Ctrl+Shift+Tab still
+switch tabs; Alt+F4 still closes the window and releases its PTYs.
+See [desktop lifecycle shortcuts](../desktop/lifecycle-shortcuts.md).
 
 ## PTY/output routing (Phase 6)
 
@@ -512,13 +481,10 @@ service, e.g. by not starting `pty_server` or killing it mid-session):**
    another — confirm `top` keeps updating only while/after its own tab is
    selected, and the other tab's content is never overwritten by `top`'s
    output.
-10. Close tabs down to the last one — confirm the last tab's `x` button
-    disappears entirely and neither clicking where it was nor pressing
-    `Ctrl+Shift+W` closes it or the window.
-11. With 2+ tabs open, press `Ctrl+Shift+W` — confirm it closes the *active*
-    tab (same teardown as the `x` button) and switches focus sensibly, and
-    confirm plain `Ctrl+W` still closes the whole window immediately
-    regardless of how many tabs are open.
+10. Press `Ctrl+W` with two tabs. Verify the active PTY closes and the
+    remaining tab stays usable.
+11. Press `Ctrl+W` at the shell prompt with one tab. Verify the PTY
+    closes and the process settles after window detachment.
 12. Close the terminal window directly (title-bar close) with multiple tabs
     open — confirm all tabs' PTYs/processes are cleaned up
     (`shutdown_all_tabs`).
@@ -527,18 +493,13 @@ service, e.g. by not starting `pty_server` or killing it mid-session):**
 14. Confirm no regression in terminal rendering, colors, or cursor handling
     versus the state described in `graphical-terminal-audit.md` (run `top`,
     `ls --color`, etc. and compare).
-15. Open a second `sunlight-terminal` window (or any other app) and confirm
-    plain `Ctrl+W` still force-closes whichever window is focused — the
-    `sunlight-display` change only added a `Shift` exception, it did not
-    change the un-shifted binding.
+15. Open another Terminal window with `Ctrl+N`. Close the focused window
+    with Alt+F4 and verify the other instance and its PTYs stay usable.
 
 ## Known limitations
 
 - Window/content resize is still fixed-geometry; this was explicitly
   deferred (see module doc comment and non-goals below).
-- `Ctrl+T`/`Ctrl+Shift+W`/`Alt+1..9` detection relies on locally-tracked modifier state and
-  can theoretically desync from real key state if a key-up event is dropped
-  by the input stack (see the "Input-stack limitation" section above).
 - `MAX_TABS = 6`, bounded by both `pty_server`'s system-wide `MAX_SESSIONS =
   8` and this app's bump allocator (no per-tab deallocation of grid/footer
   scratch memory across the app's lifetime — closing a tab frees its *slot*

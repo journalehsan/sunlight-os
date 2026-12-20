@@ -2088,6 +2088,27 @@ impl EditApp {
 }
 
 impl App for EditApp {
+    fn close_requested(&mut self) -> bool {
+        self.try_close();
+        true
+    }
+
+    fn desktop_shortcut(&mut self, shortcut: sunlight_ui::DesktopShortcut) -> Option<bool> {
+        match shortcut {
+            sunlight_ui::DesktopShortcut::Quit => Some(self.close_requested()),
+            sunlight_ui::DesktopShortcut::NewWindow => {
+                if self.active_dialog == ActiveDialog::None
+                    && libc::sun_exec::launch_new_window(b"sunlight-edit", &[]).is_err()
+                {
+                    self.set_status_message("Could not open a new Edit window");
+                    return Some(true);
+                }
+                Some(false)
+            }
+            _ => None,
+        }
+    }
+
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
         if self.client_bounds.size() != Size::new(canvas.width, canvas.height) {
             let _ = self.set_client_bounds(canvas.width, canvas.height);

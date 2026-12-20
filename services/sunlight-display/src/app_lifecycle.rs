@@ -135,7 +135,7 @@ impl AppTracker {
         }
     }
 
-    pub fn unregister_window(&mut self, win_id: u64, now_ms: u64) -> AppAction {
+    pub fn unregister_window(&mut self, win_id: u64, now_ms: u64, owner_managed: bool) -> AppAction {
         let Some(app) = self.apps.iter_mut().find(|a| a.windows.contains(&win_id)) else {
             return AppAction::None;
         };
@@ -161,6 +161,12 @@ impl AppTracker {
         ));
 
         match app.policy {
+            LifecyclePolicy::ExitOnLastWindowClosed | LifecyclePolicy::BackgroundAllowed
+                if owner_managed =>
+            {
+                app.state = AppState::IdleNoWindows;
+                AppAction::None
+            }
             LifecyclePolicy::ExitOnLastWindowClosed | LifecyclePolicy::BackgroundAllowed => {
                 app.state = AppState::Closing;
                 app.last_window_close_time_ms = now_ms;
@@ -313,7 +319,19 @@ fn lifecycle_policy(app_name: &str, is_desktop: bool, pid: u64) -> LifecyclePoli
 
 #[cfg(test)]
 mod tests {
-    use super::{AppTracker, LifecyclePolicy};
+    use super::{AppAction, AppState, AppTracker, LifecyclePolicy};
+
+    #[test]
+    fn owner_managed_detach_never_schedules_termination() {
+        let mut tracker = AppTracker::new();
+        tracker.register_window(26, 2, "Edit", false);
+        tracker.register_window(26, 3, "Edit", false);
+        assert!(matches!(tracker.unregister_window(3, 100, true), AppAction::None));
+        assert_eq!(tracker.apps[0].state, AppState::Running);
+        assert_eq!(tracker.apps[0].windows, [2]);
+        assert!(matches!(tracker.unregister_window(2, 101, true), AppAction::None));
+        assert_eq!(tracker.apps[0].state, AppState::IdleNoWindows);
+    }
 
     #[test]
     fn generic_sunlight_prefix_is_not_treated_as_a_background_service() {
@@ -340,7 +358,7 @@ mod tests {
         assert!(tracker.set_close_grace(42, 7, 99999));
         assert_eq!(tracker.apps[0].close_grace_ms, 6000);
         assert!(matches!(
-            tracker.unregister_window(7, 100),
+            tracker.unregister_window(7, 100, false),
             super::AppAction::None
         ));
         assert_eq!(tracker.apps[0].state, super::AppState::Closing);

@@ -13,7 +13,6 @@ use sunlight_ui::layout::Column as LayoutColumn;
 use sunlight_ui::scroll::{draw_scrollbar, hit_test_scrollbar, ScrollState};
 use sunlight_ui::widgets::table::{SortKey, SortState};
 use sunlight_ui::{
-    request_close,
     widgets::{Column, Label, StatusBar, Table},
     App, AxisSizing, Color, Event, LayoutBox, LayoutInvalidation, Material, MaterialPalette, Point,
     Rect, Row, Size, Sizing, Theme, VecText, Window, WindowConfig, WindowEvent, WindowMaterial,
@@ -46,7 +45,6 @@ const KEY_HOME: u8 = 0x47;
 const KEY_END: u8 = 0x4F;
 const KEY_PGUP: u8 = 0x49;
 const KEY_PGDN: u8 = 0x51;
-const KEY_Q: u8 = 0x10;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ViewMode {
@@ -1914,10 +1912,6 @@ impl App for TasksApp {
                 ctrl,
                 ..
             } => {
-                if ctrl && keycode == KEY_Q {
-                    request_close();
-                    return true;
-                }
                 let page = self.visible_rows().max(1) / 2;
                 match keycode {
                     KEY_UP => self.move_selection(false),

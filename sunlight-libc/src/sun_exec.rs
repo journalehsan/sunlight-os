@@ -610,6 +610,15 @@ pub fn launch(request: LaunchRequest<'_>) -> Result<LaunchResult, LaunchError> {
     launch_with_environment(request, None)
 }
 
+/// Open another instance through the normal application resolver.
+pub fn launch_new_window(app_id: &[u8], args: &[&[u8]]) -> Result<LaunchResult, LaunchError> {
+    let now = sunlight_ipc::monotonic_millis();
+    let source = LaunchSource::Shortcut;
+    let mut request = LaunchRequest::new(LaunchTrace::new(0, source, now), source, app_id);
+    request.args = args;
+    launch(request)
+}
+
 /// Preserve canonical resolution/display authorization while optionally
 /// replacing only the child's environment. Existing callers inherit normally.
 pub fn launch_with_environment(

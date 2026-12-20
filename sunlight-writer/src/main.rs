@@ -1964,6 +1964,10 @@ impl WriterApp {
 }
 
 impl App for WriterApp {
+    fn close_requested(&mut self) -> bool {
+        self.try_close()
+    }
+
     fn view(&mut self, canvas: &mut sunlight_ui::Canvas, theme: &Theme) {
         if self.client_bounds.size() != Size::new(canvas.width, canvas.height) {
             let _ = self.set_client_bounds(canvas.width, canvas.height);
@@ -2199,7 +2203,7 @@ impl App for WriterApp {
                         self.editor_focused = false;
                         return true;
                     }
-                    request_close();
+                    return self.try_close();
                 }
                 if ctrl && !alt && !super_key {
                     match keycode {

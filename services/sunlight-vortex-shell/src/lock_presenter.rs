@@ -355,6 +355,10 @@ impl LockPresenter {
 }
 
 impl App for LockPresenter {
+    fn desktop_shortcut(&mut self, _: sunlight_ui::DesktopShortcut) -> Option<bool> {
+        None
+    }
+
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
         self.width = canvas.width;
         self.height = canvas.height;

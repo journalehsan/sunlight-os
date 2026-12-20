@@ -61,6 +61,26 @@ logic in non-kernel crates, add normal `#[cfg(test)]` unit tests near the code
 and run them with `cargo test --workspace` when the target supports it. Keep
 boot tests deterministic and serial-output based.
 
+## Desktop lifecycle shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+W | Close the active tab |
+| Ctrl+Shift+T | Reopen a closed tab where supported |
+| Ctrl+T | New tab |
+| Ctrl+N | New window |
+| Ctrl+Q | Request orderly application quit |
+| Alt+F4 | Close the focused window through the title-bar close path |
+| Ctrl+Tab | Next tab |
+| Ctrl+Shift+Tab | Previous tab |
+
+Display owns window close and routes application shortcuts to focused
+clients. Use `sunlight_ui::DesktopShortcut` for application bindings and
+preserve document confirmation, cancellation, and input owned by Terminal
+PTY applications. Ctrl+W must not close a non-tabbed window. Desktop tests
+must use the appropriate close action and verify window detachment and
+process settlement. See [desktop shortcut testing](docs/desktop/lifecycle-shortcuts.md).
+
 ## Commit & Pull Request Guidelines
 
 Recent history uses Conventional Commit-style subjects, for example

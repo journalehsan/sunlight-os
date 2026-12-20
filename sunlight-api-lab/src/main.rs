@@ -25,7 +25,7 @@ use sunlight_ipc::{
 };
 use sunlight_ui::widgets::{Button, ButtonState, Label, Panel, TabBar, TextInput, TextView};
 use sunlight_ui::{
-    request_close, App, Canvas, Event, Point, Rect, Theme, Window, WindowConfig, WindowDecoration,
+    App, Canvas, Event, Point, Rect, Theme, Window, WindowConfig, WindowDecoration,
 };
 use text_area::TextArea;
 
@@ -54,7 +54,6 @@ const ROW_VALUE_CAP: usize = 256;
 const BODY_INPUT_CAP: usize = 16 * 1024;
 const AUTH_INPUT_CAP: usize = 128;
 
-const KEY_Q: u8 = 0x10;
 const KEY_UP: u8 = 0x48;
 const KEY_DOWN: u8 = 0x50;
 const KEY_HOME: u8 = 0x47;
@@ -1132,13 +1131,8 @@ impl App for ApiLabApp {
             Event::KeyPress {
                 keycode,
                 pressed: true,
-                ctrl,
                 ..
             } => {
-                if ctrl && keycode == KEY_Q {
-                    request_close();
-                    return true;
-                }
                 match keycode {
                     KEY_UP => self.scroll_focused(-1, false, false, false),
                     KEY_DOWN => self.scroll_focused(1, false, false, false),

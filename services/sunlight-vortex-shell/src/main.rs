@@ -8240,6 +8240,10 @@ mod shelf_control_tests {
 // ---------------------------------------------------------------------------
 
 impl App for VortexShell {
+    fn desktop_shortcut(&mut self, _: sunlight_ui::DesktopShortcut) -> Option<bool> {
+        None
+    }
+
     fn desktop_overlay_keeps_focus(&self) -> bool {
         self.workspace_switcher.is_open()
     }

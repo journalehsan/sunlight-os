@@ -8,6 +8,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import subprocess
@@ -21,6 +22,16 @@ VISIBLE = {
     "silicon-echoes": "Silicon Echoes: 1993 phase=window_visible_on_screen",
     "rappid-rabbit": "Rappid Rabbit phase=window_visible_on_screen",
 }
+
+
+def normal_close_patterns(pid):
+    return (
+        rf"app_window_detached pid={pid} win_id=\d+ remaining=0\b",
+        rf"process_mark_finished pid={pid} [^\r\n]* reason=exit code=0\b",
+        rf"process_reaped pid={pid} ",
+        rf"process_resource_cleanup_summary pid={pid} ",
+        rf"app_instance_removed pid={pid} ",
+    )
 
 
 class Guest:
@@ -109,6 +120,29 @@ class Guest:
             if self.process.poll() is not None or time.monotonic() > deadline:
                 raise RuntimeError(f"Guest timeout: {marker} count={count}")
             time.sleep(.1)
+
+    def wait_match(self, pattern, start=0, timeout=30):
+        deadline = time.monotonic() + timeout
+        while True:
+            match = re.search(pattern, self.read()[start:], re.MULTILINE)
+            if match:
+                return match
+            if self.process.poll() is not None or time.monotonic() > deadline:
+                raise RuntimeError(f"Guest timeout: {pattern}")
+            time.sleep(.1)
+
+    def visible_pid(self, title, start=0):
+        match = self.wait_match(rf"{re.escape(title)} phase=window_visible_on_screen[^\r\n]* pid=(\d+)",
+                                start)
+        return int(match[1])
+
+    def wait_reaped(self, pid):
+        self.wait(f"process_reaped pid={pid} ")
+        self.wait(f"process_resource_cleanup_summary pid={pid} ")
+
+    def wait_app_closed(self, pid):
+        for pattern in normal_close_patterns(pid):
+            self.wait_match(pattern)
 
     def request(self, command, arguments=None):
         payload = {"execute": command}
@@ -352,10 +386,13 @@ def run(iso, out, vga):
         functional = guest.capture("11b-terminal-functional")
         assert "Builtins" in functional, functional
         passed("Focused native Terminal survives switching and accepts shell input")
-        guest.key("ctrl", "w")  # close Terminal through the existing global shortcut
-        time.sleep(1)
-        guest.key("ctrl", "w")  # close Welcome when it is still present
-        time.sleep(1)
+        terminal_pid = guest.visible_pid("Sunlight Terminal")
+        guest.key("ctrl", "q")
+        guest.wait_app_closed(terminal_pid)
+        welcome = re.search(r"app_instance_created pid=(\d+) name=Welcome\b", guest.read())
+        if welcome and f"app_instance_removed pid={welcome[1]} " not in guest.read():
+            guest.key("alt", "f4")
+            guest.wait_app_closed(int(welcome[1]))
         guest.switch("f1")
         guest.switch("f2")
         guest.capture("12-idle-desktop")
@@ -385,8 +422,9 @@ def run(iso, out, vga):
         empires = guest.capture("18-empires-preserved")
         assert "Empires" in empires, empires
         passed("Sunlight Empires launches from Start and survives focused switching")
-        guest.key("ctrl", "w")
-        time.sleep(2)
+        empires_pid = guest.visible_pid("Sunlight Empires")
+        guest.key("alt", "f4")
+        guest.wait_app_closed(empires_pid)
         guest.search("empires", "sunlight-empires")
         guest.capture("19-empires-from-search")
         passed("Sunlight Empires relaunches through Search")

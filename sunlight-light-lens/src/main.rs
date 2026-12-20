@@ -54,7 +54,6 @@ const VALUE_LEN: usize = 96;
 const MAX_IMAGE_BYTES: usize = 8 * 1024 * 1024 + sun_img::SIMG_V2_HEADER_SIZE as usize;
 
 const KEY_ESC: u8 = 0x01;
-const KEY_Q: u8 = 0x10;
 const KEY_LEFT: u8 = 0x4B;
 const KEY_RIGHT: u8 = 0x4D;
 
@@ -1284,6 +1283,13 @@ impl LightLensApp {
 }
 
 impl App for LightLensApp {
+    fn close_requested(&mut self) -> bool {
+        if self.confirm_leave() {
+            request_close();
+        }
+        true
+    }
+
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
         if self.client_bounds.size() != Size::new(canvas.width, canvas.height) {
             let _ = self.set_client_bounds(canvas.width, canvas.height);

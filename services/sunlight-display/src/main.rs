@@ -245,7 +245,7 @@ const KEY_ALT: u8 = 0x38;
 const KEY_R: u8 = 0x13;
 const KEY_G: u8 = 0x22;
 const KEY_V: u8 = 0x2F;
-const KEY_W: u8 = 0x11;
+const KEY_F4: u8 = 0x3E;
 const KEY_K: u8 = 0x25;
 const KEY_PERIOD: u8 = 0x34;
 const KEY_SPACE: u8 = 0x39;
@@ -847,6 +847,7 @@ struct Window {
     /// keyboard/window management while a physical button happens to be held.
     focus_press_pending: bool,
     client_managed_close: bool,
+    native_managed_close: bool,
     close_requested: bool,
     /// When true the window is collapsed to its titlebar only (shade/roll-up).
     /// Client content is not blitted. A second titlebar double-click restores it.
@@ -931,6 +932,7 @@ fn basic_window(
         last_buttons: 0,
         focus_press_pending: false,
         client_managed_close: false,
+        native_managed_close: false,
         close_requested: false,
         rolled_up: false,
         saved_unrolled_h: h,
@@ -1273,6 +1275,7 @@ struct KeyboardState {
     /// A search K-down was consumed by the desktop shell; consume its repeat
     /// and release too so the focused app never observes an unmatched key-up.
     desktop_search_k_active: bool,
+    close_f4_active: bool,
 }
 
 impl KeyboardState {
@@ -1284,6 +1287,7 @@ impl KeyboardState {
             suppress_text_commit: false,
             alt_tab_next_repeat_ms: 0,
             desktop_search_k_active: false,
+            close_f4_active: false,
         }
     }
 
@@ -3303,10 +3307,15 @@ fn route_switcher_key(state: &mut CompositorState, packed: u64, was_down: bool, 
 
 fn request_window_close(state: &mut CompositorState, win_id: u64) -> bool {
     if let Some(window) = state.windows.iter_mut()
-        .find(|window| window.id == win_id && window.client_managed_close)
+        .find(|window| window.id == win_id)
     {
-        window.close_requested = true;
-        return false;
+        if window.config.window_type == WindowType::Desktop {
+            return false;
+        }
+        if window.client_managed_close || window.native_managed_close {
+            window.close_requested = true;
+            return false;
+        }
     }
     close_window(state, win_id, None)
 }
@@ -3366,7 +3375,7 @@ fn close_window(state: &mut CompositorState, win_id: u64, requester_pid: Option<
     }
 
     let now = monotonic_millis();
-    let action = state.app_tracker.unregister_window(win_id, now);
+    let action = state.app_tracker.unregister_window(win_id, now, win.native_managed_close);
     match action {
         app_lifecycle::AppAction::Terminate(pid) => {
             let _ = kill(pid, 15);
@@ -9827,6 +9836,7 @@ pub extern "C" fn _start() -> ! {
                                 last_buttons: 0,
                                 focus_press_pending: false,
                                 client_managed_close: wayland_owner,
+                                native_managed_close: false,
                                 close_requested: false,
                                 rolled_up: false,
                                 saved_unrolled_h: h,
@@ -9889,6 +9899,18 @@ pub extern "C" fn _start() -> ! {
             // surface metadata is intentionally not resized or replaced. The
             // compositor clips logical geometry to that validated allocation.
             // -------------------------------------------------------------------
+            SgpMsg::MANAGE_WINDOW_CLOSE => {
+                let accepted = state.windows.iter_mut().any(|window| {
+                    if window.id != msg.words[0] || window.owner_pid != msg.badge
+                        || window.client_managed_close
+                    {
+                        return false;
+                    }
+                    window.native_managed_close = true;
+                    true
+                });
+                let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, u64::from(accepted)));
+            }
             SgpMsg::SET_CLOSE_GRACE => {
                 let allowed =
                     state
@@ -10783,9 +10805,9 @@ pub extern "C" fn _start() -> ! {
             }
 
             // -------------------------------------------------------------------
-            // KEY_EVENT — Global keyboard interceptor.
+            // KEY_EVENT — Route desktop commands and focused client input.
             // Ctrl + K or Super + K: open the Vortex Shell's Search Palette.
-            // Ctrl + W: close currently active (focused) window.
+            // Alt + F4: request close on the focused window.
             // Super + R or Ctrl + Space: launch the Run dialog.
             // Super + . or Ctrl + .: toggle Emoji Picker.
             // Alt + Tab: rotate focus across app windows in the active z-group.
@@ -10829,7 +10851,10 @@ pub extern "C" fn _start() -> ! {
                 let lock_chord = keycode == KEY_L
                     && ((super_down && !ctrl_down && !alt_down)
                         || (ctrl_down && alt_down && !super_down));
-                if lock_chord {
+                if keycode == KEY_F4 && slot == KEY_F4 as usize && state.keyboard.close_f4_active {
+                    state.keyboard.close_f4_active = pressed;
+                    consumed = true;
+                } else if lock_chord {
                     if pressed && !was_down && state.lock_generation == 0 {
                         request_manual_lock();
                     }
@@ -10897,7 +10922,10 @@ pub extern "C" fn _start() -> ! {
                 } else if pressed && !was_down && ctrl_down && keycode == KEY_SPACE {
                     launch_runner(&mut state);
                     consumed = true;
-                } else if pressed && !was_down && ctrl_down && keycode == KEY_W {
+                } else if state.session_active && pressed && !was_down && keycode == KEY_F4
+                    && slot == KEY_F4 as usize && alt_down && !ctrl_down && !shift && !super_down
+                {
+                    state.keyboard.close_f4_active = true;
                     if let Some(focused) = focused_window_id(&state) {
                         if request_window_close(&mut state, focused) {
                             mark_dirty_full(&mut state);

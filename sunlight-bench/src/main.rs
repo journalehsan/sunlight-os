@@ -61,7 +61,6 @@ const MARGIN: i32 = 14;
 const BUTTON_COUNT: usize = 3;
 const BUTTON_WIDTHS: [u32; BUTTON_COUNT] = [90, 90, 90];
 
-const KEY_Q: u8 = 0x10;
 const KEY_ENTER: u8 = 0x1C;
 const KEY_PGUP: u8 = 0x49;
 const KEY_PGDN: u8 = 0x51;
@@ -1578,6 +1577,12 @@ impl BenchApp {
 }
 
 impl App for BenchApp {
+    fn close_requested(&mut self) -> bool {
+        self.release_memory();
+        request_close();
+        false
+    }
+
     fn view(&mut self, canvas: &mut sunlight_ui::Canvas, theme: &sunlight_ui::Theme) {
         canvas.fill_rect(Rect::new(0, 0, WIN_W, WIN_H), theme.bg);
 
@@ -1755,14 +1760,8 @@ impl App for BenchApp {
             Event::KeyPress {
                 keycode,
                 pressed: true,
-                ctrl,
                 ..
             } => {
-                if ctrl && keycode == KEY_Q {
-                    self.release_memory();
-                    request_close();
-                    return true;
-                }
                 if keycode == KEY_ENTER && !self.started {
                     self.start();
                     return true;

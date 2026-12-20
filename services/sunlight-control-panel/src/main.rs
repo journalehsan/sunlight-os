@@ -1919,16 +1919,6 @@ impl App for ControlPanelApp {
     }
 
     fn update(&mut self, event: Event) -> bool {
-        if let Event::KeyPress {
-            keycode: 0x10,
-            pressed: true,
-            ctrl: true,
-            ..
-        } = event
-        {
-            request_close();
-            return true;
-        }
         if matches!(event, Event::Tick)
             && matches!(self.page, Page::Grid | Page::UsersGroups)
             && self.accounts.poll()

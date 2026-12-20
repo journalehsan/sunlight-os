@@ -1829,6 +1829,9 @@ pub mod sgp {
         pub const OFFER_DAMAGE_V1: u64 = 1 << 63;
         /// Window, generation, then zero (full) to two u16 xywh words, x low.
         pub const COMMIT_DAMAGE_V1: u64 = 0xA123;
+        /// Owner opts a native window into close requests and owner-driven teardown.
+        /// words[0]=window id. Reply words[0]=1 on acceptance.
+        pub const MANAGE_WINDOW_CLOSE: u64 = 0xA124;
         pub mod input_region {
             pub const BEGIN: u64 = 0;
             pub const APPEND: u64 = 1;

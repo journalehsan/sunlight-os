@@ -1,6 +1,6 @@
 use sunlight_ui::{
     app::{take_close_requested, App, Window, WindowConfig, WindowDecoration},
-    Theme,
+    DesktopShortcut, Theme,
 };
 #[cfg(all(feature = "native-std", target_os = "sunlightos"))]
 extern crate sunlight_libc;
@@ -16,6 +16,7 @@ fn main() -> anyhow::Result<()> {
         decoration: WindowDecoration::Normal,
     })
     .ok_or_else(|| anyhow::anyhow!("SunlightOS display service is unavailable"))?;
+    anyhow::ensure!(window.manage_close(), "Display does not support owner-managed close");
     sunlight_ipc::debug_log("[DOCVIEW] window ready\n");
     let theme = Theme::sunlight_dark();
     #[cfg(feature = "native-ui-smoke")]
@@ -42,6 +43,11 @@ fn main() -> anyhow::Result<()> {
     let mut smoke = native_smoke::Navigation::default();
     while !take_close_requested() {
         let event = window.poll_event();
+        if !window.is_valid() || window.take_window_close_requested()
+            || DesktopShortcut::from_event(event) == Some(DesktopShortcut::Quit)
+        {
+            break;
+        }
         let mut redraw = app.update(event);
         if let Some(event) = window.take_window_event() {
             redraw |= app.window_event(event);
@@ -54,7 +60,10 @@ fn main() -> anyhow::Result<()> {
             sunlight_ipc::debug_log("[DOCVIEW] native window navigation/zoom OK\n");
             // Hold the actual window until the boot harness has captured it.
             loop {
-                if matches!(window.poll_event(), sunlight_ui::Event::Key('q')) {
+                let event = window.poll_event();
+                if !window.is_valid() || window.take_window_close_requested()
+                    || DesktopShortcut::from_event(event) == Some(DesktopShortcut::Quit)
+                {
                     break;
                 }
             }
@@ -70,6 +79,7 @@ fn main() -> anyhow::Result<()> {
         }
     }
     app.shutdown()?;
+    window.notify_close();
     #[cfg(feature = "native-ui-smoke")]
     sunlight_ipc::debug_log("[DOCVIEW] native close OK\n");
     Ok(())

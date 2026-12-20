@@ -4376,6 +4376,19 @@ impl FilesApp {
 }
 
 impl App for FilesApp {
+    fn desktop_shortcut(&mut self, shortcut: sunlight_ui::DesktopShortcut) -> Option<bool> {
+        match shortcut {
+            sunlight_ui::DesktopShortcut::Quit => Some(self.close_requested()),
+            sunlight_ui::DesktopShortcut::NewWindow => {
+                if libc::sun_exec::launch_new_window(b"sunlight-files", &[]).is_err() {
+                    debug_log("[FILES] could not open a new window\n");
+                }
+                Some(false)
+            }
+            _ => None,
+        }
+    }
+
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
         if self.client_bounds.size() != Size::new(canvas.width, canvas.height) {
             let _ = self.set_client_bounds(canvas.width, canvas.height);
@@ -5430,6 +5443,7 @@ fn application_main(_argc: u64, _argv: *const *const u8, envp: *const *const u8)
     } else {
         window.run(&mut app);
     }
+    drop(app);
     ProcessExit::exit(0);
 }
 

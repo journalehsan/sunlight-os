@@ -7,6 +7,8 @@ import socket
 import subprocess
 import time
 
+from desktop_tty_ux_gate import normal_close_patterns
+
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "target/svg-icons-proof"
 OUTPUT.mkdir(parents=True, exist_ok=True)
@@ -73,6 +75,16 @@ def capture(stream, name):
     qmp(stream, "screendump", {"filename": str(OUTPUT / f"{name}.ppm")})
 
 
+def close_window(stream, title):
+    match = re.search(rf"{re.escape(title)} phase=window_visible_on_screen[^\r\n]* pid=(\d+)",
+                      output())
+    if not match:
+        raise RuntimeError(f"No visible PID for {title}")
+    key(stream, "alt", "f4")
+    for pattern in normal_close_patterns(int(match[1])):
+        wait_for(lambda text: re.search(pattern, text), f"{title} settle: {pattern}")
+
+
 command = [
     "qemu-system-x86_64", "-cdrom", str(ROOT / "target/svg-icons.iso"),
     "-serial", f"file:{SERIAL}", "-display", "none", "-m", "4096M", "-smp", "2",
@@ -97,12 +109,12 @@ with (OUTPUT / "qemu.log").open("w") as log:
             launch(stream, "sunlight-files")
             wait_for(lambda text: "Sunlight Files phase=window_visible_on_screen" in text, "Files visible")
             capture(stream, "files")
-            key(stream, "alt", "f4")
+            close_window(stream, "Sunlight Files")
             launch(stream, "control-panel")
             wait_for(lambda text: "[CONTROL-PANEL] starting" in text, "Control Panel started")
             wait_for(lambda text: "System Preferences phase=window_visible_on_screen" in text, "Control Panel visible")
             capture(stream, "control-panel")
-            key(stream, "alt", "f4")
+            close_window(stream, "System Preferences")
             launch(stream, "sunlight-docview")
             wait_for(lambda text: "Sunlight Dialog phase=window_visible_on_screen" in text, "file dialog visible")
             wait_for(lambda text: len(set(re.findall(r"\[ICON-SVG\] pid=(\d+) runtime raster ready", text))) >= 4,

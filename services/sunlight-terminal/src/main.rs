@@ -69,34 +69,10 @@
 //! ## Keyboard shortcuts
 //!
 //! - `Ctrl+Tab` / `Ctrl+Shift+Tab`: next / previous tab.
-//! - `Ctrl+T` / `Ctrl+Shift+T`: new tab.
-//! - `Ctrl+Shift+W`: close the active tab (no-op if it's the last tab).
-//! - `Alt+1..Alt+9`: jump to tab N (best-effort, see limitation below).
-//!
-//! ### Known input-stack limitation
-//!
-//! The display server's `Window::poll_event` (`sunlight-ui`) resolves a
-//! pressed key to `Event::Key(char)` whenever the keyboard driver produced an
-//! ASCII value for it — and that ASCII value is computed independently of
-//! the Ctrl modifier (only Shift is factored in). This means `Ctrl+<letter>`
-//! and `Ctrl+<digit>` cannot be observed as a distinct `Event::KeyPress` the
-//! way `Ctrl+Tab` can (Tab has no ASCII mapping in the printable range, so it
-//! always falls through to `Event::KeyPress` with accurate modifiers).
-//!
-//! To still offer `Ctrl+T`/`Ctrl+Shift+T`/`Alt+1..9`, this file tracks
-//! `ctrl`/`alt` state itself from every `Event::KeyPress` it observes
-//! (including presses of the modifier keys themselves, which *do* carry
-//! accurate modifier bits) and consults that tracked state when a plain
-//! `Event::Key(ch)` arrives. This is best-effort: if a modifier key-up event
-//! is ever dropped by the input stack, tracked state can desync until the
-//! next KeyPress event resynchronizes it.
-//!
-//! Plain `Ctrl+W` still can't be used here: the display server globally
-//! intercepts it (unconditionally) to close the focused window outright,
-//! before the event ever reaches this app. `Ctrl+Shift+W`, however, is
-//! deliberately left unconsumed by that same interceptor specifically so
-//! this app can bind it. See `docs/terminal/tab-support.md` for the full
-//! writeup.
+//! - `Ctrl+T`, `Ctrl+W`, `Ctrl+N`, `Ctrl+Q`: new tab, close tab, new window, quit.
+//! - `Alt+1..Alt+9`: jump to tab N at the shell prompt.
+//! - Foreground PTY applications receive control letters. The window manager's
+//!   Alt+F4 and the terminal's Ctrl+Tab tab navigation remain available.
 //!
 //! ## Testing
 //!
@@ -137,7 +113,7 @@ use sunlight_tty::TerminalGrid as ModelGrid;
 use sunlight_ui::{
     request_close,
     widgets::{Label, StatusBar},
-    App, Canvas, Event, Point, Rect, VecText, Window, WindowConfig, WindowEvent,
+    App, Canvas, DesktopShortcut, Event, Point, Rect, VecText, Window, WindowConfig, WindowEvent,
 };
 
 static F_SMALL: VecFont = VecFont(FontRole::UiSmall);
@@ -791,7 +767,7 @@ impl OscParser {
         }
     }
 
-    fn feed<F: FnMut(&[u8])>(
+    fn feed<F: FnMut(&[u8], &[u8])>(
         &mut self,
         bytes: &[u8],
         console_out: &mut [u8],
@@ -820,7 +796,8 @@ impl OscParser {
                 }
                 2 => {
                     if b == 0x07 {
-                        on_osc(&self.body[..self.body_len]);
+                        on_osc(&console_out[..*console_len], &self.body[..self.body_len]);
+                        *console_len = 0;
                         self.body_len = 0;
                         self.state = 0;
                     } else if b == 0x1B {
@@ -832,7 +809,8 @@ impl OscParser {
                 }
                 3 => {
                     if b == b'\\' {
-                        on_osc(&self.body[..self.body_len]);
+                        on_osc(&console_out[..*console_len], &self.body[..self.body_len]);
+                        *console_len = 0;
                         self.body_len = 0;
                         self.state = 0;
                     } else {
@@ -993,22 +971,6 @@ impl DebugFlags {
         Self {
             log_pty_stream: false,
         }
-    }
-}
-
-/// Tracked keyboard-modifier state, refreshed from every `Event::KeyPress`.
-/// See the module-level doc comment for why `Event::Key(char)` can't carry
-/// this itself.
-#[derive(Clone, Copy, Default)]
-struct Mods {
-    ctrl: bool,
-    alt: bool,
-}
-
-impl Mods {
-    fn clear(&mut self) {
-        self.ctrl = false;
-        self.alt = false;
     }
 }
 
@@ -1175,11 +1137,17 @@ impl TerminalTab {
             bytes,
             console_buf,
             &mut console_len,
-            |body| match parse_osc(body) {
-                OscCmd::Prompt(text) => self.footer.set_prompt(text),
-                OscCmd::AppStart(name) => self.footer.enter_app_mode(name),
-                OscCmd::AppDone => self.footer.exit_app_mode(),
-                OscCmd::Unknown => {}
+            |console, body| {
+                self.grid.feed(console);
+                match parse_osc(body) {
+                    OscCmd::Prompt(text) => self.footer.set_prompt(text),
+                    OscCmd::AppStart(name) => self.footer.enter_app_mode(name),
+                    OscCmd::AppDone => {
+                        self.footer.exit_app_mode();
+                        self.grid.finish_foreground_app();
+                    }
+                    OscCmd::Unknown => {}
+                }
             },
         );
         if console_len > 0 {
@@ -1330,7 +1298,7 @@ impl TerminalTab {
 
 /// The terminal window/app. Owns every open [`TerminalTab`] plus the state
 /// shared across tabs (the `pty` service capability, scratch read buffers,
-/// debug flags, tracked keyboard modifiers, and the one allowed in-flight
+/// debug flags and the one allowed in-flight
 /// [`PendingSpawn`]).
 struct TerminalApp {
     tabs: [Option<TerminalTab>; MAX_TABS],
@@ -1342,7 +1310,6 @@ struct TerminalApp {
     read_buf: [u8; READ_BUF],
     console_buf: [u8; READ_BUF + 2],
     debug: DebugFlags,
-    mods: Mods,
     /// Compositor keyboard focus for this window. Keys are ignored while false
     /// so a lagging FocusChanged edge cannot inject into a background terminal.
     window_focused: bool,
@@ -1374,7 +1341,6 @@ impl TerminalApp {
             read_buf: [0; READ_BUF],
             console_buf: [0; READ_BUF + 2],
             debug,
-            mods: Mods::default(),
             // Optimistic: a newly opened window is raised and focused by the
             // compositor. FocusChanged will correct this if we were wrong.
             window_focused: true,
@@ -1392,8 +1358,8 @@ impl TerminalApp {
         self.tabs.get_mut(self.active).and_then(|t| t.as_mut())
     }
 
-    fn clear_tracked_mods(&mut self) {
-        self.mods.clear();
+    fn foreground_owns_input(&self) -> bool {
+        self.tabs.get(self.active).and_then(Option::as_ref).is_some_and(TerminalTab::app_owns_input)
     }
 
     fn set_client_size(&mut self, width: u32, height: u32) -> bool {
@@ -1459,7 +1425,6 @@ impl TerminalApp {
         if !self.insert_tab(TerminalTab::connecting(id, &title[..len], self.layout)) {
             return false;
         }
-        self.clear_tracked_mods();
         log_tab_phase(id, "tab_state_allocated");
         // `insert_tab` always activates the tab it just inserted.
         log_tab_phase(id, "tab_focused");
@@ -1674,7 +1639,6 @@ impl TerminalApp {
                 self.pending_spawn = Some(pending);
             }
         }
-        self.clear_tracked_mods();
         if self.tab_count == 0 {
             request_close();
         }
@@ -1716,7 +1680,6 @@ impl TerminalApp {
             return false;
         }
         self.active = idx;
-        self.clear_tracked_mods();
         if let Some(tab) = self.tabs[idx].as_mut() {
             tab.dirty = false;
             log_tab_phase(tab.id, "tab_focused");
@@ -2329,16 +2292,41 @@ mod tests {
     }
 
     #[test]
+    fn foreground_completion_restores_shell_keys_without_a_program_screen_reset() {
+        let mut app = test_app();
+        assert!(app.insert_tab(test_tab(1, b"Tab 1")));
+        let mut buffer = [0; READ_BUF];
+        let tab = app.active_tab_mut().unwrap();
+        tab.ingest(
+            b"shell\r\n\x1b]9001;app_start;top\x07\x1b[?1049h\x1b[?25l",
+            &mut buffer,
+            DebugFlags::new(),
+        );
+        assert!(tab.app_owns_input());
+        assert_eq!(app.desktop_shortcut(DesktopShortcut::Quit), None);
+        let tab = app.active_tab_mut().unwrap();
+        tab.ingest(b"top\x1b]9001;app_done\x07shell", &mut buffer, DebugFlags::new());
+        assert!(!tab.app_owns_input());
+        assert!(tab.grid.cursor_visible());
+        assert_eq!(app.desktop_shortcut(DesktopShortcut::NewTab), Some(true));
+    }
+
+    #[test]
     fn app_mode_does_not_treat_letters_as_new_tab_shortcuts() {
         let mut app = test_app();
         assert!(app.insert_tab(test_tab(1, b"Tab 1")));
         app.tabs[0].as_mut().unwrap().footer.enter_app_mode(b"top");
-        app.mods.ctrl = true;
-        // Ctrl+T must reach the app, not open a tab.
-        let _ = app.update(Event::Key('t'));
+        for (shortcut, scan, byte) in [
+            (DesktopShortcut::NewTab, 0x14, 0x14),
+            (DesktopShortcut::CloseTab, 0x11, 0x17),
+            (DesktopShortcut::Quit, 0x10, 0x11),
+            (DesktopShortcut::NewWindow, 0x31, 0x0e),
+        ] {
+            assert_eq!(app.desktop_shortcut(shortcut), None);
+            assert_eq!(pty_control_letter(scan), Some(byte));
+        }
         assert_eq!(app.tab_count, 1);
         assert!(app.pending_spawn.is_none());
-        app.mods.ctrl = false;
         assert!(app.update(Event::Key('s')));
         assert!(app.update(Event::Key('q')));
         assert_eq!(app.tab_count, 1);
@@ -2443,6 +2431,33 @@ mod tests {
 }
 
 impl App for TerminalApp {
+    fn desktop_shortcut(&mut self, shortcut: DesktopShortcut) -> Option<bool> {
+        match shortcut {
+            DesktopShortcut::NextTab => return Some(self.next_tab()),
+            DesktopShortcut::PreviousTab => return Some(self.prev_tab()),
+            _ if self.foreground_owns_input() => return None,
+            _ => {}
+        }
+        Some(match shortcut {
+            DesktopShortcut::NewTab => self.spawn_tab(),
+            DesktopShortcut::CloseTab => self.close_tab(self.active),
+            DesktopShortcut::NewWindow => {
+                if libc::sun_exec::launch_new_window(b"sunlight-terminal", &[]).is_err() {
+                    debug_log("[TERM] could not open a new window\n");
+                }
+                false
+            }
+            DesktopShortcut::Quit => self.close_requested(),
+            DesktopShortcut::ReopenTab => return None,
+            DesktopShortcut::NextTab | DesktopShortcut::PreviousTab => unreachable!(),
+        })
+    }
+
+    fn close_requested(&mut self) -> bool {
+        request_close();
+        false
+    }
+
     fn view(&mut self, canvas: &mut Canvas, theme: &sunlight_ui::Theme) {
         if canvas.width < PAD_X * 2 + CELL_W + 2
             || canvas.height < TAB_H + FOOTER_H + PAD_Y * 2 + CELL_H + 2
@@ -2638,10 +2653,6 @@ impl App for TerminalApp {
             }
             Event::FocusChanged { focused } => {
                 dirty |= self.window_focused != focused;
-                // Always resync modifiers on focus edges: a dropped key-up
-                // while unfocused would otherwise leave ctrl/alt stuck and
-                // turn the next plain letter into a shortcut.
-                self.clear_tracked_mods();
                 self.window_focused = focused;
                 if focused {
                     debug_log("[TERM] focus gained\n");
@@ -2652,14 +2663,12 @@ impl App for TerminalApp {
             Event::KeyPress {
                 keycode,
                 pressed,
-                shift,
                 ctrl,
                 alt,
+                super_key,
+                extended,
                 ..
             } => {
-                // Modifier tracking always runs so key-up events still clear
-                // ctrl/alt even if the window is momentarily unfocused.
-                self.mods = Mods { ctrl, alt };
                 // Display only queues keys to the focused window. Receiving a
                 // key therefore proves focus even if a prior FocusChanged
                 // edge was wrong or lost (log showed keys queued to win=2
@@ -2670,48 +2679,34 @@ impl App for TerminalApp {
                 if !self.window_focused {
                     return dirty;
                 }
-                if pressed && ctrl && keycode == KEY_TAB {
-                    dirty |= if shift {
-                        self.prev_tab()
-                    } else {
-                        self.next_tab()
-                    };
-                } else if let Some(tab) = self.active_tab_mut() {
+                if pressed && !extended && !super_key {
+                    if ctrl {
+                        if let Some(byte) = pty_control_letter(keycode) {
+                            if let Some(tab) = self.active_tab_mut() {
+                                if tab.app_owns_input() || byte == 3 {
+                                    if let Some(pty) = tab.pty.as_ref() {
+                                        pty.write(&[byte]);
+                                    }
+                                    if byte == 3 {
+                                        tab.footer.take_line();
+                                    }
+                                    return true;
+                                }
+                            }
+                        }
+                    } else if alt && !self.foreground_owns_input() && (0x02..=0x0a).contains(&keycode) {
+                        return self.switch_tab((keycode - 0x02) as usize);
+                    }
+                }
+                if let Some(tab) = self.active_tab_mut() {
                     dirty |= tab.handle_raw_key(keycode, pressed);
                 }
             }
             Event::Key(ch) => {
                 // Same as KeyPress: key delivery implies compositor focus.
                 self.window_focused = true;
-                log_term_key(ch, self.mods.ctrl, self.mods.alt);
-                let app_input = self
-                    .active_tab_mut()
-                    .map(|tab| tab.app_owns_input())
-                    .unwrap_or(false);
-                if self.mods.ctrl && matches!(ch, 'c' | 'C' | '\u{3}') {
-                    if let Some(tab) = self.active_tab_mut() {
-                        if let Some(pty) = tab.pty.as_ref() {
-                            pty.write(&[3]);
-                        }
-                        tab.footer.take_line();
-                        dirty = true;
-                    }
-                } else if !app_input && self.mods.ctrl && (ch == 't' || ch == 'T') {
-                    dirty |= self.spawn_tab();
-                } else if !app_input && self.mods.ctrl && (ch == 'w' || ch == 'W') {
-                    // Plain Ctrl+W never reaches here -- `sunlight-display`
-                    // still intercepts it globally to close the window. Only
-                    // Ctrl+Shift+W is left unconsumed for apps.
-                    dirty |= self.close_tab(self.active);
-                } else if !app_input
-                    && self.mods.alt
-                    && !self.mods.ctrl
-                    && ch.is_ascii_digit()
-                    && ch != '0'
-                {
-                    let idx = (ch as u8 - b'1') as usize;
-                    dirty |= self.switch_tab(idx);
-                } else if let Some(tab) = self.active_tab_mut() {
+                log_term_key(ch, false, false);
+                if let Some(tab) = self.active_tab_mut() {
                     dirty |= tab.handle_char(ch);
                     if dirty {
                         log_term_footer_len(tab.footer.input_len);
@@ -2719,14 +2714,12 @@ impl App for TerminalApp {
                 }
             }
             Event::Click { x, y } => {
-                self.clear_tracked_mods();
                 // A click that reaches the app implies the compositor focused
                 // us; set this optimistically in case FocusChanged was coalesced.
                 self.window_focused = true;
                 dirty |= self.handle_click(x, y);
             }
             Event::MouseDown { .. } => {
-                self.clear_tracked_mods();
                 self.window_focused = true;
             }
             Event::MouseUp { .. } | Event::MouseMove { .. } | Event::PointerOwnership { .. } => {}
@@ -2874,6 +2867,16 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
     // invariant is ever violated.
     app.shutdown_all_tabs();
     ProcessExit::exit(0);
+}
+
+fn pty_control_letter(keycode: u8) -> Option<u8> {
+    let letter = match keycode {
+        0x10..=0x19 => b"qwertyuiop"[(keycode - 0x10) as usize],
+        0x1e..=0x26 => b"asdfghjkl"[(keycode - 0x1e) as usize],
+        0x2c..=0x32 => b"zxcvbnm"[(keycode - 0x2c) as usize],
+        _ => return None,
+    };
+    Some(letter & 0x1f)
 }
 
 fn translate_special_key(keycode: u8, buf: &mut [u8; 4]) -> usize {

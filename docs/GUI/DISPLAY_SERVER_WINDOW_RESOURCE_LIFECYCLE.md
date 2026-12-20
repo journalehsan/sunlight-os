@@ -51,7 +51,9 @@ A typical window follows this sequence:
 
 8. **CLOSE_WINDOW / DESTROY_WINDOW**  
    - Client explicitly requests close, or  
-   - User action (title bar close button, Ctrl+W on focused window), or  
+   - User action (title bar close button or Alt+F4). For opted-in native
+     windows, Display reports a close request first; the owner confirms
+     and sends `CLOSE_WINDOW`, or cancels and keeps the window open.
    - System policy (process exit cleanup, quota enforcement).
 
 9. **Remove from z_order**  

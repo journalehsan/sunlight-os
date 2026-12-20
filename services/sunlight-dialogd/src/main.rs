@@ -802,6 +802,15 @@ impl DialogApp {
 }
 
 impl App for DialogApp {
+    fn close_requested(&mut self) -> bool {
+        self.result = Some(match &self.mode {
+            DialogMode::Simple(state) => simple_dismiss_result(state),
+            DialogMode::File(_) | DialogMode::Color(_) => DialogResult::Cancelled,
+        });
+        request_close();
+        false
+    }
+
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
         let width = if matches!(self.mode, DialogMode::File(_)) {
             FILE_W

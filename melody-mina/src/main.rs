@@ -1735,6 +1735,7 @@ impl App for MelodyMinaApp {
                 keycode: KEY_TAB,
                 pressed: true,
                 shift,
+                ctrl: false,
                 ..
             } => {
                 self.move_focus(shift);
