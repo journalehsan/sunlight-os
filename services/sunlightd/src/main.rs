@@ -36,7 +36,7 @@ static BUMP: BumpAllocator = BumpAllocator;
 use demand_runtime::DemandManager;
 use sunlight_ipc::demand as demand_wire;
 use sunlight_ipc::{
-    debug_log, endpoint_create, ipc_call, ipc_reply_and_recv_timeout, monotonic_millis,
+    debug_log, endpoint_create, ipc_call, monotonic_millis,
     nameserver_lookup, nameserver_register, process_is_alive, CapabilityToken, IpcMsg,
     SpawnRequest,
 };
@@ -1575,7 +1575,7 @@ fn deps_ready(services: &ServiceTable, unit: &ServiceUnit) -> bool {
         }
     }
     for dep in &unit.after {
-        if !unit_is_enabled(services, dep) {
+        if unit.requires.contains(dep) || !unit_is_enabled(services, dep) {
             continue;
         }
         if nameserver_lookup(dep_unit_to_ready_name(dep)).is_none() {
@@ -2401,7 +2401,6 @@ fn _start() -> ! {
     let mut demand = DemandManager::new();
     #[cfg(feature = "gpu-comp-test")]
     let mut gate = gpu_gate::Gate::default();
-    let mut reply = IpcMsg::empty();
     loop {
         demand.tick(&mut services, spawn_cap);
         poll_service_exits(&mut services, spawn_cap);
@@ -2410,29 +2409,26 @@ fn _start() -> ! {
         autostart_services(&mut services, &mut startup, spawn_cap);
         #[cfg(feature = "identity-phase-c-test")]
         identity_phase_c_gate.poll(&mut services, spawn_cap);
-        match ipc_reply_and_recv_timeout(ep, reply, demand.receive_timeout()) {
-            Some(msg) => {
-                reply = if let Some(reply) = recovery_message(&msg) { reply }
-                else if demand_runtime::is_demand_op(msg.label) {
-                    demand.handle(&msg, &mut services)
-                } else {
-                    handle_control_message(&msg, &mut services, spawn_cap)
-                };
-                if matches!(msg.label, 1..=3) { demand.control_changed(&mut services); }
-                // Commit an immediate resolution reply before maintenance can
-                // close that generation's admission barrier. Deferred D1
-                // replies have already relinquished the current reply target.
-                sunlight_ipc::ipc_reply(reply);
-                #[cfg(feature = "recovery-test")]
-                if msg.label == demand_wire::HELLO && reply.label == demand_wire::OK {
-                    if let Some(idx) = find_service_idx_by_pid(&services, msg.badge as u32) {
-                        recovery_test_fault(1, &services, idx);
-                    }
-                }
-                reply = IpcMsg::empty();
+        if let Some(msg) = sunlight_ipc::ipc_recv_timeout(ep, demand.receive_timeout()) {
+            let reply = if let Some(reply) = recovery_message(&msg) {
+                reply
+            } else if demand_runtime::is_demand_op(msg.label) {
+                demand.handle(&msg, &mut services)
+            } else {
+                handle_control_message(&msg, &mut services, spawn_cap)
+            };
+            if matches!(msg.label, 1..=3) {
+                demand.control_changed(&mut services);
             }
-            None => {
-                reply = IpcMsg::empty();
+            // Commit an immediate resolution reply before maintenance can
+            // close that generation's admission barrier. Deferred D1
+            // replies have already relinquished the current reply target.
+            sunlight_ipc::ipc_reply(reply);
+            #[cfg(feature = "recovery-test")]
+            if msg.label == demand_wire::HELLO && reply.label == demand_wire::OK {
+                if let Some(idx) = find_service_idx_by_pid(&services, msg.badge as u32) {
+                    recovery_test_fault(1, &services, idx);
+                }
             }
         }
     }
