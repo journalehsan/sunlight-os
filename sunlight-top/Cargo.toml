@@ -700,6 +700,19 @@ version = "0.3.10904-alpha.3"
 
 edition = "2021"
 
+[features]
+ratatui-native = ["dep:ratatui-core", "dep:sunlight-libc", "dep:sunlight-tz"]
+
+[[bin]]
+name = "sunlight-top-ratatui"
+path = "src/ratatui_main.rs"
+required-features = ["ratatui-native"]
+test = false
+bench = false
+
 [dependencies]
 sunlight-ipc = { path = "../ipc" }
 sunlight-telemetry = { path = "../sunlight-telemetry" }
+ratatui-core = { version = "=0.1.2", default-features = false, optional = true }
+sunlight-libc = { path = "../sunlight-libc", features = ["dynamic-heap"], optional = true }
+sunlight-tz = { path = "../sunlight-tz", optional = true }

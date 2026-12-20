@@ -1,5 +1,8 @@
 #![no_std]
 
+mod monitor;
+pub use monitor::{MemoryView, Monitor, PollStatus, ProcessIdentity, ProcessMemory};
+
 mod topology;
 pub use sunlight_ipc::cpu_accounting::CpuCounters;
 pub use topology::{CoreSnapshot, CpuTelemetry, TaskStats, TopologyInfo, MAX_CORES};
@@ -453,8 +456,15 @@ impl Telemetry {
         }
     }
     pub fn poll(&mut self) -> bool {
-        if self.paused || self.page_ptr.is_null() {
-            return false;
+        matches!(self.poll_inner(None), PollStatus::Fresh)
+    }
+
+    fn poll_inner(&mut self, mut monitor: Option<&mut monitor::Validity>) -> PollStatus {
+        if self.page_ptr.is_null() {
+            return PollStatus::Unavailable;
+        }
+        if self.paused {
+            return PollStatus::Unchanged;
         }
         // A preempted writer must not turn the reader into an unbounded spin.
         for _ in 0..3 {
@@ -464,8 +474,10 @@ impl Telemetry {
                 continue;
             }
 
-            if seq1 == self.last_seq {
-                return false;
+            if seq1 == self.last_seq
+                && (monitor.is_none() || self.last_snapshot.accounting_version != 0)
+            {
+                return PollStatus::Unchanged;
             }
 
             core::sync::atomic::fence(core::sync::atomic::Ordering::Acquire);
@@ -476,19 +488,31 @@ impl Telemetry {
                 continue;
             }
 
-            if self.last_sample_time_ns != 0
+            let discontinuity = monitor.is_some()
+                && self.last_sample_time_ns != 0
+                && (snap.sample_time_ns < self.last_sample_time_ns
+                    || snap.uptime_secs < self.last_snapshot.uptime_secs
+                    || snap.accounting_version != self.last_snapshot.accounting_version);
+            if !discontinuity
+                && self.last_sample_time_ns != 0
                 && snap.sample_time_ns.saturating_sub(self.last_sample_time_ns) < self.interval_ns
             {
-                return false;
+                return PollStatus::Unchanged;
+            }
+            if discontinuity {
+                self.last_sample_time_ns = 0;
+            }
+            if let Some(validity) = monitor.as_deref_mut() {
+                validity.observe(self, &snap);
             }
             self.compute_cpu_usage(&mut snap);
             aggregate_thread_groups(&mut snap);
 
             self.last_seq = seq2;
             self.last_snapshot = snap;
-            return true;
+            return PollStatus::Fresh;
         }
-        false
+        PollStatus::Busy
     }
 
     pub fn snapshot(&self) -> &SystemSnapshot {
