@@ -10,18 +10,23 @@ pub struct Stats {
 struct Lru<K, V> {
     items: VecDeque<(K, Rc<V>, usize)>,
     stats: Stats,
+    capacity: usize,
 }
 impl<K, V> Default for Lru<K, V> {
     fn default() -> Self {
-        Self {
-            items: VecDeque::with_capacity(64),
-            stats: Stats::default(),
-        }
+        Self::with_capacity(64)
     }
 }
 impl<K, V> Lru<K, V> {
+    fn with_capacity(capacity: usize) -> Self {
+        Self {
+            items: VecDeque::new(),
+            stats: Stats::default(),
+            capacity,
+        }
+    }
     fn get(&mut self, matches: impl Fn(&K) -> bool) -> Option<Rc<V>> {
-        if let Some(i) = self.items.iter().position(|(k, _, _)| matches(k)) {
+        if let Some(i) = self.items.iter().rposition(|(k, _, _)| matches(k)) {
             let entry = self.items.remove(i)?;
             let value = entry.1.clone();
             self.items.push_back(entry);
@@ -36,7 +41,7 @@ impl<K, V> Lru<K, V> {
         let bytes = bytes + size_of::<V>() + 2 * size_of::<usize>();
         let value = Rc::new(value);
         if bytes <= budget {
-            while self.items.len() == 64 || self.stats.bytes + bytes > budget {
+            while self.items.len() == self.capacity || self.stats.bytes + bytes > budget {
                 self.stats.bytes -= self.items.pop_front().unwrap().2;
             }
             self.items.push_back((key, value.clone(), bytes));
@@ -52,6 +57,10 @@ pub struct FontCache<'a> {
 }
 impl<'a> FontCache<'a> {
     pub fn new(bytes: &[&'a [u8]]) -> Option<Self> {
+        Self::with_mask_capacity(bytes, 64)
+    }
+
+    pub fn with_mask_capacity(bytes: &[&'a [u8]], capacity: usize) -> Option<Self> {
         if bytes.is_empty()
             || bytes.len() > 8
             || bytes
@@ -67,7 +76,7 @@ impl<'a> FontCache<'a> {
                 .map(|b| RegisteredFace::load(b))
                 .collect::<Option<_>>()?,
             lines: Lru::default(),
-            masks: Lru::default(),
+            masks: Lru::with_capacity(capacity.clamp(1, 256)),
         })
     }
     pub fn faces(&self) -> &[RegisteredFace<'a>] {

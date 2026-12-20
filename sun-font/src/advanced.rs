@@ -80,6 +80,15 @@ impl<'a> RegisteredFace<'a> {
     pub fn metadata(&self) -> (i32, u16) {
         (self.shape.units_per_em(), self.shape.number_of_glyphs())
     }
+    pub fn glyph_id(&self, scalar: char) -> Option<u16> {
+        self.shape.glyph_index(scalar).map(|id| id.0)
+    }
+    pub fn horizontal_advance(&self, glyph: u16) -> Option<u16> {
+        self.shape.glyph_hor_advance(rustybuzz::ttf_parser::GlyphId(glyph))
+    }
+    pub fn vertical_metrics(&self) -> (i16, i16) {
+        (self.shape.ascender(), self.shape.descender())
+    }
     pub fn rasterize(&self, glyph: u16, pixels: u8) -> Option<(Metrics, Vec<u8>)> {
         if pixels == 0 || pixels > 96 || glyph >= self.shape.number_of_glyphs() {
             return None;

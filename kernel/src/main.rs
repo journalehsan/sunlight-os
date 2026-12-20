@@ -394,8 +394,12 @@ static SUN_EXEC_ELF_BYTES: &[u8] =
 static SUN_OPEN_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/sun-open");
 // First PTY-backed graphical terminal client.
+#[cfg(not(sunlight_terminal_font_pilot))]
 static SUNLIGHT_TERMINAL_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/sunlight-terminal");
+#[cfg(sunlight_terminal_font_pilot)]
+static SUNLIGHT_TERMINAL_ELF_BYTES: &[u8] =
+    include_bytes!(concat!(env!("OUT_DIR"), "/sunlight-terminal"));
 // Chronos: safe user-space DOS `.COM` compatibility runtime.
 static SUNLIGHT_CHRONOS_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/sunlight-chronos");

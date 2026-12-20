@@ -173,6 +173,11 @@ impl Monitor {
             .leader
     }
 
+    pub fn parent_pid(&self, index: usize) -> Option<u32> {
+        self.identity(index)?;
+        (self.snapshot().accounting_version >= 6).then_some(self.validity.groups[index].parent)
+    }
+
     pub fn process_memory(&self, index: usize) -> ProcessMemory {
         let snapshot = self.snapshot();
         let Some(process) = snapshot.procs[..snapshot.proc_count].get(index) else {
@@ -243,6 +248,36 @@ pub struct MemoryView {
 }
 
 impl MemoryView {
+    pub fn breakdown(&self, ledger: &MemoryAccountingSnapshot) -> Option<[u64; 6]> {
+        let private = self.private?;
+        let shared = self.shared?;
+        let kernel = self.kernel?;
+        let ramfs = self
+            .ramfs_data?
+            .checked_add(self.ramfs_metadata.unwrap_or(0))?;
+        let remaining = [
+            self.page_tables?,
+            self.cache?,
+            ledger.graphics_buffer_bytes,
+            ledger.device_dma_bytes,
+            self.swap_physical?,
+            ledger.other_accounted_bytes,
+            ledger.unclassified_bytes,
+            self.pinned_boot.unwrap_or(0),
+        ]
+        .into_iter()
+        .try_fold(0u64, u64::checked_add)?;
+        let parts = [private, shared, kernel, ramfs, remaining, self.free?];
+        let sum = parts.into_iter().try_fold(0u64, u64::checked_add)?;
+        (ledger.conservation_ok()
+            && ledger.flags & MemoryAccountingSnapshot::FLAG_SNAPSHOT_CONSISTENT != 0
+            && ledger.conservation_delta_bytes == 0
+            && sum == self.tracked?
+            && self.free? <= ledger.managed_bytes
+            && self.resident?.checked_add(self.free?)? == sum)
+            .then_some(parts)
+    }
+
     pub fn from_snapshot(snapshot: &SystemSnapshot) -> Self {
         let ledger = &snapshot.mem_acct;
         if ledger.managed_bytes == 0 {
@@ -272,6 +307,35 @@ impl MemoryView {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn segments_require_conservation_and_exclude_reserved_and_logical_swap() {
+        let mut snapshot = SystemSnapshot::default();
+        let ledger = &mut snapshot.mem_acct;
+        ledger.managed_bytes = 100;
+        ledger.free_bytes = 25;
+        ledger.task_private_unique_bytes = 40;
+        ledger.shared_memory_unique_bytes = 10;
+        ledger.kernel_heap_bytes = 15;
+        ledger.ramfs_file_data_bytes = 5;
+        ledger.zram_physical_bytes = 5;
+        ledger.zram_logical_bytes = 50;
+        ledger.reserved_bytes = 90;
+        ledger.retained_boot_image_bytes = 20;
+        ledger.flags = MemoryAccountingSnapshot::FLAG_RETAINED_BOOT_IMAGE_MEASURED
+            | MemoryAccountingSnapshot::FLAG_CACHE_IS_REAL_OWNERSHIP
+            | MemoryAccountingSnapshot::FLAG_SNAPSHOT_CONSISTENT
+            | MemoryAccountingSnapshot::FLAG_CONSERVATION_OK;
+        let segments = |snapshot: &SystemSnapshot| {
+            MemoryView::from_snapshot(snapshot).breakdown(&snapshot.mem_acct)
+        };
+        assert_eq!(segments(&snapshot), Some([40, 10, 15, 5, 25, 25]));
+        snapshot.mem_acct.unclassified_bytes = 1;
+        assert_eq!(segments(&snapshot), None);
+        snapshot.mem_acct.unclassified_bytes = 0;
+        snapshot.mem_acct.flags &= !MemoryAccountingSnapshot::FLAG_CONSERVATION_OK;
+        assert_eq!(segments(&snapshot), None);
+    }
 
     #[test]
     fn physical_view_keeps_pinned_and_shared_out_of_managed_free() {

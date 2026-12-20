@@ -2,13 +2,28 @@
 name = "sunlight-tui"
 edition = "2021"
 
+[[bin]]
+name = "sunlight-tui-demo"
+path = "src/demo.rs"
+required-features = ["demo"]
+test = false
+bench = false
+
 [dependencies]
-# NO external dependencies — pure no_std, no heap
+sunlight-ipc = { path = "../ipc", optional = true }
+unicode-width = { version = "0.2", default-features = false }
+unicode-segmentation = { version = "1", default-features = false }
+ratatui-core = { version = "=0.1.2", default-features = false, optional = true }
+sunlight-libc = { path = "../sunlight-libc", optional = true }
 
 [build-dependencies]
-fontdue = "0.7"
+fontdue = { version = "0.7", optional = true }
 
 [features]
-default = []
+default = ["framebuffer"]
+framebuffer = ["dep:fontdue"]
+ratatui = ["dep:ratatui-core"]
+native = ["dep:sunlight-libc"]
+demo = ["native", "dep:sunlight-ipc"]
 # Compile-time mode selection (can be overridden by runtime flag too)
 shutup-mode = []   # enables silent mode as default

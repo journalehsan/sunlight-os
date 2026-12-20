@@ -1,42 +1,86 @@
-//! SunlightOS graphical boot TUI
-//!
-//! Pure Rust, no_std, no heap, no floats.
-//! Renders directly to Limine framebuffer.
+//! Native terminal presentation and the original optional boot framebuffer UI.
 
 #![no_std]
 #![allow(dead_code)]
 
+#[cfg(test)]
+extern crate std;
+pub mod columns;
+pub mod formatting;
+pub mod glyphs;
+pub mod icons;
+pub mod output;
+#[cfg(test)]
+mod terminal_tests;
+pub mod theme;
+pub mod width;
+#[cfg(feature = "ratatui")]
+extern crate alloc;
+#[cfg(feature = "ratatui")]
+pub use ratatui_core as ratatui;
+#[cfg(feature = "ratatui")]
+pub mod backend;
+#[cfg(feature = "ratatui")]
+pub mod input;
+#[cfg(all(feature = "ratatui", feature = "native"))]
+pub mod session;
+#[cfg(feature = "ratatui")]
+pub mod widgets;
+#[cfg(feature = "native")]
+pub fn is_terminal(fd: i32) -> bool {
+    unsafe { sunlight_libc::fd::isatty(fd) == 1 }
+}
+
+#[cfg(feature = "framebuffer")]
 mod draw;
+#[cfg(feature = "framebuffer")]
 pub mod fmt;
+#[cfg(feature = "framebuffer")]
 pub mod font;
+#[cfg(feature = "framebuffer")]
 pub mod fontatlas;
+#[cfg(feature = "framebuffer")]
 pub mod framebuffer;
+#[cfg(feature = "framebuffer")]
 pub mod interaction;
+#[cfg(feature = "framebuffer")]
 pub mod layout;
+#[cfg(feature = "framebuffer")]
 mod modes;
+#[cfg(feature = "framebuffer")]
 mod splash;
+#[cfg(feature = "framebuffer")]
 pub mod tga;
 
+#[cfg(feature = "framebuffer")]
 pub use layout::ANSI_COLORS;
+#[cfg(feature = "framebuffer")]
 pub use modes::debug::LogBuffer;
+#[cfg(feature = "framebuffer")]
 pub use splash::{BootMode, SplashScreen};
 
 // Framebuffer login screen icons (32×32 TGA, transparent-background).
 // Now generated at build time from Material Icons TTF (see sunlight-tui/build.rs).
 // We use the tinted drawer so the icons take the current accent/dim color.
+#[cfg(feature = "framebuffer")]
 const ICON_USERS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_users.tga"));
+#[cfg(feature = "framebuffer")]
 const ICON_LUGGAGE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_luggage.tga"));
+#[cfg(feature = "framebuffer")]
 const ICON_REBOOT: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_reboot.tga"));
+#[cfg(feature = "framebuffer")]
 const ICON_SHUTDOWN: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_shutdown.tga"));
 
 /// A terminal cell with character and pre-resolved RGB colors.
 #[derive(Clone, Copy, Debug)]
+#[cfg(feature = "framebuffer")]
 pub struct TermCell {
     pub ch: char,
     pub fg: u32, // RGB color
     pub bg: u32, // RGB color
 }
 
+#[cfg(feature = "framebuffer")]
 pub fn paint_terminal_symbol(
     ch: char,
     width: u32,
@@ -166,6 +210,7 @@ pub fn paint_terminal_symbol(
     true
 }
 
+#[cfg(feature = "framebuffer")]
 fn draw_terminal_glyph(
     fb: &mut framebuffer::Framebuffer,
     x: u32,
@@ -213,12 +258,14 @@ fn draw_terminal_glyph(
 /// marks a tab whose foreground app is still alive — the renderer appends a
 /// `*` when such a tab is not the active one.
 #[derive(Clone, Copy)]
+#[cfg(feature = "framebuffer")]
 pub struct TabLabel {
     pub name: [u8; 24],
     pub name_len: usize,
     pub running: bool,
 }
 
+#[cfg(feature = "framebuffer")]
 impl TabLabel {
     pub const fn empty() -> Self {
         Self {
@@ -229,15 +276,21 @@ impl TabLabel {
     }
 }
 
+#[cfg(feature = "framebuffer")]
 pub const TERMINAL_TAB_WIDGET_BASE: u16 = 0x0300;
+#[cfg(feature = "framebuffer")]
 pub const TERMINAL_ADD_TAB_WIDGET: interaction::WidgetId = interaction::WidgetId(0x03ff);
+#[cfg(feature = "framebuffer")]
 const MAX_TERMINAL_TABS: usize = 10;
+#[cfg(feature = "framebuffer")]
 const TERMINAL_TAB_H: u32 = 26;
 
+#[cfg(feature = "framebuffer")]
 pub const fn terminal_tab_widget(index: usize) -> interaction::WidgetId {
     interaction::WidgetId(TERMINAL_TAB_WIDGET_BASE + index as u16)
 }
 
+#[cfg(feature = "framebuffer")]
 pub const fn terminal_tab_index(id: interaction::WidgetId) -> Option<usize> {
     if id.0 >= TERMINAL_TAB_WIDGET_BASE
         && id.0 < TERMINAL_TAB_WIDGET_BASE + MAX_TERMINAL_TABS as u16
@@ -249,11 +302,13 @@ pub const fn terminal_tab_index(id: interaction::WidgetId) -> Option<usize> {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg(feature = "framebuffer")]
 pub struct TerminalPointerVisual {
     pub hovered: Option<interaction::WidgetId>,
     pub pressed: Option<interaction::WidgetId>,
 }
 
+#[cfg(feature = "framebuffer")]
 fn terminal_tab_caption(label: &TabLabel, is_active: bool, buf: &mut [u8; 28]) -> usize {
     *buf = [b' '; 28];
     let mut len = 1usize;
@@ -282,6 +337,7 @@ fn terminal_tab_caption(label: &TabLabel, is_active: bool, buf: &mut [u8; 28]) -
 }
 
 /// Final tab-bar pixel geometry shared by rendering and pointer hit testing.
+#[cfg(feature = "framebuffer")]
 pub struct TerminalTabLayout {
     tab_bounds: [interaction::Rect; MAX_TERMINAL_TABS],
     pub add_tab: interaction::Rect,
@@ -289,6 +345,7 @@ pub struct TerminalTabLayout {
     widget_count: usize,
 }
 
+#[cfg(feature = "framebuffer")]
 impl TerminalTabLayout {
     pub fn new(
         fb_width: u32,
@@ -360,6 +417,7 @@ impl TerminalTabLayout {
 /// Render the TTY shell screen. Called after successful login and on every key event.
 ///
 /// SAFETY: `fb_addr` must point to a valid writable framebuffer mapping.
+#[cfg(feature = "framebuffer")]
 pub unsafe fn render_tty_shell(
     fb_addr: *mut u32,
     fb_width: u32,
@@ -506,6 +564,7 @@ pub unsafe fn render_tty_shell(
 }
 
 /// Draw a slice of ASCII bytes as a single line (stops at `\n`, `\r`, or `\0`).
+#[cfg(feature = "framebuffer")]
 fn tty_draw_line(
     fb: &mut framebuffer::Framebuffer,
     mut x: u32,
@@ -531,13 +590,17 @@ fn tty_draw_line(
 /// SAFETY: `fb_addr` must point to a valid writable framebuffer mapping.
 /// Terminal cell metrics and tab-bar height, shared by the grid sizer and the
 /// renderer so they never disagree (a mismatch clips rows off the top).
+#[cfg(feature = "framebuffer")]
 pub const TERM_CHAR_W: u32 = 8;
+#[cfg(feature = "framebuffer")]
 pub const TERM_CHAR_H: u32 = 18;
+#[cfg(feature = "framebuffer")]
 pub const TERM_TAB_BAR_H: u32 = 26;
 
 /// Authoritative terminal renderer cell metrics. Grid sizing and any frontend
 /// winsize publication must use this function rather than duplicating atlas
 /// fallback constants.
+#[cfg(feature = "framebuffer")]
 pub fn terminal_cell_metrics() -> (u32, u32) {
     fontatlas::cell_metrics(fontatlas::FontSize::MonoRegular)
 }
@@ -548,6 +611,7 @@ pub fn terminal_cell_metrics() -> (u32, u32) {
 ///
 /// Uses Fira Code mono atlas cell metrics when available; falls back to
 /// `TERM_CHAR_W`/`TERM_CHAR_H` (bitmap dimensions) if the atlas is missing.
+#[cfg(feature = "framebuffer")]
 pub fn terminal_dims(fb_width: u32, fb_height: u32) -> (usize, usize) {
     let layout = layout::Layout::new(fb_width, fb_height);
     let (cell_w, cell_h) = terminal_cell_metrics();
@@ -560,6 +624,7 @@ pub fn terminal_dims(fb_width: u32, fb_height: u32) -> (usize, usize) {
     (cols, rows)
 }
 
+#[cfg(feature = "framebuffer")]
 pub unsafe fn render_terminal_grid_interactive(
     fb_addr: *mut u32,
     fb_width: u32,
@@ -804,6 +869,7 @@ pub unsafe fn render_terminal_grid_interactive(
 
 /// Compatibility renderer for terminal users that do not provide pointer
 /// interaction state.
+#[cfg(feature = "framebuffer")]
 pub unsafe fn render_terminal_grid(
     fb_addr: *mut u32,
     fb_width: u32,
@@ -844,6 +910,7 @@ pub unsafe fn render_terminal_grid(
 
 /// Which login widget has keyboard focus (mirrors `sunlight_tty::login::FocusArea`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg(feature = "framebuffer")]
 pub enum LoginFocus {
     UserSlot(usize),
     Password,
@@ -853,23 +920,33 @@ pub enum LoginFocus {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg(feature = "framebuffer")]
 pub enum LoginUserIcon {
     User,
     Luggage,
 }
 
+#[cfg(feature = "framebuffer")]
 pub const LOGIN_USER_WIDGET_BASE: u16 = 0x0100;
+#[cfg(feature = "framebuffer")]
 pub const LOGIN_PASSWORD_WIDGET: interaction::WidgetId = interaction::WidgetId(0x0200);
+#[cfg(feature = "framebuffer")]
 pub const LOGIN_DROPDOWN_WIDGET: interaction::WidgetId = interaction::WidgetId(0x0201);
+#[cfg(feature = "framebuffer")]
 pub const LOGIN_REBOOT_WIDGET: interaction::WidgetId = interaction::WidgetId(0x0202);
+#[cfg(feature = "framebuffer")]
 pub const LOGIN_SHUTDOWN_WIDGET: interaction::WidgetId = interaction::WidgetId(0x0203);
+#[cfg(feature = "framebuffer")]
 const MAX_LOGIN_USER_WIDGETS: usize = 6;
+#[cfg(feature = "framebuffer")]
 const MAX_LOGIN_WIDGETS: usize = MAX_LOGIN_USER_WIDGETS + 4;
 
+#[cfg(feature = "framebuffer")]
 pub const fn login_user_widget(index: usize) -> interaction::WidgetId {
     interaction::WidgetId(LOGIN_USER_WIDGET_BASE + index as u16)
 }
 
+#[cfg(feature = "framebuffer")]
 pub const fn login_user_index(id: interaction::WidgetId) -> Option<usize> {
     if id.0 >= LOGIN_USER_WIDGET_BASE
         && id.0 < LOGIN_USER_WIDGET_BASE + MAX_LOGIN_USER_WIDGETS as u16
@@ -881,6 +958,7 @@ pub const fn login_user_index(id: interaction::WidgetId) -> Option<usize> {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg(feature = "framebuffer")]
 pub struct LoginPointerVisual {
     pub hovered: Option<interaction::WidgetId>,
     pub pressed: Option<interaction::WidgetId>,
@@ -888,6 +966,7 @@ pub struct LoginPointerVisual {
 
 /// Final pixel geometry for the login controls. Rendering and hit testing both
 /// consume this structure so their bounds cannot silently drift apart.
+#[cfg(feature = "framebuffer")]
 pub struct LoginLayout {
     pub panel: interaction::Rect,
     user_slots: [interaction::Rect; MAX_LOGIN_USER_WIDGETS],
@@ -899,6 +978,7 @@ pub struct LoginLayout {
     widget_count: usize,
 }
 
+#[cfg(feature = "framebuffer")]
 impl LoginLayout {
     pub fn new(fb_width: u32, fb_height: u32, active_count: usize, enabled: bool) -> Self {
         const SLOT_W: u32 = 96;
@@ -1030,6 +1110,7 @@ impl LoginLayout {
 ///
 /// Falls back to a letter glyph when `icon` is `None` (icon failed to load).
 /// Orange border on focused/selected; subtle border otherwise.
+#[cfg(feature = "framebuffer")]
 fn draw_user_avatar(
     fb: &mut framebuffer::Framebuffer,
     cx: u32,       // horizontal center of the slot
@@ -1130,6 +1211,7 @@ fn draw_user_avatar(
 /// Icons: generated from Material-Icons TTF via sunlight-tui/build.rs (no more checked-in TGAs)
 ///
 /// SAFETY: `fb_addr` must point to a valid writable framebuffer mapping.
+#[cfg(feature = "framebuffer")]
 pub unsafe fn render_login_grid_interactive(
     fb_addr: *mut u32,
     fb_width: u32,
@@ -1539,6 +1621,7 @@ pub unsafe fn render_login_grid_interactive(
 
 /// Compatibility renderer for callers that do not yet expose pointer state.
 #[allow(clippy::too_many_arguments)]
+#[cfg(feature = "framebuffer")]
 pub unsafe fn render_login_grid(
     fb_addr: *mut u32,
     fb_width: u32,
@@ -1580,6 +1663,7 @@ pub unsafe fn render_login_grid(
     }
 }
 
+#[cfg(feature = "framebuffer")]
 pub unsafe fn render_login_dynamic(
     fb_addr: *mut u32,
     fb_width: u32,
@@ -1714,6 +1798,7 @@ pub unsafe fn render_login_dynamic(
 /// Login wallpaper source. Prefer [`LoginBackground::Argb`] for SIMG v2
 /// (decoded by the caller — this crate stays heap-free).
 #[derive(Clone, Copy)]
+#[cfg(feature = "framebuffer")]
 pub enum LoginBackground<'a> {
     /// Legacy TGA type-2 bytes (zero-alloc view).
     Tga(&'a [u8]),
@@ -1725,6 +1810,7 @@ pub enum LoginBackground<'a> {
     },
 }
 
+#[cfg(feature = "framebuffer")]
 fn paint_login_background(
     fb: &mut framebuffer::Framebuffer,
     layout: &layout::Layout,
@@ -1758,6 +1844,7 @@ fn paint_login_background(
 ///
 /// SAFETY: `fb_addr` must point to a valid writable framebuffer mapping with
 /// the provided dimensions and pitch.
+#[cfg(feature = "framebuffer")]
 pub unsafe fn render_login_screen(
     fb_addr: *mut u32,
     fb_width: u32,
@@ -1799,7 +1886,7 @@ pub unsafe fn render_login_screen(
     );
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "framebuffer"))]
 mod login_interaction_tests {
     extern crate std;
 

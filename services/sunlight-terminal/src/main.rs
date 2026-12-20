@@ -101,6 +101,9 @@
 
 extern crate alloc;
 
+#[cfg(feature = "font-pilot")]
+mod font_pilot;
+
 use sun_font::{self, FontRole, VecFont};
 use sunlight_ipc::{
     debug_log, ipc_call_timeout,
@@ -142,10 +145,21 @@ struct TerminalLayout {
     content: Rect,
     footer: Rect,
     winsize: TerminalWinsize,
+    cell: (u32, u32),
+    unicode_cells: bool,
 }
 
 impl TerminalLayout {
     fn new(client_width: u32, client_height: u32) -> Self {
+        Self::with_cell(client_width, client_height, (CELL_W, CELL_H), false)
+    }
+
+    fn with_cell(
+        client_width: u32,
+        client_height: u32,
+        cell: (u32, u32),
+        unicode_cells: bool,
+    ) -> Self {
         let content_width = client_width.saturating_sub(PAD_X.saturating_mul(2));
         let content_height = client_height
             .saturating_sub(TAB_H)
@@ -153,17 +167,17 @@ impl TerminalLayout {
             .saturating_sub(PAD_Y.saturating_mul(2));
         let grid_width = content_width.saturating_sub(2);
         let grid_height = content_height.saturating_sub(2);
-        let columns = (grid_width / CELL_W)
+        let columns = (grid_width / cell.0)
             .max(1)
             .min(MAX_RENDER_COLUMNS)
             .min(TerminalWinsize::MAX_COLUMNS as u32) as u16;
-        let rows = (grid_height / CELL_H)
+        let rows = (grid_height / cell.1)
             .max(1)
             .min(MAX_RENDER_ROWS)
             .min(TerminalWinsize::MAX_ROWS as u32) as u16;
-        let pixel_width = u16::try_from(u32::from(columns).saturating_mul(CELL_W))
+        let pixel_width = u16::try_from(u32::from(columns).saturating_mul(cell.0))
             .unwrap_or(TerminalWinsize::MAX_PIXELS);
-        let pixel_height = u16::try_from(u32::from(rows).saturating_mul(CELL_H))
+        let pixel_height = u16::try_from(u32::from(rows).saturating_mul(cell.1))
             .unwrap_or(TerminalWinsize::MAX_PIXELS);
         Self {
             client_width,
@@ -181,6 +195,8 @@ impl TerminalLayout {
                 FOOTER_H.min(client_height),
             ),
             winsize: TerminalWinsize::new(columns, rows, pixel_width, pixel_height),
+            cell,
+            unicode_cells,
         }
     }
 
@@ -875,6 +891,8 @@ struct PaintedCell {
 struct TerminalViewport {
     rect: Rect,
     painted: alloc::vec::Vec<Option<PaintedCell>>,
+    #[cfg(feature = "font-pilot")]
+    font: Option<font_pilot::PilotFont>,
 }
 
 impl TerminalViewport {
@@ -882,6 +900,8 @@ impl TerminalViewport {
         Self {
             rect,
             painted: alloc::vec::Vec::new(),
+            #[cfg(feature = "font-pilot")]
+            font: None,
         }
     }
 
@@ -896,6 +916,7 @@ impl TerminalViewport {
         grid: &ModelGrid,
         scrollback_offset: usize,
         cursor_on: bool,
+        geometry: (u32, u32),
     ) {
         let cols = grid.cols;
         let rows = grid.rows;
@@ -904,32 +925,51 @@ impl TerminalViewport {
             grid.cursor_visible() && (scrollback_offset == 0 || grid.in_alt_screen()) && cursor_on;
         let cursor = grid.cursor();
         let mut clipped = canvas.sub_canvas(self.rect.inset(1));
+        let (cell_w, cell_h) = geometry;
         for row in 0..rows {
             for col in 0..cols {
                 let cell = grid.viewport_cell(row, col, scrollback_offset);
+                #[cfg(feature = "font-pilot")]
+                let span = match cell.width {
+                    sunlight_tty::grid::CellWidth::Continuation => continue,
+                    sunlight_tty::grid::CellWidth::Wide => 2,
+                    sunlight_tty::grid::CellWidth::Single => 1,
+                };
+                #[cfg(not(feature = "font-pilot"))]
+                let span = 1;
                 let painted = PaintedCell {
                     cell,
-                    cursor: cursor_visible && cursor == (row, col),
+                    cursor: cursor_visible
+                        && cursor.0 == row
+                        && (col..col + span).contains(&cursor.1),
                 };
                 let index = row * cols + col;
-                if self.painted[index] == Some(painted) {
+                let previous = &mut self.painted[index..index + span];
+                if previous.iter().all(|entry| *entry == Some(painted)) {
                     continue;
                 }
-                self.painted[index] = Some(painted);
+                previous.fill(Some(painted));
                 let (fg, bg) = cell.colors(&ANSI_COLORS, painted.cursor);
+                #[cfg(feature = "font-pilot")]
+                let (fg, bg) = if self.font.is_some() {
+                    (fg | 0xff000000, bg | 0xff000000)
+                } else {
+                    (fg, bg)
+                };
+                let width = span as u32 * cell_w;
                 let rect = Rect::new(
-                    col as i32 * CELL_W as i32,
-                    row as i32 * CELL_H as i32,
-                    CELL_W,
-                    CELL_H,
+                    col as i32 * cell_w as i32,
+                    row as i32 * cell_h as i32,
+                    width,
+                    cell_h,
                 );
                 let mut target = clipped.sub_canvas(rect);
-                target.fill_rect(Rect::new(0, 0, CELL_W, CELL_H), sunlight_ui::Color(bg));
+                target.fill_rect(Rect::new(0, 0, width, cell_h), sunlight_ui::Color(bg));
                 if cell.ch != ' '
                     && !sunlight_tty::grid::paint_terminal_symbol(
                         cell.ch,
-                        CELL_W,
-                        CELL_H,
+                        width,
+                        cell_h,
                         |x, y, w, h| {
                             target.fill_rect(
                                 Rect::new(x as i32, y as i32, w, h),
@@ -938,23 +978,41 @@ impl TerminalViewport {
                         },
                     )
                 {
-                    let mut bytes = [0; 4];
-                    let text = cell.ch.encode_utf8(&mut bytes);
-                    let role = if cell.bold {
-                        FontRole::MonoMedium
-                    } else {
-                        FontRole::MonoRegular
-                    };
-                    sun_font::draw_text(
-                        &mut target,
-                        text,
-                        0,
-                        (CELL_H.saturating_sub(sun_font::line_height(role)) / 2) as i32,
-                        &sun_font::TextStyle::new(role, sunlight_ui::Color(fg)),
-                    );
+                    #[cfg(feature = "font-pilot")]
+                    let outlined = self.font.as_mut().is_some_and(|font| {
+                        let color = sunlight_ui::Color(fg);
+                        font_pilot::paint_geometry(&mut target, cell.ch, color)
+                            || font.paint(&mut target, cell.ch, cell.mark, cell.bold, color)
+                    });
+                    #[cfg(not(feature = "font-pilot"))]
+                    let outlined = false;
+                    if !outlined {
+                        let mut bytes = [0; 4];
+                        let text = cell.ch.encode_utf8(&mut bytes);
+                        let role = if cell.bold {
+                            FontRole::MonoMedium
+                        } else {
+                            FontRole::MonoRegular
+                        };
+                        #[cfg(feature = "font-pilot")]
+                        let origin = if self.font.is_some() {
+                            (width as i32 - sun_font::measure_text(text, role).w as i32) / 2
+                        } else {
+                            0
+                        };
+                        #[cfg(not(feature = "font-pilot"))]
+                        let origin = 0;
+                        sun_font::draw_text(
+                            &mut target,
+                            text,
+                            origin,
+                            (cell_h.saturating_sub(sun_font::line_height(role)) / 2) as i32,
+                            &sun_font::TextStyle::new(role, sunlight_ui::Color(fg)),
+                        );
+                    }
                 }
                 if cell.underline {
-                    target.hbar(0, CELL_H as i32 - 3, CELL_W, 1, sunlight_ui::Color(fg));
+                    target.hbar(0, cell_h as i32 - 3, width, 1, sunlight_ui::Color(fg));
                 }
             }
         }
@@ -1040,13 +1098,21 @@ impl TerminalTab {
     /// zero-IPC result of clicking "+"/pressing `Ctrl+T` (see
     /// [`TerminalApp::spawn_tab`]).
     fn connecting(id: TabId, title: &[u8], layout: TerminalLayout) -> Self {
+        #[cfg(feature = "font-pilot")]
+        let grid = if layout.unicode_cells {
+            ModelGrid::with_unicode_cells(layout.cols(), layout.rows())
+        } else {
+            ModelGrid::new(layout.cols(), layout.rows())
+        };
+        #[cfg(not(feature = "font-pilot"))]
+        let grid = ModelGrid::new(layout.cols(), layout.rows());
         let mut tab = Self {
             id,
             title: [0; TAB_TITLE_MAX],
             title_len: 0,
             pty: None,
             shell_pid: None,
-            grid: ModelGrid::new(layout.cols(), layout.rows()),
+            grid,
             footer: Footer::new(),
             osc: OscParser::new(),
             status: TabStatus::Connecting,
@@ -1363,7 +1429,8 @@ impl TerminalApp {
     }
 
     fn set_client_size(&mut self, width: u32, height: u32) -> bool {
-        let next = TerminalLayout::new(width, height);
+        let next =
+            TerminalLayout::with_cell(width, height, self.layout.cell, self.layout.unicode_cells);
         if next == self.layout {
             return false;
         }
@@ -2500,6 +2567,7 @@ impl App for TerminalApp {
             &tab.grid,
             tab.scrollback_offset,
             self.cursor_phase && self.window_focused && tab.app_owns_input(),
+            self.layout.cell,
         );
 
         let status_label = match tab.status {
@@ -2827,9 +2895,27 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
     for ptr in raw[1..count.max(1)].iter().copied() {
         let length = unsafe { libc::crt0::cstr_len(ptr, 128) };
         let argument = unsafe { core::slice::from_raw_parts(ptr, length) };
-        if argument.starts_with(libc::sun_exec::TERMINAL_APP_ARG) {
+        if argument.starts_with(libc::sun_exec::TERMINAL_APP_ARG) && app.startup_app.is_none() {
             app.startup_app = Some(argument);
-            break;
+        }
+        #[cfg(feature = "font-pilot")]
+        if let Some(pixels) =
+            argument
+                .strip_prefix(b"--font-pilot=")
+                .and_then(|value| match value {
+                    b"12" => Some(12),
+                    b"14" => Some(14),
+                    b"16" => Some(16),
+                    b"18" => Some(18),
+                    _ => None,
+                })
+        {
+            if let Some(font) = font_pilot::PilotFont::new(pixels) {
+                app.layout =
+                    TerminalLayout::with_cell(WIN_W, WIN_H, (font.columns_px, font.rows_px), true);
+                app.viewport.font = Some(font);
+                debug_log("[TERM-FONT-01] outline pilot active\n");
+            }
         }
     }
 
@@ -2866,6 +2952,14 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
     // returns. This just guards against leaking sessions if that
     // invariant is ever violated.
     app.shutdown_all_tabs();
+    #[cfg(feature = "font-pilot")]
+    if let Some(font) = &app.viewport.font {
+        let stats = font.stats();
+        debug_log(&alloc::format!(
+            "[TERM-FONT-01] hits={} misses={} bytes={}\n",
+            stats.hits, stats.misses, stats.bytes
+        ));
+    }
     ProcessExit::exit(0);
 }
 

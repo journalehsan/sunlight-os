@@ -3,8 +3,7 @@
 
 extern crate alloc;
 
-pub mod backend;
-pub mod input;
+pub use sunlight_tui::{backend, input};
 pub mod view;
 
 #[cfg(test)]

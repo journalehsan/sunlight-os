@@ -30,6 +30,8 @@ fn main() {
         println!("cargo:rustc-cfg=time_hr_production");
     }
     println!("cargo:rerun-if-env-changed=SUNLIGHT_COMPATBENCH_ELF");
+    println!("cargo:rerun-if-env-changed=SUNLIGHT_TERMINAL_FONT_PILOT");
+    println!("cargo:rustc-check-cfg=cfg(sunlight_terminal_font_pilot)");
     println!("cargo:rerun-if-env-changed=SUNLIGHT_INPUT_DIAGNOSTICS");
     println!("cargo:rerun-if-env-changed=SUNLIGHT_USB_RUNTIME");
     println!("cargo:rerun-if-env-changed=SUNLIGHT_USB_VFS_READ");
@@ -1524,6 +1526,27 @@ fn main() {
         });
     }
     for bin in binaries {
+        if bin.output == "sunlight-terminal"
+            && env::var("SUNLIGHT_TERMINAL_FONT_PILOT").as_deref() == Ok("1")
+        {
+            for path in [
+                "../services/sunlight-terminal",
+                "../sun-font",
+                "../sunlight-tty",
+                "../sunlight-tui",
+                "../docs/fonts/FiraCode/ttf",
+            ] {
+                println!("cargo:rerun-if-changed={path}");
+            }
+            println!("cargo:rustc-cfg=sunlight_terminal_font_pilot");
+            build_package(
+                workspace_root,
+                &scratch_target_dir.join("terminal-font-pilot"),
+                &PathBuf::from(env::var_os("OUT_DIR").unwrap()),
+                bin,
+            );
+            continue;
+        }
         if bin.package == "sunlight-display" && env::var_os("CARGO_FEATURE_DEADLINE_CLOCK").is_some() {
             println!("cargo:rerun-if-changed=../services/sunlight-display/src");
             build_package(workspace_root, &scratch_target_dir,
@@ -1707,6 +1730,11 @@ fn build_package(
         if env::var_os("CARGO_FEATURE_DISPLAY_LATENCY").is_some() {
             cmd.args(["--features", "display-latency"]);
         }
+    }
+    if bin.output == "sunlight-terminal"
+        && env::var("SUNLIGHT_TERMINAL_FONT_PILOT").as_deref() == Ok("1")
+    {
+        cmd.args(["--features", "font-pilot"]);
     }
     if matches!(bin.output, "sunlightd" | "sunlight-display" | "sunlight-gpu-comp") && env::var_os("CARGO_FEATURE_GPU_COMP_TEST").is_some() {
         cmd.args(["--features", "gpu-comp-test"]);

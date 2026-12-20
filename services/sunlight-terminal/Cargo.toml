@@ -607,3 +607,6 @@ sunlight-tty = { path = "../../sunlight-tty" }
 sunlight-ipc = { path = "../../ipc" }
 sunlight-ui = { path = "../../sunlight-ui", features = ["app"] }
 sun-font = { path = "../../sun-font" }
+
+[features]
+font-pilot = ["sun-font/advanced", "sunlight-tty/unicode-cells"]

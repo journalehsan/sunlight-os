@@ -1,18 +1,11 @@
 #![no_std]
 #![no_main]
 
-use core::{
-    fmt::Write,
-    sync::atomic::{AtomicBool, Ordering},
-};
-use ratatui_core::{
-    backend::{Backend, WindowSize},
-    layout::Size,
-    terminal::Terminal,
-};
+use core::fmt::Write;
+use ratatui_core::{backend::Backend, layout::Size, terminal::Terminal};
 use sunlight_ipc::{
     debug_log, ipc_call_timeout, monotonic_millis, nameserver_lookup_timeout, native_poll,
-    tty_winsize, CapabilityToken, IpcMsg, NativePollFd, ProcessExit, TzMsg,
+    CapabilityToken, IpcMsg, NativePollFd, ProcessExit, TzMsg,
 };
 use sunlight_libc::{
     alloc::{heap_stats, SunlightAlloc},
@@ -20,47 +13,21 @@ use sunlight_libc::{
 };
 use sunlight_telemetry::{Monitor, PollStatus};
 use sunlight_top::{
-    backend::{write_wire, Io, Pty, Receipt, Wire, ENTER, LEAVE},
+    backend::{Io, Pty, Wire},
     input::{Decoder, Key},
     view::{Action, Text, View},
 };
+use sunlight_tui::session::{leave, Native, Session};
 
 #[global_allocator]
 static HEAP: SunlightAlloc = SunlightAlloc;
-static ALT: AtomicBool = AtomicBool::new(false);
 const PERIOD: u64 = 1000;
 const ESCAPE_WAIT: u64 = 80;
-
-#[derive(Clone, Copy)]
-struct Native(Option<Size>);
-impl Wire for Native {
-    fn write(&mut self, bytes: &[u8]) -> Result<usize, Io> {
-        sunlight_libc::write(Fd(1), bytes).map_err(|_| Io)
-    }
-    fn window_size(&self) -> Result<WindowSize, Io> {
-        let size = tty_winsize().ok_or(Io)?;
-        let mut cells = Size::new(size.columns, size.rows);
-        if let Some(cap) = self.0 {
-            cells.width = cells.width.min(cap.width);
-            cells.height = cells.height.min(cap.height);
-        }
-        Ok(WindowSize {
-            columns_rows: cells,
-            pixels: Size::new(size.pixel_width, size.pixel_height),
-        })
-    }
-}
 
 fn note(args: core::fmt::Arguments<'_>) {
     let mut line = Text::<768>::default();
     if line.write_fmt(args).is_ok() {
         debug_log(line.as_str());
-    }
-}
-
-fn leave() {
-    if ALT.swap(false, Ordering::Relaxed) {
-        let _ = write_wire(&mut Native(None), LEAVE, &mut Receipt::default());
     }
 }
 
@@ -104,9 +71,9 @@ struct Counters {
 fn run(wire: Native) -> Result<(), Io> {
     let mut terminal = Terminal::new(Pty::new(wire))?;
     let mut monitor = Monitor::init().unwrap_or_else(|_| Monitor::unavailable());
-    ALT.store(true, Ordering::Relaxed);
-    write_wire(&mut Native(None), ENTER, &mut Receipt::default())?;
-    let mut view = View::default();
+    let _session = Session::enter()?;
+    let pixels = wire.window_size()?.pixels;
+    let mut view = View::for_terminal(pixels.width != 0 && pixels.height != 0);
     let mut clock = Clock::default();
     let mut counts = Counters::default();
     let mut decoder = Decoder::default();
@@ -153,8 +120,15 @@ fn run(wire: Native) -> Result<(), Io> {
             let area = terminal.draw(|frame| view.render(frame, &monitor))?.area;
             let size = Size::new(area.width, area.height);
             if size != previous_size {
+                if previous_size == Size::ZERO {
+                    let stats = heap_stats();
+                    note(format_args!(
+                        "TUI01 START allocs={} peak={}\n",
+                        stats.allocation_count, stats.high_water_allocated_bytes
+                    ));
+                }
                 previous_size = size;
-                note(format_args!("TOP02 FRAME {}x{}\n", size.width, size.height));
+                note(format_args!("TOP03 FRAME {}x{}\n", size.width, size.height));
             }
         }
         if let Some((before, allocations)) = baseline {
@@ -230,7 +204,7 @@ fn report(terminal: &Terminal<Pty<Native>>, counts: &Counters, monitor: &Monitor
     let heap = heap_stats();
     let sample = monitor.snapshot();
     note(format_args!(
-        "TOP02 STATS state={state} seq={} sample_ns={} ticks={} fresh={} bytes={} writes={} cells={} draws={} empty={} clears={} timed_bytes={} timed_writes={} timed_allocs={} waits={} reads={} allocs={} peak={} capacity={} live={}\n",
+        "TOP03 STATS state={state} seq={} sample_ns={} ticks={} fresh={} bytes={} writes={} cells={} draws={} empty={} clears={} timed_bytes={} timed_writes={} timed_allocs={} waits={} reads={} allocs={} peak={} capacity={} live={}\n",
         sample.sequence, sample.sample_time_ns, counts.ticks, counts.fresh, wire.bytes, wire.writes,
         wire.cells, wire.draws, wire.empty, wire.clears, counts.timed_bytes, counts.timed_writes,
         counts.timed_allocs, counts.waits, counts.reads, heap.allocation_count,
@@ -252,21 +226,16 @@ extern "C" fn rust_entry(argc: u64, argv: *const *const u8) -> ! {
     let count = unsafe { sunlight_libc::crt0::collect_utf8_args(argc, argv, &mut args, 64) };
     let viewport = (count == 2).then(|| parse_viewport(args[1])).flatten();
     if argc > 2 || (count == 2 && viewport.is_none()) {
-        let _ = write_wire(
-            &mut Native(None),
+        let _ = sunlight_libc::write_all(
+            Fd(2),
             b"usage: sunlight-top-ratatui [--viewport=COLSxROWS]\r\n",
-            &mut Receipt::default(),
         );
         ProcessExit::exit(2);
     }
     let result = run(Native(viewport));
-    leave();
     if result.is_err() {
-        let _ = write_wire(
-            &mut Native(None),
-            b"sunlight-top-ratatui: terminal I/O unavailable\r\n",
-            &mut Receipt::default(),
-        );
+        let _ =
+            sunlight_libc::write_all(Fd(2), b"sunlight-top-ratatui: terminal I/O unavailable\r\n");
     }
     ProcessExit::exit(i32::from(result.is_err()))
 }
@@ -280,6 +249,6 @@ fn parse_viewport(arg: &str) -> Option<Size> {
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
     leave();
-    debug_log("TOP02 PANIC\n");
+    debug_log("TOP03 PANIC\n");
     ProcessExit::exit(1)
 }

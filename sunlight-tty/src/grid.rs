@@ -13,6 +13,10 @@ const SCROLLBACK_LINES: usize = 64;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cell {
     pub ch: char,
+    #[cfg(feature = "unicode-cells")]
+    pub width: CellWidth,
+    #[cfg(feature = "unicode-cells")]
+    pub mark: Option<char>,
     fg: CellColor,
     bg: CellColor,
     pub bold: bool,
@@ -20,10 +24,23 @@ pub struct Cell {
     pub underline: bool,
 }
 
+#[cfg(feature = "unicode-cells")]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CellWidth {
+    #[default]
+    Single,
+    Wide,
+    Continuation,
+}
+
 impl Cell {
     const fn blank() -> Self {
         Self {
             ch: ' ',
+            #[cfg(feature = "unicode-cells")]
+            width: CellWidth::Single,
+            #[cfg(feature = "unicode-cells")]
+            mark: None,
             fg: CellColor::Ansi(7),
             bg: CellColor::Ansi(0),
             bold: false,
@@ -88,6 +105,8 @@ pub struct TerminalGrid {
     utf8: [u8; 4],
     utf8_len: usize,
     utf8_width: usize,
+    #[cfg(feature = "unicode-cells")]
+    unicode_cells: bool,
 }
 
 impl TerminalGrid {
@@ -139,7 +158,16 @@ impl TerminalGrid {
             utf8: [0; 4],
             utf8_len: 0,
             utf8_width: 0,
+            #[cfg(feature = "unicode-cells")]
+            unicode_cells: false,
         }
+    }
+
+    #[cfg(feature = "unicode-cells")]
+    pub fn with_unicode_cells(cols: usize, rows: usize) -> Self {
+        let mut grid = Self::new(cols, rows);
+        grid.unicode_cells = true;
+        grid
     }
 
     pub fn feed(&mut self, bytes: &[u8]) {
@@ -215,6 +243,15 @@ impl TerminalGrid {
                 .copy_from_slice(&self.main_cells[old_start..old_start + copy_cols]);
             alt_cells[new_start..new_start + copy_cols]
                 .copy_from_slice(&self.alt_cells[old_start..old_start + copy_cols]);
+            #[cfg(feature = "unicode-cells")]
+            if copy_cols != 0 {
+                for screen in [&mut main_cells, &mut alt_cells] {
+                    let last = &mut screen[new_start + copy_cols - 1];
+                    if last.width == CellWidth::Wide {
+                        *last = Cell::blank();
+                    }
+                }
+            }
         }
 
         self.cols = cols;
@@ -309,12 +346,54 @@ impl TerminalGrid {
         } else {
             self.main_wrap_pending
         };
-        if wrap_pending {
+        #[cfg(feature = "unicode-cells")]
+        let (ch, width) = if self.unicode_cells && !ch.is_ascii() {
+            use unicode_width::UnicodeWidthChar;
+            match ch.width() {
+                Some(0) => {
+                    let (row, col) = self.cursor();
+                    if matches!(ch, '\u{ad}' | '\u{34f}' | '\u{61c}' | '\u{180b}'..='\u{180f}'
+                        | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}'
+                        | '\u{2060}'..='\u{206f}' | '\u{fe00}'..='\u{fe0f}' | '\u{feff}'
+                        | '\u{e0000}'..='\u{e0fff}')
+                        || (col == 0 && !wrap_pending)
+                        || self.cols == 0
+                    {
+                        return;
+                    }
+                    let mut pos = row * self.cols + if wrap_pending { col } else { col - 1 };
+                    let cells = self.active_cells_mut();
+                    if cells[pos].width == CellWidth::Continuation {
+                        pos -= 1;
+                    }
+                    if cells[pos].ch != ' ' && cells[pos].mark.is_none() {
+                        cells[pos].mark = Some(ch);
+                    }
+                    return;
+                }
+                Some(2) if self.cols >= 2 => (ch, 2),
+                Some(1) => (ch, 1),
+                _ => (char::REPLACEMENT_CHARACTER, 1),
+            }
+        } else {
+            (ch, 1)
+        };
+        #[cfg(not(feature = "unicode-cells"))]
+        let width = 1;
+        if wrap_pending || (width == 2 && self.cursor().1 + 1 == self.cols) {
             self.newline();
         }
         let (row, col) = self.cursor();
         let cell = Cell {
             ch,
+            #[cfg(feature = "unicode-cells")]
+            width: if width == 2 {
+                CellWidth::Wide
+            } else {
+                CellWidth::Single
+            },
+            #[cfg(feature = "unicode-cells")]
+            mark: None,
             fg: self.cur_fg,
             bg: self.cur_bg,
             bold: self.cur_bold,
@@ -325,18 +404,34 @@ impl TerminalGrid {
             return;
         }
         let idx = row * self.cols + col;
+        #[cfg(feature = "unicode-cells")]
+        if self.unicode_cells {
+            let cols = self.cols;
+            let line = &mut self.active_cells_mut()[row * cols..(row + 1) * cols];
+            erase_cells(line, col, col + width);
+            if width == 2 {
+                line[col + 1] = Cell {
+                    ch: ' ',
+                    width: CellWidth::Continuation,
+                    ..cell
+                };
+            }
+        }
         if let Some(slot) = self.active_cells_mut().get_mut(idx) {
             *slot = cell;
         }
 
         let cols = self.cols;
         let (_, cursor_col) = self.cursor_mut();
-        if *cursor_col + 1 < cols {
-            *cursor_col += 1;
-        } else if self.use_alt_screen {
-            self.alt_wrap_pending = true;
+        if *cursor_col + width < cols {
+            *cursor_col += width;
         } else {
-            self.main_wrap_pending = true;
+            *cursor_col = cols - 1;
+            if self.use_alt_screen {
+                self.alt_wrap_pending = true;
+            } else {
+                self.main_wrap_pending = true;
+            }
         }
     }
 
@@ -441,11 +536,7 @@ impl TerminalGrid {
         let cells = self.active_cells_mut();
         for r in row..rows {
             let start_col = if r == row { col } else { 0 };
-            let start = r * cols + start_col;
-            let end = (r + 1) * cols;
-            for idx in start..end {
-                cells[idx] = Cell::blank();
-            }
+            erase_cells(&mut cells[r * cols..(r + 1) * cols], start_col, cols);
         }
     }
 
@@ -456,11 +547,7 @@ impl TerminalGrid {
         let cells = self.active_cells_mut();
         for r in 0..=row.min(rows.saturating_sub(1)) {
             let end_col = if r == row { col + 1 } else { cols };
-            let start = r * cols;
-            let end = start + end_col.min(cols);
-            for idx in start..end {
-                cells[idx] = Cell::blank();
-            }
+            erase_cells(&mut cells[r * cols..(r + 1) * cols], 0, end_col.min(cols));
         }
     }
 
@@ -478,11 +565,12 @@ impl TerminalGrid {
         if row >= self.rows {
             return;
         }
-        let start = row * self.cols + col.min(self.cols);
-        let end = (row + 1) * self.cols;
-        for idx in start..end {
-            self.active_cells_mut()[idx] = Cell::blank();
-        }
+        let cols = self.cols;
+        erase_cells(
+            &mut self.active_cells_mut()[row * cols..(row + 1) * cols],
+            col.min(cols),
+            cols,
+        );
     }
 
     fn clear_line_left(&mut self) {
@@ -490,11 +578,12 @@ impl TerminalGrid {
         if row >= self.rows {
             return;
         }
-        let start = row * self.cols;
-        let end = start + (col + 1).min(self.cols);
-        for idx in start..end {
-            self.active_cells_mut()[idx] = Cell::blank();
-        }
+        let cols = self.cols;
+        erase_cells(
+            &mut self.active_cells_mut()[row * cols..(row + 1) * cols],
+            0,
+            (col + 1).min(cols),
+        );
     }
 
     fn clear_line_all(&mut self) {
@@ -728,6 +817,22 @@ impl TerminalGrid {
     }
 }
 
+fn erase_cells(line: &mut [Cell], start: usize, end: usize) {
+    #[cfg(feature = "unicode-cells")]
+    let (start, end) = (
+        start
+            - usize::from(
+                line.get(start)
+                    .is_some_and(|cell| cell.width == CellWidth::Continuation),
+            ),
+        end + usize::from(
+            line.get(end)
+                .is_some_and(|cell| cell.width == CellWidth::Continuation),
+        ),
+    );
+    line[start..end].fill(Cell::blank());
+}
+
 fn resolve_cell(cell: Cell, ansi_colors: &[u32; 16]) -> TermCell {
     let (fg, bg) = cell.colors(ansi_colors, false);
     TermCell {
@@ -908,4 +1013,29 @@ mod tests {
         grid.feed(b"\x1b[?9999hA");
         assert_eq!(grid.cell(0, 0).ch, 'A');
     }
+}
+#[cfg(feature = "unicode-cells")]
+#[test]
+fn pilot_fragmented_clusters_and_double_cell_edits() {
+    let mut grid = TerminalGrid::with_unicode_cells(6, 3);
+    for byte in "e\u{301}\u{200d}界😀Z".bytes() {
+        grid.feed(&[byte]);
+    }
+    assert_eq!(grid.cell(0, 0).mark, Some('\u{301}'));
+    assert_eq!(grid.cell(0, 1).width, CellWidth::Wide);
+    assert_eq!(grid.cell(0, 2).width, CellWidth::Continuation);
+    assert_eq!(grid.cell(0, 3).width, CellWidth::Wide);
+    assert_eq!(grid.cell(0, 5).ch, 'Z');
+    grid.feed(b"\x1b[1;3Hx");
+    assert_eq!(grid.cell(0, 1), Cell::blank());
+    assert_eq!(grid.cell(0, 2).ch, 'x');
+    grid.feed(b"\x1b[1;4H\x1b[1K");
+    assert_eq!(grid.cell(0, 4), Cell::blank());
+    assert_eq!(grid.cell(0, 5).ch, 'Z');
+    grid.feed(b"\x1b[1;6H");
+    grid.feed("界\u{301}!".as_bytes());
+    assert_eq!(grid.cell(1, 0).mark, Some('\u{301}'));
+    assert_eq!(grid.cell(1, 2).ch, '!');
+    assert!(grid.resize(1, 3));
+    assert_eq!(grid.cell(1, 0), Cell::blank());
 }

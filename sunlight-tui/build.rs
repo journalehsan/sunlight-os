@@ -22,6 +22,15 @@
 //!     height  : u8
 //!   Pixels   : [u8; width * height]  (alpha mask, 0 = transparent)
 
+#[cfg(not(feature = "framebuffer"))]
+fn main() {}
+#[cfg(feature = "framebuffer")]
+fn main() {
+    assets::main()
+}
+#[cfg(feature="framebuffer")]
+#[rustfmt::skip]
+mod assets {
 use fontdue::{Font, FontSettings};
 use std::env;
 use std::fs;
@@ -35,7 +44,7 @@ const HEADER_SIZE: usize = 8;
 const OFFSET_TABLE_SIZE: usize = GLYPH_COUNT * 4;
 const GLYPH_DATA_START: usize = HEADER_SIZE + OFFSET_TABLE_SIZE;
 
-fn main() {
+pub fn main() {
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let workspace_root = manifest_dir.parent().unwrap();
     let inter_path = workspace_root.join("docs/fonts/Inter/static/Inter_18pt-Regular.ttf");
@@ -270,4 +279,6 @@ fn emit_icon_tga(font: &Font, cp: u32, px: f32, canvas: u32, out_path: &PathBuf)
         canvas,
         canvas
     );
+}
+
 }

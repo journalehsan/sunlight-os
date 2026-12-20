@@ -1,0 +1,1130 @@
+{
+  "milestone": "SUNLIGHT-UTILS-UX-00",
+  "source_head": "3040e6e69f25cef68284027d3e7a3d9a2532db0b",
+  "production_changes": false,
+  "tracked_worktree_diff_sha256_before_and_after": "950de5eecf13c2fcc0e4c5fba3d3bd552cc5c97ae31da6e9ed8c8e95e13d4095",
+  "scope": "native release observation, inventory and design",
+  "release_iso": {
+    "path": "target/terminal-font-01/opaque.iso",
+    "sha256": "b8b9324265198889284a2bc0b987863eb9c1204c3f7c84369ae74d23f35c71c7"
+  },
+  "inventory": {
+    "path": "target/utils-ux-00/inventory.json",
+    "spellings": 321,
+    "packaged_manifests": 15,
+    "runtime_census": {
+      "/bin": {
+        "count": 131,
+        "completed": true,
+        "path": "target/utils-ux-00/output/census-bin.txt"
+      },
+      "/usr/bin": {
+        "count": 0,
+        "completed": false,
+        "path": "target/utils-ux-00/output/census-usr-bin.txt"
+      },
+      "/sbin": {
+        "count": 0,
+        "completed": false,
+        "path": "target/utils-ux-00/output/census-sbin.txt"
+      },
+      "/usr/local/bin": {
+        "count": 0,
+        "completed": false,
+        "path": "target/utils-ux-00/output/census-usr-local-bin.txt"
+      },
+      "/Applications": {
+        "count": 12,
+        "completed": true,
+        "path": "target/utils-ux-00/output/census-Applications.txt"
+      },
+      "/mnt/large": {
+        "count": 1024,
+        "completed": true,
+        "path": "target/utils-ux-00/output/census-mnt-large.txt"
+      }
+    }
+  },
+  "raw_capture": {
+    "method": "guest /bin/sh stdout/stderr to /tmp; bounded native hex exporter",
+    "run": "export-fixed",
+    "outputs": {
+      "apps": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/apps.stdout",
+          "bytes": 408,
+          "lines": 13,
+          "ansi_csi": 0,
+          "sha256": "4b5fdbd69ab7bc0ed1166c5a430538f43b07632bcb46b8990e0117c5271eacca"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/apps.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bin-list": {
+        "status": 1,
+        "stdout": {
+          "path": "target/utils-ux-00/output/bin-list.stdout",
+          "bytes": 547,
+          "lines": 49,
+          "ansi_csi": 0,
+          "sha256": "6569f47b8b8594cb4a258dcf8a12e6f141689ca664988889ea0f162132c718d1"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/bin-list.stderr",
+          "bytes": 81,
+          "lines": 3,
+          "ansi_csi": 0,
+          "sha256": "00da19619d5daddf5c5c7639a13f1700f42e4f368e81b1ab081a212479bb24fc"
+        }
+      },
+      "df": {
+        "status": 127,
+        "stdout": {
+          "path": "target/utils-ux-00/output/df.stdout",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/df.stderr",
+          "bytes": 28,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "324158b5362e9544071a21afeca40452e93b67d2d3316bec0e89bb3d602f0a8e"
+        }
+      },
+      "display-status": {
+        "status": 127,
+        "stdout": {
+          "path": "target/utils-ux-00/output/display-status.stdout",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/display-status.stderr",
+          "bytes": 56,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "056ab3a90c158e08d2cf731f2504a5453dcb588d46d2b7ecc5842cd8d018ad30"
+        }
+      },
+      "du": {
+        "status": 127,
+        "stdout": {
+          "path": "target/utils-ux-00/output/du.stdout",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/du.stderr",
+          "bytes": 28,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "f8c5209a6348786e315464174a85b0666965aab229e50c28daa63c4a296845b9"
+        }
+      },
+      "free": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/free.stdout",
+          "bytes": 102,
+          "lines": 3,
+          "ansi_csi": 0,
+          "sha256": "7b57aa5448dfa10d278d0e6e88f0d7c69cee49277473b2af648366a7e316222c"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/free.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "help": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/help.stdout",
+          "bytes": 146,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "1df302b282e794f5400171fdfd0bc9ca6a9e927de503dd915987d89a76e9f4b9"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/help.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "ifconfig": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/ifconfig.stdout",
+          "bytes": 58,
+          "lines": 4,
+          "ansi_csi": 0,
+          "sha256": "8143718a4e3c9012ee012c973f032246375f7f6ef9139a44f33b37bbb5adc779"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/ifconfig.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "ip": {
+        "status": 127,
+        "stdout": {
+          "path": "target/utils-ux-00/output/ip.stdout",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/ip.stderr",
+          "bytes": 28,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "a54f070f54a3a89c21e9f2ec3ebc9f001277c540ed6e784e129341fbf7c616c0"
+        }
+      },
+      "large-count-pipe": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/large-count-pipe.stdout",
+          "bytes": 9,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "c2eb095225ec0251f320439819c358d9573e722959e1e2ba0e661156a6057efa"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/large-count-pipe.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "large-ls": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/large-ls.stdout",
+          "bytes": 294,
+          "lines": 49,
+          "ansi_csi": 0,
+          "sha256": "c81f812e03cb39860e50e3b5afdc404cb97a2c1993b2f5a4a56a5950664f5530"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/large-ls.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "ls-error": {
+        "status": 1,
+        "stdout": {
+          "path": "target/utils-ux-00/output/ls-error.stdout",
+          "bytes": 32,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "4517e1f6ab1c5aa9d5ae596f25bb2310338372d0dcb2ea8f7c2335aae10a11a6"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/ls-error.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "ls-root": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/ls-root.stdout",
+          "bytes": 317,
+          "lines": 16,
+          "ansi_csi": 0,
+          "sha256": "7e1f5f67fc3e9d49b272417139ed9bd1bd704423e3d0db9f2b2ccc084e8daa47"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/ls-root.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "ls": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/ls.stdout",
+          "bytes": 1048,
+          "lines": 51,
+          "ansi_csi": 0,
+          "sha256": "240a6a298fc5560d0ced4c441ef6b79ff98f20de0ff7f370f95a72b2a7240a6c"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/ls.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "lsblk": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/lsblk.stdout",
+          "bytes": 267,
+          "lines": 3,
+          "ansi_csi": 0,
+          "sha256": "6f0185636f26407109254c4bb1331ea5decd241c6dc9dd3f477fb7f7b5ff88b1"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/lsblk.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "memoryctl": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/memoryctl.stdout",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/memoryctl.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "mount": {
+        "status": 127,
+        "stdout": {
+          "path": "target/utils-ux-00/output/mount.stdout",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/mount.stderr",
+          "bytes": 31,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "9b100a6306c77408afc3d56dc7d02cca3cbac3e928cf9dcd085661a2a05e6256"
+        }
+      },
+      "mounts": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/mounts.stdout",
+          "bytes": 105,
+          "lines": 2,
+          "ansi_csi": 0,
+          "sha256": "b6e3e364bfe7693b29661672b285a7d225933a6b736e1a9615de8860c786bc9c"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/mounts.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "networkctl": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/networkctl.stdout",
+          "bytes": 165,
+          "lines": 2,
+          "ansi_csi": 0,
+          "sha256": "1ff3c72ae1e446914530ab953cc5dfe47647081bf8f0ae071e613d0e0d11ea13"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/networkctl.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "ps": {
+        "status": 127,
+        "stdout": {
+          "path": "target/utils-ux-00/output/ps.stdout",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/ps.stderr",
+          "bytes": 28,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "bc0677c452ed7b9b5cd139e75cc6f8f64c4ac257a9777d1975f29d2aa5ebb3ce"
+        }
+      },
+      "resolvectl": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/resolvectl.stdout",
+          "bytes": 122,
+          "lines": 6,
+          "ansi_csi": 0,
+          "sha256": "a5ab06048f3aee2267848ae7ba287a2cb77c3b050b11ca97f8aca20aeb8b511d"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/resolvectl.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "sessionctl": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/sessionctl.stdout",
+          "bytes": 17,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "d96d47d8d2ef738c92daf65c51fc5fe82bdb1b87e5382de3119db59a670aff7e"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/sessionctl.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "storage-json": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/storage-json.stdout",
+          "bytes": 935,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "8f864247012b2318d4e85f05dc64a34f09241046d031650c88e568dea3673c7e"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/storage-json.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "storagectl": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/storagectl.stdout",
+          "bytes": 162,
+          "lines": 2,
+          "ansi_csi": 0,
+          "sha256": "2420fe1a441706aca6a504b7d808d6ab815ad4f3ab5f4b414234666a2c0bbcec"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/storagectl.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "sunlightctl": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/sunlightctl.stdout",
+          "bytes": 1006,
+          "lines": 23,
+          "ansi_csi": 0,
+          "sha256": "ef7de788413bff6613f421abcd0cd9eca2797aba3373e19095b5eae2c4504ff5"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/sunlightctl.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "sysfetch": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/sysfetch.stdout",
+          "bytes": 731,
+          "lines": 11,
+          "ansi_csi": 40,
+          "sha256": "92d29b742a7852ce4552ffa7bb6fc129359f0be9ca79231a2a5cc534a83e00d1"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/sysfetch.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "tree": {
+        "status": 127,
+        "stdout": {
+          "path": "target/utils-ux-00/output/tree.stdout",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/tree.stderr",
+          "bytes": 30,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "17d5039dc1a390da8055e78ea75bde2cb943c0dcdd25a0d4e4ee18e726f2a82c"
+        }
+      },
+      "uname": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/uname.stdout",
+          "bytes": 117,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "93207146605c7b608621672ef1a9b323564656babc116a687b2abda7f4bac22e"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/uname.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "uptime": {
+        "status": 0,
+        "stdout": {
+          "path": "target/utils-ux-00/output/uptime.stdout",
+          "bytes": 32,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "6d5888332988c7829b839fe642c4d8f268b3f8124b8c21fb4114c65ab4b72c4c"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/uptime.stderr",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "usr-bin-list": {
+        "status": 1,
+        "stdout": {
+          "path": "target/utils-ux-00/output/usr-bin-list.stdout",
+          "bytes": 0,
+          "lines": 0,
+          "ansi_csi": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "target/utils-ux-00/output/usr-bin-list.stderr",
+          "bytes": 44,
+          "lines": 1,
+          "ansi_csi": 0,
+          "sha256": "e18d561a52f17d246d1e8502926e44834a89ac9b9f31b2e3a868dcae512b431f"
+        }
+      }
+    },
+    "memoryctl_debug_serial": "target/utils-ux-00/output/memoryctl.serial.txt"
+  },
+  "screenshots": {
+    "native-px0": [
+      "target/utils-ux-00/screenshots/native-px0-bin.png",
+      "target/utils-ux-00/screenshots/native-px0-display-status.png",
+      "target/utils-ux-00/screenshots/native-px0-free.png",
+      "target/utils-ux-00/screenshots/native-px0-help.png",
+      "target/utils-ux-00/screenshots/native-px0-ifconfig.png",
+      "target/utils-ux-00/screenshots/native-px0-lookup.png",
+      "target/utils-ux-00/screenshots/native-px0-ls.png",
+      "target/utils-ux-00/screenshots/native-px0-lsblk.png",
+      "target/utils-ux-00/screenshots/native-px0-memoryctl.png",
+      "target/utils-ux-00/screenshots/native-px0-prompt.png",
+      "target/utils-ux-00/screenshots/native-px0-storagectl.png",
+      "target/utils-ux-00/screenshots/native-px0-sunlightctl.png",
+      "target/utils-ux-00/screenshots/native-px0-sysfetch.png",
+      "target/utils-ux-00/screenshots/native-px0-uname.png",
+      "target/utils-ux-00/screenshots/native-px0-uptime.png"
+    ],
+    "native-px14": [
+      "target/utils-ux-00/screenshots/native-px14-bin.png",
+      "target/utils-ux-00/screenshots/native-px14-display-status.png",
+      "target/utils-ux-00/screenshots/native-px14-free.png",
+      "target/utils-ux-00/screenshots/native-px14-help.png",
+      "target/utils-ux-00/screenshots/native-px14-ifconfig.png",
+      "target/utils-ux-00/screenshots/native-px14-lookup.png",
+      "target/utils-ux-00/screenshots/native-px14-ls.png",
+      "target/utils-ux-00/screenshots/native-px14-lsblk.png",
+      "target/utils-ux-00/screenshots/native-px14-memoryctl.png",
+      "target/utils-ux-00/screenshots/native-px14-prompt.png",
+      "target/utils-ux-00/screenshots/native-px14-storagectl.png",
+      "target/utils-ux-00/screenshots/native-px14-sunlightctl.png",
+      "target/utils-ux-00/screenshots/native-px14-sysfetch.png",
+      "target/utils-ux-00/screenshots/native-px14-uname.png",
+      "target/utils-ux-00/screenshots/native-px14-uptime.png"
+    ],
+    "native-px16": [
+      "target/utils-ux-00/screenshots/native-px16-bin.png",
+      "target/utils-ux-00/screenshots/native-px16-display-status.png",
+      "target/utils-ux-00/screenshots/native-px16-free.png",
+      "target/utils-ux-00/screenshots/native-px16-help.png",
+      "target/utils-ux-00/screenshots/native-px16-ifconfig.png",
+      "target/utils-ux-00/screenshots/native-px16-lookup.png",
+      "target/utils-ux-00/screenshots/native-px16-ls.png",
+      "target/utils-ux-00/screenshots/native-px16-lsblk.png",
+      "target/utils-ux-00/screenshots/native-px16-memoryctl.png",
+      "target/utils-ux-00/screenshots/native-px16-prompt.png",
+      "target/utils-ux-00/screenshots/native-px16-storagectl.png",
+      "target/utils-ux-00/screenshots/native-px16-sunlightctl.png",
+      "target/utils-ux-00/screenshots/native-px16-sysfetch.png",
+      "target/utils-ux-00/screenshots/native-px16-uname.png",
+      "target/utils-ux-00/screenshots/native-px16-uptime.png"
+    ],
+    "read-only-px0": [
+      "target/utils-ux-00/screenshots/read-only-px0-bin.png",
+      "target/utils-ux-00/screenshots/read-only-px0-df.png",
+      "target/utils-ux-00/screenshots/read-only-px0-display-status.png",
+      "target/utils-ux-00/screenshots/read-only-px0-du.png",
+      "target/utils-ux-00/screenshots/read-only-px0-free.png",
+      "target/utils-ux-00/screenshots/read-only-px0-help.png",
+      "target/utils-ux-00/screenshots/read-only-px0-ifconfig.png",
+      "target/utils-ux-00/screenshots/read-only-px0-ip.png",
+      "target/utils-ux-00/screenshots/read-only-px0-ls-root.png",
+      "target/utils-ux-00/screenshots/read-only-px0-ls.png",
+      "target/utils-ux-00/screenshots/read-only-px0-lsblk.png",
+      "target/utils-ux-00/screenshots/read-only-px0-memoryctl.png",
+      "target/utils-ux-00/screenshots/read-only-px0-mount.png",
+      "target/utils-ux-00/screenshots/read-only-px0-mounts.png",
+      "target/utils-ux-00/screenshots/read-only-px0-networkctl.png",
+      "target/utils-ux-00/screenshots/read-only-px0-prompt.png",
+      "target/utils-ux-00/screenshots/read-only-px0-ps.png",
+      "target/utils-ux-00/screenshots/read-only-px0-resolvectl.png",
+      "target/utils-ux-00/screenshots/read-only-px0-sessionctl.png",
+      "target/utils-ux-00/screenshots/read-only-px0-storagectl.png",
+      "target/utils-ux-00/screenshots/read-only-px0-sunlightctl.png",
+      "target/utils-ux-00/screenshots/read-only-px0-sysfetch.png",
+      "target/utils-ux-00/screenshots/read-only-px0-tree.png",
+      "target/utils-ux-00/screenshots/read-only-px0-uname.png",
+      "target/utils-ux-00/screenshots/read-only-px0-uptime.png"
+    ],
+    "wide-px0": [
+      "target/utils-ux-00/screenshots/wide-px0-free.png",
+      "target/utils-ux-00/screenshots/wide-px0-help.png",
+      "target/utils-ux-00/screenshots/wide-px0-ifconfig.png",
+      "target/utils-ux-00/screenshots/wide-px0-ls.png",
+      "target/utils-ux-00/screenshots/wide-px0-memoryctl.png",
+      "target/utils-ux-00/screenshots/wide-px0-prompt.png",
+      "target/utils-ux-00/screenshots/wide-px0-sysfetch.png"
+    ],
+    "narrow-edge-px0": [
+      "target/utils-ux-00/screenshots/narrow-edge-px0-free.png",
+      "target/utils-ux-00/screenshots/narrow-edge-px0-help.png",
+      "target/utils-ux-00/screenshots/narrow-edge-px0-ifconfig.png",
+      "target/utils-ux-00/screenshots/narrow-edge-px0-ls.png",
+      "target/utils-ux-00/screenshots/narrow-edge-px0-memoryctl.png",
+      "target/utils-ux-00/screenshots/narrow-edge-px0-prompt.png",
+      "target/utils-ux-00/screenshots/narrow-edge-px0-sysfetch.png"
+    ]
+  },
+  "runs": {
+    "native": {
+      "log": "target/utils-ux-00/native/serial.log",
+      "metadata": "target/utils-ux-00/native/run.json",
+      "runner_status": "captured",
+      "error": null,
+      "resize_receipts": 0
+    },
+    "narrow": {
+      "log": "target/utils-ux-00/narrow/serial.log",
+      "metadata": "target/utils-ux-00/narrow/run.json",
+      "runner_status": "captured",
+      "error": null,
+      "resize_receipts": 0
+    },
+    "narrow-edge": {
+      "log": "target/utils-ux-00/narrow-edge/serial.log",
+      "metadata": "target/utils-ux-00/narrow-edge/run.json",
+      "runner_status": "captured",
+      "error": null,
+      "resize_receipts": 18
+    },
+    "wide": {
+      "log": "target/utils-ux-00/wide/serial.log",
+      "metadata": "target/utils-ux-00/wide/run.json",
+      "runner_status": "captured",
+      "error": null,
+      "resize_receipts": 1
+    },
+    "read-only": {
+      "log": "target/utils-ux-00/read-only/serial.log",
+      "metadata": "target/utils-ux-00/read-only/run.json",
+      "runner_status": "captured",
+      "error": null,
+      "resize_receipts": 0
+    },
+    "raw": {
+      "log": "target/utils-ux-00/raw/serial.log",
+      "metadata": "target/utils-ux-00/raw/run.json",
+      "runner_status": "captured",
+      "error": null,
+      "resize_receipts": 0
+    },
+    "export": {
+      "log": "target/utils-ux-00/export/serial.log",
+      "metadata": "target/utils-ux-00/export/run.json",
+      "runner_status": "captured",
+      "error": null,
+      "resize_receipts": 0
+    },
+    "export-fixed": {
+      "log": "target/utils-ux-00/export-fixed/serial.log",
+      "metadata": "target/utils-ux-00/export-fixed/run.json",
+      "runner_status": "captured",
+      "error": null,
+      "resize_receipts": 0
+    },
+    "timing": {
+      "log": "target/utils-ux-00/timing/serial.log",
+      "metadata": "target/utils-ux-00/timing/run.json",
+      "runner_status": "failed",
+      "error": "RuntimeError('Missing UX00 /tmp/end ; QEMU=None')",
+      "resize_receipts": 0
+    },
+    "timing-small": {
+      "log": "target/utils-ux-00/timing-small/serial.log",
+      "metadata": "target/utils-ux-00/timing-small/run.json",
+      "runner_status": "failed",
+      "error": "RuntimeError('Missing UX00 /tmp/end ; QEMU=None')",
+      "resize_receipts": 0
+    },
+    "census": {
+      "log": "target/utils-ux-00/census/serial.log",
+      "metadata": "target/utils-ux-00/census/run.json",
+      "runner_status": "captured",
+      "error": null,
+      "resize_receipts": 0
+    }
+  },
+  "run_qualifications": {
+    "native": "five core renderer/geometry cohorts are completed with narrow-edge and wide; first run includes unsupported commands and failed FAT export",
+    "raw": "file export unsuccessful; retained",
+    "export": "DebugLog truncated some 192-byte reads after hex expansion; superseded by 96-byte reads",
+    "narrow": "no resize receipt; superseded by narrow-edge",
+    "timing": "4.2 MB pipe produced partial pairs and exceeded screen harness timeout; preserve partial pairs",
+    "timing-small": "64 KiB run; record only completed pairs and statuses, even for aborted cases"
+  },
+  "performance": {
+    "native_release_elf": {
+      "sshl": {
+        "bytes": 570648,
+        "exact_iso_offset": 34482853,
+        "release_artifact": "target/x86_64-unknown-none/release/sshl"
+      },
+      "sunlight-utils": {
+        "bytes": 156208,
+        "exact_iso_offset": 168141877,
+        "release_artifact": "target/x86_64-unknown-none/release/sunlight-utils"
+      },
+      "sunlight-net-utils": {
+        "bytes": 20984,
+        "exact_iso_offset": 187313432,
+        "release_artifact": "target/x86_64-unknown-none/release/sunlight-net-utils"
+      },
+      "memoryctl": {
+        "bytes": 53776,
+        "exact_iso_offset": 35227765,
+        "release_artifact": "target/x86_64-unknown-none/release/memoryctl"
+      },
+      "lsblk": {
+        "bytes": 25080,
+        "exact_iso_offset": 31924802,
+        "release_artifact": "target/x86_64-unknown-none/release/lsblk"
+      },
+      "storagectl": {
+        "bytes": 41472,
+        "exact_iso_offset": 36805160,
+        "release_artifact": "target/x86_64-unknown-none/release/storagectl"
+      },
+      "sunlightctl": {
+        "bytes": 57904,
+        "exact_iso_offset": 136566208,
+        "release_artifact": "target/x86_64-unknown-none/release/sunlightctl"
+      },
+      "cat": {
+        "bytes": 16896,
+        "exact_iso_offset": 137852528,
+        "release_artifact": "target/x86_64-unknown-none/release/cat"
+      },
+      "wc": {
+        "bytes": 16896,
+        "exact_iso_offset": 136811144,
+        "release_artifact": "target/x86_64-unknown-none/release/wc"
+      },
+      "networkctl": {
+        "bytes": 57904,
+        "exact_iso_offset": 36446888,
+        "release_artifact": "target/x86_64-unknown-none/release/networkctl"
+      },
+      "resolvectl": {
+        "bytes": 29232,
+        "exact_iso_offset": 36766016,
+        "release_artifact": "target/x86_64-unknown-none/release/resolvectl"
+      },
+      "sunlight-sessionctl": {
+        "bytes": 41464,
+        "exact_iso_offset": 189336920,
+        "release_artifact": "target/x86_64-unknown-none/release/sunlight-sessionctl"
+      }
+    },
+    "timing_scope": "native monotonic bracket via two tiny helper launches; includes script dispatch, command launch, VFS/pipe, scheduling and (small run) exit status write; excludes graphical presentation",
+    "timings": {
+      "original": {
+        "shell-noop": {
+          "command": ":",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            50.0,
+            50.0,
+            50.0,
+            50.0,
+            50.0
+          ],
+          "status_recorded": [],
+          "median_ms": 50.0
+        },
+        "sysfetch": {
+          "command": "sysfetch >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            90.0,
+            90.0,
+            100.0,
+            90.0,
+            90.0
+          ],
+          "status_recorded": [],
+          "median_ms": 90.0
+        },
+        "uname": {
+          "command": "uname -a >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            110.0
+          ],
+          "status_recorded": [],
+          "median_ms": 100.0
+        },
+        "ls-root": {
+          "command": "ls / >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            120.0,
+            90.0,
+            120.0,
+            100.0,
+            120.0
+          ],
+          "status_recorded": [],
+          "median_ms": 120.0
+        },
+        "ls-large": {
+          "command": "ls /mnt/large >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            130.0,
+            140.0,
+            120.0,
+            130.0,
+            140.0
+          ],
+          "status_recorded": [],
+          "median_ms": 130.0
+        },
+        "ls-pipe": {
+          "command": "ls /mnt/large | wc -l >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            140.0,
+            150.0,
+            190.0,
+            180.0,
+            180.0
+          ],
+          "status_recorded": [],
+          "median_ms": 180.0
+        },
+        "free": {
+          "command": "free -h >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            120.0,
+            90.0,
+            100.0,
+            120.0,
+            100.0
+          ],
+          "status_recorded": [],
+          "median_ms": 100.0
+        },
+        "memoryctl": {
+          "command": "memoryctl accounting >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            130.0
+          ],
+          "status_recorded": [],
+          "median_ms": 100.0
+        },
+        "cat-pipe": {
+          "command": "cat /mnt/sample.mp3 | wc -c >/tmp/bench",
+          "completed_pairs": 4,
+          "elapsed_ms": [
+            16550.0,
+            21780.0,
+            17170.0,
+            16070.0
+          ],
+          "status_recorded": [],
+          "median_ms": 16860.0
+        },
+        "cat-null": {
+          "command": "cat /mnt/sample.mp3 >/dev/null",
+          "completed_pairs": 0,
+          "elapsed_ms": [],
+          "status_recorded": [],
+          "median_ms": null
+        }
+      },
+      "64KiB": {
+        "shell-noop": {
+          "command": ":",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            50.0,
+            50.0,
+            50.0,
+            50.0,
+            50.0
+          ],
+          "status_recorded": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "median_ms": 50.0
+        },
+        "sysfetch": {
+          "command": "sysfetch >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            90.0,
+            90.0,
+            90.0,
+            90.0,
+            70.0
+          ],
+          "status_recorded": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "median_ms": 90.0
+        },
+        "uname": {
+          "command": "uname -a >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            110.0,
+            110.0,
+            130.0,
+            130.0,
+            110.0
+          ],
+          "status_recorded": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "median_ms": 110.0
+        },
+        "ls-root": {
+          "command": "ls / >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            150.0,
+            140.0,
+            130.0,
+            120.0,
+            120.0
+          ],
+          "status_recorded": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "median_ms": 130.0
+        },
+        "ls-large": {
+          "command": "ls /mnt/large >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            150.0,
+            130.0,
+            140.0,
+            150.0,
+            140.0
+          ],
+          "status_recorded": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "median_ms": 140.0
+        },
+        "ls-pipe": {
+          "command": "ls /mnt/large | wc -l >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            140.0,
+            130.0,
+            140.0,
+            160.0,
+            170.0
+          ],
+          "status_recorded": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "median_ms": 140.0
+        },
+        "free": {
+          "command": "free -h >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            110.0,
+            130.0,
+            110.0,
+            110.0,
+            120.0
+          ],
+          "status_recorded": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "median_ms": 110.0
+        },
+        "memoryctl": {
+          "command": "memoryctl accounting >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            110.0,
+            110.0,
+            110.0,
+            100.0,
+            120.0
+          ],
+          "status_recorded": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "median_ms": 110.0
+        },
+        "cat-pipe": {
+          "command": "cat /mnt/small.dat | wc -c >/tmp/bench",
+          "completed_pairs": 5,
+          "elapsed_ms": [
+            170.0,
+            170.0,
+            160.0,
+            160.0,
+            170.0
+          ],
+          "status_recorded": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "median_ms": 170.0
+        },
+        "cat-null": {
+          "command": "cat /mnt/small.dat >/dev/null",
+          "completed_pairs": 0,
+          "elapsed_ms": [],
+          "status_recorded": [],
+          "median_ms": null
+        }
+      }
+    },
+    "ls_nominal_stdout_write_calls": "2 per short plain entry, 3 with slash; long form adds mode, size and separator writes; actual syscall count not measured",
+    "ls_large_observed": 49,
+    "ls_large_pipeline_wc": "target/utils-ux-00/output/large-count-pipe.stdout",
+    "ls_large_fixture_count": 1024,
+    "startup_to_first_instruction": null,
+    "peak_allocations": null,
+    "per_command_terminal_render_cost": null,
+    "rendering_context": "FONT-01's prior Terminal/Display CPU samples are context only; screenshots are not performance fences"
+  }
+}

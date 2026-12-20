@@ -3547,6 +3547,7 @@ dependencies = [
  "sunlight-ipc",
  "sunlight-libc",
  "sunlight-telemetry",
+ "sunlight-tui",
  "sunlight-tz",
 ]
 
@@ -3558,6 +3559,7 @@ dependencies = [
  "sunlight-ipc",
  "sunlight-tui",
  "sunlight-uac",
+ "unicode-width 0.2.3",
 ]
 
 [[package]]
@@ -3579,6 +3581,11 @@ name = "sunlight-tui"
 version = "0.0.0"
 dependencies = [
  "fontdue",
+ "ratatui-core",
+ "sunlight-ipc",
+ "sunlight-libc",
+ "unicode-segmentation",
+ "unicode-width 0.2.3",
 ]
 
 [[package]]

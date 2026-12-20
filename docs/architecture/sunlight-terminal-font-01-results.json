@@ -1,0 +1,1275 @@
+{
+  "milestone": "SUNLIGHT-TERMINAL-FONT-01",
+  "date": "2026-12-21",
+  "evidence": "target/terminal-font-01",
+  "production_default": "MiniType 9x20",
+  "pilot_sizes_px": [
+    12,
+    14,
+    16,
+    18
+  ],
+  "host_tests_passed": {
+    "terminal": 32,
+    "tty": 49,
+    "sun_font": 13
+  },
+  "native_release_builds": [
+    "ordinary sunlight-terminal",
+    "isolated pilot kernel/Terminal"
+  ],
+  "font_cmap_survey": {
+    "Fira Code Regular": {
+      "bytes": 289624,
+      "mapped_scalars": 1585,
+      "coverage": {
+        "box": 128,
+        "block": 32,
+        "braille": 0,
+        "arabic_persian_fixture": [],
+        "math_arrows_currency_fixture": [
+          "U+00A3",
+          "U+00A5",
+          "U+20AC",
+          "U+20B9",
+          "U+2190",
+          "U+2191",
+          "U+2192",
+          "U+2193",
+          "U+2211",
+          "U+221A",
+          "U+2260",
+          "U+2264",
+          "U+2265"
+        ],
+        "combining_cjk_emoji_fixture": [
+          "U+0301"
+        ]
+      }
+    },
+    "Fira Code Bold": {
+      "bytes": 319368,
+      "mapped_scalars": 1585,
+      "coverage": {
+        "box": 128,
+        "block": 32,
+        "braille": 0,
+        "arabic_persian_fixture": [],
+        "math_arrows_currency_fixture": [
+          "U+00A3",
+          "U+00A5",
+          "U+20AC",
+          "U+20B9",
+          "U+2190",
+          "U+2191",
+          "U+2192",
+          "U+2193",
+          "U+2211",
+          "U+221A",
+          "U+2260",
+          "U+2264",
+          "U+2265"
+        ],
+        "combining_cjk_emoji_fixture": [
+          "U+0301"
+        ]
+      }
+    },
+    "JetBrains Mono": {
+      "bytes": 270224,
+      "mapped_scalars": 1371,
+      "coverage": {
+        "box": 128,
+        "block": 32,
+        "braille": 0,
+        "arabic_persian_fixture": [],
+        "math_arrows_currency_fixture": [
+          "U+00A3",
+          "U+00A5",
+          "U+20AC",
+          "U+2190",
+          "U+2191",
+          "U+2192",
+          "U+2193",
+          "U+2211",
+          "U+221A",
+          "U+2260",
+          "U+2264",
+          "U+2265"
+        ],
+        "combining_cjk_emoji_fixture": [
+          "U+0301"
+        ]
+      }
+    },
+    "Iosevka Term": {
+      "bytes": 11735360,
+      "mapped_scalars": 7761,
+      "coverage": {
+        "box": 128,
+        "block": 32,
+        "braille": 256,
+        "arabic_persian_fixture": [],
+        "math_arrows_currency_fixture": [
+          "U+00A3",
+          "U+00A5",
+          "U+20AC",
+          "U+20B9",
+          "U+2190",
+          "U+2191",
+          "U+2192",
+          "U+2193",
+          "U+2211",
+          "U+221A",
+          "U+2260",
+          "U+2264",
+          "U+2265"
+        ],
+        "combining_cjk_emoji_fixture": [
+          "U+0301"
+        ]
+      }
+    },
+    "Hack": {
+      "bytes": 309408,
+      "mapped_scalars": 1546,
+      "coverage": {
+        "box": 128,
+        "block": 32,
+        "braille": 0,
+        "arabic_persian_fixture": [],
+        "math_arrows_currency_fixture": [
+          "U+00A3",
+          "U+00A5",
+          "U+20AC",
+          "U+20B9",
+          "U+2190",
+          "U+2191",
+          "U+2192",
+          "U+2193",
+          "U+2211",
+          "U+221A",
+          "U+2260",
+          "U+2264",
+          "U+2265"
+        ],
+        "combining_cjk_emoji_fixture": [
+          "U+0301"
+        ]
+      }
+    },
+    "Cascadia Mono": {
+      "bytes": 575912,
+      "mapped_scalars": 2425,
+      "coverage": {
+        "box": 128,
+        "block": 32,
+        "braille": 256,
+        "arabic_persian_fixture": [
+          "U+0627",
+          "U+0631",
+          "U+0633",
+          "U+0641",
+          "U+0644",
+          "U+0645",
+          "U+06CC"
+        ],
+        "math_arrows_currency_fixture": [
+          "U+00A3",
+          "U+00A5",
+          "U+20AC",
+          "U+20B9",
+          "U+2190",
+          "U+2191",
+          "U+2192",
+          "U+2193",
+          "U+2211",
+          "U+221A",
+          "U+2260",
+          "U+2264",
+          "U+2265"
+        ],
+        "combining_cjk_emoji_fixture": [
+          "U+0301"
+        ]
+      }
+    },
+    "DejaVu Sans Mono": {
+      "bytes": 343140,
+      "mapped_scalars": 3322,
+      "coverage": {
+        "box": 128,
+        "block": 32,
+        "braille": 0,
+        "arabic_persian_fixture": [
+          "U+0627",
+          "U+0631",
+          "U+0633",
+          "U+0641",
+          "U+0644",
+          "U+0645",
+          "U+06CC"
+        ],
+        "math_arrows_currency_fixture": [
+          "U+00A3",
+          "U+00A5",
+          "U+20AC",
+          "U+20B9",
+          "U+2190",
+          "U+2191",
+          "U+2192",
+          "U+2193",
+          "U+2211",
+          "U+221A",
+          "U+2260",
+          "U+2264",
+          "U+2265"
+        ],
+        "combining_cjk_emoji_fixture": [
+          "U+0301"
+        ]
+      }
+    },
+    "Source Code Pro": {
+      "bytes": 210312,
+      "mapped_scalars": 1335,
+      "coverage": {
+        "box": 128,
+        "block": 32,
+        "braille": 0,
+        "arabic_persian_fixture": [],
+        "math_arrows_currency_fixture": [
+          "U+00A3",
+          "U+00A5",
+          "U+20AC",
+          "U+20B9",
+          "U+2190",
+          "U+2191",
+          "U+2192",
+          "U+2193",
+          "U+2211",
+          "U+221A",
+          "U+2260",
+          "U+2264",
+          "U+2265"
+        ],
+        "combining_cjk_emoji_fixture": [
+          "U+0301"
+        ]
+      }
+    },
+    "Nerd Fonts Symbols Only Mono": {
+      "bytes": 2610012,
+      "mapped_scalars": 10624,
+      "coverage": {
+        "box": 0,
+        "block": 0,
+        "braille": 0,
+        "arabic_persian_fixture": [],
+        "math_arrows_currency_fixture": [],
+        "combining_cjk_emoji_fixture": []
+      }
+    },
+    "Noto Naskh Arabic": {
+      "bytes": 247336,
+      "mapped_scalars": 1247,
+      "coverage": {
+        "box": 0,
+        "block": 0,
+        "braille": 0,
+        "arabic_persian_fixture": [
+          "U+0627",
+          "U+0631",
+          "U+0633",
+          "U+0641",
+          "U+0644",
+          "U+0645",
+          "U+06CC"
+        ],
+        "math_arrows_currency_fixture": [
+          "U+221A"
+        ],
+        "combining_cjk_emoji_fixture": []
+      }
+    }
+  },
+  "mask_cache": {
+    "entries": 256,
+    "accounted_bytes_limit": 131072,
+    "key_fields": [
+      "face",
+      "glyph_id",
+      "ppem"
+    ],
+    "exit_counters": true,
+    "native_mask_probe": [
+      "[TFONT-PROBE] size=12 cold_ns=18617 warm_ns=141 hits=70500 misses=94 bytes=11354",
+      "[TFONT-PROBE] size=14 cold_ns=21276 warm_ns=141 hits=70500 misses=94 bytes=12902",
+      "[TFONT-PROBE] size=16 cold_ns=34574 warm_ns=141 hits=70500 misses=94 bytes=14745",
+      "[TFONT-PROBE] size=18 cold_ns=10638 warm_ns=141 hits=70500 misses=94 bytes=16662",
+      "[TFONT-PROBE] eviction=pass misses=753 bytes=41847"
+    ],
+    "peak_resident_bytes": null
+  },
+  "runs": {
+    "pair-bitmap": {
+      "status": "captured",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62559300 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "affinity": [
+        4,
+        6
+      ],
+      "iso": "6b623d45a3edb5659c7c73a712dd585fb87d5eb2eefe3db0644c85a412810750",
+      "elf": "6bdde3a378cd9c6b3c8413facf9be65ea6ecda38a58e3c27379d61c0dda5a60d",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "b43deafc78c6404c8fa03f86d979b059eae7e3ce0a18e69b09b0144ac012d8f0"
+      },
+      "checks": {
+        "px0-1MiB_write_ms": [
+          640,
+          680,
+          660
+        ],
+        "px0-ctrl_c": "process_reaped pid=47 name='OUT.ELF' user_frames=516 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "px0-close": "process_reaped pid=41 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0"
+      },
+      "error": null,
+      "oneshot_retired": false,
+      "detach_count": 1,
+      "pty_destroy_count": 1,
+      "phases": {
+        "px0-idle": {
+          "seconds": 12.000001297,
+          "guest_cpu_percent": 9.3916,
+          "task_cpu_percent": {
+            "sunlight-display": 1.1468,
+            "pty_server": 0.3969
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px0-static": {
+          "seconds": 11.999974051,
+          "guest_cpu_percent": 9.344,
+          "task_cpu_percent": {
+            "sunlight-display": 1.1109,
+            "sunlight-terminal": 0.988,
+            "pty_server": 0.4482,
+            "sshl129": 0
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px0-continuous": {
+          "seconds": 11.999985323,
+          "guest_cpu_percent": 27.3111,
+          "task_cpu_percent": {
+            "sunlight-terminal": 9.0745,
+            "sunlight-display": 7.95,
+            "pty_server": 4.0634,
+            "sshl129": 1.5794
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px0-ratatui": {
+          "seconds": 11.99994269,
+          "guest_cpu_percent": 3.6483,
+          "task_cpu_percent": {
+            "sunlight-display": 0.4245,
+            "sunlight-terminal": 0.4114,
+            "pty_server": 0.1718,
+            "TUI.ELF": 0.0103,
+            "sshl129": 0.0034
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        }
+      }
+    },
+    "pair-outline": {
+      "status": "captured",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62590500 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "affinity": [
+        4,
+        6
+      ],
+      "iso": "6b623d45a3edb5659c7c73a712dd585fb87d5eb2eefe3db0644c85a412810750",
+      "elf": "6bdde3a378cd9c6b3c8413facf9be65ea6ecda38a58e3c27379d61c0dda5a60d",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "b43deafc78c6404c8fa03f86d979b059eae7e3ce0a18e69b09b0144ac012d8f0"
+      },
+      "checks": {
+        "px14-1MiB_write_ms": [
+          740,
+          670,
+          730
+        ],
+        "px14-ctrl_c": "process_reaped pid=50 name='OUT.ELF' user_frames=516 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "px14-close": "process_reaped pid=44 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0",
+        "px14-cache": "[TERM-FONT-01] hits=2032636 misses=120 bytes=17089"
+      },
+      "error": null,
+      "oneshot_retired": false,
+      "detach_count": 1,
+      "pty_destroy_count": 1,
+      "phases": {
+        "px14-idle": {
+          "seconds": 11.999897822,
+          "guest_cpu_percent": 10.2978,
+          "task_cpu_percent": {
+            "sunlight-display": 1.7375,
+            "sunlight-terminal": 0.7124,
+            "pty_server": 0.6872,
+            "sshl129": 0,
+            "sshl130": 0
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056,
+            "sshl130": 3629056
+          }
+        },
+        "px14-static": {
+          "seconds": 11.999538866,
+          "guest_cpu_percent": 8.6525,
+          "task_cpu_percent": {
+            "sunlight-display": 1.3078,
+            "sunlight-terminal": 0.6048,
+            "pty_server": 0.6034,
+            "sshl129": 0,
+            "sshl130": 0
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056,
+            "sshl130": 3629056
+          }
+        },
+        "px14-continuous": {
+          "seconds": 11.999992946,
+          "guest_cpu_percent": 42.7647,
+          "task_cpu_percent": {
+            "sunlight-display": 15.5582,
+            "sunlight-terminal": 0.5117,
+            "pty_server": 5.475,
+            "sshl130": 1.9238,
+            "sshl129": 0
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056,
+            "sshl130": 3629056
+          }
+        },
+        "px14-ratatui": {
+          "seconds": 12.00000198,
+          "guest_cpu_percent": 7.6637,
+          "task_cpu_percent": {
+            "sunlight-display": 1.1974,
+            "sunlight-terminal": 0.5798,
+            "pty_server": 0.5976,
+            "TUI.ELF": 0.0184,
+            "sshl130": 0.0062,
+            "sshl129": 0
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056,
+            "sshl130": 3629056
+          }
+        }
+      }
+    },
+    "sizes-run": {
+      "status": "captured",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62584600 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "affinity": [
+        10,
+        11
+      ],
+      "iso": "d11f0ea7f96120db357a553eae8f95b83c5178063c3f92c56873411837e7abf0",
+      "elf": "31ac6703c43e8e47a4f5a6ffe19f3cec8bae535de5d2712bd293380e5b511c72",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "b43deafc78c6404c8fa03f86d979b059eae7e3ce0a18e69b09b0144ac012d8f0"
+      },
+      "checks": {
+        "px12-close": "process_reaped pid=44 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0",
+        "px12-cache": "[TERM-FONT-01] hits=5061 misses=119 bytes=14828",
+        "px16-close": "process_reaped pid=50 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0",
+        "px16-cache": "[TERM-FONT-01] hits=4975 misses=119 bytes=19537",
+        "px18-close": "process_reaped pid=56 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0",
+        "px18-cache": "[TERM-FONT-01] hits=3454 misses=119 bytes=22145"
+      },
+      "error": null,
+      "oneshot_retired": false,
+      "detach_count": 3,
+      "pty_destroy_count": 3,
+      "phases": {}
+    },
+    "final-bitmap": {
+      "status": "captured",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62546100 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "affinity": [
+        4,
+        6
+      ],
+      "iso": "fb5b17a3986f6424d6af69dd24d6ee31f224787001871ba925f8d50ff30aeffe",
+      "elf": "93d53e93fb31f60472b484e9fd202c2414a8aa14f1dd92ff8284a08e85423a28",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "b43deafc78c6404c8fa03f86d979b059eae7e3ce0a18e69b09b0144ac012d8f0"
+      },
+      "checks": {
+        "px0-1MiB_write_ms": [
+          670,
+          660,
+          660
+        ],
+        "px0-ctrl_c": "process_reaped pid=48 name='OUT.ELF' user_frames=516 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "px0-close": "process_reaped pid=42 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0"
+      },
+      "error": null,
+      "oneshot_retired": false,
+      "detach_count": 1,
+      "pty_destroy_count": 1,
+      "phases": {
+        "px0-idle": {
+          "seconds": 11.999966158,
+          "guest_cpu_percent": 5.8777,
+          "task_cpu_percent": {
+            "sunlight-display": 0.8323,
+            "pty_server": 0.2473
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px0-static": {
+          "seconds": 12.000009007,
+          "guest_cpu_percent": 7.9736,
+          "task_cpu_percent": {
+            "sunlight-display": 0.9907,
+            "sunlight-terminal": 0.8592,
+            "pty_server": 0.3598,
+            "sshl129": 0
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px0-continuous": {
+          "seconds": 12.000011725,
+          "guest_cpu_percent": 26.4398,
+          "task_cpu_percent": {
+            "sunlight-terminal": 8.7416,
+            "sunlight-display": 7.5684,
+            "pty_server": 3.8809,
+            "sshl129": 1.4789
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px0-ratatui": {
+          "seconds": 11.999808477,
+          "guest_cpu_percent": 10.3238,
+          "task_cpu_percent": {
+            "sunlight-terminal": 1.2671,
+            "sunlight-display": 1.0405,
+            "pty_server": 0.5183,
+            "TUI.ELF": 0.0343,
+            "sshl129": 0.0105
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        }
+      }
+    },
+    "final-outline": {
+      "status": "captured",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62530400 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "affinity": [
+        4,
+        6
+      ],
+      "iso": "fb5b17a3986f6424d6af69dd24d6ee31f224787001871ba925f8d50ff30aeffe",
+      "elf": "93d53e93fb31f60472b484e9fd202c2414a8aa14f1dd92ff8284a08e85423a28",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "b43deafc78c6404c8fa03f86d979b059eae7e3ce0a18e69b09b0144ac012d8f0"
+      },
+      "checks": {
+        "px14-1MiB_write_ms": [
+          670,
+          670,
+          650
+        ],
+        "px14-ctrl_c": "process_reaped pid=48 name='OUT.ELF' user_frames=516 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "px14-close": "process_reaped pid=42 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0",
+        "px14-cache": "[TERM-FONT-01] hits=2417620 misses=120 bytes=17080"
+      },
+      "error": null,
+      "oneshot_retired": false,
+      "detach_count": 1,
+      "pty_destroy_count": 1,
+      "phases": {
+        "px14-idle": {
+          "seconds": 11.99998834,
+          "guest_cpu_percent": 9.6854,
+          "task_cpu_percent": {
+            "sunlight-display": 1.1689,
+            "pty_server": 0.4111
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px14-static": {
+          "seconds": 11.999973094,
+          "guest_cpu_percent": 9.6941,
+          "task_cpu_percent": {
+            "sunlight-display": 1.2391,
+            "sunlight-terminal": 1.0648,
+            "pty_server": 0.4401,
+            "sshl129": 0.0624
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px14-continuous": {
+          "seconds": 11.999988392,
+          "guest_cpu_percent": 27.2324,
+          "task_cpu_percent": {
+            "sunlight-terminal": 8.9865,
+            "sunlight-display": 7.8048,
+            "pty_server": 3.8999,
+            "sshl129": 1.4854
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px14-ratatui": {
+          "seconds": 11.999989092,
+          "guest_cpu_percent": 9.724,
+          "task_cpu_percent": {
+            "sunlight-terminal": 1.191,
+            "sunlight-display": 1.0082,
+            "pty_server": 0.4822,
+            "TUI.ELF": 0.0293,
+            "sshl129": 0.009
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        }
+      }
+    },
+    "final-sizes": {
+      "status": "captured",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62537800 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "affinity": [
+        10,
+        11
+      ],
+      "iso": "fb5b17a3986f6424d6af69dd24d6ee31f224787001871ba925f8d50ff30aeffe",
+      "elf": "93d53e93fb31f60472b484e9fd202c2414a8aa14f1dd92ff8284a08e85423a28",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "b43deafc78c6404c8fa03f86d979b059eae7e3ce0a18e69b09b0144ac012d8f0"
+      },
+      "checks": {
+        "px12-close": "process_reaped pid=42 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0",
+        "px12-cache": "[TERM-FONT-01] hits=632 misses=104 bytes=12945",
+        "px16-close": "process_reaped pid=46 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0",
+        "px16-cache": "[TERM-FONT-01] hits=288 misses=104 bytes=17034",
+        "px18-close": "process_reaped pid=50 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0",
+        "px18-cache": "[TERM-FONT-01] hits=336 misses=104 bytes=19286"
+      },
+      "error": null,
+      "oneshot_retired": false,
+      "detach_count": 3,
+      "pty_destroy_count": 3,
+      "phases": {}
+    },
+    "opaque-bitmap": {
+      "status": "captured",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62544700 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "affinity": [
+        4,
+        6
+      ],
+      "iso": "b8b9324265198889284a2bc0b987863eb9c1204c3f7c84369ae74d23f35c71c7",
+      "elf": "a0a664dcc8d70d315b8e70e1cbadb3a844b30a98ae2bb39c3f583cafebdebdbf",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "b43deafc78c6404c8fa03f86d979b059eae7e3ce0a18e69b09b0144ac012d8f0"
+      },
+      "checks": {
+        "px0-1MiB_write_ms": [
+          670,
+          660,
+          650
+        ],
+        "px0-ctrl_c": "process_reaped pid=48 name='OUT.ELF' user_frames=516 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "px0-close": "process_reaped pid=42 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0"
+      },
+      "error": null,
+      "oneshot_retired": false,
+      "detach_count": 1,
+      "pty_destroy_count": 1,
+      "phases": {
+        "px0-idle": {
+          "seconds": 10.000008248,
+          "guest_cpu_percent": 5.7604,
+          "task_cpu_percent": {
+            "sunlight-display": 0.8447,
+            "pty_server": 0.2395
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px0-static": {
+          "seconds": 9.999985812,
+          "guest_cpu_percent": 8.1048,
+          "task_cpu_percent": {
+            "sunlight-display": 1.0071,
+            "sunlight-terminal": 0.864,
+            "pty_server": 0.3761,
+            "sshl129": 0.097
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px0-continuous": {
+          "seconds": 10.000013808,
+          "guest_cpu_percent": 28.7414,
+          "task_cpu_percent": {
+            "sunlight-terminal": 9.3559,
+            "sunlight-display": 8.6007,
+            "pty_server": 4.018,
+            "sshl129": 1.6728
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px0-ratatui": {
+          "seconds": 10.000197657,
+          "guest_cpu_percent": 9.664,
+          "task_cpu_percent": {
+            "sunlight-terminal": 1.1712,
+            "sunlight-display": 1.0009,
+            "pty_server": 0.4741,
+            "TUI.ELF": 0.0248,
+            "sshl129": 0.0089
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        }
+      }
+    },
+    "opaque-outline": {
+      "status": "captured",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62558100 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "affinity": [
+        4,
+        6
+      ],
+      "iso": "b8b9324265198889284a2bc0b987863eb9c1204c3f7c84369ae74d23f35c71c7",
+      "elf": "a0a664dcc8d70d315b8e70e1cbadb3a844b30a98ae2bb39c3f583cafebdebdbf",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "b43deafc78c6404c8fa03f86d979b059eae7e3ce0a18e69b09b0144ac012d8f0"
+      },
+      "checks": {
+        "px14-1MiB_write_ms": [
+          660,
+          660,
+          670
+        ],
+        "px14-ctrl_c": "process_reaped pid=48 name='OUT.ELF' user_frames=516 page_tables=8 swap_blocks=0 ipc_cleared=0",
+        "px14-close": "process_reaped pid=42 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0",
+        "px14-detached": "app_last_window_closed pid=42 name=Sunlight Terminal policy=ExitOnLastWindowClosed",
+        "px14-pty_destroy": "[PTY] destroy",
+        "px14-cache": "[TERM-FONT-01] hits=1770904 misses=120 bytes=17080"
+      },
+      "error": null,
+      "oneshot_retired": false,
+      "detach_count": 1,
+      "pty_destroy_count": 1,
+      "phases": {
+        "px14-idle": {
+          "seconds": 9.999925078,
+          "guest_cpu_percent": 9.8302,
+          "task_cpu_percent": {
+            "sunlight-display": 1.2291,
+            "pty_server": 0.3942
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px14-static": {
+          "seconds": 9.999288697,
+          "guest_cpu_percent": 9.4963,
+          "task_cpu_percent": {
+            "sunlight-display": 1.0665,
+            "sunlight-terminal": 1.0203,
+            "pty_server": 0.4205,
+            "sshl129": 0
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px14-continuous": {
+          "seconds": 9.999977317,
+          "guest_cpu_percent": 25.9742,
+          "task_cpu_percent": {
+            "sunlight-display": 8.247,
+            "sunlight-terminal": 8.0915,
+            "pty_server": 3.7242,
+            "sshl129": 1.5116
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px14-ratatui": {
+          "seconds": 9.999807975,
+          "guest_cpu_percent": 8.9354,
+          "task_cpu_percent": {
+            "sunlight-terminal": 1.0706,
+            "sunlight-display": 0.9446,
+            "pty_server": 0.4265,
+            "TUI.ELF": 0.0312,
+            "sshl129": 0.0104
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        }
+      }
+    },
+    "kvm4": {
+      "status": "captured",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62562300 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "affinity": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "iso": "b8b9324265198889284a2bc0b987863eb9c1204c3f7c84369ae74d23f35c71c7",
+      "elf": "a0a664dcc8d70d315b8e70e1cbadb3a844b30a98ae2bb39c3f583cafebdebdbf",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "b43deafc78c6404c8fa03f86d979b059eae7e3ce0a18e69b09b0144ac012d8f0"
+      },
+      "checks": {
+        "px14-close": "process_reaped pid=42 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0",
+        "px14-cache": "[TERM-FONT-01] hits=4574 misses=118 bytes=16819"
+      },
+      "error": null,
+      "oneshot_retired": false,
+      "detach_count": 1,
+      "pty_destroy_count": 1,
+      "phases": {}
+    },
+    "extras": {
+      "status": "failed",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62565400 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "affinity": [
+        0,
+        2
+      ],
+      "iso": "b8b9324265198889284a2bc0b987863eb9c1204c3f7c84369ae74d23f35c71c7",
+      "elf": "a0a664dcc8d70d315b8e70e1cbadb3a844b30a98ae2bb39c3f583cafebdebdbf",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "b43deafc78c6404c8fa03f86d979b059eae7e3ce0a18e69b09b0144ac012d8f0"
+      },
+      "checks": {},
+      "error": "NameError(\"cannot access free variable 'address' where it is not associated with a value in enclosing scope\")",
+      "oneshot_retired": false,
+      "detach_count": 0,
+      "pty_destroy_count": 0,
+      "phases": {}
+    },
+    "extras2": {
+      "status": "failed",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62559900 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "affinity": [
+        0,
+        2
+      ],
+      "iso": "b8b9324265198889284a2bc0b987863eb9c1204c3f7c84369ae74d23f35c71c7",
+      "elf": "a0a664dcc8d70d315b8e70e1cbadb3a844b30a98ae2bb39c3f583cafebdebdbf",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "b43deafc78c6404c8fa03f86d979b059eae7e3ce0a18e69b09b0144ac012d8f0"
+      },
+      "checks": {
+        "px0-qmp_to_input_receipt_ms": [
+          42.125524,
+          40.90494,
+          81.334829,
+          81.605837,
+          80.938646,
+          81.496964
+        ]
+      },
+      "error": "RuntimeError('Missing process_reaped pid=47\\\\b[^\\\\n]*; QEMU=None')",
+      "oneshot_retired": false,
+      "detach_count": 0,
+      "pty_destroy_count": 0,
+      "phases": {
+        "px0-legacy": {
+          "seconds": 4.999852488,
+          "guest_cpu_percent": 9.1413,
+          "task_cpu_percent": {
+            "sunlight-terminal": 1.0667,
+            "sunlight-display": 0.9689,
+            "pty_server": 0.4674,
+            "sshl129": 0.175
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056,
+            "top": 2150400
+          }
+        },
+        "px0-blocked-foreground": {
+          "seconds": 4.999920436,
+          "guest_cpu_percent": 9.7071,
+          "task_cpu_percent": {
+            "sunlight-display": 1.1097,
+            "sunlight-terminal": 1.0606,
+            "pty_server": 0.4516,
+            "sshl129": 0.1382
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px0-covered": {
+          "seconds": 5.000097642,
+          "guest_cpu_percent": 10.0399,
+          "task_cpu_percent": {
+            "sunlight-display": 1.3812,
+            "sunlight-terminal": 1.0602,
+            "pty_server": 0.4795,
+            "sshl129": 0.1788
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        },
+        "px0-minimized": {
+          "seconds": 4.999981008,
+          "guest_cpu_percent": 9.4425,
+          "task_cpu_percent": {
+            "sunlight-terminal": 1.1559,
+            "sunlight-display": 0.7724,
+            "pty_server": 0.5038,
+            "TUI.ELF": 0.0278,
+            "sshl129": 0.0091
+          },
+          "private_resident_bytes_endpoint": {
+            "sunlight-display": 15638528,
+            "pty_server": 2129920,
+            "sunlight-terminal": 20570112,
+            "sshl129": 3629056
+          }
+        }
+      }
+    },
+    "visual-sizes": {
+      "status": "failed",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62601500 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "affinity": [
+        10,
+        11
+      ],
+      "iso": "d11f0ea7f96120db357a553eae8f95b83c5178063c3f92c56873411837e7abf0",
+      "elf": "31ac6703c43e8e47a4f5a6ffe19f3cec8bae535de5d2712bd293380e5b511c72",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "b43deafc78c6404c8fa03f86d979b059eae7e3ce0a18e69b09b0144ac012d8f0"
+      },
+      "checks": {},
+      "error": "RuntimeError('Missing Sunlight Terminal phase=window_visible_on_screen[^\\\\n]*pid=(\\\\d+); QEMU=None')",
+      "oneshot_retired": false,
+      "detach_count": 0,
+      "pty_destroy_count": 0,
+      "phases": {}
+    },
+    "mask-probe": {
+      "status": "captured",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62599400 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "affinity": [
+        8,
+        10
+      ],
+      "iso": "b8b9324265198889284a2bc0b987863eb9c1204c3f7c84369ae74d23f35c71c7",
+      "elf": "a0a664dcc8d70d315b8e70e1cbadb3a844b30a98ae2bb39c3f583cafebdebdbf",
+      "disks": {
+        "BOOT": "4c5fb720b7ced5734dc28d85acbfc41dbc23525efaa0c3cbbe3cdc0f52c4e0e7",
+        "MEDIA": "6bd4ce40542b1d8bad3a5082e18d1f73182721bfc6d5d4c90d97ff80733358f0"
+      },
+      "checks": {
+        "mask_probe": [
+          "[TFONT-PROBE] size=12 cold_ns=18617 warm_ns=141 hits=70500 misses=94 bytes=11354",
+          "[TFONT-PROBE] size=14 cold_ns=21276 warm_ns=141 hits=70500 misses=94 bytes=12902",
+          "[TFONT-PROBE] size=16 cold_ns=34574 warm_ns=141 hits=70500 misses=94 bytes=14745",
+          "[TFONT-PROBE] size=18 cold_ns=10638 warm_ns=141 hits=70500 misses=94 bytes=16662",
+          "[TFONT-PROBE] eviction=pass misses=753 bytes=41847"
+        ],
+        "px14-close": "process_reaped pid=42 name='sunlight-terminal' user_frames=5022 page_tables=17 swap_blocks=0 ipc_cleared=0",
+        "px14-detached": "app_last_window_closed pid=42 name=Sunlight Terminal policy=ExitOnLastWindowClosed",
+        "px14-pty_destroy": "[PTY] destroy",
+        "px14-cache": "[TERM-FONT-01] hits=432 misses=104 bytes=14807"
+      },
+      "error": null,
+      "oneshot_retired": false,
+      "detach_count": 1,
+      "pty_destroy_count": 1,
+      "phases": {}
+    }
+  },
+  "comparisons": {
+    "pair": {
+      "median_write_ms": [
+        660,
+        730
+      ],
+      "throughput_loss_percent": 9.589,
+      "outline_ratatui_over_prompt_pp": -2.6341,
+      "timer_pair_admitted": true
+    },
+    "final": {
+      "median_write_ms": [
+        660,
+        670
+      ],
+      "throughput_loss_percent": 1.493,
+      "outline_ratatui_over_prompt_pp": 0.0386,
+      "timer_pair_admitted": true
+    },
+    "opaque": {
+      "median_write_ms": [
+        660,
+        660
+      ],
+      "throughput_loss_percent": 0,
+      "outline_ratatui_over_prompt_pp": -0.8948,
+      "timer_pair_admitted": true
+    }
+  },
+  "screenshots": [
+    "extras-failure.png",
+    "extras-px0-fixture.png",
+    "extras-px0-prompt.png",
+    "extras2-failure.png",
+    "extras2-px0-fixture.png",
+    "extras2-px0-legacy.png",
+    "extras2-px0-minimized.png",
+    "extras2-px0-partially-covered.png",
+    "extras2-px0-prompt.png",
+    "extras2-px0-restore-from-minimized.png",
+    "final-bitmap-px0-fixture-crop-3x.png",
+    "final-bitmap-px0-fixture.png",
+    "final-bitmap-px0-memory.png",
+    "final-bitmap-px0-prompt.png",
+    "final-bitmap-px0-restored.png",
+    "final-bitmap-px0-top.png",
+    "final-bitmap-px0-tree.png",
+    "final-bitmap-px0-tui-demo.png",
+    "final-outline-px14-fixture-crop-3x.png",
+    "final-outline-px14-fixture.png",
+    "final-outline-px14-memory.png",
+    "final-outline-px14-narrow.png",
+    "final-outline-px14-prompt.png",
+    "final-outline-px14-restored.png",
+    "final-outline-px14-top.png",
+    "final-outline-px14-tree.png",
+    "final-outline-px14-tui-demo.png",
+    "final-outline-px14-wide.png",
+    "final-sizes-px12-fixture.png",
+    "final-sizes-px12-prompt.png",
+    "final-sizes-px16-fixture.png",
+    "final-sizes-px16-prompt.png",
+    "final-sizes-px18-fixture.png",
+    "final-sizes-px18-prompt.png",
+    "kvm4-px14-fixture.png",
+    "kvm4-px14-memory.png",
+    "kvm4-px14-prompt.png",
+    "kvm4-px14-restored.png",
+    "kvm4-px14-top.png",
+    "kvm4-px14-tree.png",
+    "kvm4-px14-tui-demo.png",
+    "mask-probe-px14-fixture.png",
+    "mask-probe-px14-prompt.png",
+    "opaque-bitmap-px0-fixture.png",
+    "opaque-bitmap-px0-memory.png",
+    "opaque-bitmap-px0-prompt.png",
+    "opaque-bitmap-px0-restored.png",
+    "opaque-bitmap-px0-top.png",
+    "opaque-bitmap-px0-tree.png",
+    "opaque-bitmap-px0-tui-demo.png",
+    "opaque-outline-px14-fixture.png",
+    "opaque-outline-px14-memory.png",
+    "opaque-outline-px14-prompt.png",
+    "opaque-outline-px14-restored.png",
+    "opaque-outline-px14-top.png",
+    "opaque-outline-px14-tree.png",
+    "opaque-outline-px14-tui-demo.png",
+    "pair-bitmap-px0-fixture.png",
+    "pair-bitmap-px0-memory.png",
+    "pair-bitmap-px0-prompt.png",
+    "pair-bitmap-px0-restored.png",
+    "pair-bitmap-px0-top.png",
+    "pair-bitmap-px0-tree.png",
+    "pair-bitmap-px0-tui-demo.png",
+    "pair-outline-px14-fixture.png",
+    "pair-outline-px14-memory.png",
+    "pair-outline-px14-prompt.png",
+    "pair-outline-px14-restored.png",
+    "pair-outline-px14-top.png",
+    "pair-outline-px14-tree.png",
+    "pair-outline-px14-tui-demo.png",
+    "sizes-run-px12-fixture.png",
+    "sizes-run-px12-memory.png",
+    "sizes-run-px12-prompt.png",
+    "sizes-run-px12-restored.png",
+    "sizes-run-px12-top.png",
+    "sizes-run-px12-tree.png",
+    "sizes-run-px12-tui-demo.png",
+    "sizes-run-px16-fixture.png",
+    "sizes-run-px16-memory.png",
+    "sizes-run-px16-prompt.png",
+    "sizes-run-px16-restored.png",
+    "sizes-run-px16-top.png",
+    "sizes-run-px16-tree.png",
+    "sizes-run-px16-tui-demo.png",
+    "sizes-run-px18-fixture.png",
+    "sizes-run-px18-memory.png",
+    "sizes-run-px18-prompt.png",
+    "sizes-run-px18-restored.png",
+    "sizes-run-px18-top.png",
+    "sizes-run-px18-tree.png",
+    "sizes-run-px18-tui-demo.png",
+    "visual-sizes-failure.png"
+  ],
+  "recordings": [
+    "recordings/final-outline.mp4"
+  ],
+  "gaps": [
+    "Clipboard/selection",
+    "Full grapheme segmentation and Persian/RTL",
+    "Seamless fidelity across all box classes",
+    "Peak RSS",
+    "Separate frame render and Display submission timing",
+    "Physical key-to-scanout",
+    "Limine framebuffer and high-resolution desktop benchmark"
+  ],
+  "readiness": {
+    "production": "hold",
+    "SUNLIGHT-TERMINAL-FONT-02": "targeted qualification",
+    "SUNLIGHT-UTILS-UX-01": "ASCII-first pilot",
+    "SUNLIGHT-UTILS-UX-02": "optional styling pilot",
+    "SUNSHELL-UX-01": "plain-safe design"
+  },
+  "committed": false,
+  "pushed": false
+}

@@ -39,7 +39,17 @@ fn exact_layouts_resize_and_repeat_without_output() {
     .unwrap();
     let mut view = View::default();
     let monitor = Monitor::unavailable();
-    for (width, height) in [(80, 24), (100, 30), (120, 40), (160, 50), (40, 12), (1, 1)] {
+    for (width, height) in [
+        (80, 24),
+        (100, 30),
+        (120, 40),
+        (160, 50),
+        (200, 60),
+        (200, 70),
+        (52, 16),
+        (40, 12),
+        (1, 1),
+    ] {
         size.set(Size::new(width, height));
         let completed = terminal.draw(|frame| view.render(frame, &monitor)).unwrap();
         assert_eq!(
@@ -47,7 +57,7 @@ fn exact_layouts_resize_and_repeat_without_output() {
             (width, height)
         );
         assert_eq!(
-            completed.buffer[(1.min(width - 1), 0)].symbol(),
+            completed.buffer[(if width >= 52 { 2 } else { 1.min(width - 1) }, 0)].symbol(),
             if width == 1 { " " } else { "S" }
         );
         if width == 40 {
