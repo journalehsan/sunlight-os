@@ -699,6 +699,7 @@ version = "0.3.10904-alpha.3"
 
 
 edition = "2021"
+default-run = "sunlight-top"
 
 [features]
 ratatui-native = ["dep:ratatui-core", "dep:sunlight-libc", "dep:sunlight-tz"]

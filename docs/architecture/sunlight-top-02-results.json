@@ -1,0 +1,5171 @@
+{
+  "milestone": "SUNLIGHT-TOP-02",
+  "date": "2026-12-21",
+  "production_default": "legacy top",
+  "candidate_opt_in_delivery": "separate native binary on disposable media",
+  "static_native_elf": {
+    "path": "target/top-02/TOP2-final.ELF",
+    "bytes": 117048,
+    "sha256": "45e74ea9dd8091434e67a3428bee0c497278149efc2111f77d96f16474712dd3"
+  },
+  "host_tests": {
+    "top": 4,
+    "telemetry": 15,
+    "tty": 48,
+    "log": "target/top-02/host-final.log"
+  },
+  "build_logs": [
+    "target/top-02/native-build-final.log",
+    "target/top-02/legacy-build.log",
+    "target/top-02/tasks-build.log"
+  ],
+  "kvm": {
+    "status": "unavailable",
+    "reason": "/dev/kvm not exposed"
+  },
+  "native_layout_matrix": {
+    "run": "tcg-7",
+    "measurement": "native render cap within maximized Terminal",
+    "requested": [
+      "80x24",
+      "100x30",
+      "120x40",
+      "160x50",
+      "40x12"
+    ],
+    "captured": [
+      "100x30",
+      "120x40",
+      "160x50",
+      "40x12",
+      "80x24"
+    ]
+  },
+  "graphical_correlation": {
+    "run": "tcg-7",
+    "top_sequence": 78,
+    "graphical_endpoint_sequence": 342,
+    "same_accepted_publication": false,
+    "ramfs_data_bytes": 93057024,
+    "kernel_bytes": 245682176,
+    "stable_row": {
+      "pid": 3,
+      "generation": 25,
+      "private_bytes": 96571392,
+      "shared_bytes": 4096,
+      "mapped_bytes": 96575488
+    }
+  },
+  "qualification_boundaries": {
+    "physical_keys": "Graphical Terminal forwards arrows and ordinary text; function/home/end/page keys need printable fallbacks.",
+    "host_matrix": [
+      "80x24",
+      "100x30",
+      "120x40",
+      "160x50",
+      "40x12",
+      "1x1"
+    ],
+    "wall_clock_vs_monotonic": "Timezone service for local wall time; monotonic absolute refresh cadence.",
+    "same_publication_metrics": "Top raw sequence matches are explicit; Tasks Monitor does not expose its accepted sequence.",
+    "counters": "PTY broker deltas only in the diagnostic boot. Diagnostic deltas divide by window duration, not child write calls.",
+    "production_enablement": "held"
+  },
+  "launcher_failure": "target/top-02/tcg-1.log",
+  "runs": {
+    "tcg-2": {
+      "receipt": "target/top-02/tcg-2/run.json",
+      "status": "incomplete",
+      "error": "checkpoint missing: \\[TTY\\]  Login screen ready; QEMU=1",
+      "clock": null,
+      "build_id": "19ecf1f2812570fea94a0d4bca6de65e80c1e7f4",
+      "iso_sha256": "51d6d81bf94b24eb0b0c009fa1ba111c3b5d3e89829f109f0a8f642281d98f77",
+      "accel": "tcg,thread=multi",
+      "top_pid": null,
+      "resize": null,
+      "reap": null,
+      "screenshots": [],
+      "native_frames": [],
+      "native_stats": [],
+      "phases": {}
+    },
+    "tcg-3": {
+      "receipt": "target/top-02/tcg-3/run.json",
+      "status": "incomplete",
+      "error": "checkpoint missing: process_reaped pid=44\\b; QEMU=None",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62300900 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "build_id": "19ecf1f2812570fea94a0d4bca6de65e80c1e7f4",
+      "iso_sha256": "51d6d81bf94b24eb0b0c009fa1ba111c3b5d3e89829f109f0a8f642281d98f77",
+      "accel": "tcg,thread=multi",
+      "top_pid": 44,
+      "resize": "TOP02 FRAME 139x32",
+      "reap": null,
+      "screenshots": [
+        "target/top-02/tcg-3/ansi16_ascii.png",
+        "target/top-02/tcg-3/desktop.png",
+        "target/top-02/tcg-3/down.png",
+        "target/top-02/tcg-3/failure.png",
+        "target/top-02/tcg-3/filter_display.png",
+        "target/top-02/tcg-3/indexed.png",
+        "target/top-02/tcg-3/resized.png",
+        "target/top-02/tcg-3/shell_idle.png",
+        "target/top-02/tcg-3/sort_private.png",
+        "target/top-02/tcg-3/top_live.png",
+        "target/top-02/tcg-3/top_paused.png"
+      ],
+      "native_frames": [
+        "97x24",
+        "139x32",
+        "97x24"
+      ],
+      "native_stats": [
+        {
+          "state": "paused",
+          "seq": 88,
+          "sample_ns": 44006887926,
+          "ticks": 11,
+          "fresh": 7,
+          "bytes": 10854,
+          "writes": 12,
+          "cells": 4169,
+          "draws": 12,
+          "empty": 0,
+          "clears": 0,
+          "timed_bytes": 10804,
+          "timed_writes": 11,
+          "timed_allocs": 0,
+          "waits": 11,
+          "reads": 1,
+          "allocs": 3,
+          "peak": 202792,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 982.1818181818181,
+          "timed_writes_per_scheduled_turn": 1.0,
+          "timed_allocs_per_scheduled_turn": 0.0,
+          "raw_sequence_matches": [
+            "target/top-02/tcg-3/top_live-end.bin"
+          ]
+        }
+      ],
+      "phases": {
+        "desktop": {
+          "guest_seconds": 7.991193484,
+          "guest_cpu_pct": 16.848356650207112,
+          "host_vcpu_pct": 18.242332421751357,
+          "tasks": {
+            "top": [],
+            "shell": [],
+            "terminal": [],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 6.9123398047878135
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 26,
+                "generation": 70,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.9645414226005038
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1219657728,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 215568384,
+              "shared_memory_unique_bytes": 57991168,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1654784,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 17,
+              "ticks": 1700,
+              "active_tasks": 37,
+              "active_user": 37,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 17
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 16076800,
+                "shared_bytes": 4116480,
+                "mapped_bytes": 20193280,
+                "legacy_mem_pages": 4930,
+                "threads": 1,
+                "uptime_secs": 17
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 2,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 15634432,
+                "shared_bytes": 4096000,
+                "mapped_bytes": 19730432,
+                "legacy_mem_pages": 4817,
+                "threads": 1,
+                "uptime_secs": 17
+              },
+              {
+                "pid": 26,
+                "ppid": 1,
+                "generation": 70,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 17
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 16
+              }
+            ]
+          },
+          "sequence_before": 18,
+          "sequence_after": 34,
+          "raw_after": "target/top-02/tcg-3/desktop-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "shell_idle": {
+          "guest_seconds": 8.001509018,
+          "guest_cpu_pct": 27.305147803969916,
+          "host_vcpu_pct": 27.753898693813266,
+          "tasks": {
+            "top": [],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 1.0950257170144033
+              }
+            ],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 16.456694172627707
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 26,
+                "generation": 70,
+                "guest_cpu_pct": 0.5023983942958744
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.9429479088160623
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1194057728,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 238940160,
+              "shared_memory_unique_bytes": 60088320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1785856,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 31,
+              "ticks": 3100,
+              "active_tasks": 39,
+              "active_user": 39,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 31
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 16076800,
+                "shared_bytes": 4116480,
+                "mapped_bytes": 20193280,
+                "legacy_mem_pages": 4930,
+                "threads": 1,
+                "uptime_secs": 31
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 15634432,
+                "shared_bytes": 6184960,
+                "mapped_bytes": 21819392,
+                "legacy_mem_pages": 5327,
+                "threads": 1,
+                "uptime_secs": 31
+              },
+              {
+                "pid": 26,
+                "ppid": 1,
+                "generation": 70,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 31
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 30
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 11
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 2,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 11
+              }
+            ]
+          },
+          "sequence_before": 46,
+          "sequence_after": 62,
+          "raw_after": "target/top-02/tcg-3/shell_idle-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "top_live": {
+          "guest_seconds": 8.00145925,
+          "guest_cpu_pct": 73.2385346403644,
+          "host_vcpu_pct": 74.40968137170981,
+          "tasks": {
+            "top": [
+              {
+                "pid": 44,
+                "generation": 102,
+                "guest_cpu_pct": 0.09220230486202645
+              }
+            ],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 16.64354173492115
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.762837897117128
+              }
+            ],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 24.398571569897364
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 26,
+                "generation": 70,
+                "guest_cpu_pct": 14.597766060842083
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.49236781720052214
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1190768640,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 242180096,
+              "shared_memory_unique_bytes": 60088320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1835008,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 44,
+              "ticks": 4400,
+              "active_tasks": 40,
+              "active_user": 40,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 44
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 16076800,
+                "shared_bytes": 4116480,
+                "mapped_bytes": 20193280,
+                "legacy_mem_pages": 4930,
+                "threads": 1,
+                "uptime_secs": 44
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 15634432,
+                "shared_bytes": 6184960,
+                "mapped_bytes": 21819392,
+                "legacy_mem_pages": 5327,
+                "threads": 1,
+                "uptime_secs": 44
+              },
+              {
+                "pid": 26,
+                "ppid": 1,
+                "generation": 70,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 44
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 43
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 24
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 0,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 24
+              },
+              {
+                "pid": 44,
+                "ppid": 43,
+                "generation": 102,
+                "state": 5,
+                "process": "TOP2.ELF",
+                "application": "TOP2.ELF",
+                "private_bytes": 3239936,
+                "shared_bytes": 20480,
+                "mapped_bytes": 3260416,
+                "legacy_mem_pages": 796,
+                "threads": 1,
+                "uptime_secs": 10
+              }
+            ]
+          },
+          "sequence_before": 72,
+          "sequence_after": 88,
+          "raw_after": "target/top-02/tcg-3/top_live-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "top_paused": {
+          "guest_seconds": 9.005311771,
+          "guest_cpu_pct": 71.34853855320983,
+          "host_vcpu_pct": 73.34811927505923,
+          "tasks": {
+            "top": [
+              {
+                "pid": 44,
+                "generation": 102,
+                "guest_cpu_pct": 0.006291733407058293
+              }
+            ],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 18.621935853463725
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.4868010657888129
+              }
+            ],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 17.817075765410642
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 26,
+                "generation": 70,
+                "guest_cpu_pct": 16.479042751855726
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.49747600830304595
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1190768640,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 242180096,
+              "shared_memory_unique_bytes": 60088320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1835008,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 55,
+              "ticks": 5500,
+              "active_tasks": 40,
+              "active_user": 40,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 55
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 16076800,
+                "shared_bytes": 4116480,
+                "mapped_bytes": 20193280,
+                "legacy_mem_pages": 4930,
+                "threads": 1,
+                "uptime_secs": 55
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 2,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 15634432,
+                "shared_bytes": 6184960,
+                "mapped_bytes": 21819392,
+                "legacy_mem_pages": 5327,
+                "threads": 1,
+                "uptime_secs": 55
+              },
+              {
+                "pid": 26,
+                "ppid": 1,
+                "generation": 70,
+                "state": 0,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 55
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 54
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 0,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 35
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 2,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 35
+              },
+              {
+                "pid": 44,
+                "ppid": 43,
+                "generation": 102,
+                "state": 5,
+                "process": "TOP2.ELF",
+                "application": "TOP2.ELF",
+                "private_bytes": 3239936,
+                "shared_bytes": 20480,
+                "mapped_bytes": 3260416,
+                "legacy_mem_pages": 796,
+                "threads": 1,
+                "uptime_secs": 21
+              }
+            ]
+          },
+          "sequence_before": 92,
+          "sequence_after": 110,
+          "raw_after": "target/top-02/tcg-3/top_paused-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        }
+      }
+    },
+    "tcg-4": {
+      "receipt": "target/top-02/tcg-4/run.json",
+      "status": "incomplete",
+      "error": "{'class': 'GenericError', 'desc': \"Parameter 'data' does not accept value '='\"}",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62660900 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "build_id": "19ecf1f2812570fea94a0d4bca6de65e80c1e7f4",
+      "iso_sha256": "ddb03133de9fe99eb1d82a6abfaf2e7f5792940ed74a10158b6e47d95f62dd5f",
+      "accel": "tcg,thread=multi",
+      "top_pid": 44,
+      "resize": "TOP02 FRAME 200x52",
+      "reap": "process_reaped pid=44",
+      "screenshots": [
+        "target/top-02/tcg-4/ansi16_ascii.png",
+        "target/top-02/tcg-4/desktop.png",
+        "target/top-02/tcg-4/down.png",
+        "target/top-02/tcg-4/failure.png",
+        "target/top-02/tcg-4/filter_display.png",
+        "target/top-02/tcg-4/indexed.png",
+        "target/top-02/tcg-4/resized.png",
+        "target/top-02/tcg-4/shell_idle.png",
+        "target/top-02/tcg-4/shell_recovered.png",
+        "target/top-02/tcg-4/sort_private.png",
+        "target/top-02/tcg-4/top_live.png",
+        "target/top-02/tcg-4/top_paused.png"
+      ],
+      "native_frames": [
+        "97x24",
+        "200x52"
+      ],
+      "native_stats": [
+        {
+          "state": "paused",
+          "seq": 112,
+          "sample_ns": 57523715515,
+          "ticks": 12,
+          "fresh": 7,
+          "bytes": 11138,
+          "writes": 12,
+          "cells": 4290,
+          "draws": 12,
+          "empty": 0,
+          "clears": 0,
+          "timed_bytes": 11088,
+          "timed_writes": 11,
+          "timed_allocs": 0,
+          "waits": 12,
+          "reads": 1,
+          "allocs": 3,
+          "peak": 202792,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 924.0,
+          "timed_writes_per_scheduled_turn": 0.9166666666666666,
+          "timed_allocs_per_scheduled_turn": 0.0,
+          "raw_sequence_matches": []
+        },
+        {
+          "state": "exit",
+          "seq": 180,
+          "sample_ns": 91549635255,
+          "ticks": 46,
+          "fresh": 21,
+          "bytes": 50868,
+          "writes": 61,
+          "cells": 25606,
+          "draws": 57,
+          "empty": 0,
+          "clears": 1,
+          "timed_bytes": 31379,
+          "timed_writes": 32,
+          "timed_allocs": 2,
+          "waits": 75,
+          "reads": 31,
+          "allocs": 5,
+          "peak": 941728,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 682.1521739130435,
+          "timed_writes_per_scheduled_turn": 0.6956521739130435,
+          "timed_allocs_per_scheduled_turn": 0.043478260869565216,
+          "raw_sequence_matches": []
+        }
+      ],
+      "phases": {
+        "desktop": {
+          "guest_seconds": 8.005506244,
+          "guest_cpu_pct": 37.773408193683736,
+          "host_vcpu_pct": 38.0557687907877,
+          "tasks": {
+            "top": [],
+            "shell": [],
+            "terminal": [],
+            "display": [
+              {
+                "pid": 23,
+                "generation": 64,
+                "guest_cpu_pct": 29.621228979074505
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 27,
+                "generation": 72,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.7604098854212776
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1199108096,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 225808384,
+              "shared_memory_unique_bytes": 68231168,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1724416,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 19,
+              "ticks": 1900,
+              "active_tasks": 37,
+              "active_user": 37,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 0,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 19
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 19
+              },
+              {
+                "pid": 23,
+                "ppid": 1,
+                "generation": 64,
+                "state": 2,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 9216000,
+                "mapped_bytes": 29970432,
+                "legacy_mem_pages": 7317,
+                "threads": 1,
+                "uptime_secs": 18
+              },
+              {
+                "pid": 27,
+                "ppid": 1,
+                "generation": 72,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 18
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 18
+              }
+            ]
+          },
+          "sequence_before": 22,
+          "sequence_after": 38,
+          "raw_after": "target/top-02/tcg-4/desktop-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "shell_idle": {
+          "guest_seconds": 7.995360522,
+          "guest_cpu_pct": 52.17605988719671,
+          "host_vcpu_pct": 51.22727981988704,
+          "tasks": {
+            "top": [],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.2766538038392324
+              }
+            ],
+            "display": [
+              {
+                "pid": 23,
+                "generation": 64,
+                "guest_cpu_pct": 44.763866347728914
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 27,
+                "generation": 72,
+                "guest_cpu_pct": 0.1817630848847177
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.6850967149200639
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1173508096,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 249180160,
+              "shared_memory_unique_bytes": 70328320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1855488,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 39,
+              "ticks": 3900,
+              "active_tasks": 39,
+              "active_user": 39,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 39
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 39
+              },
+              {
+                "pid": 23,
+                "ppid": 1,
+                "generation": 64,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 11304960,
+                "mapped_bytes": 32059392,
+                "legacy_mem_pages": 7827,
+                "threads": 1,
+                "uptime_secs": 38
+              },
+              {
+                "pid": 27,
+                "ppid": 1,
+                "generation": 72,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 38
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 38
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 12
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 2,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 12
+              }
+            ]
+          },
+          "sequence_before": 62,
+          "sequence_after": 78,
+          "raw_after": "target/top-02/tcg-4/shell_idle-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "top_live": {
+          "guest_seconds": 7.995558366,
+          "guest_cpu_pct": 75.93487533740888,
+          "host_vcpu_pct": 76.3896025909107,
+          "tasks": {
+            "top": [
+              {
+                "pid": 44,
+                "generation": 102,
+                "guest_cpu_pct": 0.12296414975457985
+              }
+            ],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 12.066750327063765
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.6133273386997229
+              }
+            ],
+            "display": [
+              {
+                "pid": 23,
+                "generation": 64,
+                "guest_cpu_pct": 38.483145751861386
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 27,
+                "generation": 72,
+                "guest_cpu_pct": 10.230680244536876
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.5219535274223235
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1170214912,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 252424192,
+              "shared_memory_unique_bytes": 70328320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1904640,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 63,
+              "ticks": 5852,
+              "active_tasks": 40,
+              "active_user": 40,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 58
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 58
+              },
+              {
+                "pid": 23,
+                "ppid": 1,
+                "generation": 64,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 11304960,
+                "mapped_bytes": 32059392,
+                "legacy_mem_pages": 7827,
+                "threads": 1,
+                "uptime_secs": 57
+              },
+              {
+                "pid": 27,
+                "ppid": 1,
+                "generation": 72,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 57
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 57
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 31
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 0,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 31
+              },
+              {
+                "pid": 44,
+                "ppid": 43,
+                "generation": 102,
+                "state": 5,
+                "process": "TOP2.ELF",
+                "application": "TOP2.ELF",
+                "private_bytes": 3244032,
+                "shared_bytes": 20480,
+                "mapped_bytes": 3264512,
+                "legacy_mem_pages": 797,
+                "threads": 1,
+                "uptime_secs": 11
+              }
+            ]
+          },
+          "sequence_before": 98,
+          "sequence_after": 114,
+          "raw_after": "target/top-02/tcg-4/top_live-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "top_paused": {
+          "guest_seconds": 8.015673072,
+          "guest_cpu_pct": 72.44784355763775,
+          "host_vcpu_pct": 72.11253085228435,
+          "tasks": {
+            "top": [
+              {
+                "pid": 44,
+                "generation": 102,
+                "guest_cpu_pct": 0.006725316780295774
+              }
+            ],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 11.970810925140828
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.31305045875756
+              }
+            ],
+            "display": [
+              {
+                "pid": 23,
+                "generation": 64,
+                "guest_cpu_pct": 35.51355989994265
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 27,
+                "generation": 72,
+                "guest_cpu_pct": 10.193323911744336
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.5505777916267796
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1170214912,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 252424192,
+              "shared_memory_unique_bytes": 70328320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1904640,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 74,
+              "ticks": 6953,
+              "active_tasks": 40,
+              "active_user": 40,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 69
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 69
+              },
+              {
+                "pid": 23,
+                "ppid": 1,
+                "generation": 64,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 11304960,
+                "mapped_bytes": 32059392,
+                "legacy_mem_pages": 7827,
+                "threads": 1,
+                "uptime_secs": 68
+              },
+              {
+                "pid": 27,
+                "ppid": 1,
+                "generation": 72,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 68
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 68
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 42
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 0,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 42
+              },
+              {
+                "pid": 44,
+                "ppid": 43,
+                "generation": 102,
+                "state": 5,
+                "process": "TOP2.ELF",
+                "application": "TOP2.ELF",
+                "private_bytes": 3244032,
+                "shared_bytes": 20480,
+                "mapped_bytes": 3264512,
+                "legacy_mem_pages": 797,
+                "threads": 1,
+                "uptime_secs": 22
+              }
+            ]
+          },
+          "sequence_before": 120,
+          "sequence_after": 136,
+          "raw_after": "target/top-02/tcg-4/top_paused-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        }
+      }
+    },
+    "tcg-5": {
+      "receipt": "target/top-02/tcg-5/run.json",
+      "status": "incomplete",
+      "error": "checkpoint missing: TOP02 FRAME \\d+x\\d+; QEMU=None",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62345300 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "build_id": "19ecf1f2812570fea94a0d4bca6de65e80c1e7f4",
+      "iso_sha256": "ddb03133de9fe99eb1d82a6abfaf2e7f5792940ed74a10158b6e47d95f62dd5f",
+      "accel": "tcg,thread=multi",
+      "top_pid": 44,
+      "resize": null,
+      "reap": null,
+      "screenshots": [
+        "target/top-02/tcg-5/ansi16_ascii.png",
+        "target/top-02/tcg-5/desktop.png",
+        "target/top-02/tcg-5/down.png",
+        "target/top-02/tcg-5/failure.png",
+        "target/top-02/tcg-5/filter_display.png",
+        "target/top-02/tcg-5/indexed.png",
+        "target/top-02/tcg-5/shell_idle.png",
+        "target/top-02/tcg-5/sort_private.png",
+        "target/top-02/tcg-5/top_live.png",
+        "target/top-02/tcg-5/top_paused.png"
+      ],
+      "native_frames": [
+        "97x24"
+      ],
+      "native_stats": [
+        {
+          "state": "paused",
+          "seq": 106,
+          "sample_ns": 53003543550,
+          "ticks": 11,
+          "fresh": 6,
+          "bytes": 9807,
+          "writes": 12,
+          "cells": 3861,
+          "draws": 12,
+          "empty": 0,
+          "clears": 0,
+          "timed_bytes": 9757,
+          "timed_writes": 11,
+          "timed_allocs": 0,
+          "waits": 11,
+          "reads": 1,
+          "allocs": 3,
+          "peak": 202792,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 887.0,
+          "timed_writes_per_scheduled_turn": 1.0,
+          "timed_allocs_per_scheduled_turn": 0.0,
+          "raw_sequence_matches": []
+        }
+      ],
+      "phases": {
+        "desktop": {
+          "guest_seconds": 7.99993639,
+          "guest_cpu_pct": 39.753246150324294,
+          "host_vcpu_pct": 39.7020061878286,
+          "tasks": {
+            "top": [],
+            "shell": [],
+            "terminal": [],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 32.26076935422699
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 24,
+                "generation": 66,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.7467101888028952
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1199108096,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 225808384,
+              "shared_memory_unique_bytes": 68231168,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1724416,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 20,
+              "ticks": 2000,
+              "active_tasks": 37,
+              "active_user": 37,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 20
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 20
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 2,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 9216000,
+                "mapped_bytes": 29970432,
+                "legacy_mem_pages": 7317,
+                "threads": 1,
+                "uptime_secs": 19
+              },
+              {
+                "pid": 24,
+                "ppid": 1,
+                "generation": 66,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 19
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 18
+              }
+            ]
+          },
+          "sequence_before": 24,
+          "sequence_after": 40,
+          "raw_after": "target/top-02/tcg-5/desktop-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "shell_idle": {
+          "guest_seconds": 8.000274327,
+          "guest_cpu_pct": 49.499996810194034,
+          "host_vcpu_pct": 49.525844434759314,
+          "tasks": {
+            "top": [],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.33181252441678316
+              }
+            ],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 43.37728948285703
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 24,
+                "generation": 66,
+                "guest_cpu_pct": 0.1962888038885626
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.557309022546472
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1173508096,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 249180160,
+              "shared_memory_unique_bytes": 70328320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1855488,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 39,
+              "ticks": 3900,
+              "active_tasks": 39,
+              "active_user": 39,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 39
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 39
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 11304960,
+                "mapped_bytes": 32059392,
+                "legacy_mem_pages": 7827,
+                "threads": 1,
+                "uptime_secs": 38
+              },
+              {
+                "pid": 24,
+                "ppid": 1,
+                "generation": 66,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 38
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 37
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 12
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 2,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 12
+              }
+            ]
+          },
+          "sequence_before": 62,
+          "sequence_after": 78,
+          "raw_after": "target/top-02/tcg-5/shell_idle-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "top_live": {
+          "guest_seconds": 7.99989092,
+          "guest_cpu_pct": 72.97402123978628,
+          "host_vcpu_pct": 74.018429652834,
+          "tasks": {
+            "top": [
+              {
+                "pid": 44,
+                "generation": 102,
+                "guest_cpu_pct": 0.06006760773218371
+              }
+            ],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 9.523260166970262
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.4202508265971608
+              }
+            ],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 42.43704721088091
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 24,
+                "generation": 66,
+                "guest_cpu_pct": 8.335092149678317
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.4695976562263105
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1170214912,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 252424192,
+              "shared_memory_unique_bytes": 70328320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1904640,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 54,
+              "ticks": 5400,
+              "active_tasks": 40,
+              "active_user": 40,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 54
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 2,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 54
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 11304960,
+                "mapped_bytes": 32059392,
+                "legacy_mem_pages": 7827,
+                "threads": 1,
+                "uptime_secs": 53
+              },
+              {
+                "pid": 24,
+                "ppid": 1,
+                "generation": 66,
+                "state": 1,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 53
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 52
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 27
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 2,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 27
+              },
+              {
+                "pid": 44,
+                "ppid": 43,
+                "generation": 102,
+                "state": 5,
+                "process": "TOP2.ELF",
+                "application": "TOP2.ELF",
+                "private_bytes": 3244032,
+                "shared_bytes": 20480,
+                "mapped_bytes": 3264512,
+                "legacy_mem_pages": 797,
+                "threads": 1,
+                "uptime_secs": 11
+              }
+            ]
+          },
+          "sequence_before": 92,
+          "sequence_after": 108,
+          "raw_after": "target/top-02/tcg-5/top_live-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "top_paused": {
+          "guest_seconds": 7.999893918,
+          "guest_cpu_pct": 67.2764870457899,
+          "host_vcpu_pct": 69.87886295700432,
+          "tasks": {
+            "top": [
+              {
+                "pid": 44,
+                "generation": 102,
+                "guest_cpu_pct": 0.012838276533523867
+              }
+            ],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 11.711835938082057
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.39878006470020344
+              }
+            ],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 30.78783048748736
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 24,
+                "generation": 66,
+                "guest_cpu_pct": 10.540586163988834
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.5912257359364336
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1170214912,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 252424192,
+              "shared_memory_unique_bytes": 70328320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1904640,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 65,
+              "ticks": 6500,
+              "active_tasks": 40,
+              "active_user": 40,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 65
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 65
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 11304960,
+                "mapped_bytes": 32059392,
+                "legacy_mem_pages": 7827,
+                "threads": 1,
+                "uptime_secs": 64
+              },
+              {
+                "pid": 24,
+                "ppid": 1,
+                "generation": 66,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 64
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 63
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 38
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 0,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 38
+              },
+              {
+                "pid": 44,
+                "ppid": 43,
+                "generation": 102,
+                "state": 5,
+                "process": "TOP2.ELF",
+                "application": "TOP2.ELF",
+                "private_bytes": 3244032,
+                "shared_bytes": 20480,
+                "mapped_bytes": 3264512,
+                "legacy_mem_pages": 797,
+                "threads": 1,
+                "uptime_secs": 22
+              }
+            ]
+          },
+          "sequence_before": 114,
+          "sequence_after": 130,
+          "raw_after": "target/top-02/tcg-5/top_paused-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        }
+      }
+    },
+    "tcg-6": {
+      "receipt": "target/top-02/tcg-6/run.json",
+      "status": "incomplete",
+      "error": "checkpoint missing: \\[EXEC\\] [^\\n]+ fg pid=(\\d+); QEMU=None",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62661800 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "build_id": "19ecf1f2812570fea94a0d4bca6de65e80c1e7f4",
+      "iso_sha256": "ddb03133de9fe99eb1d82a6abfaf2e7f5792940ed74a10158b6e47d95f62dd5f",
+      "accel": "tcg,thread=multi",
+      "top_pid": null,
+      "resize": null,
+      "reap": null,
+      "screenshots": [
+        "target/top-02/tcg-6/desktop.png",
+        "target/top-02/tcg-6/failure.png",
+        "target/top-02/tcg-6/shell_idle.png"
+      ],
+      "native_frames": [],
+      "native_stats": [],
+      "phases": {
+        "desktop": {
+          "guest_seconds": 4.007244802,
+          "guest_cpu_pct": 38.46084548218349,
+          "host_vcpu_pct": 38.77258098324432,
+          "tasks": {
+            "top": [],
+            "shell": [],
+            "terminal": [],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 30.764451575019624
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 26,
+                "generation": 70,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.7350506836278813
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1199108096,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 225808384,
+              "shared_memory_unique_bytes": 68231168,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1724416,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 15,
+              "ticks": 1500,
+              "active_tasks": 37,
+              "active_user": 37,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 15
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 15
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 9216000,
+                "mapped_bytes": 29970432,
+                "legacy_mem_pages": 7317,
+                "threads": 1,
+                "uptime_secs": 14
+              },
+              {
+                "pid": 26,
+                "ppid": 1,
+                "generation": 70,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 14
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 14
+              }
+            ]
+          },
+          "sequence_before": 22,
+          "sequence_after": 30,
+          "raw_after": "target/top-02/tcg-6/desktop-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "shell_idle": {
+          "guest_seconds": 3.997704651,
+          "guest_cpu_pct": 46.77750806771978,
+          "host_vcpu_pct": 49.76700954392533,
+          "tasks": {
+            "top": [],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.43177796358212917
+              }
+            ],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 38.51666327344282
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 26,
+                "generation": 70,
+                "guest_cpu_pct": 0.2577387842492017
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.7904297915006829
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1173508096,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 249180160,
+              "shared_memory_unique_bytes": 70328320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1855488,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 29,
+              "ticks": 2900,
+              "active_tasks": 39,
+              "active_user": 39,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 29
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 29
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 11304960,
+                "mapped_bytes": 32059392,
+                "legacy_mem_pages": 7827,
+                "threads": 1,
+                "uptime_secs": 28
+              },
+              {
+                "pid": 26,
+                "ppid": 1,
+                "generation": 70,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 28
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 28
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 8
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 2,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 8
+              }
+            ]
+          },
+          "sequence_before": 50,
+          "sequence_after": 58,
+          "raw_after": "target/top-02/tcg-6/shell_idle-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        }
+      }
+    },
+    "tcg-7": {
+      "receipt": "target/top-02/tcg-7/run.json",
+      "status": "captured",
+      "error": null,
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62970300 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "build_id": "19ecf1f2812570fea94a0d4bca6de65e80c1e7f4",
+      "iso_sha256": "ddb03133de9fe99eb1d82a6abfaf2e7f5792940ed74a10158b6e47d95f62dd5f",
+      "accel": "tcg,thread=multi",
+      "top_pid": 44,
+      "resize": "TOP02 FRAME 200x52",
+      "reap": "process_reaped pid=44",
+      "screenshots": [
+        "target/top-02/tcg-7/ansi16_ascii.png",
+        "target/top-02/tcg-7/desktop.png",
+        "target/top-02/tcg-7/down.png",
+        "target/top-02/tcg-7/filter_display.png",
+        "target/top-02/tcg-7/indexed.png",
+        "target/top-02/tcg-7/layout_100x30.png",
+        "target/top-02/tcg-7/layout_120x40.png",
+        "target/top-02/tcg-7/layout_160x50.png",
+        "target/top-02/tcg-7/layout_40x12.png",
+        "target/top-02/tcg-7/layout_80x24.png",
+        "target/top-02/tcg-7/resized.png",
+        "target/top-02/tcg-7/shell_idle.png",
+        "target/top-02/tcg-7/shell_recovered.png",
+        "target/top-02/tcg-7/sort_private.png",
+        "target/top-02/tcg-7/tasks.png",
+        "target/top-02/tcg-7/top_live.png",
+        "target/top-02/tcg-7/top_paused.png"
+      ],
+      "native_frames": [
+        "97x24",
+        "200x52",
+        "80x24",
+        "100x30",
+        "120x40",
+        "160x50",
+        "40x12"
+      ],
+      "native_stats": [
+        {
+          "state": "paused",
+          "seq": 78,
+          "sample_ns": 39001898838,
+          "ticks": 7,
+          "fresh": 4,
+          "bytes": 7997,
+          "writes": 8,
+          "cells": 3486,
+          "draws": 8,
+          "empty": 0,
+          "clears": 0,
+          "timed_bytes": 7947,
+          "timed_writes": 7,
+          "timed_allocs": 0,
+          "waits": 7,
+          "reads": 1,
+          "allocs": 3,
+          "peak": 202792,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 1135.2857142857142,
+          "timed_writes_per_scheduled_turn": 1.0,
+          "timed_allocs_per_scheduled_turn": 0.0,
+          "raw_sequence_matches": [
+            "target/top-02/tcg-7/top_live-end.bin"
+          ]
+        },
+        {
+          "state": "exit",
+          "seq": 140,
+          "sample_ns": 70002134767,
+          "ticks": 38,
+          "fresh": 18,
+          "bytes": 46667,
+          "writes": 62,
+          "cells": 24450,
+          "draws": 58,
+          "empty": 0,
+          "clears": 1,
+          "timed_bytes": 27664,
+          "timed_writes": 33,
+          "timed_allocs": 2,
+          "waits": 68,
+          "reads": 31,
+          "allocs": 5,
+          "peak": 941728,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 728.0,
+          "timed_writes_per_scheduled_turn": 0.868421052631579,
+          "timed_allocs_per_scheduled_turn": 0.05263157894736842,
+          "raw_sequence_matches": []
+        },
+        {
+          "state": "exit",
+          "seq": 170,
+          "sample_ns": 85008718623,
+          "ticks": 3,
+          "fresh": 2,
+          "bytes": 5027,
+          "writes": 2,
+          "cells": 2365,
+          "draws": 2,
+          "empty": 0,
+          "clears": 0,
+          "timed_bytes": 5027,
+          "timed_writes": 2,
+          "timed_allocs": 0,
+          "waits": 3,
+          "reads": 1,
+          "allocs": 3,
+          "peak": 170152,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 1675.6666666666667,
+          "timed_writes_per_scheduled_turn": 0.6666666666666666,
+          "timed_allocs_per_scheduled_turn": 0.0,
+          "raw_sequence_matches": []
+        },
+        {
+          "state": "exit",
+          "seq": 208,
+          "sample_ns": 104013680605,
+          "ticks": 3,
+          "fresh": 2,
+          "bytes": 6952,
+          "writes": 3,
+          "cells": 3689,
+          "draws": 2,
+          "empty": 0,
+          "clears": 0,
+          "timed_bytes": 6952,
+          "timed_writes": 3,
+          "timed_allocs": 0,
+          "waits": 3,
+          "reads": 1,
+          "allocs": 3,
+          "peak": 256552,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 2317.3333333333335,
+          "timed_writes_per_scheduled_turn": 1.0,
+          "timed_allocs_per_scheduled_turn": 0.0,
+          "raw_sequence_matches": []
+        },
+        {
+          "state": "exit",
+          "seq": 246,
+          "sample_ns": 123018717795,
+          "ticks": 4,
+          "fresh": 3,
+          "bytes": 12384,
+          "writes": 5,
+          "cells": 6528,
+          "draws": 4,
+          "empty": 0,
+          "clears": 0,
+          "timed_bytes": 12384,
+          "timed_writes": 5,
+          "timed_allocs": 0,
+          "waits": 4,
+          "reads": 1,
+          "allocs": 3,
+          "peak": 400552,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 3096.0,
+          "timed_writes_per_scheduled_turn": 1.25,
+          "timed_allocs_per_scheduled_turn": 0.0,
+          "raw_sequence_matches": []
+        },
+        {
+          "state": "exit",
+          "seq": 280,
+          "sample_ns": 140019578408,
+          "ticks": 3,
+          "fresh": 2,
+          "bytes": 15306,
+          "writes": 6,
+          "cells": 10091,
+          "draws": 3,
+          "empty": 0,
+          "clears": 0,
+          "timed_bytes": 15306,
+          "timed_writes": 6,
+          "timed_allocs": 0,
+          "waits": 3,
+          "reads": 1,
+          "allocs": 3,
+          "peak": 656552,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 5102.0,
+          "timed_writes_per_scheduled_turn": 2.0,
+          "timed_allocs_per_scheduled_turn": 0.0,
+          "raw_sequence_matches": []
+        },
+        {
+          "state": "exit",
+          "seq": 316,
+          "sample_ns": 158017349701,
+          "ticks": 3,
+          "fresh": 2,
+          "bytes": 798,
+          "writes": 1,
+          "cells": 480,
+          "draws": 3,
+          "empty": 2,
+          "clears": 0,
+          "timed_bytes": 798,
+          "timed_writes": 1,
+          "timed_allocs": 0,
+          "waits": 3,
+          "reads": 1,
+          "allocs": 3,
+          "peak": 54952,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 266.0,
+          "timed_writes_per_scheduled_turn": 0.3333333333333333,
+          "timed_allocs_per_scheduled_turn": 0.0,
+          "raw_sequence_matches": []
+        }
+      ],
+      "phases": {
+        "desktop": {
+          "guest_seconds": 3.998243035,
+          "guest_cpu_pct": 29.41596199806663,
+          "host_vcpu_pct": 32.06659907315839,
+          "tasks": {
+            "top": [],
+            "shell": [],
+            "terminal": [],
+            "display": [
+              {
+                "pid": 23,
+                "generation": 64,
+                "guest_cpu_pct": 22.099244945423308
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 27,
+                "generation": 72,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.7229394131718041
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1199108096,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 225808384,
+              "shared_memory_unique_bytes": 68231168,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1724416,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 14,
+              "ticks": 1400,
+              "active_tasks": 37,
+              "active_user": 37,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 14
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 14
+              },
+              {
+                "pid": 23,
+                "ppid": 1,
+                "generation": 64,
+                "state": 2,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 9216000,
+                "mapped_bytes": 29970432,
+                "legacy_mem_pages": 7317,
+                "threads": 1,
+                "uptime_secs": 14
+              },
+              {
+                "pid": 27,
+                "ppid": 1,
+                "generation": 72,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 14
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 13
+              }
+            ]
+          },
+          "sequence_before": 20,
+          "sequence_after": 28,
+          "raw_after": "target/top-02/tcg-7/desktop-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "shell_idle": {
+          "guest_seconds": 3.998704422,
+          "guest_cpu_pct": 37.80372888985502,
+          "host_vcpu_pct": 38.14301596572387,
+          "tasks": {
+            "top": [],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.6428075843839364
+              }
+            ],
+            "display": [
+              {
+                "pid": 23,
+                "generation": 64,
+                "guest_cpu_pct": 30.119587350745515
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 27,
+                "generation": 72,
+                "guest_cpu_pct": 0.2908306784353781
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.6502667164191872
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1173508096,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 249180160,
+              "shared_memory_unique_bytes": 70328320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1855488,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 27,
+              "ticks": 2700,
+              "active_tasks": 39,
+              "active_user": 39,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 27
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 27
+              },
+              {
+                "pid": 23,
+                "ppid": 1,
+                "generation": 64,
+                "state": 2,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 11304960,
+                "mapped_bytes": 32059392,
+                "legacy_mem_pages": 7827,
+                "threads": 1,
+                "uptime_secs": 27
+              },
+              {
+                "pid": 27,
+                "ppid": 1,
+                "generation": 72,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 27
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 26
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 0,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 7
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 2,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 7
+              }
+            ]
+          },
+          "sequence_before": 46,
+          "sequence_after": 54,
+          "raw_after": "target/top-02/tcg-7/shell_idle-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "top_live": {
+          "guest_seconds": 3.998528705,
+          "guest_cpu_pct": 74.23893372079772,
+          "host_vcpu_pct": 75.7922746197426,
+          "tasks": {
+            "top": [
+              {
+                "pid": 44,
+                "generation": 102,
+                "guest_cpu_pct": 0.10749496293961394
+              }
+            ],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 12.152029464300602
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.47152768554529706
+              }
+            ],
+            "display": [
+              {
+                "pid": 23,
+                "generation": 64,
+                "guest_cpu_pct": 37.93711307324402
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 27,
+                "generation": 72,
+                "guest_cpu_pct": 10.142646400573652
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.396710778387293
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1170214912,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 252424192,
+              "shared_memory_unique_bytes": 70328320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1904640,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 39,
+              "ticks": 3900,
+              "active_tasks": 40,
+              "active_user": 40,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 39
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 39
+              },
+              {
+                "pid": 23,
+                "ppid": 1,
+                "generation": 64,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 11304960,
+                "mapped_bytes": 32059392,
+                "legacy_mem_pages": 7827,
+                "threads": 1,
+                "uptime_secs": 39
+              },
+              {
+                "pid": 27,
+                "ppid": 1,
+                "generation": 72,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 39
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 38
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 19
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 0,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 19
+              },
+              {
+                "pid": 44,
+                "ppid": 43,
+                "generation": 102,
+                "state": 5,
+                "process": "TOP2.ELF",
+                "application": "TOP2.ELF",
+                "private_bytes": 3244032,
+                "shared_bytes": 20480,
+                "mapped_bytes": 3264512,
+                "legacy_mem_pages": 797,
+                "threads": 1,
+                "uptime_secs": 6
+              }
+            ]
+          },
+          "sequence_before": 70,
+          "sequence_after": 78,
+          "raw_after": "target/top-02/tcg-7/top_live-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "top_paused": {
+          "guest_seconds": 3.998356431,
+          "guest_cpu_pct": 66.76271806766125,
+          "host_vcpu_pct": 67.74303956985041,
+          "tasks": {
+            "top": [
+              {
+                "pid": 44,
+                "generation": 102,
+                "guest_cpu_pct": 0.008584542880382743
+              }
+            ],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 13.141950419897258
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.26511770425819964
+              }
+            ],
+            "display": [
+              {
+                "pid": 23,
+                "generation": 64,
+                "guest_cpu_pct": 28.779794434791615
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 27,
+                "generation": 72,
+                "guest_cpu_pct": 11.468387144510599
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.3739615286177017
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1170214912,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 252424192,
+              "shared_memory_unique_bytes": 70328320,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1904640,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 46,
+              "ticks": 4600,
+              "active_tasks": 40,
+              "active_user": 40,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 46
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 46
+              },
+              {
+                "pid": 23,
+                "ppid": 1,
+                "generation": 64,
+                "state": 2,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 11304960,
+                "mapped_bytes": 32059392,
+                "legacy_mem_pages": 7827,
+                "threads": 1,
+                "uptime_secs": 46
+              },
+              {
+                "pid": 27,
+                "ppid": 1,
+                "generation": 72,
+                "state": 1,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 46
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 45
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 0,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21864448,
+                "legacy_mem_pages": 5338,
+                "threads": 1,
+                "uptime_secs": 26
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 2,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 26
+              },
+              {
+                "pid": 44,
+                "ppid": 43,
+                "generation": 102,
+                "state": 5,
+                "process": "TOP2.ELF",
+                "application": "TOP2.ELF",
+                "private_bytes": 3244032,
+                "shared_bytes": 20480,
+                "mapped_bytes": 3264512,
+                "legacy_mem_pages": 797,
+                "threads": 1,
+                "uptime_secs": 13
+              }
+            ]
+          },
+          "sequence_before": 84,
+          "sequence_after": 92,
+          "raw_after": "target/top-02/tcg-7/top_paused-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        },
+        "tasks": {
+          "guest_seconds": 4.00841872,
+          "guest_cpu_pct": 41.47501886993458,
+          "host_vcpu_pct": 41.86376270071914,
+          "tasks": {
+            "top": [],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.3454771805518053
+              }
+            ],
+            "display": [
+              {
+                "pid": 23,
+                "generation": 64,
+                "guest_cpu_pct": 32.8290165300117
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 27,
+                "generation": 72,
+                "guest_cpu_pct": 0.24015185623755456
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.6439550069433059
+              }
+            ],
+            "graphical_tasks": [
+              {
+                "pid": 50,
+                "generation": 114,
+                "guest_cpu_pct": 1.8275469733486527
+              }
+            ]
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833738240,
+              "managed_bytes": 1833738240,
+              "free_bytes": 1161281536,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 252264448,
+              "shared_memory_unique_bytes": 79376384,
+              "kernel_core_bytes": 228904960,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1949696,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 171,
+              "ticks": 17101,
+              "active_tasks": 40,
+              "active_user": 40,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 171
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 21196800,
+                "shared_bytes": 9236480,
+                "mapped_bytes": 30433280,
+                "legacy_mem_pages": 7430,
+                "threads": 1,
+                "uptime_secs": 171
+              },
+              {
+                "pid": 23,
+                "ppid": 1,
+                "generation": 64,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 20754432,
+                "shared_bytes": 20353024,
+                "mapped_bytes": 41107456,
+                "legacy_mem_pages": 10036,
+                "threads": 1,
+                "uptime_secs": 171
+              },
+              {
+                "pid": 27,
+                "ppid": 1,
+                "generation": 72,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 171
+              },
+              {
+                "pid": 37,
+                "ppid": 12,
+                "generation": 90,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 170
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19771392,
+                "shared_bytes": 8683520,
+                "mapped_bytes": 28454912,
+                "legacy_mem_pages": 6947,
+                "threads": 1,
+                "uptime_secs": 151
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 2,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3600384,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3604480,
+                "legacy_mem_pages": 880,
+                "threads": 1,
+                "uptime_secs": 151
+              },
+              {
+                "pid": 50,
+                "ppid": 39,
+                "generation": 114,
+                "state": 2,
+                "process": "sunlight-tasks",
+                "application": "sunlight-tasks",
+                "private_bytes": 3084288,
+                "shared_bytes": 2478080,
+                "mapped_bytes": 5562368,
+                "legacy_mem_pages": 1358,
+                "threads": 1,
+                "uptime_secs": 7
+              }
+            ]
+          },
+          "sequence_before": 334,
+          "sequence_after": 342,
+          "raw_after": "target/top-02/tcg-7/tasks-end.bin",
+          "pty_operation_deltas": null,
+          "pty_operations_per_guest_second": null
+        }
+      }
+    },
+    "tcg-relay-1": {
+      "receipt": "target/top-02/tcg-relay-1/run.json",
+      "status": "captured",
+      "error": null,
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62725900 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "build_id": "c00a322c60e241315e72dd4f83aa73c3e4b9e4c6",
+      "iso_sha256": "afff205614363942d5ce282a59be69e73503350e349bc757eb2544192d00e6ab",
+      "accel": "tcg,thread=multi",
+      "top_pid": 44,
+      "resize": null,
+      "reap": "process_reaped pid=44",
+      "screenshots": [
+        "target/top-02/tcg-relay-1/desktop.png",
+        "target/top-02/tcg-relay-1/shell_idle.png",
+        "target/top-02/tcg-relay-1/shell_recovered.png",
+        "target/top-02/tcg-relay-1/top_live.png",
+        "target/top-02/tcg-relay-1/top_paused.png"
+      ],
+      "native_frames": [
+        "97x24"
+      ],
+      "native_stats": [
+        {
+          "state": "paused",
+          "seq": 100,
+          "sample_ns": 50273968396,
+          "ticks": 11,
+          "fresh": 6,
+          "bytes": 10550,
+          "writes": 12,
+          "cells": 4417,
+          "draws": 12,
+          "empty": 0,
+          "clears": 0,
+          "timed_bytes": 10500,
+          "timed_writes": 11,
+          "timed_allocs": 0,
+          "waits": 11,
+          "reads": 1,
+          "allocs": 3,
+          "peak": 202792,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 954.5454545454545,
+          "timed_writes_per_scheduled_turn": 1.0,
+          "timed_allocs_per_scheduled_turn": 0.0,
+          "raw_sequence_matches": [
+            "target/top-02/tcg-relay-1/top_live-end.bin"
+          ]
+        },
+        {
+          "state": "exit",
+          "seq": 100,
+          "sample_ns": 50273968396,
+          "ticks": 21,
+          "fresh": 6,
+          "bytes": 10550,
+          "writes": 12,
+          "cells": 4417,
+          "draws": 12,
+          "empty": 0,
+          "clears": 0,
+          "timed_bytes": 10500,
+          "timed_writes": 11,
+          "timed_allocs": 0,
+          "waits": 22,
+          "reads": 2,
+          "allocs": 3,
+          "peak": 202792,
+          "capacity": 1048576,
+          "live": 3,
+          "timed_bytes_per_scheduled_turn": 500.0,
+          "timed_writes_per_scheduled_turn": 0.5238095238095238,
+          "timed_allocs_per_scheduled_turn": 0.0,
+          "raw_sequence_matches": [
+            "target/top-02/tcg-relay-1/top_live-end.bin"
+          ]
+        }
+      ],
+      "phases": {
+        "desktop": {
+          "guest_seconds": 7.997831138,
+          "guest_cpu_pct": 31.61499589346624,
+          "host_vcpu_pct": 30.59893898411967,
+          "tasks": {
+            "top": [],
+            "shell": [],
+            "terminal": [],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 20.335000849743405
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 26,
+                "generation": 70,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 1.1261635501810503
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833050112,
+              "managed_bytes": 1833050112,
+              "free_bytes": 1218772992,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 215572480,
+              "shared_memory_unique_bytes": 57987072,
+              "kernel_core_bytes": 229101568,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1654784,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 21,
+              "ticks": 2025,
+              "active_tasks": 37,
+              "active_user": 37,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 20
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 16076800,
+                "shared_bytes": 4116480,
+                "mapped_bytes": 20193280,
+                "legacy_mem_pages": 4930,
+                "threads": 1,
+                "uptime_secs": 20
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 2,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 15638528,
+                "shared_bytes": 4096000,
+                "mapped_bytes": 19734528,
+                "legacy_mem_pages": 4818,
+                "threads": 1,
+                "uptime_secs": 19
+              },
+              {
+                "pid": 26,
+                "ppid": 1,
+                "generation": 70,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 19
+              },
+              {
+                "pid": 36,
+                "ppid": 12,
+                "generation": 88,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 19
+              }
+            ]
+          },
+          "sequence_before": 24,
+          "sequence_after": 40,
+          "raw_after": "target/top-02/tcg-relay-1/desktop-end.bin",
+          "pty_operation_deltas": {
+            "master_read_calls": 0,
+            "master_read_bytes": 0,
+            "master_read_empty": 0,
+            "master_read_errors": 0,
+            "master_write_calls": 0,
+            "master_write_bytes": 0,
+            "master_write_empty": 0,
+            "master_write_errors": 0,
+            "slave_read_calls": 0,
+            "slave_read_bytes": 0,
+            "slave_read_empty": 0,
+            "slave_read_errors": 0,
+            "slave_write_calls": 0,
+            "slave_write_bytes": 0,
+            "slave_write_empty": 0,
+            "slave_write_errors": 0,
+            "prompt_wait_calls": 0,
+            "prompt_wait_bytes": 0,
+            "prompt_wait_empty": 0,
+            "prompt_wait_errors": 0,
+            "slave_write_wait_calls": 0,
+            "slave_write_wait_bytes": 0,
+            "slave_write_wait_empty": 0,
+            "slave_write_wait_errors": 0,
+            "stdin_pushes": 0,
+            "stdin_bytes": 0,
+            "stdin_empty": 0,
+            "stdout_pulls": 0,
+            "stdout_bytes": 0,
+            "stdout_empty": 0,
+            "relay_wait_returns": 0,
+            "relay_parks": 0,
+            "shell_yields": 0,
+            "shell_waitpid": 0,
+            "terminal_commit_replies": 0,
+            "terminal_commit_acks": 0,
+            "input_ready": 0,
+            "output_space_ready": 0,
+            "closed_ready": 0,
+            "control_ready": 0,
+            "child_output_ready": 0,
+            "child_input_space_ready": 0,
+            "child_exit_ready": 0,
+            "cancel_ready": 0,
+            "relay_event_wakes": 0,
+            "relay_signal_wakes": 0
+          },
+          "pty_operations_per_guest_second": {
+            "master_read_calls": 0.0,
+            "master_read_bytes": 0.0,
+            "master_read_empty": 0.0,
+            "master_read_errors": 0.0,
+            "master_write_calls": 0.0,
+            "master_write_bytes": 0.0,
+            "master_write_empty": 0.0,
+            "master_write_errors": 0.0,
+            "slave_read_calls": 0.0,
+            "slave_read_bytes": 0.0,
+            "slave_read_empty": 0.0,
+            "slave_read_errors": 0.0,
+            "slave_write_calls": 0.0,
+            "slave_write_bytes": 0.0,
+            "slave_write_empty": 0.0,
+            "slave_write_errors": 0.0,
+            "prompt_wait_calls": 0.0,
+            "prompt_wait_bytes": 0.0,
+            "prompt_wait_empty": 0.0,
+            "prompt_wait_errors": 0.0,
+            "slave_write_wait_calls": 0.0,
+            "slave_write_wait_bytes": 0.0,
+            "slave_write_wait_empty": 0.0,
+            "slave_write_wait_errors": 0.0,
+            "stdin_pushes": 0.0,
+            "stdin_bytes": 0.0,
+            "stdin_empty": 0.0,
+            "stdout_pulls": 0.0,
+            "stdout_bytes": 0.0,
+            "stdout_empty": 0.0,
+            "relay_wait_returns": 0.0,
+            "relay_parks": 0.0,
+            "shell_yields": 0.0,
+            "shell_waitpid": 0.0,
+            "terminal_commit_replies": 0.0,
+            "terminal_commit_acks": 0.0,
+            "input_ready": 0.0,
+            "output_space_ready": 0.0,
+            "closed_ready": 0.0,
+            "control_ready": 0.0,
+            "child_output_ready": 0.0,
+            "child_input_space_ready": 0.0,
+            "child_exit_ready": 0.0,
+            "cancel_ready": 0.0,
+            "relay_event_wakes": 0.0,
+            "relay_signal_wakes": 0.0
+          }
+        },
+        "shell_idle": {
+          "guest_seconds": 9.017640338,
+          "guest_cpu_pct": 46.443625056852625,
+          "host_vcpu_pct": 46.44823552627265,
+          "tasks": {
+            "top": [],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 0.6091305006079102
+              }
+            ],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 35.725328937106475
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 26,
+                "generation": 70,
+                "guest_cpu_pct": 0.3574984365056039
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.9988678381675341
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833050112,
+              "managed_bytes": 1833050112,
+              "free_bytes": 1193115648,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 239001600,
+              "shared_memory_unique_bytes": 60084224,
+              "kernel_core_bytes": 229101568,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1785856,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 38,
+              "ticks": 3727,
+              "active_tasks": 39,
+              "active_user": 39,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 37
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 16076800,
+                "shared_bytes": 4116480,
+                "mapped_bytes": 20193280,
+                "legacy_mem_pages": 4930,
+                "threads": 1,
+                "uptime_secs": 37
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 1,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 15638528,
+                "shared_bytes": 6184960,
+                "mapped_bytes": 21823488,
+                "legacy_mem_pages": 5328,
+                "threads": 1,
+                "uptime_secs": 36
+              },
+              {
+                "pid": 26,
+                "ppid": 1,
+                "generation": 70,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 36
+              },
+              {
+                "pid": 36,
+                "ppid": 12,
+                "generation": 88,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 36
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19800064,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21893120,
+                "legacy_mem_pages": 5345,
+                "threads": 1,
+                "uptime_secs": 11
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 2,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3629056,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3633152,
+                "legacy_mem_pages": 887,
+                "threads": 1,
+                "uptime_secs": 11
+              }
+            ]
+          },
+          "sequence_before": 56,
+          "sequence_after": 74,
+          "raw_after": "target/top-02/tcg-relay-1/shell_idle-end.bin",
+          "pty_operation_deltas": {
+            "master_read_calls": 129,
+            "master_read_bytes": 0,
+            "master_read_empty": 129,
+            "master_read_errors": 0,
+            "master_write_calls": 0,
+            "master_write_bytes": 0,
+            "master_write_empty": 0,
+            "master_write_errors": 0,
+            "slave_read_calls": 0,
+            "slave_read_bytes": 0,
+            "slave_read_empty": 0,
+            "slave_read_errors": 0,
+            "slave_write_calls": 0,
+            "slave_write_bytes": 0,
+            "slave_write_empty": 0,
+            "slave_write_errors": 0,
+            "prompt_wait_calls": 0,
+            "prompt_wait_bytes": 0,
+            "prompt_wait_empty": 0,
+            "prompt_wait_errors": 0,
+            "slave_write_wait_calls": 0,
+            "slave_write_wait_bytes": 0,
+            "slave_write_wait_empty": 0,
+            "slave_write_wait_errors": 0,
+            "stdin_pushes": 0,
+            "stdin_bytes": 0,
+            "stdin_empty": 0,
+            "stdout_pulls": 0,
+            "stdout_bytes": 0,
+            "stdout_empty": 0,
+            "relay_wait_returns": 0,
+            "relay_parks": 0,
+            "shell_yields": 0,
+            "shell_waitpid": 0,
+            "terminal_commit_replies": 16,
+            "terminal_commit_acks": 16,
+            "input_ready": 0,
+            "output_space_ready": 0,
+            "closed_ready": 0,
+            "control_ready": 0,
+            "child_output_ready": 0,
+            "child_input_space_ready": 0,
+            "child_exit_ready": 0,
+            "cancel_ready": 0,
+            "relay_event_wakes": 0,
+            "relay_signal_wakes": 0
+          },
+          "pty_operations_per_guest_second": {
+            "master_read_calls": 14.305294419028758,
+            "master_read_bytes": 0.0,
+            "master_read_empty": 14.305294419028758,
+            "master_read_errors": 0.0,
+            "master_write_calls": 0.0,
+            "master_write_bytes": 0.0,
+            "master_write_empty": 0.0,
+            "master_write_errors": 0.0,
+            "slave_read_calls": 0.0,
+            "slave_read_bytes": 0.0,
+            "slave_read_empty": 0.0,
+            "slave_read_errors": 0.0,
+            "slave_write_calls": 0.0,
+            "slave_write_bytes": 0.0,
+            "slave_write_empty": 0.0,
+            "slave_write_errors": 0.0,
+            "prompt_wait_calls": 0.0,
+            "prompt_wait_bytes": 0.0,
+            "prompt_wait_empty": 0.0,
+            "prompt_wait_errors": 0.0,
+            "slave_write_wait_calls": 0.0,
+            "slave_write_wait_bytes": 0.0,
+            "slave_write_wait_empty": 0.0,
+            "slave_write_wait_errors": 0.0,
+            "stdin_pushes": 0.0,
+            "stdin_bytes": 0.0,
+            "stdin_empty": 0.0,
+            "stdout_pulls": 0.0,
+            "stdout_bytes": 0.0,
+            "stdout_empty": 0.0,
+            "relay_wait_returns": 0.0,
+            "relay_parks": 0.0,
+            "shell_yields": 0.0,
+            "shell_waitpid": 0.0,
+            "terminal_commit_replies": 1.774300082980311,
+            "terminal_commit_acks": 1.774300082980311,
+            "input_ready": 0.0,
+            "output_space_ready": 0.0,
+            "closed_ready": 0.0,
+            "control_ready": 0.0,
+            "child_output_ready": 0.0,
+            "child_input_space_ready": 0.0,
+            "child_exit_ready": 0.0,
+            "cancel_ready": 0.0,
+            "relay_event_wakes": 0.0,
+            "relay_signal_wakes": 0.0
+          }
+        },
+        "top_live": {
+          "guest_seconds": 7.997552243,
+          "guest_cpu_pct": 28.225697767146855,
+          "host_vcpu_pct": 28.19402513048496,
+          "tasks": {
+            "top": [
+              {
+                "pid": 44,
+                "generation": 102,
+                "guest_cpu_pct": 0.16440489641025094
+              }
+            ],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 0.01333895806028177
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 1.1380829466024716
+              }
+            ],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 17.48876854136547
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 26,
+                "generation": 70,
+                "guest_cpu_pct": 0.4147735299483417
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 0.879797681345509
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833050112,
+              "managed_bytes": 1833050112,
+              "free_bytes": 1189822464,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 242245632,
+              "shared_memory_unique_bytes": 60084224,
+              "kernel_core_bytes": 229101568,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1835008,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 51,
+              "ticks": 5027,
+              "active_tasks": 40,
+              "active_user": 40,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 50
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 16076800,
+                "shared_bytes": 4116480,
+                "mapped_bytes": 20193280,
+                "legacy_mem_pages": 4930,
+                "threads": 1,
+                "uptime_secs": 50
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 2,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 15638528,
+                "shared_bytes": 6184960,
+                "mapped_bytes": 21823488,
+                "legacy_mem_pages": 5328,
+                "threads": 1,
+                "uptime_secs": 49
+              },
+              {
+                "pid": 26,
+                "ppid": 1,
+                "generation": 70,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 49
+              },
+              {
+                "pid": 36,
+                "ppid": 12,
+                "generation": 88,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 49
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 0,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19800064,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21893120,
+                "legacy_mem_pages": 5345,
+                "threads": 1,
+                "uptime_secs": 24
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 6,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3629056,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3633152,
+                "legacy_mem_pages": 887,
+                "threads": 1,
+                "uptime_secs": 24
+              },
+              {
+                "pid": 44,
+                "ppid": 43,
+                "generation": 102,
+                "state": 5,
+                "process": "TOP2.ELF",
+                "application": "TOP2.ELF",
+                "private_bytes": 3244032,
+                "shared_bytes": 20480,
+                "mapped_bytes": 3264512,
+                "legacy_mem_pages": 797,
+                "threads": 1,
+                "uptime_secs": 10
+              }
+            ]
+          },
+          "sequence_before": 84,
+          "sequence_after": 100,
+          "raw_after": "target/top-02/tcg-relay-1/top_live-end.bin",
+          "pty_operation_deltas": {
+            "master_read_calls": 286,
+            "master_read_bytes": 4797,
+            "master_read_empty": 278,
+            "master_read_errors": 0,
+            "master_write_calls": 0,
+            "master_write_bytes": 0,
+            "master_write_empty": 0,
+            "master_write_errors": 0,
+            "slave_read_calls": 0,
+            "slave_read_bytes": 0,
+            "slave_read_empty": 0,
+            "slave_read_errors": 0,
+            "slave_write_calls": 8,
+            "slave_write_bytes": 4797,
+            "slave_write_empty": 0,
+            "slave_write_errors": 0,
+            "prompt_wait_calls": 0,
+            "prompt_wait_bytes": 0,
+            "prompt_wait_empty": 0,
+            "prompt_wait_errors": 0,
+            "slave_write_wait_calls": 0,
+            "slave_write_wait_bytes": 0,
+            "slave_write_wait_empty": 0,
+            "slave_write_wait_errors": 0,
+            "stdin_pushes": 0,
+            "stdin_bytes": 0,
+            "stdin_empty": 0,
+            "stdout_pulls": 8,
+            "stdout_bytes": 4797,
+            "stdout_empty": 0,
+            "relay_wait_returns": 8,
+            "relay_parks": 8,
+            "shell_yields": 8,
+            "shell_waitpid": 0,
+            "terminal_commit_replies": 8,
+            "terminal_commit_acks": 8,
+            "input_ready": 0,
+            "output_space_ready": 0,
+            "closed_ready": 0,
+            "control_ready": 0,
+            "child_output_ready": 8,
+            "child_input_space_ready": 0,
+            "child_exit_ready": 0,
+            "cancel_ready": 0,
+            "relay_event_wakes": 8,
+            "relay_signal_wakes": 0
+          },
+          "pty_operations_per_guest_second": {
+            "master_read_calls": 35.76094176194054,
+            "master_read_bytes": 599.8085231889119,
+            "master_read_empty": 34.76063569866948,
+            "master_read_errors": 0.0,
+            "master_write_calls": 0.0,
+            "master_write_bytes": 0.0,
+            "master_write_empty": 0.0,
+            "master_write_errors": 0.0,
+            "slave_read_calls": 0.0,
+            "slave_read_bytes": 0.0,
+            "slave_read_empty": 0.0,
+            "slave_read_errors": 0.0,
+            "slave_write_calls": 1.0003060632710643,
+            "slave_write_bytes": 599.8085231889119,
+            "slave_write_empty": 0.0,
+            "slave_write_errors": 0.0,
+            "prompt_wait_calls": 0.0,
+            "prompt_wait_bytes": 0.0,
+            "prompt_wait_empty": 0.0,
+            "prompt_wait_errors": 0.0,
+            "slave_write_wait_calls": 0.0,
+            "slave_write_wait_bytes": 0.0,
+            "slave_write_wait_empty": 0.0,
+            "slave_write_wait_errors": 0.0,
+            "stdin_pushes": 0.0,
+            "stdin_bytes": 0.0,
+            "stdin_empty": 0.0,
+            "stdout_pulls": 1.0003060632710643,
+            "stdout_bytes": 599.8085231889119,
+            "stdout_empty": 0.0,
+            "relay_wait_returns": 1.0003060632710643,
+            "relay_parks": 1.0003060632710643,
+            "shell_yields": 1.0003060632710643,
+            "shell_waitpid": 0.0,
+            "terminal_commit_replies": 1.0003060632710643,
+            "terminal_commit_acks": 1.0003060632710643,
+            "input_ready": 0.0,
+            "output_space_ready": 0.0,
+            "closed_ready": 0.0,
+            "control_ready": 0.0,
+            "child_output_ready": 1.0003060632710643,
+            "child_input_space_ready": 0.0,
+            "child_exit_ready": 0.0,
+            "cancel_ready": 0.0,
+            "relay_event_wakes": 1.0003060632710643,
+            "relay_signal_wakes": 0.0
+          }
+        },
+        "top_paused": {
+          "guest_seconds": 7.997714589,
+          "guest_cpu_pct": 24.79643149555034,
+          "host_vcpu_pct": 25.73828464461947,
+          "tasks": {
+            "top": [
+              {
+                "pid": 44,
+                "generation": 102,
+                "guest_cpu_pct": 0.0036011992583066697
+              }
+            ],
+            "shell": [
+              {
+                "pid": 43,
+                "generation": 100,
+                "guest_cpu_pct": 0.0
+              }
+            ],
+            "terminal": [
+              {
+                "pid": 42,
+                "generation": 98,
+                "guest_cpu_pct": 1.3107669672128437
+              }
+            ],
+            "display": [
+              {
+                "pid": 22,
+                "generation": 62,
+                "guest_cpu_pct": 11.188999684472792
+              }
+            ],
+            "pty_server": [
+              {
+                "pid": 26,
+                "generation": 70,
+                "guest_cpu_pct": 0.5837380677964152
+              }
+            ],
+            "tty_server": [
+              {
+                "pid": 4,
+                "generation": 26,
+                "guest_cpu_pct": 1.2247416518167165
+              }
+            ],
+            "graphical_tasks": []
+          },
+          "memory": {
+            "physical_ledger": {
+              "installed_bytes": 2146926592,
+              "usable_bytes": 1833050112,
+              "managed_bytes": 1833050112,
+              "free_bytes": 1189822464,
+              "reserved_bytes": 12885386240,
+              "task_private_unique_bytes": 242245632,
+              "shared_memory_unique_bytes": 60084224,
+              "kernel_core_bytes": 229101568,
+              "kernel_heap_bytes": 16777216,
+              "kernel_stack_bytes": 0,
+              "page_table_bytes": 1835008,
+              "ramfs_file_data_bytes": 93057024,
+              "ramfs_metadata_bytes": null,
+              "retained_boot_image_bytes": 0,
+              "filesystem_cache_bytes": 0,
+              "other_reclaimable_cache_bytes": 0,
+              "graphics_buffer_bytes": 0,
+              "device_dma_bytes": 0,
+              "zram_physical_bytes": 0,
+              "zram_logical_bytes": 0,
+              "other_accounted_bytes": 126976,
+              "unclassified_bytes": 0,
+              "generation": 61,
+              "ticks": 6027,
+              "active_tasks": 40,
+              "active_user": 40,
+              "active_services": 0,
+              "flags": 103,
+              "conservation_delta_bytes": 0
+            },
+            "rows": [
+              {
+                "pid": 3,
+                "ppid": 0,
+                "generation": 25,
+                "state": 2,
+                "process": "vfs_server",
+                "application": "vfs_server",
+                "private_bytes": 96571392,
+                "shared_bytes": 4096,
+                "mapped_bytes": 96575488,
+                "legacy_mem_pages": 23578,
+                "threads": 1,
+                "uptime_secs": 60
+              },
+              {
+                "pid": 4,
+                "ppid": 0,
+                "generation": 26,
+                "state": 0,
+                "process": "tty_server",
+                "application": "tty_server",
+                "private_bytes": 16076800,
+                "shared_bytes": 4116480,
+                "mapped_bytes": 20193280,
+                "legacy_mem_pages": 4930,
+                "threads": 1,
+                "uptime_secs": 60
+              },
+              {
+                "pid": 22,
+                "ppid": 1,
+                "generation": 62,
+                "state": 2,
+                "process": "sunlight-display",
+                "application": "sunlight-display",
+                "private_bytes": 15638528,
+                "shared_bytes": 6184960,
+                "mapped_bytes": 21823488,
+                "legacy_mem_pages": 5328,
+                "threads": 1,
+                "uptime_secs": 59
+              },
+              {
+                "pid": 26,
+                "ppid": 1,
+                "generation": 70,
+                "state": 2,
+                "process": "pty_server",
+                "application": "pty_server",
+                "private_bytes": 2129920,
+                "shared_bytes": 0,
+                "mapped_bytes": 2129920,
+                "legacy_mem_pages": 520,
+                "threads": 1,
+                "uptime_secs": 59
+              },
+              {
+                "pid": 36,
+                "ppid": 12,
+                "generation": 88,
+                "state": 2,
+                "process": "wiseowl-memorydb",
+                "application": "wiseowl-memorydb",
+                "private_bytes": 2519040,
+                "shared_bytes": 0,
+                "mapped_bytes": 2519040,
+                "legacy_mem_pages": 615,
+                "threads": 1,
+                "uptime_secs": 59
+              },
+              {
+                "pid": 42,
+                "ppid": 39,
+                "generation": 98,
+                "state": 2,
+                "process": "sunlight-terminal",
+                "application": "sunlight-terminal",
+                "private_bytes": 19800064,
+                "shared_bytes": 2093056,
+                "mapped_bytes": 21893120,
+                "legacy_mem_pages": 5345,
+                "threads": 1,
+                "uptime_secs": 34
+              },
+              {
+                "pid": 43,
+                "ppid": 42,
+                "generation": 100,
+                "state": 6,
+                "process": "sshl129",
+                "application": "sshl129",
+                "private_bytes": 3629056,
+                "shared_bytes": 4096,
+                "mapped_bytes": 3633152,
+                "legacy_mem_pages": 887,
+                "threads": 1,
+                "uptime_secs": 34
+              },
+              {
+                "pid": 44,
+                "ppid": 43,
+                "generation": 102,
+                "state": 5,
+                "process": "TOP2.ELF",
+                "application": "TOP2.ELF",
+                "private_bytes": 3244032,
+                "shared_bytes": 20480,
+                "mapped_bytes": 3264512,
+                "legacy_mem_pages": 797,
+                "threads": 1,
+                "uptime_secs": 20
+              }
+            ]
+          },
+          "sequence_before": 104,
+          "sequence_after": 120,
+          "raw_after": "target/top-02/tcg-relay-1/top_paused-end.bin",
+          "pty_operation_deltas": {
+            "master_read_calls": 335,
+            "master_read_bytes": 0,
+            "master_read_empty": 335,
+            "master_read_errors": 0,
+            "master_write_calls": 0,
+            "master_write_bytes": 0,
+            "master_write_empty": 0,
+            "master_write_errors": 0,
+            "slave_read_calls": 0,
+            "slave_read_bytes": 0,
+            "slave_read_empty": 0,
+            "slave_read_errors": 0,
+            "slave_write_calls": 0,
+            "slave_write_bytes": 0,
+            "slave_write_empty": 0,
+            "slave_write_errors": 0,
+            "prompt_wait_calls": 0,
+            "prompt_wait_bytes": 0,
+            "prompt_wait_empty": 0,
+            "prompt_wait_errors": 0,
+            "slave_write_wait_calls": 0,
+            "slave_write_wait_bytes": 0,
+            "slave_write_wait_empty": 0,
+            "slave_write_wait_errors": 0,
+            "stdin_pushes": 0,
+            "stdin_bytes": 0,
+            "stdin_empty": 0,
+            "stdout_pulls": 0,
+            "stdout_bytes": 0,
+            "stdout_empty": 0,
+            "relay_wait_returns": 0,
+            "relay_parks": 0,
+            "shell_yields": 0,
+            "shell_waitpid": 0,
+            "terminal_commit_replies": 0,
+            "terminal_commit_acks": 0,
+            "input_ready": 0,
+            "output_space_ready": 0,
+            "closed_ready": 0,
+            "control_ready": 0,
+            "child_output_ready": 0,
+            "child_input_space_ready": 0,
+            "child_exit_ready": 0,
+            "cancel_ready": 0,
+            "relay_event_wakes": 0,
+            "relay_signal_wakes": 0
+          },
+          "pty_operations_per_guest_second": {
+            "master_read_calls": 41.88696611663995,
+            "master_read_bytes": 0.0,
+            "master_read_empty": 41.88696611663995,
+            "master_read_errors": 0.0,
+            "master_write_calls": 0.0,
+            "master_write_bytes": 0.0,
+            "master_write_empty": 0.0,
+            "master_write_errors": 0.0,
+            "slave_read_calls": 0.0,
+            "slave_read_bytes": 0.0,
+            "slave_read_empty": 0.0,
+            "slave_read_errors": 0.0,
+            "slave_write_calls": 0.0,
+            "slave_write_bytes": 0.0,
+            "slave_write_empty": 0.0,
+            "slave_write_errors": 0.0,
+            "prompt_wait_calls": 0.0,
+            "prompt_wait_bytes": 0.0,
+            "prompt_wait_empty": 0.0,
+            "prompt_wait_errors": 0.0,
+            "slave_write_wait_calls": 0.0,
+            "slave_write_wait_bytes": 0.0,
+            "slave_write_wait_empty": 0.0,
+            "slave_write_wait_errors": 0.0,
+            "stdin_pushes": 0.0,
+            "stdin_bytes": 0.0,
+            "stdin_empty": 0.0,
+            "stdout_pulls": 0.0,
+            "stdout_bytes": 0.0,
+            "stdout_empty": 0.0,
+            "relay_wait_returns": 0.0,
+            "relay_parks": 0.0,
+            "shell_yields": 0.0,
+            "shell_waitpid": 0.0,
+            "terminal_commit_replies": 0.0,
+            "terminal_commit_acks": 0.0,
+            "input_ready": 0.0,
+            "output_space_ready": 0.0,
+            "closed_ready": 0.0,
+            "control_ready": 0.0,
+            "child_output_ready": 0.0,
+            "child_input_space_ready": 0.0,
+            "child_exit_ready": 0.0,
+            "cancel_ready": 0.0,
+            "relay_event_wakes": 0.0,
+            "relay_signal_wakes": 0.0
+          }
+        }
+      }
+    }
+  }
+}
