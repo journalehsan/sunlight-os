@@ -1488,6 +1488,8 @@ pub mod PtyMsg {
     pub const WAIT_SLAVE_WRITABLE: u64 = 0x7312;
     /// Claim native session-controller lifecycle using slave role authority.
     pub const BIND_FOREGROUND_OWNER: u64 = 0x7313;
+    /// Wait for input on a bound slave. The reply does not consume bytes.
+    pub const WAIT_SLAVE_READABLE: u64 = 0x7314;
     pub const BULK_BYTES: usize = 4096;
     pub const REPLY: u64 = 0x73FF;
     pub const ERROR: u64 = 0x73FE;

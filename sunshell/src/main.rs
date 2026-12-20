@@ -3856,7 +3856,16 @@ mod sunlight {
                     progress = true;
                 }
             } else {
-                // Normal mode: receive complete lines from the terminal's footer input.
+                let ready = ipc_call(
+                    service_cap,
+                    IpcMsg::with_label(PtyMsg::WAIT_SLAVE_READABLE)
+                        .word(0, session_id)
+                        .word(1, generation)
+                        .with_cap(0, slave_cap),
+                );
+                if ready.label != PtyMsg::REPLY {
+                    pty_hangup(&shell);
+                }
                 let Some(n) = pty_read(service_cap, slave_cap, session_id, generation, &mut in_buf)
                 else {
                     pty_hangup(&shell);

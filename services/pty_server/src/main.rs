@@ -570,6 +570,53 @@ mod tests {
     }
 
     #[test]
+    fn slave_input_readiness_preserves_fifo_and_checks_bound_role() {
+        let mut server = PtyServer::new();
+        let (id, generation, master, _) = server.create(CALLER, 0, DEFAULT_WINDOW_SIZE).unwrap();
+        let index = id as usize - 1;
+        let slave = CapabilityToken(77);
+        let request = IpcMsg::with_label(PtyMsg::WAIT_SLAVE_READABLE)
+            .word(0, id)
+            .word(1, generation)
+            .word(2, 8)
+            .with_cap(0, slave);
+        server.sessions[index].slave = Authority {
+            generation: 0,
+            token: slave,
+            pid: 0,
+        };
+        server.sessions[index].slave_open = true;
+        assert_eq!(
+            slave_readable(&server, &request, CALLER).words[0],
+            PtyMsg::ERR_PERMISSION_DENIED
+        );
+        server.sessions[index].slave.pid = CALLER.pid;
+        server.sessions[index].slave.generation = CALLER.generation;
+        assert_eq!(
+            slave_readable(&server, &request.with_cap(0, master), CALLER).words[0],
+            PtyMsg::ERR_PERMISSION_DENIED
+        );
+        assert_eq!(
+            slave_readable(&server, &request.word(1, generation + 1), CALLER).words[0],
+            PtyMsg::ERR_STALE_HANDLE
+        );
+        assert_eq!(
+            slave_readable(&server, &request, CALLER).words[0],
+            PtyMsg::ERR_WOULD_BLOCK
+        );
+        server.sessions[index].input.push_slice(b"abc");
+        server.sessions[index].master_open = false;
+        assert_eq!(slave_readable(&server, &request, CALLER).label, PtyMsg::REPLY);
+        let data = read_slave(&mut server, &request, CALLER);
+        assert_eq!(data.words[2], 3);
+        assert_eq!(data.words[3], pack_u64(b"abc"));
+        assert_eq!(
+            slave_readable(&server, &request, CALLER).words[0],
+            PtyMsg::ERR_PEER_CLOSED
+        );
+    }
+
+    #[test]
     fn slave_readiness_checks_authority_generation_space_and_closure() {
         let mut server = PtyServer::new();
         let (id, generation, master, control) =
@@ -677,7 +724,11 @@ fn complete_write_waiters(server: &PtyServer, waiters: &mut [Option<WriteWait>; 
 }
 
 #[cfg(not(test))]
-fn reap_dead_owners(server: &mut PtyServer, waiters: &mut [Option<WriteWait>; MAX_SESSIONS]) {
+fn reap_dead_owners(
+    server: &mut PtyServer,
+    waiters: &mut [Option<WriteWait>; MAX_SESSIONS],
+    readers: &mut [Option<u64>; MAX_SESSIONS],
+) {
     for index in 0..server.sessions.len() {
         let session = &server.sessions[index];
         if !session.live
@@ -699,9 +750,17 @@ fn reap_dead_owners(server: &mut PtyServer, waiters: &mut [Option<WriteWait>; MA
                 IpcMsg::with_label(PtyMsg::ERROR).word(0, PtyMsg::ERR_PEER_CLOSED),
             );
         }
+        complete_reader(&mut readers[index], error(PtyMsg::ERR_PEER_CLOSED));
         let _ = tty_publish_winsize(id, generation, None);
         server.sessions[index].destroy();
         debug_log("[PTY] owner-death cleanup\n");
+    }
+}
+
+#[cfg(not(test))]
+fn complete_reader(slot: &mut Option<u64>, reply: IpcMsg) {
+    if let Some(token) = slot.take() {
+        let _ = ipc_complete_deferred_reply(token, reply);
     }
 }
 
@@ -733,9 +792,10 @@ pub extern "C" fn _start() -> ! {
 
     let mut server = PtyServer::new();
     let mut waiters = [None; MAX_SESSIONS];
+    let mut readers = [None; MAX_SESSIONS];
     let mut msg = recv_request(&server, endpoint);
     loop {
-        reap_dead_owners(&mut server, &mut waiters);
+        reap_dead_owners(&mut server, &mut waiters, &mut readers);
         complete_write_waiters(&server, &mut waiters);
         let Some(current_msg) = msg else {
             msg = recv_request(&server, endpoint);
@@ -791,6 +851,43 @@ pub extern "C" fn _start() -> ! {
                 deferred = true;
             } else {
                 reply = error(PtyMsg::ERR_SERVICE_UNAVAILABLE);
+            }
+        }
+        if current_msg.label == PtyMsg::WAIT_SLAVE_READABLE
+            && reply.label == PtyMsg::ERROR
+            && reply.words[0] == PtyMsg::ERR_WOULD_BLOCK
+        {
+            let slot = &mut readers[current_msg.words[0] as usize - 1];
+            if slot.is_some_and(|token| !ipc_deferred_reply_is_live(token)) {
+                complete_reader(slot, error(PtyMsg::ERR_PEER_CLOSED));
+            }
+            if slot.is_some() {
+                reply = error(PtyMsg::ERR_NO_SLOTS);
+            } else if let Ok(token) = ipc_defer_reply() {
+                *slot = Some(token);
+                deferred = true;
+            } else {
+                reply = error(PtyMsg::ERR_SERVICE_UNAVAILABLE);
+            }
+        }
+        if reply.label == PtyMsg::REPLY {
+            match current_msg.label {
+                PtyMsg::WRITE_MASTER | PtyMsg::CLOSE_MASTER | PtyMsg::CLOSE_SLAVE => {
+                    let index = current_msg.words[0] as usize - 1;
+                    if readers[index].is_some() {
+                        let readiness = input_readiness(&server.sessions[index]);
+                        if readiness.label != PtyMsg::ERROR
+                            || readiness.words[0] != PtyMsg::ERR_WOULD_BLOCK
+                        {
+                            complete_reader(&mut readers[index], readiness);
+                        }
+                    }
+                }
+                PtyMsg::ATTACH_SLAVE | PtyMsg::CLOSE_SESSION => complete_reader(
+                    &mut readers[current_msg.words[0] as usize - 1],
+                    error(PtyMsg::ERR_PEER_CLOSED),
+                ),
+                _ => {}
             }
         }
         complete_write_waiters(&server, &mut waiters);
@@ -865,11 +962,36 @@ fn handle_message(server: &mut PtyServer, msg: &IpcMsg) -> IpcMsg {
         PtyMsg::READ_SLAVE => read_slave(server, msg, caller),
         PtyMsg::READ_MASTER_BULK | PtyMsg::WRITE_SLAVE_BULK => transfer_bulk(server, msg, caller),
         PtyMsg::WAIT_SLAVE_WRITABLE => slave_writable(server, msg, caller),
+        PtyMsg::WAIT_SLAVE_READABLE => slave_readable(server, msg, caller),
         PtyMsg::CLOSE_MASTER => close_endpoint(server, msg, caller, PtyRole::Master),
         PtyMsg::CLOSE_SLAVE => close_endpoint(server, msg, caller, PtyRole::Slave),
         PtyMsg::CLOSE_SESSION => close_session(server, msg, caller),
         PtyMsg::GET_STATE => get_state(server, msg, caller),
         _ => error(PtyMsg::ERR_INVALID_PTY),
+    }
+}
+
+fn slave_readable(server: &PtyServer, msg: &IpcMsg, caller: PtyCallerCredentials) -> IpcMsg {
+    let index = match server.check(msg, caller, PtyRole::Slave) {
+        Ok(index) => index,
+        Err(code) => return error(code),
+    };
+    let session = &server.sessions[index];
+    if session.slave.pid == 0 {
+        return error(PtyMsg::ERR_PERMISSION_DENIED);
+    }
+    input_readiness(session)
+}
+
+fn input_readiness(session: &PtySession) -> IpcMsg {
+    if !session.live || !session.slave_open {
+        error(PtyMsg::ERR_PEER_CLOSED)
+    } else if session.input.len() != 0 {
+        ok_identity(session.id, session.generation)
+    } else if session.master_open {
+        error(PtyMsg::ERR_WOULD_BLOCK)
+    } else {
+        error(PtyMsg::ERR_PEER_CLOSED)
     }
 }
 
