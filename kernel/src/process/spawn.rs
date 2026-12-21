@@ -1953,6 +1953,16 @@ pub(crate) fn prepare_capability_child(
 
 /// Get embedded ELF bytes for a given path.
 pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> {
+    macro_rules! resolve_public_utility {
+        ($(($path:literal, $artifact:literal, $elf:ident),)* ;) => {
+            match path {
+                $($path => return Ok(crate::$elf),)*
+                _ => {}
+            }
+        };
+    }
+    sunlight_fs::public_utility_installations!(resolve_public_utility);
+
     match path {
         "/bin/sh" | "/bin/ssh" | "/bin/sshl" => Ok(crate::SUNSHELL_ELF_BYTES),
         p if p.starts_with("/bin/sshl") => Ok(crate::SUNSHELL_ELF_BYTES),
@@ -2370,8 +2380,8 @@ pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> 
         "/bin/linux-echo" | "/usr/bin/linux-echo" => Ok(crate::SBASE_ECHO_ELF_BYTES),
         // helios-note: std+libc terminal note editor (Helios Linux compat).
         "/bin/note" | "/usr/bin/note" => Ok(crate::HELIOS_NOTE_ELF_BYTES),
-        // Phase 6.5 Step 3: PATH entries under these directories are applets
-        // of the embedded multi-call binaries (argv[0] picks the applet).
+        // Legacy direct exec spellings. These are no longer installed VFS
+        // entries; keeping the resolver preserves the existing image and argv ABI.
         "/sunlight-utils/echo" => Ok(crate::SUNLIGHT_ECHO_ELF_BYTES),
         p if p.starts_with("/sunlight-utils/") => Ok(crate::SUNLIGHT_UTILS_ELF_BYTES),
         p if p.starts_with("/sunlight-net-utils/") => Ok(crate::SUNLIGHT_NET_UTILS_ELF_BYTES),

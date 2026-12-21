@@ -1,7 +1,7 @@
 //! SunlightOS network utilities — busybox-style multi-call binary.
 //!
-//! `argv[0]` selects the applet (PATH entries under /sunlight-net-utils all
-//! exec this binary). no_std on top of sunlight-libc. Applets that need the
+//! `argv[0]` selects the applet from its installed name under /usr/bin or
+//! /usr/sbin. no_std on top of sunlight-libc. Applets that need the
 //! net_server IPC backend report so and exit non-zero until Phase 6.5 Step 4
 //! wires spawned processes to the network stack; hostname/dnsdomainname work
 //! today through the kernel VFS.

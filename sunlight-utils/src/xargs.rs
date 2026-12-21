@@ -8,7 +8,7 @@
 //! - `-r` — do not run command if stdin yields no operands (GNU-compatible)
 //!
 //! Default command is `/bin/echo`. Command names without `/` are resolved as
-//! `/bin/<name>` then `/usr/bin/<name>`.
+//! `/bin/<name>`, `/usr/bin/<name>`, then `/usr/sbin/<name>`.
 //!
 //! Each invocation is spawned and waited on. Exit status is the last non-zero
 //! child status, or 1 on utility errors, or 2 on usage errors.
@@ -209,8 +209,7 @@ fn resolve_command(command: &[u8], io: &mut impl Io) -> Option<ResolvedPath> {
         r.buf[..command.len()].copy_from_slice(command);
         return Some(r);
     }
-    // Try /bin/<cmd> then /usr/bin/<cmd>
-    for prefix in [b"/bin/" as &[u8], b"/usr/bin/"] {
+    for prefix in [b"/bin/" as &[u8], b"/usr/bin/", b"/usr/sbin/"] {
         let total = prefix.len() + command.len();
         if total > 64 {
             continue;

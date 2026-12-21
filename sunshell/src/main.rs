@@ -136,7 +136,7 @@ fn main() {
     }
     // Ensure core vars exist if not present in host env
     if env.get("PATH").is_none() {
-        env.set("PATH", "/usr/local/bin:/usr/bin:/bin");
+        env.set("PATH", sunshell::shellenv::DEFAULT_PATH);
     }
     if env.get("HOME").is_none() {
         if let Ok(h) = env::var("HOME") {

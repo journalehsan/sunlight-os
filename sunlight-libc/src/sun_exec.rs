@@ -1345,7 +1345,7 @@ fn resolve(command: &[u8]) -> Option<ResolvedApp> {
     }
 
     let mut path = [0u8; MAX_PATH];
-    for prefix in [b"/bin/".as_slice(), b"/usr/bin/".as_slice()] {
+    for prefix in [b"/bin/".as_slice(), b"/usr/bin/", b"/usr/sbin/"] {
         let len = prefix.len().checked_add(command.len())?;
         if len > path.len() {
             return None;

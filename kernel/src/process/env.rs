@@ -8,7 +8,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 /// Default PATH handed to every freshly spawned process.
-pub const DEFAULT_PATH: &str = "/bin:/usr/bin";
+pub const DEFAULT_PATH: &str = "/bin:/usr/bin:/usr/sbin";
 
 /// Key→value environment registry attached to a `Process`.
 #[derive(Debug, Clone, Default)]

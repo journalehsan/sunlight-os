@@ -25,6 +25,7 @@ pub mod permission;
 pub mod policy;
 pub mod ramfs;
 pub mod tmpfs;
+mod utility_installations;
 pub use tmpfs::{Tmpfs, TmpfsDir, TmpfsInode, TmpfsLimits};
 pub mod vfs;
 

@@ -5399,8 +5399,8 @@ fn build_phase2b1_sequence() -> [u8; 12288] {
 }
 
 /// Phase 6.5.3 injection: login, then exercise exec-from-PATH:
-///   ls /            (spawns /sunlight-utils/ls)
-///   mkdir /tmp/x    (spawns /sunlight-utils/mkdir)
+///   ls /            (spawns /bin/ls)
+///   mkdir /tmp/x    (spawns /bin/mkdir)
 ///   ls /tmp         (shows the new directory)
 #[cfg(feature = "key_inject")]
 fn build_phase6_5_3_sequence() -> [u8; 12288] {

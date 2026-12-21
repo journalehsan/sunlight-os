@@ -10,7 +10,7 @@ use alloc::format;
 use alloc::string::String;
 
 /// Mirrors `kernel::process::env::DEFAULT_PATH`.
-pub const DEFAULT_PATH: &str = "/bin:/usr/bin";
+pub const DEFAULT_PATH: &str = "/bin:/usr/bin:/usr/sbin";
 pub const MAX_VARIABLE_BYTES: usize = 64 * 1024;
 
 #[derive(Clone)]

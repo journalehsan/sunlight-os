@@ -1,7 +1,7 @@
 //! SunlightOS file utilities — busybox-style multi-call binary.
 //!
-//! `argv[0]` selects the applet (the PATH entries `/sunlight-utils/ls` etc.
-//! all exec this binary); `sunlight-utils <applet> [args…]` also works.
+//! `argv[0]` selects the applet from its installed name, such as `/bin/ls`.
+//! The dispatcher also accepts `sunlight-utils <applet> [args…]`.
 //! no_std on top of sunlight-libc: all I/O goes through the kernel VFS
 //! syscalls (Open/Read/Close/ReadDir/StatPath/Mkdir) added in Phase 6.5
 //! Step 3.
