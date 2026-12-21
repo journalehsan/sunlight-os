@@ -374,33 +374,22 @@ fn write_four(value: u16) {
 }
 
 fn cmd_ls(args: &[&str]) -> i32 {
-    let mut long_format = false;
-    let mut show_all = false;
-    let mut classify = false;
-    let mut path = "/";
-    for arg in args {
-        if arg.starts_with('-') && arg.len() > 1 {
-            for &b in arg.as_bytes().iter().skip(1) {
-                match b {
-                    b'l' => long_format = true,
-                    b'a' => show_all = true,
-                    b'F' => classify = true,
-                    _ => {}
-                }
-            }
-        } else {
-            path = arg;
-        }
-    }
+    use sunlight_utils::ls::{list_v1, Error, Options};
+    let (options, path) = Options::parse(args);
+    let output = sunlight_tui::output::Output::detect(1, options.color);
     debug_log2("[UTILS] ls start path=", path);
-    use sunlight_utils::ls::{list, Error};
-    match list(
-        show_all,
-        long_format,
-        classify,
-        |entries, offset| libc::read_dir_from(path.as_bytes(), entries, offset),
+    let mut storage = [0; libc::NATIVE_PATH_MAX];
+    let native_path = storage.get_mut(..path.len().saturating_add(1)).and_then(|storage| {
+        storage[..path.len()].copy_from_slice(path.as_bytes());
+        core::ffi::CStr::from_bytes_with_nul(storage).ok()
+    });
+    let result = native_path.ok_or(Error::Read(Errno::TooBig)).and_then(|native_path| list_v1(
+        options,
+        output,
+        |page, offset| libc::read_dir_v1(native_path, offset, page),
         write_all,
-    ) {
+    ));
+    match result {
         Ok((received, shown, pages)) => {
             debug_log_u64("[UTILS] ls entries=", received as u64);
             debug_log_u64("[UTILS] ls shown=", shown as u64);
@@ -408,8 +397,10 @@ fn cmd_ls(args: &[&str]) -> i32 {
             0
         }
         Err(Error::Read(_)) => {
-            print2("ls: cannot access ", path);
-            let _ = write_all(b"\n");
+            use core::fmt::Write;
+            let mut stderr = sunlight_tui::output::writer::<256>(2);
+            let _ = writeln!(stderr, "ls: cannot access {}", sunlight_utils::ls::safe_name(path));
+            let _ = stderr.flush();
             1
         }
         Err(Error::Write(Errno::BrokenPipe)) => 0,

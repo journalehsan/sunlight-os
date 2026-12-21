@@ -7,6 +7,7 @@
 extern crate std;
 pub mod columns;
 pub mod formatting;
+pub mod file_style;
 pub mod glyphs;
 pub mod icons;
 pub mod output;

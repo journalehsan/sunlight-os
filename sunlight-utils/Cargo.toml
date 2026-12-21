@@ -805,6 +805,7 @@ name = "xargs"
 path = "src/bin/xargs.rs"
 
 [dependencies]
+sunlight-tui = { path = "../sunlight-tui", default-features = false, features = ["native"] }
 sunlight-libc = { path = "../sunlight-libc" }
 sunlight-ipc = { path = "../ipc" }
 memchr = { version = "2", default-features = false }

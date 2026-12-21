@@ -3649,6 +3649,7 @@ dependencies = [
  "memchr",
  "sunlight-ipc",
  "sunlight-libc",
+ "sunlight-tui",
 ]
 
 [[package]]

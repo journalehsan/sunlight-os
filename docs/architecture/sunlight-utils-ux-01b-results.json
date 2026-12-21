@@ -1,0 +1,388 @@
+{
+  "milestone": "SUNLIGHT-UTILS-UX-01B",
+  "runs": {
+    "adjust120": {
+      "status": "captured",
+      "error": null,
+      "iso": "88d04b0605d7873592e0076ae8db0db1a1b9b711e2e9f8662a2b8e9b214e7dbc",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62704400 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "columns": 118,
+      "shots": 12,
+      "close": [
+        "px0-close",
+        "px0-detached",
+        "px0-pty_destroy"
+      ],
+      "reaped_ls": 10,
+      "settled": true,
+      "zero_descriptions": true,
+      "s5": true,
+      "exports": {},
+      "bracket_ms": {
+        "plain": [],
+        "color": []
+      }
+    },
+    "adjust80": {
+      "status": "captured",
+      "error": null,
+      "iso": "88d04b0605d7873592e0076ae8db0db1a1b9b711e2e9f8662a2b8e9b214e7dbc",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62557600 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "columns": 80,
+      "shots": 12,
+      "close": [
+        "px0-close",
+        "px0-detached",
+        "px0-pty_destroy"
+      ],
+      "reaped_ls": 10,
+      "settled": true,
+      "zero_descriptions": true,
+      "s5": true,
+      "exports": {},
+      "bracket_ms": {
+        "plain": [],
+        "color": []
+      }
+    },
+    "baseline": {
+      "status": "captured",
+      "error": null,
+      "iso": "7d94693daade8c5ba038e8424b98bdb16233b4956dc6d606bdc19d986144f4cc",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62545800 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "columns": null,
+      "shots": 13,
+      "close": [
+        "px0-close",
+        "px0-detached",
+        "px0-pty_destroy"
+      ],
+      "reaped_ls": 18,
+      "settled": true,
+      "zero_descriptions": true,
+      "s5": true,
+      "exports": {
+        "roo": [
+          100,
+          "58c91ec8d6a2f0616fbedf6f9b77b4060d0b2d0a557ba4b287562c1c1c7d00d4"
+        ],
+        "mix": [
+          455,
+          "5d5b045c42477f7a95a4b3a4e92b05b6586b2c98def55cd362c5f7ccb8ce53a7"
+        ],
+        "pip": "cat: missing file operand\n",
+        "cod": "1\n",
+        "lar": "    1024\n",
+        "fat": "    4096\n",
+        "sma": "     128\n"
+      },
+      "bracket_ms": {
+        "plain": [],
+        "color": []
+      }
+    },
+    "exact120": {
+      "status": "captured",
+      "error": null,
+      "iso": "88d04b0605d7873592e0076ae8db0db1a1b9b711e2e9f8662a2b8e9b214e7dbc",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62567000 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "columns": 119,
+      "shots": 12,
+      "close": [
+        "px0-close",
+        "px0-detached",
+        "px0-pty_destroy"
+      ],
+      "reaped_ls": 10,
+      "settled": true,
+      "zero_descriptions": true,
+      "s5": true,
+      "exports": {},
+      "bracket_ms": {
+        "plain": [],
+        "color": []
+      }
+    },
+    "fira14": {
+      "status": "captured",
+      "error": null,
+      "iso": "b8cdaa0120a6095b20def2688e5f775bacd7a13ca3e31a623c7a9e09b4bf9eb8",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62561000 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "columns": 139,
+      "shots": 12,
+      "close": [
+        "px14-close",
+        "px14-detached",
+        "px14-pty_destroy"
+      ],
+      "reaped_ls": 10,
+      "settled": true,
+      "zero_descriptions": true,
+      "s5": true,
+      "exports": {},
+      "bracket_ms": {
+        "plain": [],
+        "color": []
+      }
+    },
+    "fira16": {
+      "status": "captured",
+      "error": null,
+      "iso": "b8cdaa0120a6095b20def2688e5f775bacd7a13ca3e31a623c7a9e09b4bf9eb8",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62587800 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "columns": 54,
+      "shots": 12,
+      "close": [
+        "px16-close",
+        "px16-detached",
+        "px16-pty_destroy"
+      ],
+      "reaped_ls": 10,
+      "settled": true,
+      "zero_descriptions": true,
+      "s5": true,
+      "exports": {},
+      "bracket_ms": {
+        "plain": [],
+        "color": []
+      }
+    },
+    "grid120": {
+      "status": "captured",
+      "error": null,
+      "iso": "88d04b0605d7873592e0076ae8db0db1a1b9b711e2e9f8662a2b8e9b214e7dbc",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62562000 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "columns": 120,
+      "shots": 12,
+      "close": [
+        "px0-close",
+        "px0-detached",
+        "px0-pty_destroy"
+      ],
+      "reaped_ls": 10,
+      "settled": true,
+      "zero_descriptions": true,
+      "s5": true,
+      "exports": {},
+      "bracket_ms": {
+        "plain": [],
+        "color": []
+      }
+    },
+    "modern-mini": {
+      "status": "captured",
+      "error": null,
+      "iso": "88d04b0605d7873592e0076ae8db0db1a1b9b711e2e9f8662a2b8e9b214e7dbc",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62595500 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "columns": null,
+      "shots": 13,
+      "close": [
+        "px0-close",
+        "px0-detached",
+        "px0-pty_destroy"
+      ],
+      "reaped_ls": 18,
+      "settled": true,
+      "zero_descriptions": true,
+      "s5": true,
+      "exports": {
+        "roo": [
+          100,
+          "58c91ec8d6a2f0616fbedf6f9b77b4060d0b2d0a557ba4b287562c1c1c7d00d4"
+        ],
+        "mix": [
+          455,
+          "5d5b045c42477f7a95a4b3a4e92b05b6586b2c98def55cd362c5f7ccb8ce53a7"
+        ],
+        "pip": "cat: missing file operand\n",
+        "err": "ls: cannot access /missing\n",
+        "cod": "1\n",
+        "lar": "    1024\n",
+        "fat": "    4096\n",
+        "sma": "     128\n"
+      },
+      "bracket_ms": {
+        "plain": [],
+        "color": []
+      }
+    },
+    "perf-new": {
+      "status": "captured",
+      "error": null,
+      "iso": "88d04b0605d7873592e0076ae8db0db1a1b9b711e2e9f8662a2b8e9b214e7dbc",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62553800 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "columns": 97,
+      "shots": 3,
+      "close": [
+        "px0-close",
+        "px0-detached",
+        "px0-pty_destroy"
+      ],
+      "reaped_ls": 9,
+      "settled": true,
+      "zero_descriptions": true,
+      "s5": true,
+      "exports": {
+        "n51": "     512\n",
+        "byt": "     100\n",
+        "col": "     244\n"
+      },
+      "bracket_ms": {
+        "plain": [
+          2470.0,
+          2530.0,
+          2380.0
+        ],
+        "color": [
+          2580.0,
+          1980.0,
+          1080.0
+        ]
+      }
+    },
+    "perf-old": {
+      "status": "captured",
+      "error": null,
+      "iso": "7d94693daade8c5ba038e8424b98bdb16233b4956dc6d606bdc19d986144f4cc",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62555200 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "columns": 97,
+      "shots": 3,
+      "close": [
+        "px0-close",
+        "px0-detached",
+        "px0-pty_destroy"
+      ],
+      "reaped_ls": 9,
+      "settled": true,
+      "zero_descriptions": true,
+      "s5": true,
+      "exports": {
+        "n51": "     512\n",
+        "byt": "     100\n",
+        "col": "     292\n"
+      },
+      "bracket_ms": {
+        "plain": [
+          4180.0,
+          2240.0,
+          2370.0
+        ],
+        "color": [
+          1960.0,
+          3560.0,
+          3920.0
+        ]
+      }
+    },
+    "pilot14": {
+      "status": "failed",
+      "error": "RuntimeError('Missing \\\\[TERM-FONT-01\\\\] outline pilot active; QEMU=None')",
+      "iso": "88d04b0605d7873592e0076ae8db0db1a1b9b711e2e9f8662a2b8e9b214e7dbc",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62561600 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "columns": null,
+      "shots": 1,
+      "close": [],
+      "reaped_ls": 0,
+      "settled": false,
+      "zero_descriptions": false,
+      "s5": false,
+      "exports": {},
+      "bracket_ms": {
+        "plain": [],
+        "color": []
+      }
+    },
+    "pilot16": {
+      "status": "failed",
+      "error": "RuntimeError('Missing \\\\[TERM-FONT-01\\\\] outline pilot active; QEMU=None')",
+      "iso": "88d04b0605d7873592e0076ae8db0db1a1b9b711e2e9f8662a2b8e9b214e7dbc",
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62615600 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "columns": null,
+      "shots": 1,
+      "close": [],
+      "reaped_ls": 0,
+      "settled": false,
+      "zero_descriptions": false,
+      "s5": false,
+      "exports": {},
+      "bracket_ms": {
+        "plain": [],
+        "color": []
+      }
+    },
+    "width120": {
+      "status": "captured",
+      "error": null,
+      "iso": "88d04b0605d7873592e0076ae8db0db1a1b9b711e2e9f8662a2b8e9b214e7dbc",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62656500 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "columns": 131,
+      "shots": 12,
+      "close": [
+        "px0-close",
+        "px0-detached",
+        "px0-pty_destroy"
+      ],
+      "reaped_ls": 10,
+      "settled": true,
+      "zero_descriptions": true,
+      "s5": true,
+      "exports": {},
+      "bracket_ms": {
+        "plain": [],
+        "color": []
+      }
+    },
+    "width80": {
+      "status": "captured",
+      "error": null,
+      "iso": "88d04b0605d7873592e0076ae8db0db1a1b9b711e2e9f8662a2b8e9b214e7dbc",
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62603500 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "columns": 71,
+      "shots": 12,
+      "close": [
+        "px0-close",
+        "px0-detached",
+        "px0-pty_destroy"
+      ],
+      "reaped_ls": 10,
+      "settled": true,
+      "zero_descriptions": true,
+      "s5": true,
+      "exports": {},
+      "bracket_ms": {
+        "plain": [],
+        "color": []
+      }
+    }
+  },
+  "host": {
+    "ls": 5,
+    "tui": 8,
+    "broad": "failures and hangs outside ls; terminated"
+  },
+  "binary_bytes": [
+    164400,
+    197168
+  ],
+  "v1_calls_including_eof": {
+    "128": 2,
+    "512": 5,
+    "1024": 8,
+    "4096": 30
+  },
+  "unmeasured": [
+    "startup",
+    "first output",
+    "transport IPC",
+    "actual write syscalls",
+    "allocator peak"
+  ],
+  "decisions": {
+    "interactive": "implemented; qualification partial",
+    "long": "type size name only",
+    "classifier": "available",
+    "icons": "deferred",
+    "tree": "deferred",
+    "remaining": "no blanket approval"
+  }
+}
