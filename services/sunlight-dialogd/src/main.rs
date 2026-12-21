@@ -23,7 +23,7 @@ use sunlight_ipc::{
     debug_log, endpoint_create, ipc_recv, ipc_reply, nameserver_register, shm_alloc, shm_free,
     shm_map, CapabilityToken, IpcMsg, SHM_PAGE,
 };
-use sunlight_libc::{self as libc, env, sun_open, DirEntry, FT_DIR, FT_FILE, MAX_PATH};
+use sunlight_libc::{self as libc, env, sun_open, NativeDirEntry as DirEntry, FT_DIR, FT_FILE};
 use sunlight_ui::image::{mime_icon, IconImage};
 use sunlight_ui::widgets::{Button, ButtonState, TextInput};
 use sunlight_ui::{
@@ -45,6 +45,7 @@ const ROW_H: i32 = 34;
 const HEADER_H: i32 = 34;
 const STATUS_H: i32 = 22;
 const LIST_MAX: usize = 96;
+const MAX_PATH: usize = 512;
 const INFO_LINES: usize = 3;
 const KEY_ESC: u8 = 0x01;
 const KEY_ENTER: u8 = 0x1C;
@@ -179,22 +180,15 @@ impl PathBuf {
 
     fn set(&mut self, text: &str) -> bool {
         let bytes = text.as_bytes();
-        let mut start = 0usize;
-        let mut end = bytes.len();
-        while start < end && bytes[start].is_ascii_whitespace() {
-            start += 1;
-        }
-        while end > start && bytes[end - 1].is_ascii_whitespace() {
-            end -= 1;
-        }
-        if start >= end {
+        let end = bytes.len();
+        if end == 0 {
             self.buf[0] = b'/';
             self.len = 1;
             return true;
         }
         self.buf[0] = b'/';
         let mut written = 1usize;
-        let mut i = start;
+        let mut i = 0;
         let mut saw_component = false;
         while i < end {
             while i < end && bytes[i] == b'/' {
@@ -211,7 +205,7 @@ impl PathBuf {
                 }
                 saw_component = true;
                 for &b in &bytes[comp_start..i] {
-                    if written >= MAX_PATH || b == 0 {
+                    if written >= MAX_PATH - 1 || b == 0 {
                         return false;
                     }
                     self.buf[written] = b;
@@ -236,7 +230,7 @@ impl PathBuf {
             out.buf[out.len] = b'/';
             out.len += 1;
         }
-        if out.len + bytes.len() > MAX_PATH {
+        if out.len + bytes.len() >= MAX_PATH {
             return None;
         }
         out.buf[out.len..out.len + bytes.len()].copy_from_slice(bytes);
@@ -276,13 +270,6 @@ struct FileRow {
 }
 
 impl FileRow {
-    const fn empty() -> Self {
-        Self {
-            entry: DirEntry::zeroed(),
-            selectable: false,
-        }
-    }
-
     fn name_str(&self) -> &str {
         core::str::from_utf8(self.entry.name_bytes()).unwrap_or("?")
     }
@@ -303,7 +290,7 @@ struct FileDialogState {
     selected: Option<usize>,
     hover_row: Option<usize>,
     scroll_offset: usize,
-    rows: [FileRow; LIST_MAX],
+    rows: Vec<FileRow>,
     row_count: usize,
     status: String,
     details: [String; INFO_LINES],
@@ -408,7 +395,7 @@ impl FileDialogState {
             selected: None,
             hover_row: None,
             scroll_offset: 0,
-            rows: [FileRow::empty(); LIST_MAX],
+            rows: Vec::new(),
             row_count: 0,
             status: String::new(),
             details: [String::new(), String::new(), String::new()],
@@ -429,26 +416,30 @@ impl FileDialogState {
 
     fn load_directory(&mut self, path: PathBuf) {
         match self.directory_reader.as_ref().and_then(|reader| reader.read(path)) {
-            Some(mut entries) => {
+            Some((mut entries, capped)) => {
                 self.row_count = entries.len();
                 entries.sort_by(compare_entries);
-                for (idx, entry) in entries.into_iter().enumerate() {
-                    self.rows[idx] = FileRow {
+                self.rows.clear();
+                for entry in entries {
+                    self.rows.push(FileRow {
                         entry,
                         selectable: self.is_entry_selectable(entry),
-                    };
+                    });
                 }
                 self.current_dir = path;
                 self.selected = None;
                 self.scroll_offset = 0;
                 if self.multi_select_requested && self.kind == FileDialogKind::OpenFile {
                     self.status = String::from("Multiple selection is not supported yet");
+                } else if capped {
+                    self.status = String::from("Only the first 96 items are shown");
                 } else {
                     self.status.clear();
                 }
                 self.update_details();
             }
             None => {
+                self.rows.clear();
                 self.row_count = 0;
                 self.selected = None;
                 self.status = String::from("Unable to read directory");
@@ -504,10 +495,12 @@ impl FileDialogState {
         let row = self.rows[index];
         if row.entry.file_type == FT_DIR {
             if self.kind == FileDialogKind::OpenFolder {
-                return Some(self.choose_folder(row));
+                return self.choose_folder(row);
             }
             if let Some(path) = self.current_dir.join(row.name_str()) {
                 self.load_directory(path);
+            } else {
+                self.status = String::from("Folder path is too long");
             }
             None
         } else {
@@ -529,24 +522,27 @@ impl FileDialogState {
         }
     }
 
-    fn choose_file(&self, row: FileRow) -> Option<DialogResult> {
+    fn choose_file(&mut self, row: FileRow) -> Option<DialogResult> {
         if !row.selectable || row.entry.file_type != FT_FILE {
             return None;
         }
-        let path = self.current_dir.join(row.name_str())?;
+        let Some(path) = self.current_dir.join(row.name_str()) else {
+            self.status = String::from("File path is too long");
+            return None;
+        };
         Some(DialogResult::FileSelected(String::from(path.as_str())))
     }
 
-    fn choose_folder(&self, row: FileRow) -> DialogResult {
-        let path = self
-            .current_dir
-            .join(row.name_str())
-            .unwrap_or(self.current_dir);
-        DialogResult::FolderSelected(String::from(path.as_str()))
+    fn choose_folder(&mut self, row: FileRow) -> Option<DialogResult> {
+        let Some(path) = self.current_dir.join(row.name_str()) else {
+            self.status = String::from("Folder path is too long");
+            return None;
+        };
+        Some(DialogResult::FolderSelected(String::from(path.as_str())))
     }
 
     fn accept_save(&mut self) -> Option<DialogResult> {
-        let mut name = String::from(self.input.value().trim());
+        let mut name = String::from(self.input.value());
         if name.is_empty() {
             self.status = String::from("Enter a file name");
             return None;
@@ -571,15 +567,20 @@ impl FileDialogState {
             self.status = String::from("File extension is not allowed");
             return None;
         }
+        if name.len() > libc::NATIVE_NAME_MAX {
+            self.status = String::from("File name is too long");
+            return None;
+        }
         let Some(full) = self.current_dir.join(name.as_str()) else {
             self.status = String::from("File path is too long");
             return None;
         };
-        if libc::stat(full.as_str().as_bytes()).is_ok_and(|stat| stat.file_type == FT_DIR) {
+        let stat = libc::with_native_path(full.as_str().as_bytes(), libc::stat_v1);
+        if stat.as_ref().is_ok_and(|stat| stat.file_type == FT_DIR) {
             self.status = String::from("A folder already has this name");
             return None;
         }
-        if self.overwrite_confirm && libc::stat(full.as_str().as_bytes()).is_ok() {
+        if self.overwrite_confirm && stat.is_ok() {
             if !self.pending_overwrite_confirm {
                 self.pending_overwrite_confirm = true;
                 self.status = String::from("Press Save again to overwrite");
@@ -596,7 +597,7 @@ impl FileDialogState {
                 if let Some(index) = self.selected {
                     let row = self.rows[index];
                     if row.entry.file_type == FT_DIR {
-                        Some(self.choose_folder(row))
+                        self.choose_folder(row)
                     } else {
                         self.default_action()
                     }
@@ -1647,12 +1648,13 @@ fn detect_home_path() -> PathBuf {
 }
 
 fn directory_is_readable(path: PathBuf) -> bool {
-    libc::stat(path.as_str().as_bytes())
+    libc::with_native_path(path.as_str().as_bytes(), libc::stat_v1)
         .map(|stat| stat.file_type == FT_DIR)
         .unwrap_or(false)
 }
 
-type DirectoryRequest = (PathBuf, SyncSender<Option<Vec<DirEntry>>>);
+type DirectoryListing = (Vec<DirEntry>, bool);
+type DirectoryRequest = (PathBuf, SyncSender<Option<DirectoryListing>>);
 
 #[derive(Clone)]
 struct DirectoryReader(SyncSender<DirectoryRequest>);
@@ -1668,25 +1670,30 @@ impl DirectoryReader {
         Some(Self(sender))
     }
 
-    fn read(&self, path: PathBuf) -> Option<Vec<DirEntry>> {
+    fn read(&self, path: PathBuf) -> Option<DirectoryListing> {
         let (reply, result) = sync_channel(1);
         self.0.send((path, reply)).ok()?;
         result.recv().ok()?
     }
 }
 
-fn read_picker_directory(path: PathBuf) -> Option<Vec<DirEntry>> {
-    let mut entries = vec![DirEntry::zeroed(); LIST_MAX];
-    let mut used = 0;
-    while used < entries.len() {
-        let count = libc::read_dir_from(path.as_str().as_bytes(), &mut entries[used..], used).ok()?;
-        if count == 0 {
-            break;
+fn read_picker_directory(path: PathBuf) -> Option<DirectoryListing> {
+    let mut entries = Vec::new();
+    entries.try_reserve_exact(LIST_MAX).ok()?;
+    let mut capped = false;
+    let mut page = [0; libc::DIRECTORY_PAGE_BYTES];
+    libc::visit_directory_v1(path.as_str().as_bytes(), &mut page, |record| {
+        if matches!(record.name, b"." | b"..") {
+            return true;
         }
-        used += count;
-    }
-    entries.truncate(used);
-    Some(entries)
+        if entries.len() == LIST_MAX {
+            capped = true;
+            return false;
+        }
+        entries.push(DirEntry::from_record(record));
+        true
+    }).ok()?;
+    Some((entries, capped))
 }
 
 fn compare_entries(a: &DirEntry, b: &DirEntry) -> Ordering {

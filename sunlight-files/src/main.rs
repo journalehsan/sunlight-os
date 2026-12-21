@@ -24,7 +24,7 @@ use sunlight_ipc::{
     launch_trace::{self, LaunchSource, LaunchTrace},
     monotonic_millis, process_yield, ProcessExit,
 };
-use sunlight_libc::{self as libc, env, sun_open, DirEntry, FT_DIR, FT_FILE};
+use sunlight_libc::{self as libc, env, sun_open, NativeDirEntry as DirEntry, FT_DIR, FT_FILE};
 use sunlight_ui::image::{mime_icon, IconImage};
 use sunlight_ui::widgets::drive_card::{DriveCard, DriveCardLayout};
 use sunlight_ui::widgets::sidebar_item::{SidebarItem, SidebarState};
@@ -236,7 +236,7 @@ const TYPE_W: u32 = 120;
 const SIZE_W: u32 = 90;
 const MOD_W: u32 = 148;
 const MAX_ENTRIES: usize = 64;
-const PATH_LEN: usize = 256;
+const PATH_LEN: usize = 512;
 const ERROR_LEN: usize = 96;
 /// Bottom details/preview pane height (Vista/7-style). Compact so it does not
 /// eat the file list. Below this window height the pane shrinks further.
@@ -435,7 +435,7 @@ impl PropRow {
 #[derive(Clone, Copy)]
 struct PropertiesState {
     kind: PropertiesKind,
-    name: [u8; 64],
+    name: [u8; libc::NATIVE_NAME_MAX],
     name_len: usize,
     path: PathBuf,
     /// Human-readable type from the central presentation helpers
@@ -468,7 +468,7 @@ impl PropertiesState {
     fn missing(path: PathBuf) -> Self {
         Self {
             kind: PropertiesKind::File,
-            name: [0; 64],
+            name: [0; libc::NATIVE_NAME_MAX],
             name_len: 0,
             path,
             type_label: "Unknown",
@@ -489,7 +489,7 @@ impl PropertiesState {
     }
 
     fn name_bytes(&self) -> &[u8] {
-        &self.name[..self.name_len.min(64)]
+        &self.name[..self.name_len]
     }
 
     /// Build the ordered label/value rows shown in the dialog. Returns the
@@ -648,7 +648,7 @@ impl PathBuf {
             self.len += 1;
         }
         for &b in suffix {
-            if b == 0 || self.len >= PATH_LEN {
+            if b == 0 || self.len >= PATH_LEN - 1 {
                 return false;
             }
             self.buf[self.len] = b;
@@ -964,7 +964,7 @@ fn clear_text_preview() {
 
 fn load_text_preview_sync(path: &[u8], treat_as_text: bool) {
     clear_text_preview();
-    let stat = match libc::stat(path) {
+    let stat = match libc::with_native_path(path, libc::stat_v1) {
         Ok(s) => s,
         Err(_) => {
             unsafe {
@@ -975,7 +975,7 @@ fn load_text_preview_sync(path: &[u8], treat_as_text: bool) {
     };
     let file_size = stat.size as usize;
     let capped = file_size.min(TEXT_PREVIEW_LIMIT);
-    let fd = match libc::open(path) {
+    let fd = match libc::with_native_path(path, |path| libc::open_v1(path, libc::O_RDONLY, 0)) {
         Ok(f) => f,
         Err(_) => {
             unsafe {
@@ -2709,7 +2709,7 @@ impl FilesApp {
         file_type_hint: Option<u8>,
         name_bytes: &[u8],
     ) -> PropertiesState {
-        let stat = libc::stat(path.as_str().as_bytes());
+        let stat = libc::with_native_path(path.as_str().as_bytes(), libc::stat_v1);
         let (size, read_ok, file_type) = match stat {
             Ok(s) => (s.size, true, s.file_type),
             Err(_) => (0, false, file_type_hint.unwrap_or(0)),
@@ -2739,7 +2739,7 @@ impl FilesApp {
 
         let mut props = PropertiesState {
             kind,
-            name: [0; 64],
+            name: [0; libc::NATIVE_NAME_MAX],
             name_len: 0,
             path,
             type_label,
@@ -2787,18 +2787,17 @@ impl FilesApp {
                 // hot path. A failed read_dir leaves counts at zero (the
                 // Contents row is then omitted), which is the graceful path
                 // for unreadable folders.
-                let mut buf = [DirEntry::zeroed(); PROP_CHILD_BUF];
-                if let Ok(count) = libc::read_dir(props.path.as_str().as_bytes(), &mut buf) {
-                    let n = count.min(PROP_CHILD_BUF);
-                    let mut folders = 0usize;
-                    let mut files = 0usize;
-                    for e in buf[..n].iter() {
-                        if e.file_type == FT_DIR {
-                            folders += 1;
-                        } else {
-                            files += 1;
-                        }
+                let mut page = [0; libc::DIRECTORY_PAGE_BYTES];
+                let mut folders = 0usize;
+                let mut files = 0usize;
+                if libc::visit_directory_v1(props.path.as_str().as_bytes(), &mut page, |entry| {
+                    if matches!(entry.name, b"." | b"..") {
+                        return true;
                     }
+                    if entry.kind == FT_DIR { folders += 1; } else { files += 1; }
+                    folders + files < PROP_CHILD_BUF
+                }).is_ok() {
+                    let n = folders + files;
                     props.child_total = n;
                     props.child_folders = folders;
                     props.child_files = files;
@@ -5028,10 +5027,16 @@ fn build_volumes(out: &mut [VolumeEntry; MAX_ENTRIES]) -> usize {
         }
     }
 
-    let mut mounts = [DirEntry::zeroed(); MAX_ENTRIES];
-    if let Ok(found) = libc::read_dir(b"/mnt", &mut mounts) {
-        let n = found.min(MAX_ENTRIES);
-        mounts[..n].sort_by(compare_entries);
+    let mut mounts = Vec::new();
+    let mut page = [0; libc::DIRECTORY_PAGE_BYTES];
+    if libc::visit_directory_v1(b"/mnt", &mut page, |entry| {
+        if entry.kind == FT_DIR && !matches!(entry.name, b"." | b"..") {
+            mounts.push(DirEntry::from_record(entry));
+        }
+        mounts.len() < MAX_ENTRIES
+    }).is_ok() {
+        mounts.sort_by(compare_entries);
+        let n = mounts.len();
         let mut i = 0usize;
         while i < n && count < out.len() {
             let entry = mounts[i];
@@ -5056,7 +5061,10 @@ fn build_volumes(out: &mut [VolumeEntry; MAX_ENTRIES]) -> usize {
 fn make_volume(name: &str, path: PathBuf) -> VolumeEntry {
     let mut entry = VolumeEntry::empty();
     let bytes = name.as_bytes();
-    let len = bytes.len().min(entry.name.len());
+    let mut len = bytes.len().min(entry.name.len());
+    while !name.is_char_boundary(len) {
+        len -= 1;
+    }
     entry.name[..len].copy_from_slice(&bytes[..len]);
     entry.name_len = len;
     entry.path = path;
@@ -5264,7 +5272,7 @@ fn opener_label(app: &[u8]) -> &'static str {
 /// (0 on any failure). Used to peek at an image header without disturbing the
 /// preview pane's own buffer or decoding the whole file.
 fn read_file_head(path: &[u8], out: &mut [u8]) -> usize {
-    let fd = match libc::open(path) {
+    let fd = match libc::with_native_path(path, |path| libc::open_v1(path, libc::O_RDONLY, 0)) {
         Ok(f) => f,
         Err(_) => return 0,
     };

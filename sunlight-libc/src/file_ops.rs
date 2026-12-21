@@ -3,9 +3,9 @@
 //! never fall back to deleting source data after a failed rename.
 extern crate alloc as rust_alloc;
 #[cfg(not(test))]
-use crate as libc;
-use crate::{DirEntry, FT_DIR, FT_FILE};
-use rust_alloc::{format, string::String, vec, vec::Vec};
+use native as libc;
+use crate::{NativeDirEntry, FT_DIR, FT_FILE};
+use rust_alloc::{format, string::String, vec::Vec};
 #[cfg(test)]
 use tests::backend as libc;
 
@@ -33,14 +33,14 @@ pub fn normalize(path: &str) -> Result<String, &'static str> {
         }
     }
     let result = format!("/{}", parts.join("/"));
-    if result.len() >= libc::MAX_PATH {
+    if result.len() >= crate::NATIVE_PATH_MAX {
         return Err("Path is too long");
     }
     Ok(result)
 }
 
 fn child(parent: &str, name: &str) -> Result<String, &'static str> {
-    if name.len() > 64
+    if name.len() > crate::NATIVE_NAME_MAX
         || name.is_empty()
         || name == "."
         || name == ".."
@@ -50,7 +50,7 @@ fn child(parent: &str, name: &str) -> Result<String, &'static str> {
         return Err("Invalid file name");
     }
     let path = format!("{}/{}", parent.trim_end_matches('/'), name);
-    if path.len() >= libc::MAX_PATH {
+    if path.len() >= crate::NATIVE_PATH_MAX {
         return Err("Path is too long");
     }
     Ok(path)
@@ -89,20 +89,69 @@ struct Node {
     size: usize,
 }
 
-/// Enumerate every page without silently truncating at the syscall's 64-entry limit.
-pub fn read_directory(path: &str, limit: usize) -> Result<Vec<DirEntry>, &'static str> {
+/// Collect a bounded directory view, excluding backend traversal tokens.
+pub fn read_directory(path: &str, limit: usize) -> Result<Vec<NativeDirEntry>, &'static str> {
     let mut entries = Vec::new();
-    let mut page = vec![DirEntry::zeroed(); 64];
-    loop {
-        let count = libc::read_dir_from(path.as_bytes(), &mut page, entries.len())
-            .map_err(|_| "Cannot read folder")?;
-        if count == 0 {
-            return Ok(entries);
+    let mut page = [0; crate::DIRECTORY_PAGE_BYTES];
+    let mut failure = None;
+    libc::visit_directory_v1(path.as_bytes(), &mut page, |record| {
+        if matches!(record.name, b"." | b"..") {
+            return true;
         }
-        if count > page.len() || entries.len() + count > limit {
-            return Err("Folder contains too many items");
+        if entries.len() == limit {
+            failure = Some("Folder contains too many items");
+            return false;
         }
-        entries.extend_from_slice(&page[..count]);
+        if entries.len() == entries.capacity()
+            && entries.try_reserve_exact(entries.len().max(16).min(limit - entries.len())).is_err()
+        {
+            failure = Some("Not enough memory to read folder");
+            return false;
+        }
+        entries.push(NativeDirEntry::from_record(record));
+        true
+    }).map_err(|error| match error {
+        crate::Errno::NoMemory => "Not enough memory to read folder",
+        crate::Errno::Access => "Access denied while reading folder",
+        crate::Errno::Unsupported => "Folder listing is not supported",
+        crate::Errno::TooBig => "Folder path or name is too long",
+        crate::Errno::Inval => "Invalid folder path or output buffer",
+        _ => "Cannot read folder",
+    })?;
+    failure.map_or(Ok(entries), Err)
+}
+
+#[cfg(not(test))]
+mod native {
+    use crate::{self as libc, Errno, Fd, Stat};
+    pub use crate::{close, file_reserve, read, write_all, O_CREAT, O_EXCL, O_WRONLY};
+
+    pub fn visit_directory_v1(
+        path: &[u8],
+        page: &mut [u8; libc::DIRECTORY_PAGE_BYTES],
+        visit: impl FnMut(libc::DirectoryRecord<'_>) -> bool,
+    ) -> Result<(), Errno> {
+        libc::visit_directory_v1(path, page, visit)
+    }
+    pub fn stat(path: &[u8]) -> Result<Stat, Errno> {
+        libc::with_native_path(path, libc::stat_v1)
+    }
+    pub fn open(path: &[u8]) -> Result<Fd, Errno> {
+        open_with_flags_mode(path, libc::O_RDONLY, 0)
+    }
+    pub fn open_with_flags_mode(path: &[u8], flags: u64, mode: u16) -> Result<Fd, Errno> {
+        libc::with_native_path(path, |path| libc::open_v1(path, flags, mode))
+    }
+    pub fn mkdir(path: &[u8], mode: u16) -> Result<(), Errno> {
+        libc::with_native_path(path, |path| libc::mkdir_v1(path, mode))
+    }
+    pub fn unlink(path: &[u8]) -> Result<(), Errno> {
+        libc::with_native_path(path, libc::unlink_v1)
+    }
+    pub fn rename_no_replace(old: &[u8], new: &[u8]) -> Result<(), Errno> {
+        libc::with_native_path(old, |old| {
+            libc::with_native_path(new, |new| libc::rename_no_replace_v1(old, new))
+        })
     }
 }
 
@@ -334,6 +383,7 @@ pub fn create_item(directory: &str, folder: bool) -> Result<String, &'static str
 
 #[cfg(test)]
 mod tests {
+    use rust_alloc::vec;
     use super::*;
     #[test]
     fn normalized_paths_cannot_hide_descendants() {
@@ -520,8 +570,8 @@ mod tests {
     pub(super) mod backend {
         use super::std;
         use super::{String, Vec};
-        use crate::{DirEntry, Errno, Fd, Stat, FT_DIR, FT_FILE};
-        pub use crate::{MAX_PATH, O_CREAT, O_EXCL, O_WRONLY};
+        use crate::{DirectoryRecord, Errno, Fd, Stat, FT_DIR, FT_FILE};
+        pub use crate::{O_CREAT, O_EXCL, O_WRONLY};
         use std::{
             cell::{Cell, RefCell},
             fs::{self, File, OpenOptions},
@@ -554,30 +604,25 @@ mod tests {
             stat.size = metadata.len();
             Ok(stat)
         }
-        pub fn read_dir_from(
+        pub fn visit_directory_v1(
             bytes: &[u8],
-            entries: &mut [DirEntry],
-            offset: usize,
-        ) -> Result<usize, Errno> {
+            _page: &mut [u8; crate::DIRECTORY_PAGE_BYTES],
+            mut visit: impl FnMut(DirectoryRecord<'_>) -> bool,
+        ) -> Result<(), Errno> {
             let mut children: Vec<_> = fs::read_dir(path(bytes))
                 .map_err(|_| Errno::Failed)?
                 .map(|entry| entry.unwrap())
                 .collect();
             children.sort_by_key(|entry| entry.file_name());
-            let mut count = 0;
-            for (entry, output) in children
-                .iter()
-                .skip(offset)
-                .zip(entries.iter_mut().take(64))
-            {
+            for entry in children {
                 let name = entry.file_name();
                 let name = name.to_str().unwrap().as_bytes();
-                *output = DirEntry::zeroed();
-                output.name[..name.len()].copy_from_slice(name);
-                output.name_len = name.len() as u8;
-                count += 1;
+                let info = entry.metadata().map_err(|_| Errno::Failed)?;
+                if !visit(DirectoryRecord { name, size: info.len(), kind: if info.is_dir() { FT_DIR } else { FT_FILE } }) {
+                    break;
+                }
             }
-            Ok(count)
+            Ok(())
         }
         pub fn open(bytes: &[u8]) -> Result<Fd, Errno> {
             File::open(path(bytes))
