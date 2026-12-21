@@ -3,6 +3,16 @@
 From the repository root on the configured SunlightOS build host:
 
 ```sh
+./tools/run.sh --sdl --cpus 12 --resolution 1280x720 --uefi --build
+```
+
+The runner builds the Alpha ISO and starts it with the selected VM options.
+Omit `--build` to reuse the last ISO. Use `--no-version-update` to skip
+the runner's version bump, or `--debug-build` for the development build.
+The profile and individual switches below also apply to the runner's
+`--build` and `--build-only` options. For standalone release packaging:
+
+```sh
 ./tools/build.sh --release target/alpha
 SUNLIGHT_PROFILE=compatibility ./tools/build.sh --release target/previous
 ```

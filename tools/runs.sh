@@ -23,8 +23,9 @@ ${GREEN}SunlightOS Runner${NC}
 Usage: $0 [OPTIONS]
 
 Build Options:
-  -b, --build           Rebuild kernel + services before launching
-                        (produces a hybrid BIOS+UEFI ISO)
+  -b, --build           Build and launch the Alpha release (BIOS+UEFI)
+                        Set SUNLIGHT_PROFILE=compatibility for previous defaults
+  --debug-build         Use the previous development kernel build instead
 
   --build-only          Build the hybrid ISO without launching a VM
   --no-version-update   Keep the current embedded version
@@ -108,6 +109,7 @@ GDB_MODE=false
 SCREENSHOT_MODE=false
 BUILD_FIRST=false
 BUILD_ONLY=false
+DEBUG_BUILD=false
 UPDATE_VERSION=true
 DUAL_GPU_MODE=false
 LIMINE_ONLY_MODE=false
@@ -135,6 +137,11 @@ while [[ $# -gt 0 ]]; do
             ;;
         -b|--build)
             BUILD_FIRST=true
+            shift
+            ;;
+        --debug-build)
+            BUILD_FIRST=true
+            DEBUG_BUILD=true
             shift
             ;;
         --uefi)
@@ -315,6 +322,12 @@ if [ "$BUILD_FIRST" = true ]; then
         echo -e "${YELLOW}Chronos DOS shell:${NC} using checked-in SUNSH.EXE (set PPC8086 and FPC_I8086_RTL to rebuild)"
     fi
 
+    if [[ "$DEBUG_BUILD" == false ]]; then
+        bash "$SCRIPT_DIR/alpha-release.sh" "${ISO_PATH%.iso}"
+    fi
+fi
+
+if [[ "$DEBUG_BUILD" == true ]]; then
     echo -e "${YELLOW}Rebuilding kernel and services...${NC}"
     SERVICE_RUSTFLAGS="-C link-arg=-Tservices/user-space.ld -C relocation-model=static -C no-redzone"
     RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-init --release
@@ -450,7 +463,7 @@ fi
 
 if [ ! -f "$ISO_PATH" ]; then
     echo -e "${RED}✗ Error: ISO not found${NC}"
-    echo -e "${YELLOW}  Run './tools/build.sh' first${NC}"
+    echo -e "${YELLOW}  Run './tools/run.sh --build' first${NC}"
     exit 1
 fi
 

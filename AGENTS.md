@@ -34,6 +34,9 @@ the live state. Check ordinary builds and relevant feature-gated paths.
 
 ## Build, Test, and Development Commands
 
+- `./tools/run.sh --build` builds and launches the Alpha release. Use
+  `--debug-build` for the previous development build or omit both options
+  to reuse the existing ISO.
 - `./tools/build.sh --release` packages the ordinary Alpha hybrid ISO with
   pinned SUNRES01 resources, demand-backed native main stacks, the contiguous
   adaptive Display arena, Ratatui Top, graphical Fira Code 14 px and Sunlight
