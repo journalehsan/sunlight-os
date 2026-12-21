@@ -12,15 +12,19 @@
 //! With no roots, `.` is used. Predicates are AND-combined.
 //! Depth 0 is the starting path itself.
 
-use sunlight_libc::{DirEntry, Errno, FT_DIR, FT_FILE, MAX_PATH, STDERR, STDOUT};
+use sunlight_libc::{self as libc, Errno, FT_DIR, NATIVE_PATH_MAX as MAX_PATH, STDERR, STDOUT};
 
-const MAX_DIR_ENTRIES: usize = 64;
 const MAX_STACK: usize = 48;
 const MAX_ROOTS: usize = 8;
 const MAX_PREDICATES: usize = 8;
 
 pub trait Io {
-    fn read_dir(&mut self, path: &[u8], entries: &mut [DirEntry]) -> Result<usize, Errno>;
+    fn read_page(
+        &mut self,
+        path: &[u8],
+        offset: usize,
+        page: &mut [u8; libc::DIRECTORY_PAGE_BYTES],
+    ) -> Result<usize, Errno>;
     /// Classify a path: Ok(true)=dir, Ok(false)=file, Err=missing/unreadable.
     fn is_dir(&mut self, path: &[u8]) -> Result<bool, Errno>;
     fn write_stdout(&mut self, bytes: &[u8]) -> Result<(), Errno>;
@@ -70,20 +74,6 @@ impl<'a> Options<'a> {
     }
 }
 
-#[derive(Clone, Copy)]
-struct StackEntry {
-    path: [u8; MAX_PATH],
-    len: usize,
-    depth: usize,
-    is_dir: bool,
-}
-
-impl StackEntry {
-    fn path_bytes(&self) -> &[u8] {
-        &self.path[..self.len]
-    }
-}
-
 pub fn run(args: &[&[u8]], io: &mut impl Io) -> i32 {
     let (opts, roots) = match parse_args(args, io) {
         Some(v) => v,
@@ -92,13 +82,12 @@ pub fn run(args: &[&[u8]], io: &mut impl Io) -> i32 {
 
     let mut code = 0i32;
     if roots.is_empty() {
-        if walk_root(b".", true, &opts, io) != 0 {
+        if walk_root(b".", &opts, io) != 0 {
             code = 1;
         }
     } else {
         for &root in roots {
-            let is_dir = true; // roots are treated as walkable; DirEntry type refined below
-            if walk_root(root, is_dir, &opts, io) != 0 {
+            if walk_root(root, &opts, io) != 0 {
                 code = 1;
             }
         }
@@ -106,19 +95,11 @@ pub fn run(args: &[&[u8]], io: &mut impl Io) -> i32 {
     code
 }
 
-fn walk_root(root: &[u8], _assume_dir: bool, opts: &Options<'_>, io: &mut impl Io) -> i32 {
+fn walk_root(root: &[u8], opts: &Options<'_>, io: &mut impl Io) -> i32 {
     if root.len() >= MAX_PATH {
         io.write_stderr(b"find: path too long\n");
         return 1;
     }
-
-    let mut stack: [StackEntry; MAX_STACK] = core::array::from_fn(|_| StackEntry {
-        path: [0; MAX_PATH],
-        len: 0,
-        depth: 0,
-        is_dir: false,
-    });
-    let mut sp = 0usize;
 
     let root_is_dir = match io.is_dir(root) {
         Ok(v) => v,
@@ -130,116 +111,88 @@ fn walk_root(root: &[u8], _assume_dir: bool, opts: &Options<'_>, io: &mut impl I
         }
     };
 
-    push_path(&mut stack, &mut sp, root, 0, root_is_dir);
-
+    let mut pathname = [0; MAX_PATH];
+    pathname[..root.len()].copy_from_slice(root);
+    let mut lengths = [0; MAX_STACK];
+    let mut offsets = [0; MAX_STACK];
+    lengths[0] = root.len();
+    let mut depth = 0usize;
+    let mut page = [0; libc::DIRECTORY_PAGE_BYTES];
     let mut code = 0i32;
-    while sp > 0 {
-        sp -= 1;
-        let entry = stack[sp];
-        let path = entry.path_bytes();
-
-        if matches_all(path, entry.is_dir, opts) && opts.print {
-            if write_path_line(path, io).is_err() {
-                code = 1;
-                break;
-            }
-        }
-
-        if !entry.is_dir {
-            continue;
-        }
-        if let Some(max) = opts.max_depth {
-            if entry.depth >= max {
-                continue;
-            }
-        }
-
-        let mut entries = [DirEntry::zeroed(); MAX_DIR_ENTRIES];
-        let n = match io.read_dir(path, &mut entries) {
-            Ok(n) => n,
-            Err(_) => {
+    if matches_all(root, root_is_dir, opts) && opts.print && write_path_line(root, io).is_err() {
+        return 1;
+    }
+    if !root_is_dir || opts.max_depth == Some(0) {
+        return 0;
+    }
+    'walk: loop {
+        let len = lengths[depth];
+        let path = &pathname[..len];
+        let size = match io.read_page(path, offsets[depth], &mut page) {
+            Ok(size) if size <= page.len() => size,
+            _ => {
                 io.write_stderr(b"find: cannot read directory ");
                 io.write_stderr(path);
                 io.write_stderr(b"\n");
                 code = 1;
-                continue;
+                0
             }
         };
-
-        // Push children in reverse so lexicographic-ish order walks forward.
-        for i in (0..n).rev() {
-            let child = &entries[i];
-            let name = child.name_bytes();
+        if size == 0 {
+            if depth == 0 {
+                break;
+            }
+            depth -= 1;
+            // The child of "." has no "./" prefix and replaced this byte.
+            if depth == 0 && root == b"." {
+                pathname[0] = b'.';
+            }
+            continue;
+        }
+        for record in libc::directory_v1_records(&page[..size]) {
+            let Some(record) = record else {
+                io.write_stderr(b"find: invalid directory record\n");
+                return 1;
+            };
+            offsets[depth] += 1;
+            let name = record.name;
             if name == b"." || name == b".." {
                 continue;
             }
-            let mut child_path = [0u8; MAX_PATH];
-            let Some(child_len) = join_path(path, name, &mut child_path) else {
+            let prefix = if depth == 0 && root == b"." { 0 } else { len };
+            let slash = prefix != 0 && pathname[prefix - 1] != b'/';
+            let start = prefix + usize::from(slash);
+            let child_len = start + name.len();
+            if child_len >= MAX_PATH {
                 io.write_stderr(b"find: path too long\n");
                 code = 1;
                 continue;
-            };
-            if sp >= MAX_STACK {
+            }
+            if slash {
+                pathname[prefix] = b'/';
+            }
+            pathname[start..child_len].copy_from_slice(name);
+            let is_dir = record.kind == FT_DIR;
+            let path = &pathname[..child_len];
+            if matches_all(path, is_dir, opts) && opts.print && write_path_line(path, io).is_err() {
+                return 1;
+            }
+            if is_dir && opts.max_depth.is_none_or(|max| depth + 1 < max) {
+                if depth + 1 < MAX_STACK {
+                    depth += 1;
+                    lengths[depth] = child_len;
+                    offsets[depth] = 0;
+                    continue 'walk;
+                }
                 io.write_stderr(b"find: directory stack full\n");
                 code = 1;
-                continue;
             }
-            stack[sp].path = child_path;
-            stack[sp].len = child_len;
-            stack[sp].depth = entry.depth + 1;
-            stack[sp].is_dir = child.file_type == FT_DIR;
-            sp += 1;
+            if depth == 0 && root == b"." {
+                pathname[0] = b'.';
+            }
         }
     }
     code
-}
-
-fn push_path(
-    stack: &mut [StackEntry; MAX_STACK],
-    sp: &mut usize,
-    path: &[u8],
-    depth: usize,
-    is_dir: bool,
-) {
-    if *sp >= MAX_STACK || path.len() > MAX_PATH {
-        return;
-    }
-    stack[*sp].path[..path.len()].copy_from_slice(path);
-    stack[*sp].len = path.len();
-    stack[*sp].depth = depth;
-    stack[*sp].is_dir = is_dir;
-    *sp += 1;
-}
-
-fn join_path(parent: &[u8], name: &[u8], out: &mut [u8; MAX_PATH]) -> Option<usize> {
-    if parent.is_empty() || parent == b"." {
-        if name.len() > MAX_PATH {
-            return None;
-        }
-        out[..name.len()].copy_from_slice(name);
-        return Some(name.len());
-    }
-    if parent == b"/" {
-        if name.len() + 1 > MAX_PATH {
-            return None;
-        }
-        out[0] = b'/';
-        out[1..1 + name.len()].copy_from_slice(name);
-        return Some(1 + name.len());
-    }
-    let need_slash = !parent.ends_with(b"/");
-    let total = parent.len() + if need_slash { 1 } else { 0 } + name.len();
-    if total > MAX_PATH {
-        return None;
-    }
-    out[..parent.len()].copy_from_slice(parent);
-    let mut n = parent.len();
-    if need_slash {
-        out[n] = b'/';
-        n += 1;
-    }
-    out[n..n + name.len()].copy_from_slice(name);
-    Some(total)
 }
 
 fn matches_all(path: &[u8], is_dir: bool, opts: &Options<'_>) -> bool {
@@ -412,11 +365,11 @@ fn parse_usize(bytes: &[u8]) -> Option<usize> {
 pub struct NativeIo;
 
 impl Io for NativeIo {
-    fn read_dir(&mut self, path: &[u8], entries: &mut [DirEntry]) -> Result<usize, Errno> {
-        sunlight_libc::read_dir(path, entries)
+    fn read_page(&mut self, path: &[u8], offset: usize, page: &mut [u8; libc::DIRECTORY_PAGE_BYTES]) -> Result<usize, Errno> {
+        libc::with_native_path(path, |path| libc::read_dir_v1(path, offset, page))
     }
     fn is_dir(&mut self, path: &[u8]) -> Result<bool, Errno> {
-        let st = sunlight_libc::stat(path)?;
+        let st = libc::with_native_path(path, libc::stat_v1)?;
         Ok(st.file_type == FT_DIR)
     }
     fn write_stdout(&mut self, bytes: &[u8]) -> Result<(), Errno> {
@@ -456,20 +409,22 @@ mod tests {
     }
 
     impl Io for MockFs {
-        fn read_dir(&mut self, path: &[u8], entries: &mut [DirEntry]) -> Result<usize, Errno> {
+        fn read_page(&mut self, path: &[u8], offset: usize, page: &mut [u8; libc::DIRECTORY_PAGE_BYTES]) -> Result<usize, Errno> {
             let Some(children) = self.tree.get(path) else {
                 return Err(Errno::NoEntry);
             };
-            let n = children.len().min(entries.len());
-            for (i, (name, is_dir)) in children.iter().take(n).enumerate() {
-                let mut e = DirEntry::zeroed();
-                let len = name.len().min(64);
-                e.name[..len].copy_from_slice(&name[..len]);
-                e.name_len = len as u8;
-                e.file_type = if *is_dir { FT_DIR } else { FT_FILE };
-                entries[i] = e;
+            let mut used = 0;
+            for (name, is_dir) in children.iter().skip(offset) {
+                let len = (16 + name.len() + 7) & !7;
+                let Some(row) = page.get_mut(used..used + len) else { break };
+                row.fill(0);
+                row[8..10].copy_from_slice(&(len as u16).to_le_bytes());
+                row[10] = if *is_dir { FT_DIR } else { libc::FT_FILE };
+                row[11] = name.len() as u8;
+                row[16..16 + name.len()].copy_from_slice(name);
+                used += len;
             }
-            Ok(n)
+            Ok(used)
         }
         fn is_dir(&mut self, path: &[u8]) -> Result<bool, Errno> {
             if self.tree.contains_key(path) {
