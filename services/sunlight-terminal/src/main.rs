@@ -224,7 +224,7 @@ const KEY_DEL: u8 = 0x53;
 /// module-level doc comment for why that matters.
 const KEY_TAB: u8 = 0x0F;
 
-const INPUT_MAX: usize = 240;
+const INPUT_MAX: usize = 256;
 const PROMPT_MAX: usize = 64;
 const APP_NAME_MAX: usize = 32;
 const HIST_MAX: usize = 32;
@@ -403,11 +403,11 @@ impl PtySession {
         Ok(())
     }
 
-    fn write(&self, bytes: &[u8]) {
+    fn write(&self, bytes: &[u8]) -> bool {
         #[cfg(test)]
         {
             let _ = bytes;
-            return;
+            return true;
         }
         #[cfg(not(test))]
         {
@@ -433,11 +433,11 @@ impl PtySession {
                         | Err(IpcCallError::Cancelled) => {
                             attempt += 1;
                             if attempt >= PTY_WRITE_RETRIES {
-                                return;
+                                return false;
                             }
                             process_yield();
                         }
-                        Err(_) => return,
+                        Err(_) => return false,
                     }
                 };
                 if reply.label != PtyMsg::REPLY {
@@ -449,6 +449,7 @@ impl PtySession {
                 }
                 pos += accepted;
             }
+            pos == bytes.len()
         }
     }
 
@@ -580,6 +581,9 @@ struct Footer {
     app_mode: bool,
     app_name: [u8; APP_NAME_MAX],
     app_name_len: usize,
+    completion_nonce: Option<[u8; 16]>,
+    completion_ready: bool,
+    completion_interrupted: bool,
 }
 
 impl Footer {
@@ -600,10 +604,14 @@ impl Footer {
             app_mode: false,
             app_name: [0; APP_NAME_MAX],
             app_name_len: 0,
+            completion_nonce: None,
+            completion_ready: false,
+            completion_interrupted: false,
         }
     }
 
     fn set_prompt(&mut self, text: &[u8]) {
+        self.completion_ready = true;
         self.prompt_len = text.len().min(PROMPT_MAX);
         self.prompt[..self.prompt_len].copy_from_slice(&text[..self.prompt_len]);
     }
@@ -651,13 +659,10 @@ impl Footer {
         if self.input_cursor == 0 {
             return;
         }
-        let mut idx = self.input_cursor - 1;
-        while idx + 1 < self.input_len {
-            self.input[idx] = self.input[idx + 1];
-            idx += 1;
-        }
-        self.input_len -= 1;
-        self.input_cursor -= 1;
+        let end = self.input_cursor;
+        self.move_left();
+        self.input.copy_within(end..self.input_len, self.input_cursor);
+        self.input_len -= end - self.input_cursor;
         self.hist_pos = 0;
     }
 
@@ -665,23 +670,28 @@ impl Footer {
         if self.input_cursor >= self.input_len {
             return;
         }
-        let mut idx = self.input_cursor;
-        while idx + 1 < self.input_len {
-            self.input[idx] = self.input[idx + 1];
-            idx += 1;
-        }
-        self.input_len -= 1;
+        let start = self.input_cursor;
+        self.move_right();
+        self.input.copy_within(self.input_cursor..self.input_len, start);
+        self.input_len -= self.input_cursor - start;
+        self.input_cursor = start;
     }
 
     fn move_left(&mut self) {
         if self.input_cursor > 0 {
             self.input_cursor -= 1;
+            while self.input_cursor > 0 && self.input[self.input_cursor] & 0xc0 == 0x80 {
+                self.input_cursor -= 1;
+            }
         }
     }
 
     fn move_right(&mut self) {
         if self.input_cursor < self.input_len {
             self.input_cursor += 1;
+            while self.input_cursor < self.input_len && self.input[self.input_cursor] & 0xc0 == 0x80 {
+                self.input_cursor += 1;
+            }
         }
     }
 
@@ -746,6 +756,7 @@ impl Footer {
     }
 
     fn take_line(&mut self) -> ([u8; INPUT_MAX], usize) {
+        self.completion_nonce = None;
         self.push_history();
         let mut line = [0u8; INPUT_MAX];
         line[..self.input_len].copy_from_slice(&self.input[..self.input_len]);
@@ -757,6 +768,8 @@ impl Footer {
     }
 
     fn enter_app_mode(&mut self, name: &[u8]) {
+        self.completion_nonce = None;
+        self.completion_ready = false;
         self.app_mode = true;
         self.app_name_len = name.len().min(APP_NAME_MAX);
         self.app_name[..self.app_name_len].copy_from_slice(&name[..self.app_name_len]);
@@ -770,7 +783,7 @@ impl Footer {
 
 struct OscParser {
     state: u8,
-    body: [u8; 256],
+    body: [u8; 512],
     body_len: usize,
 }
 
@@ -778,7 +791,7 @@ impl OscParser {
     const fn new() -> Self {
         Self {
             state: 0,
-            body: [0; 256],
+            body: [0; 512],
             body_len: 0,
         }
     }
@@ -859,6 +872,7 @@ enum OscCmd<'a> {
     Prompt(&'a [u8]),
     AppStart(&'a [u8]),
     AppDone,
+    Completion(&'a [u8]),
     Unknown,
 }
 
@@ -875,6 +889,9 @@ fn parse_osc(body: &[u8]) -> OscCmd<'_> {
         }
         if op == b"app_start" {
             return OscCmd::AppStart(data);
+        }
+        if op == b"complete" {
+            return OscCmd::Completion(data);
         }
     } else if rest == b"app_done" {
         return OscCmd::AppDone;
@@ -1212,6 +1229,22 @@ impl TerminalTab {
                         self.footer.exit_app_mode();
                         self.grid.finish_foreground_app();
                     }
+                    OscCmd::Completion(data) => {
+                        if let Some(nonce) = self.footer.completion_nonce {
+                            if let Some(suffix) = data.strip_prefix(nonce.as_slice()) {
+                                self.footer.completion_nonce = None;
+                                if !self.footer.app_mode
+                                    && !self.grid.in_alt_screen()
+                                    && suffix.len() <= INPUT_MAX - self.footer.input_len
+                                    && core::str::from_utf8(suffix).is_ok_and(|text| !text.chars().any(char::is_control))
+                                {
+                                    for &byte in suffix {
+                                        self.footer.insert(byte);
+                                    }
+                                }
+                            }
+                        }
+                    }
                     OscCmd::Unknown => {}
                 }
             },
@@ -1242,6 +1275,9 @@ impl TerminalTab {
         // no ascii byte) still submit/edit. Matches the pre-UI path that
         // checked KEY_ENTER before the printable-ascii branch.
         // Footer editing does NOT require an attached PTY — only submit does.
+        if keycode != KEY_TAB {
+            self.footer.completion_nonce = None;
+        }
         match keycode {
             KEY_ENTER => {
                 if self.pty.is_none() {
@@ -1283,7 +1319,30 @@ impl TerminalTab {
                 true
             }
             KEY_TAB => {
-                self.footer.insert(b'\t');
+                if let Some(pty) = self.pty.as_ref() {
+                    if self.footer.completion_ready && self.footer.input_cursor == self.footer.input_len {
+                        let mut random = [0; 8];
+                        if libc::getrandom(&mut random, 0) == random.len() as isize {
+                            let mut request = [0; 18 + INPUT_MAX];
+                            let digits = b"0123456789abcdef";
+                            let mut nonce = [0; 16];
+                            for (index, byte) in random.into_iter().enumerate() {
+                                nonce[2 * index] = digits[(byte >> 4) as usize];
+                                nonce[2 * index + 1] = digits[(byte & 15) as usize];
+                            }
+                            request[0] = 0x1f;
+                            request[1..17].copy_from_slice(&nonce);
+                            let end = 17 + self.footer.input_len;
+                            request[17..end].copy_from_slice(&self.footer.input[..self.footer.input_len]);
+                            request[end] = b'\t';
+                            self.footer.completion_nonce = Some(nonce);
+                            self.footer.completion_interrupted = !pty.write(&request[..=end]);
+                            if self.footer.completion_interrupted {
+                                self.footer.completion_nonce = None;
+                            }
+                        }
+                    }
+                }
                 true
             }
             _ => false,
@@ -1314,6 +1373,7 @@ impl TerminalTab {
         // Local footer line editor: always accept printable input even if the
         // PTY is still connecting, so typing is never "dead" while the shell
         // attaches. Submit still requires a live session.
+        self.footer.completion_nonce = None;
         if ch == '\n' {
             if self.pty.is_none() {
                 return false;
@@ -1325,8 +1385,10 @@ impl TerminalTab {
             self.footer.backspace();
             return true;
         }
-        if ch.is_ascii_graphic() || ch == ' ' {
-            self.footer.insert(ch as u8);
+        if !ch.is_control() && self.footer.input_len + ch.len_utf8() <= INPUT_MAX {
+            for &byte in ch.encode_utf8(&mut [0; 4]).as_bytes() {
+                self.footer.insert(byte);
+            }
             return true;
         }
         false
@@ -1337,6 +1399,14 @@ impl TerminalTab {
         let Some(pty) = self.pty.as_ref() else {
             return;
         };
+        self.footer.completion_nonce = None;
+        self.footer.completion_ready = false;
+        if self.footer.completion_interrupted {
+            if !pty.write(&[0x1e]) {
+                return;
+            }
+            self.footer.completion_interrupted = false;
+        }
         let (line, len) = self.footer.take_line();
         if len > 0 {
             pty.write(&line[..len]);

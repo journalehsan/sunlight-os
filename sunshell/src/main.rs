@@ -474,7 +474,7 @@ mod sunlight {
                     }
                     ([0; MAX_OUT], 0)
                 }
-                c if c >= 0x20 && c <= 0x7E => {
+                c if (0x20..=0x7e).contains(&c) || c >= 0x80 => {
                     if self.line_len < MAX_LINE {
                         self.line[self.line_len] = c;
                         self.line_len += 1;
@@ -3869,6 +3869,8 @@ mod sunlight {
         // Track what the user is typing so we can extract the app name when it launches.
         let mut cmd_buf = [0u8; 64];
         let mut cmd_len = 0usize;
+        let mut completion = [0u8; 16 + MAX_LINE];
+        let mut completion_len = None::<usize>;
         loop {
             if let Some(pid) = shell.fg_pid {
                 let code = relay_foreground(
@@ -3905,6 +3907,39 @@ mod sunlight {
                 };
                 if n > 0 {
                     for &byte in &in_buf[..n] {
+                        if byte == 0x1f {
+                            completion_len = Some(0);
+                            continue;
+                        }
+                        if byte == 0x1e {
+                            completion_len = None;
+                            continue;
+                        }
+                        if let Some(length) = completion_len {
+                            if byte == b'\t' {
+                                completion_len = None;
+                                if length >= 16 && completion[..16].iter().all(u8::is_ascii_hexdigit) {
+                                    let result = (shell.line_len == 0 && matches!(shell.passwd_state, PasswdState::None))
+                                        .then(|| core::str::from_utf8(&completion[16..length]).ok())
+                                        .flatten()
+                                        .and_then(|line| sunshell::completion::suffix(line, &shell.cwd, &shell.env))
+                                        .filter(|suffix| suffix.len() + length - 16 <= MAX_LINE)
+                                        .unwrap_or_default();
+                                    let nonce = core::str::from_utf8(&completion[..16]).unwrap_or("");
+                                    let response = alloc::format!("\x1b]9001;complete;{nonce}{result}\x07");
+                                    let _ = pty_write(service_cap, slave_cap, session_id, generation, response.as_bytes());
+                                }
+                                continue;
+                            }
+                            if byte >= 0x20 && byte != 0x7f {
+                                if let Some(slot) = completion.get_mut(length) {
+                                    *slot = byte;
+                                    completion_len = Some(length + 1);
+                                }
+                                continue;
+                            }
+                            completion_len = None;
+                        }
                         let is_enter = byte == b'\n' || byte == b'\r';
 
                         // Accumulate command name for app_start OSC.

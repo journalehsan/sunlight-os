@@ -16,3 +16,5 @@ pub mod parser;
 pub mod script;
 pub mod script_parser;
 pub mod shellenv;
+#[cfg(feature = "sunlight")]
+pub mod completion;
