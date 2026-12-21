@@ -111,6 +111,50 @@ pub fn classify(kind: Kind, name: &str) -> (Role, Icon) {
     }
 }
 
+#[derive(Clone, Copy)]
+pub struct Marks(bool);
+
+impl Marks {
+    pub fn resolve(
+        mode: crate::icons::IconMode,
+        terminal: bool,
+        term: Option<&str>,
+        profile: Option<&str>,
+    ) -> Self {
+        Self(mode.resolve(terminal, term, profile).is_some())
+    }
+
+    pub fn width(self) -> usize {
+        if self.0 {
+            2
+        } else {
+            0
+        }
+    }
+
+    pub fn label(
+        self,
+        output: crate::output::Output,
+        kind: Kind,
+        name: &str,
+        display: impl core::fmt::Display,
+        writer: &mut impl core::fmt::Write,
+    ) -> core::fmt::Result {
+        use crate::icons::{MaterialV1, SymbolProfile};
+        let (role, icon) = classify(kind, name);
+        if self.0 {
+            if let Some(symbol) = MaterialV1.symbol(icon) {
+                return write!(
+                    writer,
+                    "{}",
+                    output.style(role, format_args!("{} {}", symbol.glyph, display))
+                );
+            }
+        }
+        write!(writer, "{}", output.style(role, display))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

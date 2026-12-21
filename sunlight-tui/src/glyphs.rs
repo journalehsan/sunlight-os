@@ -1,5 +1,8 @@
 #[derive(Clone, Copy)]
 pub enum Glyph {
+    TreeFork,
+    TreeEnd,
+    TreeStem,
     Rule,
     Marker,
     Bar,
@@ -9,6 +12,9 @@ pub enum Glyph {
 impl Glyph {
     pub const fn get(self, unicode: bool) -> &'static str {
         let pair = match self {
+            Self::TreeFork => ("├── ", "|-- "),
+            Self::TreeEnd => ("└── ", "`-- "),
+            Self::TreeStem => ("│   ", "|   "),
             Self::Rule => ("─", "-"),
             Self::Marker => ("█", ">"),
             Self::Bar => ("▌", "#"),

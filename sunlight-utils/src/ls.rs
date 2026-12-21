@@ -9,6 +9,7 @@ pub fn list_v1(
     mut read: impl FnMut(&mut [u8], usize) -> Result<usize, Errno>,
     mut write: impl FnMut(&[u8]) -> Result<(), Errno>,
 ) -> Result<(usize, usize, usize), Error> {
+    let marks = options.marks(output);
     let mut page = [0; sunlight_libc::DIRECTORY_PAGE_BYTES];
     let (mut offset, mut shown, mut pages) = (0usize, 0, 0);
     loop {
@@ -38,7 +39,7 @@ pub fn list_v1(
             shown += 1;
         }
         if count != 0 {
-            presentation::render(&rows[..count], options, output, &mut write)?;
+            presentation::render(&rows[..count], options, output, marks, &mut write)?;
         }
     }
 }
@@ -204,6 +205,37 @@ mod tests {
             assert_eq!(fixture(&refs, &[], false, 80, Depth::Rgb), expected);
             assert_eq!(fixture(&refs, &[], true, 15, Depth::Plain), expected);
         }
+    }
+
+    #[test]
+    fn marks_fit_or_wrap_and_never_leak_to_pipes() {
+        let flags = ["--icons=always", "--color=never"];
+        let names = ["dir", "界"];
+        let text = fixture(&names, &flags, true, 13, Depth::Rgb);
+        let line = core::str::from_utf8(&text).unwrap().trim_end();
+        assert_eq!(sunlight_tui::width::cells(line), 12);
+        assert_eq!(line.lines().count(), 1);
+        assert_eq!(
+            fixture(&names, &flags, true, 12, Depth::Rgb)
+                .iter()
+                .filter(|&&b| b == b'\n')
+                .count(),
+            2
+        );
+        assert_eq!(
+            fixture(&names, &flags, false, 80, Depth::Rgb),
+            "dir/\n界\n".as_bytes()
+        );
+        assert_eq!(
+            fixture(
+                &names,
+                &["--plain", "--icons=always", "--color=always"],
+                true,
+                80,
+                Depth::Rgb
+            ),
+            "dir/\n界\n".as_bytes()
+        );
     }
 
     #[test]

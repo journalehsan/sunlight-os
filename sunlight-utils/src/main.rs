@@ -88,6 +88,7 @@ fn run(args: &[&str]) -> i32 {
     match applet {
         "mktemp" => sunlight_utils::mktemp::run(rest),
         "ls" => cmd_ls(rest),
+        "tree" => sunlight_utils::tree::run(rest),
         "mkdir" => cmd_mkdir(rest),
         "echo" => cmd_echo(rest),
         "whoami" => cmd_whoami(),

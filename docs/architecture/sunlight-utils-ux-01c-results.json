@@ -1,0 +1,465 @@
+{
+  "identity": {
+    "n0": {
+      "expected": 0,
+      "received": 0,
+      "identity": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "b0": {
+      "expected": 0,
+      "received": 0,
+      "identity": true,
+      "sha256": "85e80398f209f7ccde0400787ae3cb156b2d3add8b0b4f5608746278a8ebeca6"
+    },
+    "n1": {
+      "expected": 1024,
+      "received": 1024,
+      "identity": true,
+      "sha256": "dd59422bc1c4550da1c8532041aab7537d1dcd63f1a9323f88262921a7c7938d"
+    },
+    "b1": {
+      "expected": 1024,
+      "received": 1024,
+      "identity": true,
+      "sha256": "f86c73d42c3b2ea6eebb40dadb8183e41e9aeaf1fa3cddc17a7507d2b1f41f9f"
+    },
+    "n2": {
+      "expected": 128,
+      "received": 128,
+      "identity": true,
+      "sha256": "4c886cfc8f4fe5541f4f1826c301b9392653430b2b983b6ba2712a1839a6b26e"
+    },
+    "b2": {
+      "expected": 128,
+      "received": 128,
+      "identity": true,
+      "sha256": "e5e62193ce875746ade5f88c99709ace9aefa2007c1182e6b665d455ffaa65f2"
+    },
+    "n3": {
+      "expected": 512,
+      "received": 512,
+      "identity": true,
+      "sha256": "2596e56cdbda3a6c9f6a01a2771f42700565eb53094e23d1defd5f7718e6ada2"
+    },
+    "b3": {
+      "expected": 512,
+      "received": 512,
+      "identity": true,
+      "sha256": "f6746225a867fe5a74e5b16c304c6c889b0ed7188ba2205768fb0e89c4c35382"
+    },
+    "n4": {
+      "expected": 49,
+      "received": 49,
+      "identity": true,
+      "sha256": "4be9fe90e7a32db2f3ea4a1cb5bac8215f50214904910e15852c63636af04098"
+    },
+    "b4": {
+      "expected": 49,
+      "received": 49,
+      "identity": true,
+      "sha256": "9351322c260b0f620c7fb9416bb9dc68a11494bd1a3f3c0b14f18c18cd2c79f2"
+    },
+    "n5": {
+      "expected": 9,
+      "received": 9,
+      "identity": true,
+      "sha256": "5d5b045c42477f7a95a4b3a4e92b05b6586b2c98def55cd362c5f7ccb8ce53a7"
+    },
+    "b5": {
+      "expected": 9,
+      "received": 9,
+      "identity": true,
+      "sha256": "4f05f64e49332d6dc09382dd7536ba451f30261f7ef92852344994f47d516df9"
+    },
+    "n6": {
+      "expected": 4096,
+      "received": 4096,
+      "identity": true,
+      "sha256": "9317a8d8706acf02cf039d3fd8f85b0d1b9c073dcb8a9289e7b029ba82571db7"
+    },
+    "b6": {
+      "expected": 4096,
+      "received": 4096,
+      "identity": true,
+      "sha256": "5b9a37ca9b124c92ab820f0f3d5033de41921c5342c78a9f436b4c89c1cb1603"
+    }
+  },
+  "performance": {
+    "never": {
+      "setup_ns": 47.0,
+      "first_sink_ns": 33763.5,
+      "complete_ns": 1946049.5,
+      "bytes": 150720.0,
+      "sink_calls": 160.0,
+      "pages": 33.0
+    },
+    "always": {
+      "setup_ns": 50.0,
+      "first_sink_ns": 33484.0,
+      "complete_ns": 2049383.5,
+      "bytes": 167104.0,
+      "sink_calls": 192.0,
+      "pages": 33.0
+    }
+  },
+  "runs": {
+    "mini": {
+      "status": "captured",
+      "exit": 0,
+      "columns": 97,
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62560700 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "cache": [],
+      "reaped": {
+        "ls": 14,
+        "tree": 4
+      },
+      "close": [
+        "px0-close",
+        "px0-detached",
+        "px0-pty_destroy"
+      ],
+      "settled": true,
+      "s5": true,
+      "shots": 20
+    },
+    "fira": {
+      "status": "captured",
+      "exit": 0,
+      "columns": 97,
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62689900 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "cache": [
+        "TERM-FONT-01] hits=14633 misses=79 bytes=10869"
+      ],
+      "reaped": {
+        "ls": 14,
+        "tree": 4
+      },
+      "close": [
+        "px14-close",
+        "px14-detached",
+        "px14-pty_destroy"
+      ],
+      "settled": true,
+      "s5": true,
+      "shots": 20
+    },
+    "grid80": {
+      "status": "captured",
+      "exit": 0,
+      "columns": 80,
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62557100 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "cache": [
+        "TERM-FONT-01] hits=4839 misses=71 bytes=9791"
+      ],
+      "reaped": {
+        "ls": 4,
+        "tree": 2
+      },
+      "close": [
+        "px14-close",
+        "px14-detached",
+        "px14-pty_destroy"
+      ],
+      "settled": true,
+      "s5": true,
+      "shots": 8
+    },
+    "grid120": {
+      "status": "captured",
+      "exit": 0,
+      "columns": 120,
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62604300 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "cache": [
+        "TERM-FONT-01] hits=4064 misses=71 bytes=9791"
+      ],
+      "reaped": {
+        "ls": 4,
+        "tree": 2
+      },
+      "close": [
+        "px14-close",
+        "px14-detached",
+        "px14-pty_destroy"
+      ],
+      "settled": true,
+      "s5": true,
+      "shots": 8
+    },
+    "wide": {
+      "status": "captured",
+      "exit": 0,
+      "columns": 139,
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62585100 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "cache": [
+        "TERM-FONT-01] hits=5684 misses=71 bytes=9791"
+      ],
+      "reaped": {
+        "ls": 4,
+        "tree": 2
+      },
+      "close": [
+        "px14-close",
+        "px14-detached",
+        "px14-pty_destroy"
+      ],
+      "settled": true,
+      "s5": true,
+      "shots": 8
+    },
+    "narrow": {
+      "status": "captured",
+      "exit": 0,
+      "columns": 54,
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62608000 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "cache": [
+        "TERM-FONT-01] hits=3696 misses=72 bytes=11334"
+      ],
+      "reaped": {
+        "ls": 3,
+        "tree": 2
+      },
+      "close": [
+        "px16-close",
+        "px16-detached",
+        "px16-pty_destroy"
+      ],
+      "settled": true,
+      "s5": true,
+      "shots": 8
+    },
+    "auditvp": {
+      "status": "captured",
+      "exit": 0,
+      "columns": 97,
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62551300 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "cache": [
+        "TERM-FONT-01] hits=264 misses=24 bytes=3353"
+      ],
+      "reaped": {
+        "ls": 7,
+        "tree": 7
+      },
+      "close": [
+        "px14-close",
+        "px14-detached",
+        "px14-pty_destroy"
+      ],
+      "settled": true,
+      "s5": true,
+      "shots": 3
+    },
+    "pairoff": {
+      "status": "captured",
+      "exit": 0,
+      "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62595700 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+      "cache": [
+        "TERM-FONT-01] hits=6268 misses=47 bytes=6704"
+      ],
+      "timing": [
+        [
+          0,
+          10000000,
+          30000000,
+          667,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          667,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          10000000,
+          667,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          667,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          10000000,
+          667,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          10000000,
+          667,
+          1,
+          2
+        ]
+      ],
+      "commands": [
+        "name='m.elf' reason=exit code=0",
+        "name='m.elf' reason=exit code=0",
+        "name='m.elf' reason=exit code=0",
+        "name='m.elf' reason=exit code=0",
+        "name='m.elf' reason=exit code=0",
+        "name='m.elf' reason=exit code=0"
+      ],
+      "s5": true,
+      "settled": true
+    },
+    "pairon": {
+      "status": "captured",
+      "exit": 0,
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62554000 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "cache": [
+        "TERM-FONT-01] hits=7676 misses=59 bytes=8175"
+      ],
+      "timing": [
+        [
+          0,
+          10000000,
+          10000000,
+          757,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          757,
+          1,
+          2
+        ],
+        [
+          0,
+          10000000,
+          20000000,
+          757,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          757,
+          1,
+          2
+        ],
+        [
+          0,
+          10000000,
+          20000000,
+          757,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          757,
+          1,
+          2
+        ]
+      ],
+      "commands": [
+        "name='m.elf' reason=exit code=0",
+        "name='m.elf' reason=exit code=0",
+        "name='m.elf' reason=exit code=0",
+        "name='m.elf' reason=exit code=0",
+        "name='m.elf' reason=exit code=0",
+        "name='m.elf' reason=exit code=0"
+      ],
+      "s5": true,
+      "settled": true
+    },
+    "modulefixture": {
+      "status": "captured",
+      "exit": 0,
+      "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62557100 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+      "cache": [
+        "TERM-FONT-01] hits=3605 misses=71 bytes=9791"
+      ],
+      "timing": [],
+      "commands": [
+        "name='ls' reason=exit code=0",
+        "name='tree' reason=exit code=0",
+        "name='tree' reason=exit code=0",
+        "name='ls' reason=exit code=0",
+        "name='ls' reason=exit code=0",
+        "name='ls' reason=exit code=0",
+        "name='tree' reason=exit code=0"
+      ],
+      "s5": true,
+      "settled": true
+    }
+  },
+  "root_bytes": 100,
+  "root_sha256": "58c91ec8d6a2f0616fbedf6f9b77b4060d0b2d0a557ba4b287562c1c1c7d00d4",
+  "milestone": "SUNLIGHT-UTILS-UX-01C",
+  "host_passed": {
+    "utils": 16,
+    "tui": 11
+  },
+  "multicall_bytes": [
+    197168,
+    213552
+  ],
+  "evidence": "target/utils-ux-01c",
+  "identity_keys": [
+    "empty",
+    "FAT1024",
+    "tmpfs128",
+    "tmpfs512",
+    "FAT49",
+    "mixed",
+    "FAT4096"
+  ],
+  "identity_prefix": {
+    "n": "ls",
+    "b": "tree -L 1"
+  },
+  "performance_scope": "host formatter 4096 rows, median 30 measured pairs",
+  "native_fields": [
+    "setup_ns",
+    "first_write_ns",
+    "complete_ns",
+    "bytes",
+    "write_calls",
+    "page_calls"
+  ],
+  "native_resolution_ns": 10000000,
+  "unmeasured": [
+    "full process launch",
+    "isolated paint CPU",
+    "heap high water",
+    "long-duration leaks"
+  ],
+  "failed_attempts": {
+    "audit": "shell exit 1 before FAT output, harness timeout",
+    "auditv": "reserved exporter prefix and later output failures",
+    "auditv2": "late file capture failures",
+    "module.log": "first ISO packaging failure",
+    "modulecheck": "unbounded operand scope tree -d interrupted at closure, exit 129"
+  },
+  "decisions": {
+    "ls": "opt in",
+    "tree": "bounded native use",
+    "classifier": "within V1 metadata",
+    "default_icons": "hold",
+    "sysfetch": "prototype only",
+    "Sunrise": "separate prompt qualification required"
+  }
+}

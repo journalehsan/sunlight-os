@@ -33,6 +33,7 @@ pub mod sort;
 pub mod split;
 pub mod tee;
 pub mod tr;
+pub mod tree;
 pub mod true_cmd;
 pub mod uniq;
 pub mod wc;

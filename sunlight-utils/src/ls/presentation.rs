@@ -1,8 +1,9 @@
 use super::{DirectoryRecord, Errno, Error, FT_DIR};
 use core::fmt::{self, Write};
 use sunlight_tui::{
-    file_style::{classify, Kind},
+    file_style::{Kind, Marks},
     formatting::{Bytes, Text},
+    icons::IconMode,
     output::{Buffered, ColorMode, Depth, Output},
     theme::Role,
     width::cells,
@@ -22,6 +23,8 @@ pub struct Options {
     hidden: u8,
     human: bool,
     pub(super) classify: bool,
+    pub icons: IconMode,
+    pub plain: bool,
     pub color: ColorMode,
 }
 
@@ -32,13 +35,18 @@ impl Options {
             hidden: 0,
             human: false,
             classify: false,
+            icons: IconMode::Never,
+            plain: false,
             color: ColorMode::Auto,
         };
         let mut path = "/";
         for &arg in args {
             if let Some(mode) = ColorMode::parse(arg) {
                 options.color = mode;
+            } else if let Some(mode) = IconMode::parse(arg) {
+                options.icons = mode;
             } else if arg == "--plain" {
+                options.plain = true;
                 options.color = ColorMode::Never;
                 if !options.long() {
                     options.layout = Layout::One;
@@ -62,9 +70,22 @@ impl Options {
                 path = arg;
             }
         }
+        if options.plain {
+            options.color = ColorMode::Never;
+            options.icons = IconMode::Never;
+        }
         (options, path)
     }
 
+    pub fn marks(self, output: Output) -> Marks {
+        use sunlight_libc::env::getenv;
+        Marks::resolve(
+            self.icons,
+            output.terminal,
+            getenv(b"TERM"),
+            getenv(b"SUNLIGHT_SYMBOLS"),
+        )
+    }
     pub(super) fn visible(self, name: &[u8]) -> bool {
         !name.starts_with(b".")
             || self.hidden == 2
@@ -122,6 +143,7 @@ pub(super) fn render(
     rows: &[DirectoryRecord<'_>],
     options: Options,
     output: Output,
+    marks: Marks,
     sink: &mut impl FnMut(&[u8]) -> Result<(), Errno>,
 ) -> Result<(), Error> {
     let mut failure = Errno::Failed;
@@ -165,7 +187,7 @@ pub(super) fn render(
         for (index, &entry) in rows.iter().enumerate() {
             if columns {
                 name(entry, &mut scratch)?;
-                widths[index] = cells(scratch.as_str());
+                widths[index] = marks.width() + cells(scratch.as_str());
             } else if options.long() {
                 size(entry.size, &mut digits)?;
                 size_width = size_width.max(digits.as_str().len());
@@ -186,10 +208,7 @@ pub(super) fn render(
             } else {
                 Kind::File
             };
-            let (role, _) = classify(
-                kind,
-                core::str::from_utf8(entry.name).map_err(|_| fmt::Error)?,
-            );
+            let raw = core::str::from_utf8(entry.name).map_err(|_| fmt::Error)?;
             if options.long() {
                 size(entry.size, &mut digits)?;
                 write!(
@@ -210,7 +229,7 @@ pub(super) fn render(
                 )?;
             }
             name(entry, &mut scratch)?;
-            write!(writer, "{}", output.style(role, scratch.as_str()))?;
+            marks.label(output, kind, raw, scratch.as_str(), &mut writer)?;
             let col = index % count;
             if col + 1 == count || index + 1 == rows.len() {
                 writer.write_char('\n')?;
