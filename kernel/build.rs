@@ -1598,7 +1598,18 @@ fn main() {
             continue;
         }
         let path = release_dir.join(bin.output);
-        if matches!(bin.output, "sunlight-top" | "memoryctl" | "sunlight-tasks") {
+        if matches!(bin.output, "sunlight-utils" | "find" | "sshl" | "sunlight-terminal" | "sunlight-top" | "memoryctl" | "sunlight-tasks") {
+            if matches!(bin.output, "sunlight-utils" | "find") {
+                println!("cargo:rerun-if-changed=../sunlight-utils/src");
+                println!("cargo:rerun-if-changed=../sunlight-libc/src");
+                println!("cargo:rerun-if-changed=../ipc/src");
+            }
+            if bin.output == "sshl" {
+                println!("cargo:rerun-if-changed=../sunshell/src");
+            }
+            if bin.output == "sunlight-terminal" {
+                println!("cargo:rerun-if-changed=../services/sunlight-terminal/src");
+            }
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
             continue;
         }
