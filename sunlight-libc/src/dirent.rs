@@ -4,6 +4,112 @@
 //! Callers provide valid C strings/live streams and serialize each stream.
 use crate::{errno, sys::Errno, DirEntry, MAX_PATH};
 use core::{ffi::c_int, ptr};
+use core::ffi::CStr;
+
+#[repr(C)]
+pub struct CDirentV1 {
+    pub d_name: [u8; crate::NATIVE_NAME_MAX + 1],
+}
+
+pub struct SunlightDirV1 {
+    path: [u8; crate::NATIVE_PATH_MAX],
+    page: [u8; crate::DIRECTORY_PAGE_BYTES],
+    len: usize,
+    cursor: usize,
+    offset: usize,
+    eof: bool,
+    entry: CDirentV1,
+}
+
+impl SunlightDirV1 {
+    fn fill(&mut self) -> Result<(), Errno> {
+        let path = CStr::from_bytes_until_nul(&self.path).map_err(|_| Errno::Inval)?;
+        self.len = crate::read_dir_v1(path, self.offset, &mut self.page)?;
+        self.cursor = 0;
+        self.eof = self.len == 0;
+        Ok(())
+    }
+}
+
+/// # Safety
+/// Path must be readable through its NUL or NATIVE_PATH_MAX bytes.
+#[cfg_attr(all(not(test), target_os = "sunlightos"), no_mangle)]
+pub unsafe extern "C" fn opendir_v1(path: *const u8) -> *mut SunlightDirV1 {
+    if path.is_null() {
+        errno::set_errno(errno::EINVAL);
+        return ptr::null_mut();
+    }
+    let Some(len) = (0..crate::NATIVE_PATH_MAX).find(|&index| *path.add(index) == 0) else {
+        errno::set_errno(36);
+        return ptr::null_mut();
+    };
+    let stream = crate::alloc::calloc(1, core::mem::size_of::<SunlightDirV1>()).cast::<SunlightDirV1>();
+    if stream.is_null() {
+        errno::set_errno(errno::ENOMEM);
+        return ptr::null_mut();
+    }
+    let state = &mut *stream;
+    ptr::copy_nonoverlapping(path, state.path.as_mut_ptr(), len);
+    if let Err(error) = state.fill() {
+        crate::alloc::free(stream.cast());
+        fail_v1(error);
+        return ptr::null_mut();
+    }
+    stream
+}
+
+fn fail_v1(error: Errno) {
+    if error == Errno::TooBig {
+        errno::set_errno(36);
+    } else {
+        errno::set_from_errno(error);
+    }
+}
+
+/// # Safety
+/// Non-NULL stream must be a live, exclusively accessed opendir_v1 result.
+#[cfg_attr(all(not(test), target_os = "sunlightos"), no_mangle)]
+pub unsafe extern "C" fn readdir_v1(stream: *mut SunlightDirV1) -> *mut CDirentV1 {
+    let Some(state) = stream.as_mut() else {
+        errno::set_errno(errno::EBADF);
+        return ptr::null_mut();
+    };
+    if state.cursor == state.len && !state.eof {
+        if let Err(error) = state.fill() {
+            fail_v1(error);
+            return ptr::null_mut();
+        }
+    }
+    if state.eof {
+        return ptr::null_mut();
+    }
+    let page = &state.page[state.cursor..state.len];
+    let Some(Some(record)) = crate::directory_v1_records(page).next() else {
+        errno::set_errno(errno::EIO);
+        return ptr::null_mut();
+    };
+    let Some(offset) = state.offset.checked_add(1) else {
+        errno::set_errno(errno::EOVERFLOW);
+        return ptr::null_mut();
+    };
+    state.cursor += u16::from_le_bytes([page[8], page[9]]) as usize;
+    state.offset = offset;
+    state.entry.d_name.fill(0);
+    state.entry.d_name[..record.name.len()].copy_from_slice(record.name);
+    &mut state.entry
+}
+
+/// # Safety
+/// Non-NULL stream must be a live, exclusively owned opendir_v1 result.
+#[cfg_attr(all(not(test), target_os = "sunlightos"), no_mangle)]
+pub unsafe extern "C" fn closedir_v1(stream: *mut SunlightDirV1) -> c_int {
+    if stream.is_null() {
+        errno::set_errno(errno::EBADF);
+        return -1;
+    }
+    crate::alloc::free(stream.cast());
+    0
+}
 
 #[repr(C)]
 pub struct CDirent {
@@ -97,7 +203,13 @@ impl SunlightDir {
         read: impl FnOnce(&[u8], &mut [DirEntry], usize) -> Result<usize, Errno>,
     ) -> Result<(), Error> {
         let mut record = [DirEntry::zeroed()];
-        let count = read(&self.path[..self.len], &mut record, self.offset)?;
+        let count = read(&self.path[..self.len], &mut record, self.offset).map_err(|error| {
+            if error == Errno::TooBig {
+                Error::Local(36)
+            } else {
+                Error::Native(error)
+            }
+        })?;
         match count {
             0 => self.eof = true,
             1 => {

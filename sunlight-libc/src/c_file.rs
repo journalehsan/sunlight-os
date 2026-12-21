@@ -79,20 +79,16 @@ pub unsafe extern "C" fn open(path: *const u8, flags: c_int, mut arguments: ...)
     } else {
         0
     };
-    let mut len = 0;
-    while *path.add(len) != 0 {
-        len += 1;
-    }
     if mode & !0o7777 != 0 {
         errno::set_errno(errno::EINVAL);
         return -1;
     }
-    match crate::open_with_flags_mode(
-        core::slice::from_raw_parts(path, len),
-        flags as u64,
-        mode as u16,
-    ) {
-        Ok(fd) => fd.0 as c_int,
+    match sys::check(sys::syscall3(sys::SYS_OPEN, path as u64, flags as u64, mode as u64)) {
+        Ok(fd) => fd as c_int,
+        Err(sys::Errno::TooBig) => {
+            errno::set_errno(36);
+            -1
+        }
         Err(e) => {
             errno::set_from_errno(e);
             -1
@@ -106,12 +102,8 @@ pub unsafe extern "C" fn unlink(path: *const u8) -> c_int {
         errno::set_errno(errno::EFAULT);
         return -1;
     }
-    let mut len = 0;
-    while *path.add(len) != 0 {
-        len += 1;
-    }
-    match crate::unlink(core::slice::from_raw_parts(path, len)) {
-        Ok(()) => 0,
+    match sys::check(sys::syscall1(sys::SYS_UNLINK, path as u64)) {
+        Ok(_) => 0,
         Err(e) => {
             errno::set_from_errno(e);
             -1
