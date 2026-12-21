@@ -1,0 +1,2974 @@
+{
+  "milestone": "SUNLIGHT-ALPHA-INTEGRATION-01",
+  "source": "de4c3c91f2ea2bdbf3267c8e46fae93a4e31fc48 plus uncommitted changes",
+  "version": "0.3.10921-alpha.3",
+  "status": "partial",
+  "units": "4096-byte frames unless indicated; desktop/login/launch wall seconds; cpu/prompt300 QEMU percent of one core",
+  "images": {
+    "A": {
+      "iso": "2611c410aaed55e6c4d9372aea320693fde5da862a59a2b185f9923c88b5a7f3",
+      "elf": "f7173ea91bd0f367e2b8b9656d0fee96053cf48922b80178877a32f68914d3d7"
+    },
+    "B": {
+      "iso": "1bf0aa954fc8bd351593a02174b2a73daa572b75c1da3ea515024141184cc979",
+      "elf": "6e719deeedafd0adc0534ae16c89bbd9b4bbd9b338c6260cd425efe9a5eb4052"
+    },
+    "C": {
+      "iso": "6d582b61013f7c02b4ba635939d44ffb62a428626444e81c4d6359408f428c4e",
+      "elf": "279cee1420bdf869e83c7c0943bb4a4bfec6450ae754621036f64459e3befc4a"
+    },
+    "D": {
+      "iso": "637f5e03d82bdce7a58749d211734f03b0e28cfff3ea41bea22ea4e5422d1873",
+      "elf": "c32575d655910bce17a739c3ee8bb43f139153834f182d9a5abf1bbd40bb877d"
+    },
+    "E": {
+      "iso": "caf85837095893f897ee9e93683cdcbd3f98bbcb6684494c220c680cc811295b",
+      "elf": "c3cd356a9b7e5686cf959ec411347e55c60c084ec4e9352dfb844f84921aed81"
+    },
+    "F": {
+      "iso": "63d0ca9be99d8bd35de0fe86208d3a944dec0e57ae0f7ab39345c10fb8b6b445",
+      "elf": "06b24a2b7a1e708aa21ab3733039fcb3e586859e97de047f199ddbc3ef76359f"
+    },
+    "G": {
+      "iso": "e75398c30c8b5bcfc2e16290f2b0696be47cce426e78952e44e7a01fda7a1f4e",
+      "elf": "8489bcb75ad6eb6f8c4257c4d375f3ea47a061ededb8e5ccf9f594add34f4e07"
+    },
+    "H": {
+      "iso": "7f429194e2b4960069d7e96689d0de115733899e388afe323a40ea070ead01b2",
+      "elf": "5c9058ff9e1e9fa4a25021f43900c65abce432d184430be3b9414e9207e330a3"
+    },
+    "P": {
+      "iso": "41e060b7943bfd0388a84935dc3fd649a784ebd51a825a012107ad04bdbb5dc5",
+      "elf": "8489bcb75ad6eb6f8c4257c4d375f3ea47a061ededb8e5ccf9f594add34f4e07"
+    }
+  },
+  "runs": {
+    "A1": {
+      "desktop": 31.126308468999923,
+      "login": 30.34701801900519,
+      "cpu": 15.33209000812716,
+      "launch": [
+        [
+          "terminal",
+          1.2628154730045935
+        ],
+        [
+          "terminal",
+          1.0608453510067193
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        110,
+        90
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448692,
+        "free": 301661,
+        "outside": 75596,
+        "pinned": 0,
+        "tracked": 147031,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 574.33984375
+      },
+      "samples": {
+        "idle": 147031,
+        "terminal": 153321,
+        "recovered": 147031
+      },
+      "sample_peak": 153321,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "A2": {
+      "desktop": 29.277558072993997,
+      "login": 28.50147519899474,
+      "cpu": 12.999192581187511,
+      "launch": [
+        [
+          "terminal",
+          1.2628973529936047
+        ],
+        [
+          "terminal",
+          1.2654175229981774
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        160,
+        150
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448712,
+        "free": 301681,
+        "outside": 75576,
+        "pinned": 0,
+        "tracked": 147031,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 574.33984375
+      },
+      "samples": {
+        "idle": 147031,
+        "terminal": 153321,
+        "recovered": 147031
+      },
+      "sample_peak": 153321,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "A3": {
+      "desktop": 36.08461856500071,
+      "login": 35.30986708999262,
+      "cpu": 12.332374787179294,
+      "launch": [
+        [
+          "terminal",
+          1.2631349579896778
+        ],
+        [
+          "terminal",
+          1.2627032070013229
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        130,
+        250
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448692,
+        "free": 301661,
+        "outside": 75596,
+        "pinned": 0,
+        "tracked": 147031,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 574.33984375
+      },
+      "samples": {
+        "idle": 147031,
+        "terminal": 153321,
+        "recovered": 147031
+      },
+      "sample_peak": 153321,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Acensus": {
+      "desktop": 39.996208771000965,
+      "login": 39.01402662500914,
+      "cpu": 13.332174656226526,
+      "launch": [
+        [
+          "terminal",
+          1.2636701969895512
+        ],
+        [
+          "terminal",
+          1.2617380650044652
+        ]
+      ],
+      "exit": 0,
+      "stack_pages": 17408,
+      "roots": 34,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        210,
+        170
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448692,
+        "free": 301661,
+        "outside": 75596,
+        "pinned": 0,
+        "tracked": 147031,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 574.33984375
+      },
+      "samples": {
+        "idle": 147031,
+        "terminal": 153321,
+        "recovered": 147031
+      },
+      "sample_peak": 153321,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Acensus2": {
+      "desktop": 46.03562905799481,
+      "login": 45.25952169300581,
+      "cpu": 16.664141804843194,
+      "launch": [
+        [
+          "terminal",
+          1.3058655990025727
+        ],
+        [
+          "terminal",
+          1.476440537997405
+        ]
+      ],
+      "exit": 0,
+      "stack_pages": 17408,
+      "roots": 34,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        180,
+        280
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448712,
+        "free": 301681,
+        "outside": 75576,
+        "pinned": 0,
+        "tracked": 147031,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 574.33984375
+      },
+      "samples": {
+        "idle": 147031,
+        "terminal": 153321,
+        "recovered": 147031
+      },
+      "sample_peak": 153321,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Acensus3": {
+      "desktop": 39.363743480003905,
+      "login": 38.37835709399951,
+      "stack_pages": 17408,
+      "roots": 34,
+      "s5": false,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell"
+      ],
+      "terminal_ms": [],
+      "faults": [],
+      "error": "TypeError: 'NoneType' object is not subscriptable",
+      "idle": {
+        "managed": 448692,
+        "free": 301661,
+        "outside": 75596,
+        "pinned": 0,
+        "tracked": 147031,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 574.33984375
+      },
+      "samples": {
+        "idle": 147031
+      },
+      "sample_peak": 147031,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Acensus4": {
+      "desktop": 42.40759154800617,
+      "login": 41.63124971301295,
+      "stack_pages": 17408,
+      "roots": 34,
+      "s5": false,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell"
+      ],
+      "terminal_ms": [],
+      "faults": [],
+      "error": "AssertionError",
+      "idle": {
+        "managed": 448692,
+        "free": 301661,
+        "outside": 75596,
+        "pinned": 0,
+        "tracked": 147031,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 574.33984375
+      },
+      "samples": {
+        "idle": 147031
+      },
+      "sample_peak": 147031,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Aextraapps": {
+      "desktop": 43.30806523600768,
+      "login": 42.53260170499561,
+      "cpu": 13.998593062103666,
+      "launch": [
+        [
+          "terminal",
+          1.4676798199943732
+        ],
+        [
+          "/bin/calculator",
+          1.5331770529883215
+        ]
+      ],
+      "s5": false,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Calculator"
+      ],
+      "terminal_ms": [
+        350
+      ],
+      "faults": [],
+      "error": "NameError: name 'time' is not defined. Did you forget to import 'time'?",
+      "idle": {
+        "managed": 448692,
+        "free": 301661,
+        "outside": 75596,
+        "pinned": 0,
+        "tracked": 147031,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 574.33984375
+      },
+      "samples": {
+        "idle": 147031,
+        "terminal": 153321,
+        "calculator-open": 154175
+      },
+      "sample_peak": 154175,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Aextraapps2": {
+      "desktop": 45.52732567899511,
+      "login": 44.54531355299696,
+      "cpu": 19.99855610421644,
+      "launch": [
+        [
+          "terminal",
+          1.263268307011458
+        ],
+        [
+          "/bin/calculator",
+          1.5382274849980604
+        ],
+        [
+          "/bin/sunlight-tasks",
+          1.9180995100032305
+        ],
+        [
+          "/bin/sunlight-files",
+          1.920590373003506
+        ],
+        [
+          "/bin/sunlight-edit",
+          1.8193098659976386
+        ],
+        [
+          "/bin/sunlight-calendar",
+          2.2004984079976566
+        ],
+        [
+          "/bin/sunlight-reminders",
+          2.3016981550026685
+        ],
+        [
+          "/bin/sunlight-control-panel",
+          2.689868868998019
+        ],
+        [
+          "/bin/light-lens",
+          1.5318836719961837
+        ],
+        [
+          "/bin/melody-mina",
+          1.6523038140003337
+        ],
+        [
+          "/bin/sunlight-voice-recorder",
+          2.782884865999222
+        ],
+        [
+          "/bin/calculator",
+          1.5320547170122154
+        ],
+        [
+          "/bin/sunlight-terminal",
+          2.2027937910024775
+        ],
+        [
+          "terminal",
+          1.4691816629929235
+        ]
+      ],
+      "exit": 0,
+      "closures": [
+        [
+          "sunlight-runner",
+          "calculator"
+        ],
+        [
+          "sunlight-runner",
+          "sunlight-tasks"
+        ],
+        [
+          "sunlight-runner",
+          "sunlight-files",
+          "sunlight-files"
+        ],
+        [
+          "sunlight-runner",
+          "sunlight-edit"
+        ],
+        [
+          "sunlight-runner",
+          "sunlight-calendar"
+        ],
+        [
+          "sunlight-runner",
+          "sunlight-reminders"
+        ],
+        [
+          "sunlight-runner",
+          "sshl129",
+          "sunlight-terminal"
+        ],
+        [
+          "sunlight-runner",
+          "light-lens"
+        ],
+        [
+          "sunlight-runner"
+        ],
+        [
+          "sunlight-runner",
+          "melody-mina",
+          "melody-mina"
+        ],
+        [
+          "sunlight-runner",
+          "calculator"
+        ],
+        [
+          "sunlight-runner",
+          "sunlight-terminal",
+          "sshl129"
+        ]
+      ],
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Calculator",
+        "Run",
+        "Tasks Monitor",
+        "Run",
+        "Sunlight Files",
+        "Run",
+        "Sunlight Edit",
+        "Sunlight Dialog",
+        "Run",
+        "Sunlight Calendar",
+        "Run",
+        "Sunlight Reminders & Tasks",
+        "Run",
+        "Run",
+        "Light Lens",
+        "Run",
+        "Melody Mina",
+        "Run",
+        "Run",
+        "Calculator",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        160,
+        320,
+        280
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448692,
+        "free": 301661,
+        "outside": 75596,
+        "pinned": 0,
+        "tracked": 147031,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 574.33984375
+      },
+      "samples": {
+        "idle": 147031,
+        "terminal": 153321,
+        "calculator-open": 147890,
+        "calculator-closed": 147035,
+        "sunlight-tasks-open": 154688,
+        "sunlight-tasks-closed": 153321,
+        "sunlight-files-open": 159892,
+        "sunlight-files-closed": 153321,
+        "sunlight-edit-open": 155174,
+        "sunlight-edit-closed": 153324,
+        "sunlight-calendar-open": 154734,
+        "sunlight-calendar-closed": 153324,
+        "sunlight-reminders-open": 154800,
+        "sunlight-reminders-closed": 153324,
+        "sunlight-control-panel-open": 153324,
+        "sunlight-control-panel-closed": 147034,
+        "light-lens-open": 154872,
+        "light-lens-closed": 147034,
+        "melody-mina-open": 152488,
+        "melody-mina-closed": 153225,
+        "sunlight-voice-recorder-open": 153226,
+        "sunlight-voice-recorder-closed": 147035,
+        "sunlight-terminal-open": 153325,
+        "sunlight-terminal-closed": 147035,
+        "recovered": 147035
+      },
+      "sample_peak": 159892,
+      "delta_after_close": 4,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Along": {
+      "desktop": 41.96487185799924,
+      "login": 41.1860825039912,
+      "cpu": 14.997714968184404,
+      "launch": [
+        [
+          "terminal",
+          1.264868223996018
+        ],
+        [
+          "terminal",
+          1.265282442996977
+        ]
+      ],
+      "exit": 0,
+      "prompt300": 23.193276943442754,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        100,
+        280
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448692,
+        "free": 301661,
+        "outside": 75596,
+        "pinned": 0,
+        "tracked": 147031,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 574.33984375
+      },
+      "samples": {
+        "idle": 147031,
+        "terminal": 153321,
+        "recovered": 147031
+      },
+      "sample_peak": 153321,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "B1": {
+      "desktop": 29.195600703998934,
+      "login": 28.419083151995437,
+      "cpu": 17.33151420027088,
+      "launch": [
+        [
+          "terminal",
+          1.2614122439990751
+        ],
+        [
+          "terminal",
+          1.265613152005244
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        160,
+        130
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472289,
+        "free": 393413,
+        "outside": 51999,
+        "pinned": 21920,
+        "tracked": 100796,
+        "classes": {
+          "2": 32100,
+          "4": 4096,
+          "6": 392,
+          "7": 41253,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 393.734375
+      },
+      "samples": {
+        "idle": 100796,
+        "terminal": 107086,
+        "recovered": 100796
+      },
+      "sample_peak": 107086,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "C1": {
+      "desktop": 40.53705647699826,
+      "login": 39.75587171599909,
+      "cpu": 17.997919074633934,
+      "launch": [
+        [
+          "terminal",
+          1.2634344690013677
+        ],
+        [
+          "terminal",
+          1.2622838919924106
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        140,
+        140
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448716,
+        "free": 318548,
+        "outside": 75572,
+        "pinned": 0,
+        "tracked": 130168,
+        "classes": {
+          "2": 77537,
+          "4": 4096,
+          "6": 392,
+          "7": 47108,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 508.46875
+      },
+      "samples": {
+        "idle": 130168,
+        "terminal": 135461,
+        "recovered": 130168
+      },
+      "sample_peak": 135461,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Ccensus": {
+      "desktop": 43.49938183100312,
+      "login": 42.72304387499753,
+      "cpu": 14.332009442671904,
+      "launch": [
+        [
+          "terminal",
+          1.2620781089935917
+        ],
+        [
+          "terminal",
+          1.263750293001067
+        ]
+      ],
+      "exit": 0,
+      "stack_pages": 544,
+      "roots": 34,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        210,
+        130
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448691,
+        "free": 318523,
+        "outside": 75597,
+        "pinned": 0,
+        "tracked": 130168,
+        "classes": {
+          "2": 77537,
+          "4": 4096,
+          "6": 392,
+          "7": 47108,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 508.46875
+      },
+      "samples": {
+        "idle": 130168,
+        "terminal": 135461,
+        "recovered": 130168
+      },
+      "sample_peak": 135461,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "D1": {
+      "desktop": 44.843866087001516,
+      "login": 44.066418903006706,
+      "cpu": 19.665385407830463,
+      "launch": [
+        [
+          "terminal",
+          1.2687440010049613
+        ],
+        [
+          "terminal",
+          1.2668228310067207
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        280,
+        170
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448692,
+        "free": 303648,
+        "outside": 75596,
+        "pinned": 0,
+        "tracked": 145044,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 389,
+          "7": 61988,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 566.578125
+      },
+      "samples": {
+        "idle": 145044,
+        "terminal": 151334,
+        "recovered": 145044
+      },
+      "sample_peak": 151334,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Dcensus": {
+      "desktop": 44.72873350599548,
+      "login": 43.952161757988506,
+      "cpu": 14.332248291355416,
+      "launch": [
+        [
+          "terminal",
+          1.2629907649970846
+        ],
+        [
+          "terminal",
+          1.2621285659988644
+        ]
+      ],
+      "exit": 0,
+      "stack_pages": 17408,
+      "roots": 34,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        190,
+        280
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448692,
+        "free": 303648,
+        "outside": 75596,
+        "pinned": 0,
+        "tracked": 145044,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 389,
+          "7": 61988,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 566.578125
+      },
+      "samples": {
+        "idle": 145044,
+        "terminal": 151334,
+        "recovered": 145044
+      },
+      "sample_peak": 151334,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "E1": {
+      "desktop": 34.94740448301309,
+      "login": 34.1555339940096,
+      "cpu": 14.99901119524434,
+      "launch": [
+        [
+          "terminal",
+          1.2626406089984812
+        ],
+        [
+          "terminal",
+          1.4648262950067874
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        220,
+        300
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472292,
+        "free": 412266,
+        "outside": 51996,
+        "pinned": 21920,
+        "tracked": 81946,
+        "classes": {
+          "2": 32101,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.1015625
+      },
+      "samples": {
+        "idle": 81946,
+        "terminal": 87239,
+        "recovered": 81946
+      },
+      "sample_peak": 87239,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Ecensus": {
+      "desktop": 34.033861873991555,
+      "login": 33.25795931099856,
+      "cpu": 28.329384018796535,
+      "launch": [
+        [
+          "terminal",
+          1.2629365749889985
+        ],
+        [
+          "terminal",
+          1.2639787920052186
+        ]
+      ],
+      "exit": 0,
+      "stack_pages": 544,
+      "roots": 34,
+      "display_pid": 22,
+      "display_pages": 64,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        160,
+        260
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472290,
+        "free": 412264,
+        "outside": 51998,
+        "pinned": 21920,
+        "tracked": 81946,
+        "classes": {
+          "2": 32101,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.1015625
+      },
+      "samples": {
+        "idle": 81946,
+        "terminal": 87239,
+        "recovered": 81946
+      },
+      "sample_peak": 87239,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "F1": {
+      "desktop": 47.988897803006694,
+      "login": 46.36783798399847,
+      "cpu": 14.331907370686329,
+      "launch": [
+        [
+          "terminal",
+          1.488454403996002
+        ],
+        [
+          "terminal",
+          1.0632253599906107
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        340,
+        130
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448485,
+        "free": 301245,
+        "outside": 75803,
+        "pinned": 0,
+        "tracked": 147240,
+        "classes": {
+          "2": 77745,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 575.15625
+      },
+      "samples": {
+        "idle": 147240,
+        "terminal": 153719,
+        "recovered": 147240
+      },
+      "sample_peak": 153719,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Fextra": {
+      "desktop": 48.74252044000605,
+      "login": 47.966773945008754,
+      "cpu": 19.99826502380414,
+      "launch": [
+        [
+          "terminal",
+          1.2618397530022776
+        ]
+      ],
+      "s5": false,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        160
+      ],
+      "faults": [],
+      "error": "RuntimeError: {'class': 'GenericError', 'desc': \"Parameter 'data' does not accept value 'L'\"}",
+      "idle": {
+        "managed": 448483,
+        "free": 301243,
+        "outside": 75805,
+        "pinned": 0,
+        "tracked": 147240,
+        "classes": {
+          "2": 77745,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 575.15625
+      },
+      "samples": {
+        "idle": 147240,
+        "terminal": 153719
+      },
+      "sample_peak": 153719,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Fextra2": {
+      "desktop": 65.46945530400262,
+      "login": 64.69378319800308,
+      "cpu": 13.66579651073191,
+      "launch": [
+        [
+          "terminal",
+          1.2625357130018529
+        ],
+        [
+          "terminal",
+          1.264770909998333
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        130,
+        170
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448483,
+        "free": 301243,
+        "outside": 75805,
+        "pinned": 0,
+        "tracked": 147240,
+        "classes": {
+          "2": 77745,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 575.15625
+      },
+      "samples": {
+        "idle": 147240,
+        "terminal": 153719,
+        "recovered": 147240
+      },
+      "sample_peak": 153719,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "G1": {
+      "desktop": 43.4243055049883,
+      "login": 42.22171723599604,
+      "cpu": 25.996251635034266,
+      "launch": [
+        [
+          "terminal",
+          1.4756195820082212
+        ],
+        [
+          "terminal",
+          1.4705891390040051
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        320,
+        360
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472078,
+        "free": 411843,
+        "outside": 52210,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82157
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 2,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "G2": {
+      "desktop": 52.61783469800139,
+      "login": 51.4251987059979,
+      "cpu": 28.32745447061735,
+      "launch": [
+        [
+          "terminal",
+          1.4702828799927374
+        ],
+        [
+          "terminal",
+          1.4679456439916976
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        340,
+        300
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472098,
+        "free": 411863,
+        "outside": 52190,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "G3": {
+      "desktop": 62.03075042499404,
+      "login": 61.25241013499908,
+      "cpu": 22.663041954833076,
+      "launch": [
+        [
+          "terminal",
+          1.4685149930010084
+        ],
+        [
+          "terminal",
+          1.265431671999977
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        360,
+        220
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472078,
+        "free": 411843,
+        "outside": 52210,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gcensus": {
+      "desktop": 68.46082142900559,
+      "login": 67.47017994700582,
+      "stack_pages": 544,
+      "roots": 34,
+      "s5": false,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell"
+      ],
+      "terminal_ms": [],
+      "faults": [],
+      "error": "AssertionError",
+      "idle": {
+        "managed": 472098,
+        "free": 411863,
+        "outside": 52190,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155
+      },
+      "sample_peak": 82155,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gcensus2": {
+      "desktop": 22.672214373000315,
+      "login": 21.896410643996205,
+      "cpu": 12.665753381422228,
+      "launch": [
+        [
+          "terminal",
+          1.0679375630134018
+        ],
+        [
+          "terminal",
+          1.262336993997451
+        ]
+      ],
+      "exit": 0,
+      "stack_pages": 544,
+      "roots": 34,
+      "display_pid": 22,
+      "display_pages": 64,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        90,
+        100
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472078,
+        "free": 411843,
+        "outside": 52210,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gefi": {
+      "desktop": 6.079055059002712,
+      "login": 5.3021270650060615,
+      "cpu": 13.6657425344726,
+      "launch": [
+        [
+          "terminal",
+          1.0622990819974802
+        ],
+        [
+          "terminal",
+          1.2619053209928097
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        90,
+        160
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 470499,
+        "free": 410262,
+        "outside": 53789,
+        "pinned": 21920,
+        "tracked": 82157,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 33
+        },
+        "tracked_mib": 320.92578125
+      },
+      "samples": {
+        "idle": 82157,
+        "terminal": 87642,
+        "recovered": 82157
+      },
+      "sample_peak": 87642,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gextra": {
+      "desktop": 67.10215444400092,
+      "login": 66.1153473489976,
+      "cpu": 26.662603721414495,
+      "launch": [
+        [
+          "terminal",
+          1.4684973490075208
+        ]
+      ],
+      "s5": false,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        280
+      ],
+      "faults": [],
+      "error": "RuntimeError: {'class': 'GenericError', 'desc': \"Parameter 'data' does not accept value 'L'\"}",
+      "idle": {
+        "managed": 472078,
+        "free": 411843,
+        "outside": 52210,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640
+      },
+      "sample_peak": 87640,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gextra2": {
+      "desktop": 39.002835642997525,
+      "login": 38.22735383399413,
+      "cpu": 13.6653609505093,
+      "launch": [
+        [
+          "terminal",
+          1.2621851260046242
+        ],
+        [
+          "terminal",
+          1.2639683460001834
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        150,
+        110
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472098,
+        "free": 411863,
+        "outside": 52190,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gextraapps": {
+      "desktop": 54.59783988399431,
+      "login": 53.61323437199462,
+      "cpu": 25.662221602066044,
+      "launch": [
+        [
+          "terminal",
+          1.4703404750034679
+        ],
+        [
+          "/bin/calculator",
+          1.941773029990145
+        ],
+        [
+          "/bin/sunlight-tasks",
+          2.7308146680006757
+        ],
+        [
+          "/bin/sunlight-files",
+          2.72724542299693
+        ],
+        [
+          "/bin/sunlight-edit",
+          2.466343444000813
+        ],
+        [
+          "/bin/sunlight-calendar",
+          3.029235594003694
+        ],
+        [
+          "/bin/sunlight-reminders",
+          2.932598525992944
+        ],
+        [
+          "/bin/control-panel",
+          2.6360077360004652
+        ],
+        [
+          "/bin/light-lens",
+          3.697516115003964
+        ],
+        [
+          "/bin/melody-mina",
+          4.853658108011587
+        ],
+        [
+          "/bin/voice-recorder",
+          2.5258548759884434
+        ],
+        [
+          "/bin/calculator",
+          2.13783682299254
+        ],
+        [
+          "/bin/sunlight-terminal",
+          2.8182087460008916
+        ],
+        [
+          "terminal",
+          1.4660883019969333
+        ]
+      ],
+      "exit": 0,
+      "closures": [
+        [
+          "sunlight-runner",
+          "calculator"
+        ],
+        [
+          "sunlight-runner",
+          "sunlight-tasks"
+        ],
+        [
+          "sunlight-runner",
+          "sunlight-files",
+          "sunlight-files"
+        ],
+        [
+          "sunlight-runner",
+          "sunlight-edit"
+        ],
+        [
+          "sunlight-runner",
+          "sunlight-calendar"
+        ],
+        [
+          "sunlight-runner",
+          "sunlight-reminders"
+        ],
+        [
+          "sunlight-runner",
+          "control-panel"
+        ],
+        [
+          "sunlight-runner",
+          "light-lens"
+        ],
+        [
+          "sunlight-runner",
+          "melody-mina",
+          "melody-mina"
+        ],
+        [
+          "sunlight-runner",
+          "voice-recorder",
+          "voice-recorder",
+          "voice-recorder"
+        ],
+        [
+          "sunlight-runner",
+          "calculator"
+        ],
+        [
+          "sunlight-runner",
+          "sunlight-terminal",
+          "sshl130"
+        ]
+      ],
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Calculator",
+        "Run",
+        "Tasks Monitor",
+        "Run",
+        "Sunlight Files",
+        "Run",
+        "Sunlight Edit",
+        "Sunlight Dialog",
+        "Run",
+        "Sunlight Calendar",
+        "Run",
+        "Sunlight Reminders & Tasks",
+        "Run",
+        "System Preferences",
+        "Run",
+        "Light Lens",
+        "Run",
+        "Melody Mina",
+        "Run",
+        "Sunlight Voice Recorder",
+        "Run",
+        "Calculator",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        470,
+        360,
+        290
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472102,
+        "free": 411867,
+        "outside": 52186,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "calculator-open": 87994,
+        "calculator-closed": 87647,
+        "sunlight-tasks-open": 88574,
+        "sunlight-tasks-closed": 87640,
+        "sunlight-files-open": 93729,
+        "sunlight-files-closed": 87640,
+        "sunlight-edit-open": 88985,
+        "sunlight-edit-closed": 87647,
+        "sunlight-calendar-open": 88549,
+        "sunlight-calendar-closed": 87647,
+        "sunlight-reminders-open": 88615,
+        "sunlight-reminders-closed": 87647,
+        "control-panel-open": 92720,
+        "control-panel-closed": 87647,
+        "light-lens-open": 94999,
+        "light-lens-closed": 87647,
+        "melody-mina-open": 93337,
+        "melody-mina-closed": 87647,
+        "voice-recorder-open": 93226,
+        "voice-recorder-closed": 87647,
+        "sunlight-terminal-open": 93132,
+        "sunlight-terminal-closed": 87647,
+        "recovered": 82162
+      },
+      "sample_peak": 94999,
+      "delta_after_close": 7,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gextramedia": {
+      "desktop": 55.45635133200267,
+      "login": 54.4507458099979,
+      "cpu": 24.329997487900332,
+      "launch": [
+        [
+          "terminal",
+          1.2662104649934918
+        ],
+        [
+          "terminal",
+          1.6721848649904132
+        ],
+        [
+          "terminal",
+          1.4721295549970819
+        ],
+        [
+          "terminal",
+          1.4788276180042885
+        ],
+        [
+          "terminal",
+          1.4696259949996602
+        ],
+        [
+          "terminal",
+          1.4677238250005757
+        ]
+      ],
+      "exit": 0,
+      "closures": [
+        [
+          "sunlight-runner",
+          "melody-mina",
+          "melody-mina"
+        ],
+        [
+          "sunlight-runner",
+          "melody-mina",
+          "melody-mina",
+          "sunlight-terminal",
+          "sshl130"
+        ],
+        [
+          "sunlight-runner",
+          "melody-mina",
+          "melody-mina"
+        ],
+        [
+          "sunlight-runner",
+          "melody-mina",
+          "melody-mina",
+          "sshl130",
+          "sunlight-terminal"
+        ],
+        [
+          "sunlight-runner",
+          "ls",
+          "sshl130",
+          "sunlight-terminal"
+        ],
+        [
+          "sunlight-runner",
+          "ls",
+          "sshl130",
+          "sunlight-terminal",
+          "melody-mina",
+          "melody-mina",
+          "sshl129",
+          "sunlight-terminal"
+        ],
+        [
+          "sunlight-runner",
+          "ls",
+          "sshl129",
+          "sunlight-terminal"
+        ],
+        [
+          "sunlight-runner",
+          "ls",
+          "sshl129",
+          "sunlight-terminal"
+        ]
+      ],
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal",
+        "Melody Mina",
+        "Run",
+        "Sunlight Terminal",
+        "Melody Mina",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        230,
+        370,
+        370,
+        360,
+        320,
+        290
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472078,
+        "free": 411843,
+        "outside": 52210,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "a.wav": 92592,
+        "a.wav-closed": 87640,
+        "b.ogg": 92592,
+        "b.ogg-closed": 87640,
+        "sample.mp3": 92592,
+        "sample.mp3-closed": 82155,
+        "play": 82155,
+        "play-closed": 82155,
+        "recovered": 82155
+      },
+      "sample_peak": 92592,
+      "delta_after_close": 0,
+      "media": [
+        "[MEDIA][playback] submitted_frames=48128 consumed_frames=38943 buffered_frames=9185 buffer_ms=191 write_frames=1024 underruns=0 position_ms=811",
+        "[MEDIA][timing] elapsed_ms=840 submit_max_ms=50 producer_gap_max_ms=120 low_water_events=0",
+        "[MEDIA][playback] submitted_frames=48128 consumed_frames=39063 buffered_frames=9065 buffer_ms=188 write_frames=1024 underruns=0 position_ms=813",
+        "[MEDIA][timing] elapsed_ms=870 submit_max_ms=10 producer_gap_max_ms=80 low_water_events=0",
+        "[MEDIA][playback] submitted_frames=96000 consumed_frames=87937 buffered_frames=8063 buffer_ms=167 write_frames=768 underruns=0 position_ms=1832",
+        "[MEDIA][timing] elapsed_ms=2110 submit_max_ms=40 producer_gap_max_ms=310 low_water_events=0"
+      ],
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gextramediasingle": {
+      "desktop": 19.88802736000798,
+      "login": 19.112908818002325,
+      "cpu": 11.999193818165166,
+      "launch": [
+        [
+          "terminal",
+          1.4701557439984754
+        ],
+        [
+          "terminal",
+          1.2644904670014512
+        ]
+      ],
+      "exit": 0,
+      "closures": [
+        [
+          "melody-mina",
+          "melody-mina"
+        ]
+      ],
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Melody Mina",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        310,
+        150
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472078,
+        "free": 411843,
+        "outside": 52210,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "playing": 93329,
+        "recovered": 82155
+      },
+      "sample_peak": 93329,
+      "delta_after_close": 0,
+      "media": [
+        "[MEDIA][playback] submitted_frames=48128 consumed_frames=38915 buffered_frames=9213 buffer_ms=191 write_frames=1024 underruns=0 position_ms=810",
+        "[MEDIA][timing] elapsed_ms=830 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0",
+        "[MEDIA][playback] submitted_frames=96256 consumed_frames=87062 buffered_frames=9194 buffer_ms=191 write_frames=1024 underruns=0 position_ms=1813",
+        "[MEDIA][timing] elapsed_ms=1890 submit_max_ms=10 producer_gap_max_ms=70 low_water_events=0",
+        "[MEDIA][playback] submitted_frames=144384 consumed_frames=135346 buffered_frames=9038 buffer_ms=188 write_frames=1024 underruns=0 position_ms=2819",
+        "[MEDIA][timing] elapsed_ms=2900 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0",
+        "[MEDIA][playback] submitted_frames=192512 consumed_frames=183302 buffered_frames=9210 buffer_ms=191 write_frames=1024 underruns=0 position_ms=3818",
+        "[MEDIA][timing] elapsed_ms=3900 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0",
+        "[MEDIA][playback] submitted_frames=240640 consumed_frames=231612 buffered_frames=9028 buffer_ms=188 write_frames=1024 underruns=0 position_ms=4825",
+        "[MEDIA][timing] elapsed_ms=4910 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0"
+      ],
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gextramediasinglevideo": {
+      "desktop": 25.273570809993544,
+      "login": 24.497479789992212,
+      "cpu": 13.665563577833128,
+      "launch": [
+        [
+          "terminal",
+          1.2618308789969888
+        ],
+        [
+          "terminal",
+          1.2625043089938117
+        ]
+      ],
+      "exit": 0,
+      "closures": [
+        [
+          "play"
+        ]
+      ],
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Timed MJPEG",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        140,
+        100
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472078,
+        "free": 411843,
+        "outside": 52210,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "playing": 89835,
+        "recovered": 82155
+      },
+      "sample_peak": 89835,
+      "delta_after_close": 0,
+      "media": [
+        "[M4] start 320 240 1 24 16000000000 94249679663 50000000 false",
+        "[M4] stop 20550000000 105597170030 210 109 1 0 [104, 0, 0] [99, 0, 0] [9132719049, 0, 0] 269 6",
+        "[M4] cleanup 3 0 0 0 914496 2975 2975 0"
+      ],
+      "io_ms": {
+        "n": 109,
+        "median": 3.4606004835968927,
+        "p99": 8.414607148595657
+      },
+      "commit_ms": {
+        "n": 109,
+        "median": 0.1524140781386041,
+        "p99": 1.4752467756047158
+      },
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gextramediawide": {
+      "desktop": 52.42633868100529,
+      "login": 51.43484412599355,
+      "cpu": 24.993179269677213,
+      "launch": [
+        [
+          "terminal",
+          1.6057182219956303
+        ],
+        [
+          "terminal",
+          1.6942337549990043
+        ],
+        [
+          "terminal",
+          1.4684022229921538
+        ]
+      ],
+      "exit": 0,
+      "closures": [
+        [
+          "sunlight-runner",
+          "ls",
+          "sshl130",
+          "sunlight-terminal"
+        ],
+        [
+          "sunlight-runner",
+          "ls",
+          "sshl130",
+          "sunlight-terminal",
+          "play"
+        ]
+      ],
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Timed MJPEG",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        510,
+        620,
+        330
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472078,
+        "free": 411843,
+        "outside": 52210,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "play": 89985,
+        "play-closed": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 89985,
+      "delta_after_close": 0,
+      "media": [
+        "[M4] start 640 360 1 30 21330000000 170453578125 390000000 false",
+        "[M4] stop 33590000000 201054140593 93 93 0 0 [86, 0, 0] [73, 0, 0] [2483537022, 0, 0] 390 6",
+        "[M4] cleanup 3 0 0 0 1586064 2519 2519 0"
+      ],
+      "io_ms": {
+        "n": 93,
+        "median": 57.05420542609191,
+        "p99": 454.45748885226413
+      },
+      "commit_ms": {
+        "n": 93,
+        "median": 3.9899977186784588,
+        "p99": 98.5970150927099
+      },
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gextraprobe": {
+      "desktop": 66.10229272099969,
+      "login": 64.91171162998944,
+      "cpu": 26.995447226893813,
+      "launch": [
+        [
+          "terminal",
+          2.5374931679980364
+        ],
+        [
+          "terminal",
+          1.4651218179933494
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        1220,
+        260
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472083,
+        "free": 411848,
+        "outside": 52205,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": true,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gextraprobeclean": {
+      "desktop": 76.57099857200228,
+      "login": 75.58567388699157,
+      "cpu": 26.663205747025046,
+      "launch": [
+        [
+          "terminal",
+          1.6821438610058976
+        ],
+        [
+          "terminal",
+          1.2622938260028604
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        460,
+        110
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472078,
+        "free": 411843,
+        "outside": 52210,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 3,
+      "exec_success": 3
+    },
+    "Gextrawindows": {
+      "desktop": 72.88586925699201,
+      "login": 71.90270117399632,
+      "cpu": 24.664139406278174,
+      "launch": [
+        [
+          "terminal",
+          1.8702296510018641
+        ],
+        [
+          "/bin/sunlight-files /mnt",
+          3.4387185700034024
+        ],
+        [
+          "terminal",
+          1.4904755400057184
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Files",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        560,
+        500
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472078,
+        "free": 411843,
+        "outside": 52210,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gfour": {
+      "desktop": 24.671162999991793,
+      "login": 23.895344763004687,
+      "cpu": 18.331908736217635,
+      "launch": [
+        [
+          "terminal",
+          1.2614526120014489
+        ],
+        [
+          "terminal",
+          1.2626980869972613
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        140,
+        150
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 471566,
+        "free": 411331,
+        "outside": 52722,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Glong": {
+      "desktop": 48.402945708992775,
+      "login": 47.18992477799475,
+      "cpu": 28.995557600196946,
+      "launch": [
+        [
+          "terminal",
+          1.4726289630052634
+        ],
+        [
+          "terminal",
+          1.2617546249966836
+        ]
+      ],
+      "exit": 0,
+      "prompt300": 32.129978901421254,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        350,
+        160
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472078,
+        "free": 411843,
+        "outside": 52210,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Glow": {
+      "desktop": 65.26299217499036,
+      "login": 64.48764735099394,
+      "cpu": 12.999137060949192,
+      "launch": [
+        [
+          "terminal",
+          1.2623247520095902
+        ],
+        [
+          "terminal",
+          1.2616594489954878
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        170,
+        170
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 78862,
+        "free": 18627,
+        "outside": 52210,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gmid": {
+      "desktop": 61.672180228997604,
+      "login": 60.89665721298661,
+      "cpu": 14.665606788154799,
+      "launch": [
+        [
+          "terminal",
+          1.2625812979968032
+        ],
+        [
+          "terminal",
+          1.2613950639934046
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        150,
+        180
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 209969,
+        "free": 149734,
+        "outside": 52175,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gone": {
+      "desktop": 66.95463182299864,
+      "login": 65.97280883400526,
+      "cpu": 8.665978174931224,
+      "launch": [
+        [
+          "terminal",
+          1.2621444550022716
+        ],
+        [
+          "terminal",
+          1.2625862690038048
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        180,
+        220
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472337,
+        "free": 412102,
+        "outside": 51951,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Gtcg": {
+      "desktop": 24.45647898199968,
+      "login": 23.47946166100155,
+      "cpu": 57.99486571448938,
+      "launch": [
+        [
+          "terminal",
+          1.864381144012441
+        ],
+        [
+          "terminal",
+          1.8615982229966903
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        840,
+        600
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472076,
+        "free": 411841,
+        "outside": 52212,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "Hcensus": {
+      "desktop": 87.28179881500546,
+      "login": 86.29707819600299,
+      "cpu": 27.329682443073718,
+      "launch": [
+        [
+          "terminal",
+          1.671766995001235
+        ],
+        [
+          "terminal",
+          1.4681905140023446
+        ]
+      ],
+      "exit": 0,
+      "stack_pages": 17408,
+      "roots": 34,
+      "display_pid": 20,
+      "display_pages": 2048,
+      "s5": true,
+      "module_ready": false,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        400,
+        290
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 448692,
+        "free": 301661,
+        "outside": 75596,
+        "pinned": 0,
+        "tracked": 147031,
+        "classes": {
+          "2": 77536,
+          "4": 4096,
+          "6": 392,
+          "7": 63972,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 574.33984375
+      },
+      "samples": {
+        "idle": 147031,
+        "terminal": 153321,
+        "recovered": 147031
+      },
+      "sample_peak": 153321,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    },
+    "P1": {
+      "desktop": 60.56713218400546,
+      "login": 59.58431375800865,
+      "cpu": 21.663323972461313,
+      "launch": [
+        [
+          "terminal",
+          1.4672533510020003
+        ],
+        [
+          "terminal",
+          1.4706444059993373
+        ]
+      ],
+      "exit": 0,
+      "s5": true,
+      "module_ready": true,
+      "visible": [
+        "Vortex Shell",
+        "Run",
+        "Sunlight Terminal",
+        "Run",
+        "Sunlight Terminal"
+      ],
+      "terminal_ms": [
+        280,
+        260
+      ],
+      "faults": [],
+      "idle": {
+        "managed": 472101,
+        "free": 411866,
+        "outside": 52187,
+        "pinned": 21920,
+        "tracked": 82155,
+        "classes": {
+          "2": 32310,
+          "4": 4096,
+          "6": 389,
+          "7": 22405,
+          "8": 1004,
+          "15": 31
+        },
+        "tracked_mib": 320.91796875
+      },
+      "samples": {
+        "idle": 82155,
+        "terminal": 87640,
+        "recovered": 82155
+      },
+      "sample_peak": 87640,
+      "delta_after_close": 0,
+      "mount_failed": false,
+      "deep_verified": 0,
+      "exec_success": 0
+    }
+  },
+  "A": {
+    "tracked_mib": 574.33984375,
+    "desktop_s": 31.126308468999923,
+    "terminal_ms": 130,
+    "cpu": 12.999192581187511
+  },
+  "G": {
+    "tracked_mib": 320.91796875,
+    "desktop_s": 52.61783469800139,
+    "terminal_ms": 340,
+    "cpu": 25.996251635034266
+  },
+  "saving_mib": 253.421875,
+  "profiles": {
+    "A": "previous",
+    "B": "module",
+    "C": "demand",
+    "D": "adaptive display",
+    "E": "all memory",
+    "F": "modern terminal",
+    "G": "alpha",
+    "H": "compatibility",
+    "P": "alpha periodic"
+  },
+  "open": [
+    "Unicode FAT mount",
+    "window geometry and restore",
+    "browser",
+    "independent codec and concurrent playback coverage",
+    "idle polling attribution",
+    "visual rollback permutations"
+  ]
+}

@@ -3852,6 +3852,14 @@ mod sunlight {
         shell.gid = gid;
         shell.init_env();
 
+        #[cfg(feature = "graphical-sunrise")]
+        if terminal_app.is_none()
+            && shell.env.get("TERM_PROGRAM") == Some("Sunlight Terminal")
+            && shell.env.get("TERM") != Some("dumb")
+        {
+            shell.prompt.config.theme = sunshell::prompt::Theme::Sunrise;
+        }
+
         // Send welcome banner as content output, then prompt via OSC.
         // The terminal shows content in the scroll area and the prompt in the footer.
         let mut foreground_scope = 0;

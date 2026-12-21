@@ -35,7 +35,11 @@ impl Options {
             hidden: 0,
             human: false,
             classify: false,
-            icons: IconMode::Never,
+            icons: if cfg!(feature = "auto-icons") {
+                IconMode::Auto
+            } else {
+                IconMode::Never
+            },
             plain: false,
             color: ColorMode::Auto,
         };

@@ -3,6 +3,10 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+if [[ ${1:-} == --release ]]; then
+    shift
+    exec bash "$SCRIPT_DIR/alpha-release.sh" "$@"
+fi
 
 # --- Step 0: Auto-version all workspace crates ---
 echo "[build] Updating version..."

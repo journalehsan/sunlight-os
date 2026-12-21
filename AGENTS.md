@@ -34,6 +34,15 @@ the live state. Check ordinary builds and relevant feature-gated paths.
 
 ## Build, Test, and Development Commands
 
+- `./tools/build.sh --release` packages the ordinary Alpha hybrid ISO with
+  pinned SUNRES01 resources, demand-backed native main stacks, the contiguous
+  adaptive Display arena, Ratatui Top, graphical Fira Code 14 px and Sunlight
+  Symbols, negotiated listing icons and Sunrise. Keep sysfetch explicit,
+  Tasks Monitor separate and foreground relay event-driven.
+- `SUNLIGHT_PROFILE=compatibility ./tools/build.sh --release target/previous`
+  restores embedded resources, eager stacks, fixed Display, legacy Top,
+  MiniType and Classic. See [independent rollback](docs/architecture/sunlight-alpha-rollback.md).
+  Build profiles serially. Bare Cargo and debug builds are not release packaging.
 - `cargo build --package sunlight-kernel`: builds the kernel ELF using the
   configured `x86_64-unknown-none` target and linker script.
 - `cargo check --workspace`: quickly type-checks all workspace crates.

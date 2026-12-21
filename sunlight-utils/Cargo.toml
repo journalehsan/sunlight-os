@@ -816,6 +816,7 @@ path = "src/bin/storagectl.rs"
 test = false
 
 [features]
+auto-icons = []
 zram-lifecycle-test = []
 zram-pressure-test = []
 storage-test = []

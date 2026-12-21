@@ -720,6 +720,7 @@ sunlight-locale = { path = "../sunlight-locale" }
 libm = "0.2"
 
 [features]
+graphical-sunrise = []
 default = ["sunlight"]
 std = []
 sunlight = ["sunlight-libc", "sunlight-uac", "sunlight-telemetry"]

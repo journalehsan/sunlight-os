@@ -1527,7 +1527,7 @@ fn main() {
     }
     for bin in binaries {
         if bin.output == "sunlight-terminal"
-            && env::var("SUNLIGHT_TERMINAL_FONT_PILOT").as_deref() == Ok("1")
+            && (cfg!(feature = "alpha_font") || env::var("SUNLIGHT_TERMINAL_FONT_PILOT").as_deref() == Ok("1"))
         {
             for path in [
                 "../services/sunlight-terminal",
@@ -1742,6 +1742,24 @@ fn build_package(
             cmd.args(["--features", "display-latency"]);
         }
     }
+    if bin.output == "sunlight-display" && cfg!(feature = "alpha_display") {
+        cmd.args(["--features", "adaptive-heap"]);
+    }
+    if bin.output == "sunlight-top" && cfg!(feature = "alpha_top") {
+        cmd.args(["--bin", "sunlight-top-ratatui", "--features", "ratatui-native"]);
+    }
+    if bin.output == "sshl" && cfg!(feature = "alpha_prompt") {
+        cmd.args(["--features", "graphical-sunrise"]);
+    }
+    if bin.package == "sunlight-utils" && cfg!(feature = "alpha_icons") {
+        cmd.args(["--features", "auto-icons"]);
+    }
+    if bin.output == "sunlight-terminal" && cfg!(feature = "alpha_font") {
+        cmd.args(["--features", "default-fira"]);
+        if cfg!(feature = "alpha_icons") {
+            cmd.args(["--features", "default-symbols"]);
+        }
+    }
     if bin.output == "sunlight-terminal"
         && env::var("SUNLIGHT_TERMINAL_FONT_PILOT").as_deref() == Ok("1")
     {
@@ -1793,7 +1811,11 @@ fn build_package(
         panic!("failed to build embedded binary {}", bin.package);
     }
 
-    let built_path = scratch_release_dir.join(bin.output);
+    let built_path = scratch_release_dir.join(if bin.output == "sunlight-top" && cfg!(feature = "alpha_top") {
+        "sunlight-top-ratatui"
+    } else {
+        bin.output
+    });
     let dest_path = release_dir.join(bin.output);
     fs::create_dir_all(release_dir).expect("failed to create embedded output dir");
     fs::copy(&built_path, &dest_path).unwrap_or_else(|err| {

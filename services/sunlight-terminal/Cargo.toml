@@ -610,4 +610,6 @@ sunlight-ui = { path = "../../sunlight-ui", features = ["app"] }
 sun-font = { path = "../../sun-font" }
 
 [features]
+default-fira = ["font-pilot"]
+default-symbols = ["default-fira"]
 font-pilot = ["sun-font/advanced", "sunlight-tty/unicode-cells"]

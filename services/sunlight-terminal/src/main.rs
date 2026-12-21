@@ -3016,6 +3016,11 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
     };
 
     let mut app = TerminalApp::new(pty_cap, parse_debug_flags(argc, argv));
+    #[cfg(feature = "default-fira")]
+    if let Some(font) = font_pilot::PilotFont::load(14, cfg!(feature = "default-symbols")) {
+        app.layout = TerminalLayout::with_cell(WIN_W, WIN_H, (font.columns_px, font.rows_px), true);
+        app.viewport.font = Some(font);
+    }
     let mut raw = [core::ptr::null(); libc::MAX_ARGS + 1];
     let count = unsafe { libc::crt0::collect_raw_args(argc, argv, &mut raw) };
     for ptr in raw[1..count.max(1)].iter().copied() {

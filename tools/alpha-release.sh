@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+case ${SUNLIGHT_PROFILE:-alpha} in
+    alpha) enabled=1 ;;
+    compatibility) enabled=0 ;;
+    *) echo "Expected alpha or compatibility" >&2; exit 2 ;;
+esac
+out=${1:-target/sunlightos}
+mkdir -p "$(dirname "$out")"
+features=()
+select_feature() {
+    case ${!1:-$enabled} in
+        1) features+=(--features "$2") ;;
+        0) ;;
+        *) echo "$1 must be 0 or 1" >&2; exit 2 ;;
+    esac
+}
+select_feature SUNLIGHT_MODULE boot_resources
+select_feature SUNLIGHT_DEMAND_STACK demand_main_stack
+select_feature SUNLIGHT_ADAPTIVE_DISPLAY alpha_display
+select_feature SUNLIGHT_MODERN_TOP alpha_top
+select_feature SUNLIGHT_FIRA alpha_font
+select_feature SUNLIGHT_ICONS alpha_icons
+select_feature SUNLIGHT_SUNRISE alpha_prompt
+unset SUNLIGHT_BOOT_RESOURCE_MODULE SUNLIGHT_TERMINAL_FONT_PILOT
+if [[ ${SUNLIGHT_MODULE:-$enabled} == 1 ]]; then
+    export SUNLIGHT_BOOT_RESOURCE_MODULE="$out.resources"
+    cargo run --release -p sunlight-fs --example pack_boot_resources --features boot-resources \
+        --target x86_64-unknown-linux-gnu -- "$SUNLIGHT_BOOT_RESOURCE_MODULE"
+fi
+printf 'Release features: %s\n' "${features[*]}"
+cargo rustc --release -p sunlight-kernel --bin sunlight-kernel "${features[@]}" -- -C strip=none
+cp target/x86_64-unknown-none/release/sunlight-kernel "$out.sym"
+strip -o "$out.elf" "$out.sym"
+bash tools/make_hybrid_iso.sh "$out.elf" "$out.iso"
+sha256sum "$out.elf" "$out.iso"
