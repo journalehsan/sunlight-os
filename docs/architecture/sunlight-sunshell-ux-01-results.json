@@ -1,0 +1,128 @@
+{
+  "milestone": "SUNSHELL-UX-01",
+  "qualification": "partial",
+  "default": "classic",
+  "host_tests_passed": 169,
+  "artifacts": "target/sunshell-ux-01",
+  "guest_runs": {
+    "efi1": {
+      "status": "captured",
+      "exit": 0,
+      "s5": true,
+      "settlement": true,
+      "error": null
+    },
+    "four1": {
+      "status": "captured",
+      "exit": 0,
+      "s5": true,
+      "settlement": true,
+      "error": null
+    },
+    "git1": {
+      "status": "failed",
+      "exit": null,
+      "s5": false,
+      "settlement": false,
+      "error": "RuntimeError({'class': 'GenericError', 'desc': \"Parameter 'data' does not accept value ':'\"})"
+    },
+    "git2": {
+      "status": "captured",
+      "exit": 0,
+      "s5": true,
+      "settlement": true,
+      "error": null
+    },
+    "main1": {
+      "status": "captured",
+      "exit": 0,
+      "s5": true,
+      "settlement": true,
+      "error": null
+    },
+    "mini1": {
+      "status": "captured",
+      "exit": 0,
+      "s5": true,
+      "settlement": true,
+      "error": null
+    },
+    "movie1": {
+      "status": "captured",
+      "exit": 0,
+      "s5": true,
+      "settlement": true,
+      "error": null
+    },
+    "movie2": {
+      "status": "captured",
+      "exit": 0,
+      "s5": true,
+      "settlement": true,
+      "error": null
+    },
+    "reg1": {
+      "status": "captured",
+      "exit": 0,
+      "s5": true,
+      "settlement": true,
+      "error": null
+    },
+    "show1": {
+      "status": "captured",
+      "exit": 0,
+      "s5": true,
+      "settlement": true,
+      "error": null
+    },
+    "showhd2": {
+      "status": "failed",
+      "exit": null,
+      "s5": false,
+      "settlement": false,
+      "error": "AssertionError((1920, 1080))"
+    },
+    "showhd3": {
+      "status": "captured",
+      "exit": 0,
+      "s5": true,
+      "settlement": true,
+      "error": null
+    },
+    "tty1": {
+      "status": "captured",
+      "exit": 0,
+      "s5": true,
+      "settlement": true,
+      "error": null
+    }
+  },
+  "prelaunch_failure": "showhd1 missing hd.elf alias",
+  "showcase": "screenshots/showhd3-px14-desktop.png",
+  "video": "recordings/navigation.mp4",
+  "release_sshl_bytes": 624480,
+  "baseline_sshl_bytes": 609456,
+  "host_format_median_ns": {
+    "classic": 467,
+    "sunrise": 792,
+    "midnight": 792,
+    "minimal": 429
+  },
+  "unqualified": [
+    "native generation and input readiness latency",
+    "native allocation and IPC counts",
+    "idle CPU",
+    "keyboard and rendering cost",
+    "full script and interrupt matrix",
+    "deep guest paths",
+    "complete resource ledger"
+  ],
+  "readiness": {
+    "sunrise_default": false,
+    "persistence": false,
+    "auto_sysfetch": false,
+    "appearance_settings": false,
+    "production_fira": false,
+    "further_customization": "session-only"
+  }
+}

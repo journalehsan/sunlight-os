@@ -13,6 +13,7 @@ pub mod capture;
 
 pub mod expansion;
 pub mod parser;
+pub mod prompt;
 pub mod script;
 pub mod script_parser;
 pub mod shellenv;

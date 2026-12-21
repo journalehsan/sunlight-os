@@ -103,6 +103,7 @@ extern crate alloc;
 
 #[cfg(feature = "font-pilot")]
 mod font_pilot;
+mod prompt;
 
 use sun_font::{self, FontRole, VecFont};
 use sunlight_ipc::{
@@ -225,7 +226,7 @@ const KEY_DEL: u8 = 0x53;
 const KEY_TAB: u8 = 0x0F;
 
 const INPUT_MAX: usize = 256;
-const PROMPT_MAX: usize = 64;
+const PROMPT_MAX: usize = 480;
 const APP_NAME_MAX: usize = 32;
 const HIST_MAX: usize = 32;
 const READ_BUF: usize = PtyMsg::BULK_BYTES;
@@ -566,6 +567,7 @@ impl PtySession {
 }
 
 struct Footer {
+    styled: bool,
     prompt: [u8; PROMPT_MAX],
     prompt_len: usize,
     input: [u8; INPUT_MAX],
@@ -589,6 +591,7 @@ struct Footer {
 impl Footer {
     const fn new() -> Self {
         Self {
+            styled: false,
             prompt: [0; PROMPT_MAX],
             prompt_len: 0,
             input: [0; INPUT_MAX],
@@ -611,6 +614,7 @@ impl Footer {
     }
 
     fn set_prompt(&mut self, text: &[u8]) {
+        self.styled = false;
         self.completion_ready = true;
         self.prompt_len = text.len().min(PROMPT_MAX);
         self.prompt[..self.prompt_len].copy_from_slice(&text[..self.prompt_len]);
@@ -870,6 +874,7 @@ fn push_console(console_out: &mut [u8], console_len: &mut usize, byte: u8) {
 #[derive(Clone, Copy)]
 enum OscCmd<'a> {
     Prompt(&'a [u8]),
+    Styled(&'a [u8]),
     AppStart(&'a [u8]),
     AppDone,
     Completion(&'a [u8]),
@@ -884,6 +889,9 @@ fn parse_osc(body: &[u8]) -> OscCmd<'_> {
     if let Some(sep) = rest.iter().position(|&b| b == b';') {
         let op = &rest[..sep];
         let data = &rest[sep + 1..];
+        if op == b"style" {
+            return OscCmd::Styled(data);
+        }
         if op == b"prompt" {
             return OscCmd::Prompt(data);
         }
@@ -1224,6 +1232,10 @@ impl TerminalTab {
                 self.grid.feed(console);
                 match parse_osc(body) {
                     OscCmd::Prompt(text) => self.footer.set_prompt(text),
+                    OscCmd::Styled(text) => {
+                        self.footer.set_prompt(text);
+                        self.footer.styled = true;
+                    }
                     OscCmd::AppStart(name) => self.footer.enter_app_mode(name),
                     OscCmd::AppDone => {
                         self.footer.exit_app_mode();
@@ -2491,6 +2503,32 @@ mod tests {
     }
 
     #[test]
+    fn styled_footer_survives_split_osc_and_resize() {
+        let mut tab = test_tab(1, b"test");
+        let mut buffer = [0; 4096];
+        for byte in b"\x1b]9001;style;s\ta*\tuuser@host\td/long/path\te130\tb2000ms\tt18:00\ti>\x07" {
+            tab.ingest(&[*byte], &mut buffer, DebugFlags::new());
+        }
+        assert!(tab.footer.styled && tab.footer.completion_ready);
+        for byte in "a界b".bytes() {
+            tab.footer.insert(byte);
+        }
+        tab.footer.move_left();
+        tab.footer.backspace();
+        assert_eq!(tab.footer.input_str(), "ab");
+        let mut viewport = TerminalViewport::new(Rect::new(0, 0, 900, 20));
+        let mut pixels = [0; 900 * 20];
+        for width in [144, 340, 900, 180] {
+            let mut canvas = Canvas::new(&mut pixels, 900, width, 20);
+            let (left, right) = viewport.draw_prompt(&mut canvas, tab.footer.prompt_str(), 9);
+            assert!(left + right + 12 * 9 <= width);
+        }
+        tab.ingest(b"\x1b]9001;prompt;classic\x07", &mut buffer, DebugFlags::new());
+        assert!(!tab.footer.styled);
+        assert_eq!(tab.footer.input_str(), "ab");
+    }
+
+    #[test]
     fn terminal_font_matches_cell_geometry() {
         for role in [FontRole::MonoRegular, FontRole::MonoMedium] {
             assert_eq!(sun_font::measure_text("M", role).w, CELL_W);
@@ -2732,24 +2770,29 @@ impl App for TerminalApp {
             }
         } else {
             let role = FontRole::MonoRegular;
-            let prompt_width = sun_font::measure_text(tab.footer.prompt_str(), role)
-                .w
-                .min(input_area.w / 2);
-            {
-                let mut prompt_canvas =
-                    input_canvas.sub_canvas(Rect::new(0, 0, prompt_width, input_area.h));
-                sun_font::draw_text(
-                    &mut prompt_canvas,
-                    tab.footer.prompt_str(),
-                    0,
-                    0,
-                    &sun_font::TextStyle::new(role, sunlight_ui::Color(TERM_ACCENT)),
-                );
-            }
+            let (prompt_width, right_width) = if tab.footer.styled {
+                self.viewport.draw_prompt(&mut input_canvas, tab.footer.prompt_str(), self.layout.cell.0)
+            } else {
+                let prompt_width = sun_font::measure_text(tab.footer.prompt_str(), role)
+                    .w
+                    .min(input_area.w / 2);
+                {
+                    let mut prompt_canvas =
+                        input_canvas.sub_canvas(Rect::new(0, 0, prompt_width, input_area.h));
+                    sun_font::draw_text(
+                        &mut prompt_canvas,
+                        tab.footer.prompt_str(),
+                        0,
+                        0,
+                        &sun_font::TextStyle::new(role, sunlight_ui::Color(TERM_ACCENT)),
+                    );
+                }
+                (prompt_width, 0)
+            };
             let edit_rect = Rect::new(
                 prompt_width as i32 + 4,
                 0,
-                input_area.w.saturating_sub(prompt_width + 4),
+                input_area.w.saturating_sub(prompt_width + 4 + right_width),
                 input_area.h,
             );
             let mut edit_canvas = input_canvas.sub_canvas(edit_rect);

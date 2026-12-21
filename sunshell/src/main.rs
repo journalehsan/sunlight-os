@@ -209,6 +209,9 @@ mod sysfetch;
 
 #[cfg(feature = "sunlight")]
 mod sunlight {
+    mod native_prompt {
+        include!("native_prompt.rs");
+    }
     // Shared calculator engine from the `sunshell` lib (same as Vortex Search).
     use sunshell::calc;
 
@@ -277,6 +280,7 @@ mod sunlight {
     }
 
     struct Shell {
+        prompt: native_prompt::Session,
         console_transport: bool,
         physical_usage: sunlight_telemetry::PhysicalUsage,
         line: [u8; MAX_LINE],
@@ -308,6 +312,7 @@ mod sunlight {
                 physical_usage: Default::default(),
                 line: [0; MAX_LINE],
                 line_len: 0,
+                prompt: native_prompt::Session::default(),
                 username: [
                     b'r', b'o', b'o', b't', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -458,7 +463,11 @@ mod sunlight {
             // Normal command mode
             match byte {
                 b'\n' | b'\r' => {
+                    self.start_prompt_timer();
                     let result = self.run_line();
+                    if self.fg_pid.is_none() {
+                        self.finish_prompt_timer();
+                    }
                     #[cfg(feature = "native-tests")]
                     {
                         let stats = sunlight_libc::alloc::heap_stats();
@@ -828,11 +837,15 @@ mod sunlight {
                     &args,
                     builtin_redirection.as_ref().is_none_or(|(fds, _)| fds[1].is_none()),
                 ),
+                "prompt" => self.cmd_prompt(
+                    &args,
+                    builtin_redirection.as_ref().is_none_or(|(fds, _)| fds[1].is_none()),
+                ),
                 "hostnamectl" => self.cmd_hostnamectl(),
                 "uptime" => self.cmd_uptime(),
                 "tzctl" => self.cmd_tzctl(&args),
                 "localectl" => self.cmd_localectl(&args),
-                "help" => b"Builtins: cd, pwd, useradd, userdel, passwd, groups, chmod, chown, env, export, unset, sysfetch, hostnamectl, uptime, tzctl, localectl, =<expr> (calc), help, shutdown, reboot\n",
+                "help" => b"Builtins: cd, pwd, useradd, userdel, passwd, groups, chmod, chown, env, export, unset, sysfetch, prompt, hostnamectl, uptime, tzctl, localectl, =<expr> (calc), help, shutdown, reboot\n",
                 "clear" => b"\x1B[2J\x1B[H",  // Clear screen + home cursor (0,0)
                 "exit" => b"exit\n",
                 // Not a builtin: resolve through $PATH and run it (Step 3)
@@ -3448,44 +3461,7 @@ mod sunlight {
         }
     }
 
-    fn build_prompt(shell: &Shell, out: &mut [u8; 128]) -> usize {
-        let user = &shell.username[..shell.username_len.min(shell.username.len())];
-        let cwd = if shell.cwd.as_str() == shell.env.get("HOME").unwrap_or("") {
-            "~"
-        } else {
-            shell.cwd.as_str()
-        };
-        let mut n = 0usize;
-        for &b in user {
-            if b == 0 || n >= out.len() {
-                break;
-            }
-            out[n] = b;
-            n += 1;
-        }
-        for &b in b"@sunlight:" {
-            if n >= out.len() {
-                break;
-            }
-            out[n] = b;
-            n += 1;
-        }
-        for &b in cwd.as_bytes() {
-            if n >= out.len() {
-                break;
-            }
-            out[n] = b;
-            n += 1;
-        }
-        for &b in b"$ " {
-            if n >= out.len() {
-                break;
-            }
-            out[n] = b;
-            n += 1;
-        }
-        n
-    }
+
 
     static mut PTY_OUTPUT_BUFFER: Option<sunlight_ipc::pty::PtyBuffer> = None;
 
@@ -3758,48 +3734,19 @@ mod sunlight {
         }
     }
 
-    fn pty_write_prompt(
-        service_cap: CapabilityToken,
-        slave_cap: CapabilityToken,
-        session_id: u64,
-        generation: u64,
-        shell: &Shell,
-    ) {
-        let mut buf = [0u8; 128];
-        let len = build_prompt(shell, &mut buf);
-        let _ = pty_write(service_cap, slave_cap, session_id, generation, &buf[..len]);
-    }
-
-    /// Send OSC 9001;prompt;TEXT sequence so the terminal emulator shows
-    /// the prompt text in its footer input bar.
     fn send_osc_prompt(
         service_cap: CapabilityToken,
         slave_cap: CapabilityToken,
         session_id: u64,
         generation: u64,
-        shell: &Shell,
+        shell: &mut Shell,
     ) {
-        let mut buf = [0u8; 192];
-        let mut n = 0;
-        for &b in b"\x1b]9001;prompt;" {
-            if n < buf.len() {
-                buf[n] = b;
-                n += 1;
-            }
-        }
-        let mut pbuf = [0u8; 128];
-        let plen = build_prompt(shell, &mut pbuf);
-        for &b in &pbuf[..plen] {
-            if n < buf.len() {
-                buf[n] = b;
-                n += 1;
-            }
-        }
-        if n < buf.len() {
-            buf[n] = 0x07; // BEL = OSC terminator
-            n += 1;
-        }
-        let _ = pty_write(service_cap, slave_cap, session_id, generation, &buf[..n]);
+        let config = shell.prompt.config;
+        let frame = shell.prompt_frame(config, false);
+        let op = if config.theme == sunshell::prompt::Theme::Classic { "prompt" } else { "style" };
+        let text = &frame[..frame.floor_char_boundary(480)];
+        let wire = alloc::format!("\x1b]9001;{op};{text}\x07");
+        let _ = pty_write(service_cap, slave_cap, session_id, generation, wire.as_bytes());
     }
 
     /// Send OSC 9001;app_start;NAME so the terminal shows the app indicator
@@ -3940,7 +3887,7 @@ mod sunlight {
         }
         pty_write_shell_output(service_cap, slave_cap, session_id, generation, &[]);
         if shell.fg_pid.is_none() {
-            send_osc_prompt(service_cap, slave_cap, session_id, generation, &shell);
+            send_osc_prompt(service_cap, slave_cap, session_id, generation, &mut shell);
         }
         debug_log("[PTY-SHELL] welcome+prompt written to PTY master_out\n");
 
@@ -3969,7 +3916,8 @@ mod sunlight {
                 shell.env.set("?", &alloc::format!("{}", code));
                 send_osc_app_done(service_cap, slave_cap, session_id, generation);
                 let _ = pty_write(service_cap, slave_cap, session_id, generation, b"\n");
-                send_osc_prompt(service_cap, slave_cap, session_id, generation, &shell);
+                shell.finish_prompt_timer();
+                send_osc_prompt(service_cap, slave_cap, session_id, generation, &mut shell);
             } else {
                 let ready = ipc_call(
                     service_cap,
@@ -4101,7 +4049,7 @@ mod sunlight {
                                     slave_cap,
                                     session_id,
                                     generation,
-                                    &shell,
+                                    &mut shell,
                                 );
                             }
                             cmd_len = 0;
@@ -4127,6 +4075,7 @@ mod sunlight {
                 | "export"
                 | "unset"
                 | "sysfetch"
+                | "prompt"
                 | "hostnamectl"
                 | "uptime"
                 | "tzctl"
@@ -4183,6 +4132,7 @@ mod sunlight {
             "export" => shell.cmd_export(&args),
             "unset" => shell.cmd_unset(&args),
             "sysfetch" => shell.cmd_sysfetch(&args, unsafe { ulibc::fd::isatty(1) == 1 }),
+            "prompt" => shell.cmd_prompt(&args, unsafe { ulibc::fd::isatty(1) == 1 }),
             "hostnamectl" => shell.cmd_hostnamectl(),
             "uptime" => shell.cmd_uptime(),
             "tzctl" => shell.cmd_tzctl(&args),
@@ -4365,6 +4315,10 @@ mod sunlight {
             // Spawn additional TTY tabs from this already-authenticated shell.
             // The normal spawn syscall inherits uid/gid, environment, and the
             // restricted capability profile; no login grant is reused.
+            if msg.label == ShellMsg::PROMPT {
+                msg = ipc_reply_and_wait(ep, shell.console_prompt());
+                continue;
+            }
             if msg.label == ShellMsg::SPAWN_TAB {
                 let new_shell_id = msg.words[0];
                 let reply = if new_shell_id == 0 || new_shell_id > u8::MAX as u64 {
@@ -4436,6 +4390,7 @@ mod sunlight {
                     code = sunlight_libc::waitpid(pid).unwrap_or(1);
                 }
                 shell.env.set("?", &alloc::format!("{}", code));
+                shell.finish_prompt_timer();
                 long_out_reset();
                 msg = ipc_reply_and_wait(ep, IpcMsg::with_label(FG_DONE_LABEL).word(0, code));
                 debug_ipc_msg("[SSHL-IPC] after reply_wait", &msg);

@@ -3486,6 +3486,7 @@ dependencies = [
  "sunlight-ipc",
  "sunlight-libc",
  "sunlight-tty",
+ "sunlight-tui",
  "sunlight-ui",
 ]
 

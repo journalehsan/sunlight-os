@@ -1,0 +1,321 @@
+use alloc::string::String;
+use core::fmt::Write;
+use sunlight_tui::width::{cells, prefix};
+
+pub const THEMES: [&str; 4] = ["classic", "sunrise", "midnight", "minimal"];
+pub const SEGMENTS: [&str; 10] = [
+    "logo",
+    "user",
+    "host",
+    "cwd",
+    "status",
+    "duration",
+    "time",
+    "git",
+    "privilege",
+    "input",
+];
+
+#[derive(Clone, Copy, Default, PartialEq, Debug)]
+pub enum Theme {
+    #[default]
+    Classic,
+    Sunrise,
+    Midnight,
+    Minimal,
+}
+
+#[derive(Clone, Copy)]
+pub struct Config {
+    pub theme: Theme,
+    pub threshold: u64,
+    enabled: u16,
+    disabled: u16,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            theme: Theme::Classic,
+            threshold: 1000,
+            enabled: 0,
+            disabled: 0,
+        }
+    }
+}
+
+impl Config {
+    pub fn active(self, name: &str) -> bool {
+        let Some(index) = SEGMENTS.iter().position(|segment| *segment == name) else {
+            return false;
+        };
+        let default = match self.theme {
+            Theme::Classic => false,
+            Theme::Minimal => matches!(name, "cwd" | "status" | "input"),
+            _ => !matches!(name, "git" | "privilege"),
+        };
+        self.theme != Theme::Classic
+            && (default || self.enabled & (1 << index) != 0)
+            && self.disabled & (1 << index) == 0
+    }
+
+    pub fn configure(&mut self, args: &[&str]) -> Option<String> {
+        let mut output = String::new();
+        match args {
+            [] => {
+                let _ = write!(
+                    output,
+                    "{} threshold={}ms",
+                    THEMES[self.theme as usize], self.threshold
+                );
+                for segment in SEGMENTS {
+                    if self.active(segment) {
+                        let _ = write!(output, " {segment}");
+                    }
+                }
+                output.push('\n');
+            }
+            ["list"] => {
+                output = THEMES.join(" ");
+                output.push('\n');
+            }
+            ["reset"] => *self = Self::default(),
+            ["set", name] => {
+                self.theme = match *name {
+                    "classic" => Theme::Classic,
+                    "sunrise" => Theme::Sunrise,
+                    "midnight" => Theme::Midnight,
+                    "minimal" => Theme::Minimal,
+                    _ => return None,
+                }
+            }
+            ["threshold", ms] => self.threshold = ms.parse().ok()?,
+            ["segment", name, state] => {
+                let mask = 1 << SEGMENTS.iter().position(|segment| segment == name)?;
+                match *state {
+                    "on" => {
+                        self.enabled |= mask;
+                        self.disabled &= !mask;
+                    }
+                    "off" => {
+                        self.disabled |= mask;
+                        self.enabled &= !mask;
+                    }
+                    _ => return None,
+                }
+            }
+            _ => return None,
+        }
+        Some(output)
+    }
+}
+
+fn clean(value: &str, limit: usize) -> String {
+    value.chars().take(limit).map(|ch| if ch.is_control() || matches!(ch,'\u{2028}'..='\u{202e}'|'\u{2066}'..='\u{2069}'|'\u{061c}'|'\u{200e}'|'\u{200f}') {'?'} else {ch}).collect()
+}
+
+pub fn directory(cwd: &str, home: &str, width: usize) -> String {
+    let home = home.trim_end_matches('/');
+    let path = if !home.is_empty()
+        && home.starts_with('/')
+        && (cwd == home
+            || cwd
+                .strip_prefix(home)
+                .is_some_and(|tail| tail.starts_with('/')))
+    {
+        alloc::format!("~{}", &cwd[home.len()..])
+    } else {
+        String::from(cwd)
+    };
+    let path = clean(&path, path.len());
+    if cells(&path) <= width {
+        return path;
+    }
+    let leaf = path.rsplit('/').next().unwrap_or("");
+    let start = if path.starts_with('~') { "~/" } else { "/" };
+    let first = path[start.len()..].split('/').next().unwrap_or("");
+    let full = alloc::format!("{start}{first}/.../{leaf}");
+    if cells(&full) <= width {
+        return full;
+    }
+    let short = alloc::format!("{start}.../{leaf}");
+    if cells(&short) <= width {
+        return short;
+    }
+    if width <= 3 {
+        return String::from(prefix(leaf, width));
+    }
+    alloc::format!("{}...", prefix(leaf, width - 3))
+}
+
+pub fn branch(head: &[u8]) -> Option<&str> {
+    let name = core::str::from_utf8(head)
+        .ok()?
+        .strip_suffix('\n')?
+        .strip_prefix("ref: refs/heads/")?;
+    (!name.is_empty()
+        && name.len() <= 128
+        && !name.chars().any(|ch| ch.is_control() || ch.is_whitespace()))
+    .then_some(name)
+}
+
+#[derive(Default)]
+pub struct Snapshot<'a> {
+    pub user: &'a str,
+    pub host: &'a str,
+    pub cwd: &'a str,
+    pub home: &'a str,
+    pub status: Option<i32>,
+    pub elapsed_ms: Option<u64>,
+    pub time: Option<(u8, u8)>,
+    pub git: Option<&'a str>,
+    pub privileged: bool,
+}
+
+impl Snapshot<'_> {
+    pub fn render(&self, config: Config, width: usize, mono: bool) -> String {
+        if config.theme == Theme::Classic {
+            let path = if self.cwd == self.home && self.cwd != "/" {
+                "~"
+            } else {
+                self.cwd
+            };
+            return alloc::format!("{}@sunlight:{}$ ", clean(self.user, 32), clean(path, 96));
+        }
+        let mut result = String::from(if mono {
+            "p"
+        } else {
+            match config.theme {
+                Theme::Sunrise => "s",
+                Theme::Midnight => "m",
+                _ => "l",
+            }
+        });
+        let mut segment = |key: char, value: &str| {
+            if !value.is_empty() {
+                result.push('\t');
+                result.push(key);
+                result.push_str(value);
+            }
+        };
+        if config.active("logo") {
+            segment('a', "*")
+        }
+        let mut identity = String::new();
+        if config.active("user") {
+            identity = clean(self.user, 16)
+        }
+        if config.active("host") && !self.host.is_empty() {
+            if !identity.is_empty() {
+                identity.push('@')
+            }
+            identity.push_str(&clean(self.host, 20));
+        }
+        segment('u', &identity);
+        if config.active("privilege") && self.privileged {
+            segment('r', "#")
+        }
+        if config.active("cwd") {
+            segment('d', &directory(self.cwd, self.home, width))
+        }
+        if config.active("git") {
+            if let Some(name) = self.git {
+                segment('g', &clean(name, 18))
+            }
+        }
+        if config.active("status") {
+            match self.status {
+                Some(0) => segment('k', "+"),
+                Some(code) => segment('e', &alloc::format!("!{code}")),
+                None => {}
+            }
+        }
+        if config.active("duration") {
+            if let Some(ms) = self.elapsed_ms.filter(|ms| *ms > config.threshold) {
+                segment('b', &alloc::format!("{ms}ms"));
+            }
+        }
+        if config.active("time") {
+            if let Some((hour, minute)) = self.time {
+                segment('t', &alloc::format!("{hour:02}:{minute:02}"))
+            }
+        }
+        if config.active("input") {
+            segment('i', ">")
+        }
+        result
+    }
+}
+
+pub fn plain(frame: &str) -> String {
+    frame
+        .split('\t')
+        .skip(1)
+        .filter_map(|field| field.get(1..))
+        .collect::<alloc::vec::Vec<_>>()
+        .join(" ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn path_boundaries() {
+        assert_eq!(directory("/", "/", 12), "/");
+        assert_eq!(directory("/home/me/a b", "/home/me", 10), "~/a b");
+        assert_eq!(directory("/home/me2", "/home/me", 10), "/home/me2");
+        assert_eq!(directory("/one/two/three/四", "", 12), "/one/.../四");
+        for width in 0..30 {
+            assert!(cells(&directory("/abc/世界/defghijklmnop", "", width)) <= width);
+        }
+    }
+    #[test]
+    fn data_cannot_end_frame() {
+        let snapshot = Snapshot {
+            cwd: "/a\x1b]9001;\x07\t\u{9c}",
+            user: "\r",
+            ..Default::default()
+        };
+        for theme in [Theme::Classic, Theme::Sunrise] {
+            let frame = snapshot.render(
+                Config {
+                    theme,
+                    ..Default::default()
+                },
+                30,
+                false,
+            );
+            assert!(!frame.chars().any(|ch| ch.is_control() && ch != '\t'));
+            assert!(!frame.contains(";\t"));
+        }
+    }
+    #[test]
+    fn thresholds_and_overrides() {
+        let mut config = Config::default();
+        config.configure(&["set", "sunrise"]).unwrap();
+        let snapshot = Snapshot {
+            status: Some(130),
+            elapsed_ms: Some(1000),
+            ..Default::default()
+        };
+        assert!(!snapshot.render(config, 10, false).contains("ms"));
+        config.configure(&["threshold", "999"]).unwrap();
+        assert!(snapshot.render(config, 10, false).contains("!130\tb1000ms"));
+        config.configure(&["segment", "status", "off"]).unwrap();
+        assert!(!snapshot.render(config, 10, false).contains("!130"));
+        assert!(config.configure(&["set", "bad"]).is_none());
+        assert_eq!(config.theme, Theme::Sunrise);
+    }
+    #[test]
+    fn ordinary_heads_only() {
+        assert_eq!(branch(b"ref: refs/heads/topic/one\n"), Some("topic/one"));
+        for head in [
+            b"deadbeef\n".as_slice(),
+            b"ref: refs/tags/test\n",
+            b"ref: refs/heads/truncated",
+            b"ref: refs/heads/a\nb\n",
+        ] {
+            assert_eq!(branch(head), None);
+        }
+    }
+}

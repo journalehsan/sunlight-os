@@ -3117,6 +3117,7 @@ pub mod ShellMsg {
     pub const SPAWN_TAB: u64 = 7;
     /// Successful SPAWN_TAB reply; word0 contains the child pid.
     pub const TAB_SPAWNED: u64 = 8;
+    pub const PROMPT: u64 = 9;
     pub const ERROR: u64 = 0xff;
 }
 

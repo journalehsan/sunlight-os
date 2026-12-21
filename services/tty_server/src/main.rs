@@ -1262,6 +1262,8 @@ static mut TERMINAL_GEOMETRY: [TerminalGeometry; MAX_TABS] = [TerminalGeometry {
 }; MAX_TABS];
 
 struct ShellTab {
+    prompt: [u8; 56],
+    prompt_len: usize,
     shell_id: u64,
     pid: u64,
     session_pid: u64,
@@ -1430,6 +1432,8 @@ impl ShellTab {
             pending_len: 0,
             username: [0; 32],
             username_len: 0,
+            prompt: [0; 56],
+            prompt_len: 0,
             fg_pid: None,
             fg_app_name: [0; 24],
             fg_app_name_len: 0,
@@ -2259,7 +2263,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     line[..line_len].copy_from_slice(&tab.input_line[..line_len]);
 
                                     // Echo prompt + line + newline into scrollback.
-                                    let mut prompt_buf = [0u8; 32];
+                                    let mut prompt_buf = [0u8; 56];
                                     let prompt_len = build_prompt(tab, &mut prompt_buf);
                                     append_term(
                                         &mut tab.output,
@@ -2331,6 +2335,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                                 tab.fg_app_name_len = name_len;
                                             }
                                             ShellKeyResult::Continue => {
+                                                refresh_prompt(tab, cap);
                                                 tab.fg_cmd_len = 0;
                                             }
                                         }
@@ -2579,6 +2584,9 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             match ipc_call_timeout(cap, done, SHELL_IPC_TIMEOUT_MS) {
                                 Ok(reply) => {
                                     let exit_code = reply.words[0];
+                                    if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
+                                        refresh_prompt(tab, cap);
+                                    }
                                     if let Some(tab) = active_shell_tab(&tabs, active_tab) {
                                         debug_log_foreground_command(
                                             &tab.fg_cmd[..tab.fg_cmd_len],
@@ -2820,7 +2828,7 @@ fn render_active_shell_fb(
     }
 
     // A foreground app owns the screen, so suppress the shell prompt/input line.
-    let mut prompt_buf = [0u8; 32];
+    let mut prompt_buf = [0u8; 56];
     let Some(tab) = active_shell_tab(tabs, active_tab) else {
         return;
     };
@@ -2923,29 +2931,24 @@ fn active_shell_tab_mut(
     tabs.get_mut(active_tab).filter(|tab| tab.pid != 0)
 }
 
-fn build_prompt(tab: &ShellTab, buf: &mut [u8]) -> usize {
-    let username = if tab.username_len > 0 {
-        &tab.username[..tab.username_len]
-    } else {
-        b"root"
-    };
-    let suffix = b"@sunlight:/$ ";
-
-    let mut pos = 0;
-    // Copy username
-    for &b in username.iter().take(buf.len()) {
-        buf[pos] = b;
-        pos += 1;
-        if pos >= buf.len() {
-            break;
+fn refresh_prompt(tab: &mut ShellTab, cap: CapabilityToken) {
+    let request = IpcMsg::with_label(ShellMsg::PROMPT);
+    if let Ok(reply) = ipc_call_timeout(cap, request, SHELL_IPC_TIMEOUT_MS) {
+        if reply.label == ShellMsg::PROMPT && reply.words[0] <= 55 {
+            tab.prompt_len = reply.words[0] as usize;
+            for (index, byte) in tab.prompt[..tab.prompt_len].iter_mut().enumerate() {
+                *byte = (reply.words[1 + index / 8] >> (index % 8 * 8)) as u8;
+            }
+            tab.prompt[tab.prompt_len] = b' ';
+            tab.prompt_len += 1;
         }
     }
-    // Copy suffix
-    for &b in suffix.iter().take(buf.len() - pos) {
-        buf[pos] = b;
-        pos += 1;
-    }
-    pos
+}
+
+fn build_prompt(tab: &ShellTab, buf: &mut [u8]) -> usize {
+    let len = tab.prompt_len.min(buf.len());
+    buf[..len].copy_from_slice(&tab.prompt[..len]);
+    len
 }
 
 fn spawn_tab(
@@ -3162,6 +3165,7 @@ fn resolve_active_shell(
             let _ = send_key_to_shell(cap, b, &mut tab.output, &mut tab.output_len);
         }
         tab.pending_len = 0;
+        refresh_prompt(tab, cap);
     } else {
         debug_log("[TTY-IPC] shell cap lookup failed");
     }
