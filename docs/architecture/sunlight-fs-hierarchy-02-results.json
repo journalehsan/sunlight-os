@@ -1,0 +1,181 @@
+{
+  "milestone": "SUNLIGHT-FS-HIERARCHY-02",
+  "status": "audit_complete_relocation_deferred",
+  "evidence_root": "target/fs-hierarchy-02/",
+  "source_snapshot": "source-snapshot.json",
+  "scope": {
+    "production_edits": false,
+    "images_rebuilt": false,
+    "commit_or_push": false
+  },
+  "images": {
+    "before.iso": {
+      "bytes": 308938752,
+      "sha256": "baf09cda40e17a526995afd8991f5d62bb53ad91edd8d5b5c99b825d160af4ff"
+    },
+    "final.iso": {
+      "bytes": 313925632,
+      "sha256": "fee444773e69b0da511a26becb91d4d03420da6e2badd723f49c016ba72812cd"
+    }
+  },
+  "inventory": {
+    "runtime": {
+      "tree": "current-runtime-tree.txt",
+      "objects": "current-runtime-objects.json",
+      "boundaries": "runtime-tree-boundaries.json",
+      "observed_counts": {
+        "directory": 146,
+        "file": 438
+      }
+    },
+    "seed_file_count": 441,
+    "resolver_exact_path_count_across_configurations": 445,
+    "resolver_prefix_pattern_count": 3,
+    "seed_executable_mode_count": 186,
+    "boot_direct_count": 3,
+    "init_list_count": 16,
+    "loaded_unit_count_in_preserved_candidate": 23,
+    "spawn_request_receipts": "observed-spawn-requests.json",
+    "proposed_tree": "proposed-final-hierarchy.txt",
+    "path_width": {
+      "audited_path_count": 44,
+      "structured_spawn_max_bytes": 31,
+      "init_spawn_max_bytes": 32,
+      "proposed_shapes_exceed_structured_limit": 31,
+      "proposed_shapes_exceed_init_limit": 29,
+      "matrix": "spawn-path-width.json"
+    }
+  },
+  "fs_hierarchy_01_followup": {
+    "command_process_completion": {
+      "status": "passed_for_sample",
+      "baseline_shutdown": 0,
+      "candidate_shutdown": 0,
+      "evidence": "command-matrix.json",
+      "limits": "Sample commands and scripts only. Legacy exporter prints an eight-character path prefix, so some records are disambiguated by command sequence."
+    },
+    "interactive_tab_completion": {
+      "status": "prefix_did_not_expand_in_probe",
+      "evidence": [
+        "final-software-user/command-tab.png",
+        "final-software-user/failure.png"
+      ],
+      "source": "sunshell/src/main.rs normal command input match has no Tab completion branch"
+    },
+    "nonroot_commands": {
+      "status": "passed_for_authenticated_tty",
+      "uid": 1000,
+      "gid": 1000,
+      "exit_zero": [
+        "/mnt/user.elf",
+        "/usr/bin/free",
+        "/usr/sbin/ifconfig",
+        "/bin/sh /mnt/path.sh"
+      ],
+      "evidence": "final-software-tty/serial.log"
+    },
+    "expected_authorization_failures": {
+      "status": "passed_for_shadow_read_open",
+      "probe": "Plain native open of /etc/shadow refused after UID/GID check. Probe emitted no file content.",
+      "evidence": "final-software-tty/serial.log"
+    },
+    "graphical_terminal_credentials": {
+      "status": "discrepant_uid_observed",
+      "login_uid": 1000,
+      "command_reported_uid": 0,
+      "evidence": [
+        "final-software-user/serial.log",
+        "final-software-user/command-tab.png",
+        "desktop-id-ocr.txt"
+      ],
+      "limits": "One preserved image and TCG run. Source/cause and other profiles were not qualified."
+    },
+    "path_precedence": {
+      "status": "passed_for_shell_search",
+      "before_default": "/bin:/usr/bin",
+      "after_default": "/bin:/usr/bin:/usr/sbin",
+      "order_probe": [
+        "A",
+        "B"
+      ],
+      "description": "Two executable fixtures with identical basename in PA and PB emitted different markers when order was reversed.",
+      "evidence": [
+        "final-software-tty/serial.log",
+        "path.sh",
+        "command-matrix.json"
+      ]
+    },
+    "physical_memory": {
+      "status": "matched_tcg_checkpoint",
+      "checkpoint": "After root desktop and Terminal prompt, then 10 seconds quiet before memoryctl accounting.",
+      "baseline": {
+        "Managed": "1752 MiB",
+        "Managed used": "598 MiB",
+        "Free": "1154 MiB",
+        "Tasks": "38",
+        "Task private unique": "220 MiB",
+        "Shared memory": "57 MiB",
+        "Kernel": "229 MiB",
+        "Page tables": "1 MiB",
+        "RAMFS data": "88 MiB",
+        "Pinned boot backing": "0 bytes",
+        "Tracked resident": "598 MiB",
+        "Accounting delta": "0 bytes",
+        "Snapshot generation": "27",
+        "Verification": "PASS"
+      },
+      "candidate": {
+        "Managed": "1748 MiB",
+        "Managed used": "610 MiB",
+        "Free": "1138 MiB",
+        "Tasks": "39",
+        "Task private unique": "227 MiB",
+        "Shared memory": "57 MiB",
+        "Kernel": "234 MiB",
+        "Page tables": "1 MiB",
+        "RAMFS data": "88 MiB",
+        "Pinned boot backing": "0 bytes",
+        "Tracked resident": "610 MiB",
+        "Accounting delta": "0 bytes",
+        "Snapshot generation": "25",
+        "Verification": "PASS"
+      },
+      "limits": "Single TCG run per preserved image, guest totals rounded to MiB, matched role rather than identical workload frames or a causal image-size delta."
+    },
+    "utilities": {
+      "status": "historical_failures_reproduced",
+      "counts": {
+        "failed": 30,
+        "timeout": 8
+      },
+      "timed_out": [
+        "comm::tests::disjoint_files",
+        "comm::tests::identical_files",
+        "comm::tests::no_final_newline",
+        "comm::tests::suppress_col1",
+        "comm::tests::suppress_col2",
+        "comm::tests::suppress_col3",
+        "comm::tests::suppress_combined",
+        "regex::tests::whole"
+      ],
+      "individual_assertions": "host-utility-rechecks.json",
+      "limits": "Same hosted executable from FS-HIERARCHY-01. No claim about introduction commit or concurrent utility work."
+    },
+    "module_profile": {
+      "status": "carried_forward",
+      "evidence": "target/fs-hierarchy-01/after-module-demand/",
+      "limits": "Preserved embedded images rerun here. No new resource-module boot."
+    },
+    "kvm": {
+      "status": "carried_forward",
+      "reason": "/dev/kvm absent in this environment."
+    }
+  },
+  "migration_gates": [
+    "boot bootstrap ownership",
+    "authenticated launch path width and stable IDs",
+    "exact image provenance and negative authorization parity",
+    "embedded and resource-module parity",
+    "SunFS native admission, committed publication, crash recovery and rollback"
+  ]
+}
