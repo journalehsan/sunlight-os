@@ -15,6 +15,40 @@ static TEST_ENTRIES: &[RamEntry] = &[
 ];
 
 #[test]
+fn directory_chunks_preserve_order_and_open_inodes_during_removal() {
+    let mut fs = Tmpfs::new(&[]);
+    let baseline = fs.usage();
+    let count = DIRECTORY_CHUNK_ENTRIES * 3 + 1;
+    for index in 0..count {
+        let path = alloc::format!("/file{index}");
+        let handle = fs.create_file_exclusive(&path, 0, 0, 0o644).unwrap();
+        fs.close(handle).unwrap();
+    }
+    let last_path = alloc::format!("/file{}", count - 1);
+    let last = fs.open(&last_path).unwrap();
+    let last_id = fs.handle_object_id(last).unwrap();
+    fs.unlink("/file0").unwrap();
+    assert_eq!(fs.dynamic.entries.chunks.len(), 3);
+    fs.unlink("/file16").unwrap();
+    assert_eq!(fs.handle_object_id(last), Ok(last_id));
+    let mut index = 1;
+    fs.read_dir("/", &mut |entry| {
+        assert_eq!(entry.name(), alloc::format!("file{index}"));
+        index += if index == 15 { 2 } else { 1 };
+        true
+    }).unwrap();
+    assert_eq!(index, count);
+    fs.unlink(&last_path).unwrap();
+    assert_eq!(fs.handle_object_id(last), Ok(last_id));
+    fs.close(last).unwrap();
+    for index in (1..count - 1).filter(|index| *index != 16) {
+        fs.unlink(&alloc::format!("/file{index}")).unwrap();
+    }
+    assert!(fs.dynamic.entries.chunks.is_empty());
+    assert_eq!(fs.usage(), baseline);
+}
+
+#[test]
 fn chmod_rejects_immutable_static_entry() {
     let mut fs = RamFs::new(TEST_ENTRIES);
     assert_eq!(

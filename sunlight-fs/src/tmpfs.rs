@@ -9,6 +9,7 @@ use crate::vfs::{
 use crate::{path, FsError};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
+use core::ops::{Index, IndexMut};
 use core::sync::atomic::Ordering;
 pub use storage::{
     TmpfsInode, TmpfsLimits, TMPFS_DEFAULT_MAX_BYTES, TMPFS_DEFAULT_MAX_INODES, TMPFS_PATH_MAX,
@@ -50,7 +51,7 @@ struct InodeTimes {
 /// Entries and path lengths are bounded by the mount quota and PATH_MAX.
 #[derive(Default)]
 pub struct TmpfsDir {
-    entries: Vec<DynamicEntry>,
+    entries: DirectoryEntries,
 }
 impl TmpfsDir {
     pub fn lookup(&self, path: &str) -> Option<u64> {
@@ -58,6 +59,74 @@ impl TmpfsDir {
             .iter()
             .find(|e| e.linked && e.path == path.as_bytes())
             .map(|e| e.data.id)
+    }
+}
+
+const DIRECTORY_CHUNK_ENTRIES: usize = 16;
+
+#[derive(Default)]
+struct DirectoryEntries {
+    chunks: Vec<Vec<DynamicEntry>>,
+    len: usize,
+}
+
+impl DirectoryEntries {
+    fn len(&self) -> usize {
+        self.len
+    }
+
+    fn get(&self, index: usize) -> Option<&DynamicEntry> {
+        self.chunks
+            .get(index / DIRECTORY_CHUNK_ENTRIES)?
+            .get(index % DIRECTORY_CHUNK_ENTRIES)
+    }
+
+    fn iter(&self) -> impl Iterator<Item = &DynamicEntry> {
+        self.chunks.iter().flatten()
+    }
+
+    fn try_push(&mut self, entry: DynamicEntry) -> Result<(), FsError> {
+        if self.len % DIRECTORY_CHUNK_ENTRIES == 0 {
+            let mut chunk = Vec::new();
+            chunk
+                .try_reserve_exact(DIRECTORY_CHUNK_ENTRIES)
+                .map_err(|_| FsError::NoMemory)?;
+            self.chunks.try_reserve(1).map_err(|_| FsError::NoMemory)?;
+            chunk.push(entry);
+            self.chunks.push(chunk);
+        } else {
+            self.chunks.last_mut().unwrap().push(entry);
+        }
+        self.len += 1;
+        Ok(())
+    }
+
+    fn remove(&mut self, index: usize) -> DynamicEntry {
+        let chunk_index = index / DIRECTORY_CHUNK_ENTRIES;
+        let entry = self.chunks[chunk_index].remove(index % DIRECTORY_CHUNK_ENTRIES);
+        for next in chunk_index + 1..self.chunks.len() {
+            let carry = self.chunks[next].remove(0);
+            self.chunks[next - 1].push(carry);
+        }
+        if self.chunks.last().is_some_and(Vec::is_empty) {
+            self.chunks.pop();
+        }
+        self.len -= 1;
+        entry
+    }
+}
+
+impl Index<usize> for DirectoryEntries {
+    type Output = DynamicEntry;
+
+    fn index(&self, index: usize) -> &Self::Output {
+        &self.chunks[index / DIRECTORY_CHUNK_ENTRIES][index % DIRECTORY_CHUNK_ENTRIES]
+    }
+}
+
+impl IndexMut<usize> for DirectoryEntries {
+    fn index_mut(&mut self, index: usize) -> &mut Self::Output {
+        &mut self.chunks[index / DIRECTORY_CHUNK_ENTRIES][index % DIRECTORY_CHUNK_ENTRIES]
     }
 }
 pub struct Tmpfs {
@@ -341,15 +410,11 @@ impl Tmpfs {
         is_dir: bool,
     ) -> Result<usize, FsError> {
         let path = copy_path(path.as_bytes())?;
-        self.dynamic
-            .entries
-            .try_reserve_exact(1)
-            .map_err(|_| FsError::NoMemory)?;
         let limits = self.quota()?;
         let id = self.next_id;
         let next = id.checked_add(1).ok_or(FsError::NoSpace)?;
         let data = TmpfsInode::new(id, mode, limits)?;
-        self.dynamic.entries.push(DynamicEntry {
+        self.dynamic.entries.try_push(DynamicEntry {
             path,
             linked: true,
             runtime_sealed: false,
@@ -359,7 +424,7 @@ impl Tmpfs {
             mode,
             is_dir,
             times: InodeTimes::default(),
-        });
+        })?;
         self.next_id = next;
         Ok(self.all_entry_count() - 1)
     }

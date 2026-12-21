@@ -132,7 +132,9 @@ fn two_large_files_settle_across_repeated_inode_lifetimes() {
         let inode = fs
             .dynamic
             .entries
+            .chunks
             .iter_mut()
+            .flatten()
             .find(|entry| entry.path == b"/first")
             .unwrap();
         inode.data.truncate_to(2048 * PAGE_SIZE).unwrap();
@@ -152,7 +154,7 @@ fn two_large_files_settle_across_repeated_inode_lifetimes() {
         fs.close(second).unwrap();
         sample(&fs, cycle, "final_close", 0, 0, 0);
         assert_eq!(fs.usage(), (0, 1));
-        assert!(fs.dynamic.entries.is_empty());
+        assert_eq!(fs.dynamic.entries.len(), 0);
         sample(&fs, cycle, "settled", 0, 0, 0);
     }
 }
