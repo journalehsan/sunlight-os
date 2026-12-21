@@ -20,7 +20,6 @@ use sunlight_libc as libc;
 use sunlight_utils::echo;
 
 const MAX_ARGS: usize = 16;
-const MAX_DIR_ENTRIES: usize = 64;
 const TIME_IPC_TIMEOUT_MS: u64 = 100;
 
 #[cfg(not(test))]
@@ -755,17 +754,18 @@ fn cmd_rm(args: &[&str]) -> i32 {
 }
 
 fn rm_path(path: &str, recursive: bool) -> i32 {
-    match libc::stat(path.as_bytes()) {
+    match libc::with_native_path(path.as_bytes(), libc::stat_v1) {
         Ok(st) => {
             if st.file_type == libc::FT_DIR {
-                if !recursive {
-                    print2("rm: cannot remove '", path);
-                    let _ = write_all(b"': Is a directory\n");
-                    return 1;
-                }
-                rm_dir_recursive(path)
+                print2("rm: cannot remove '", path);
+                let _ = write_all(if recursive {
+                    b"': Directory removal is not supported\n"
+                } else {
+                    b"': Is a directory\n"
+                });
+                1
             } else {
-                match libc::unlink(path.as_bytes()) {
+                match libc::with_native_path(path.as_bytes(), libc::unlink_v1) {
                     Ok(()) => 0,
                     Err(_) => {
                         print2("rm: cannot remove '", path);
@@ -781,45 +781,6 @@ fn rm_path(path: &str, recursive: bool) -> i32 {
             1
         }
     }
-}
-
-fn rm_dir_recursive(path: &str) -> i32 {
-    let mut entries = [libc::DirEntry::zeroed(); MAX_DIR_ENTRIES];
-    let n = match libc::read_dir(path.as_bytes(), &mut entries) {
-        Ok(n) => n,
-        Err(_) => {
-            print2("rm: cannot read dir '", path);
-            let _ = write_all(b"'\n");
-            return 1;
-        }
-    };
-
-    let mut code = 0i32;
-    for entry in &entries[..n] {
-        let name = entry.name_bytes();
-        if name == b"." || name == b".." {
-            continue;
-        }
-        let mut child = [0u8; 256];
-        let child_path = join_path(&mut child, path, name);
-        let child_str = match core::str::from_utf8(child_path) {
-            Ok(s) => s,
-            Err(_) => continue,
-        };
-        code |= rm_path(child_str, true);
-    }
-
-    if code == 0 {
-        match libc::unlink(path.as_bytes()) {
-            Ok(()) => {}
-            Err(_) => {
-                print2("rm: cannot remove dir '", path);
-                let _ = write_all(b"'\n");
-                code = 1;
-            }
-        }
-    }
-    code
 }
 
 fn cmd_rmdir(args: &[&str]) -> i32 {
@@ -1022,26 +983,6 @@ fn cmd_chown(args: &[&str]) -> i32 {
 // ---------------------------------------------------------------------------
 // Path helpers
 // ---------------------------------------------------------------------------
-
-/// Build `parent/name` into `buf`. Returns the filled slice.
-fn join_path<'a>(buf: &'a mut [u8], parent: &str, name: &[u8]) -> &'a [u8] {
-    let mut pos = 0usize;
-    let pb = parent.as_bytes();
-    let plen = pb.len().min(buf.len().saturating_sub(2));
-    buf[..plen].copy_from_slice(&pb[..plen]);
-    pos += plen;
-    if pos < buf.len() && buf.get(pos.saturating_sub(1)) != Some(&b'/') {
-        buf[pos] = b'/';
-        pos += 1;
-    }
-    let nlen = name.len().min(buf.len().saturating_sub(pos + 1));
-    buf[pos..pos + nlen].copy_from_slice(&name[..nlen]);
-    pos += nlen;
-    if pos < buf.len() {
-        buf[pos] = 0;
-    }
-    &buf[..pos]
-}
 
 fn parse_octal(s: &str) -> Option<u64> {
     if s.is_empty() {
