@@ -1165,17 +1165,17 @@ impl FileSystem for Tmpfs {
         path: &str,
         f: &mut dyn FnMut(&VfsDirEntry) -> bool,
     ) -> Result<(), FsError> {
-        validate_path(path)?;
-        if path != "/" {
-            let idx = self.entry_idx(path)?;
-            if !self.is_dir(idx) {
-                return Err(FsError::NotDir);
+        let mut error = None;
+        self.read_dir_raw(path, &mut |name, kind, size| {
+            match VfsDirEntry::from_bytes(name, kind, size) {
+                Ok(entry) => f(&entry),
+                Err(reason) => {
+                    error = Some(reason);
+                    false
+                }
             }
-        }
-        self.visit_directory(path, &mut |_, name, kind, size| {
-            f(&VfsDirEntry::from_bytes(name, kind, size))
-        });
-        Ok(())
+        })?;
+        error.map_or(Ok(()), Err)
     }
 
     fn handle_path(&self, handle: FileHandle, buf: &mut [u8]) -> Result<usize, FsError> {
@@ -1191,6 +1191,19 @@ impl FileSystem for Tmpfs {
 }
 
 impl Tmpfs {
+    pub(crate) fn read_dir_raw(
+        &self,
+        path: &str,
+        visit: &mut dyn FnMut(&[u8], FileType, usize) -> bool,
+    ) -> Result<(), FsError> {
+        validate_path(path)?;
+        if path != "/" && !self.is_dir(self.entry_idx(path)?) {
+            return Err(FsError::NotDir);
+        }
+        self.visit_directory(path, &mut |_, name, kind, size| visit(name, kind, size));
+        Ok(())
+    }
+
     pub(crate) fn read_dir_handle(
         &self,
         handle: FileHandle,
@@ -1257,14 +1270,14 @@ fn direct_child_name<'a>(entry_path: &'a str, dir: &str) -> Option<&'a str> {
 
 fn validate_path(text: &str) -> Result<(), FsError> {
     path::validate_absolute(text)?;
-    if text.len() > TMPFS_PATH_MAX
-        || (text != "/"
-            && text
-                .split('/')
-                .skip(1)
-                .any(|s| s.is_empty() || s.len() > crate::VFS_NAME_MAX))
-    {
+    if text.len() > TMPFS_PATH_MAX {
+        return Err(FsError::NameTooLong);
+    }
+    if text != "/" && text.split('/').skip(1).any(str::is_empty) {
         return Err(FsError::InvalidPath);
+    }
+    if text.split('/').any(|part| part.len() > crate::vfs::NATIVE_NAME_MAX) {
+        return Err(FsError::NameTooLong);
     }
     Ok(())
 }

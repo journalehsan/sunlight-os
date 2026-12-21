@@ -138,6 +138,7 @@ pub enum Errno {
     Busy,
     Exists,
     Unsupported,
+    BufferTooSmall,
 }
 
 pub fn check(ret: u64) -> Result<u64, Errno> {
@@ -159,6 +160,7 @@ pub fn check(ret: u64) -> Result<u64, Errno> {
         EBUSY_RAW => Err(Errno::Busy),
         EEXIST_RAW => Err(Errno::Exists),
         EOPNOTSUPP_RAW => Err(Errno::Unsupported),
+        n if n == u64::MAX - 17 => Err(Errno::BufferTooSmall),
         n => Ok(n),
     }
 }

@@ -385,6 +385,24 @@ impl<D: BlockDevice> Vfs<D> {
         self.read_dir(resolved.as_str(), callback)
     }
 
+    pub fn read_dir_raw_beneath(
+        &mut self,
+        root: FileHandle,
+        cwd: FileHandle,
+        path: &str,
+        caller: Credential,
+        visit: &mut dyn FnMut(&[u8], FileType, usize) -> bool,
+    ) -> Result<(), FsError> {
+        let (resolved, metadata) = self.resolve_beneath(root, cwd, path, caller)?;
+        if metadata.stat.file_type != FileType::Directory {
+            return Err(FsError::NotDir);
+        }
+        if !check_permission(&metadata.stat, &caller, PermCheck::Read) {
+            return Err(FsError::PermissionDenied);
+        }
+        self.read_dir_raw(resolved.as_str(), visit)
+    }
+
     /// Open an existing regular file under retained anchors. Search, access
     /// checks and handle acquisition share this exclusive borrow. The returned
     /// handle owns the inode independently of subsequent unlink or rename.

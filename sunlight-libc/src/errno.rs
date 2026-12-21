@@ -96,6 +96,7 @@ pub fn set_from_errno(e: Errno) {
         Errno::Busy => 16,
         Errno::Exists => 17,
         Errno::Unsupported => 95,
+        Errno::BufferTooSmall => 34,
         Errno::NotConnected => ENOTCONN,
     };
     set_errno(code);

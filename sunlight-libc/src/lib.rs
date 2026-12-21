@@ -114,6 +114,141 @@ pub const STDERR: Fd = Fd(2);
 
 /// Maximum path length accepted by kernel `read_user_cstr` callers.
 pub const MAX_PATH: usize = 256;
+pub const NATIVE_PATH_MAX: usize = sunlight_ipc::vfs_rpc::MAX_PATH_BYTES + 1;
+pub use sunlight_ipc::vfs_rpc::file_transport::{
+    directory_v1_records, DirectoryRecord, IO_BYTES as DIRECTORY_PAGE_BYTES, NATIVE_NAME_MAX,
+};
+
+/// Read a page at an ordinal position. Advance by the decoded record count.
+/// Only an empty successful page denotes EOF. An insufficient output buffer
+/// returns `Errno::BufferTooSmall` without consuming the first record.
+pub fn read_dir_v1(
+    path: &core::ffi::CStr,
+    offset: usize,
+    output: &mut [u8],
+) -> Result<usize, Errno> {
+    if path.to_bytes_with_nul().len() > NATIVE_PATH_MAX {
+        return Err(Errno::TooBig);
+    }
+    let capacity = output.len().min(DIRECTORY_PAGE_BYTES);
+    sys::check_io_count(
+        unsafe {
+            sys::syscall4(
+                sunlight_ipc::SunlightSyscall::ReadDirV1 as u64,
+                path.as_ptr() as u64,
+                output.as_mut_ptr() as u64,
+                capacity as u64,
+                offset as u64,
+            )
+        },
+        capacity,
+    )
+}
+
+pub fn with_native_path<T>(
+    bytes: &[u8],
+    operation: impl FnOnce(&core::ffi::CStr) -> Result<T, Errno>,
+) -> Result<T, Errno> {
+    let mut storage = [0; NATIVE_PATH_MAX];
+    cstr(&mut storage, bytes)?;
+    operation(core::ffi::CStr::from_bytes_with_nul(&storage[..=bytes.len()]).map_err(|_| Errno::Inval)?)
+}
+
+/// Visit exact names in ordinal order using one reusable page.
+/// Return false from the visitor to stop without making another request.
+pub fn visit_directory_v1(
+    path: &[u8],
+    page: &mut [u8; DIRECTORY_PAGE_BYTES],
+    mut visit: impl FnMut(DirectoryRecord<'_>) -> bool,
+) -> Result<(), Errno> {
+    with_native_path(path, |path| {
+        let mut offset = 0usize;
+        loop {
+            let size = read_dir_v1(path, offset, page)?;
+            if size == 0 {
+                return Ok(());
+            }
+            for record in directory_v1_records(&page[..size]) {
+                let record = record.ok_or(Errno::Failed)?;
+                offset = offset.checked_add(1).ok_or(Errno::TooBig)?;
+                if !visit(record) {
+                    return Ok(());
+                }
+            }
+        }
+    })
+}
+
+/// Owned V1 entry for consumers that keep rows for sorting or selection.
+#[derive(Clone, Copy, Debug)]
+pub struct NativeDirEntry {
+    pub name: [u8; NATIVE_NAME_MAX],
+    pub name_len: u8,
+    pub file_type: u8,
+    pub size: u64,
+}
+
+impl NativeDirEntry {
+    pub const fn zeroed() -> Self {
+        Self { name: [0; NATIVE_NAME_MAX], name_len: 0, file_type: 0, size: 0 }
+    }
+
+    pub fn from_record(record: DirectoryRecord<'_>) -> Self {
+        let mut entry = Self::zeroed();
+        entry.name[..record.name.len()].copy_from_slice(record.name);
+        entry.name_len = record.name.len() as u8;
+        entry.file_type = record.kind;
+        entry.size = record.size;
+        entry
+    }
+
+    pub fn name_bytes(&self) -> &[u8] {
+        &self.name[..usize::from(self.name_len)]
+    }
+}
+
+fn native_path_pointer(path: &core::ffi::CStr) -> Result<u64, Errno> {
+    if path.to_bytes_with_nul().len() > NATIVE_PATH_MAX {
+        return Err(Errno::TooBig);
+    }
+    Ok(path.as_ptr() as u64)
+}
+
+pub fn open_v1(path: &core::ffi::CStr, flags: u64, mode: u16) -> Result<Fd, Errno> {
+    let path = native_path_pointer(path)?;
+    checked_fd(unsafe { sys::syscall3(sys::SYS_OPEN, path, flags, u64::from(mode)) })
+}
+
+pub fn stat_v1(path: &core::ffi::CStr) -> Result<Stat, Errno> {
+    stat_at_pointer(native_path_pointer(path)?)
+}
+
+pub fn mkdir_v1(path: &core::ffi::CStr, mode: u16) -> Result<(), Errno> {
+    let path = native_path_pointer(path)?;
+    sys::check(unsafe { sys::syscall2(sys::SYS_MKDIR, path, u64::from(mode)) }).map(|_| ())
+}
+
+pub fn unlink_v1(path: &core::ffi::CStr) -> Result<(), Errno> {
+    let path = native_path_pointer(path)?;
+    sys::check(unsafe { sys::syscall1(sys::SYS_UNLINK, path) }).map(|_| ())
+}
+
+pub fn rename_v1(old: &core::ffi::CStr, new: &core::ffi::CStr) -> Result<(), Errno> {
+    rename_at_pointer(old, new, sys::SYS_RENAME)
+}
+
+pub fn rename_no_replace_v1(old: &core::ffi::CStr, new: &core::ffi::CStr) -> Result<(), Errno> {
+    rename_at_pointer(old, new, sys::SYS_RENAME_NO_REPLACE)
+}
+
+fn rename_at_pointer(old: &core::ffi::CStr, new: &core::ffi::CStr, syscall: u64) -> Result<(), Errno> {
+    let old_ptr = native_path_pointer(old)?;
+    let new_ptr = native_path_pointer(new)?;
+    if old.to_bytes_with_nul().len() + new.to_bytes().len() > DIRECTORY_PAGE_BYTES {
+        return Err(Errno::TooBig);
+    }
+    sys::check(unsafe { sys::syscall2(syscall, old_ptr, new_ptr) }).map(|_| ())
+}
 /// Maximum argv entries the kernel reads in `sys_exec` (one slot is the NULL).
 pub const MAX_ARGS: usize = 15;
 const ARG_ARENA: usize = 1024;
@@ -225,12 +360,16 @@ pub fn resolve_path(path: &[u8], output: &mut [u8]) -> Result<usize, Errno> {
 
 /// Canonical path plus final directory type/search validation for navigation.
 pub fn resolve_directory_path(path: &[u8], output: &mut [u8]) -> Result<usize, Errno> {
-    resolve_path_with_flags(path, output, 1)
+    with_native_path(path, |path| resolve_path_at(path.as_ptr().cast(), output, 1))
 }
 
 fn resolve_path_with_flags(path: &[u8], output: &mut [u8], flags: u64) -> Result<usize, Errno> {
     let mut input = [0u8; MAX_PATH];
     let ptr = cstr(&mut input, path)?;
+    resolve_path_at(ptr, output, flags)
+}
+
+fn resolve_path_at(ptr: *const u8, output: &mut [u8], flags: u64) -> Result<usize, Errno> {
     let ret = unsafe {
         sys::syscall4(
             sys::SYS_RESOLVE_PATH,
@@ -542,6 +681,10 @@ pub fn stat_timed(path: &[u8]) -> Result<TimedStat, Errno> {
 pub fn stat(path: &[u8]) -> Result<Stat, Errno> {
     let mut path_buf = [0u8; MAX_PATH];
     let path_ptr = cstr(&mut path_buf, path)?;
+    stat_at_pointer(path_ptr as u64)
+}
+
+fn stat_at_pointer(path_ptr: u64) -> Result<Stat, Errno> {
     let mut out = Stat {
         size: 0,
         uid: 0,
@@ -554,7 +697,7 @@ pub fn stat(path: &[u8]) -> Result<Stat, Errno> {
     let ret = unsafe {
         sys::syscall3(
             sys::SYS_STAT,
-            path_ptr as u64,
+            path_ptr,
             (&mut out as *mut Stat) as u64,
             0,
         )

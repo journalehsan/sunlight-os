@@ -209,6 +209,7 @@ pub mod native {
             Errno::Busy => 16,
             Errno::Exists => 17,
             Errno::Unsupported => 95,
+            Errno::BufferTooSmall => 34,
             Errno::NotConnected => 107,
         })
     }

@@ -330,9 +330,10 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
 
     #[cfg(feature = "vfs-c2e-candidate")]
     pub(crate) fn read_directory(
-        &self, path: &str, caller: sunlight_fs::Credential, offset: usize, count: usize,
-    ) -> Result<alloc::vec::Vec<u8>, FsError> {
-        use sunlight_ipc::vfs_rpc::file_transport::DIRECTORY_ENTRY_BYTES;
+        &self, path: &str, caller: sunlight_fs::Credential, offset: usize, count: usize, extended: bool,
+    ) -> Result<(usize, alloc::vec::Vec<u8>), FsError> {
+        use sunlight_ipc::vfs_rpc::file_transport as api;
+        use api::DIRECTORY_ENTRY_BYTES;
         let Backend::Mounted(fs) = &self.filesystem else {
             return Err(FsError::Unsupported);
         };
@@ -341,6 +342,49 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
             fs.check_downloads_beneath(self.root, self.directory, path, caller)?;
         }
         let mut rows = alloc::vec::Vec::new();
+        if extended {
+            if !(1..=api::IO_BYTES).contains(&count) {
+                return Err(FsError::InvalidPath);
+            }
+            rows.try_reserve_exact(count).map_err(|_| FsError::NoMemory)?;
+            let mut skip = offset;
+            let mut emitted = 0;
+            let mut stopped = None;
+            fs.read_dir_raw_beneath(self.root, self.directory, path, caller, &mut |name, kind, size| {
+                if skip != 0 {
+                    skip -= 1;
+                    return true;
+                }
+                let Some(length) = api::directory_v1_record_len(name) else {
+                    stopped = Some(if name.len() > api::NATIVE_NAME_MAX {
+                        FsError::NameTooLong
+                    } else {
+                        FsError::InvalidPath
+                    });
+                    return false;
+                };
+                let start = rows.len();
+                if length > count - start {
+                    stopped = Some(FsError::BufferTooSmall);
+                    return false;
+                }
+                rows.resize(start + length, 0);
+                let record = &mut rows[start..];
+                record[..8].copy_from_slice(&(size as u64).to_le_bytes());
+                record[8..10].copy_from_slice(&(length as u16).to_le_bytes());
+                record[10] = match kind { FileType::File => 1, FileType::Directory => 2 };
+                record[11] = name.len() as u8;
+                record[api::DIRECTORY_V1_HEADER..][..name.len()].copy_from_slice(name);
+                emitted += 1;
+                count - rows.len() >= 24
+            })?;
+            if let Some(error) = stopped {
+                if emitted == 0 || error != FsError::BufferTooSmall {
+                    return Err(error);
+                }
+            }
+            return Ok((emitted, rows));
+        }
         rows.try_reserve_exact(count * DIRECTORY_ENTRY_BYTES).map_err(|_| FsError::NoMemory)?;
         let mut skip = offset;
         fs.read_dir_beneath(self.root, self.directory, path, caller, &mut |entry| {
@@ -353,15 +397,15 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
             }
             let mut row = [0; DIRECTORY_ENTRY_BYTES];
             let name = entry.name_bytes();
-            let length = name.len().min(64);
-            row[..length].copy_from_slice(&name[..length]);
+            let length = name.len();
+            row[..length].copy_from_slice(name);
             row[64] = length as u8;
             row[65] = match entry.file_type { FileType::File => 1, FileType::Directory => 2 };
             row[72..].copy_from_slice(&(entry.size as u64).to_le_bytes());
             rows.extend_from_slice(&row);
-            true
+            rows.len() < count * DIRECTORY_ENTRY_BYTES
         })?;
-        Ok(rows)
+        Ok((rows.len() / DIRECTORY_ENTRY_BYTES, rows))
     }
 
     pub(crate) fn open_file(

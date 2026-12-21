@@ -1208,8 +1208,9 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         51 => sys_munmap(frame),
         52 => sys_mprotect(frame),
         53 => sys_mremap(frame),
-        60 => sys_readdir(frame, 0),
-        148 => sys_readdir(frame, frame.r10 as usize),
+        60 => sys_readdir(frame, 0, false),
+        148 => sys_readdir(frame, frame.r10 as usize, false),
+        197 if !linux_compat => sys_readdir(frame, frame.r10 as usize, true),
         149 => sys_rename(frame, true),
         150 => sys_file_reserve(frame),
         153 => sys_file_sync(frame),
@@ -1898,6 +1899,18 @@ use alloc::vec::Vec;
 use heapless::String;
 
 const USER_PATH_MAX: usize = 256;
+const NATIVE_PATH_MAX: usize = ::sunlight_ipc::vfs_rpc::MAX_PATH_BYTES + 1;
+
+fn read_file_path(ptr: u64) -> Result<Vec<u8>, u64> {
+    let linux = current_is_linux();
+    read_user_cstr(ptr, if linux { USER_PATH_MAX } else { NATIVE_PATH_MAX }).map_err(|error| {
+        match error {
+            crate::memory::user::UserMemoryError::StringTooLong if !linux => ERR_ERANGE,
+            crate::memory::user::UserMemoryError::AllocationFailed => service_errno_raw(12, linux),
+            _ => user_memory_failure_for(linux, error),
+        }
+    })
+}
 const USER_ARG_MAX: usize = 256;
 const USER_ARG_COUNT_MAX: usize = 16;
 const USER_ARG_TOTAL_MAX: usize = 4096;
@@ -7159,9 +7172,9 @@ fn sys_protected_boot_handoff(frame: &mut SyscallFrame) -> u64 {
 /// Syscall: open (40).
 /// rdi = pathname (user-space pointer), rsi = flags, rdx = creation mode
 fn sys_open(frame: &mut SyscallFrame) -> u64 {
-    let path_bytes = match read_user_cstr(frame.rdi, USER_PATH_MAX) {
+    let path_bytes = match read_file_path(frame.rdi) {
         Ok(bytes) => bytes,
-        Err(error) => return user_memory_failure(error),
+        Err(error) => return error,
     };
     let raw = match core::str::from_utf8(&path_bytes) {
         Ok(s) => s,
@@ -7455,7 +7468,7 @@ fn sys_resolve_path(frame: &mut SyscallFrame) -> u64 {
     if frame.rsi == 0 || frame.rdx == 0 || frame.r10 & !1 != 0 {
         return ERR_EINVAL;
     }
-    let bytes = match read_user_cstr(frame.rdi, USER_PATH_MAX) {
+    let bytes = match read_user_cstr(frame.rdi, if frame.r10 == 1 { NATIVE_PATH_MAX } else { USER_PATH_MAX }) {
         Ok(bytes) => bytes,
         Err(crate::memory::user::UserMemoryError::StringTooLong) => return ERR_ERANGE,
         Err(error) => return user_memory_failure(error),
@@ -7753,6 +7766,7 @@ fn service_errno_raw(errno: u64, is_linux: bool) -> u64 {
         21 => ERR_EISDIR,
         22 => ERR_EINVAL,
         28 => ERR_ENOSPC,
+        36 => ERR_ERANGE,
         12 => ERR_ENOMEM,
         _ => ERR_EIO,
     }
@@ -9324,7 +9338,7 @@ fn service_namespace_mutation(
         }
     };
     let read = |(dirfd, ptr)| {
-        let bytes = read_user_cstr(ptr, USER_PATH_MAX).map_err(user_memory_failure)?;
+        let bytes = read_file_path(ptr)?;
         let path = core::str::from_utf8(&bytes).map_err(|_| error(22))?;
         if path.is_empty() {
             return Err(error(2));
@@ -9346,6 +9360,9 @@ fn service_namespace_mutation(
             Ok(bytes) => bytes,
             Err(error) => return error,
         };
+        if paths.len() + 1 + target.len() > api::IO_BYTES {
+            return service_errno_raw(36, linux);
+        }
         if paths.try_reserve_exact(1 + target.len()).is_err() {
             return error(12);
         }
@@ -12548,44 +12565,52 @@ fn sys_linux_iov(frame: &mut SyscallFrame, read: bool) -> u64 {
 /// rdx = buffer length in bytes
 /// Record layout (repr(C), 80 bytes): name[64], name_len u8, file_type u8
 /// (1=file, 2=dir), pad[6], size u64. Returns the number of records written.
-fn sys_readdir(frame: &mut SyscallFrame, _offset: usize) -> u64 {
+fn sys_readdir(frame: &mut SyscallFrame, _offset: usize, extended: bool) -> u64 {
     const RECORD: usize = 80;
 
-    let path_bytes = match read_user_cstr(frame.rdi, USER_PATH_MAX) {
+    let path_bytes = match read_user_cstr(frame.rdi, if extended { NATIVE_PATH_MAX } else { USER_PATH_MAX }) {
         Ok(bytes) => bytes,
+        Err(crate::memory::user::UserMemoryError::StringTooLong) if extended => return ERR_ERANGE,
         Err(error) => return user_memory_failure(error),
     };
     let _path = match core::str::from_utf8(&path_bytes) {
         Ok(s) => s,
-        Err(_) => return u64::MAX,
+        Err(_) => return if extended { ERR_EINVAL } else { u64::MAX },
     };
 
-    let max_entries = ((frame.rdx as usize) / RECORD).min(64);
-    if max_entries == 0
-        || crate::memory::user::validate_current_write(frame.rsi, max_entries * RECORD).is_err()
+    let capacity = if extended {
+        (frame.rdx as usize).min(::sunlight_ipc::vfs_rpc::file_transport::IO_BYTES)
+    } else {
+        ((frame.rdx as usize) / RECORD).min(64) * RECORD
+    };
+    if capacity == 0
+        || crate::memory::user::validate_current_write(frame.rsi, capacity).is_err()
     {
-        return u64::MAX;
+        return if extended { ERR_EINVAL } else { u64::MAX };
     }
 
     #[cfg(feature = "vfs_c2e_candidate")]
     if file_open_routed() || (downloads_cwd() && !_path.starts_with('/')) {
         use ::sunlight_ipc::vfs_rpc::file_transport as api;
-        let count = max_entries.min(api::IO_BYTES / RECORD);
+        let count = if extended { capacity } else { capacity.min(api::IO_BYTES) / RECORD };
         return service_file(
-            frame, crate::ipc::FileOperation::ReadDirectory { path: _path, offset: _offset, count },
+            frame, crate::ipc::FileOperation::ReadDirectory { path: _path, offset: _offset, count, extended },
             None, None, |frame, reply| {
                 if reply.errno != 0 {
-                    return service_errno_raw(reply.errno, false);
+                    return if extended && reply.errno == 34 { u64::MAX - 17 } else { service_errno_raw(reply.errno, false) };
                 }
-                if reply.result0 > count as u64 {
+                if if extended { reply.payload.len() > count } else { reply.result0 > count as u64 } {
                     return ERR_EIO;
                 }
-                copy_to_user(frame.rsi, &reply.payload).map_or_else(|error| error, |_| reply.result0)
+                copy_to_user(frame.rsi, &reply.payload).map_or_else(
+                    |error| error,
+                    |_| if extended { reply.payload.len() as u64 } else { reply.result0 },
+                )
             },
         );
     }
 
-    u64::MAX
+    if extended { ERR_EOPNOTSUPP } else { u64::MAX }
 }
 
 /// Syscall: StatPath (61)
@@ -12594,9 +12619,9 @@ fn sys_readdir(frame: &mut SyscallFrame, _offset: usize) -> u64 {
 ///       mode u16, file_type u8 (1=file, 2=dir), pad u8, nlinks u32.
 fn sys_stat_path(frame: &mut SyscallFrame, timestamps: bool) -> u64 {
 
-    let path_bytes = match read_user_cstr(frame.rdi, USER_PATH_MAX) {
+    let path_bytes = match read_file_path(frame.rdi) {
         Ok(bytes) => bytes,
-        Err(error) => return user_memory_failure(error),
+        Err(error) => return error,
     };
     let path = match core::str::from_utf8(&path_bytes) {
         Ok(s) => s,

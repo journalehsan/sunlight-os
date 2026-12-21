@@ -542,7 +542,7 @@ pub fn read_c_string_from_process(
     }
     let mut result = Vec::new();
     result
-        .try_reserve(max_len.min(4096))
+        .try_reserve(max_len.min(256))
         .map_err(|_| UserMemoryError::AllocationFailed)?;
     let mut consumed = 0usize;
     while consumed < max_len {
@@ -553,6 +553,9 @@ pub fn read_c_string_from_process(
         copy_from_process(process, hhdm, UserRange::new(current, 1)?, &mut byte)?;
         if byte[0] == 0 {
             return Ok(result);
+        }
+        if result.len() == result.capacity() {
+            result.try_reserve(1).map_err(|_| UserMemoryError::AllocationFailed)?;
         }
         result.push(byte[0]);
         consumed += 1;

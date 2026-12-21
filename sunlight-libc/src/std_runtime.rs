@@ -107,6 +107,7 @@ fn error(error: sys::Errno) -> isize {
         sys::Errno::Busy => 16,
         sys::Errno::Exists => 17,
         sys::Errno::Unsupported => 95,
+        sys::Errno::BufferTooSmall => 34,
         sys::Errno::NotConnected => 107,
         sys::Errno::Failed => 5,
     })

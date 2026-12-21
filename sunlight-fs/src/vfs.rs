@@ -1,7 +1,7 @@
 use crate::{path, FsError, RamFs};
 use alloc::{collections::BTreeMap, string::String};
 use sunlight_block::{BlockDevice, NullDevice};
-use sunlight_fat::{Fat32, FatError, MAX_NAME_83};
+use sunlight_fat::{Fat32, FatError};
 
 #[cfg(test)]
 mod storage_tests;
@@ -13,6 +13,7 @@ pub use lookup::{LegacyCwd, BackendCapabilities, Metadata, MetadataSource, Resol
 pub const MAX_MOUNTS: usize = 8;
 /// Maximum file-name length reported by `read_dir`.
 pub const VFS_NAME_MAX: usize = 64;
+pub const NATIVE_NAME_MAX: usize = 255;
 /// Open-file slots per mounted FAT volume.
 pub const FAT_MAX_HANDLES: usize = 16;
 
@@ -103,16 +104,22 @@ pub struct VfsDirEntry {
 }
 
 impl VfsDirEntry {
-    pub fn from_bytes(name: &[u8], file_type: FileType, size: usize) -> Self {
-        let len = name.len().min(VFS_NAME_MAX);
+    pub fn from_bytes(name: &[u8], file_type: FileType, size: usize) -> Result<Self, FsError> {
+        let len = name.len();
+        if len > VFS_NAME_MAX {
+            return Err(FsError::NameTooLong);
+        }
+        if core::str::from_utf8(name).is_err() || name.contains(&0) {
+            return Err(FsError::InvalidPath);
+        }
         let mut buf = [0u8; VFS_NAME_MAX];
-        buf[..len].copy_from_slice(&name[..len]);
-        Self {
+        buf[..len].copy_from_slice(name);
+        Ok(Self {
             name: buf,
             name_len: len as u8,
             file_type,
             size,
-        }
+        })
     }
 
     pub fn name_bytes(&self) -> &[u8] {
@@ -237,6 +244,22 @@ pub struct FatFs<D: BlockDevice> {
 }
 
 impl<D: BlockDevice> FatFs<D> {
+    fn read_dir_raw(
+        &mut self,
+        path: &str,
+        visit: &mut dyn FnMut(&[u8], FileType, usize) -> bool,
+    ) -> Result<(), FsError> {
+        self.ensure_healthy()?;
+        path::validate_absolute(path)?;
+        let stat = self.fat.stat_path(path.as_bytes()).ok_or(FsError::NotFound)?;
+        if !stat.is_dir {
+            return Err(FsError::NotDir);
+        }
+        self.fat.read_dir_raw(path.as_bytes(), &mut |name, directory, size| {
+            let kind = if directory { FileType::Directory } else { FileType::File };
+            visit(name, kind, size as usize)
+        }).ok_or(FsError::Io)
+    }
     pub fn new_attachment(fat: Fat32<D>) -> Self {
         let mut backend = Self::new(fat);
         backend.stable_objects = true;
@@ -902,27 +925,17 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
         path: &str,
         f: &mut dyn FnMut(&VfsDirEntry) -> bool,
     ) -> Result<(), FsError> {
-        self.ensure_healthy()?;
-        path::validate_absolute(path)?;
-        let stat = self
-            .fat
-            .stat_path(path.as_bytes())
-            .ok_or(FsError::NotFound)?;
-        if !stat.is_dir {
-            return Err(FsError::NotDir);
-        }
-        debug_assert!(MAX_NAME_83 <= VFS_NAME_MAX);
-        self.fat
-            .read_dir_raw(path.as_bytes(), &mut |name, is_dir, size| {
-                let file_type = if is_dir {
-                    FileType::Directory
-                } else {
-                    FileType::File
-                };
-                f(&VfsDirEntry::from_bytes(name, file_type, size as usize))
-            })
-            .ok_or(FsError::Io)?;
-        Ok(())
+        let mut error = None;
+        self.read_dir_raw(path, &mut |name, kind, size| {
+            match VfsDirEntry::from_bytes(name, kind, size) {
+                Ok(entry) => f(&entry),
+                Err(reason) => {
+                    error = Some(reason);
+                    false
+                }
+            }
+        })?;
+        error.map_or(Ok(()), Err)
     }
 
     fn handle_path(&self, handle: FileHandle, buf: &mut [u8]) -> Result<usize, FsError> {
@@ -1967,6 +1980,18 @@ impl<D: BlockDevice> Vfs<D> {
             .ok_or(FsError::NotFound)?
             .fs
             .read_dir(local_path, f)
+    }
+
+    fn read_dir_raw(
+        &mut self,
+        path: &str,
+        visit: &mut dyn FnMut(&[u8], FileType, usize) -> bool,
+    ) -> Result<(), FsError> {
+        let (index, local) = self.resolve_mount(path)?;
+        match &mut self.mounts[index].as_mut().ok_or(FsError::NotFound)?.fs {
+            FsNode::Ram(fs) => fs.read_dir_raw(local, visit),
+            FsNode::Fat(fs) => fs.read_dir_raw(local, visit),
+        }
     }
 
     /// Absolute VFS path of an open handle. Used by directory-fd resolution

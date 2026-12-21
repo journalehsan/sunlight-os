@@ -871,7 +871,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 }
             }
             #[cfg(feature = "vfs-c2e-candidate")]
-            api::READ_DIRECTORY | api::RESOLVE_PATH => {
+            api::READ_DIRECTORY | api::READ_DIRECTORY_V1 | api::RESOLVE_PATH => {
                 let Some(receipt) = Receipt::from_parts(
                     authenticated,
                     Scope {
@@ -897,9 +897,9 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 }
                 match entry.policy.read_directory(
                     authenticated, receipt, path, Credential { uid: request.uid, gid: request.gid },
-                    request.arg0 as usize, request.arg1 as usize,
+                    request.arg0 as usize, request.arg1 as usize, request.op == api::READ_DIRECTORY_V1,
                 ) {
-                    Ok(rows) => reply(0, (rows.len() / api::DIRECTORY_ENTRY_BYTES) as u64, 0, &rows),
+                    Ok((count, rows)) => reply(0, count as u64, 0, &rows),
                     Err(error) => failed(&error),
                 }
             }
@@ -1169,6 +1169,8 @@ pub(crate) fn errno_for(error: &Error) -> u64 {
         Error::Filesystem(FsError::InvalidPath) => 22,
         Error::Filesystem(FsError::TooManyOpenFiles) => 24,
         Error::Filesystem(FsError::NoSpace) => 28,
+        Error::Filesystem(FsError::NameTooLong) => 36,
+        Error::Filesystem(FsError::BufferTooSmall) => 34,
         Error::Filesystem(FsError::ReadOnlyFilesystem) => {
             #[cfg(target_os = "none")]
             if sunlight_ipc::block_grant::VFS_READ_PROFILE {

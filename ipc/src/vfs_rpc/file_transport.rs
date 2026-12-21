@@ -51,6 +51,7 @@ pub const ACQUIRE_BACKING: u64 = 32;
 pub const RELEASE_BACKING: u64 = 33;
 pub const ACCESS_STATUS: u64 = 34;
 pub const ACCESS_REPLY: u64 = 35;
+pub const READ_DIRECTORY_V1: u64 = 36;
 pub const BACKING_CAPACITY: usize = 32;
 pub const BACKING_PAGES: usize = 64;
 
@@ -60,6 +61,56 @@ pub fn backing_page_count(offset: u64, length: u64) -> Option<usize> {
     (offset % 4096 == 0 && (1..=BACKING_PAGES as u64).contains(&count)).then_some(count as usize)
 }
 pub const DIRECTORY_ENTRY_BYTES: usize = 80;
+pub const DIRECTORY_V1_HEADER: usize = 16;
+pub const NATIVE_NAME_MAX: usize = 255;
+
+pub fn directory_v1_record_len(name: &[u8]) -> Option<usize> {
+    if !(1..=NATIVE_NAME_MAX).contains(&name.len())
+        || name.iter().any(|byte| matches!(byte, 0 | b'/'))
+        || core::str::from_utf8(name).is_err()
+    {
+        return None;
+    }
+    DIRECTORY_V1_HEADER.checked_add(name.len())?.checked_add(7).map(|len| len & !7)
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct DirectoryRecord<'a> {
+    pub name: &'a [u8],
+    pub kind: u8,
+    pub size: u64,
+}
+
+pub fn directory_v1_records(mut bytes: &[u8]) -> impl Iterator<Item = Option<DirectoryRecord<'_>>> {
+    core::iter::from_fn(move || {
+        if bytes.is_empty() {
+            return None;
+        }
+        let record = (|| {
+            let header = bytes.get(..DIRECTORY_V1_HEADER)?;
+            let end = DIRECTORY_V1_HEADER.checked_add(usize::from(header[11]))?;
+            let name = bytes.get(DIRECTORY_V1_HEADER..end)?;
+            let len = directory_v1_record_len(name)?;
+            if header[8..10] != (len as u16).to_le_bytes()
+                || !matches!(header[10], 1 | 2)
+                || header[12..].iter().chain(bytes.get(end..len)?).any(|&byte| byte != 0)
+            {
+                return None;
+            }
+            let record = DirectoryRecord {
+                name,
+                kind: header[10],
+                size: u64::from_le_bytes(header[..8].try_into().ok()?),
+            };
+            bytes = &bytes[len..];
+            Some(record)
+        })();
+        if record.is_none() {
+            bytes = &[];
+        }
+        Some(record)
+    })
+}
 
 pub fn directory_record_len(name_len: usize) -> usize {
     (20 + name_len + 7) & !7
@@ -108,7 +159,7 @@ pub fn namespace_mutation(op: u64) -> bool {
 }
 
 pub fn retained_path(op: u64) -> bool {
-    mount_observation(op) || namespace_mutation(op) || matches!(op, STAT_AT | READ_DIRECTORY | RESOLVE_PATH)
+    mount_observation(op) || namespace_mutation(op) || matches!(op, STAT_AT | READ_DIRECTORY | READ_DIRECTORY_V1 | RESOLVE_PATH)
 }
 
 pub fn mount_observation(op: u64) -> bool {
@@ -399,10 +450,11 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
                 return Err(ProtocolError::Encoding);
             }
         }
-        READ_DIRECTORY => {
+        READ_DIRECTORY | READ_DIRECTORY_V1 => {
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
+            let max = if request.op == READ_DIRECTORY_V1 { IO_BYTES } else { IO_BYTES / DIRECTORY_ENTRY_BYTES };
             if request.token != 0 || request.arg1 == 0
-                || request.arg1 > (IO_BYTES / DIRECTORY_ENTRY_BYTES) as u64
+                || request.arg1 > max as u64
                 || request.namespace_id == 0 || request.namespace_generation == 0
                 || request.receipt_id == 0 || request.receipt_generation == 0
                 || path.is_empty() || path.len() > super::MAX_PATH_BYTES || path.as_bytes().contains(&0)
@@ -727,6 +779,13 @@ fn validate_reply(reply: &Reply<'_>) -> Result<(), ProtocolError> {
             && reply.length <= super::MAX_PATH_BYTES && reply.payload.starts_with(b"/")
             && !reply.payload.contains(&0) && core::str::from_utf8(reply.payload).is_ok() => {}
         RESOLVE_PATH => return Err(ProtocolError::Encoding),
+        READ_DIRECTORY_V1 => {
+            let count = directory_v1_records(reply.payload)
+                .try_fold(0, |count, record| record.map(|_| count + 1));
+            if reply.result1 != 0 || count != Some(reply.result0) {
+                return Err(ProtocolError::Encoding);
+            }
+        }
         READ_DIRECTORY => {
             if reply.result1 != 0 || reply.length % DIRECTORY_ENTRY_BYTES != 0
                 || reply.result0 != (reply.length / DIRECTORY_ENTRY_BYTES) as u64
@@ -992,6 +1051,37 @@ mod tests {
         request.arg1 = 1;
         request.receipt_id = 0;
         assert!(request.encode().is_err());
+    }
+
+    #[test]
+    fn directory_v1_validates_long_rows_and_page_shape() {
+        let mut request = open_request();
+        request.op = READ_DIRECTORY_V1;
+        request.arg1 = IO_BYTES as u64;
+        assert_eq!(Request::decode(&request.encode().unwrap()).unwrap(), request);
+        assert!(Request { arg1: IO_BYTES as u64 + 1, ..request }.encode().is_err());
+        assert!(Request { receipt_id: 0, ..request }.encode().is_err());
+
+        let mut row = [0; 272];
+        let name = &mut row[16..271];
+        name.fill(b'a');
+        name[..2].copy_from_slice("ف".as_bytes());
+        assert_eq!(directory_v1_record_len(name), Some(272));
+        row[8..10].copy_from_slice(&272u16.to_le_bytes());
+        row[10] = 1;
+        row[11] = 255;
+        row[..8].copy_from_slice(&17u64.to_le_bytes());
+        let parsed = directory_v1_records(&row).next().unwrap().unwrap();
+        assert_eq!((parsed.name, parsed.kind, parsed.size), (&row[16..271], 1, 17));
+        assert!(directory_v1_records(&row[..271]).next().unwrap().is_none());
+        for index in [8, 10, 11, 12, 16, 271] {
+            let mut malformed = row;
+            malformed[index] = 0xff;
+            if index == 11 {
+                malformed[index] = 254;
+            }
+            assert!(directory_v1_records(&malformed).next().unwrap().is_none());
+        }
     }
 
     #[test]

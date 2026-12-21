@@ -1,4 +1,34 @@
 use super::*;
+
+#[test]
+fn extended_names_round_trip_and_legacy_does_not_alias() {
+    let mut fs = Tmpfs::new(&[]);
+    let base = "فارسی-English 🔆".repeat(8);
+    let prefix = alloc::format!("/{base}{}", "a".repeat(254 - base.len()));
+    let first = alloc::format!("{prefix}x");
+    let second = alloc::format!("{prefix}y");
+    for (name, marker) in [(&first, b'X'), (&second, b'Y')] {
+        let handle = fs.create_file_exclusive(name, 0, 0, 0o644).unwrap();
+        assert_eq!(fs.write(handle, 0, &[marker]), Ok(1));
+        fs.close(handle).unwrap();
+    }
+    let mut names = alloc::vec::Vec::new();
+    fs.read_dir_raw("/", &mut |name, kind, size| {
+        assert_eq!((kind, size), (FileType::File, 1));
+        names.push(name.to_vec());
+        true
+    }).unwrap();
+    assert_eq!(names, [first.as_bytes()[1..].to_vec(), second.as_bytes()[1..].to_vec()]);
+    assert_eq!(fs.read_dir("/", &mut |_| panic!("legacy alias")), Err(FsError::NameTooLong));
+    assert_eq!(fs.rename(&first, &alloc::format!("{second}z")), Err(FsError::NameTooLong));
+    for (name, marker) in [(&first, b'X'), (&second, b'Y')] {
+        let handle = fs.open(name).unwrap();
+        let mut contents = [0];
+        assert_eq!(fs.read(handle, 0, &mut contents), Ok(1));
+        assert_eq!(contents, [marker]);
+        fs.close(handle).unwrap();
+    }
+}
 use crate::ramfs::RamFs;
 use crate::ramfs::*;
 use alloc::borrow::ToOwned;

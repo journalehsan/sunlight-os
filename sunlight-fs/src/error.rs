@@ -8,6 +8,8 @@ pub enum FsError {
     UnexpectedType,
     InsecureMetadata,
     InvalidPath,
+    NameTooLong,
+    BufferTooSmall,
     BadHandle,
     TooManyOpenFiles,
     PermissionDenied,

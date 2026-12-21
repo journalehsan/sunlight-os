@@ -171,11 +171,10 @@ pub fn entries(archive: &'static [u8]) -> Result<&'static [RamEntry], FsError> {
 mod tests {
     use super::*;
 
-    fn archive(corrupt: bool) -> &'static [u8] {
+    fn archive_at(path: &[u8], corrupt: bool) -> &'static [u8] {
         let raw = [0x41; BLOCK];
         let tail = [0x52; 127];
         let compressed = lz4_flex::block::compress(&raw);
-        let path = b"/fixture";
         let inventory = HEADER + ENTRY + path.len();
         let payload = inventory + 2 * DESCRIPTOR;
         let end = payload + compressed.len() + tail.len();
@@ -206,6 +205,34 @@ mod tests {
             image[end - 1] ^= 1;
         }
         Box::leak(image.into_boxed_slice())
+    }
+
+    fn archive(corrupt: bool) -> &'static [u8] {
+        archive_at(b"/fixture", corrupt)
+    }
+
+    #[test]
+    fn resource_with_long_name_round_trips_through_the_mount() {
+        let path = alloc::format!("/فارسی {}", "a".repeat(255 - "فارسی ".len()));
+        let seed = entries(archive_at(path.as_bytes(), false)).unwrap();
+        let mut vfs = crate::Vfs::<crate::NullDevice>::new();
+        vfs.mount_ramfs("/", crate::RamFs::new(seed)).unwrap();
+        let root = vfs.open("/").unwrap();
+        let caller = crate::Credential { uid: 0, gid: 0 };
+        let mut seen = 0;
+        vfs.read_dir_raw_beneath(root, root, "/", caller, &mut |name, kind, size| {
+            assert_eq!(name, &path.as_bytes()[1..]);
+            assert_eq!((kind, size), (crate::FileType::File, BLOCK + 127));
+            seen += 1;
+            true
+        }).unwrap();
+        assert_eq!(seen, 1);
+        let handle = vfs.open_file_beneath(root, root, &path, caller, true, false).unwrap();
+        let mut bytes = [0; 2];
+        assert_eq!(vfs.read(handle, BLOCK - 1, &mut bytes), Ok(2));
+        assert_eq!(bytes, [0x41, 0x52]);
+        vfs.close(handle).unwrap();
+        vfs.close(root).unwrap();
     }
 
     #[test]

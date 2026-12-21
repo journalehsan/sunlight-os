@@ -75,6 +75,34 @@ fn fixture_with_root(root: &'static [crate::RamEntry]) -> (Vfs<Cache>, Disk) {
 }
 
 #[test]
+fn fat_legacy_listing_rejects_long_name_without_changing_lookup() {
+    let (_, disk) = fixture();
+    let fat = Fat32::mount(disk).unwrap();
+    let prefix = "a".repeat(64);
+    let first = alloc::format!("/{prefix}1");
+    let second = alloc::format!("/{prefix}2");
+    let mut fs = FatFs::new(fat);
+    for path in [&first, &second] {
+        let handle = fs.create_file(path, 0, 0, 0o644).unwrap();
+        fs.close(handle).unwrap();
+    }
+    let mut published = Vec::new();
+    assert_eq!(
+        fs.read_dir("/", &mut |entry| {
+            published.push(alloc::string::String::from(entry.name()));
+            true
+        }),
+        Err(FsError::NameTooLong)
+    );
+    assert_eq!(published, ["HELLO.TXT"]);
+    assert_eq!(fs.stat(&alloc::format!("/{prefix}")), Err(FsError::NotFound));
+    for path in [first, second] {
+        let handle = fs.open(&path).unwrap();
+        fs.close(handle).unwrap();
+    }
+}
+
+#[test]
 fn client_open_baseline_across_attachment_observation() {
     let path = "/mnt/HELLO.TXT";
     for read_only in [true, false] {

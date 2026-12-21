@@ -192,7 +192,7 @@ pub(crate) enum FileOperation<'a> {
         offset: i64,
     },
     #[cfg(feature = "vfs_c2e_candidate")]
-    ReadDirectory { path: &'a str, offset: usize, count: usize },
+    ReadDirectory { path: &'a str, offset: usize, count: usize, extended: bool },
     #[cfg(feature = "vfs_c2e_candidate")]
     ResolvePath { path: &'a str, directory: bool, access_mode: u8 },
     #[cfg(feature = "vfs_c2e_candidate")]
@@ -303,7 +303,9 @@ impl FileOperation<'_> {
             #[cfg(feature = "vfs_c2e_candidate")]
             Self::StatAt { .. } => api::STAT_AT,
             #[cfg(feature = "vfs_c2e_candidate")]
-            Self::ReadDirectory { .. } => api::READ_DIRECTORY,
+            Self::ReadDirectory { extended, .. } => {
+                if *extended { api::READ_DIRECTORY_V1 } else { api::READ_DIRECTORY }
+            }
             #[cfg(feature = "vfs_c2e_candidate")]
             Self::ResolvePath { .. } => api::RESOLVE_PATH,
             #[cfg(feature = "vfs_c2e_candidate")]
@@ -749,9 +751,9 @@ impl Runtime {
                         receipt.request_id(), receipt.generation())))
             }
             #[cfg(feature = "vfs_c2e_candidate")]
-            FileOperation::ReadDirectory { path, offset, count } => {
+            FileOperation::ReadDirectory { path, offset, count, .. } => {
                 let receipt = receipt.ok_or(Error::NotReady)?;
-                (api::READ_DIRECTORY, 0, *offset as u64, *count as u64, path.as_bytes(),
+                (operation.op(), 0, *offset as u64, *count as u64, path.as_bytes(),
                     Some((receipt.scope().namespace_id, receipt.scope().namespace_generation,
                         receipt.request_id(), receipt.generation())))
             }
@@ -820,7 +822,7 @@ impl Runtime {
             let mut path = alloc::vec::Vec::new();
             path.try_reserve_exact(payload.len()).map_err(|_| Error::Capacity)?;
             path.extend_from_slice(payload);
-            let second = if matches!(op, api::READ_DIRECTORY | api::RESOLVE_PATH) { arg1 } else { 0 };
+            let second = if matches!(op, api::READ_DIRECTORY | api::READ_DIRECTORY_V1 | api::RESOLVE_PATH) { arg1 } else { 0 };
             Some((receipt.ok_or(Error::NotReady)?, path, [arg0, second]))
         } else {
             None
@@ -1276,7 +1278,7 @@ impl Runtime {
         for slot in 0..self.file_publications.len() {
             let invalid = self.file_publications[slot].as_ref().is_some_and(|publication| {
                 !publication.replied && !publication.mutation_pending() && (
-                    ((api::namespace_mutation(publication.op) || matches!(publication.op, api::STAT_AT | api::READ_DIRECTORY | api::RESOLVE_PATH))
+                    ((api::namespace_mutation(publication.op) || matches!(publication.op, api::STAT_AT | api::READ_DIRECTORY | api::READ_DIRECTORY_V1 | api::RESOLVE_PATH))
                         && !self.namespace_mutation_live(publication, sched))
                     || (publication.private && publication.op != api::CLOSE
                         && !private_caller_live(publication.identity, sched))
@@ -1356,7 +1358,7 @@ impl Runtime {
             );
         }
         #[cfg(any(feature = "vfs_c1e2_test", feature = "vfs_c2d_candidate", feature = "vfs_c2e_candidate"))]
-        if (api::namespace_mutation(reply.op) || matches!(reply.op, api::STAT_AT | api::READ_DIRECTORY | api::RESOLVE_PATH))
+        if (api::namespace_mutation(reply.op) || matches!(reply.op, api::STAT_AT | api::READ_DIRECTORY | api::READ_DIRECTORY_V1 | api::RESOLVE_PATH))
             && !self.file_publications[slot].as_ref().unwrap().detached
             && !self.namespace_mutation_live(self.file_publications[slot].as_ref().unwrap(), sched)
         {
@@ -2003,7 +2005,7 @@ pub(crate) fn file_call(
                 #[cfg(any(feature = "vfs_c1e2_test", feature = "vfs_c2d_candidate", feature = "vfs_c2e_candidate"))]
                 FileOperation::MutateNamespace { paths, flags, .. } => Some((*paths, [*flags, 0])),
                 #[cfg(feature = "vfs_c2e_candidate")]
-                FileOperation::ReadDirectory { path, offset, count } => {
+                FileOperation::ReadDirectory { path, offset, count, .. } => {
                     Some((*path, [*offset as u64, *count as u64]))
                 }
                 #[cfg(feature = "vfs_c2e_candidate")]

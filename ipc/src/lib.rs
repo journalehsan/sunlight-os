@@ -241,6 +241,7 @@ pub enum SunlightSyscall {
     MonotonicClock = 194,
     MonotonicSleep = 195,
     IpcRecvUntil = 196,
+    ReadDirV1 = 197,
     /// Anonymous keymap backing for the authenticated Wayland service.
     NativeMemfdResize = 1063,
     NativeMemfdCreate = 1064,
