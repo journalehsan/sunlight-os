@@ -1,0 +1,158 @@
+{
+  "milestone": "SUNLIGHT-UTILS-POSIX-01",
+  "profile": "KVM2 release pc 2048 MiB",
+  "host": {
+    "cat": 9,
+    "ls": 5,
+    "probe": "bytes=8388621 max_read=3191 max_write=31 allocations=0"
+  },
+  "sha256": {
+    "empty": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ascii": "e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee",
+    "persian": "b17b7e9e192a83b1297277a1670b2dc25379f4bad9b1e7a358b5210d8db596a6",
+    "nul": "338c4d034743e2b35701ed73af95415684c42e41ad512e621111e5c770456ee4",
+    "hello": "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03",
+    "upper": "3b09aeb6f5f5336beb205d7f720371bc927cd46c21922e334d47ba264acb5ba4",
+    "first": "b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060",
+    "code": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "error": "8f5606ba397564f666d535bc53d6dea4afb58e54e20d2551f5c287a1c299c430",
+    "num": "424e934f1c3a903426549ab61cca2884a8df4271d19d357b5d9f9506d6bdc78e",
+    "raw": "aa07d337bcbd6fc7206ffd4f94ad79fcba223ce4ea71912fe3f46063b50c74ea",
+    "page": "fa23e1cbd5c83564ff023c29ca391a57014225f42af0ce20e1a8c0995a120bbe",
+    "medium": "5a03803cb44388bbaea1c8bb23ef3876743c44f05b0888d78aa7626137e5bfe8",
+    "mega": "4c2a3468c713f968f24069124239e3da912a96b982e406218f0c30b51fdddeca",
+    "big": "228bfd65ca7a0c2989460e37c93955ff38293ab19c25f8a95e662695d49afe31",
+    "mix": "b7ed5d645189333436193d6c97eed7ddae93a8e534ba326940efde9e1814322e",
+    "pairout": "13afb971e5fbc66a79f33d1ddf9da657fc636effadc2fee971c30325f6daf0ab"
+  },
+  "attempts": {
+    "streams": "wc oracle omitted padding; all other comparisons passed",
+    "tty": "stripped nm lookup failed before boot",
+    "final": "capture address unset, aborted during delayed read"
+  },
+  "pressure": {
+    "iso": "8507db8246d04e0d5cf39867c94ca6597ccf7c7cf3a2e9166e41f4f3c1d76fb9",
+    "clock": "[CLOCKEVENT] source=tsc resolution_ns=1 backend=lapic-oneshot tick_hz=100 lapic_hz=62586200 divider=16 min_event_ns=50000 eligible=true reason=first-expired-countdown",
+    "cat_reaps": 66,
+    "cat_exit_counts": {
+      "0": 64,
+      "1": 2
+    },
+    "max_frames_at_reap": 516,
+    "pre_s5_descriptions": 0,
+    "pre_s5_refs": 0,
+    "s5": true,
+    "exit": 0,
+    "checks": {
+      "export_done": "UX00 /tmp/end ",
+      "px0-close": "process_reaped pid=42 name='sunlight-terminal' user_frames=4834 page_tables=17 swap_blocks=0 ipc_cleared=0",
+      "px0-detached": "app_last_window_closed pid=42 name=Sunlight Terminal policy=ExitOnLastWindowClosed",
+      "px0-pty_destroy": "[PTY] destroy"
+    },
+    "samples": {
+      "pressure": {
+        "guest_busy_pct": 17.514174126097707,
+        "guest_ns": 999933174,
+        "cat": []
+      }
+    },
+    "transfer": {
+      "slow": {
+        "seconds": 2.91,
+        "MiB_per_s": 0.344
+      },
+      "mega": {
+        "seconds": 0.87,
+        "MiB_per_s": 1.149
+      },
+      "big": {
+        "seconds": 1.19,
+        "MiB_per_s": 1.681
+      }
+    },
+    "matched_bytes": {
+      "slow": 1048576,
+      "echo": 6,
+      "input": 11,
+      "redirect": 11,
+      "two": 31,
+      "order": 37,
+      "double": 6,
+      "empty": 0,
+      "ascii": 11,
+      "persian": 20,
+      "nul": 6,
+      "raw": 8193,
+      "page": 4096,
+      "medium": 65536,
+      "mega": 1048576,
+      "big": 2097152,
+      "ls": 100,
+      "lfat": 41583,
+      "code": 2,
+      "err": 26,
+      "clean": 0,
+      "head": 6,
+      "tr": 6,
+      "wc": 9,
+      "grep": 6,
+      "cycle0": 6,
+      "cycle1": 6,
+      "cycle2": 6,
+      "cycle3": 6,
+      "cycle4": 6,
+      "cycle5": 6,
+      "cycle6": 6,
+      "cycle7": 6,
+      "cycle8": 6,
+      "cycle9": 6,
+      "cycle10": 6,
+      "cycle11": 6
+    },
+    "fat_lines": 4096
+  },
+  "tty2": {
+    "iso": "8507db8246d04e0d5cf39867c94ca6597ccf7c7cf3a2e9166e41f4f3c1d76fb9",
+    "clock": "[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62643400 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified",
+    "cat_reaps": 4,
+    "cat_exit_counts": {
+      "0": 1,
+      "129": 1,
+      "130": 2
+    },
+    "max_frames_at_reap": 516,
+    "pre_s5_descriptions": 0,
+    "pre_s5_refs": 0,
+    "s5": true,
+    "exit": 0,
+    "checks": {
+      "first": "process_reaped pid=44 name='cat' user_frames=516 page_tables=8 swap_blocks=0 ipc_cleared=0",
+      "interrupt": "process_reaped pid=46 name='cat' user_frames=516 page_tables=8 swap_blocks=0 ipc_cleared=0",
+      "pending_pid": 48,
+      "px0-close": "process_reaped pid=42 name='sunlight-terminal' user_frames=4834 page_tables=17 swap_blocks=0 ipc_cleared=0",
+      "px0-detached": "app_last_window_closed pid=42 name=Sunlight Terminal policy=ExitOnLastWindowClosed",
+      "px0-pty_destroy": "[PTY] destroy"
+    },
+    "samples": {
+      "prompt": {
+        "guest_busy_pct": 7.061335783384921,
+        "guest_ns": 4000262603,
+        "cat": []
+      },
+      "pending": {
+        "guest_busy_pct": 7.2759455341178585,
+        "guest_ns": 5002839024,
+        "cat": [
+          {
+            "pid": 44,
+            "runtime_ns": 0,
+            "pages": [
+              516,
+              516
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

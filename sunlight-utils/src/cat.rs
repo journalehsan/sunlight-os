@@ -1,8 +1,8 @@
 //! Byte-preserving `cat` behavior for the native libc utility.
 
-use sunlight_libc::{Errno, Fd, STDERR, STDOUT};
+use sunlight_libc::{Errno, Fd, STDERR, STDIN, STDOUT};
 
-const READ_RETRY_LIMIT: usize = 8;
+const BUFFER_SIZE: usize = 4096;
 
 /// The small filesystem/output seam keeps command behavior testable without
 /// linking target-only syscall instructions into host tests.
@@ -12,53 +12,62 @@ pub trait Io {
     fn close(&mut self, fd: Fd) -> Result<(), Errno>;
     fn write_stdout(&mut self, bytes: &[u8]) -> Result<(), Errno>;
     fn write_stderr(&mut self, bytes: &[u8]) -> Result<(), Errno>;
-    fn yield_now(&mut self);
+    fn stdin_is_terminal(&self) -> bool;
 }
 
-/// Preserve the existing utility semantics: no options, no stdin shorthand,
-/// process files in order, stop at the first open/read failure, preserve raw
-/// file bytes, and ignore stdout/close failures in the command status.
 pub fn run(args: &[&[u8]], io: &mut impl Io) -> i32 {
-    if args.is_empty() {
-        let _ = io.write_stdout(b"cat: missing file operand\n");
-        return 1;
-    }
-
-    for &path in args {
-        let fd = match io.open(path) {
-            Ok(fd) => fd,
-            Err(_) => {
-                report_stderr(io, b"cat: cannot open ", path);
-                return 1;
+    let operands: &[&[u8]] = if args.is_empty() { &[b"-"] } else { args };
+    let mut buf = [0; BUFFER_SIZE];
+    for &path in operands {
+        let stdin = path == b"-";
+        let fd = if stdin {
+            STDIN
+        } else {
+            match io.open(path) {
+                Ok(fd) => fd,
+                Err(_) => {
+                    report_stderr(io, b"cat: cannot open ", path);
+                    return 1;
+                }
             }
         };
-
-        let mut buf = [0u8; 512];
-        let mut retries = 0;
-        let result = loop {
-            match io.read(fd, &mut buf) {
-                Ok(0) => break Ok(()),
-                Ok(n) if n <= buf.len() => {
-                    let _ = io.write_stdout(&buf[..n]);
-                    retries = 0;
-                }
-                Ok(_) => break Err(()),
-                Err(Errno::Again) if retries < READ_RETRY_LIMIT => {
-                    retries += 1;
-                    io.yield_now();
-                }
-                Err(_) => break Err(()),
-            }
-        };
-
-        let _ = io.close(fd);
-        if result.is_err() {
-            report_stderr(io, b"cat: read error on ", path);
+        let terminal = stdin && io.stdin_is_terminal();
+        let result = copy(io, fd, terminal, &mut buf);
+        let close_failed = !stdin && io.close(fd).is_err();
+        if let Err(message) = result {
+            report_stderr(io, message, path);
+            return 1;
+        }
+        if close_failed {
+            report_stderr(io, b"cat: close error on ", path);
             return 1;
         }
     }
-
     0
+}
+
+fn copy(io: &mut impl Io, fd: Fd, terminal: bool, buf: &mut [u8]) -> Result<(), &'static [u8]> {
+    loop {
+        let bytes = match io.read(fd, buf) {
+            Ok(0) => return Ok(()),
+            Ok(count) if count <= buf.len() => &buf[..count],
+            _ => return Err(b"cat: read error on "),
+        };
+        let end = if terminal {
+            bytes
+                .iter()
+                .position(|&byte| byte == 4)
+                .unwrap_or(bytes.len())
+        } else {
+            bytes.len()
+        };
+        if end != 0 && io.write_stdout(&bytes[..end]).is_err() {
+            return Err(b"cat: write error copying ");
+        }
+        if end < bytes.len() {
+            return Ok(());
+        }
+    }
 }
 
 fn report_stderr(io: &mut impl Io, prefix: &[u8], path: &[u8]) {
@@ -72,9 +81,18 @@ pub fn user_args<'a>(argv: &'a [&'a [u8]]) -> &'a [&'a [u8]] {
     argv.get(1..).unwrap_or(&[])
 }
 
-/// Adapter used only by the target binary. All kernel-facing operations stay
-/// in sunlight-libc, including the shared partial-write retry loop.
 pub struct NativeIo;
+
+fn write_stream(fd: Fd, mut bytes: &[u8]) -> Result<(), Errno> {
+    while !bytes.is_empty() {
+        let count = sunlight_libc::write(fd, bytes)?;
+        if count == 0 {
+            return Err(Errno::Failed);
+        }
+        bytes = &bytes[count..];
+    }
+    Ok(())
+}
 
 impl Io for NativeIo {
     fn open(&mut self, path: &[u8]) -> Result<Fd, Errno> {
@@ -90,15 +108,15 @@ impl Io for NativeIo {
     }
 
     fn write_stdout(&mut self, bytes: &[u8]) -> Result<(), Errno> {
-        sunlight_libc::write_all(STDOUT, bytes)
+        write_stream(STDOUT, bytes)
     }
 
     fn write_stderr(&mut self, bytes: &[u8]) -> Result<(), Errno> {
-        sunlight_libc::write_all(STDERR, bytes)
+        write_stream(STDERR, bytes)
     }
 
-    fn yield_now(&mut self) {
-        sunlight_libc::yield_now();
+    fn stdin_is_terminal(&self) -> bool {
+        unsafe { sunlight_libc::fd::isatty(STDIN.0 as i32) != 0 }
     }
 }
 
@@ -110,10 +128,10 @@ mod tests {
     use std::vec::Vec;
 
     static ONE_BYTE: [u8; 1] = [b'a'];
-    static BELOW_BUFFER: [u8; 511] = [b'b'; 511];
-    static EXACT_BUFFER: [u8; 512] = [b'c'; 512];
-    static ONE_OVER_BUFFER: [u8; 513] = [b'd'; 513];
-    static SEVERAL_BUFFERS: [u8; 1537] = [b'e'; 1537];
+    static BELOW_BUFFER: [u8; 4095] = [b'b'; 4095];
+    static EXACT_BUFFER: [u8; 4096] = [b'c'; 4096];
+    static ONE_OVER_BUFFER: [u8; 4097] = [b'd'; 4097];
+    static SEVERAL_BUFFERS: [u8; 12289] = [b'e'; 12289];
 
     struct Mock {
         files: Vec<(&'static [u8], &'static [u8])>,
@@ -122,7 +140,7 @@ mod tests {
         opens: usize,
         closes: usize,
         reads: usize,
-        eagain_reads: usize,
+        terminal: bool,
         fail_write: bool,
         fail_read: bool,
         offsets: Vec<usize>,
@@ -138,7 +156,7 @@ mod tests {
                 opens: 0,
                 closes: 0,
                 reads: 0,
-                eagain_reads: 0,
+                terminal: false,
                 fail_write: false,
                 fail_read: false,
                 offsets: std::vec![0; file_count],
@@ -161,17 +179,13 @@ mod tests {
             if self.fail_read {
                 return Err(Errno::Failed);
             }
-            if self.eagain_reads != 0 {
-                self.eagain_reads -= 1;
-                return Err(Errno::Again);
-            }
-            let index = (fd.0 - 3) as usize;
+            let index = if fd == STDIN { 0 } else { (fd.0 - 3) as usize };
             let data = self.files[index].1;
             let offset = self.offsets[index];
             if offset >= data.len() {
                 return Ok(0);
             }
-            let n = (data.len() - offset).min(buf.len());
+            let n = (data.len() - offset).min(buf.len()).min(137);
             buf[..n].copy_from_slice(&data[offset..offset + n]);
             self.offsets[index] += n;
             Ok(n)
@@ -194,25 +208,37 @@ mod tests {
         }
 
         fn write_stderr(&mut self, bytes: &[u8]) -> Result<(), Errno> {
-            if !self.fail_write {
-                self.errors.extend_from_slice(bytes);
-            }
-            if self.fail_write {
-                Err(Errno::Failed)
-            } else {
-                Ok(())
-            }
+            self.errors.extend_from_slice(bytes);
+            Ok(())
         }
 
-        fn yield_now(&mut self) {}
+        fn stdin_is_terminal(&self) -> bool {
+            self.terminal
+        }
     }
 
     #[test]
-    fn missing_operand_matches_legacy_output() {
-        let mut mock = Mock::new(std::vec![]);
-        assert_eq!(run(&[], &mut mock), 1);
-        assert_eq!(mock.output, b"cat: missing file operand\n".to_vec());
-        assert_eq!(mock.opens, 0);
+    fn implicit_stdin_preserves_control_bytes() {
+        let mut mock = Mock::new(std::vec![(b"-", b"\0\x04\xff")]);
+        assert_eq!(run(&[], &mut mock), 0);
+        assert_eq!(mock.output, b"\0\x04\xff");
+        assert_eq!((mock.opens, mock.closes), (0, 0));
+    }
+
+    #[test]
+    fn mixed_operands_share_stdin_offset() {
+        let mut mock = Mock::new(std::vec![(b"-", b"B"), (b"x", b"A"), (b"y", b"C")]);
+        assert_eq!(run(&[b"x", b"-", b"y", b"-"], &mut mock), 0);
+        assert_eq!(mock.output, b"ABC");
+        assert_eq!((mock.opens, mock.closes), (2, 2));
+    }
+
+    #[test]
+    fn terminal_eof_keeps_prefix_and_file_bytes() {
+        let mut mock = Mock::new(std::vec![(b"-", b"abc\x04"), (b"x", b"\x04")]);
+        mock.terminal = true;
+        assert_eq!(run(&[b"-", b"x"], &mut mock), 0);
+        assert_eq!(mock.output, b"abc\x04");
     }
 
     #[test]
@@ -271,18 +297,11 @@ mod tests {
     }
 
     #[test]
-    fn eagain_is_bounded_and_does_not_spin_forever() {
-        let mut mock = Mock::new(std::vec![(b"x", b"x")]);
-        mock.eagain_reads = READ_RETRY_LIMIT + 1;
-        assert_eq!(run(&[b"x"], &mut mock), 1);
-        assert_eq!(mock.closes, 1);
-    }
-
-    #[test]
-    fn stdout_failure_keeps_historical_success_status() {
+    fn stdout_failure_stops_and_closes_input() {
         let mut mock = Mock::new(std::vec![(b"x", b"x")]);
         mock.fail_write = true;
-        assert_eq!(run(&[b"x"], &mut mock), 0);
+        assert_eq!(run(&[b"x", b"x"], &mut mock), 1);
         assert_eq!(mock.closes, 1);
+        assert_eq!(mock.errors, b"cat: write error copying x\n");
     }
 }
