@@ -1,0 +1,137 @@
+{
+  "milestone": "SUNLIGHT-TERMINAL-ICON-01",
+  "default": "MiniType",
+  "evidence": "target/terminal-icon-01",
+  "profile": "material-v1",
+  "semantic_icons": 69,
+  "subset_glyphs": 55,
+  "geometry": 2,
+  "subset_bytes": 6884,
+  "pilot_iso_bytes": [
+    309716992,
+    309729280
+  ],
+  "host_tests": {
+    "terminal": 33,
+    "tty": 49,
+    "tui": 24
+  },
+  "kvm2": {
+    "clockevent": "auto",
+    "galleries": [
+      "MiniType ASCII",
+      12,
+      14,
+      16,
+      18
+    ],
+    "serial_runs": [
+      "sizes",
+      "resize2",
+      "probealigned",
+      "probelong",
+      "bytesbefore",
+      "bytesafter",
+      "pairbase2",
+      "pairicons2"
+    ],
+    "byte_equal": {
+      "ls_bin": 1093,
+      "ls_bin_cat": 1093,
+      "echo_cat": 9,
+      "demo_auto_always_pipe": 1294
+    },
+    "resize_client_widths": [
+      566,
+      1278
+    ],
+    "top": [
+      "legacy",
+      "ratatui"
+    ],
+    "close": [
+      "Ctrl+Q",
+      "Alt+F4"
+    ],
+    "s5": true
+  },
+  "paired_14px": {
+    "order": [
+      "pairbase2",
+      "pairicons2"
+    ],
+    "seconds": 8,
+    "terminal_machine_pct_idle": [
+      0.746,
+      0.726
+    ],
+    "terminal_machine_pct_scroll": [
+      14.605,
+      14.934
+    ],
+    "private_bytes": [
+      20586496,
+      20586496
+    ],
+    "exit_cache_bytes": [
+      11392,
+      16511
+    ]
+  },
+  "probe": {
+    "run": "probelong",
+    "timer_resolution_ns": 10000000,
+    "px": [
+      12,
+      14,
+      16,
+      18
+    ],
+    "mask_px": [
+      8,
+      9,
+      10,
+      12
+    ],
+    "cold_mean_ns": [
+      7272,
+      6727,
+      12181,
+      5272
+    ],
+    "warm_mean_ns": [
+      143,
+      53,
+      58,
+      67
+    ],
+    "draw_per_second": [
+      1833333,
+      808823,
+      1833333,
+      2291666
+    ],
+    "cache_bytes": [
+      5990,
+      6745,
+      7538,
+      8738
+    ],
+    "eviction_misses": 441,
+    "eviction_bytes": 45176
+  },
+  "limitations": [
+    "resize: missed maximize and Ctrl+Q did not settle",
+    "probe1: entry alignment fault",
+    "probealigned: timer quantization",
+    "pairbase: missing initial task sample",
+    "no graphical selection or clipboard path",
+    "no isolated cross-process font residency measurement"
+  ],
+  "readiness": {
+    "ls_tree": "opt-in pilot",
+    "sysfetch": "opt-in pilot",
+    "sunrise": "design only",
+    "shared_symbols": "prototype only"
+  }
+}

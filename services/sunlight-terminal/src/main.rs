@@ -1656,7 +1656,15 @@ impl TerminalApp {
                         return true;
                     }
                 };
-                match spawn_shell(&pty, slave, shell_id, self.startup_app.take()) {
+                #[cfg(feature = "font-pilot")]
+                let symbols = self
+                    .viewport
+                    .font
+                    .as_ref()
+                    .is_some_and(font_pilot::PilotFont::symbols);
+                #[cfg(not(feature = "font-pilot"))]
+                let symbols = false;
+                match spawn_shell(&pty, slave, shell_id, self.startup_app.take(), symbols) {
                     Ok(shell_pid) => {
                         log_tab_phase(pending.tab_id, "shell_spawned");
                         Ok(Some(SpawnStep::RegisterForeground(pty, shell_pid)))
@@ -2944,6 +2952,7 @@ fn terminal_now_ms() -> u64 {
 #[cfg(not(test))]
 #[no_mangle]
 pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const u8) -> ! {
+    libc::env::init(_envp);
     sunlight_libc::launch_trace::init_from_argv(argc, argv);
     let trace = launch_trace::current().unwrap_or(LaunchTrace::new(0, LaunchSource::Unknown, 0));
     launch_trace::log_phase_now(
@@ -2969,18 +2978,23 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
             app.startup_app = Some(argument);
         }
         #[cfg(feature = "font-pilot")]
-        if let Some(pixels) =
-            argument
-                .strip_prefix(b"--font-pilot=")
-                .and_then(|value| match value {
-                    b"12" => Some(12),
-                    b"14" => Some(14),
-                    b"16" => Some(16),
-                    b"18" => Some(18),
-                    _ => None,
-                })
+        if let Some(pixels) = argument
+            .strip_prefix(b"--font-pilot=")
+            .or_else(|| argument.strip_prefix(b"--symbols="))
+            .and_then(|value| match value {
+                b"12" => Some(12),
+                b"14" => Some(14),
+                b"16" => Some(16),
+                b"18" => Some(18),
+                _ => None,
+            })
         {
-            if let Some(font) = font_pilot::PilotFont::new(pixels) {
+            let font = if argument.starts_with(b"--symbols=") {
+                font_pilot::PilotFont::load(pixels, true)
+            } else {
+                font_pilot::PilotFont::new(pixels)
+            };
+            if let Some(font) = font {
                 app.layout =
                     TerminalLayout::with_cell(WIN_W, WIN_H, (font.columns_px, font.rows_px), true);
                 app.viewport.font = Some(font);
@@ -3230,6 +3244,7 @@ fn spawn_shell(
     slave: CapabilityToken,
     shell_id: u64,
     startup_app: Option<&[u8]>,
+    symbols: bool,
 ) -> Result<u64, ()> {
     let mut path_buf = [0u8; 32];
     let mut arg0 = [0u8; 16];
@@ -3265,7 +3280,38 @@ fn spawn_shell(
         startup_app.unwrap_or_default(),
     ];
     let argc = if startup_app.is_some() { 6 } else { 5 };
-    libc::spawn(&path_buf[..path_len], &argv[..argc], None).map_err(|_| ())
+    {
+        let mut env = alloc::vec::Vec::new();
+        for index in 0..sunlight_ipc::spawn_env::MAX_ENTRIES {
+            let ptr = unsafe { libc::env::entry(index) };
+            if ptr.is_null() {
+                break;
+            }
+            let len =
+                unsafe { libc::crt0::cstr_len(ptr, sunlight_ipc::spawn_env::MAX_ENTRY_BYTES) };
+            let entry = unsafe { core::slice::from_raw_parts(ptr, len) };
+            if !entry.starts_with(b"SUNLIGHT_SYMBOLS=") {
+                env.extend_from_slice(entry);
+                env.push(0);
+            }
+        }
+        if symbols {
+            let original = env.len();
+            env.extend_from_slice(b"SUNLIGHT_SYMBOLS=material-v1\0");
+            if sunlight_ipc::spawn_env::validate(&env).is_err() {
+                env.truncate(original);
+            }
+        }
+        return libc::spawn_with_stdio_env(
+            &path_buf[..path_len],
+            &argv[..argc],
+            None,
+            None,
+            None,
+            &env,
+        )
+        .map_err(|_| ());
+    }
 }
 
 fn copy_ascii(src: &[u8], dst: &mut [u8]) -> usize {

@@ -9,6 +9,13 @@ required-features = ["demo"]
 test = false
 bench = false
 
+[[bin]]
+name = "sunlight-symbols"
+path = "src/symbols.rs"
+required-features = ["demo"]
+test = false
+bench = false
+
 [dependencies]
 sunlight-ipc = { path = "../ipc", optional = true }
 unicode-width = { version = "0.2", default-features = false }

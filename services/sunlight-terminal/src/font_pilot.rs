@@ -4,6 +4,8 @@ use sunlight_ui::{Canvas, Color};
 const REGULAR: &[u8] = include_bytes!("../../../docs/fonts/FiraCode/ttf/FiraCode-Regular.ttf");
 const BOLD: &[u8] = include_bytes!("../../../docs/fonts/FiraCode/ttf/FiraCode-Bold.ttf");
 
+const SYMBOLS: &[u8] = include_bytes!("../../../assets/fonts/Material-Icons/TerminalSubset.ttf");
+
 pub struct PilotFont {
     cache: FontCache<'static>,
     pixels: u8,
@@ -14,10 +16,15 @@ pub struct PilotFont {
 
 impl PilotFont {
     pub fn new(pixels: u8) -> Option<Self> {
+        Self::load(pixels, false)
+    }
+
+    pub fn load(pixels: u8, symbols: bool) -> Option<Self> {
         if !matches!(pixels, 12 | 14 | 16 | 18) {
             return None;
         }
-        let cache = FontCache::with_mask_capacity(&[REGULAR, BOLD], 256)?;
+        let faces = [REGULAR, BOLD, SYMBOLS];
+        let cache = FontCache::with_mask_capacity(&faces[..if symbols { 3 } else { 2 }], 256)?;
         let face = &cache.faces()[0];
         let em = face.metadata().0;
         let scale_up = |units| (i32::from(units) * i32::from(pixels) + em - 1) / em;
@@ -35,6 +42,10 @@ impl PilotFont {
         })
     }
 
+    pub fn symbols(&self) -> bool {
+        self.cache.faces().len() == 3
+    }
+
     pub fn paint(
         &mut self,
         canvas: &mut Canvas,
@@ -46,7 +57,22 @@ impl PilotFont {
         let face_index = usize::from(bold);
         let face = &self.cache.faces()[face_index];
         let Some(glyph_id) = face.glyph_id(glyph) else {
-            return false;
+            let Some(id) = self
+                .cache
+                .faces()
+                .get(2)
+                .and_then(|face| face.glyph_id(glyph))
+            else {
+                return false;
+            };
+            let Some(mask) = self.cache.mask(2, id, self.columns_px as u8) else {
+                return false;
+            };
+            let (metrics, alpha) = &*mask;
+            let left = (self.columns_px as i32 - metrics.width as i32) / 2;
+            let top = self.baseline - (self.columns_px as i32 + metrics.height as i32) / 2;
+            Self::blend(canvas, color, left, top, metrics.width, alpha);
+            return true;
         };
         let mark = mark.and_then(|scalar| face.glyph_id(scalar));
         let advance = i32::from(face.horizontal_advance(glyph_id).unwrap_or(0));
@@ -67,7 +93,11 @@ impl PilotFont {
         let (metrics, alpha) = &*mask;
         let left = x + metrics.xmin;
         let top = self.baseline - metrics.ymin - metrics.height as i32;
-        for (row, samples) in alpha.chunks(metrics.width.max(1)).enumerate() {
+        Self::blend(canvas, color, left, top, metrics.width, alpha);
+    }
+
+    fn blend(canvas: &mut Canvas, color: Color, left: i32, top: i32, width: usize, alpha: &[u8]) {
+        for (row, samples) in alpha.chunks(width.max(1)).enumerate() {
             for (column, &coverage) in samples.iter().enumerate() {
                 if coverage != 0 {
                     blend_opaque_pixel(
@@ -143,6 +173,30 @@ pub fn paint_geometry(canvas: &mut Canvas, glyph: char, color: Color) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn supplementary_masks_fit_and_never_replace_primary_text() {
+        for size in [12, 14, 16, 18] {
+            let mut font = PilotFont::load(size, true).unwrap();
+            let width = font.columns_px;
+            let mut pixels = alloc::vec![0; (width*font.rows_px) as usize];
+            for glyph in '\u{e000}'..='\u{f8ff}' {
+                let Some(id) = font.cache.faces()[2].glyph_id(glyph) else {
+                    continue;
+                };
+                for primary in &font.cache.faces()[..2] {
+                    assert!(primary.glyph_id(glyph).is_none());
+                }
+                let mask = font.cache.mask(2, id, width as u8).unwrap();
+                assert!(mask.0.width <= width as usize && mask.0.height <= width as usize);
+                pixels.fill(0);
+                let mut canvas = Canvas::new(&mut pixels, width, width, font.rows_px);
+                assert!(font.paint(&mut canvas, glyph, None, true, Color(0xffffffff)));
+                assert!(pixels.iter().any(|&pixel| pixel != 0));
+            }
+            assert_eq!(font.stats().misses, 55);
+        }
+    }
 
     #[test]
     fn opaque_mask_blending_matches_canvas() {

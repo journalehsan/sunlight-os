@@ -10,15 +10,41 @@ pub enum Kind {
 
 pub fn classify(kind: Kind, name: &str) -> (Role, Icon) {
     match kind {
-        Kind::Directory => return (Role::Directory, Icon::Folder),
-        Kind::Link => return (Role::Link, Icon::File),
+        Kind::Directory => {
+            return (
+                Role::Directory,
+                match name {
+                    "/" => Icon::Root,
+                    "home" | "~" => Icon::Home,
+                    ".git" => Icon::Git,
+                    "Downloads" => Icon::Download,
+                    _ => Icon::Folder,
+                },
+            )
+        }
+        Kind::Link => return (Role::Link, Icon::Link),
         Kind::Executable => return (Role::Executable, Icon::Executable),
         Kind::File => {}
     }
+    for (special, role, icon) in [
+        ("Cargo.toml", Role::Accent, Icon::Cargo),
+        ("Cargo.lock", Role::Accent, Icon::Cargo),
+        ("Makefile", Role::Source, Icon::Makefile),
+        (".git", Role::Accent, Icon::Git),
+        (".gitignore", Role::Accent, Icon::Git),
+        ("README", Role::Primary, Icon::Document),
+        ("LICENSE", Role::Primary, Icon::Document),
+    ] {
+        if name.eq_ignore_ascii_case(special) {
+            return (role, icon);
+        }
+    }
     let ext = name.rsplit_once('.').map_or("", |(_, ext)| ext);
     let is = |values: &[&str]| values.iter().any(|value| ext.eq_ignore_ascii_case(value));
-    if is(&["elf", "sunapp"]) {
-        (Role::Executable, Icon::Executable)
+    if is(&["elf"]) {
+        (Role::Executable, Icon::NativeElf)
+    } else if is(&["sunapp"]) {
+        (Role::Executable, Icon::SunApp)
     } else if is(&["tar", "gz", "bz2", "xz", "zip", "7z", "rar", "zst", "tgz"]) {
         (Role::Archive, Icon::Archive)
     } else if is(&[
@@ -31,13 +57,83 @@ pub fn classify(kind: Kind, name: &str) -> (Role, Icon) {
         (Role::Video, Icon::Video)
     } else if is(&["rs"]) {
         (Role::Source, Icon::Rust)
-    } else if is(&["sh", "bash", "py", "js", "ts", "c", "cpp", "h", "go", "lua"]) {
-        (Role::Source, Icon::File)
-    } else if is(&["json", "toml", "yaml", "yml", "ini", "conf", "cfg", "xml"]) {
-        (Role::Accent, Icon::File)
-    } else if is(&["pdf", "txt", "md", "doc", "docx", "odt"]) {
+    } else if is(&[
+        "sh", "bash", "py", "js", "ts", "c", "cpp", "cc", "cxx", "hpp", "h", "go", "lua",
+    ]) {
+        let icon = if is(&["sh", "bash"]) {
+            Icon::Shell
+        } else if is(&["py"]) {
+            Icon::Python
+        } else if is(&["js"]) {
+            Icon::JavaScript
+        } else if is(&["ts"]) {
+            Icon::TypeScript
+        } else if is(&["c", "h"]) {
+            Icon::C
+        } else if is(&["cpp", "cc", "cxx", "hpp"]) {
+            Icon::Cpp
+        } else {
+            Icon::File
+        };
+        (Role::Source, icon)
+    } else if is(&["json"]) {
+        (Role::Accent, Icon::Json)
+    } else if is(&["toml"]) {
+        (Role::Accent, Icon::Toml)
+    } else if is(&["yaml", "yml"]) {
+        (Role::Accent, Icon::Yaml)
+    } else if is(&["ini", "conf", "cfg", "xml"]) {
+        (Role::Accent, Icon::Configuration)
+    } else if is(&["html", "htm"]) {
+        (Role::Source, Icon::Html)
+    } else if is(&["css"]) {
+        (Role::Source, Icon::Css)
+    } else if is(&["pdf"]) {
+        (Role::Primary, Icon::Pdf)
+    } else if is(&["ttf", "otf", "woff", "woff2"]) {
+        (Role::Primary, Icon::Font)
+    } else if is(&["md", "markdown"]) {
+        (Role::Primary, Icon::Markdown)
+    } else if is(&["csv", "xls", "xlsx", "ods"]) {
+        (Role::Primary, Icon::Spreadsheet)
+    } else if is(&["ppt", "pptx", "odp"]) {
+        (Role::Primary, Icon::Presentation)
+    } else if is(&["service"]) {
+        (Role::Accent, Icon::Service)
+    } else if is(&["theme"]) {
+        (Role::Accent, Icon::Theme)
+    } else if is(&["txt", "doc", "docx", "odt"]) {
         (Role::Primary, Icon::Document)
+    } else if name.starts_with('.') {
+        (Role::Primary, Icon::HiddenFile)
     } else {
         (Role::Primary, Icon::File)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn metadata_wins_over_name_hints() {
+        for (name, icon) in [
+            ("Cargo.toml", Icon::Cargo),
+            ("Cargo.lock", Icon::Cargo),
+            ("Makefile", Icon::Makefile),
+            ("README", Icon::Document),
+            ("LICENSE", Icon::Document),
+            (".gitignore", Icon::Git),
+            ("app.SunApp", Icon::SunApp),
+            ("app.ELF", Icon::NativeElf),
+            ("notes.PDF", Icon::Pdf),
+            ("font.otf", Icon::Font),
+        ] {
+            assert_eq!(classify(Kind::File, name).1, icon);
+            assert_eq!(classify(Kind::Link, name).1, Icon::Link);
+            assert_eq!(classify(Kind::Executable, name).1, Icon::Executable);
+            assert_eq!(classify(Kind::Directory, name).1, Icon::Folder);
+        }
+        assert_eq!(classify(Kind::Directory, ".git").1, Icon::Git);
     }
 }
