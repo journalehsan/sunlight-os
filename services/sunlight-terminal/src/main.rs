@@ -1664,7 +1664,11 @@ impl TerminalApp {
                     .is_some_and(font_pilot::PilotFont::symbols);
                 #[cfg(not(feature = "font-pilot"))]
                 let symbols = false;
-                match spawn_shell(&pty, slave, shell_id, self.startup_app.take(), symbols) {
+                #[cfg(feature = "font-pilot")]
+                let pixels = self.viewport.font.as_ref().map(|font| font.pixels);
+                #[cfg(not(feature = "font-pilot"))]
+                let pixels = None;
+                match spawn_shell(&pty, slave, shell_id, self.startup_app.take(), symbols, pixels) {
                     Ok(shell_pid) => {
                         log_tab_phase(pending.tab_id, "shell_spawned");
                         Ok(Some(SpawnStep::RegisterForeground(pty, shell_pid)))
@@ -3022,7 +3026,7 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
     let mut window = match Window::connect(WindowConfig {
         width: WIN_W,
         height: WIN_H,
-        title: "Sunlight Terminal",
+        title: TERMINAL_TITLE,
         decoration: sunlight_ui::WindowDecoration::Normal,
     }) {
         Some(window) => window,
@@ -3239,12 +3243,15 @@ const fn hex_digit(nibble: u8) -> u8 {
     }
 }
 
+const TERMINAL_TITLE: &str = "Sunlight Terminal";
+
 fn spawn_shell(
     pty: &PtySession,
     slave: CapabilityToken,
     shell_id: u64,
     startup_app: Option<&[u8]>,
     symbols: bool,
+    pixels: Option<u8>,
 ) -> Result<u64, ()> {
     let mut path_buf = [0u8; 32];
     let mut arg0 = [0u8; 16];
@@ -3290,7 +3297,10 @@ fn spawn_shell(
             let len =
                 unsafe { libc::crt0::cstr_len(ptr, sunlight_ipc::spawn_env::MAX_ENTRY_BYTES) };
             let entry = unsafe { core::slice::from_raw_parts(ptr, len) };
-            if !entry.starts_with(b"SUNLIGHT_SYMBOLS=") {
+            if !entry.starts_with(b"SUNLIGHT_SYMBOLS=")
+                && !entry.starts_with(b"TERM_PROGRAM=")
+                && !entry.starts_with(b"SUNLIGHT_TERM_FONT=")
+            {
                 env.extend_from_slice(entry);
                 env.push(0);
             }
@@ -3301,6 +3311,17 @@ fn spawn_shell(
             if sunlight_ipc::spawn_env::validate(&env).is_err() {
                 env.truncate(original);
             }
+        }
+        let original = env.len();
+        let font = match pixels {
+            Some(size) => alloc::format!("Fira Code {size} px"),
+            None => alloc::string::String::from("MiniType"),
+        };
+        env.extend_from_slice(
+            alloc::format!("TERM_PROGRAM={TERMINAL_TITLE}\0SUNLIGHT_TERM_FONT={font}\0").as_bytes(),
+        );
+        if sunlight_ipc::spawn_env::validate(&env).is_err() {
+            env.truncate(original);
         }
         return libc::spawn_with_stdio_env(
             &path_buf[..path_len],

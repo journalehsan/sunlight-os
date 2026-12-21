@@ -8,7 +8,7 @@ const SYMBOLS: &[u8] = include_bytes!("../../../assets/fonts/Material-Icons/Term
 
 pub struct PilotFont {
     cache: FontCache<'static>,
-    pixels: u8,
+    pub(super) pixels: u8,
     baseline: i32,
     pub columns_px: u32,
     pub rows_px: u32,

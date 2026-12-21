@@ -277,6 +277,8 @@ mod sunlight {
     }
 
     struct Shell {
+        console_transport: bool,
+        physical_usage: sunlight_telemetry::PhysicalUsage,
         line: [u8; MAX_LINE],
         line_len: usize,
         username: [u8; 64],
@@ -302,6 +304,8 @@ mod sunlight {
     impl Shell {
         fn new() -> Self {
             Self {
+                console_transport: false,
+                physical_usage: Default::default(),
                 line: [0; MAX_LINE],
                 line_len: 0,
                 username: [
@@ -820,7 +824,10 @@ mod sunlight {
                 "env" => self.cmd_env(),
                 "export" => self.cmd_export(&args),
                 "unset" => self.cmd_unset(&args),
-                "sysfetch" => self.cmd_sysfetch(),
+                "sysfetch" => self.cmd_sysfetch(
+                    &args,
+                    builtin_redirection.as_ref().is_none_or(|(fds, _)| fds[1].is_none()),
+                ),
                 "hostnamectl" => self.cmd_hostnamectl(),
                 "uptime" => self.cmd_uptime(),
                 "tzctl" => self.cmd_tzctl(&args),
@@ -1973,112 +1980,185 @@ mod sunlight {
             }
         }
 
-        fn cmd_sysfetch(&self) -> &[u8] {
+        fn cmd_sysfetch(&self, args: &[&str], tty: bool) -> &[u8] {
+            use crate::sysfetch::{self, Art, Options, Snapshot};
+            use core::fmt::Write;
+            use sunlight_libc as libc;
+            use sunlight_tui::{
+                formatting::Text,
+                output::{Depth, Output},
+            };
             debug_log("[TTY]  sysfetch invoked");
-            unsafe {
-                LONG_OUT_ACTIVE = true;
+            if args.contains(&"--help") {
+                long_out_replace(sysfetch::HELP.as_bytes());
+                return b"";
             }
-
-            let info = sysinfo();
-            let mut cpu_buf = [0u8; 48];
-            let cpu_len = cpu_brand(&mut cpu_buf);
-            let cpu = core::str::from_utf8(&cpu_buf[..cpu_len]).unwrap_or("");
-
-            // Phase 5: fetch IP from net service for display in sysfetch (and TUI)
-            let net_ip: Option<[u8; 4]> = nameserver_lookup("net").and_then(|net_cap| {
-                let reply = ipc_call(net_cap, IpcMsg::with_label(10 /* NetOp::GETIP */));
-                if reply.label == 10 && reply.word_count >= 1 {
-                    let w = reply.words[0];
-                    Some([
-                        (w & 0xff) as u8,
-                        ((w >> 8) & 0xff) as u8,
-                        ((w >> 16) & 0xff) as u8,
-                        ((w >> 24) & 0xff) as u8,
-                    ])
-                } else {
-                    None
-                }
-            });
-            let mut dns_servers = [[0u8; 4]; 3];
-            let dns_count = Self::read_dns_servers(&mut dns_servers);
-
-            let mut buf = [0u8; 1024];
-            let username =
-                core::str::from_utf8(&self.username[..self.username_len]).unwrap_or("root");
-            let mut hostname_buf = [0u8; 64];
-            let hostname_len = read_hostname_from_vfs(&mut hostname_buf);
-            let hostname =
-                core::str::from_utf8(&hostname_buf[..hostname_len]).unwrap_or("sunlight");
-            let len = crate::sysfetch::render_sysfetch_to_buffer(
-                username,
-                hostname,
-                OS_NAME,
-                OS_VERSION,
-                KERNEL_NAME,
-                KERNEL_VERSION,
-                machine_name(),
-                option_env!("COOKBOOK_SOURCE_IDENT"),
-                cpu,
-                info.uptime_secs,
-                (info.used_ram_kb / 1024) as u32,
-                (info.total_ram_kb / 1024) as u32,
-                (info.swap_used_kb / 1024) as u32,
-                (info.swap_total_kb / 1024) as u32,
-                net_ip,
-                &dns_servers[..dns_count],
-                &mut buf,
+            let Some(opts) = Options::parse(args) else {
+                return self.builtin_failure(b"sysfetch: invalid option; see sysfetch --help\n");
+            };
+            let term = self.env.get("TERM");
+            let size = tty.then(libc::terminal_winsize).flatten();
+            let graphical = size.is_some_and(|size| size.pixel_width > 0 && size.pixel_height > 0);
+            let depth = if term == Some("dumb") {
+                Depth::Plain
+            } else if graphical || matches!(self.env.get("COLORTERM"), Some("truecolor" | "24bit"))
+            {
+                Depth::Rgb
+            } else if term.is_some_and(|term| term.ends_with("256color")) {
+                Depth::Indexed
+            } else {
+                Depth::Ansi
+            };
+            let output = Output::resolve(
+                opts.color,
+                tty,
+                size.map_or(0, |size| size.columns),
+                depth,
+                self.env
+                    .get("NO_COLOR")
+                    .is_some_and(|value| !value.is_empty()),
             );
-
-            // Copy into long output buffer for chunked transmission
-            unsafe {
-                let bytes = &buf[..len];
-                let space = LONG_OUT_MAX - LONG_OUT_LEN;
-                let to_copy = bytes.len().min(space);
-                LONG_OUT_BUF[LONG_OUT_LEN..LONG_OUT_LEN + to_copy]
-                    .copy_from_slice(&bytes[..to_copy]);
-                LONG_OUT_LEN += to_copy;
+            let icons = opts
+                .icons
+                .resolve(tty, term, self.env.get("SUNLIGHT_SYMBOLS"))
+                .is_some();
+            let mut hostname = [0; 64];
+            let mut cpu = [0; 48];
+            let mut dns = [[0; 4]; 3];
+            let mut os = Text::<100>::new();
+            let mut kernel = Text::<100>::new();
+            let mut snapshot = Snapshot::default();
+            if opts.art != Art::Only {
+                let info = sysinfo();
+                let _ = write!(os, "{OS_NAME} {OS_VERSION}");
+                let _ = write!(kernel, "{KERNEL_NAME} {KERNEL_VERSION}");
+                snapshot.os = os.as_str();
+                snapshot.kernel = kernel.as_str();
+                snapshot.arch = machine_name();
+                snapshot.uptime = info.uptime_secs;
+                snapshot.threads = sunlight_ipc::swap_online_cpu_count();
+                let len = cpu_brand(&mut cpu);
+                snapshot.cpu = core::str::from_utf8(&cpu[..len]).unwrap_or("");
+                snapshot.memory = self.physical_usage.read();
+                snapshot.swap = (info.total_ram_kb != 0)
+                    .then_some((info.swap_used_kb * 1024, info.swap_total_kb * 1024));
+                if !opts.privacy {
+                    snapshot.user =
+                        core::str::from_utf8(&self.username[..self.username_len]).unwrap_or("");
+                    if let Ok(fd) = libc::open(b"/etc/hostname") {
+                        let len = libc::read(fd, &mut hostname).unwrap_or(0);
+                        let _ = libc::close(fd);
+                        snapshot.host = core::str::from_utf8(&hostname[..len])
+                            .unwrap_or("")
+                            .lines()
+                            .next()
+                            .unwrap_or("")
+                            .trim();
+                    }
+                    snapshot.source = option_env!("COOKBOOK_SOURCE_IDENT");
+                    if opts.full {
+                        Self::network_snapshot(&mut snapshot, &mut dns)
+                    }
+                }
+                if self.env.get("SUNLIGHT_TERM_FONT").is_some() {
+                    snapshot.terminal = self.env.get("TERM_PROGRAM").filter(|_| !opts.privacy);
+                    snapshot.font = self.env.get("SUNLIGHT_TERM_FONT").filter(|_| !opts.privacy);
+                    snapshot.desktop = self
+                        .env
+                        .get("XDG_CURRENT_DESKTOP")
+                        .filter(|_| !opts.privacy);
+                    snapshot.theme = self.env.get("SUNLIGHT_THEME").filter(|_| !opts.privacy);
+                    snapshot.display = nameserver_lookup("display_server")
+                        .and_then(sunlight_ipc::query_display_metrics)
+                        .map(|metrics| {
+                            (
+                                metrics.width_px as u32,
+                                metrics.height_px as u32,
+                                metrics.backend.as_str(),
+                            )
+                        });
+                }
             }
-
+            let mut buf = Text::<LONG_OUT_MAX>::new();
+            if sysfetch::render(&mut buf, opts, output, icons, &snapshot).is_err() {
+                return self.builtin_failure(b"sysfetch: output exceeds buffer\n");
+            }
+            if tty && self.console_transport && buf.as_str().len() > IPC_OUTPUT_BYTES * 65 {
+                buf.clear();
+                let mut fallback = opts;
+                fallback.ascii = true;
+                fallback.compact = true;
+                let mut mono = output;
+                mono.depth = Depth::Plain;
+                if sysfetch::render(&mut buf, fallback, mono, false, &snapshot).is_err()
+                    || buf.as_str().len() > IPC_OUTPUT_BYTES * 65
+                {
+                    return self.builtin_failure(b"sysfetch: use --plain or redirect output\n");
+                }
+            }
+            long_out_replace(buf.as_str().as_bytes());
             b""
         }
 
-        fn read_dns_servers(out: &mut [[u8; 4]]) -> usize {
-            if let Some(resolved_cap) = nameserver_lookup("resolved") {
-                let reply = ipc_call(
-                    resolved_cap,
-                    IpcMsg::with_label(ResolvedMsg::RENDER_RESOLV_CONF),
-                );
-                if reply.label == ResolvedMsg::REPLY && reply.word_count > 0 {
-                    let mut count = 0usize;
-                    let max = (reply.words[0] as usize).min(out.len()).min(7);
-                    for i in 0..max {
-                        let word = reply.words[1 + i];
-                        let addr = unpack_ipv4(word);
-                        if addr != [0, 0, 0, 0] {
-                            out[count] = addr;
-                            count += 1;
-                        }
-                    }
-                    if count > 0 {
-                        return count;
+        fn network_snapshot<'a>(
+            data: &mut crate::sysfetch::Snapshot<'a>,
+            dns: &'a mut [[u8; 4]; 3],
+        ) {
+            use sunlight_ipc::NetOp;
+            if let Some(device) = sunlight_ipc::net_device_info() {
+                data.interface = device.backend.map(|kind| kind.interface_kind().label());
+                data.state = Some(if !device.present {
+                    "absent"
+                } else if device.link_up {
+                    "up"
+                } else {
+                    "down"
+                });
+            }
+            let mut fallback = None;
+            if let Some(reply) = nameserver_lookup("net")
+                .and_then(|cap| {
+                    ipc_call_timeout(cap, IpcMsg::with_label(NetOp::GETIP_LIVE), 100).ok()
+                })
+                .filter(|reply| reply.label == NetOp::GETIP_LIVE && reply.word_count >= 4)
+            {
+                let ip = unpack_ipv4(reply.words[0]);
+                if ip != [0; 4] && reply.words[1] <= 32 {
+                    data.ip = Some((ip, reply.words[1] as u8))
+                }
+                fallback = Some(unpack_ipv4(reply.words[3]));
+            }
+            let mut count = 0;
+            if let Some(reply) = nameserver_lookup("resolved")
+                .and_then(|cap| {
+                    ipc_call_timeout(
+                        cap,
+                        IpcMsg::with_label(ResolvedMsg::RENDER_RESOLV_CONF),
+                        100,
+                    )
+                    .ok()
+                })
+                .filter(|reply| reply.label == ResolvedMsg::REPLY && reply.word_count > 0)
+            {
+                for word in reply.words.iter().skip(1).take(
+                    (reply.words[0] as usize)
+                        .min(reply.word_count as usize - 1)
+                        .min(dns.len()),
+                ) {
+                    let addr = unpack_ipv4(*word);
+                    if addr != [0; 4] {
+                        dns[count] = addr;
+                        count += 1
                     }
                 }
             }
-
-            if let Some(net_cap) = nameserver_lookup("net") {
-                let reply = ipc_call(net_cap, IpcMsg::with_label(10 /* NetOp::GETIP */));
-                if reply.label == 10 && reply.word_count >= 4 {
-                    let addr = unpack_ipv4(reply.words[3]);
-                    if addr != [0, 0, 0, 0] {
-                        out[0] = addr;
-                        return 1;
-                    }
+            if count == 0 {
+                if let Some(addr) = fallback.filter(|addr| *addr != [0; 4]) {
+                    dns[0] = addr;
+                    count = 1
                 }
             }
-
-            out[0] = [208, 67, 222, 222];
-            out[1] = [208, 67, 220, 220];
-            2
+            data.dns = &dns[..count];
         }
 
         fn cmd_tzctl(&mut self, args: &[&str]) -> &[u8] {
@@ -4102,7 +4182,7 @@ mod sunlight {
             "env" => shell.cmd_env(),
             "export" => shell.cmd_export(&args),
             "unset" => shell.cmd_unset(&args),
-            "sysfetch" => shell.cmd_sysfetch(),
+            "sysfetch" => shell.cmd_sysfetch(&args, unsafe { ulibc::fd::isatty(1) == 1 }),
             "hostnamectl" => shell.cmd_hostnamectl(),
             "uptime" => shell.cmd_uptime(),
             "tzctl" => shell.cmd_tzctl(&args),
@@ -4266,6 +4346,7 @@ mod sunlight {
         }
 
         let mut shell = Shell::new();
+        shell.console_transport = true;
         // Load real user info from VFS by uid (GETPWUID returns uid, gid, AND username)
         // This is more robust than hardcoded uid→username mapping
         shell.load_user_by_uid(uid as u32);

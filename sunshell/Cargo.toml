@@ -710,6 +710,7 @@ name = "sshl"
 path = "src/main.rs"
 
 [dependencies]
+sunlight-tui = { path = "../sunlight-tui", default-features = false }
 sunlight-ipc = { path = "../ipc" }
 sunlight-libc = { path = "../sunlight-libc", optional = true, features = ["global-alloc", "dynamic-heap"] }
 sunlight-uac = { path = "../services/sunlight-uac", optional = true }
@@ -721,6 +722,6 @@ libm = "0.2"
 [features]
 default = ["sunlight"]
 std = []
-sunlight = ["sunlight-libc", "sunlight-uac"]
+sunlight = ["sunlight-libc", "sunlight-uac", "sunlight-telemetry"]
 # Private deterministic workloads for tools/test.sh shell-phase1.5.
 native-tests = ["sunlight", "sunlight-telemetry"]

@@ -3786,6 +3786,7 @@ dependencies = [
  "sunlight-libc",
  "sunlight-locale",
  "sunlight-telemetry",
+ "sunlight-tui",
  "sunlight-tz",
  "sunlight-uac",
 ]

@@ -12,6 +12,46 @@ use sunlight_ipc::map_telemetry;
 pub const TELEMETRY_MAGIC: u64 = 0x5355_4E4C_5449_4D45;
 pub const TELEMETRY_VERSION_MEM_ACCT: u32 = 3;
 pub const MAX_PROCESSES: usize = 64;
+
+#[derive(Default)]
+pub struct PhysicalUsage(core::cell::OnceCell<*const TelemetryPage>);
+
+impl PhysicalUsage {
+    pub fn read(&self) -> Option<(u64, u64)> {
+        use core::sync::atomic::{fence, Ordering};
+        let page = *self.0.get_or_init(|| map_telemetry().cast());
+        if page.is_null() {
+            return None;
+        }
+        unsafe {
+            if vread(core::ptr::addr_of!((*page).magic)) != TELEMETRY_MAGIC
+                || !(3..=6).contains(&vread(core::ptr::addr_of!((*page).version)))
+            {
+                return None;
+            }
+            for _ in 0..3 {
+                let sequence = vread(core::ptr::addr_of!((*page).sequence));
+                if sequence & 1 != 0 {
+                    continue;
+                }
+                fence(Ordering::Acquire);
+                let version = vread(core::ptr::addr_of!((*page).mem_acct_version));
+                let ledger = vread(core::ptr::addr_of!((*page).mem_acct));
+                fence(Ordering::Acquire);
+                if sequence == vread(core::ptr::addr_of!((*page).sequence))
+                    && version == MEM_ACCT_VERSION
+                    && ledger.managed_bytes > 0
+                {
+                    return Some((
+                        ledger.tracked_resident_bytes(),
+                        ledger.tracked_capacity_bytes(),
+                    ));
+                }
+            }
+        }
+        None
+    }
+}
 pub const MEM_ACCT_VERSION: u32 = 1;
 pub const RAMFS_METADATA_UNAVAILABLE: u64 = u64::MAX;
 pub const RETAINED_BOOT_UNMEASURED: u64 = u64::MAX;
