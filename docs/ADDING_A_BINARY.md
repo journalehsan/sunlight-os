@@ -261,9 +261,10 @@ the same five command spots:
    --build`, and `tools/write.sh`; one package build produces all four ELFs.
 3. Add its `include_bytes!` entry to `kernel/src/main.rs` and its explicit
    recovery build entry to `kernel/build.rs`.
-4. Map `/bin/<name>`, `/usr/bin/<name>`, and `/sunlight-utils/<name>` in
-   `kernel/src/process/spawn.rs`.
-5. Add the executable `/bin/<name>` RamFS stub in `sunlight-fs/src/ramfs.rs`.
+4. Choose the canonical path under the
+   [runtime hierarchy](architecture/sunlight-filesystem-hierarchy.md).
+5. Add one filesystem entry and its matching resolver entry through the
+   [installation mapping](architecture/sunlight-installation-manifest.md).
 
 Each utility keeps its behavior in a testable library module and uses the
 shared bounded native-argv startup path. The current supported baseline is:
@@ -288,8 +289,8 @@ are new standalone bins in `sunlight-utils` and need the same five command spots
 1. `[[bin]]` + library module under `sunlight-utils/src/`
 2. Package build line (one package build emits all ELFs)
 3. `include_bytes!` in `kernel/src/main.rs` + recovery entry in `kernel/build.rs`
-4. Resolver arms for `/bin/<name>`, `/usr/bin/<name>`, `/sunlight-utils/<name>`
-5. Executable `/bin/<name>` RamFS stub in `sunlight-fs/src/ramfs.rs`
+4. Canonical executable path chosen according to its runtime purpose
+5. Filesystem and resolver entries registered with the runtime installation mapping
 
 | Binary | Baseline behavior |
 |--------|-------------------|

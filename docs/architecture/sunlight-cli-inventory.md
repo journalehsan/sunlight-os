@@ -1,5 +1,8 @@
 # Native CLI inventory — SUNLIGHT-UTILS-UX-00
 
+This is the historical UX-00 capture. For current install rules and the
+public utility path changes, see [FS-HIERARCHY-01](sunlight-fs-hierarchy-01.md).
+
 This inventories spellings and launch routes, not just Cargo targets. RAMFS means a source registration (which can be gated); spawn means an embedded resolver match, which by itself does not satisfy SunShell's VFS path lookup. Build paths and Cargo targets are candidates, not proof of installation or even a native target build. The per-implementation manifest dependencies, required features and full paths are in [inventory.json](../../target/utils-ux-00/inventory.json); dependencies there are declared direct dependencies, not per-ELF linked size.
 
 Sources: [RAMFS](../../sunlight-fs/src/ramfs.rs), [spawn resolver](../../kernel/src/process/spawn.rs), [embedded builds](../../kernel/build.rs), the [boot-resource packer](../../sunlight-fs/examples/pack_boot_resources.rs), [locked Cargo metadata](../../target/utils-ux-00/cargo-metadata.json), [SunShell dispatch](../../sunshell/src/main.rs), [script engine](../../sunshell/src/script.rs), and package entries below. The [Phase 1 utility trace](../sunlight-utils-phase1.md) is historical; current standalone binaries supersede many of its statements. Cross-check [shell scripting](../shell/phase2-posix-scripting.md), [pipes/redirection](../shell/phase1-pipelines-redirection.md), [storage inventory](../filesystems/vfs-storagectl-authoritative-inventory-withdrawal.md) and [service inventory](../services/sunlightd-d35-inventory.json). The optional boot-resource module changes where declared resources come from; it does not define new applet dispatch.

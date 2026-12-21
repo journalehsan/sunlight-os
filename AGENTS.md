@@ -53,6 +53,21 @@ reason to change that. Prefer small modules that match subsystem boundaries
 already present in `kernel/src/`. The kernel denies warnings, so remove unused
 items or gate unfinished code deliberately.
 
+## Runtime installation
+
+Classify installed executables by purpose. Keep the shell and essential
+commands in `/bin`, essential administration in `/sbin`, other public commands
+in `/usr/bin`, and other administration in `/usr/sbin`. Keep internal helpers
+out of the default command search path. Follow the
+[runtime hierarchy](docs/architecture/sunlight-filesystem-hierarchy.md) and
+[installation mapping](docs/architecture/sunlight-installation-manifest.md).
+Never publish a repository crate or staging directory as a command namespace.
+Register both the filesystem entry and the executable source, declare explicit
+parents, and verify both embedded and module profiles. Keep command names,
+entry modes, capability and session checks, and boot ownership intact. Record
+any compatibility spelling and its consumer instead of copying an ELF. Do
+not add writable directories to the default command search path.
+
 ## Testing Guidelines
 
 The primary integration test is the QEMU boot gate in `./tools/test.sh`. Update
