@@ -1,0 +1,1 @@
+$ tools/native-c/guest.py --isolated-release --net --restrict-net --cpus 4 --timeout 300 --cases tools/ssh-russh/cases.json --out target/ssh1f/positive-tcg

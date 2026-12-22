@@ -1,0 +1,14 @@
+{
+  "russh-missing-rand": {
+    "exit": 0,
+    "stdout": "[SSH1F] entropy unavailable: both backends and ring fail closed PASS\n",
+    "stderr": "",
+    "pass_": true
+  },
+  "native-entropy-missing-rand": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  }
+}

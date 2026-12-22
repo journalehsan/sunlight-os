@@ -22,6 +22,7 @@ pub enum MappingKind {
     Telemetry,
     BootSharedData,
     InternalUserMapping,
+    LockedAnonymous,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -233,6 +234,7 @@ impl StoredRegion {
             value if value == MappingKind::Telemetry as u64 => MappingKind::Telemetry,
             value if value == MappingKind::BootSharedData as u64 => MappingKind::BootSharedData,
             value if value == MappingKind::InternalUserMapping as u64 => MappingKind::InternalUserMapping,
+            value if value == MappingKind::LockedAnonymous as u64 => MappingKind::LockedAnonymous,
             _ => unreachable!("invalid stored mapping kind"),
         };
         MappingRegion {
@@ -246,7 +248,7 @@ impl StoredRegion {
     }
 }
 
-const _: () = assert!((MappingKind::InternalUserMapping as u64) < 16);
+const _: () = assert!((MappingKind::LockedAnonymous as u64) < 16);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LedgerError {
@@ -460,6 +462,8 @@ impl RegionLedger {
                 continue;
             }
             if !(matches!(region.kind, MappingKind::Anonymous | MappingKind::Brk)
+                || (region.kind == MappingKind::LockedAnonymous
+                    && overlap_start == region.start && overlap_end == region.end)
                 || matches!((region.kind, region.backing), (MappingKind::SharedMemory, RegionBacking::Immutable(_))))
                 || !region.policy.contains(RegionPolicy::MAY_UNMAP)
             {

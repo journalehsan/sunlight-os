@@ -1,0 +1,32 @@
+[
+  {
+    "name": "russh",
+    "elf": "target/ssh1f/app/x86_64-sunlightos/release/ssh-russh",
+    "args": [],
+    "expected_exit": 0
+  },
+  {
+    "name": "tokio-tcp",
+    "elf": "target/ssh1f/tokio/x86_64-sunlightos/release/tokio-tcp",
+    "args": [],
+    "expected_exit": 0
+  },
+  {
+    "name": "tokio-multithread-rejection",
+    "elf": "target/ssh1f/tokio/x86_64-sunlightos/release/tokio-tcp",
+    "args": ["--multi"],
+    "expected_exit": 0
+  },
+  {
+    "name": "mio-readiness",
+    "elf": "target/ssh1f/network/x86_64-sunlightos/release/ssh-runtime",
+    "args": ["--mio"],
+    "expected_exit": 0
+  },
+  {
+    "name": "socket2-and-native-entropy",
+    "elf": "target/ssh1f/network/x86_64-sunlightos/release/ssh-runtime",
+    "args": ["--socket2"],
+    "expected_exit": 0
+  }
+]

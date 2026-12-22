@@ -33,6 +33,12 @@ is deployed or verify boot behavior.
 | Helios | ELF personality selection, Linux syscall dispatch and process state, synthetic procfs, and Linux ABI handling for signals, futexes, sockets, and FDs. The kernel links `compat-linux`. | Linux applications and runtimes execute in ring 3. Operations such as protected VFS I/O reach user-space services where explicit routing exists. [Kernel dependencies](../../kernel/Cargo.toml) · [ELF classification](../../kernel/src/process/elf_loader.rs#L1030) · [Linux process state](../../kernel/src/process/mod.rs#L78) · [Procfs](../../kernel/src/linux_procfs.rs) |
 | Time, power, entropy, and swap | Clock hardware and timer interrupts, ACPI and thermal hardware access, entropy generation, and zram/swap mechanics. | Time, timezone, timer, power, thermal, and random services expose interfaces or implement policy. `sunlight-swapd` sets boot swap policy, with reclaim and swap-in handled by the kernel. [Boot initialization](../../kernel/src/main.rs#L631) · [Entropy](../../kernel/src/entropy.rs) · [Swap policy](../../services/sunlight-swapd/src/main.rs#L15) |
 
+For [native secure buffers](sunlight-ssh-1f.md), the kernel owns the
+resident anonymous mapping and enforces its exclusion from reclaim.
+User space owns buffer allocation policy, zeroization before release, and
+all provider and protocol behavior. Both application getrandom adapters
+call the existing ring-3 random service through native libc.
+
 ## Ownership checks for new work
 
 - **VFS runtime authority defaults to Ring 3.** Trace boot, native and Helios

@@ -1,0 +1,598 @@
+ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh)
+├── getrandom feature "custom"
+│   └── getrandom v0.2.17
+│       └── cfg-if feature "default"
+│           └── cfg-if v1.0.5
+├── getrandom feature "default"
+│   └── getrandom v0.2.17 (*)
+├── getrandom feature "default"
+│   └── getrandom v0.4.4
+│       ├── cfg-if feature "default" (*)
+│       └── rand_core feature "default"
+│           └── rand_core v0.10.1
+├── getrandom feature "sys_rng"
+│   └── getrandom v0.4.4 (*)
+├── ring feature "default"
+│   ├── ring v0.17.14 (/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/vendor/ring-0.17.14)
+│   │   ├── cfg-if v1.0.5
+│   │   ├── getrandom feature "default" (*)
+│   │   └── untrusted feature "default"
+│   │       └── untrusted v0.9.0
+│   │   [build-dependencies]
+│   │   └── cc v1.15.0
+│   │       ├── find-msvc-tools feature "default"
+│   │       │   └── find-msvc-tools v0.1.18
+│   │       └── shlex feature "default"
+│   │           ├── shlex v2.0.1
+│   │           └── shlex feature "std"
+│   │               └── shlex v2.0.1
+│   ├── ring feature "alloc"
+│   │   └── ring v0.17.14 (/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/vendor/ring-0.17.14) (*)
+│   └── ring feature "dev_urandom_fallback"
+│       └── ring v0.17.14 (/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/vendor/ring-0.17.14) (*)
+├── russh feature "ring"
+│   └── russh v0.66.2
+│       ├── getrandom feature "default" (*)
+│       ├── getrandom feature "wasm_js"
+│       │   └── getrandom v0.4.4 (*)
+│       ├── rand_core feature "default" (*)
+│       ├── ring feature "default" (*)
+│       ├── bitflags feature "default"
+│       │   └── bitflags v2.13.2
+│       ├── byteorder feature "default"
+│       │   ├── byteorder v1.5.1
+│       │   └── byteorder feature "std"
+│       │       └── byteorder v1.5.1
+│       ├── bytes feature "default"
+│       │   ├── bytes v1.12.2
+│       │   └── bytes feature "std"
+│       │       └── bytes v1.12.2
+│       ├── curve25519-dalek feature "default"
+│       │   ├── curve25519-dalek v5.1.0
+│       │   │   ├── rand_core v0.10.1
+│       │   │   ├── zeroize v1.9.2
+│       │   │   ├── cfg-if feature "default" (*)
+│       │   │   ├── cpufeatures feature "default"
+│       │   │   │   └── cpufeatures v0.3.2
+│       │   │   ├── curve25519-dalek-derive feature "default"
+│       │   │   │   └── curve25519-dalek-derive v0.1.1 (proc-macro)
+│       │   │   │       ├── proc-macro2 feature "default"
+│       │   │   │       │   ├── proc-macro2 v1.0.107
+│       │   │   │       │   │   └── unicode-ident feature "default"
+│       │   │   │       │   │       └── unicode-ident v1.0.27
+│       │   │   │       │   └── proc-macro2 feature "proc-macro"
+│       │   │   │       │       └── proc-macro2 v1.0.107 (*)
+│       │   │   │       ├── quote feature "default"
+│       │   │   │       │   ├── quote v1.0.47
+│       │   │   │       │   │   └── proc-macro2 v1.0.107 (*)
+│       │   │   │       │   └── quote feature "proc-macro"
+│       │   │   │       │       ├── quote v1.0.47 (*)
+│       │   │   │       │       └── proc-macro2 feature "proc-macro" (*)
+│       │   │   │       ├── syn feature "default"
+│       │   │   │       │   ├── syn v2.0.119
+│       │   │   │       │   │   ├── proc-macro2 v1.0.107 (*)
+│       │   │   │       │   │   ├── quote v1.0.47 (*)
+│       │   │   │       │   │   └── unicode-ident feature "default" (*)
+│       │   │   │       │   ├── syn feature "clone-impls"
+│       │   │   │       │   │   └── syn v2.0.119 (*)
+│       │   │   │       │   ├── syn feature "derive"
+│       │   │   │       │   │   └── syn v2.0.119 (*)
+│       │   │   │       │   ├── syn feature "parsing"
+│       │   │   │       │   │   └── syn v2.0.119 (*)
+│       │   │   │       │   ├── syn feature "printing"
+│       │   │   │       │   │   └── syn v2.0.119 (*)
+│       │   │   │       │   └── syn feature "proc-macro"
+│       │   │   │       │       ├── syn v2.0.119 (*)
+│       │   │   │       │       ├── proc-macro2 feature "proc-macro" (*)
+│       │   │   │       │       └── quote feature "proc-macro" (*)
+│       │   │   │       └── syn feature "full"
+│       │   │   │           └── syn v2.0.119 (*)
+│       │   │   ├── digest feature "block-api"
+│       │   │   │   └── digest v0.11.3
+│       │   │   │       ├── block-buffer feature "default"
+│       │   │   │       │   └── block-buffer v0.12.3
+│       │   │   │       │       └── hybrid-array feature "default"
+│       │   │   │       │           └── hybrid-array v0.4.16
+│       │   │   │       │               ├── typenum feature "const-generics"
+│       │   │   │       │               │   └── typenum v1.20.1
+│       │   │   │       │               └── typenum feature "default"
+│       │   │   │       │                   └── typenum v1.20.1
+│       │   │   │       ├── const-oid feature "default"
+│       │   │   │       │   └── const-oid v0.10.3
+│       │   │   │       └── crypto-common feature "default"
+│       │   │   │           └── crypto-common v0.2.2
+│       │   │   │               ├── rand_core feature "default" (*)
+│       │   │   │               └── hybrid-array feature "default" (*)
+│       │   │   └── subtle feature "const-generics"
+│       │   │       └── subtle v2.6.1
+│       │   │   [build-dependencies]
+│       │   │   └── rustc_version feature "default"
+│       │   │       └── rustc_version v0.4.1
+│       │   │           └── semver feature "default"
+│       │   │               ├── semver v1.0.28
+│       │   │               └── semver feature "std"
+│       │   │                   └── semver v1.0.28
+│       │   ├── curve25519-dalek feature "alloc"
+│       │   │   ├── curve25519-dalek v5.1.0 (*)
+│       │   │   └── zeroize feature "alloc"
+│       │   │       └── zeroize v1.9.2
+│       │   ├── curve25519-dalek feature "precomputed-tables"
+│       │   │   └── curve25519-dalek v5.1.0 (*)
+│       │   └── curve25519-dalek feature "zeroize"
+│       │       └── curve25519-dalek v5.1.0 (*)
+│       ├── digest feature "default"
+│       │   ├── digest v0.11.3 (*)
+│       │   └── digest feature "block-api" (*)
+│       ├── typenum feature "default" (*)
+│       ├── subtle feature "default"
+│       │   ├── subtle v2.6.1
+│       │   ├── subtle feature "i128"
+│       │   │   └── subtle v2.6.1
+│       │   └── subtle feature "std"
+│       │       └── subtle v2.6.1
+│       ├── zeroize feature "default"
+│       │   ├── zeroize v1.9.2
+│       │   └── zeroize feature "alloc" (*)
+│       ├── data-encoding feature "default"
+│       │   ├── data-encoding v2.11.1
+│       │   └── data-encoding feature "std"
+│       │       ├── data-encoding v2.11.1
+│       │       └── data-encoding feature "alloc"
+│       │           └── data-encoding v2.11.1
+│       ├── delegate feature "default"
+│       │   └── delegate v0.13.5 (proc-macro)
+│       │       ├── proc-macro2 feature "default" (*)
+│       │       ├── quote feature "default" (*)
+│       │       ├── syn feature "default" (*)
+│       │       ├── syn feature "full" (*)
+│       │       └── syn feature "visit-mut"
+│       │           └── syn v2.0.119 (*)
+│       ├── der feature "default"
+│       │   └── der v0.8.3
+│       │       ├── zeroize v1.9.2
+│       │       └── const-oid feature "default" (*)
+│       ├── ed25519-dalek feature "alloc"
+│       │   ├── ed25519-dalek v3.0.0
+│       │   │   ├── ed25519 v3.0.0
+│       │   │   │   ├── signature v3.0.0
+│       │   │   │   │   └── rand_core v0.10.1
+│       │   │   │   └── pkcs8 feature "default"
+│       │   │   │       └── pkcs8 v0.11.0
+│       │   │   │           ├── der feature "default" (*)
+│       │   │   │           ├── der feature "oid"
+│       │   │   │           │   └── der v0.8.3 (*)
+│       │   │   │           └── spki feature "default"
+│       │   │   │               └── spki v0.8.1
+│       │   │   │                   ├── der feature "default" (*)
+│       │   │   │                   └── der feature "oid" (*)
+│       │   │   ├── rand_core v0.10.1
+│       │   │   ├── sha2 v0.11.3
+│       │   │   │   ├── cfg-if feature "default" (*)
+│       │   │   │   ├── cpufeatures feature "default" (*)
+│       │   │   │   └── digest feature "default" (*)
+│       │   │   ├── signature v3.0.0 (*)
+│       │   │   ├── subtle v2.6.1
+│       │   │   ├── zeroize v1.9.2
+│       │   │   └── curve25519-dalek feature "digest"
+│       │   │       └── curve25519-dalek v5.1.0 (*)
+│       │   ├── curve25519-dalek feature "alloc" (*)
+│       │   ├── zeroize feature "alloc" (*)
+│       │   ├── ed25519-dalek feature "signature"
+│       │   │   └── ed25519-dalek v3.0.0 (*)
+│       │   ├── ed25519 feature "alloc"
+│       │   │   ├── ed25519 v3.0.0 (*)
+│       │   │   ├── pkcs8 feature "alloc"
+│       │   │   │   ├── pkcs8 v0.11.0 (*)
+│       │   │   │   ├── der feature "alloc"
+│       │   │   │   │   ├── der v0.8.3 (*)
+│       │   │   │   │   └── zeroize feature "alloc" (*)
+│       │   │   │   ├── der feature "zeroize"
+│       │   │   │   │   └── der v0.8.3 (*)
+│       │   │   │   └── spki feature "alloc"
+│       │   │   │       ├── spki v0.8.1 (*)
+│       │   │   │       └── der feature "alloc" (*)
+│       │   │   └── signature feature "alloc"
+│       │   │       └── signature v3.0.0 (*)
+│       │   └── signature feature "alloc" (*)
+│       ├── ed25519-dalek feature "default"
+│       │   ├── ed25519-dalek v3.0.0 (*)
+│       │   ├── ed25519-dalek feature "fast"
+│       │   │   ├── ed25519-dalek v3.0.0 (*)
+│       │   │   └── curve25519-dalek feature "precomputed-tables" (*)
+│       │   └── ed25519-dalek feature "zeroize"
+│       │       ├── ed25519-dalek v3.0.0 (*)
+│       │       └── curve25519-dalek feature "zeroize" (*)
+│       ├── ed25519-dalek feature "pkcs8"
+│       │   ├── ed25519-dalek v3.0.0 (*)
+│       │   └── ed25519 feature "pkcs8"
+│       │       └── ed25519 v3.0.0 (*)
+│       ├── ed25519-dalek feature "rand_core"
+│       │   ├── ed25519-dalek v3.0.0 (*)
+│       │   ├── curve25519-dalek feature "rand_core"
+│       │   │   ├── curve25519-dalek v5.1.0 (*)
+│       │   │   ├── curve25519-dalek feature "digest" (*)
+│       │   │   └── digest feature "rand_core"
+│       │   │       ├── digest v0.11.3 (*)
+│       │   │       └── crypto-common feature "rand_core"
+│       │   │           └── crypto-common v0.2.2 (*)
+│       │   ├── ed25519-dalek feature "signature" (*)
+│       │   └── signature feature "rand_core"
+│       │       └── signature v3.0.0 (*)
+│       ├── pkcs8 feature "default" (*)
+│       ├── pkcs8 feature "std"
+│       │   ├── pkcs8 v0.11.0 (*)
+│       │   ├── der feature "std"
+│       │   │   ├── der v0.8.3 (*)
+│       │   │   └── der feature "alloc" (*)
+│       │   ├── pkcs8 feature "alloc" (*)
+│       │   └── spki feature "std"
+│       │       ├── spki v0.8.1 (*)
+│       │       ├── der feature "std" (*)
+│       │       └── spki feature "alloc" (*)
+│       ├── spki feature "default" (*)
+│       ├── signature feature "default"
+│       │   └── signature v3.0.0 (*)
+│       ├── sha2 feature "default"
+│       │   ├── sha2 v0.11.3 (*)
+│       │   ├── sha2 feature "alloc"
+│       │   │   ├── sha2 v0.11.3 (*)
+│       │   │   └── digest feature "alloc"
+│       │   │       └── digest v0.11.3 (*)
+│       │   └── sha2 feature "oid"
+│       │       ├── sha2 v0.11.3 (*)
+│       │       └── digest feature "oid"
+│       │           └── digest v0.11.3 (*)
+│       ├── sha2 feature "oid" (*)
+│       ├── enum_dispatch feature "default"
+│       │   └── enum_dispatch v0.3.13 (proc-macro)
+│       │       ├── proc-macro2 feature "default" (*)
+│       │       ├── quote feature "default" (*)
+│       │       ├── syn feature "default" (*)
+│       │       ├── syn feature "full" (*)
+│       │       └── once_cell feature "default"
+│       │           ├── once_cell v1.21.4
+│       │           └── once_cell feature "std"
+│       │               ├── once_cell v1.21.4
+│       │               └── once_cell feature "alloc"
+│       │                   ├── once_cell v1.21.4
+│       │                   └── once_cell feature "race"
+│       │                       └── once_cell v1.21.4
+│       ├── futures feature "default"
+│       │   ├── futures v0.3.34
+│       │   │   ├── futures-core v0.3.34
+│       │   │   ├── futures-executor v0.3.34
+│       │   │   │   ├── futures-core v0.3.34
+│       │   │   │   ├── futures-task v0.3.34
+│       │   │   │   └── futures-util v0.3.34
+│       │   │   │       ├── futures-core v0.3.34
+│       │   │   │       ├── futures-macro v0.3.34 (proc-macro)
+│       │   │   │       │   ├── proc-macro2 feature "default" (*)
+│       │   │   │       │   ├── quote feature "default" (*)
+│       │   │   │       │   ├── syn feature "default"
+│       │   │   │       │   │   ├── syn v3.0.10
+│       │   │   │       │   │   │   ├── proc-macro2 v1.0.107 (*)
+│       │   │   │       │   │   │   ├── quote v1.0.47 (*)
+│       │   │   │       │   │   │   └── unicode-ident feature "default" (*)
+│       │   │   │       │   │   ├── syn feature "clone-impls"
+│       │   │   │       │   │   │   └── syn v3.0.10 (*)
+│       │   │   │       │   │   ├── syn feature "derive"
+│       │   │   │       │   │   │   └── syn v3.0.10 (*)
+│       │   │   │       │   │   ├── syn feature "parsing"
+│       │   │   │       │   │   │   └── syn v3.0.10 (*)
+│       │   │   │       │   │   ├── syn feature "printing"
+│       │   │   │       │   │   │   └── syn v3.0.10 (*)
+│       │   │   │       │   │   └── syn feature "proc-macro"
+│       │   │   │       │   │       ├── syn v3.0.10 (*)
+│       │   │   │       │   │       ├── proc-macro2 feature "proc-macro" (*)
+│       │   │   │       │   │       └── quote feature "proc-macro" (*)
+│       │   │   │       │   └── syn feature "full"
+│       │   │   │       │       └── syn v3.0.10 (*)
+│       │   │   │       ├── futures-sink v0.3.34
+│       │   │   │       ├── futures-task v0.3.34
+│       │   │   │       ├── slab v0.4.12
+│       │   │   │       ├── futures-channel feature "std"
+│       │   │   │       │   ├── futures-channel v0.3.34
+│       │   │   │       │   │   ├── futures-core v0.3.34
+│       │   │   │       │   │   └── futures-sink v0.3.34
+│       │   │   │       │   ├── futures-channel feature "alloc"
+│       │   │   │       │   │   ├── futures-channel v0.3.34 (*)
+│       │   │   │       │   │   └── futures-core feature "alloc"
+│       │   │   │       │   │       └── futures-core v0.3.34
+│       │   │   │       │   └── futures-core feature "std"
+│       │   │   │       │       ├── futures-core v0.3.34
+│       │   │   │       │       └── futures-core feature "alloc" (*)
+│       │   │   │       ├── futures-io feature "std"
+│       │   │   │       │   └── futures-io v0.3.34
+│       │   │   │       ├── memchr feature "default"
+│       │   │   │       │   ├── memchr v2.8.4
+│       │   │   │       │   └── memchr feature "std"
+│       │   │   │       │       ├── memchr v2.8.4
+│       │   │   │       │       └── memchr feature "alloc"
+│       │   │   │       │           └── memchr v2.8.4
+│       │   │   │       └── pin-project-lite feature "default"
+│       │   │   │           └── pin-project-lite v0.2.19
+│       │   │   ├── futures-io v0.3.34
+│       │   │   ├── futures-sink v0.3.34
+│       │   │   ├── futures-task v0.3.34
+│       │   │   ├── futures-channel feature "sink"
+│       │   │   │   ├── futures-channel v0.3.34 (*)
+│       │   │   │   └── futures-channel feature "futures-sink"
+│       │   │   │       └── futures-channel v0.3.34 (*)
+│       │   │   └── futures-util feature "sink"
+│       │   │       ├── futures-util v0.3.34 (*)
+│       │   │       └── futures-util feature "futures-sink"
+│       │   │           └── futures-util v0.3.34 (*)
+│       │   ├── futures feature "async-await"
+│       │   │   ├── futures v0.3.34 (*)
+│       │   │   ├── futures-util feature "async-await"
+│       │   │   │   └── futures-util v0.3.34 (*)
+│       │   │   └── futures-util feature "async-await-macro"
+│       │   │       ├── futures-util v0.3.34 (*)
+│       │   │       ├── futures-util feature "async-await" (*)
+│       │   │       └── futures-util feature "futures-macro"
+│       │   │           └── futures-util v0.3.34 (*)
+│       │   ├── futures feature "executor"
+│       │   │   ├── futures v0.3.34 (*)
+│       │   │   ├── futures feature "futures-executor"
+│       │   │   │   └── futures v0.3.34 (*)
+│       │   │   ├── futures feature "std"
+│       │   │   │   ├── futures v0.3.34 (*)
+│       │   │   │   ├── futures feature "alloc"
+│       │   │   │   │   ├── futures v0.3.34 (*)
+│       │   │   │   │   ├── futures-channel feature "alloc" (*)
+│       │   │   │   │   ├── futures-core feature "alloc" (*)
+│       │   │   │   │   ├── futures-sink feature "alloc"
+│       │   │   │   │   │   └── futures-sink v0.3.34
+│       │   │   │   │   ├── futures-task feature "alloc"
+│       │   │   │   │   │   └── futures-task v0.3.34
+│       │   │   │   │   └── futures-util feature "alloc"
+│       │   │   │   │       ├── futures-util v0.3.34 (*)
+│       │   │   │   │       ├── futures-core feature "alloc" (*)
+│       │   │   │   │       ├── futures-task feature "alloc" (*)
+│       │   │   │   │       └── futures-util feature "slab"
+│       │   │   │   │           └── futures-util v0.3.34 (*)
+│       │   │   │   ├── futures-core feature "std" (*)
+│       │   │   │   ├── futures-sink feature "std"
+│       │   │   │   │   ├── futures-sink v0.3.34
+│       │   │   │   │   └── futures-sink feature "alloc" (*)
+│       │   │   │   ├── futures-task feature "std"
+│       │   │   │   │   ├── futures-task v0.3.34
+│       │   │   │   │   └── futures-task feature "alloc" (*)
+│       │   │   │   ├── futures-util feature "channel"
+│       │   │   │   │   ├── futures-util v0.3.34 (*)
+│       │   │   │   │   ├── futures-util feature "futures-channel"
+│       │   │   │   │   │   └── futures-util v0.3.34 (*)
+│       │   │   │   │   └── futures-util feature "std"
+│       │   │   │   │       ├── futures-util v0.3.34 (*)
+│       │   │   │   │       ├── futures-core feature "std" (*)
+│       │   │   │   │       ├── futures-task feature "std" (*)
+│       │   │   │   │       ├── futures-util feature "alloc" (*)
+│       │   │   │   │       ├── futures-util feature "slab" (*)
+│       │   │   │   │       └── slab feature "std"
+│       │   │   │   │           └── slab v0.4.12
+│       │   │   │   ├── futures-util feature "io"
+│       │   │   │   │   ├── futures-util v0.3.34 (*)
+│       │   │   │   │   ├── futures-util feature "futures-io"
+│       │   │   │   │   │   └── futures-util v0.3.34 (*)
+│       │   │   │   │   ├── futures-util feature "memchr"
+│       │   │   │   │   │   └── futures-util v0.3.34 (*)
+│       │   │   │   │   └── futures-util feature "std" (*)
+│       │   │   │   ├── futures-util feature "std" (*)
+│       │   │   │   └── futures-io feature "std" (*)
+│       │   │   └── futures-executor feature "std"
+│       │   │       ├── futures-executor v0.3.34 (*)
+│       │   │       ├── futures-core feature "std" (*)
+│       │   │       ├── futures-task feature "std" (*)
+│       │   │       └── futures-util feature "std" (*)
+│       │   └── futures feature "std" (*)
+│       ├── hex-literal feature "default"
+│       │   └── hex-literal v1.1.0
+│       ├── log feature "default"
+│       │   └── log v0.4.35
+│       ├── rand feature "default"
+│       │   ├── rand v0.10.5
+│       │   │   ├── rand_core v0.10.1
+│       │   │   ├── getrandom feature "default" (*)
+│       │   │   └── chacha20 feature "rng"
+│       │   │       └── chacha20 v0.10.2
+│       │   │           ├── rand_core v0.10.1
+│       │   │           ├── cfg-if feature "default" (*)
+│       │   │           └── cpufeatures feature "default" (*)
+│       │   ├── rand feature "std"
+│       │   │   ├── rand v0.10.5 (*)
+│       │   │   ├── getrandom feature "std"
+│       │   │   │   └── getrandom v0.4.4 (*)
+│       │   │   └── rand feature "alloc"
+│       │   │       └── rand v0.10.5 (*)
+│       │   ├── rand feature "std_rng"
+│       │   │   └── rand v0.10.5 (*)
+│       │   ├── rand feature "sys_rng"
+│       │   │   ├── rand v0.10.5 (*)
+│       │   │   ├── getrandom feature "sys_rng" (*)
+│       │   │   └── rand feature "getrandom"
+│       │   │       └── rand v0.10.5 (*)
+│       │   └── rand feature "thread_rng"
+│       │       ├── rand v0.10.5 (*)
+│       │       ├── rand feature "std" (*)
+│       │       ├── rand feature "std_rng" (*)
+│       │       └── rand feature "sys_rng" (*)
+│       ├── rand feature "thread_rng" (*)
+│       ├── russh-cryptovec feature "default"
+│       │   └── russh-cryptovec v0.66.2 (/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/vendor/russh-cryptovec-0.66.2)
+│       │       ├── log feature "default" (*)
+│       │       ├── ssh-encoding feature "bytes"
+│       │       │   ├── ssh-encoding v0.4.2
+│       │       │   │   ├── bytes v1.12.2
+│       │       │   │   ├── ctutils v0.4.9
+│       │       │   │   │   └── cmov feature "default"
+│       │       │   │   │       └── cmov v0.5.4
+│       │       │   │   ├── digest v0.11.3 (*)
+│       │       │   │   ├── zeroize v1.9.2
+│       │       │   │   ├── base64ct feature "default"
+│       │       │   │   │   └── base64ct v1.8.3
+│       │       │   │   ├── pem-rfc7468 feature "default"
+│       │       │   │   │   └── pem-rfc7468 v1.0.0
+│       │       │   │   │       └── base64ct feature "default" (*)
+│       │       │   │   └── ssh-derive feature "default"
+│       │       │   │       └── ssh-derive v0.4.2 (proc-macro)
+│       │       │   │           ├── proc-macro2 feature "default" (*)
+│       │       │   │           ├── quote feature "default" (*)
+│       │       │   │           ├── syn feature "default" (*)
+│       │       │   │           └── syn feature "extra-traits"
+│       │       │   │               └── syn v3.0.10 (*)
+│       │       │   └── ssh-encoding feature "alloc"
+│       │       │       ├── ssh-encoding v0.4.2 (*)
+│       │       │       ├── zeroize feature "alloc" (*)
+│       │       │       ├── base64ct feature "alloc"
+│       │       │       │   └── base64ct v1.8.3
+│       │       │       └── pem-rfc7468 feature "alloc"
+│       │       │           ├── pem-rfc7468 v1.0.0 (*)
+│       │       │           └── base64ct feature "alloc" (*)
+│       │       └── ssh-encoding feature "default"
+│       │           └── ssh-encoding v0.4.2 (*)
+│       ├── russh-cryptovec feature "ssh-encoding"
+│       │   └── russh-cryptovec v0.66.2 (/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/vendor/russh-cryptovec-0.66.2) (*)
+│       ├── ssh-encoding feature "bytes" (*)
+│       ├── ssh-encoding feature "default" (*)
+│       ├── russh-util feature "default"
+│       │   └── russh-util v0.66.0
+│       │       ├── tokio feature "default"
+│       │       │   └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0)
+│       │       │       ├── mio v1.2.6 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6)
+│       │       │       │   ├── sunlight-ipc feature "default"
+│       │       │       │   │   └── sunlight-ipc v0.3.11061-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/ipc)
+│       │       │       │   ├── sunlight-libc feature "default"
+│       │       │       │   │   └── sunlight-libc v0.3.11061-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-libc)
+│       │       │       │   │       └── sunlight-ipc feature "default" (*)
+│       │       │       │   └── sunlight-libc feature "native-std"
+│       │       │       │       ├── sunlight-libc v0.3.11061-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-libc) (*)
+│       │       │       │       └── sunlight-libc feature "dynamic-heap"
+│       │       │       │           └── sunlight-libc v0.3.11061-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-libc) (*)
+│       │       │       ├── bytes feature "default" (*)
+│       │       │       ├── pin-project-lite feature "default" (*)
+│       │       │       ├── sunlight-libc feature "default" (*)
+│       │       │       ├── sunlight-libc feature "native-std" (*)
+│       │       │       ├── socket2 feature "all"
+│       │       │       │   └── socket2 v0.6.7 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/socket2-0.6.7)
+│       │       │       ├── socket2 feature "default"
+│       │       │       │   └── socket2 v0.6.7 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/socket2-0.6.7)
+│       │       │       └── tokio-macros feature "default"
+│       │       │           └── tokio-macros v2.7.2 (proc-macro)
+│       │       │               ├── proc-macro2 feature "default" (*)
+│       │       │               ├── quote feature "default" (*)
+│       │       │               ├── syn feature "default" (*)
+│       │       │               └── syn feature "full" (*)
+│       │       ├── tokio feature "io-util"
+│       │       │   ├── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│       │       │   └── tokio feature "bytes"
+│       │       │       └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│       │       ├── tokio feature "macros"
+│       │       │   ├── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│       │       │   └── tokio feature "tokio-macros"
+│       │       │       └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│       │       ├── tokio feature "rt"
+│       │       │   └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│       │       └── tokio feature "sync"
+│       │           └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│       ├── tokio feature "default" (*)
+│       ├── tokio feature "io-util" (*)
+│       ├── tokio feature "net"
+│       │   ├── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│       │   ├── tokio feature "libc"
+│       │   │   └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│       │   ├── tokio feature "mio"
+│       │   │   └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│       │   ├── tokio feature "socket2"
+│       │   │   └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│       │   ├── mio feature "net"
+│       │   │   └── mio v1.2.6 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6) (*)
+│       │   ├── mio feature "os-ext"
+│       │   │   ├── mio v1.2.6 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6) (*)
+│       │   │   └── mio feature "os-poll"
+│       │   │       └── mio v1.2.6 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6) (*)
+│       │   └── mio feature "os-poll" (*)
+│       ├── tokio feature "rt" (*)
+│       ├── tokio feature "sync" (*)
+│       ├── tokio feature "time"
+│       │   └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│       ├── ssh-key feature "default"
+│       │   ├── ssh-key v0.7.1
+│       │   │   ├── ctutils v0.4.9 (*)
+│       │   │   ├── curve25519-dalek v5.1.0 (*)
+│       │   │   ├── ed25519-dalek v3.0.0 (*)
+│       │   │   ├── rand_core v0.10.1
+│       │   │   ├── sha2 v0.11.3 (*)
+│       │   │   ├── signature v3.0.0 (*)
+│       │   │   ├── zeroize v1.9.2
+│       │   │   ├── ssh-encoding feature "base64"
+│       │   │   │   └── ssh-encoding v0.4.2 (*)
+│       │   │   ├── ssh-encoding feature "ctutils"
+│       │   │   │   └── ssh-encoding v0.4.2 (*)
+│       │   │   ├── ssh-encoding feature "default" (*)
+│       │   │   ├── ssh-encoding feature "derive"
+│       │   │   │   ├── ssh-encoding v0.4.2 (*)
+│       │   │   │   └── ssh-encoding feature "ssh-derive"
+│       │   │   │       └── ssh-encoding v0.4.2 (*)
+│       │   │   ├── ssh-encoding feature "digest"
+│       │   │   │   └── ssh-encoding v0.4.2 (*)
+│       │   │   ├── ssh-encoding feature "pem"
+│       │   │   │   ├── ssh-encoding v0.4.2 (*)
+│       │   │   │   └── ssh-encoding feature "base64" (*)
+│       │   │   ├── ssh-encoding feature "zeroize"
+│       │   │   │   └── ssh-encoding v0.4.2 (*)
+│       │   │   ├── sec1 feature "point"
+│       │   │   │   └── sec1 v0.8.1
+│       │   │   │       ├── base16ct v1.0.0
+│       │   │   │       └── hybrid-array v0.4.16 (*)
+│       │   │   ├── ssh-cipher feature "default"
+│       │   │   │   └── ssh-cipher v0.4.0
+│       │   │   │       ├── zeroize v1.9.2
+│       │   │   │       ├── ssh-encoding feature "default" (*)
+│       │   │   │       └── cipher feature "default"
+│       │   │   │           └── cipher v0.5.3
+│       │   │   │               ├── crypto-common feature "default" (*)
+│       │   │   │               └── inout feature "default"
+│       │   │   │                   └── inout v0.2.6
+│       │   │   │                       └── hybrid-array feature "default" (*)
+│       │   │   ├── ssh-cipher feature "encoding"
+│       │   │   │   └── ssh-cipher v0.4.0 (*)
+│       │   │   └── ssh-cipher feature "zeroize"
+│       │   │       └── ssh-cipher v0.4.0 (*)
+│       │   ├── ssh-key feature "ecdsa"
+│       │   │   └── ssh-key v0.7.1 (*)
+│       │   ├── ssh-key feature "rand_core"
+│       │   │   ├── ssh-key v0.7.1 (*)
+│       │   │   └── ssh-cipher feature "rand_core"
+│       │   │       ├── ssh-cipher v0.4.0 (*)
+│       │   │       └── cipher feature "rand_core"
+│       │   │           ├── cipher v0.5.3 (*)
+│       │   │           └── crypto-common feature "rand_core" (*)
+│       │   ├── ssh-key feature "sha2"
+│       │   │   └── ssh-key v0.7.1 (*)
+│       │   └── ssh-key feature "std"
+│       │       ├── ssh-key v0.7.1 (*)
+│       │       └── ssh-key feature "alloc"
+│       │           ├── ssh-key v0.7.1 (*)
+│       │           ├── zeroize feature "alloc" (*)
+│       │           ├── signature feature "alloc" (*)
+│       │           └── ssh-encoding feature "alloc" (*)
+│       ├── ssh-key feature "ed25519"
+│       │   ├── ssh-key v0.7.1 (*)
+│       │   ├── ssh-key feature "rand_core" (*)
+│       │   └── ssh-key feature "sha2" (*)
+│       └── thiserror feature "default"
+│           ├── thiserror v2.0.21
+│           │   └── thiserror-impl feature "default"
+│           │       └── thiserror-impl v2.0.21 (proc-macro)
+│           │           ├── proc-macro2 feature "default" (*)
+│           │           ├── quote feature "default" (*)
+│           │           └── syn feature "default" (*)
+│           └── thiserror feature "std"
+│               └── thiserror v2.0.21 (*)
+├── tokio feature "default" (*)
+├── tokio feature "io-util" (*)
+├── tokio feature "net" (*)
+├── tokio feature "rt" (*)
+├── tokio feature "time" (*)
+├── sunlight-libc feature "default" (*)
+└── sunlight-libc feature "native-std" (*)

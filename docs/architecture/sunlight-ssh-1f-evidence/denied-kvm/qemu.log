@@ -1,0 +1,2 @@
+$ qemu-system-x86_64 -accel kvm -cpu host -m 2048M -smp 4 -cdrom /home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/denied-tcg/guest.iso -boot d -display none -monitor none -serial file:target/ssh1f/denied-kvm/serial.log -device isa-debug-exit,iobase=0xf4,iosize=0x04 -no-reboot -device virtio-rng-pci,disable-modern=on -nic none
+iso_sha256=4873eed12e944d70756f023f72e9555440534bf4f21e4633708110eb0d009c87

@@ -1,0 +1,716 @@
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded cfg-if v1.0.0
+  Downloaded getrandom v0.2.15
+  Downloaded cc v1.2.13
+  Downloaded libc v0.2.169
+   Compiling shlex v1.3.0
+   Compiling libc v0.2.169
+   Compiling cfg-if v1.0.0
+   Compiling untrusted v0.9.0
+   Compiling cc v1.2.13
+   Compiling getrandom v0.2.15
+   Compiling ring v0.17.14 (/tmp/ssh1f-upstream.Wbzi2kCR/ring-0.17.14)
+error: couldn't read `src/test_1_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+546 |         test::run(test_vector_file!("test_1_tests.txt"), |_, test_case| {
+    |                   ------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/test_1_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+555 |         test::run(test_vector_file!("test_1_tests.txt"), |_, test_case| {
+    |                   ------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/test_1_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+564 |         test::run(test_vector_file!("test_1_tests.txt"), |_, test_case| {
+    |                   ------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/test_3_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+590 |         test::run(test_vector_file!("test_3_tests.txt"), |_, test_case| {
+    |                   ------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/test_3_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+622 |         test::run(test_vector_file!("test_3_tests.txt"), |_, test_case| {
+    |                   ------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/test_1_syntax_error_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+636 |             test_vector_file!("test_1_syntax_error_tests.txt"),
+    |             -------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/aead/aes_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/aead/aes.rs:214:19
+    |
+214 |         test::run(test_vector_file!("aes_tests.txt"), |section, test_case| {
+    |                   ---------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/aead/chacha_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/aead/chacha.rs:257:13
+    |
+257 |             test_vector_file!("chacha_tests.txt"),
+    |             ------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/arithmetic/../../crypto/fipsmodule/bn/test/mod_exp_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/arithmetic/bigint.rs:848:13
+    |
+848 |             test_vector_file!("../../crypto/fipsmodule/bn/test/mod_exp_tests.txt"),
+    |             ---------------------------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/arithmetic/../../crypto/fipsmodule/bn/test/mod_mul_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/arithmetic/bigint.rs:931:13
+    |
+931 |             test_vector_file!("../../crypto/fipsmodule/bn/test/mod_mul_tests.txt"),
+    |             ---------------------------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/arithmetic/bigint_elem_squared_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/arithmetic/bigint.rs:956:13
+    |
+956 |             test_vector_file!("bigint_elem_squared_tests.txt"),
+    |             -------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/arithmetic/bigint_elem_reduced_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/arithmetic/bigint.rs:979:13
+    |
+979 |             test_vector_file!("bigint_elem_reduced_tests.txt"),
+    |             -------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/arithmetic/bigint_elem_reduced_once_tests.txt`: No such file or directory (os error 2)
+    --> src/testutil.rs:300:23
+     |
+ 300 |             contents: include_str!($file_name),
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: src/arithmetic/bigint.rs:1006:13
+     |
+1006 |             test_vector_file!("bigint_elem_reduced_once_tests.txt"),
+     |             ------------------------------------------------------- in this macro invocation
+     |
+     = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ecdsa/ecdsa_digest_scalar_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ecdsa/digest_scalar.rs:78:13
+    |
+ 78 |             test_vector_file!("ecdsa_digest_scalar_tests.txt"),
+    |             -------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ecdsa/ecdsa_sign_fixed_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ecdsa/signing.rs:537:13
+    |
+537 |             test_vector_file!("ecdsa_sign_fixed_tests.txt"),
+    |             ----------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ecdsa/ecdsa_sign_asn1_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ecdsa/signing.rs:579:13
+    |
+579 |             test_vector_file!("ecdsa_sign_asn1_tests.txt"),
+    |             ---------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p256_elem_sum_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:663:13
+    |
+663 |             test_vector_file!("ops/p256_elem_sum_tests.txt"),
+    |             ------------------------------------------------ in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p384_elem_sum_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:671:13
+    |
+671 |             test_vector_file!("ops/p384_elem_sum_tests.txt"),
+    |             ------------------------------------------------ in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p384_elem_sum_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:708:13
+    |
+708 |             test_vector_file!("ops/p384_elem_sum_tests.txt"),
+    |             ------------------------------------------------ in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p384_elem_div_by_2_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:760:13
+    |
+760 |             test_vector_file!("ops/p384_elem_div_by_2_tests.txt"),
+    |             ----------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p256_elem_neg_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:796:13
+    |
+796 |             test_vector_file!("ops/p256_elem_neg_tests.txt"),
+    |             ------------------------------------------------ in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p384_elem_neg_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:808:13
+    |
+808 |             test_vector_file!("ops/p384_elem_neg_tests.txt"),
+    |             ------------------------------------------------ in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p256_elem_mul_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:850:13
+    |
+850 |             test_vector_file!("ops/p256_elem_mul_tests.txt"),
+    |             ------------------------------------------------ in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p384_elem_mul_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:858:13
+    |
+858 |             test_vector_file!("ops/p384_elem_mul_tests.txt"),
+    |             ------------------------------------------------ in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p256_scalar_mul_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:881:13
+    |
+881 |             test_vector_file!("ops/p256_scalar_mul_tests.txt"),
+    |             -------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p384_scalar_mul_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:889:13
+    |
+889 |             test_vector_file!("ops/p384_scalar_mul_tests.txt"),
+    |             -------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p256_scalar_square_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:917:13
+    |
+917 |             test_vector_file!("ops/p256_scalar_square_tests.txt"),
+    |             ----------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p256_point_sum_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:975:13
+    |
+975 |             test_vector_file!("ops/p256_point_sum_tests.txt"),
+    |             ------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p384_point_sum_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops.rs:983:13
+    |
+983 |             test_vector_file!("ops/p384_point_sum_tests.txt"),
+    |             ------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p256_point_sum_mixed_tests.txt`: No such file or directory (os error 2)
+    --> src/testutil.rs:300:23
+     |
+ 300 |             contents: include_str!($file_name),
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: src/ec/suite_b/ops.rs:1016:13
+     |
+1016 |             test_vector_file!("ops/p256_point_sum_mixed_tests.txt"),
+     |             ------------------------------------------------------- in this macro invocation
+     |
+     = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p256_point_double_tests.txt`: No such file or directory (os error 2)
+    --> src/testutil.rs:300:23
+     |
+ 300 |             contents: include_str!($file_name),
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: src/ec/suite_b/ops.rs:1060:13
+     |
+1060 |             test_vector_file!("ops/p256_point_double_tests.txt"),
+     |             ---------------------------------------------------- in this macro invocation
+     |
+     = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p384_point_double_tests.txt`: No such file or directory (os error 2)
+    --> src/testutil.rs:300:23
+     |
+ 300 |             contents: include_str!($file_name),
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: src/ec/suite_b/ops.rs:1075:13
+     |
+1075 |             test_vector_file!("ops/p384_point_double_tests.txt"),
+     |             ---------------------------------------------------- in this macro invocation
+     |
+     = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p256_point_mul_base_tests.txt`: No such file or directory (os error 2)
+    --> src/testutil.rs:300:23
+     |
+ 300 |             contents: include_str!($file_name),
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: src/ec/suite_b/ops.rs:1114:13
+     |
+1114 |             test_vector_file!("ops/p256_point_mul_base_tests.txt"),
+     |             ------------------------------------------------------ in this macro invocation
+     |
+     = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p384_point_mul_base_tests.txt`: No such file or directory (os error 2)
+    --> src/testutil.rs:300:23
+     |
+ 300 |             contents: include_str!($file_name),
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: src/ec/suite_b/ops.rs:1129:13
+     |
+1129 |             test_vector_file!("ops/p384_point_mul_base_tests.txt"),
+     |             ------------------------------------------------------ in this macro invocation
+     |
+     = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p256_point_mul_serialized_tests.txt`: No such file or directory (os error 2)
+    --> src/testutil.rs:300:23
+     |
+ 300 |             contents: include_str!($file_name),
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: src/ec/suite_b/ops.rs:1138:13
+     |
+1138 |             test_vector_file!("ops/p256_point_mul_serialized_tests.txt"),
+     |             ------------------------------------------------------------ in this macro invocation
+     |
+     = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p256_point_mul_base_tests.txt`: No such file or directory (os error 2)
+    --> src/testutil.rs:300:23
+     |
+ 300 |             contents: include_str!($file_name),
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: src/ec/suite_b/ops.rs:1191:13
+     |
+1191 |             test_vector_file!("ops/p256_point_mul_base_tests.txt"),
+     |             ------------------------------------------------------ in this macro invocation
+     |
+     = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/ops/p384_point_mul_base_tests.txt`: No such file or directory (os error 2)
+    --> src/testutil.rs:300:23
+     |
+ 300 |             contents: include_str!($file_name),
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: src/ec/suite_b/ops.rs:1200:13
+     |
+1200 |             test_vector_file!("ops/p384_point_mul_base_tests.txt"),
+     |             ------------------------------------------------------ in this macro invocation
+     |
+     = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition value: `sunlightos`
+   --> src/rand.rs:141:5
+    |
+141 |     target_os = "sunlightos",
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+error: couldn't read `src/ec/suite_b/ops/p256_point_mul_base_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/ops/p256.rs:331:13
+    |
+331 |             test_vector_file!("p256_point_mul_base_tests.txt"),
+    |             -------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/ec/suite_b/suite_b_public_key_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/ec/suite_b/public_key.rs:78:13
+    |
+ 78 |             test_vector_file!("suite_b_public_key_tests.txt"),
+    |             ------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/rsa/rsa_pss_padding_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/rsa/padding.rs:103:13
+    |
+103 |             test_vector_file!("rsa_pss_padding_tests.txt"),
+    |             ---------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/rsa/rsa_pss_padding_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/rsa/padding.rs:142:13
+    |
+142 |             test_vector_file!("rsa_pss_padding_tests.txt"),
+    |             ---------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: couldn't read `src/rsa/keypair_private_exponentiate_tests.txt`: No such file or directory (os error 2)
+   --> src/testutil.rs:300:23
+    |
+300 |             contents: include_str!($file_name),
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src/rsa/keypair.rs:658:13
+    |
+658 |             test_vector_file!("keypair_private_exponentiate_tests.txt"),
+    |             ----------------------------------------------------------- in this macro invocation
+    |
+    = note: this error originates in the macro `include_str` which comes from the expansion of the macro `test_vector_file` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/polyfill/slice/as_chunks.rs:19:44
+   |
+19 | pub fn as_chunks<T, const N: usize>(slice: &[T]) -> (AsChunks<T, N>, &[T]) {
+   |                                            ^^^^      ^^^^^^^^^^^^^^  ^^^^ the same lifetime is elided here
+   |                                            |         |
+   |                                            |         the same lifetime is hidden here
+   |                                            the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+   = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+   |
+19 | pub fn as_chunks<T, const N: usize>(slice: &[T]) -> (AsChunks<'_, T, N>, &[T]) {
+   |                                                               +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/polyfill/slice/as_chunks_mut.rs:18:48
+   |
+18 | pub fn as_chunks_mut<T, const N: usize>(slice: &mut [T]) -> (AsChunksMut<T, N>, &mut [T]) {
+   |                                                ^^^^^^^^      ^^^^^^^^^^^^^^^^^  ^^^^^^^^ the same lifetime is elided here
+   |                                                |             |
+   |                                                |             the same lifetime is hidden here
+   |                                                the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+18 | pub fn as_chunks_mut<T, const N: usize>(slice: &mut [T]) -> (AsChunksMut<'_, T, N>, &mut [T]) {
+   |                                                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/polyfill/slice/as_chunks_mut.rs:55:19
+   |
+55 |     pub fn as_mut(&mut self) -> AsChunksMut<T, N> {
+   |                   ^^^^^^^^^     ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn as_mut(&mut self) -> AsChunksMut<'_, T, N> {
+   |                                             +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/polyfill/slice/as_chunks_mut.rs:60:19
+   |
+60 |     pub fn as_ref(&self) -> AsChunks<T, N> {
+   |                   ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+60 |     pub fn as_ref(&self) -> AsChunks<'_, T, N> {
+   |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/polyfill/slice/as_chunks_mut.rs:67:47
+   |
+67 |     pub fn chunks_mut<const CHUNK_LEN: usize>(&mut self) -> AsChunksMutChunksMutIter<T, N> {
+   |                                               ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                                               |
+   |                                               the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+67 |     pub fn chunks_mut<const CHUNK_LEN: usize>(&mut self) -> AsChunksMutChunksMutIter<'_, T, N> {
+   |                                                                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/polyfill/slice/as_chunks_mut.rs:73:25
+   |
+73 |     pub fn split_at_mut(&mut self, mid: usize) -> (AsChunksMut<T, N>, AsChunksMut<T, N>) {
+   |                         ^^^^^^^^^                  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                         |                          |
+   |                         |                          the same lifetime is hidden here
+   |                         the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+73 |     pub fn split_at_mut(&mut self, mid: usize) -> (AsChunksMut<'_, T, N>, AsChunksMut<'_, T, N>) {
+   |                                                                +++                    +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/arithmetic/bigint/modulus.rs:116:27
+    |
+116 |     pub(crate) fn modulus(&self, cpu_features: cpu::Features) -> Modulus<M> {
+    |                           ^^^^^ the lifetime is elided here      ^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+116 |     pub(crate) fn modulus(&self, cpu_features: cpu::Features) -> Modulus<'_, M> {
+    |                                                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/arithmetic/limbs512/storage.rs:45:9
+   |
+45 |         &mut self,
+   |         ^^^^^^^^^ the lifetime is elided here
+...
+48 |     ) -> Result<AsChunksMut<Limb, LIMBS_PER_CHUNK>, LenMismatchError> {
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     ) -> Result<AsChunksMut<'_, Limb, LIMBS_PER_CHUNK>, LenMismatchError> {
+   |                             +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/pkcs8.rs:56:21
+   |
+56 |     fn alg_id_value(&self) -> untrusted::Input {
+   |                     ^^^^^     ^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                     |
+   |                     the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+56 |     fn alg_id_value(&self) -> untrusted::Input<'_> {
+   |                                               ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/pkcs8.rs:65:22
+   |
+65 |     pub fn curve_oid(&self) -> untrusted::Input {
+   |                      ^^^^^     ^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                      |
+   |                      the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+65 |     pub fn curve_oid(&self) -> untrusted::Input<'_> {
+   |                                                ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/rsa/public_modulus.rs:91:25
+   |
+91 |     pub(super) fn value(&self, cpu_features: cpu::Features) -> bigint::Modulus<N> {
+   |                         ^^^^^ the lifetime is elided here      ^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+91 |     pub(super) fn value(&self, cpu_features: cpu::Features) -> bigint::Modulus<'_, N> {
+   |                                                                                +++
+
+warning: `ring` (lib test) generated 1 warning (1 duplicate)
+error: could not compile `ring` (lib test) due to 42 previous errors; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+warning: `ring` (lib) generated 12 warnings (run `cargo fix --lib -p ring` to apply 11 suggestions)

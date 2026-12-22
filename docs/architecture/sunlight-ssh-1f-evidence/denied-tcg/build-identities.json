@@ -1,0 +1,37 @@
+{
+  "kernel": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/denied-tcg/kernel.elf",
+    "bytes": 114131952,
+    "sha256": "2a181cf8e9ca4a6f5544dc46d1a4cfebfcca72d19631788f8cda721a80351a42"
+  },
+  "iso": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/denied-tcg/guest.iso",
+    "bytes": 118255616,
+    "sha256": "4873eed12e944d70756f023f72e9555440534bf4f21e4633708110eb0d009c87"
+  },
+  "init": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/denied-tcg/support/x86_64-unknown-none/release/sunlight-init",
+    "bytes": 45568,
+    "sha256": "cf9d425527862c5d938abaea45c18ee003eeed00dc435efb21fcae5bcc954ea1"
+  },
+  "vfs_server": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/denied-tcg/vfs/x86_64-unknown-none/release/sunlight-vfs-server",
+    "bytes": 586392,
+    "sha256": "08b0ad520ed427609bc56e9c3b5a16cac9cc3ff82abb6cc73edafab64c035897"
+  },
+  "runner": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/denied-tcg/runner/x86_64-unknown-none/release/native-c-runner",
+    "bytes": 1416816,
+    "sha256": "64174d15ad7e392a59bc3cf8aa427cf50b8ebf8dfe88d90a4fa2ebef5b7a7c6c"
+  },
+  "case:russh-missing-rand": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/app/x86_64-sunlightos/release/ssh-russh",
+    "bytes": 1032464,
+    "sha256": "fd5dfc8f585b3678313664a16c463169a323d124add9c24a66046fe2dd4603f3"
+  },
+  "case:native-entropy-missing-rand": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/network/x86_64-sunlightos/release/ssh-runtime",
+    "bytes": 336872,
+    "sha256": "e06e7f8dfa27d1866c4314ebf45173a80b554b8e3b2c99f788b192d382259217"
+  }
+}

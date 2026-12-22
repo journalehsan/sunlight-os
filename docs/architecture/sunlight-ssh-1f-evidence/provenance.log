@@ -1,0 +1,33 @@
+9394b8a4ed3a6c019d98aa15a2de30f1412f2a03
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+clang version 23.1.7
+Target: x86_64-pc-linux-gnu
+Thread model: posix
+InstalledDir: /usr/bin
+QEMU emulator version 11.1.4
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+e9e8af19cf79489a09f834b5e118134d6cf834a03f7a7f4233d8276c9febf4c3  Cargo.lock
+d14a901cf7d589f92e5c091964ddf2bd6e34d4be893c5ffd53bfd3500bec0649  tools/ssh-runtime/Cargo.lock
+a5ba924580ee23d156e18d6fef9f202a5f738185316ec051459e71007014297c  tools/tokio-tcp/Cargo.lock
+e4194509faee63743da091c3095863bbc12432ba0677371befc043e4f522a513  tools/ssh-russh/Cargo.lock
+7f4666bf4c81af0a950ac0989d08637a0385243bee0393556b892d8452ff3687  tools/native-c/Cargo.lock
+4a8da0ebc7f9dfbca0d0db13b857c30e6e1c071f78201f433f940630db840fca  tools/ssh-russh/patches/ring-0.17.14.patch
+63b895b15543e6d117f7ef4daf9a4db0e6a1891796f7beecb9b36254017dd70d  tools/ssh-russh/patches/russh-cryptovec-0.66.2.patch
+1a4d27afd0957f849db3e0973bcfa28d523a2a6b149bcf90a9dbfb71746a2b04  tools/ssh-russh/Cargo.toml
+4deaff82b06a0ca770943917f76dd50c6f9215caa0b81e4dc29b58cf06acdd1b  tools/ssh-russh/prepare.sh
+983cc0ef1f2e05d1c16e3d203bb1dd3db2711fd06841c1432194a9f562636c8e  tools/ssh-russh/cases.json
+97fef0637f9f725695d3921ee3f5718890b8968540493c649cec1980dbeb506d  tools/ssh-russh/denied.json
+30e492d27e74632f2091983d6038c0e746742f27238048b2cc2d4245240593fc  tools/ssh-russh/src/main.rs
+7c9180f395ed4e4912aa78e6b972c92321362d0ba2fc1118d6aa14d31b9633b4  tools/ssh-runtime/mio_matrix.py
+0932878dbf19d7b0244bbf4527a1f5ae616e54aee74ebefe89a17798e049effa  kernel/src/memory/swap.rs
+23c2f120e192d48731ea0887e397a6409319a9624c09825e93fcf31ddd4e2b34  kernel/src/process/mmap.rs
+8c926b85b76dfaa06778cd006bd8e4eda8b5353e44d1abeda869369fc21fa3b7  kernel/src/process/region.rs
+b2ad2fe2858cb49fec32a834d26201e9584e795cd092c77a7adda4e47f87e3b9  sunlight-libc/src/mman.rs
+56409cbeed157f0f3446768d75c9edab2d0bf4575d81a08b5e4a33d772db346f  tools/native-std/prepare.py
+cd69f17597fbc17ef20141acdf3e703a6ae06ad5511e445290bb65a5c3de65c2  tools/targets/x86_64-sunlightos.json

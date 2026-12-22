@@ -1,0 +1,62 @@
+{
+  "kernel": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/positive-tcg/kernel.elf",
+    "bytes": 114664432,
+    "sha256": "bc701b09ac8953561e3792289470d2fa6b0acc143f4d7b093b5c8b5c68a71450"
+  },
+  "iso": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/positive-tcg/guest.iso",
+    "bytes": 118788096,
+    "sha256": "192dbaa28bc8ce13e6fdf0306d652667ce8f802322716bf393adc2a78b82cbd5"
+  },
+  "init": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/positive-tcg/support/x86_64-unknown-none/release/sunlight-init",
+    "bytes": 45568,
+    "sha256": "cf9d425527862c5d938abaea45c18ee003eeed00dc435efb21fcae5bcc954ea1"
+  },
+  "rand_service": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/positive-tcg/support/x86_64-unknown-none/release/rand_service",
+    "bytes": 16888,
+    "sha256": "4a1d1cdfcba4962d688ca88f5016ca310f7edb6c281e961165c59bfb4b03ba82"
+  },
+  "vfs_server": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/positive-tcg/vfs/x86_64-unknown-none/release/sunlight-vfs-server",
+    "bytes": 586392,
+    "sha256": "08b0ad520ed427609bc56e9c3b5a16cac9cc3ff82abb6cc73edafab64c035897"
+  },
+  "runner": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/positive-tcg/runner/x86_64-unknown-none/release/native-c-runner",
+    "bytes": 1674864,
+    "sha256": "a49149d86245deed76ee0230661db703aed2187719776302b4314008a7e0df4a"
+  },
+  "net_server": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/positive-tcg/support/x86_64-unknown-none/release/net_server",
+    "bytes": 227928,
+    "sha256": "f0318c1e07faab7194f52cdb75e37fc8ca890bcb8560c9cb34e5894a841f2988"
+  },
+  "case:russh": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/app/x86_64-sunlightos/release/ssh-russh",
+    "bytes": 1032464,
+    "sha256": "fd5dfc8f585b3678313664a16c463169a323d124add9c24a66046fe2dd4603f3"
+  },
+  "case:tokio-tcp": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/tokio/x86_64-sunlightos/release/tokio-tcp",
+    "bytes": 259032,
+    "sha256": "3bc9e24ca4b1ccf2ce83b62408d050e76d15f2efe98f2d1668c01f927ee4512f"
+  },
+  "case:tokio-multithread-rejection": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/tokio/x86_64-sunlightos/release/tokio-tcp",
+    "bytes": 259032,
+    "sha256": "3bc9e24ca4b1ccf2ce83b62408d050e76d15f2efe98f2d1668c01f927ee4512f"
+  },
+  "case:mio-readiness": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/network/x86_64-sunlightos/release/ssh-runtime",
+    "bytes": 336872,
+    "sha256": "e06e7f8dfa27d1866c4314ebf45173a80b554b8e3b2c99f788b192d382259217"
+  },
+  "case:socket2-and-native-entropy": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/network/x86_64-sunlightos/release/ssh-runtime",
+    "bytes": 336872,
+    "sha256": "e06e7f8dfa27d1866c4314ebf45173a80b554b8e3b2c99f788b192d382259217"
+  }
+}

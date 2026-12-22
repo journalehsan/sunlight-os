@@ -1,0 +1,38 @@
+[workspace]
+
+[package]
+name = "ssh-russh"
+version = "0.1.0"
+edition = "2021"
+publish = false
+default-run = "ssh-russh"
+
+[dependencies]
+zeroize = "=1.9.2"
+russh = { version = "=0.66.2", default-features = false, features = ["ring"] }
+ring = "=0.17.14"
+getrandom02 = { package = "getrandom", version = "=0.2.17" }
+getrandom04 = { package = "getrandom", version = "=0.4.4", features = ["sys_rng"] }
+rand = { version = "=0.10.5", default-features = false, features = ["thread_rng"] }
+tokio = { version = "=1.55.0", features = ["rt", "net", "time", "io-util"] }
+
+[target.'cfg(target_os = "sunlightos")'.dependencies]
+getrandom02 = { package = "getrandom", version = "=0.2.17", features = ["custom"] }
+sunlight-libc = { path = "../../sunlight-libc", features = ["native-std"] }
+sunlight-ipc = { path = "../../ipc" }
+sunlight-telemetry = { path = "../../sunlight-telemetry" }
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
+
+[patch.crates-io]
+mio = { path = "../vendor/mio-1.2.6" }
+socket2 = { path = "../vendor/socket2-0.6.7" }
+tokio = { path = "../vendor/tokio-1.55.0" }
+ring = { path = "../../target/ssh1f/vendor/ring-0.17.14" }
+russh-cryptovec = { path = "../../target/ssh1f/vendor/russh-cryptovec-0.66.2" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("sunlightos"))'] }

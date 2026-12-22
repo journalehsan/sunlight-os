@@ -220,6 +220,12 @@ unsafe fn swap_out_with_capacity(
     hhdm_offset: VirtAddr,
     pmm: &mut PhysicalMemoryManager,
 ) -> Result<u64, ZramError> {
+    if address_space
+        .lookup_region(page.start_address().as_u64())
+        .is_some_and(|region| region.kind == MappingKind::LockedAnonymous)
+    {
+        return Err(ZramError::InvalidBlock);
+    }
     let (_, flags) = match address_space.lookup_entry(page, hhdm_offset) {
         Some(entry) if entry.0 == frame && entry.1.contains(PageTableFlags::PRESENT) => entry,
         _ => return Err(ZramError::InvalidBlock),

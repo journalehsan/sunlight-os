@@ -1,0 +1,169 @@
+    Updating crates.io index
+warning: spurious network error (3 tries remaining): transfer too slow: failed to transfer more than 10 bytes in 30s (transferred 0 bytes)
+warning: spurious network error (2 tries remaining): transfer too slow: failed to transfer more than 10 bytes in 30s (transferred 0 bytes)
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+ Downloading crates ...
+  Downloaded wasm-bindgen-test-shared v0.2.130
+  Downloaded wasm-bindgen-test-macro v0.3.80
+  Downloaded wasm-bindgen-test v0.3.80
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling unicode-ident v1.0.27
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling wasm-bindgen-shared v0.2.130
+   Compiling rustversion v1.0.23
+   Compiling cfg-if v1.0.5
+   Compiling bumpalo v3.20.3
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling cfg_aliases v0.2.2
+   Compiling zmij v1.0.23
+   Compiling pin-project-lite v0.2.17
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling libm v0.2.16
+   Compiling autocfg v1.5.1
+   Compiling futures-core v0.3.34
+   Compiling nix v0.31.3
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling futures-util v0.3.34
+   Compiling itoa v1.0.18
+   Compiling bitflags v2.13.2
+   Compiling memchr v2.8.3
+   Compiling oorandom v11.1.5
+   Compiling nu-ansi-term v0.50.3
+   Compiling log v0.4.35
+   Compiling cast v0.3.0
+   Compiling num-traits v0.2.19
+   Compiling wasm-bindgen-test-shared v0.2.130
+   Compiling wasm-bindgen v0.2.130
+   Compiling syn v3.0.9
+   Compiling russh-cryptovec v0.66.2 (/tmp/ssh1f-upstream.Wbzi2kCR/russh-cryptovec-0.66.2)
+warning: unexpected `cfg` condition value: `sunlightos`
+  --> src/lib.rs:28:11
+   |
+28 | #[cfg(not(target_os = "sunlightos"))]
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: requested on the command line with `-W unexpected-cfgs`
+
+warning: unexpected `cfg` condition value: `sunlightos`
+ --> src/cryptovec.rs:4:11
+  |
+4 | #[cfg(not(target_os = "sunlightos"))]
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `sunlightos`
+ --> src/cryptovec.rs:7:7
+  |
+7 | #[cfg(target_os = "sunlightos")]
+  |       ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `sunlightos`
+   --> src/cryptovec.rs:197:15
+    |
+197 |     #[cfg(not(target_os = "sunlightos"))]
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `sunlightos`
+   --> src/cryptovec.rs:199:11
+    |
+199 |     #[cfg(target_os = "sunlightos")]
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `sunlightos`
+   --> src/cryptovec.rs:204:15
+    |
+204 |     #[cfg(not(target_os = "sunlightos"))]
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `sunlightos`
+   --> src/cryptovec.rs:211:11
+    |
+211 |     #[cfg(target_os = "sunlightos")]
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `sunlightos`
+   --> src/cryptovec.rs:217:15
+    |
+217 |     #[cfg(not(target_os = "sunlightos"))]
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `russh-cryptovec` (lib) generated 8 warnings
+   Compiling wasm-bindgen-macro-support v0.2.130
+   Compiling serde_derive v1.0.229
+   Compiling wasm-bindgen-test-macro v0.3.80
+   Compiling wasm-bindgen-macro v0.2.130
+   Compiling js-sys v0.3.107
+   Compiling wasm-bindgen-futures v0.4.80
+   Compiling wasm-bindgen-test v0.3.80
+warning: `russh-cryptovec` (lib test) generated 8 warnings (8 duplicates)
+    Finished `release` profile [optimized] target(s) in 1m 48s
+     Running unittests src/lib.rs (/tmp/ssh1f-upstream.Wbzi2kCR/build/x86_64-unknown-linux-gnu/release/deps/russh_cryptovec-65ede70ba7e52484)
+
+running 22 tests
+test cryptovec::test::test_checked_capacity_rejects_values_above_max_capacity - should panic ... ok
+test cryptovec::test::test_checked_capacity_overflow_panics - should panic ... ok
+test cryptovec::test::test_as_ref_as_mut ... ok
+test cryptovec::test::test_extend ... ok
+test cryptovec::test::test_drop ... ok
+test cryptovec::test::test_new_zeroed ... ok
+test cryptovec::test::test_new_zeroed_zero ... ok
+test cryptovec::test::test_from_byte_slice ... ok
+test cryptovec::test::test_new ... ok
+test cryptovec::test::test_resize_zero ... ok
+test cryptovec::test::test_with_capacity_zero ... ok
+test cryptovec::test::test_from_vec ... ok
+test cryptovec::test::test_resize_mut ... ok
+test cryptovec::test::test_clear ... ok
+test cryptovec::test::test_write_trait ... ok
+test cryptovec::test::test_from_str ... ok
+test cryptovec::test::test_resize_expand ... ok
+test cryptovec::test::test_resize_shrink ... ok
+test cryptovec::test::test_push ... ok
+test cryptovec::test::test_from_string ... ok
+test cryptovec::test::test_index ... ok
+test cryptovec::test::test_write_all_from ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests russh_cryptovec
+
+running 7 tests
+test src/cryptovec.rs - cryptovec::CryptoVec::extend (line 397) ... ok
+test src/cryptovec.rs - cryptovec::CryptoVec::is_empty (line 278) ... ok
+test src/cryptovec.rs - cryptovec::CryptoVec::write_all_from (line 364) ... ok
+test src/cryptovec.rs - cryptovec::CryptoVec::len (line 269) ... ok
+test src/cryptovec.rs - cryptovec::CryptoVec::clear (line 320) ... ok
+test src/cryptovec.rs - cryptovec::CryptoVec::resize_mut (line 385) ... ok
+test src/cryptovec.rs - cryptovec::CryptoVec::from_slice (line 412) ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.18s; merged doctests compilation took 0.18s

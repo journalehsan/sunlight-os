@@ -27,6 +27,8 @@ pub const MAP_FIXED_NOREPLACE: u32 = 0x100000;
 /// Native stack/TLS resource storage retains exact allocation boundaries.
 /// This flag is native-only and is not a Linux mmap flag extension.
 pub const MAP_NATIVE_THREAD: u32 = 0x4000_0000;
+pub const MAP_NATIVE_LOCKED: u32 = 0x2000_0000;
+const MAX_LOCKED_BYTES: u64 = 1024 * 1024;
 
 // mprotect flags
 pub const PROT_NONE: u32 = 0;
@@ -242,9 +244,19 @@ pub fn sys_mmap(
     pmm: &mut PhysicalMemoryManager,
     sched: &mut Scheduler,
 ) -> Result<u64, MmapError> {
-    if flags & MAP_NATIVE_THREAD != 0 && sched.current_process().is_linux_compat() {
+    if flags & (MAP_NATIVE_THREAD | MAP_NATIVE_LOCKED) != 0
+        && sched.current_process().is_linux_compat()
+    {
         return Err(MmapError::InvalidFlags);
     }
+    let locked = flags & MAP_NATIVE_LOCKED != 0;
+    if locked
+        && (flags != MAP_PRIVATE | MAP_ANONYMOUS | MAP_NATIVE_LOCKED
+            || prot != PROT_READ | PROT_WRITE || addr != 0 || fd != -1 || offset != 0)
+    {
+        return Err(MmapError::InvalidFlags);
+    }
+    let kind = if locked { MappingKind::LockedAnonymous } else { MappingKind::Anonymous };
     if flags == MAP_SHARED {
         return map_shared_fd(addr, length, prot, fd, offset, pmm, sched);
     }
@@ -292,7 +304,7 @@ pub fn sys_mmap(
         };
         let before = counts(sched, pmm);
         let result = map_private_kind(
-            addr, length, prot, flags, pmm, sched, MappingKind::Anonymous, false, None,
+            addr, length, prot, flags, pmm, sched, kind, false, None,
         );
         assert!(result.is_err());
         assert_eq!(before, counts(sched, pmm));
@@ -309,7 +321,7 @@ pub fn sys_mmap(
         flags,
         pmm,
         sched,
-        MappingKind::Anonymous,
+        kind,
         demand_backed,
         None,
     )
@@ -472,7 +484,7 @@ fn map_private_kind(
         result => result?,
     };
 
-    if flags & !(MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED | MAP_FIXED_NOREPLACE | MAP_NATIVE_THREAD)
+    if flags & !(MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED | MAP_FIXED_NOREPLACE | MAP_NATIVE_THREAD | MAP_NATIVE_LOCKED)
         != 0
     {
         return Err(MmapError::InvalidFlags);
@@ -491,6 +503,17 @@ fn map_private_kind(
     }
 
     let (page_count, span) = checked_page_layout(length).map_err(|_| MmapError::InvalidAddress)?;
+    if kind == MappingKind::LockedAnonymous {
+        let space = &sched.current_memory_owner().address_space;
+        let allocated: u64 = (0..space.region_count())
+            .filter_map(|index| space.region_at(index))
+            .filter(|region| region.kind == MappingKind::LockedAnonymous)
+            .map(|region| region.end - region.start)
+            .sum();
+        if span > MAX_LOCKED_BYTES - allocated {
+            return Err(MmapError::NoMemory);
+        }
+    }
 
     // Determine the address to map at. For anonymous mappings without a
     // fixed address we hand out fresh VA ranges from the address-space owner's
@@ -571,6 +594,9 @@ fn map_private_kind(
         MappingKind::Brk => RegionPolicy::MAY_UNMAP
             .union(RegionPolicy::MAY_REPLACE)
             .union(RegionPolicy::OWNER_MANAGED),
+        MappingKind::LockedAnonymous => RegionPolicy::MAY_UNMAP
+            .union(RegionPolicy::OWNER_MANAGED)
+            .union(RegionPolicy::NO_MERGE),
         _ => return Err(MmapError::InternalInvariant),
     };
     if demand_backed {
@@ -643,7 +669,9 @@ fn map_private_kind(
         }
         MmapError::NoMemory
     })?;
-    if crate::memory::swap::reserve_candidates(page_count_usize).is_err() {
+    if kind != MappingKind::LockedAnonymous
+        && crate::memory::swap::reserve_candidates(page_count_usize).is_err()
+    {
         if let Some(reservation) = reservation {
             sched
                 .current_process()
@@ -861,11 +889,13 @@ fn map_private_kind(
         if let Some(old) = installed_page.replaced {
             release_replaced_ownership(old, pmm, hhdm_offset);
         }
-        crate::memory::swap::track_anon(
-            pid,
-            installed_page.page.start_address(),
-            installed_page.frame,
-        );
+        if kind != MappingKind::LockedAnonymous {
+            crate::memory::swap::track_anon(
+                pid,
+                installed_page.page.start_address(),
+                installed_page.frame,
+            );
+        }
     }
     if let Some(cursor) = deferred_cursor {
         cursor.commit(&mut sched.current_memory_owner_mut().mmap_next);
@@ -1570,7 +1600,7 @@ fn expected_anonymous_leaf(
     }
     let owner = match (region.kind, region.policy, region.backing) {
         (
-            MappingKind::Anonymous | MappingKind::Brk,
+            MappingKind::Anonymous | MappingKind::Brk | MappingKind::LockedAnonymous,
             policy,
             RegionBacking::AnonymousOwner(owner),
         ) if policy.contains(RegionPolicy::MAY_UNMAP) => owner,
@@ -1606,6 +1636,9 @@ fn expected_anonymous_leaf(
             flags,
         }))
     } else {
+        if region.kind == MappingKind::LockedAnonymous {
+            return invariant_rejection();
+        }
         let Some(block_id) = (unsafe { address_space.swapped_block_id(page, hhdm_offset) }) else {
             return invariant_rejection();
         };

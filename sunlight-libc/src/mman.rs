@@ -15,6 +15,8 @@ pub(crate) const MAP_FIXED_NOREPLACE: u32 = 0x10_0000;
 /// Keep an anonymous resource's exact boundaries for allocation-free release.
 /// Used by native thread stack/TLS storage; requires the T2 kernel ABI.
 pub const MAP_NATIVE_THREAD: u32 = 0x4000_0000;
+#[cfg(target_os = "sunlightos")]
+const MAP_NATIVE_LOCKED: u32 = 0x2000_0000;
 
 pub const MAP_FAILED: *mut u8 = !0 as *mut u8;
 
@@ -135,6 +137,29 @@ pub fn munmap(addr: *mut u8, length: usize) -> Result<(), Errno> {
         .ok_or(Errno::Inval)?;
     let ret = unsafe { syscall2(SYS_MUNMAP, addr as u64, length as u64) };
     check(ret).map(|_| ())
+}
+
+#[cfg(target_os = "sunlightos")]
+#[no_mangle]
+pub extern "C" fn sl_secure_alloc(length: usize) -> *mut u8 {
+    let result = unsafe {
+        syscall6(
+            SYS_MMAP,
+            0,
+            length as u64,
+            (PROT_READ | PROT_WRITE) as u64,
+            (MAP_PRIVATE | MAP_ANONYMOUS | MAP_NATIVE_LOCKED) as u64,
+            u64::MAX,
+            0,
+        )
+    };
+    check(result).map_or(core::ptr::null_mut(), |base| base as *mut u8)
+}
+
+#[cfg(target_os = "sunlightos")]
+#[no_mangle]
+pub extern "C" fn sl_secure_unmap(addr: *mut u8, length: usize) -> i32 {
+    if munmap(addr, length).is_ok() { 0 } else { -1 }
 }
 
 // ── C ABI ───────────────────────────────────────────────────────────────────

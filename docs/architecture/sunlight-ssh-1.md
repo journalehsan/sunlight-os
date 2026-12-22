@@ -26,6 +26,10 @@ initialization, handshake and authenticated shell are NOT_RUN.
 
 ## Dependency matrix
 
+The table below records the original audit. The
+[SSH-1F dependency matrix](sunlight-ssh-1f.md#dependency-matrix) supersedes it
+for the locked native ring profile.
+
 Cargo resolves three profiles for x86_64-sunlightos. The lock also contains
 conditional packages for other platforms; use the target trees to distinguish
 active dependencies. The native std build uses the repository overlay and

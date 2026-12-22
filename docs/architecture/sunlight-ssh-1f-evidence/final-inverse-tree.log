@@ -1,0 +1,113 @@
+== getrandom@0.2.17 ==
+getrandom v0.2.17
+├── getrandom feature "custom"
+│   └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh)
+│       └── ssh-russh feature "default" (command-line)
+└── getrandom feature "default"
+    ├── ring v0.17.14 (/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/vendor/ring-0.17.14)
+    │   ├── ring feature "alloc"
+    │   │   └── ring feature "default"
+    │   │       ├── russh v0.66.2
+    │   │       │   └── russh feature "ring"
+    │   │       │       └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh) (*)
+    │   │       └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh) (*)
+    │   ├── ring feature "default" (*)
+    │   └── ring feature "dev_urandom_fallback"
+    │       └── ring feature "default" (*)
+    └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh) (*)
+== getrandom@0.4.4 ==
+getrandom v0.4.4
+├── getrandom feature "default"
+│   ├── rand v0.10.5
+│   │   ├── rand feature "alloc"
+│   │   │   └── rand feature "std"
+│   │   │       ├── rand feature "default"
+│   │   │       │   └── russh v0.66.2
+│   │   │       │       └── russh feature "ring"
+│   │   │       │           └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh)
+│   │   │       │               └── ssh-russh feature "default" (command-line)
+│   │   │       └── rand feature "thread_rng"
+│   │   │           └── russh v0.66.2 (*)
+│   │   │           └── rand feature "default" (*)
+│   │   ├── rand feature "default" (*)
+│   │   ├── rand feature "getrandom"
+│   │   │   └── rand feature "sys_rng"
+│   │   │       ├── rand feature "default" (*)
+│   │   │       └── rand feature "thread_rng" (*)
+│   │   ├── rand feature "std" (*)
+│   │   ├── rand feature "std_rng"
+│   │   │   ├── rand feature "default" (*)
+│   │   │   └── rand feature "thread_rng" (*)
+│   │   ├── rand feature "sys_rng" (*)
+│   │   └── rand feature "thread_rng" (*)
+│   ├── russh v0.66.2 (*)
+│   └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh) (*)
+├── getrandom feature "std"
+│   └── rand feature "std" (*)
+├── getrandom feature "sys_rng"
+│   └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh) (*)
+│   └── rand feature "sys_rng" (*)
+└── getrandom feature "wasm_js"
+    └── russh v0.66.2 (*)
+== russh-cryptovec ==
+russh-cryptovec v0.66.2 (/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/vendor/russh-cryptovec-0.66.2)
+├── russh-cryptovec feature "default"
+│   └── russh v0.66.2
+│       └── russh feature "ring"
+│           └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh)
+│               └── ssh-russh feature "default" (command-line)
+└── russh-cryptovec feature "ssh-encoding"
+    └── russh v0.66.2 (*)
+== ring ==
+ring v0.17.14 (/home/ehsantor/Projects/sunlightos-kernel/target/ssh1f/vendor/ring-0.17.14)
+├── ring feature "alloc"
+│   └── ring feature "default"
+│       ├── russh v0.66.2
+│       │   └── russh feature "ring"
+│       │       └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh)
+│       │           └── ssh-russh feature "default" (command-line)
+│       └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh) (*)
+├── ring feature "default" (*)
+└── ring feature "dev_urandom_fallback"
+    └── ring feature "default" (*)
+== tokio ==
+tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0)
+├── tokio feature "bytes"
+│   └── tokio feature "io-util"
+│       ├── russh v0.66.2
+│       │   └── russh feature "ring"
+│       │       └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh)
+│       │           └── ssh-russh feature "default" (command-line)
+│       ├── russh-util v0.66.0
+│       │   └── russh-util feature "default"
+│       │       └── russh v0.66.2 (*)
+│       └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh) (*)
+├── tokio feature "default"
+│   ├── russh v0.66.2 (*)
+│   ├── russh-util v0.66.0 (*)
+│   └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh) (*)
+├── tokio feature "io-util" (*)
+├── tokio feature "libc"
+│   └── tokio feature "net"
+│       ├── russh v0.66.2 (*)
+│       └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh) (*)
+├── tokio feature "macros"
+│   └── russh-util v0.66.0 (*)
+├── tokio feature "mio"
+│   └── tokio feature "net" (*)
+├── tokio feature "net" (*)
+├── tokio feature "rt"
+│   ├── russh v0.66.2 (*)
+│   ├── russh-util v0.66.0 (*)
+│   └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh) (*)
+├── tokio feature "socket2"
+│   └── tokio feature "net" (*)
+├── tokio feature "sync"
+│   ├── russh v0.66.2 (*)
+│   └── russh-util v0.66.0 (*)
+├── tokio feature "time"
+│   ├── russh v0.66.2 (*)
+│   └── ssh-russh v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/ssh-russh) (*)
+└── tokio feature "tokio-macros"
+    └── tokio feature "macros" (*)
+== libc ==

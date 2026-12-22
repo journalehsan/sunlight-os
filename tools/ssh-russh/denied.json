@@ -1,0 +1,14 @@
+[
+  {
+    "name": "russh-missing-rand",
+    "elf": "target/ssh1f/app/x86_64-sunlightos/release/ssh-russh",
+    "args": ["--rand-unavailable"],
+    "expected_exit": 0
+  },
+  {
+    "name": "native-entropy-missing-rand",
+    "elf": "target/ssh1f/network/x86_64-sunlightos/release/ssh-runtime",
+    "args": ["--rand-unavailable"],
+    "expected_exit": 0
+  }
+]

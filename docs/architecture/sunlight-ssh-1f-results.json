@@ -1,0 +1,89 @@
+{
+  "milestone": "SUNLIGHT-SSH-1F",
+  "date": "2026-12-22",
+  "scope": "Locked ring dependency integration and disposable native smoke",
+  "result": "PASS",
+  "profile": {
+    "target": "x86_64-sunlightos",
+    "russh": "0.66.2",
+    "russh_features": ["ring"],
+    "provider": "ring 0.17.14",
+    "getrandom": ["0.2.17", "0.4.4"],
+    "tokio": "1.55.0",
+    "mio": "1.2.6",
+    "socket2": "0.6.7",
+    "runtime": "current-thread"
+  },
+  "provenance": {
+    "base_head": "9394b8a4ed3a6c019d98aa15a2de30f1412f2a03",
+    "checkout": "existing dirty worktree plus SSH-1F changes",
+    "lockfile": "../../tools/ssh-russh/Cargo.lock",
+    "lockfile_sha256": "e4194509faee63743da091c3095863bbc12432ba0677371befc043e4f522a513",
+    "elf_sha256": "fd5dfc8f585b3678313664a16c463169a323d124add9c24a66046fe2dd4603f3",
+    "evidence": "sunlight-ssh-1f-evidence/provenance.log"
+  },
+  "gates": {
+    "original_blockers_reproduced": "PASS",
+    "locked_native_dependency_compilation": "PASS",
+    "native_final_link": "PASS",
+    "native_guest_execution": "PASS",
+    "russh_configuration_and_early_disconnect": "PASS",
+    "ring_aead_and_bad_tag_rejection": "PASS",
+    "current_thread_runtime_initialization_and_shutdown": "PASS",
+    "getrandom_success_concurrency_and_missing_rand_failure": "PASS",
+    "cryptovec_zeroed_growth_clear_and_drop": "PASS",
+    "resident_mapping_quota_protection_and_complete_release": "PASS",
+    "cryptovec_residency_qualification": {
+      "status": "PARTIAL",
+      "detail": "Swap exclusion enforced in the kernel; the smoke exercised allocation, policy and cleanup. Targeted eviction with an ordinary-page control and pressure-driven reclaim were not run."
+    },
+    "locked_page_pressure_and_direct_eviction": "NOT_RUN",
+    "tokio_tcp_mio_socket2_and_native_entropy_regressions": "PASS",
+    "hosted_russh_smoke": "PASS",
+    "hosted_libc_ipc_and_network_regressions": {
+      "status": "PASS",
+      "libc": 133,
+      "ipc": 195,
+      "network": 31
+    },
+    "full_upstream_ring_package_tests": {
+      "status": "BLOCKED",
+      "detail": "Published crate archive omits include_str test vectors required by the full test suite."
+    },
+    "focused_upstream_ring_hosted_tests": {
+      "status": "PASS",
+      "tests": 3,
+      "detail": "rand_tests and constant_time_tests with ring's own published lockfile."
+    },
+    "upstream_cryptovec_hosted_tests": {
+      "status": "PASS",
+      "unit_tests": 22,
+      "doctests": 7,
+      "detail": "The published CryptoVec package's own lockfile and hosted Unix branch."
+    },
+    "aws_lc_default_provider": {
+      "status": "BLOCKED",
+      "detail": "Stock aws-lc-sys 0.48.0 native C build lacks pthread_rwlock_t."
+    },
+    "ssh_protocol_interoperability": "NOT_RUN",
+    "production_iso_or_developer_vm": "NOT_RUN"
+  },
+  "runs": {
+    "positive": {
+      "status": "PASS",
+      "iso_sha256": "192dbaa28bc8ce13e6fdf0306d652667ce8f802322716bf393adc2a78b82cbd5",
+      "cases": ["russh", "tokio-tcp", "tokio-multithread-rejection", "mio-readiness", "socket2-and-native-entropy"],
+      "tcg": "sunlight-ssh-1f-evidence/positive-tcg/results.json",
+      "kvm": "sunlight-ssh-1f-evidence/positive-kvm/result.json",
+      "resources": "All five cases exited 0 with clean=1 and an unchanged private-frame and page-table baseline on both accelerators."
+    },
+    "without_rand_service": {
+      "status": "PASS",
+      "iso_sha256": "4873eed12e944d70756f023f72e9555440534bf4f21e4633708110eb0d009c87",
+      "cases": ["russh-missing-rand", "native-entropy-missing-rand"],
+      "tcg": "sunlight-ssh-1f-evidence/denied-tcg/results.json",
+      "kvm": "sunlight-ssh-1f-evidence/denied-kvm/result.json",
+      "resources": "Both cases exited 0 with clean=1 on both accelerators. Both getrandom APIs and ring rejected unavailable entropy; the application verified destination wiping."
+    }
+  }
+}
