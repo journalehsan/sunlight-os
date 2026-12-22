@@ -1,3 +1,4 @@
+[SSHL-SCRIPT] sshl and sh launch; ssh not found PASS
 [SSHL-SCRIPT] file arguments control-flow pipeline PASS
 [SSHL-SCRIPT] command syntax status PASS
 [SSHL-ARITH] precedence variables assignment isolation errors repeat=100 PASS

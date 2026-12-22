@@ -1751,6 +1751,15 @@ fn build_package(
     if bin.output == "sshl" && cfg!(feature = "alpha_prompt") {
         cmd.args(["--features", "graphical-sunrise"]);
     }
+    if bin.output == "sshl" && cfg!(feature = "key_inject") {
+        println!("cargo:rerun-if-env-changed=SUNLIGHT_INJECT_PHASE");
+        if matches!(
+            env::var("SUNLIGHT_INJECT_PHASE").as_deref(),
+            Ok("shell-phase1.5" | "shell-phase2" | "shell-pty-liveness")
+        ) {
+            cmd.args(["--features", "native-tests"]);
+        }
+    }
     if bin.package == "sunlight-utils" && cfg!(feature = "alpha_icons") {
         cmd.args(["--features", "auto-icons"]);
     }

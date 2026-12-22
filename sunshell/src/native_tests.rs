@@ -1487,6 +1487,17 @@ fn exercise(path: &str, run: &mut dyn FnMut(&str) -> u8) {
 
 /// Real /bin/sh invocations; stdout is descriptor-backed, with no terminal input.
 pub(super) fn script_suite() -> ! {
+    for path in [b"/bin/sshl".as_slice(), b"/bin/sh"] {
+        let pid = libc::spawn(path, &[path, b"-c", b"exit 19"], None)
+            .unwrap_or_else(|error| fail(&format!("shell alias spawn: {error:?}")));
+        if libc::waitpid(pid) != Ok(19) {
+            fail("shell alias did not run the script");
+        }
+    }
+    if let Ok(pid) = libc::spawn(b"/bin/ssh", &[b"ssh", b"-c", b"exit 0"], None) {
+        let _ = libc::waitpid(pid);
+        fail("unexpected /bin/ssh executable");
+    }
     let fixture = b"#!/bin/sh\nf() { echo \"$0:$#:$1\"; return 7; }\nf \"$1\"\necho status:$?\nfor x in \"$@\"; do echo \"<$x>\"; done\nif false; then echo bad; elif ! false; then echo yes; fi\nready=no; until test \"$ready\" = yes; do ready=yes; done\nwhile true; do for x in one two; do echo $x; break 2; done; done\nvalue=parent; (value=child; cd /tmp; echo $value); echo $value\ncase abc in 'a*') echo bad;; a?c) echo case;; esac\n{ echo group; echo two; } > /tmp/sshl-group\nsshl --probe copy < /tmp/sshl-group | sshl --probe copy\nsshl --probe exit 9 | sshl --probe exit 3\necho final:$?\nexit 23\n";
     let fd = libc::open_with_flags_mode(
         b"/tmp/sshl-phase2.sh",
@@ -1512,6 +1523,12 @@ pub(super) fn script_suite() -> ! {
         }
         expect("/tmp/sshl-script-output", output);
     };
+    run(
+        &[b"sh", b"-c", b"PATH=/bin:/usr/bin:/usr/sbin; ssh -c 'exit 0'"],
+        127,
+        b"",
+    );
+    debug_log("[SSHL-SCRIPT] sshl and sh launch; ssh not found PASS");
     run(&[b"sh", b"/tmp/sshl-phase2.sh", b"hello world", b""], 23,
         b"/tmp/sshl-phase2.sh:1:hello world\nstatus:7\n<hello world>\n<>\nyes\none\nchild\nparent\ncase\ngroup\ntwo\nfinal:3\n");
     debug_log("[SSHL-SCRIPT] file arguments control-flow pipeline PASS");

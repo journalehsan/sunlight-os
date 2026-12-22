@@ -1964,7 +1964,7 @@ pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> 
     sunlight_fs::public_utility_installations!(resolve_public_utility);
 
     match path {
-        "/bin/sh" | "/bin/ssh" | "/bin/sshl" => Ok(crate::SUNSHELL_ELF_BYTES),
+        "/bin/sh" | "/bin/sshl" => Ok(crate::SUNSHELL_ELF_BYTES),
         p if p.starts_with("/bin/sshl") => Ok(crate::SUNSHELL_ELF_BYTES),
         // POSIX-style command paths: the remaining standard applets execute
         // from /bin or /usr/bin and dispatch by argv[0] inside the multi-call
@@ -2391,7 +2391,7 @@ pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> 
 
 pub fn shell_id_from_path(path: &str) -> Option<u64> {
     match path {
-        "/bin/sh" | "/bin/ssh" | "/bin/sshl" => Some(0),
+        "/bin/sh" | "/bin/sshl" => Some(0),
         p if p.starts_with("/bin/sshl") => {
             let encoded = parse_leading_u64(&p[9..])?;
             Some(encoded & 0xff)
@@ -2402,7 +2402,7 @@ pub fn shell_id_from_path(path: &str) -> Option<u64> {
 
 pub fn shell_credentials_from_path(path: &str) -> Option<(u32, u32)> {
     let encoded = match path {
-        "/bin/sh" | "/bin/ssh" | "/bin/sshl" => return Some((0, 0)),
+        "/bin/sh" | "/bin/sshl" => return Some((0, 0)),
         p if p.starts_with("/bin/sshl") => parse_leading_u64(&p[9..])?,
         _ => return None,
     };

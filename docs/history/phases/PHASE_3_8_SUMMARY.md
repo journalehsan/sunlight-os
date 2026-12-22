@@ -64,9 +64,10 @@
 - In Shell state: lazily lookup sshl on each loop iteration. When sshl is found, replay all buffered chars to it via `ipc_call(sshl_cap, kbd_msg)` one by one
 - Replaced old unused `line_buf` with `pre_sshl_buf`
 
-### Fix 6 — spawn `/bin/ssh` Alias
+### Fix 6 — historical spawn alias (retired)
 
-**Fix in `kernel/src/process/spawn.rs`:** Added `"/bin/ssh"` to the match alongside `"/bin/sshl"` and `"/bin/sh"` for future compatibility.
+Phase 3.8 temporarily accepted the truncated `/bin/sshl` spelling. The
+alias has since been removed. See the current [installation mapping](../../architecture/sunlight-installation-manifest.md).
 
 ### Fix 7 — sshl cmd Snapshot Before line_len Reset
 
@@ -137,10 +138,10 @@ Compiling sunlight-kernel v0.1.0 → Finished dev
 |------|--------|
 | `kernel/src/process/address_space.rs` | Added `lookup_phys` method |
 | `kernel/src/process/elf_loader.rs` | Reuse existing frame for shared pages (GOT+rodata) |
-| `kernel/src/process/spawn.rs` | Return `actual_pid` (not index); added `/bin/ssh` alias |
+| `kernel/src/process/spawn.rs` | Return `actual_pid` (not index); added the now-retired spawn alias |
 | `kernel/src/arch/x86_64/syscall.rs` | Removed verbose dispatch logging |
 | `kernel/src/arch/x86_64/keyboard.rs` | Injection pauses after login until sshl is in scheduler |
-| `kernel/src/main.rs` | Reduced injection sequence 99→65 scancodes; added `/bin/ssh` alias |
+| `kernel/src/main.rs` | Reduced injection sequence 99→65 scancodes |
 | `services/tty_server/src/main.rs` | `pack_path`, pre-sshl buffer+replay, ctrl filtering, lazy sshl lookup |
 | `sunshell/src/main.rs` | cmd snapshot before reset; Phase 3.8 OK after userdel |
 | `tools/test.sh` | TIMEOUT 30→60 |

@@ -29,6 +29,14 @@ mount takes the existing VFS executable acquisition route, which is a
 separate installation form. The rest of the seed and service inventory
 remain owned by the existing RAMFS, boot, service and application packaging.
 
+Sunlight Shell uses the `sshl` artifact declared in
+[sunshell/Cargo.toml](../../sunshell/Cargo.toml). Both boot resource profiles
+install root-owned `0755` launch markers at `/bin/sshl` (canonical) and
+`/bin/sh` (login and scripting alias). The numbered `/bin/sshlN` routes
+are internal TTY and Terminal launch paths. The system leaves `ssh` available
+for a future native SSH client; on the base image it is an unknown command
+(status 127 in scripts).
+
 A future SunFS consumer should resolve the staged artifact, preserve path,
 type, owner and mode, and attach profile applicability, capability and
 service requirements, ABI/loader provenance and explicit compatibility
