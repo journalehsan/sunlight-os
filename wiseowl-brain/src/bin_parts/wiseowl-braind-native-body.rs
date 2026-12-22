@@ -1,7 +1,7 @@
 use alloc::vec::Vec;
 
 use sunlight_ipc::{
-    debug_log, endpoint_create, ipc_call_timeout, ipc_reply, ipc_try_recv, monotonic_millis,
+    debug_log, endpoint_create, ipc_call_timeout, ipc_reply, monotonic_millis,
     nameserver_lookup, nameserver_register, process_yield, shm_alloc, shm_free, shm_map,
     wiseowl_delegate_authenticated_caller, wiseowl_validate_lifecycle_source, IpcMsg,
     SessionAuthorityProof, WiseOwlLifecycleMsg, SESSION_ENDPOINT,
@@ -91,22 +91,14 @@ fn run_daemon() -> ! {
     // unbounded boot dependency.
     serial_println!("[WISEOWL-BRAIN] START_PHASE OPTIONAL_SOURCES_DEGRADED_OR_READY");
     let ep = endpoint_create();
-    let display_lifecycle_ep = endpoint_create();
-    let control_panel_lifecycle_ep = endpoint_create();
     if ep.0 == 0 {
         serial_println!("[WISEOWL-BRAIN] START_PHASE ENDPOINT_CREATE_FAILED");
-        loop {
-            process_yield();
-        }
+        libc::exit(1);
     }
     if nameserver_register(BRAIN_ENDPOINT, ep) {
-        let display_endpoint_ready = display_lifecycle_ep.0 != 0
-            && nameserver_register(WISEOWL_DISPLAY_LIFECYCLE_ENDPOINT, display_lifecycle_ep);
-        let control_panel_endpoint_ready = control_panel_lifecycle_ep.0 != 0
-            && nameserver_register(
-                WISEOWL_CONTROL_PANEL_LIFECYCLE_ENDPOINT,
-                control_panel_lifecycle_ep,
-            );
+        let display_endpoint_ready = nameserver_register(WISEOWL_DISPLAY_LIFECYCLE_ENDPOINT, ep);
+        let control_panel_endpoint_ready =
+            nameserver_register(WISEOWL_CONTROL_PANEL_LIFECYCLE_ENDPOINT, ep);
         serial_println!("[WISEOWL-BRAIN] START_PHASE GUI_ENDPOINT_REGISTERED");
         serial_println!("[WISEOWL-BRAIN] START_PHASE TRUST_INGRESS_DEGRADED");
         serial_println!("[WISEOWL-BRAIN] NATIVE_ELF PASS");
@@ -162,52 +154,50 @@ fn run_daemon() -> ! {
     }
 
     loop {
-        if let Some(msg) = sunlight_ipc::ipc_recv_timeout(ep, 10) {
-            let op = match BrainOp::from_u16(msg.label as u16) {
-                Some(o) => o,
-                None => {
-                    serial_println!("[WISEOWL-BRAIN] unknown op 0x{:04X}", msg.label as u16);
-                    ipc_reply(make_error_reply(msg, 3));
-                    continue;
-                }
-            };
+        let Ok(msg) = sunlight_ipc::ipc_recv_result(ep) else {
+            serial_println!("[WISEOWL-BRAIN] receive failed");
+            libc::exit(1);
+        };
+        if matches!(msg.label, WiseOwlLifecycleMsg::SOURCE_HELLO | WiseOwlLifecycleMsg::EVENT) {
+            ipc_reply(handle_lifecycle_source(msg));
+            continue;
+        }
+        let op = match BrainOp::from_u16(msg.label as u16) {
+            Some(o) => o,
+            None => {
+                serial_println!("[WISEOWL-BRAIN] unknown op 0x{:04X}", msg.label as u16);
+                ipc_reply(make_error_reply(msg, 3));
+                continue;
+            }
+        };
 
-            // Kernel fills badge with the caller process id only (see ipc bus deliver).
-            let caller_pid = msg.badge;
-            let caller_uid = 0u64; // UID is not available from badge; use request body.
-            let reply = match op {
-                BrainOp::Greeting => handle_native_greeting(msg, caller_uid, caller_pid),
-                BrainOp::Health => handle_native_health(msg),
-                BrainOp::Stats => handle_native_stats(msg),
-                BrainOp::Context => handle_native_context(msg, caller_uid, caller_pid),
-                BrainOp::PreferencesGet => handle_preferences_get(msg, caller_pid),
-                BrainOp::PreferencesSet => handle_preferences_set(msg, caller_pid),
-                BrainOp::WelcomeCompleted => handle_welcome_completed(msg, caller_pid),
-                BrainOp::ConsoleUi => handle_console_ui(msg, caller_pid),
-                _ => make_error_reply(msg, 3),
-            };
-            ipc_reply(reply);
-            continue;
-        }
-        if let Some(message) = ipc_try_recv(display_lifecycle_ep) {
-            ipc_reply(handle_lifecycle_source(
-                message,
-                WiseOwlLifecycleMsg::SOURCE_DISPLAY,
-            ));
-            continue;
-        }
-        if let Some(message) = ipc_try_recv(control_panel_lifecycle_ep) {
-            ipc_reply(handle_lifecycle_source(
-                message,
-                WiseOwlLifecycleMsg::SOURCE_CONTROL_PANEL,
-            ));
-            continue;
-        }
+        // Kernel fills badge with the caller process id only (see ipc bus deliver).
+        let caller_pid = msg.badge;
+        let caller_uid = 0u64; // UID is not available from badge; use request body.
+        let reply = match op {
+            BrainOp::Greeting => handle_native_greeting(msg, caller_uid, caller_pid),
+            BrainOp::Health => handle_native_health(msg),
+            BrainOp::Stats => handle_native_stats(msg),
+            BrainOp::Context => handle_native_context(msg, caller_uid, caller_pid),
+            BrainOp::PreferencesGet => handle_preferences_get(msg, caller_pid),
+            BrainOp::PreferencesSet => handle_preferences_set(msg, caller_pid),
+            BrainOp::WelcomeCompleted => handle_welcome_completed(msg, caller_pid),
+            BrainOp::ConsoleUi => handle_console_ui(msg, caller_pid),
+            _ => make_error_reply(msg, 3),
+        };
+        ipc_reply(reply);
     }
 }
 
-fn handle_lifecycle_source(msg: IpcMsg, expected_source: u64) -> IpcMsg {
-    let Some(generation) = wiseowl_validate_lifecycle_source(msg.badge, expected_source) else {
+fn handle_lifecycle_source(msg: IpcMsg) -> IpcMsg {
+    let Some((expected_source, generation)) = [
+        WiseOwlLifecycleMsg::SOURCE_DISPLAY,
+        WiseOwlLifecycleMsg::SOURCE_CONTROL_PANEL,
+    ]
+    .into_iter()
+    .find_map(|source| {
+        wiseowl_validate_lifecycle_source(msg.badge, source).map(|generation| (source, generation))
+    }) else {
         return IpcMsg::with_label(WiseOwlLifecycleMsg::ERROR);
     };
     let adapters = unsafe { LIFECYCLE_ADAPTERS.as_mut().unwrap() };

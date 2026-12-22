@@ -50,7 +50,12 @@ impl UiState {
         Panel::new(Rect::new(0, 0, self.width, self.height)).draw(canvas, theme);
         self.draw_navigation(canvas, theme);
 
-        let content_rect = Rect::new(NAV_WIDTH as i32, 0, self.width - NAV_WIDTH, self.height);
+        let content_rect = Rect::new(
+            NAV_WIDTH as i32,
+            0,
+            self.width.saturating_sub(NAV_WIDTH),
+            self.height,
+        );
 
         match self.current_page {
             Page::Conversation => self.conversation_page.draw(canvas, theme, content_rect),

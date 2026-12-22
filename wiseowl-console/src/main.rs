@@ -66,6 +66,13 @@ fn run_delegated_session_lifecycle_gate() {
 }
 
 impl App for WiseOwlApp {
+    fn window_event(&mut self, event: sunlight_ui::WindowEvent) -> bool {
+        let sunlight_ui::WindowEvent::Resized { width, height } = event;
+        self.ui.width = width;
+        self.ui.height = height;
+        true
+    }
+
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
         self.ui.draw(canvas, theme);
     }
