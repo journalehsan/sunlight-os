@@ -183,6 +183,7 @@ pub fn check_io_count(ret: u64, requested: usize) -> Result<usize, Errno> {
 /// # Safety
 /// SYSCALL clobbers rcx (return RIP) and r11 (RFLAGS); the kernel preserves
 /// the remaining GPRs by saving a full frame on entry.
+#[cfg(any(target_os = "sunlightos", target_os = "none"))]
 #[inline]
 pub unsafe fn syscall0(n: u64) -> u64 {
     let ret: u64;
@@ -197,6 +198,7 @@ pub unsafe fn syscall0(n: u64) -> u64 {
     ret
 }
 /// # Safety
+#[cfg(any(target_os = "sunlightos", target_os = "none"))]
 #[inline]
 pub unsafe fn syscall1(n: u64, a1: u64) -> u64 {
     let ret: u64;
@@ -212,6 +214,7 @@ pub unsafe fn syscall1(n: u64, a1: u64) -> u64 {
     ret
 }
 /// # Safety
+#[cfg(any(target_os = "sunlightos", target_os = "none"))]
 #[inline]
 pub unsafe fn syscall2(n: u64, a1: u64, a2: u64) -> u64 {
     let ret: u64;
@@ -228,6 +231,7 @@ pub unsafe fn syscall2(n: u64, a1: u64, a2: u64) -> u64 {
     ret
 }
 /// # Safety
+#[cfg(any(target_os = "sunlightos", target_os = "none"))]
 #[inline]
 pub unsafe fn syscall3(n: u64, a1: u64, a2: u64, a3: u64) -> u64 {
     let ret: u64;
@@ -247,6 +251,7 @@ pub unsafe fn syscall3(n: u64, a1: u64, a2: u64, a3: u64) -> u64 {
 
 /// # Safety
 /// The SysV AMD64 syscall ABI passes the fourth argument in r10.
+#[cfg(any(target_os = "sunlightos", target_os = "none"))]
 #[inline]
 pub unsafe fn syscall4(n: u64, a1: u64, a2: u64, a3: u64, a4: u64) -> u64 {
     let ret: u64;
@@ -269,6 +274,7 @@ pub unsafe fn syscall4(n: u64, a1: u64, a2: u64, a3: u64, a4: u64) -> u64 {
 /// SYSCALL clobbers rcx (return RIP) and r11 (RFLAGS); the kernel preserves
 /// the remaining GPRs by saving a full frame on entry.
 /// The SysV AMD64 syscall ABI passes the 4th argument in r10, not rcx.
+#[cfg(any(target_os = "sunlightos", target_os = "none"))]
 #[inline]
 pub unsafe fn syscall6(n: u64, a1: u64, a2: u64, a3: u64, a4: u64, a5: u64, a6: u64) -> u64 {
     let ret: u64;
@@ -289,9 +295,44 @@ pub unsafe fn syscall6(n: u64, a1: u64, a2: u64, a3: u64, a4: u64, a5: u64, a6: 
     ret
 }
 
+#[cfg(not(any(target_os = "sunlightos", target_os = "none")))]
+macro_rules! unavailable_syscall {
+    ($name:ident($($arg:ident),*)) => {
+        #[doc = "SunlightOS kernel operation. Unavailable on hosted targets."]
+        #[inline]
+        pub unsafe fn $name(_number: u64, $($arg: u64),*) -> u64 {
+            EOPNOTSUPP_RAW
+        }
+    };
+}
+
+#[cfg(not(any(target_os = "sunlightos", target_os = "none")))]
+mod hosted {
+    use super::EOPNOTSUPP_RAW;
+
+    unavailable_syscall!(syscall0());
+    unavailable_syscall!(syscall1(_arg1));
+    unavailable_syscall!(syscall2(_arg1, _arg2));
+    unavailable_syscall!(syscall3(_arg1, _arg2, _arg3));
+    unavailable_syscall!(syscall4(_arg1, _arg2, _arg3, _arg4));
+    unavailable_syscall!(syscall6(_arg1, _arg2, _arg3, _arg4, _arg5, _arg6));
+}
+
+#[cfg(not(any(target_os = "sunlightos", target_os = "none")))]
+pub use hosted::{syscall0, syscall1, syscall2, syscall3, syscall4, syscall6};
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn hosted_wrappers_reject_native_operations() {
+        assert_eq!(unsafe { syscall0(SYS_GETUID) }, EOPNOTSUPP_RAW);
+        assert!(matches!(crate::open(b"/dev/null"), Err(Errno::Unsupported)));
+        assert!(unsafe { crate::tls::current_tcb() }.is_null());
+        assert!(crate::openpty().is_err());
+    }
 
     #[test]
     fn error_sentinel_is_never_a_successful_count() {

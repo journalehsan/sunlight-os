@@ -32,6 +32,12 @@ pub enum Error {
     Changed = 10,
     Pending = 11,
 }
+#[cfg(not(any(target_os = "none", target_os = "sunlightos")))]
+pub fn call(_: u64, _: Handle, _: u64, _: SessionRef) -> Result<(u64, u64), Error> {
+    Err(Error::Disabled)
+}
+
+#[cfg(any(target_os = "none", target_os = "sunlightos"))]
 pub fn call(op: u64, h: Handle, arg: u64, session: SessionRef) -> Result<(u64, u64), Error> {
     let mut result = 0xf1c1u64;
     let mut value = h.token;
@@ -68,6 +74,7 @@ pub fn operate(op: u64, h: Handle, arg: u64) -> Result<u64, Error> {
 
 /// Debug-only M4 park. Zero means the registration completed; collect with op
 /// 13. Changed means no registration was needed; observe again with op 11.
+#[cfg(any(target_os = "none", target_os = "sunlightos"))]
 pub fn doorbell_wait(h: Handle, observed: u64) -> Result<(), Error> {
     let code: u64;
     unsafe {
@@ -87,6 +94,11 @@ pub fn doorbell_wait(h: Handle, observed: u64) -> Result<(), Error> {
         10 => Err(Error::Changed),
         _ => Err(Error::Disabled),
     }
+}
+
+#[cfg(not(any(target_os = "none", target_os = "sunlightos")))]
+pub fn doorbell_wait(_: Handle, _: u64) -> Result<(), Error> {
+    Err(Error::Disabled)
 }
 
 /// M5 experimental backend. A fixed page-relative word index, never a pointer.

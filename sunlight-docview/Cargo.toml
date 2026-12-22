@@ -156,7 +156,7 @@ serde = { version = "1", default-features = false, features = ["derive", "alloc"
 sunlight-docserv = { path = "../sunlight-docserv", default-features = false }
 sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
 sun-font = { path = "../sun-font" }
-sunlight-ipc = { path = "../ipc" }
+sunlight-ipc = { path = "../ipc", features = ["helios-ipc"] }
 sunlight-dialogs = { path = "../sunlight-dialogs" }
 
 [features]

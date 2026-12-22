@@ -485,15 +485,33 @@ pub fn exec(path: &[u8], argv: &[&[u8]]) -> Result<(), Errno> {
 }
 
 pub fn getpid() -> u64 {
+    #[cfg(unix)]
+    return unsafe { u64::from(host_identity::getpid() as u32) };
+    #[cfg(not(unix))]
     unsafe { sys::syscall0(sys::SYS_GETPID) }
 }
 
 pub fn getuid() -> u64 {
+    #[cfg(unix)]
+    return unsafe { u64::from(host_identity::getuid()) };
+    #[cfg(not(unix))]
     unsafe { sys::syscall0(sys::SYS_GETUID) }
 }
 
 pub fn getgid() -> u64 {
+    #[cfg(unix)]
+    return unsafe { u64::from(host_identity::getgid()) };
+    #[cfg(not(unix))]
     unsafe { sys::syscall0(sys::SYS_GETGID) }
+}
+
+#[cfg(unix)]
+mod host_identity {
+    extern "C" {
+        pub(super) fn getpid() -> core::ffi::c_int;
+        pub(super) fn getuid() -> u32;
+        pub(super) fn getgid() -> u32;
+    }
 }
 
 pub fn getnice(pid: u64) -> Result<i8, Errno> {

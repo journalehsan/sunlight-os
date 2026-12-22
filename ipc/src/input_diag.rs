@@ -187,7 +187,7 @@ impl<const N: usize> Capture<N> {
     }
 }
 
-#[cfg(target_arch = "x86_64")]
+#[cfg(all(target_arch = "x86_64", any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test)))))]
 fn call(operation: u64, pointer: u64, length: u64, arg: u64) -> u64 {
     let result;
     unsafe {
@@ -200,6 +200,11 @@ fn call(operation: u64, pointer: u64, length: u64, arg: u64) -> u64 {
         );
     }
     result
+}
+
+#[cfg(all(target_arch = "x86_64", not(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test))))))]
+fn call(_: u64, _: u64, _: u64, _: u64) -> u64 {
+    u64::MAX
 }
 
 #[cfg(target_arch = "x86_64")]

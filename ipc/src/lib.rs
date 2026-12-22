@@ -41,6 +41,7 @@ pub const NATIVE_SYSCALL_TAG: u64 = 1 << 63;
 pub const WAITPID_NOHANG_EXTENSION: u64 = 0x5355_4E57_4E4F_4847;
 
 #[inline(always)]
+#[cfg(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test))))]
 const fn native_syscall_number(num: SunlightSyscall) -> u64 {
     if cfg!(target_os = "linux") {
         NATIVE_SYSCALL_TAG | num as u64
@@ -4930,6 +4931,7 @@ pub enum ShmError {
 #[inline(always)]
 // The seven argument registers mirror the native syscall ABI.
 #[allow(clippy::too_many_arguments)]
+#[cfg(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test))))]
 unsafe fn raw_syscall(
     num: SunlightSyscall,
     a1: u64,
@@ -4982,6 +4984,7 @@ unsafe fn raw_syscall(
 }
 
 #[inline(always)]
+#[cfg(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test))))]
 unsafe fn raw_syscall_ipc(num: SunlightSyscall, object: u64, msg: IpcMsg) -> (u64, IpcMsg) {
     let counts = msg.word_count as u64 | ((msg.cap_count as u64) << 32);
     let ret: u64;
@@ -6730,6 +6733,7 @@ pub fn dma_alloc(pages: usize) -> Option<(*mut u8, u64)> {
 
 /// Syscall helper that preserves rax/rdx/r8 so hardware grants can return a
 /// physical address, a length, and a packed identity word.
+#[cfg(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test))))]
 unsafe fn raw_syscall_triple(num: SunlightSyscall, a1: u64, a2: u64, a3: u64) -> (u64, u64, u64) {
     let ret: u64;
     let out_rdx: u64;
@@ -6750,11 +6754,34 @@ unsafe fn raw_syscall_triple(num: SunlightSyscall, a1: u64, a2: u64, a3: u64) ->
     (ret, out_rdx, out_r8)
 }
 
+#[cfg(not(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test)))))]
+mod hosted {
+    use super::{IpcMsg, SunlightSyscall};
+
+    #[allow(clippy::too_many_arguments)]
+    pub(super) unsafe fn raw_syscall(
+        _: SunlightSyscall, _: u64, _: u64, _: u64, _: u64, _: u64, _: u64, _: u64,
+    ) -> (u64, IpcMsg) {
+        (u64::MAX, IpcMsg::with_label(0))
+    }
+
+    pub(super) unsafe fn raw_syscall_ipc(_: SunlightSyscall, _: u64, _: IpcMsg) -> (u64, IpcMsg) {
+        (u64::MAX, IpcMsg::with_label(0))
+    }
+
+    pub(super) unsafe fn raw_syscall_triple(_: SunlightSyscall, _: u64, _: u64, _: u64) -> (u64, u64, u64) {
+        (u64::MAX, 0, 0)
+    }
+}
+
+#[cfg(not(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test)))))]
+use hosted::{raw_syscall, raw_syscall_ipc, raw_syscall_triple};
+
 /// Map the kernel telemetry page into this process; returns null on failure.
 pub fn map_telemetry() -> *const u8 {
     // SAFETY: MapTelemetry takes no pointers and returns a virtual address in rax.
     let (addr, _) = unsafe { raw_syscall(SunlightSyscall::MapTelemetry, 0, 0, 0, 0, 0, 0, 0) };
-    addr as *const u8
+    if addr == u64::MAX { core::ptr::null() } else { addr as *const u8 }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

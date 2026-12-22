@@ -3,6 +3,7 @@
 //! Uses TLS via the FS segment once `tls::init_tls()` has been called.
 //! Falls back to a global AtomicI32 before that (early _start only).
 
+#[cfg(not(target_os = "linux"))]
 use core::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 
 use crate::sys::Errno;
@@ -39,12 +40,24 @@ pub const EINPROGRESS: i32 = 115;
 pub const EISDIR: i32 = 21;
 pub const ENOTDIR: i32 = 20;
 
+#[cfg(not(target_os = "linux"))]
 static ERRNO_FALLBACK: AtomicI32 = AtomicI32::new(0);
+#[cfg(not(target_os = "linux"))]
 static TLS_READY: AtomicBool = AtomicBool::new(false);
 
 /// Called by `tls::init_tls()` after FS_BASE is set up.
 pub(crate) fn mark_tls_ready() {
+    #[cfg(not(target_os = "linux"))]
     TLS_READY.store(true, Ordering::Release);
+}
+
+#[cfg(target_os = "linux")]
+pub unsafe extern "C" fn __errno_location() -> *mut i32 {
+    extern "C" {
+        #[link_name = "__errno_location"]
+        fn host_errno() -> *mut i32;
+    }
+    host_errno()
 }
 
 /// C ABI entry point: `int *__errno_location(void)`.
@@ -55,6 +68,7 @@ pub(crate) fn mark_tls_ready() {
     all(not(test), any(target_os = "none", target_os = "sunlightos")),
     no_mangle
 )]
+#[cfg(not(target_os = "linux"))]
 pub unsafe extern "C" fn __errno_location() -> *mut i32 {
     if !TLS_READY.load(Ordering::Acquire) {
         return ERRNO_FALLBACK.as_ptr() as *mut i32;
@@ -77,6 +91,15 @@ pub fn set_errno(e: i32) {
 
 pub fn get_errno() -> i32 {
     unsafe { *__errno_location() }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+#[test]
+fn hosted_errno_is_thread_local() {
+    extern crate std;
+    let parent = unsafe { __errno_location() } as usize;
+    let child = std::thread::spawn(|| unsafe { __errno_location() } as usize);
+    assert_ne!(parent, child.join().unwrap());
 }
 
 pub fn set_from_errno(e: Errno) {

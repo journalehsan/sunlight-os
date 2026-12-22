@@ -708,5 +708,6 @@ edition = "2021"
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("sunlightos"))'] }
 
 [features]
+helios-ipc = []
 stat-failure-test = []
 experimental-fastlane-authority = []

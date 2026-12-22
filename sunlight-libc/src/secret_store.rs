@@ -667,13 +667,21 @@ impl SecretStore {
 }
 
 fn validate_options(options: SecretFileOptions<'_>) -> Result<(), SecretStoreError> {
+    validate_options_for(options, libc::getuid(), libc::getgid())
+}
+
+fn validate_options_for(
+    options: SecretFileOptions<'_>,
+    uid: u64,
+    gid: u64,
+) -> Result<(), SecretStoreError> {
     if options.mode != DEFAULT_PRIVATE_MODE || options.mode & 0o077 != 0 {
         return Err(SecretStoreError::InsecurePermissions);
     }
     if options.maximum_size == 0 || options.maximum_size > DEFAULT_MAX_SECRET_SIZE {
         return Err(SecretStoreError::SecretTooLarge);
     }
-    if options.owner_uid != libc::getuid() as u32 || options.owner_gid != libc::getgid() as u32 {
+    if u64::from(options.owner_uid) != uid || u64::from(options.owner_gid) != gid {
         return Err(SecretStoreError::PermissionDenied);
     }
     if matches!(options.durability, Durability::RequireDurability) {
@@ -754,21 +762,52 @@ mod tests {
         let options = SecretFileOptions::system(b"/etc/sunlight/test.key");
         assert_eq!(options.mode, 0o600);
         assert_eq!(options.maximum_size, DEFAULT_MAX_SECRET_SIZE);
+        assert_eq!(validate_options_for(options, 0, 0), Ok(()));
+        assert_eq!(
+            validate_options_for(options, 1000, 0),
+            Err(SecretStoreError::PermissionDenied)
+        );
+        assert_eq!(
+            validate_options_for(options, 0, 1000),
+            Err(SecretStoreError::PermissionDenied)
+        );
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn hosted_options_validate_against_process_identity() {
+        extern crate std;
+
+        let status = std::fs::read_to_string("/proc/self/status").unwrap();
+        let read_id = |key| -> u32 {
+            status.lines().find_map(|line| line.strip_prefix(key)).unwrap()
+                .split_whitespace().next().unwrap().parse().unwrap()
+        };
+        let options = SecretFileOptions {
+            owner_uid: read_id("Uid:"),
+            owner_gid: read_id("Gid:"),
+            ..SecretFileOptions::system(b"/etc/sunlight/test.key")
+        };
+        assert_eq!(libc::getpid(), u64::from(std::process::id()));
         assert_eq!(validate_options(options), Ok(()));
+        assert_eq!(
+            validate_options(SecretFileOptions { owner_uid: options.owner_uid ^ 1, ..options }),
+            Err(SecretStoreError::PermissionDenied)
+        );
     }
 
     #[test]
     fn path_policy_rejects_traversal_and_staging_names() {
         assert_eq!(
-            validate_options(SecretFileOptions::system(b"/etc/sunlight/../x")),
+            validate_options_for(SecretFileOptions::system(b"/etc/sunlight/../x"), 0, 0),
             Err(SecretStoreError::InvalidDestination)
         );
         assert_eq!(
-            validate_options(SecretFileOptions::system(b"/tmp/test.key")),
+            validate_options_for(SecretFileOptions::system(b"/tmp/test.key"), 0, 0),
             Err(SecretStoreError::DestinationOutsidePolicy)
         );
         assert_eq!(
-            validate_options(SecretFileOptions::system(b"/etc/sunlight/.key.tmp.x")),
+            validate_options_for(SecretFileOptions::system(b"/etc/sunlight/.key.tmp.x"), 0, 0),
             Err(SecretStoreError::InvalidDestination)
         );
     }

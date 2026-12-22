@@ -155,7 +155,7 @@ mupdf = { version = "0.4", optional = true, default-features = false, features =
 anyhow = { version = "1", default-features = false }
 serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
 postcard = { version = "1", default-features = false, features = ["alloc"] }
-sunlight-ipc = { path = "../ipc" }
+sunlight-ipc = { path = "../ipc", features = ["helios-ipc"] }
 
 [features]
 default = ["std", "hayro-host"]
