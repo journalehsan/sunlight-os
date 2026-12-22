@@ -741,7 +741,7 @@ WantedBy=sunlight.target
     // optional context sources (KV, MemoryDB, Index) are unavailable.
     let wiseowl_brain_service = r#"[Unit]
 Description=Wise Owl Cognitive Brain Service
-After=vfs_server.service wiseowl-memorydb.service
+After=vfs_server.service
 Wants=sunlight-kv.service
 Wants=wiseowl-memorydb.service
 Wants=wiseowl-indexd.service

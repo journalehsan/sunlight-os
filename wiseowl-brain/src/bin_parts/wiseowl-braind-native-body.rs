@@ -162,7 +162,7 @@ fn run_daemon() -> ! {
     }
 
     loop {
-        if let Some(msg) = ipc_try_recv(ep) {
+        if let Some(msg) = sunlight_ipc::ipc_recv_timeout(ep, 10) {
             let op = match BrainOp::from_u16(msg.label as u16) {
                 Some(o) => o,
                 None => {
@@ -203,7 +203,6 @@ fn run_daemon() -> ! {
             ));
             continue;
         }
-        process_yield();
     }
 }
 
