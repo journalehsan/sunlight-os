@@ -8,11 +8,11 @@ version = "0.2.16"
 
 [[package]]
 name = "sunlight-ipc"
-version = "0.2.9894-alpha.2"
+version = "0.3.11061-alpha.3"
 
 [[package]]
 name = "sunlight-libc"
-version = "0.2.9894-alpha.2"
+version = "0.3.11061-alpha.3"
 dependencies = [
  "libm",
  "sunlight-ipc",
@@ -20,7 +20,7 @@ dependencies = [
 
 [[package]]
 name = "sunlight-native-c"
-version = "0.2.9894-alpha.2"
+version = "0.3.11061-alpha.3"
 dependencies = [
  "sunlight-libc",
 ]
