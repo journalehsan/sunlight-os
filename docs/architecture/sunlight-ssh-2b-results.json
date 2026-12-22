@@ -1,0 +1,79 @@
+{
+  "milestone": "SUNLIGHT-SSH-2B",
+  "date": "2026-12-22",
+  "status": "PASS_ISOLATED_AUTHENTICATION",
+  "production": false,
+  "session_creation": false,
+  "evidence": "target/ssh2b",
+  "native": {
+    "sanitized_matrix": "sunlight-ssh-2b-evidence/matrix.json",
+    "kernel_sha256": "9b49dac50e95fce58d242763c447266a1f833b61f99c2729340fee504aa0c360",
+    "enrollment_boots": 1,
+    "cold_replays": 5,
+    "peer_processes_reaped": 30,
+    "authenticated_and_channel_refused": 6,
+    "denied": 24,
+    "offers_without_verified_proof": 1,
+    "root_denied_before_proof": 1,
+    "authorization_replaced_offline": true,
+    "revoked_keys_denied_on_new_generation": 2,
+    "authorized_keys_supported_per_slot": 8,
+    "equal_external_host_pin": true,
+    "unrelated_root_process": "PASS: canonical and lowercase host identity and authorization opens denied; direct lookup call denied",
+    "account_lookup_ms": {"kvm": "below 10 ms guest clock resolution", "tcg_max": 20},
+    "openssh_process_wall_ms": [279, 620],
+    "maximum_sampled_mapped_bytes": 8753152,
+    "protected_quota_reacquired_bytes_per_peer": 1048576,
+    "socket_references_and_waiters_after_peer": 0,
+    "alive_tokio_tasks_after_peer": 0,
+    "runner_clean_cases": 35,
+    "issued_session_capabilities": 0,
+    "account_reference_boundary": "UAC request carries one scoped SHM buffer; client and server unmap before settlement; no KFP/Session Manager records created. No full kernel IPC/capability census.",
+    "restart_boundary": "Every peer uses a newly launched SSH process; UAC restarts on cold boots. Live UAC-only restart or withdrawal while an auth request is in flight was not tested."
+  },
+  "hosted": {
+    "account": 19,
+    "ipc": 195,
+    "fs": 150,
+    "libc_including_secretstore": 135,
+    "vfs": 109,
+    "vfs_guest_features": 115,
+    "vfs_excluded_in_green_counts": "boot_root_seed_precedes_registration_and_writable_service_publication"
+  },
+  "vfs_baseline": {
+    "revision": "ad1ee4894",
+    "default": "FAIL: missing harness reply at file_channel.rs:111",
+    "guest_features": "FAIL: /etc/gitconfig returns success where test expects ENOENT",
+    "classification": "Both failures reproduce on committed baseline before SSH-2A and SSH-2B changes"
+  },
+  "ssh_1g_regression": {
+    "status": "PASS",
+    "profile": "KVM 4 vCPU 2048 MiB, restricted network",
+    "cases": ["native SSH-1G", "SSH-1F provider and entropy", "Tokio TCP", "Mio readiness"],
+    "evidence": "target/ssh2b/regression-1g/result.json"
+  },
+  "ssh_2a_regression": {
+    "status": "PASS",
+    "enrollments": 2,
+    "cold_boots": 6,
+    "verified_service_processes": 12,
+    "encrypted_denials": 240,
+    "clone_binding_refusals": 2,
+    "evidence": "target/ssh2b/regression-2a/results.json"
+  },
+  "scope_limits": [
+    "Offline-only authorization publication; no live mutation or active-connection revocation",
+    "No durable account creation generation; exact ID reuse requires offline key removal",
+    "Plaintext development FAT; no power-cut, storage confidentiality or rollback qualification",
+    "No installed supervisor authority, developer VM modification or production listener",
+    "No SSH-to-Session Manager grant, shell, command, PTY, forwarding or file transfer",
+    "CryptoVec pressure and eviction, Mio slot census, and complete kernel IPC census remain open",
+    "Independent complete ring suite, AWS-LC and OpenSSH disconnect receipt remain open"
+  ],
+  "retained_failed_attempts": [
+    "attempt-1 and attempt-2: OpenSSH proof arrived but account lookup was refused",
+    "attempt-3: IPC admission proved; UAC lacked effective boot namespace and refused its passwd read",
+    "attempt-4: asynchronous UAC startup I/O crossed the runner baseline; readiness barrier added",
+    "attempt-5: successful authentication and channel refusal, followed by a partial host-key serial line at the next round; read now waits for a complete line"
+  ]
+}

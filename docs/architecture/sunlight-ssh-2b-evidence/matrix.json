@@ -1,0 +1,390 @@
+{
+  "kernel_sha256": "9b49dac50e95fce58d242763c447266a1f833b61f99c2729340fee504aa0c360",
+  "host_fingerprint": "SHA256:/mpBkEnrUJ6CNnWYL+mAUYuc49fgQijYOmezTpkwD9Q",
+  "host_pin_matches_in_every_round": true,
+  "rows": [
+    {
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 512,
+      "rounds": [
+        {
+          "name": "eligible",
+          "authenticated": true,
+          "channel_refused": true,
+          "client_wall_ms": 290,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "unrelated-key",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 533,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "unknown-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 536,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "disabled-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 535,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "ineligible-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 532,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "offer-only",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 279,
+          "offered": 1,
+          "verified": 0
+        }
+      ],
+      "sampled_mapped_bytes": {
+        "baseline": 6647808,
+        "peak": 6668288,
+        "settled_max": 6668288
+      },
+      "network": {
+        "socket_peak": 1,
+        "waiter_peak_sample": 0,
+        "settled_sockets": 0,
+        "settled_waiters": 0,
+        "final_allocation_release_pair": [
+          12,
+          12
+        ]
+      },
+      "protected_bytes_reusable": 1048576
+    },
+    {
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "rounds": [
+        {
+          "name": "eligible-first",
+          "authenticated": true,
+          "channel_refused": true,
+          "client_wall_ms": 294,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "eligible-second",
+          "authenticated": true,
+          "channel_refused": true,
+          "client_wall_ms": 301,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "root",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 532,
+          "offered": 1,
+          "verified": 0
+        },
+        {
+          "name": "unrelated-key",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 530,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "unknown-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 527,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "disabled-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 536,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        }
+      ],
+      "sampled_mapped_bytes": {
+        "baseline": 6647808,
+        "peak": 6668288,
+        "settled_max": 6668288
+      },
+      "network": {
+        "socket_peak": 1,
+        "waiter_peak_sample": 0,
+        "settled_sockets": 0,
+        "settled_waiters": 0,
+        "final_allocation_release_pair": [
+          12,
+          12
+        ]
+      },
+      "protected_bytes_reusable": 1048576
+    },
+    {
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 512,
+      "rounds": [
+        {
+          "name": "revoked-first",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 534,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "replacement",
+          "authenticated": true,
+          "channel_refused": true,
+          "client_wall_ms": 292,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "revoked-second",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 536,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "unknown-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 527,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "disabled-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 547,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "ineligible-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 534,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        }
+      ],
+      "sampled_mapped_bytes": {
+        "baseline": 6647808,
+        "peak": 6668288,
+        "settled_max": 6668288
+      },
+      "network": {
+        "socket_peak": 1,
+        "waiter_peak_sample": 0,
+        "settled_sockets": 0,
+        "settled_waiters": 0,
+        "final_allocation_release_pair": [
+          12,
+          12
+        ]
+      },
+      "protected_bytes_reusable": 1048576
+    },
+    {
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "rounds": [
+        {
+          "name": "revoked-first",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 529,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "replacement",
+          "authenticated": true,
+          "channel_refused": true,
+          "client_wall_ms": 297,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "revoked-second",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 541,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "unknown-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 535,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "disabled-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 533,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        },
+        {
+          "name": "ineligible-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 541,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 0
+        }
+      ],
+      "sampled_mapped_bytes": {
+        "baseline": 6647808,
+        "peak": 8753152,
+        "settled_max": 6668288
+      },
+      "network": {
+        "socket_peak": 1,
+        "waiter_peak_sample": 0,
+        "settled_sockets": 0,
+        "settled_waiters": 0,
+        "final_allocation_release_pair": [
+          12,
+          12
+        ]
+      },
+      "protected_bytes_reusable": 1048576
+    },
+    {
+      "accelerator": "tcg",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "rounds": [
+        {
+          "name": "revoked-first",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 597,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 20
+        },
+        {
+          "name": "replacement",
+          "authenticated": true,
+          "channel_refused": true,
+          "client_wall_ms": 392,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 10
+        },
+        {
+          "name": "revoked-second",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 612,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 20
+        },
+        {
+          "name": "unknown-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 604,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 10
+        },
+        {
+          "name": "disabled-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 564,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 10
+        },
+        {
+          "name": "ineligible-account",
+          "authenticated": false,
+          "channel_refused": false,
+          "client_wall_ms": 620,
+          "offered": 1,
+          "verified": 1,
+          "account_lookup_ms": 10
+        }
+      ],
+      "sampled_mapped_bytes": {
+        "baseline": 6647808,
+        "peak": 6668288,
+        "settled_max": 6668288
+      },
+      "network": {
+        "socket_peak": 1,
+        "waiter_peak_sample": 0,
+        "settled_sockets": 0,
+        "settled_waiters": 0,
+        "final_allocation_release_pair": [
+          12,
+          12
+        ]
+      },
+      "protected_bytes_reusable": 1048576
+    }
+  ]
+}

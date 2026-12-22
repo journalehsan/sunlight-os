@@ -1,0 +1,88 @@
+{
+  "milestone": "SUNLIGHT-SSH-2A",
+  "date": "2026-12-22",
+  "status": "PARTIAL",
+  "production": false,
+  "profile": "dedicated protected FAT32 SUNSTATE, offline managed Ring 3 owner, KVM 1 CPU 2048 MiB restricted net",
+  "kernel_sha256": "57bc1c2ac9bdfb02909c449029729fd8a5bf3c4d201cb0fa77e59d073d89e32f",
+  "evidence_root": "target/ssh2a-run4",
+  "first": {
+    "fingerprint": "SHA256:TrqYr8pdsn8X3BmR4uEtJOE37aNFrNxvFr4AwkO8QWM",
+    "cold_boots": 5,
+    "verified_service_processes": 10,
+    "ssh1g_encrypted_denials": 200,
+    "protected_quota_reacquired": true,
+    "inet_before_after": [
+      0,
+      0
+    ],
+    "reaped_owned_frames": 0,
+    "clone_binding_refused": true
+  },
+  "second": {
+    "cold_boots": 1,
+    "verified_service_processes": 2,
+    "ssh1g_encrypted_denials": 40,
+    "clone_binding_refused": true,
+    "fingerprint": "SHA256:1jKwQxTBEjgI1DL1xA+NlH1o7Jn3Yn9bHseDNB0yWpA"
+  },
+  "authorization": {
+    "root_without_capability": "PASS canonical and lowercase open denied",
+    "unrelated_service": "NOT_RUN",
+    "volatile_fallback": "PASS hosted VFS"
+  },
+  "recovery": {
+    "previous": "SHA256:NN5bP9X7Phsqw591/Ggv/T6mc0n2lt0Pvjsp+nWwGBY",
+    "replacement": "SHA256:uLDrib4EFIl8eBeaQ8nLaHNKwrATXYoUdGEA8szyeoE",
+    "wrong_previous_rejected": true,
+    "audit": [
+      "initialize",
+      "complete",
+      "recover",
+      "complete",
+      "verify",
+      "complete"
+    ],
+    "replacement_verified_twice": true
+  },
+  "failure_cases": {
+    "reinitialization": "Occupied",
+    "partial_record": "Occupied; synthetic prefix, not a power cut",
+    "invalid_record": "Invalid",
+    "missing_device": "Both owner loads refused Storage; negative probe expected Access and exited 101 on missing path",
+    "read_only_device": "Protected handoff refused -5 before owner; runner panic, no clean exit",
+    "randomness": "SSH-1G missing-service replay passed two cases; no managed disk in this replay",
+    "storage_restart": "cold reattachment only, live VFS restart NOT_RUN",
+    "upgrade": "NOT_RUN on installed release"
+  },
+  "openssh": {
+    "prior_1g_iso_replay": true,
+    "strict_pin": true,
+    "encrypted_denial": true,
+    "client_exit": 255,
+    "guest_exit": 33,
+    "disconnect_delivery": "UNCONFIRMED: authentication_banner enqueues disconnect on the session handle; none denial exhausted client methods before client logged a disconnect. Queue success does not prove wire delivery."
+  },
+  "hosted": {
+    "identity": 1,
+    "rand_service": 17,
+    "ipc": 195,
+    "fs": 150,
+    "libc_including_secretstore": 135,
+    "vfs_guest_features": "114 passed; boot_root_seed_precedes_registration_and_writable_service_publication expected absent /etc/gitconfig but RAMFS supplies it. New targeted policy test passed separately.",
+    "vfs_default": "108 passed; same test failed in file_channel.rs:111"
+  },
+  "attempts": [
+    "run1 and run2 fenced during transport settlement; run3 TCG not accepted. Removed duplicate block discovery before run4. No disk reused.",
+    "First absent-rand replay expected one exit instead of two; corrected verdict target/ssh2a-rand2."
+  ],
+  "open": [
+    "CryptoVec pressure and targeted eviction",
+    "live VFS restart",
+    "upgrade and clone enrollment integration",
+    "unrelated service isolation",
+    "read-only clean failure",
+    "power-loss durability",
+    "OpenSSH disconnect receipt"
+  ]
+}

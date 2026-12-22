@@ -1,5 +1,11 @@
 # Kernel and user-space ownership
 
+The isolated [SSH authentication fixture](sunlight-ssh-2b.md) uses russh
+for proof of key possession, UAC for live account and key eligibility, and
+VFS for the protected development policy. Kernel admission binds the
+fixture IPC peers and protects storage access. The fixture has no session
+creation or installed startup path.
+
 The [authenticated desktop Wayland endpoint](../apps/helios-qt-production-wayland.md)
 uses sessiond for service lifetime, VFS for the private runtime directory,
 the ring-3 Wayland process for protocol handling, and display for presentation.
