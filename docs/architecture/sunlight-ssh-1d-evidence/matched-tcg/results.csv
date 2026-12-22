@@ -1,0 +1,6 @@
+probe,historical,build,guest_run,acceptance,exit,expected_exit,detail,sha256
+registry-race,False,PASS,PASS,PASS,0,0,exit/output/reap/physical-frame checks,d4e0b9c3d69fc8011111e86b97b2dc5e10f61b3fc28f181ccc3670f3ca4177f6
+terminate,False,PASS,PASS,PASS,23,23,exit/output/reap/physical-frame checks,d4e0b9c3d69fc8011111e86b97b2dc5e10f61b3fc28f181ccc3670f3ca4177f6
+termination-check,False,PASS,PASS,PASS,0,0,exit/output/reap/physical-frame checks,d4e0b9c3d69fc8011111e86b97b2dc5e10f61b3fc28f181ccc3670f3ca4177f6
+mio,False,PASS,PASS,PASS,0,0,exit/output/reap/physical-frame checks,d4e0b9c3d69fc8011111e86b97b2dc5e10f61b3fc28f181ccc3670f3ca4177f6
+socket2-adapter,False,PASS,PASS,PASS,0,0,exit/output/reap/physical-frame checks,d4e0b9c3d69fc8011111e86b97b2dc5e10f61b3fc28f181ccc3670f3ca4177f6

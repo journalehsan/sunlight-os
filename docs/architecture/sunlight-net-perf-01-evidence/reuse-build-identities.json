@@ -1,0 +1,47 @@
+{
+  "kernel": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/net-perf-01/reuse/kernel.elf",
+    "bytes": 113247216,
+    "sha256": "0516f02326b28f08cffeb940fc481c12639ced04328401de81bbf9cf0c7fdd3d"
+  },
+  "iso": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/net-perf-01/reuse/guest.iso",
+    "bytes": 117370880,
+    "sha256": "cb36611161d0aa372e46b6f99b4e7907d33c5f04fa0c4a1998692e9937d64ac5"
+  },
+  "init": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/net-perf-01/reuse/support/x86_64-unknown-none/release/sunlight-init",
+    "bytes": 45568,
+    "sha256": "cf9d425527862c5d938abaea45c18ee003eeed00dc435efb21fcae5bcc954ea1"
+  },
+  "rand_service": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/net-perf-01/reuse/support/x86_64-unknown-none/release/rand_service",
+    "bytes": 16888,
+    "sha256": "4a1d1cdfcba4962d688ca88f5016ca310f7edb6c281e961165c59bfb4b03ba82"
+  },
+  "vfs_server": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/net-perf-01/reuse/vfs/x86_64-unknown-none/release/sunlight-vfs-server",
+    "bytes": 586392,
+    "sha256": "08b0ad520ed427609bc56e9c3b5a16cac9cc3ff82abb6cc73edafab64c035897"
+  },
+  "runner": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/net-perf-01/reuse/runner/x86_64-unknown-none/release/native-c-runner",
+    "bytes": 257648,
+    "sha256": "83a8662192eeb716a57c1b6a56688b0bca8d7efea8ffc32f81aa0ec493384ec1"
+  },
+  "net_server": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/net-perf-01/reuse/support/x86_64-unknown-none/release/net_server",
+    "bytes": 227928,
+    "sha256": "87efa870fb265c16eb6bb1c45c84cce07e8a906e03d63fdfc521b4dc4000df70"
+  },
+  "case:extended": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/net-perf-01/full-probe/x86_64-sunlightos/release/ssh-runtime",
+    "bytes": 209896,
+    "sha256": "3b7328b2b85881f36f8d8e3bcf581f4bcf0ab40d0ceaf2bd79153d016ca53695"
+  },
+  "case:full-cpu": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/net-perf-01/full-probe/x86_64-sunlightos/release/ssh-runtime",
+    "bytes": 209896,
+    "sha256": "3b7328b2b85881f36f8d8e3bcf581f4bcf0ab40d0ceaf2bd79153d016ca53695"
+  }
+}

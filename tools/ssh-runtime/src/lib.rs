@@ -4,7 +4,8 @@ use sunlight_ipc::netop::{NetOp, NetReady, NetStatus};
 use sunlight_ipc::{
     ipc_call_timeout, nameserver_lookup, shm_alloc, shm_free, CapabilityToken, IpcMsg,
 };
-use sunlight_libc::net_bridge::{wait_any_per_interest, WaitOutcome};
+use sunlight_libc::net_bridge::WaitOutcome;
+mod readiness;
 
 use std::rc::Rc;
 use tokio::sync::{mpsc, oneshot};
@@ -19,9 +20,14 @@ struct Wait {
 pub struct Reactor(Rc<mpsc::Sender<Wait>>);
 
 impl Reactor {
+    pub async fn wait_socket(&self, socket: &socket2::Socket, interest: u64) -> Result<()> {
+        self.ready(socket.as_ref().identity(), interest).await
+    }
+
     pub fn start() -> Self {
         let (send, mut recv) = mpsc::channel::<Wait>(32);
         tokio::task::spawn_local(async move {
+            let collector = readiness::Collector::start();
             let mut pending = Vec::<Wait>::new();
             loop {
                 pending.retain(|wait| !wait.wake.is_closed());
@@ -33,9 +39,10 @@ impl Reactor {
                     let Ok(wait) = recv.try_recv() else { break };
                     pending.push(wait);
                 }
-                let ids: Vec<_> = pending.iter().map(|wait| wait.id).collect();
-                let masks: Vec<_> = pending.iter().map(|wait| wait.mask).collect();
-                let result = wait_any_per_interest(&ids, &masks, 20);
+                let result = match &collector {
+                    Ok(worker) => worker.wait(&mut pending, &mut recv).await,
+                    Err(_) => Err(sunlight_libc::errno::EIO),
+                };
                 let mut index = 0;
                 while index < pending.len() {
                     let wait = &pending[index];
@@ -69,6 +76,15 @@ struct Socket {
     reactor: Reactor,
     endpoint: CapabilityToken,
     id: u64,
+    page: std::cell::Cell<Option<TransferPage>>,
+}
+
+struct TransferPage(*mut u8, CapabilityToken);
+
+impl Drop for TransferPage {
+    fn drop(&mut self) {
+        let _ = shm_free(self.1);
+    }
 }
 
 fn call(endpoint: CapabilityToken, request: IpcMsg) -> Result<u64> {
@@ -98,6 +114,7 @@ impl Socket {
             reactor: reactor.clone(),
             endpoint,
             id,
+            page: Default::default(),
         };
         call(
             endpoint,
@@ -114,7 +131,12 @@ impl Socket {
     }
 
     async fn ready(&self, interest: u64) -> Result<()> {
-        let id = self.id;
+        self.reactor.ready(self.id, interest).await
+    }
+}
+
+impl Reactor {
+    async fn ready(&self, id: u64, interest: u64) -> Result<()> {
         let mask = interest
             | NetReady::RESET
             | NetReady::CLOSED
@@ -125,8 +147,7 @@ impl Socket {
                 0
             };
         let (wake, ready) = oneshot::channel();
-        self.reactor
-            .0
+        self.0
             .send(Wait {
                 id,
                 mask: mask as u32,
@@ -137,6 +158,9 @@ impl Socket {
         ready.await.map_err(|_| Error::other("reactor stopped"))?
     }
 
+}
+
+impl Socket {
     fn close(&mut self) -> Result<()> {
         if self.id != 0 {
             let request = self.request(NetOp::CLOSE);
@@ -176,6 +200,7 @@ impl Listener {
                         reactor: self.0.reactor.clone(),
                         endpoint,
                         id: result?,
+                        page: Default::default(),
                     }))
                 }
             }
@@ -204,7 +229,14 @@ impl Stream {
         if len == 0 {
             return Ok(0);
         }
-        let (ptr, token) = shm_alloc().map_err(|_| Error::other("SHM allocation"))?;
+        let page = match self.0.page.take() {
+            Some(page) => page,
+            None => {
+                let (ptr, token) = shm_alloc().map_err(|_| Error::other("SHM allocation"))?;
+                TransferPage(ptr, token)
+            }
+        };
+        let (ptr, token) = (page.0, page.1);
         if let Buffer::Write(src) = &buffer {
             unsafe {
                 std::ptr::copy_nonoverlapping(src.as_ptr(), ptr, len);
@@ -228,7 +260,9 @@ impl Stream {
             }
             Ok(count)
         });
-        let _ = shm_free(token);
+        if result.is_ok() {
+            self.0.page.set(Some(page));
+        }
         result
     }
 

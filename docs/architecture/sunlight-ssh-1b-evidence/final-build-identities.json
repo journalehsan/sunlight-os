@@ -1,0 +1,47 @@
+{
+  "kernel": {
+    "path": "/tmp/ssh1b.c60qUTNS/final/kernel.elf",
+    "bytes": 113222640,
+    "sha256": "2bd52d57c7ba87e771bb0d498399635990268c049ca43537424d135c367660b7"
+  },
+  "iso": {
+    "path": "/tmp/ssh1b.c60qUTNS/final/guest.iso",
+    "bytes": 117346304,
+    "sha256": "637811b581e0ab5490a9a944963823808c7f285ad8052aee3c917eea0ad924f2"
+  },
+  "init": {
+    "path": "/tmp/ssh1b.c60qUTNS/final/support/x86_64-unknown-none/release/sunlight-init",
+    "bytes": 45568,
+    "sha256": "cf9d425527862c5d938abaea45c18ee003eeed00dc435efb21fcae5bcc954ea1"
+  },
+  "rand_service": {
+    "path": "/tmp/ssh1b.c60qUTNS/final/support/x86_64-unknown-none/release/rand_service",
+    "bytes": 16888,
+    "sha256": "4a1d1cdfcba4962d688ca88f5016ca310f7edb6c281e961165c59bfb4b03ba82"
+  },
+  "vfs_server": {
+    "path": "/tmp/ssh1b.c60qUTNS/final/vfs/x86_64-unknown-none/release/sunlight-vfs-server",
+    "bytes": 586392,
+    "sha256": "08b0ad520ed427609bc56e9c3b5a16cac9cc3ff82abb6cc73edafab64c035897"
+  },
+  "runner": {
+    "path": "/tmp/ssh1b.c60qUTNS/final/runner/x86_64-unknown-none/release/native-c-runner",
+    "bytes": 233072,
+    "sha256": "175c8852d040b259c185f5d7dffa7f65fae1d2b8e32f6ee0c1d2e8baedd9876b"
+  },
+  "net_server": {
+    "path": "/tmp/ssh1b.c60qUTNS/final/support/x86_64-unknown-none/release/net_server",
+    "bytes": 227944,
+    "sha256": "beb9972d4145740c90d9ba3c544d6f1978cd18b8670605f382f9ff3e80e7dba2"
+  },
+  "case:extended": {
+    "path": "/tmp/ssh1b.c60qUTNS/verify-probe/x86_64-sunlightos/release/ssh-runtime",
+    "bytes": 185288,
+    "sha256": "1ac75a1d32fff65d085de98f603699664cc32b88372f6f0c84bc1951e88f8381"
+  },
+  "case:measure-cpu": {
+    "path": "/tmp/ssh1b.c60qUTNS/verify-probe/x86_64-sunlightos/release/ssh-runtime",
+    "bytes": 185288,
+    "sha256": "1ac75a1d32fff65d085de98f603699664cc32b88372f6f0c84bc1951e88f8381"
+  }
+}

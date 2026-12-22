@@ -1,0 +1,12 @@
+{
+  "pass": true,
+  "qemu_exit": 33,
+  "cases": [
+    [
+      "0",
+      "0",
+      "1"
+    ]
+  ],
+  "sha256": "e4ac825fe5a0d0d86023b8b63b082e6f736e7d07ea79fec1ff5113475a0da2cf"
+}

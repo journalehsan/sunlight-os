@@ -1,0 +1,251 @@
+[CPU-ID] logical=0 apic=0 bsp=true
+[CPU] x87/SSE enabled; NXE active cpu_count=1
+[BOOT] Limine protocol boundary
+[BOOT] firmware mode: Legacy BIOS
+[BOOT] memory map entries: 12
+[BOOT] HHDM offset: 0xffff800000000000
+[BOOT] ACPI RSDP phys: 0xffff8000000f64e0
+[BOOT] framebuffer: 1280x800 pitch=5120 bpp=32 model=1
+[BOOT-DISPLAY] limine response base=0xfd000000 width=1280 height=800 pitch=5120 bpp=32 mapped_len=4096000
+[BOOT-DISPLAY-GEOMETRY] reported=1280x800 physical_fb=1280x800 pixels_per_scan_line=1280 pitch_bytes=5120 bytes_per_pixel=4 framebuffer_size=4096000 calculated_stride=5120 calculated_framebuffer_bytes=4096000
+[BOOT] SMP: 1 CPU(s) reported (BSP lapic=0)
+[BOOT] modules/initrd: none (embedded userspace)
+[BOOT] entering common kernel initialization
+══════════════════════════════════════
+  SunlightOS — Kernel Stable Boot    
+══════════════════════════════════════
+[SUNLIGHT BUILD]
+  git=devel
+  profile=release
+[KBUILD] v=1 build=3bd78ed8dc86d1d8fc24dcf2efb0b61a15d89daa profile=release features=cpu_accounting_diag,mm2a_test_injection,native_c_guest,vfs_c1a_c~
+  timestamp=unknown
+  net_backends=virtio-net,vmxnet3
+  marker=VMXNET3-AUDIT-current-build
+[PMM] Initializing...
+[PMM] kernel image reserves phys 0x71b3d000..0x7930cdc9 (30672 frames, 119 MiB)
+[PMM] 1817/1937 MiB free
+[MEMORY-ACCOUNTING] RAMFS static file data=90872 KiB (embedded in kernel image)
+[MEMORY-ACCOUNTING] boot image residency: retained=0 (no second copy)
+[PMM] OK
+[VMM] Initializing...
+[VMM] OK
+[ACPI] RSDP structure located at physical address: 0xffff8000000f64e0
+[ACPI] Checksum verified completely. ACPI Revision: 0.0 (RSDT active)
+[ACPI] Found table: RSDT (Root System Description Table) at 0x7ffe232f
+[ACPI] Found table: FACP at 0x7ffe21e3
+[ACPI] Found table: APIC at 0x7ffe2257
+[ACPI] Found table: HPET at 0x7ffe22cf
+[ACPI] Found table: WAET at 0x7ffe2307
+[ACPI] PM1a_CNT_BLK port assigned: 0x604
+[ACPI] PM1b_CNT_BLK port assigned: 0x0
+[ACPI] Enabling ACPI mode via SMI_CMD port 0xb2... Done.
+[ACPI] _S5 Sleep Types: a=0x0, b=0x0
+[ACPI] Initialization complete. System is ACPI revision 0
+[ACPI] OK
+[SMBIOS] using 2.x entry point v2.8 table_phys=0xf6520 len=390
+[SMBIOS] system: QEMU Standard PC (i440FX + PIIX, 1996)
+[SMBIOS] bios: SeaBIOS Arch Linux 1.17.0-2-2
+[SMBIOS] identity_confidence=full
+[IDT] Loading interrupt descriptor table...
+[KBD] IRQ1 handler installed at vector 0x21
+[TIME] PIT calibration mode=2 input_hz=1193182 reload=11932 start_count=11887 end_count=7887 elapsed_counts=4000 tsc_delta=8334765 tsc_hz=2486222893
+[TIME] TSC calibrated ~2486222893 Hz for internal accounting
+[CPU-ID] bsp logical=0 apic=0 tss=0xffffffff86bff6a8 ist_df=0xffffffff86c87000 ist_nmi=0xffffffff871560e0
+time: clocksource=lapic-periodic tick_hz=100 lapic_frequency_hz=62962100 lapic_initial_count=629621 calibration_reference=pit-calibrated-tsc tsc_frequency_hz=2486222893
+[IDT] LAPIC timer armed at ~100Hz (PIC IRQ0 masked); keyboard on PIC
+[IDT] OK
+[IDT] OK
+rtc: raw year=0x26 month=0x12 day=0x22 hour=0x15 minute=0x26 second=0x26 status_b=0x02 century_register=Some(50) century_raw=Some(32)
+rtc: mode=bcd hour_mode=24h stable_read=yes century_policy=acpi-register
+rtc: decoded_utc=2026-12-22T15:26:26Z assumed_basis=UTC
+wall: utc=2026-12-22T15:26:26Z unix=1797953186 boot_monotonic_ns=0 realtime_owner=boot-rtc
+[HEAP] Initializing 16 MiB kernel heap at 0xffffffff90000000...
+[HEAP] Test alloc OK: Vec of 16 items
+[HEAP] OK
+[ENTROPY] secure source=virtio-rng conditioner=ChaCha20 readiness=ready
+[ACPI] MADT: Local APIC base = 0xfee00000, flags = 0x1
+[ACPI] MADT:  Local APIC  proc_uid=  0  apic_id=  0  flags=0x1  [enabled]
+[ACPI] MADT:  I/O APIC    id=  0  addr=0xfec00000  gsi_base=0
+[ACPI] MADT:  IRQ override bus=0  src=  0  gsi=  2  flags=0x0
+[ACPI] MADT:  IRQ override bus=0  src=  5  gsi=  5  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src=  9  gsi=  9  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 10  gsi= 10  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 11  gsi= 11  flags=0xd
+[ACPI] MADT:  LAPIC NMI   proc_uid=255  lint=1  flags=0x0
+[ACPI] MADT: 1 logical processor(s) found, 1 usable
+[ACPI] MADT: 1 logical processor(s) detected (1 usable)
+[KBD] Initializing i8042 keyboard hardware
+[KBD-INIT] controller tx=0xad
+[KBD-INIT] controller tx=0xa7
+[KBD-INIT] controller tx=0x20
+[KBD-INIT] controller config initial=0x71
+[KBD-INIT] controller tx=0x60
+[KBD-INIT] controller data=0x70
+[KBD-INIT] controller tx=0xab
+[KBD-INIT] controller tx=0xae
+[KBD-INIT] controller tx=0x60
+[KBD-INIT] controller data=0x61
+[KBD-INIT] controller tx=0x20
+[KBD-INIT] controller config readback=0x61
+[KBD-INIT] translation=enabled (set 2 -> set 1)
+[KBD-INIT] keyboard tx=0xff attempt=1
+[KBD-INIT] keyboard ACK
+[KBD-INIT] BAT=0xaa passed
+[KBD-INIT] keyboard tx=0xf5 attempt=1
+[KBD-INIT] keyboard ACK
+[KBD-INIT] keyboard tx=0xf0 attempt=1
+[KBD-INIT] keyboard ACK
+[KBD-INIT] keyboard tx=0x02 attempt=1
+[KBD-INIT] keyboard ACK
+[KBD-INIT] keyboard tx=0xf4 attempt=1
+[KBD-INIT] keyboard ACK
+[KBD] i8042 keyboard ready (translated set 2, IRQ1 enabled)
+[IOAPIC] keyboard IRQ1 -> GSI1 vector=0x21 apic=0
+[IOAPIC] mouse IRQ12 -> GSI12 vector=0x2c apic=0
+[IOAPIC] input routing active; legacy PIC masked
+[BOOT-SOURCE] media=1 installation=none
+[PCI]  1 GPU device(s) detected
+[BLK]  Scanning PCI...
+[BLK]  No virtio-blk found — /boot will be unavailable
+[SYSCALL] Setting up MSRs...
+[SYSCALL] LSTAR = 0xffffffff80000114
+[SYSCALL] OK
+[SMP] Limine MP response: 1 CPU(s), BSP LAPIC ID=0
+[HR2] cpu=0 signature=663 Caps { tsc: true, invariant: false, rdtscp: true, deadline: false, intel: false, hypervisor: true, kvm: false, hz: 0, crystal: None, base_mhz: 0 }
+[HR2] online=1 result=Err("capability") source=("ticks", 10000000) now=0
+[SMP] Phase-1 bring-up complete: 0 AP(s) online (1 total logical CPUs)
+[SCHED] Per-core work-stealing scheduler: 1 online core(s)
+[THERMAL-HW] Intel DTS unsupported (intel=false family=6 model=0x6 dts=0)
+[MM-0] NXE active on 1 CPU(s)
+[CAP]  Capability broker initialized
+[VMXNET3-AUDIT] initialize_network_backend entered
+[VMXNET3] stage=NotProbed
+[PCI] bdf=00:04.0 class=020000 vendor=1af4 device=1000
+[PCI]  BAR0=0x0000c021 BAR1=0xfebd2000 BAR2=0x00000000 BAR3=0x00000000 BAR4=0x00000000 BAR5=0x00000000
+[PCI]  interrupt line=11 MSI=false MSI-X=true matched driver=virtio-net
+[VMXNET3-AUDIT] 15ad:07b0 absent from PCI enumeration
+[VMXNET3-AUDIT] probe call site reached, invoking probe_vmxnet3
+[VMXNET3] pci device 15ad:07b0 not present
+[VMXNET3] verify ethernet0.virtualDev = "vmxnet3"
+[VMXNET3-AUDIT] 15ad:07b0 absent — probe returned None, falling back to VirtIO scan
+[NET] matched backend=virtio-net
+[NET]  VirtIO-Net activated at PCI 00:04.0
+[NET]  native guest frame backend registered
+[NATIVE-C-RUNNER] cpus=1 entropy=true
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=8fde memsz=8fde prot=ReadExec
+[ELF] PT_LOAD off=a000 vaddr=409000 filesz=1000 memsz=1000 prot=Read
+[ELF] PT_LOAD off=b000 vaddr=40a000 filesz=10 memsz=10 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=0 auxv=2 rsp=0x7fffffffefa0
+[EXEC] Loaded ELF entry=0x400e40, stack=0x7fffffffefa0
+[SCHED] CREATED process #1 'init' idx=0 burst_score=256 tier=High
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=1bdf memsz=1bdf prot=ReadExec
+[ELF] PT_LOAD off=3000 vaddr=402000 filesz=1000 memsz=1000 prot=Read
+[ELF] PT_LOAD off=4000 vaddr=403000 filesz=8 memsz=8 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=0 auxv=2 rsp=0x7fffffffefa0
+[EXEC] Loaded ELF entry=0x400410, stack=0x7fffffffefa0
+[SCHED] CREATED process #2 'rand_service' idx=1 burst_score=256 tier=High
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=80b75 memsz=80b75 prot=ReadExec
+[ELF] PT_LOAD off=82000 vaddr=481000 filesz=cde0 memsz=cde0 prot=Read
+[ELF] PT_LOAD off=8ede0 vaddr=48dde0 filesz=18 memsz=18 prot=ReadWrite
+[ELF] PT_LOAD off=8f000 vaddr=48e000 filesz=20 memsz=42070 prot=ReadWrite
+[SCHED] CREATED process #3 'vfs_server' idx=2 burst_score=256 tier=High
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=5063 memsz=5063 prot=ReadExec
+[ELF] PT_LOAD off=7000 vaddr=406000 filesz=3b464 memsz=3b464 prot=Read
+[ELF] PT_LOAD off=42468 vaddr=441468 filesz=78 memsz=78 prot=ReadWrite
+[ELF] PT_LOAD off=43000 vaddr=442000 filesz=70 memsz=70 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=0 auxv=2 rsp=0x7fffffffefa0
+[EXEC] Loaded ELF entry=0x400b10, stack=0x7fffffffefa0
+[SCHED] CREATED process #4 'native-c-runner' idx=3 burst_score=256 tier=High
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=25c75 memsz=25c75 prot=ReadExec
+[ELF] PT_LOAD off=27000 vaddr=426000 filesz=2940 memsz=2940 prot=Read
+[ELF] PT_LOAD off=29940 vaddr=428940 filesz=20 memsz=20 prot=ReadWrite
+[ELF] PT_LOAD off=2a000 vaddr=429000 filesz=d7dc memsz=10ecb8 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=0 auxv=2 rsp=0x7fffffffefa0
+[EXEC] Loaded ELF entry=0x409a30, stack=0x7fffffffefa0
+[SCHED] CREATED process #5 'net_server' idx=4 burst_score=256 tier=High
+[SCHED] process 0 'init' state=Ready
+[SCHED] Entering process 0 'init' at rsp=0xffffffff900083a0
+[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=62962100 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified
+[ init] SunlightOS init process started
+[ init] Waiting for system services to register...
+[CAP] Created endpoint 0 for pid=1
+[init] Name server: listening
+[init] nameserver long-name keys OK
+[init] nameserver registry integrity tests: OK
+[init] Registered kernel spawn endpoint
+[RAND] Starting rand_service
+[CAP] Created endpoint 1 for pid=2
+[VFS]  VFS server started
+[CAP] Created endpoint 2 for pid=3
+[SUNLIGHTD-SCHED] First time scheduled, rip=0x409a30 idx=4
+[CAP] Created endpoint 3 for pid=6
+[VFS]  Registered as 'vfs'
+[SYSCALL] mmap(0x0, 0x80000) -> 0x1000000000
+[VFS-RPC] userspace dispatch injection rejected
+[VFS-RPC] negotiation handler OK dispatch=disabled
+[VFS-RPC] isolated directory pins and abandoned release OK transport=fixture
+[VFS-RPC] scope policy withdrawal and retained pins OK transport=fixture
+[VFS-RPC] registration policy lifecycle OK transport=fixture
+[NET]  Registered as 'net' with init
+[NET] active backend query returned VirtioNet
+[NET] generic frame backend registered kind=VirtioNet mac=52:54:00:12:34:56
+[RAND] Registered as 'rand'
+[VFS-RPC] service open objects shared offset/unlink/teardown OK transport=fixture
+[VFS-RPC] live mounted namespace pins shared with legacy handlers OK transport=fixture
+[VFS]  Test open /etc/motd
+[VFS]  Permission model: Unix uid/gid/mode
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  shm_free: page unmapped OK
+[VFS-RPC] boot root policy installed caller=5 epoch=1 transport=copy
+[VFS-RPC] authenticated kernel registration snapshot OK transport=copy
+[VFS-RPC] authenticated registration status OK transport=copy
+[VFS-RPC] root stat parked caller=5 request=1 epoch=1
+[VFS-RPC] root stat reply validated=true errno=0 bytes=72
+[NET]  deviced registration failed
+[NET] interface publication failed at deviced registration
+[NET]  NetOp handlers registered
+[NET] backend MAC=52:54:00:12:34:56
+[NET] frame-proxy MAC=52:54:00:12:34:56
+[NET] smoltcp MAC=52:54:00:12:34:56
+[DHCP] discover sent
+[DHCP] tx summary src=52:54:00:12:34:56 dst=ff:ff:ff:ff:ff:ff ethertype=0x0800 udp=68->67 len=304
+[DHCP] offer received
+[DHCP] request sent
+[DHCP] ACK received
+[NET] interface discovery publication unavailable
+[DNS] /etc/hosts loaded into resolver chain
+[NET]  Ethernet backend link up
+[DHCP] lease acquired address=10.0.2.15/24 gateway=10.0.2.2 dns=10.0.2.3
+[NET]  smoltcp interface up over kernel frame proxy
+[SYSCALL] mmap(0x0, 0x3a3d8) -> 0x1000080000
+[EXEC] snapshot=238552 loader_capacity=238552 path=/tmp/native-c.elf
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=2dd70 memsz=2dd70 prot=ReadExec
+[ELF] PT_LOAD off=2f000 vaddr=42e000 filesz=b000 memsz=b000 prot=Read
+[ELF] PT_LOAD off=3a000 vaddr=439000 filesz=108 memsz=2120 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=1 auxv=2 rsp=0x7fffffffef80
+[EXEC] Loaded ELF entry=0x400000, stack=0x7fffffffef80
+[SCHED] CREATED process #6 'native-c.elf' idx=5 burst_score=256 tier=High
+[NATIVE-C-START] case=0 name=elf pid=7 bytes=238552 uid=1000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000000000
+[SYSCALL] mmap(0x0, 0x100000) -> 0x1000002000
+[SCHED] process_exit_begin reason=exit
+[SCHED] FINISHED process pid=7 name='native-c.elf'
+[NATIVE-GROUP] terminal pid=7 incarnation=6 vm=11 code=1 reason=exit
+[SCHED] process_mark_finished pid=7 name='native-c.elf' reason=exit code=1
+[SCHED] terminating pid=7 name='native-c.elf' reason=exit
+[NATIVE-C-REAP-BEGIN] case=0 fds=3 file_frames=0
+[NATIVE-C-SUPPORT-REAP] pid=7 name=native-c.elf exit=1 owned_frames=0
+[NATIVE-C-REAP-END] case=0 exit=1 user_frames=830 page_tables=10 owned_frames=0 fds=0 stack=0
+[SCHED] process_reaped pid=7 name='native-c.elf' user_frames=830 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=7 frames=830 pts=10 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=7 cleared_msgs=0
+[NATIVE-C-STREAM] case=0 fd=1 hex=5b53534831455d20737461727420736f636b6574733d3020776169746572733d3020616c6c6f633d302072656c656173653d302072785f62797465733d302074785f62797465733d300a
+[NATIVE-C-STREAM] case=0 fd=2 hex=4572726f723a204b696e6428496e76616c6964496e707574290a
+[VFS-RPC] root stat parked caller=5 request=2 epoch=1
+[VFS-RPC] root stat reply validated=true errno=2 bytes=0
+[NATIVE-C-INET] before=0 after=0
+[NATIVE-C-RESULT] case=0 exit=1 stdout=74 stderr=26 clean=1 file_before=0 file_after=0 private_before=3291 private_after=3291 pt_before=42 pt_after=42 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-DONE] cases=1
+[SCHED] process_e

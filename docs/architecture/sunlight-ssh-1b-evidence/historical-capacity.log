@@ -1,0 +1,2 @@
+Dec 22 05:20:12 ehsan-21ahs1qm00 systemd-coredump[2357270]: Cannot store coredump of 2341964 (rust-lld): No space left on device
+Dec 22 05:20:12 ehsan-21ahs1qm00 systemd-coredump[2357256]: Cannot store coredump of 2340669 (rust-lld): No space left on device

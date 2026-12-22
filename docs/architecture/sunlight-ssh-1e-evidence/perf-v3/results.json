@@ -1,0 +1,26 @@
+{
+  "adapter": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  },
+  "socket2": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  },
+  "mio": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  },
+  "tokio": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  }
+}

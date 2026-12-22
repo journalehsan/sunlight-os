@@ -1,0 +1,42 @@
+[
+  {
+    "name": "registry-race",
+    "elf": "target/ssh1d/probe/x86_64-sunlightos/release/ssh-runtime",
+    "expected_exit": 0,
+    "args": [
+      "--mio-lifecycle"
+    ]
+  },
+  {
+    "name": "terminate",
+    "elf": "target/ssh1d/probe/x86_64-sunlightos/release/ssh-runtime",
+    "expected_exit": 23,
+    "args": [
+      "--mio-terminate"
+    ]
+  },
+  {
+    "name": "termination-check",
+    "elf": "target/ssh1d/probe/x86_64-sunlightos/release/ssh-runtime",
+    "expected_exit": 0,
+    "args": [
+      "--mio-terminate-check"
+    ]
+  },
+  {
+    "name": "mio",
+    "elf": "target/ssh1d/probe/x86_64-sunlightos/release/ssh-runtime",
+    "expected_exit": 0,
+    "args": [
+      "--mio"
+    ]
+  },
+  {
+    "name": "socket2-adapter",
+    "elf": "target/ssh1d/probe/x86_64-sunlightos/release/ssh-runtime",
+    "expected_exit": 0,
+    "args": [
+      "--socket2"
+    ]
+  }
+]

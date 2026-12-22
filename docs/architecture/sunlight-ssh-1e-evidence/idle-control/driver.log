@@ -1,0 +1,5 @@
+Evidence: /home/ehsantor/Projects/sunlightos-kernel/target/ssh1e/idle-control
+Building isolated native C guest (1 ELFs, 2 CPUs)
+Booting disposable TCG guest
+elf: PASS exit=0 expected=0
+guest elf stdout: b'[SSH1E] timer_free_idle_seconds=12 waits=0 requests=0 PASS\n[SSH1E] stalled connect timed out; loopback recovered PASS\n'

@@ -1,0 +1,7 @@
+Evidence: /home/ehsantor/Projects/sunlightos-kernel/target/ssh1e/perf
+Building isolated native C guest (4 ELFs, 4 CPUs)
+Booting disposable TCG guest
+adapter: PASS exit=0 expected=0
+socket2: PASS exit=0 expected=0
+mio: PASS exit=0 expected=0
+tokio: PASS exit=0 expected=0

@@ -1,0 +1,80 @@
+2026-12-22T09:25:28+03:30
+cc (GCC) 16.2.1 20260810
+Copyright (C) 2026 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+LLD 22.1.6 (/checkout/src/llvm-project/llvm 08c84e69a84d95936296dfcab0e38b34100725d5) (compatible with GNU linkers)
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+cargo 1.98.0-nightly (0b1123a48 2026-06-01)
+release: 1.98.0-nightly
+commit-hash: 0b1123a48825309b697312b44fdb64b3df00c958
+commit-date: 2026-06-01
+host: x86_64-unknown-linux-gnu
+libgit2: 1.9.4 (sys:0.21.0 vendored)
+libcurl: 8.20.0-DEV (sys:0.4.88+curl-8.20.0 vendored ssl:OpenSSL/3.6.2)
+ssl: OpenSSL 3.6.2 7 Apr 2026
+os: Manjaro 27.1.0 (Caldonia) [64-bit]
+Linux 7.2.4-1-cachyos
+               total        used        free      shared  buff/cache   available
+Mem:     33329520640 13885349888  9881083904   461561856 11237269504 19444170752
+Swap:    33844355072 12025831424 21818523648
+NAME           TYPE             SIZE        USED PRIO
+/swap/swapfile file      17179865088   348647424   -1
+/dev/zram0     partition 16664489984 11677184000  100
+Filesystem        1B-blocks         Used   Available Use% Mounted on
+/dev/nvme0n1p2 509960257536 429035331584 80335921152  85% /home
+tmpfs           16664760320   2274369536 14390390784  14% /tmp
+/dev/nvme0n1p2 509960257536 429035331584 80335921152  85% /
+Filesystem      Inodes IUsed   IFree IUse% Mounted on
+/dev/nvme0n1p2       0     0       0     - /home
+tmpfs          4068545  6723 4061822    1% /tmp
+/dev/nvme0n1p2       0     0       0     - /
+TARGET SOURCE                 FSTYPE OPTIONS
+/home  /dev/nvme0n1p2[/@home] btrfs  rw,relatime,compress=zstd:1,ssd,discard=async,space_cache=v2,subvolid=257,subvol=/@home
+TARGET SOURCE FSTYPE OPTIONS
+/tmp   tmpfs  tmpfs  rw,noatime,inode64,huge=advise
+WARNING: cannot read detailed chunk info, per-device usage will not be shown, run as root
+Overall:
+    Device size:		      509960257536
+    Device allocated:		      509959208960
+    Device unallocated:		           1048576
+    Device missing:		                 0
+    Device slack:		                 0
+    Used:			      428498460672
+    Free (estimated):		       80335921152	(min: 80335921152)
+    Free (statfs, df):		       80335921152
+    Data ratio:			              1.00
+    Metadata ratio:		              2.00
+    Global reserve:		         536870912	(used: 0)
+    Multiple profiles:		                no
+
+Data,single: Size:491688820736, Used:411352899584 (83.66%)
+
+Metadata,DUP: Size:9126805504, Used:8572698624 (93.93%)
+
+System,DUP: Size:8388608, Used:81920 (0.98%)
+
+177 target/ssh-1a/guest/runner/CACHEDIR.TAG
+48 target/ssh-1a/guest/runner/release/.fingerprint/libm-4195f3b9b939f4ce/invoked.timestamp
+3775 target/ssh-1a/guest/runner/release/.fingerprint/libm-4195f3b9b939f4ce/output-build-script-build-script-build
+764 target/ssh-1a/guest/runner/release/build/libm-4195f3b9b939f4ce/build_script_build-4195f3b9b939f4ce.d
+159752 target/ssh-1a/guest/runner/release/build/libm-4195f3b9b939f4ce/build_script_build-4195f3b9b939f4ce.build_script_build.485c48eeb3b0121-cgu.0.rcgu.o
+2568 target/ssh-1a/guest/runner/release/build/libm-4195f3b9b939f4ce/build_script_build-4195f3b9b939f4ce.065p0079n2bjnpycojzwbwo0s.rcgu.o
+177 target/ssh-1a/guest/runner/x86_64-unknown-none/CACHEDIR.TAG
+12148 target/ssh-1a/guest/runner/x86_64-unknown-none/release/deps/sunlight_ipc-1d8b9b033d90a686.d
+2941008 target/ssh-1a/guest/runner/x86_64-unknown-none/release/deps/libsunlight_ipc-1d8b9b033d90a686.rmeta
+3176570 target/ssh-1a/guest/runner/x86_64-unknown-none/release/deps/libsunlight_ipc-1d8b9b033d90a686.rlib
+48 target/ssh-1a/guest/runner/x86_64-unknown-none/release/.fingerprint/sunlight-ipc-1d8b9b033d90a686/invoked.timestamp
+8217 target/ssh-1a/guest/runner/x86_64-unknown-none/release/.fingerprint/sunlight-ipc-1d8b9b033d90a686/output-lib-sunlight_ipc
+1231 target/ssh-1a/guest/runner/x86_64-unknown-none/release/.fingerprint/sunlight-ipc-1d8b9b033d90a686/dep-lib-sunlight_ipc
+16 target/ssh-1a/guest/runner/x86_64-unknown-none/release/.fingerprint/sunlight-ipc-1d8b9b033d90a686/lib-sunlight_ipc
+569 target/ssh-1a/guest/runner/x86_64-unknown-none/release/.fingerprint/sunlight-ipc-1d8b9b033d90a686/lib-sunlight_ipc.json
+3271 target/ssh-1a/guest/runner/.rustc_info.json
+    PID    PPID COMMAND             ELAPSED

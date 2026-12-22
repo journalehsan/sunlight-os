@@ -1,0 +1,1 @@
+$ tools/native-c/guest.py --isolated-release --cpus 2 --net --timeout 850 --cases target/net-perf-01/legacy.json --out target/net-perf-01/legacy

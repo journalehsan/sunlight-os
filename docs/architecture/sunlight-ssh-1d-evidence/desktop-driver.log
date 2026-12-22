@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/ehsantor/Projects/sunlightos-kernel/tools/network_tls_gate.py", line 569, in <module>
+    gate(arguments, Path(directory))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ehsantor/Projects/sunlightos-kernel/tools/network_tls_gate.py", line 359, in gate
+    wait_for("[TTY]  Built-in shell ready")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ehsantor/Projects/sunlightos-kernel/tools/network_tls_gate.py", line 323, in wait_for
+    raise RuntimeError(f"Timed out waiting for {marker}; see {serial}")
+RuntimeError: Timed out waiting for [TTY]  Built-in shell ready; see /home/ehsantor/Projects/sunlightos-kernel/target/ssh1d/desktop/serial.log

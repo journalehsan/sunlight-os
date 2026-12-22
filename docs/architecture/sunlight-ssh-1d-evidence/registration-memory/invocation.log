@@ -1,0 +1,1 @@
+$ tools/native-c/guest.py --isolated-release --cpus 1 --net --timeout 90 --expect-exit 0 --arg=--mio-overhead --out target/ssh1d/overhead target/ssh1d/probe-overhead/x86_64-sunlightos/release/ssh-runtime

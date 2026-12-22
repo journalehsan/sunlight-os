@@ -1,0 +1,311 @@
+{
+  "milestone": "SUNLIGHT-SSH-1C",
+  "socket2": "0.6.7",
+  "compile": "PASS",
+  "link": "PASS",
+  "native_execution": "PASS",
+  "ipv4_tcp_functional": "PASS",
+  "performance": "MEASURED_SINGLE_PAIR_PER_ACCELERATOR",
+  "throughput_nonregression": "NOT_ESTABLISHED",
+  "iso_sha256": "731bb17da841b18c17561e67f5854ed60d51c4cfe40edcc83500a9a34cc7cf62",
+  "host_pass": {
+    "ipc": 195,
+    "libc": 133,
+    "net": 31
+  },
+  "desktop": {
+    "image": "2ba0811c57ffdbbd21052abfa4fc08b46dc6f89daeb7eb0052de9a214334964d",
+    "dns": "PASS",
+    "tls_startup": "PASS",
+    "tls_handshake": "NOT_REACHED",
+    "shell": "BLOCKED"
+  },
+  "runs": {
+    "kvm": {
+      "exit": 0,
+      "backpressure_bytes": 11112,
+      "inventories": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          214,
+          214,
+          2,
+          2,
+          211,
+          211
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          417,
+          417,
+          3,
+          3,
+          413,
+          413
+        ]
+      ],
+      "socket": {
+        "listener": {
+          "ns": 11998121418,
+          "probe": 462509,
+          "service": 198578612,
+          "waits": 0,
+          "requests": 0,
+          "bytes": 0,
+          "elapsed_ns": 12000000000,
+          "probe_pct": 0.0039,
+          "service_pct": 1.6551,
+          "requests_s": 0,
+          "MB_s": 0
+        },
+        "stream": {
+          "ns": 11999477054,
+          "probe": 767316,
+          "service": 253225667,
+          "waits": 0,
+          "requests": 0,
+          "bytes": 0,
+          "elapsed_ns": 12000000000,
+          "probe_pct": 0.0064,
+          "service_pct": 2.1103,
+          "requests_s": 0,
+          "MB_s": 0
+        },
+        "transfer": {
+          "ns": 5994553904,
+          "probe": 2602001068,
+          "service": 5576352827,
+          "waits": 25,
+          "requests": 58824,
+          "bytes": 38053768,
+          "elapsed_ns": 5500000000,
+          "probe_pct": 43.4061,
+          "service_pct": 93.0236,
+          "requests_s": 10695.27,
+          "MB_s": 6.919
+        },
+        "connect": {
+          "n": 100,
+          "p50_us": 0,
+          "p95_us": 10000
+        }
+      },
+      "adapter": {
+        "listener": {
+          "ns": 12001162049,
+          "probe": 859838,
+          "service": 210465588,
+          "waits": 0,
+          "requests": 0,
+          "bytes": 0,
+          "elapsed_ns": 12000000000,
+          "probe_pct": 0.0072,
+          "service_pct": 1.7537,
+          "requests_s": 0,
+          "MB_s": 0
+        },
+        "stream": {
+          "ns": 11999692363,
+          "probe": 1618246,
+          "service": 245236763,
+          "waits": 0,
+          "requests": 0,
+          "bytes": 0,
+          "elapsed_ns": 12000000000,
+          "probe_pct": 0.0135,
+          "service_pct": 2.0437,
+          "requests_s": 0,
+          "MB_s": 0
+        },
+        "transfer": {
+          "ns": 4993743853,
+          "probe": 2210746184,
+          "service": 4223005720,
+          "waits": 29,
+          "requests": 68941,
+          "bytes": 44596580,
+          "elapsed_ns": 5500000000,
+          "probe_pct": 44.2703,
+          "service_pct": 84.5659,
+          "requests_s": 12534.73,
+          "MB_s": 8.108
+        },
+        "connect": {
+          "n": 100,
+          "p50_us": 0,
+          "p95_us": 10000
+        }
+      }
+    },
+    "tcg": {
+      "exit": 0,
+      "backpressure_bytes": 11112,
+      "inventories": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          214,
+          214,
+          2,
+          2,
+          211,
+          211
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          417,
+          417,
+          3,
+          3,
+          413,
+          413
+        ]
+      ],
+      "socket": {
+        "listener": {
+          "ns": 11995506350,
+          "probe": 2403120,
+          "service": 211308834,
+          "waits": 0,
+          "requests": 0,
+          "bytes": 0,
+          "elapsed_ns": 12000000000,
+          "probe_pct": 0.02,
+          "service_pct": 1.7616,
+          "requests_s": 0,
+          "MB_s": 0
+        },
+        "stream": {
+          "ns": 11996085528,
+          "probe": 2103097,
+          "service": 247565288,
+          "waits": 0,
+          "requests": 0,
+          "bytes": 0,
+          "elapsed_ns": 12000000000,
+          "probe_pct": 0.0175,
+          "service_pct": 2.0637,
+          "requests_s": 0,
+          "MB_s": 0
+        },
+        "transfer": {
+          "ns": 6002383798,
+          "probe": 2351785376,
+          "service": 4585998333,
+          "waits": 23,
+          "requests": 26128,
+          "bytes": 17072960,
+          "elapsed_ns": 5500000000,
+          "probe_pct": 39.1809,
+          "service_pct": 76.403,
+          "requests_s": 4750.55,
+          "MB_s": 3.104
+        },
+        "connect": {
+          "n": 100,
+          "p50_us": 0,
+          "p95_us": 10000
+        }
+      },
+      "adapter": {
+        "listener": {
+          "ns": 11995543922,
+          "probe": 2284639,
+          "service": 288382528,
+          "waits": 0,
+          "requests": 0,
+          "bytes": 0,
+          "elapsed_ns": 12000000000,
+          "probe_pct": 0.019,
+          "service_pct": 2.4041,
+          "requests_s": 0,
+          "MB_s": 0
+        },
+        "stream": {
+          "ns": 12005756259,
+          "probe": 2282390,
+          "service": 309430063,
+          "waits": 0,
+          "requests": 0,
+          "bytes": 0,
+          "elapsed_ns": 12000000000,
+          "probe_pct": 0.019,
+          "service_pct": 2.5773,
+          "requests_s": 0,
+          "MB_s": 0
+        },
+        "transfer": {
+          "ns": 4998792455,
+          "probe": 1978318962,
+          "service": 3713124876,
+          "waits": 27,
+          "requests": 43033,
+          "bytes": 27969372,
+          "elapsed_ns": 5500000000,
+          "probe_pct": 39.5759,
+          "service_pct": 74.2804,
+          "requests_s": 7824.18,
+          "MB_s": 5.085
+        },
+        "connect": {
+          "n": 100,
+          "p50_us": 0,
+          "p95_us": 10000
+        }
+      }
+    }
+  }
+}

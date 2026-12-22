@@ -1,0 +1,1 @@
+$ tools/native-c/guest.py --isolated-release --cpus 4 --net --timeout 350 --cases target/ssh1d/supplemental-cases.json --out target/ssh1d/supplemental

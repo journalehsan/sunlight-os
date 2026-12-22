@@ -1,0 +1,785 @@
+{
+  "milestone": "SUNLIGHT-SSH-1E",
+  "date": "2026-12-22",
+  "locked": {
+    "tokio": "1.55.0",
+    "mio": "1.2.6",
+    "socket2": "0.6.7",
+    "russh": "0.66.2"
+  },
+  "compilation": {
+    "unpatched_errors_reproduced": 7,
+    "patched_locked_tokio_net": "PASS",
+    "native_demo_release": "PASS"
+  },
+  "link": {
+    "status": "PASS",
+    "evidence": "sunlight-ssh-1e-evidence/link-elf.log"
+  },
+  "execution": {
+    "native_current_thread_tcp": "PASS",
+    "hosted_current_thread_tcp": "PASS",
+    "hosted_multi_thread_tcp": "PASS",
+    "native_multi_thread_tcp": "UNSUPPORTED",
+    "native_multi_thread_timers_and_tasks": "PASS",
+    "native_udp": "UNSUPPORTED"
+  },
+  "functional": {
+    "sequential_cycles": 100,
+    "simultaneous_pairs": [
+      1,
+      4,
+      8,
+      16,
+      32
+    ],
+    "peak_live_sockets": 65,
+    "tcg_checked_transfer_bytes": 2106804,
+    "tcg_prefilled_bytes_at_wouldblock": 9652,
+    "socket2_std_tokio_conversions": "PASS",
+    "pre_registration_readiness_after_rewrap": "PASS",
+    "close_restart_cancel_and_half_close": "PASS",
+    "runtime_drop_pending_accept": "PASS",
+    "restricted_network_connect_timeout": "PASS",
+    "restricted_network_wire_syn_observed": false,
+    "timer_free_steady_idle": {
+      "status": "PASS",
+      "seconds": 12,
+      "wait_delta": 0,
+      "request_delta": 0
+    },
+    "established_idle_soak": {
+      "status": "PASS",
+      "seconds_required": 900,
+      "wait_delta": 8,
+      "request_delta": 16,
+      "sockets_after_soak_runtime_drop": 0,
+      "waiters_after_soak_runtime_drop": 0,
+      "allocations_and_releases_after_soak_runtime_drop": 339,
+      "cpu": 4,
+      "memory_mib": 2048,
+      "accelerator": "TCG",
+      "evidence": "sunlight-ssh-1e-evidence/established-soak/"
+    },
+    "tcp_final_inventory": {
+      "sockets": 0,
+      "waiters": 0,
+      "buffer_bytes": 0,
+      "socket_allocations": 337,
+      "socket_releases": 337
+    },
+    "kernel_final_inventory": {
+      "fd_count": 0,
+      "stack": 0,
+      "owned_frames": 0,
+      "native_inet_placeholders": 0
+    },
+    "independent_live_tokio_registration_and_timer_inventory": "NOT_RUN"
+  },
+  "regressions": {
+    "matrix": [
+      {
+        "accelerator": "TCG",
+        "cpu": 4,
+        "memory_mib": 2048,
+        "status": "PASS",
+        "tokio_marker": true,
+        "native_multi_thread_mode_check": true,
+        "case_index_exit_clean": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            4,
+            0,
+            1
+          ]
+        ],
+        "runner_exit": 33,
+        "replay_wrapper_pass": null,
+        "evidence": "sunlight-ssh-1e-evidence/regression-v2/"
+      },
+      {
+        "accelerator": "KVM",
+        "cpu": 1,
+        "memory_mib": 512,
+        "status": "FAIL",
+        "tokio_marker": true,
+        "native_multi_thread_mode_check": true,
+        "case_index_exit_clean": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            3,
+            101,
+            1
+          ],
+          [
+            4,
+            0,
+            1
+          ]
+        ],
+        "runner_exit": 33,
+        "replay_wrapper_pass": false,
+        "evidence": "sunlight-ssh-1e-evidence/kvm-1-512/"
+      },
+      {
+        "accelerator": "KVM",
+        "cpu": 1,
+        "memory_mib": 512,
+        "status": "PASS",
+        "tokio_marker": true,
+        "native_multi_thread_mode_check": true,
+        "case_index_exit_clean": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            4,
+            0,
+            1
+          ]
+        ],
+        "runner_exit": 33,
+        "replay_wrapper_pass": true,
+        "evidence": "sunlight-ssh-1e-evidence/kvm-1-512-replay/"
+      },
+      {
+        "accelerator": "KVM",
+        "cpu": 1,
+        "memory_mib": 2048,
+        "status": "PASS",
+        "tokio_marker": true,
+        "native_multi_thread_mode_check": true,
+        "case_index_exit_clean": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            4,
+            0,
+            1
+          ]
+        ],
+        "runner_exit": 33,
+        "replay_wrapper_pass": false,
+        "evidence": "sunlight-ssh-1e-evidence/kvm-1-2048/"
+      },
+      {
+        "accelerator": "KVM",
+        "cpu": 4,
+        "memory_mib": 512,
+        "status": "PASS",
+        "tokio_marker": true,
+        "native_multi_thread_mode_check": true,
+        "case_index_exit_clean": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            4,
+            0,
+            1
+          ]
+        ],
+        "runner_exit": 33,
+        "replay_wrapper_pass": false,
+        "evidence": "sunlight-ssh-1e-evidence/kvm-4-512/"
+      },
+      {
+        "accelerator": "KVM",
+        "cpu": 4,
+        "memory_mib": 2048,
+        "status": "PASS",
+        "tokio_marker": true,
+        "native_multi_thread_mode_check": true,
+        "case_index_exit_clean": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            4,
+            0,
+            1
+          ]
+        ],
+        "runner_exit": 33,
+        "replay_wrapper_pass": true,
+        "evidence": "sunlight-ssh-1e-evidence/kvm-4-2048/"
+      }
+    ],
+    "native_dns": "PASS",
+    "hosted_tests_passed": 359,
+    "desktop_tls": "NOT_RUN",
+    "first_kvm_1cpu_512_mib_adapter_error": "RECV_SHM IPC Timeout; Tokio and Mio cases exited 0. No causal attribution."
+  },
+  "performance": {
+    "matched_baseline": "PASS",
+    "throughput_nonregression": "UNQUALIFIED",
+    "prior_throughput_regression": "OPEN",
+    "cpu": 4,
+    "memory_mib": 2048,
+    "bytes_per_backend": 8388608,
+    "pair_count": 1,
+    "write_chunk": 4096,
+    "read_chunk": 1024,
+    "guest_time_resolution_ms": 10,
+    "clock_note": "A latency of 0 is below resolution. Active CPU or switch counts from an unchanged telemetry epoch are unavailable.",
+    "tcg": {
+      "adapter": {
+        "idle": {
+          "elapsed_us": 12000000,
+          "sample_ns": 12013115252,
+          "probe_ns": 59537634,
+          "service_ns": 312845045,
+          "switches": 4747,
+          "waits": 0,
+          "requests": 0,
+          "polls": 0,
+          "notifications": 0,
+          "mapped_kib": 5524,
+          "threads": 2
+        },
+        "memory": {
+          "baseline_kib": 3468,
+          "idle_kib": 5524,
+          "baseline_threads": 1,
+          "idle_threads": 2
+        },
+        "active": {
+          "elapsed_us": 1920000,
+          "sample_ns": 1998768166,
+          "probe_ns": 536569941,
+          "service_ns": 997165196,
+          "switches": 19148,
+          "waits": 0,
+          "requests": 10240,
+          "polls": 0,
+          "notifications": 0,
+          "mapped_kib": 5532,
+          "threads": 2
+        },
+        "transfer": {
+          "bytes": 8388608,
+          "reads": 8192,
+          "writes": 2048,
+          "rtt_p50_us": 0,
+          "rtt_p95_us": 10000
+        },
+        "derived": {
+          "mib_per_second": 4.167,
+          "service_requests_per_mib": 1280.0,
+          "polls_per_second": null,
+          "mio_events_per_mib": null,
+          "probe_idle_cpu_percent": 0.4956,
+          "service_idle_cpu_percent": 2.6042,
+          "read_bytes_per_success": 1024.0,
+          "write_bytes_per_success": 4096.0,
+          "active_switches": 19148,
+          "active_switch_count_is_whole_guest": true,
+          "idle_mapped_kib_increase": 2056
+        }
+      },
+      "socket2": {
+        "idle": {
+          "elapsed_us": 12000000,
+          "sample_ns": 12003256459,
+          "probe_ns": 12915536,
+          "service_ns": 337790707,
+          "switches": 4716,
+          "waits": 1,
+          "requests": 2,
+          "polls": 0,
+          "notifications": 0,
+          "mapped_kib": 3472,
+          "threads": 1
+        },
+        "memory": {
+          "baseline_kib": 3468,
+          "idle_kib": 3472,
+          "baseline_threads": 1,
+          "idle_threads": 1
+        },
+        "active": {
+          "elapsed_us": 4100000,
+          "sample_ns": 3997321996,
+          "probe_ns": 1568961033,
+          "service_ns": 2717091684,
+          "switches": 23914,
+          "waits": 0,
+          "requests": 10240,
+          "polls": 0,
+          "notifications": 0,
+          "mapped_kib": 3476,
+          "threads": 1
+        },
+        "transfer": {
+          "bytes": 8388608,
+          "reads": 8192,
+          "writes": 2048,
+          "rtt_p50_us": 0,
+          "rtt_p95_us": 10000
+        },
+        "derived": {
+          "mib_per_second": 1.951,
+          "service_requests_per_mib": 1280.0,
+          "polls_per_second": null,
+          "mio_events_per_mib": null,
+          "probe_idle_cpu_percent": 0.1076,
+          "service_idle_cpu_percent": 2.8142,
+          "read_bytes_per_success": 1024.0,
+          "write_bytes_per_success": 4096.0,
+          "active_switches": 23914,
+          "active_switch_count_is_whole_guest": true,
+          "idle_mapped_kib_increase": 4
+        }
+      },
+      "mio": {
+        "idle": {
+          "elapsed_us": 12000000,
+          "sample_ns": 12002972028,
+          "probe_ns": 54240992,
+          "service_ns": 383386311,
+          "switches": 4709,
+          "waits": 2,
+          "requests": 4,
+          "polls": 1,
+          "notifications": 0,
+          "mapped_kib": 5524,
+          "threads": 2
+        },
+        "memory": {
+          "baseline_kib": 3468,
+          "idle_kib": 5524,
+          "baseline_threads": 1,
+          "idle_threads": 2
+        },
+        "active": {
+          "elapsed_us": 5030000,
+          "sample_ns": 5017489772,
+          "probe_ns": 1969451960,
+          "service_ns": 2698820987,
+          "switches": 28150,
+          "waits": 0,
+          "requests": 10240,
+          "polls": 0,
+          "notifications": 0,
+          "mapped_kib": 5532,
+          "threads": 2
+        },
+        "transfer": {
+          "bytes": 8388608,
+          "reads": 8192,
+          "writes": 2048,
+          "rtt_p50_us": 0,
+          "rtt_p95_us": 10000
+        },
+        "derived": {
+          "mib_per_second": 1.59,
+          "service_requests_per_mib": 1280.0,
+          "polls_per_second": 0.0,
+          "mio_events_per_mib": 0.0,
+          "probe_idle_cpu_percent": 0.4519,
+          "service_idle_cpu_percent": 3.1941,
+          "read_bytes_per_success": 1024.0,
+          "write_bytes_per_success": 4096.0,
+          "active_switches": 28150,
+          "active_switch_count_is_whole_guest": true,
+          "idle_mapped_kib_increase": 2056
+        }
+      },
+      "tokio": {
+        "idle": {
+          "elapsed_us": 12000000,
+          "sample_ns": 12054509438,
+          "probe_ns": 39712262,
+          "service_ns": 542448328,
+          "switches": 4589,
+          "waits": 6,
+          "requests": 12,
+          "polls": 3,
+          "notifications": 0,
+          "mapped_kib": 5524,
+          "threads": 2
+        },
+        "memory": {
+          "baseline_kib": 3468,
+          "idle_kib": 5524,
+          "baseline_threads": 1,
+          "idle_threads": 2
+        },
+        "active": {
+          "elapsed_us": 3230000,
+          "sample_ns": 2998199842,
+          "probe_ns": 1077352962,
+          "service_ns": 1800719792,
+          "switches": 27139,
+          "waits": 81,
+          "requests": 10322,
+          "polls": 81,
+          "notifications": 2,
+          "mapped_kib": 5532,
+          "threads": 2
+        },
+        "transfer": {
+          "bytes": 8388608,
+          "reads": 8192,
+          "writes": 2048,
+          "rtt_p50_us": 0,
+          "rtt_p95_us": 10000
+        },
+        "derived": {
+          "mib_per_second": 2.477,
+          "service_requests_per_mib": 1290.25,
+          "polls_per_second": 25.077,
+          "mio_events_per_mib": 0.25,
+          "probe_idle_cpu_percent": 0.3294,
+          "service_idle_cpu_percent": 4.5,
+          "read_bytes_per_success": 1024.0,
+          "write_bytes_per_success": 4096.0,
+          "active_switches": 27139,
+          "active_switch_count_is_whole_guest": true,
+          "idle_mapped_kib_increase": 2056
+        }
+      }
+    },
+    "kvm": {
+      "adapter": {
+        "idle": {
+          "elapsed_us": 12000000,
+          "sample_ns": 12000413344,
+          "probe_ns": 15593425,
+          "service_ns": 201232566,
+          "switches": 4851,
+          "waits": 0,
+          "requests": 0,
+          "polls": 0,
+          "notifications": 0,
+          "mapped_kib": 5524,
+          "threads": 2
+        },
+        "memory": {
+          "baseline_kib": 3468,
+          "idle_kib": 5524,
+          "baseline_threads": 1,
+          "idle_threads": 2
+        },
+        "active": {
+          "elapsed_us": 870000,
+          "sample_ns": 0,
+          "probe_ns": 0,
+          "service_ns": 0,
+          "switches": 0,
+          "waits": 0,
+          "requests": 10240,
+          "polls": 0,
+          "notifications": 0,
+          "mapped_kib": 5524,
+          "threads": 2
+        },
+        "transfer": {
+          "bytes": 8388608,
+          "reads": 8192,
+          "writes": 2048,
+          "rtt_p50_us": 0,
+          "rtt_p95_us": 10000
+        },
+        "derived": {
+          "mib_per_second": 9.195,
+          "service_requests_per_mib": 1280.0,
+          "polls_per_second": null,
+          "mio_events_per_mib": null,
+          "probe_idle_cpu_percent": 0.1299,
+          "service_idle_cpu_percent": 1.6769,
+          "read_bytes_per_success": 1024.0,
+          "write_bytes_per_success": 4096.0,
+          "active_switches": null,
+          "active_switch_count_is_whole_guest": true,
+          "idle_mapped_kib_increase": 2056
+        }
+      },
+      "socket2": {
+        "idle": {
+          "elapsed_us": 12000000,
+          "sample_ns": 12010133901,
+          "probe_ns": 1873475,
+          "service_ns": 172131922,
+          "switches": 4808,
+          "waits": 1,
+          "requests": 2,
+          "polls": 0,
+          "notifications": 0,
+          "mapped_kib": 3472,
+          "threads": 1
+        },
+        "memory": {
+          "baseline_kib": 3468,
+          "idle_kib": 3472,
+          "baseline_threads": 1,
+          "idle_threads": 1
+        },
+        "active": {
+          "elapsed_us": 870000,
+          "sample_ns": 1001627211,
+          "probe_ns": 283571636,
+          "service_ns": 492697319,
+          "switches": 12876,
+          "waits": 0,
+          "requests": 10240,
+          "polls": 0,
+          "notifications": 0,
+          "mapped_kib": 3476,
+          "threads": 1
+        },
+        "transfer": {
+          "bytes": 8388608,
+          "reads": 8192,
+          "writes": 2048,
+          "rtt_p50_us": 0,
+          "rtt_p95_us": 10000
+        },
+        "derived": {
+          "mib_per_second": 9.195,
+          "service_requests_per_mib": 1280.0,
+          "polls_per_second": null,
+          "mio_events_per_mib": null,
+          "probe_idle_cpu_percent": 0.0156,
+          "service_idle_cpu_percent": 1.4332,
+          "read_bytes_per_success": 1024.0,
+          "write_bytes_per_success": 4096.0,
+          "active_switches": 12876,
+          "active_switch_count_is_whole_guest": true,
+          "idle_mapped_kib_increase": 4
+        }
+      },
+      "mio": {
+        "idle": {
+          "elapsed_us": 12000000,
+          "sample_ns": 12000197533,
+          "probe_ns": 6656506,
+          "service_ns": 172002725,
+          "switches": 4819,
+          "waits": 2,
+          "requests": 4,
+          "polls": 1,
+          "notifications": 0,
+          "mapped_kib": 5524,
+          "threads": 2
+        },
+        "memory": {
+          "baseline_kib": 3468,
+          "idle_kib": 5524,
+          "baseline_threads": 1,
+          "idle_threads": 2
+        },
+        "active": {
+          "elapsed_us": 1170000,
+          "sample_ns": 1001657178,
+          "probe_ns": 312933383,
+          "service_ns": 475741921,
+          "switches": 8529,
+          "waits": 0,
+          "requests": 10240,
+          "polls": 0,
+          "notifications": 0,
+          "mapped_kib": 5532,
+          "threads": 2
+        },
+        "transfer": {
+          "bytes": 8388608,
+          "reads": 8192,
+          "writes": 2048,
+          "rtt_p50_us": 0,
+          "rtt_p95_us": 10000
+        },
+        "derived": {
+          "mib_per_second": 6.838,
+          "service_requests_per_mib": 1280.0,
+          "polls_per_second": 0.0,
+          "mio_events_per_mib": 0.0,
+          "probe_idle_cpu_percent": 0.0555,
+          "service_idle_cpu_percent": 1.4333,
+          "read_bytes_per_success": 1024.0,
+          "write_bytes_per_success": 4096.0,
+          "active_switches": 8529,
+          "active_switch_count_is_whole_guest": true,
+          "idle_mapped_kib_increase": 2056
+        }
+      },
+      "tokio": {
+        "idle": {
+          "elapsed_us": 12000000,
+          "sample_ns": 12000188440,
+          "probe_ns": 12960454,
+          "service_ns": 178925406,
+          "switches": 4915,
+          "waits": 6,
+          "requests": 12,
+          "polls": 3,
+          "notifications": 0,
+          "mapped_kib": 5524,
+          "threads": 2
+        },
+        "memory": {
+          "baseline_kib": 3468,
+          "idle_kib": 5524,
+          "baseline_threads": 1,
+          "idle_threads": 2
+        },
+        "active": {
+          "elapsed_us": 1410000,
+          "sample_ns": 2003329677,
+          "probe_ns": 773121005,
+          "service_ns": 1280102547,
+          "switches": 19721,
+          "waits": 81,
+          "requests": 10321,
+          "polls": 81,
+          "notifications": 2,
+          "mapped_kib": 5532,
+          "threads": 2
+        },
+        "transfer": {
+          "bytes": 8388608,
+          "reads": 8192,
+          "writes": 2048,
+          "rtt_p50_us": 0,
+          "rtt_p95_us": 10000
+        },
+        "derived": {
+          "mib_per_second": 5.674,
+          "service_requests_per_mib": 1290.125,
+          "polls_per_second": 57.447,
+          "mio_events_per_mib": 0.25,
+          "probe_idle_cpu_percent": 0.108,
+          "service_idle_cpu_percent": 1.491,
+          "read_bytes_per_success": 1024.0,
+          "write_bytes_per_success": 4096.0,
+          "active_switches": 19721,
+          "active_switch_count_is_whole_guest": true,
+          "idle_mapped_kib_increase": 2056
+        }
+      }
+    }
+  },
+  "russh_compile_only": {
+    "status": "BLOCKED",
+    "ring": [
+      "getrandom 0.2.17: unsupported target",
+      "getrandom 0.4.4: unsupported target",
+      "russh-cryptovec: nix::sys::mman unavailable"
+    ],
+    "aws_lc": [
+      "getrandom 0.4.4: unsupported target",
+      "aws-lc-sys 0.48.0: missing pthread_rwlock_t"
+    ],
+    "ring_custom_getrandom": [
+      "getrandom 0.4.4 compile blocker bypassed",
+      "getrandom 0.2.17 and russh-cryptovec remain blocked"
+    ],
+    "remaining_libc_abi": "UNVERIFIED beyond observed memory locking and pthread requirements",
+    "providers_link_or_execution": "NOT_RUN"
+  },
+  "developer_vm_modified": false,
+  "scheduler_policy_changed": false,
+  "host_forwarding_or_daemon_enabled": false
+}

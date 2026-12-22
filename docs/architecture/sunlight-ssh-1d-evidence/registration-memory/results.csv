@@ -1,0 +1,2 @@
+probe,historical,build,guest_run,acceptance,exit,expected_exit,detail,sha256
+elf,False,PASS,PASS,PASS,0,0,exit/output/reap/physical-frame checks,089fde3cabd5e8dcf8a777b542acd0c286c15f8befbb8b3eac94347b647eb173

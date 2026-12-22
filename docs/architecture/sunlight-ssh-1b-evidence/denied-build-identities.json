@@ -1,0 +1,32 @@
+{
+  "kernel": {
+    "path": "/tmp/ssh1b.c60qUTNS/denied/kernel.elf",
+    "bytes": 112948208,
+    "sha256": "a26458034044a303c73e3813cef8d0eb6a8c90b768d9fae751fb8c8d7ed85e49"
+  },
+  "iso": {
+    "path": "/tmp/ssh1b.c60qUTNS/denied/guest.iso",
+    "bytes": 117071872,
+    "sha256": "aa0193582a508572f2b224dcd926908d6ae3b3d1beb581e07477867f94bf9027"
+  },
+  "init": {
+    "path": "/tmp/ssh1b.c60qUTNS/denied/support/x86_64-unknown-none/release/sunlight-init",
+    "bytes": 45568,
+    "sha256": "cf9d425527862c5d938abaea45c18ee003eeed00dc435efb21fcae5bcc954ea1"
+  },
+  "vfs_server": {
+    "path": "/tmp/ssh1b.c60qUTNS/denied/vfs/x86_64-unknown-none/release/sunlight-vfs-server",
+    "bytes": 586392,
+    "sha256": "08b0ad520ed427609bc56e9c3b5a16cac9cc3ff82abb6cc73edafab64c035897"
+  },
+  "runner": {
+    "path": "/tmp/ssh1b.c60qUTNS/denied/runner/x86_64-unknown-none/release/native-c-runner",
+    "bytes": 233072,
+    "sha256": "6aa1dc3cba33f0f7776ec116eb6e58930a871b20d27d837b9d66b78e0dcdf58c"
+  },
+  "case:elf": {
+    "path": "/tmp/ssh1b.c60qUTNS/verify-probe/x86_64-sunlightos/release/ssh-runtime",
+    "bytes": 185288,
+    "sha256": "1ac75a1d32fff65d085de98f603699664cc32b88372f6f0c84bc1951e88f8381"
+  }
+}

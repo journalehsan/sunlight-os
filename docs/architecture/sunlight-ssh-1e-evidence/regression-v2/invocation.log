@@ -1,0 +1,1 @@
+$ tools/native-c/guest.py --isolated-release --cpus 4 --net --timeout 200 --cases target/ssh1e/regression-v2-cases.json --out target/ssh1e/regression-v2

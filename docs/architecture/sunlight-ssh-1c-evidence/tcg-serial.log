@@ -1,0 +1,1609 @@
+[CPU-ID] logical=0 apic=0 bsp=true
+[CPU-ID] logical=1 apic=1 bsp=false
+[CPU] x87/SSE enabled; NXE active cpu_count=1
+[BOOT] Limine protocol boundary
+[BOOT] firmware mode: Legacy BIOS
+[BOOT] memory map entries: 12
+[BOOT] HHDM offset: 0xffff800000000000
+[BOOT] ACPI RSDP phys: 0xffff8000000f64e0
+[BOOT] framebuffer: 1280x800 pitch=5120 bpp=32 model=1
+[BOOT-DISPLAY] limine response base=0xfd000000 width=1280 height=800 pitch=5120 bpp=32 mapped_len=4096000
+[BOOT-DISPLAY-GEOMETRY] reported=1280x800 physical_fb=1280x800 pixels_per_scan_line=1280 pitch_bytes=5120 bytes_per_pixel=4 framebuffer_size=4096000 calculated_stride=5120 calculated_framebuffer_bytes=4096000
+[BOOT] SMP: 2 CPU(s) reported (BSP lapic=0)
+[BOOT] modules/initrd: none (embedded userspace)
+[BOOT] entering common kernel initialization
+══════════════════════════════════════
+  SunlightOS — Kernel Stable Boot    
+══════════════════════════════════════
+[SUNLIGHT BUILD]
+  git=devel
+  profile=release
+[KBUILD] v=1 build=ed6ba7e17c23154f96ba4023e347929f0e4f1da0 profile=release features=cpu_accounting_diag,mm2a_test_injection,native_c_guest,vfs_c1a_c~
+  timestamp=unknown
+  net_backends=virtio-net,vmxnet3
+  marker=VMXNET3-AUDIT-current-build
+[PMM] Initializing...
+[PMM] kernel image reserves phys 0x71b43000..0x79319dc9 (30679 frames, 119 MiB)
+[PMM] 1816/1936 MiB free
+[MEMORY-ACCOUNTING] RAMFS static file data=90872 KiB (embedded in kernel image)
+[MEMORY-ACCOUNTING] boot image residency: retained=0 (no second copy)
+[PMM] OK
+[VMM] Initializing...
+[VMM] OK
+[ACPI] RSDP structure located at physical address: 0xffff8000000f64e0
+[ACPI] Checksum verified completely. ACPI Revision: 0.0 (RSDT active)
+[ACPI] Found table: RSDT (Root System Description Table) at 0x7ffe238a
+[ACPI] Found table: FACP at 0x7ffe2236
+[ACPI] Found table: APIC at 0x7ffe22aa
+[ACPI] Found table: HPET at 0x7ffe232a
+[ACPI] Found table: WAET at 0x7ffe2362
+[ACPI] PM1a_CNT_BLK port assigned: 0x604
+[ACPI] PM1b_CNT_BLK port assigned: 0x0
+[ACPI] Enabling ACPI mode via SMI_CMD port 0xb2... Done.
+[ACPI] _S5 Sleep Types: a=0x0, b=0x0
+[ACPI] Initialization complete. System is ACPI revision 0
+[ACPI] OK
+[SMBIOS] using 2.x entry point v2.8 table_phys=0xf6520 len=390
+[SMBIOS] system: QEMU Standard PC (i440FX + PIIX, 1996)
+[SMBIOS] bios: SeaBIOS Arch Linux 1.17.0-2-2
+[SMBIOS] identity_confidence=full
+[IDT] Loading interrupt descriptor table...
+[KBD] IRQ1 handler installed at vector 0x21
+[TIME] PIT calibration mode=2 input_hz=1193182 reload=11932 start_count=11869 end_count=7869 elapsed_counts=4000 tsc_delta=8333455 tsc_hz=2485832125
+[TIME] TSC calibrated ~2485832125 Hz for internal accounting
+[CPU-ID] bsp logical=0 apic=0 tss=0xffffffff86c066a8 ist_df=0xffffffff86c8e000 ist_nmi=0xffffffff8715d0e0
+time: clocksource=lapic-periodic tick_hz=100 lapic_frequency_hz=63116700 lapic_initial_count=631167 calibration_reference=pit-calibrated-tsc tsc_frequency_hz=2485832125
+[IDT] LAPIC timer armed at ~100Hz (PIC IRQ0 masked); keyboard on PIC
+[IDT] OK
+[IDT] OK
+rtc: raw year=0x26 month=0x12 day=0x22 hour=0x12 minute=0x47 second=0x21 status_b=0x02 century_register=Some(50) century_raw=Some(32)
+rtc: mode=bcd hour_mode=24h stable_read=yes century_policy=acpi-register
+rtc: decoded_utc=2026-12-22T12:47:21Z assumed_basis=UTC
+wall: utc=2026-12-22T12:47:21Z unix=1797943641 boot_monotonic_ns=0 realtime_owner=boot-rtc
+[HEAP] Initializing 16 MiB kernel heap at 0xffffffff90000000...
+[HEAP] Test alloc OK: Vec of 16 items
+[HEAP] OK
+[ENTROPY] secure source=virtio-rng conditioner=ChaCha20 readiness=ready
+[ACPI] MADT: Local APIC base = 0xfee00000, flags = 0x1
+[ACPI] MADT:  Local APIC  proc_uid=  0  apic_id=  0  flags=0x1  [enabled]
+[ACPI] MADT:  Local APIC  proc_uid=  1  apic_id=  1  flags=0x1  [enabled]
+[ACPI] MADT:  I/O APIC    id=  0  addr=0xfec00000  gsi_base=0
+[ACPI] MADT:  IRQ override bus=0  src=  0  gsi=  2  flags=0x0
+[ACPI] MADT:  IRQ override bus=0  src=  5  gsi=  5  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src=  9  gsi=  9  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 10  gsi= 10  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 11  gsi= 11  flags=0xd
+[ACPI] MADT:  LAPIC NMI   proc_uid=255  lint=1  flags=0x0
+[ACPI] MADT: 2 logical processor(s) found, 2 usable
+[ACPI] MADT: 2 logical processor(s) detected (2 usable)
+[KBD] Initializing i8042 keyboard hardware
+[KBD-INIT] controller tx=0xad
+[KBD-INIT] controller tx=0xa7
+[KBD-INIT] controller tx=0x20
+[KBD-INIT] controller config initial=0x71
+[KBD-INIT] controller tx=0x60
+[KBD-INIT] controller data=0x70
+[KBD-INIT] controller tx=0xab
+[KBD-INIT] controller tx=0xae
+[KBD-INIT] controller tx=0x60
+[KBD-INIT] controller data=0x61
+[KBD-INIT] controller tx=0x20
+[KBD-INIT] controller config readback=0x61
+[KBD-INIT] translation=enabled (set 2 -> set 1)
+[KBD-INIT] keyboard tx=0xff attempt=1
+[KBD-INIT] keyboard ACK
+[KBD-INIT] BAT=0xaa passed
+[KBD-INIT] keyboard tx=0xf5 attempt=1
+[KBD-INIT] keyboard ACK
+[KBD-INIT] keyboard tx=0xf0 attempt=1
+[KBD-INIT] keyboard ACK
+[KBD-INIT] keyboard tx=0x02 attempt=1
+[KBD-INIT] keyboard ACK
+[KBD-INIT] keyboard tx=0xf4 attempt=1
+[KBD-INIT] keyboard ACK
+[KBD] i8042 keyboard ready (translated set 2, IRQ1 enabled)
+[IOAPIC] keyboard IRQ1 -> GSI1 vector=0x21 apic=0
+[IOAPIC] mouse IRQ12 -> GSI12 vector=0x2c apic=0
+[IOAPIC] input routing active; legacy PIC masked
+[BOOT-SOURCE] media=1 installation=none
+[PCI]  1 GPU device(s) detected
+[BLK]  Scanning PCI...
+[BLK]  No virtio-blk found — /boot will be unavailable
+[SYSCALL] Setting up MSRs...
+[SYSCALL] LSTAR = 0xffffffff80000114
+[SYSCALL] OK
+[SMP] Limine MP response: 2 CPU(s), BSP LAPIC ID=0
+[SMP] Starting AP0  proc_id=1  lapic_id=1  stack=0xffffffff8725b0f0..0xffffffff8726b0f0
+[CPU] x87/SSE enabled; NXE active cpu_count=2
+[SYSCALL] LSTAR = 0xffffffff80000114
+[CPU-ID] online logical=1 apic=1 tss=0xffffffff86c06718 ist_df=0xffffffff8726b0f0 ist_nmi=0xffffffff871610e0
+[HR2] cpu=0 signature=663 Caps { tsc: true, invariant: false, rdtscp: true, deadline: false, intel: false, hypervisor: true, kvm: false, hz: 0, crystal: None, base_mhz: 0 }
+[HR2] cpu=1 signature=663 Caps { tsc: true, invariant: false, rdtscp: true, deadline: false, intel: false, hypervisor: true, kvm: false, hz: 0, crystal: None, base_mhz: 0 }
+[HR2] online=2 result=Err("capability") source=("ticks", 10000000) now=0
+[SMP] Phase-1 bring-up complete: 1 AP(s) online (2 total logical CPUs)
+[SMP] AP1 (LAPIC 1) online — TSS loaded, LAPIC timer armed
+[SCHED] Per-core work-stealing scheduler: 2 online core(s)
+[THERMAL-HW] Intel DTS unsupported (intel=false family=6 model=0x6 dts=0)
+[MM-0] NXE active on 2 CPU(s)
+[CAP]  Capability broker initialized
+[VMXNET3-AUDIT] initialize_network_backend entered
+[VMXNET3] stage=NotProbed
+[PCI] bdf=00:04.0 class=020000 vendor=1af4 device=1000
+[PCI]  BAR0=0x0000c021 BAR1=0xfebd2000 BAR2=0x00000000 BAR3=0x00000000 BAR4=0x00000000 BAR5=0x00000000
+[PCI]  interrupt line=11 MSI=false MSI-X=true matched driver=virtio-net
+[VMXNET3-AUDIT] 15ad:07b0 absent from PCI enumeration
+[VMXNET3-AUDIT] probe call site reached, invoking probe_vmxnet3
+[VMXNET3] pci device 15ad:07b0 not present
+[VMXNET3] verify ethernet0.virtualDev = "vmxnet3"
+[VMXNET3-AUDIT] 15ad:07b0 absent — probe returned None, falling back to VirtIO scan
+[NET] matched backend=virtio-net
+[NET]  VirtIO-Net activated at PCI 00:04.0
+[NET]  native guest frame backend registered
+[NATIVE-C-RUNNER] cpus=2 entropy=true
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=8fde memsz=8fde prot=ReadExec
+[ELF] PT_LOAD off=a000 vaddr=409000 filesz=1000 memsz=1000 prot=Read
+[ELF] PT_LOAD off=b000 vaddr=40a000 filesz=10 memsz=10 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=0 auxv=2 rsp=0x7fffffffefa0
+[EXEC] Loaded ELF entry=0x400e40, stack=0x7fffffffefa0
+[SCHED] CREATED process #1 'init' idx=0 burst_score=256 tier=High
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=1bdf memsz=1bdf prot=ReadExec
+[ELF] PT_LOAD off=3000 vaddr=402000 filesz=1000 memsz=1000 prot=Read
+[ELF] PT_LOAD off=4000 vaddr=403000 filesz=8 memsz=8 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=0 auxv=2 rsp=0x7fffffffefa0
+[EXEC] Loaded ELF entry=0x400410, stack=0x7fffffffefa0
+[SCHED] CREATED process #2 'rand_service' idx=1 burst_score=256 tier=High
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=80b75 memsz=80b75 prot=ReadExec
+[ELF] PT_LOAD off=82000 vaddr=481000 filesz=cde0 memsz=cde0 prot=Read
+[ELF] PT_LOAD off=8ede0 vaddr=48dde0 filesz=18 memsz=18 prot=ReadWrite
+[ELF] PT_LOAD off=8f000 vaddr=48e000 filesz=20 memsz=42070 prot=ReadWrite
+[SCHED] CREATED process #3 'vfs_server' idx=2 burst_score=256 tier=High
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=5083 memsz=5083 prot=ReadExec
+[ELF] PT_LOAD off=7000 vaddr=406000 filesz=4248c memsz=4248c prot=Read
+[ELF] PT_LOAD off=49490 vaddr=448490 filesz=78 memsz=78 prot=ReadWrite
+[ELF] PT_LOAD off=4a000 vaddr=449000 filesz=70 memsz=70 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=0 auxv=2 rsp=0x7fffffffefa0
+[EXEC] Loaded ELF entry=0x400b10, stack=0x7fffffffefa0
+[SCHED] CREATED process #4 'native-c-runner' idx=3 burst_score=256 tier=High
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=25eb5 memsz=25eb5 prot=ReadExec
+[ELF] PT_LOAD off=27000 vaddr=426000 filesz=29f0 memsz=29f0 prot=Read
+[ELF] PT_LOAD off=299f0 vaddr=4289f0 filesz=20 memsz=20 prot=ReadWrite
+[ELF] PT_LOAD off=2a000 vaddr=429000 filesz=d7dc memsz=10ecb8 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=0 auxv=2 rsp=0x7fffffffefa0
+[EXEC] Loaded ELF entry=0x4096a0, stack=0x7fffffffefa0
+[SCHED] CREATED process #5 'net_server' idx=4 burst_score=256 tier=High
+[SCHED] process 0 'init' state=Ready
+[SCHED] Entering process 0 'init' at rsp=0xffffffff900087a0
+[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=63116700 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified
+[RAND] Starting rand_service
+[ init] SunlightOS init process started
+[ init] Waiting for system services to register...
+[CAP] Created endpoint 0 for pid=1
+[init] Name server: listening
+[init] nameserver long-name keys OK
+[CAP] Created endpoint 1 for pid=2
+[init] nameserver registry integrity tests: OK
+[init] Registered kernel spawn endpoint
+[VFS]  VFS server started
+[CAP] Created endpoint 2 for pid=3
+[SUNLIGHTD-SCHED] First time scheduled, rip=0x4096a0 idx=4
+[CAP] Created endpoint 3 for pid=6
+[VFS]  Registered as 'vfs'
+[RAND] Registered as 'rand'
+[NET]  Registered as 'net' with init
+[NET] active backend query returned VirtioNet
+[NET] generic frame backend registered kind=VirtioNet mac=52:54:00:12:34:56
+[NET]  deviced registration failed
+[NET] interface publication failed at deviced registration
+[NET]  NetOp handlers registered
+[NET] backend MAC=52:54:00:12:34:56
+[NET] frame-proxy MAC=52:54:00:12:34:56
+[NET] smoltcp MAC=52:54:00:12:34:56
+[SYSCALL] mmap(0x0, 0x80000) -> 0x1000000000
+[DHCP] discover sent
+[DHCP] tx summary src=52:54:00:12:34:56 dst=ff:ff:ff:ff:ff:ff ethertype=0x0800 udp=68->67 len=304
+[DHCP] offer received
+[VFS-RPC] userspace dispatch injection rejected
+[DHCP] request sent
+[DHCP] ACK received
+[VFS-RPC] negotiation handler OK dispatch=disabled
+[VFS-RPC] isolated directory pins and abandoned release OK transport=fixture
+[VFS-RPC] scope policy withdrawal and retained pins OK transport=fixture
+[VFS-RPC] registration policy lifecycle OK transport=fixture
+[VFS-RPC] service open objects shared offset/unlink/teardown OK transport=fixture
+[VFS-RPC] live mounted namespace pins shared with legacy handlers OK transport=fixture
+[VFS]  Test open /etc/motd
+[VFS]  Permission model: Unix uid/gid/mode
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  shm_free: page unmapped OK
+[VFS-RPC] boot root policy installed caller=5 epoch=1 transport=copy
+[VFS-RPC] authenticated kernel registration snapshot OK transport=copy
+[VFS-RPC] authenticated registration status OK transport=copy
+[VFS-RPC] root stat parked caller=5 request=1 epoch=1
+[NET] interface discovery publication unavailable
+[DNS] /etc/hosts loaded into resolver chain
+[NET]  Ethernet backend link up
+[DHCP] lease acquired address=10.0.2.15/24 gateway=10.0.2.2 dns=10.0.2.3
+[NET]  smoltcp interface up over kernel frame proxy
+[VFS-RPC] root stat reply validated=true errno=0 bytes=72
+[SYSCALL] mmap(0x0, 0x413e8) -> 0x1000080000
+[EXEC] snapshot=267240 loader_capacity=267240 path=/tmp/native-c.elf
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=2f1c7 memsz=2f1c7 prot=ReadExec
+[ELF] PT_LOAD off=31000 vaddr=430000 filesz=10000 memsz=10000 prot=Read
+[ELF] PT_LOAD off=41000 vaddr=440000 filesz=118 memsz=2108 prot=ReadWrite
+[EXEC] Stack: argc=2 envc=1 auxv=2 rsp=0x7fffffffef70
+[EXEC] Loaded ELF entry=0x400000, stack=0x7fffffffef70
+[SCHED] CREATED process #6 'native-c.elf' idx=5 burst_score=256 tier=High
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000000000
+[NATIVE-C-START] case=0 name=elf pid=7 bytes=267240 uid=1000
+[SYSCALL] mmap(0x0, 0x100000) -> 0x1000002000
+[SSH1B] argv=["/tmp/native-c.elf", "--socket2"]
+[SSH1] entropy available
+[SSH1B] native pid=7 uid=1000 gid=1000 SecretStore ownership gate PASS
+[SSH1] Tokio initialized
+[SSH1C] initial=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[SYSCALL] mmap(0x0, 0x200000) -> 0x1000102000
+[NET-TCP] socket=0x100000001 owner=7 remote=127.0.0.1:42222 state=Closed->SynSent elapsed_ms=0
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000302000
+[NET-TCP] terminal socket=0x100000001 owner=7 remote=none state=SynSent->Closed elapsed_ms=10 cause=unavailable
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  shm_free: page unmapped OK
+[SSH1C] pending refusal consumed once PASS
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  shm_free: page unmapped OK
+[VFS-ACTIVITY] at_ns=2002690564 dt_ns=993770841 runtime_ns=492365 cores=2 cpu_bp=2 vfs_wake_hints_per_sec=1 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=652 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=3006392375 dt_ns=1003701811 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=4000131536 dt_ns=993739161 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=5004051538 dt_ns=1003920002 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=6007895392 dt_ns=1003843854 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=7001534292 dt_ns=993638900 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=8005373598 dt_ns=1003839306 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=9009250453 dt_ns=1003876855 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=10002962004 dt_ns=993711551 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=11006854688 dt_ns=1003892684 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=6002811110 busy_ns=232161997 idle_ns=5770649113 busy_bp=386 cs_s=195 sched_s=196 wake_s=195 ipc_wake_s=195 timer_s=97 idle_in=586 idle_out=586
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=6002811897 busy_ns=149220945 idle_ns=5853590952 busy_bp=248 cs_s=195 sched_s=293 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=1173 idle_out=1173
+[WAKE-AUDIT] sample at_ns=11006854688 dt_ns=6002803150 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=1173 switches_delta=2346 ipc_delta=1173 timer_delta=1174
+[WAKE-AUDIT] ipc at_ns=11006854688 depth=0 high=3 enqueue=50 dequeue=50 full=0 coalesced=0 expired=2032 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=11006854688 pid=1 gen=1 name=init state=0 wakes=1076 ipc=1076 recv_exp=1063 call_exp=0 runtime_ns=173009905
+[WAKE-AUDIT] task at_ns=11006854688 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=15682850
+[WAKE-AUDIT] task at_ns=11006854688 pid=3 gen=3 name=vfs_server state=2 wakes=215 ipc=215 recv_exp=0 call_exp=0 runtime_ns=182605169
+[WAKE-AUDIT] task at_ns=11006854688 pid=5 gen=4 name=native-c-runner state=2 wakes=214 ipc=214 recv_exp=0 call_exp=0 runtime_ns=126203390
+[WAKE-AUDIT] task at_ns=11006854688 pid=6 gen=5 name=net_server state=0 wakes=1007 ipc=1007 recv_exp=969 call_exp=0 runtime_ns=204626293
+[WAKE-AUDIT] task at_ns=11006854688 pid=7 gen=6 name=native-c.elf state=6 wakes=49 ipc=35 recv_exp=0 call_exp=0 runtime_ns=40832836
+[WAKE-AUDIT] task at_ns=11006854688 pid=8 gen=7 name=native-c.elf state=2 wakes=2 ipc=1 recv_exp=0 call_exp=0 runtime_ns=1989242
+[CPU-AUDIT] system at_ns=11006854688 capacity_ns=12005623007 busy_ns=381382942 idle_ns=11624240065 busy_bp=317 idle_bp=9682 legacy_bp=158 cs_s=390 wake_s=195 sched_s=489
+[MEM-AUDIT] at_ns=11006854688 installed=2146951168 managed=2030333952 free=1868541952 tasks=7 private_unique=19042304 shared_unique=0 kernel_core=32608256 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[MEM-AUDIT] process pid=1 name=init state=0 mapped_user_pages=523 mapped_bytes=2142208
+[MEM-AUDIT] process pid=2 name=rand_service state=2 mapped_user_pages=516 mapped_bytes=2113536
+[MEM-AUDIT] process pid=3 name=vfs_server state=2 mapped_user_pages=849 mapped_bytes=3477504
+[MEM-AUDIT] process pid=5 name=native-c-runner state=2 mapped_user_pages=586 mapped_bytes=2400256
+[MEM-AUDIT] process pid=6 name=net_server state=0 mapped_user_pages=824 mapped_bytes=3375104
+[MEM-AUDIT] process pid=7 name=native-c.elf state=6 mapped_user_pages=1356 mapped_bytes=5554176
+[MEM-AUDIT] process pid=8 name=native-c.elf state=2 mapped_user_pages=1356 mapped_bytes=5554176
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=103305006 machine_bp=86
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=87520999 machine_bp=72
+[WAKE-AUDIT] cost at_ns=11006854688 report_ns=14630861
+[VFS-ACTIVITY] at_ns=12000464772 dt_ns=993610084 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=13004310738 dt_ns=1003845966 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=14008181362 dt_ns=1003870624 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=15001898725 dt_ns=993717363 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[SSH1C] socket_listener ns=11995506350 probe=2403120 service=211308834 waits=0 requests=0 bytes=0 elapsed_ns=12000000000
+[NET-TCP] socket=0x400000001 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  alloc_shared_page: OK
+[SHM]  alloc_shared_page: OK
+[VFS-ACTIVITY] at_ns=16005742811 dt_ns=1003844086 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=17009547749 dt_ns=1003804938 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=6002683063 busy_ns=225585308 idle_ns=5777097755 busy_bp=375 cs_s=203 sched_s=205 wake_s=200 ipc_wake_s=199 timer_s=98 idle_in=610 idle_out=610
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=6002682015 busy_ns=188707240 idle_ns=5813974775 busy_bp=314 cs_s=202 sched_s=300 wake_s=3 ipc_wake_s=3 timer_s=98 idle_in=1195 idle_out=1195
+[WAKE-AUDIT] sample at_ns=17009547749 dt_ns=6002693061 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=1224 switches_delta=2436 ipc_delta=1219 timer_delta=1184
+[WAKE-AUDIT] ipc at_ns=17009547749 depth=0 high=3 enqueue=74 dequeue=74 full=0 coalesced=0 expired=3207 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=17009547749 pid=1 gen=1 name=init state=0 wakes=1666 ipc=1666 recv_exp=1651 call_exp=0 runtime_ns=271115517
+[WAKE-AUDIT] task at_ns=17009547749 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=15682850
+[WAKE-AUDIT] task at_ns=17009547749 pid=3 gen=3 name=vfs_server state=2 wakes=215 ipc=215 recv_exp=0 call_exp=0 runtime_ns=182605169
+[WAKE-AUDIT] task at_ns=17009547749 pid=5 gen=4 name=native-c-runner state=2 wakes=214 ipc=214 recv_exp=0 call_exp=0 runtime_ns=126203390
+[WAKE-AUDIT] task at_ns=17009547749 pid=6 gen=5 name=net_server state=0 wakes=1612 ipc=1612 recv_exp=1556 call_exp=0 runtime_ns=341657181
+[WAKE-AUDIT] task at_ns=17009547749 pid=7 gen=6 name=native-c.elf state=6 wakes=75 ipc=57 recv_exp=0 call_exp=0 runtime_ns=55335853
+[WAKE-AUDIT] task at_ns=17009547749 pid=8 gen=7 name=native-c.elf state=2 wakes=5 ipc=3 recv_exp=0 call_exp=0 runtime_ns=2867422
+[CPU-AUDIT] system at_ns=17009547749 capacity_ns=12005365078 busy_ns=414292548 idle_ns=11591072530 busy_bp=345 idle_bp=9654 legacy_bp=208 cs_s=405 wake_s=203 sched_s=505
+[MEM-AUDIT] at_ns=17009547749 installed=2146951168 managed=2030333952 free=1868541952 tasks=7 private_unique=19042304 shared_unique=0 kernel_core=32608256 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=137030888 machine_bp=114
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=98105612 machine_bp=81
+[CPU-AUDIT] task pid=7 name=native-c.elf state=6 runtime_ns=14503017 machine_bp=12
+[CPU-AUDIT] task pid=8 name=native-c.elf state=2 runtime_ns=878180 machine_bp=1
+[WAKE-AUDIT] cost at_ns=17009547749 report_ns=3835631
+[VFS-ACTIVITY] at_ns=18003374788 dt_ns=993827039 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=19007176541 dt_ns=1003801753 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=20001477752 dt_ns=994301211 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=21004876549 dt_ns=1003398797 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=22008527272 dt_ns=1003650723 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=23002345321 dt_ns=993818049 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=5992793328 busy_ns=191168091 idle_ns=5801625237 busy_bp=318 cs_s=198 sched_s=199 wake_s=197 ipc_wake_s=197 timer_s=98 idle_in=594 idle_out=594
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=5992793062 busy_ns=167555405 idle_ns=5825237657 busy_bp=279 cs_s=197 sched_s=296 wake_s=0 ipc_wake_s=0 timer_s=98 idle_in=1182 idle_out=1182
+[WAKE-AUDIT] sample at_ns=23002345321 dt_ns=5992797572 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=1190 switches_delta=2378 ipc_delta=1188 timer_delta=1182
+[WAKE-AUDIT] ipc at_ns=23002345321 depth=0 high=3 enqueue=78 dequeue=78 full=0 coalesced=0 expired=4389 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=23002345321 pid=1 gen=1 name=init state=0 wakes=2257 ipc=2257 recv_exp=2242 call_exp=0 runtime_ns=362005038
+[WAKE-AUDIT] task at_ns=23002345321 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=15682850
+[WAKE-AUDIT] task at_ns=23002345321 pid=3 gen=3 name=vfs_server state=2 wakes=215 ipc=215 recv_exp=0 call_exp=0 runtime_ns=182605169
+[WAKE-AUDIT] task at_ns=23002345321 pid=5 gen=4 name=native-c-runner state=2 wakes=214 ipc=214 recv_exp=0 call_exp=0 runtime_ns=126203390
+[WAKE-AUDIT] task at_ns=23002345321 pid=6 gen=5 name=net_server state=0 wakes=2205 ipc=2205 recv_exp=2147 call_exp=0 runtime_ns=458829436
+[WAKE-AUDIT] task at_ns=23002345321 pid=7 gen=6 name=native-c.elf state=6 wakes=81 ipc=61 recv_exp=0 call_exp=0 runtime_ns=57438950
+[WAKE-AUDIT] task at_ns=23002345321 pid=8 gen=7 name=native-c.elf state=2 wakes=5 ipc=3 recv_exp=0 call_exp=0 runtime_ns=2867422
+[CPU-AUDIT] system at_ns=23002345321 capacity_ns=11985586390 busy_ns=358723496 idle_ns=11626862894 busy_bp=299 idle_bp=9700 legacy_bp=175 cs_s=396 wake_s=198 sched_s=496
+[MEM-AUDIT] at_ns=23002345321 installed=2146951168 managed=2030333952 free=1868541952 tasks=7 private_unique=19042304 shared_unique=0 kernel_core=32608256 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=117172255 machine_bp=97
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=90889521 machine_bp=75
+[CPU-AUDIT] task pid=7 name=native-c.elf state=6 runtime_ns=2103097 machine_bp=1
+[WAKE-AUDIT] cost at_ns=23002345321 report_ns=3546694
+[VFS-ACTIVITY] at_ns=24006160241 dt_ns=1003814920 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=25009967857 dt_ns=1003807616 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=26003699469 dt_ns=993731612 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=27007910406 dt_ns=1004210937 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=28001427141 dt_ns=993516735 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=29005633277 dt_ns=1004206136 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=6003352658 busy_ns=210705086 idle_ns=5792647572 busy_bp=350 cs_s=197 sched_s=197 wake_s=197 ipc_wake_s=197 timer_s=98 idle_in=592 idle_out=592
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=6003355993 busy_ns=185360607 idle_ns=5817995386 busy_bp=308 cs_s=197 sched_s=295 wake_s=0 ipc_wake_s=0 timer_s=98 idle_in=1182 idle_out=1182
+[WAKE-AUDIT] sample at_ns=29005633277 dt_ns=6003287956 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=1184 switches_delta=2368 ipc_delta=1184 timer_delta=1184
+[WAKE-AUDIT] ipc at_ns=29005633277 depth=0 high=3 enqueue=78 dequeue=78 full=0 coalesced=0 expired=5573 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=29005633277 pid=1 gen=1 name=init state=0 wakes=2849 ipc=2849 recv_exp=2834 call_exp=0 runtime_ns=466505861
+[WAKE-AUDIT] task at_ns=29005633277 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=15682850
+[WAKE-AUDIT] task at_ns=29005633277 pid=3 gen=3 name=vfs_server state=2 wakes=215 ipc=215 recv_exp=0 call_exp=0 runtime_ns=182605169
+[WAKE-AUDIT] task at_ns=29005633277 pid=5 gen=4 name=native-c-runner state=2 wakes=214 ipc=214 recv_exp=0 call_exp=0 runtime_ns=126203390
+[WAKE-AUDIT] task at_ns=29005633277 pid=6 gen=5 name=net_server state=0 wakes=2797 ipc=2797 recv_exp=2739 call_exp=0 runtime_ns=589222469
+[WAKE-AUDIT] task at_ns=29005633277 pid=7 gen=6 name=native-c.elf state=6 wakes=81 ipc=61 recv_exp=0 call_exp=0 runtime_ns=57438950
+[WAKE-AUDIT] task at_ns=29005633277 pid=8 gen=7 name=native-c.elf state=2 wakes=5 ipc=3 recv_exp=0 call_exp=0 runtime_ns=2867422
+[CPU-AUDIT] system at_ns=29005633277 capacity_ns=12006708651 busy_ns=396065693 idle_ns=11610642958 busy_bp=329 idle_bp=9670 legacy_bp=195 cs_s=394 wake_s=197 sched_s=493
+[MEM-AUDIT] at_ns=29005633277 installed=2146951168 managed=2030333952 free=1868541952 tasks=7 private_unique=19042304 shared_unique=0 kernel_core=32608256 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=130393033 machine_bp=108
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=104500823 machine_bp=87
+[WAKE-AUDIT] cost at_ns=29005633277 report_ns=10773083
+[SSH1C] socket_stream ns=11996085528 probe=2103097 service=247565288 waits=0 requests=0 bytes=0 elapsed_ns=12000000000
+[SSH1C] socket_active_inventory=[3, 1, 2, 3, 3, 24576, 12288, 5, 2, 1, 0, 3, 1]
+[SSH1C] backpressure=11112
+[NET-TCP] socket=0x400000001 owner=7 remote=127.0.0.1:42222 state=Established->FinWait1 elapsed_ms=14120
+[NET-TCP] socket=0x500000003 owner=7 remote=127.0.0.1:49153 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] socket=0x400000001 owner=7 remote=127.0.0.1:42222 state=FinWait1->FinWait2 elapsed_ms=14120
+[SSH1C] std ownership nonblocking timeout half-close PASS
+[NET-TCP] terminal socket=0x400000001 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=14120 cause=unavailable
+[NET-TCP] socket=0x500000003 owner=7 remote=127.0.0.1:49153 state=CloseWait->LastAck elapsed_ms=0
+[NET-TCP] socket=0x600000004 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x600000004 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x700000005 owner=7 remote=127.0.0.1:49154 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x500000003 owner=7 remote=none state=LastAck->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x600000004 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x700000005 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x800000006 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x800000006 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x900000007 owner=7 remote=127.0.0.1:49155 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x800000006 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x900000007 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xa00000008 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xa00000008 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xb00000009 owner=7 remote=127.0.0.1:49156 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xa00000008 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xb00000009 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xc0000000a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xc0000000a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xd0000000b owner=7 remote=127.0.0.1:49157 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xc0000000a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xd0000000b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xe0000000c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xe0000000c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xf0000000d owner=7 remote=127.0.0.1:49158 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xe0000000c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xf0000000d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x100000000e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x100000000e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x110000000f owner=7 remote=127.0.0.1:49159 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x100000000e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x110000000f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1200000010 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1200000010 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1300000011 owner=7 remote=127.0.0.1:49160 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1200000010 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1300000011 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1400000012 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1400000012 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1500000013 owner=7 remote=127.0.0.1:49161 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1400000012 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1500000013 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1600000014 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1600000014 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1700000015 owner=7 remote=127.0.0.1:49162 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1600000014 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1700000015 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1800000016 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1800000016 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1900000017 owner=7 remote=127.0.0.1:49163 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1800000016 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1900000017 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1a00000018 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1a00000018 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x1b00000019 owner=7 remote=127.0.0.1:49164 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1a00000018 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x1b00000019 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1c0000001a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1c0000001a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1d0000001b owner=7 remote=127.0.0.1:49165 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1c0000001a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1d0000001b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1e0000001c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1e0000001c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1f0000001d owner=7 remote=127.0.0.1:49166 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1e0000001c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1f0000001d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x200000001e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x200000001e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x210000001f owner=7 remote=127.0.0.1:49167 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x200000001e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x210000001f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x2200000020 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x2200000020 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x2300000021 owner=7 remote=127.0.0.1:49168 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x2200000020 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x2300000021 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x2400000022 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x2400000022 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x2500000023 owner=7 remote=127.0.0.1:49169 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x2400000022 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x2500000023 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x2600000024 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x2600000024 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x2700000025 owner=7 remote=127.0.0.1:49170 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x2600000024 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x2700000025 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x2800000026 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x2800000026 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x2900000027 owner=7 remote=127.0.0.1:49171 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x2800000026 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x2900000027 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x2a00000028 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x2a00000028 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x2b00000029 owner=7 remote=127.0.0.1:49172 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x2a00000028 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x2b00000029 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x2c0000002a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x2c0000002a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x2d0000002b owner=7 remote=127.0.0.1:49173 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x2c0000002a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x2d0000002b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x2e0000002c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x2e0000002c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x2f0000002d owner=7 remote=127.0.0.1:49174 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x2e0000002c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x2f0000002d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x300000002e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x300000002e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x310000002f owner=7 remote=127.0.0.1:49175 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x300000002e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x310000002f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x3200000030 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x3200000030 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x3300000031 owner=7 remote=127.0.0.1:49176 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x3200000030 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x3300000031 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x3400000032 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x3400000032 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x3500000033 owner=7 remote=127.0.0.1:49177 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x3400000032 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x3500000033 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x3600000034 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x3600000034 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x3700000035 owner=7 remote=127.0.0.1:49178 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x3600000034 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x3700000035 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x3800000036 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x3800000036 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x3900000037 owner=7 remote=127.0.0.1:49179 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x3800000036 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x3900000037 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x3a00000038 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x3a00000038 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x3b00000039 owner=7 remote=127.0.0.1:49180 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x3a00000038 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x3b00000039 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x3c0000003a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x3c0000003a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x3d0000003b owner=7 remote=127.0.0.1:49181 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x3c0000003a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x3d0000003b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x3e0000003c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x3f00000001 owner=7 remote=127.0.0.1:49182 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] socket=0x3e0000003c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] terminal socket=0x3f00000001 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x3e0000003c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x400000003d owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x400000003d owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x410000003e owner=7 remote=127.0.0.1:49183 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x400000003d owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x410000003e owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x420000003f owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x420000003f owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x4300000040 owner=7 remote=127.0.0.1:49184 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x420000003f owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x4300000040 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x4400000003 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x4400000003 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x4500000004 owner=7 remote=127.0.0.1:49185 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x4400000003 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x4500000004 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x4600000005 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x4600000005 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x4700000006 owner=7 remote=127.0.0.1:49186 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x4600000005 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x4700000006 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x4800000007 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x4800000007 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x4900000008 owner=7 remote=127.0.0.1:49187 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x4800000007 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x4900000008 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x4a00000009 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x4a00000009 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x4b0000000a owner=7 remote=127.0.0.1:49188 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x4a00000009 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x4b0000000a owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x4c0000000b owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x4c0000000b owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x4d0000000c owner=7 remote=127.0.0.1:49189 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x4c0000000b owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x4d0000000c owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x4e0000000d owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x4e0000000d owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x4f0000000e owner=7 remote=127.0.0.1:49190 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x4e0000000d owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x4f0000000e owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x500000000f owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x500000000f owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x5100000010 owner=7 remote=127.0.0.1:49191 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x500000000f owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x5100000010 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x5200000011 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x5200000011 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x5300000012 owner=7 remote=127.0.0.1:49192 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x5200000011 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x5300000012 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x5400000013 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x5400000013 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x5500000014 owner=7 remote=127.0.0.1:49193 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x5400000013 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x5500000014 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x5600000015 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x5600000015 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x5700000016 owner=7 remote=127.0.0.1:49194 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x5600000015 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x5700000016 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x5800000017 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x5800000017 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x5900000018 owner=7 remote=127.0.0.1:49195 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x5800000017 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x5900000018 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x5a00000019 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x5a00000019 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x5b0000001a owner=7 remote=127.0.0.1:49196 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x5a00000019 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x5b0000001a owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x5c0000001b owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x5c0000001b owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x5d0000001c owner=7 remote=127.0.0.1:49197 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x5c0000001b owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x5d0000001c owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x5e0000001d owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x5e0000001d owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x5f0000001e owner=7 remote=127.0.0.1:49198 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x5e0000001d owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x5f0000001e owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x600000001f owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x600000001f owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x6100000020 owner=7 remote=127.0.0.1:49199 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x600000001f owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x6100000020 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x6200000021 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x6200000021 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x6300000022 owner=7 remote=127.0.0.1:49200 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x6200000021 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x6300000022 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x6400000023 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x6400000023 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x6500000024 owner=7 remote=127.0.0.1:49201 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x6400000023 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x6500000024 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x6600000025 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x6600000025 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x6700000026 owner=7 remote=127.0.0.1:49202 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x6600000025 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x6700000026 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x6800000027 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x6800000027 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x6900000028 owner=7 remote=127.0.0.1:49203 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x6800000027 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x6900000028 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x6a00000029 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x6a00000029 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x6b0000002a owner=7 remote=127.0.0.1:49204 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x6a00000029 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x6b0000002a owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x6c0000002b owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x6c0000002b owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x6d0000002c owner=7 remote=127.0.0.1:49205 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x6c0000002b owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x6d0000002c owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x6e0000002d owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x6e0000002d owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x6f0000002e owner=7 remote=127.0.0.1:49206 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x6e0000002d owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x6f0000002e owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x700000002f owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x700000002f owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x7100000030 owner=7 remote=127.0.0.1:49207 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x700000002f owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x7100000030 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x7200000031 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x7200000031 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x7300000032 owner=7 remote=127.0.0.1:49208 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x7200000031 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x7300000032 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x7400000033 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x7400000033 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x7500000034 owner=7 remote=127.0.0.1:49209 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x7400000033 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x7500000034 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x7600000001 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x7600000001 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x7700000035 owner=7 remote=127.0.0.1:49210 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x7600000001 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x7700000035 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x7800000036 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x7800000036 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x7900000037 owner=7 remote=127.0.0.1:49211 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x7800000036 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x7900000037 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x7a00000038 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x7a00000038 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x7b00000039 owner=7 remote=127.0.0.1:49212 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x7a00000038 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x7b00000039 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x7c00000003 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x7c00000003 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x7d00000004 owner=7 remote=127.0.0.1:49213 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x7c00000003 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x7d00000004 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x7e00000005 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x7e00000005 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x7f00000006 owner=7 remote=127.0.0.1:49214 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x7e00000005 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x7f00000006 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x800000003a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x800000003a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x810000003b owner=7 remote=127.0.0.1:49215 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x800000003a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x810000003b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x8200000007 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x8200000007 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x8300000008 owner=7 remote=127.0.0.1:49216 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x8200000007 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x8300000008 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x8400000009 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x8400000009 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x850000000a owner=7 remote=127.0.0.1:49217 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x8400000009 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x850000000a owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x860000003c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x860000003c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x870000003d owner=7 remote=127.0.0.1:49218 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x860000003c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x870000003d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x880000000b owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x880000000b owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x890000000c owner=7 remote=127.0.0.1:49219 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x880000000b owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x890000000c owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x8a0000000d owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x8a0000000d owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x8b0000000e owner=7 remote=127.0.0.1:49220 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x8a0000000d owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x8b0000000e owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x8c0000003e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x8c0000003e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x8d0000003f owner=7 remote=127.0.0.1:49221 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x8c0000003e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x8d0000003f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x8e00000040 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x8f0000000f owner=7 remote=127.0.0.1:49222 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] socket=0x8e00000040 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] terminal socket=0x8f0000000f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x8e00000040 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x9000000010 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x9000000010 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x9100000011 owner=7 remote=127.0.0.1:49223 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x9000000010 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x9100000011 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x9200000012 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x9200000012 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x9300000041 owner=7 remote=127.0.0.1:49224 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x9200000012 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x9300000041 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x9400000042 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x9400000042 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x9500000043 owner=7 remote=127.0.0.1:49225 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x9400000042 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x9500000043 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x9600000013 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x9600000013 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x9700000014 owner=7 remote=127.0.0.1:49226 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x9600000013 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x9700000014 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x9800000015 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x9800000015 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x9900000016 owner=7 remote=127.0.0.1:49227 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x9800000015 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x9900000016 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x9a00000017 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x9a00000017 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x9b00000018 owner=7 remote=127.0.0.1:49228 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x9a00000017 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x9b00000018 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x9c00000019 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x9c00000019 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x9d0000001a owner=7 remote=127.0.0.1:49229 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x9c00000019 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x9d0000001a owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x9e0000001b owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x9e0000001b owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x9f0000001c owner=7 remote=127.0.0.1:49230 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x9e0000001b owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x9f0000001c owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xa00000001d owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xa00000001d owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xa10000001e owner=7 remote=127.0.0.1:49231 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xa00000001d owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xa10000001e owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xa200000044 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xa200000044 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xa300000045 owner=7 remote=127.0.0.1:49232 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xa200000044 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xa300000045 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xa40000001f owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xa40000001f owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xa500000020 owner=7 remote=127.0.0.1:49233 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xa40000001f owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xa500000020 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xa600000021 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xa600000021 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xa700000022 owner=7 remote=127.0.0.1:49234 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xa600000021 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xa700000022 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xa800000023 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xa800000023 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xa900000024 owner=7 remote=127.0.0.1:49235 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xa800000023 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xa900000024 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xaa00000046 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xaa00000046 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0xab00000047 owner=7 remote=127.0.0.1:49236 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xaa00000046 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xab00000047 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xac00000025 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xac00000025 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xad00000026 owner=7 remote=127.0.0.1:49237 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xac00000025 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xad00000026 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xae00000027 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xae00000027 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xaf00000028 owner=7 remote=127.0.0.1:49238 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xae00000027 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xaf00000028 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xb000000029 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xb000000029 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xb10000002a owner=7 remote=127.0.0.1:49239 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xb000000029 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xb10000002a owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xb20000002b owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xb20000002b owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xb30000002c owner=7 remote=127.0.0.1:49240 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xb20000002b owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xb30000002c owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xb40000002d owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xb40000002d owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xb50000002e owner=7 remote=127.0.0.1:49241 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xb40000002d owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xb50000002e owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xb60000002f owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xb60000002f owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xb700000030 owner=7 remote=127.0.0.1:49242 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xb60000002f owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xb700000030 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xb800000031 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xb800000031 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0xb900000032 owner=7 remote=127.0.0.1:49243 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xb800000031 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xb900000032 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xba00000001 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xba00000001 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xbb00000033 owner=7 remote=127.0.0.1:49244 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xba00000001 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xbb00000033 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xbc00000034 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xbc00000034 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xbd00000035 owner=7 remote=127.0.0.1:49245 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xbc00000034 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xbd00000035 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xbe00000036 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xbe00000036 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xbf00000037 owner=7 remote=127.0.0.1:49246 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xbe00000036 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xbf00000037 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xc000000003 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xc000000003 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xc100000004 owner=7 remote=127.0.0.1:49247 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xc000000003 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xc100000004 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xc200000005 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xc200000005 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xc300000006 owner=7 remote=127.0.0.1:49248 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xc200000005 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xc300000006 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xc400000038 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xc400000038 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xc500000039 owner=7 remote=127.0.0.1:49249 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xc400000038 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xc500000039 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xc600000048 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xc600000048 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0xc700000049 owner=7 remote=127.0.0.1:49250 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xc600000048 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xc700000049 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xc800000007 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xc800000007 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xc900000008 owner=7 remote=127.0.0.1:49251 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xc800000007 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xc900000008 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xca00000009 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xca00000009 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xcb0000000a owner=7 remote=127.0.0.1:49252 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xca00000009 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xcb0000000a owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xcc0000003a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xcc0000003a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0xcd0000003b owner=7 remote=127.0.0.1:49253 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xcc0000003a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xcd0000003b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[SSH1C] socket_connect n=100 p50_us=0 p95_us=10000
+[NET-TCP] socket=0xce0000000b owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xd00000000d owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xd20000003c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xce0000000b owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0xcf0000000c owner=7 remote=127.0.0.1:49254 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xce0000000b owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xcf0000000c owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xd00000000d owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0xd10000000e owner=7 remote=127.0.0.1:49255 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xd00000000d owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xd10000000e owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xd20000003c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0xd30000003d owner=7 remote=127.0.0.1:49256 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xd20000003c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xd30000003d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xd50000000f owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[SSH1C] concurrent=3 restart PASS
+[VFS-ACTIVITY] at_ns=30008971163 dt_ns=1003337886 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=31002866448 dt_ns=993895285 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=32006499713 dt_ns=1003633265 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=33000194492 dt_ns=993694779 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=34004045533 dt_ns=1003851041 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=35008017075 dt_ns=1003971542 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=7 elapsed_ns=6002351473 busy_ns=3694554253 idle_ns=2307797220 busy_bp=6155 cs_s=7695 sched_s=8093 wake_s=3302 ipc_wake_s=3302 timer_s=98 idle_in=22815 idle_out=22815
+[CPU-AUDIT] core=1 pid=6 elapsed_ns=6002350558 busy_ns=4538119284 idle_ns=1464231274 busy_bp=7560 cs_s=4825 sched_s=5665 wake_s=4115 ipc_wake_s=4115 timer_s=98 idle_in=14536 idle_out=14537
+[WAKE-AUDIT] sample at_ns=35008017075 dt_ns=6002383798 runnable=3 tasks=7 limit=64 recv_armed=0 call_armed=0 wakes_delta=44523 switches_delta=75157 ipc_delta=44520 timer_delta=1184
+[WAKE-AUDIT] ipc at_ns=35008017075 depth=0 high=3 enqueue=27208 dequeue=27208 full=0 coalesced=0 expired=6392 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=35008017075 pid=1 gen=1 name=init state=0 wakes=3437 ipc=3437 recv_exp=3422 call_exp=0 runtime_ns=538971961
+[WAKE-AUDIT] task at_ns=35008017075 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=15682850
+[WAKE-AUDIT] task at_ns=35008017075 pid=3 gen=3 name=vfs_server state=2 wakes=215 ipc=215 recv_exp=0 call_exp=0 runtime_ns=182605169
+[WAKE-AUDIT] task at_ns=35008017075 pid=5 gen=4 name=native-c-runner state=2 wakes=214 ipc=214 recv_exp=0 call_exp=0 runtime_ns=126203390
+[WAKE-AUDIT] task at_ns=35008017075 pid=6 gen=5 name=net_server state=1 wakes=19598 ipc=19598 recv_exp=2966 call_exp=0 runtime_ns=5175220802
+[WAKE-AUDIT] task at_ns=35008017075 pid=7 gen=6 name=native-c.elf state=1 wakes=27214 ipc=27191 recv_exp=0 call_exp=0 runtime_ns=2409224326
+[WAKE-AUDIT] task at_ns=35008017075 pid=8 gen=7 name=native-c.elf state=6 wakes=6 ipc=4 recv_exp=0 call_exp=0 runtime_ns=3273233
+[CPU-AUDIT] system at_ns=35008017075 capacity_ns=12004702031 busy_ns=8232673537 idle_ns=3772028494 busy_bp=6857 idle_bp=3142 legacy_bp=5839 cs_s=12521 wake_s=7417 sched_s=13759
+[MEM-AUDIT] at_ns=35008017075 installed=2146951168 managed=2030333952 free=1868525568 tasks=7 private_unique=19042304 shared_unique=8192 kernel_core=32608256 kernel_heap=16777216 kernel_stack=0 page_tables=233472 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=1 runtime_ns=4585998333 machine_bp=3820
+[CPU-AUDIT] task pid=7 name=native-c.elf state=1 runtime_ns=2351785376 machine_bp=1959
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=72466100 machine_bp=60
+[CPU-AUDIT] task pid=8 name=native-c.elf state=6 runtime_ns=405811 machine_bp=1
+[WAKE-AUDIT] cost at_ns=35008017075 report_ns=11645991
+[SSH1C] socket_transfer ns=6002383798 probe=2351785376 service=4585998333 waits=23 requests=26128 bytes=17072960 elapsed_ns=5500000000
+[NET-TCP] socket=0xd50000000f owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=5500
+[NET-TCP] socket=0xd600000010 owner=7 remote=127.0.0.1:49257 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xd50000000f owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=5500 cause=unavailable
+[NET-TCP] terminal socket=0xd600000010 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[SSH1C] inventory=[0, 0, 0, 0, 0, 0, 0, 214, 214, 2, 2, 211, 211]
+[VFS-ACTIVITY] at_ns=36001695037 dt_ns=993677962 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=37005467231 dt_ns=1003772194 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=38009600627 dt_ns=1004133396 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=39003115978 dt_ns=993515351 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=40006848216 dt_ns=1003732238 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=41000510064 dt_ns=993661848 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=5992468453 busy_ns=311892827 idle_ns=5680575626 busy_bp=520 cs_s=286 sched_s=292 wake_s=233 ipc_wake_s=232 timer_s=98 idle_in=855 idle_out=855
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=5992466494 busy_ns=273143248 idle_ns=5719323246 busy_bp=455 cs_s=251 sched_s=357 wake_s=49 ipc_wake_s=49 timer_s=98 idle_in=1333 idle_out=1332
+[WAKE-AUDIT] sample at_ns=41000510064 dt_ns=5992492989 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=1698 switches_delta=3221 ipc_delta=1693 timer_delta=1182
+[WAKE-AUDIT] ipc at_ns=41000510064 depth=0 high=3 enqueue=27535 dequeue=27535 full=0 coalesced=0 expired=7560 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=41000510064 pid=1 gen=1 name=init state=0 wakes=4027 ipc=4027 recv_exp=4009 call_exp=0 runtime_ns=651815580
+[WAKE-AUDIT] task at_ns=41000510064 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=15682850
+[WAKE-AUDIT] task at_ns=41000510064 pid=3 gen=3 name=vfs_server state=2 wakes=215 ipc=215 recv_exp=0 call_exp=0 runtime_ns=182605169
+[WAKE-AUDIT] task at_ns=41000510064 pid=5 gen=4 name=native-c-runner state=2 wakes=214 ipc=214 recv_exp=0 call_exp=0 runtime_ns=126203390
+[WAKE-AUDIT] task at_ns=41000510064 pid=6 gen=5 name=net_server state=0 wakes=20375 ipc=20375 recv_exp=3547 call_exp=0 runtime_ns=5388703139
+[WAKE-AUDIT] task at_ns=41000510064 pid=7 gen=6 name=native-c.elf state=6 wakes=27543 ipc=27516 recv_exp=0 call_exp=0 runtime_ns=2473004068
+[WAKE-AUDIT] task at_ns=41000510064 pid=8 gen=7 name=native-c.elf state=2 wakes=8 ipc=5 recv_exp=0 call_exp=0 runtime_ns=3501655
+[CPU-AUDIT] system at_ns=41000510064 capacity_ns=11984934947 busy_ns=585036075 idle_ns=11399898872 busy_bp=488 idle_bp=9511 legacy_bp=325 cs_s=537 wake_s=283 sched_s=650
+[MEM-AUDIT] at_ns=41000510064 installed=2146951168 managed=2030333952 free=1868541952 tasks=7 private_unique=19042304 shared_unique=0 kernel_core=32608256 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=213482337 machine_bp=178
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=112843619 machine_bp=94
+[CPU-AUDIT] task pid=7 name=native-c.elf state=6 runtime_ns=63779742 machine_bp=53
+[CPU-AUDIT] task pid=8 name=native-c.elf state=2 runtime_ns=228422 machine_bp=1
+[WAKE-AUDIT] cost at_ns=41000510064 report_ns=4722611
+[VFS-ACTIVITY] at_ns=42004378702 dt_ns=1003868638 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=43008225056 dt_ns=1003846354 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=44002391716 dt_ns=994166660 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=45006160146 dt_ns=1003768430 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=46010168790 dt_ns=1004008644 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=5009709572 busy_ns=205671144 idle_ns=4804038428 busy_bp=410 cs_s=197 sched_s=197 wake_s=197 ipc_wake_s=196 timer_s=98 idle_in=494 idle_out=494
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=5009712003 busy_ns=182110609 idle_ns=4827601394 busy_bp=363 cs_s=196 sched_s=295 wake_s=0 ipc_wake_s=0 timer_s=98 idle_in=985 idle_out=985
+[WAKE-AUDIT] sample at_ns=46010168790 dt_ns=5009658726 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=987 switches_delta=1973 ipc_delta=986 timer_delta=988
+[WAKE-AUDIT] ipc at_ns=46010168790 depth=0 high=3 enqueue=27535 dequeue=27535 full=0 coalesced=0 expired=8546 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=46010168790 pid=1 gen=1 name=init state=0 wakes=4520 ipc=4520 recv_exp=4502 call_exp=0 runtime_ns=752070744
+[WAKE-AUDIT] task at_ns=46010168790 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=15682850
+[WAKE-AUDIT] task at_ns=46010168790 pid=3 gen=3 name=vfs_server state=2 wakes=215 ipc=215 recv_exp=0 call_exp=0 runtime_ns=182605169
+[WAKE-AUDIT] task at_ns=46010168790 pid=5 gen=4 name=native-c-runner state=2 wakes=214 ipc=214 recv_exp=0 call_exp=0 runtime_ns=126203390
+[WAKE-AUDIT] task at_ns=46010168790 pid=6 gen=5 name=net_server state=0 wakes=20868 ipc=20868 recv_exp=4040 call_exp=0 runtime_ns=5513496746
+[WAKE-AUDIT] task at_ns=46010168790 pid=7 gen=6 name=native-c.elf state=6 wakes=27544 ipc=27516 recv_exp=0 call_exp=0 runtime_ns=2473203699
+[WAKE-AUDIT] task at_ns=46010168790 pid=8 gen=7 name=native-c.elf state=2 wakes=8 ipc=5 recv_exp=0 call_exp=0 runtime_ns=3501655
+[CPU-AUDIT] system at_ns=46010168790 capacity_ns=10019421575 busy_ns=387781753 idle_ns=9631639822 busy_bp=387 idle_bp=9612 legacy_bp=224 cs_s=393 wake_s=197 sched_s=492
+[MEM-AUDIT] at_ns=46010168790 installed=2146951168 managed=2030333952 free=1868541952 tasks=7 private_unique=19042304 shared_unique=0 kernel_core=32608256 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=124793607 machine_bp=124
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=100255164 machine_bp=100
+[CPU-AUDIT] task pid=7 name=native-c.elf state=6 runtime_ns=199631 machine_bp=1
+[WAKE-AUDIT] cost at_ns=46010168790 report_ns=9006453
+[VFS-ACTIVITY] at_ns=47003318137 dt_ns=993149347 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=48007168289 dt_ns=1003850152 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=49001011153 dt_ns=993842864 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[SSH1C] adapter_listener ns=11995543922 probe=2284639 service=288382528 waits=0 requests=0 bytes=0 elapsed_ns=12000000000
+[NET-TCP] socket=0xd800000002 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[VFS-ACTIVITY] at_ns=50004764411 dt_ns=1003753258 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=51008587275 dt_ns=1003822864 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=52002262057 dt_ns=993674782 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=5992036809 busy_ns=257001682 idle_ns=5735035127 busy_bp=428 cs_s=203 sched_s=203 wake_s=200 ipc_wake_s=199 timer_s=98 idle_in=605 idle_out=605
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=5992034141 busy_ns=224097737 idle_ns=5767936404 busy_bp=373 cs_s=200 sched_s=299 wake_s=2 ipc_wake_s=2 timer_s=98 idle_in=1192 idle_out=1192
+[WAKE-AUDIT] sample at_ns=52002262057 dt_ns=5992093267 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=1217 switches_delta=2421 ipc_delta=1211 timer_delta=1182
+[WAKE-AUDIT] ipc at_ns=52002262057 depth=0 high=3 enqueue=27555 dequeue=27555 full=0 coalesced=0 expired=9725 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=52002262057 pid=1 gen=1 name=init state=0 wakes=5113 ipc=5113 recv_exp=5091 call_exp=0 runtime_ns=874759383
+[WAKE-AUDIT] task at_ns=52002262057 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=15682850
+[WAKE-AUDIT] task at_ns=52002262057 pid=3 gen=3 name=vfs_server state=2 wakes=215 ipc=215 recv_exp=0 call_exp=0 runtime_ns=182605169
+[WAKE-AUDIT] task at_ns=52002262057 pid=5 gen=4 name=native-c-runner state=2 wakes=214 ipc=214 recv_exp=0 call_exp=0 runtime_ns=126203390
+[WAKE-AUDIT] task at_ns=52002262057 pid=6 gen=5 name=net_server state=0 wakes=21466 ipc=21466 recv_exp=4630 call_exp=0 runtime_ns=5667255308
+[WAKE-AUDIT] task at_ns=52002262057 pid=7 gen=6 name=native-c.elf state=6 wakes=27567 ipc=27534 recv_exp=0 call_exp=0 runtime_ns=2478460796
+[WAKE-AUDIT] task at_ns=52002262057 pid=8 gen=7 name=native-c.elf state=2 wakes=11 ipc=7 recv_exp=0 call_exp=0 runtime_ns=3682832
+[CPU-AUDIT] system at_ns=52002262057 capacity_ns=11984070950 busy_ns=481099419 idle_ns=11502971531 busy_bp=401 idle_bp=9598 legacy_bp=235 cs_s=404 wake_s=203 sched_s=503
+[MEM-AUDIT] at_ns=52002262057 installed=2146951168 managed=2030333952 free=1868541952 tasks=7 private_unique=19042304 shared_unique=0 kernel_core=32608256 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=153758562 machine_bp=128
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=122688639 machine_bp=102
+[CPU-AUDIT] task pid=7 name=native-c.elf state=6 runtime_ns=5257097 machine_bp=4
+[CPU-AUDIT] task pid=8 name=native-c.elf state=2 runtime_ns=181177 machine_bp=1
+[WAKE-AUDIT] cost at_ns=52002262057 report_ns=6133371
+[VFS-ACTIVITY] at_ns=53006204313 dt_ns=1003942256 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=54010230958 dt_ns=1004026645 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=55014120217 dt_ns=1003889259 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=56017810305 dt_ns=1003690088 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=57011901759 dt_ns=994091454 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=5009687928 busy_ns=213082151 idle_ns=4796605777 busy_bp=425 cs_s=197 sched_s=197 wake_s=197 ipc_wake_s=197 timer_s=98 idle_in=494 idle_out=494
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=5009690099 busy_ns=189406722 idle_ns=4820283377 busy_bp=378 cs_s=197 sched_s=295 wake_s=0 ipc_wake_s=0 timer_s=98 idle_in=986 idle_out=986
+[WAKE-AUDIT] sample at_ns=57011901759 dt_ns=5009639702 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=988 switches_delta=1976 ipc_delta=988 timer_delta=988
+[WAKE-AUDIT] ipc at_ns=57011901759 depth=0 high=3 enqueue=27555 dequeue=27555 full=0 coalesced=0 expired=10713 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=57011901759 pid=1 gen=1 name=init state=0 wakes=5607 ipc=5607 recv_exp=5585 call_exp=0 runtime_ns=979802651
+[WAKE-AUDIT] task at_ns=57011901759 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=15682850
+[WAKE-AUDIT] task at_ns=57011901759 pid=3 gen=3 name=vfs_server state=2 wakes=215 ipc=215 recv_exp=0 call_exp=0 runtime_ns=182605169
+[WAKE-AUDIT] task at_ns=57011901759 pid=5 gen=4 name=native-c-runner state=2 wakes=214 ipc=214 recv_exp=0 call_exp=0 runtime_ns=126203390
+[WAKE-AUDIT] task at_ns=57011901759 pid=6 gen=5 name=net_server state=0 wakes=21960 ipc=21960 recv_exp=5124 call_exp=0 runtime_ns=5798549872
+[WAKE-AUDIT] task at_ns=57011901759 pid=7 gen=6 name=native-c.elf state=6 wakes=27567 ipc=27534 recv_exp=0 call_exp=0 runtime_ns=2478460796
+[WAKE-AUDIT] task at_ns=57011901759 pid=8 gen=7 name=native-c.elf state=2 wakes=11 ipc=7 recv_exp=0 call_exp=0 runtime_ns=3682832
+[CPU-AUDIT] system at_ns=57011901759 capacity_ns=10019378027 busy_ns=402488873 idle_ns=9616889154 busy_bp=401 idle_bp=9598 legacy_bp=235 cs_s=394 wake_s=197 sched_s=492
+[MEM-AUDIT] at_ns=57011901759 installed=2146951168 managed=2030333952 free=1868541952 tasks=7 private_unique=19042304 shared_unique=0 kernel_core=32608256 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=131294564 machine_bp=131
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=105043268 machine_bp=104
+[WAKE-AUDIT] cost at_ns=57011901759 report_ns=8341786
+[VFS-ACTIVITY] at_ns=58015368644 dt_ns=1003466885 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=59019105181 dt_ns=1003736537 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[TIME-CHECKPOINT] elapsed_target_secs=60 cpu=0 monotonic_ns=60000000000 global_ticks=6000 realtime_utc_unix=1797943701 realtime_base_unix=1797943641 realtime_base_ticks=0 last_update_owner=boot-rtc
+[VFS-ACTIVITY] at_ns=60013186632 dt_ns=994081451 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=61016665492 dt_ns=1003478860 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=62010475980 dt_ns=993810488 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=63014343534 dt_ns=1003867554 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=6002416318 busy_ns=245218425 idle_ns=5757197893 busy_bp=408 cs_s=196 sched_s=197 wake_s=196 ipc_wake_s=196 timer_s=98 idle_in=591 idle_out=591
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=6002415309 busy_ns=220077263 idle_ns=5782338046 busy_bp=366 cs_s=196 sched_s=295 wake_s=0 ipc_wake_s=0 timer_s=98 idle_in=1182 idle_out=1182
+[WAKE-AUDIT] sample at_ns=63014343534 dt_ns=6002441775 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=1182 switches_delta=2363 ipc_delta=1181 timer_delta=1184
+[WAKE-AUDIT] ipc at_ns=63014343534 depth=0 high=3 enqueue=27555 dequeue=27555 full=0 coalesced=0 expired=11894 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=63014343534 pid=1 gen=1 name=init state=0 wakes=6197 ipc=6197 recv_exp=6175 call_exp=0 runtime_ns=1096138403
+[WAKE-AUDIT] task at_ns=63014343534 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=15682850
+[WAKE-AUDIT] task at_ns=63014343534 pid=3 gen=3 name=vfs_server state=2 wakes=215 ipc=215 recv_exp=0 call_exp=0 runtime_ns=182605169
+[WAKE-AUDIT] task at_ns=63014343534 pid=5 gen=4 name=native-c-runner state=2 wakes=214 ipc=214 recv_exp=0 call_exp=0 runtime_ns=126203390
+[WAKE-AUDIT] task at_ns=63014343534 pid=6 gen=5 name=net_server state=0 wakes=22551 ipc=22551 recv_exp=5715 call_exp=0 runtime_ns=5951792498
+[WAKE-AUDIT] task at_ns=63014343534 pid=7 gen=6 name=native-c.elf state=6 wakes=27568 ipc=27534 recv_exp=0 call_exp=0 runtime_ns=2478593935
+[WAKE-AUDIT] task at_ns=63014343534 pid=8 gen=7 name=native-c.elf state=2 wakes=11 ipc=7 recv_exp=0 call_exp=0 runtime_ns=3682832
+[CPU-AUDIT] system at_ns=63014343534 capacity_ns=12004831627 busy_ns=465295688 idle_ns=11539535939 busy_bp=387 idle_bp=9612 legacy_bp=224 cs_s=393 wake_s=196 sched_s=492
+[MEM-AUDIT] at_ns=63014343534 installed=2146951168 managed=2030333952 free=1868541952 tasks=7 private_unique=19042304 shared_unique=0 kernel_core=32608256 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=153242626 machine_bp=127
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=116335752 machine_bp=96
+[CPU-AUDIT] task pid=7 name=native-c.elf state=6 runtime_ns=133139 machine_bp=1
+[WAKE-AUDIT] cost at_ns=63014343534 report_ns=7610532
+[SSH1C] adapter_stream ns=12005756259 probe=2282390 service=309430063 waits=0 requests=0 bytes=0 elapsed_ns=12000000000
+[SSH1C] adapter_active_inventory=[3, 1, 2, 3, 3, 24576, 12288, 217, 214, 3, 2, 213, 211]
+[VFS-ACTIVITY] at_ns=64018046825 dt_ns=1003703291 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=65011847369 dt_ns=993800544 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=66015750649 dt_ns=1003903280 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=67019452370 dt_ns=1003701721 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=68013135989 dt_ns=993683619 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[SSH1C] adapter_transfer ns=4998792455 probe=1978318962 service=3713124876 waits=27 requests=43033 bytes=27969372 elapsed_ns=5500000000
+[NET-TCP] socket=0xd800000002 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=19500
+[NET-TCP] socket=0xd900000003 owner=7 remote=127.0.0.1:49258 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xd800000002 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=19500 cause=unavailable
+[NET-TCP] terminal socket=0xd900000003 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xda00000004 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xda00000004 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xdb00000005 owner=7 remote=127.0.0.1:49259 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xda00000004 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xdb00000005 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xdc00000006 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xdc00000006 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xdd00000007 owner=7 remote=127.0.0.1:49260 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xdc00000006 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xdd00000007 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xde00000008 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xde00000008 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xdf00000009 owner=7 remote=127.0.0.1:49261 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xde00000008 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xdf00000009 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xe00000000a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xe00000000a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0xe10000000b owner=7 remote=127.0.0.1:49262 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xe00000000a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xe10000000b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xe20000000c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xe20000000c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xe30000000d owner=7 remote=127.0.0.1:49263 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xe20000000c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xe30000000d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xe40000000e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xe40000000e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xe50000000f owner=7 remote=127.0.0.1:49264 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xe40000000e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xe50000000f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xe600000010 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xe600000010 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0xe700000011 owner=7 remote=127.0.0.1:49265 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xe600000010 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xe700000011 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xe800000012 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xe800000012 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xe900000013 owner=7 remote=127.0.0.1:49266 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xe800000012 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xe900000013 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xea00000014 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xea00000014 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xeb00000015 owner=7 remote=127.0.0.1:49267 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xea00000014 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xeb00000015 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xec00000016 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xec00000016 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0xed00000017 owner=7 remote=127.0.0.1:49268 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xec00000016 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xed00000017 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xee00000018 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xee00000018 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xef00000019 owner=7 remote=127.0.0.1:49269 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xee00000018 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xef00000019 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xf00000001a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xf00000001a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xf10000001b owner=7 remote=127.0.0.1:49270 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xf00000001a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xf10000001b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xf20000001c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xf20000001c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0xf30000001d owner=7 remote=127.0.0.1:49271 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xf20000001c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xf30000001d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xf40000001e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xf40000001e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xf50000001f owner=7 remote=127.0.0.1:49272 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xf40000001e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xf50000001f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xf600000020 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xf600000020 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xf700000021 owner=7 remote=127.0.0.1:49273 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xf600000020 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xf700000021 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xf800000022 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xf800000022 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0xf900000023 owner=7 remote=127.0.0.1:49274 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xf800000022 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0xf900000023 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xfa00000024 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xfa00000024 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xfb00000025 owner=7 remote=127.0.0.1:49275 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xfa00000024 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xfb00000025 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xfc00000026 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xfc00000026 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xfd00000027 owner=7 remote=127.0.0.1:49276 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xfc00000026 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xfd00000027 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0xfe00000028 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0xfe00000028 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0xff00000029 owner=7 remote=127.0.0.1:49277 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xfe00000028 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0xff00000029 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1000000002a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1000000002a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x1010000002b owner=7 remote=127.0.0.1:49278 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1000000002a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x1010000002b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1020000002c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1020000002c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1030000002d owner=7 remote=127.0.0.1:49279 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1020000002c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x1030000002d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1040000002e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1040000002e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1050000002f owner=7 remote=127.0.0.1:49280 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1040000002e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x1050000002f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x10600000002 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x10600000002 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x10700000003 owner=7 remote=127.0.0.1:49281 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x10600000002 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x10700000003 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x10800000004 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x10800000004 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x10900000005 owner=7 remote=127.0.0.1:49282 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x10800000004 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x10900000005 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x10a00000006 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x10a00000006 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x10b00000007 owner=7 remote=127.0.0.1:49283 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x10a00000006 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x10b00000007 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x10c00000008 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x10c00000008 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x10d00000009 owner=7 remote=127.0.0.1:49284 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x10c00000008 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x10d00000009 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x10e0000000a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x10e0000000a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x10f0000000b owner=7 remote=127.0.0.1:49285 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x10e0000000a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x10f0000000b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1100000000c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1100000000c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1110000000d owner=7 remote=127.0.0.1:49286 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1100000000c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1110000000d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1120000000e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1120000000e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1130000000f owner=7 remote=127.0.0.1:49287 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1120000000e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x1130000000f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x11400000010 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x11400000010 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x11500000011 owner=7 remote=127.0.0.1:49288 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x11400000010 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x11500000011 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x11600000012 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x11600000012 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x11700000013 owner=7 remote=127.0.0.1:49289 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x11600000012 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x11700000013 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x11800000014 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x11800000014 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x11900000015 owner=7 remote=127.0.0.1:49290 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x11800000014 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x11900000015 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x11a00000016 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x11a00000016 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x11b00000017 owner=7 remote=127.0.0.1:49291 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x11a00000016 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x11b00000017 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x11c00000018 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x11c00000018 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x11d00000019 owner=7 remote=127.0.0.1:49292 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x11c00000018 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x11d00000019 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x11e0000001a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x11e0000001a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x11f0000001b owner=7 remote=127.0.0.1:49293 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x11e0000001a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x11f0000001b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1200000001c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1200000001c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1210000001d owner=7 remote=127.0.0.1:49294 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1200000001c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x1210000001d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1220000001e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1220000001e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1230000001f owner=7 remote=127.0.0.1:49295 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1220000001e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1230000001f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x12400000020 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x12400000020 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x12500000021 owner=7 remote=127.0.0.1:49296 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x12400000020 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x12500000021 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x12600000022 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x12600000022 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x12700000023 owner=7 remote=127.0.0.1:49297 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x12600000022 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x12700000023 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x12800000024 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x12800000024 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x12900000025 owner=7 remote=127.0.0.1:49298 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x12800000024 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x12900000025 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x12a00000026 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x12a00000026 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x12b00000027 owner=7 remote=127.0.0.1:49299 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x12a00000026 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x12b00000027 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x12c00000028 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x12c00000028 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x12d00000029 owner=7 remote=127.0.0.1:49300 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x12c00000028 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x12d00000029 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x12e0000002a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x12e0000002a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x12f0000002b owner=7 remote=127.0.0.1:49301 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x12e0000002a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x12f0000002b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1300000002c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1300000002c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x1310000002d owner=7 remote=127.0.0.1:49302 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1300000002c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x1310000002d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x13200000002 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x13200000002 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x13300000003 owner=7 remote=127.0.0.1:49303 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x13200000002 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x13300000003 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1340000002e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1340000002e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1350000002f owner=7 remote=127.0.0.1:49304 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1340000002e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1350000002f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x13600000030 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x13700000004 owner=7 remote=127.0.0.1:49305 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] socket=0x13600000030 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] terminal socket=0x13700000004 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x13600000030 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x13800000005 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x13800000005 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x13900000031 owner=7 remote=127.0.0.1:49306 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x13800000005 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x13900000031 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x13a00000032 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x13a00000032 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x13b00000033 owner=7 remote=127.0.0.1:49307 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x13a00000032 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x13b00000033 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x13c00000006 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x13c00000006 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x13d00000007 owner=7 remote=127.0.0.1:49308 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x13c00000006 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x13d00000007 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x13e00000008 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x13e00000008 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x13f00000009 owner=7 remote=127.0.0.1:49309 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x13e00000008 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x13f00000009 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1400000000a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1400000000a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1410000000b owner=7 remote=127.0.0.1:49310 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1400000000a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1410000000b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x14200000034 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1430000000c owner=7 remote=127.0.0.1:49311 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] socket=0x14200000034 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] terminal socket=0x1430000000c owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x14200000034 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1440000000d owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1440000000d owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x14500000035 owner=7 remote=127.0.0.1:49312 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1440000000d owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x14500000035 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x14600000036 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x14600000036 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x14700000037 owner=7 remote=127.0.0.1:49313 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x14600000036 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x14700000037 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1480000000e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1480000000e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1490000000f owner=7 remote=127.0.0.1:49314 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1480000000e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x1490000000f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x14a00000010 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x14a00000010 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x14b00000011 owner=7 remote=127.0.0.1:49315 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x14a00000010 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x14b00000011 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x14c00000012 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x14c00000012 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x14d00000013 owner=7 remote=127.0.0.1:49316 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x14c00000012 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x14d00000013 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x14e00000014 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x14e00000014 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x14f00000015 owner=7 remote=127.0.0.1:49317 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x14e00000014 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x14f00000015 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x15000000016 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x15000000016 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x15100000017 owner=7 remote=127.0.0.1:49318 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x15000000016 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x15100000017 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x15200000018 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x15200000018 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x15300000019 owner=7 remote=127.0.0.1:49319 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x15200000018 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x15300000019 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1540000001a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1540000001a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1550000001b owner=7 remote=127.0.0.1:49320 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1540000001a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1550000001b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1560000001c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1560000001c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x1570000001d owner=7 remote=127.0.0.1:49321 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1560000001c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x1570000001d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1580000001e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1580000001e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1590000001f owner=7 remote=127.0.0.1:49322 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1580000001e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1590000001f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x15a00000020 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x15a00000020 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x15b00000021 owner=7 remote=127.0.0.1:49323 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x15a00000020 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x15b00000021 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[VFS-ACTIVITY] at_ns=69017624518 dt_ns=1004488529 runtime_ns=0 cores=2 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=1 elapsed_ns=6003261681 busy_ns=4081019359 idle_ns=1922242322 busy_bp=6798 cs_s=11020 sched_s=11955 wake_s=6034 ipc_wake_s=6026 timer_s=98 idle_in=32588 idle_out=32588
+[CPU-AUDIT] core=1 pid=6 elapsed_ns=6003261156 busy_ns=4213312335 idle_ns=1789948821 busy_bp=7018 cs_s=9351 sched_s=10662 wake_s=6304 ipc_wake_s=6303 timer_s=98 idle_in=28143 idle_out=28144
+[WAKE-AUDIT] sample at_ns=69017624518 dt_ns=6003280984 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=0 wakes_delta=74073 switches_delta=122300 ipc_delta=74019 timer_delta=1179
+[WAKE-AUDIT] ipc at_ns=69017624518 depth=1 high=3 enqueue=71514 dequeue=71513 full=0 coalesced=0 expired=12713 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=69017624518 pid=1 gen=1 name=init state=1 wakes=6957 ipc=6957 recv_exp=6760 call_exp=0 runtime_ns=1174487374
+[WAKE-AUDIT] task at_ns=69017624518 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=15682850
+[WAKE-AUDIT] task at_ns=69017624518 pid=3 gen=3 name=vfs_server state=2 wakes=215 ipc=215 recv_exp=0 call_exp=0 runtime_ns=182605169
+[WAKE-AUDIT] task at_ns=69017624518 pid=5 gen=4 name=native-c-runner state=2 wakes=214 ipc=214 recv_exp=0 call_exp=0 runtime_ns=126203390
+[WAKE-AUDIT] task at_ns=69017624518 pid=6 gen=5 name=net_server state=1 wakes=51851 ipc=51851 recv_exp=5934 call_exp=0 runtime_ns=10523006751
+[WAKE-AUDIT] task at_ns=69017624518 pid=7 gen=6 name=native-c.elf state=2 wakes=71502 ipc=71440 recv_exp=0 call_exp=0 runtime_ns=4896329867
+[WAKE-AUDIT] task at_ns=69017624518 pid=8 gen=7 name=native-c.elf state=6 wakes=90 ipc=60 recv_exp=0 call_exp=0 runtime_ns=9459570
+[CPU-AUDIT] system at_ns=69017624518 capacity_ns=12006522837 busy_ns=8294331694 idle_ns=3712191143 busy_bp=6908 idle_bp=3091 legacy_bp=5891 cs_s=20372 wake_s=12338 sched_s=22617
+[MEM-AUDIT] at_ns=69017624518 installed=2146951168 managed=2030333952 free=1868541952 tasks=7 private_unique=19042304 shared_unique=0 kernel_core=32608256 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=1 runtime_ns=4571214253 machine_bp=3807
+[CPU-AUDIT] task pid=7 name=native-c.elf state=2 runtime_ns=2417735932 machine_bp=2013
+[CPU-AUDIT] task pid=1 name=init state=1 runtime_ns=78348971 machine_bp=65
+[CPU-AUDIT] task pid=8 name=native-c.elf state=6 runtime_ns=5776738 machine_bp=4
+[WAKE-AUDIT] cost at_ns=69017624518 report_ns=4939106
+[NET-TCP] socket=0x15c00000022 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x15d00000002 owner=7 remote=127.0.0.1:49324 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] socket=0x15c00000022 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] terminal socket=0x15d00000002 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x15c00000022 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x15e00000003 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x15e00000003 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x15f00000004 owner=7 remote=127.0.0.1:49325 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x15e00000003 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x15f00000004 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x16000000005 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x16000000005 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x16100000023 owner=7 remote=127.0.0.1:49326 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x16000000005 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x16100000023 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x16200000024 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x16200000024 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x16300000025 owner=7 remote=127.0.0.1:49327 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x16200000024 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x16300000025 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x16400000026 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x16500000006 owner=7 remote=127.0.0.1:49328 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] socket=0x16400000026 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] terminal socket=0x16500000006 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x16400000026 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x16600000007 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x16600000007 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x16700000008 owner=7 remote=127.0.0.1:49329 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x16600000007 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x16700000008 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x16800000009 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x16800000009 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1690000000a owner=7 remote=127.0.0.1:49330 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x16800000009 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1690000000a owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x16a0000000b owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x16a0000000b owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x16b00000027 owner=7 remote=127.0.0.1:49331 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x16a0000000b owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x16b00000027 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x16c0000000c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x16c0000000c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x16d0000000d owner=7 remote=127.0.0.1:49332 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x16c0000000c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x16d0000000d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x16e00000028 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x16e00000028 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x16f00000029 owner=7 remote=127.0.0.1:49333 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x16e00000028 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x16f00000029 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1700000002a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1700000002a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1710000002b owner=7 remote=127.0.0.1:49334 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1700000002a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1710000002b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1720000002c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1720000002c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1730000002d owner=7 remote=127.0.0.1:49335 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1720000002c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1730000002d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1740000002e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1740000002e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1750000002f owner=7 remote=127.0.0.1:49336 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1740000002e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x1750000002f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1760000000e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1760000000e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1770000000f owner=7 remote=127.0.0.1:49337 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1760000000e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1770000000f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x17800000010 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x17800000010 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x17900000011 owner=7 remote=127.0.0.1:49338 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x17800000010 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x17900000011 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x17a00000030 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x17a00000030 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x17b00000031 owner=7 remote=127.0.0.1:49339 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x17a00000030 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x17b00000031 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x17c00000012 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x17c00000012 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x17d00000013 owner=7 remote=127.0.0.1:49340 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x17c00000012 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x17d00000013 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x17e00000014 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x17e00000014 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x17f00000015 owner=7 remote=127.0.0.1:49341 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x17e00000014 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x17f00000015 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x18000000032 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x18000000032 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x18100000033 owner=7 remote=127.0.0.1:49342 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x18000000032 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x18100000033 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x18200000016 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x18200000016 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x18300000017 owner=7 remote=127.0.0.1:49343 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x18200000016 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x18300000017 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x18400000034 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x18400000034 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x18500000035 owner=7 remote=127.0.0.1:49344 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x18400000034 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x18500000035 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x18600000018 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x18600000018 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x18700000019 owner=7 remote=127.0.0.1:49345 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x18600000018 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x18700000019 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1880000001a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1880000001a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x1890000001b owner=7 remote=127.0.0.1:49346 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1880000001a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1890000001b owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x18a00000036 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x18a00000036 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x18b00000037 owner=7 remote=127.0.0.1:49347 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x18a00000036 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x18b00000037 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x18c0000001c owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x18c0000001c owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x18d0000001d owner=7 remote=127.0.0.1:49348 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x18c0000001c owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x18d0000001d owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x18e0000001e owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x18e0000001e owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x18f0000001f owner=7 remote=127.0.0.1:49349 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x18e0000001e owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x18f0000001f owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x19000000020 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x19100000002 owner=7 remote=127.0.0.1:49350 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] socket=0x19000000020 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] terminal socket=0x19100000002 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x19000000020 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x19200000021 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x19200000021 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x19300000022 owner=7 remote=127.0.0.1:49351 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x19200000021 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x19300000022 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x19400000038 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x19400000038 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x19500000039 owner=7 remote=127.0.0.1:49352 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x19400000038 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x19500000039 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1960000003a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x19700000003 owner=7 remote=127.0.0.1:49353 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] socket=0x1960000003a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] terminal socket=0x19700000003 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x1960000003a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x19800000004 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x19800000004 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x19900000005 owner=7 remote=127.0.0.1:49354 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x19800000004 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x19900000005 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x19a00000023 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x19a00000023 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x19b00000024 owner=7 remote=127.0.0.1:49355 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x19a00000023 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x19b00000024 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x19c00000006 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x19c00000006 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x19d00000007 owner=7 remote=127.0.0.1:49356 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x19c00000006 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x19d00000007 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x19e00000008 owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x19e00000008 owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=0
+[NET-TCP] socket=0x19f00000009 owner=7 remote=127.0.0.1:49357 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x19e00000008 owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=0 cause=unavailable
+[NET-TCP] terminal socket=0x19f00000009 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[NET-TCP] socket=0x1a00000000a owner=7 remote=127.0.0.1:42222 state=Closed->Established elapsed_ms=0
+[NET-TCP] socket=0x1a00000000a owner=7 remote=127.0.0.1:42222 state=Established->FinWait2 elapsed_ms=10
+[NET-TCP] socket=0x1a100000025 owner=7 remote=127.0.0.1:49358 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x1a00000000a owner=7 remote=127.0.0.1:42222 state=FinWait2->TimeWait elapsed_ms=10 cause=unavailable
+[NET-TCP] terminal socket=0x1a100000025 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[SSH1C] adapter_connect n=100 p50_us=0 p95_us=10000
+[SSH1C] inventory=[0, 0, 0, 0, 0, 0, 0, 417, 417, 3, 3, 413, 413]
+[SSH1C] PASS
+[SCHED] process_exit_begin reason=exit
+[SCHED] process_mark_finished pid=8 name='native-c.elf' reason=exit code=0
+[SCHED] terminating pid=8 name='native-c.elf' reason=exit
+[SCHED] FINISHED process pid=8 name='native-c.elf'
+[SCHED] process_reaped pid=8 name='native-c.elf' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=8 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=8 cleared_msgs=0
+[THREAD-LIFECYCLE] created=1 finished=1 reaped=1 borrower_reclaim_skipped=1 stale_wake_rejected=0 borrower_slots_reused=0 max_live=1
+[SSH1] PASS
+[SCHED] process_exit_begin reason=exit
+[SCHED] FINISHED process pid=7 name='native-c.elf'
+[NATIVE-GROUP] terminal pid=7 incarnation=6 vm=11 code=0 reason=exit
+[SCHED] process_mark_finished pid=7 name='native-c.elf' reason=exit code=0
+[SCHED] terminating pid=7 name='native-c.elf' reason=exit
+[NATIVE-C-REAP-BEGIN] case=0 fds=3 file_frames=0
+[NATIVE-C-SUPPORT-REAP] pid=7 name=native-c.elf exit=0 owned_frames=0
+[NATIVE-C-REAP-END] case=0 exit=0 user_frames=837 page_tables=12 owned_frames=0 fds=0 stack=0
+[SCHED] process_reaped pid=7 name='native-c.elf' user_frames=837 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=7 frames=837 pts=12 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=7 cleared_msgs=0
+[VFS-RPC] root stat parked caller=5 request=2 epoch=1
+[VFS-RPC] root stat reply validated=true errno=2 bytes=0
+[NATIVE-C-INET] before=0 after=0
+[NATIVE-C-RESULT] case=0 exit=0 stdout=0 stderr=0 clean=1 file_before=0 file_after=0 private_before=3298 private_after=3298 pt_before=42 pt_after=42 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-DONE] cases=1
+[SCHED] pro

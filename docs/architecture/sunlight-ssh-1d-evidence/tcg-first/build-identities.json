@@ -1,0 +1,42 @@
+{
+  "kernel": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1d/functional/kernel.elf",
+    "bytes": 113357808,
+    "sha256": "0b48f9e02836d18971c5ad4c428c09ca9b253317541b3eda4edd5ddc191cc398"
+  },
+  "iso": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1d/functional/guest.iso",
+    "bytes": 117481472,
+    "sha256": "709bee46b872a56de7f94b6d3000819b72a8b8ab51e9979d2fcaa4941eea4100"
+  },
+  "init": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1d/functional/support/x86_64-unknown-none/release/sunlight-init",
+    "bytes": 45568,
+    "sha256": "cf9d425527862c5d938abaea45c18ee003eeed00dc435efb21fcae5bcc954ea1"
+  },
+  "rand_service": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1d/functional/support/x86_64-unknown-none/release/rand_service",
+    "bytes": 16888,
+    "sha256": "4a1d1cdfcba4962d688ca88f5016ca310f7edb6c281e961165c59bfb4b03ba82"
+  },
+  "vfs_server": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1d/functional/vfs/x86_64-unknown-none/release/sunlight-vfs-server",
+    "bytes": 586392,
+    "sha256": "08b0ad520ed427609bc56e9c3b5a16cac9cc3ff82abb6cc73edafab64c035897"
+  },
+  "runner": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1d/functional/runner/x86_64-unknown-none/release/native-c-runner",
+    "bytes": 368240,
+    "sha256": "2bd1c737e05ca3dc6e3d90cb54572f2c81bbd8ef0038b756fe1082ebf3ff009d"
+  },
+  "net_server": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1d/functional/support/x86_64-unknown-none/release/net_server",
+    "bytes": 227928,
+    "sha256": "e2e8e5281aee777d6ed30cba411f145d6e1b34d4d52c0322f5883d53507566e0"
+  },
+  "case:elf": {
+    "path": "/home/ehsantor/Projects/sunlightos-kernel/target/ssh1d/probe/x86_64-sunlightos/release/ssh-runtime",
+    "bytes": 320488,
+    "sha256": "269452b0d4799020dc592a5a6c48dfbd1bc37d092589424fc799f55c4d3eabfe"
+  }
+}

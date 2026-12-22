@@ -1,0 +1,297 @@
+/home/ehsantor/Projects/sunlightos-kernel/target/native-std/rustc
+   Compiling compiler_builtins v0.1.160 (/home/ehsantor/Projects/sunlightos-kernel/target/native-std/sysroot/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+   Compiling core v0.0.0 (/home/ehsantor/Projects/sunlightos-kernel/target/native-std/sysroot/lib/rustlib/src/rust/library/core)
+   Compiling libc v0.2.185
+   Compiling std v0.0.0 (/home/ehsantor/Projects/sunlightos-kernel/target/native-std/sysroot/lib/rustlib/src/rust/library/std)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cpufeatures v0.3.2
+   Compiling semver v1.0.28
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling getrandom v0.4.4
+   Compiling thiserror v2.0.21
+   Compiling once_cell v1.21.4
+   Compiling rustc_version v0.4.1
+   Compiling cc v1.15.0
+   Compiling curve25519-dalek v5.1.0
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling ring v0.17.14
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling enum_dispatch v0.3.13
+   Compiling delegate v0.13.5
+   Compiling ssh-derive v0.4.2
+   Compiling futures-macro v0.3.34
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.21
+   Compiling rustc-std-workspace-core v1.99.0 (/home/ehsantor/Projects/sunlightos-kernel/target/native-std/sysroot/lib/rustlib/src/rust/library/rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (/home/ehsantor/Projects/sunlightos-kernel/target/native-std/sysroot/lib/rustlib/src/rust/library/alloc)
+   Compiling panic_abort v0.0.0 (/home/ehsantor/Projects/sunlightos-kernel/target/native-std/sysroot/lib/rustlib/src/rust/library/panic_abort)
+   Compiling cfg-if v1.0.4
+   Compiling rustc-demangle v0.1.27
+   Compiling rustc-literal-escaper v0.0.7
+   Compiling unwind v0.0.0 (/home/ehsantor/Projects/sunlightos-kernel/target/native-std/sysroot/lib/rustlib/src/rust/library/unwind)
+   Compiling rustc-std-workspace-alloc v1.99.0 (/home/ehsantor/Projects/sunlightos-kernel/target/native-std/sysroot/lib/rustlib/src/rust/library/rustc-std-workspace-alloc)
+   Compiling panic_unwind v0.0.0 (/home/ehsantor/Projects/sunlightos-kernel/target/native-std/sysroot/lib/rustlib/src/rust/library/panic_unwind)
+   Compiling std_detect v0.1.5 (/home/ehsantor/Projects/sunlightos-kernel/target/native-std/sysroot/lib/rustlib/src/rust/library/std_detect)
+   Compiling hashbrown v0.17.1
+   Compiling proc_macro v0.0.0 (/home/ehsantor/Projects/sunlightos-kernel/target/native-std/sysroot/lib/rustlib/src/rust/library/proc_macro)
+    Checking rand_core v0.10.1
+    Checking typenum v1.20.1
+    Checking const-oid v0.10.3
+    Checking zeroize v1.9.2
+    Checking cfg-if v1.0.5
+    Checking bytes v1.12.2
+    Checking pin-project-lite v0.2.19
+    Checking base64ct v1.8.3
+    Checking sunlight-ipc v0.3.11061-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/ipc)
+    Checking cmov v0.5.4
+    Checking futures-sink v0.3.34
+    Checking futures-core v0.3.34
+    Checking memchr v2.8.4
+    Checking slab v0.4.12
+    Checking subtle v2.6.1
+    Checking futures-io v0.3.34
+    Checking futures-task v0.3.34
+    Checking socket2 v0.6.7 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/socket2-0.6.7)
+    Checking base16ct v1.0.0
+warning: unused macro definition: `from`
+   --> /home/ehsantor/Projects/sunlightos-kernel/tools/vendor/socket2-0.6.7/src/lib.rs:108:14
+    |
+108 | macro_rules! from {
+    |              ^^^^
+    |
+    = note: `#[warn(unused_macros)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused macro definition: `man_links`
+   --> /home/ehsantor/Projects/sunlightos-kernel/tools/vendor/socket2-0.6.7/src/lib.rs:127:14
+    |
+127 | macro_rules! man_links {
+    |              ^^^^^^^^^
+
+    Checking getrandom v0.2.17
+    Checking futures-channel v0.3.34
+    Checking log v0.4.35
+    Checking untrusted v0.9.0
+    Checking der v0.8.3
+    Checking data-encoding v2.11.1
+    Checking bitflags v2.13.2
+error: target is not supported, for more information see: https://docs.rs/getrandom/#unsupported-targets
+   --> /home/ehsantor/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/getrandom-0.2.17/src/lib.rs:351:9
+    |
+351 | /         compile_error!("target is not supported, for more information see: \
+352 | |                         https://docs.rs/getrandom/#unsupported-targets");
+    | |________________________________________________________________________^
+
+    Checking byteorder v1.5.1
+    Checking signature v3.0.0
+error: could not compile `getrandom` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+    Checking chacha20 v0.10.2
+    Checking pem-rfc7468 v1.0.0
+    Checking hex-literal v1.1.0
+warning: fields `time`, `interval`, and `retries` are never read
+   --> /home/ehsantor/Projects/sunlightos-kernel/tools/vendor/socket2-0.6.7/src/lib.rs:464:5
+    |
+459 | pub struct TcpKeepalive {
+    |            ------------ fields in this struct
+...
+464 |     time: Option<Duration>,
+    |     ^^^^
+...
+475 |     interval: Option<Duration>,
+    |     ^^^^^^^^
+...
+486 |     retries: Option<u32>,
+    |     ^^^^^^^
+    |
+    = note: `TcpKeepalive` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+    Checking ctutils v0.4.9
+error: target is not supported. You may need to define a custom backend see: https://docs.rs/getrandom/0.4.4/#custom-backend
+   --> /home/ehsantor/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/getrandom-0.4.4/src/backends.rs:184:9
+    |
+184 | /         compile_error!(concat!(
+185 | |             "target is not supported. You may need to define a custom backend see: \
+186 | |             https://docs.rs/getrandom/", env!("CARGO_PKG_VERSION"), "/#custom-backend"
+187 | |         ));
+    | |__________^
+
+warning: `socket2` (lib) generated 3 warnings
+error: could not compile `getrandom` (lib) due to 1 previous error
+    Checking futures-util v0.3.34
+    Checking hybrid-array v0.4.16
+    Checking spki v0.8.1
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.3
+    Checking inout v0.2.6
+    Checking sec1 v0.8.1
+    Checking pkcs8 v0.11.0
+    Checking ed25519 v3.0.0
+warning: module `NetOp` should have a snake case name
+ --> /home/ehsantor/Projects/sunlightos-kernel/ipc/src/netop.rs:2:9
+  |
+2 | pub mod NetOp {
+  |         ^^^^^ help: convert the identifier to snake case: `net_op`
+  |
+  = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: module `NetWait` should have a snake case name
+  --> /home/ehsantor/Projects/sunlightos-kernel/ipc/src/netop.rs:70:9
+   |
+70 | pub mod NetWait {
+   |         ^^^^^^^ help: convert the identifier to snake case: `net_wait`
+
+warning: module `NetStatus` should have a snake case name
+  --> /home/ehsantor/Projects/sunlightos-kernel/ipc/src/netop.rs:82:9
+   |
+82 | pub mod NetStatus {
+   |         ^^^^^^^^^ help: convert the identifier to snake case: `net_status`
+
+warning: module `NetReady` should have a snake case name
+   --> /home/ehsantor/Projects/sunlightos-kernel/ipc/src/netop.rs:100:9
+    |
+100 | pub mod NetReady {
+    |         ^^^^^^^^ help: convert the identifier to snake case: `net_ready`
+
+warning: module `NetDiagnostic` should have a snake case name
+   --> /home/ehsantor/Projects/sunlightos-kernel/ipc/src/netop.rs:111:9
+    |
+111 | pub mod NetDiagnostic {
+    |         ^^^^^^^^^^^^^ help: convert the identifier to snake case: `net_diagnostic`
+
+warning: `sunlight-ipc` (lib) generated 5 warnings
+    Checking sunlight-libc v0.3.11061-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-libc)
+    Checking sunlight-telemetry v0.3.11061-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-telemetry)
+    Checking digest v0.11.3
+    Checking cipher v0.5.3
+    Checking ssh-encoding v0.4.2
+    Checking sha2 v0.11.3
+    Checking ssh-cipher v0.4.0
+    Checking russh-cryptovec v0.66.2
+error[E0433]: cannot find module or crate `nix` in this scope
+ --> /home/ehsantor/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/russh-cryptovec-0.66.2/src/platform/unix.rs:4:5
+  |
+4 | use nix::errno::Errno;
+  |     ^^^ use of unresolved module or unlinked crate `nix`
+  |
+  = help: if you wanted to use a crate named `nix`, use `cargo add nix` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `nix` in this scope
+  --> /home/ehsantor/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/russh-cryptovec-0.66.2/src/platform/unix.rs:18:9
+   |
+18 |         nix::sys::mman::munlock(ptr, len).map_err(|e| {
+   |         ^^^ use of unresolved module or unlinked crate `nix`
+   |
+   = help: if you wanted to use a crate named `nix`, use `cargo add nix` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `nix` in this scope
+  --> /home/ehsantor/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/russh-cryptovec-0.66.2/src/platform/unix.rs:34:9
+   |
+34 |         nix::sys::mman::mlock(ptr, len)
+   |         ^^^ use of unresolved module or unlinked crate `nix`
+   |
+   = help: if you wanted to use a crate named `nix`, use `cargo add nix` to add it to your `Cargo.toml`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `russh-cryptovec` (lib) due to 3 previous errors
+    Checking futures-executor v0.3.34
+warning: field `terminal` is never read
+    --> /home/ehsantor/Projects/sunlightos-kernel/sunlight-libc/src/sun_exec.rs:1037:5
+     |
+1031 | struct ChronosManifest<'a> {
+     |        --------------- field in this struct
+...
+1037 |     terminal: bool,
+     |     ^^^^^^^^
+     |
+     = note: `ChronosManifest` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `key` and `value` are never read
+  --> /home/ehsantor/Projects/sunlightos-kernel/sunlight-libc/src/tls.rs:21:16
+   |
+20 | pub(crate) struct Specific {
+   |                   -------- fields in this struct
+21 |     pub(crate) key: usize,
+   |                ^^^
+22 |     pub(crate) value: *mut u8,
+   |                ^^^^^
+   |
+   = note: `Specific` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: fields `control` and `previous` are never read
+  --> /home/ehsantor/Projects/sunlightos-kernel/sunlight-libc/src/tls.rs:32:16
+   |
+31 | pub(crate) struct OnceFrame {
+   |                   --------- fields in this struct
+32 |     pub(crate) control: *const AtomicU32,
+   |                ^^^^^^^
+33 |     pub(crate) previous: *mut OnceFrame,
+   |                ^^^^^^^^
+
+    Checking futures v0.3.34
+warning: `sunlight-libc` (lib) generated 3 warnings
+    Checking mio v1.2.6 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6)
+warning: unexpected `cfg` condition value: `qnx`
+  --> /home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6/src/poll.rs:13:9
+   |
+13 |         target_os = "qnx",
+   |         ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 15 more
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: requested on the command line with `-W unexpected-cfgs`
+
+warning: unexpected `cfg` condition value: `qnx`
+   --> /home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6/src/poll.rs:463:9
+    |
+463 |         target_os = "qnx",
+    |         ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 15 more
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `qnx`
+   --> /home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6/src/poll.rs:768:9
+    |
+768 |         target_os = "qnx",
+    |         ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 15 more
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `qnx`
+   --> /home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6/src/poll.rs:792:9
+    |
+792 |         target_os = "qnx",
+    |         ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 15 more
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `qnx`
+   --> /home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6/src/poll.rs:815:13
+    |
+815 |             target_os = "qnx",
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 15 more
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused macro definition: `debug_detail`
+  --> /home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6/src/sys/mod.rs:17:18
+   |
+17 |     macro_rules! debug_detail {
+   |                  ^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_macros)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mio` (lib) generated 6 warnings
+    Checking tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0)
+    Checking ed25519-dalek v3.0.0
+    Checking ssh-key v0.7.1
+    Checking russh-util v0.66.0

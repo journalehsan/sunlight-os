@@ -1,0 +1,1 @@
+$ tools/native-c/guest.py --isolated-release --cpus 2 --net --timeout 750 --expect-exit 0 --arg=--measure-cpu --out target/net-perf-01/after target/net-perf-01/after-probe/x86_64-sunlightos/release/ssh-runtime

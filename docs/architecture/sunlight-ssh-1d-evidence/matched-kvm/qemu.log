@@ -1,0 +1,2 @@
+$ qemu-system-x86_64 -accel kvm -cpu host -m 2048M -smp 4 -cdrom /home/ehsantor/Projects/sunlightos-kernel/target/ssh1d/supplemental/guest.iso -boot d -display none -monitor none -serial file:target/ssh1d/supplemental-kvm/serial.log -device isa-debug-exit,iobase=0xf4,iosize=0x04 -no-reboot -device virtio-rng-pci,disable-modern=on -netdev user,id=net0 -device virtio-net-pci,netdev=net0,disable-modern=on
+iso_sha256=0c1b6713e1514742793989c4ba4b6595ff88d3b3be2bea58d4d2edfe316375a0

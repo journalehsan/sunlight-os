@@ -1,0 +1,8 @@
+{
+  "elf": {
+    "exit": 0,
+    "stdout": "[SSH1E] stalled connect timed out; loopback recovered PASS\n",
+    "stderr": "",
+    "pass_": true
+  }
+}

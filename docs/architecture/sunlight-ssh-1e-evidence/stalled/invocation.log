@@ -1,0 +1,1 @@
+$ tools/native-c/guest.py --isolated-release --cpus 2 --net --restrict-net --timeout 90 --expect-exit 0 --arg=--connect-timeout --out target/ssh1e/stalled target/ssh1e/native-v2/x86_64-sunlightos/release/tokio-tcp

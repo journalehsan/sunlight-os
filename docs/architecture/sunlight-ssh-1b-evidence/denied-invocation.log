@@ -1,0 +1,1 @@
+$ tools/native-c/guest.py --isolated-release --cpus 2 --without-rand-service --timeout 60 --expect-exit 0 --arg=--rand-unavailable --out /tmp/ssh1b.c60qUTNS/denied /tmp/ssh1b.c60qUTNS/verify-probe/x86_64-sunlightos/release/ssh-runtime

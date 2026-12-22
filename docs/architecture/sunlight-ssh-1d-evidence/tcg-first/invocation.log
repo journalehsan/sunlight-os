@@ -1,0 +1,1 @@
+$ tools/native-c/guest.py --isolated-release --cpus 1 --net --timeout 110 --expect-exit 0 --arg=--mio --out target/ssh1d/functional target/ssh1d/probe/x86_64-sunlightos/release/ssh-runtime

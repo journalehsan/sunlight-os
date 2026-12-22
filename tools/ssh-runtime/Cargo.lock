@@ -787,10 +787,11 @@ dependencies = [
 [[package]]
 name = "mio"
 version = "1.2.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b"
 dependencies = [
  "libc",
+ "log",
+ "sunlight-ipc",
+ "sunlight-libc",
  "wasi",
  "windows-sys 0.61.2",
 ]
@@ -1441,8 +1442,6 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 [[package]]
 name = "socket2"
 version = "0.6.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6c82ecb6d3ec0fdcb95f7888314ae961077031c05fb6977ed0f27dab5433f17b"
 dependencies = [
  "libc",
  "windows-sys 0.61.2",
@@ -1545,7 +1544,9 @@ name = "ssh-runtime"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
+ "mio",
  "russh",
+ "socket2",
  "sunlight-ipc",
  "sunlight-libc",
  "sunlight-telemetry",
@@ -1621,14 +1622,13 @@ dependencies = [
 [[package]]
 name = "tokio"
 version = "1.55.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ecb21a858e7bdbe77dd1bc4a733743458aa1264d26f127ee7de297c57de2af1e"
 dependencies = [
  "bytes",
  "libc",
  "mio",
  "pin-project-lite",
  "socket2",
+ "sunlight-libc",
  "tokio-macros",
  "windows-link 0.101.0",
 ]

@@ -1,0 +1,86 @@
+tokio-tcp v0.1.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/tokio-tcp)
+├── socket2 feature "default"
+│   └── socket2 v0.6.7 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/socket2-0.6.7)
+│       └── libc feature "default"
+│           ├── libc v0.2.192
+│           └── libc feature "std"
+│               └── libc v0.2.192
+├── tokio feature "default"
+│   └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0)
+│       ├── mio v1.2.6 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6)
+│       │   └── libc feature "default" (*)
+│       ├── socket2 feature "all"
+│       │   └── socket2 v0.6.7 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/socket2-0.6.7) (*)
+│       ├── socket2 feature "default" (*)
+│       ├── libc feature "default" (*)
+│       ├── bytes feature "default"
+│       │   ├── bytes v1.12.2
+│       │   └── bytes feature "std"
+│       │       └── bytes v1.12.2
+│       ├── pin-project-lite feature "default"
+│       │   └── pin-project-lite v0.2.19
+│       └── tokio-macros feature "default"
+│           └── tokio-macros v2.7.2 (proc-macro)
+│               ├── proc-macro2 feature "default"
+│               │   ├── proc-macro2 v1.0.107
+│               │   │   └── unicode-ident feature "default"
+│               │   │       └── unicode-ident v1.0.27
+│               │   └── proc-macro2 feature "proc-macro"
+│               │       └── proc-macro2 v1.0.107 (*)
+│               ├── quote feature "default"
+│               │   ├── quote v1.0.47
+│               │   │   └── proc-macro2 v1.0.107 (*)
+│               │   └── quote feature "proc-macro"
+│               │       ├── quote v1.0.47 (*)
+│               │       └── proc-macro2 feature "proc-macro" (*)
+│               ├── syn feature "default"
+│               │   ├── syn v3.0.10
+│               │   │   ├── proc-macro2 v1.0.107 (*)
+│               │   │   ├── quote v1.0.47 (*)
+│               │   │   └── unicode-ident feature "default" (*)
+│               │   ├── syn feature "clone-impls"
+│               │   │   └── syn v3.0.10 (*)
+│               │   ├── syn feature "derive"
+│               │   │   └── syn v3.0.10 (*)
+│               │   ├── syn feature "parsing"
+│               │   │   └── syn v3.0.10 (*)
+│               │   ├── syn feature "printing"
+│               │   │   └── syn v3.0.10 (*)
+│               │   └── syn feature "proc-macro"
+│               │       ├── syn v3.0.10 (*)
+│               │       ├── proc-macro2 feature "proc-macro" (*)
+│               │       └── quote feature "proc-macro" (*)
+│               └── syn feature "full"
+│                   └── syn v3.0.10 (*)
+├── tokio feature "io-util"
+│   ├── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│   └── tokio feature "bytes"
+│       └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+├── tokio feature "macros"
+│   ├── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│   └── tokio feature "tokio-macros"
+│       └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+├── tokio feature "net"
+│   ├── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│   ├── tokio feature "libc"
+│   │   └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│   ├── tokio feature "mio"
+│   │   └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│   ├── tokio feature "socket2"
+│   │   └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│   ├── mio feature "net"
+│   │   └── mio v1.2.6 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6) (*)
+│   ├── mio feature "os-ext"
+│   │   ├── mio v1.2.6 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6) (*)
+│   │   └── mio feature "os-poll"
+│   │       └── mio v1.2.6 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/mio-1.2.6) (*)
+│   └── mio feature "os-poll" (*)
+├── tokio feature "rt"
+│   └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+├── tokio feature "rt-multi-thread"
+│   ├── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+│   └── tokio feature "rt" (*)
+├── tokio feature "sync"
+│   └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)
+└── tokio feature "time"
+    └── tokio v1.55.0 (/home/ehsantor/Projects/sunlightos-kernel/tools/vendor/tokio-1.55.0) (*)

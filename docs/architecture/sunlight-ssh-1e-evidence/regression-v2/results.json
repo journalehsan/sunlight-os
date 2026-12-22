@@ -1,0 +1,32 @@
+{
+  "tokio-tcp": {
+    "exit": 0,
+    "stdout": "[SSH1E] start sockets=0 waiters=0 alloc=0 release=0 rx_bytes=0 tx_bytes=0\n[SSH1E] socket2/std/Tokio ownership conversions PASS\n[SSH1E] 100 cycles p50_us=0 p95_us=10000 PASS\n[SSH1E] concurrent_live sockets=3 waiters=0 alloc=208 release=205 rx_bytes=24576 tx_bytes=12288\n[SSH1E] concurrent=1 PASS\n[SSH1E] concurrent_live sockets=9 waiters=0 alloc=216 release=207 rx_bytes=73728 tx_bytes=36864\n[SSH1E] concurrent=4 PASS\n[SSH1E] concurrent_live sockets=17 waiters=0 alloc=232 release=215 rx_bytes=139264 tx_bytes=69632\n[SSH1E] concurrent=8 PASS\n[SSH1E] concurrent_live sockets=33 waiters=0 alloc=264 release=231 rx_bytes=270336 tx_bytes=135168\n[SSH1E] concurrent=16 PASS\n[SSH1E] concurrent_live sockets=65 waiters=0 alloc=328 release=263 rx_bytes=532480 tx_bytes=266240\n[SSH1E] concurrent=32 PASS\n[SSH1E] transfer bytes=2106804 elapsed_ms=2230 queued=9652 partial=true backpressure=PASS\n[SSH1E] cancellation timer recovery cross_thread_wakeup PASS\n[SSH1E] final sockets=0 waiters=0 alloc=336 release=336 rx_bytes=0 tx_bytes=0\n[SSH1E] refusal restart PASS\n[SSH1E] after_runtime_drop sockets=0 waiters=0 alloc=337 release=337 rx_bytes=0 tx_bytes=0\n[SSH1E] pending accept runtime destruction PASS\n[SSH1E] PASS\n",
+    "stderr": "",
+    "pass_": true
+  },
+  "tokio-multi-rejection": {
+    "exit": 0,
+    "stdout": "[SSH1E] multi-thread I/O rejected and compute/timer runtime PASS\n[SSH1E] after_runtime_drop sockets=0 waiters=0 alloc=338 release=338 rx_bytes=0 tx_bytes=0\n[SSH1E] pending accept runtime destruction PASS\n[SSH1E] PASS\n",
+    "stderr": "",
+    "pass_": true
+  },
+  "mio": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  },
+  "socket2-adapter": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  },
+  "native-dns": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  }
+}

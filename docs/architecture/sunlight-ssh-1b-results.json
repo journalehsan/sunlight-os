@@ -1,0 +1,300 @@
+{
+  "milestone": "SUNLIGHT-SSH-1B",
+  "baseline": "9394b8a4ed3a6c019d98aa15a2de30f1412f2a03",
+  "status": "PARTIAL",
+  "linker": {
+    "reproduction": "PASS",
+    "signal": "SIGBUS BUS_ADRERR",
+    "original_pid": 2340669,
+    "controlled_output_kib": [
+      320,
+      8192,
+      8192
+    ],
+    "exit": [
+      101,
+      0,
+      0
+    ],
+    "recovery": "PASS",
+    "historical_cause": "Mapped output capacity strongly supported; original core unavailable"
+  },
+  "host": {
+    "status": "PASS",
+    "secret_store": 4,
+    "libc": 133,
+    "ipc": 195
+  },
+  "native": {
+    "abi": "PASS",
+    "getrandom": "PASS",
+    "service_denial_and_wipe": "PASS",
+    "unready_boot": "PASS",
+    "workers": 4,
+    "worker_requests": 256,
+    "service_gets_per_case": 513,
+    "bytes_per_case": 8480,
+    "network": "PASS",
+    "sequential": 100,
+    "concurrent_pairs": 3,
+    "restart": 1,
+    "partial_io": "PASS",
+    "eof_peer_close": "PASS",
+    "cancellation": "PASS",
+    "reap": "PASS",
+    "live_before_after": [
+      0,
+      0
+    ],
+    "allocated_released": {
+      "socket": [
+        216,
+        216
+      ],
+      "listener": [
+        2,
+        2
+      ],
+      "stream": [
+        214,
+        214
+      ]
+    },
+    "fds_before_after_reap": [
+      3,
+      0
+    ]
+  },
+  "measurement": {
+    "status": "PASS",
+    "idle_under_one_percent": "BLOCKED",
+    "unit": "one vCPU = 100 percent",
+    "rows": {
+      "baseline": {
+        "wall_ns": 62021414898,
+        "busy_ns": 4032547937,
+        "probe_ns": 10477645,
+        "net_server_ns": 1141272766,
+        "timer_irqs": 12268,
+        "wakeups": 12267,
+        "ipc_wakeups": 12266,
+        "nic_bytes": 0,
+        "progress": 6131,
+        "receive_timeouts": 6128,
+        "wait_requests": 0,
+        "transferred_bytes": 0,
+        "busy_pct": 6.50186,
+        "probe_pct": 0.01689,
+        "net_server_pct": 1.84013,
+        "incremental_pct": 0
+      },
+      "runtime": {
+        "wall_ns": 62011179362,
+        "busy_ns": 4864207799,
+        "probe_ns": 4410512,
+        "net_server_ns": 1370195214,
+        "timer_irqs": 12262,
+        "wakeups": 12247,
+        "ipc_wakeups": 12245,
+        "nic_bytes": 0,
+        "progress": 6122,
+        "receive_timeouts": 6119,
+        "wait_requests": 0,
+        "transferred_bytes": 0,
+        "busy_pct": 7.84408,
+        "probe_pct": 0.00711,
+        "net_server_pct": 2.20959,
+        "incremental_pct": 1.34222
+      },
+      "listener": {
+        "wall_ns": 62011421751,
+        "busy_ns": 8770185077,
+        "probe_ns": 1816391590,
+        "net_server_ns": 2955709652,
+        "timer_irqs": 12261,
+        "wakeups": 18353,
+        "ipc_wakeups": 18353,
+        "nic_bytes": 0,
+        "progress": 9184,
+        "receive_timeouts": 6106,
+        "wait_requests": 3075,
+        "transferred_bytes": 0,
+        "busy_pct": 14.14285,
+        "probe_pct": 2.92912,
+        "net_server_pct": 4.7664,
+        "incremental_pct": 7.64099
+      },
+      "established": {
+        "wall_ns": 62001319063,
+        "busy_ns": 8490145491,
+        "probe_ns": 1722347122,
+        "net_server_ns": 2996939659,
+        "timer_irqs": 12264,
+        "wakeups": 18429,
+        "ipc_wakeups": 18429,
+        "nic_bytes": 0,
+        "progress": 9220,
+        "receive_timeouts": 6130,
+        "wait_requests": 3087,
+        "transferred_bytes": 0,
+        "busy_pct": 13.69349,
+        "probe_pct": 2.77792,
+        "net_server_pct": 4.83367,
+        "incremental_pct": 7.19163
+      },
+      "active": {
+        "wall_ns": 9999827238,
+        "busy_ns": 13651772735,
+        "probe_ns": 5791419791,
+        "net_server_ns": 6352581794,
+        "timer_irqs": 1978,
+        "wakeups": 81892,
+        "ipc_wakeups": 81892,
+        "nic_bytes": 0,
+        "progress": 50673,
+        "receive_timeouts": 527,
+        "wait_requests": 31,
+        "transferred_bytes": 32787668,
+        "busy_pct": 136.52009,
+        "probe_pct": 57.9152,
+        "net_server_pct": 63.52692,
+        "incremental_pct": 130.01823
+      },
+      "settled": {
+        "wall_ns": 61991412658,
+        "busy_ns": 4956705635,
+        "probe_ns": 4040708,
+        "net_server_ns": 1400180274,
+        "timer_irqs": 12262,
+        "wakeups": 12241,
+        "ipc_wakeups": 12237,
+        "nic_bytes": 0,
+        "progress": 6119,
+        "receive_timeouts": 6116,
+        "wait_requests": 0,
+        "transferred_bytes": 0,
+        "busy_pct": 7.99579,
+        "probe_pct": 0.00652,
+        "net_server_pct": 2.25867,
+        "incremental_pct": 1.49393
+      }
+    }
+  },
+  "artifacts": {
+    "final": {
+      "kernel": {
+        "path": "/tmp/ssh1b.c60qUTNS/final/kernel.elf",
+        "bytes": 113222640,
+        "sha256": "2bd52d57c7ba87e771bb0d498399635990268c049ca43537424d135c367660b7"
+      },
+      "iso": {
+        "path": "/tmp/ssh1b.c60qUTNS/final/guest.iso",
+        "bytes": 117346304,
+        "sha256": "637811b581e0ab5490a9a944963823808c7f285ad8052aee3c917eea0ad924f2"
+      },
+      "init": {
+        "path": "/tmp/ssh1b.c60qUTNS/final/support/x86_64-unknown-none/release/sunlight-init",
+        "bytes": 45568,
+        "sha256": "cf9d425527862c5d938abaea45c18ee003eeed00dc435efb21fcae5bcc954ea1"
+      },
+      "rand_service": {
+        "path": "/tmp/ssh1b.c60qUTNS/final/support/x86_64-unknown-none/release/rand_service",
+        "bytes": 16888,
+        "sha256": "4a1d1cdfcba4962d688ca88f5016ca310f7edb6c281e961165c59bfb4b03ba82"
+      },
+      "vfs_server": {
+        "path": "/tmp/ssh1b.c60qUTNS/final/vfs/x86_64-unknown-none/release/sunlight-vfs-server",
+        "bytes": 586392,
+        "sha256": "08b0ad520ed427609bc56e9c3b5a16cac9cc3ff82abb6cc73edafab64c035897"
+      },
+      "runner": {
+        "path": "/tmp/ssh1b.c60qUTNS/final/runner/x86_64-unknown-none/release/native-c-runner",
+        "bytes": 233072,
+        "sha256": "175c8852d040b259c185f5d7dffa7f65fae1d2b8e32f6ee0c1d2e8baedd9876b"
+      },
+      "net_server": {
+        "path": "/tmp/ssh1b.c60qUTNS/final/support/x86_64-unknown-none/release/net_server",
+        "bytes": 227944,
+        "sha256": "beb9972d4145740c90d9ba3c544d6f1978cd18b8670605f382f9ff3e80e7dba2"
+      },
+      "case:extended": {
+        "path": "/tmp/ssh1b.c60qUTNS/verify-probe/x86_64-sunlightos/release/ssh-runtime",
+        "bytes": 185288,
+        "sha256": "1ac75a1d32fff65d085de98f603699664cc32b88372f6f0c84bc1951e88f8381"
+      },
+      "case:measure-cpu": {
+        "path": "/tmp/ssh1b.c60qUTNS/verify-probe/x86_64-sunlightos/release/ssh-runtime",
+        "bytes": 185288,
+        "sha256": "1ac75a1d32fff65d085de98f603699664cc32b88372f6f0c84bc1951e88f8381"
+      }
+    },
+    "denied": {
+      "kernel": {
+        "path": "/tmp/ssh1b.c60qUTNS/denied/kernel.elf",
+        "bytes": 112948208,
+        "sha256": "a26458034044a303c73e3813cef8d0eb6a8c90b768d9fae751fb8c8d7ed85e49"
+      },
+      "iso": {
+        "path": "/tmp/ssh1b.c60qUTNS/denied/guest.iso",
+        "bytes": 117071872,
+        "sha256": "aa0193582a508572f2b224dcd926908d6ae3b3d1beb581e07477867f94bf9027"
+      },
+      "init": {
+        "path": "/tmp/ssh1b.c60qUTNS/denied/support/x86_64-unknown-none/release/sunlight-init",
+        "bytes": 45568,
+        "sha256": "cf9d425527862c5d938abaea45c18ee003eeed00dc435efb21fcae5bcc954ea1"
+      },
+      "vfs_server": {
+        "path": "/tmp/ssh1b.c60qUTNS/denied/vfs/x86_64-unknown-none/release/sunlight-vfs-server",
+        "bytes": 586392,
+        "sha256": "08b0ad520ed427609bc56e9c3b5a16cac9cc3ff82abb6cc73edafab64c035897"
+      },
+      "runner": {
+        "path": "/tmp/ssh1b.c60qUTNS/denied/runner/x86_64-unknown-none/release/native-c-runner",
+        "bytes": 233072,
+        "sha256": "6aa1dc3cba33f0f7776ec116eb6e58930a871b20d27d837b9d66b78e0dcdf58c"
+      },
+      "case:elf": {
+        "path": "/tmp/ssh1b.c60qUTNS/verify-probe/x86_64-sunlightos/release/ssh-runtime",
+        "bytes": 185288,
+        "sha256": "1ac75a1d32fff65d085de98f603699664cc32b88372f6f0c84bc1951e88f8381"
+      }
+    }
+  },
+  "not_run": [
+    "daemon",
+    "host forwarding",
+    "SSH protocol",
+    "provider builds",
+    "RST"
+  ],
+  "sha256": {
+    "docs/architecture/sunlight-ssh-1b-evidence/control1.log": "df48d4c55514f3968229ce3bc12ea4d3d1f3cbf64220d382b8736d7a2599b47c",
+    "docs/architecture/sunlight-ssh-1b-evidence/control2.log": "f84871c4f2fc9ac07b42386fed006e10ec9ab96d026b6bfd9af9bb6066b5bc1c",
+    "docs/architecture/sunlight-ssh-1b-evidence/denied-build-identities.json": "f38fb9f746044cb09ed43b0e7e6817ad6ba722fdcc6736d40f78f9784e762a01",
+    "docs/architecture/sunlight-ssh-1b-evidence/denied-invocation.log": "fb6eba2f8a79ddc651d1621893bc9e75584b039780229060aa5ef61e645c2424",
+    "docs/architecture/sunlight-ssh-1b-evidence/denied-qemu.log": "2478f2d0e479e88f875ef5bd6f8d4c3219a22b0e3b4017413d23bd8e27efdb55",
+    "docs/architecture/sunlight-ssh-1b-evidence/denied-results.json": "f8cc60e88254d402db2e2f385d750393e744630d19660f42035cc17a7efff46d",
+    "docs/architecture/sunlight-ssh-1b-evidence/denied-serial.log": "4fb50de871eb7e5fab9bc1972959e027aa83ebad7f17b8586da92261be6b5201",
+    "docs/architecture/sunlight-ssh-1b-evidence/final-build-identities.json": "a10356700a6623351e8c60522fa11a259207de0a7b07a921768a31e589bb42fc",
+    "docs/architecture/sunlight-ssh-1b-evidence/final-invocation.log": "c88375cd2b2ceb3b3b3062133cd4bd30d0a8e6f5be0e15e2bda66f70e4ede61e",
+    "docs/architecture/sunlight-ssh-1b-evidence/final-qemu.log": "653c2617c12e28469a38d0683ac79bf6eed09c1705fa45a4a50af78e151a4aa7",
+    "docs/architecture/sunlight-ssh-1b-evidence/final-results.json": "73988dc686c05f293396f80445166966ffbed59d36d50a43cf4d58be12161442",
+    "docs/architecture/sunlight-ssh-1b-evidence/final-serial.log": "eacbe83ba3dfda25dc28819b1af01cf09f2c3582f0c3b2e8e989092e298ed7c0",
+    "docs/architecture/sunlight-ssh-1b-evidence/final.json": "5258d9f3461ec047eb5b15931d65ea1568c3c5926773c407cb549c2cbfa0cb12",
+    "docs/architecture/sunlight-ssh-1b-evidence/first-cpu.json": "a2bcb367c4631a752d83ec895f3cdbd868f2641a8f1ab394632c9f8f996a87d1",
+    "docs/architecture/sunlight-ssh-1b-evidence/historical-capacity.log": "c44a8402d7bbd30d404a64d22d6dc4ab49f488d6606985b103866316dcd153eb",
+    "docs/architecture/sunlight-ssh-1b-evidence/historical-kernel.log": "e4882089ebd4020913d411983363b7622b73ce4987bc890f6a639fc42cfaeea5",
+    "docs/architecture/sunlight-ssh-1b-evidence/ipc-b.log": "038db014dadac38dda125b96e87cec53c884bfc881f75892d98236e37cdaf4d2",
+    "docs/architecture/sunlight-ssh-1b-evidence/libc-b.log": "1c8eb992464b90cd03e862c6e6ba3ac057ec164582504b75755be6fafd4439aa",
+    "docs/architecture/sunlight-ssh-1b-evidence/limited.log": "9037197ff605e2293db47975497d4fba79f6efc7c05ffd7e03957f94f728f16d",
+    "docs/architecture/sunlight-ssh-1b-evidence/lld-gdb.log": "82cfc49ff162ecc8c4a39571b5279766876ba915ede16d9067cba53a03a7a99c",
+    "docs/architecture/sunlight-ssh-1b-evidence/original-linker.log": "038fefa613ec6809fed7d1c4f8641421a922dbaf198ecf63086415b4057934ae",
+    "docs/architecture/sunlight-ssh-1b-evidence/recovery-environment.log": "d775cafd65246b0606d43c88630e9add79e961c5b8a8201b305f4e8556568979",
+    "docs/architecture/sunlight-ssh-1b-evidence/repro.sh": "f08b85869d2c42748283331082787bde481580f16b01c57870adf4494c35a534",
+    "docs/architecture/sunlight-ssh-1b-evidence/runner-build.log": "aa49f76934f653b844875c1554ef516656b74cb49af9195f57ac1d80c37eda96",
+    "docs/architecture/sunlight-ssh-1b-evidence/secret-b.log": "7068f7f3cf045dd543de1b8bd5db754dec876a4fb193edc433c8b98766eae4a9",
+    "docs/architecture/sunlight-ssh-1b-evidence/support-build.log": "05c8c72ba8f49c55dafbd4d08f6b8ecc7de830f9658a217fd501de3b0b03fbe9",
+    "docs/architecture/sunlight-ssh-1b-evidence/unready.log": "b3b236eb64795173b99b3bc9d29e330cf672d050a80385cad93f1667e9e21c11"
+  }
+}

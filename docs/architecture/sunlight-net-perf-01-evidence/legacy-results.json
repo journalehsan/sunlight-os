@@ -1,0 +1,14 @@
+{
+  "extended": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  },
+  "full-cpu": {
+    "exit": 101,
+    "stdout": "",
+    "stderr": "",
+    "pass_": false
+  }
+}

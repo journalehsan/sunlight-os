@@ -1,0 +1,281 @@
+{
+  "command": [
+    "qemu-system-x86_64",
+    "-accel",
+    "tcg",
+    "-cpu",
+    "max",
+    "-m",
+    "2048M",
+    "-smp",
+    "2",
+    "-cdrom",
+    "target/net-perf-01/after/guest.iso",
+    "-boot",
+    "d",
+    "-display",
+    "none",
+    "-monitor",
+    "none",
+    "-serial",
+    "file:target/net-perf-01/after-tcg-2-2048-1/serial.log",
+    "-device",
+    "isa-debug-exit,iobase=0xf4,iosize=0x04",
+    "-no-reboot",
+    "-device",
+    "virtio-rng-pci,disable-modern=on",
+    "-netdev",
+    "user,id=net0",
+    "-device",
+    "virtio-net-pci,netdev=net0,disable-modern=on",
+    "-object",
+    "filter-dump,id=dump,netdev=net0,file=target/net-perf-01/after-tcg-2-2048-1/network.pcap"
+  ],
+  "sha256": "bbd2c170a86dc06cb2c29c528ec2608b3ee8cc0c40422e99634a60325c47fbea",
+  "exit": 33,
+  "passed": true,
+  "rows": {
+    "baseline": {
+      "ns": 62001942176,
+      "raw": {
+        "busy": 4853734832,
+        "probe": 9688808,
+        "net_server": 1314295495,
+        "timer_irqs": 12238,
+        "wakes": 12170,
+        "ipc_wakes": 12169,
+        "nic_bytes": 0,
+        "progress": 6109,
+        "receive_timeouts": 6106,
+        "wait_requests": 0
+      },
+      "bytes": 0,
+      "busy_pct": 7.82836,
+      "probe_pct": 0.01563,
+      "net_server_pct": 2.11977,
+      "timer_irqs_s": 197.3809,
+      "wakes_s": 196.2842,
+      "ipc_wakes_s": 196.268,
+      "nic_bytes_s": 0.0,
+      "progress_s": 98.5292,
+      "receive_timeouts_s": 98.4808,
+      "wait_requests_s": 0.0,
+      "delta_pp": 0.0,
+      "host_seconds": 61.584170600996,
+      "host_pct": 10.717
+    },
+    "runtime": {
+      "ns": 61789362323,
+      "raw": {
+        "busy": 7842232377,
+        "probe": 56967427,
+        "net_server": 1594445145,
+        "timer_irqs": 11951,
+        "wakes": 11755,
+        "ipc_wakes": 11752,
+        "nic_bytes": 0,
+        "progress": 5882,
+        "receive_timeouts": 5879,
+        "wait_requests": 0
+      },
+      "bytes": 0,
+      "busy_pct": 12.69188,
+      "probe_pct": 0.0922,
+      "net_server_pct": 2.58045,
+      "timer_irqs_s": 193.4152,
+      "wakes_s": 190.2431,
+      "ipc_wakes_s": 190.1946,
+      "nic_bytes_s": 0.0,
+      "progress_s": 95.1944,
+      "receive_timeouts_s": 95.1458,
+      "wait_requests_s": 0.0,
+      "delta_pp": 4.86352,
+      "host_seconds": 61.62604830399505,
+      "host_pct": 10.8071
+    },
+    "listener": {
+      "ns": 62623837954,
+      "raw": {
+        "busy": 15264861504,
+        "probe": 3449063,
+        "net_server": 2873585080,
+        "timer_irqs": 11472,
+        "wakes": 11059,
+        "ipc_wakes": 11056,
+        "nic_bytes": 0,
+        "progress": 5445,
+        "receive_timeouts": 5442,
+        "wait_requests": 0
+      },
+      "bytes": 0,
+      "busy_pct": 24.37548,
+      "probe_pct": 0.00551,
+      "net_server_pct": 4.58864,
+      "timer_irqs_s": 183.189,
+      "wakes_s": 176.5941,
+      "ipc_wakes_s": 176.5462,
+      "nic_bytes_s": 0.0,
+      "progress_s": 86.9477,
+      "receive_timeouts_s": 86.8998,
+      "wait_requests_s": 0.0,
+      "delta_pp": 16.54712,
+      "host_seconds": 61.62321738799801,
+      "host_pct": 12.7874
+    },
+    "established": {
+      "ns": 62021448083,
+      "raw": {
+        "busy": 6168150444,
+        "probe": 5334394,
+        "net_server": 1862438740,
+        "timer_irqs": 12195,
+        "wakes": 12146,
+        "ipc_wakes": 12144,
+        "nic_bytes": 110,
+        "progress": 6082,
+        "receive_timeouts": 6079,
+        "wait_requests": 0
+      },
+      "bytes": 0,
+      "busy_pct": 9.94519,
+      "probe_pct": 0.0086,
+      "net_server_pct": 3.00289,
+      "timer_irqs_s": 196.6255,
+      "wakes_s": 195.8355,
+      "ipc_wakes_s": 195.8032,
+      "nic_bytes_s": 1.7736,
+      "progress_s": 98.0629,
+      "receive_timeouts_s": 98.0145,
+      "wait_requests_s": 0.0,
+      "delta_pp": 2.11683,
+      "host_seconds": 61.74007750400051,
+      "host_pct": 11.7104
+    },
+    "active": {
+      "ns": 9996730759,
+      "raw": {
+        "busy": 14495292007,
+        "probe": 5716675124,
+        "net_server": 6907702728,
+        "timer_irqs": 1974,
+        "wakes": 40565,
+        "ipc_wakes": 40491,
+        "nic_bytes": 0,
+        "progress": 23132,
+        "receive_timeouts": 497,
+        "wait_requests": 37
+      },
+      "bytes": 15039172,
+      "busy_pct": 145.00032,
+      "probe_pct": 57.18545,
+      "net_server_pct": 69.09962,
+      "timer_irqs_s": 197.4646,
+      "wakes_s": 4057.8266,
+      "ipc_wakes_s": 4050.4242,
+      "nic_bytes_s": 0.0,
+      "progress_s": 2313.9565,
+      "receive_timeouts_s": 49.7163,
+      "wait_requests_s": 3.7012,
+      "delta_pp": 137.17196,
+      "host_seconds": 9.643941403002827,
+      "host_pct": 149.835
+    },
+    "settled": {
+      "ns": 62012268803,
+      "raw": {
+        "busy": 3775850026,
+        "probe": 1861795,
+        "net_server": 1084485534,
+        "timer_irqs": 12246,
+        "wakes": 12236,
+        "ipc_wakes": 12233,
+        "nic_bytes": 0,
+        "progress": 6116,
+        "receive_timeouts": 6113,
+        "wait_requests": 0
+      },
+      "bytes": 0,
+      "busy_pct": 6.08888,
+      "probe_pct": 0.003,
+      "net_server_pct": 1.74882,
+      "timer_irqs_s": 197.4771,
+      "wakes_s": 197.3158,
+      "ipc_wakes_s": 197.2674,
+      "nic_bytes_s": 0.0,
+      "progress_s": 98.6256,
+      "receive_timeouts_s": 98.5773,
+      "wait_requests_s": 0.0,
+      "delta_pp": -1.73948,
+      "host_seconds": 61.68167002199334,
+      "host_pct": 8.3169
+    }
+  },
+  "host": {
+    "baseline": {
+      "start": 126665.75340495,
+      "first": [
+        126668.761672052,
+        10.57
+      ],
+      "last": [
+        126730.345842653,
+        17.17
+      ]
+    },
+    "runtime": {
+      "start": 126730.546346111,
+      "first": [
+        126733.556043613,
+        17.55
+      ],
+      "last": [
+        126795.182091917,
+        24.21
+      ]
+    },
+    "listener": {
+      "start": 126795.382764849,
+      "first": [
+        126798.392332465,
+        24.59
+      ],
+      "last": [
+        126860.015549853,
+        32.47
+      ]
+    },
+    "established": {
+      "start": 126860.216749436,
+      "first": [
+        126863.281137207,
+        33.0
+      ],
+      "last": [
+        126925.021214711,
+        40.23
+      ]
+    },
+    "active": {
+      "start": 126925.222130872,
+      "first": [
+        126925.222130872,
+        40.53
+      ],
+      "last": [
+        126934.866072275,
+        54.98
+      ]
+    },
+    "settled": {
+      "start": 126935.067375204,
+      "first": [
+        126938.078542364,
+        55.53
+      ],
+      "last": [
+        126999.760212386,
+        60.66
+      ]
+    }
+  }
+}

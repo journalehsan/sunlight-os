@@ -1,0 +1,100 @@
+{
+  "milestone": "SUNLIGHT-SSH-1D",
+  "date": "2026-12-22",
+  "overall": "PARTIAL",
+  "compiled": {
+    "status": "PASS",
+    "target": "x86_64-sunlightos",
+    "profile": "release",
+    "mio": "1.2.6",
+    "mio_features": ["net", "os-ext", "os-poll"],
+    "additional_probe_features": ["default", "log"],
+    "socket2": "0.6.7",
+    "tokio": "1.55.0",
+    "evidence": "sunlight-ssh-1d-evidence/build-final.log"
+  },
+  "native_mio_tcp": {
+    "status": "PASS",
+    "scope": "task-owned IPv4 TCP in disposable release guests",
+    "simultaneous_connections": [1, 4, 8, 16, 32],
+    "tested_peak_registered_sources": 66,
+    "selector_record_limit": 128,
+    "max_events_per_reply": 12,
+    "connection_cycles_per_run": 100,
+    "reregistrations_in_cycle_test": 1100,
+    "matrix": {
+      "tcg_1cpu_2048mib": "PASS",
+      "kvm_1cpu_512mib": "PASS",
+      "kvm_1cpu_2048mib": "PASS",
+      "kvm_4cpu_512mib": "PASS",
+      "kvm_4cpu_2048mib": "PASS"
+    },
+    "evidence_iso_sha256": "e4ac825fe5a0d0d86023b8b63b082e6f736e7d07ea79fec1ff5113475a0da2cf",
+    "initial_failure": "First TCG run observed ENOMEM at 32 pairs before closing sockets settled; the next run required settlement between groups and passed."
+  },
+  "regressions": {
+    "hosted": {"status": "PASS", "count": 359},
+    "native_socket2": "PASS",
+    "native_async_adapter": "PASS",
+    "persistent_udp": {"status": "BLOCKED", "reason": "No persistent Ring 3 datagram endpoints; Mio returns Unsupported."},
+    "dns": {"status": "PASS", "scope": ["hosted DNS regression", "existing desktop ISO upstream DNS and NTP"]},
+    "desktop_networking": {"status": "PARTIAL", "reason": "Existing desktop ISO resolved DNS and initialized TLS; shell readiness gate timed out before application transfers."},
+    "tls_handshake": {"status": "BLOCKED", "reason": "Separate existing desktop handshake gate; no handshake result inferred from TLS service startup."}
+  },
+  "settlement": {
+    "status": "PARTIAL",
+    "normal_timeout_waker_cancel": "PASS",
+    "registry_replacement_during_poll": "PASS",
+    "forced_exit_with_armed_wait": {"status": "PASS", "exit": 23, "live_sockets_and_waiters_after": [0, 0]},
+    "normal_socket_allocations_and_releases": [332, 332],
+    "live_tcp_waiters_before_after": [0, 0],
+    "native_process_owned_frames_fds_stack_after_reap": [0, 0, 0],
+    "independent_registry_event_timer_inventories": "NOT_RUN"
+  },
+  "performance": {
+    "status": "PARTIAL",
+    "idle_periodic_wait_requests_12s": 0,
+    "ssh_1c_throughput_regression": "OPEN",
+    "mio_active_kvm_throughput_regression": "OPEN",
+    "per_socket_memory_overhead": {
+      "status": "PARTIAL",
+      "newly_registered_sources": 65,
+      "guest_task_memory_kib_before_after": [5492, 5492],
+      "note": "Unchanged at page resolution. Exact per-record heap and active collector overhead are unmeasured."
+    },
+    "clock_resolution_us": 10000,
+    "matched_release_iso_sha256": "0c1b6713e1514742793989c4ba4b6595ff88d3b3be2bea58d4d2edfe316375a0",
+    "matched_paths": {
+      "kvm_mio": {"mb_per_s": 2.215, "requests_per_mib": 2311, "idle_wakes_per_s": 196.4, "connect_p50_p95_ms": [10, 30]},
+      "kvm_socket2": {"mb_per_s": 4.430, "requests_per_mib": 1610, "idle_wakes_per_s": 198.3, "connect_p50_p95_ms": [10, 10]},
+      "kvm_adapter": {"mb_per_s": 4.750, "requests_per_mib": 1615, "idle_wakes_per_s": 198.8, "connect_p50_p95_ms": [10, 10]},
+      "tcg_mio": {"mb_per_s": 1.417, "requests_per_mib": 2270, "idle_wakes_per_s": 200.8, "connect_p50_p95_ms": [10, 10]},
+      "tcg_socket2": {"mb_per_s": 1.386, "requests_per_mib": 1579, "idle_wakes_per_s": 194.9, "connect_p50_p95_ms": [0, 10]},
+      "tcg_adapter": {"mb_per_s": 1.440, "requests_per_mib": 1588, "idle_wakes_per_s": 191.1, "connect_p50_p95_ms": [10, 20]}
+    },
+    "idle_cpu_goal_under_one_percent": {
+      "status": "PARTIAL",
+      "kvm_whole_guest_delta_percentage_points": 2.28,
+      "kvm_probe_delta_percentage_points": 0.60,
+      "kvm_service_delta_percentage_points": 0.31
+    }
+  },
+  "idle_900_seconds_then_data": {
+    "status": "PASS",
+    "guest": "TCG 4 vCPU 2048 MiB",
+    "elapsed_ns": 900000000000,
+    "telemetry_interval_ns": 899774615042,
+    "periodic_wait_requests": 0,
+    "network_service_requests_during_interval": 0,
+    "bidirectional_data_after_readiness": "PASS",
+    "evidence": "sunlight-ssh-1d-evidence/regression-soak/serial.log"
+  },
+  "tokio_net_compile_only": {
+    "status": "BLOCKED",
+    "evidence": "sunlight-ssh-1d-evidence/tokio-net-exact.log",
+    "errors": {"std_os_fd": 6, "libc_einprogress": 1},
+    "next": ["native ownership conversions in TcpSocket and UDP from_std", "native connect status mapping", "explicit UDP decision", "task ownership and final close qualification"]
+  },
+  "full_tokio_networking": "NOT_RUN",
+  "ssh_daemon": "NOT_RUN"
+}

@@ -1,0 +1,111 @@
+$ cargo build -p sunlight-init -p rand_service -p sunlight-net-server --features sunlight-net-server/native-guest-activity --release --target x86_64-unknown-none --target-dir /home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support
+warning: services/sunlight-startup-fixture/Cargo.toml: file `/home/ehsantor/Projects/sunlightos-kernel/services/sunlight-startup-fixture/src/d2_fixture.rs` found to be present in multiple build targets:
+  * `bin` target `d2-fixture`
+  * `bin` target `d3-leaf`
+  * `bin` target `d3-parent`
+warning: `sunlight-startup-fixture` (manifest) generated 1 warning
+   Compiling sunlight-ipc v0.3.11061-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/ipc)
+   Compiling rustversion v1.0.23
+   Compiling const_fn v0.4.12
+   Compiling heapless v0.8.0
+   Compiling byteorder v1.5.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling smoltcp v0.11.0
+   Compiling scopeguard v1.2.0
+   Compiling sunlight-net v0.3.11061-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-net)
+   Compiling sunlight-block v0.3.11061-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-block)
+   Compiling bit_field v0.10.3
+   Compiling cfg-if v1.0.4
+   Compiling bitflags v2.13.0
+   Compiling volatile v0.4.6
+   Compiling managed v0.8.0
+   Compiling bitflags v1.3.2
+   Compiling lock_api v0.4.14
+   Compiling log v0.4.33
+   Compiling hash32 v0.3.1
+   Compiling spinning_top v0.2.5
+warning: module `NetOp` should have a snake case name
+ --> ipc/src/netop.rs:2:9
+  |
+2 | pub mod NetOp {
+  |         ^^^^^ help: convert the identifier to snake case: `net_op`
+  |
+  = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: module `NetWait` should have a snake case name
+  --> ipc/src/netop.rs:47:9
+   |
+47 | pub mod NetWait {
+   |         ^^^^^^^ help: convert the identifier to snake case: `net_wait`
+
+warning: module `NetStatus` should have a snake case name
+  --> ipc/src/netop.rs:59:9
+   |
+59 | pub mod NetStatus {
+   |         ^^^^^^^^^ help: convert the identifier to snake case: `net_status`
+
+warning: module `NetReady` should have a snake case name
+  --> ipc/src/netop.rs:77:9
+   |
+77 | pub mod NetReady {
+   |         ^^^^^^^^ help: convert the identifier to snake case: `net_ready`
+
+warning: module `NetDiagnostic` should have a snake case name
+  --> ipc/src/netop.rs:88:9
+   |
+88 | pub mod NetDiagnostic {
+   |         ^^^^^^^^^^^^^ help: convert the identifier to snake case: `net_diagnostic`
+
+error: failed to build archive at `/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/x86_64-unknown-none/release/deps/liblock_api-74b71fb1f460b295.rlib`: failed to rename archive file: No space left on device (os error 28)
+
+error: failed to build archive at `/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/x86_64-unknown-none/release/deps/liblog-e025020a54d43ff1.rlib`: failed to rename archive file: No space left on device (os error 28)
+
+error: could not compile `lock_api` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `log` (lib) due to 1 previous error
+error: failed to build archive at `/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/x86_64-unknown-none/release/deps/libsunlight_block-d6cd257a13c27160.rlib`: failed to rename archive file: No space left on device (os error 28)
+
+error: could not compile `sunlight-block` (lib) due to 1 previous error
+warning: `sunlight-ipc` (lib) generated 5 warnings
+error: linking with `cc` failed: exit status: 1
+  |
+  = note:  "cc" "-m64" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/heapless-274985f862664346/rustc3xji32/symbols.o" "<2 object files omitted>" "-Wl,--as-needed" "-Wl,-Bstatic" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadler2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-L" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/heapless-274985f862664346/rustc3xji32/raw-dylibs" "-B<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld" "-fuse-ld=lld" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/heapless-274985f862664346/build_script_build-274985f862664346" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-Wl,--strip-all" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: collect2: fatal error: ld terminated with signal 7 [Bus error], core dumped
+          compilation terminated.
+          
+
+error: could not compile `heapless` (build script) due to 1 previous error
+error: linking with `cc` failed: exit status: 1
+  |
+  = note:  "cc" "-m64" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/sunlight-net-ff2fd5536ee04393/rustcoy5zkU/symbols.o" "<2 object files omitted>" "-Wl,--as-needed" "-Wl,-Bstatic" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadler2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-L" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/sunlight-net-ff2fd5536ee04393/rustcoy5zkU/raw-dylibs" "-B<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld" "-fuse-ld=lld" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/sunlight-net-ff2fd5536ee04393/build_script_build-ff2fd5536ee04393" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-Wl,--strip-all" "-nodefaultlibs"
+  error: could not compile `sunlight-net` (build script) due to 1 previous error
+error: linking with `cc` failed: exit status: 1
+  |
+  = note:  "cc" "-m64" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/const_fn-3ff4c458636e6904/rustcLTxQu6/symbols.o" "<2 object files omitted>" "-Wl,--as-needed" "-Wl,-Bstatic" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadler2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-L" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/const_fn-3ff4c458636e6904/rustcLTxQu6/raw-dylibs" "-B<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld" "-fuse-ld=lld" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/const_fn-3ff4c458636e6904/build_script_build-3ff4c458636e6904" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-Wl,--strip-all" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: collect2: fatal error: ld terminated with signal 7 [Bus error], core dumped
+          compilation terminated.
+          
+
+error: could not compile `const_fn` (build script) due to 1 previous error
+error: linking with `cc` failed: exit status: 1
+  |
+  = note:  "cc" "-m64" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/smoltcp-3d0c96bf4f4951e9/rustcvsASNL/symbols.o" "<2 object files omitted>" "-Wl,--as-needed" "-Wl,-Bstatic" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadler2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-L" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/smoltcp-3d0c96bf4f4951e9/rustcvsASNL/raw-dylibs" "-B<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld" "-fuse-ld=lld" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/smoltcp-3d0c96bf4f4951e9/build_script_build-3d0c96bf4f4951e9" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-Wl,--strip-all" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: collect2: fatal error: ld terminated with signal 7 [Bus error], core dumped
+          compilation terminated.
+          
+
+error: linking with `cc` failed: exit status: 1
+  |
+  = note:  "cc" "-m64" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/rustversion-48f840b83b9210da/rustcWUFh2d/symbols.o" "<2 object files omitted>" "-Wl,--as-needed" "-Wl,-Bstatic" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadler2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-L" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/rustversion-48f840b83b9210da/rustcWUFh2d/raw-dylibs" "-B<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld" "-fuse-ld=lld" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/home/ehsantor/Projects/sunlightos-kernel/target/ssh-1b/service/support/release/build/rustversion-48f840b83b9210da/build_script_build-48f840b83b9210da" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-Wl,--strip-all" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: collect2: fatal error: ld terminated with signal 7 [Bus error], core dumped
+          compilation terminated.
+          
+
+error: could not compile `smoltcp` (build script) due to 1 previous error
+error: could not compile `rustversion` (build script) due to 1 previous error
+
+exit=101

@@ -1,0 +1,1 @@
+[{"name":"extended","elf":"/tmp/ssh1b.c60qUTNS/verify-probe/x86_64-sunlightos/release/ssh-runtime","args":["--extended"],"expected_exit":0},{"name":"measure-cpu","elf":"/tmp/ssh1b.c60qUTNS/verify-probe/x86_64-sunlightos/release/ssh-runtime","args":["--measure-cpu"],"expected_exit":0}]

@@ -1,0 +1,12 @@
+[SSH1E] socket2/std/Tokio ownership conversions PASS
+[SSH1E] 100 cycles p50_us=37 p95_us=46 PASS
+[SSH1E] concurrent=1 PASS
+[SSH1E] concurrent=4 PASS
+[SSH1E] concurrent=8 PASS
+[SSH1E] concurrent=16 PASS
+[SSH1E] concurrent=32 PASS
+[SSH1E] transfer bytes=4722126 elapsed_ms=9 queued=2624974 partial=true backpressure=PASS
+[SSH1E] cancellation timer recovery cross_thread_wakeup PASS
+[SSH1E] refusal restart PASS
+[SSH1E] pending accept runtime destruction PASS
+[SSH1E] PASS

@@ -1,0 +1,7 @@
+[LOGIN-TUI] input ready
+[SUNLIGHT-KV] Entering IPC loop
+[SUNLIGHT-TLS] client config ready (2 roots)
+[SUNLIGHT-TLS] Entering IPC loop
+[DNSDBG] upstream ok host='0.pool.ntp.org' ip=50.7.177.110 ttl=60
+[timed] NTP sync OK server=0.pool.ntp.org server_unix=1797924583 utc_unix=1797924583 offset_ms=1581 delay_ms=1240 rtc_written=no
+[TIME-CHECKPOINT] elapsed_target_secs=60 cpu=0 monotonic_ns=60000000000 global_ticks=6000 realtime_utc_unix=1797924636 realtime_base_unix=1797924583 realtime_base_ticks=691 last_update_owner=ntp-step

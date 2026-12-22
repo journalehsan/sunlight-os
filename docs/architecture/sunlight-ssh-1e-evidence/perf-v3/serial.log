@@ -1,0 +1,791 @@
+[CPU-ID] logical=0 apic=0 bsp=true
+[CPU-ID] logical=1 apic=1 bsp=false
+[CPU-ID] logical=2 apic=2 bsp=false
+[CPU-ID] logical=3 apic=3 bsp=false
+[CPU] x87/SSE enabled; NXE active cpu_count=1
+[BOOT] Limine protocol boundary
+[BOOT] firmware mode: Legacy BIOS
+[BOOT] memory map entries: 12
+[BOOT] HHDM offset: 0xffff800000000000
+[BOOT] ACPI RSDP phys: 0xffff8000000f64e0
+[BOOT] framebuffer: 1280x800 pitch=5120 bpp=32 model=1
+[BOOT-DISPLAY] limine response base=0xfd000000 width=1280 height=800 pitch=5120 bpp=32 mapped_len=4096000
+[BOOT-DISPLAY-GEOMETRY] reported=1280x800 physical_fb=1280x800 pixels_per_scan_line=1280 pitch_bytes=5120 bytes_per_pixel=4 framebuffer_size=4096000 calculated_stride=5120 calculated_framebuffer_bytes=4096000
+[BOOT] SMP: 4 CPU(s) reported (BSP lapic=0)
+[BOOT] modules/initrd: none (embedded userspace)
+[BOOT] entering common kernel initialization
+══════════════════════════════════════
+  SunlightOS — Kernel Stable Boot    
+══════════════════════════════════════
+[SUNLIGHT BUILD]
+  git=devel
+  profile=release
+[KBUILD] v=1 build=98714c9f0b9bb852dc52c1b7030dbcc74fdde928 profile=release features=cpu_accounting_diag,mm2a_test_injection,native_c_guest,vfs_c1a_c~
+  timestamp=unknown
+  net_backends=virtio-net,vmxnet3
+  marker=VMXNET3-AUDIT-current-build
+[PMM] Initializing...
+[PMM] kernel image reserves phys 0x71afd000..0x792ecdc9 (30704 frames, 119 MiB)
+[PMM] 1814/1934 MiB free
+[MEMORY-ACCOUNTING] RAMFS static file data=90872 KiB (embedded in kernel image)
+[MEMORY-ACCOUNTING] boot image residency: retained=0 (no second copy)
+[PMM] OK
+[VMM] Initializing...
+[VMM] OK
+[ACPI] RSDP structure located at physical address: 0xffff8000000f64e0
+[ACPI] Checksum verified completely. ACPI Revision: 0.0 (RSDT active)
+[ACPI] Found table: RSDT (Root System Description Table) at 0x7ffe2446
+[ACPI] Found table: FACP at 0x7ffe22e2
+[ACPI] Found table: APIC at 0x7ffe2356
+[ACPI] Found table: HPET at 0x7ffe23e6
+[ACPI] Found table: WAET at 0x7ffe241e
+[ACPI] PM1a_CNT_BLK port assigned: 0x604
+[ACPI] PM1b_CNT_BLK port assigned: 0x0
+[ACPI] Enabling ACPI mode via SMI_CMD port 0xb2... Done.
+[ACPI] _S5 Sleep Types: a=0x0, b=0x0
+[ACPI] Initialization complete. System is ACPI revision 0
+[ACPI] OK
+[SMBIOS] using 2.x entry point v2.8 table_phys=0xf6520 len=390
+[SMBIOS] system: QEMU Standard PC (i440FX + PIIX, 1996)
+[SMBIOS] bios: SeaBIOS Arch Linux 1.17.0-2-2
+[SMBIOS] identity_confidence=full
+[IDT] Loading interrupt descriptor table...
+[KBD] IRQ1 handler installed at vector 0x21
+[TIME] PIT calibration mode=2 input_hz=1193182 reload=11932 start_count=11829 end_count=7817 elapsed_counts=4012 tsc_delta=8412789 tsc_hz=2501991127
+[TIME] TSC calibrated ~2501991127 Hz for internal accounting
+[CPU-ID] bsp logical=0 apic=0 tss=0xffffffff86c1f6a8 ist_df=0xffffffff86ca7000 ist_nmi=0xffffffff871760e0
+time: clocksource=lapic-periodic tick_hz=100 lapic_frequency_hz=64544800 lapic_initial_count=645448 calibration_reference=pit-calibrated-tsc tsc_frequency_hz=2501991127
+[IDT] LAPIC timer armed at ~100Hz (PIC IRQ0 masked); keyboard on PIC
+[IDT] OK
+[IDT] OK
+rtc: raw year=0x26 month=0x12 day=0x22 hour=0x15 minute=0x52 second=0x32 status_b=0x02 century_register=Some(50) century_raw=Some(32)
+rtc: mode=bcd hour_mode=24h stable_read=yes century_policy=acpi-register
+rtc: decoded_utc=2026-12-22T15:52:32Z assumed_basis=UTC
+wall: utc=2026-12-22T15:52:32Z unix=1797954752 boot_monotonic_ns=0 realtime_owner=boot-rtc
+[HEAP] Initializing 16 MiB kernel heap at 0xffffffff90000000...
+[HEAP] Test alloc OK: Vec of 16 items
+[HEAP] OK
+[ENTROPY] secure source=virtio-rng conditioner=ChaCha20 readiness=ready
+[ACPI] MADT: Local APIC base = 0xfee00000, flags = 0x1
+[ACPI] MADT:  Local APIC  proc_uid=  0  apic_id=  0  flags=0x1  [enabled]
+[ACPI] MADT:  Local APIC  proc_uid=  1  apic_id=  1  flags=0x1  [enabled]
+[ACPI] MADT:  Local APIC  proc_uid=  2  apic_id=  2  flags=0x1  [enabled]
+[ACPI] MADT:  Local APIC  proc_uid=  3  apic_id=  3  flags=0x1  [enabled]
+[ACPI] MADT:  I/O APIC    id=  0  addr=0xfec00000  gsi_base=0
+[ACPI] MADT:  IRQ override bus=0  src=  0  gsi=  2  flags=0x0
+[ACPI] MADT:  IRQ override bus=0  src=  5  gsi=  5  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src=  9  gsi=  9  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 10  gsi= 10  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 11  gsi= 11  flags=0xd
+[ACPI] MADT:  LAPIC NMI   proc_uid=255  lint=1  flags=0x0
+[ACPI] MADT: 4 logical processor(s) found, 4 usable
+[ACPI] MADT: 4 logical processor(s) detected (4 usable)
+[KBD] Initializing i8042 keyboard hardware
+[KBD-INIT] controller tx=0xad
+[KBD-INIT] controller tx=0xa7
+[KBD-INIT] controller tx=0x20
+[KBD-INIT] controller config initial=0x71
+[KBD-INIT] controller tx=0x60
+[KBD-INIT] controller data=0x70
+[KBD-INIT] controller tx=0xab
+[KBD-INIT] controller tx=0xae
+[KBD-INIT] controller tx=0x60
+[KBD-INIT] controller data=0x61
+[KBD-INIT] controller tx=0x20
+[KBD-INIT] controller config readback=0x61
+[KBD-INIT] translation=enabled (set 2 -> set 1)
+[KBD-INIT] keyboard tx=0xff attempt=1
+[KBD-INIT] keyboard ACK
+[KBD-INIT] BAT=0xaa passed
+[KBD-INIT] keyboard tx=0xf5 attempt=1
+[KBD-INIT] keyboard ACK
+[KBD-INIT] keyboard tx=0xf0 attempt=1
+[KBD-INIT] keyboard ACK
+[KBD-INIT] keyboard tx=0x02 attempt=1
+[KBD-INIT] keyboard ACK
+[KBD-INIT] keyboard tx=0xf4 attempt=1
+[KBD-INIT] keyboard ACK
+[KBD] i8042 keyboard ready (translated set 2, IRQ1 enabled)
+[IOAPIC] keyboard IRQ1 -> GSI1 vector=0x21 apic=0
+[IOAPIC] mouse IRQ12 -> GSI12 vector=0x2c apic=0
+[IOAPIC] input routing active; legacy PIC masked
+[BOOT-SOURCE] media=1 installation=none
+[PCI]  1 GPU device(s) detected
+[BLK]  Scanning PCI...
+[BLK]  No virtio-blk found — /boot will be unavailable
+[SYSCALL] Setting up MSRs...
+[SYSCALL] LSTAR = 0xffffffff80000114
+[SYSCALL] OK
+[SMP] Limine MP response: 4 CPU(s), BSP LAPIC ID=0
+[SMP] Starting AP0  proc_id=1  lapic_id=1  stack=0xffffffff872740f0..0xffffffff872840f0
+[CPU] x87/SSE enabled; NXE active cpu_count=2
+[SYSCALL] LSTAR = 0xffffffff80000114
+[CPU-ID] online logical=1 apic=1 tss=0xffffffff86c1f718 ist_df=0xffffffff872840f0 ist_nmi=0xffffffff8717a0e0
+[SMP] Starting AP1  proc_id=2  lapic_id=2  stack=0xffffffff872840f0..0xffffffff872940f0
+[CPU] x87/SSE enabled; NXE active cpu_count=3
+[SYSCALL] LSTAR = 0xffffffff80000114
+[HR2] cpu=1 signature=663 Caps { tsc: true, invariant: false, rdtscp: true, deadline: false, intel: false, hypervisor: true, kvm: false, hz: 0, crystal: None, base_mhz: 0 }
+[CPU-ID] online logical=2 apic=2 tss=0xffffffff86c1f780 ist_df=0xffffffff872940f0 ist_nmi=0xffffffff8717e0e0
+[HR2] cpu=2 signature=663 Caps { tsc: true, invariant: false, rdtscp: true, deadline: false, intel: false, hypervisor: true, kvm: false, hz: 0, crystal: None, base_mhz: 0 }
+[SMP] Starting AP2  proc_id=3  lapic_id=3  stack=0xffffffff872940f0..0xffffffff872a40f0
+[CPU] x87/SSE enabled; NXE active cpu_count=4
+[SYSCALL] LSTAR = 0xffffffff80000114
+[CPU-ID] online logical=3 apic=3 tss=0xffffffff86c1f7e8 ist_df=0xffffffff872a40f0 ist_nmi=0xffffffff871820e0
+[HR2] cpu=3 signature=663 Caps { tsc: true, invariant: false, rdtscp: true, deadline: false, intel: false, hypervisor: true, kvm: false, hz: 0, crystal: None, base_mhz: 0 }
+[HR2] cpu=0 signature=663 Caps { tsc: true, invariant: false, rdtscp: true, deadline: false, intel: false, hypervisor: true, kvm: false, hz: 0, crystal: None, base_mhz: 0 }
+[HR2] online=4 result=Err("capability") source=("ticks", 10000000) now=0
+[SMP] AP1 (LAPIC 1) online — TSS loaded, LAPIC timer armed
+[SMP] AP3 (LAPIC 3) online — TSS loaded, LAPIC timer armed
+[SMP] AP2 (LAPIC 2) online — TSS loaded, LAPIC timer armed
+[SMP] Phase-1 bring-up complete: 3 AP(s) online (4 total logical CPUs)
+[SCHED] Per-core work-stealing scheduler: 4 online core(s)
+[THERMAL-HW] Intel DTS unsupported (intel=false family=6 model=0x6 dts=0)
+[MM-0] NXE active on 4 CPU(s)
+[CAP]  Capability broker initialized
+[VMXNET3-AUDIT] initialize_network_backend entered
+[VMXNET3] stage=NotProbed
+[PCI] bdf=00:04.0 class=020000 vendor=1af4 device=1000
+[PCI]  BAR0=0x0000c021 BAR1=0xfebd2000 BAR2=0x00000000 BAR3=0x00000000 BAR4=0x00000000 BAR5=0x00000000
+[PCI]  interrupt line=11 MSI=false MSI-X=true matched driver=virtio-net
+[VMXNET3-AUDIT] 15ad:07b0 absent from PCI enumeration
+[VMXNET3-AUDIT] probe call site reached, invoking probe_vmxnet3
+[VMXNET3] pci device 15ad:07b0 not present
+[VMXNET3] verify ethernet0.virtualDev = "vmxnet3"
+[VMXNET3-AUDIT] 15ad:07b0 absent — probe returned None, falling back to VirtIO scan
+[NET] matched backend=virtio-net
+[NET]  VirtIO-Net activated at PCI 00:04.0
+[NET]  native guest frame backend registered
+[NATIVE-C-RUNNER] cpus=4 entropy=true
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=8fde memsz=8fde prot=ReadExec
+[ELF] PT_LOAD off=a000 vaddr=409000 filesz=1000 memsz=1000 prot=Read
+[ELF] PT_LOAD off=b000 vaddr=40a000 filesz=10 memsz=10 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=0 auxv=2 rsp=0x7fffffffefa0
+[EXEC] Loaded ELF entry=0x400e40, stack=0x7fffffffefa0
+[SCHED] CREATED process #1 'init' idx=0 burst_score=256 tier=High
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=1bdf memsz=1bdf prot=ReadExec
+[ELF] PT_LOAD off=3000 vaddr=402000 filesz=1000 memsz=1000 prot=Read
+[ELF] PT_LOAD off=4000 vaddr=403000 filesz=8 memsz=8 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=0 auxv=2 rsp=0x7fffffffefa0
+[EXEC] Loaded ELF entry=0x400410, stack=0x7fffffffefa0
+[SCHED] CREATED process #2 'rand_service' idx=1 burst_score=256 tier=High
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=80b75 memsz=80b75 prot=ReadExec
+[ELF] PT_LOAD off=82000 vaddr=481000 filesz=cde0 memsz=cde0 prot=Read
+[ELF] PT_LOAD off=8ede0 vaddr=48dde0 filesz=18 memsz=18 prot=ReadWrite
+[ELF] PT_LOAD off=8f000 vaddr=48e000 filesz=20 memsz=42070 prot=ReadWrite
+[SCHED] CREATED process #3 'vfs_server' idx=2 burst_score=256 tier=High
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=51b3 memsz=51b3 prot=ReadExec
+[ELF] PT_LOAD off=7000 vaddr=406000 filesz=5b664 memsz=5b664 prot=Read
+[ELF] PT_LOAD off=62668 vaddr=461668 filesz=78 memsz=78 prot=ReadWrite
+[ELF] PT_LOAD off=63000 vaddr=462000 filesz=70 memsz=70 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=0 auxv=2 rsp=0x7fffffffefa0
+[EXEC] Loaded ELF entry=0x400b10, stack=0x7fffffffefa0
+[SCHED] CREATED process #4 'native-c-runner' idx=3 burst_score=256 tier=High
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=25c75 memsz=25c75 prot=ReadExec
+[ELF] PT_LOAD off=27000 vaddr=426000 filesz=2940 memsz=2940 prot=Read
+[ELF] PT_LOAD off=29940 vaddr=428940 filesz=20 memsz=20 prot=ReadWrite
+[ELF] PT_LOAD off=2a000 vaddr=429000 filesz=d7dc memsz=10ecb8 prot=ReadWrite
+[EXEC] Stack: argc=1 envc=0 auxv=2 rsp=0x7fffffffefa0
+[EXEC] Loaded ELF entry=0x409a30, stack=0x7fffffffefa0
+[SCHED] CREATED process #5 'net_server' idx=4 burst_score=256 tier=High
+[SCHED] process 0 'init' state=Ready
+[SCHED] Entering process 0 'init' at rsp=0xffffffff90008fa0
+[CLOCKEVENT] source=ticks resolution_ns=10000000 backend=lapic-periodic tick_hz=100 lapic_hz=64544800 divider=16 min_event_ns=10000000 eligible=false reason=monotonic-source-not-qualified
+[VFS]  VFS server started
+[RAND] Starting rand_service
+[ init] SunlightOS init process started
+[CAP] Created endpoint 0 for pid=3
+[ init] Waiting for system services to register...
+[CAP] Created endpoint 1 for pid=1
+[init] Name server: listening
+[init] nameserver long-name keys OK
+[init] nameserver registry integrity tests: OK
+[CAP] Created endpoint 2 for pid=2
+[init] Registered kernel spawn endpoint
+[SUNLIGHTD-SCHED] First time scheduled, rip=0x409a30 idx=4
+[CAP] Created endpoint 3 for pid=6
+[RAND] Registered as 'rand'
+[VFS]  Registered as 'vfs'
+[NET]  Registered as 'net' with init
+[NET] active backend query returned VirtioNet
+[NET] generic frame backend registered kind=VirtioNet mac=52:54:00:12:34:56
+[NET]  deviced registration failed
+[NET] interface publication failed at deviced registration
+[NET]  NetOp handlers registered
+[NET] backend MAC=52:54:00:12:34:56
+[NET] frame-proxy MAC=52:54:00:12:34:56
+[NET] smoltcp MAC=52:54:00:12:34:56
+[DHCP] discover sent
+[DHCP] tx summary src=52:54:00:12:34:56 dst=ff:ff:ff:ff:ff:ff ethertype=0x0800 udp=68->67 len=304
+[DHCP] offer received
+[SYSCALL] mmap(0x0, 0x80000) -> 0x1000000000
+[DHCP] request sent
+[DHCP] ACK received
+[VFS-RPC] userspace dispatch injection rejected
+[VFS-RPC] negotiation handler OK dispatch=disabled
+[VFS-RPC] isolated directory pins and abandoned release OK transport=fixture
+[VFS-RPC] scope policy withdrawal and retained pins OK transport=fixture
+[VFS-RPC] registration policy lifecycle OK transport=fixture
+[VFS-RPC] service open objects shared offset/unlink/teardown OK transport=fixture
+[VFS-RPC] live mounted namespace pins shared with legacy handlers OK transport=fixture
+[VFS]  Test open /etc/motd
+[VFS]  Permission model: Unix uid/gid/mode
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  shm_free: page unmapped OK
+[VFS-RPC] boot root policy installed caller=5 epoch=1 transport=copy
+[VFS-RPC] root stat parked caller=5 request=1 epoch=1
+[VFS-RPC] authenticated kernel registration snapshot OK transport=copy
+[VFS-RPC] authenticated registration status OK transport=copy
+[VFS-RPC] root stat reply validated=true errno=0 bytes=72
+[NET] interface discovery publication unavailable
+[DNS] /etc/hosts loaded into resolver chain
+[NET]  Ethernet backend link up
+[DHCP] lease acquired address=10.0.2.15/24 gateway=10.0.2.2 dns=10.0.2.3
+[NET]  smoltcp interface up over kernel frame proxy
+[SYSCALL] mmap(0x0, 0x5a3f8) -> 0x1000080000
+[EXEC] snapshot=369656 loader_capacity=369656 path=/tmp/native-c.elf
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=451b1 memsz=451b1 prot=ReadExec
+[ELF] PT_LOAD off=47000 vaddr=446000 filesz=13000 memsz=13000 prot=Read
+[ELF] PT_LOAD off=5a000 vaddr=459000 filesz=128 memsz=2108 prot=ReadWrite
+[EXEC] Stack: argc=2 envc=1 auxv=2 rsp=0x7fffffffef70
+[EXEC] Loaded ELF entry=0x400000, stack=0x7fffffffef70
+[SCHED] CREATED process #6 'native-c.elf' idx=5 burst_score=256 tier=High
+[NATIVE-C-START] case=0 name=adapter pid=7 bytes=369656 uid=1000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000000000
+[SYSCALL] mmap(0x0, 0x100000) -> 0x1000002000
+[SSH1B] argv=["/tmp/native-c.elf", "--matched=adapter"]
+[NET-TCP] socket=0x200000002 owner=7 remote=127.0.0.1:42300 state=Closed->SynSent elapsed_ms=0
+[SYSCALL] mmap(0x0, 0x200000) -> 0x1000102000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000302000
+[NET-TCP] socket=0x200000002 owner=7 remote=127.0.0.1:42300 state=SynSent->Established elapsed_ms=20
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  shm_free: page unmapped OK
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[VFS-ACTIVITY] at_ns=2004835587 dt_ns=999167326 runtime_ns=1616174 cores=4 cpu_bp=4 vfs_wake_hints_per_sec=1 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=648 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=3004129271 dt_ns=999293684 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=4003628855 dt_ns=999499584 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=5003321622 dt_ns=999692767 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=6002405933 dt_ns=999084311 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=7001783536 dt_ns=999377603 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=8001241667 dt_ns=999458131 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=9000628770 dt_ns=999387103 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=10010227663 dt_ns=1009598893 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=5006859017 busy_ns=154297630 idle_ns=4852561387 busy_bp=308 cs_s=194 sched_s=196 wake_s=194 ipc_wake_s=194 timer_s=97 idle_in=486 idle_out=486
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=5006856459 busy_ns=157539079 idle_ns=4849317380 busy_bp=314 cs_s=194 sched_s=280 wake_s=0 ipc_wake_s=0 timer_s=96 idle_in=500 idle_out=500
+[CPU-AUDIT] core=2 pid=0 elapsed_ns=5006855587 busy_ns=14348876 idle_ns=4992506711 busy_bp=28 cs_s=0 sched_s=97 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=486 idle_out=486
+[CPU-AUDIT] core=3 pid=0 elapsed_ns=5006855163 busy_ns=14521267 idle_ns=4992333896 busy_bp=29 cs_s=0 sched_s=97 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=486 idle_out=486
+[WAKE-AUDIT] sample at_ns=10010227663 dt_ns=5006906041 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=972 switches_delta=1944 ipc_delta=972 timer_delta=1943
+[WAKE-AUDIT] ipc at_ns=10010227663 depth=0 high=3 enqueue=40 dequeue=40 full=0 coalesced=0 expired=1810 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=10010227663 pid=1 gen=1 name=init state=0 wakes=955 ipc=955 recv_exp=943 call_exp=0 runtime_ns=186506964
+[WAKE-AUDIT] task at_ns=10010227663 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=21876011
+[WAKE-AUDIT] task at_ns=10010227663 pid=3 gen=3 name=vfs_server state=2 wakes=289 ipc=289 recv_exp=0 call_exp=0 runtime_ns=465307936
+[WAKE-AUDIT] task at_ns=10010227663 pid=5 gen=4 name=native-c-runner state=2 wakes=289 ipc=289 recv_exp=0 call_exp=0 runtime_ns=373883379
+[WAKE-AUDIT] task at_ns=10010227663 pid=6 gen=5 name=net_server state=0 wakes=891 ipc=891 recv_exp=865 call_exp=0 runtime_ns=288165651
+[WAKE-AUDIT] task at_ns=10010227663 pid=7 gen=6 name=native-c.elf state=6 wakes=38 ipc=25 recv_exp=0 call_exp=0 runtime_ns=76083880
+[WAKE-AUDIT] task at_ns=10010227663 pid=8 gen=7 name=native-c.elf state=2 wakes=2 ipc=1 recv_exp=0 call_exp=0 runtime_ns=3826636
+[CPU-AUDIT] system at_ns=10010227663 capacity_ns=20027426226 busy_ns=340706852 idle_ns=19686719374 busy_bp=170 idle_bp=9829 legacy_bp=91 cs_s=388 wake_s=194 sched_s=671
+[MEM-AUDIT] at_ns=10010227663 installed=2146951168 managed=2028052480 free=1865953280 tasks=7 private_unique=19247104 shared_unique=0 kernel_core=32710656 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[MEM-AUDIT] process pid=1 name=init state=0 mapped_user_pages=523 mapped_bytes=2142208
+[MEM-AUDIT] process pid=2 name=rand_service state=2 mapped_user_pages=516 mapped_bytes=2113536
+[MEM-AUDIT] process pid=3 name=vfs_server state=2 mapped_user_pages=849 mapped_bytes=3477504
+[MEM-AUDIT] process pid=5 name=native-c-runner state=2 mapped_user_pages=611 mapped_bytes=2502656
+[MEM-AUDIT] process pid=6 name=net_server state=0 mapped_user_pages=824 mapped_bytes=3375104
+[MEM-AUDIT] process pid=7 name=native-c.elf state=6 mapped_user_pages=1381 mapped_bytes=5656576
+[MEM-AUDIT] process pid=8 name=native-c.elf state=2 mapped_user_pages=1381 mapped_bytes=5656576
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=109356171 machine_bp=54
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=73483540 machine_bp=36
+[WAKE-AUDIT] cost at_ns=10010227663 report_ns=7207199
+[VFS-ACTIVITY] at_ns=11020040817 dt_ns=1009813154 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=12019419677 dt_ns=999378860 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=13018783513 dt_ns=999363836 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[SSH1E-PERF] backend=adapter phase=idle elapsed_us=12000000 sample_ns=12013115252 probe_ns=59537634 service_ns=312845045 switches=4747 waits=0 requests=0 polls=0 notifications=0 mapped_kib=5524 threads=2
+[SSH1E-PERF] backend=adapter baseline_kib=3468 idle_kib=5524 baseline_threads=1 idle_threads=2
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  alloc_shared_page: OK
+[SHM]  map_shared_page: OK
+[SHM]  map_shared_page: OK
+[VFS-ACTIVITY] at_ns=14018267222 dt_ns=999483709 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=15017551679 dt_ns=999284457 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=7 elapsed_ns=5007323478 busy_ns=1107735960 idle_ns=3899587518 busy_bp=2212 cs_s=1577 sched_s=1932 wake_s=1411 ipc_wake_s=1410 timer_s=97 idle_in=3937 idle_out=3937
+[CPU-AUDIT] core=1 pid=6 elapsed_ns=5007323194 busy_ns=916736351 idle_ns=4090586843 busy_bp=1830 cs_s=2443 sched_s=2618 wake_s=1055 ipc_wake_s=1055 timer_s=97 idle_in=6138 idle_out=6139
+[CPU-AUDIT] core=2 pid=0 elapsed_ns=5007322951 busy_ns=35328466 idle_ns=4971994485 busy_bp=70 cs_s=36 sched_s=134 wake_s=6 ipc_wake_s=6 timer_s=97 idle_in=577 idle_out=577
+[CPU-AUDIT] core=3 pid=0 elapsed_ns=5007323114 busy_ns=14844505 idle_ns=4992478609 busy_bp=29 cs_s=0 sched_s=97 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=486 idle_out=486
+[WAKE-AUDIT] sample at_ns=15017551679 dt_ns=5007324016 runnable=3 tasks=7 limit=64 recv_armed=0 call_armed=0 wakes_delta=12387 switches_delta=20316 ipc_delta=12384 timer_delta=1944
+[WAKE-AUDIT] ipc at_ns=15017551679 depth=0 high=3 enqueue=6774 dequeue=6774 full=0 coalesced=0 expired=2698 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=15017551679 pid=1 gen=1 name=init state=0 wakes=1441 ipc=1441 recv_exp=1429 call_exp=0 runtime_ns=255793704
+[WAKE-AUDIT] task at_ns=15017551679 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=21876011
+[WAKE-AUDIT] task at_ns=15017551679 pid=3 gen=3 name=vfs_server state=2 wakes=289 ipc=289 recv_exp=0 call_exp=0 runtime_ns=465307936
+[WAKE-AUDIT] task at_ns=15017551679 pid=5 gen=4 name=native-c-runner state=2 wakes=289 ipc=289 recv_exp=0 call_exp=0 runtime_ns=373883379
+[WAKE-AUDIT] task at_ns=15017551679 pid=6 gen=5 name=net_server state=1 wakes=6054 ipc=6054 recv_exp=1267 call_exp=0 runtime_ns=1347829362
+[WAKE-AUDIT] task at_ns=15017551679 pid=7 gen=6 name=native-c.elf state=1 wakes=6775 ipc=6759 recv_exp=0 call_exp=0 runtime_ns=612181205
+[WAKE-AUDIT] task at_ns=15017551679 pid=8 gen=7 name=native-c.elf state=6 wakes=3 ipc=2 recv_exp=0 call_exp=0 runtime_ns=4299252
+[CPU-AUDIT] system at_ns=15017551679 capacity_ns=20029292737 busy_ns=2074645282 idle_ns=17954647455 busy_bp=1035 idle_bp=8964 legacy_bp=831 cs_s=4057 wake_s=2473 sched_s=4781
+[MEM-AUDIT] at_ns=15017551679 installed=2146951168 managed=2028052480 free=1865936896 tasks=7 private_unique=19247104 shared_unique=8192 kernel_core=32710656 kernel_heap=16777216 kernel_stack=0 page_tables=233472 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=1 runtime_ns=1059663711 machine_bp=529
+[CPU-AUDIT] task pid=7 name=native-c.elf state=1 runtime_ns=536097325 machine_bp=267
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=69286740 machine_bp=34
+[CPU-AUDIT] task pid=8 name=native-c.elf state=6 runtime_ns=472616 machine_bp=1
+[WAKE-AUDIT] cost at_ns=15017551679 report_ns=6390420
+[SSH1E-PERF] backend=adapter phase=active elapsed_us=1920000 sample_ns=1998768166 probe_ns=536569941 service_ns=997165196 switches=19148 waits=0 requests=10240 polls=0 notifications=0 mapped_kib=5532 threads=2
+[SSH1E-PERF] backend=adapter bytes=8388608 reads=8192 writes=2048 rtt_p50_us=0 rtt_p95_us=10000
+[NET-TCP] socket=0x200000002 owner=7 remote=127.0.0.1:42300 state=Established->FinWait2 elapsed_ms=14690
+[NET-TCP] socket=0x300000003 owner=7 remote=127.0.0.1:49152 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x200000002 owner=7 remote=127.0.0.1:42300 state=FinWait2->TimeWait elapsed_ms=14690 cause=unavailable
+[NET-TCP] terminal socket=0x300000003 owner=7 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[SCHED] process_exit_begin reason=exit
+[SCHED] process_mark_finished pid=8 name='native-c.elf' reason=exit code=0
+[SCHED] terminating pid=8 name='native-c.elf' reason=exit
+[SCHED] FINISHED process pid=8 name='native-c.elf'
+[SCHED] process_reaped pid=8 name='native-c.elf' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=8 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=8 cleared_msgs=0
+[THREAD-LIFECYCLE] created=1 finished=1 reaped=1 borrower_reclaim_skipped=1 stale_wake_rejected=0 borrower_slots_reused=0 max_live=1
+[SSH1E-PERF] backend=adapter PASS
+[SCHED] process_exit_begin reason=exit
+[SCHED] FINISHED process pid=7 name='native-c.elf'
+[NATIVE-GROUP] terminal pid=7 incarnation=6 vm=11 code=0 reason=exit
+[SCHED] process_mark_finished pid=7 name='native-c.elf' reason=exit code=0
+[SCHED] terminating pid=7 name='native-c.elf' reason=exit
+[NATIVE-C-REAP-BEGIN] case=0 fds=3 file_frames=0
+[NATIVE-C-SUPPORT-REAP] pid=7 name=native-c.elf exit=0 owned_frames=0
+[NATIVE-C-REAP-END] case=0 exit=0 user_frames=862 page_tables=12 owned_frames=0 fds=0 stack=0
+[SCHED] process_reaped pid=7 name='native-c.elf' user_frames=862 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=7 frames=862 pts=12 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=7 cleared_msgs=0
+[VFS-RPC] root stat parked caller=5 request=2 epoch=1
+[VFS-RPC] root stat reply validated=true errno=2 bytes=0
+[NATIVE-C-INET] before=0 after=0
+[NATIVE-C-RESULT] case=0 exit=0 stdout=0 stderr=0 clean=1 file_before=0 file_after=0 private_before=3323 private_after=3323 pt_before=42 pt_after=42 rows=0:0 refs=0:0 names=5:5
+[VFS-ACTIVITY] at_ns=16016995248 dt_ns=999443569 runtime_ns=112188930 cores=4 cpu_bp=280 vfs_wake_hints_per_sec=124 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=1076798 vfs_requests_completed_per_sec=123 ungrouped=0
+[VFS-ACTIVITY] at_ns=16016995248 client_pid=5 file_opcode=4 completed=2 vfs_requests_completed_per_sec=2
+[VFS-ACTIVITY] at_ns=16016995248 client_pid=5 file_opcode=3 completed=3 vfs_requests_completed_per_sec=3
+[VFS-ACTIVITY] at_ns=16016995248 client_pid=5 file_opcode=1 completed=17 vfs_requests_completed_per_sec=17
+[VFS-ACTIVITY] at_ns=16016995248 client_pid=5 file_opcode=6 completed=2 vfs_requests_completed_per_sec=2
+[VFS-ACTIVITY] at_ns=16016995248 client_pid=5 file_opcode=20 completed=3 vfs_requests_completed_per_sec=3
+[VFS-ACTIVITY] at_ns=16016995248 client_pid=5 file_opcode=24 completed=4 vfs_requests_completed_per_sec=4
+[VFS-ACTIVITY] at_ns=16016995248 client_pid=5 file_opcode=0 completed=1 vfs_requests_completed_per_sec=1
+[VFS-ACTIVITY] at_ns=16016995248 client_pid=5 file_opcode=2 completed=91 vfs_requests_completed_per_sec=91
+[SYSCALL] mmap(0x0, 0x5a3f8) -> 0x10000db000
+[EXEC] snapshot=369656 loader_capacity=369656 path=/tmp/native-c.elf
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=451b1 memsz=451b1 prot=ReadExec
+[ELF] PT_LOAD off=47000 vaddr=446000 filesz=13000 memsz=13000 prot=Read
+[ELF] PT_LOAD off=5a000 vaddr=459000 filesz=128 memsz=2108 prot=ReadWrite
+[EXEC] Stack: argc=2 envc=1 auxv=2 rsp=0x7fffffffef70
+[EXEC] Loaded ELF entry=0x400000, stack=0x7fffffffef70
+[SCHED] process_slot_reused idx=5 pid=9 (reused reaped slot)
+[SCHED] CREATED process #8 'native-c.elf' idx=5 burst_score=256 tier=High (reused reaped slot)
+[NATIVE-C-START] case=1 name=socket2 pid=9 bytes=369656 uid=1000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000000000
+[SYSCALL] mmap(0x0, 0x100000) -> 0x1000002000
+[SSH1B] argv=["/tmp/native-c.elf", "--matched=socket2"]
+[VFS-ACTIVITY] at_ns=17016393208 dt_ns=999397960 runtime_ns=173021269 cores=4 cpu_bp=432 vfs_wake_hints_per_sec=177 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=1580639 vfs_requests_completed_per_sec=181 ungrouped=0
+[VFS-ACTIVITY] at_ns=17016393208 client_pid=5 file_opcode=1 completed=77 vfs_requests_completed_per_sec=77
+[VFS-ACTIVITY] at_ns=17016393208 client_pid=5 file_opcode=6 completed=4 vfs_requests_completed_per_sec=4
+[VFS-ACTIVITY] at_ns=17016393208 client_pid=5 file_opcode=0 completed=5 vfs_requests_completed_per_sec=5
+[VFS-ACTIVITY] at_ns=17016393208 client_pid=5 file_opcode=3 completed=3 vfs_requests_completed_per_sec=3
+[VFS-ACTIVITY] at_ns=17016393208 client_pid=5 file_opcode=9 completed=91 vfs_requests_completed_per_sec=91
+[VFS-ACTIVITY] at_ns=17016393208 client_pid=5 file_opcode=20 completed=1 vfs_requests_completed_per_sec=1
+[VFS-ACTIVITY] at_ns=18015754239 dt_ns=999361031 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[NET-TCP] socket=0x500000002 owner=9 remote=127.0.0.1:42300 state=Closed->Established elapsed_ms=0
+[SHM]  alloc_shared_page: OK
+[VFS-ACTIVITY] at_ns=19015170831 dt_ns=999416592 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=20014674586 dt_ns=999503755 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=21014046709 dt_ns=999372123 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=5996533467 busy_ns=1007513407 idle_ns=4989020060 busy_bp=1680 cs_s=1141 sched_s=1240 wake_s=730 ipc_wake_s=714 timer_s=96 idle_in=3413 idle_out=3413
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=5996536153 busy_ns=1137075634 idle_ns=4859460519 busy_bp=1896 cs_s=975 sched_s=1217 wake_s=559 ipc_wake_s=559 timer_s=96 idle_in=2940 idle_out=2940
+[CPU-AUDIT] core=2 pid=0 elapsed_ns=5996536822 busy_ns=157238993 idle_ns=5839297829 busy_bp=262 cs_s=66 sched_s=165 wake_s=9 ipc_wake_s=9 timer_s=96 idle_in=773 idle_out=773
+[CPU-AUDIT] core=3 pid=0 elapsed_ns=5996537349 busy_ns=84042975 idle_ns=5912494374 busy_bp=140 cs_s=7 sched_s=104 wake_s=1 ipc_wake_s=1 timer_s=96 idle_in=599 idle_out=599
+[WAKE-AUDIT] sample at_ns=21014046709 dt_ns=5996495030 runnable=2 tasks=6 limit=64 recv_armed=0 call_armed=1 wakes_delta=7800 switches_delta=13134 ipc_delta=7705 timer_delta=2319
+[WAKE-AUDIT] ipc at_ns=21014046709 depth=0 high=3 enqueue=10311 dequeue=10311 full=0 coalesced=0 expired=3806 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=21014046709 pid=1 gen=1 name=init state=0 wakes=2017 ipc=2017 recv_exp=2004 call_exp=0 runtime_ns=424590166
+[WAKE-AUDIT] task at_ns=21014046709 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=21876011
+[WAKE-AUDIT] task at_ns=21014046709 pid=3 gen=3 name=vfs_server state=2 wakes=588 ipc=588 recv_exp=0 call_exp=0 runtime_ns=750518135
+[WAKE-AUDIT] task at_ns=21014046709 pid=5 gen=4 name=native-c-runner state=2 wakes=590 ipc=590 recv_exp=0 call_exp=0 runtime_ns=581437991
+[WAKE-AUDIT] task at_ns=21014046709 pid=6 gen=5 name=net_server state=0 wakes=9047 ipc=9047 recv_exp=1797 call_exp=0 runtime_ns=2124846626
+[WAKE-AUDIT] task at_ns=21014046709 pid=9 gen=10 name=native-c.elf state=2 wakes=105 ipc=15 recv_exp=0 call_exp=0 runtime_ns=65163076
+[CPU-AUDIT] system at_ns=21014046709 capacity_ns=23986143791 busy_ns=2385871009 idle_ns=21600272782 busy_bp=994 idle_bp=9005 legacy_bp=599 cs_s=2190 wake_s=1300 sched_s=2727
+[MEM-AUDIT] at_ns=21014046709 installed=2146951168 managed=2028052480 free=1868050432 tasks=6 private_unique=17141760 shared_unique=4096 kernel_core=32710656 kernel_heap=16777216 kernel_stack=0 page_tables=229376 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=777017264 machine_bp=323
+[CPU-AUDIT] task pid=3 name=vfs_server state=2 runtime_ns=285210199 machine_bp=118
+[CPU-AUDIT] task pid=5 name=native-c-runner state=2 runtime_ns=207554612 machine_bp=86
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=168796462 machine_bp=70
+[WAKE-AUDIT] cost at_ns=21014046709 report_ns=19717641
+[VFS-ACTIVITY] at_ns=22013399258 dt_ns=999352549 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=23012740369 dt_ns=999341111 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=24012169654 dt_ns=999429285 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=25011484136 dt_ns=999314482 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=26010992661 dt_ns=999508525 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=27010343900 dt_ns=999351239 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=5996267006 busy_ns=243376983 idle_ns=5752890023 busy_bp=405 cs_s=193 sched_s=195 wake_s=193 ipc_wake_s=193 timer_s=96 idle_in=580 idle_out=580
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=5996264759 busy_ns=230270823 idle_ns=5765993936 busy_bp=384 cs_s=193 sched_s=286 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=606 idle_out=606
+[CPU-AUDIT] core=2 pid=0 elapsed_ns=5996264245 busy_ns=24530623 idle_ns=5971733622 busy_bp=40 cs_s=0 sched_s=97 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=582 idle_out=582
+[CPU-AUDIT] core=3 pid=0 elapsed_ns=5996263963 busy_ns=21521812 idle_ns=5974742151 busy_bp=35 cs_s=0 sched_s=97 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=582 idle_out=582
+[WAKE-AUDIT] sample at_ns=27010343900 dt_ns=5996297191 runnable=2 tasks=6 limit=64 recv_armed=0 call_armed=1 wakes_delta=1161 switches_delta=2322 ipc_delta=1161 timer_delta=2327
+[WAKE-AUDIT] ipc at_ns=27010343900 depth=0 high=3 enqueue=10311 dequeue=10311 full=0 coalesced=0 expired=4967 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=27010343900 pid=1 gen=1 name=init state=0 wakes=2597 ipc=2597 recv_exp=2584 call_exp=0 runtime_ns=532250925
+[WAKE-AUDIT] task at_ns=27010343900 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=21876011
+[WAKE-AUDIT] task at_ns=27010343900 pid=3 gen=3 name=vfs_server state=2 wakes=588 ipc=588 recv_exp=0 call_exp=0 runtime_ns=750518135
+[WAKE-AUDIT] task at_ns=27010343900 pid=5 gen=4 name=native-c-runner state=2 wakes=590 ipc=590 recv_exp=0 call_exp=0 runtime_ns=581437991
+[WAKE-AUDIT] task at_ns=27010343900 pid=6 gen=5 name=net_server state=0 wakes=9628 ipc=9628 recv_exp=2378 call_exp=0 runtime_ns=2279112175
+[WAKE-AUDIT] task at_ns=27010343900 pid=9 gen=10 name=native-c.elf state=2 wakes=105 ipc=15 recv_exp=0 call_exp=0 runtime_ns=65163076
+[CPU-AUDIT] system at_ns=27010343900 capacity_ns=23985059973 busy_ns=519700241 idle_ns=23465359732 busy_bp=216 idle_bp=9783 legacy_bp=109 cs_s=387 wake_s=193 sched_s=676
+[MEM-AUDIT] at_ns=27010343900 installed=2146951168 managed=2028052480 free=1868050432 tasks=6 private_unique=17141760 shared_unique=4096 kernel_core=32710656 kernel_heap=16777216 kernel_stack=0 page_tables=229376 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=154265549 machine_bp=64
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=107660759 machine_bp=44
+[WAKE-AUDIT] cost at_ns=27010343900 report_ns=9794197
+[VFS-ACTIVITY] at_ns=28020051113 dt_ns=1009707213 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=29019429210 dt_ns=999378097 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=30019010698 dt_ns=999581488 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[SSH1E-PERF] backend=socket2 phase=idle elapsed_us=12000000 sample_ns=12003256459 probe_ns=12915536 service_ns=337790707 switches=4716 waits=1 requests=2 polls=0 notifications=0 mapped_kib=3472 threads=1
+[SSH1E-PERF] backend=socket2 baseline_kib=3468 idle_kib=3472 baseline_threads=1 idle_threads=1
+[VFS-ACTIVITY] at_ns=31018310262 dt_ns=999299564 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=32017616554 dt_ns=999306292 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=5007300912 busy_ns=1216454070 idle_ns=3790846842 busy_bp=2429 cs_s=1116 sched_s=1187 wake_s=705 ipc_wake_s=705 timer_s=96 idle_in=2780 idle_out=2780
+[CPU-AUDIT] core=1 pid=6 elapsed_ns=5007303802 busy_ns=1218682843 idle_ns=3788620959 busy_bp=2433 cs_s=1072 sched_s=1228 wake_s=542 ipc_wake_s=542 timer_s=96 idle_in=2701 idle_out=2701
+[CPU-AUDIT] core=2 pid=0 elapsed_ns=5007305864 busy_ns=70398434 idle_ns=4936907430 busy_bp=140 cs_s=45 sched_s=143 wake_s=8 ipc_wake_s=8 timer_s=96 idle_in=596 idle_out=596
+[CPU-AUDIT] core=3 pid=0 elapsed_ns=5007307555 busy_ns=22270370 idle_ns=4985037185 busy_bp=44 cs_s=0 sched_s=96 wake_s=0 ipc_wake_s=0 timer_s=96 idle_in=485 idle_out=485
+[WAKE-AUDIT] sample at_ns=32017616554 dt_ns=5007272654 runnable=3 tasks=6 limit=64 recv_armed=0 call_armed=0 wakes_delta=6293 switches_delta=11187 ipc_delta=6293 timer_delta=1940
+[WAKE-AUDIT] ipc at_ns=32017616554 depth=0 high=3 enqueue=13476 dequeue=13476 full=0 coalesced=0 expired=5838 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=32017616554 pid=1 gen=1 name=init state=0 wakes=3080 ipc=3080 recv_exp=3067 call_exp=0 runtime_ns=630047308
+[WAKE-AUDIT] task at_ns=32017616554 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=21876011
+[WAKE-AUDIT] task at_ns=32017616554 pid=3 gen=3 name=vfs_server state=2 wakes=588 ipc=588 recv_exp=0 call_exp=0 runtime_ns=750518135
+[WAKE-AUDIT] task at_ns=32017616554 pid=5 gen=4 name=native-c-runner state=2 wakes=590 ipc=590 recv_exp=0 call_exp=0 runtime_ns=581437991
+[WAKE-AUDIT] task at_ns=32017616554 pid=6 gen=5 name=net_server state=1 wakes=12272 ipc=12272 recv_exp=2763 call_exp=0 runtime_ns=3527703065
+[WAKE-AUDIT] task at_ns=32017616554 pid=9 gen=10 name=native-c.elf state=0 wakes=3271 ipc=3181 recv_exp=0 call_exp=0 runtime_ns=753733955
+[CPU-AUDIT] system at_ns=32017616554 capacity_ns=20029218133 busy_ns=2527805717 idle_ns=17501412416 busy_bp=1262 idle_bp=8737 legacy_bp=1016 cs_s=2234 wake_s=1256 sched_s=2655
+[MEM-AUDIT] at_ns=32017616554 installed=2146951168 managed=2028052480 free=1868046336 tasks=6 private_unique=17141760 shared_unique=8192 kernel_core=32710656 kernel_heap=16777216 kernel_stack=0 page_tables=229376 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=1 runtime_ns=1248590890 machine_bp=623
+[CPU-AUDIT] task pid=9 name=native-c.elf state=0 runtime_ns=688570879 machine_bp=343
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=97796383 machine_bp=48
+[WAKE-AUDIT] cost at_ns=32017616554 report_ns=22759203
+[VFS-ACTIVITY] at_ns=33017005958 dt_ns=999389404 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=34016332694 dt_ns=999326736 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[SSH1E-PERF] backend=socket2 phase=active elapsed_us=4100000 sample_ns=3997321996 probe_ns=1568961033 service_ns=2717091684 switches=23914 waits=0 requests=10240 polls=0 notifications=0 mapped_kib=3476 threads=1
+[SSH1E-PERF] backend=socket2 bytes=8388608 reads=8192 writes=2048 rtt_p50_us=0 rtt_p95_us=10000
+[NET-TCP] socket=0x500000002 owner=9 remote=127.0.0.1:42300 state=Established->FinWait2 elapsed_ms=16630
+[NET-TCP] socket=0x600000003 owner=9 remote=127.0.0.1:49153 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x500000002 owner=9 remote=127.0.0.1:42300 state=FinWait2->TimeWait elapsed_ms=16630 cause=unavailable
+[NET-TCP] terminal socket=0x600000003 owner=9 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[SSH1E-PERF] backend=socket2 PASS
+[SCHED] process_exit_begin reason=exit
+[SCHED] FINISHED process pid=9 name='native-c.elf'
+[NATIVE-GROUP] terminal pid=9 incarnation=10 vm=13 code=0 reason=exit
+[SCHED] process_mark_finished pid=9 name='native-c.elf' reason=exit code=0
+[SCHED] terminating pid=9 name='native-c.elf' reason=exit
+[NATIVE-C-REAP-BEGIN] case=1 fds=3 file_frames=0
+[NATIVE-C-REAP-END] case=1 exit=0 user_frames=862 page_tables=12 owned_frames=0 fds=0 stack=0
+[SCHED] process_reaped pid=9 name='native-c.elf' user_frames=862 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=9 frames=862 pts=12 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=9 cleared_msgs=0
+[VFS-RPC] root stat parked caller=5 request=3 epoch=1
+[VFS-RPC] root stat reply validated=true errno=2 bytes=0
+[NATIVE-C-INET] before=0 after=0
+[NATIVE-C-RESULT] case=1 exit=0 stdout=0 stderr=0 clean=1 file_before=0 file_after=0 private_before=3323 private_after=3323 pt_before=42 pt_after=42 rows=0:0 refs=0:0 names=5:5
+[SYSCALL] mmap(0x0, 0x5a3f8) -> 0x1000136000
+[EXEC] snapshot=369656 loader_capacity=369656 path=/tmp/native-c.elf
+[VFS-ACTIVITY] at_ns=35015742345 dt_ns=999409651 runtime_ns=165372873 cores=4 cpu_bp=413 vfs_wake_hints_per_sec=225 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=1995529 vfs_requests_completed_per_sec=227 ungrouped=0
+[VFS-ACTIVITY] at_ns=35015742345 client_pid=5 file_opcode=4 completed=2 vfs_requests_completed_per_sec=2
+[VFS-ACTIVITY] at_ns=35015742345 client_pid=5 file_opcode=3 completed=6 vfs_requests_completed_per_sec=6
+[VFS-ACTIVITY] at_ns=35015742345 client_pid=5 file_opcode=1 completed=94 vfs_requests_completed_per_sec=94
+[VFS-ACTIVITY] at_ns=35015742345 client_pid=5 file_opcode=6 completed=4 vfs_requests_completed_per_sec=4
+[VFS-ACTIVITY] at_ns=35015742345 client_pid=5 file_opcode=20 completed=3 vfs_requests_completed_per_sec=3
+[VFS-ACTIVITY] at_ns=35015742345 client_pid=5 file_opcode=24 completed=4 vfs_requests_completed_per_sec=4
+[VFS-ACTIVITY] at_ns=35015742345 client_pid=5 file_opcode=0 completed=6 vfs_requests_completed_per_sec=6
+[VFS-ACTIVITY] at_ns=35015742345 client_pid=5 file_opcode=2 completed=91 vfs_requests_completed_per_sec=91
+[VFS-ACTIVITY] at_ns=35015742345 client_pid=5 file_opcode=9 completed=17 vfs_requests_completed_per_sec=17
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=451b1 memsz=451b1 prot=ReadExec
+[ELF] PT_LOAD off=47000 vaddr=446000 filesz=13000 memsz=13000 prot=Read
+[ELF] PT_LOAD off=5a000 vaddr=459000 filesz=128 memsz=2108 prot=ReadWrite
+[EXEC] Stack: argc=2 envc=1 auxv=2 rsp=0x7fffffffef70
+[EXEC] Loaded ELF entry=0x400000, stack=0x7fffffffef70
+[SCHED] process_slot_reused idx=5 pid=10 (reused reaped slot)
+[SCHED] CREATED process #9 'native-c.elf' idx=5 burst_score=256 tier=High (reused reaped slot)
+[NATIVE-C-START] case=2 name=mio pid=10 bytes=369656 uid=1000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000000000
+[SYSCALL] mmap(0x0, 0x100000) -> 0x1000002000
+[SSH1B] argv=["/tmp/native-c.elf", "--matched=mio"]
+[VFS-ACTIVITY] at_ns=36015174558 dt_ns=999432213 runtime_ns=59488219 cores=4 cpu_bp=148 vfs_wake_hints_per_sec=75 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=661151 vfs_requests_completed_per_sec=77 ungrouped=0
+[VFS-ACTIVITY] at_ns=36015174558 client_pid=5 file_opcode=9 completed=74 vfs_requests_completed_per_sec=74
+[VFS-ACTIVITY] at_ns=36015174558 client_pid=5 file_opcode=6 completed=2 vfs_requests_completed_per_sec=2
+[VFS-ACTIVITY] at_ns=36015174558 client_pid=5 file_opcode=20 completed=1 vfs_requests_completed_per_sec=1
+[VFS-ACTIVITY] at_ns=37014670454 dt_ns=999495896 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[NET-TCP] socket=0x800000002 owner=10 remote=127.0.0.1:42300 state=Closed->Established elapsed_ms=0
+[SYSCALL] mmap(0x0, 0x200000) -> 0x1000102000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000302000
+[VFS-ACTIVITY] at_ns=38013965133 dt_ns=999294679 runtime_ns=637692 cores=4 cpu_bp=1 vfs_wake_hints_per_sec=1 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=648 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=5996329886 busy_ns=2311466413 idle_ns=3684863473 busy_bp=3854 cs_s=1994 sched_s=2153 wake_s=1233 ipc_wake_s=1215 timer_s=96 idle_in=5949 idle_out=5949
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=5996327631 busy_ns=2329987769 idle_ns=3666339862 busy_bp=3885 cs_s=1970 sched_s=2198 wake_s=1052 ipc_wake_s=1052 timer_s=96 idle_in=5927 idle_out=5927
+[CPU-AUDIT] core=2 pid=0 elapsed_ns=5996325810 busy_ns=240687242 idle_ns=5755638568 busy_bp=401 cs_s=120 sched_s=218 wake_s=16 ipc_wake_s=16 timer_s=97 idle_in=930 idle_out=930
+[CPU-AUDIT] core=3 pid=0 elapsed_ns=5996324024 busy_ns=64361782 idle_ns=5931962242 busy_bp=107 cs_s=6 sched_s=103 wake_s=0 ipc_wake_s=0 timer_s=96 idle_in=598 idle_out=598
+[WAKE-AUDIT] sample at_ns=38013965133 dt_ns=5996348579 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=13804 switches_delta=24532 ipc_delta=13700 timer_delta=2325
+[WAKE-AUDIT] ipc at_ns=38013965133 depth=0 high=3 enqueue=20586 dequeue=20586 full=0 coalesced=0 expired=6828 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=38013965133 pid=1 gen=1 name=init state=0 wakes=3661 ipc=3661 recv_exp=3644 call_exp=0 runtime_ns=782815944
+[WAKE-AUDIT] task at_ns=38013965133 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=21876011
+[WAKE-AUDIT] task at_ns=38013965133 pid=3 gen=3 name=vfs_server state=2 wakes=888 ipc=888 recv_exp=0 call_exp=0 runtime_ns=976016919
+[WAKE-AUDIT] task at_ns=38013965133 pid=5 gen=4 name=native-c-runner state=2 wakes=891 ipc=891 recv_exp=0 call_exp=0 runtime_ns=729356414
+[WAKE-AUDIT] task at_ns=38013965133 pid=6 gen=5 name=net_server state=0 wakes=17680 ipc=17680 recv_exp=3169 call_exp=0 runtime_ns=5708180462
+[WAKE-AUDIT] task at_ns=38013965133 pid=10 gen=11 name=native-c.elf state=6 wakes=117 ipc=19 recv_exp=0 call_exp=0 runtime_ns=122698387
+[WAKE-AUDIT] task at_ns=38013965133 pid=11 gen=12 name=native-c.elf state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=1911228
+[CPU-AUDIT] system at_ns=38013965133 capacity_ns=23985307351 busy_ns=4946503206 idle_ns=19038804145 busy_bp=2062 idle_bp=7937 legacy_bp=1128 cs_s=4091 wake_s=2302 sched_s=4674
+[MEM-AUDIT] at_ns=38013965133 installed=2146951168 managed=2028052480 free=1865953280 tasks=7 private_unique=19247104 shared_unique=0 kernel_core=32710656 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=2180477397 machine_bp=909
+[CPU-AUDIT] task pid=3 name=vfs_server state=2 runtime_ns=225498784 machine_bp=94
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=152768636 machine_bp=63
+[CPU-AUDIT] task pid=5 name=native-c-runner state=2 runtime_ns=147918423 machine_bp=61
+[WAKE-AUDIT] cost at_ns=38013965133 report_ns=15852584
+[VFS-ACTIVITY] at_ns=39013332975 dt_ns=999367842 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=40012841659 dt_ns=999508684 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=41012193302 dt_ns=999351643 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=42011546793 dt_ns=999353491 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=43010874907 dt_ns=999328114 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=44010331409 dt_ns=999456502 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=5996375446 busy_ns=284281378 idle_ns=5712094068 busy_bp=474 cs_s=192 sched_s=194 wake_s=192 ipc_wake_s=192 timer_s=97 idle_in=581 idle_out=581
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=5996375737 busy_ns=286201432 idle_ns=5710174305 busy_bp=477 cs_s=193 sched_s=287 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=597 idle_out=597
+[CPU-AUDIT] core=2 pid=0 elapsed_ns=5996375644 busy_ns=23848866 idle_ns=5972526778 busy_bp=39 cs_s=0 sched_s=97 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=582 idle_out=582
+[CPU-AUDIT] core=3 pid=0 elapsed_ns=5996375893 busy_ns=25592539 idle_ns=5970783354 busy_bp=42 cs_s=0 sched_s=97 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=582 idle_out=582
+[WAKE-AUDIT] sample at_ns=44010331409 dt_ns=5996366276 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=1157 switches_delta=2314 ipc_delta=1157 timer_delta=2328
+[WAKE-AUDIT] ipc at_ns=44010331409 depth=0 high=3 enqueue=20586 dequeue=20586 full=0 coalesced=0 expired=7985 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=44010331409 pid=1 gen=1 name=init state=0 wakes=4239 ipc=4239 recv_exp=4222 call_exp=0 runtime_ns=913378541
+[WAKE-AUDIT] task at_ns=44010331409 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=21876011
+[WAKE-AUDIT] task at_ns=44010331409 pid=3 gen=3 name=vfs_server state=2 wakes=888 ipc=888 recv_exp=0 call_exp=0 runtime_ns=976016919
+[WAKE-AUDIT] task at_ns=44010331409 pid=5 gen=4 name=native-c-runner state=2 wakes=891 ipc=891 recv_exp=0 call_exp=0 runtime_ns=729356414
+[WAKE-AUDIT] task at_ns=44010331409 pid=6 gen=5 name=net_server state=0 wakes=18259 ipc=18259 recv_exp=3748 call_exp=0 runtime_ns=5896146212
+[WAKE-AUDIT] task at_ns=44010331409 pid=10 gen=11 name=native-c.elf state=6 wakes=117 ipc=19 recv_exp=0 call_exp=0 runtime_ns=122698387
+[WAKE-AUDIT] task at_ns=44010331409 pid=11 gen=12 name=native-c.elf state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=1911228
+[CPU-AUDIT] system at_ns=44010331409 capacity_ns=23985502720 busy_ns=619924215 idle_ns=23365578505 busy_bp=258 idle_bp=9741 legacy_bp=132 cs_s=385 wake_s=192 sched_s=676
+[MEM-AUDIT] at_ns=44010331409 installed=2146951168 managed=2028052480 free=1865953280 tasks=7 private_unique=19247104 shared_unique=0 kernel_core=32710656 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=187965750 machine_bp=78
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=130562597 machine_bp=54
+[WAKE-AUDIT] cost at_ns=44010331409 report_ns=18968239
+[VFS-ACTIVITY] at_ns=45020081635 dt_ns=1009750226 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=46019339905 dt_ns=999258270 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=47018799186 dt_ns=999459281 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=48018314173 dt_ns=999514987 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=49017642482 dt_ns=999328309 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=5007311228 busy_ns=234159498 idle_ns=4773151730 busy_bp=467 cs_s=192 sched_s=195 wake_s=192 ipc_wake_s=192 timer_s=96 idle_in=484 idle_out=484
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=5007311450 busy_ns=228170491 idle_ns=4779140959 busy_bp=455 cs_s=192 sched_s=284 wake_s=0 ipc_wake_s=0 timer_s=96 idle_in=502 idle_out=502
+[CPU-AUDIT] core=2 pid=0 elapsed_ns=5007311566 busy_ns=20591296 idle_ns=4986720270 busy_bp=41 cs_s=0 sched_s=97 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=485 idle_out=485
+[CPU-AUDIT] core=3 pid=0 elapsed_ns=5007311577 busy_ns=26468798 idle_ns=4980842779 busy_bp=52 cs_s=0 sched_s=97 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=486 idle_out=486
+[WAKE-AUDIT] sample at_ns=49017642482 dt_ns=5007311073 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=966 switches_delta=1932 ipc_delta=966 timer_delta=1942
+[WAKE-AUDIT] ipc at_ns=49017642482 depth=0 high=3 enqueue=20586 dequeue=20586 full=0 coalesced=0 expired=8951 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=49017642482 pid=1 gen=1 name=init state=0 wakes=4722 ipc=4722 recv_exp=4705 call_exp=0 runtime_ns=1023031710
+[WAKE-AUDIT] task at_ns=49017642482 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=21876011
+[WAKE-AUDIT] task at_ns=49017642482 pid=3 gen=3 name=vfs_server state=2 wakes=888 ipc=888 recv_exp=0 call_exp=0 runtime_ns=976016919
+[WAKE-AUDIT] task at_ns=49017642482 pid=5 gen=4 name=native-c-runner state=2 wakes=891 ipc=891 recv_exp=0 call_exp=0 runtime_ns=729356414
+[WAKE-AUDIT] task at_ns=49017642482 pid=6 gen=5 name=net_server state=0 wakes=18742 ipc=18742 recv_exp=4231 call_exp=0 runtime_ns=6042720941
+[WAKE-AUDIT] task at_ns=49017642482 pid=10 gen=11 name=native-c.elf state=6 wakes=117 ipc=19 recv_exp=0 call_exp=0 runtime_ns=122698387
+[WAKE-AUDIT] task at_ns=49017642482 pid=11 gen=12 name=native-c.elf state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=1911228
+[CPU-AUDIT] system at_ns=49017642482 capacity_ns=20029245821 busy_ns=509390083 idle_ns=19519855738 busy_bp=254 idle_bp=9745 legacy_bp=127 cs_s=385 wake_s=192 sched_s=673
+[MEM-AUDIT] at_ns=49017642482 installed=2146951168 managed=2028052480 free=1865953280 tasks=7 private_unique=19247104 shared_unique=0 kernel_core=32710656 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=146574729 machine_bp=73
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=109653169 machine_bp=54
+[WAKE-AUDIT] cost at_ns=49017642482 report_ns=11168595
+[SSH1E-PERF] backend=mio phase=idle elapsed_us=12000000 sample_ns=12002972028 probe_ns=54240992 service_ns=383386311 switches=4709 waits=2 requests=4 polls=1 notifications=0 mapped_kib=5524 threads=2
+[SSH1E-PERF] backend=mio baseline_kib=3468 idle_kib=5524 baseline_threads=1 idle_threads=2
+[VFS-ACTIVITY] at_ns=50016937377 dt_ns=999294895 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=51016274922 dt_ns=999337545 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=52061614041 dt_ns=1045339119 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=53034680063 dt_ns=973066022 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=54035132254 dt_ns=1000452191 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=6 elapsed_ns=5017480009 busy_ns=3055611216 idle_ns=1961868793 busy_bp=6089 cs_s=2741 sched_s=2891 wake_s=1581 ipc_wake_s=1581 timer_s=79 idle_in=6854 idle_out=6854
+[CPU-AUDIT] core=1 pid=10 elapsed_ns=5017479556 busy_ns=2996240533 idle_ns=2021239023 busy_bp=5971 cs_s=2758 sched_s=2932 wake_s=1442 ipc_wake_s=1442 timer_s=80 idle_in=6944 idle_out=6944
+[CPU-AUDIT] core=2 pid=0 elapsed_ns=5017479489 busy_ns=1144707430 idle_ns=3872772059 busy_bp=2281 cs_s=110 sched_s=183 wake_s=38 ipc_wake_s=38 timer_s=80 idle_in=603 idle_out=603
+[CPU-AUDIT] core=3 pid=0 elapsed_ns=5017479458 busy_ns=876198487 idle_ns=4141280971 busy_bp=1746 cs_s=0 sched_s=81 wake_s=0 ipc_wake_s=0 timer_s=81 idle_in=391 idle_out=391
+[WAKE-AUDIT] sample at_ns=54035132254 dt_ns=5017489772 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=15368 switches_delta=28150 ipc_delta=15367 timer_delta=1619
+[WAKE-AUDIT] ipc at_ns=54035132254 depth=1 high=3 enqueue=29190 dequeue=29189 full=0 coalesced=0 expired=9529 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=54035132254 pid=1 gen=1 name=init state=0 wakes=5090 ipc=5090 recv_exp=5072 call_exp=0 runtime_ns=1346747170
+[WAKE-AUDIT] task at_ns=54035132254 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=21876011
+[WAKE-AUDIT] task at_ns=54035132254 pid=3 gen=3 name=vfs_server state=2 wakes=888 ipc=888 recv_exp=0 call_exp=0 runtime_ns=976016919
+[WAKE-AUDIT] task at_ns=54035132254 pid=5 gen=4 name=native-c-runner state=2 wakes=891 ipc=891 recv_exp=0 call_exp=0 runtime_ns=729356414
+[WAKE-AUDIT] task at_ns=54035132254 pid=6 gen=5 name=net_server state=1 wakes=25137 ipc=25137 recv_exp=4437 call_exp=0 runtime_ns=8741541928
+[WAKE-AUDIT] task at_ns=54035132254 pid=10 gen=11 name=native-c.elf state=2 wakes=8721 ipc=8622 recv_exp=0 call_exp=0 runtime_ns=2091267345
+[WAKE-AUDIT] task at_ns=54035132254 pid=11 gen=12 name=native-c.elf state=6 wakes=2 ipc=2 recv_exp=0 call_exp=0 runtime_ns=2794230
+[CPU-AUDIT] system at_ns=54035132254 capacity_ns=20069918512 busy_ns=8072757666 idle_ns=11997160846 busy_bp=4022 idle_bp=5977 legacy_bp=2487 cs_s=5610 wake_s=3062 sched_s=6089
+[MEM-AUDIT] at_ns=54035132254 installed=2146951168 managed=2028052480 free=1865936896 tasks=7 private_unique=19247104 shared_unique=8192 kernel_core=32710656 kernel_heap=16777216 kernel_stack=0 page_tables=233472 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=1 runtime_ns=2698820987 machine_bp=1344
+[CPU-AUDIT] task pid=10 name=native-c.elf state=2 runtime_ns=1968568958 machine_bp=980
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=323715460 machine_bp=161
+[CPU-AUDIT] task pid=11 name=native-c.elf state=6 runtime_ns=883002 machine_bp=1
+[WAKE-AUDIT] cost at_ns=54035132254 report_ns=14301616
+[SSH1E-PERF] backend=mio phase=active elapsed_us=5030000 sample_ns=5017489772 probe_ns=1969451960 service_ns=2698820987 switches=28150 waits=0 requests=10240 polls=0 notifications=0 mapped_kib=5532 threads=2
+[SSH1E-PERF] backend=mio bytes=8388608 reads=8192 writes=2048 rtt_p50_us=0 rtt_p95_us=10000
+[NET-TCP] socket=0x800000002 owner=10 remote=127.0.0.1:42300 state=Established->FinWait2 elapsed_ms=17560
+[NET-TCP] socket=0x900000003 owner=10 remote=127.0.0.1:49154 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0x800000002 owner=10 remote=127.0.0.1:42300 state=FinWait2->TimeWait elapsed_ms=17560 cause=unavailable
+[NET-TCP] terminal socket=0x900000003 owner=10 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[SCHED] process_exit_begin reason=exit
+[SCHED] process_mark_finished pid=11 name='native-c.elf' reason=exit code=0
+[SCHED] terminating pid=11 name='native-c.elf' reason=exit
+[SCHED] FINISHED process pid=11 name='native-c.elf'
+[SCHED] process_reaped pid=11 name='native-c.elf' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=11 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=11 cleared_msgs=0
+[THREAD-LIFECYCLE] created=2 finished=2 reaped=2 borrower_reclaim_skipped=2 stale_wake_rejected=0 borrower_slots_reused=1 max_live=1
+[SSH1E-PERF] backend=mio PASS
+[SCHED] process_exit_begin reason=exit
+[SCHED] FINISHED process pid=10 name='native-c.elf'
+[NATIVE-GROUP] terminal pid=10 incarnation=11 vm=15 code=0 reason=exit
+[SCHED] process_mark_finished pid=10 name='native-c.elf' reason=exit code=0
+[SCHED] terminating pid=10 name='native-c.elf' reason=exit
+[NATIVE-C-REAP-BEGIN] case=2 fds=3 file_frames=0
+[NATIVE-C-REAP-END] case=2 exit=0 user_frames=862 page_tables=12 owned_frames=0 fds=0 stack=0
+[SCHED] process_reaped pid=10 name='native-c.elf' user_frames=862 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=10 frames=862 pts=12 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=10 cleared_msgs=0
+[VFS-RPC] root stat parked caller=5 request=4 epoch=1
+[VFS-RPC] root stat reply validated=true errno=2 bytes=0
+[NATIVE-C-INET] before=0 after=0
+[NATIVE-C-RESULT] case=2 exit=0 stdout=0 stderr=0 clean=1 file_before=0 file_after=0 private_before=3323 private_after=3323 pt_before=42 pt_after=42 rows=0:0 refs=0:0 names=5:5
+[VFS-ACTIVITY] at_ns=55034518290 dt_ns=999386036 runtime_ns=212925685 cores=4 cpu_bp=532 vfs_wake_hints_per_sec=206 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=1815041 vfs_requests_completed_per_sec=207 ungrouped=0
+[VFS-ACTIVITY] at_ns=55034518290 client_pid=5 file_opcode=4 completed=2 vfs_requests_completed_per_sec=2
+[VFS-ACTIVITY] at_ns=55034518290 client_pid=5 file_opcode=3 completed=5 vfs_requests_completed_per_sec=5
+[VFS-ACTIVITY] at_ns=55034518290 client_pid=5 file_opcode=1 completed=94 vfs_requests_completed_per_sec=94
+[VFS-ACTIVITY] at_ns=55034518290 client_pid=5 file_opcode=6 completed=4 vfs_requests_completed_per_sec=4
+[VFS-ACTIVITY] at_ns=55034518290 client_pid=5 file_opcode=20 completed=3 vfs_requests_completed_per_sec=3
+[VFS-ACTIVITY] at_ns=55034518290 client_pid=5 file_opcode=24 completed=4 vfs_requests_completed_per_sec=4
+[VFS-ACTIVITY] at_ns=55034518290 client_pid=5 file_opcode=0 completed=4 vfs_requests_completed_per_sec=4
+[VFS-ACTIVITY] at_ns=55034518290 client_pid=5 file_opcode=2 completed=91 vfs_requests_completed_per_sec=91
+[SYSCALL] mmap(0x0, 0x5a3f8) -> 0x1000191000
+[EXEC] snapshot=369656 loader_capacity=369656 path=/tmp/native-c.elf
+[ELF] PT_LOAD off=1000 vaddr=400000 filesz=451b1 memsz=451b1 prot=ReadExec
+[ELF] PT_LOAD off=47000 vaddr=446000 filesz=13000 memsz=13000 prot=Read
+[ELF] PT_LOAD off=5a000 vaddr=459000 filesz=128 memsz=2108 prot=ReadWrite
+[EXEC] Stack: argc=2 envc=1 auxv=2 rsp=0x7fffffffef70
+[EXEC] Loaded ELF entry=0x400000, stack=0x7fffffffef70
+[SCHED] process_slot_reused idx=5 pid=12 (reused reaped slot)
+[SCHED] CREATED process #11 'native-c.elf' idx=5 burst_score=256 tier=High (reused reaped slot)
+[NATIVE-C-START] case=3 name=tokio pid=12 bytes=369656 uid=1000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000000000
+[SYSCALL] mmap(0x0, 0x100000) -> 0x1000002000
+[SSH1B] argv=["/tmp/native-c.elf", "--matched=tokio"]
+[VFS-ACTIVITY] at_ns=56033898304 dt_ns=999380014 runtime_ns=140786735 cores=4 cpu_bp=352 vfs_wake_hints_per_sec=95 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=842482 vfs_requests_completed_per_sec=97 ungrouped=0
+[VFS-ACTIVITY] at_ns=56033898304 client_pid=5 file_opcode=0 completed=2 vfs_requests_completed_per_sec=2
+[VFS-ACTIVITY] at_ns=56033898304 client_pid=5 file_opcode=3 completed=1 vfs_requests_completed_per_sec=1
+[VFS-ACTIVITY] at_ns=56033898304 client_pid=5 file_opcode=9 completed=91 vfs_requests_completed_per_sec=91
+[VFS-ACTIVITY] at_ns=56033898304 client_pid=5 file_opcode=6 completed=2 vfs_requests_completed_per_sec=2
+[VFS-ACTIVITY] at_ns=56033898304 client_pid=5 file_opcode=20 completed=1 vfs_requests_completed_per_sec=1
+[VFS-ACTIVITY] at_ns=57033317993 dt_ns=999419689 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[NET-TCP] socket=0xb00000002 owner=12 remote=127.0.0.1:42300 state=Closed->Established elapsed_ms=0
+[SYSCALL] mmap(0x0, 0x200000) -> 0x1000102000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000302000
+[VFS-ACTIVITY] at_ns=58032729863 dt_ns=999411870 runtime_ns=672340 cores=4 cpu_bp=1 vfs_wake_hints_per_sec=1 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=648 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=59032067675 dt_ns=999337812 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[TIME-CHECKPOINT] elapsed_target_secs=60 cpu=0 monotonic_ns=60010000000 global_ticks=6001 realtime_utc_unix=1797954812 realtime_base_unix=1797954752 realtime_base_ticks=0 last_update_owner=boot-rtc
+[VFS-ACTIVITY] at_ns=60062620844 dt_ns=1030553169 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=1 elapsed_ns=6046783472 busy_ns=1252175409 idle_ns=4794608063 busy_bp=2070 cs_s=608 sched_s=672 wake_s=511 ipc_wake_s=494 timer_s=94 idle_in=1833 idle_out=1833
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=6046790538 busy_ns=1116249915 idle_ns=4930540623 busy_bp=1846 cs_s=778 sched_s=903 wake_s=265 ipc_wake_s=265 timer_s=94 idle_in=2384 idle_out=2384
+[CPU-AUDIT] core=2 pid=0 elapsed_ns=6046792278 busy_ns=224362825 idle_ns=5822429453 busy_bp=371 cs_s=67 sched_s=162 wake_s=4 ipc_wake_s=4 timer_s=95 idle_in=767 idle_out=768
+[CPU-AUDIT] core=3 pid=0 elapsed_ns=6046792875 busy_ns=221915069 idle_ns=5824877806 busy_bp=366 cs_s=10 sched_s=106 wake_s=0 ipc_wake_s=0 timer_s=95 idle_in=600 idle_out=601
+[WAKE-AUDIT] sample at_ns=60062620844 dt_ns=6027488590 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=4717 switches_delta=8831 ipc_delta=4614 timer_delta=2285
+[WAKE-AUDIT] ipc at_ns=60062620844 depth=0 high=3 enqueue=30890 dequeue=30890 full=0 coalesced=0 expired=10604 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=60062620844 pid=1 gen=1 name=init state=1 wakes=5661 ipc=5661 recv_exp=5629 call_exp=0 runtime_ns=1514059731
+[WAKE-AUDIT] task at_ns=60062620844 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=21876011
+[WAKE-AUDIT] task at_ns=60062620844 pid=3 gen=3 name=vfs_server state=2 wakes=1189 ipc=1189 recv_exp=0 call_exp=0 runtime_ns=1330401679
+[WAKE-AUDIT] task at_ns=60062620844 pid=5 gen=4 name=native-c-runner state=2 wakes=1192 ipc=1192 recv_exp=0 call_exp=0 runtime_ns=951049035
+[WAKE-AUDIT] task at_ns=60062620844 pid=6 gen=5 name=net_server state=0 wakes=26877 ipc=26877 recv_exp=4954 call_exp=0 runtime_ns=9421169248
+[WAKE-AUDIT] task at_ns=60062620844 pid=12 gen=15 name=native-c.elf state=6 wakes=132 ipc=39 recv_exp=0 call_exp=0 runtime_ns=84772688
+[WAKE-AUDIT] task at_ns=60062620844 pid=13 gen=16 name=native-c.elf state=2 wakes=10 ipc=7 recv_exp=0 call_exp=0 runtime_ns=3403999
+[CPU-AUDIT] system at_ns=60062620844 capacity_ns=24187159163 busy_ns=2814703218 idle_ns=21372455945 busy_bp=1163 idle_bp=8836 legacy_bp=590 cs_s=1465 wake_s=782 sched_s=1844
+[MEM-AUDIT] at_ns=60062620844 installed=2146951168 managed=2028052480 free=1865953280 tasks=7 private_unique=19247104 shared_unique=0 kernel_core=32710656 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=679627320 machine_bp=281
+[CPU-AUDIT] task pid=3 name=vfs_server state=2 runtime_ns=354384760 machine_bp=146
+[CPU-AUDIT] task pid=5 name=native-c-runner state=2 runtime_ns=221692621 machine_bp=91
+[CPU-AUDIT] task pid=1 name=init state=1 runtime_ns=167312561 machine_bp=69
+[WAKE-AUDIT] cost at_ns=60062620844 report_ns=54179225
+[VFS-ACTIVITY] at_ns=61062012063 dt_ns=999391219 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=62061201700 dt_ns=999189637 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=63060636523 dt_ns=999434823 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=64070281593 dt_ns=1009645070 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=65080131859 dt_ns=1009850266 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=0 elapsed_ns=4998206621 busy_ns=665119040 idle_ns=4333087581 busy_bp=1330 cs_s=175 sched_s=177 wake_s=176 ipc_wake_s=176 timer_s=88 idle_in=443 idle_out=443
+[CPU-AUDIT] core=1 pid=0 elapsed_ns=4998198751 busy_ns=632805894 idle_ns=4365392857 busy_bp=1266 cs_s=176 sched_s=264 wake_s=0 ipc_wake_s=0 timer_s=89 idle_in=481 idle_out=480
+[CPU-AUDIT] core=2 pid=0 elapsed_ns=4998196912 busy_ns=290498701 idle_ns=4707698211 busy_bp=581 cs_s=0 sched_s=89 wake_s=0 ipc_wake_s=0 timer_s=89 idle_in=447 idle_out=446
+[CPU-AUDIT] core=3 pid=0 elapsed_ns=4998195818 busy_ns=287941068 idle_ns=4710254750 busy_bp=576 cs_s=0 sched_s=89 wake_s=0 ipc_wake_s=0 timer_s=89 idle_in=449 idle_out=448
+[WAKE-AUDIT] sample at_ns=65080131859 dt_ns=5017511015 runnable=2 tasks=7 limit=64 recv_armed=0 call_armed=1 wakes_delta=886 switches_delta=1769 ipc_delta=886 timer_delta=1792
+[WAKE-AUDIT] ipc at_ns=65080131859 depth=0 high=3 enqueue=30890 dequeue=30890 full=0 coalesced=0 expired=11490 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=65080131859 pid=1 gen=1 name=init state=0 wakes=6103 ipc=6103 recv_exp=6071 call_exp=0 runtime_ns=1954029805
+[WAKE-AUDIT] task at_ns=65080131859 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=21876011
+[WAKE-AUDIT] task at_ns=65080131859 pid=3 gen=3 name=vfs_server state=2 wakes=1189 ipc=1189 recv_exp=0 call_exp=0 runtime_ns=1330401679
+[WAKE-AUDIT] task at_ns=65080131859 pid=5 gen=4 name=native-c-runner state=2 wakes=1192 ipc=1192 recv_exp=0 call_exp=0 runtime_ns=951049035
+[WAKE-AUDIT] task at_ns=65080131859 pid=6 gen=5 name=net_server state=0 wakes=27321 ipc=27321 recv_exp=5398 call_exp=0 runtime_ns=9704428217
+[WAKE-AUDIT] task at_ns=65080131859 pid=12 gen=15 name=native-c.elf state=6 wakes=132 ipc=39 recv_exp=0 call_exp=0 runtime_ns=84772688
+[WAKE-AUDIT] task at_ns=65080131859 pid=13 gen=16 name=native-c.elf state=2 wakes=10 ipc=7 recv_exp=0 call_exp=0 runtime_ns=3403999
+[CPU-AUDIT] system at_ns=65080131859 capacity_ns=19992798102 busy_ns=1876364703 idle_ns=18116433399 busy_bp=938 idle_bp=9061 legacy_bp=360 cs_s=352 wake_s=176 sched_s=621
+[MEM-AUDIT] at_ns=65080131859 installed=2146951168 managed=2028052480 free=1865953280 tasks=7 private_unique=19247104 shared_unique=0 kernel_core=32710656 kernel_heap=16777216 kernel_stack=0 page_tables=225280 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=439970074 machine_bp=219
+[CPU-AUDIT] task pid=6 name=net_server state=0 runtime_ns=283258969 machine_bp=141
+[WAKE-AUDIT] cost at_ns=65080131859 report_ns=5345087
+[VFS-ACTIVITY] at_ns=66089767953 dt_ns=1009636094 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=67089040084 dt_ns=999272131 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=68088448321 dt_ns=999408237 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=69087827431 dt_ns=999379110 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[SSH1E-PERF] backend=tokio phase=idle elapsed_us=12000000 sample_ns=12054509438 probe_ns=39712262 service_ns=542448328 switches=4589 waits=6 requests=12 polls=3 notifications=0 mapped_kib=5524 threads=2
+[SSH1E-PERF] backend=tokio baseline_kib=3468 idle_kib=5524 baseline_threads=1 idle_threads=2
+[VFS-ACTIVITY] at_ns=70087142492 dt_ns=999315061 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[CPU-AUDIT] core=0 pid=6 elapsed_ns=5007012402 busy_ns=385693334 idle_ns=4621319068 busy_bp=770 cs_s=744 sched_s=761 wake_s=447 ipc_wake_s=446 timer_s=97 idle_in=1861 idle_out=1861
+[CPU-AUDIT] core=1 pid=12 elapsed_ns=5007012611 busy_ns=427927078 idle_ns=4579085533 busy_bp=854 cs_s=586 sched_s=729 wake_s=286 ipc_wake_s=285 timer_s=96 idle_in=1487 idle_out=1488
+[CPU-AUDIT] core=2 pid=0 elapsed_ns=5007012541 busy_ns=27562806 idle_ns=4979449735 busy_bp=55 cs_s=15 sched_s=114 wake_s=7 ipc_wake_s=7 timer_s=97 idle_in=524 idle_out=524
+[CPU-AUDIT] core=3 pid=0 elapsed_ns=5007012956 busy_ns=16743281 idle_ns=4990269675 busy_bp=33 cs_s=0 sched_s=97 wake_s=0 ipc_wake_s=0 timer_s=97 idle_in=486 idle_out=486
+[WAKE-AUDIT] sample at_ns=70087142492 dt_ns=5007010633 runnable=3 tasks=7 limit=64 recv_armed=0 call_armed=0 wakes_delta=3712 switches_delta=6744 ipc_delta=3705 timer_delta=1943
+[WAKE-AUDIT] ipc at_ns=70087142492 depth=1 high=3 enqueue=32459 dequeue=32458 full=0 coalesced=0 expired=12444 cancelled=0 late=0 peer_closed=0
+[WAKE-AUDIT] task at_ns=70087142492 pid=1 gen=1 name=init state=0 wakes=6609 ipc=6609 recv_exp=6556 call_exp=0 runtime_ns=2038742811
+[WAKE-AUDIT] task at_ns=70087142492 pid=2 gen=2 name=rand_service state=2 wakes=1 ipc=1 recv_exp=0 call_exp=0 runtime_ns=21876011
+[WAKE-AUDIT] task at_ns=70087142492 pid=3 gen=3 name=vfs_server state=2 wakes=1189 ipc=1189 recv_exp=0 call_exp=0 runtime_ns=1330401679
+[WAKE-AUDIT] task at_ns=70087142492 pid=5 gen=4 name=native-c-runner state=2 wakes=1192 ipc=1192 recv_exp=0 call_exp=0 runtime_ns=951049035
+[WAKE-AUDIT] task at_ns=70087142492 pid=6 gen=5 name=net_server state=1 wakes=28951 ipc=28951 recv_exp=5866 call_exp=0 runtime_ns=10064442563
+[WAKE-AUDIT] task at_ns=70087142492 pid=12 gen=15 name=native-c.elf state=1 wakes=1698 ipc=1601 recv_exp=0 call_exp=0 runtime_ns=246889732
+[WAKE-AUDIT] task at_ns=70087142492 pid=13 gen=16 name=native-c.elf state=6 wakes=20 ipc=14 recv_exp=0 call_exp=0 runtime_ns=4607676
+[CPU-AUDIT] system at_ns=70087142492 capacity_ns=20028050510 busy_ns=857926499 idle_ns=19170124011 busy_bp=428 idle_bp=9571 legacy_bp=303 cs_s=1346 wake_s=741 sched_s=1702
+[MEM-AUDIT] at_ns=70087142492 installed=2146951168 managed=2028052480 free=1865936896 tasks=7 private_unique=19247104 shared_unique=8192 kernel_core=32710656 kernel_heap=16777216 kernel_stack=0 page_tables=233472 ramfs_data=93052928 ramfs_metadata=18446744073709551615 fs_cache=0 reclaimable_cache=0 graphics=0 dma=0 zram_physical=0 other=86016 unclassified=0 flags=103
+[CPU-AUDIT] task pid=6 name=net_server state=1 runtime_ns=360014346 machine_bp=179
+[CPU-AUDIT] task pid=12 name=native-c.elf state=1 runtime_ns=162117044 machine_bp=80
+[CPU-AUDIT] task pid=1 name=init state=0 runtime_ns=84713006 machine_bp=42
+[CPU-AUDIT] task pid=13 name=native-c.elf state=6 runtime_ns=1203677 machine_bp=1
+[WAKE-AUDIT] cost at_ns=70087142492 report_ns=12938177
+[VFS-ACTIVITY] at_ns=71086584623 dt_ns=999442131 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[VFS-ACTIVITY] at_ns=72086027273 dt_ns=999442650 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[SSH1E-PERF] backend=tokio phase=active elapsed_us=3230000 sample_ns=2998199842 probe_ns=1077352962 service_ns=1800719792 switches=27139 waits=81 requests=10322 polls=81 notifications=2 mapped_kib=5532 threads=2
+[SSH1E-PERF] backend=tokio bytes=8388608 reads=8192 writes=2048 rtt_p50_us=0 rtt_p95_us=10000
+[NET-TCP] socket=0xb00000002 owner=12 remote=127.0.0.1:42300 state=Established->FinWait2 elapsed_ms=15940
+[NET-TCP] socket=0xc00000003 owner=12 remote=127.0.0.1:49155 state=Established->CloseWait elapsed_ms=0
+[NET-TCP] terminal socket=0xb00000002 owner=12 remote=127.0.0.1:42300 state=FinWait2->TimeWait elapsed_ms=15950 cause=unavailable
+[NET-TCP] terminal socket=0xc00000003 owner=12 remote=none state=CloseWait->Closed elapsed_ms=0 cause=unavailable
+[VFS-ACTIVITY] at_ns=73085511993 dt_ns=999484720 runtime_ns=0 cores=4 cpu_bp=0 vfs_wake_hints_per_sec=0 vfs_drain_empty_per_sec_try_recv=0 vfs_drain_empty_per_sec_blocking=0 vfs_transport_bytes_per_sec=0 vfs_requests_completed_per_sec=0 ungrouped=0
+[SCHED] process_exit_begin reason=exit
+[SCHED] process_mark_finished pid=13 name='native-c.elf' reason=exit code=0
+[SCHED] terminating pid=13 name='native-c.elf' reason=exit
+[SCHED] FINISHED process pid=13 name='native-c.elf'
+[SCHED] process_reaped pid=13 name='native-c.elf' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=13 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=13 cleared_msgs=0
+[THREAD-LIFECYCLE] created=3 finished=3 reaped=3 borrower_reclaim_skipped=3 stale_wake_rejected=0 borrower_slots_reused=2 max_live=1
+[SSH1E-PERF] backend=tokio PASS
+[SCHED] process_exit_begin reason=exit
+[SCHED] FINISHED process pid=12 name='native-c.elf'
+[NATIVE-GROUP] terminal pid=12 incarnation=15 vm=17 code=0 reason=exit
+[SCHED] process_mark_finished pid=12 name='native-c.elf' reason=exit code=0
+[SCHED] terminating pid=12 name='native-c.elf' reason=exit
+[NATIVE-C-REAP-BEGIN] case=3 fds=3 file_frames=0
+[NATIVE-C-REAP-END] case=3 exit=0 user_frames=862 page_tables=12 owned_frames=0 fds=0 stack=0
+[SCHED] process_reaped pid=12 name='native-c.elf' user_frames=862 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=12 frames=862 pts=12 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=12 cleared_msgs=0
+[VFS-RPC] root stat parked caller=5 request=5 epoch=1
+[VFS-RPC] root stat reply validated=true errno=2 bytes=0
+[NATIVE-C-INET] before=0 after=0
+[NATIVE-C-RESULT] case=3 exit=0 stdout=0 stderr=0 clean=1 file_before=0 file_after=0 private_before=3323 private_after=3323 pt_before=42 pt_after=42 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-DONE] cases=4
+[SCHED] process_exit_begin reason=

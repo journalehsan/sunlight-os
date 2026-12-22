@@ -1,0 +1,32 @@
+{
+  "registry-race": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  },
+  "terminate": {
+    "exit": 23,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  },
+  "termination-check": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  },
+  "mio": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  },
+  "socket2-adapter": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "pass_": true
+  }
+}

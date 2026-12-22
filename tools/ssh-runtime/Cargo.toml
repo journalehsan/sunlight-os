@@ -10,14 +10,19 @@ publish = false
 ring = ["russh/ring"]
 aws = ["russh/default"]
 native-entropy-probe = ["dep:getrandom"]
+mio-probe = ["dep:mio"]
+tokio-net-probe = ["tokio/net"]
+matched-transfer = ["mio-probe", "tokio-net-probe", "tokio/macros", "mio/sunlight-poll-diagnostics"]
 
 [dependencies]
+socket2 = { version = "=0.6.7", features = ["all"] }
 sunlight-telemetry = { path = "../../sunlight-telemetry" }
 sunlight-libc = { path = "../../sunlight-libc", features = ["native-std"] }
 sunlight-ipc = { path = "../../ipc" }
 russh = { version = "=0.66.2", optional = true, default-features = false }
-tokio = { version = "1", features = ["rt", "time", "sync", "io-util"] }
+tokio = { version = "=1.55.0", features = ["rt", "time", "sync", "io-util"] }
 getrandom = { version = "=0.4.4", optional = true, default-features = false, features = ["sys_rng"] }
+mio = { version = "=1.2.6", optional = true, features = ["os-poll", "os-ext", "net"] }
 
 [profile.release]
 panic = "abort"
@@ -25,3 +30,8 @@ strip = "symbols"
 opt-level = "s"
 lto = true
 codegen-units = 1
+
+[patch.crates-io]
+mio = { path = "../vendor/mio-1.2.6" }
+socket2 = { path = "../vendor/socket2-0.6.7" }
+tokio = { path = "../vendor/tokio-1.55.0" }

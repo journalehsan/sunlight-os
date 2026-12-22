@@ -1,0 +1,34 @@
+[
+  {
+    "name": "adapter",
+    "elf": "target/ssh1e/perf-v3-bin/x86_64-sunlightos/release/ssh-runtime",
+    "args": [
+      "--matched=adapter"
+    ],
+    "expected_exit": 0
+  },
+  {
+    "name": "socket2",
+    "elf": "target/ssh1e/perf-v3-bin/x86_64-sunlightos/release/ssh-runtime",
+    "args": [
+      "--matched=socket2"
+    ],
+    "expected_exit": 0
+  },
+  {
+    "name": "mio",
+    "elf": "target/ssh1e/perf-v3-bin/x86_64-sunlightos/release/ssh-runtime",
+    "args": [
+      "--matched=mio"
+    ],
+    "expected_exit": 0
+  },
+  {
+    "name": "tokio",
+    "elf": "target/ssh1e/perf-v3-bin/x86_64-sunlightos/release/ssh-runtime",
+    "args": [
+      "--matched=tokio"
+    ],
+    "expected_exit": 0
+  }
+]

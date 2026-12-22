@@ -1,0 +1,40 @@
+[
+  {
+    "name": "tokio-tcp",
+    "elf": "target/ssh1e/native-v2/x86_64-sunlightos/release/tokio-tcp",
+    "args": [],
+    "expected_exit": 0
+  },
+  {
+    "name": "tokio-multi-rejection",
+    "elf": "target/ssh1e/native-v2/x86_64-sunlightos/release/tokio-tcp",
+    "args": [
+      "--multi"
+    ],
+    "expected_exit": 0
+  },
+  {
+    "name": "mio",
+    "elf": "target/ssh1e/regression-bin/x86_64-sunlightos/release/ssh-runtime",
+    "args": [
+      "--mio"
+    ],
+    "expected_exit": 0
+  },
+  {
+    "name": "socket2-adapter",
+    "elf": "target/ssh1e/regression-bin/x86_64-sunlightos/release/ssh-runtime",
+    "args": [
+      "--socket2"
+    ],
+    "expected_exit": 0
+  },
+  {
+    "name": "native-dns",
+    "elf": "target/ssh1e/regression-bin/x86_64-sunlightos/release/ssh-runtime",
+    "args": [
+      "--dns"
+    ],
+    "expected_exit": 0
+  }
+]

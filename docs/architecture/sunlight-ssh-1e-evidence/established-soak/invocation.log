@@ -1,0 +1,1 @@
+$ tools/native-c/guest.py --isolated-release --cpus 4 --net --timeout 1080 --expect-exit 0 --arg=--soak --out target/ssh1e/established-soak target/ssh1e/native/x86_64-sunlightos/release/tokio-tcp
