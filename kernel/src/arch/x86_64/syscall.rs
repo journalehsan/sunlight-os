@@ -16793,6 +16793,15 @@ fn map_usb_mouse_pages(
 fn sys_powerctl(frame: &mut SyscallFrame) -> u64 {
     let command = frame.rdi;
     match command {
+        2 => {
+            if !sched::with_scheduler(|scheduler| {
+                let caller = scheduler.current_process();
+                caller.uid == 0 && caller.name_str() == "powerd"
+            }) {
+                return (-1i64) as u64;
+            }
+            crate::arch::x86_64::acpi::take_power_button() as u64
+        }
         0 => {
             #[cfg(feature = "vfs_c2j3a_candidate")]
             if crate::vfs_n1j_test::orderly_shutdown_required() {

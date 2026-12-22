@@ -1617,7 +1617,7 @@ fn main() {
             bin.output,
             "sunlight-gpu-comp" | "sunlight-sm" | "block-probe" | "sunlightd" | "sunlight-display" | "mezzo" | "sunlight-sessiond" | "wayland"
                 | "sunlight-kbd" | "sunlight-runner" | "sunlight-mouse" | "sunlight-usb-mouse" | "sunlightctl" | "sunlight-tty-server" | "deviced"
-                | "sunlight-clock"
+                | "sunlight-clock" | "powerd"
         ) {
             println!("cargo:rerun-if-changed=../services/{}/src", bin.package);
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);

@@ -11,7 +11,7 @@
 #![no_main]
 
 use sunlight_ipc::{
-    debug_log, endpoint_create, ipc_recv, ipc_reply_and_wait, nameserver_register, IpcMsg,
+    debug_log, endpoint_create, ipc_recv_timeout, ipc_reply, nameserver_register, IpcMsg,
     PowerPolicy, PowerProfile, PowerdMsg, ThermalConstraintReason, ThermalConstraintSeverity,
     ThermalConstraintSource,
 };
@@ -340,6 +340,54 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
     loop {}
 }
 
+fn settle_desktop() -> bool {
+    use sunlight_ipc::{
+        ipc_call_timeout, nameserver_lookup_timeout, sleep_for_ns, SessionAction, SessionMsg,
+        SessionState, SESSION_ENDPOINT,
+    };
+    let Some(endpoint) = nameserver_lookup_timeout(SESSION_ENDPOINT, 500) else {
+        return false;
+    };
+    let call = |message| ipc_call_timeout(endpoint, message, 500).ok();
+    let Some(summary) = call(IpcMsg::with_label(SessionMsg::SESSION_LIST)) else {
+        return false;
+    };
+    if summary.label == SessionMsg::ERROR && summary.words[0] == SessionMsg::ERR_NOT_FOUND {
+        return true;
+    }
+    if summary.label != SessionMsg::REPLY || summary.word_count < 3 {
+        return false;
+    }
+    let state = |reply: &IpcMsg| SessionState::from_u64((reply.words[2] >> 32) & 255);
+    if state(&summary) == Some(SessionState::Stopped) {
+        return true;
+    }
+    let request = |label| {
+        IpcMsg::with_label(label)
+            .word(0, summary.words[0])
+            .word(1, summary.words[1])
+    };
+    if state(&summary) != Some(SessionState::Stopping)
+        && !call(request(SessionMsg::SESSION_LOGOUT).word(2, SessionAction::Logout as u64))
+            .is_some_and(|reply| reply.label == SessionMsg::REPLY)
+    {
+        return false;
+    }
+    for _ in 0..50 {
+        let _ = sleep_for_ns(100_000_000);
+        let Some(reply) = call(request(SessionMsg::SESSION_GET)) else {
+            return false;
+        };
+        if reply.label != SessionMsg::REPLY || reply.word_count < 3 {
+            return false;
+        }
+        if state(&reply) == Some(SessionState::Stopped) {
+            return true;
+        }
+    }
+    false
+}
+
 #[no_mangle]
 pub extern "C" fn _start() -> ! {
     debug_log("[POWERD] powerd v0 starting (thermal constraints enabled)");
@@ -349,8 +397,17 @@ pub extern "C" fn _start() -> ! {
 
     let mut state = PowerState::new();
 
-    let mut msg = ipc_recv(ep);
     loop {
+        if sunlight_libc::power::take_power_button() {
+            if settle_desktop() {
+                debug_log("[POWERD] desktop settled; requesting guest shutdown");
+                sunlight_libc::power::shutdown();
+            }
+            debug_log("[POWERD] shutdown refused: desktop settlement unconfirmed");
+        }
+        let Some(msg) = ipc_recv_timeout(ep, 500) else {
+            continue;
+        };
         let reply = match msg.label {
             PowerdMsg::GET_STATUS | PowerdMsg::GET_PROFILE | PowerdMsg::GET_POWER_POLICY_STATUS => {
                 reply_power_policy_status(&state)
@@ -416,6 +473,6 @@ pub extern "C" fn _start() -> ! {
             }
             _ => reply_err(PowerdMsg::ERR_BAD_REQUEST),
         };
-        msg = ipc_reply_and_wait(ep, reply);
+        ipc_reply(reply);
     }
 }

@@ -111,6 +111,7 @@ pub struct ACPIMADT {
 /// Global ACPI state
 #[derive(Clone, Copy)]
 pub struct ACPIState {
+    power_button_status: u16,
     pub version: u8,
     pub rsdp_phys: u64,
     pub xsdt_phys: u64,
@@ -138,6 +139,7 @@ pub struct ACPIState {
 impl ACPIState {
     pub const fn new() -> Self {
         ACPIState {
+            power_button_status: 0,
             version: 0,
             rsdp_phys: 0,
             xsdt_phys: 0,
@@ -342,6 +344,12 @@ fn parse_fadt() -> Result<(), &'static str> {
 
     let mut state = ACPI_STATE.lock();
     state.fadt_phys = fadt_phys;
+    if fadt_hdr.flags & ((1 << 4) | (1 << 20)) == 0
+        && fadt_hdr.pm1_evt_len == 4
+        && (1..=0xfffc).contains(&{ fadt_hdr.pm1a_evt_blk })
+    {
+        state.power_button_status = fadt_hdr.pm1a_evt_blk as u16;
+    }
     state.pm1a_cnt_blk = fadt_hdr.pm1a_cnt_blk;
     state.pm1b_cnt_blk = fadt_hdr.pm1b_cnt_blk;
     state.pm1_cnt_len = fadt_hdr.pm1_cnt_len;
@@ -607,6 +615,26 @@ unsafe fn outb(port: u16, value: u8) {
         in("al") value,
         options(nomem, nostack, preserves_flags)
     );
+}
+
+pub fn take_power_button() -> bool {
+    const PWRBTN_STS: u16 = 1 << 8;
+    let state = ACPI_STATE.lock();
+    let port = state.power_button_status;
+    if port == 0 {
+        return false;
+    }
+    let enabled = unsafe { inw(port + 2) };
+    if enabled & PWRBTN_STS == 0 {
+        unsafe { outw(port + 2, enabled | PWRBTN_STS) };
+        crate::serial_println!("[ACPI] enabled fixed power button port={:#x}", port);
+    }
+    if unsafe { inw(port) } & PWRBTN_STS == 0 {
+        return false;
+    }
+    unsafe { outw(port, PWRBTN_STS) };
+    crate::serial_println!("[ACPI] fixed power button acknowledged port={:#x}", port);
+    true
 }
 
 /// SLP_EN bit in PM1_CNT (bit 13) and SCI_EN bit (bit 0).
