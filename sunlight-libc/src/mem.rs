@@ -176,6 +176,15 @@ pub unsafe extern "C" fn memmove(dest: *mut u8, src: *const u8, n: usize) -> *mu
 )]
 pub unsafe extern "C" fn memset(s: *mut u8, c: i32, n: usize) -> *mut u8 {
     // Truncate to the low 8 bits (matches C conversion to `unsigned char`).
+    #[cfg(target_arch = "x86_64")]
+    core::arch::asm!(
+        "rep stosb",
+        inout("rdi") s => _,
+        inout("rcx") n => _,
+        in("al") c as u8,
+        options(nostack, preserves_flags),
+    );
+    #[cfg(not(target_arch = "x86_64"))]
     memset_bytes(s, c as u8, n);
     s
 }
