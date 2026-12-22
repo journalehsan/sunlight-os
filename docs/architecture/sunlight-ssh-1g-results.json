@@ -1,0 +1,88 @@
+{
+  "milestone": "SUNLIGHT-SSH-1G",
+  "date": "2026-12-22",
+  "overall": "PARTIAL",
+  "status": {
+    "native_library_initialization": "PASS",
+    "native_identification_host_identity_and_key_exchange": "PASS",
+    "native_bidirectional_encrypted_control_traffic": "PASS",
+    "native_early_disconnect_wrong_identity_and_identification_timeout": "PASS",
+    "native_missing_rand_service_startup": "PASS",
+    "native_peer_shutdown_runtime_cancellation_and_repeated_operation": "PASS",
+    "openssh_client_to_native_server_transport": "PASS",
+    "openssh_client_to_native_server_clean_termination": "PASS",
+    "openssh_client_observed_disconnect_packet": "NOT_RUN",
+    "openssh_client_to_native_server_authentication_granted": "NOT_RUN",
+    "native_client_to_openssh_server": "NOT_RUN",
+    "production_authentication_and_interactive_shell": "NOT_RUN",
+    "resource_settlement": "PARTIAL",
+    "performance_baseline": "PARTIAL",
+    "cryptovec_targeted_eviction_and_memory_pressure": "NOT_RUN",
+    "aws_lc": "BLOCKED",
+    "complete_upstream_ring_suite": "BLOCKED"
+  },
+  "native_negotiation": {
+    "protocol": "SSH-2.0",
+    "kex": "curve25519-sha256",
+    "host_key": "ssh-ed25519",
+    "cipher_both_directions": "chacha20-poly1305@openssh.com",
+    "mac": "implicit AEAD; separately selected MAC list is unused",
+    "strict_kex": true
+  },
+  "matched_release": {
+    "iso_sha256": "2f1e9eca89921178f715aed957d54625421ce447bf929da3685b4e8024fd1b0b",
+    "fixture_elf_sha256": "7d002e7110451e3caca92bac8a497641be4df70f2713b47eee3408d7d862d897",
+    "cases": ["ssh-1g", "ssh-1f with positive entropy", "tokio-tcp", "mio-readiness"],
+    "clock_resolution_ms": 10,
+    "handshakes_per_run": 20,
+    "rows": [
+      {"accelerator": "KVM", "vcpus": 1, "memory_mib": 512, "status": "PASS", "init_ms_observed": 0, "handshake_median_ms": 20, "handshake_p95_ms": 80, "idle_window_ns": 4002013841, "idle_fixture_ns": 38623935, "idle_net_ns": 70112382, "log": "matched-kvm-1-512.log"},
+      {"accelerator": "KVM", "vcpus": 1, "memory_mib": 2048, "status": "PASS", "init_ms_observed": 0, "handshake_median_ms": 10, "handshake_p95_ms": 30, "idle_window_ns": 4004249364, "idle_fixture_ns": 16667401, "idle_net_ns": 41322259, "log": "matched-kvm-1-2048.log"},
+      {"accelerator": "KVM", "vcpus": 4, "memory_mib": 512, "status": "PASS", "init_ms_observed": 0, "handshake_median_ms": 30, "handshake_p95_ms": 50, "idle_window_ns": 3994484528, "idle_fixture_ns": 65534074, "idle_net_ns": 144428778, "log": "matched-kvm-4-512.log"},
+      {"accelerator": "KVM", "vcpus": 4, "memory_mib": 2048, "status": "PASS", "init_ms_observed": 0, "handshake_median_ms": 30, "handshake_p95_ms": 40, "idle_window_ns": 3995133223, "idle_fixture_ns": 51347940, "idle_net_ns": 131129368, "log": "matched-kvm-4-2048.log"},
+      {"accelerator": "TCG", "vcpus": 4, "memory_mib": 2048, "status": "PASS", "init_ms_observed": 10, "handshake_median_ms": 40, "handshake_p95_ms": 60, "idle_window_ns": 4002340278, "idle_fixture_ns": 165160528, "idle_net_ns": 216649692, "log": "matched-tcg.log"}
+    ]
+  },
+  "settlement": {
+    "mapped_bytes_before": 6496256,
+    "maximum_sampled_mapped_bytes": 8638464,
+    "mapped_bytes_after_disconnect_and_runtime_drop": 6520832,
+    "true_peak_resident_memory": "NOT_RUN",
+    "allocated_sockets": 51,
+    "released_sockets": 51,
+    "live_sockets_waiters_reserved_buffers_and_tokio_tasks_after_groups": 0,
+    "protected_mapping_quota_reusable_after_join_bytes": 1048576,
+    "protected_mappings_peak_and_in_group_inventory": "NOT_RUN",
+    "mio_registration_slot_inventory_for_ssh": "NOT_RUN",
+    "aggregate_ipc_resources_per_group": "NOT_RUN",
+    "case_boundary_vfs_rows_refs_names_and_frames": "PASS"
+  },
+  "missing_rand": {
+    "iso_sha256": "f7f7dc957d910e5cdcb1d44cc783e0c034a5c90fa51d0143e1cb0e6398f36f9a",
+    "status": "PASS",
+    "log": "denied-tcg.log"
+  },
+  "openssh_acceptance": {
+    "client": "OpenSSH 10.6p2",
+    "iso_sha256": "eda2b082c9e62cf09c3ebf90f67b640eca9d3805cc245a2d27143dd69075241f",
+    "client_exit": 255,
+    "guest_case_exit": 0,
+    "client_auth_denied": true,
+    "client_observed_disconnect_packet": false,
+    "log": "openssh-acceptance-kvm.log"
+  },
+  "hosted": {
+    "fixture": "PASS",
+    "ipc_net_libc_tests_passed": 355,
+    "secret_store_tests_filtered_out": 4
+  },
+  "earlier_attempts": {
+    "loopback-tcg.log": "PARTIAL: protocol passed, main-thread CryptoVec cache remained live at quota probe",
+    "kvm-1-512.log": "PARTIAL: same cache finding, optional socket2 suite incomplete before host deadline",
+    "kvm-1-2048.log": "PARTIAL: superseded replay interrupted after same cache finding",
+    "owner-tcg.log": "PASS: owner join released quota; worker output not captured",
+    "final-tcg.log": "PASS: instrumented fixture plus extra socket2 and entropy case",
+    "openssh-kvm.log": "PARTIAL: pinned transport and encrypted denial succeeded; guest exited 101",
+    "openssh-final-kvm.log": "PASS: transport, expected denial and both endpoints settled; original checker also required OpenSSH to log receipt of a disconnect packet"
+  }
+}

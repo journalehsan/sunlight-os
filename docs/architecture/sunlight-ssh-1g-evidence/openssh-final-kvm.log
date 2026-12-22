@@ -1,0 +1,8 @@
+case=0 fd=1 [SSH1G] init_ms=0
+case=0 fd=1 [SSH1G] protected_mapping_quota fully_reusable_bytes=1048576
+case=0 fd=1 [SSH1G] OpenSSH encrypted service request and disconnect PASS
+[SSH1G] before_openssh mapped_bytes=Some(6549504) sockets=0 waiters=0 alloc=0 free=0 reserved_rx=0 reserved_tx=0
+[SSH1G] after_openssh mapped_bytes=Some(6569984) sockets=0 waiters=0 alloc=2 free=2 reserved_rx=0 reserved_tx=0
+[NATIVE-C-REAP-END] case=0 exit=0 user_frames=1080 page_tables=12 owned_frames=0 fds=0 stack=0
+[NATIVE-C-RESULT] case=0 exit=0 stdout=141 stderr=0 clean=1 file_before=0 file_after=0 private_before=3589 private_after=3589 pt_before=42 pt_after=42 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-DONE] cases=1

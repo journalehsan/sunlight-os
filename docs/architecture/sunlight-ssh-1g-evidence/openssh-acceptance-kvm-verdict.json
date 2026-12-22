@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "client_exit": 255,
+  "qemu_exit": 33,
+  "client_auth_denied": true,
+  "client_observed_disconnect_packet": false,
+  "sha256": "eda2b082c9e62cf09c3ebf90f67b640eca9d3805cc245a2d27143dd69075241f"
+}

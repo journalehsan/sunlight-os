@@ -1,0 +1,10 @@
+debug1: OpenSSH_10.6p2, OpenSSL 4.1.1 1 Dec 2026
+debug1: Local version string SSH-2.0-OpenSSH_10.6
+debug1: Remote protocol version 2.0, remote software version russh_0.66.2
+debug1: kex: algorithm: curve25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519
+debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug1: Host '[127.0.0.1]:54041' is known and matches the ED25519 host key.
+debug1: SSH2_MSG_NEWKEYS received
+ssh1g-disposable@127.0.0.1: Permission denied (password,publickey,hostbased,keyboard-interactive).

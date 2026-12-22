@@ -1,0 +1,29 @@
+[SSH1G] init_ms=0
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+[SSH1G] encrypted_denials=20 client_disconnects=19 server_disconnects=1 handshake_samples_ms=[40, 40, 40, 40, 40, 41, 41, 41, 41, 41, 41, 41, 42, 42, 42, 42, 42, 43, 43, 43] median_ms=41 p95_ms=43
+[SSH1G] group=after_sessions joined_tasks=0
+[SSH1G] early_client_disconnect PASS
+[SSH1G] unexpected_host_identity PASS
+[SSH1G] ssh_identification_timeout PASS
+[SSH1G] group=after_failures joined_tasks=0
+[SSH1G] runtime_cancellation PASS
+[SSH1G] protocol lifecycle PASS

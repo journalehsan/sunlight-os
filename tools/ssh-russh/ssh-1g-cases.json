@@ -1,0 +1,26 @@
+[
+  {
+    "name": "ssh-1g",
+    "elf": "target/ssh1g/app/x86_64-sunlightos/release/ssh-1g",
+    "args": [],
+    "expected_exit": 0
+  },
+  {
+    "name": "ssh-1f",
+    "elf": "target/ssh1f/app/x86_64-sunlightos/release/ssh-russh",
+    "args": [],
+    "expected_exit": 0
+  },
+  {
+    "name": "tokio-tcp",
+    "elf": "target/ssh1f/tokio/x86_64-sunlightos/release/tokio-tcp",
+    "args": [],
+    "expected_exit": 0
+  },
+  {
+    "name": "mio-readiness",
+    "elf": "target/ssh1f/network/x86_64-sunlightos/release/ssh-runtime",
+    "args": ["--mio"],
+    "expected_exit": 0
+  }
+]

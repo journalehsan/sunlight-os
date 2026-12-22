@@ -1,0 +1,7 @@
+case=0 fd=1 [SSH1G] entropy unavailable before key generation or bind PASS
+case=1 fd=1 [SSH1F] entropy unavailable: both backends and ring fail closed PASS
+[NATIVE-C-REAP-END] case=0 exit=0 user_frames=1067 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-RESULT] case=0 exit=0 stdout=63 stderr=0 clean=1 file_before=0 file_after=0 private_before=2487 private_after=2487 pt_before=27 pt_after=27 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-REAP-END] case=1 exit=0 user_frames=988 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-RESULT] case=1 exit=0 stdout=69 stderr=0 clean=1 file_before=0 file_after=0 private_before=2487 private_after=2487 pt_before=27 pt_after=27 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-DONE] cases=2

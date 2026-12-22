@@ -1,0 +1,14 @@
+[
+  {
+    "name": "ssh-1g-missing-rand",
+    "elf": "target/ssh1g/app/x86_64-sunlightos/release/ssh-1g",
+    "args": ["--rand-unavailable"],
+    "expected_exit": 0
+  },
+  {
+    "name": "ssh-1f-missing-rand",
+    "elf": "target/ssh1f/app/x86_64-sunlightos/release/ssh-russh",
+    "args": ["--rand-unavailable"],
+    "expected_exit": 0
+  }
+]

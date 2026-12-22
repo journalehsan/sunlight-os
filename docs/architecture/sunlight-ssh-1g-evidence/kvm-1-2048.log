@@ -1,0 +1,45 @@
+case=0 fd=1 [SSH1G] init_ms=0
+case=0 fd=1 [SSH1G] before_sessions mapped_bytes=Some(4370432) sockets=0 waiters=0 alloc=0 free=0 reserved_rx=0 reserved_tx=0
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] established mapped_bytes=Some(4370432) sockets=3 waiters=0 alloc=3 free=0 reserved_rx=24576 reserved_tx=12288
+case=0 fd=1 [SSH1G] idle_window_ns=4005420822 idle_probe_ns=19387557 idle_net_ns=71045027
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] kex=Name("curve25519-sha256") host=ssh-ed25519 c2s=Name("chacha20-poly1305@openssh.com") s2c=Name("chacha20-poly1305@openssh.com") mac_c2s=Name("hmac-sha2-512-etm@openssh.com") mac_s2c=Name("hmac-sha2-512-etm@openssh.com") strict=true
+case=0 fd=1 [SSH1G] encrypted_denials=20 client_disconnects=19 server_disconnects=1 handshake_samples_ms=[10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 20, 20, 20, 20, 30, 30, 30, 40, 180, 1490] median_ms=15 p95_ms=180
+case=0 fd=1 [SSH1G] after_sessions mapped_bytes=Some(4395008) sockets=0 waiters=0 alloc=41 free=41 reserved_rx=0 reserved_tx=0
+case=0 fd=1 [SSH1G] early_client_disconnect PASS
+case=0 fd=1 [SSH1G] unexpected_host_identity PASS
+case=0 fd=1 [SSH1G] ssh_identification_timeout PASS
+case=0 fd=1 [SSH1G] group=after_failures joined_tasks=0
+case=0 fd=1 [SSH1G] after_failures mapped_bytes=Some(4395008) sockets=0 waiters=0 alloc=48 free=48 reserved_rx=0 reserved_tx=0
+case=0 fd=1 [SSH1G] before_runtime_cancel mapped_bytes=Some(4395008) sockets=3 waiters=0 alloc=51 free=48 reserved_rx=24576 reserved_tx=12288
+case=0 fd=1 [SSH1G] runtime_cancellation PASS
+case=0 fd=1 [SSH1G] after_cancel mapped_bytes=Some(4395008) sockets=0 waiters=0 alloc=51 free=51 reserved_rx=0 reserved_tx=0
+case=0 fd=2 thread 'main' (1) panicked at src/bin/../qualification_metrics.rs:110:13:
+case=0 fd=2 locked mapping quota did not settle
+case=1 fd=1 [SSH1F] entropy workers=4 requests_per_path=64 joined=4
+case=1 fd=1 [SSH1F] ring AEAD roundtrip and invalid tag rejection PASS
+case=1 fd=1 [SSH1F] locked allocation: quota, protection and release PASS
+case=1 fd=1 [SSH1F] locked allocation: quota, protection and release PASS
+case=1 fd=1 [SSH1F] configuration, stream EOF, current-thread shutdown PASS
+[NATIVE-C-REAP-END] case=0 exit=101 user_frames=1068 page_tables=13 owned_frames=0 fds=0 stack=0
+[NATIVE-C-RESULT] case=0 exit=101 stdout=6055 stderr=111 clean=1 file_before=0 file_after=0 private_before=3967 private_after=3967 pt_before=43 pt_after=43 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-REAP-END] case=1 exit=0 user_frames=3044 page_tables=14 owned_frames=0 fds=0 stack=0
+[NATIVE-C-RESULT] case=1 exit=0 stdout=303 stderr=0 clean=1 file_before=0 file_after=0 private_before=3967 private_after=3967 pt_before=43 pt_after=43 rows=0:0 refs=0:0 names=5:5
