@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "ssh-runtime"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+ring = ["russh/ring"]
+aws = ["russh/default"]
+native-entropy-probe = ["dep:getrandom"]
+
+[dependencies]
+sunlight-telemetry = { path = "../../sunlight-telemetry" }
+sunlight-libc = { path = "../../sunlight-libc", features = ["native-std"] }
+sunlight-ipc = { path = "../../ipc" }
+russh = { version = "=0.66.2", optional = true, default-features = false }
+tokio = { version = "1", features = ["rt", "time", "sync", "io-util"] }
+getrandom = { version = "=0.4.4", optional = true, default-features = false, features = ["sys_rng"] }
+
+[profile.release]
+panic = "abort"
+strip = "symbols"
+opt-level = "s"
+lto = true
+codegen-units = 1

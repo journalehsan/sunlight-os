@@ -1,0 +1,56 @@
+{
+  "milestone": "SUNLIGHT-SSH-1A",
+  "baseline": "a7091807a",
+  "status": "PARTIAL",
+  "target": "x86_64-sunlightos",
+  "dependency_logs": "target/ssh-1a/dependencies",
+  "lock_sha256": "21a4ae70138170c597f791977da2d2cc8cc0e77b35c019963072558c071281ca",
+  "native_dependency_checks": {
+    "mio@1.2.6": {"status": "BLOCKED", "first": "E0432: crate::sys::IoSourceState"},
+    "socket2@0.6.7": {"status": "BLOCKED", "first": "E0583: missing sys module"},
+    "getrandom@0.2.17": {"status": "BLOCKED", "first": "target is not supported"},
+    "getrandom@0.4.4": {"status": "BLOCKED", "first": "target is not supported without a custom backend"},
+    "russh-cryptovec@0.66.2": {"status": "BLOCKED", "first": "E0433: unresolved nix"},
+    "ring@0.17.14": {"status": "BLOCKED", "dependency": "getrandom@0.2.17"},
+    "aws-lc-rs@1.20.0": {"status": "BLOCKED", "dependency": "aws-lc-sys@0.48.0", "first": "unknown type name pthread_rwlock_t"},
+    "tokio-net@1.55.0": {"status": "BLOCKED", "dependencies": ["mio", "socket2"]},
+    "russh-ring@0.66.2": {"status": "BLOCKED", "dependencies": ["cryptovec", "mio", "socket2", "getrandom@0.2.17", "getrandom@0.4.4"]},
+    "russh-aws@0.66.2": {"status": "BLOCKED", "dependencies": ["cryptovec", "mio", "socket2", "getrandom@0.4.4", "aws-lc-sys"]}
+  },
+  "hosted": {
+    "provider_compilation": "NOT_RUN",
+    "secret_store_default_options": {
+      "status": "BLOCKED",
+      "exit": 124,
+      "timeout_seconds": 8,
+      "cause": "Native getuid syscall 35 dispatched as Linux x86-64 nanosleep",
+      "source_origin": "4d8ab728b",
+      "logs": ["target/ssh-1a/secret-existing.log", "target/ssh-1a/secret-gdb.log"]
+    }
+  },
+  "native": {
+    "adapter_with_getrandom_custom_link": "PASS",
+    "extended_adapter_execution": "NOT_RUN",
+    "guest_packaging": "BLOCKED: host linker SIGBUS building the runner's libm build script",
+    "guest_evidence": "target/ssh-1a/guest",
+    "entropy_not_ready_execution": "NOT_RUN",
+    "tokio_net_execution": "NOT_RUN",
+    "sustained_backpressure": "NOT_RUN",
+    "tls_session_regression": "NOT_RUN"
+  },
+  "ring_custom_retry": {
+    "status": "BLOCKED",
+    "observed_dependency_errors": ["getrandom@0.2.17", "mio", "socket2"],
+    "additional_environment_error": "No space left on device",
+    "log": "target/ssh-1a/russh-ring-custom.log"
+  },
+  "performance": {
+    "status": "PARTIAL",
+    "ssh1_probe_cpu_ns": 59649825,
+    "ssh1_wall_ns": 1998942925,
+    "ssh1_scope": "Probe group only, excludes net_server",
+    "incremental_idle_target": "NOT_RUN",
+    "timer_and_ipc_counter_qualification": "NOT_RUN"
+  },
+  "protocol": {"ssh": "NOT_RUN", "persistent_host_keys": "BLOCKED"}
+}
