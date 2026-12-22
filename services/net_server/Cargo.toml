@@ -706,6 +706,9 @@ edition = "2021"
 name = "net_server"
 path = "src/main.rs"
 
+[features]
+native-guest-activity = []
+
 [dependencies]
 sunlight-ipc = { path = "../../ipc" }
 sunlight-net = { path = "../../sunlight-net" }

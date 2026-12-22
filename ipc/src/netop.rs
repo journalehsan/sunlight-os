@@ -41,6 +41,29 @@ pub mod NetOp {
     pub const GET_SOCKNAME: u64 = 21;
     /// Owner/generation-checked peer endpoint, using the same reply layout.
     pub const GET_PEERNAME: u64 = 22;
+    pub const WAIT_ARM: u64 = 23;
+    pub const WAIT_COLLECT: u64 = 24;
+    pub const WAIT_CANCEL: u64 = 25;
+    pub const SHUT_WRITE: u64 = 26;
+    pub const NODELAY: u64 = 27;
+    pub const READINESS: u64 = 28;
+    /// Ticketed, one-shot readiness batch. Same request words as WAIT_ARM;
+    /// entries use the separate NetPoll page layout and replies use WAIT_BATCH.
+    pub const WAIT_BATCH: u64 = 29;
+}
+
+#[allow(non_snake_case)]
+pub mod NetPoll {
+    pub const MAX_IDENTITIES: usize = 128;
+    pub const INTEREST_OFFSET: usize = MAX_IDENTITIES * 8;
+    /// Three payload words in the four-word register IPC reply.
+    pub const MAX_EVENTS: usize = 12;
+    pub const MAX_LEASE_MS: u64 = 1_800_000;
+    /// Each nonzero little-endian halfword holds a snapshot index in its
+    /// high byte and a nonzero NetReady mask in its low byte.
+    pub const fn encode(index: usize, bits: u32) -> u16 {
+        ((index as u16) << 8) | bits as u16
+    }
 }
 
 /// Request flags and page layout for `NetOp::WAIT`.
@@ -107,4 +130,9 @@ pub mod NetDiagnostic {
     pub const HALF_CLOSE_REAPS_TOTAL: u64 = 18;
     pub const CLOSE_DEADLINE_REAPS_TOTAL: u64 = 19;
     pub const OWNER_EXIT_REAPS_TOTAL: u64 = 20;
+    pub const GUEST_PROGRESS_LOOPS: u64 = 21;
+    pub const GUEST_RECEIVE_TIMEOUTS: u64 = 22;
+    pub const GUEST_WAIT_REQUESTS: u64 = 23;
+    pub const GUEST_REQUESTS: u64 = 24;
+    pub const GUEST_WAITERS_LIVE: u64 = 25;
 }

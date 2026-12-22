@@ -77,6 +77,14 @@ def main():
     parser.add_argument('--cpus', type=int, default=2, choices=(1, 2, 4))
     parser.add_argument('--timeout', type=int, default=90, help='guest wall-clock seconds')
     parser.add_argument('--expect-exit', type=int)
+    parser.add_argument('--without-rand-service', action='store_true',
+                        help='omit ring-3 rand service in a negative fixture')
+    parser.add_argument('--isolated-release', action='store_true',
+                        help='build all guest ELFs in this run directory in release mode')
+    parser.add_argument('--build-only', action='store_true',
+                        help='prepare the isolated ISO and evidence without booting it')
+    parser.add_argument('--without-entropy', action='store_true',
+                        help='negative boot control: withhold all approved entropy sources')
     parser.add_argument('--arg', action='append', default=[])
     parser.add_argument('--stdin-file', type=Path)
     parser.add_argument('--fat-fixture', type=Path, help='copy a disposable FAT test image into this run and attach that copy')
@@ -87,13 +95,21 @@ def main():
     parser.add_argument('--net-subnet', metavar='A.B.C.D/PREFIX',
                         help='explicit QEMU user-mode IPv4 subnet for --net, '
                              'for example 10.0.3.0/24 (default: QEMU default 10.0.2.0/24)')
+    parser.add_argument('--restrict-net', action='store_true',
+                        help='keep QEMU user networking but drop guest traffic to external hosts')
     parser.add_argument('--service', type=Path,
                         help='optional native C service ELF run as support PID 4 (requires --net)')
     opts = parser.parse_args()
-    if opts.cases and (opts.net or opts.linux_actor):
-        parser.error('--cases is a native non-network batch')
+    if opts.build_only and not opts.isolated_release:
+        parser.error('--build-only requires --isolated-release')
+    if opts.cases and (opts.linux_actor or (opts.net and not opts.isolated_release)):
+        parser.error('--cases with --net requires --isolated-release')
     if opts.mixed_abi and not opts.cases:
         parser.error('--mixed-abi requires --cases')
+    if opts.restrict_net and not opts.net:
+        parser.error('--restrict-net requires --net')
+    if opts.mixed_abi and opts.net:
+        parser.error('--mixed-abi does not support --net')
     if opts.service and not opts.net:
         parser.error('--service requires --net')
     if opts.net_subnet and not opts.net:
@@ -304,8 +320,9 @@ def main():
             opts.stdin_file.read_bytes() if opts.stdin_file else b'',
             environment=(b'TMPDIR=/tmp', *(entry.encode() for entry in opts.env)))
 
-    support_target = ROOT / 'target/native-c-guest/support'
-    kernel_target = ROOT / 'target/native-c-guest/kernel'
+    build_root = out if opts.isolated_release else ROOT / 'target/native-c-guest'
+    support_target = build_root / 'support'
+    kernel_target = build_root / 'kernel'
     support_env = dict(os.environ)
     for key in ('CARGO_ENCODED_RUSTFLAGS', 'CARGO_TARGET_DIR'):
         support_env.pop(key, None)
@@ -317,6 +334,8 @@ def main():
     support_packages = ['-p', 'sunlight-init', '-p', 'rand_service']
     if opts.net:
         support_packages += ['-p', 'sunlight-net-server']
+        if opts.isolated_release:
+            support_packages += ['--features', 'sunlight-net-server/native-guest-activity']
     if command('support-build', ['cargo', 'build', *support_packages,
                                  '--release', '--target', 'x86_64-unknown-none',
                                  '--target-dir', support_target], env=support_env):
@@ -349,9 +368,10 @@ def main():
     net = f'include_bytes!({json.dumps(str(release / "net_server"))})' if opts.net else '&[]'
     service = f'include_bytes!({json.dumps(str(opts.service.resolve()))})' if opts.service else '&[]'
     network = str(bool(opts.net)).lower()
+    rand = '&[]' if opts.without_rand_service else f'include_bytes!({json.dumps(str(release / "rand_service"))})'
     manifest.write_text(
         f'static INIT_ELF: &[u8] = include_bytes!({json.dumps(str(release / "sunlight-init"))});\n'
-        f'static RAND_ELF: &[u8] = include_bytes!({json.dumps(str(release / "rand_service"))});\n'
+        f'static RAND_ELF: &[u8] = {rand};\n'
         f'pub const WANTS_NETWORK: bool = {network};\n'
         f'pub const PROTECTED_STAGING: bool = {str(opts.protected_staging).lower()};\n'
         f'static NET_ELF: &[u8] = {net};\n'
@@ -383,14 +403,21 @@ def main():
     # Serialize this runner's manifest builds through copying the completed ELF;
     # QEMU and ISO creation subsequently use only this run's private snapshot.
     kernel = out / 'kernel.elf'
-    with (ROOT / 'target/native-c-guest-build.lock').open('w') as build_lock:
+    kernel_profile = 'release' if opts.isolated_release else 'debug'
+    kernel_profile_args = ['--release'] if opts.isolated_release else []
+    kernel_features = 'native_c_guest' + ('' if opts.protected_staging else ',vfs_c2j3a_candidate')
+    if opts.isolated_release:
+        kernel_features += ',cpu_accounting_diag'
+    lock = (out / 'manifest-build.lock' if opts.isolated_release
+            else ROOT / 'target/native-c-guest-build.lock')
+    with lock.open('a') as build_lock:
         fcntl.flock(build_lock, fcntl.LOCK_EX)
         if command('kernel-build', ['cargo', 'build', '-p', 'sunlight-kernel', '--bin', 'sunlight-kernel',
                                    '--target', 'x86_64-unknown-none', '--target-dir', kernel_target,
-                                   '--no-default-features', '--features',
-                                   'native_c_guest' + ('' if opts.protected_staging else ',vfs_c2j3a_candidate')], env=env):
+                                   '--no-default-features', '--features', kernel_features,
+                                   *kernel_profile_args], env=env):
             return 1
-        shutil.copy2(kernel_target / 'x86_64-unknown-none/debug/sunlight-kernel', kernel)
+        shutil.copy2(kernel_target / f'x86_64-unknown-none/{kernel_profile}/sunlight-kernel', kernel)
     (out / 'kernel-sha256.log').write_text(hashlib.sha256(kernel.read_bytes()).hexdigest() + '\n')
     # make_hybrid_iso.sh accepts a separate staging root. Never use its ordinary
     # target/iso_root or attach the developer's sunlightos_disk.img.
@@ -403,12 +430,31 @@ def main():
         return 1
     with iso.open('rb') as stream:
         (out / 'iso-sha256.log').write_text(hashlib.file_digest(stream, 'sha256').hexdigest() + '\n')
+    artifacts = {
+        'kernel': kernel, 'iso': iso, 'init': release / 'sunlight-init',
+        **({} if opts.without_rand_service else {'rand_service': release / 'rand_service'}),
+        'vfs_server': Path(env['SUNLIGHT_NATIVE_C_VFS']),
+        'runner': Path(env['SUNLIGHT_NATIVE_C_RUNNER']),
+        **({'net_server': release / 'net_server'} if opts.net else {}),
+        **({'support_service': opts.service.resolve()} if opts.service else {}),
+        **{f"case:{case['name']}": case['elf'] for case in cases},
+    }
+    identities = {}
+    for name, artifact in artifacts.items():
+        with artifact.open('rb') as stream:
+            identities[name] = dict(path=str(artifact), bytes=artifact.stat().st_size,
+                                    sha256=hashlib.file_digest(stream, 'sha256').hexdigest())
+    (out / 'build-identities.json').write_text(json.dumps(identities, indent=2) + '\n')
+    if opts.build_only:
+        return 0
     serial = out / 'serial.log'
-    argv = ['qemu-system-x86_64', '-accel', 'tcg', '-cpu', 'max', '-m', f'{opts.memory_mb}M', '-smp', str(opts.cpus),
+    cpu = 'max,-rdrand,-rdseed' if opts.without_entropy else 'max'
+    argv = ['qemu-system-x86_64', '-accel', 'tcg', '-cpu', cpu, '-m', f'{opts.memory_mb}M', '-smp', str(opts.cpus),
             '-cdrom', str(iso), '-boot', 'd', '-display', 'none', '-monitor', 'none',
             '-serial', 'file:' + str(serial),
-            '-device', 'virtio-rng-pci,disable-modern=on',
             '-device', 'isa-debug-exit,iobase=0xf4,iosize=0x04', '-no-reboot']
+    if not opts.without_entropy:
+        argv += ['-device', 'virtio-rng-pci,disable-modern=on']
     if opts.fat_fixture:
         disk = out / 'fat-fixture.img'
         shutil.copyfile(opts.fat_fixture.resolve(strict=True), disk)
@@ -420,6 +466,8 @@ def main():
                  '-device', 'virtio-blk-pci,drive=fixture,disable-modern=on']
     if opts.net:
         netdev = 'user,id=net0' + (',net=' + opts.net_subnet if opts.net_subnet else '')
+        if opts.restrict_net:
+            netdev += ',restrict=on'
         argv += ['-netdev', netdev,
                  '-device', 'virtio-net-pci,netdev=net0,disable-modern=on',
                  '-object', f'filter-dump,id=dump,netdev=net0,file={out / "network.pcap"}']
@@ -434,6 +482,11 @@ def main():
     fault = re.search(fault_pattern, output, re.I)
     (out / 'faults.log').write_text(''.join(line + '\n' for line in output.splitlines()
                                            if re.search(fault_pattern, line, re.I)))
+    if opts.without_entropy:
+        passed = not fault and '[CAP] bootstrap BLOCKED: secure entropy unavailable' in output
+        passed = passed and '[NATIVE-C-START]' not in output and rc == 125
+        (out / 'results.json').write_text(json.dumps({'entropy_unready_boot': 'PASS' if passed else 'FAIL'}) + '\n')
+        return 0 if passed else 1
     done = f'[NATIVE-C-DONE] cases={len(cases)}' in output and rc == 33 and not fault
     if opts.protected_staging:
         passed = done and '[PROTECTED-STAGING] authorization publish contents compensation settlement PASS' in output

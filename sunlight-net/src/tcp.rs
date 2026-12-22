@@ -647,6 +647,12 @@ impl TcpManager {
                     tcp::State::Closed | tcp::State::TimeWait => {
                         ready.insert(SocketReady::CLOSED | SocketReady::EOF);
                     }
+                    tcp::State::FinWait1 | tcp::State::FinWait2 => {
+                        if socket.can_recv() {
+                            ready.insert(SocketReady::READ);
+                        }
+                    }
+                    tcp::State::Closing | tcp::State::LastAck => ready.insert(SocketReady::EOF),
                     _ => {}
                 }
                 if slot.reset {
@@ -659,6 +665,38 @@ impl TcpManager {
             SocketKind::Unbound => {}
         }
         Ok(ready)
+    }
+
+    pub fn shutdown_write(
+        &mut self,
+        owner: u64,
+        id: SocketIdentity,
+        sockets: &mut SocketSet<'static>,
+    ) -> Result<(), TcpError> {
+        let slot = self.slot_mut(id, owner)?;
+        let socket = sockets.get_mut::<tcp::Socket>(slot.handle);
+        if !matches!(slot.kind, SocketKind::Connected) || !socket.may_send() {
+            return Err(TcpError::NotConnected);
+        }
+        socket.close();
+        Ok(())
+    }
+
+    pub fn nodelay(
+        &mut self,
+        owner: u64,
+        id: SocketIdentity,
+        action: u64,
+        sockets: &mut SocketSet<'static>,
+    ) -> Result<bool, TcpError> {
+        let slot = self.slot_mut(id, owner)?;
+        let socket = sockets.get_mut::<tcp::Socket>(slot.handle);
+        match action {
+            0 => {}
+            1 | 2 => socket.set_nagle_enabled(action == 1),
+            _ => return Err(TcpError::InvalidState),
+        }
+        Ok(!socket.nagle_enabled())
     }
 
     pub fn close(

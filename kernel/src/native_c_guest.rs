@@ -47,7 +47,9 @@ pub fn boot(hhdm: VirtAddr) -> ! {
     crate::sched::with_scheduler(|sched| {
         // Init with zero spawn token runs the production registry only.
         support(sched, hhdm, 1, "init", INIT_ELF);
-        support(sched, hhdm, 2, "rand_service", RAND_ELF);
+        if !RAND_ELF.is_empty() {
+            support(sched, hhdm, 2, "rand_service", RAND_ELF);
+        }
         let mut pmm = crate::PMM.lock();
         let mut vfs = unsafe { Process::new(3, 0, "vfs_server", &mut pmm, hhdm) };
         vfs.system_allocation = true;
