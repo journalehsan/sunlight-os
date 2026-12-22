@@ -507,7 +507,9 @@ impl<D: BlockDevice> FatFs<D> {
             return stat;
         }
         if self.user_storage {
-            if path.split('/').nth(1).is_some_and(|part| part.eq_ignore_ascii_case("sunlight-kv")) {
+            if path.eq_ignore_ascii_case("/SSHKEY.BIN")
+                || path.eq_ignore_ascii_case("/SSHAUTH.BIN")
+                || path.split('/').nth(1).is_some_and(|part| part.eq_ignore_ascii_case("sunlight-kv")) {
                 stat.uid = 0;
                 stat.gid = 0;
                 stat.mode = if stat.file_type == FileType::Directory { 0o700 } else { 0o600 };

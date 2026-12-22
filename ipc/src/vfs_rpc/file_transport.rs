@@ -213,6 +213,8 @@ pub const OPEN_DIRECTORY: u64 = 64;
 pub const OPEN_EXECUTABLE: u64 = 128;
 /// Kernel-attested HostKeyAdmin, carried exclusively on the copied channel.
 pub const OPEN_PRIVATE: u64 = 256;
+pub const HOST_IDENTITY: &str = "/state/SSHKEY.BIN";
+pub const SSH_AUTHORIZATION: &str = "/state/SSHAUTH.BIN";
 pub const OPEN_TRUSTED_KV: u64 = 512;
 pub const OPEN_SHARED_TABLE: u64 = 1024;
 
@@ -530,7 +532,11 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
             if request.arg0 & OPEN_PRIVATE != 0 {
                 let flags = request.arg0 & !OPEN_PRIVATE;
-                let valid = if flags == ACCESS_READ {
+                let valid = if path == HOST_IDENTITY {
+                    request.uid == 0 && (flags == ACCESS_READ || flags == ACCESS_READ | ACCESS_WRITE)
+                } else if path == SSH_AUTHORIZATION {
+                    request.uid == 0 && flags == ACCESS_READ
+                } else if flags == ACCESS_READ {
                     private_child(path) && !private_temp(path)
                 } else {
                     flags == ACCESS_WRITE | OPEN_CREATE | OPEN_EXCLUSIVE

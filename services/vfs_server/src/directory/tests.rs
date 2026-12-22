@@ -6,6 +6,32 @@ use sunlight_ipc::vfs_rpc::{
     retention::{self, wire, Scope, Table},
 };
 
+#[test]
+fn ssh_records_reject_volatile_state_even_with_admin_authority() {
+    use sunlight_fs::{vfs::OpenOptions, Credential};
+    use sunlight_ipc::vfs_rpc::file_transport::{HOST_IDENTITY, SSH_AUTHORIZATION};
+
+    let mut vfs = Vfs::new();
+    vfs.mount_tmpfs("/", Tmpfs::new(&[])).unwrap();
+    vfs.mkdir("/state", 0, 0, 0o700).unwrap();
+    for path in [HOST_IDENTITY, SSH_AUTHORIZATION] {
+        let slot = vfs.create_file(path, 0, 0, 0o600).unwrap();
+        vfs.close(slot).unwrap();
+    }
+    let namespace = DirectoryNamespace::mounted(vfs).unwrap();
+    let pair = namespace.pin("/", "/").unwrap();
+    let owner = Credential { uid: 0, gid: 0 };
+    for path in [HOST_IDENTITY, SSH_AUTHORIZATION] {
+        for private in [false, true] {
+            let options = OpenOptions { read: true, ..OpenOptions::default() };
+            assert!(matches!(
+                pair.open_file(path, owner, options, false, false, false, private, false, None),
+                Err(FsError::PermissionDenied)
+            ));
+        }
+    }
+}
+
 fn namespace() -> DirectoryNamespace {
     let mut fs = Tmpfs::with_limits(&[], TmpfsLimits::new(0, 8)).unwrap();
     fs.mkdir("/root", 1, 2, mode::DIR_755).unwrap();

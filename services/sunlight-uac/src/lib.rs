@@ -16,6 +16,7 @@ extern crate alloc;
 pub mod auth;
 pub mod capability;
 pub mod session;
+pub mod ssh_authorization;
 
 pub mod accounts;
 pub mod delegation;

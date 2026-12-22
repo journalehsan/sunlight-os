@@ -16,6 +16,9 @@
 
 extern crate alloc;
 mod account_service;
+#[cfg(feature = "ssh-development-fixture")]
+#[path = "ssh_development/mod.rs"]
+mod ssh_development;
 #[cfg(feature = "session-account-cancel-test")]
 mod account_cancel;
 #[cfg(any(feature = "session-account-exec-test", feature = "session-account-cancel-test"))]
@@ -219,6 +222,10 @@ fn handle_auth_password(msg: &IpcMsg, issue_session_grant: bool) -> IpcMsg {
 }
 
 fn handle(msg: &IpcMsg, store: &mut Sessions, rules: &Rules) -> IpcMsg {
+    #[cfg(feature = "ssh-development-fixture")]
+    if msg.label == sunlight_ipc::accounts::SSH_KEY_CHECK {
+        return ssh_development::check(msg);
+    }
     #[cfg(feature = "fastlane-channel-test")]
     if msg.label == sunlight_ipc::fastlane_authority::REQUEST {
         return account_service::channel_authorize(msg);

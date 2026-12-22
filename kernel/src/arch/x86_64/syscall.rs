@@ -5422,6 +5422,23 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     child.cwd = parent_cwd;
     child.capabilities = capabilities;
     child.service_lookup_restrictions = service_lookup_restrictions;
+    #[cfg(feature = "native_c_guest")]
+    if crate::native_c_guest::IDENTITY_TEST && ppid == 5 && path_str == "/tmp/native-c.elf"
+        && argv_bytes.get(1).is_some_and(|arg| arg.as_slice() == b"--managed-identity")
+    {
+        use crate::ipc::ServiceCapability;
+        child.service_lookup_restrictions = Some(ServiceCapability::HostKeyAdmin.bit()
+            | ServiceCapability::SecureRandom.bit() | ServiceCapability::Network.bit());
+    }
+    #[cfg(feature = "native_c_guest")]
+    if crate::native_c_guest::SSH_AUTH_TEST && ppid == 5 && path_str == "/tmp/native-c.elf"
+        && argv_bytes.get(1).is_some_and(|arg| arg.as_slice() == b"--ssh-auth-peer")
+    {
+        use crate::ipc::ServiceCapability;
+        child.service_lookup_restrictions = Some(ServiceCapability::HostKeyAdmin.bit()
+            | ServiceCapability::SecureRandom.bit() | ServiceCapability::Network.bit()
+            | ServiceCapability::Authentication.bit());
+    }
     #[cfg(all(debug_assertions, feature = "helios_wayland_sunapp_test"))]
     if path_str == "/Applications/SunlightCanvas.sunapp/Program/sunlight-ui-wayland" {
         crate::serial_println!(
@@ -7857,6 +7874,19 @@ fn service_open_publish(
         _ => api::ACCESS_WRITE,
     };
     let mut options = access;
+    #[cfg(feature = "native_c_guest")]
+    if !is_linux && path == api::HOST_IDENTITY && has_host_key_admin()
+        && crate::native_c_guest::identity_owner()
+    {
+        options |= api::OPEN_PRIVATE;
+    }
+    #[cfg(feature = "native_c_guest")]
+    if !is_linux && path == api::SSH_AUTHORIZATION && read && !write
+        && crate::sched::with_scheduler(|sched|
+            crate::native_c_guest::ssh_auth_account(sched.current_process()))
+    {
+        options |= api::OPEN_PRIVATE;
+    }
     #[cfg(feature = "vfs_c2k2b2_candidate")]
     if !is_linux
         && (api::KV_STATE_LOGS.contains(&path) || api::KV_SESSION_LOGS.contains(&path))

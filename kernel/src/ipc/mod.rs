@@ -1382,7 +1382,23 @@ pub(crate) fn resolve_ipc_call(
     // Namespace RPC requests are authenticated kernel publications.
     if msg.label != sunlight_ipc::vfs_rpc::REQUEST {
         if let Ok(target) = caps.token_owner(target_cap, CapabilityRights::SEND) {
-            return Ok(target);
+            if msg.label != sunlight_ipc::accounts::SSH_KEY_CHECK {
+                return Ok(target);
+            }
+            #[cfg(feature = "native_c_guest")]
+            if crate::native_c_guest::SSH_AUTH_TEST {
+                let owner = &sched.processes[sched.shared_process_index(idx)];
+                let client = crate::native_c_guest::ssh_auth_client(owner);
+                let account = sched.process_index_by_pid(target.1).is_some_and(|receiver|
+                    crate::native_c_guest::ssh_auth_account(&sched.processes[receiver]));
+                crate::serial_println!(
+                    "[SSH2B-IPC] caller={} owner={} peer={} authorized={}",
+                    sched.processes[idx].pid, owner.pid, target.1, client && account
+                );
+                if client && account {
+                    return Ok(target);
+                }
+            }
         }
     }
     sched.processes[idx].ipc_next_deadline_tick = None;

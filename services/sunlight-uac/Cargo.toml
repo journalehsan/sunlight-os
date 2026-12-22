@@ -727,6 +727,7 @@ name = "runas"
 path = "src/bin/runas.rs"
 
 [features]
+ssh-development-fixture = []
 kfp-security-runner = ["session-launch-test"]
 quota-lifecycle-test = ["session-launch-test"]
 quota-remote-test = ["fastlane-mapping-test"]

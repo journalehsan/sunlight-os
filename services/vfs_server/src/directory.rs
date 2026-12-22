@@ -244,6 +244,9 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
         };
         let caller = Credential { uid: request.uid, gid: request.gid };
         let authorize = |fs: &mut Vfs<Device>, path: &str, op| {
+            if path.eq_ignore_ascii_case(api::SSH_AUTHORIZATION) {
+                return Err(FsError::PermissionDenied);
+            }
             if cfg!(feature = "vfs-persistent-kv") && api::kv_session_path(path) {
                 return Err(FsError::PermissionDenied);
             }
@@ -459,8 +462,18 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     let handle = namespace.open_directory_beneath(self.root, cwd, path, caller)?;
                     return Ok(crate::open::File::directory(Arc::clone(fs), handle));
                 }
+                let protected = private && matches!(path, api::HOST_IDENTITY | api::SSH_AUTHORIZATION);
+                if protected && (caller.uid != 0 || !namespace.is_trusted_state_path(path)
+                    || anchor.is_some() || options.create_mode.is_some() || options.truncate)
+                {
+                    return Err(FsError::PermissionDenied);
+                }
+                if path == api::SSH_AUTHORIZATION && options.write {
+                    return Err(FsError::PermissionDenied);
+                }
+                let requested_path = path;
                 #[cfg(feature = "vfs-c2e-candidate")]
-                if private {
+                if private && !protected {
                     use sunlight_ipc::vfs_rpc::file_transport as api;
                     let mut root_path = [0; 1];
                     if namespace.handle_path(self.root, &mut root_path) != Ok(1)
@@ -504,6 +517,15 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     caller,
                     options,
                     |path| {
+                        if protected || path.eq_ignore_ascii_case(api::HOST_IDENTITY)
+                            || path.eq_ignore_ascii_case(api::SSH_AUTHORIZATION)
+                        {
+                            return if protected && path == requested_path {
+                                Ok(())
+                            } else {
+                                Err(FsError::PermissionDenied)
+                            };
+                        }
                         if path.split('/').nth(1) == Some("state")
                             && path.split('/').nth(2).is_some_and(|part| part.eq_ignore_ascii_case("sunlight-kv"))
                             && !(trusted_kv && state_log(path))
@@ -529,6 +551,9 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     },
                     |fs, path| {
                         use sunlight_fs::FsOperation;
+                        if protected && fs.is_trusted_state_path(path) {
+                            return Ok(());
+                        }
                         if trusted_kv
                             && (session_log(path) || (state_log(path) && fs.is_trusted_state_path(path)))
                         {

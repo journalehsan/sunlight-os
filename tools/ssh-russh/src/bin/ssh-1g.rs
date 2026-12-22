@@ -29,6 +29,9 @@ macro_rules! evidence {
 
 #[path = "../qualification_metrics.rs"]
 mod metrics;
+#[cfg(target_os = "sunlightos")]
+#[path = "ssh_auth/mod.rs"]
+mod ssh_auth;
 
 const DEADLINE: Duration = Duration::from_secs(15);
 const LOCAL: (Ipv4Addr, u16) = (Ipv4Addr::LOCALHOST, 0);
@@ -355,6 +358,45 @@ fn main() {
     assert!(!unavailable);
     #[cfg(target_os = "sunlightos")]
     ssh_russh::init_provider_guard().expect("secure entropy required");
+    #[cfg(target_os = "sunlightos")]
+    let key = match std::env::args().nth(1).as_deref() {
+        Some("--deny-identity") => {
+            use sunlight_libc as fs;
+            for path in ["/state/SSHKEY.BIN", "/state/sshkey.bin"] {
+                assert_eq!(fs::open(path.as_bytes()), Err(fs::Errno::Access));
+            }
+            sunlight_ipc::debug_log("[SSH2A] denied");
+            return;
+        }
+        Some("--deny-ssh-records") => {
+            ssh_auth::deny_unrelated();
+            return;
+        }
+        Some("--managed-identity" | "--ssh-auth-peer") => {
+            use ssh_russh::identity::{fingerprint, manage};
+            let request = std::env::args().last().unwrap();
+            let key = match manage(&request) {
+                Ok(key) => key,
+                Err(error) => {
+                    sunlight_ipc::debug_log(&format!("[SSH2A] refused {error:?}"));
+                    std::process::exit(23);
+                }
+            };
+            sunlight_ipc::debug_log(&format!("[SSH2A] verified {}", fingerprint(&key)));
+            if request.ends_with(":initialize") {
+                return;
+            }
+            key
+        }
+        _ => identity(),
+    };
+    #[cfg(target_os = "sunlightos")]
+    if std::env::args().nth(1).as_deref() == Some("--ssh-auth-peer") {
+        std::thread::spawn(move || ssh_auth::serve(key)).join().unwrap();
+        metrics::Samples::check_protected_quota();
+        return;
+    }
+    #[cfg(not(target_os = "sunlightos"))]
     let key = identity();
     let trust = key.public_key().clone();
     let config = Arc::new(server::Config {

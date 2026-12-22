@@ -961,6 +961,7 @@ dependencies = [
  "sunlight-libc",
  "sunlight-telemetry",
  "tokio",
+ "zeroize",
 ]
 
 [[package]]

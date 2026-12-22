@@ -17,6 +17,18 @@ pub const MAX_GROUPS: usize = 32;
 pub const SECRET_LIMIT: usize = 128;
 pub const SHM_BYTES: usize = 4096;
 pub const TIMEOUT_MS: u64 = 2000;
+pub const SSH_KEY_CHECK: u64 = 0xC205;
+pub const SSH_KEY_OK: u64 = 0xC206;
+pub const SSH_LOGIN_BYTES: usize = 20;
+pub const SSH_KEY_REQUEST_BYTES: usize = SSH_LOGIN_BYTES + 32;
+
+pub fn ssh_login_valid(login: &[u8]) -> bool {
+    !login.is_empty()
+        && login.len() < SSH_LOGIN_BYTES
+        && login
+            .iter()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
+}
 
 #[repr(u64)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

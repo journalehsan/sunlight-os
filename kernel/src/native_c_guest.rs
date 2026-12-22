@@ -12,8 +12,25 @@ use x86_64::VirtAddr;
 include!(env!("SUNLIGHT_NATIVE_C_MANIFEST"));
 
 const RUNNER: usize = 5;
+pub const IDENTITY_TEST: bool = option_env!("SUNLIGHT_IDENTITY_TEST").is_some();
+pub const SSH_AUTH_TEST: bool = option_env!("SUNLIGHT_SSH_AUTH_TEST").is_some();
+
+pub fn identity_owner() -> bool {
+    IDENTITY_TEST && crate::sched::with_scheduler(|sched| is_case(sched.current_process()))
+}
 const NET: usize = 6;
 const SUPPORT: usize = 7;
+
+pub fn ssh_auth_client(process: &Process) -> bool {
+    use crate::ipc::ServiceCapability;
+    SSH_AUTH_TEST && is_case(process)
+        && process.service_lookup_restrictions.is_some_and(|mask|
+            mask & ServiceCapability::Authentication.bit() != 0)
+}
+
+pub fn ssh_auth_account(process: &Process) -> bool {
+    SSH_AUTH_TEST && process.pid == SUPPORT && process.trusted_auth_broker
+}
 const RUNNER_ELF: &[u8] = include_bytes!(env!("SUNLIGHT_NATIVE_C_RUNNER"));
 static CASE: AtomicUsize = AtomicUsize::new(0);
 static SERVICE_EXIT: AtomicI64 = AtomicI64::new(i64::MIN);
@@ -23,17 +40,28 @@ fn support(sched: &mut Scheduler, hhdm: VirtAddr, pid: usize, name: &str, bytes:
     let mut process = unsafe { Process::new(pid, 0, name, &mut pmm, hhdm) };
     process.system_allocation = true;
     if pid == RUNNER {
-        process.uid = if PROTECTED_STAGING { 0 } else { 1000 };
+        process.uid = if PROTECTED_STAGING || IDENTITY_TEST { 0 } else { 1000 };
         process.gid = process.uid;
         process.vfs_root_metadata = true;
         process.vfs_boot_root = true;
         process.vfs_stat_routed = true;
         process.vfs_file_routed = true;
     }
+    if SSH_AUTH_TEST && pid == SUPPORT {
+        process.trusted_auth_broker = true;
+        process.vfs_root_metadata = true;
+        process.vfs_boot_root = true;
+        process.vfs_file_routed = true;
+        process.vfs_stat_routed = true;
+        process.service_lookup_restrictions = Some(crate::ipc::ServiceCapability::HostKeyAdmin.bit());
+    }
     crate::process::spawn::exec_into_process(
         bytes, &mut process, &mut pmm, hhdm, &[name.as_bytes()], &[], false,
     ).unwrap_or_else(|error| panic!("native C support ELF {}: {:?}", name, error));
     drop(pmm);
+    if pid == RUNNER && IDENTITY_TEST {
+        assert!(sched.supervision.install_bootstrap(Scheduler::supervision_identity(&process)));
+    }
     let slot = sched.add_process(process);
     sched.enqueue_ready(slot);
 }
@@ -68,7 +96,8 @@ pub fn boot(hhdm: VirtAddr) -> ! {
             support(sched, hhdm, NET, "net_server", NET_ELF);
         }
         if !SERVICE_ELF.is_empty() {
-            support(sched, hhdm, SUPPORT, "tcp-echo-service", SERVICE_ELF);
+            let name = if SSH_AUTH_TEST { "uac_service" } else { "tcp-echo-service" };
+            support(sched, hhdm, SUPPORT, name, SERVICE_ELF);
         }
     });
     crate::sched::enter_first_process()
@@ -122,6 +151,15 @@ pub fn control(command: u64, argument: u64, output: u64) -> u64 {
         return u64::MAX;
     }
     match command {
+        4 if IDENTITY_TEST => {
+            let Some(response) = crate::EXECUTABLE_FILE_REQ.response() else { return u64::MAX };
+            let file = response.executable_file();
+            let Some(binding) = file.cmdline().split_ascii_whitespace()
+                .find_map(|arg| arg.strip_prefix("ssh_owner="))
+                .filter(|id| id.len() <= 160) else { return u64::MAX };
+            crate::memory::user::copy_to_current(output, binding.as_bytes())
+                .map_or(u64::MAX, |()| binding.len() as u64)
+        }
         0 => {
             CASE.store(argument as usize, Ordering::Release);
             let (rows, refs) = FdTable::service_description_counts();
@@ -139,7 +177,7 @@ pub fn control(command: u64, argument: u64, output: u64) -> u64 {
             }
             crate::memory::user::copy_to_current(output, &record).map_or(u64::MAX, |()| 0)
         }
-        1 if SERVICE_ELF.is_empty() => 0,
+        1 if SERVICE_ELF.is_empty() || SSH_AUTH_TEST => 0,
         1 => SERVICE_EXIT.load(Ordering::Acquire) as u64,
         2 => {
             unsafe {

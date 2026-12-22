@@ -1,3 +1,6 @@
+#[cfg(any(test, target_os = "sunlightos"))]
+pub mod identity;
+
 #[cfg(target_os = "sunlightos")]
 fn secure_fill(buffer: &mut [u8]) -> bool {
     sunlight_libc::getrandom(buffer, 0) == buffer.len() as isize
