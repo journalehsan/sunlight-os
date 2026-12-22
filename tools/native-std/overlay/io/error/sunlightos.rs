@@ -18,6 +18,13 @@ pub fn decode_error_kind(code: i32) -> crate::io::ErrorKind {
         22 => InvalidInput,
         12 => OutOfMemory,
         38 => Unsupported,
+        32 => BrokenPipe,
+        98 => AddrInUse,
+        104 => ConnectionReset,
+        107 => NotConnected,
+        110 => TimedOut,
+        111 => ConnectionRefused,
+        115 => InProgress,
         _ => Uncategorized,
     }
 }

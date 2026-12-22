@@ -117,6 +117,11 @@ fn count(result: Result<usize, sys::Errno>) -> isize {
 }
 
 #[no_mangle]
+pub extern "C" fn sl_tcp_owner() -> u64 {
+    sunlight_ipc::getpid()
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn sl_std_entropy(ptr: *mut u8, len: usize) -> i32 {
     // Hash seeds/bootstrap avoid capability IPC or allocation under std locks.
     // Use only the conditioned approved-source kernel entropy, never a fallback.

@@ -42,6 +42,20 @@ for module in ('alloc', 'random', 'thread', 'time', 'stdio', 'args', 'fs', 'env'
     exports = {'alloc': '', 'fs': 'use sunlightos as imp;', 'time': 'use sunlightos as imp;', 'paths': 'use sunlightos as imp;'}.get(module, 'pub use sunlightos::*;')
     select(module + '/mod.rs', f'        mod sunlightos;\n        {exports}')
 select('io/error/mod.rs', '        mod sunlightos;\n        pub use sunlightos::*;')
+select('net/connection/mod.rs', '''        mod unsupported;
+        mod sunlightos;
+        pub use unsupported::{UdpSocket, LookupHost, lookup_host};
+        #[stable(feature = "sunlight_tcp", since = "1.0.0")]
+pub use sunlightos::*;''')
+replace('std/src/os/mod.rs', 'pub mod raw;', '''pub mod raw;
+#[cfg(target_os = "sunlightos")]
+#[stable(feature = "sunlight_tcp", since = "1.0.0")]
+pub mod sunlightos {
+    #[stable(feature = "sunlight_tcp", since = "1.0.0")]
+    pub use crate::sys::net::NativeSocket;
+}''')
+replace('std/src/sys/net/mod.rs', 'pub use connection::*;',
+        '#[stable(feature = "sunlight_tcp", since = "1.0.0")]\npub use connection::*;')
 replace('std/src/sys/thread_local/mod.rs', 'pub(crate) mod key {\n    cfg_select! {', '''pub(crate) mod key {
     cfg_select! {
         target_os = "sunlightos" => {

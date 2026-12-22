@@ -33,6 +33,9 @@ use sunlight_ipc::{
 
 use crate::{errno, sys};
 
+#[cfg(all(feature = "native-std", target_os = "sunlightos"))]
+mod native;
+
 const MAX_BRIDGED_FDS: usize = 256;
 const SHM_PAGE: usize = 4096;
 const NET_LOOKUP_TIMEOUT_MS: u64 = 2_000;
