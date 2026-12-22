@@ -1,0 +1,26 @@
+[
+  {
+    "name": "identity-0",
+    "elf": "target/ssh1g/app/x86_64-sunlightos/release/ssh-1g",
+    "args": [
+      "--deny-identity"
+    ],
+    "expected_exit": 0
+  },
+  {
+    "name": "identity-1",
+    "elf": "target/ssh1g/app/x86_64-sunlightos/release/ssh-1g",
+    "args": [
+      "--managed-identity"
+    ],
+    "expected_exit": 0
+  },
+  {
+    "name": "identity-2",
+    "elf": "target/ssh1g/app/x86_64-sunlightos/release/ssh-1g",
+    "args": [
+      "--managed-identity"
+    ],
+    "expected_exit": 0
+  }
+]

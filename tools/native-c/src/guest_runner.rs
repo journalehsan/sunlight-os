@@ -128,11 +128,18 @@ fn case_run(number: usize, case: &Case) {
     let mut argv: [&[u8]; 64] = [&[]; 64];
     argv[0] = IMAGE;
     argv[1..1 + case.args.len()].copy_from_slice(case.args);
+    let mut binding = [0; 160];
+    let mut count = 1 + case.args.len();
+    if option_env!("SUNLIGHT_IDENTITY_TEST").is_some() {
+        let length = control(4, 0, binding.as_mut_ptr() as u64) as usize;
+        argv[count] = &binding[..length];
+        count += 1;
+    }
     let pid = spawn_with_stdio_env(
-        IMAGE, &argv[..1 + case.args.len()], Some(input), Some(output), Some(error), case.environment,
+        IMAGE, &argv[..count], Some(input), Some(output), Some(error), case.environment,
     ).unwrap();
-    log(format_args!("[NATIVE-C-START] case={} name={} pid={} bytes={} uid=1000",
-        number, case.name, pid, case.elf.len()));
+    log(format_args!("[NATIVE-C-START] case={} name={} pid={} bytes={} uid={}",
+        number, case.name, pid, case.elf.len(), if option_env!("SUNLIGHT_IDENTITY_TEST").is_some() { 0 } else { 1000 }));
     close(input).unwrap();
     unlink(IMAGE).unwrap();
     let code = waitpid(pid).unwrap() as i64;
@@ -208,6 +215,28 @@ extern "C" fn _start() -> ! {
     }
     if PROTECTED_STAGING {
         protected_staging();
+    }
+    if option_env!("SUNLIGHT_IDENTITY_TEST").is_some() {
+        use sunlight_ipc::storage as api;
+        api::mount_fat32(0, 0, |op, value, pointer| {
+            let result = unsafe { sunlight_libc::sys::syscall3(
+                api::PROTECTED_BOOT_HANDOFF_SYSCALL, op, value, pointer,
+            ) } as i64;
+            if result < 0 { Err(result) } else { Ok(result as u64) }
+        }).expect("protected state handoff");
+    }
+    if option_env!("SUNLIGHT_SSH_AUTH_TEST").is_some() {
+        use sunlight_ipc::{ipc_call_timeout, monotonic_millis, nameserver_lookup_timeout, IpcMsg};
+        let deadline = monotonic_millis() + 5_000;
+        let account = loop {
+            if let Some(endpoint) = nameserver_lookup_timeout("uac", 500) {
+                break endpoint;
+            }
+            assert!(monotonic_millis() < deadline, "Account did not register");
+            yield_now();
+        };
+        assert!(ipc_call_timeout(account, IpcMsg::with_label(2), 5_000).is_ok(),
+                "Account did not finish initialization");
     }
     for (number, case) in CASES.iter().enumerate() {
         case_run(number, case);

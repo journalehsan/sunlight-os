@@ -13,6 +13,24 @@ import time
 from pathlib import Path
 
 
+def guest_network(port):
+    return ["-netdev", f"user,id=net0,restrict=on,hostfwd=tcp:127.0.0.1:{port}-10.0.2.15:22022",
+            "-device", "virtio-net-pci,netdev=net0,disable-modern=on"]
+
+
+def client_arguments(port, trust, identity=None):
+    return [
+        "ssh", "-vv", "-F", "/dev/null", "-T", "-p", str(port),
+        "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+        "-o", f"UserKnownHostsFile={trust}", "-o", "GlobalKnownHostsFile=/dev/null",
+        "-o", "UpdateHostKeys=no", "-o", "IdentityAgent=none",
+        "-o", "ClearAllForwardings=yes", "-o", "ConnectTimeout=10",
+        "-o", "IdentitiesOnly=yes",
+        "-o", f"IdentityFile={identity or 'none'}",
+        "-o", f"PreferredAuthentications={'publickey' if identity else 'none'}",
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path)
@@ -35,8 +53,7 @@ def main():
         "-display", "none", "-monitor", "none", "-serial", f"file:{serial}",
         "-device", "isa-debug-exit,iobase=0xf4,iosize=0x04", "-no-reboot",
         "-device", "virtio-rng-pci,disable-modern=on",
-        "-netdev", f"user,id=net0,restrict=on,hostfwd=tcp:127.0.0.1:{port}-10.0.2.15:22022",
-        "-device", "virtio-net-pci,netdev=net0,disable-modern=on",
+        *guest_network(port),
     ]
     with (output / "qemu.log").open("w") as log:
         log.write(f"$ {shlex.join(argv)}\niso_sha256={digest}\n")
@@ -57,17 +74,7 @@ def main():
                 trust = Path(directory) / "known_hosts"
                 trust.write_text(f"[127.0.0.1]:{port} {key.group(1)}\n")
                 ssh = subprocess.run(
-                    [
-                        "ssh", "-vv", "-F", "/dev/null", "-N", "-T", "-p", str(port),
-                        "-o", "BatchMode=yes", "-o", "PreferredAuthentications=none",
-                        "-o", "StrictHostKeyChecking=yes",
-                        "-o", f"UserKnownHostsFile={trust}",
-                        "-o", "GlobalKnownHostsFile=/dev/null",
-                        "-o", "UpdateHostKeys=no", "-o", "IdentityFile=none",
-                        "-o", "IdentityAgent=none", "-o", "ClearAllForwardings=yes",
-                        "-o", "ConnectTimeout=10",
-                        "ssh1g-disposable@127.0.0.1",
-                    ],
+                    client_arguments(port, trust) + ["-N", "ssh1g-disposable@127.0.0.1"],
                     capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=20,
                 )
             (output / "openssh.log").write_text(ssh.stderr)

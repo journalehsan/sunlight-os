@@ -81,6 +81,8 @@ def main():
                         help='omit ring-3 rand service in a negative fixture')
     parser.add_argument('--isolated-release', action='store_true',
                         help='build all guest ELFs in this run directory in release mode')
+    parser.add_argument('--identity-test', action='store_true')
+    parser.add_argument('--ssh-auth-test', action='store_true')
     parser.add_argument('--build-only', action='store_true',
                         help='prepare the isolated ISO and evidence without booting it')
     parser.add_argument('--without-entropy', action='store_true',
@@ -324,6 +326,10 @@ def main():
     support_target = build_root / 'support'
     kernel_target = build_root / 'kernel'
     support_env = dict(os.environ)
+    if opts.identity_test and not (opts.isolated_release and opts.build_only and not opts.protected_staging):
+        parser.error('--identity-test requires an isolated build-only guest')
+    if opts.ssh_auth_test and not (opts.identity_test and opts.restrict_net and not opts.service):
+        parser.error('--ssh-auth-test requires --identity-test and restricted network without a support service')
     for key in ('CARGO_ENCODED_RUSTFLAGS', 'CARGO_TARGET_DIR'):
         support_env.pop(key, None)
     support_env.pop('RUSTFLAGS', None)
@@ -336,6 +342,10 @@ def main():
         support_packages += ['-p', 'sunlight-net-server']
         if opts.isolated_release:
             support_packages += ['--features', 'sunlight-net-server/native-guest-activity']
+    if opts.ssh_auth_test:
+        support_packages += ['-p', 'sunlight-uac', '--bin', 'uac_service', '--bin', 'sunlight-init',
+                             '--bin', 'rand_service', '--bin', 'net_server',
+                             '--features', 'sunlight-uac/ssh-development-fixture']
     if command('support-build', ['cargo', 'build', *support_packages,
                                  '--release', '--target', 'x86_64-unknown-none',
                                  '--target-dir', support_target], env=support_env):
@@ -343,16 +353,29 @@ def main():
     release = support_target / 'x86_64-unknown-none/release'
     seed = out / 'seed.rs'
     locale = rust_bytes(opts.locale_conf.read_bytes() if opts.locale_conf else b'')
+    account_seed = ''
+    if opts.ssh_auth_test:
+        passwd = (b'root:x:0:0:root:/root:/bin/none\n'
+                  b'iris:x:2101:2101:Iris:/nonexistent:/bin/none\n'
+                  b'lock:x:2102:2102:Lock:/nonexistent:/bin/none\n'
+                  b'plain:x:2103:2103:Plain:/nonexistent:/bin/none\n')
+        test_hash = b'$argon2id$v=19$m=64,t=3,p=1$AAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+        shadow = b'root:!:0:0:99999:7:::\niris:' + test_hash + b':0:0:99999:7:::\n'
+        shadow += b'lock:!:0:0:99999:7:::\nplain:' + test_hash + b':0:0:99999:7:::\n'
+        account_seed = (f'RamEntry::file("/etc/passwd", 0, 0, 0o100644, {rust_bytes(passwd)}),\n'
+                        f'RamEntry::file("/etc/shadow", 0, 0, 0o100600, {rust_bytes(shadow)}),\n')
     seed.write_text(
         '{ static SEED: &[RamEntry] = &[\n'
         'RamEntry::dir("/", 0, 0, 0o040755),\n'
         'RamEntry::dir("/tmp", 0, 0, 0o041777),\n'
+        'RamEntry::dir("/state", 0, 0, 0o040700),\n'
         'RamEntry::dir("/etc", 0, 0, 0o040755),\n'
         'RamEntry::dir("/etc/sunlight", 0, 0, 0o040700),\n'
         'RamEntry::dir("/root", 0, 0, 0o040700),\n'
         'RamEntry::dir("/root/Downloads", 0, 0, 0o040700),\n'
         'RamEntry::file("/etc/fstab", 0, 0, 0o100444, b"/dev/ram0 / tmpfs defaults\\n"),\n'
         f'RamEntry::file("/etc/locale.conf", 0, 0, 0o100444, {locale}),\n'
+        + account_seed +
         'RamEntry::dir("/tmp/native-c-dirent", 1000, 1000, 0o040700),\n'
         'RamEntry::dir("/tmp/native-c-denied", 1000, 1000, 0o040000),\n'
         ']; SEED }\n'
@@ -366,7 +389,8 @@ def main():
 
     manifest = out / 'manifest.rs'
     net = f'include_bytes!({json.dumps(str(release / "net_server"))})' if opts.net else '&[]'
-    service = f'include_bytes!({json.dumps(str(opts.service.resolve()))})' if opts.service else '&[]'
+    support_service = release / 'uac_service' if opts.ssh_auth_test else opts.service
+    service = f'include_bytes!({json.dumps(str(support_service.resolve()))})' if support_service else '&[]'
     network = str(bool(opts.net)).lower()
     rand = '&[]' if opts.without_rand_service else f'include_bytes!({json.dumps(str(release / "rand_service"))})'
     manifest.write_text(
@@ -388,6 +412,12 @@ def main():
             rust_bytes(b''.join(e + b'\0' for e in c['environment'])) + ' },\n' for c in cases
         ) + '];\n'
     )
+    if opts.identity_test:
+        support_env['SUNLIGHT_IDENTITY_TEST'] = '1'
+    if opts.ssh_auth_test:
+        support_env['SUNLIGHT_SSH_AUTH_TEST'] = '1'
+    else:
+        support_env.pop('SUNLIGHT_SSH_AUTH_TEST', None)
     if command('runner-build', [
         'cargo', 'build', '--manifest-path', 'tools/native-c/Cargo.toml', '--bin', 'native-c-runner',
         '--features', 'guest-runner', '--release', '--target', 'x86_64-unknown-none',
@@ -405,6 +435,12 @@ def main():
     kernel = out / 'kernel.elf'
     kernel_profile = 'release' if opts.isolated_release else 'debug'
     kernel_profile_args = ['--release'] if opts.isolated_release else []
+    env.pop('SUNLIGHT_IDENTITY_TEST', None)
+    env.pop('SUNLIGHT_SSH_AUTH_TEST', None)
+    if opts.identity_test:
+        env.update(SUNLIGHT_IDENTITY_TEST='1', SUNLIGHT_TRUST_LEGACY_STATE='1')
+    if opts.ssh_auth_test:
+        env.update(SUNLIGHT_SSH_AUTH_TEST='1')
     kernel_features = 'native_c_guest' + ('' if opts.protected_staging else ',vfs_c2j3a_candidate')
     if opts.isolated_release:
         kernel_features += ',cpu_accounting_diag'
@@ -436,7 +472,7 @@ def main():
         'vfs_server': Path(env['SUNLIGHT_NATIVE_C_VFS']),
         'runner': Path(env['SUNLIGHT_NATIVE_C_RUNNER']),
         **({'net_server': release / 'net_server'} if opts.net else {}),
-        **({'support_service': opts.service.resolve()} if opts.service else {}),
+        **({'support_service': support_service.resolve()} if support_service else {}),
         **{f"case:{case['name']}": case['elf'] for case in cases},
     }
     identities = {}

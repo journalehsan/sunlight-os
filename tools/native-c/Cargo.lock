@@ -22,5 +22,6 @@ dependencies = [
 name = "sunlight-native-c"
 version = "0.3.11061-alpha.3"
 dependencies = [
+ "sunlight-ipc",
  "sunlight-libc",
 ]

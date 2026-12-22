@@ -61,6 +61,7 @@ edition = "2021"
 crate-type = ["staticlib"]
 
 [dependencies]
+sunlight-ipc = { path = "../../ipc" }
 sunlight-libc = { path = "../../sunlight-libc", features = ["native-c"] }
 
 [profile.release]
