@@ -1,5 +1,8 @@
 # Phase 6 Quick Start Guide
 
+> Historical only. Do not run these installer commands. Use
+> [INST-1](../../architecture/sunlight-inst-1.md) for managed VM images.
+
 ## Overview
 
 SunlightOS Phase 6 transforms the live-boot environment into a **persistent, self-hosting OS** through automated disk provisioning and an interactive installation wizard.

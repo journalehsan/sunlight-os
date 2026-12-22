@@ -1,0 +1,246 @@
+{
+  "milestone": "SUNLIGHT-INST-1",
+  "status": "PARTIAL",
+  "base": "a7091807a plus local changes",
+  "live_info": {
+    "state": "running",
+    "config": {
+      "memory": 1024,
+      "cpu": 1,
+      "firmware": "uefi",
+      "gpu": "virtio",
+      "network": "none",
+      "size": 16,
+      "profile": "alpha",
+      "accel": "kvm",
+      "uuid": "21ffc4dd-996b-4557-a227-d6f4bbc8ffbe"
+    },
+    "virtual_bytes": 17179869184,
+    "boot": {
+      "pid": 2535160,
+      "source": "[BOOT-SOURCE] media=0 installation=7e9c8852-f4d6-44a5-b063-0c5db000a6ee",
+      "images": [
+        "disk.qcow2",
+        "/usr/share/edk2/x64/OVMF_CODE.4m.fd",
+        "vars.fd"
+      ],
+      "kvm": true
+    },
+    "allocated_bytes": 211161088,
+    "installation": {
+      "schema": 1,
+      "layout": 1,
+      "installation_uuid": "7e9c8852-f4d6-44a5-b063-0c5db000a6ee",
+      "installed_at": "2026-12-21T23:35:27.595586+00:00",
+      "profile": "alpha",
+      "build_iso_sha256": "69a058910210098f0e8250f151412105d4a17e4c494c9dd28c176a156cba3c34",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "551677b0fb762b6672b9452cf4f8451f7bfb17f0323316189ebcf96b93f46725",
+        "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+        "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+        "boot/sunlight-resources.bin": "8cebd4beb3c12a88526853800ee13b083545aab855c9521500121700c329450c",
+        "boot/limine/limine.conf": "9cb507121ebb1ded18f5fa76c9a608be059bcc45eb22add29cefe20d46b5a3e4"
+      },
+      "bootloader": "Limine g5ed5674"
+    }
+  },
+  "checks": {
+    "fresh_install": "PASS",
+    "disk_only_no_injection": "PASS",
+    "five_consecutive_uefi_cold_boots": "PASS",
+    "login_and_terminal": "PASS",
+    "files": "PASS",
+    "wise_owl_launch": "PASS",
+    "wise_owl_conversation": "PARTIAL",
+    "guest_s5": "PASS",
+    "host_acpi_button": "BLOCKED",
+    "snapshot_restore": "PASS",
+    "disposable_reinstall": "PASS",
+    "running_disk_refusal": "PASS",
+    "ovmf_disk": "PASS",
+    "seabios_disk": "PASS",
+    "tcg_seabios_login_s5": "PASS",
+    "kvm_512_mib_uefi_desktop_s5": "PASS",
+    "matched_seabios_iso": "PASS",
+    "ovmf_iso": "BLOCKED",
+    "embedded_profile": "NOT_RUN",
+    "phase3_iso_gate": "BLOCKED"
+  },
+  "disposable_installation": "f9506eb9-59d9-4f08-acdb-95ae47804169",
+  "evidence": [
+    "BdsDxe: starting Boot0002 \"UEFI QEMU HARDDISK QM00001 \"",
+    "[TTY]  Login success: root (uid=0, gid=0)",
+    "[VORTEX] session component ready",
+    "Sunlight Files phase=window_visible_on_screen timestamp_ms=38680",
+    "Wise Owl phase=window_visible_on_screen timestamp_ms=25110",
+    "[WISEOWL-DB] identity storage unavailable: Io; startup suspended until restart",
+    "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+  ],
+  "limitations": [
+    "VirtIO protected FAT publication refused; use SATA.",
+    "Host button timed out; guest shutdown works.",
+    "No verified conversation response.",
+    "OVMF live ISO did not reach kernel in observation.",
+    "No persistent root, home or native installer."
+  ],
+  "iso_allocated_bytes": 213839872,
+  "runs": [
+    {
+      "name": "first",
+      "cpu": 1,
+      "ram": 1024,
+      "fw": "uefi",
+      "accel": "kvm",
+      "kvm": {
+        "enabled": true,
+        "present": true
+      },
+      "source": "[BOOT-SOURCE] media=0 installation=7e9c8852-f4d6-44a5-b063-0c5db000a6ee",
+      "login_s": 6.119,
+      "desktop_s": 6.841,
+      "TOTAL_FRAMES": 208805,
+      "FREE_FRAMES": 148615,
+      "cpu_percent": 21.66,
+      "shutdown": "PASS",
+      "images": [
+        "disk.qcow2",
+        "OVMF_CODE.4m.fd",
+        "vars.fd"
+      ]
+    },
+    {
+      "name": "two",
+      "cpu": 4,
+      "ram": 1024,
+      "fw": "uefi",
+      "accel": "kvm",
+      "kvm": {
+        "enabled": true,
+        "present": true
+      },
+      "source": "[BOOT-SOURCE] media=0 installation=7e9c8852-f4d6-44a5-b063-0c5db000a6ee",
+      "login_s": 6.105,
+      "desktop_s": 6.823,
+      "TOTAL_FRAMES": 208009,
+      "FREE_FRAMES": 147819,
+      "cpu_percent": 42.99,
+      "shutdown": "PASS",
+      "images": [
+        "disk.qcow2",
+        "OVMF_CODE.4m.fd",
+        "vars.fd"
+      ]
+    },
+    {
+      "name": "three",
+      "cpu": 1,
+      "ram": 4096,
+      "fw": "uefi",
+      "accel": "kvm",
+      "kvm": {
+        "enabled": true,
+        "present": true
+      },
+      "source": "[BOOT-SOURCE] media=0 installation=7e9c8852-f4d6-44a5-b063-0c5db000a6ee",
+      "login_s": 7.235,
+      "desktop_s": 7.954,
+      "TOTAL_FRAMES": 995232,
+      "FREE_FRAMES": 935042,
+      "cpu_percent": 19.66,
+      "shutdown": "PASS",
+      "images": [
+        "disk.qcow2",
+        "OVMF_CODE.4m.fd",
+        "vars.fd"
+      ]
+    },
+    {
+      "name": "four",
+      "cpu": 4,
+      "ram": 4096,
+      "fw": "uefi",
+      "accel": "kvm",
+      "kvm": {
+        "enabled": true,
+        "present": true
+      },
+      "source": "[BOOT-SOURCE] media=0 installation=7e9c8852-f4d6-44a5-b063-0c5db000a6ee",
+      "login_s": 6.307,
+      "desktop_s": 7.025,
+      "TOTAL_FRAMES": 994437,
+      "FREE_FRAMES": 934247,
+      "cpu_percent": 34,
+      "shutdown": "PASS",
+      "images": [
+        "disk.qcow2",
+        "OVMF_CODE.4m.fd",
+        "vars.fd"
+      ]
+    },
+    {
+      "name": "five",
+      "cpu": 1,
+      "ram": 1024,
+      "fw": "uefi",
+      "accel": "kvm",
+      "kvm": {
+        "enabled": true,
+        "present": true
+      },
+      "source": "[BOOT-SOURCE] media=0 installation=7e9c8852-f4d6-44a5-b063-0c5db000a6ee",
+      "login_s": 6.925,
+      "desktop_s": 7.722,
+      "TOTAL_FRAMES": 208805,
+      "FREE_FRAMES": 148615,
+      "cpu_percent": 22.33,
+      "shutdown": "PASS",
+      "images": [
+        "disk.qcow2",
+        "OVMF_CODE.4m.fd",
+        "vars.fd"
+      ]
+    },
+    {
+      "name": "bios",
+      "cpu": 1,
+      "ram": 1024,
+      "fw": "bios",
+      "accel": "kvm",
+      "kvm": {
+        "enabled": true,
+        "present": true
+      },
+      "source": "[BOOT-SOURCE] media=0 installation=7e9c8852-f4d6-44a5-b063-0c5db000a6ee",
+      "login_s": 3.743,
+      "desktop_s": 4.463,
+      "TOTAL_FRAMES": 210134,
+      "FREE_FRAMES": 149895,
+      "cpu_percent": 23,
+      "shutdown": "PASS",
+      "images": [
+        "disk.qcow2"
+      ]
+    },
+    {
+      "name": "isobios",
+      "cpu": 1,
+      "ram": 1024,
+      "fw": "bios",
+      "accel": "kvm",
+      "kvm": {
+        "enabled": true,
+        "present": true
+      },
+      "source": "[BOOT-SOURCE] media=1 installation=none",
+      "login_s": 4.276,
+      "desktop_s": 4.993,
+      "TOTAL_FRAMES": 210234,
+      "FREE_FRAMES": 149995,
+      "cpu_percent": 23.66,
+      "shutdown": "PASS",
+      "images": [
+        "sunlightos.iso"
+      ]
+    }
+  ]
+}

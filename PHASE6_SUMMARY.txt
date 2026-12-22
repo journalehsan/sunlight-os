@@ -1,3 +1,6 @@
+HISTORICAL ONLY: Phase 6 installation was unsafe or simulated. Do not run
+these commands. See docs/architecture/sunlight-inst-1.md for managed images.
+
 ================================================================================
                     PHASE 6 IMPLEMENTATION SUMMARY
         SunlightOS: Automated Infrastructure & Persistent Installation

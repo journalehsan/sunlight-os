@@ -1,0 +1,30 @@
+{
+  "milestone": "SUNLIGHT-INST-1A",
+  "status": "PARTIAL",
+  "evidence_root": "target/inst1a",
+  "installed_original": "69a058910210098f0e8250f151412105d4a17e4c494c9dd28c176a156cba3c34",
+  "matrix_iso": "39b8a653558ed45917e88cce49864220e1c79258a9198b1b6e63055641c84e28",
+  "available_final": "2f05eeefd5b0d1910252bae8e40ab9adec16bef9e33c5b99d514808141d44653",
+  "freshness": {"kernel_changed":true,"resources_changed":false,"bootloader_changed":false,"recommendation":"manual reinstall","evidence":"freshness.json"},
+  "checks": {
+    "wise_owl_local_turns_reopen_exit": "PASS",
+    "host_button_session_s5": "PASS",
+    "protected_filesystem_sync": "NOT_RUN",
+    "debug_head_and_inst1": "BLOCKED",
+    "vm_config": "PASS",
+    "ten_installed_kvm_desktops": "PASS",
+    "nine_host_shutdown_cycles": "PASS",
+    "guest_shutdown": "PASS",
+    "bios_ovmf": "PASS",
+    "one_four_vcpu": "PASS",
+    "512_2048_mib": "PASS",
+    "tcg_bios_login_shutdown": "PASS",
+    "snapshot_restore_boot": "PASS",
+    "existing_release_iso": "PASS",
+    "soak": "PARTIAL",
+    "final_build_full_matrix": "NOT_RUN"
+  },
+  "soak": {"seconds":1920,"samples":31,"managed_frames_min_max":[60239,61295],"qemu_rss_pages_min_max":[56895,162626],"cpu_percent":37.95,"qcow2_allocated_bytes":211161088,"missing":["live guest inventories","independent guest backing","confirmed resize"],"samples_file":"soak.jsonl"},
+  "final_idle": {"order":["desktop","owl","closed"],"cpu_percent":[24.16,25.33,24.0],"managed_frames":[60634,61695,60637]},
+  "evidence":["matrix2.log","final.log","finalpair.png","again.png","idle3.log","headgate.log","matched.log","iso.log","soak.log"]
+}

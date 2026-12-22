@@ -1,5 +1,8 @@
 # Phase 6 - Automated Installer Implementation
 
+> Historical claims only. Both entry points have been retired. Do not follow
+> the disk commands below. See [INST-1](../../architecture/sunlight-inst-1.md).
+
 ## Overview
 Phase 6 implements a complete automated installation system for SunlightOS, consisting of two main components:
 

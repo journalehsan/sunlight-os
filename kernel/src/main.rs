@@ -795,7 +795,25 @@ pub extern "C" fn _start() -> ! {
     interrupts::configure_input_interrupt_routing();
 
     if let Some(response) = EXECUTABLE_FILE_REQ.response() {
-        input_diag::configure(response.executable_file().cmdline());
+        let file = response.executable_file();
+        let installation = file
+            .cmdline()
+            .split_ascii_whitespace()
+            .find_map(|arg| arg.strip_prefix("sunlight_install="))
+            .filter(|id| {
+                id.len() == 36
+                    && id.bytes().enumerate().all(|(index, byte)| match index {
+                        8 | 13 | 18 | 23 => byte == b'-',
+                        _ => byte.is_ascii_hexdigit(),
+                    })
+            })
+            .unwrap_or("none");
+        serial_println!(
+            "[BOOT-SOURCE] media={} installation={}",
+            file.media_type,
+            installation
+        );
+        input_diag::configure(file.cmdline());
     }
 
     // 4.5. PCI GPU count (class 0x03 = display controller)

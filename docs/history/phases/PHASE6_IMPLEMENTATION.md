@@ -1,4 +1,8 @@
 # Phase 6: Automated Infrastructure Loop & Interactive Installer
+
+> Historical only. Both installer entry points are retired. See
+> [INST-1](../../architecture/sunlight-inst-1.md).
+
 ## SunlightOS Release & System Persistence
 
 ---
