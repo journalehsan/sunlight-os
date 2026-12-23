@@ -1,6 +1,7 @@
 //! Process supervisor - tracks service lifecycle and handles restarts
 
 use crate::unit::{RestartPolicy, ServiceType, ServiceUnit};
+use sunlight_ipc::{service_lifecycle::{Readiness, State}, supervision::Identity};
 
 /// Wire/state codes shared with sunlightctl (keep in sync).
 pub const STATE_STOPPED: u32 = 0;
@@ -31,6 +32,7 @@ pub const DETAIL_TRANSITION_BUSY: u32 = 15;
 pub const DETAIL_RESTART_ABORTED: u32 = 16;
 pub const DETAIL_KILL_FAILED: u32 = 17;
 pub const DETAIL_TERMINATION_UNCONFIRMED: u32 = 18;
+pub const DETAIL_RECOVERY_BLOCKED: u32 = 19;
 
 /// Last control operation attempted against this service.
 pub const OP_NONE: u8 = 0;
@@ -141,6 +143,13 @@ pub struct ServiceEntry {
     /// Legacy detail field retained for packers that still read it.
     pub last_status_detail: u32,
     pub diagnostics: ServiceDiagnostics,
+    pub generation: u64,
+    pub total_restarts: u32,
+    pub readiness: Readiness,
+    pub last_readiness: Readiness,
+    pub last_failure: (u32, u32),
+    pub waiting_for_dependencies: bool,
+    pub recovery_blocked: bool,
 }
 
 impl ServiceEntry {
@@ -156,6 +165,13 @@ impl ServiceEntry {
             restart_after_stop: false,
             last_status_detail: 0,
             diagnostics: ServiceDiagnostics::default(),
+            generation: 0,
+            total_restarts: 0,
+            readiness: Readiness::Unknown,
+            last_readiness: Readiness::Unknown,
+            last_failure: (DETAIL_NONE, 0),
+            waiting_for_dependencies: false,
+            recovery_blocked: false,
         }
     }
 
@@ -176,7 +192,7 @@ impl ServiceEntry {
         const RESTART_WINDOW: u64 = 30_000; // 30 seconds in ms
         const MAX_RESTARTS: u32 = 5;
 
-        if current_time - self.last_restart_time > RESTART_WINDOW {
+        if current_time.saturating_sub(self.last_restart_time) > RESTART_WINDOW {
             // Outside the window, reset is allowed
             false
         } else if self.restart_count >= MAX_RESTARTS {
@@ -196,6 +212,11 @@ impl ServiceEntry {
         self.diagnostics.last_error_kind = kind;
         self.diagnostics.last_error_detail = detail;
         self.last_status_detail = kind;
+        if !matches!(kind, DETAIL_NONE | DETAIL_ALREADY_RUNNING | DETAIL_ALREADY_STOPPED | DETAIL_IN_PROGRESS)
+            && !(kind == DETAIL_EXITED && detail == 0)
+        {
+            self.last_failure = (kind, detail);
+        }
     }
 
     pub fn clear_error(&mut self) {
@@ -209,13 +230,67 @@ impl ServiceEntry {
         self.stop_requested = false;
         self.restart_after_stop = false;
         self.diagnostics.termination_unconfirmed = false;
-        self.diagnostics.last_exit_status = None;
+        self.waiting_for_dependencies = false;
         self.clear_error();
         self.state = ServiceState::Starting {
             pid,
             started_at,
             needs_ready: self.unit.service_type == ServiceType::Notify,
         };
+    }
+
+    pub fn mark_spawned(&mut self, identity: Identity, started_at: u64, needs_ready: bool) {
+        self.generation = identity.generation;
+        self.readiness = if needs_ready { Readiness::Pending } else { Readiness::Unknown };
+        self.mark_starting(identity.pid as u32, started_at);
+        if needs_ready {
+            self.state = ServiceState::Starting { pid: identity.pid as u32, started_at, needs_ready };
+        }
+    }
+
+    pub fn instance(&self) -> Option<Identity> {
+        let identity = Identity { pid: u64::from(self.state.pid()?), generation: self.generation };
+        identity.valid().then_some(identity)
+    }
+
+    pub fn mark_ready(&mut self, instance: Identity, started_at: u64) -> bool {
+        if self.instance() != Some(instance) || !matches!(self.state,
+            ServiceState::Starting { .. } | ServiceState::Running { .. })
+            || self.readiness == Readiness::Failed
+        {
+            return false;
+        }
+        self.readiness = Readiness::Ready;
+        self.last_readiness = Readiness::Ready;
+        self.mark_running(instance.pid as u32, started_at);
+        true
+    }
+
+    pub fn mark_readiness_failed(&mut self, detail: u32, value: u32) {
+        self.readiness = Readiness::Failed;
+        self.last_readiness = Readiness::Failed;
+        self.record_result(detail, detail, value);
+    }
+
+    pub fn lifecycle_state(&self) -> State {
+        if self.recovery_blocked || matches!(self.state, ServiceState::Stopping { timed_out: true, .. }) {
+            return State::RecoveryBlocked;
+        }
+        match self.state {
+            ServiceState::Stopped if self.waiting_for_dependencies => State::WaitingForDependencies,
+            ServiceState::Stopped if self.generation != 0 => State::Exited,
+            ServiceState::Stopped => State::Inactive,
+            ServiceState::Starting { .. } | ServiceState::Running { .. }
+                if self.readiness == Readiness::Failed => State::Failed,
+            ServiceState::Starting { .. } => State::Starting,
+            ServiceState::Running { .. } if self.readiness == Readiness::Ready => State::Ready,
+            ServiceState::Running { .. } => State::RunningUnverified,
+            ServiceState::Stopping { .. } => State::Stopping,
+            ServiceState::Failed { exit_code: 0, .. }
+                if self.diagnostics.last_exit_status == Some(0) => State::Exited,
+            ServiceState::Failed { .. } => State::Failed,
+            ServiceState::Restarting { .. } => State::RestartPending,
+        }
     }
 
     pub fn mark_running(&mut self, pid: u32, started_at: u64) {
@@ -267,7 +342,6 @@ impl ServiceEntry {
         self.stop_requested = false;
         self.restart_after_stop = false;
         self.diagnostics.termination_unconfirmed = false;
-        self.diagnostics.last_exit_status = Some(exit_code);
         self.state = ServiceState::Failed {
             exit_code,
             crashed_at,
@@ -278,11 +352,12 @@ impl ServiceEntry {
     pub fn mark_restarting(&mut self, at: u64, current_time: u64) {
         // Reset restart count if outside the window
         const RESTART_WINDOW: u64 = 30_000;
-        if current_time - self.last_restart_time > RESTART_WINDOW {
+        if current_time.saturating_sub(self.last_restart_time) > RESTART_WINDOW {
             self.restart_count = 0;
         }
 
-        self.restart_count += 1;
+        self.restart_count = self.restart_count.saturating_add(1);
+        self.total_restarts = self.total_restarts.saturating_add(1);
         self.last_restart_time = current_time;
         self.stop_requested = false;
         self.restart_after_stop = false;
@@ -295,6 +370,7 @@ impl ServiceEntry {
         self.restart_after_stop = false;
         self.diagnostics.termination_unconfirmed = false;
         self.last_status_detail = DETAIL_NONE;
+        self.readiness = Readiness::Unknown;
         self.state = ServiceState::Stopped;
     }
 
@@ -304,6 +380,10 @@ impl ServiceEntry {
         let restart_after_stop = self.restart_after_stop;
         let code = exit_code.unwrap_or(0);
         self.diagnostics.last_exit_status = exit_code;
+        if self.readiness == Readiness::Pending && !stop_requested {
+            self.mark_readiness_failed(DETAIL_STARTUP, code as u32);
+        }
+        self.readiness = Readiness::Unknown;
         self.diagnostics.termination_unconfirmed = false;
 
         if stop_requested {
@@ -388,6 +468,26 @@ mod tests {
         e.mark_running(42, 100);
         assert_eq!(e.state.wire_code(), STATE_RUNNING);
         assert!(!e.diagnostics.termination_unconfirmed);
+    }
+
+    #[test]
+    fn replacement_rejects_old_generation_and_keeps_exit_status() {
+        let mut entry = entry();
+        let old = Identity { pid: 42, generation: 7 };
+        let replacement = Identity { pid: 42, generation: 8 };
+        entry.mark_spawned(old, 10, true);
+        assert_eq!(entry.lifecycle_state(), State::Starting);
+        assert!(entry.mark_ready(old, 10));
+        entry.mark_stopping(42, 10, 20, true);
+        assert!(!entry.mark_ready(old, 10));
+        assert_eq!(entry.observe_confirmed_exit(Some(143), 30), ExitDisposition::Restart);
+        entry.mark_spawned(replacement, 40, true);
+        assert!(!entry.mark_ready(old, 10));
+        assert_eq!(entry.lifecycle_state(), State::Starting);
+        assert_eq!(entry.diagnostics.last_exit_status, Some(143));
+        assert_eq!(entry.total_restarts, 1);
+        assert!(entry.mark_ready(replacement, 40));
+        assert_eq!(entry.lifecycle_state(), State::Ready);
     }
 
     #[test]

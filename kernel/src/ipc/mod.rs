@@ -1540,6 +1540,17 @@ pub(crate) fn handle_resolved_ipc_call(
             return Err(error);
         }
     }
+    if !sunlight_ipc::service_lifecycle::inspection_allowed(
+        sched.processes[idx].service_lookup_restrictions,
+        msg.label,
+    ) && sched
+        .processes
+        .iter()
+        .any(|p| p.pid == target_owner && p.trusted_service_manager)
+    {
+        sched.processes[idx].ipc_next_deadline_tick = None;
+        return Err(IpcError::InvalidCapability);
+    }
     // D1 checks apply on every call, including callers holding a leaked SEND
     // token. The message payload and caller-supplied badge confer no authority.
     if target_owner != 1

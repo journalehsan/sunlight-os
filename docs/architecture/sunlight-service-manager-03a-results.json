@@ -1,0 +1,4022 @@
+{
+  "milestone": "SUNLIGHT-SERVICE-MANAGER-03A",
+  "implementation": "IMPLEMENTED",
+  "qualification": {
+    "pilot": "PASS",
+    "native_matrix": "PASS",
+    "manager_loss_reconciliation": "BLOCKED",
+    "storage_owner_restart": "BLOCKED",
+    "per_service_timer_caused_wakeups": "NOT_MEASURED",
+    "ssh_live_authentication": "PASS",
+    "ssh_interactive_session": "FAIL"
+  },
+  "inventory": {
+    "init": {
+      "spawn_owner": "kernel",
+      "lifecycle_owner": "kernel boot lifetime",
+      "restart_authority": "None",
+      "readiness_authority": "K bootstrap identity; init registry",
+      "proposed_owner": "kernel boot root",
+      "dependencies": "Immutable ELF, memory, entropy-backed spawn cap, scheduler, IPC, debug log",
+      "ipc_endpoints": "init; publishes kernel spawn",
+      "persistent_state": "None before VFS",
+      "device_ownership": "\u2014",
+      "recovery": "Bootstrap critical; replacement unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "vfs_server": {
+      "spawn_owner": "kernel",
+      "lifecycle_owner": "kernel boot lifetime",
+      "restart_authority": "None",
+      "readiness_authority": "VFS publication and root metadata receipt",
+      "proposed_owner": "init after bootstrap handoff",
+      "dependencies": "Immutable ELF, init registry, typed backend ownership, namespace and lease transfer",
+      "ipc_endpoints": "vfs",
+      "persistent_state": "Mounts, dirty data, namespace, descriptions",
+      "device_ownership": "Filesystem/backend leases; kernel-mediated DMA",
+      "recovery": "Storage recovery blocked",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "tty_server": {
+      "spawn_owner": "kernel",
+      "lifecycle_owner": "kernel boot lifetime",
+      "restart_authority": "None",
+      "readiness_authority": "TTY registration plus functional login",
+      "proposed_owner": "init",
+      "dependencies": "Embedded ELF, init; keyboard/display, UAC and sessiond for login",
+      "ipc_endpoints": "tty",
+      "persistent_state": "Accounts and configured shell through VFS",
+      "device_ownership": "Terminal input routing; no direct display hardware",
+      "recovery": "Session/authority critical",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "storagectl": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "Boot one-shot",
+      "readiness_authority": "Init consumes wait status",
+      "proposed_owner": "init",
+      "dependencies": "VFS root receipt, fstab and StorageAdmin authority",
+      "ipc_endpoints": "\u2014",
+      "persistent_state": "fstab, mount changes",
+      "device_ownership": "Mount control; no DMA ownership",
+      "recovery": "Storage bootstrap only",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "timer_server": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Timer reg",
+      "proposed_owner": "init",
+      "dependencies": "Kernel clocks and IPC",
+      "ipc_endpoints": "time",
+      "persistent_state": "None",
+      "device_ownership": "Kernel timer mechanism",
+      "recovery": "Essential; restart unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "sunlight-kbd": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Keyboard reg and input events",
+      "proposed_owner": "init",
+      "dependencies": "IRQ/port grants, TTY",
+      "ipc_endpoints": "sunlight-kbd",
+      "persistent_state": "None",
+      "device_ownership": "PS/2 keyboard and input",
+      "recovery": "Held input; restart unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "sunlight-mouse": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Mouse reg and input events",
+      "proposed_owner": "init",
+      "dependencies": "IRQ/port grants, Display",
+      "ipc_endpoints": "mouse_driver",
+      "persistent_state": "None",
+      "device_ownership": "PS/2 mouse and input",
+      "recovery": "Held buttons; restart unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "sunlight-usb-mouse": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Probe outcome, USB provider reg if enabled",
+      "proposed_owner": "init pending split",
+      "dependencies": "PCI/xHCI and DMA grants, Display, VFS for direct storage",
+      "ipc_endpoints": "usbblk conditional",
+      "persistent_state": "Attached media when storage enabled",
+      "device_ownership": "xHCI rings, input, optional block transport",
+      "recovery": "Storage recovery blocked",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "sunlight-swapd": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "Boot one-shot",
+      "readiness_authority": "Policy installation and exit",
+      "proposed_owner": "init",
+      "dependencies": "Boot swap policy and kernel swap interface",
+      "ipc_endpoints": "\u2014",
+      "persistent_state": "Swap policy; backing depends on boot",
+      "device_ownership": "Kernel-owned swap mechanism",
+      "recovery": "One-shot; storage policy critical",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "deviced": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Device publication",
+      "proposed_owner": "init",
+      "dependencies": "Kernel device inventory",
+      "ipc_endpoints": "deviced",
+      "persistent_state": "No write contract",
+      "device_ownership": "Registry, not driver ownership",
+      "recovery": "Essential; publisher continuity",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "sunlightd": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "Ordinary recovery blocked; diagnostic fixture only",
+      "readiness_authority": "Kernel bootstrap grant plus authenticated reg; graph and queue markers separate",
+      "proposed_owner": "init",
+      "dependencies": "Spawn, init registry, VFS/account lookup and optional enabled-state file",
+      "ipc_endpoints": "sunlightd",
+      "persistent_state": "Enabled-state file; live ownership ledger in kernel",
+      "device_ownership": "\u2014",
+      "recovery": "No automatic successor; adoption blocked",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "networkd": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Networkd reg; lease status separate",
+      "proposed_owner": "sunlightd after net qualification",
+      "dependencies": "Kernel network interface/net provider and timer",
+      "ipc_endpoints": "networkd",
+      "persistent_state": "Configuration, volatile leases",
+      "device_ownership": "Network policy; driver elsewhere",
+      "recovery": "Lease continuity unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "resolved": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Resolver reg; valid DNS separately",
+      "proposed_owner": "sunlightd after dependency qualification",
+      "dependencies": "Network config and net provider",
+      "ipc_endpoints": "resolved",
+      "persistent_state": "Resolver configuration",
+      "device_ownership": "\u2014",
+      "recovery": "Pending DNS unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "powerd": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Powerd reg and settlement path",
+      "proposed_owner": "init",
+      "dependencies": "Kernel power events, Session Manager, VFS shutdown",
+      "ipc_endpoints": "powerd",
+      "persistent_state": "None; must settle storage",
+      "device_ownership": "ACPI power policy, kernel performs S5",
+      "recovery": "Shutdown critical",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "thermald": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Thermald reg; sensor presence separately",
+      "proposed_owner": "init",
+      "dependencies": "Kernel sensor interface and clocks",
+      "ipc_endpoints": "thermald",
+      "persistent_state": "Safety policy defaults",
+      "device_ownership": "Sensor monitoring via kernel",
+      "recovery": "Essential safety policy",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "audiod": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Playback and capture reg; streams separately",
+      "proposed_owner": "sunlightd after DMA and session qualification",
+      "dependencies": "Audio hardware/backend, SHM and clients",
+      "ipc_endpoints": "audiod, audiod.capture",
+      "persistent_state": "Configuration if present",
+      "device_ownership": "Audio streams, capture and device DMA",
+      "recovery": "Device/session recovery unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "sunlight-display": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Display reg and published metrics",
+      "proposed_owner": "init",
+      "dependencies": "Boot framebuffer, input, SHM; GPU worker optional",
+      "ipc_endpoints": "display_server",
+      "persistent_state": "Desktop policy inputs",
+      "device_ownership": "Scanout and compositor resources",
+      "recovery": "Essential desktop; live windows",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "mezzo": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Mezzo reg and lock state",
+      "proposed_owner": "init",
+      "dependencies": "Display, UAC and lock presenter",
+      "ipc_endpoints": "mezzo",
+      "persistent_state": "Lock policy",
+      "device_ownership": "\u2014",
+      "recovery": "Session/authority critical",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "pty_server": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "PTY reg and functional openpty",
+      "proposed_owner": "init",
+      "dependencies": "Kernel PTY/IPC primitives, session clients",
+      "ipc_endpoints": "pty",
+      "persistent_state": "No durable stream state",
+      "device_ownership": "PTY endpoints",
+      "recovery": "Existing terminals; restart unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "net_server": {
+      "spawn_owner": "init",
+      "lifecycle_owner": "init",
+      "restart_authority": "None",
+      "readiness_authority": "Net reg; link and usable route separate",
+      "proposed_owner": "init",
+      "dependencies": "Kernel NIC/backend, networkd policy",
+      "ipc_endpoints": "net",
+      "persistent_state": "Network configuration",
+      "device_ownership": "NIC service/control; ring mechanism in kernel",
+      "recovery": "Live sockets/listeners unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "solar": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "Solar listener",
+      "proposed_owner": "sunlightd",
+      "dependencies": "A net_server",
+      "ipc_endpoints": "solar",
+      "persistent_state": "Server configuration/content via VFS",
+      "device_ownership": "\u2014",
+      "recovery": "Manual activation; restart unqualified",
+      "declared_dependencies": {
+        "after": [
+          "net_server"
+        ],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "timezone_service": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Qualified pilot manual; existing unit crash policy unchanged",
+      "readiness_authority": "Exact generation owning post-init tz registration",
+      "proposed_owner": "sunlightd",
+      "dependencies": "No declared edges; registry, VFS timezone input, embedded zone data and kernel UTC",
+      "ipc_endpoints": "tz",
+      "persistent_state": "Reads /etc/localtime; native zone tooling can persist configuration",
+      "device_ownership": "\u2014",
+      "recovery": "Ordinary pilot; exact reap and fresh lookup",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "timed": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "timed reg; actual synchronization separate",
+      "proposed_owner": "sunlightd",
+      "dependencies": "A timezone_service; time, net and resolved for NTP",
+      "ipc_endpoints": "timed",
+      "persistent_state": "Time configuration if present",
+      "device_ownership": "Wall/RTC mechanisms in kernel",
+      "recovery": "Repeated failover unqualified",
+      "declared_dependencies": {
+        "after": [
+          "timezone_service"
+        ],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "niced": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "Niced reg",
+      "proposed_owner": "sunlightd",
+      "dependencies": "Kernel scheduling control",
+      "ipc_endpoints": "niced",
+      "persistent_state": "No durable policy obligation identified",
+      "device_ownership": "\u2014",
+      "recovery": "Existing resident only",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "gcd": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "GCD reg",
+      "proposed_owner": "sunlightd",
+      "dependencies": "Kernel process services",
+      "ipc_endpoints": "gcd, proc",
+      "persistent_state": "None identified",
+      "device_ownership": "\u2014",
+      "recovery": "Pending cleanup; restart unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "uac_service": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy; H4 fixture manual only",
+      "readiness_authority": "Kernel-authenticated reg and account/session checks",
+      "proposed_owner": "sunlightd",
+      "dependencies": "Authenticated spawn, account databases, consumers",
+      "ipc_endpoints": "uac",
+      "persistent_state": "Account configuration; live grants are volatile",
+      "device_ownership": "\u2014",
+      "recovery": "Authority recovery separate",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "sunlight-sessiond": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy; H4 fixture manual only",
+      "readiness_authority": "Session reg; owns child readiness receipts",
+      "proposed_owner": "sunlightd",
+      "dependencies": "A Display, UAC; R UAC",
+      "ipc_endpoints": "sunlight.session.v1",
+      "persistent_state": "Profiles, bundle config; live session ledger",
+      "device_ownership": "\u2014",
+      "recovery": "Session/authority critical",
+      "declared_dependencies": {
+        "after": [
+          "sunlight-display",
+          "uac_service"
+        ],
+        "requires": [
+          "uac_service"
+        ],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "sunlight-sm": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "SM reg; active lease ledger separately",
+      "proposed_owner": "sunlightd",
+      "dependencies": "A/R UAC; kernel storage mechanisms",
+      "ipc_endpoints": "sm",
+      "persistent_state": "Live leases, persistent backing on clients",
+      "device_ownership": "Storage lease administration",
+      "recovery": "Storage recovery blocked",
+      "declared_dependencies": {
+        "after": [
+          "uac_service"
+        ],
+        "requires": [
+          "uac_service"
+        ],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "sunlight-kv": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "KV reg after configured store initialization",
+      "proposed_owner": "sunlightd",
+      "dependencies": "VFS and state mount for persistent profile; SM only legacy",
+      "ipc_endpoints": "sunlight-kv",
+      "persistent_state": "kv.store, dirty writes and watchers",
+      "device_ownership": "No transport; storage client",
+      "recovery": "Durable restart and dependency recovery blocked",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "sunlight-clipd": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "Clipboard reg",
+      "proposed_owner": "sunlightd",
+      "dependencies": "Session/display clients",
+      "ipc_endpoints": "clipd",
+      "persistent_state": "No durable clipboard contract",
+      "device_ownership": "\u2014",
+      "recovery": "Volatile ownership/SHM unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "wiseowl-memoryd": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "Memoryd reg and downstream operations",
+      "proposed_owner": "sunlightd",
+      "dependencies": "A/W KV and MemoryDB",
+      "ipc_endpoints": "wiseowl-memoryd",
+      "persistent_state": "Volatile context; promotion via dependencies",
+      "device_ownership": "\u2014",
+      "recovery": "Cold readiness only",
+      "declared_dependencies": {
+        "after": [
+          "sunlight-kv",
+          "wiseowl-memorydb"
+        ],
+        "requires": [],
+        "wants": [
+          "sunlight-kv",
+          "wiseowl-memorydb"
+        ]
+      },
+      "sunlightd_unit": true
+    },
+    "wiseowl-memorydb": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy; manual recovery blocked",
+      "readiness_authority": "DB identity Ready and authority/data registration",
+      "proposed_owner": "sunlightd",
+      "dependencies": "A VFS and rand; R rand; protected state",
+      "ipc_endpoints": "wiseowl.memorydb.authority.v1, wiseowl.memorydb.v1, wiseowl-memorydb",
+      "persistent_state": "Identity ROOT/HEAD/LINEAGE/LOCAL and durable records",
+      "device_ownership": "No transport; storage client",
+      "recovery": "Storage recovery blocked",
+      "declared_dependencies": {
+        "after": [
+          "vfs_server",
+          "rand_service"
+        ],
+        "requires": [
+          "rand_service"
+        ],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "wiseowl-indexd": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "Index reg; DB attachment and work separately",
+      "proposed_owner": "sunlightd",
+      "dependencies": "A VFS and MemoryDB; W MemoryDB",
+      "ipc_endpoints": "wiseowl.index.v1, wiseowl-indexd",
+      "persistent_state": "Prepared indexes and DB-derived state",
+      "device_ownership": "\u2014",
+      "recovery": "Cold readiness only",
+      "declared_dependencies": {
+        "after": [
+          "vfs_server",
+          "wiseowl-memorydb"
+        ],
+        "requires": [],
+        "wants": [
+          "wiseowl-memorydb"
+        ]
+      },
+      "sunlightd_unit": true
+    },
+    "wiseowl-braind": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "Brain reg; durable trust sources separate",
+      "proposed_owner": "sunlightd",
+      "dependencies": "A VFS; W KV, MemoryDB and index",
+      "ipc_endpoints": "wiseowl.brain.v1, wiseowl.display-lifecycle.v1, wiseowl.control-lifecycle.v1",
+      "persistent_state": "Conversation context and durable trust integration",
+      "device_ownership": "\u2014",
+      "recovery": "Can operate degraded; dependency recovery open",
+      "declared_dependencies": {
+        "after": [
+          "vfs_server"
+        ],
+        "requires": [],
+        "wants": [
+          "sunlight-kv",
+          "wiseowl-memorydb",
+          "wiseowl-indexd"
+        ]
+      },
+      "sunlightd_unit": true
+    },
+    "sunlight-dialogd": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "Dialog reg",
+      "proposed_owner": "sunlightd",
+      "dependencies": "A Display; modal clients and worker",
+      "ipc_endpoints": "dialogd",
+      "persistent_state": "None identified",
+      "device_ownership": "\u2014",
+      "recovery": "Live modal replies and worker retirement",
+      "declared_dependencies": {
+        "after": [
+          "sunlight-display"
+        ],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "vortex-lock-presenter": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Demand contract; Mezzo requests activation",
+      "readiness_authority": "Demand handshake validated by D",
+      "proposed_owner": "sunlightd",
+      "dependencies": "R/A UAC; Mezzo and Display",
+      "ipc_endpoints": "Scoped demand endpoint; no public registry entry",
+      "persistent_state": "None",
+      "device_ownership": "\u2014",
+      "recovery": "Demand and session qualifications separate",
+      "declared_dependencies": {
+        "after": [
+          "uac_service"
+        ],
+        "requires": [
+          "uac_service"
+        ],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "rand_service": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "Rand reg; secure source availability separate",
+      "proposed_owner": "sunlightd",
+      "dependencies": "Kernel entropy capability",
+      "ipc_endpoints": "rand",
+      "persistent_state": "No durable state required",
+      "device_ownership": "Kernel entropy mechanism",
+      "recovery": "Essential security provider",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "sunlight-account-broker": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "Broker reg and underlying providers",
+      "proposed_owner": "sunlightd",
+      "dependencies": "A/R TLS and rand",
+      "ipc_endpoints": "sunlight-account-broker",
+      "persistent_state": "Account settings; credential and network operations",
+      "device_ownership": "\u2014",
+      "recovery": "Credential/authority recovery open",
+      "declared_dependencies": {
+        "after": [
+          "sunlight-tls",
+          "rand_service"
+        ],
+        "requires": [
+          "sunlight-tls",
+          "rand_service"
+        ],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "sunlight-tls": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "TLS reg; connection health separate",
+      "proposed_owner": "sunlightd",
+      "dependencies": "A KV, rand, net_server, networkd, resolved; R KV, rand, net_server",
+      "ipc_endpoints": "sunlight-tls",
+      "persistent_state": "Keys/certificates, trust data and live sessions",
+      "device_ownership": "\u2014",
+      "recovery": "Live sessions and key custody",
+      "declared_dependencies": {
+        "after": [
+          "sunlight-kv",
+          "rand_service",
+          "net_server",
+          "networkd",
+          "resolved"
+        ],
+        "requires": [
+          "sunlight-kv",
+          "rand_service",
+          "net_server"
+        ],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "secret_store_test": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Explicit one-shot only",
+      "readiness_authority": "Fixture outcome",
+      "proposed_owner": "sunlightd",
+      "dependencies": "A/R rand",
+      "ipc_endpoints": "\u2014",
+      "persistent_state": "Fixture only",
+      "device_ownership": "\u2014",
+      "recovery": "Disabled; no ordinary recovery",
+      "declared_dependencies": {
+        "after": [
+          "rand_service"
+        ],
+        "requires": [
+          "rand_service"
+        ],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "sunlight-gpu-comp": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Existing unit policy",
+      "readiness_authority": "GPU reg, actual surface operations separately",
+      "proposed_owner": "sunlightd",
+      "dependencies": "Display clients, SHM and virtio GPU",
+      "ipc_endpoints": "gpu.comp.v1",
+      "persistent_state": "None identified",
+      "device_ownership": "GPU surface/worker leases",
+      "recovery": "Device/SHM settlement unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "sunlight-thumbd": {
+      "spawn_owner": "sunlightd",
+      "lifecycle_owner": "sunlightd",
+      "restart_authority": "Manual activation",
+      "readiness_authority": "Thumbd reg",
+      "proposed_owner": "sunlightd",
+      "dependencies": "VFS inputs and thumbnail clients",
+      "ipc_endpoints": "thumbd",
+      "persistent_state": "Thumbnail inputs/cache if configured",
+      "device_ownership": "\u2014",
+      "recovery": "Disabled; restart unqualified",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": true
+    },
+    "sunlight-vortex-shell": {
+      "spawn_owner": "sunlight-sessiond",
+      "lifecycle_owner": "sunlight-sessiond",
+      "restart_authority": "Session lifecycle window",
+      "readiness_authority": "Authenticated component-ready handoff",
+      "proposed_owner": "sunlight-sessiond",
+      "dependencies": "Session authority, Display, VFS and desktop providers",
+      "ipc_endpoints": "vortex.desktop-config",
+      "persistent_state": "Desktop preferences/app state; live session",
+      "device_ownership": "\u2014",
+      "recovery": "Session supervisor only",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    },
+    "wayland": {
+      "spawn_owner": "sunlight-sessiond",
+      "lifecycle_owner": "sunlight-sessiond",
+      "restart_authority": "Session lifecycle window",
+      "readiness_authority": "Generation-bound listener acknowledgement",
+      "proposed_owner": "sunlight-sessiond",
+      "dependencies": "Authenticated session, Display, socket and SHM mechanisms",
+      "ipc_endpoints": "/run/user/<uid>/wayland-<id>-<epoch>",
+      "persistent_state": "No durable socket state",
+      "device_ownership": "\u2014",
+      "recovery": "Session supervisor only",
+      "declared_dependencies": {
+        "after": [],
+        "requires": [],
+        "wants": []
+      },
+      "sunlightd_unit": false
+    }
+  },
+  "build": "SUNLIGHT_TRUST_LEGACY_STATE=1 ./tools/build.sh --release <stem>",
+  "artifacts_sha256": {
+    "baseline": {
+      "iso": "077eff5427b3c53b64b066f4cc6735db87758e049ddac05fc83f141f4d4fe822",
+      "elf": "7930f9cb8bb2230352cbc7b7167292ddb8d3a67438a1d3dbb82c6d7db81bf771",
+      "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104",
+      "sym": "ef874936df328258c8a0c43bfa7e67214a3ef9bd923304920d3823335e05f848"
+    },
+    "candidate": {
+      "iso": "8c9b0c707f148741bd6622d577c6822617f6c77691a0c8d22cfad15af0713ac6",
+      "elf": "caced8a0d2f06f0bd91d573247dc636e69eb8e7c9dd004c4406cd63a92cffc40",
+      "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104",
+      "sym": "14aad4114ad4aa4a348e26b877e0338cf94ee41b44ba137a96a3338bb2f5038d"
+    },
+    "final": {
+      "iso": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+      "elf": "d4780eaa092d93c8841a1e762e547546e3aed81ba8ff404a99b30f498035d12b",
+      "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104",
+      "sym": "d71d5286c9a51d535d2f10587af6b87a111776fb64bd869b55c25a67164ec969"
+    },
+    "ssh-release": {
+      "iso": "ed6b3a14e17fd83518e9e88622db6f6ebf8e9552d8abdd927c5ff252ac9ec8ce",
+      "elf": "6209433432122a432e2ff18d351d5e2834e329e9a4edb325287607745fe022a5",
+      "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104",
+      "sym": "e26f364d17acacc9dcec169217761653b1cec7d22575698468b342ea42345c3f"
+    }
+  },
+  "pilot_elf_sha256": "1ec91249d7021861c3b08cf2a732b4232c5d7d58c2a517d0b72f570a89ab8b55",
+  "hosted_tests": {
+    "sunlight-ipc": 197,
+    "sunlightd": 30,
+    "log": "target/sm03a/host-verified.log"
+  },
+  "native_matrix": {
+    "live-1-512": {
+      "baseline": {
+        "status": "PASS",
+        "boot": "live",
+        "memory_mib": 512,
+        "vcpus": 1,
+        "accelerator": "kvm",
+        "iso_sha256": "077eff5427b3c53b64b066f4cc6735db87758e049ddac05fc83f141f4d4fe822",
+        "boot_markers_host_ms": {
+          "init": 3746,
+          "login_screen": 3902,
+          "manager_register": 4416,
+          "timezone_spawn": 4432,
+          "timezone_register": 4509,
+          "memorydb_register": 6239,
+          "autostart_drained": 6428
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/baseline-live-1-512/result.json",
+        "result_sha256": "7040e2a358243bf83d70a0fae10335114a4e6b7774cfd0f320bf9dc87bdc0f46",
+        "serial_sha256": "81e3fbf2c4573c8509efef911661dac4cabb5d34822d7d587aea57e7f39b6916"
+      },
+      "final": {
+        "status": "PASS",
+        "boot": "live",
+        "memory_mib": 512,
+        "vcpus": 1,
+        "accelerator": "kvm",
+        "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+        "boot_markers_host_ms": {
+          "init": 7695,
+          "login_screen": 8009,
+          "manager_register": 9131,
+          "timezone_spawn": 9195,
+          "timezone_register": 9226,
+          "memorydb_register": 11322,
+          "autostart_drained": 11525
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/final-live-1-512/result.json",
+        "result_sha256": "d790c4925b4ec34b146642cf1a46e0022b5ce34cac86820b16c0ac81ac59b14f",
+        "serial_sha256": "234ecbe72c99952bd8d7cd7429773cd1f8b0d4cabd57e629089e719297b804e1",
+        "pilot": {
+          "cycles": 1,
+          "ready": [
+            [
+              14,
+              46,
+              1040
+            ],
+            [
+              49,
+              114,
+              30
+            ]
+          ],
+          "reaped": [
+            [
+              14,
+              46,
+              93,
+              8,
+              143
+            ]
+          ],
+          "replacement_registration_ms": {
+            "min": 30,
+            "median": 30,
+            "max": 30
+          }
+        }
+      }
+    },
+    "live-1-2048": {
+      "baseline": {
+        "status": "PASS",
+        "boot": "live",
+        "memory_mib": 2048,
+        "vcpus": 1,
+        "accelerator": "kvm",
+        "iso_sha256": "077eff5427b3c53b64b066f4cc6735db87758e049ddac05fc83f141f4d4fe822",
+        "boot_markers_host_ms": {
+          "init": 3501,
+          "login_screen": 3641,
+          "manager_register": 4120,
+          "timezone_spawn": 4152,
+          "timezone_register": 4230,
+          "memorydb_register": 5597,
+          "autostart_drained": 5690
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/baseline-live-1-2048/result.json",
+        "result_sha256": "cdfe1ab07d3e2dd0bda84b1c8824a43db96de70904366b659072500d674e13e9",
+        "serial_sha256": "ec94f13674ce0ab47fe7163135024fe813138499e219523a0f2f020bf8c12638",
+        "resources": {
+          "window_seconds": 15.079424526,
+          "units": {
+            "init": {
+              "pid": 1,
+              "private_physical_kib": 64,
+              "cross_space_shared_kib": 0,
+              "mapped_kib": 64,
+              "percent_of_one_core": 0.11264172562230841,
+              "cpu_runtime_ns": 16985724,
+              "ipc_calls_generation": 0,
+              "ipc_receive_generation": 183
+            },
+            "sunlightd": {
+              "pid": 12,
+              "private_physical_kib": 824,
+              "cross_space_shared_kib": 0,
+              "mapped_kib": 824,
+              "percent_of_one_core": 0.45253725619528995,
+              "cpu_runtime_ns": 68240014,
+              "ipc_calls_generation": 0,
+              "ipc_receive_generation": 300
+            },
+            "timezone_service": {
+              "pid": 13,
+              "private_physical_kib": 372,
+              "cross_space_shared_kib": 0,
+              "mapped_kib": 372,
+              "percent_of_one_core": 0.006294510764408995,
+              "cpu_runtime_ns": 949176,
+              "ipc_calls_generation": 0,
+              "ipc_receive_generation": 0
+            },
+            "audiod": {
+              "pid": 21,
+              "private_physical_kib": 792,
+              "cross_space_shared_kib": 0,
+              "mapped_kib": 792,
+              "percent_of_one_core": 0.6779946000175365,
+              "cpu_runtime_ns": 102237684,
+              "ipc_calls_generation": 0,
+              "ipc_receive_generation": 0
+            }
+          },
+          "whole_guest_deltas": {
+            "timer_irqs": 1485,
+            "idle_exits": 1480,
+            "ipc_wakeups": 0,
+            "busy_ns": 645569511
+          },
+          "per_service_timer_caused_wakeups": null
+        }
+      },
+      "final": {
+        "status": "PASS",
+        "boot": "live",
+        "memory_mib": 2048,
+        "vcpus": 1,
+        "accelerator": "kvm",
+        "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+        "boot_markers_host_ms": {
+          "init": 2874,
+          "login_screen": 3013,
+          "manager_register": 3463,
+          "timezone_spawn": 3479,
+          "timezone_register": 3541,
+          "memorydb_register": 4756,
+          "autostart_drained": 4912
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/final-live-1-2048/result.json",
+        "result_sha256": "96bc1d902e378663a2846c451671fed8ac2571fd5c4a0b010ca9caadea4e3f3f",
+        "serial_sha256": "f6fce7135b00d0894756875f42438eb26e4fb87548372e5c73ee0f8faa37aaf6",
+        "resources": {
+          "window_seconds": 16.066495489,
+          "units": {
+            "init": {
+              "pid": 1,
+              "private_physical_kib": 68,
+              "cross_space_shared_kib": 0,
+              "mapped_kib": 68,
+              "percent_of_one_core": 0.34587703981896034,
+              "cpu_runtime_ns": 55570319,
+              "ipc_calls_generation": 0,
+              "ipc_receive_generation": 180
+            },
+            "sunlightd": {
+              "pid": 12,
+              "private_physical_kib": 696,
+              "cross_space_shared_kib": 0,
+              "mapped_kib": 696,
+              "percent_of_one_core": 1.4903228284222623,
+              "cpu_runtime_ns": 239442650,
+              "ipc_calls_generation": 0,
+              "ipc_receive_generation": 280
+            },
+            "timezone_service": {
+              "pid": 13,
+              "private_physical_kib": 372,
+              "cross_space_shared_kib": 0,
+              "mapped_kib": 372,
+              "percent_of_one_core": 0.0733711593052189,
+              "cpu_runtime_ns": 11788174,
+              "ipc_calls_generation": 0,
+              "ipc_receive_generation": 0
+            },
+            "audiod": {
+              "pid": 22,
+              "private_physical_kib": 792,
+              "cross_space_shared_kib": 0,
+              "mapped_kib": 792,
+              "percent_of_one_core": 1.6375408388228128,
+              "cpu_runtime_ns": 263095425,
+              "ipc_calls_generation": 0,
+              "ipc_receive_generation": 0
+            }
+          },
+          "whole_guest_deltas": {
+            "timer_irqs": 1488,
+            "idle_exits": 1425,
+            "ipc_wakeups": 0,
+            "busy_ns": 2625766017
+          },
+          "per_service_timer_caused_wakeups": null
+        },
+        "pilot": {
+          "cycles": 50,
+          "ready": [
+            [
+              13,
+              44,
+              710
+            ],
+            [
+              49,
+              114,
+              130
+            ],
+            [
+              55,
+              126,
+              80
+            ],
+            [
+              60,
+              136,
+              80
+            ],
+            [
+              65,
+              146,
+              70
+            ],
+            [
+              70,
+              156,
+              30
+            ],
+            [
+              75,
+              166,
+              30
+            ],
+            [
+              80,
+              176,
+              20
+            ],
+            [
+              85,
+              186,
+              20
+            ],
+            [
+              90,
+              196,
+              30
+            ],
+            [
+              95,
+              206,
+              40
+            ],
+            [
+              100,
+              216,
+              40
+            ],
+            [
+              105,
+              226,
+              30
+            ],
+            [
+              110,
+              236,
+              30
+            ],
+            [
+              115,
+              246,
+              30
+            ],
+            [
+              120,
+              256,
+              40
+            ],
+            [
+              125,
+              266,
+              110
+            ],
+            [
+              130,
+              276,
+              90
+            ],
+            [
+              135,
+              286,
+              40
+            ],
+            [
+              140,
+              296,
+              100
+            ],
+            [
+              144,
+              304,
+              30
+            ],
+            [
+              149,
+              314,
+              70
+            ],
+            [
+              154,
+              324,
+              120
+            ],
+            [
+              160,
+              336,
+              50
+            ],
+            [
+              165,
+              346,
+              540
+            ],
+            [
+              171,
+              358,
+              90
+            ],
+            [
+              176,
+              368,
+              2700
+            ],
+            [
+              182,
+              380,
+              570
+            ],
+            [
+              188,
+              392,
+              220
+            ],
+            [
+              193,
+              402,
+              890
+            ],
+            [
+              200,
+              416,
+              400
+            ],
+            [
+              206,
+              428,
+              200
+            ],
+            [
+              211,
+              438,
+              250
+            ],
+            [
+              216,
+              448,
+              190
+            ],
+            [
+              222,
+              460,
+              260
+            ],
+            [
+              228,
+              472,
+              110
+            ],
+            [
+              234,
+              484,
+              160
+            ],
+            [
+              240,
+              496,
+              60
+            ],
+            [
+              245,
+              506,
+              40
+            ],
+            [
+              250,
+              516,
+              70
+            ],
+            [
+              255,
+              526,
+              80
+            ],
+            [
+              260,
+              536,
+              150
+            ],
+            [
+              265,
+              546,
+              30
+            ],
+            [
+              270,
+              556,
+              30
+            ],
+            [
+              275,
+              566,
+              50
+            ],
+            [
+              280,
+              576,
+              40
+            ],
+            [
+              285,
+              586,
+              50
+            ],
+            [
+              290,
+              596,
+              40
+            ],
+            [
+              295,
+              606,
+              40
+            ],
+            [
+              300,
+              616,
+              80
+            ],
+            [
+              305,
+              626,
+              190
+            ]
+          ],
+          "reaped": [
+            [
+              13,
+              44,
+              93,
+              8,
+              143
+            ],
+            [
+              49,
+              114,
+              93,
+              8,
+              143
+            ],
+            [
+              55,
+              126,
+              93,
+              8,
+              143
+            ],
+            [
+              60,
+              136,
+              93,
+              8,
+              143
+            ],
+            [
+              65,
+              146,
+              93,
+              8,
+              143
+            ],
+            [
+              70,
+              156,
+              93,
+              8,
+              143
+            ],
+            [
+              75,
+              166,
+              93,
+              8,
+              143
+            ],
+            [
+              80,
+              176,
+              93,
+              8,
+              143
+            ],
+            [
+              85,
+              186,
+              93,
+              8,
+              143
+            ],
+            [
+              90,
+              196,
+              93,
+              8,
+              143
+            ],
+            [
+              95,
+              206,
+              93,
+              8,
+              143
+            ],
+            [
+              100,
+              216,
+              93,
+              8,
+              143
+            ],
+            [
+              105,
+              226,
+              93,
+              8,
+              143
+            ],
+            [
+              110,
+              236,
+              93,
+              8,
+              143
+            ],
+            [
+              115,
+              246,
+              93,
+              8,
+              143
+            ],
+            [
+              120,
+              256,
+              93,
+              8,
+              143
+            ],
+            [
+              125,
+              266,
+              93,
+              8,
+              143
+            ],
+            [
+              130,
+              276,
+              93,
+              8,
+              143
+            ],
+            [
+              135,
+              286,
+              93,
+              8,
+              143
+            ],
+            [
+              140,
+              296,
+              93,
+              8,
+              143
+            ],
+            [
+              144,
+              304,
+              93,
+              8,
+              143
+            ],
+            [
+              149,
+              314,
+              93,
+              8,
+              143
+            ],
+            [
+              154,
+              324,
+              93,
+              8,
+              143
+            ],
+            [
+              160,
+              336,
+              93,
+              8,
+              143
+            ],
+            [
+              165,
+              346,
+              93,
+              8,
+              143
+            ],
+            [
+              171,
+              358,
+              93,
+              8,
+              143
+            ],
+            [
+              176,
+              368,
+              93,
+              8,
+              143
+            ],
+            [
+              182,
+              380,
+              93,
+              8,
+              143
+            ],
+            [
+              188,
+              392,
+              93,
+              8,
+              143
+            ],
+            [
+              193,
+              402,
+              93,
+              8,
+              143
+            ],
+            [
+              200,
+              416,
+              93,
+              8,
+              143
+            ],
+            [
+              206,
+              428,
+              93,
+              8,
+              143
+            ],
+            [
+              211,
+              438,
+              93,
+              8,
+              143
+            ],
+            [
+              216,
+              448,
+              93,
+              8,
+              143
+            ],
+            [
+              222,
+              460,
+              93,
+              8,
+              143
+            ],
+            [
+              228,
+              472,
+              93,
+              8,
+              143
+            ],
+            [
+              234,
+              484,
+              93,
+              8,
+              143
+            ],
+            [
+              240,
+              496,
+              93,
+              8,
+              143
+            ],
+            [
+              245,
+              506,
+              93,
+              8,
+              143
+            ],
+            [
+              250,
+              516,
+              93,
+              8,
+              143
+            ],
+            [
+              255,
+              526,
+              93,
+              8,
+              143
+            ],
+            [
+              260,
+              536,
+              93,
+              8,
+              143
+            ],
+            [
+              265,
+              546,
+              93,
+              8,
+              143
+            ],
+            [
+              270,
+              556,
+              93,
+              8,
+              143
+            ],
+            [
+              275,
+              566,
+              93,
+              8,
+              143
+            ],
+            [
+              280,
+              576,
+              93,
+              8,
+              143
+            ],
+            [
+              285,
+              586,
+              93,
+              8,
+              143
+            ],
+            [
+              290,
+              596,
+              93,
+              8,
+              143
+            ],
+            [
+              295,
+              606,
+              93,
+              8,
+              143
+            ],
+            [
+              300,
+              616,
+              93,
+              8,
+              143
+            ]
+          ],
+          "replacement_registration_ms": {
+            "min": 20,
+            "median": 70.0,
+            "max": 2700
+          }
+        },
+        "settlement": {
+          "before": {
+            "service_descriptions": 0,
+            "service_description_refs": 0,
+            "broker_entries": {
+              "endpoints": 38,
+              "capabilities": 76,
+              "shared_regions": 4,
+              "vfs_caps": 0,
+              "auth_session_grants": 0,
+              "account_grants": 0
+            },
+            "parents_by_queue_address": {
+              "0x10c1000": {
+                "outstanding": 0,
+                "mapping_users": 0,
+                "queue_slots": 256,
+                "descriptors_owned": 0,
+                "descriptor_chain_indices": [],
+                "queue_bytes": 16384,
+                "bounce_bytes": 4096,
+                "bounce_phys": "0x10c5000",
+                "last_request_type": 0,
+                "last_request_lba": 2050,
+                "driver_used_index": 1015,
+                "device_used_index": 1015,
+                "unretired_used_entries": 0,
+                "lease_phase": "active"
+              },
+              "0x10bc000": {
+                "outstanding": 0,
+                "mapping_users": 0,
+                "queue_slots": 256,
+                "descriptors_owned": 0,
+                "descriptor_chain_indices": [],
+                "queue_bytes": 16384,
+                "bounce_bytes": 4096,
+                "bounce_phys": "0x10c0000",
+                "last_request_type": 0,
+                "last_request_lba": 2050,
+                "driver_used_index": 2736,
+                "device_used_index": 2736,
+                "unretired_used_entries": 0,
+                "lease_phase": "active"
+              }
+            }
+          },
+          "after": {
+            "service_descriptions": 0,
+            "service_description_refs": 0,
+            "broker_entries": {
+              "endpoints": 38,
+              "capabilities": 76,
+              "shared_regions": 4,
+              "vfs_caps": 0,
+              "auth_session_grants": 0,
+              "account_grants": 0
+            },
+            "parents_by_queue_address": {
+              "0x10c1000": {
+                "outstanding": 0,
+                "mapping_users": 0,
+                "queue_slots": 256,
+                "descriptors_owned": 0,
+                "descriptor_chain_indices": [],
+                "queue_bytes": 16384,
+                "bounce_bytes": 4096,
+                "bounce_phys": "0x10c5000",
+                "last_request_type": 0,
+                "last_request_lba": 2071,
+                "driver_used_index": 1049,
+                "device_used_index": 1049,
+                "unretired_used_entries": 0,
+                "lease_phase": "active"
+              },
+              "0x10bc000": {
+                "outstanding": 0,
+                "mapping_users": 0,
+                "queue_slots": 256,
+                "descriptors_owned": 0,
+                "descriptor_chain_indices": [],
+                "queue_bytes": 16384,
+                "bounce_bytes": 4096,
+                "bounce_phys": "0x10c0000",
+                "last_request_type": 0,
+                "last_request_lba": 2050,
+                "driver_used_index": 2736,
+                "device_used_index": 2736,
+                "unretired_used_entries": 0,
+                "lease_phase": "active"
+              }
+            }
+          },
+          "live_timezone_after": [
+            {
+              "name": "timezone_service",
+              "address_space_root": 139026432,
+              "cpu_runtime_ns": 11382556,
+              "ipc_calls_generation": 15,
+              "ipc_receive_generation": 0,
+              "private_physical_kib": 372,
+              "cross_space_shared_kib": 0,
+              "mapped_kib": 372
+            }
+          ]
+        }
+      }
+    },
+    "live-4-512": {
+      "baseline": {
+        "status": "PASS",
+        "boot": "live",
+        "memory_mib": 512,
+        "vcpus": 4,
+        "accelerator": "kvm",
+        "iso_sha256": "077eff5427b3c53b64b066f4cc6735db87758e049ddac05fc83f141f4d4fe822",
+        "boot_markers_host_ms": {
+          "init": 4640,
+          "login_screen": 4750,
+          "manager_register": 5686,
+          "timezone_spawn": 5798,
+          "timezone_register": 5910,
+          "memorydb_register": 7345,
+          "autostart_drained": 7469
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/baseline-live-4-512/result.json",
+        "result_sha256": "55e9fd462c5e1c384d8ea7547ed969faee35e59055cd238699f51694c5f00e41",
+        "serial_sha256": "5060254b07ed00413fc5588d64d2c274b43a3f8fefcfac30659d9c1566366200"
+      },
+      "final": {
+        "status": "PASS",
+        "boot": "live",
+        "memory_mib": 512,
+        "vcpus": 4,
+        "accelerator": "kvm",
+        "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+        "boot_markers_host_ms": {
+          "init": 6154,
+          "login_screen": 6296,
+          "manager_register": 7325,
+          "timezone_spawn": 7389,
+          "timezone_register": 7420,
+          "memorydb_register": 9337,
+          "autostart_drained": 9541
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/final-live-4-512/result.json",
+        "result_sha256": "af46f82c00dd623a156ac627ab94169ab2c915e2b70a771915192ead3239488c",
+        "serial_sha256": "5a30febb4336b2609e4e7b4841344b50d26feba4992c3b8534e0be27ea12c38f",
+        "pilot": {
+          "cycles": 1,
+          "ready": [
+            [
+              14,
+              46,
+              990
+            ],
+            [
+              49,
+              114,
+              50
+            ]
+          ],
+          "reaped": [
+            [
+              14,
+              46,
+              93,
+              8,
+              143
+            ]
+          ],
+          "replacement_registration_ms": {
+            "min": 50,
+            "median": 50,
+            "max": 50
+          }
+        }
+      }
+    },
+    "live-4-2048": {
+      "baseline": {
+        "status": "PASS",
+        "boot": "live",
+        "memory_mib": 2048,
+        "vcpus": 4,
+        "accelerator": "kvm",
+        "iso_sha256": "077eff5427b3c53b64b066f4cc6735db87758e049ddac05fc83f141f4d4fe822",
+        "boot_markers_host_ms": {
+          "init": 3234,
+          "login_screen": 3312,
+          "manager_register": 4082,
+          "timezone_spawn": 4241,
+          "timezone_register": 4351,
+          "memorydb_register": 5774,
+          "autostart_drained": 5928
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/baseline-live-4-2048/result.json",
+        "result_sha256": "e1b1eb227775b305394235d983cb3d7a982e7f29256dbbf0d3dd92431ac6c570",
+        "serial_sha256": "3403d35a6641ca2fae350c9653977918eb6ea7cf9507d12afcaea1ca7eef4b88"
+      },
+      "final": {
+        "status": "PASS",
+        "boot": "live",
+        "memory_mib": 2048,
+        "vcpus": 4,
+        "accelerator": "kvm",
+        "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+        "boot_markers_host_ms": {
+          "init": 5750,
+          "login_screen": 6148,
+          "manager_register": 7535,
+          "timezone_spawn": 7647,
+          "timezone_register": 7757,
+          "memorydb_register": 9070,
+          "autostart_drained": 9178
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/final-live-4-2048/result.json",
+        "result_sha256": "a896a6a6195ce9c2eb979ca90c9045a0f785d7dc3ecaf58b4f443d4c7c61830a",
+        "serial_sha256": "89ed2ad8643dbefa4b77edecf3615f70b83afe2716af04f6365f7487e3f42f51",
+        "pilot": {
+          "cycles": 1,
+          "ready": [
+            [
+              14,
+              46,
+              930
+            ],
+            [
+              49,
+              114,
+              40
+            ]
+          ],
+          "reaped": [
+            [
+              14,
+              46,
+              93,
+              8,
+              143
+            ]
+          ],
+          "replacement_registration_ms": {
+            "min": 40,
+            "median": 40,
+            "max": 40
+          }
+        }
+      }
+    },
+    "live-tcg": {
+      "baseline": {
+        "status": "PASS",
+        "boot": "live",
+        "memory_mib": 2048,
+        "vcpus": 1,
+        "accelerator": "tcg",
+        "iso_sha256": "077eff5427b3c53b64b066f4cc6735db87758e049ddac05fc83f141f4d4fe822",
+        "boot_markers_host_ms": {
+          "init": 10555,
+          "login_screen": 10944,
+          "manager_register": 11675,
+          "timezone_spawn": 11737,
+          "timezone_register": 11784,
+          "memorydb_register": 13600,
+          "autostart_drained": 13758
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/baseline-live-tcg/result.json",
+        "result_sha256": "125bebe7f8d73332262c11887270090b0448dac789121282f97eb4e3a7a5537e",
+        "serial_sha256": "77ab43fa75625cbc12443ee12bf5def270c227ea60d77435435f7788559fa4b2"
+      },
+      "final": {
+        "status": "PASS",
+        "boot": "live",
+        "memory_mib": 2048,
+        "vcpus": 1,
+        "accelerator": "tcg",
+        "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+        "boot_markers_host_ms": {
+          "init": 16229,
+          "login_screen": 16891,
+          "manager_register": 19080,
+          "timezone_spawn": 19159,
+          "timezone_register": 19236,
+          "memorydb_register": 20923,
+          "autostart_drained": 21094
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/final-live-tcg/result.json",
+        "result_sha256": "569eb0745ee66daeab44370a29a1d2c429b97edc910dbe00e29638546644921c",
+        "serial_sha256": "c2189de242299c2ac97aedf7cc947277b18b77be6874b144907cec530948d164",
+        "pilot": {
+          "cycles": 1,
+          "ready": [
+            [
+              15,
+              48,
+              760
+            ],
+            [
+              49,
+              114,
+              20
+            ]
+          ],
+          "reaped": [
+            [
+              15,
+              48,
+              93,
+              8,
+              143
+            ]
+          ],
+          "replacement_registration_ms": {
+            "min": 20,
+            "median": 20,
+            "max": 20
+          }
+        }
+      }
+    },
+    "disk-1-512": {
+      "baseline": {
+        "status": "PASS",
+        "boot": "disk",
+        "memory_mib": 512,
+        "vcpus": 1,
+        "accelerator": "kvm",
+        "iso_sha256": "077eff5427b3c53b64b066f4cc6735db87758e049ddac05fc83f141f4d4fe822",
+        "boot_markers_host_ms": {
+          "init": 3516,
+          "login_screen": 3624,
+          "manager_register": 4213,
+          "timezone_spawn": 4244,
+          "timezone_register": 4306,
+          "memorydb_register": 5445,
+          "autostart_drained": 5569
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/baseline-disk-1-512/result.json",
+        "result_sha256": "22ee346bf7745432ac43fb1c4de297982b329648adece96aa799c048cf3bf944",
+        "serial_sha256": "2a9be4953fd371b2201ba3f44e83c1ae95fb997cf8eb40dad28b474a82ca89f1"
+      },
+      "final": {
+        "status": "PASS",
+        "boot": "disk",
+        "memory_mib": 512,
+        "vcpus": 1,
+        "accelerator": "kvm",
+        "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+        "boot_markers_host_ms": {
+          "init": 4797,
+          "login_screen": 5097,
+          "manager_register": 5765,
+          "timezone_spawn": 5858,
+          "timezone_register": 5950,
+          "memorydb_register": 7426,
+          "autostart_drained": 7535
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/final-disk-1-512/result.json",
+        "result_sha256": "580720a629a14902bc7c983a772d33cc74e32580acf1b0f4564a67a78d60a328",
+        "serial_sha256": "4ea07acf5f5923e447457edaf474ec72a486b9d543f1aa82d5c022853f984424",
+        "pilot": {
+          "cycles": 1,
+          "ready": [
+            [
+              14,
+              46,
+              980
+            ],
+            [
+              49,
+              114,
+              20
+            ]
+          ],
+          "reaped": [
+            [
+              14,
+              46,
+              93,
+              8,
+              143
+            ]
+          ],
+          "replacement_registration_ms": {
+            "min": 20,
+            "median": 20,
+            "max": 20
+          }
+        }
+      }
+    },
+    "disk-1-2048": {
+      "baseline": {
+        "status": "PASS",
+        "boot": "disk",
+        "memory_mib": 2048,
+        "vcpus": 1,
+        "accelerator": "kvm",
+        "iso_sha256": "077eff5427b3c53b64b066f4cc6735db87758e049ddac05fc83f141f4d4fe822",
+        "boot_markers_host_ms": {
+          "init": 3952,
+          "login_screen": 4092,
+          "manager_register": 4576,
+          "timezone_spawn": 4607,
+          "timezone_register": 4669,
+          "memorydb_register": 6308,
+          "autostart_drained": 6465
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/baseline-disk-1-2048/result.json",
+        "result_sha256": "7e215ab294db9b0e046dfaa2ea5ab5b808505e665167702117f444d1a163f779",
+        "serial_sha256": "185572766b4d6a15f9f4d6564fd330e2e4cfc611e098a45e361b65d25e04aa6c"
+      },
+      "final": {
+        "status": "PASS",
+        "boot": "disk",
+        "memory_mib": 2048,
+        "vcpus": 1,
+        "accelerator": "kvm",
+        "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+        "boot_markers_host_ms": {
+          "init": 3769,
+          "login_screen": 4035,
+          "manager_register": 5426,
+          "timezone_spawn": 5507,
+          "timezone_register": 5603,
+          "memorydb_register": 6886,
+          "autostart_drained": 6994
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/final-disk-1-2048/result.json",
+        "result_sha256": "0b7c4cdaa5198ef750ea8919b76cb10e364d2d4b5ada09a48990301dbf17b1e7",
+        "serial_sha256": "79466db292925acecaa11f05c73d064b058d1713ed285a089feeddb9101beea9",
+        "pilot": {
+          "cycles": 1,
+          "ready": [
+            [
+              14,
+              46,
+              870
+            ],
+            [
+              49,
+              114,
+              50
+            ]
+          ],
+          "reaped": [
+            [
+              14,
+              46,
+              93,
+              8,
+              143
+            ]
+          ],
+          "replacement_registration_ms": {
+            "min": 50,
+            "median": 50,
+            "max": 50
+          }
+        }
+      }
+    },
+    "disk-4-512": {
+      "baseline": {
+        "status": "PASS",
+        "boot": "disk",
+        "memory_mib": 512,
+        "vcpus": 4,
+        "accelerator": "kvm",
+        "iso_sha256": "077eff5427b3c53b64b066f4cc6735db87758e049ddac05fc83f141f4d4fe822",
+        "boot_markers_host_ms": {
+          "init": 3753,
+          "login_screen": 3879,
+          "manager_register": 6001,
+          "timezone_spawn": 6095,
+          "timezone_register": 6127,
+          "memorydb_register": 7300,
+          "autostart_drained": 7424
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/baseline-disk-4-512/result.json",
+        "result_sha256": "e35f847495c172bcdc4a081d694f7066b97e99cf7e65da5907a8a5a5aec19190",
+        "serial_sha256": "bd037bc699d649240256deaf310aa516cdbc779dc143780249ecd459e0a12e6a"
+      },
+      "final": {
+        "status": "PASS",
+        "boot": "disk",
+        "memory_mib": 512,
+        "vcpus": 4,
+        "accelerator": "kvm",
+        "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+        "boot_markers_host_ms": {
+          "init": 3058,
+          "login_screen": 3168,
+          "manager_register": 3952,
+          "timezone_spawn": 4081,
+          "timezone_register": 4241,
+          "memorydb_register": 6560,
+          "autostart_drained": 6714
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/final-disk-4-512/result.json",
+        "result_sha256": "641a5d56ccf551347a05df3e5baea028e3b3a88fcf0287c89b62984339fbc3a1",
+        "serial_sha256": "d435c244cf63758794dc175e6cc299657bb223515b42a0c88a5bd1f0e682a566",
+        "pilot": {
+          "cycles": 1,
+          "ready": [
+            [
+              15,
+              48,
+              1940
+            ],
+            [
+              49,
+              114,
+              70
+            ]
+          ],
+          "reaped": [
+            [
+              15,
+              48,
+              93,
+              8,
+              143
+            ]
+          ],
+          "replacement_registration_ms": {
+            "min": 70,
+            "median": 70,
+            "max": 70
+          }
+        }
+      }
+    },
+    "disk-4-2048": {
+      "baseline": {
+        "status": "PASS",
+        "boot": "disk",
+        "memory_mib": 2048,
+        "vcpus": 4,
+        "accelerator": "kvm",
+        "iso_sha256": "077eff5427b3c53b64b066f4cc6735db87758e049ddac05fc83f141f4d4fe822",
+        "boot_markers_host_ms": {
+          "init": 4284,
+          "login_screen": 4393,
+          "manager_register": 4953,
+          "timezone_spawn": 5032,
+          "timezone_register": 5080,
+          "memorydb_register": 7339,
+          "autostart_drained": 7448
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/baseline-disk-4-2048/result.json",
+        "result_sha256": "75232b1b601c0e7b4368575ac6f139a65261ea2f2e34c20e828f4362ff205094",
+        "serial_sha256": "cd0668d6421085c078cee725de27db4d91ba1bcd8f7c1e8415969eb9c8035b09"
+      },
+      "final": {
+        "status": "PASS",
+        "boot": "disk",
+        "memory_mib": 2048,
+        "vcpus": 4,
+        "accelerator": "kvm",
+        "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+        "boot_markers_host_ms": {
+          "init": 6057,
+          "login_screen": 6233,
+          "manager_register": 7264,
+          "timezone_spawn": 7312,
+          "timezone_register": 7358,
+          "memorydb_register": 8398,
+          "autostart_drained": 8525
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604",
+          "[ACPI] "
+        ],
+        "result": "target/sm03a/final-disk-4-2048/result.json",
+        "result_sha256": "b71e81dea214bb082d521661a83f3f4d02164b833aefca2462a0b628f6073fc3",
+        "serial_sha256": "7ed544de741fdc902df370b576c85371b6d7655cbddf80e1a9a6d32dff1ebbcd",
+        "pilot": {
+          "cycles": 1,
+          "ready": [
+            [
+              15,
+              48,
+              690
+            ],
+            [
+              49,
+              114,
+              140
+            ]
+          ],
+          "reaped": [
+            [
+              15,
+              48,
+              93,
+              8,
+              143
+            ]
+          ],
+          "replacement_registration_ms": {
+            "min": 140,
+            "median": 140,
+            "max": 140
+          }
+        }
+      }
+    },
+    "disk-tcg": {
+      "baseline": {
+        "status": "PASS",
+        "boot": "disk",
+        "memory_mib": 2048,
+        "vcpus": 1,
+        "accelerator": "tcg",
+        "iso_sha256": "077eff5427b3c53b64b066f4cc6735db87758e049ddac05fc83f141f4d4fe822",
+        "boot_markers_host_ms": {
+          "init": 11013,
+          "login_screen": 11676,
+          "manager_register": 13039,
+          "timezone_spawn": 13101,
+          "timezone_register": 13132,
+          "memorydb_register": 14470,
+          "autostart_drained": 14611
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=1 refs=1",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] live slot=0 token=43 epoch=1 refs=1",
+          "[VFS-SHUTDOWN] fd owner=Caller { pid: 41, incarnation: 90, address_space_generation: 98 } fd=3 slot=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+        ],
+        "result": "target/sm03a/baseline-disk-tcg/result.json",
+        "result_sha256": "14df09d11190999a7d6bdbbee3b3fa9193bc97bc8b580da05f4615bea02904ee",
+        "serial_sha256": "36b5a381c8a13e7e8c7cc60c3079d681de0f3a7fbef849b25b334e50dfa97606"
+      },
+      "final": {
+        "status": "PASS",
+        "boot": "disk",
+        "memory_mib": 2048,
+        "vcpus": 1,
+        "accelerator": "tcg",
+        "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+        "boot_markers_host_ms": {
+          "init": 16789,
+          "login_screen": 18723,
+          "manager_register": 19853,
+          "timezone_spawn": 19931,
+          "timezone_register": 20009,
+          "memorydb_register": 21549,
+          "autostart_drained": 21689
+        },
+        "shutdown": [
+          "[ACPI] fixed power button acknowledged port=0x600",
+          "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] synchronized lease=1",
+          "[VFS-SHUTDOWN] released lease=1",
+          "[VFS-SHUTDOWN] synchronized lease=2",
+          "[VFS-SHUTDOWN] released lease=2",
+          "[VFS-SHUTDOWN] service settlement complete",
+          "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+          "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+          "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+          "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+          "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604",
+          "[ACPI] Shutdown initiated. Powerin"
+        ],
+        "result": "target/sm03a/final-disk-tcg/result.json",
+        "result_sha256": "ae56fb98ae2593e395d0edd6e62867d679897fbb5e25605ca206967b7bf08415",
+        "serial_sha256": "098f221696667e5df2957fbaa5d13ca32c1b3bafe6472634b9e7d4264901def4",
+        "pilot": {
+          "cycles": 1,
+          "ready": [
+            [
+              15,
+              48,
+              850
+            ],
+            [
+              49,
+              114,
+              50
+            ]
+          ],
+          "reaped": [
+            [
+              15,
+              48,
+              93,
+              8,
+              143
+            ]
+          ],
+          "replacement_registration_ms": {
+            "min": 50,
+            "median": 50,
+            "max": 50
+          }
+        }
+      }
+    }
+  },
+  "late_idle_pair": {
+    "baseline": {
+      "status": "PASS",
+      "boot": "live",
+      "memory_mib": 2048,
+      "vcpus": 1,
+      "accelerator": "kvm",
+      "iso_sha256": "077eff5427b3c53b64b066f4cc6735db87758e049ddac05fc83f141f4d4fe822",
+      "boot_markers_host_ms": {
+        "init": 7943,
+        "login_screen": 8117,
+        "manager_register": 9302,
+        "timezone_spawn": 9412,
+        "timezone_register": 9599,
+        "memorydb_register": 14611,
+        "autostart_drained": 14820
+      },
+      "shutdown": [
+        "[ACPI] fixed power button acknowledged port=0x600",
+        "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+        "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] synchronized lease=1",
+        "[VFS-SHUTDOWN] released lease=1",
+        "[VFS-SHUTDOWN] synchronized lease=2",
+        "[VFS-SHUTDOWN] released lease=2",
+        "[VFS-SHUTDOWN] service settlement complete",
+        "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+        "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+        "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+        "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+        "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604",
+        "[ACPI] Shu"
+      ],
+      "result": "target/sm03a/idle-repeat-baseline/result.json",
+      "result_sha256": "e8651bdbb7e0e8813ff76b1899e6e5a21890ff71ff4695d9ee3bf9d37d38cc91",
+      "serial_sha256": "87d870991ab737c9cdbbe0ff2ec27f3cb3b1cdb309092bdce3e613721f1ee40a",
+      "resources": {
+        "window_seconds": 25.12030333,
+        "units": {
+          "init": {
+            "pid": 1,
+            "private_physical_kib": 64,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 64,
+            "percent_of_one_core": 0.11780118898747391,
+            "cpu_runtime_ns": 29592016,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 302
+          },
+          "sunlightd": {
+            "pid": 12,
+            "private_physical_kib": 824,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 824,
+            "percent_of_one_core": 0.48072901196133766,
+            "cpu_runtime_ns": 120760586,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 498
+          },
+          "timezone_service": {
+            "pid": 16,
+            "private_physical_kib": 372,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 372,
+            "percent_of_one_core": 0.012512894285978354,
+            "cpu_runtime_ns": 3143277,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 0
+          },
+          "audiod": {
+            "pid": 18,
+            "private_physical_kib": 792,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 792,
+            "percent_of_one_core": 0.17392141498476088,
+            "cpu_runtime_ns": 43689587,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 0
+          }
+        },
+        "whole_guest_deltas": {
+          "timer_irqs": 2480,
+          "idle_exits": 2477,
+          "ipc_wakeups": 0,
+          "busy_ns": 1080335771
+        },
+        "per_service_timer_caused_wakeups": null
+      }
+    },
+    "final": {
+      "status": "PASS",
+      "boot": "live",
+      "memory_mib": 2048,
+      "vcpus": 1,
+      "accelerator": "kvm",
+      "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+      "boot_markers_host_ms": {
+        "init": 2433,
+        "login_screen": 2573,
+        "manager_register": 3197,
+        "timezone_spawn": 3245,
+        "timezone_register": 3307,
+        "memorydb_register": 5118,
+        "autostart_drained": 5226
+      },
+      "shutdown": [
+        "[ACPI] fixed power button acknowledged port=0x600",
+        "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+        "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] synchronized lease=1",
+        "[VFS-SHUTDOWN] released lease=1",
+        "[VFS-SHUTDOWN] synchronized lease=2",
+        "[VFS-SHUTDOWN] released lease=2",
+        "[VFS-SHUTDOWN] service settlement complete",
+        "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+        "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+        "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+        "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+        "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+      ],
+      "result": "target/sm03a/idle-repeat-final/result.json",
+      "result_sha256": "faef7a7021179a6f7e5af958442ae9bf6dd1981a2182f439115f8cf7a4726abf",
+      "serial_sha256": "54edf693851ead14045b16d50fdb1d32916591591a13e91251ece6545f71a3f8",
+      "resources": {
+        "window_seconds": 25.070822988,
+        "units": {
+          "init": {
+            "pid": 1,
+            "private_physical_kib": 68,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 68,
+            "percent_of_one_core": 0.14329497686292708,
+            "cpu_runtime_ns": 35925230,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 324
+          },
+          "sunlightd": {
+            "pid": 12,
+            "private_physical_kib": 696,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 696,
+            "percent_of_one_core": 0.5114904886105209,
+            "cpu_runtime_ns": 128234875,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 500
+          },
+          "timezone_service": {
+            "pid": 13,
+            "private_physical_kib": 372,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 372,
+            "percent_of_one_core": 0.005970151042574144,
+            "cpu_runtime_ns": 1496766,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 0
+          },
+          "audiod": {
+            "pid": 21,
+            "private_physical_kib": 792,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 792,
+            "percent_of_one_core": 0.31383706485287877,
+            "cpu_runtime_ns": 78681535,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 0
+          }
+        },
+        "whole_guest_deltas": {
+          "timer_irqs": 2488,
+          "idle_exits": 2487,
+          "ipc_wakeups": 0,
+          "busy_ns": 1079104455
+        },
+        "per_service_timer_caused_wakeups": null
+      }
+    }
+  },
+  "supplemental": {
+    "desktop-reviewer": {
+      "status": "FAIL",
+      "checks": [],
+      "error": "AssertionError(\"Missing visible ('owner\\\\\\\\W+sunlightd', 'generation\\\\\\\\W+\\\\\\\\d+', 'state\\\\\\\\W+ready'): 'unlight0s\\\\n\\\\na\\\\n\\\\no\\\\n\\\\nE\\\\n\\\\nWed, Dec 23 11:05 PM\\\\n\\\\nQw2\\\\n\\\\nSunlight Terminal\\\\n\\\\n\u00a2 \u20140OX\\\\n\\\\n-\\\\n\\\\nTab 1\\\\n\\\\nWelcome to Sunlight0S\\\\n\\\\nType commands at the prompt below.\\\\n\\\\no timezone_service.service\\\\n\\\\nOuner:\\\\n\\\\nsunlightd\\\\n\\\\nState:\\\\n\\\\nready\\\\n\\\\nPID:\\\\n\\\\n15\\\\n\\\\n)\\\\n\\\\nGeneration:\\\\n\\\\n48\\\\n\\\\no\\\\n\\\\nReadiness:\\\\n\\\\nready (last resul\\\\n\\\\n: ready)\\\\n\\\\nStartup:\\\\n\\\\nresident\\\\n\\\\nRestarts:\\\\n\\\\n)\\\\n\\\\nLast failure: none (@)\\\\n\\\\nDependencies: none declared\\\\n\\\\nif\\\\n\\\\nv\\\\n\\\\n+ >\\\\n\\\\n23:05\\\\n\\\\nReady\\\\n\\\\ne\\\\n\\\\n-\\\\n\\\\ne \u2014\\\\n\\\\n-\\\\n\\\\no\\\\n\\\\n-\\\\n\\\\n~\\\\n\\\\nW\\\\n\\\\ni\\\\n\\\\no\\\\n\\\\nL\\\\n\\\\n4\\\\n\\\\nb\\\\n\\\\nb\\\\n\\\\n,\\\\n\\\\nm>95368\u00ae\\\\n\\\\nW a\\\\n'\")",
+      "iso_sha256": "28cdfc29a4b3648cf2674b8917ad73374689f7829fae86818631206757e960b8",
+      "result": "target/sm03a/desktop-reviewer/result.json",
+      "sha256": "5078058b6a7c94bd1031ed096686d2d6d591865099de170cd41d0f25eb53ed98"
+    },
+    "desktop-reviewer-r1": {
+      "status": "PASS",
+      "checks": [
+        "non-root status rendered in Terminal",
+        "non-root restart refused; no reap",
+        "ordinary graphical consent remains disabled",
+        "Terminal and Files detached and reaped"
+      ],
+      "iso_sha256": "4667948af81dc867d9dcacff26db1d9a8d2135e493814ef8595c343eecfa68b9",
+      "result": "target/sm03a/desktop-reviewer-r1/result.json",
+      "sha256": "4a270606ad1d3b57a87fa1754c0ba8519fdae327b6bdf45330998a62898fd8d5"
+    },
+    "wiseowl-final": {
+      "status": "FAILED",
+      "failure": "Turn 7: could not verify 'hello turn garden' and new reply; OCR: hello turn apple\n\nHello. Wise Owl local conversation is ready.\nstatus turn river\n\nWise Owl is online. The local conversation service is responding.\nhello turn moon\n\nHello. Wise Owl local conversation is ready.\nstatus turn stone\n\nWise Owl is online. The local conversation service is responding.\nhello turn forest\n\nHello. Wise Owl local conversation is ready.\nstatus turn cloud\n\nWise Owl is online. The local conversation service is responding.\n\n\u2014\n",
+      "result": "target/sm03a/wiseowl-final/result.json",
+      "sha256": "b1e883c3450d29f6d71a2e685fda4f0bc16a2a97a20d603e008bfb9674272b85"
+    },
+    "wiseowl-smoke": {
+      "status": "PASS",
+      "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+      "result": "target/sm03a/wiseowl-smoke/result.json",
+      "sha256": "89a6c6e80d1b049f5af0e93503ef42c708b7744fa0410addecab7a6218f32f12"
+    },
+    "durability-final": {
+      "status": "PASS",
+      "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+      "result": "target/sm03a/durability-final/result.json",
+      "sha256": "6e48e33a84f92aacd2d925a2289d79ebf7c155c1b3a1d003410ac5db8b5d5496"
+    },
+    "manager-loss": {
+      "status": "PASS",
+      "manager_loss": {
+        "manager_pid": 12,
+        "survivor_reply": "[TTY]  cmd: date -> Wed Dec 23 23:05:29 A 2026\\n",
+        "successor_launches": 0
+      },
+      "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67",
+      "result": "target/sm03a/manager-loss/result.json",
+      "sha256": "d55e4c7b9ed6e330fe15dc334639ce78788372763f447a0b906c60027c824953"
+    },
+    "ssh-smoke": {
+      "status": "FAIL",
+      "error": "EOF(\"End Of File (EOF). Exception style platform.\\n<pexpect.pty_spawn.spawn object at 0x7f7936c897f0>\\ncommand: /usr/bin/ssh\\nargs: [b'/usr/bin/ssh', b'-v', b'-tt', b'-F', b'/home/ehsantor/Projects/sunlightos-kernel/target/sm03a/ssh-smoke/ssh_config', b'sunlight-dev']\\nbuffer (last 100 chars): ''\\nbefore (last 100 chars): 'tes, in 0.0 seconds\\\\r\\\\r\\\\nBytes per second: sent 366330.5, received 119919.8\\\\r\\\\r\\\\ndebug1: Exit status -1\\\\r\\\\r\\\\n'\\nafter: <class 'pexpect.exceptions.EOF'>\\nmatch: None\\nmatch_index: None\\nexitstatus: None\\nflag_eof: True\\npid: 1655290\\nchild_fd: 7\\nclosed: False\\ntimeout: 20\\ndelimiter: <class 'pexpect.exceptions.EOF'>\\nlogfile: <_io.TextIOWrapper name='/home/ehsantor/Projects/sunlightos-kernel/target/sm03a/ssh-smoke/ssh-client.log' mode='w' encoding='UTF-8'>\\nlogfile_read: None\\nlogfile_send: None\\nmaxread: 2000\\nignorecase: False\\nsearchwindowsize: None\\ndelaybeforesend: 0.05\\ndelayafterclose: 0.1\\ndelayafterterminate: 0.1\\nsearcher: searcher_re:\\n    0: re.compile('[$#>]')\")",
+      "iso_sha256": "ed6b3a14e17fd83518e9e88622db6f6ebf8e9552d8abdd927c5ff252ac9ec8ce",
+      "result": "target/sm03a/ssh-smoke/result.json",
+      "sha256": "af82024aee66b7c77e54cca6f4fec5b5eb56a87bcaa28e3c77201f4b045e645a"
+    },
+    "ssh-smoke-r1": {
+      "status": "FAIL",
+      "error": "EOF(\"End Of File (EOF). Exception style platform.\\n<pexpect.pty_spawn.spawn object at 0x7f56ac09d7f0>\\ncommand: /usr/bin/ssh\\nargs: [b'/usr/bin/ssh', b'-v', b'-tt', b'-F', b'/home/ehsantor/Projects/sunlightos-kernel/target/sm03a/ssh-smoke-r1/ssh_config', b'sunlight-dev']\\nbuffer (last 100 chars): ''\\nbefore (last 100 chars): 'tes, in 0.0 seconds\\\\r\\\\r\\\\nBytes per second: sent 357644.7, received 117780.7\\\\r\\\\r\\\\ndebug1: Exit status -1\\\\r\\\\r\\\\n'\\nafter: <class 'pexpect.exceptions.EOF'>\\nmatch: None\\nmatch_index: None\\nexitstatus: None\\nflag_eof: True\\npid: 1678713\\nchild_fd: 7\\nclosed: False\\ntimeout: 20\\ndelimiter: <class 'pexpect.exceptions.EOF'>\\nlogfile: <_io.TextIOWrapper name='/home/ehsantor/Projects/sunlightos-kernel/target/sm03a/ssh-smoke-r1/ssh-client.log' mode='w' encoding='UTF-8'>\\nlogfile_read: None\\nlogfile_send: None\\nmaxread: 2000\\nignorecase: False\\nsearchwindowsize: None\\ndelaybeforesend: 0.05\\ndelayafterclose: 0.1\\ndelayafterterminate: 0.1\\nsearcher: searcher_re:\\n    0: re.compile('[$#>]')\")",
+      "accepted_keys": 1,
+      "iso_sha256": "ed6b3a14e17fd83518e9e88622db6f6ebf8e9552d8abdd927c5ff252ac9ec8ce",
+      "result": "target/sm03a/ssh-smoke-r1/result.json",
+      "sha256": "f479785c48a374176e70228be2fc0b8b62a1b87d7bdd2042332aef9ff8e50134"
+    },
+    "ssh-quiet": {
+      "status": "FAIL",
+      "error": "EOF(\"End Of File (EOF). Exception style platform.\\n<pexpect.pty_spawn.spawn object at 0x7f10512417f0>\\ncommand: /usr/bin/ssh\\nargs: [b'/usr/bin/ssh', b'-v', b'-tt', b'-F', b'/home/ehsantor/Projects/sunlightos-kernel/target/sm03a/ssh-quiet/ssh_config', b'sunlight-dev']\\nbuffer (last 100 chars): ''\\nbefore (last 100 chars): 'ytes, in 0.0 seconds\\\\r\\\\r\\\\nBytes per second: sent 125511.1, received 41333.7\\\\r\\\\r\\\\ndebug1: Exit status -1\\\\r\\\\r\\\\n'\\nafter: <class 'pexpect.exceptions.EOF'>\\nmatch: None\\nmatch_index: None\\nexitstatus: None\\nflag_eof: True\\npid: 1752473\\nchild_fd: 7\\nclosed: False\\ntimeout: 20\\ndelimiter: <class 'pexpect.exceptions.EOF'>\\nlogfile: <_io.TextIOWrapper name='/home/ehsantor/Projects/sunlightos-kernel/target/sm03a/ssh-quiet/ssh-client.log' mode='w' encoding='UTF-8'>\\nlogfile_read: None\\nlogfile_send: None\\nmaxread: 2000\\nignorecase: False\\nsearchwindowsize: None\\ndelaybeforesend: 0.05\\ndelayafterclose: 0.1\\ndelayafterterminate: 0.1\\nsearcher: searcher_re:\\n    0: re.compile('[$#>]')\")",
+      "accepted_keys": 1,
+      "iso_sha256": "ed6b3a14e17fd83518e9e88622db6f6ebf8e9552d8abdd927c5ff252ac9ec8ce",
+      "result": "target/sm03a/ssh-quiet/result.json",
+      "sha256": "95797f99b8671dfb911f03c61ad5600240b03965cfd2e4bde79d4c635b967cb8"
+    },
+    "ssh-historical-control": {
+      "status": "FAIL",
+      "error": "TIMEOUT(\"Timeout exceeded.\\n<pexpect.pty_spawn.spawn object at 0x7f144d5c17f0>\\ncommand: /usr/bin/ssh\\nargs: [b'/usr/bin/ssh', b'-v', b'-tt', b'-F', b'/home/ehsantor/Projects/sunlightos-kernel/target/sm03a/ssh-historical-control/ssh_config', b'sunlight-dev']\\nbuffer (last 100 chars): ' echo sm03a-ssh-0\\\\r\\\\n\\\\x1b]9001;app_start;echo\\\\x07sm03a-ssh-0\\\\r\\\\n\\\\x1b]9001;app_done\\\\x07\\\\r\\\\nuser@sunlight:/$ '\\nbefore (last 100 chars): ' echo sm03a-ssh-0\\\\r\\\\n\\\\x1b]9001;app_start;echo\\\\x07sm03a-ssh-0\\\\r\\\\n\\\\x1b]9001;app_done\\\\x07\\\\r\\\\nuser@sunlight:/$ '\\nafter: <class 'pexpect.exceptions.TIMEOUT'>\\nmatch: None\\nmatch_index: None\\nexitstatus: None\\nflag_eof: False\\npid: 1702915\\nchild_fd: 7\\nclosed: False\\ntimeout: 20\\ndelimiter: <class 'pexpect.exceptions.EOF'>\\nlogfile: <_io.TextIOWrapper name='/home/ehsantor/Projects/sunlightos-kernel/target/sm03a/ssh-historical-control/ssh-client.log' mode='w' encoding='UTF-8'>\\nlogfile_read: None\\nlogfile_send: None\\nmaxread: 2000\\nignorecase: False\\nsearchwindowsize: None\\ndelaybeforesend: 0.05\\ndelayafterclose: 0.1\\ndelayafterterminate: 0.1\\nsearcher: searcher_re:\\n    0: re.compile('\\\\\\\\r\\\\\\\\nsm03a-ssh-0\\\\\\\\r\\\\\\\\n')\")",
+      "accepted_keys": 1,
+      "iso_sha256": "fe96faab145907b93dc42dd72c278f9ff638f57fbad3ee3cef5c4c9a59251f32",
+      "result": "target/sm03a/ssh-historical-control/result.json",
+      "sha256": "d049a65f4125d91056e70f27c81fee5a08724c4c2c7b165aaceb51f4030358cf"
+    },
+    "ssh-historical-r1": {
+      "status": "PASS",
+      "accepted_keys": 2,
+      "authenticated_sessions": 2,
+      "iso_sha256": "fe96faab145907b93dc42dd72c278f9ff638f57fbad3ee3cef5c4c9a59251f32",
+      "result": "target/sm03a/ssh-historical-r1/result.json",
+      "sha256": "0ddfdb6a25391a11024a3be08ecceceb1ddf0826eb99c5afb60c0b151b10c4d6"
+    }
+  },
+  "independent_pilot_attempts": {
+    "candidate-live-1-2048": {
+      "status": "FAIL",
+      "boot": "live",
+      "memory_mib": 2048,
+      "vcpus": 1,
+      "accelerator": "kvm",
+      "iso_sha256": "8c9b0c707f148741bd6622d577c6822617f6c77691a0c8d22cfad15af0713ac6",
+      "boot_markers_host_ms": {
+        "init": 1712,
+        "login_screen": 1820,
+        "manager_register": 2239,
+        "timezone_spawn": 2285,
+        "timezone_register": 2316,
+        "memorydb_register": 3321,
+        "autostart_drained": 3445
+      },
+      "error": "AssertionError('SM03A FAIL 09')",
+      "result": "target/sm03a/candidate-live-1-2048/result.json",
+      "result_sha256": "bcc5064d26bf14ecb264763a0582a6f4a380fef23a2a3f8ec4ed2bc1f58814f2",
+      "serial_sha256": "11543f45381783ae9437ce3b5ea643ade62cf6b6d5bc481bd842aa6b0be42ade",
+      "resources": {
+        "window_seconds": 15.073196693,
+        "units": {
+          "init": {
+            "pid": 1,
+            "private_physical_kib": 68,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 68,
+            "percent_of_one_core": 0.1716738428286892,
+            "cpu_runtime_ns": 25876736,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 186
+          },
+          "sunlightd": {
+            "pid": 12,
+            "private_physical_kib": 696,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 696,
+            "percent_of_one_core": 0.728753948066058,
+            "cpu_runtime_ns": 109846516,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 299
+          },
+          "timezone_service": {
+            "pid": 14,
+            "private_physical_kib": 372,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 372,
+            "percent_of_one_core": 0.007864211050536444,
+            "cpu_runtime_ns": 1185388,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 0
+          },
+          "audiod": {
+            "pid": 21,
+            "private_physical_kib": 792,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 792,
+            "percent_of_one_core": 0.5490231679815577,
+            "cpu_runtime_ns": 82755342,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 0
+          }
+        },
+        "whole_guest_deltas": {
+          "timer_irqs": 1484,
+          "idle_exits": 1479,
+          "ipc_wakeups": 0,
+          "busy_ns": 952116900
+        },
+        "per_service_timer_caused_wakeups": null
+      }
+    },
+    "pilot-r1": {
+      "status": "PASS",
+      "boot": "live",
+      "memory_mib": 2048,
+      "vcpus": 1,
+      "accelerator": "kvm",
+      "iso_sha256": "8c9b0c707f148741bd6622d577c6822617f6c77691a0c8d22cfad15af0713ac6",
+      "boot_markers_host_ms": {
+        "init": 1650,
+        "login_screen": 1757,
+        "manager_register": 2141,
+        "timezone_spawn": 2172,
+        "timezone_register": 2233,
+        "memorydb_register": 3409,
+        "autostart_drained": 3532
+      },
+      "shutdown": [
+        "[ACPI] fixed power button acknowledged port=0x600",
+        "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+        "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] synchronized lease=1",
+        "[VFS-SHUTDOWN] released lease=1",
+        "[VFS-SHUTDOWN] synchronized lease=2",
+        "[VFS-SHUTDOWN] released lease=2",
+        "[VFS-SHUTDOWN] service settlement complete",
+        "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+        "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+        "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+        "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+        "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604"
+      ],
+      "result": "target/sm03a/pilot-r1/result.json",
+      "result_sha256": "19d4dfb3674559ccc64357bff0bc7c21441eb2dc8db14ba2fbc45e973abdfa57",
+      "serial_sha256": "06f1b9ffb42965422b730119f88b2c2c46997fa6eb17aed44c9d60cbbef7b505",
+      "resources": {
+        "window_seconds": 15.066401767,
+        "units": {
+          "init": {
+            "pid": 1,
+            "private_physical_kib": 68,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 68,
+            "percent_of_one_core": 0.15020541964815903,
+            "cpu_runtime_ns": 22630552,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 183
+          },
+          "sunlightd": {
+            "pid": 12,
+            "private_physical_kib": 696,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 696,
+            "percent_of_one_core": 0.7994765429913547,
+            "cpu_runtime_ns": 120452348,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 298
+          },
+          "timezone_service": {
+            "pid": 13,
+            "private_physical_kib": 372,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 372,
+            "percent_of_one_core": 0.008555639361903655,
+            "cpu_runtime_ns": 1289027,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 0
+          },
+          "audiod": {
+            "pid": 22,
+            "private_physical_kib": 792,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 792,
+            "percent_of_one_core": 0.5600908253013003,
+            "cpu_runtime_ns": 84385534,
+            "ipc_calls_generation": 0,
+            "ipc_receive_generation": 0
+          }
+        },
+        "whole_guest_deltas": {
+          "timer_irqs": 1484,
+          "idle_exits": 1477,
+          "ipc_wakeups": 0,
+          "busy_ns": 881539467
+        },
+        "per_service_timer_caused_wakeups": null
+      },
+      "pilot": {
+        "cycles": 50,
+        "ready": [
+          [
+            13,
+            44,
+            840
+          ],
+          [
+            49,
+            114,
+            20
+          ],
+          [
+            54,
+            124,
+            20
+          ],
+          [
+            59,
+            134,
+            20
+          ],
+          [
+            64,
+            144,
+            20
+          ],
+          [
+            69,
+            154,
+            20
+          ],
+          [
+            74,
+            164,
+            20
+          ],
+          [
+            79,
+            174,
+            20
+          ],
+          [
+            84,
+            184,
+            20
+          ],
+          [
+            89,
+            194,
+            20
+          ],
+          [
+            94,
+            204,
+            20
+          ],
+          [
+            99,
+            214,
+            20
+          ],
+          [
+            104,
+            224,
+            20
+          ],
+          [
+            109,
+            234,
+            20
+          ],
+          [
+            114,
+            244,
+            40
+          ],
+          [
+            119,
+            254,
+            20
+          ],
+          [
+            124,
+            264,
+            30
+          ],
+          [
+            129,
+            274,
+            20
+          ],
+          [
+            134,
+            284,
+            50
+          ],
+          [
+            140,
+            296,
+            20
+          ],
+          [
+            145,
+            306,
+            20
+          ],
+          [
+            150,
+            316,
+            20
+          ],
+          [
+            155,
+            326,
+            20
+          ],
+          [
+            160,
+            336,
+            20
+          ],
+          [
+            165,
+            346,
+            20
+          ],
+          [
+            170,
+            356,
+            20
+          ],
+          [
+            175,
+            366,
+            20
+          ],
+          [
+            180,
+            376,
+            20
+          ],
+          [
+            185,
+            386,
+            20
+          ],
+          [
+            190,
+            396,
+            20
+          ],
+          [
+            195,
+            406,
+            20
+          ],
+          [
+            200,
+            416,
+            20
+          ],
+          [
+            205,
+            426,
+            20
+          ],
+          [
+            210,
+            436,
+            40
+          ],
+          [
+            215,
+            446,
+            20
+          ],
+          [
+            220,
+            456,
+            20
+          ],
+          [
+            225,
+            466,
+            60
+          ],
+          [
+            230,
+            476,
+            20
+          ],
+          [
+            235,
+            486,
+            20
+          ],
+          [
+            240,
+            496,
+            20
+          ],
+          [
+            245,
+            506,
+            20
+          ],
+          [
+            250,
+            516,
+            20
+          ],
+          [
+            255,
+            526,
+            20
+          ],
+          [
+            260,
+            536,
+            40
+          ],
+          [
+            265,
+            546,
+            20
+          ],
+          [
+            270,
+            556,
+            20
+          ],
+          [
+            275,
+            566,
+            20
+          ],
+          [
+            280,
+            576,
+            20
+          ],
+          [
+            285,
+            586,
+            40
+          ],
+          [
+            290,
+            596,
+            20
+          ],
+          [
+            295,
+            606,
+            20
+          ]
+        ],
+        "reaped": [
+          [
+            13,
+            44,
+            93,
+            8,
+            143
+          ],
+          [
+            49,
+            114,
+            93,
+            8,
+            143
+          ],
+          [
+            54,
+            124,
+            93,
+            8,
+            143
+          ],
+          [
+            59,
+            134,
+            93,
+            8,
+            143
+          ],
+          [
+            64,
+            144,
+            93,
+            8,
+            143
+          ],
+          [
+            69,
+            154,
+            93,
+            8,
+            143
+          ],
+          [
+            74,
+            164,
+            93,
+            8,
+            143
+          ],
+          [
+            79,
+            174,
+            93,
+            8,
+            143
+          ],
+          [
+            84,
+            184,
+            93,
+            8,
+            143
+          ],
+          [
+            89,
+            194,
+            93,
+            8,
+            143
+          ],
+          [
+            94,
+            204,
+            93,
+            8,
+            143
+          ],
+          [
+            99,
+            214,
+            93,
+            8,
+            143
+          ],
+          [
+            104,
+            224,
+            93,
+            8,
+            143
+          ],
+          [
+            109,
+            234,
+            93,
+            8,
+            143
+          ],
+          [
+            114,
+            244,
+            93,
+            8,
+            143
+          ],
+          [
+            119,
+            254,
+            93,
+            8,
+            143
+          ],
+          [
+            124,
+            264,
+            93,
+            8,
+            143
+          ],
+          [
+            129,
+            274,
+            93,
+            8,
+            143
+          ],
+          [
+            134,
+            284,
+            93,
+            8,
+            143
+          ],
+          [
+            140,
+            296,
+            93,
+            8,
+            143
+          ],
+          [
+            145,
+            306,
+            93,
+            8,
+            143
+          ],
+          [
+            150,
+            316,
+            93,
+            8,
+            143
+          ],
+          [
+            155,
+            326,
+            93,
+            8,
+            143
+          ],
+          [
+            160,
+            336,
+            93,
+            8,
+            143
+          ],
+          [
+            165,
+            346,
+            93,
+            8,
+            143
+          ],
+          [
+            170,
+            356,
+            93,
+            8,
+            143
+          ],
+          [
+            175,
+            366,
+            93,
+            8,
+            143
+          ],
+          [
+            180,
+            376,
+            93,
+            8,
+            143
+          ],
+          [
+            185,
+            386,
+            93,
+            8,
+            143
+          ],
+          [
+            190,
+            396,
+            93,
+            8,
+            143
+          ],
+          [
+            195,
+            406,
+            93,
+            8,
+            143
+          ],
+          [
+            200,
+            416,
+            93,
+            8,
+            143
+          ],
+          [
+            205,
+            426,
+            93,
+            8,
+            143
+          ],
+          [
+            210,
+            436,
+            93,
+            8,
+            143
+          ],
+          [
+            215,
+            446,
+            93,
+            8,
+            143
+          ],
+          [
+            220,
+            456,
+            93,
+            8,
+            143
+          ],
+          [
+            225,
+            466,
+            93,
+            8,
+            143
+          ],
+          [
+            230,
+            476,
+            93,
+            8,
+            143
+          ],
+          [
+            235,
+            486,
+            93,
+            8,
+            143
+          ],
+          [
+            240,
+            496,
+            93,
+            8,
+            143
+          ],
+          [
+            245,
+            506,
+            93,
+            8,
+            143
+          ],
+          [
+            250,
+            516,
+            93,
+            8,
+            143
+          ],
+          [
+            255,
+            526,
+            93,
+            8,
+            143
+          ],
+          [
+            260,
+            536,
+            93,
+            8,
+            143
+          ],
+          [
+            265,
+            546,
+            93,
+            8,
+            143
+          ],
+          [
+            270,
+            556,
+            93,
+            8,
+            143
+          ],
+          [
+            275,
+            566,
+            93,
+            8,
+            143
+          ],
+          [
+            280,
+            576,
+            93,
+            8,
+            143
+          ],
+          [
+            285,
+            586,
+            93,
+            8,
+            143
+          ],
+          [
+            290,
+            596,
+            93,
+            8,
+            143
+          ]
+        ],
+        "replacement_registration_ms": {
+          "min": 20,
+          "median": 20.0,
+          "max": 60
+        }
+      },
+      "settlement": {
+        "before": {
+          "service_descriptions": 0,
+          "service_description_refs": 0,
+          "broker_entries": {
+            "endpoints": 38,
+            "capabilities": 76,
+            "shared_regions": 4,
+            "vfs_caps": 0,
+            "auth_session_grants": 0,
+            "account_grants": 0
+          },
+          "parents_by_queue_address": {
+            "0x10c1000": {
+              "outstanding": 0,
+              "mapping_users": 0,
+              "queue_slots": 256,
+              "descriptors_owned": 0,
+              "descriptor_chain_indices": [],
+              "queue_bytes": 16384,
+              "bounce_bytes": 4096,
+              "bounce_phys": "0x10c5000",
+              "last_request_type": 0,
+              "last_request_lba": 2050,
+              "driver_used_index": 1015,
+              "device_used_index": 1015,
+              "unretired_used_entries": 0,
+              "lease_phase": "active"
+            },
+            "0x10bc000": {
+              "outstanding": 0,
+              "mapping_users": 0,
+              "queue_slots": 256,
+              "descriptors_owned": 0,
+              "descriptor_chain_indices": [],
+              "queue_bytes": 16384,
+              "bounce_bytes": 4096,
+              "bounce_phys": "0x10c0000",
+              "last_request_type": 0,
+              "last_request_lba": 2050,
+              "driver_used_index": 2736,
+              "device_used_index": 2736,
+              "unretired_used_entries": 0,
+              "lease_phase": "active"
+            }
+          }
+        },
+        "after": {
+          "service_descriptions": 0,
+          "service_description_refs": 0,
+          "broker_entries": {
+            "endpoints": 38,
+            "capabilities": 76,
+            "shared_regions": 4,
+            "vfs_caps": 0,
+            "auth_session_grants": 0,
+            "account_grants": 0
+          },
+          "parents_by_queue_address": {
+            "0x10c1000": {
+              "outstanding": 0,
+              "mapping_users": 0,
+              "queue_slots": 256,
+              "descriptors_owned": 0,
+              "descriptor_chain_indices": [],
+              "queue_bytes": 16384,
+              "bounce_bytes": 4096,
+              "bounce_phys": "0x10c5000",
+              "last_request_type": 0,
+              "last_request_lba": 2070,
+              "driver_used_index": 1048,
+              "device_used_index": 1048,
+              "unretired_used_entries": 0,
+              "lease_phase": "active"
+            },
+            "0x10bc000": {
+              "outstanding": 0,
+              "mapping_users": 0,
+              "queue_slots": 256,
+              "descriptors_owned": 0,
+              "descriptor_chain_indices": [],
+              "queue_bytes": 16384,
+              "bounce_bytes": 4096,
+              "bounce_phys": "0x10c0000",
+              "last_request_type": 0,
+              "last_request_lba": 2050,
+              "driver_used_index": 2736,
+              "device_used_index": 2736,
+              "unretired_used_entries": 0,
+              "lease_phase": "active"
+            }
+          }
+        },
+        "live_timezone_after": [
+          {
+            "name": "timezone_service",
+            "address_space_root": 138043392,
+            "cpu_runtime_ns": 2293775,
+            "ipc_calls_generation": 15,
+            "ipc_receive_generation": 0,
+            "private_physical_kib": 372,
+            "cross_space_shared_kib": 0,
+            "mapped_kib": 372
+          }
+        ]
+      }
+    },
+    "stale-smoke": {
+      "status": "PASS",
+      "boot": "live",
+      "memory_mib": 2048,
+      "vcpus": 1,
+      "accelerator": "kvm",
+      "iso_sha256": "8c9b0c707f148741bd6622d577c6822617f6c77691a0c8d22cfad15af0713ac6",
+      "boot_markers_host_ms": {
+        "init": 3263,
+        "login_screen": 3372,
+        "manager_register": 3979,
+        "timezone_spawn": 4010,
+        "timezone_register": 4071,
+        "memorydb_register": 5678,
+        "autostart_drained": 5836
+      },
+      "shutdown": [
+        "[ACPI] fixed power button acknowledged port=0x600",
+        "[VFS-SHUTDOWN] before descriptions=0 refs=0",
+        "[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] synchronized lease=1",
+        "[VFS-SHUTDOWN] released lease=1",
+        "[VFS-SHUTDOWN] synchronized lease=2",
+        "[VFS-SHUTDOWN] released lease=2",
+        "[VFS-SHUTDOWN] service settlement complete",
+        "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+        "[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+        "[VFS-SHUTDOWN] settlement confirmed before ACPI S5",
+        "[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0",
+        "[ACPI] Enabling ACPI mode via SMI_CMD 0xb2",
+        "[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604",
+        "[ACPI] Sh"
+      ],
+      "result": "target/sm03a/stale-smoke/result.json",
+      "result_sha256": "d87fda3883865af88b73ca306c7cfb7b27a0ff6d16b94573b12db282a00911f1",
+      "serial_sha256": "63a7c17058101a7861394393d50bdce212bf6d2f5cff20c8f968307ef73b6351",
+      "pilot": {
+        "cycles": 2,
+        "ready": [
+          [
+            13,
+            44,
+            910
+          ],
+          [
+            49,
+            114,
+            30
+          ],
+          [
+            54,
+            124,
+            30
+          ]
+        ],
+        "reaped": [
+          [
+            13,
+            44,
+            93,
+            8,
+            143
+          ],
+          [
+            49,
+            114,
+            93,
+            8,
+            143
+          ]
+        ],
+        "replacement_registration_ms": {
+          "min": 30,
+          "median": 30.0,
+          "max": 30
+        }
+      }
+    }
+  },
+  "separate_historical_ledgers": [
+    "sunlight-service-manager-01-results.json",
+    "sunlight-service-manager-02-results.json",
+    "sunlight-storage-dma-01-results.json",
+    "sunlight-storage-dma-01a-results.json"
+  ]
+}

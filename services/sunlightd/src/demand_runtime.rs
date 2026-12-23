@@ -381,7 +381,13 @@ impl DemandManager {
             {
                 return wire::error(code);
             }
-            entry.mark_running(runtime.pid, entry.activation.spawned_at);
+            entry.mark_ready(
+                sunlight_ipc::supervision::Identity {
+                    pid: u64::from(runtime.pid),
+                    generation: runtime.process_generation,
+                },
+                entry.activation.spawned_at,
+            );
             serial_println!("[D1] ready unit={} generation={} pid={} process_generation={} endpoint={} cold_ms={} ready_ms={}",
                 binary_name_of(&entry.unit.exec_start), entry.activation.generation, runtime.pid,
                 runtime.process_generation, ep, entry.activation.metrics.cold_ms, entry.activation.metrics.ready_ms);

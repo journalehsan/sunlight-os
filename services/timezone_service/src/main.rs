@@ -116,7 +116,10 @@ pub extern "C" fn _start() -> ! {
 
     // Register with nameserver as "tz"
     let ep = endpoint_create();
-    nameserver_register("tz", ep);
+    if !nameserver_register("tz", ep) {
+        debug_log("[TZ] Registration refused");
+        sunlight_ipc::ProcessExit::exit(1);
+    }
     debug_log("[TZ] Registered as 'tz'");
 
     let mut msg = ipc_recv(ep);

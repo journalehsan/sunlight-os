@@ -31,6 +31,7 @@ unsafe impl core::alloc::GlobalAlloc for BumpAllocator {
 static BUMP: BumpAllocator = BumpAllocator;
 
 use sunlight_ipc::{ipc_call, nameserver_lookup, CapabilityToken, IpcMsg};
+use sunlight_ipc::service_lifecycle as lifecycle;
 
 fn stdout_write(s: &str) {
     let mut data = s.as_bytes();
@@ -153,6 +154,7 @@ fn detail_str(kind: u32) -> &'static str {
         DETAIL_RESTART_ABORTED => "restart-aborted",
         DETAIL_KILL_FAILED => "kill-failed",
         DETAIL_TERMINATION_UNCONFIRMED => "termination-unconfirmed",
+        19 => "recovery-blocked",
         _ => "unknown",
     }
 }
@@ -174,7 +176,82 @@ fn print_next_action_for_timeout(unit: &str, pid: u32) {
 
 // ── Commands ──────────────────────────────────────────────────────────────────
 
+fn unpack_unit_name(reply: &IpcMsg) -> heapless::String<32> {
+    let mut name = heapless::String::new();
+    for byte in reply.words[..4].iter().flat_map(|word| word.to_le_bytes()) {
+        if byte == 0 {
+            break;
+        }
+        let _ = name.push(byte as char);
+    }
+    name
+}
+
+fn lifecycle_status(cap: CapabilityToken, unit: &str) -> Option<IpcMsg> {
+    let request = sunlight_ipc::demand::request(lifecycle::STATUS, unit.trim_end_matches(".service"))?;
+    let reply = sunlight_ipc::ipc_call_timeout(cap, request, 2000).ok()?;
+    (reply.label == REPLY_OK).then_some(reply)
+}
+
 fn cmd_list(cap: CapabilityToken) {
+    println!("{:<24} {:<24} {:<10} {}", "NAME", "STATE", "OWNER", "PID");
+    for index in 0..64 {
+        let request = IpcMsg::with_label(lifecycle::LIST).word(0, index);
+        let Ok(reply) = sunlight_ipc::ipc_call_timeout(cap, request, 2000) else {
+            break;
+        };
+        if reply.label != REPLY_OK {
+            if index == 0 {
+                cmd_legacy_list(cap);
+            }
+            break;
+        }
+        let unit = unpack_unit_name(&reply);
+        if let Some(status) = lifecycle_status(cap, &unit) {
+            println!("{:<24} {:<24} {:<10} {}", unit, lifecycle::State::label(status.words[0] as u8), "sunlightd", status.words[1] as u32);
+        }
+    }
+}
+
+fn cmd_dependencies(cap: CapabilityToken, unit: &str) {
+    let Some(request) = sunlight_ipc::demand::request(lifecycle::DEPENDENCIES, unit.trim_end_matches(".service")) else {
+        println!("ERROR: Invalid service name");
+        return;
+    };
+    for index in 0..=255u64 {
+        let mut request = request;
+        request.words[3] |= index << 56;
+        let Ok(reply) = sunlight_ipc::ipc_call_timeout(cap, request, 2000) else {
+            println!("ERROR: Dependency query timed out");
+            break;
+        };
+        let kind = match reply.label & 0xff {
+            lifecycle::DEP_END => {
+                if index == 0 {
+                    println!("   Dependencies: none declared");
+                }
+                break;
+            }
+            lifecycle::DEP_REQUIRES => "Requires",
+            lifecycle::DEP_AFTER => "After",
+            lifecycle::DEP_WANTS => "Wants",
+            _ => {
+                println!("ERROR: Service '{}' not found or dependency query unavailable", unit);
+                break;
+            }
+        };
+        let state = if reply.label & lifecycle::DEP_SKIPPED != 0 {
+            "disabled; ordering skipped"
+        } else if reply.label & lifecycle::DEP_AVAILABLE != 0 {
+            "available"
+        } else {
+            "unavailable"
+        };
+        println!("   {}: {} ({})", kind, unpack_unit_name(&reply), state);
+    }
+}
+
+fn cmd_legacy_list(cap: CapabilityToken) {
     println!("{:<18} {:<10} {:<10} {}", "NAME", "STATE", "ENABLED", "PID");
 
     let mut idx: u64 = 0;
@@ -236,6 +313,25 @@ fn cmd_list(cap: CapabilityToken) {
 }
 
 fn cmd_status(cap: CapabilityToken, unit: &str) {
+    let unit = unit.strip_suffix(".service").unwrap_or(unit);
+    if let Some(reply) = lifecycle_status(cap, unit) {
+        let flags = reply.words[0];
+        let failure = (flags >> 32) as u8;
+        println!("● {}.service", unit);
+        println!("   Owner:      sunlightd");
+        println!("   State:      {}", lifecycle::State::label(flags as u8));
+        println!("   PID:        {}", reply.words[1] as u32);
+        println!("   Generation: {}", reply.words[2]);
+        println!("   Readiness:  {} (last result: {})", lifecycle::Readiness::label((flags >> 8) as u8), lifecycle::Readiness::label((flags >> 16) as u8));
+        println!("   Startup:    {}", match (flags >> 24) as u8 { 1 => "resident", 2 => "on demand", _ => "manual/disabled" });
+        println!("   Restarts:   {}", reply.words[1] >> 32);
+        if (flags >> 40) & 1 != 0 {
+            println!("   Last exit:  {}", reply.words[3] as i32);
+        }
+        println!("   Last failure: {} ({})", detail_str(u32::from(failure)), reply.words[3] >> 32);
+        cmd_dependencies(cap, unit);
+        return;
+    }
     let mut msg = IpcMsg::empty();
     msg.label = OP_STATUS;
     pack_unit_name(&mut msg, unit);
@@ -493,9 +589,10 @@ fn print_usage() {
     println!("  list                       List all managed services");
     println!("  usb <command>              Read-only USB storage diagnostics");
     println!("  status <service>           Show detailed service status");
+    println!("  dependencies <service>     Show declared dependencies and availability");
     println!("  start <service>            Start a service (even if disabled)");
     println!("  stop <service>             Stop a running service (bounded wait)");
-    println!("  restart <service>          Stop then start a service");
+    println!("  restart timezone_service   Restart the timezone service");
     println!("  reboot <service>           Alias for restart");
     println!("  enable [--now] <service>   Mark service enabled for auto-start");
     println!("  disable [--now] <service>  Mark service disabled (no auto-start)");
@@ -590,6 +687,10 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
                 cmd_status(cap, unit);
             }
         }
+        "dependencies" => match args.get(2) {
+            Some(unit) => cmd_dependencies(cap, unit),
+            None => println!("ERROR: sunlightctl dependencies <service>"),
+        },
         "start" => {
             let unit = args.get(2).copied().unwrap_or("");
             if unit.is_empty() {

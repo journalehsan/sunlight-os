@@ -27,25 +27,7 @@ use sunlight_ipc::{
 /// already-running servers (tty, vfs, …) must be drained *between* spawns —
 /// init used to spawn the full list before entering the nameserver loop, which
 /// delayed `"tty"` registration until after networkd/powerd/etc.
-const INIT_SERVICES: [&str; 16] = [
-    "/sbin/timer_server",
-    "/sbin/sunlight-kbd",
-    "/sbin/sunlight-mouse",
-    "/sbin/sunlight-usb-mouse",
-    "/sbin/sunlight-swapd",
-    "/sbin/deviced",
-    "/sbin/sunlightd",
-    "/sbin/networkd",
-    "/sbin/resolved",
-    "/sbin/powerd",
-    "/sbin/thermald",
-    "/sbin/audiod",
-    "/sbin/sunlight-display",
-    "/sbin/mezzo",
-    // PTY broker used by sunlight-libc::openpty() for tty/session spawning.
-    "/sbin/pty_server",
-    "/sbin/net_server",
-];
+use sunlight_ipc::service_lifecycle::INIT_SERVICES;
 
 /// How many nameserver messages to accept after each spawn before continuing.
 const DRAIN_MSGS_PER_SPAWN: usize = 8;
@@ -448,7 +430,10 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
 
     // The kernel retains the authenticated bootstrap/grant even if a spawn
     // reply was lost. Finished never permits restart; only its exact reap does.
+    #[cfg(feature = "recovery-test")]
     let mut monitor = sunlight_ipc::supervision::BootstrapMonitor::default();
+    #[cfg(not(feature = "recovery-test"))]
+    let mut manager_state = None;
     let mut next_probe = 0;
     let mut root_stat_verified = false;
     let mut path_stat_verified = false;
@@ -492,7 +477,7 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
                 debug_log("[VFS-RPC] ERROR native path stat failed");
             }
         }
-        use sunlight_ipc::supervision::{self as own, BootstrapAction};
+        use sunlight_ipc::supervision as own;
         let now = sunlight_ipc::monotonic_millis();
         if now < next_probe || spawn_token == 0 {
             continue;
@@ -502,6 +487,30 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
             let registered = registry
                 .iter()
                 .any(|r| r.name == name_to_u64("sunlightd") && r.is_live());
+            #[cfg(not(feature = "recovery-test"))]
+            {
+                use sunlight_ipc::service_lifecycle::State;
+                let state = match status[0] {
+                    own::ACTIVE if registered => State::Ready,
+                    own::ACTIVE => State::Starting,
+                    own::EXITING => State::Stopping,
+                    _ => State::RecoveryBlocked,
+                };
+                if manager_state != Some(state) {
+                    manager_state = Some(state);
+                    match state {
+                        State::Ready => debug_log("[INIT-LIFECYCLE] sunlightd endpoint registered"),
+                        State::Stopping => debug_log("[INIT-LIFECYCLE] sunlightd exiting; awaiting reap"),
+                        State::RecoveryBlocked => {
+                            debug_log("[INIT-LIFECYCLE] sunlightd recovery blocked; reconcile survivors before restart");
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            #[cfg(feature = "recovery-test")]
+            {
+            use own::BootstrapAction;
             match monitor.step(now, status, registered) {
                 BootstrapAction::Launch => {
                     debug_log("[INIT-RECOVERY] exact manager reap; bounded diagnostic restart");
@@ -519,6 +528,7 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
                     debug_log("[INIT-RECOVERY] manager reap timeout; terminal recovery blocked")
                 }
                 BootstrapAction::Wait => {}
+            }
             }
         }
     }

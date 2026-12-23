@@ -5944,6 +5944,9 @@ fn spawn_service_capability(path: &str, uid: u32) -> u64 {
     if uid != 0 && matches!(path, "/bin/control-panel" | "/usr/bin/control-panel") {
         return crate::ipc::ServiceCapability::Microphone.bit();
     }
+    if uid != 0 && matches!(path, "/bin/sunlightctl" | "/usr/bin/sunlightctl") {
+        return crate::ipc::ServiceCapability::ServiceInspect.bit();
+    }
     if uid != 0 {
         return 0;
     }

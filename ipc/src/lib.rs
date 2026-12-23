@@ -18,6 +18,7 @@ pub mod session_completion;
 pub mod application;
 pub mod spawn_env;
 pub mod supervision;
+pub mod service_lifecycle;
 pub mod storage;
 pub mod swap_policy;
 pub mod vfs_grants;
@@ -883,6 +884,7 @@ pub enum ServiceCapability {
     /// Activation of d3-parent only; grants neither endpoint lookup nor management.
     DemandActivateTest = 29,
     BlockRead = 30,
+    ServiceInspect = 31,
 }
 
 impl ServiceCapability {
@@ -925,6 +927,7 @@ impl ServiceCapability {
             "service-notify" => Some(Self::ServiceNotify),
             "demand-activate-test" => Some(Self::DemandActivateTest),
             "block-read" => Some(Self::BlockRead),
+            "service-inspect" => Some(Self::ServiceInspect),
             _ => None,
         }
     }
@@ -962,11 +965,12 @@ impl ServiceCapability {
             Self::ServiceNotify => "service-notify",
             Self::DemandActivateTest => "demand-activate-test",
             Self::BlockRead => "block-read",
+            Self::ServiceInspect => "service-inspect",
         }
     }
 }
 
-pub const ALL_SERVICE_CAPABILITIES: [ServiceCapability; 31] = [
+pub const ALL_SERVICE_CAPABILITIES: [ServiceCapability; 32] = [
     ServiceCapability::BlockRead,
     ServiceCapability::Network,
     ServiceCapability::Authentication,
@@ -998,6 +1002,7 @@ pub const ALL_SERVICE_CAPABILITIES: [ServiceCapability; 31] = [
     ServiceCapability::DemandFixture,
     ServiceCapability::ServiceNotify,
     ServiceCapability::DemandActivateTest,
+    ServiceCapability::ServiceInspect,
 ];
 
 pub fn service_capability_mask_to_names(mask: u64) -> impl Iterator<Item = &'static str> + Clone {
@@ -1057,7 +1062,8 @@ pub fn service_capability_allows_hashed_name(mask: u64, name_key: u64) -> bool {
     if mask & ServiceCapability::HostKeyAdmin.bit() != 0 && name_key == name_to_u64("vfs") {
         return true;
     }
-    if mask & (ServiceCapability::ServiceLifecycle.bit() | ServiceCapability::ServiceNotify.bit())
+    if mask & (ServiceCapability::ServiceLifecycle.bit() | ServiceCapability::ServiceNotify.bit()
+        | ServiceCapability::ServiceInspect.bit())
         != 0
         && name_key == name_to_u64("sunlightd")
     {
