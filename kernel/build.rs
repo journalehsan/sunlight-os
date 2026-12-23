@@ -1604,6 +1604,11 @@ fn main() {
             continue;
         }
         let path = release_dir.join(bin.output);
+        if bin.output == "fetch" {
+            println!("cargo:rerun-if-changed=../sunlight-fetch/src");
+            build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
+            continue;
+        }
         if matches!(bin.output, "sunlight-utils" | "find" | "sshl" | "sunlight-terminal" | "sunlight-top" | "memoryctl" | "sunlight-tasks") {
             if matches!(bin.output, "sunlight-utils" | "find") {
                 println!("cargo:rerun-if-changed=../sunlight-utils/src");

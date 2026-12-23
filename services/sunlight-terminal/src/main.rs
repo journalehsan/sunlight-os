@@ -3026,7 +3026,11 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
     for ptr in raw[1..count.max(1)].iter().copied() {
         let length = unsafe { libc::crt0::cstr_len(ptr, 128) };
         let argument = unsafe { core::slice::from_raw_parts(ptr, length) };
-        if argument.starts_with(libc::sun_exec::TERMINAL_APP_ARG) && app.startup_app.is_none() {
+        if (argument.starts_with(libc::sun_exec::TERMINAL_APP_ARG)
+            || argument.starts_with(b"--cwd=/"))
+            && app.startup_app.is_none()
+            && length < 128
+        {
             app.startup_app = Some(argument);
         }
         #[cfg(feature = "font-pilot")]

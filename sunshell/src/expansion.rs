@@ -144,7 +144,7 @@ where
 {
     let mut fields: Vec<Field> = alloc::vec![Vec::new()];
     let mut only_empty_at = true;
-    for part in &word.parts {
+    for (index, part) in word.parts.iter().enumerate() {
         let quoted = part.quote != Quote::Unquoted;
         let expandable = matches!(part.quote, Quote::Unquoted | Quote::Double);
         let at_only = expandable && matches!(part.text.as_str(), "$@" | "${@}");
@@ -197,7 +197,20 @@ where
             only_empty_at = false;
             continue;
         }
-        let mut chars = part.text.chars().peekable();
+        let mut text = part.text.as_str();
+        if index == 0 && !quoted && (text.starts_with("~/") || (text == "~" && word.parts.len() == 1)) {
+            if let Some(home) = env.get("HOME") {
+                fields[0].extend(home.chars().map(|ch| Atom {
+                    ch: Some(ch),
+                    split: false,
+                    quoted: true,
+                    substituted: false,
+                }));
+                text = &text[1..];
+                only_empty_at = false;
+            }
+        }
+        let mut chars = text.chars().peekable();
         while let Some(ch) = chars.next() {
             if expandable && ch == '`' {
                 return Err(ExpansionError::Expansion(
@@ -431,6 +444,16 @@ mod tests {
         };
         cmd.argv
     }
+    #[test]
+    fn tilde_is_only_expanded_at_an_unquoted_word_start() {
+        let mut env = ShellEnv::new();
+        env.set("HOME", "/home/A B");
+        assert_eq!(
+            args(r#"echo ~ ~/docs '~' "~" ~other a~"#, &env),
+            ["echo", "/home/A B", "/home/A B/docs", "~", "~", "~other", "a~"]
+        );
+    }
+
     #[test]
     fn quote_context_empty_arguments_and_embedded_parameters() {
         let mut env = ShellEnv::new();

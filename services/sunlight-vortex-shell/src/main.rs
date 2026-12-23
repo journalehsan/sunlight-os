@@ -8955,11 +8955,15 @@ impl App for VortexShell {
                                 self.reload_desktop_icons();
                             }
                             ContextMenuAction::OpenTerminalHere => {
-                                let _ = self.open_app_from_ui(
-                                    AppId::Terminal,
-                                    monotonic_millis(),
-                                    LaunchSource::Shortcut,
-                                );
+                                let trace = self.next_launch_trace(LaunchSource::Shortcut);
+                                let cwd = alloc::format!("--cwd={}", self.desktop_paths.desktop_dir);
+                                let _ = sun_exec::launch(sun_exec::LaunchRequest {
+                                    trace,
+                                    source: LaunchSource::Shortcut,
+                                    command: b"terminal",
+                                    args: &[cwd.as_bytes()],
+                                    require_display: true,
+                                });
                             }
                             ContextMenuAction::WallpaperSettings => {
                                 let trace = self.next_launch_trace(LaunchSource::Shortcut);

@@ -91,7 +91,7 @@ def channel_eof(cmd, login, output, name):
 
             receive(f"{login}@sunlight:".encode())
             host_input.write(b"pwd\r")
-            receive(b"\n/\n")
+            receive(f"\n/home/{login}\n".encode())
             host_input.close()
             require(peer.wait(timeout=12) == 0, f"{name}: channel EOF did not settle")
             raw.extend(peer.stdout.read())
@@ -169,7 +169,7 @@ def terminal(cmd, login, output, name, serial, index, idle_seconds, keepalive,
                 while time.monotonic() < deadline and serial.read_text(errors="replace").count(resize) < occurrence:
                     time.sleep(0.025)
                 require(serial.read_text(errors="replace").count(resize) == occurrence, f"{name}: no resize receipt")
-                response_ms, _ = command(b"pwdx\x7f", b"\n/\n")
+                response_ms, _ = command(b"pwdx\x7f", f"\n/home/{login}\n".encode())
                 command(b"help", b"\nBuiltins:")
                 command(b"sysfetch --plain", b"SunlightOS")
                 command("export SSH2D_GREETING=café".encode(), b"\n")
@@ -270,7 +270,7 @@ def concurrent(peers, output, serial):
         peer, master, _ = clients[second]
         wait_for(peer, serial, r"\[SSH2D\] retired pid=\d+ status=0 sessions=1", 0)
         os.write(master, b"pwd\r")
-        read(second, peer, b"\n/\n")
+        read(second, peer, f"\n/home/{second}\n".encode())
         peer.kill()
         require(peer.wait(timeout=12) == -9, f"{second}: pair disconnect")
     return [first, second]

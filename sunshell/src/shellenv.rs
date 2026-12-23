@@ -6,6 +6,7 @@
 extern crate alloc;
 
 use alloc::collections::BTreeMap;
+#[cfg(test)]
 use alloc::format;
 use alloc::string::String;
 
@@ -23,6 +24,26 @@ pub struct ShellEnv {
     readonly: alloc::collections::BTreeSet<String>,
 }
 
+pub fn account(records: &str, uid: u32, gid: u32) -> Option<(&str, &str)> {
+    let mut matches = records.lines().filter_map(|line| {
+        let mut fields = line.split(':');
+        let name = fields.next()?;
+        let owner = fields.nth(1)?.parse::<u32>().ok()?;
+        (owner == uid).then_some((name, fields))
+    });
+    let (name, mut fields) = matches.next()?;
+    if matches.next().is_some() || name.is_empty() || fields.next()?.parse::<u32>().ok()? != gid {
+        return None;
+    }
+    let home = fields.nth(1)?;
+    if !home.starts_with('/') || home[1..].split('/').any(|part| matches!(part, "" | "." | ".."))
+        || home.chars().any(char::is_control)
+    {
+        return None;
+    }
+    Some((name, home))
+}
+
 impl ShellEnv {
     pub const fn new() -> Self {
         Self {
@@ -36,26 +57,15 @@ impl ShellEnv {
     }
 
     /// Seed the standard variables for the logged-in user.
-    pub fn load_defaults(&mut self, uid: u32, username: &str) {
-        let user = if username.is_empty() {
-            if uid == 0 {
-                "root"
-            } else {
-                "user"
-            }
-        } else {
-            username
-        };
-        let home = if uid == 0 {
-            String::from("/root")
-        } else {
-            format!("/home/{}", user)
-        };
-        self.set("PATH", DEFAULT_PATH);
+    pub fn load_defaults(&mut self, user: &str, home: &str) {
+        if self.get("PATH").is_none() {
+            self.set("PATH", DEFAULT_PATH);
+        }
         self.set("USER", user);
-        self.set("HOME", &home);
+        self.set("LOGNAME", user);
+        self.set("HOME", home);
         self.set("SHELL", "/bin/sshl");
-        for key in ["PATH", "USER", "HOME", "SHELL"] {
+        for key in ["PATH", "USER", "LOGNAME", "HOME", "SHELL"] {
             self.export(key);
         }
         self.set("?", "0");
@@ -216,6 +226,16 @@ impl ShellEnv {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn account_uses_unique_credentials_and_configured_home() {
+        let records = "ada:x:42:7::/home/science:/bin/sh\nroot:x:0:0::/root:/bin/sh";
+        assert_eq!(account(records, 42, 7), Some(("ada", "/home/science")));
+        assert_eq!(account(records, 0, 0), Some(("root", "/root")));
+        assert_eq!(account(records, 42, 0), None);
+        assert_eq!(account(&format!("{records}\n{records}"), 42, 7), None);
+        assert_eq!(account("a:x:1:1::/home/../root:sh", 1, 1), None);
+    }
     #[test]
     fn temporary_restoration_rolls_back_variable_growth_on_limit_failure() {
         let mut parent = ShellEnv::new();

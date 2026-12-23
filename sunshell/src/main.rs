@@ -340,22 +340,15 @@ mod sunlight {
             diagnostic
         }
 
-        /// Seed PATH/USER/HOME/SHELL once the user identity is known.
-        fn init_env(&mut self) {
-            let username = alloc::string::String::from(
-                core::str::from_utf8(&self.username[..self.username_len]).unwrap_or(""),
-            );
-            self.env.load_defaults(self.uid, &username);
-            // Startup values are already exported. Import the process snapshot
-            // before session-specific PWD/locale updates.
+        fn init_env(&mut self, home: &str) {
             let inherited = native_script::context().env;
-            for (key, value) in inherited.exported() {
-                self.env.set(key, value);
-                self.env.export(key);
-            }
+            self.env = inherited;
+            let username = core::str::from_utf8(&self.username[..self.username_len]).unwrap();
+            self.env.load_defaults(username, home);
             self.env.pid = sunlight_libc::getpid();
             self.env.arg0 = alloc::string::String::from("sshl");
             self.env.set("PWD", &self.cwd);
+            self.env.export("PWD");
             // Locale foundation: overlay LANG/LC_* from /etc/locale.conf if present.
             self.load_locale_into_env();
             if self.env.get("TERM").is_none() {
@@ -974,7 +967,23 @@ mod sunlight {
             }
         }
 
-        fn load_plain_pty_user(&mut self, uid: u32, gid: u32) -> Option<()> {
+        fn init_interactive(&mut self, plain: bool, login: bool, requested: Option<&str>) {
+            self.uid = sunlight_libc::getuid() as u32;
+            self.gid = sunlight_libc::getgid() as u32;
+            let Some(home) = self.account_home(plain) else {
+                debug_log("[sshl] account unavailable or ambiguous");
+                sunlight_libc::exit(1);
+            };
+            let current = native_script::context().cwd;
+            let target = requested.unwrap_or_else(|| if login { &home } else { &current });
+            self.cwd = change_directory(target).unwrap_or_else(|_| {
+                debug_log("[sshl] starting directory unavailable; using /");
+                change_directory("/").unwrap_or_else(|_| sunlight_libc::exit(1))
+            });
+            self.init_env(&home);
+        }
+
+        fn account_home(&mut self, plain: bool) -> Option<alloc::string::String> {
             let fd = sunlight_libc::open(b"/etc/passwd").ok()?;
             let mut records = [0; 8192];
             let mut used = 0;
@@ -989,22 +998,29 @@ mod sunlight {
                 }
             };
             let _ = sunlight_libc::close(fd);
-            let mut matches = core::str::from_utf8(&records[..result?]).ok()?.lines().filter_map(|record| {
-                let mut fields = record.split(':');
-                let login = fields.next()?.as_bytes();
-                fields.next()?;
-                let owner: u32 = fields.next()?.parse().ok()?;
-                let group: u32 = fields.next()?.parse().ok()?;
-                (uid == owner && gid == group && sunlight_ipc::accounts::ssh_login_valid(login))
-                    .then_some(login)
-            });
-            let login = matches.next()?;
-            if matches.next().is_some() {
+            let (login, configured) = sunshell::shellenv::account(
+                core::str::from_utf8(&records[..result?]).ok()?,
+                self.uid,
+                self.gid,
+            )?;
+            if login.len() > self.username.len()
+                || (plain && !sunlight_ipc::accounts::ssh_login_valid(login.as_bytes()))
+            {
                 return None;
             }
-            self.username[..login.len()].copy_from_slice(login);
+            self.username[..login.len()].copy_from_slice(login.as_bytes());
             self.username_len = login.len();
-            Some(())
+            if sunlight_libc::stat(configured.as_bytes()).is_ok_and(|stat| stat.uid == self.uid)
+                && sunlight_libc::resolve_directory_path(
+                    configured.as_bytes(),
+                    &mut [0; sunlight_libc::MAX_PATH],
+                ).is_ok()
+            {
+                Some(alloc::string::String::from(configured))
+            } else {
+                debug_log("[sshl] home unavailable or wrong owner; using /");
+                Some(alloc::string::String::from("/"))
+            }
         }
 
         fn cmd_whoami(&self) -> &[u8] {
@@ -3865,14 +3881,13 @@ mod sunlight {
 
     fn start_pty_shell(
         shell_id: u64,
-        uid: u32,
-        gid: u32,
         session_id: u64,
         generation: u64,
         service_cap: CapabilityToken,
         slave_cap: CapabilityToken,
         terminal_app: Option<&str>,
         plain: bool,
+        requested: Option<&str>,
     ) -> ! {
         debug_log("[PTY-SHELL] starting PTY slave mode");
         unsafe {
@@ -3890,20 +3905,7 @@ mod sunlight {
             sunlight_libc::exit(1);
         }
         let mut shell = Shell::new();
-        if plain {
-            if shell.load_plain_pty_user(uid, gid).is_none() {
-                sunlight_libc::exit(1);
-            }
-        } else {
-            shell.load_user_by_uid(uid);
-        }
-        shell.uid = uid;
-        shell.gid = gid;
-        shell.init_env();
-        if plain {
-            let username = core::str::from_utf8(&shell.username[..shell.username_len]).unwrap();
-            shell.env.load_defaults(uid, username);
-        }
+        shell.init_interactive(plain, terminal_app.is_none(), requested);
 
         #[cfg(feature = "graphical-sunrise")]
         if terminal_app.is_none()
@@ -4181,7 +4183,6 @@ mod sunlight {
         shell.uid = ulibc::getuid() as u32;
         shell.gid = ulibc::getgid() as u32;
         shell.load_user_by_uid(shell.uid);
-        shell.init_env();
         // A pipeline builtin sees exactly the supplied child environment.
         shell.env = native_script::context().env;
         let mut cwd = [0u8; ulibc::MAX_PATH];
@@ -4311,6 +4312,7 @@ mod sunlight {
         let mut pty_slave_cap = None;
         let mut terminal_app = None;
         let mut plain = false;
+        let mut requested = None;
 
         for (idx, ptr) in raw[..raw_count].iter().copied().enumerate() {
             if ptr.is_null() {
@@ -4320,6 +4322,8 @@ mod sunlight {
             let bytes = unsafe { core::slice::from_raw_parts(ptr, len) };
             if idx == 0 {
                 shell_id = parse_shell_id_token(bytes).unwrap_or(0);
+            } else if let Some(path) = bytes.strip_prefix(b"--cwd=") {
+                requested = core::str::from_utf8(path).ok().filter(|path| path.starts_with('/'));
             } else if let Some(rest) = bytes.strip_prefix(b"--shell-id=") {
                 shell_id = parse_u64_bytes(rest).unwrap_or(shell_id);
             } else if let Some(rest) = bytes.strip_prefix(b"--pty-session=") {
@@ -4342,22 +4346,21 @@ mod sunlight {
         {
             start_pty_shell(
                 shell_id,
-                sunlight_libc::getuid() as u32,
-                sunlight_libc::getgid() as u32,
                 session_id,
                 generation,
                 service_cap,
                 slave_cap,
                 terminal_app,
                 plain,
+                requested,
             );
         }
         // A numbered shell spawned by another authenticated TTY shell uses the
         // normal SysV argv entry path but does not carry PTY authority.
-        start_tty_shell(shell_id, sunlight_libc::getuid(), sunlight_libc::getgid());
+        start_tty_shell(shell_id, false, requested);
     }
 
-    fn start_tty_shell(shell_id: u64, uid: u64, gid: u64) -> ! {
+    fn start_tty_shell(shell_id: u64, login: bool, requested: Option<&str>) -> ! {
         debug_log("[TTY]  Shell: sshl v0.1.0 running");
 
         let ep = endpoint_create();
@@ -4389,11 +4392,7 @@ mod sunlight {
 
         let mut shell = Shell::new();
         shell.console_transport = true;
-        // Load real user info from VFS by uid (GETPWUID returns uid, gid, AND username)
-        // This is more robust than hardcoded uid→username mapping
-        shell.load_user_by_uid(uid as u32);
-        // Seed PATH/USER/HOME/SHELL now that the user identity is resolved
-        shell.init_env();
+        shell.init_interactive(false, login, requested);
 
         emit_welcome_banner();
 
@@ -4597,7 +4596,7 @@ mod sunlight {
         if b > 0x1000 {
             start_from_argv(a, b as *const *const u8, c as *const *const u8);
         }
-        start_tty_shell(a, b, c);
+        start_tty_shell(a, true, None);
     }
 
     /// Extract the application name shown in the tab bar from a command line:
