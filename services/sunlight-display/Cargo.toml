@@ -642,6 +642,7 @@ display-latency = ["deadline-clock"]
 gpu-comp-test = []
 input-diagnostics = []
 adaptive-heap = ["sunlight-libc/adaptive-display-heap"]
+uac-gui = []
 heap-diagnostics = ["sunlight-libc/heap-diagnostics"]
 helios_wayland_test = []
 

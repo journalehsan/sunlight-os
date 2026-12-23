@@ -1307,7 +1307,9 @@ fn main() {
             package: "sunlight-uac",
             output: "uac_service",
             rustflags: service_rustflags,
-            args: if env::var_os("CARGO_FEATURE_NATIVE_VFS_CONSENT").is_some() {
+            args: if cfg!(feature = "native_uac_gui") {
+                &["--release", "--bin", "uac_service", "--features", "uac-gui"]
+            } else if env::var_os("CARGO_FEATURE_NATIVE_VFS_CONSENT").is_some() {
                 &["--release", "--bin", "uac_service", "--features", "vfs-consent"]
             } else { &["--release", "--bin", "uac_service"] },
         },
@@ -1315,7 +1317,9 @@ fn main() {
             package: "sunlight-uac",
             output: "runas",
             rustflags: service_rustflags,
-            args: if env::var_os("CARGO_FEATURE_NATIVE_VFS_CONSENT").is_some() {
+            args: if cfg!(feature = "native_uac_gui") {
+                &["--release", "--bin", "runas", "--features", "uac-gui"]
+            } else if env::var_os("CARGO_FEATURE_NATIVE_VFS_CONSENT").is_some() {
                 &["--release", "--bin", "runas", "--features", "vfs-consent"]
             } else { &["--release", "--bin", "runas"] },
         },
@@ -1768,6 +1772,11 @@ fn build_package(
     }
     if bin.output == "sunlight-display" && cfg!(feature = "alpha_display") {
         cmd.args(["--features", "adaptive-heap"]);
+    }
+    if matches!(bin.output, "sunlight-display" | "sunlight-tty-server")
+        && cfg!(feature = "native_uac_gui")
+    {
+        cmd.args(["--features", "uac-gui"]);
     }
     if bin.output == "sunlight-top" && cfg!(feature = "alpha_top") {
         cmd.args(["--bin", "sunlight-top-ratatui", "--features", "ratatui-native"]);

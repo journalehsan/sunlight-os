@@ -1382,6 +1382,19 @@ pub(crate) fn resolve_ipc_call(
     // Namespace RPC requests are authenticated kernel publications.
     if msg.label != sunlight_ipc::vfs_rpc::REQUEST {
         if let Ok(target) = caps.token_owner(target_cap, CapabilityRights::SEND) {
+            #[cfg(feature = "native_uac_gui")]
+            if sunlight_ipc::vfs_consent::graphical_review(msg.label) {
+                let caller = &sched.processes[idx];
+                if caller.uid != 0
+                    || !caller.trusted_display_service
+                    || !crate::memory::security::framebuffer_authorized(caller.pid, caps)
+                    || !sched.processes.iter().any(|peer| {
+                        peer.pid == target.1 && peer.trusted_auth_broker && !peer.is_exiting()
+                    })
+                {
+                    return Err(IpcError::InvalidCapability);
+                }
+            }
             #[cfg(feature = "native_c_guest")]
             {
                 if crate::native_c_guest::ssh_shell_client(&sched.processes[sched.shared_process_index(idx)])

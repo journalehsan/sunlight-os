@@ -13,6 +13,17 @@ pub const APPLY: u64 = 0xC237;
 pub const DETAILS: u64 = 0xC238;
 pub const RESULT: u64 = 0xC239;
 pub const VFS_REPLY: u64 = 0xC23A;
+pub const GUI_REQUEST: u64 = 0xC23B;
+pub const GUI_NEXT: u64 = 0xC23C;
+pub const GUI_ACCOUNT: u64 = 0xC23D;
+pub const GUI_IDENTITY: u64 = 0xC23E;
+pub const GUI_DECIDE: u64 = 0xC23F;
+pub const GUI_RETIRE: u64 = 0xC240;
+pub const GUI_AUTH: u64 = 0xC241;
+
+pub fn graphical_review(label: u64) -> bool {
+    (GUI_NEXT..=GUI_AUTH).contains(&label)
+}
 
 pub const APP_NAME: &str = "SunlightOS filesystem consent fixture";
 pub const APP_EXECUTABLE: &str = "/bin/runas";
@@ -135,6 +146,8 @@ pub enum Peer {
     Inspect = 1,
     Reviewer = 2,
     Relay = 3,
+    GraphicalReviewer = 4,
+    InspectDisplay = 5,
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]

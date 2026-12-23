@@ -407,7 +407,7 @@ struct DesktopSessionHandle {
 
 fn desktop_activation(handle: Option<DesktopSessionHandle>) -> IpcMsg {
     let message = IpcMsg::with_label(SgpMsg::SESSION_ACTIVATE);
-    if option_env!("SUNLIGHT_APP_OBSERVE") == Some("1") {
+    if cfg!(feature = "uac-gui") || option_env!("SUNLIGHT_APP_OBSERVE") == Some("1") {
         if let Some(handle) = handle {
             return message.word(0, handle.session_id).word(1, handle.generation);
         }
@@ -1572,8 +1572,12 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                 sunlight_ipc::validate_session_caller(
                     msg.badge, sunlight_ipc::SESSION_CALLER_USB_MOUSE,
                 ).then_some(sunlight_tty::pointer::Source::Usb)
-            } else {
+            } else if !cfg!(feature = "uac-gui") || sunlight_ipc::validate_session_caller(
+                msg.badge, sunlight_ipc::SESSION_CALLER_AUX_MOUSE,
+            ) {
                 Some(sunlight_tty::pointer::Source::Aux)
+            } else {
+                None
             };
             if let Some(source) = source {
                 let mut report = PointerReport::unpack(msg.words[0]);
@@ -1584,6 +1588,13 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
             } else {
                 msg.label = 0;
             }
+        }
+        #[cfg(feature = "uac-gui")]
+        if msg.label == WHEEL_LABEL
+            && !sunlight_ipc::validate_session_caller(msg.badge, sunlight_ipc::SESSION_CALLER_AUX_MOUSE)
+            && !sunlight_ipc::validate_session_caller(msg.badge, sunlight_ipc::SESSION_CALLER_USB_MOUSE)
+        {
+            msg.label = 0;
         }
         if msg.label == KbdMsg::KEY_EVENT {
             let (key, pressed, _, ctrl, _, _, _) = unpack_key_event(msg.words[0]);

@@ -2763,6 +2763,12 @@ fn sys_validate_session_caller(frame: &mut SyscallFrame) -> u64 {
                 && target.service_identity == ::sunlight_ipc::service_identity::USB_MOUSE
                 && !target.is_exiting(),
         ),
+        #[cfg(feature = "native_uac_gui")]
+        ::sunlight_ipc::SESSION_CALLER_AUX_MOUSE => u64::from(
+            caller.trusted_tty_session_service
+                && target.service_identity == ::sunlight_ipc::service_identity::AUX_MOUSE
+                && !target.is_exiting(),
+        ),
         ::sunlight_ipc::SESSION_CALLER_KEYBOARD_SERVICE => u64::from(
             target.service_identity == ::sunlight_ipc::service_identity::KEYBOARD
                 && !target.is_exiting(),

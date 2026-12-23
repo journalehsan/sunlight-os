@@ -30,6 +30,21 @@ if [[ "${SUNLIGHT_SSH_DEV:-0}" == 1 ]]; then
     features+=(--features ssh_dev)
     export SUNLIGHT_TRUST_LEGACY_STATE=1
 fi
+case ${SUNLIGHT_RUNAS_QUALIFICATION:-0} in
+    1) features+=(--features native_runas) ;;
+    0) ;;
+    *) echo "SUNLIGHT_RUNAS_QUALIFICATION must be 0 or 1" >&2; exit 2 ;;
+esac
+case ${SUNLIGHT_VFS_CONSENT_QUALIFICATION:-0} in
+    1) features+=(--features native_vfs_consent) ;;
+    0) ;;
+    *) echo "SUNLIGHT_VFS_CONSENT_QUALIFICATION must be 0 or 1" >&2; exit 2 ;;
+esac
+case ${SUNLIGHT_UAC_GUI_QUALIFICATION:-0} in
+    1) features+=(--features native_uac_gui) ;;
+    0) ;;
+    *) echo "SUNLIGHT_UAC_GUI_QUALIFICATION must be 0 or 1" >&2; exit 2 ;;
+esac
 unset SUNLIGHT_BOOT_RESOURCE_MODULE SUNLIGHT_TERMINAL_FONT_PILOT
 if [[ ${SUNLIGHT_MODULE:-$enabled} == 1 ]]; then
     export SUNLIGHT_BOOT_RESOURCE_MODULE="$out.resources"

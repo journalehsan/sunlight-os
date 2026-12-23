@@ -9,6 +9,37 @@ impl Scheduler {
         if observer.is_exiting() || observer_id.incarnation == 0 || observer_id.vm_generation == 0 {
             return None;
         }
+        if cfg!(feature = "native_uac_gui")
+            && observer.trusted_auth_broker
+            && (kind == Peer::GraphicalReviewer as u64 || kind == Peer::InspectDisplay as u64)
+        {
+            let pid = usize::try_from(pid).ok()?;
+            let display = if kind == Peer::GraphicalReviewer as u64 {
+                self.grant_requester_for_role(pid, true)?
+            } else {
+                self.processes.iter().find(|peer| peer.pid == pid)?
+            };
+            let display_id = RecipientIdentity::of(display);
+            if display.uid != 0
+                || !display.trusted_display_service
+                || display.is_exiting()
+                || display_id.incarnation == 0
+                || display_id.vm_generation == 0
+                || !crate::memory::security::framebuffer_authorized(
+                    pid,
+                    &crate::capability::CAP_BROKER.lock(),
+                )
+            {
+                return None;
+            }
+            return Some(Identity {
+                pid: pid as u64,
+                incarnation: display_id.incarnation,
+                image_generation: display_id.vm_generation,
+                observer_incarnation: observer_id.incarnation,
+                ..Identity::default()
+            });
+        }
         let (issuer, requester) = match kind {
             value if value == Peer::Relay as u64 => {
                 let reply = observer.ipc_reply_target?;

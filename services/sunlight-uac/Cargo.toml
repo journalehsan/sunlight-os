@@ -730,6 +730,7 @@ path = "src/bin/runas.rs"
 
 [features]
 vfs-consent = []
+uac-gui = ["vfs-consent"]
 ssh-development-fixture = []
 kfp-security-runner = ["session-launch-test"]
 quota-lifecycle-test = ["session-launch-test"]
