@@ -2,7 +2,9 @@
 
 [package]
 name = "ssh-runtime"
-version = "0.1.0"
+version = "0.3.11111-alpha.3"
+
+
 edition = "2021"
 publish = false
 
