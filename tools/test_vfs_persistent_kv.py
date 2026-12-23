@@ -8,7 +8,7 @@ import subprocess
 import zlib
 
 
-def verify_records(image, name, expected, *, key_prefix=None):
+def verify_records(image, name, expected, *, key_prefix=None, unordered=False):
     data = subprocess.check_output(["mtype", "-i", str(image), f"::sunlight-kv/{name}"])
     records = []
     while data:
@@ -20,6 +20,8 @@ def verify_records(image, name, expected, *, key_prefix=None):
         if key_prefix is None or record_key.startswith(key_prefix):
             records.append((record_key, data[24 + key:24 + key + value]))
         data = data[end:]
+    if unordered:
+        records, expected = sorted(records), sorted(expected)
     assert records == expected, name
 
 

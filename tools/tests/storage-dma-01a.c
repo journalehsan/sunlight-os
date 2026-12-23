@@ -3,6 +3,9 @@
 #define ROOT "/state/users/0/"
 #define EXE "/mnt/DMA01A.ELF"
 #define KV "/bin/sunlight-kvctl"
+#define DB "/bin/wiseowl-memorydbctl"
+
+static volatile unsigned long native_gate[2] = {0x444d413031414741UL, 0};
 
 static long call(long number, long first, long second, long third)
 {
@@ -95,16 +98,19 @@ static void worker(char id, char phase)
     char dir[] = ROOT "d0";
     char file[] = ROOT "r0.txt";
     char replacement[] = ROOT "n0.txt";
+    char temporary[] = "/tmp/dmadir0";
     char ready[] = "/tmp/dmaready0";
     char data[] = "client0";
     char key[] = "dma0";
-    dir[sizeof(dir)-2] = ready[sizeof(ready)-2] = data[6] = key[3] = id;
+    dir[sizeof(dir)-2] = temporary[sizeof(temporary)-2] = ready[sizeof(ready)-2] = data[6] = key[3] = id;
     file[sizeof(file)-6] = replacement[sizeof(replacement)-6] = id;
     const char *mode = phase == 'v' ? "get" : "put";
     const char *kv[] = {KV, mode, key, phase == 'v' ? 0 : data, 0};
     if (phase == 'v') {
         check_file(file, data);
-        CHECK(open_file(dir, 0) == -3 && open_file(replacement, 0) == -3, 24);
+        long directory = open_file(dir, 0200000);
+        CHECK(directory >= 0 && call(41, directory, 0, 0) == 0
+              && open_file(replacement, 0) == -3, 24);
         long child = spawn(KV, kv);
         CHECK(child > 0 && wait_child(child) == 0, 25);
         finish(0);
@@ -124,9 +130,109 @@ static void worker(char id, char phase)
     CHECK(call(66, PTR(replacement), PTR(file), 0) == 0, 37);
     check_file(file, data);
     CHECK(open_file(replacement, 0) == -3, 38);
-    CHECK(call(198, PTR(dir), 0, 0) == 0, 39);
+    CHECK(call(198, PTR(dir), 0, 0) == -17, 39);
+    CHECK(call(62, PTR(temporary), 0700, 0) == 0, 41);
+    CHECK(call(198, PTR(temporary), 0, 0) == 0 && open_file(temporary, 0) == -3, 42);
+    const char *health[] = {DB, "health", 0};
+    long db = spawn(DB, health);
+    CHECK(db > 0 && wait_child(db) == 0, 43);
     long child = spawn(KV, kv);
     CHECK(child > 0 && wait_child(child) == 0, 40);
+    finish(0);
+}
+
+static void interrupted(char id)
+{
+    const char *path = ROOT "prior.txt";
+    long fd = open_file(path, 1);
+    CHECK(fd >= 0, 60);
+    if (id == '0') {
+        signal_gate("/tmp/dmaclose");
+        await_gate("/tmp/dmaclosego");
+        CHECK(call(41, fd, 0, 0) == 0, 61);
+        finish(0);
+    }
+    signal_gate("/tmp/dmakill");
+    await_gate("/tmp/dmamustnotrun");
+    CHECK(call(43, fd, PTR("lost"), 4) == 4, 62);
+    finish(63);
+}
+
+static void seed_prior(const char *path)
+{
+    CHECK(call(62, PTR("/state/users/0"), 0700, 0) == 0, 64);
+    long fd = open_file(path, 0101 | 0200);
+    CHECK(fd >= 0 && call(43, fd, PTR("prior"), 5) == 5, 65);
+    CHECK(call(153, fd, 0, 0) == 0 && call(41, fd, 0, 0) == 0, 66);
+}
+
+static void pending_writer(const char *path, char phase)
+{
+    long fd = -1;
+    if (phase != 'd') {
+        fd = open_file(path, 1);
+        CHECK(fd >= 0, 70);
+    }
+    signal_gate("/tmp/dmapending");
+    await_gate("/tmp/dmahostgo");
+    if (phase == 'd') {
+        CHECK(call(62, PTR(ROOT "pending"), 0755, 0) == 0, 76);
+    } else {
+        CHECK(call(43, fd, PTR("after"), 5) == 5, 71);
+        CHECK(call(153, fd, 0, 0) == 0 && call(41, fd, 0, 0) == 0, 72);
+    }
+    finish(0);
+}
+
+static void pending_test(const char *phase)
+{
+    const char *path = ROOT "prior.txt";
+    seed_prior(path);
+    const char *args[] = {EXE, phase, "2", "0", 0};
+    long child = spawn(EXE, args);
+    CHECK(child > 0 && child < 100000, 73);
+    await_gate("/tmp/dmapending");
+    char message[] = "DMA01A pending target 00000 gate 0000000000000000\n";
+    long digit = child;
+    for (unsigned index = 0; index < 5; index++) {
+        message[26-index] = '0' + digit % 10;
+        digit /= 10;
+    }
+    unsigned long address = (unsigned long)native_gate;
+    const char *hex = "0123456789abcdef";
+    for (unsigned index = 0; index < 16; index++) {
+        message[sizeof(message)-3-index] = hex[address % 16];
+        address /= 16;
+    }
+    say(message);
+    while (!native_gate[1])
+        call(21, 0, 0, 0);
+    int kill_client = native_gate[1] == 1;
+    if (kill_client)
+        CHECK(call(72, child, 9, 0) == 0, 75);
+    CHECK(wait_child(child) == (kill_client ? 137 : 0), 74);
+    say("DMA01A PENDING CLIENT REAPED\n");
+    finish(0);
+}
+
+static void interruption_test(void)
+{
+    const char *path = ROOT "prior.txt";
+    seed_prior(path);
+    const char *args[] = {EXE, "i", "2", "0", 0};
+    long close_pid = spawn(EXE, args);
+    args[3] = "1";
+    long kill_pid = spawn(EXE, args);
+    CHECK(close_pid > 0 && kill_pid > 0, 67);
+    await_gate("/tmp/dmaclose");
+    await_gate("/tmp/dmakill");
+    say("DMA01A interruption gate: two live descriptions before write\n");
+    await_gate("/tmp/dmahostgo");
+    signal_gate("/tmp/dmaclosego");
+    CHECK(wait_child(close_pid) == 0, 68);
+    CHECK(call(72, kill_pid, 9, 0) == 0 && wait_child(kill_pid) == 137, 69);
+    check_file(path, "prior");
+    say("DMA01A INTERRUPT PASS\n");
     finish(0);
 }
 
@@ -134,6 +240,26 @@ __attribute__((used, noreturn)) static void workload(const long *stack)
 {
     const char *const *argv = (const char *const *)(stack + 1);
     CHECK(stack[0] == 3 || stack[0] == 4, 50);
+    if (argv[1][0] == 'p' || argv[1][0] == 'f' || argv[1][0] == 'd') {
+        if (stack[0] == 4)
+            pending_writer(ROOT "prior.txt", argv[1][0]);
+        pending_test(argv[1]);
+    }
+    if (argv[1][0] == 'q') {
+        CHECK(stack[0] == 3, 77);
+        check_file(ROOT "prior.txt", argv[2][0] == 'a' ? "after" : "prior");
+        if (argv[2][0] == 'd') {
+            long fd = open_file(ROOT "pending", 0200000);
+            CHECK(fd >= 0 && call(41, fd, 0, 0) == 0, 78);
+        }
+        say("DMA01A INTERRUPT REOPEN PASS\n");
+        finish(0);
+    }
+    if (argv[1][0] == 'i') {
+        if (stack[0] == 4)
+            interrupted(argv[3][0]);
+        interruption_test();
+    }
     if (stack[0] == 4)
         worker(argv[3][0], argv[1][0]);
     char phase = argv[1][0];
