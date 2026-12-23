@@ -1,0 +1,95 @@
+{
+  "milestone": "SUNLIGHT-UAC-GUI-01",
+  "date": "2026-12-23",
+  "status": "PARTIAL",
+  "activation": {
+    "environment": "SUNLIGHT_UAC_GUI_QUALIFICATION=1",
+    "default_alpha": "disabled",
+    "remote_administrative_elevation": "disabled",
+    "desktop_administrative_launch": "unavailable"
+  },
+  "artifacts": {
+    "root": "target/uac-gui-01",
+    "screenshots": "docs/architecture/sunlight-uac-gui-01-evidence",
+    "lifecycle_matrix_iso_sha256": "8526176a51aab051bafa362f53e409f91b62a4e113490c6556bf3abe814f1c69",
+    "guarded_iso_sha256": "ba212757d2d92b8cf9b1adc9d6243be97a0e5ca4eca77616375150fe848a3dd3",
+    "default_alpha_iso_sha256": "35d0b3fb37b6be3a992c174114cf0ca190c3248cb9e13867826fb5225abc6fac"
+  },
+  "native": {
+    "live_kvm": {
+      "status": "PASS",
+      "artifact": "settled-live-kvm/results.json",
+      "fixture_iso_sha256": "b0c8c9a29d93b718673c0c5891b361f2d3c584e64397d0316c4beb8c04c7d926",
+      "resolution": [1280, 720],
+      "cycles": 35,
+      "commits": ["Create", "Replace", "Mkdir"],
+      "checks": ["ordinary UID/GID 1001 before and after", "single-use replay refusal", "mouse close", "Escape", "ordinary exclusive copy", "wrong credential refusal", "expiry", "lock retirement of armed request"]
+    },
+    "live_tcg": {
+      "status": "PASS",
+      "artifact": "settled-live-tcg/results.json",
+      "fixture_iso_sha256": "c0acc8458ed4bc18382899e929989fbcec9da2436d352b993ee8dccc4719234e",
+      "scope": "1280x720 graphical create and single-use replay rejection",
+      "request_to_present_ms": 260
+    },
+    "disk_kvm": {
+      "status": "PASS",
+      "artifact": "settled-disk-kvm/results.json",
+      "installation_uuid": "0f491ee9-a89d-403c-aa57-9d4d1d7119af",
+      "disk_sha256": "9f924a66061991376eae9efaee1a1024023b8c2a9025669d1f99f8e14009ff3c",
+      "scope": "no ISO attached; 1280x720 create and replay refusal",
+      "request_to_present_ms": 20
+    },
+    "disk_tcg": {
+      "status": "PASS",
+      "artifact": "settled-disk-tcg/results.json",
+      "installation_uuid": "d8faa839-0351-4c16-9f16-66017b248faa",
+      "disk_sha256": "38089175399fa4c10e7725df16b7c87c1b817e596c8e6429502eba804c7457b3",
+      "scope": "no ISO attached; 1280x720 create and replay refusal",
+      "request_to_present_ms": 950
+    },
+    "resolution_1024x768": {"status": "PASS", "artifact": "settled-1024/results.json", "request_to_present_ms": 130},
+    "resolution_1920x1080": {"status": "PASS", "artifact": "settled-1920/results.json", "request_to_present_ms": 120},
+    "guarded_640x480": {"status": "PASS", "artifact": "guarded-small/results.json", "fixture_iso_sha256": "3d96195832499bcc2db9dce53f38822878aa700d88626ac9ed704e36a0bd51e2", "scope": "secure attention presents unavailable surface at 640x480 and Escape dismisses it"},
+    "guarded_1280x720": {"status": "PASS", "artifact": "guarded-live/results.json", "fixture_iso_sha256": "39ee21b3c43f2bc63bb530720f8da6928c726588ac31e77551d74ac533adf3cf", "scope": "final image creates a protected file and refuses replay", "request_to_present_ms": 80},
+    "default_alpha": {"status": "PASS", "artifacts": ["alpha-run/results.json", "alpha-refusal/results.json"], "scope": "native Run and Terminal, administrative launch explicitly unavailable, graphical consent fixture closed"}
+  },
+  "measurements": {
+    "status": "PARTIAL",
+    "artifact": "settled-live-kvm/serial.log",
+    "request_to_display_submission_ms": {"samples": 35, "min": 10, "median": 130, "max": 230},
+    "display": {
+      "samples_visible": 35,
+      "samples_after_ordinary_close": 34,
+      "allocated_backing_visible_bytes": 30856,
+      "allocated_backing_after_close_bytes": 30792,
+      "allocator_arena_bytes": 262144
+    },
+    "guest_vcpu_thread_cpu_percent_of_one_host_cpu": {"sample_seconds_each": 2, "visible": 39.0, "closed": 31.0},
+    "uac": {"peak_outstanding_requests_observed": 1, "peak_approvals_observed": 1, "end_outstanding_requests": 0, "end_approvals": 0, "zero_queue_transitions": 35},
+    "ipc": {"display_secret_mappings_released": 4, "broker_secret_mappings_released": 4, "requesters_reaped": 35, "requester_reap_entries_cleared": 0},
+    "not_measured": ["full process RSS", "per-service idle CPU", "global IPC inventory", "physical panel scanout", "resource bounds with all eight queue entries occupied"]
+  },
+  "hosted": {
+    "ipc": {"status": "PASS", "passed": 196},
+    "fs": {"status": "PASS", "passed": 150},
+    "uac": {"status": "PASS", "passed": 19},
+    "display": {"status": "PASS", "passed": 128, "ignored": 6, "required_test_features": "uac-gui,sunlight-ui/app"},
+    "vfs": {"status": "PARTIAL", "passed": 113, "failed": 1, "independent_failure": "Historical /etc/gitconfig fixture expects ENOENT before writable service publication; stat returns success."}
+  },
+  "remaining": {
+    "secure_desktop_isolation": {"status": "BLOCKED", "reason": "The development surface uses Display's normal scanout; no separate secure desktop is established."},
+    "native_non_1x_dpi": {"status": "BLOCKED", "reason": "Display currently exposes 1x metrics."},
+    "arbitrary_executable_metadata_and_long_paths": {"status": "BLOCKED", "reason": "VFS-03 admits one embedded image and fixed disposable leaves. Full paths for that scope were captured; no verified publisher is available."},
+    "vfs_restart": {"status": "BLOCKED", "reason": "The prior VFS-03 supervisor attempt reported vfs_server not-found; bootstrap VFS has no supported restart route."},
+    "active_authentication_on_logout_revocation_and_service_restart": {"status": "NOT_RUN", "scope": "No fresh replay of armed graphical input across logout, explicit revocation, requester exec/exit, or UAC/Display restart."},
+    "multiple_concurrent_requests_and_unrelated_io": {"status": "NOT_RUN", "scope": "No independently synchronized live queue saturation, deduplication, cross-application or unrelated VFS I/O timing run."},
+    "remote_to_local_and_input_boundary_stress": {"status": "NOT_RUN", "scope": "No live SSH-to-desktop refusal, input producer restart, or separate focus and scanout adversarial matrix."},
+    "installed_persistence": {"status": "NOT_RUN", "scope": "Installed boot exercised only the volatile fixture; account and home persistence were not claimed."}
+  },
+  "preserved_attempts": [
+    {"artifact": "host-display.log", "status": "PARTIAL", "reason": "The hosted invocation omitted sunlight-ui/app, so a pre-existing publication test could not compile. The feature-enabled run passed."},
+    {"artifact": "final-live-kvm/results.json", "status": "PARTIAL", "reason": "Parallel load exposed a reappearing prompt after the mouse cancellation was lost. The settled build retains the request ID and retries cancellation; the 35-cycle replay passed."},
+    {"artifact": "final-disk-tcg/results.json", "status": "PARTIAL", "reason": "The installed guest booted and signed in but Run received 'ermil' under load; a slower QMP input replay on the settled image passed."}
+  ]
+}

@@ -270,6 +270,7 @@ path = "src/main.rs"
 path = "src/lib.rs"
 
 [features]
+uac-gui-lifecycle-test = []
 remote-fixture = []
 ssh-shell-fixture = []
 default = []

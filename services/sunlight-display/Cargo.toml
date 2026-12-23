@@ -637,6 +637,7 @@ sunlight-libc = { path = "../../sunlight-libc", features = ["global-alloc", "dyn
 fontdue = "0.7"
 
 [features]
+uac-gui-lifecycle-test = []
 deadline-clock = []
 display-latency = ["deadline-clock"]
 gpu-comp-test = []

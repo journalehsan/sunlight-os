@@ -19,11 +19,15 @@ struct Request {
     state: Outcome,
     reviewer: Option<Identity>,
     graphical: bool,
+    #[cfg(feature = "uac-gui")]
+    can_copy: bool,
 }
 
 pub(super) struct Queue {
     requests: [Option<Request>; CAPACITY],
     next: u64,
+    #[cfg(feature = "uac-gui")]
+    desktop: Option<graphical::Desktop>,
 }
 
 impl Queue {
@@ -31,6 +35,8 @@ impl Queue {
         Self {
             requests: [None; CAPACITY],
             next: 1,
+            #[cfg(feature = "uac-gui")]
+            desktop: None,
         }
     }
 
@@ -39,6 +45,10 @@ impl Queue {
     }
 
     pub(super) fn sweep(&mut self) {
+        #[cfg(feature = "uac-gui")]
+        if self.desktop.is_some_and(|desktop| !desktop.is_live()) {
+            self.desktop = None;
+        }
         let now = monotonic_millis();
         for slot in &mut self.requests {
             if let Some(request) = *slot {
@@ -74,7 +84,7 @@ impl Queue {
         let (kind, words) = match msg.label {
             wire::REQUEST | wire::STATUS | wire::CANCEL | wire::COMMIT => (Peer::Requester, 2),
             #[cfg(feature = "uac-gui")]
-            wire::GUI_REQUEST => (Peer::Requester, 2),
+            wire::GUI_REQUEST => (Peer::Requester, 3),
             wire::REVIEW | wire::DETAILS => (Peer::Reviewer, 2),
             wire::DECIDE => (Peer::Reviewer, 3),
             _ => return None,
@@ -175,6 +185,24 @@ impl Queue {
         let Some(operation) = Operation::decode(msg.words[0], msg.words[1]) else {
             return Outcome::Denied.reply();
         };
+        #[cfg(feature = "uac-gui")]
+        let can_copy = match (msg.label, msg.words[2]) {
+            (wire::GUI_REQUEST, 0) => false,
+            (wire::GUI_REQUEST, 1) if operation.action != wire::Action::Mkdir => true,
+            (wire::GUI_REQUEST, _) => return Outcome::Denied.reply(),
+            _ => false,
+        };
+        #[cfg(feature = "uac-gui")]
+        let reviewer = if msg.label == wire::GUI_REQUEST {
+            let Some(desktop) = self.desktop.filter(|desktop| desktop.matches(owner)) else {
+                return Outcome::Unavailable.reply();
+            };
+            Some(desktop.display)
+        } else {
+            None
+        };
+        #[cfg(not(feature = "uac-gui"))]
+        let reviewer = None;
         if owner.revision >> 48 != 0
             || self
                 .requests
@@ -185,6 +213,9 @@ impl Queue {
             return Outcome::Busy.reply();
         }
         let Some(slot) = self.requests.iter_mut().find(|slot| slot.is_none()) else {
+            if msg.label == wire::GUI_REQUEST {
+                serial_println!("[UAC-GUI-01A] queue full pid={}", owner.pid);
+            }
             return Outcome::Busy.reply();
         };
         let Some(vfs) = nameserver_lookup_timeout("vfs", 200) else {
@@ -222,9 +253,18 @@ impl Queue {
             target_stamp: reply.words[0],
             deadline: monotonic_millis().saturating_add(wire::LIFETIME_MS),
             state: Outcome::Pending,
-            reviewer: None,
+            reviewer,
             graphical: msg.label == wire::GUI_REQUEST,
+            #[cfg(feature = "uac-gui")]
+            can_copy,
         });
+        if msg.label == wire::GUI_REQUEST {
+            serial_println!(
+                "[UAC-GUI-01A] requester id={}:{} pid={} action={:?} leaf={}",
+                owner.observer_incarnation, id, owner.pid, operation.action,
+                char::from(operation.leaf)
+            );
+        }
         serial_println!(
             "[UAC-VFS-03] pending id={}:{} uid={} gid={} session={}:{} ms={}",
             owner.observer_incarnation,

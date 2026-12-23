@@ -729,6 +729,7 @@ name = "runas"
 path = "src/bin/runas.rs"
 
 [features]
+uac-gui-lifecycle-test = []
 vfs-consent = []
 uac-gui = ["vfs-consent"]
 ssh-development-fixture = []

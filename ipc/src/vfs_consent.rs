@@ -20,6 +20,8 @@ pub const GUI_IDENTITY: u64 = 0xC23E;
 pub const GUI_DECIDE: u64 = 0xC23F;
 pub const GUI_RETIRE: u64 = 0xC240;
 pub const GUI_AUTH: u64 = 0xC241;
+pub const GUI_DESKTOP_SHORTCUT: u64 = 0xC242;
+pub const GUI_CAN_COPY: u64 = 1 << 12;
 
 pub fn graphical_review(label: u64) -> bool {
     (GUI_NEXT..=GUI_AUTH).contains(&label)

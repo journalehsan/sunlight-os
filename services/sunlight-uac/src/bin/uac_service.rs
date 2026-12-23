@@ -346,14 +346,24 @@ fn _start() -> ! {
         let reply = handle(&msg, &rules);
         #[cfg(feature = "vfs-consent")]
         {
+            #[cfg(feature = "uac-gui")]
+            let before = consent.graphical_pending();
             let reply = consent.handle(&msg).unwrap_or(reply);
+            #[cfg(feature = "uac-gui")]
+            consent.log_graphical_change(before);
             if consent.has_pending() {
                 sunlight_ipc::ipc_reply(reply);
                 loop {
                     let deadline = (sunlight_ipc::monotonic_millis() + 500) * 1_000_000;
                     match sunlight_ipc::ipc_recv_until(ep, deadline) {
                         Ok(next) => { msg = next; break; }
-                        Err(sunlight_ipc::IpcReceiveError::Timeout) => consent.sweep(),
+                        Err(sunlight_ipc::IpcReceiveError::Timeout) => {
+                            #[cfg(feature = "uac-gui")]
+                            let before = consent.graphical_pending();
+                            consent.sweep();
+                            #[cfg(feature = "uac-gui")]
+                            consent.log_graphical_change(before);
+                        }
                         Err(_) => sunlight_ipc::ProcessExit::exit(1),
                     }
                     if !consent.has_pending() {

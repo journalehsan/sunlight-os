@@ -593,6 +593,8 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
             "inspect" => inspect(a2.parse::<u64>().unwrap_or(0)),
             "components" => components(a2.parse::<u64>().unwrap_or(0)),
             "restart-shell" => session_action(a2.parse::<u64>().unwrap_or(0), 4),
+            #[cfg(feature = "uac-gui-lifecycle-test")]
+            "fixture-revoke" => session_action(a2.parse::<u64>().unwrap_or(0), 0x1b00),
             "logout" => session_action(a2.parse::<u64>().unwrap_or(0), 3),
             "health" => health(),
             _ => {

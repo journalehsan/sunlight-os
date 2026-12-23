@@ -1283,6 +1283,24 @@ fn session_action(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
         state.stats.stale_session_requests = state.stats.stale_session_requests.saturating_add(1);
         return error(SessionMsg::ERR_STALE);
     }
+    #[cfg(feature = "uac-gui-lifecycle-test")]
+    if msg.label == SessionMsg::SESSION_ACTION && msg.words[2] == 0x1b00 {
+        if caller.uid != 0 || generation == 0 || msg.word_count != 3 || msg.cap_count != 0 {
+            return error(SessionMsg::ERR_UNAUTHORIZED);
+        }
+        let Some(active) = find_session_mut(state, session_id) else {
+            return error(SessionMsg::ERR_STALE);
+        };
+        let reference = account_session_reference(&active.record);
+        if !sunlight_ipc::account_session::transition(reference, sunlight_ipc::account_session::REVOKE) {
+            return error(SessionMsg::ERR_INVALID_STATE);
+        }
+        use core::fmt::Write;
+        let mut line = heapless::String::<96>::new();
+        let _ = writeln!(line, "[GUI-01B] revoked session={session_id}:{generation}");
+        write_log(line.as_str());
+        return IpcMsg::with_label(SessionMsg::REPLY);
+    }
     let Some(action) = SessionAction::from_u64(msg.words[2]) else {
         return error(SessionMsg::ERR_INVALID_ARGUMENT);
     };

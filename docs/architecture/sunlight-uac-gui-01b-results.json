@@ -1,0 +1,576 @@
+{
+  "milestone": "SUNLIGHT-UAC-GUI-01B",
+  "date": "2026-12-23",
+  "qualification": "PARTIAL",
+  "uac_gui_02": "NO_GO",
+  "administrative_launch": "disabled",
+  "remote_elevation": "disabled",
+  "prior": "sunlight-uac-gui-01a-results.json",
+  "evidence": "sunlight-uac-gui-01b-evidence/receipts.txt",
+  "platform": "Disposable live QEMU q35 KVM 2 vCPU, BIOS, 4 GiB, 1280x720",
+  "kernels_sha256": {
+    "c2": "2b68b7128d08389bedb9c6598c9b5ad5cda05369bbed657116ac9aae6e06781d",
+    "combo": "78b304938684c6c631883b5de147514d328fc13242d844959dff42f0dfb508c5",
+    "alpha": "c2d8474b7d0f9289b8983faea0b8cbdc529f1dbd58742f066a6adc9108b2fba2"
+  },
+  "images": "combo: revoke2 and ssh4; alpha: refusal; c2: other runs. image is fixture ISO SHA256.",
+  "recovery": {
+    "uac": "PASS with explicit logout and reauthentication",
+    "gpu_surface_service": "PASS unrelated restart and manual cancellation",
+    "display": "BLOCKED init owns launch",
+    "renderer": "BLOCKED part of Display",
+    "input": "BLOCKED init and kernel own launch"
+  },
+  "isolation": "PARTIAL: observed neutral ordinary polls, held-control test, concurrent SSH; no universal capture or replacement proof",
+  "resources": "PARTIAL: stable matched mixed inventories; SHM differences across application and login lifetimes unresolved",
+  "visual": "1x only; no new scale, long path or Unicode qualification",
+  "hosted": {
+    "display_pass": 129,
+    "display_ignored": 6,
+    "ui_pass": 294,
+    "ui_doctest_pass": 5
+  },
+  "runs": {
+    "queued": {
+      "phase": "queued",
+      "image": "6caf2a3b834c24e1aa8b4bc2c38e9baa860a5162d4502516891c7b526ec3dfc4",
+      "status": "PASS",
+      "terminal": "44",
+      "before": {
+        "ticks": 1019,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "queued": {
+        "pid": "49",
+        "request": "72:2"
+      },
+      "fresh": "72:3",
+      "after": {
+        "ticks": 2073,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "neutral_poll_samples": 36
+    },
+    "visible": {
+      "phase": "visible",
+      "image": "6cacb556a0a637d73391cd892dcbb2c3a873c1d9ecf431adca8796448f25c08b",
+      "status": "PASS",
+      "terminal": "44",
+      "before": {
+        "ticks": 1140,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "visible": {
+        "pid": "47",
+        "request": "70:1"
+      },
+      "fresh": "70:2",
+      "after": {
+        "ticks": 2377,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "neutral_poll_samples": 35
+    },
+    "armed": {
+      "phase": "armed",
+      "image": "c772b05dcaab83b0366d8a7079fde4b057406de4e2c04e8b488599ae063b9af9",
+      "status": "PASS",
+      "terminal": "44",
+      "before": {
+        "ticks": 988,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "armed": {
+        "pid": "47",
+        "request": "69:1"
+      },
+      "fresh": "69:2",
+      "after": {
+        "ticks": 2458,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "neutral_poll_samples": 61
+    },
+    "apply": {
+      "phase": "apply",
+      "image": "e466ded0ff0be45cb40e27221b0bc69b301805977087460efe1200522eba04b1",
+      "status": "PASS",
+      "terminal": "44",
+      "before": {
+        "ticks": 1070,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "apply": {
+        "pid": "47",
+        "request": "69:1"
+      },
+      "fresh": "69:2",
+      "after": {
+        "ticks": 2315,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "neutral_poll_samples": 39
+    },
+    "revoke2": {
+      "phase": "revoke",
+      "image": "ff5de2836b033788889003ab9061f783c688b6f6e87da9e687e31264ae5d1e89",
+      "status": "PASS",
+      "terminal": "45",
+      "before": {
+        "ticks": 978,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "revoke": {
+        "pid": "48",
+        "request": "70:1"
+      },
+      "after": {
+        "ticks": 1851,
+        "sessions": 0,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "neutral_poll_samples": 41
+    },
+    "restart4": {
+      "phase": "restart",
+      "image": "b660177e43fb069601a5e518bb727baa14de90f9a85f5493702ce7b9b78ff21d",
+      "status": "PASS",
+      "terminal": "44",
+      "before": {
+        "ticks": 865,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "restart": {
+        "pid": "47",
+        "request": "66:1"
+      },
+      "after": {
+        "ticks": 1762,
+        "sessions": 0,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "fresh": "103:1",
+      "recovered": {
+        "ticks": 4531,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 9,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "neutral_poll_samples": 56
+    },
+    "gpu": {
+      "phase": "gpu",
+      "image": "4bef4bdbbb287c895ef5a973b12116b2a72a06a647bae3384c943aa8e64ca02e",
+      "status": "PASS",
+      "terminal": "44",
+      "before": {
+        "ticks": 1038,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "gpu": {
+        "pid": "47",
+        "request": "68:1"
+      },
+      "fresh": "68:2",
+      "after": {
+        "ticks": 2475,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "neutral_poll_samples": 59
+    },
+    "ssh4": {
+      "phase": "ssh",
+      "image": "06abc9952be60948d6263366c0ae21cada4b5f63a4bd6f211e35358eed49cf54",
+      "status": "PASS",
+      "terminal": "46",
+      "before": {
+        "ticks": 971,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 9,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "remote": [
+        "48",
+        "2",
+        "1"
+      ],
+      "both": {
+        "ticks": 1032,
+        "sessions": 2,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 11,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "revoke": {
+        "pid": "51",
+        "request": "70:2"
+      },
+      "remote_only": {
+        "ticks": 2442,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 11,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "shell": [
+        "help during consent",
+        "sysfetch during consent",
+        "help after revocation",
+        "exit"
+      ],
+      "after": {
+        "ticks": 2502,
+        "sessions": 0,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 9,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "neutral_poll_samples": 57
+    },
+    "desktop5": {
+      "phase": "desktop",
+      "image": "1d81d82e6b32306928e3ae14c7360d0d6129c287a0d09ce61566a006ef4a54ce",
+      "status": "PASS",
+      "pre": {
+        "Files": [
+          "44",
+          "46"
+        ],
+        "Calculator": "50",
+        "Edit": "53",
+        "Terminal": "56",
+        "Run": "59"
+      },
+      "terminal": "63",
+      "before": {
+        "ticks": 3020,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 13,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "post": {
+        "Files": [
+          "68",
+          "70"
+        ],
+        "Calculator": "74",
+        "Edit": "77",
+        "Terminal": "80",
+        "Run": "83"
+      },
+      "after": {
+        "ticks": 5684,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 36,
+        "caps": 69,
+        "shm": 15,
+        "display_maps": 1,
+        "uac_maps": 0
+      },
+      "neutral_poll_samples": 9
+    },
+    "mixed": {
+      "phase": "mixed",
+      "image": "de43624ab4010c4b992a21b24b74a28cff4886cc78b0456ac517ebd9fea55b74",
+      "status": "PASS",
+      "terminal": "44",
+      "before": {
+        "ticks": 1069,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "concurrent_batches": [
+        {
+          "outcomes": [
+            "approved",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled"
+          ],
+          "busy": 1,
+          "queue_peak": 8
+        },
+        {
+          "outcomes": [
+            "wrong_password",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled"
+          ],
+          "busy": 1,
+          "queue_peak": 8
+        },
+        {
+          "outcomes": [
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled"
+          ],
+          "busy": 1,
+          "queue_peak": 8
+        }
+      ],
+      "after": {
+        "ticks": 4737,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "neutral_poll_samples": 57
+    },
+    "mixed2": {
+      "phase": "mixed",
+      "image": "60c8710088a42a71273c72816ff44b2a01916f9f8a1d04f9fde8b9f52ba6e57d",
+      "status": "PASS",
+      "terminal": "44",
+      "before": {
+        "ticks": 1072,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "concurrent_batches": [
+        {
+          "outcomes": [
+            "approved",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled"
+          ],
+          "busy": 1,
+          "queue_peak": 8
+        },
+        {
+          "outcomes": [
+            "wrong_password",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled"
+          ],
+          "busy": 1,
+          "queue_peak": 8
+        },
+        {
+          "outcomes": [
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled",
+            "cancelled"
+          ],
+          "busy": 1,
+          "queue_peak": 8
+        }
+      ],
+      "after": {
+        "ticks": 4675,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0,
+        "auth": 0,
+        "endpoints": 37,
+        "caps": 70,
+        "shm": 8,
+        "display_maps": 2,
+        "uac_maps": 0
+      },
+      "neutral_poll_samples": 63
+    },
+    "refusal": {
+      "accelerator": "kvm",
+      "iso_sha256": "cefb46813342580a7ae987ddd3993abe4d539530a62fb94c0831a27b1957dc45",
+      "graphical_consent_disabled": true,
+      "status": "PASS",
+      "neutral_poll_samples": 0
+    }
+  }
+}

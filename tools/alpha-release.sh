@@ -46,6 +46,10 @@ case ${SUNLIGHT_UAC_GUI_QUALIFICATION:-0} in
     *) echo "SUNLIGHT_UAC_GUI_QUALIFICATION must be 0 or 1" >&2; exit 2 ;;
 esac
 unset SUNLIGHT_BOOT_RESOURCE_MODULE SUNLIGHT_TERMINAL_FONT_PILOT
+if [[ ${SUNLIGHT_UAC_GUI_LIFECYCLE_TEST:-0} == 1 ]]; then
+    [[ ${SUNLIGHT_UAC_GUI_QUALIFICATION:-0} == 1 ]] || exit 2
+    features+=(--features uac_gui_lifecycle_test)
+fi
 if [[ ${SUNLIGHT_MODULE:-$enabled} == 1 ]]; then
     export SUNLIGHT_BOOT_RESOURCE_MODULE="$out.resources"
     cargo run --release -p sunlight-fs --example pack_boot_resources --features boot-resources \

@@ -1,0 +1,84 @@
+{
+  "milestone": "SUNLIGHT-UAC-GUI-01A",
+  "date": "2026-12-23",
+  "qualification": "PARTIAL",
+  "uac_gui_02": "NO_GO",
+  "administrative_launch": "disabled",
+  "remote_elevation": "disabled",
+  "candidate": {
+    "profile": "Alpha with SUNLIGHT_UAC_GUI_QUALIFICATION=1",
+    "iso_sha256_before_fixture_accounts": "46453f6e3cb2dfc30a5482f29a35ace9aacd6938d38737401e26ece562f44dbc",
+    "kernel_sha256": "96ef9bcdbf7ea1a5bcdfa5a349f2f6d267986be3c666dd59c0fe372cdae9e124",
+    "raw_evidence_directory": "target/uac-gui-01a",
+    "fixture": "Disposable fictional accounts, volatile VFS targets, no NIC, detached ISO or snapshot QCOW2"
+  },
+  "matrix": {
+    "live_iso_kvm": {"status": "PASS", "run": "settled-live-kvm", "boot_media": 1, "scope": "Full lifecycle and concurrency"},
+    "live_iso_tcg": {"status": "PASS", "run": "settled-live-tcg", "boot_media": 1, "scope": "Create and shortcut smoke"},
+    "installed_disk_kvm": {"status": "PASS", "run": "settled-disk-kvm", "boot_media": 0, "installation_uuid": "a06ad198-00d5-4b2d-8810-e0fa31420ae2", "scope": "Create and shortcut smoke"},
+    "installed_disk_tcg": {"status": "PASS", "run": "settled-disk-tcg", "boot_media": 0, "installation_uuid": "b58f1b79-2c62-4509-8a52-a348434b225d", "scope": "Create and shortcut smoke"},
+    "default_alpha": {"status": "PASS", "run": "alpha-refusal", "scope": "Ordinary login, Run and Terminal start, graphical request refused"},
+    "ordinary_desktop": {"status": "PARTIAL", "runs": ["settled-1024", "desktop-1024"], "scope": "Terminal resumed and accepted input, Run opened Files, Files submitted a visible frame. The Files close and process settlement checks did not complete."},
+    "ssh": {"status": "NOT_RUN", "scope": "No NIC on these guests. No live SSH regression or remote-to-local authorization attempt."},
+    "hosted": {"status": "PASS", "display": {"passed": 128, "ignored": 6}, "ui": {"passed": 294, "doctests_passed": 5}, "features": ["sunlight-display/uac-gui", "sunlight-ui/app"]},
+    "historical_vfs_fixture": {"status": "SEPARATE", "scope": "Prior UAC-GUI-01 reported 113 pass and one /etc/gitconfig fixture failure. Not changed or rerun in 01A."}
+  },
+  "isolation": {
+    "status": "PARTIAL",
+    "implemented": ["Opaque Display owned scene", "Neutral client EVENT_POLL replies", "Held input quarantine", "Authenticated input routing", "Display mode preview exclusion", "Desktop and renderer binding at enqueue"],
+    "observed": ["Ctrl+F1, Ctrl+T, Ctrl+E, Super+R, Alt+Tab and Super+V exercised while the protected scene remained visible", "Keyboard-only approval", "Mouse cancellation and theme control", "Ordinary focus resumed on dismissal"],
+    "not_run": ["Independent simultaneous client input polling probe", "Untrusted endpoint registration negative probe", "Input or renderer replacement", "Concurrent local and remote sessions", "Guest capture policy across other components", "Physical scanout"],
+    "limits": "Ordinary applications can imitate the card outside the protected scene. Physical Ctrl+Alt+A is the attention path. Hypervisor, drivers and privileged capture are outside the screen-capture boundary."
+  },
+  "lifecycle": {
+    "create_replace_mkdir": {"status": "PASS", "request_ids": ["67:1", "67:106", "67:107"], "scope": "Original PID and UID/GID, VFS commit, stale replay and clean request exit"},
+    "wrong_password": {"status": "PASS", "request_id": "67:110"},
+    "escape_and_mouse_cancel": {"status": "PASS", "mouse_close_request_id": "67:108"},
+    "ordinary_save_copy": {"status": "PASS", "request_id": "67:109"},
+    "expiry": {"status": "PASS", "request_id": "67:111"},
+    "lock_while_armed": {"status": "PASS", "request_id": "67:112", "scope": "Lock enters, queue clears, process exits, no approval"},
+    "logout": {"status": "PASS", "run": "settled-logout", "scope": "Session Manager logout with a visible request and old requester reaped without approval. The earlier final-logout run also captured queue retirement and TTY handoff."},
+    "explicit_revocation_without_logout": {"status": "NOT_RUN"},
+    "independent_requester_termination": {"status": "PARTIAL", "runs": ["settled-exit", "root-exit"], "scope": "Both control attempts failed to terminate the pending requester; normal requester settlement, logout and service restart are separate evidence."},
+    "uac_restart": {"status": "PASS", "run": "settled-uac-restart", "scope": "Old UAC reaped, replacement registered, old queued requester exited without approval. Post-restart successful consent and armed restart were not run."},
+    "display_restart": {"status": "BLOCKED", "scope": "Display is init launched; no supported in-place restart with reattachment was identified."},
+    "input_restart_and_suspend_resume": {"status": "NOT_RUN"}
+  },
+  "concurrency": {
+    "status": "PASS",
+    "run": "settled-live-kvm",
+    "batches": 13,
+    "accepted": 104,
+    "capacity_rejections": 13,
+    "peak_queue_depth": 8,
+    "approved_and_committed": 5,
+    "wrong_password": 4,
+    "cancelled": 95,
+    "lost_accepted_requests": 0,
+    "checks": ["Distinct PIDs", "All presented FIFO", "Exact approval-to-commit PID and identity", "Independent cancellation", "Zero pending and approved between batches"],
+    "prior_failed_attempt": "batches-first: 96 completed operations; a metadata IPC failure cancelled an unpresented entry in the last batch. Retest uses retry without cancellation."
+  },
+  "visual": {
+    "status": "PARTIAL",
+    "screenshots": "sunlight-uac-gui-01a-evidence",
+    "observed": ["Light and dark at 1280x720", "1024x768", "1920x1080", "640x480 refusal", "Keyboard approval", "Mouse interactions", "Technical details without elision"],
+    "not_available": ["125%", "150%", "200%", "Arbitrary executable names or paths", "Unicode account or publisher metadata"],
+    "not_run": ["Assistive technology interoperability", "Theme by resolution cross-product"]
+  },
+  "performance": {
+    "run": "settled-live-kvm",
+    "guest_registration_to_display_submission_ms": {"sample_count": 8, "median": 130, "p95_nearest_rank": 220},
+    "host_registration_observed_to_first_positive_qmp_capture_complete_ms": {"sample_count": 8, "median": 144.34, "p95_nearest_rank": 212.71},
+    "qmp_sample_bounds_ms": [[80.47, 138.58], [0, 39.73], [116.54, 152.11], [111.58, 151.61], [0, 43.31], [30.29, 71.73], [160.95, 212.71], [103.78, 150.09]],
+    "latency_limit": "Separate guest and host measurements. QMP pairs are last negative capture start and first positive capture completion relative to host observation. They include sampling and capture overhead and do not measure physical scanout.",
+    "display_heap_backing_visible_bytes": 30856,
+    "display_heap_backing_after_dismissal_bytes": 30792,
+    "incremental_allocator_backing_bytes": 64,
+    "display_heap_arena_bytes": 262144,
+    "uac_logged_heap_bytes": 0,
+    "password_shared_pages_released_per_peer": 13,
+    "requesters_reaped_with_zero_ipc_entries": 125,
+    "host_logical_cpu_percent_in_guest_vcpu_threads": {"visible": 36.99, "dismissed": 36.49, "sample_seconds_each": 2},
+    "resource_limit": "No sustained change in instrumented allocators after normal dismissal. No full RSS, individual service idle CPU or kernel-wide IPC and capability inventory."
+  }
+}

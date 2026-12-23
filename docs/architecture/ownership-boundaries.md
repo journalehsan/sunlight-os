@@ -11,6 +11,13 @@ leaves process identity unchanged. The kernel authenticates the IPC chain and
 live Account membership. UAC owns the consent queue and decisions; VFS owns
 the protected tmpfs, destination version, and the one filesystem mutation.
 
+The opt-in [graphical reviewer](sunlight-uac-gui-01.md) puts the authorization
+surface and input capture in Display. The kernel authenticates the renderer,
+UAC peer and existing input service roles; UAC keeps review and credential
+verification, and VFS keeps publication and target revalidation.
+[UAC-GUI-01A](sunlight-uac-gui-01a.md) gives Display a protected compositor
+scene and binds the UAC queue to the enrolled desktop and renderer incarnation.
+
 The [manual desktop SSH profile](sunlight-ssh-2d-1.md) enables a separate
 development image. sunlightd launches the worker; the kernel stamps its
 service identity and admits UAC's protected authorization read. UAC,

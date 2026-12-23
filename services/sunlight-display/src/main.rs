@@ -38,6 +38,8 @@ use sunlight_ui::{Canvas, Color, Point, Rect};
 static ICON_SYM_CLOSE_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_close.tga"));
 
 mod app_lifecycle;
+#[cfg(feature = "uac-gui")]
+mod authorization;
 mod backend;
 mod blend;
 mod dirty;
@@ -1387,6 +1389,8 @@ struct CompositorState {
     // True when Desktop session owns the framebuffer; false when TTY/login is active.
     // tty_server sends SESSION_ACTIVATE/SESSION_DEACTIVATE to toggle this.
     session_active: bool,
+    #[cfg(feature = "uac-gui")]
+    authorization: authorization::Surface,
     runner_pid: Option<u64>,
     /// Precomputed anti-aliased corner coverage for the inner chrome radius.
     inner_corner_mask: mask::CornerMask,
@@ -5600,6 +5604,24 @@ fn release_session_keys(state: &mut CompositorState) {
     state.window_switch = None;
 }
 
+#[cfg(feature = "uac-gui")]
+fn begin_protected_input(state: &mut CompositorState) {
+    state.authorization.begin_input(state.keyboard.pressed, state.prev_buttons);
+    state.keyboard.key_owner.fill(None);
+    state.window_switch = None;
+    cancel_move_drag(state);
+    state.active_drag = ActiveDrag::None;
+    state.client_pointer_capture = None;
+    state.active_cursor = CursorShape::Pointer;
+    for window in &mut state.windows {
+        window.pending_keys.clear();
+        window.pending_pointer_buttons.clear();
+        window.pending_pointer_wheels.clear();
+        window.focus_press_pending = false;
+        window.last_buttons = 0;
+    }
+}
+
 fn redraw_scene(state: &mut CompositorState) {
     if !state.session_active || state.back_buffer.is_empty() {
         return;
@@ -5714,6 +5736,16 @@ fn compose_damage_clip(
     replace_background: bool,
     mode: occlusion::Mode,
 ) {
+    #[cfg(feature = "uac-gui")]
+    if state.authorization.visible() && state.lock_generation == 0 {
+        let mut target = back_buffer_canvas(state, pixels);
+        target.sub_canvas(clip).fill_rect(
+            Rect::new(0, 0, clip.w, clip.h),
+            Color(0x00101014),
+        );
+        state.authorization.paint(&mut target, state.fb_width, state.fb_height, clip);
+        return;
+    }
     if mode != occlusion::Mode::Damage {
         #[cfg(feature = "display-latency")]
         let start = latency::now();
@@ -7030,6 +7062,8 @@ mod tests {
             active_cursor: CursorShape::Pointer,
             software_cursor: SoftwareCursorState::new(),
             session_active: true,
+            #[cfg(feature = "uac-gui")]
+            authorization: authorization::Surface::new(),
             runner_pid: None,
             inner_corner_mask: mask::CornerMask::new(CHROME_RADIUS.saturating_sub(BORDER_W)),
             dirty: dirty::DirtyList::new(),
@@ -7051,6 +7085,40 @@ mod tests {
             lock_presenter_pid: 0,
             lock_presenter_window: 0,
             lock_presenter_ready: false,
+        }
+    }
+
+    #[cfg(feature = "uac-gui")]
+    #[test]
+    fn protected_input_discards_queued_events_and_quarantines_held_controls() {
+        let mut state = test_state(vec![management_window(1, 1), management_window(2, 1)]);
+        for window in &mut state.windows {
+            window.pending_keys.push(42);
+            window.focus_press_pending = true;
+            window.last_buttons = 1;
+        }
+        state.keyboard.pressed[42] = true;
+        state.prev_buttons = 1;
+        state.authorization.disarm();
+        begin_protected_input(&mut state);
+        for window in &mut state.windows {
+            assert!(window.pending_keys.pop().is_none());
+            assert!(!window.focus_press_pending);
+            assert_eq!(window.last_buttons, 0);
+        }
+        assert!(state.authorization.guard_key(30, true));
+        state.authorization.retire();
+        assert!(!state.authorization.visible());
+        assert!(state.authorization.blocks_wheel());
+        assert!(state.authorization.guard_pointer(1));
+        assert!(state.authorization.guard_pointer(0));
+        assert!(!state.authorization.guard_pointer(1));
+        for slot in [42, 30] {
+            assert!(state.authorization.guard_key(slot, true));
+            assert!(state.authorization.guard_key(slot, false));
+            assert!(state.authorization.blocks_text());
+            assert!(!state.authorization.guard_key(slot, true));
+            assert!(!state.authorization.blocks_text());
         }
     }
 
@@ -9561,6 +9629,8 @@ pub extern "C" fn _start() -> ! {
         // TTY session owns the framebuffer at boot; tty_server sends
         // SESSION_ACTIVATE to hand the framebuffer to the Desktop session.
         session_active: false,
+        #[cfg(feature = "uac-gui")]
+        authorization: authorization::Surface::new(),
         runner_pid: None,
         inner_corner_mask: mask::CornerMask::new(CHROME_RADIUS.saturating_sub(BORDER_W)),
         dirty: dirty::DirtyList::new(),
@@ -9627,6 +9697,31 @@ pub extern "C" fn _start() -> ! {
             }
         }
         let lifecycle_now = monotonic_millis();
+        #[cfg(feature = "uac-gui")]
+        {
+            let was_visible = state.authorization.visible();
+            let fits = authorization::fits(state.fb_width, state.fb_height);
+            state.authorization.set_session(activation.filter(|_| {
+                state.session_active && state.lock_generation == 0 && state.mode_transaction.is_none() && fits
+            }));
+            let changed = state.authorization.update(fits);
+            let visible = state.authorization.visible();
+            if visible && !was_visible {
+                begin_protected_input(&mut state);
+            } else if was_visible && !visible {
+                state.prev_buttons = 0;
+            }
+            if changed || was_visible != visible {
+                mark_dirty_full(&mut state);
+                redraw_scene(&mut state);
+                if visible && !was_visible && !state.presentation_uncertain {
+                    state.authorization.note_presented();
+                }
+                if was_visible != visible {
+                    state.authorization.note_heap();
+                }
+            }
+        }
         if !wiseowl_lifecycle_connected && lifecycle_now >= next_wiseowl_lifecycle_retry {
             wiseowl_lifecycle_connected = connect_wiseowl_lifecycle();
             next_wiseowl_lifecycle_retry = lifecycle_now.saturating_add(2_000);
@@ -9666,6 +9761,11 @@ pub extern "C" fn _start() -> ! {
         let animation = demos.iter_mut().filter_map(|slot| cube::Demo::poll(slot, &mut state)).min();
         let ordinary = compositor_poll_timeout_ms(&state);
         let timeout = ordinary.into_iter().chain(animation).min();
+        #[cfg(feature = "uac-gui")]
+        let timeout = timeout.into_iter().chain(
+            ((state.session_active && state.lock_generation == 0 && activation.is_some())
+                || state.authorization.retirement_pending()).then_some(100),
+        ).min();
         #[cfg(feature = "display-latency")]
         latency::add(11, latency::now());
         let msg = if let Some(timeout_ms) = timeout {
@@ -10261,6 +10361,11 @@ pub extern "C" fn _start() -> ! {
                 debug_log(" requested=");
                 debug_dim(width, height);
                 debug_log("\n");
+                #[cfg(feature = "uac-gui")]
+                if state.authorization.visible() {
+                    let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                    continue;
+                }
                 let can_begin = state.mode_transaction.is_none()
                     && mode_change_authorized(&state, msg.badge)
                     && matches!(
@@ -10693,8 +10798,10 @@ pub extern "C" fn _start() -> ! {
                         }
                     }
 
-                    let lock_isolates_this = state.lock_generation != 0
+                    let input_isolated = state.lock_generation != 0
                         && state.windows[win_idx].id != state.lock_presenter_window;
+                    #[cfg(feature = "uac-gui")]
+                    let input_isolated = input_isolated || state.authorization.visible();
                     let (cx, cy) = {
                         let win = &state.windows[win_idx];
                         match win.config.state {
@@ -10722,7 +10829,7 @@ pub extern "C" fn _start() -> ! {
                     let window_focused = focused_window_idx(&state) == Some(win_idx);
                     let key_event = {
                         let win = &mut state.windows[win_idx];
-                        if lock_isolates_this || (win.client_managed_close && !window_focused) {
+                        if input_isolated || (win.client_managed_close && !window_focused) {
                             win.pending_keys.clear();
                             None
                         } else {
@@ -10730,7 +10837,7 @@ pub extern "C" fn _start() -> ! {
                         }
                     };
                     let (mouse_word, button_word, button_event_dequeued, wheel_event_dequeued) =
-                        if lock_isolates_this {
+                        if input_isolated {
                             // Keep WINDOW_VALID, but never deliver pointer ownership or
                             // queued button edges under the lock overlay.
                             let win = &mut state.windows[win_idx];
@@ -10761,7 +10868,7 @@ pub extern "C" fn _start() -> ! {
                     let delivered_buttons = (button_word & 0xff) as u8;
                     let pointer_owned = button_word & SgpMsg::EVENT_FLAG_POINTER_OWNED != 0;
                     let event_available = key_event.is_some()
-                        || (!lock_isolates_this && focus_press)
+                        || (!input_isolated && focus_press)
                         || button_event_dequeued
                         || wheel_event_dequeued
                         || (pointer_owned
@@ -10798,12 +10905,34 @@ pub extern "C" fn _start() -> ! {
                         let keys = keyboard_state_before_poll(
                             &state.keyboard, &state.windows[win_idx], key_event,
                         );
+                        #[cfg(feature = "uac-gui")]
+                        let keys = {
+                            let mut keys = keys;
+                            for slot in 0..256 {
+                                if state.authorization.guarded_key(slot) {
+                                    keys[slot / 64] &= !(1 << (slot % 64));
+                                }
+                            }
+                            keys
+                        };
                         for (index, word) in keys.into_iter().enumerate() {
                             wake = wake.word(4 + index, word);
                         }
                     }
                     if let Some(key_event) = key_event {
                         wake = wake.word(2, key_event);
+                    }
+                    #[cfg(all(feature = "uac-gui-lifecycle-test", feature = "uac-gui"))]
+                    if state.authorization.visible() {
+                        static LAST: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
+                        use core::sync::atomic::Ordering;
+                        let neutral = wake.words[2] == 0 && wake.word_count <= 4
+                            && !pointer_owned && !event_available && delivered_buttons == 0
+                            && delivered_mouse_x == previous_mouse_x && delivered_mouse_y == previous_mouse_y
+                            && wake.words[3] & SgpMsg::EVENT_FLAG_FOCUSED == 0;
+                        if !neutral || LAST.swap(msg.badge, Ordering::Relaxed) != msg.badge {
+                            debug_log(&alloc::format!("[GUI-01B] protected poll pid={} neutral={}\n", msg.badge, neutral));
+                        }
                     }
                 } else {
                     state.debug_counters.wrong_window_poll_count =
@@ -10857,6 +10986,21 @@ pub extern "C" fn _start() -> ! {
                 }
                 let packed = msg.words[0];
                 if sunlight_ipc::is_text_commit(packed) {
+                    #[cfg(feature = "uac-gui")]
+                    if state.authorization.visible() {
+                        if !state.presentation_uncertain {
+                            if let Some(character) = sunlight_ipc::unpack_text_commit(packed) {
+                                state.authorization.text(character);
+                            }
+                        }
+                        let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                        continue;
+                    }
+                    #[cfg(feature = "uac-gui")]
+                    if state.authorization.blocks_text() {
+                        let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                        continue;
+                    }
                     if state.session_active
                         && !core::mem::take(&mut state.keyboard.suppress_text_commit)
                         && state.window_switch.is_none()
@@ -10886,6 +11030,41 @@ pub extern "C" fn _start() -> ! {
                 let lock_chord = keycode == KEY_L
                     && ((super_down && !ctrl_down && !alt_down)
                         || (ctrl_down && alt_down && !super_down));
+                #[cfg(feature = "uac-gui")]
+                {
+                    let was_visible = state.authorization.visible();
+                    let owned = state.authorization.guard_key(slot, pressed);
+                    if lock_chord && was_visible && pressed && !was_down {
+                        state.authorization.disarm();
+                        mark_dirty_full(&mut state);
+                        redraw_scene(&mut state);
+                    } else if !lock_chord && state.session_active && state.lock_generation == 0 {
+                        let fits = authorization::fits(state.fb_width, state.fb_height)
+                            && state.mode_transaction.is_none() && !state.presentation_uncertain;
+                        let attention = state.authorization.attention(keycode, pressed, was_down,
+                            ctrl_down, alt_down, shift, super_down, fits);
+                        if state.authorization.visible() && !was_visible {
+                            begin_protected_input(&mut state);
+                        }
+                        if attention.is_some() || was_visible || owned {
+                            let update = attention.unwrap_or_else(|| {
+                                let modal_key = !ctrl_down && !super_down
+                                    && (!alt_down || (keycode == KEY_F4 && !shift));
+                                was_visible && modal_key && !state.presentation_uncertain
+                                    && state.authorization.key(keycode, pressed, was_down, shift, alt_down)
+                            });
+                            let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                            if update {
+                                mark_dirty_full(&mut state);
+                                redraw_scene(&mut state);
+                            }
+                            continue;
+                        }
+                    } else if owned && !lock_chord {
+                        let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                        continue;
+                    }
+                }
                 if keycode == KEY_F4 && slot == KEY_F4 as usize && state.keyboard.close_f4_active {
                     state.keyboard.close_f4_active = pressed;
                     consumed = true;
@@ -10999,6 +11178,13 @@ pub extern "C" fn _start() -> ! {
             // words[0] = dx(i16) | dy(i16)<<16 | buttons(u8)<<32
             // -------------------------------------------------------------------
             MouseMsg::RAW_MOTION => {
+                #[cfg(feature = "uac-gui")]
+                if !sunlight_ipc::validate_session_caller(
+                    msg.badge, sunlight_ipc::SESSION_CALLER_TTY_SERVICE,
+                ) {
+                    let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                    continue;
+                }
                 let raw = msg.words[0];
                 let metadata = msg.words[1];
                 // Input drivers provide screen-relative deltas: positive Y is down.
@@ -11067,6 +11253,38 @@ pub extern "C" fn _start() -> ! {
 
                 let cx = state.pointer.x() as u32;
                 let cy = state.pointer.y() as u32;
+                #[cfg(feature = "uac-gui")]
+                let guarded_pointer = state.authorization.guard_pointer(buttons);
+                #[cfg(feature = "uac-gui")]
+                if guarded_pointer {
+                    state.prev_buttons = 0;
+                    let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                    mark_dirty_full(&mut state);
+                    redraw_scene(&mut state);
+                    continue;
+                }
+                #[cfg(feature = "uac-gui")]
+                if state.authorization.visible() {
+                    state.prev_buttons = buttons;
+                    let changed = !state.presentation_uncertain && state.authorization.pointer(
+                        state.fb_width, state.fb_height, Point::new(cx as i32, cy as i32),
+                        left_down, was_left_down,
+                    );
+                    let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                    if changed {
+                        mark_dirty_full(&mut state);
+                        redraw_scene(&mut state);
+                    }
+                    if (cx, cy) != (prev_cx, prev_cy) {
+                        if state.hw_cursor_active {
+                            let _ = move_hw_cursor(&mut state, cx, cy);
+                        } else if !move_software_cursor(&mut state) {
+                            mark_dirty_full(&mut state);
+                            redraw_scene(&mut state);
+                        }
+                    }
+                    continue;
+                }
                 let motion_now = monotonic_millis();
                 let overlay_changed = state.lock_generation == 0
                     && update_overlay_window_visibility(
@@ -11582,6 +11800,13 @@ pub extern "C" fn _start() -> ! {
             }
 
             MouseMsg::RAW_WHEEL => {
+                #[cfg(feature = "uac-gui")]
+                if state.authorization.blocks_wheel() || !sunlight_ipc::validate_session_caller(
+                    msg.badge, sunlight_ipc::SESSION_CALLER_TTY_SERVICE,
+                ) {
+                    let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                    continue;
+                }
                 let delta = ((msg.words[0] & 0xFFFF) as u16) as i16;
                 if delta != 0 && state.session_active {
                     let x = state.mouse_x;
@@ -11597,10 +11822,24 @@ pub extern "C" fn _start() -> ! {
             // words[1] = acceleration_enabled (0=off, 1=on)
             // -------------------------------------------------------------------
             SgpMsg::SET_MOUSE_SETTINGS => {
+                #[cfg(feature = "uac-gui")]
+                if state.authorization.visible() {
+                    let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                    continue;
+                }
                 let sens = msg.words[0] as i32;
                 let accel = msg.words[1] != 0;
                 state.pointer.set_motion_settings(sens, accel);
                 let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, 0));
+            }
+
+            #[cfg(feature = "uac-gui")]
+            sunlight_ipc::vfs_consent::GUI_DESKTOP_SHORTCUT => {
+                let allowed = !state.authorization.visible() && state.session_active
+                    && state.lock_generation == 0 && sunlight_ipc::validate_session_caller(
+                        msg.badge, sunlight_ipc::SESSION_CALLER_TTY_SERVICE,
+                    );
+                let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, u64::from(allowed)));
             }
 
             // -------------------------------------------------------------------
@@ -11676,7 +11915,26 @@ pub extern "C" fn _start() -> ! {
                     let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, 0));
                     continue;
                 }
+                #[cfg(feature = "uac-gui")]
+                if msg.words[1] == 1 && state.authorization.visible() {
+                    let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, 0));
+                    continue;
+                }
                 if state.session_active {
+                    #[cfg(feature = "uac-gui")]
+                    {
+                        let protected = state.authorization.visible();
+                        state.authorization.retire();
+                        if msg.words[1] == 1 && state.authorization.retirement_pending() {
+                            let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, 0));
+                            continue;
+                        }
+                        if protected {
+                            state.keyboard = KeyboardState::new();
+                            state.prev_buttons = 0;
+                        }
+                        activation = None;
+                    }
                     release_session_keys(&mut state);
                     cancel_move_drag(&mut state);
                     debug_log("[DISPLAY] [SESSION] deactivated — TTY owns framebuffer\n");
@@ -11687,7 +11945,7 @@ pub extern "C" fn _start() -> ! {
                     retire_session_focus(&mut state);
                 }
                 state.vortex_launch_pending = false;
-                let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, 1));
             }
 
             SgpMsg::LOCK_ENTER => {
@@ -11718,6 +11976,11 @@ pub extern "C" fn _start() -> ! {
                 state.window_switch = None;
                 cancel_move_drag(&mut state);
                 state.lock_generation = generation;
+                #[cfg(feature = "uac-gui")]
+                if state.authorization.visible() {
+                    state.authorization.retire();
+                    state.prev_buttons = 0;
+                }
                 state.lock_authority_endpoint = Some(owner);
                 state.lock_authority = authority;
                 state.lock_presenter_pid = 0;

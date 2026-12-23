@@ -1645,7 +1645,7 @@ fn main() {
             bin.output,
             "sunlight-gpu-comp" | "sunlight-sm" | "block-probe" | "sunlightd" | "sunlight-display" | "mezzo" | "sunlight-sessiond" | "wayland"
                 | "sunlight-kbd" | "sunlight-runner" | "sunlight-mouse" | "sunlight-usb-mouse" | "sunlightctl" | "sunlight-tty-server" | "deviced"
-                | "sunlight-clock" | "powerd" | "uac_service" | "runas" | "pty_server"
+                | "sunlight-clock" | "powerd" | "uac_service" | "runas" | "pty_server" | "sunlight-sessionctl"
         ) {
             println!("cargo:rerun-if-changed=../services/{}/src", bin.package);
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
@@ -1764,6 +1764,12 @@ fn build_package(
         .arg("--package")
         .arg(bin.package)
         .args(bin.args);
+    if cfg!(feature = "uac_gui_lifecycle_test")
+        && matches!(bin.package, "sunlight-sessiond" | "sunlight-sessionctl" | "sunlight-uac"
+            | "sunlight-vfs-server" | "sunlight-display")
+    {
+        cmd.args(["--features", "uac-gui-lifecycle-test"]);
+    }
     if bin.output == "sunlight-display" && env::var_os("CARGO_FEATURE_DEADLINE_CLOCK").is_some() {
         cmd.args(["--features", "deadline-clock"]);
         if env::var_os("CARGO_FEATURE_DISPLAY_LATENCY").is_some() {

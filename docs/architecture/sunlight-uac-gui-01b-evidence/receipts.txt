@@ -1,0 +1,392 @@
+## queued
+[UAC] Registered as 'uac'
+[GPU-COMP] registered ready
+[APP_LIFECYCLE] app_window_detached pid=42 win_id=2 remaining=0
+[TERM] focus gained
+[APP_LIFECYCLE] app_instance_removed pid=42 name=Run
+[UAC-GUI-01A] requester id=72:1 pid=47 action=Create leaf=c
+[UAC-VFS-03] pending id=72:1 uid=1001 gid=1001 session=1:1 ms=11780
+[UAC-GUI-01A] requester id=72:2 pid=49 action=Create leaf=b
+[UAC-VFS-03] pending id=72:2 uid=1001 gid=1001 session=1:1 ms=11850
+[UAC-GUI-01] visible id=72:1 ms=11880
+[UAC-GUI-01] display visible=true requested=30121 backed=30856 arena=262144
+[TERM] focus lost
+[SCHED] process_reaped pid=49 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[GUI-01B] control=queued pid=49 ok=true
+[SCHED] process_reaped pid=48 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-VFS-03] retired id=72:2
+[UAC-GUI-01] Cancelled id=72:1
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[SCHED] process_reaped pid=47 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-GUI-01A] requester id=72:3 pid=50 action=Create leaf=b
+[UAC-VFS-03] pending id=72:3 uid=1001 gid=1001 session=1:1 ms=17530
+[UAC-GUI-01] visible id=72:3 ms=17720
+[UAC-GUI-01] display visible=true requested=30121 backed=30856 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] Approved id=72:3
+[UAC-GUI-01] display secret mapping released
+[UAC-VFS-03] committed Create slot=b pid=50 uid=1001 gid=1001 session=1:1
+[UAC-VFS-03] consumed id=72:3 result=3
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[SCHED] process_reaped pid=50 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+
+## visible
+[UAC] Registered as 'uac'
+[GPU-COMP] registered ready
+[APP_LIFECYCLE] app_window_detached pid=42 win_id=2 remaining=0
+[TERM] focus gained
+[APP_LIFECYCLE] app_instance_removed pid=42 name=Run
+[UAC-GUI-01A] requester id=70:1 pid=47 action=Create leaf=b
+[UAC-VFS-03] pending id=70:1 uid=1001 gid=1001 session=1:1 ms=15070
+[UAC-GUI-01] visible id=70:1 ms=15240
+[UAC-GUI-01] display visible=true requested=30121 backed=30856 arena=262144
+[TERM] focus lost
+[SCHED] process_reaped pid=47 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[GUI-01B] control=visible pid=47 ok=true
+[SCHED] process_reaped pid=46 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-VFS-03] retired id=70:1
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+[UAC-GUI-01A] requester id=70:2 pid=48 action=Create leaf=b
+[UAC-VFS-03] pending id=70:2 uid=1001 gid=1001 session=1:1 ms=20720
+[UAC-GUI-01] visible id=70:2 ms=20770
+[UAC-GUI-01] display visible=true requested=30121 backed=30856 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] Approved id=70:2
+[UAC-GUI-01] display secret mapping released
+[UAC-VFS-03] committed Create slot=b pid=48 uid=1001 gid=1001 session=1:1
+[UAC-VFS-03] consumed id=70:2 result=3
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[SCHED] process_reaped pid=48 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+
+## armed
+[UAC] Registered as 'uac'
+[GPU-COMP] registered ready
+[APP_LIFECYCLE] app_window_detached pid=42 win_id=2 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=42 name=Run
+[TERM] focus gained
+[UAC-GUI-01A] requester id=69:1 pid=47 action=Create leaf=b
+[UAC-VFS-03] pending id=69:1 uid=1001 gid=1001 session=1:1 ms=13250
+[UAC-GUI-01] visible id=69:1 ms=13360
+[UAC-GUI-01] display visible=true requested=30121 backed=30864 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[SCHED] process_reaped pid=47 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[GUI-01B] control=armed pid=47 ok=true
+[SCHED] process_reaped pid=46 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-VFS-03] retired id=69:1
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[UAC-GUI-01] display visible=false requested=30113 backed=30800 arena=262144
+[TERM] focus gained
+[UAC-GUI-01A] requester id=69:2 pid=48 action=Create leaf=b
+[UAC-VFS-03] pending id=69:2 uid=1001 gid=1001 session=1:1 ms=21500
+[UAC-GUI-01] visible id=69:2 ms=21600
+[UAC-GUI-01] display visible=true requested=30121 backed=30864 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] Approved id=69:2
+[UAC-GUI-01] display secret mapping released
+[UAC-VFS-03] committed Create slot=b pid=48 uid=1001 gid=1001 session=1:1
+[UAC-VFS-03] consumed id=69:2 result=3
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[SCHED] process_reaped pid=48 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-GUI-01] display visible=false requested=30113 backed=30800 arena=262144
+[TERM] focus gained
+
+## apply
+[UAC] Registered as 'uac'
+[GPU-COMP] registered ready
+[APP_LIFECYCLE] app_window_detached pid=42 win_id=2 remaining=0
+[TERM] focus gained
+[APP_LIFECYCLE] app_instance_removed pid=42 name=Run
+[UAC-GUI-01A] requester id=69:1 pid=47 action=Create leaf=z
+[UAC-VFS-03] pending id=69:1 uid=1001 gid=1001 session=1:1 ms=14110
+[UAC-GUI-01] visible id=69:1 ms=14130
+[UAC-GUI-01] display visible=true requested=30121 backed=30856 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] Approved id=69:1
+[UAC-GUI-01] display secret mapping released
+[GUI-01B] apply waiting pid=47
+[SCHED] process_reaped pid=47 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[GUI-01B] control=apply pid=47 ok=true
+[GUI-01B] apply resumed pid=47 live=false
+[UAC-VFS-03] consumed id=69:1 result=8
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[SCHED] process_reaped pid=46 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+[UAC-GUI-01A] requester id=69:2 pid=48 action=Create leaf=z
+[UAC-VFS-03] pending id=69:2 uid=1001 gid=1001 session=1:1 ms=20060
+[UAC-GUI-01] visible id=69:2 ms=20150
+[UAC-GUI-01] display visible=true requested=30121 backed=30856 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] Approved id=69:2
+[UAC-GUI-01] display secret mapping released
+[UAC-VFS-03] committed Create slot=z pid=48 uid=1001 gid=1001 session=1:1
+[UAC-VFS-03] consumed id=69:2 result=3
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[SCHED] process_reaped pid=48 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+
+## revoke2
+[UAC] Registered as 'uac'
+[GPU-COMP] registered ready
+[APP_LIFECYCLE] app_window_detached pid=43 win_id=2 remaining=0
+[TERM] focus gained
+[APP_LIFECYCLE] app_instance_removed pid=43 name=Run
+[UAC-GUI-01A] requester id=70:1 pid=48 action=Create leaf=b
+[UAC-VFS-03] pending id=70:1 uid=0 gid=0 session=1:1 ms=13300
+[UAC-GUI-01] visible id=70:1 ms=13460
+[UAC-GUI-01] display visible=true requested=30117 backed=30856 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[GUI-01B] revoked session=1:1
+[GUI-01B] control=revoke pid=48 ok=true
+[SCHED] process_reaped pid=48 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=47 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-VFS-03] retired id=70:1
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+
+## restart4
+[UAC] Registered as 'uac'
+[GPU-COMP] registered ready
+[APP_LIFECYCLE] app_window_detached pid=42 win_id=2 remaining=0
+[TERM] focus gained
+[APP_LIFECYCLE] app_instance_removed pid=42 name=Run
+[UAC-GUI-01A] requester id=66:1 pid=47 action=Create leaf=b
+[UAC-VFS-03] pending id=66:1 uid=0 gid=0 session=1:1 ms=12270
+[UAC-GUI-01] visible id=66:1 ms=12460
+[UAC-GUI-01] display visible=true requested=30117 backed=30856 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[SCHED] process_reaped pid=19 name='uac_service' user_frames=565 page_tables=9 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=47 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[GUI-01B] control=restart pid=47 ok=true
+[SCHED] process_reaped pid=46 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC] Registered as 'uac'
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+[APP_LIFECYCLE] app_window_detached pid=44 win_id=3 remaining=0
+[SCHED] process_reaped pid=45 name='sshl129' user_frames=392 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_instance_removed pid=44 name=Sunlight Terminal
+[SESSION-FOUNDATION] LOGOUT PASS
+[APP_LIFECYCLE] app_window_detached pid=39 win_id=1 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=39 name=Vortex Shell
+[APP_LIFECYCLE] app_window_detached pid=53 win_id=5 remaining=0
+[TERM] focus gained
+[APP_LIFECYCLE] app_instance_removed pid=53 name=Run
+[UAC-GUI-01A] requester id=103:1 pid=57 action=Create leaf=b
+[UAC-VFS-03] pending id=103:1 uid=0 gid=0 session=2:1 ms=42250
+[UAC-GUI-01] visible id=103:1 ms=42400
+[UAC-GUI-01] display visible=true requested=30117 backed=30856 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] Approved id=103:1
+[UAC-GUI-01] display secret mapping released
+[UAC-VFS-03] committed Create slot=b pid=57 uid=0 gid=0 session=2:1
+[UAC-VFS-03] consumed id=103:1 result=3
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[SCHED] process_reaped pid=57 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+
+## gpu
+[UAC] Registered as 'uac'
+[GPU-COMP] registered ready
+[APP_LIFECYCLE] app_window_detached pid=42 win_id=2 remaining=0
+[TERM] focus gained
+[APP_LIFECYCLE] app_instance_removed pid=42 name=Run
+[UAC-GUI-01A] requester id=68:1 pid=47 action=Create leaf=b
+[UAC-VFS-03] pending id=68:1 uid=0 gid=0 session=1:1 ms=13530
+[UAC-GUI-01] visible id=68:1 ms=13680
+[UAC-GUI-01] display visible=true requested=30117 backed=30856 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[SCHED] process_reaped pid=34 name='sunlight-gpu-comp' user_frames=10 page_tables=8 swap_blocks=0 ipc_cleared=0
+[GUI-01B] control=gpu pid=47 ok=true
+[GPU-COMP] registered ready
+[UAC-GUI-01] Cancelled id=68:1
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[SCHED] process_reaped pid=46 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=47 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-GUI-01A] requester id=68:2 pid=50 action=Create leaf=b
+[UAC-VFS-03] pending id=68:2 uid=0 gid=0 session=1:1 ms=21660
+[UAC-GUI-01] visible id=68:2 ms=21710
+[UAC-GUI-01] display visible=true requested=30117 backed=30856 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] Approved id=68:2
+[UAC-GUI-01] display secret mapping released
+[UAC-VFS-03] committed Create slot=b pid=50 uid=0 gid=0 session=1:1
+[UAC-VFS-03] consumed id=68:2 result=3
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[SCHED] process_reaped pid=50 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+
+## ssh4
+[UAC] Registered as 'uac'
+[GPU-COMP] registered ready
+[APP_LIFECYCLE] app_window_detached pid=44 win_id=2 remaining=0
+[TERM] focus gained
+[APP_LIFECYCLE] app_instance_removed pid=44 name=Run
+[SSH2B] authenticated uid=1000 gid=1000 grants=0
+[SSH2D] launched pid=48 generation=106 uid=1000 gid=1000 session=2 epoch=1
+[UAC-GUI-01A] requester id=70:1 pid=49 action=Create leaf=a
+[UAC-VFS-03] pending id=70:1 uid=0 gid=0 session=1:1 ms=14130
+[UAC-GUI-01] visible id=70:1 ms=14140
+[UAC-GUI-01] display visible=true requested=30117 backed=30856 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[UAC-GUI-01] Cancelled id=70:1
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[SCHED] process_reaped pid=49 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-GUI-01A] requester id=70:2 pid=51 action=Create leaf=b
+[UAC-VFS-03] pending id=70:2 uid=0 gid=0 session=1:1 ms=19220
+[UAC-GUI-01] visible id=70:2 ms=19350
+[UAC-GUI-01] display visible=true requested=30117 backed=30856 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[GUI-01B] revoked session=1:1
+[GUI-01B] control=revoke pid=51 ok=true
+[SCHED] process_reaped pid=51 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=50 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[UAC-VFS-03] retired id=70:2
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+[SSH2D] retired pid=48 status=0 sessions=0
+
+## desktop5
+[UAC] Registered as 'uac'
+[GPU-COMP] registered ready
+[APP_LIFECYCLE] app_window_detached pid=42 win_id=2 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=42 name=Run
+[APP_LIFECYCLE] app_window_detached pid=46 win_id=4 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=46 name=Sunlight Files
+[APP_LIFECYCLE] app_window_detached pid=44 win_id=3 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=44 name=Sunlight Files
+[APP_LIFECYCLE] app_window_detached pid=48 win_id=5 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=48 name=Run
+[APP_LIFECYCLE] app_window_detached pid=50 win_id=6 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=50 name=Calculator
+[APP_LIFECYCLE] app_window_detached pid=51 win_id=7 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=51 name=Run
+[APP_LIFECYCLE] app_window_detached pid=53 win_id=8 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=53 name=Sunlight Edit
+[APP_LIFECYCLE] app_window_detached pid=54 win_id=9 remaining=0
+[TERM] focus gained
+[APP_LIFECYCLE] app_instance_removed pid=54 name=Run
+[APP_LIFECYCLE] app_window_detached pid=56 win_id=10 remaining=0
+[SCHED] process_reaped pid=57 name='sshl129' user_frames=392 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=58 name='sshl130' user_frames=392 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_instance_removed pid=56 name=Sunlight Terminal
+[APP_LIFECYCLE] app_window_detached pid=59 win_id=11 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=59 name=Run
+[APP_LIFECYCLE] app_window_detached pid=61 win_id=12 remaining=0
+[TERM] focus gained
+[APP_LIFECYCLE] app_instance_removed pid=61 name=Run
+[UAC-GUI-01A] requester id=66:1 pid=65 action=Create leaf=a
+[UAC-VFS-03] pending id=66:1 uid=1001 gid=1001 session=1:1 ms=33990
+[UAC-GUI-01] visible id=66:1 ms=34100
+[UAC-GUI-01] display visible=true requested=30121 backed=30856 arena=262144
+[TERM] focus lost
+[GUI-01B] attention armed
+[UAC-GUI-01] Cancelled id=66:1
+[UAC-GUI-01] display visible=false requested=30113 backed=30792 arena=262144
+[TERM] focus gained
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[SCHED] process_reaped pid=65 name='runas' user_frames=1246 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_window_detached pid=63 win_id=13 remaining=0
+[SCHED] process_reaped pid=64 name='sshl129' user_frames=392 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_instance_removed pid=63 name=Sunlight Terminal
+[APP_LIFECYCLE] app_window_detached pid=66 win_id=14 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=66 name=Run
+[APP_LIFECYCLE] app_window_detached pid=70 win_id=16 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=70 name=Sunlight Files
+[APP_LIFECYCLE] app_window_detached pid=68 win_id=15 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=68 name=Sunlight Files
+[APP_LIFECYCLE] app_window_detached pid=72 win_id=17 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=72 name=Run
+[APP_LIFECYCLE] app_window_detached pid=74 win_id=18 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=74 name=Calculator
+[APP_LIFECYCLE] app_window_detached pid=75 win_id=19 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=75 name=Run
+[APP_LIFECYCLE] app_window_detached pid=77 win_id=20 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=77 name=Sunlight Edit
+[APP_LIFECYCLE] app_window_detached pid=78 win_id=21 remaining=0
+[TERM] focus gained
+[APP_LIFECYCLE] app_instance_removed pid=78 name=Run
+[APP_LIFECYCLE] app_window_detached pid=80 win_id=22 remaining=0
+[SCHED] process_reaped pid=81 name='sshl129' user_frames=392 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=82 name='sshl130' user_frames=392 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_instance_removed pid=80 name=Sunlight Terminal
+[APP_LIFECYCLE] app_window_detached pid=83 win_id=23 remaining=0
+[APP_LIFECYCLE] app_instance_removed pid=83 name=Run
+
+## mixed
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] display secret mapping released
+[UAC-VFS-03] committed Create slot=a pid=46 uid=1001 gid=1001 session=1:1
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[UAC-GUI-01A] queue full pid=56
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] display secret mapping released
+[UAC-VFS-03] committed Replace slot=a pid=48 uid=1001 gid=1001 session=1:1
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[UAC-GUI-01A] queue full pid=65
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] display secret mapping released
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[UAC-GUI-01A] queue full pid=74
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+
+## mixed2
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] display secret mapping released
+[UAC-VFS-03] committed Create slot=a pid=46 uid=1001 gid=1001 session=1:1
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[UAC-GUI-01A] queue full pid=56
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] display secret mapping released
+[UAC-VFS-03] committed Replace slot=a pid=48 uid=1001 gid=1001 session=1:1
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[UAC-GUI-01A] queue full pid=65
+[UAC-GUI-01] broker secret mapping released
+[UAC-GUI-01] display secret mapping released
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+[UAC-GUI-01A] queue full pid=74
+[UAC-GUI-01] queue outstanding=0 approved=0 heap=0
+
+## refusal
+[UAC] Registered as 'uac'
+[GPU-COMP] registered ready
+[APP_LIFECYCLE] app_window_detached pid=42 win_id=2 remaining=0
+[TERM] focus gained
+[APP_LIFECYCLE] app_instance_removed pid=42 name=Run
+[SCHED] process_reaped pid=46 name='runas' user_frames=1240 page_tables=10 swap_blocks=0 ipc_cleared=0

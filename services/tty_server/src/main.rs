@@ -348,7 +348,7 @@ fn send_display_request(display_cap: &mut Option<CapabilityToken>, msg: IpcMsg) 
     let result = send_display_request_inner(display_cap, msg);
     // Finish scanout handoff after the compositor releases output (or its
     // bounded request fails). Recovery must also work when no display exists.
-    if deactivate {
+    if deactivate && (result || !cfg!(feature = "uac-gui") || msg.words[1] != 1) {
         select_tty_surface();
     }
     result
@@ -356,6 +356,9 @@ fn send_display_request(display_cap: &mut Option<CapabilityToken>, msg: IpcMsg) 
 
 fn send_display_request_inner(display_cap: &mut Option<CapabilityToken>, msg: IpcMsg) -> bool {
     let requires_activation_ack = msg.label == SgpMsg::SESSION_ACTIVATE;
+    let requires_ack = requires_activation_ack || (cfg!(feature = "uac-gui")
+        && (msg.label == sunlight_ipc::vfs_consent::GUI_DESKTOP_SHORTCUT
+            || (msg.label == SgpMsg::SESSION_DEACTIVATE && msg.words[1] == 1)));
     let timeout_ms = if requires_activation_ack {
         DISPLAY_ACTIVATION_TIMEOUT_MS
     } else if msg.label == KbdMsg::KEY_EVENT {
@@ -375,10 +378,11 @@ fn send_display_request_inner(display_cap: &mut Option<CapabilityToken>, msg: Ip
     match ipc_call_timeout(cap, msg, timeout_ms) {
         Ok(reply)
             if reply.label == SgpMsg::REPLY
-                && (!requires_activation_ack || reply.words[0] == 1) =>
+                && (!requires_ack || reply.words[0] == 1) =>
         {
             true
         }
+        Ok(reply) if requires_ack && !requires_activation_ack && reply.label == SgpMsg::REPLY => false,
         _ => {
             static mut DISPLAY_TIMEOUT_COUNT: u64 = 0;
             let should_log = unsafe {
@@ -1650,10 +1654,14 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                 KEY_F1 => {
                                     let switching_to_tty = active_vt != VirtualTerminal::Tty;
                                     if switching_to_tty {
-                                        let _ = send_display_request(
+                                        let deactivated = send_display_request(
                                             &mut display_cap,
-                                            IpcMsg::with_label(SgpMsg::SESSION_DEACTIVATE),
+                                            IpcMsg::with_label(SgpMsg::SESSION_DEACTIVATE)
+                                                .word(1, u64::from(cfg!(feature = "uac-gui"))),
                                         );
+                                        if cfg!(feature = "uac-gui") && !deactivated {
+                                            break 'kbd;
+                                        }
                                     }
                                     active_vt = VirtualTerminal::Tty;
                                     desktop_pointer_release_gate = false;
@@ -2005,10 +2013,14 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                 KEY_F1 => {
                                     let switching_to_tty = active_vt != VirtualTerminal::Tty;
                                     if switching_to_tty {
-                                        let _ = send_display_request(
+                                        let deactivated = send_display_request(
                                             &mut display_cap,
-                                            IpcMsg::with_label(SgpMsg::SESSION_DEACTIVATE),
+                                            IpcMsg::with_label(SgpMsg::SESSION_DEACTIVATE)
+                                                .word(1, u64::from(cfg!(feature = "uac-gui"))),
                                         );
+                                        if cfg!(feature = "uac-gui") && !deactivated {
+                                            break 'kbd;
+                                        }
                                     }
                                     active_vt = VirtualTerminal::Tty;
                                     desktop_pointer_release_gate = false;
@@ -2071,6 +2083,11 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                 }
                                 KEY_E => {
                                     if vt_is_active(active_vt, VirtualTerminal::Desktop) {
+                                        if cfg!(feature = "uac-gui") && !send_display_request(
+                                            &mut display_cap, IpcMsg::with_label(sunlight_ipc::vfs_consent::GUI_DESKTOP_SHORTCUT),
+                                        ) {
+                                            break 'kbd;
+                                        }
                                         debug_log("[SESSION] Ctrl+E: launching eyes\n");
                                         let _ = launch_shortcut_app(b"eyes");
                                         break 'kbd;
@@ -2078,6 +2095,11 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                 }
                                 KEY_T => {
                                     if vt_is_active(active_vt, VirtualTerminal::Desktop) {
+                                        if cfg!(feature = "uac-gui") && !send_display_request(
+                                            &mut display_cap, IpcMsg::with_label(sunlight_ipc::vfs_consent::GUI_DESKTOP_SHORTCUT),
+                                        ) {
+                                            break 'kbd;
+                                        }
                                         debug_log("[SESSION] Ctrl+T: launching tasks monitor\n");
                                         let _ = launch_shortcut_app(b"tasks");
                                         break 'kbd;

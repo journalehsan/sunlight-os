@@ -20,6 +20,21 @@ impl Scheduler {
                 self.processes.iter().find(|peer| peer.pid == pid)?
             };
             let display_id = RecipientIdentity::of(display);
+            #[cfg(feature = "uac_gui_lifecycle_test")]
+            if kind == Peer::GraphicalReviewer as u64 {
+                use core::sync::atomic::{AtomicU64, Ordering};
+                static LAST: AtomicU64 = AtomicU64::new(0);
+                let now = crate::timekeeping::global_ticks();
+                if now.saturating_sub(LAST.load(Ordering::Relaxed)) >= 50 {
+                    LAST.store(now, Ordering::Relaxed);
+                    let broker = crate::capability::CAP_BROKER.lock();
+                    let receipts: usize = broker.sessions.rows.iter().map(|row| row.requests.len()).sum();
+                    crate::serial_println!("[GUI-01B] inventory ticks={} sessions={} receipts={} grants={} auth={} endpoints={} caps={} shm={} display_maps={} uac_maps={}",
+                        now, broker.sessions.rows.len(), receipts, broker.account_grants.len(),
+                        broker.auth_session_grants.len(), broker.endpoints.len(), broker.capabilities.len(),
+                        broker.shared_region_count(), display.mapped_shared.len(), observer.mapped_shared.len());
+                }
+            }
             if display.uid != 0
                 || !display.trusted_display_service
                 || display.is_exiting()
