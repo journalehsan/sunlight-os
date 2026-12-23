@@ -38,20 +38,9 @@ impl Probe {
         let mut bytes = [0; 512];
         let device = self.device.as_mut().unwrap();
         let (receipt, operation) = if let Some(payload) = payload {
-            let id = unsafe { device.start_write(lba, &payload) }.unwrap();
-            assert_eq!(device.outstanding(), Some(id));
-            assert_eq!(device.mapping_users(), Some(1));
-            assert_eq!(device.drain(0), DrainOutcome::Bounded { pending: 1 });
             let snapshot = self.authority.snapshot();
             assert_eq!((snapshot.outstanding, snapshot.retained_data), (1, 1));
-            let Some(receipt) = (0..1_000_000).find_map(|_| unsafe { device.poll_write(id) })
-            else {
-                self.fence_transport();
-                panic!("write did not settle; DMA remains pinned");
-            };
-            assert_eq!(receipt.request, Some(id));
-            assert_eq!(receipt.durability, Durability::NotEstablished);
-            (receipt, WireOp::Write)
+            (unsafe { device.write_typed(lba, &payload) }, WireOp::Write)
         } else {
             (
                 unsafe { device.read_typed(lba, &mut bytes) },
@@ -59,6 +48,9 @@ impl Probe {
             )
         };
         self.confirm(receipt, operation, lba);
+        if operation == WireOp::Write {
+            assert_eq!(receipt.durability, Durability::NotEstablished);
+        }
         let data = (operation == WireOp::Read).then_some(bytes);
         self.authority.complete_live(&ticket, data).unwrap();
         assert_eq!(

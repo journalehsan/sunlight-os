@@ -1,0 +1,283 @@
+{
+  "milestone": "SUNLIGHT-STORAGE-DMA-01",
+  "status": "PARTIAL",
+  "service_manager_03": "BLOCKED",
+  "service_manager_02": {
+    "path": "docs/architecture/sunlight-service-manager-02-results.json",
+    "sha256": "b1261f59c32f5fda1071dfb4dd99952f5101a42db89c525403fd5aafc91101b0",
+    "entries": 44,
+    "sunlightd": 22
+  },
+  "original_panics": [
+    {
+      "path": "target/sm02-e-live/live/serial.log",
+      "sha256": "bd06144edee0ba9410ae1c229d6cbdd60465847cbf2a40292aa427e62fce11d5",
+      "panic": "[KERNEL PANIC] panicked at kernel/src/vfs_n1i_test.rs:50:17:\nwrite did not settle; DMA remains pinned\n[KCRASH] v=1 kind=panic vector=na build=d02f0d785f32628038db5f781071065016b20d95 cpu=0 pid=3 tick=942 online=0x1 ring=na rip=na rsp=na cs=na ss=na flags=na err=na source=ticks event=lapic-periodic boot=default profile=release features=alpha_display,alpha_font,alpha_icons,alpha_prompt,alpha_top,boot~\n[KHEALTH] v=1 phase=fault cpu=0 tick=942 last_timer=941 switches=1317 source=ticks event=lapic-periodic",
+      "committed": true
+    },
+    {
+      "path": "target/sm02-f-live/live/serial.log",
+      "sha256": "64b1e659c1d5ed81fd33633c4d2e84003bc0160702d7c015c08621f4fc3b9c88",
+      "panic": "[KERNEL PANIC] panicked at kernel/src/vfs_n1i_test.rs:50:17:\nwrite did not settle; DMA remains pinned\n[KCRASH] v=1 kind=panic vector=na build=d02f0d785f32628038db5f781071065016b20d95 cpu=0 pid=3 tick=1442 online=0x1 ring=na rip=na rsp=na cs=na ss=na flags=na err=na source=ticks event=lapic-periodic boot=default profile=release features=alpha_display,alpha_font,alpha_icons,alpha_prompt,alpha_top,boot~\n[KHEALTH] v=1 phase=fault cpu=0 tick=1442 last_timer=1441 switches=1630 source=ticks event=lapic-periodic",
+      "committed": true
+    },
+    {
+      "path": "target/sm02-f-disk/disk/serial.log",
+      "sha256": "0fde5a0c067da0c27153e77d705b6e328aff78450de8a3ca2f3223928fe714ec",
+      "panic": "[KERNEL PANIC] panicked at kernel/src/vfs_n1i_test.rs:50:17:\nwrite did not settle; DMA remains pinned\n[KCRASH] v=1 kind=panic vector=na build=d02f0d785f32628038db5f781071065016b20d95 cpu=0 pid=3 tick=1175 online=0x1 ring=na rip=na rsp=na cs=na ss=na flags=na err=na source=ticks event=lapic-periodic boot=default profile=release features=alpha_display,alpha_font,alpha_icons,alpha_prompt,alpha_top,boot~\n[KHEALTH] v=1 phase=fault cpu=0 tick=1175 last_timer=1174 switches=1477 source=ticks event=lapic-periodic",
+      "committed": true
+    },
+    {
+      "path": "target/sm02-tcg/live-state/serial.log",
+      "sha256": "757f60fd8d59873dd56fc7efc9eb2ba507abba1c8b954cd108fa4a9f39bcad17",
+      "panic": "[KERNEL PANIC] panicked at kernel/src/vfs_n1i_test.rs:50:17:\nwrite did not settle; DMA remains pinned\n[KCRASH] v=1 kind=panic vector=na build=d02f0d785f32628038db5f781071065016b20d95 cpu=0 pid=3 tick=464 online=0x1 ring=na rip=na rsp=na cs=na ss=na flags=na err=na source=ticks event=lapic-periodic boot=default profile=release features=alpha_display,alpha_font,alpha_icons,alpha_prompt,alpha_top,boot~\n[KHEALTH] v=1 phase=fault cpu=0 tick=464 last_timer=463 switches=42 source=ticks event=lapic-periodic",
+      "committed": false
+    }
+  ],
+  "local_root": "target/dma01",
+  "artifacts": {
+    "ordered.log": "b4bd4a273b047fc36fbe49346c01fb954eb03b7c836cde9acf4a1e9b59d296cb",
+    "before.log": "62a80db0179389baf8d9e446e64b60d12a2bacde05b28c3deb4e6bfa4acaa066",
+    "before.trace": "73dd8ead9a15031176b45e7d8043197853ebcd902b26dbd8f90ac43e9c4e03ea",
+    "repaired.iso": "70c42434014f263d269fa2b3714c918959e836ac40ac12dad7c17aa3b5957a1e",
+    "delay2/0/serial.log": "267a6e4c4b12a4098bc9bc04f27b815eb509304cf5253b44facc4d617f0944c7",
+    "matrix.log": "e55cbde9e303e663edae2581be605b0eec2066d0b0ac12bdd2505b67fb30e6b2",
+    "kv.log": "bfd1fe108b9e388c24c7fc039e04e5b5c0fcce0146dd434850722eca6836be23",
+    "account/live/data.json": "f2581307096563439f3010af4c30013bd5b1ce0c22a814881c48660d674c099a",
+    "apps/live/conversation.png": "2f803c30f05cb64e101bdc8ae6faac3087f83de41a4096f2b1e6e71d4191e7cc"
+  },
+  "matrix": [
+    {
+      "guest": "live-1-2048/0",
+      "sha256": "14ef16f332c83dfc4d29c251fa75611cf2c0c7a503edc522b7c53d06d7d2036c",
+      "identity": "2F2124DC",
+      "writes": 166,
+      "host_completions": 2875,
+      "status": "PASS"
+    },
+    {
+      "guest": "live-1-2048/1",
+      "sha256": "5e150aa010233b3dcc9d7787980bc2fe3328a5158a59994cbc2d93c1989459dd",
+      "identity": "2F2124DC",
+      "writes": 29,
+      "host_completions": 1963,
+      "status": "PASS"
+    },
+    {
+      "guest": "live-1-2048/2",
+      "sha256": "597b84d0686d78d03fb208a23391d5822b99877b80465508886a61a3fa8acb01",
+      "identity": "2F2124DC",
+      "writes": 29,
+      "host_completions": 1963,
+      "status": "PASS"
+    },
+    {
+      "guest": "live-1-2048/3",
+      "sha256": "a0116216fb998dd5643c7e9b933330f079e990bb11bc01a1afa7c48b63db883d",
+      "identity": "2F2124DC",
+      "writes": 29,
+      "host_completions": 1963,
+      "status": "PASS"
+    },
+    {
+      "guest": "live-1-2048/4",
+      "sha256": "90a1a1ae1ace3475a8b8225f578eab139cc6df646b1561e2ca93edf24cda5854",
+      "identity": "2F2124DC",
+      "writes": 29,
+      "host_completions": 1963,
+      "status": "PASS"
+    },
+    {
+      "guest": "live-1-2048/5",
+      "sha256": "df38fe294d4b7a7ab13f88e8197eae1c99a2b1d80527a72a4e9336436dcb7024",
+      "identity": "2F2124DC",
+      "writes": 29,
+      "host_completions": 1963,
+      "status": "PASS"
+    },
+    {
+      "guest": "live-1-2048/6",
+      "sha256": "7f6534d4fccff36cdffd69f47179a7b3ec16838212defa48df797e48bf9d2b5a",
+      "identity": "2F2124DC",
+      "writes": 29,
+      "host_completions": 1963,
+      "status": "PASS"
+    },
+    {
+      "guest": "live-1-2048/7",
+      "sha256": "aa161ed5e8c36ef1f5901ca8f8cf82f54fbbadad29f0ed91dd59cbd8e5422151",
+      "identity": "2F2124DC",
+      "writes": 29,
+      "host_completions": 1963,
+      "status": "PASS"
+    },
+    {
+      "guest": "live-1-2048/8",
+      "sha256": "74dcac84476705b0e35d71458fcbac67cb5937ac1014b85ee4a0a0abf98df0cc",
+      "identity": "2F2124DC",
+      "writes": 29,
+      "host_completions": 1963,
+      "status": "PASS"
+    },
+    {
+      "guest": "live-1-2048/9",
+      "sha256": "ea56305474ea8185ea85b302ff06557cf6619e2517c70181532421e7b3b003bc",
+      "identity": "2F2124DC",
+      "writes": 29,
+      "host_completions": 1963,
+      "status": "PASS"
+    },
+    {
+      "guest": "disk-1-2048/0",
+      "sha256": "141a1dca9b4e25ae355b19a6f2b97b4348a6a6faff2adc40b73060db0fcd5872",
+      "identity": "413C0A59",
+      "writes": 166,
+      "host_completions": 2875,
+      "status": "PASS"
+    },
+    {
+      "guest": "live-1-512/0",
+      "sha256": "ddf2d40eab54a3745c5cdd3bdc0be81e27a873030ccd62d92823789f655c830f",
+      "identity": "A2955C0F",
+      "writes": 166,
+      "host_completions": 2875,
+      "status": "PASS"
+    },
+    {
+      "guest": "disk-1-512/0",
+      "sha256": "1cbeec0369af7027e245023164804e2bf3a9c5559df6640008573522dbeb453b",
+      "identity": "C25CE9B1",
+      "writes": 166,
+      "host_completions": 2875,
+      "status": "PASS"
+    },
+    {
+      "guest": "live-4-2048/0",
+      "sha256": "eef36f08dfcefbf6badbced902b56006018e9deafc0891c0bb85cc43655d22d9",
+      "identity": "7677E70E",
+      "writes": 166,
+      "host_completions": 2875,
+      "status": "PASS"
+    },
+    {
+      "guest": "disk-4-2048/0",
+      "sha256": "a130cdab2b68177aff64e876ba4218f727e973cd0ec4b4a14183211584950007",
+      "identity": "913101C4",
+      "writes": 166,
+      "host_completions": 2875,
+      "status": "PASS"
+    },
+    {
+      "guest": "live-4-512/0",
+      "sha256": "3f7239e35520e7fe25ce02a8ad57e3baf0ad591595eba07fb89943ed1f1550ee",
+      "identity": "7A5C551A",
+      "writes": 166,
+      "host_completions": 2875,
+      "status": "PASS"
+    },
+    {
+      "guest": "disk-4-512/0",
+      "sha256": "6b1a67c5dbfd20e27907bc483c9bd0b35bfa98e291b5c952c37ee5562d5e73fc",
+      "identity": "773DD085",
+      "writes": 166,
+      "host_completions": 2875,
+      "status": "PASS"
+    },
+    {
+      "guest": "tcg-live/0",
+      "sha256": "bf7daacdfe9289a9b5fa4bae8e50c7a2d92cf7a57ad43c645c651fd86122283b",
+      "identity": "90D476B5",
+      "writes": 166,
+      "host_completions": 2875,
+      "status": "PASS"
+    },
+    {
+      "guest": "tcg-disk/0",
+      "sha256": "9d6f578e109080505e0edc767b17b31e56825ede5a3551a9bacc2ed9ae9fccab",
+      "identity": "361C8833",
+      "writes": 166,
+      "host_completions": 2875,
+      "status": "PASS"
+    }
+  ],
+  "settlement": {
+    "boundaries": [
+      "before shutdown",
+      "pre-S5"
+    ],
+    "lease": [
+      1,
+      0
+    ],
+    "outstanding_blocks": [
+      0,
+      0
+    ],
+    "transport_pending": [
+      false,
+      false
+    ],
+    "mapping_users": [
+      0,
+      0
+    ],
+    "retained_data": [
+      0,
+      0
+    ],
+    "flush_pending": [
+      false,
+      false
+    ],
+    "vfs_descriptions": [
+      0,
+      0
+    ],
+    "vfs_refs": [
+      0,
+      0
+    ],
+    "retained_dma_bytes": [
+      20480,
+      20480
+    ],
+    "pinned_pages_from_layout": [
+      5,
+      5
+    ],
+    "descriptor_inventory": null,
+    "completion_record_inventory": null
+  },
+  "host_passed": {
+    "block": 78,
+    "virtio": 36,
+    "lease": 29
+  },
+  "memory": {
+    "previous": 47300,
+    "live_1cpu_2048_180s": 47301,
+    "reclaim_bytes": null
+  },
+  "kv_readback": "PASS",
+  "identity_and_kv_hashes": [
+    "mkfs.fat 4.2 (2021-01-31)",
+    "target/dma01/kv/0 S5",
+    "0 sunlight-kv/kv.store 2329 a592fece927c7fbde2eab861b3eeae329cb805681d57be42f0dce7d33e1c5b31",
+    "0 wiseowl-memorydb/identity/root 116 f723580a75ca4c8687233a3ad0475fb1b147fee5ee307204b3e301cb695e52d1",
+    "0 wiseowl-memorydb/identity/head 124 d8486382ec1c8ceabe38ee3ace51ab228f5ec28239217207554da6262f62a18f",
+    "0 wiseowl-memorydb/identity/lineage 164 8a2fd090fbe73f83132e8b2b26c83793002ddf196dbcec1cb0cedffa0bc613aa",
+    "0 wiseowl-memorydb/identity/local 104 71e7ccbe1e89f6706208281e83d6c1887399c01d10f26ace88243939935ec1fa",
+    "target/dma01/kv/1 S5",
+    "1 sunlight-kv/kv.store 2329 a592fece927c7fbde2eab861b3eeae329cb805681d57be42f0dce7d33e1c5b31",
+    "1 wiseowl-memorydb/identity/root 116 f723580a75ca4c8687233a3ad0475fb1b147fee5ee307204b3e301cb695e52d1",
+    "1 wiseowl-memorydb/identity/head 124 d8486382ec1c8ceabe38ee3ace51ab228f5ec28239217207554da6262f62a18f",
+    "1 wiseowl-memorydb/identity/lineage 164 8a2fd090fbe73f83132e8b2b26c83793002ddf196dbcec1cb0cedffa0bc613aa",
+    "1 wiseowl-memorydb/identity/local 104 ad20dfc6b0a15c51f602a012438f90bff7dc15734931b7fa156171034aa45f3a"
+  ],
+  "interrupted_request": "NOT_RUN",
+  "concurrent_client_overlap": "NOT_RUN",
+  "service_termination": "NOT_RUN",
+  "logout": "NOT_RUN",
+  "desktop": "PARTIAL",
+  "historical_request_generations": null
+}
