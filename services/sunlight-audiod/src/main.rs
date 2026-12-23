@@ -38,6 +38,7 @@ const DMA_STEADY_LOG_FRAMES: u64 = NATIVE_RATE_HZ as u64 * 60;
 const IPC_DIAGNOSTICS: bool = option_env!("SUNLIGHT_AUDIO_IPC_DIAGNOSTICS").is_some();
 const MEDIA_SETTLEMENT_TRACE: bool = option_env!("SUNLIGHT_MEDIA_SETTLEMENT_TRACE").is_some();
 const OUTPUT_RETRY_MS: u64 = 250;
+const OUTPUT_RETRY_LIMIT_MS: u64 = 120_000;
 
 #[macro_export]
 macro_rules! serial_println {
@@ -49,7 +50,42 @@ macro_rules! serial_println {
     }};
 }
 
+const PERF: bool = option_env!("SUNLIGHT_AUDIO_PERF").is_some();
+
+#[derive(Default)]
+struct Activity {
+    loops: u64,
+    timeouts: u64,
+    requests: u64,
+    capture_requests: u64,
+    capture_polls: u64,
+    probes: u64,
+    polls: u64,
+    completed: u64,
+    mixed: u64,
+    silence: u64,
+    primed: u64,
+    empty: u64,
+    next_report: u64,
+}
+
+impl Activity {
+    fn work(&self) -> [u64; 7] {
+        [
+            self.completed,
+            self.mixed,
+            self.silence,
+            self.requests,
+            self.capture_requests,
+            self.capture_polls,
+            self.probes,
+        ]
+    }
+}
+
 struct ServiceState {
+    activity: Activity,
+    drain_periods: usize,
     volume: MasterVolume,
     device: Option<AudioPlayback>,
     capture: CaptureQueue,
@@ -84,6 +120,8 @@ struct ServiceState {
     last_starvation_log_ms: u64,
     last_logged_underruns: u32,
     next_output_probe_ms: u64,
+    retry_interval_ms: u64,
+    last_probe_ms: u64,
     next_es1371_diag_ms: u64,
     es1371_diag_count: u8,
 }
@@ -157,7 +195,7 @@ impl ServiceState {
             kind = OutputDeviceKind::from_pci(vendor_id, device_id);
         }
 
-        if device.is_none() {
+        if device.is_none() && !retry {
             match sunlight_audio::hda::HdaPlayback::open() {
                 Ok(mut hda) => {
                     let caps = hda.capabilities();
@@ -245,12 +283,16 @@ impl ServiceState {
             persist_dirty: false,
             status_diag_count: 0,
             pcm_diag_count: 0,
+            activity: Activity::default(),
+            drain_periods: 0,
             last_pump_ms: None,
             late_ticks: 0,
             next_timing_log_ms: 0,
             pump_gap_max_ms: 0,
             last_starvation_log_ms: 0,
             last_logged_underruns: 0,
+            retry_interval_ms: OUTPUT_RETRY_MS,
+            last_probe_ms: monotonic_millis(),
             next_output_probe_ms: if retry {
                 monotonic_millis().saturating_add(OUTPUT_RETRY_MS)
             } else {
@@ -261,14 +303,24 @@ impl ServiceState {
         }
     }
 
-    fn reprobe_output(&mut self) {
-        if self.device.is_some() || monotonic_millis() < self.next_output_probe_ms {
+    fn reprobe_output(&mut self, requested: bool) {
+        if self.device.is_some() || self.next_output_probe_ms == u64::MAX {
             return;
         }
-        self.next_output_probe_ms = monotonic_millis().saturating_add(OUTPUT_RETRY_MS);
+        let now = monotonic_millis();
+        if now < self.next_output_probe_ms
+            && (!requested || now.saturating_sub(self.last_probe_ms) < OUTPUT_RETRY_MS)
+        {
+            return;
+        }
+        if PERF {
+            self.activity.probes += 1;
+        }
         let (device, kind, vendor_id, device_id, retry) = Self::probe_output();
+        self.last_probe_ms = monotonic_millis();
+        self.retry_interval_ms = (self.retry_interval_ms * 2).min(OUTPUT_RETRY_LIMIT_MS);
         self.next_output_probe_ms = if retry {
-            monotonic_millis().saturating_add(OUTPUT_RETRY_MS)
+            self.last_probe_ms.saturating_add(self.retry_interval_ms)
         } else {
             u64::MAX
         };
@@ -340,8 +392,39 @@ impl ServiceState {
             .unwrap_or(0)
     }
 
+    fn ensure_output(&mut self) -> bool {
+        match self.device.as_mut() {
+            Some(AudioPlayback::Hda(output)) => output.start().is_ok(),
+            Some(AudioPlayback::Es1371(_)) => true,
+            None => false,
+        }
+    }
+
+    fn receive(&self, endpoint: sunlight_ipc::EndpointId) -> Option<IpcMsg> {
+        let active = self.capture_owner.is_some()
+            || self
+                .device
+                .as_ref()
+                .is_some_and(|device| device.state() != AudioDeviceState::Ready);
+        if active {
+            return ipc_recv_timeout(endpoint, ENGINE_WAIT_MS);
+        }
+        let wait_ms = sunlight_audiod::REQUEST_TIMEOUT_MS / 2;
+        if let Ok(now) = sunlight_ipc::monotonic_now_ns() {
+            match sunlight_ipc::ipc_recv_until(endpoint, now.saturating_add(wait_ms * 1_000_000)) {
+                Ok(message) => return Some(message),
+                Err(
+                    sunlight_ipc::IpcReceiveError::Timeout
+                    | sunlight_ipc::IpcReceiveError::Interrupted,
+                ) => return None,
+                Err(_) => {}
+            }
+        }
+        ipc_recv_timeout(endpoint, wait_ms)
+    }
+
     fn start_tone(&mut self, freq_hz: u32, duration_ms: u32) -> bool {
-        if self.device.is_none() {
+        if !self.ensure_output() {
             return false;
         }
         self.tone_hz = freq_hz;
@@ -355,10 +438,13 @@ impl ServiceState {
     }
 
     fn pump(&mut self) {
-        self.reprobe_output();
+        self.reprobe_output(false);
         let now = monotonic_millis();
         if self.capture_state == CaptureState::Running {
             if let Some(device) = self.device.as_mut() {
+                if PERF {
+                    self.activity.capture_polls += 1;
+                }
                 let capture = &mut self.capture;
                 if self.capture_monitor_only {
                     device.poll_capture(|bytes| capture.observe_level(bytes));
@@ -372,6 +458,33 @@ impl ServiceState {
         if self.capture_owner.is_some() && now.saturating_sub(self.capture_last_request_ms) > 5_000
         {
             self.close_capture();
+        }
+        if PERF {
+            let activity = &mut self.activity;
+            activity.loops += 1;
+            if now >= activity.next_report {
+                serial_println!(
+                    "[AUDIO-PERF] ms={} loops={} timeout={} ipc={} mic_ipc={} probes={} polls={} dma={} mix={} silence={} prime={} mic_poll={} mic_periods={} drops={} empty={} underruns={}",
+                    now, activity.loops, activity.timeouts, activity.requests, activity.capture_requests, activity.probes,
+                    activity.polls, activity.completed, activity.mixed, activity.silence, activity.primed, activity.capture_polls,
+                    self.capture.received_periods, self.capture.dropped_periods, activity.empty,
+                    self.device.as_ref().map_or(0, AudioPlayback::underruns)
+                );
+                activity.next_report = now.saturating_add(5000);
+            }
+        }
+        if self.drain_periods == 0
+            && self.tone_frames_left == 0
+            && self.queue.is_empty()
+            && self.system_queue.is_empty()
+            && self.active_system_sound.is_none()
+            && !matches!(self.device, Some(AudioPlayback::Es1371(_)))
+        {
+            if let Some(AudioPlayback::Hda(output)) = self.device.as_mut() {
+                output.stop();
+            }
+            self.last_pump_ms = None;
+            return;
         }
         if let Some(previous) = self.last_pump_ms.replace(now) {
             let gap = now.saturating_sub(previous);
@@ -432,6 +545,13 @@ impl ServiceState {
         };
         // Retire old ownership before tagging freshly written descriptors.
         let progress = dev.poll_dma_progress_report();
+        self.drain_periods = self
+            .drain_periods
+            .saturating_sub(progress.completed_periods as usize);
+        if PERF {
+            self.activity.polls += 1;
+            self.activity.completed += progress.completed_periods as u64;
+        }
         self.stream_progress.observe_dma(
             progress.first_completed_period as usize,
             progress.completed_periods as usize,
@@ -472,6 +592,9 @@ impl ServiceState {
         }
         let vol = self.volume.effective();
         let mut tmp = [0u8; ENGINE_PERIOD_BYTES];
+        let has_input = self.tone_frames_left > 0
+            || self.active_system_sound.is_some()
+            || !self.queue.is_empty();
         let submitted = if self.tone_frames_left > 0 {
             match dev.fill_sine(&mut self.tone_phase, self.tone_hz, vol) {
                 Ok(true) => {
@@ -529,10 +652,16 @@ impl ServiceState {
         } else if self.queue_owner.is_some() {
             // The media producer may deliver its next period shortly. Keep
             // free descriptors silent but writable until their DMA deadline.
+            if PERF {
+                self.activity.primed += 1;
+            }
             dev.prime_free_silence();
             false
         } else {
             let filled = dev.fill_silence_ready().unwrap_or(0);
+            if PERF {
+                self.activity.silence += filled as u64;
+            }
             for offset in 0..filled as usize {
                 let period = (dev.last_submitted_period() + ENGINE_PERIOD_COUNT - offset)
                     % ENGINE_PERIOD_COUNT;
@@ -540,6 +669,12 @@ impl ServiceState {
             }
             filled != 0
         };
+        if submitted && has_input {
+            self.drain_periods = ENGINE_PERIOD_COUNT;
+            if PERF {
+                self.activity.mixed += 1;
+            }
+        }
         let played = progress.total_frames;
         let log_interval = if self.last_dma_log_frames == 0 {
             DMA_FIRST_LOG_FRAMES
@@ -634,10 +769,14 @@ pub extern "C" fn _start() -> ! {
     }
 
     loop {
+        let before = state.activity.work();
         state.pump();
         state.persist_if_dirty();
-        match ipc_recv_timeout(ep, ENGINE_WAIT_MS) {
+        match state.receive(ep) {
             Some(msg) => {
+                if PERF {
+                    state.activity.requests += 1;
+                }
                 let status_diag = IPC_DIAGNOSTICS
                     && msg.label == AudiodMsg::GET_STREAM_STATUS
                     && state.status_diag_count < 16;
@@ -689,13 +828,23 @@ pub extern "C" fn _start() -> ! {
                     );
                 }
             }
-            None => {}
+            None => {
+                if PERF {
+                    state.activity.timeouts += 1;
+                }
+            }
         }
         if let Some(msg) = ipc_try_recv(capture_ep) {
+            if PERF {
+                state.activity.capture_requests += 1;
+            }
             let reply = handle_capture_msg(&mut state, &msg);
             if ipc_reply_result(reply).is_err() {
                 debug_log("[AUDIOD] capture reply failed");
             }
+        }
+        if PERF && before == state.activity.work() {
+            state.activity.empty += 1;
         }
         let now_state = state.state();
         if now_state != state.last_state {
@@ -706,6 +855,12 @@ pub extern "C" fn _start() -> ! {
 }
 
 fn handle_msg(state: &mut ServiceState, msg: &IpcMsg) -> IpcMsg {
+    if matches!(
+        msg.label,
+        AudiodMsg::PLAY_TONE | AudiodMsg::PLAY_SYSTEM_SOUND | AudiodMsg::SUBMIT_PCM
+    ) {
+        state.reprobe_output(true);
+    }
     match msg.label {
         AudiodMsg::GET_STATUS | AudiodMsg::GET_VOLUME => pack_audio_status(state.status()),
         AudiodMsg::GET_SYSTEM_SOUNDS => pack_audio_status(state.status()),
@@ -770,7 +925,9 @@ fn handle_msg(state: &mut ServiceState, msg: &IpcMsg) -> IpcMsg {
             } else {
                 msg.words[1] as u32
             };
-            let _ = state.start_tone(freq, ms);
+            if !state.start_tone(freq, ms) {
+                return err(AudiodMsg::ERR_DEVICE_FAILED);
+            }
             pack_audio_status(state.status())
         }
         AudiodMsg::SUBMIT_PCM => submit_pcm(state, msg),
@@ -782,6 +939,9 @@ fn handle_msg(state: &mut ServiceState, msg: &IpcMsg) -> IpcMsg {
                 Ok(request) => request,
                 Err(_) => return err(AudiodMsg::ERR_BAD_REQUEST),
             };
+            if !state.ensure_output() {
+                return err(AudiodMsg::ERR_DEVICE_FAILED);
+            }
             let outcome = state.system_queue.enqueue(
                 request,
                 state
@@ -802,7 +962,10 @@ fn handle_msg(state: &mut ServiceState, msg: &IpcMsg) -> IpcMsg {
             if MEDIA_SETTLEMENT_TRACE && state.queue_owner.is_some() {
                 serial_println!(
                     "[MEDIA-SERVICE] stop-enter ms={} sender={} owner={:?} queue_frames={}",
-                    monotonic_millis(), msg.badge, state.queue_owner, state.queue.len() / 4,
+                    monotonic_millis(),
+                    msg.badge,
+                    state.queue_owner,
+                    state.queue.len() / 4,
                 );
             }
             if let Some(device) = state.device.as_mut() {
@@ -826,6 +989,7 @@ fn handle_msg(state: &mut ServiceState, msg: &IpcMsg) -> IpcMsg {
             }
             let underruns = state.stream_underruns();
             let stopped = state.stream_progress.status(msg.badge, underruns);
+            state.drain_periods = 0;
             state.tone_frames_left = 0;
             state.queue.clear();
             state.queue_owner = None;
@@ -887,6 +1051,7 @@ fn handle_capture_msg(state: &mut ServiceState, msg: &IpcMsg) -> IpcMsg {
         if !valid_open_request(msg) {
             return err(AudiodMsg::ERR_INVALID_FORMAT);
         }
+        state.reprobe_output(true);
         if !state
             .device
             .as_ref()
@@ -939,7 +1104,10 @@ fn handle_capture_msg(state: &mut ServiceState, msg: &IpcMsg) -> IpcMsg {
             if MEDIA_SETTLEMENT_TRACE {
                 serial_println!(
                     "[MEDIA-SERVICE] capture-closed ms={} sender={} owner={:?} bytes={}",
-                    monotonic_millis(), msg.badge, state.capture_owner, state.capture.len(),
+                    monotonic_millis(),
+                    msg.badge,
+                    state.capture_owner,
+                    state.capture.len(),
                 );
             }
             capture_status(state)
@@ -1047,6 +1215,10 @@ fn submit_pcm(state: &mut ServiceState, msg: &IpcMsg) -> IpcMsg {
     }
     // PcmQueue owns a copy. Drop audiod's received mapping now so every
     // submission does not permanently consume a shared-memory mapping.
+    if !state.ensure_output() {
+        let _ = shm_free(msg.caps[0]);
+        return err(AudiodMsg::ERR_DEVICE_FAILED);
+    }
     let queued = state.queue.push(bytes);
     let _ = shm_free(msg.caps[0]);
     match queued {
