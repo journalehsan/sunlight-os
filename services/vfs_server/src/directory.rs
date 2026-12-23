@@ -277,6 +277,10 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                 self.root, cwd, paths, caller,
                 |fs, path| authorize(fs, path, FsOperation::Delete),
             ),
+            api::RMDIR => fs.rmdir_beneath(
+                self.root, cwd, paths, caller,
+                |fs, path| authorize(fs, path, FsOperation::Delete),
+            ),
             api::RENAME => {
                 let (old, new) = paths.split_once('\0').ok_or(FsError::InvalidPath)?;
                 let target = target_anchor.unwrap_or(cwd);
@@ -614,6 +618,10 @@ fn authorize_write<D: BlockDevice>(
     op: sunlight_fs::FsOperation,
     storage_admin: bool,
 ) -> Result<(), FsError> {
+    #[cfg(feature = "vfs-consent")]
+    if sunlight_ipc::vfs_consent::protected(path) {
+        return Err(FsError::PermissionDenied);
+    }
     if let Some(uid) = fs.private_user_data_owner(path) {
         return if uid == caller.uid { Ok(()) } else { Err(FsError::PermissionDenied) };
     }

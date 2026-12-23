@@ -1211,6 +1211,8 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         60 => sys_readdir(frame, 0, false),
         148 => sys_readdir(frame, frame.r10 as usize, false),
         197 if !linux_compat => sys_readdir(frame, frame.r10 as usize, true),
+        198 if !linux_compat => sys_rmdir(frame),
+        199 if !linux_compat => sync_service_file(frame, false, true),
         149 => sys_rename(frame, true),
         150 => sys_file_reserve(frame),
         153 => sys_file_sync(frame),
@@ -1607,6 +1609,8 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         138 => sys_session_auth_consume(frame),
         139 => sys_validate_session_caller(frame),
         140 => sys_session_get_credentials(frame),
+        #[cfg(feature = "native_vfs_consent")]
+        0xf230 if !linux_compat => sys_vfs_consent_peer(frame),
         151 => sys_account_grant(frame, false),
         152 => sys_account_grant(frame, true),
         141 => sys_get_process_generation(),
@@ -1707,7 +1711,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         1066 if linux_compat => sys_rename(frame, false),
         #[cfg(feature = "vfs_c1e2_test")]
         1067 if linux_compat => sys_unlink(frame),
-        1068 if linux_compat => sync_service_file(frame, true),
+        1068 if linux_compat => sync_service_file(frame, true, false),
         ::sunlight_ipc::input_diag::SYSCALL if !linux_compat => sys_input_diagnostic(frame),
         99 => debug_log(frame.rdi, frame.rsi),
         #[cfg(all(debug_assertions, feature = "helios_wayland_test"))]
@@ -1932,6 +1936,8 @@ const ERR_ENOTCONN: u64 = u64::MAX - 13;
 const ERR_EBUSY: u64 = u64::MAX - 14;
 const ERR_EEXIST: u64 = u64::MAX - 15;
 const ERR_EOPNOTSUPP: u64 = u64::MAX - 16;
+const ERR_EROFS: u64 = u64::MAX - 18;
+const ERR_ENOTEMPTY: u64 = u64::MAX - 19;
 
 /// Resolve a userspace pathname against the calling process's current
 /// directory. The VFS accepts absolute paths only, while Linux file APIs also
@@ -2298,6 +2304,13 @@ fn handle_spawn_call(frame: &mut SyscallFrame, msg: IpcMsg) -> u64 {
             ProcessState::Finished | ProcessState::Reaped
         );
     let caller_is_trusted_manager = sched.active_manager(sched.current_process());
+    #[cfg(feature = "native_runas")]
+    if crate::process::spawn::shell_id_from_path(&path) == Some(0)
+        && !sched.current_process().trusted_session_service
+        && sched.current_process().tty_tab != Some(0)
+    {
+        return spawn_ipc_error(frame, crate::process::spawn::SpawnError::SessionRejected);
+    }
     let reap_watcher = (
         sched.current_process().pid,
         sched.current_process().address_space.identity().generation,
@@ -2760,6 +2773,19 @@ fn sys_validate_session_caller(frame: &mut SyscallFrame) -> u64 {
 
 /// Account capabilities are minted/consumed only by the authenticated broker,
 /// for the live generation-tagged IPC caller. They are never spawn grants.
+#[cfg(feature = "native_vfs_consent")]
+fn sys_vfs_consent_peer(frame: &mut SyscallFrame) -> u64 {
+    let identity = crate::sched::SCHEDULER.lock().vfs_consent_peer(frame.rdi, frame.rsi);
+    let Some(identity) = identity else { return u64::MAX; };
+    let bytes = unsafe {
+        core::slice::from_raw_parts(
+            (&identity as *const ::sunlight_ipc::vfs_consent::Identity).cast::<u8>(),
+            core::mem::size_of_val(&identity),
+        )
+    };
+    copy_to_user(frame.rdx, bytes).err().unwrap_or(0)
+}
+
 fn sys_account_grant(frame: &mut SyscallFrame, consume: bool) -> u64 {
     use ::sunlight_ipc::accounts::{GrantScope, Operation};
     #[cfg(feature = "native_session_race_test")]
@@ -3693,6 +3719,10 @@ fn process_yield() -> u64 {
 /// foreground app's stdin ring. rdi=tab, rsi=buf, rdx=len. Returns bytes pushed.
 fn sys_tty_stdin_push(frame: &mut SyscallFrame) -> u64 {
     let tab = frame.rdi as usize;
+    #[cfg(feature = "native_runas")]
+    if tab == 0 && !sched::with_scheduler(|s| s.current_process().trusted_tty_session_service) {
+        return 0;
+    }
     let len = (frame.rdx as usize).min(256);
     if len == 0 {
         return 0;
@@ -3727,6 +3757,10 @@ fn sys_tty_stdin_push(frame: &mut SyscallFrame) -> u64 {
 /// ring to render it. rdi=tab, rsi=buf, rdx=len. Returns bytes pulled.
 fn sys_tty_stdout_pull(frame: &mut SyscallFrame) -> u64 {
     let tab = frame.rdi as usize;
+    #[cfg(feature = "native_runas")]
+    if tab == 0 && !sched::with_scheduler(|s| s.current_process().trusted_tty_session_service) {
+        return 0;
+    }
     let len = (frame.rdx as usize).min(4096);
     if len == 0 {
         return 0;
@@ -5195,6 +5229,21 @@ fn executable_bytes(
 /// rdx = stdout fd, r10 = stdin fd, r8 = stderr fd (u64::MAX keeps TTY default)
 /// Returns the child pid, or -1 on error.
 fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
+    let runas = frame.r9 == ::sunlight_ipc::runas::SPAWN_EXTENSION;
+    #[cfg(not(feature = "native_runas"))]
+    if runas {
+        return u64::MAX;
+    }
+    #[cfg(feature = "native_runas")]
+    if runas && frame.rdx == 0 {
+        return sched::with_scheduler(|sched| {
+            if sched.runas_admit_endpoint(CapabilityToken(frame.rdi), &crate::capability::CAP_BROKER.lock()) {
+                0
+            } else {
+                u64::MAX
+            }
+        });
+    }
     #[cfg(feature = "ssh_dev")]
     if sched::with_scheduler(|sched| sched.current_process_index().is_some_and(|index|
         crate::ssh_dev::ssh_worker(&sched.processes[sched.shared_process_index(index)])))
@@ -5253,7 +5302,7 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
 
     let path_ptr = frame.rdi;
     let mut argv_ptr = frame.rsi;
-    let stdout_fd = frame.rdx;
+    let stdout_fd = if runas { u64::MAX } else { frame.rdx };
     // The marker keeps the original three-argument spawn ABI safe for callers
     // that leave the remaining registers unspecified.
     let has_env_extension = frame.r9 == ::sunlight_ipc::spawn_env::ENV_EXTENSION;
@@ -5349,11 +5398,32 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     #[cfg(feature = "vfs_c2i1_candidate")]
     let fstab_invocation = path_str == "/bin/storagectl"
         && argv_bytes.iter().map(Vec::as_slice).eq([&b"storagectl"[..], &b"fstab"[..]]);
-    let source_bytes = match executable_bytes(
-        path_str,
-        #[cfg(feature = "vfs_c2e_candidate")]
-        (frame, &mut source),
-    ) {
+    #[cfg(feature = "native_runas")]
+    let command = if runas {
+        let Some(command) = ::sunlight_ipc::runas::Command::from_path(path_str) else {
+            return u64::MAX;
+        };
+        if argv_bytes.first().map(Vec::as_slice) != Some(path_str.as_bytes())
+            || !command.accepts(argv_bytes.len() - 1, argv_bytes.iter().skip(1))
+        {
+            return u64::MAX;
+        }
+        Some(command)
+    } else {
+        None
+    };
+    let acquisition = if runas {
+        crate::process::spawn::embedded_bytes_for_path(path_str)
+            .map(alloc::borrow::Cow::Borrowed)
+            .map_err(|_| ExecutableSourceError::LegacyNotFound)
+    } else {
+        executable_bytes(
+            path_str,
+            #[cfg(feature = "vfs_c2e_candidate")]
+            (frame, &mut source),
+        )
+    };
+    let source_bytes = match acquisition {
         Ok(bytes) => bytes,
         Err(ExecutableSourceError::LegacyNotFound) => {
             crate::serial_println!("[SYSCALL] spawn: path not found: {}", path_str);
@@ -5412,6 +5482,17 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     let uid = parent.uid;
     let gid = parent.gid;
     let env = replacement_env.unwrap_or_else(|| crate::process::env::EnvMap::inherit(&parent.env));
+    #[cfg(feature = "native_runas")]
+    let (runas_launch, uid, gid, env) = if let Some(command) = command {
+        let Some((launch, uid, gid)) = sched.take_runas(
+            CapabilityToken(frame.rdx), command, &mut crate::capability::CAP_BROKER.lock(),
+        ) else {
+            return u64::MAX;
+        };
+        (Some(launch), uid, gid, crate::process::env::EnvMap::new())
+    } else {
+        (None, uid, gid, env)
+    };
     let capabilities = parent.capabilities.clone();
     let mut service_lookup_restrictions = parent.service_lookup_restrictions;
     // Embedded control tools need access to their matching control-plane
@@ -5437,6 +5518,13 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
         );
     }
     let parent_tty_tab = parent.tty_tab;
+    #[cfg(feature = "native_runas")]
+    if path_str.strip_prefix("/bin/sshl").is_some_and(|suffix| !suffix.is_empty())
+        && crate::process::spawn::shell_id_from_path(path_str) == Some(0)
+        && parent_tty_tab != Some(0)
+    {
+        return u64::MAX;
+    }
     let parent_tty_generation = parent.tty_generation;
     let parent_cwd = parent.cwd.clone();
     let stdio_fds = [stdin_fd, stdout_fd, stderr_fd];
@@ -5682,6 +5770,12 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
         // already derived for this embedded control tool.
         child.service_lookup_restrictions = service_lookup_restrictions;
     }
+    #[cfg(feature = "native_runas")]
+    if runas_launch.is_some() {
+        child.capabilities.clear();
+        child.service_lookup_restrictions = Some(0);
+        child.restrict_account_member_roles();
+    }
 
     #[cfg(feature = "vfs_c1a_candidate")]
     {
@@ -5708,6 +5802,8 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
                 cpu: current_cpu, membership: inherited_membership, streams, trace, path,
                 service_tokens: [0; 3],
                 service_streams_derived: false,
+                #[cfg(feature = "native_runas")]
+                runas: runas_launch,
                 #[cfg(feature = "vfs_c2i1_candidate")]
                 bootstrap_fstab: fstab_invocation,
             },
@@ -7841,7 +7937,9 @@ fn service_errno_raw(errno: u64, is_linux: bool) -> u64 {
         21 => ERR_EISDIR,
         22 => ERR_EINVAL,
         28 => ERR_ENOSPC,
+        30 => ERR_EROFS,
         36 => ERR_ERANGE,
+        39 => ERR_ENOTEMPTY,
         12 => ERR_ENOMEM,
         _ => ERR_EIO,
     }
@@ -9428,7 +9526,7 @@ fn service_namespace_mutation(
     use ::sunlight_ipc::vfs_rpc::file_transport as api;
     let linux = current_is_linux();
     let error = |errno| {
-        if linux || op == api::MKDIR || errno == 16 {
+        if linux || matches!(op, api::MKDIR | api::RMDIR | api::UNLINK) || errno == 16 {
             service_errno_raw(errno, linux)
         } else {
             u64::MAX
@@ -9512,9 +9610,10 @@ fn submit_service_mutation_at(
     paths: &str,
     directory: Option<(u64, ServiceFdAuthority)>,
 ) -> u64 {
+    use ::sunlight_ipc::vfs_rpc::file_transport as api;
     let linux = current_is_linux();
     let error = |errno| {
-        if linux || op == ::sunlight_ipc::vfs_rpc::file_transport::MKDIR || errno == 16 {
+        if linux || matches!(op, api::MKDIR | api::RMDIR | api::UNLINK) || errno == 16 {
             service_errno_raw(errno, linux)
         } else {
             u64::MAX
@@ -12887,6 +12986,17 @@ fn sys_mkdir(frame: &mut SyscallFrame) -> u64 {
     ERR_EIO
 }
 
+fn sys_rmdir(_frame: &mut SyscallFrame) -> u64 {
+    #[cfg(any(feature = "vfs_c1e2_test", feature = "vfs_c2d_candidate", feature = "vfs_c2e_candidate"))]
+    if namespace_mutation_routed((-100, _frame.rdi), None) {
+        return service_namespace_mutation(
+            _frame, ::sunlight_ipc::vfs_rpc::file_transport::RMDIR, 0,
+            (-100, _frame.rdi), None,
+        );
+    }
+    ERR_EOPNOTSUPP
+}
+
 /// Syscall: unlink (65) — remove a file.
 /// rdi = NUL-terminated path
 fn sys_unlink(frame: &mut SyscallFrame) -> u64 {
@@ -12959,10 +13069,10 @@ fn sys_file_reserve(_frame: &mut SyscallFrame) -> u64 {
 
 /// Syscall: FileSync (153) — force an open VFS file to stable media.
 fn sys_file_sync(frame: &mut SyscallFrame) -> u64 {
-    sync_service_file(frame, false)
+    sync_service_file(frame, false, false)
 }
 
-fn sync_service_file(frame: &mut SyscallFrame, linux: bool) -> u64 {
+fn sync_service_file(frame: &mut SyscallFrame, linux: bool, allow_volatile: bool) -> u64 {
     // A parked SYNC belongs to the table that holds the descriptor, exactly
     // like the WRITE continuation above: a shared table names its owner, a
     // private table names its exact task.
@@ -12972,7 +13082,7 @@ fn sync_service_file(frame: &mut SyscallFrame, linux: bool) -> u64 {
     if let Some((token, epoch)) = crate::ipc::descriptor_continuation(
         caller, ::sunlight_ipc::vfs_rpc::file_transport::SYNC, None,
     ) {
-        return service_file(frame, crate::ipc::FileOperation::Sync { token },
+        return service_file(frame, crate::ipc::FileOperation::Sync { token, allow_volatile },
             Some((caller, epoch)), None, move |_, completion| match completion.errno {
                 0 => 0,
                 errno => service_errno_raw(errno, linux),
@@ -12987,7 +13097,7 @@ fn sync_service_file(frame: &mut SyscallFrame, linux: bool) -> u64 {
         }
         return service_file(
             frame,
-            crate::ipc::FileOperation::Sync { token },
+            crate::ipc::FileOperation::Sync { token, allow_volatile },
             Some(authority),
             None,
             move |_, completion| match completion.errno {

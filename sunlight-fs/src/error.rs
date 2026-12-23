@@ -4,6 +4,7 @@ pub enum FsError {
     AlreadyExists,
     Busy,
     NotDir,
+    NotEmpty,
     IsDir,
     UnexpectedType,
     InsecureMetadata,

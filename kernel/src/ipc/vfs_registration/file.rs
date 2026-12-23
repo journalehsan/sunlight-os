@@ -207,6 +207,7 @@ pub(crate) enum FileOperation<'a> {
     },
     Sync {
         token: u64,
+        allow_volatile: bool,
     },
     Close {
         token: u64,
@@ -261,7 +262,7 @@ impl FileOperation<'_> {
             | Self::Seek { token, .. }
             | Self::Stat { token }
             | Self::Truncate { token }
-            | Self::Sync { token }
+            | Self::Sync { token, .. }
             | Self::Close { token }
             | Self::Dup { token } => token,
         }
@@ -766,7 +767,10 @@ impl Runtime {
             }
             FileOperation::Stat { token } => (api::STAT, *token, 0, 0, &[][..], None),
             FileOperation::Truncate { token } => (api::TRUNCATE, *token, 0, 0, &[][..], None),
-            FileOperation::Sync { token } => (api::SYNC, *token, 0, 0, &[][..], None),
+            FileOperation::Sync { token, allow_volatile } => (
+                api::SYNC, *token, if *allow_volatile { api::SYNC_ALLOW_VOLATILE } else { 0 },
+                0, &[][..], None,
+            ),
             FileOperation::Close { token } => (api::CLOSE, *token, 0, 0, &[][..], None),
             FileOperation::Dup { token } => (api::DUP, *token, 0, 0, &[][..], None),
         };

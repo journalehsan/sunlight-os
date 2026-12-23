@@ -415,9 +415,9 @@ fn cmd_mkdir(args: &[&str]) -> i32 {
         return 1;
     }
     for path in args {
-        if libc::mkdir(path.as_bytes(), 0o755).is_err() {
+        if let Err(error) = libc::with_native_path(path.as_bytes(), |path| libc::mkdir_v1(path, 0o755)) {
             print2("mkdir: cannot create directory ", path);
-            let _ = write_all(b"\n");
+            print_fs_error(error);
             return 1;
         }
     }
@@ -782,28 +782,34 @@ fn cmd_rmdir(args: &[&str]) -> i32 {
     }
     let mut code = 0i32;
     for path in args {
-        match libc::stat(path.as_bytes()) {
-            Ok(st) if st.file_type == libc::FT_DIR => match libc::unlink(path.as_bytes()) {
-                Ok(()) => {}
-                Err(_) => {
-                    print2("rmdir: failed to remove '", path);
-                    let _ = write_all(b"'\n");
-                    code = 1;
-                }
-            },
-            Ok(_) => {
-                print2("rmdir: '", path);
-                let _ = write_all(b"' is not a directory\n");
-                code = 1;
-            }
-            Err(_) => {
-                print2("rmdir: '", path);
-                let _ = write_all(b"': No such file or directory\n");
-                code = 1;
-            }
+        if let Err(error) = libc::with_native_path(path.as_bytes(), libc::rmdir_v1) {
+            print2("rmdir: failed to remove ", path);
+            print_fs_error(error);
+            code = 1;
         }
     }
     code
+}
+
+fn print_fs_error(error: Errno) {
+    let reason: &[u8] = match error {
+        Errno::Access => b"Permission denied",
+        Errno::ReadOnly => b"Read-only filesystem",
+        Errno::NoEntry => b"No such file or directory",
+        Errno::Inval => b"Invalid path",
+        Errno::NotDir => b"Not a directory",
+        Errno::IsDir => b"Is a directory",
+        Errno::NotEmpty => b"Directory not empty",
+        Errno::Busy => b"Resource busy",
+        Errno::Unsupported => b"Operation not supported",
+        Errno::TooBig => b"Path too long",
+        Errno::Exists => b"File exists",
+        Errno::NoSpace => b"No space left",
+        _ => b"Filesystem operation failed",
+    };
+    let _ = write_all(b": ");
+    let _ = write_all(reason);
+    let _ = write_all(b"\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -838,34 +844,28 @@ fn cp_file(src: &str, dst: &str, show_progress: bool) -> i32 {
 
     let dst_fd = match libc::create(dst.as_bytes()) {
         Ok(fd) => fd,
-        Err(_) => {
+        Err(error) => {
             let _ = libc::close(src_fd);
-            print2("cp: cannot create '", dst);
-            let _ = write_all(b"': Permission denied\n");
+            print2("cp: cannot create ", dst);
+            print_fs_error(error);
             return 1;
         }
     };
 
     let mut buf = [0u8; 512];
     let mut total_copied = 0u64;
-    let mut dst_offset = 0usize;
     let mut code = 0i32;
 
     loop {
         match read_retry(src_fd, &mut buf) {
             Ok(0) => break,
             Ok(n) => {
-                let chunk = &buf[..n];
-                match libc::write(dst_fd, chunk) {
-                    Ok(_) => {}
-                    Err(_) => {
-                        let _ = write_all(b"\ncp: write error\n");
-                        code = 1;
-                        break;
-                    }
+                if let Err(error) = libc::write_all(dst_fd, &buf[..n]) {
+                    let _ = write_all(b"\ncp: write failed");
+                    print_fs_error(error);
+                    code = 1;
+                    break;
                 }
-                // Advance dst offset (simplified: sequential write)
-                dst_offset += n;
                 total_copied += n as u64;
                 if show_progress && file_size > 0 {
                     print_progress(total_copied, file_size);
@@ -880,14 +880,23 @@ fn cp_file(src: &str, dst: &str, show_progress: bool) -> i32 {
     }
 
     let _ = libc::close(src_fd);
-    let _ = libc::close(dst_fd);
+    if code == 0 {
+        if let Err(error) = libc::file_finish(dst_fd) {
+            let _ = write_all(b"\ncp: destination sync failed");
+            print_fs_error(error);
+            code = 1;
+        }
+    }
+    if let Err(error) = libc::close(dst_fd) {
+        let _ = write_all(b"\ncp: destination close failed");
+        print_fs_error(error);
+        code = 1;
+    }
 
-    if show_progress && file_size > 0 {
-        print_progress(total_copied, file_size.max(total_copied));
+    if show_progress && file_size > 0 && total_copied != 0 {
         let _ = write_all(b"\n");
     }
 
-    let _ = dst_offset; // suppress warning
     code
 }
 
@@ -907,9 +916,10 @@ fn cmd_mv(args: &[&str]) -> i32 {
     // Fall back to copy + delete.
     let code = cp_file(src, dst, true);
     if code == 0 {
-        if libc::unlink(src.as_bytes()).is_err() {
-            print2("mv: warning: could not remove source '", src);
-            let _ = write_all(b"'\n");
+        if let Err(error) = libc::unlink(src.as_bytes()) {
+            print2("mv: could not remove source ", src);
+            print_fs_error(error);
+            return 1;
         }
     }
     code

@@ -1034,6 +1034,31 @@ impl FileSystem for Tmpfs {
         Ok(())
     }
 
+    fn rmdir(&mut self, path: &str) -> Result<(), FsError> {
+        validate_path(path)?;
+        let index = self.entry_idx(path)?;
+        if !self.is_dir(index) {
+            return Err(FsError::NotDir);
+        }
+        if index == usize::MAX || index < self.entries.len() {
+            return Err(FsError::ReadOnlyFilesystem);
+        }
+        let mut nonempty = false;
+        self.visit_directory(path, &mut |_, _, _, _| {
+            nonempty = true;
+            false
+        });
+        if nonempty {
+            return Err(FsError::NotEmpty);
+        }
+        if self.handles.iter().flatten().any(|handle| handle.entry_idx == index) {
+            return Err(FsError::Busy);
+        }
+        self.unlink_dynamic_entry(index);
+        self.stamp_parent(path, (self.clock)());
+        Ok(())
+    }
+
     fn rename(&mut self, old: &str, new: &str) -> Result<(), FsError> {
         validate_path(old)?;
         validate_path(new)?;

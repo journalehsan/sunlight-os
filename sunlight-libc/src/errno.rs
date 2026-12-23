@@ -120,6 +120,8 @@ pub fn set_from_errno(e: Errno) {
         Errno::Exists => 17,
         Errno::Unsupported => 95,
         Errno::BufferTooSmall => 34,
+        Errno::ReadOnly => 30,
+        Errno::NotEmpty => 39,
         Errno::NotConnected => ENOTCONN,
     };
     set_errno(code);

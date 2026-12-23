@@ -5,7 +5,7 @@ use crate::sched::{AddressSpace, Foreground, Process};
 fn parked_mutation_keeps_exact_result_across_sibling_close() {
     for (operation, op, count) in [
         (FileOperation::Write { token: 119, append: false, payload: b"abc" }, api::WRITE, 3),
-        (FileOperation::Sync { token: 119 }, api::SYNC, 0),
+        (FileOperation::Sync { token: 119, allow_volatile: false }, api::SYNC, 0),
     ] {
         let (mut runtime, mut sched, identity) = setup();
         let registration = identity.registration;
@@ -46,7 +46,7 @@ fn parked_mutation_keeps_exact_result_across_sibling_close() {
 fn parked_write_and_sync_outlive_opener_retirement() {
     for (operation, op, count) in [
         (FileOperation::Write { token: 119, append: false, payload: b"abc" }, api::WRITE, 3),
-        (FileOperation::Sync { token: 119 }, api::SYNC, 0),
+        (FileOperation::Sync { token: 119, allow_volatile: false }, api::SYNC, 0),
     ] {
         let (mut runtime, mut sched, identity) = setup();
         let reg = identity.registration;
@@ -69,7 +69,7 @@ fn final_exit_waits_for_accepted_sync_before_retiring_files() {
     let (mut runtime, mut sched, identity) = setup();
     let reg = identity.registration;
     insert_acked_caller(&mut runtime, identity.caller);
-    runtime.publish_file(identity, FileOperation::Sync { token: 119 }, None, &mut sched).unwrap();
+    runtime.publish_file(identity, FileOperation::Sync { token: 119, allow_volatile: false }, None, &mut sched).unwrap();
     let mut frame = [0; api::FRAME_BYTES];
     let id = runtime.next_file(reg, &mut frame).unwrap().unwrap();
     runtime.retire_process(identity.caller);

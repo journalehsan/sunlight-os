@@ -619,6 +619,59 @@ fn boot_root_seed_precedes_registration_and_writable_service_publication() {
 
 #[cfg(feature = "vfs-c2e-candidate")]
 #[test]
+fn directory_removal_preserves_scope_type_and_retained_objects() {
+    use crate::boot_root::BootRoot;
+    use sunlight_fs::{Vfs, INITRAMFS};
+
+    let mut fs = Vfs::new();
+    BootRoot::Writable.mount(&mut fs, INITRAMFS).unwrap();
+    fs.mkdir("/home/second", 1001, 1001, 0o700).unwrap();
+    let namespace = DirectoryNamespace::mounted(fs).unwrap();
+    let mut runtime = Runtime::<2, 2, 2>::new();
+    let registration = registration();
+    let scope = scope();
+    runtime.bind(registration).unwrap();
+    runtime.install(registration, scope, &namespace, "/", "/tmp").unwrap();
+    acquire(&mut runtime, registration, scope, 1);
+    let mut channel = Channel { current: None, replies: 0 };
+    let mut send = |uid, op, flags, path| {
+        drive(&mut runtime, &mut channel, api::Request {
+            uid,
+            gid: uid,
+            ..request(op, 0, flags, 0, path)
+        }).errno
+    };
+
+    let home = b"/home/user/empty";
+    assert_eq!(send(1001, api::RESOLVE_PATH, 1, b"/home/user"), 13);
+    assert_eq!(send(1000, api::MKDIR, 0o700, home), 0);
+    assert_eq!(send(1001, api::RMDIR, 0, home), 13);
+    assert_eq!(send(1000, api::UNLINK, 0, home), 21);
+    assert_eq!(send(1000, api::RMDIR, 0, b"/home/user/empty/.."), 22);
+    let child = b"/home/user/empty/child";
+    assert_eq!(send(1000, api::MKDIR, 0o700, child), 0);
+    assert_eq!(send(1000, api::RMDIR, 0, home), 39);
+    assert_eq!(send(1000, api::RMDIR, 0, child), 0);
+    assert_eq!(send(1000, api::RMDIR, 0, b"/home/user/empty/"), 0);
+    assert_eq!(send(1000, api::RMDIR, 0, home), 2);
+
+    assert_eq!(send(1000, api::RMDIR, 0, b"/home/second"), 13);
+    assert_eq!(send(1001, api::MKDIR, 0o700, b"/home/second/empty"), 0);
+    assert_eq!(send(1001, api::RMDIR, 0, b"/home/second/empty"), 0);
+    assert_eq!(send(1001, api::MKDIR, 0o700, b"foreign"), 0);
+    assert_eq!(send(1000, api::RMDIR, 0, b"foreign"), 13);
+
+    let pin = namespace.pin("/", "/tmp/foreign").unwrap();
+    assert_eq!(send(1001, api::RMDIR, 0, b"foreign"), 16);
+    drop(pin);
+    assert_eq!(send(1001, api::RMDIR, 0, b"foreign"), 0);
+    assert_eq!(send(0, api::RMDIR, 0, b"/tmp"), 30);
+    assert_eq!(send(0, api::RMDIR, 0, b"/etc/gitconfig"), 30);
+    assert_eq!(send(0, api::RMDIR, 0, b"/"), 16);
+}
+
+#[cfg(feature = "vfs-c2e-candidate")]
+#[test]
 fn protected_staging_publication_and_retirement_use_the_same_service_objects() {
     struct PublicationChannel {
         acknowledged: bool,

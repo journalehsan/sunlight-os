@@ -629,7 +629,9 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
         let result = d.file.filesystem.lock().fstat_handle(d.file.handle);
         result
     }
-    pub(crate) fn sync(&self, owner: Caller, token: u64) -> Result<(), FsError> {
+    pub(crate) fn sync(
+        &self, owner: Caller, token: u64, allow_volatile: bool,
+    ) -> Result<(), FsError> {
         let description = self.description(owner, token)?.lock();
         if description.file.directory {
             return Err(FsError::IsDir);
@@ -637,7 +639,12 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
         if !description.access.write() {
             return Err(FsError::PermissionDenied);
         }
-        let result = description.file.filesystem.lock().sync_file(description.file.handle);
+        let mut filesystem = description.file.filesystem.lock();
+        let result = if allow_volatile {
+            filesystem.finish_file(description.file.handle)
+        } else {
+            filesystem.sync_file(description.file.handle)
+        };
         result
     }
     pub(crate) fn truncate(&self, owner: Caller, token: u64) -> Result<(), FsError> {

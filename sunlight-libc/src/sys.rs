@@ -51,6 +51,8 @@ pub const SYS_MKDIR: u64 = 62;
 pub const SYS_CHDIR: u64 = 63;
 pub const SYS_GETCWD: u64 = 64;
 pub const SYS_UNLINK: u64 = 65;
+pub const SYS_RMDIR: u64 = 198;
+pub const SYS_FILE_FINISH: u64 = 199;
 pub const SYS_RENAME: u64 = 66;
 pub const SYS_CHMOD: u64 = 67;
 pub const SYS_CHOWN: u64 = 68;
@@ -93,6 +95,8 @@ pub const ENOTCONN_RAW: u64 = u64::MAX - 13;
 pub const EBUSY_RAW: u64 = u64::MAX - 14;
 pub const EEXIST_RAW: u64 = u64::MAX - 15;
 pub const EOPNOTSUPP_RAW: u64 = u64::MAX - 16;
+pub const EROFS_RAW: u64 = u64::MAX - 18;
+pub const ENOTEMPTY_RAW: u64 = u64::MAX - 19;
 
 /// Largest count that can be represented by the public `ssize_t` result.
 /// Native SunlightOS is currently x86_64, but keep this tied to the Rust ABI
@@ -139,6 +143,8 @@ pub enum Errno {
     Exists,
     Unsupported,
     BufferTooSmall,
+    ReadOnly,
+    NotEmpty,
 }
 
 pub fn check(ret: u64) -> Result<u64, Errno> {
@@ -160,6 +166,8 @@ pub fn check(ret: u64) -> Result<u64, Errno> {
         EBUSY_RAW => Err(Errno::Busy),
         EEXIST_RAW => Err(Errno::Exists),
         EOPNOTSUPP_RAW => Err(Errno::Unsupported),
+        EROFS_RAW => Err(Errno::ReadOnly),
+        ENOTEMPTY_RAW => Err(Errno::NotEmpty),
         n if n == u64::MAX - 17 => Err(Errno::BufferTooSmall),
         n => Ok(n),
     }

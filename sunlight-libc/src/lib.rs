@@ -233,6 +233,11 @@ pub fn unlink_v1(path: &core::ffi::CStr) -> Result<(), Errno> {
     sys::check(unsafe { sys::syscall1(sys::SYS_UNLINK, path) }).map(|_| ())
 }
 
+pub fn rmdir_v1(path: &core::ffi::CStr) -> Result<(), Errno> {
+    let path = native_path_pointer(path)?;
+    sys::check(unsafe { sys::syscall1(sys::SYS_RMDIR, path) }).map(|_| ())
+}
+
 pub fn rename_v1(old: &core::ffi::CStr, new: &core::ffi::CStr) -> Result<(), Errno> {
     rename_at_pointer(old, new, sys::SYS_RENAME)
 }
@@ -677,6 +682,12 @@ pub fn file_reserve(fd: Fd, size: usize) -> Result<(), Errno> {
 /// Force content and metadata for an open file to stable media.
 pub fn file_sync(fd: Fd) -> Result<(), Errno> {
     let ret = unsafe { sys::syscall1(sys::SYS_FILE_SYNC, fd.0 as u64) };
+    sys::check(ret).map(|_| ())
+}
+
+/// Check completion of writes to a file, flushing persistent backends.
+pub fn file_finish(fd: Fd) -> Result<(), Errno> {
+    let ret = unsafe { sys::syscall1(sys::SYS_FILE_FINISH, fd.0 as u64) };
     sys::check(ret).map(|_| ())
 }
 

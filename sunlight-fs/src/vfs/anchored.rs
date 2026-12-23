@@ -165,6 +165,37 @@ impl<D: BlockDevice> Vfs<D> {
         self.unlink(resolved.as_str())
     }
 
+    pub fn rmdir_beneath(
+        &mut self,
+        root: FileHandle,
+        cwd: FileHandle,
+        path: &str,
+        caller: Credential,
+        authorize: impl FnOnce(&mut Self, &str) -> Result<(), FsError>,
+    ) -> Result<(), FsError> {
+        let trimmed = path.trim_end_matches('/');
+        if !trimmed.is_empty() && matches!(trimmed.rsplit('/').next(), Some("." | "..")) {
+            return Err(FsError::InvalidPath);
+        }
+        if !path.is_empty() && trimmed.is_empty() {
+            return Err(FsError::Busy);
+        }
+        let resolved = self.mutation_leaf(root, cwd, path, caller)?;
+        authorize(self, resolved.as_str())?;
+        let metadata = self.lookup_metadata(resolved.as_str())?;
+        if metadata.stat.file_type != FileType::Directory {
+            return Err(FsError::NotDir);
+        }
+        if caller.uid != 0 && caller.uid != metadata.stat.uid {
+            let (parent, _) = resolved.as_str().rsplit_once('/').ok_or(FsError::InvalidPath)?;
+            let parent = self.lookup_metadata(if parent.is_empty() { "/" } else { parent })?.stat;
+            if parent.mode & 0o1000 != 0 && parent.uid != caller.uid {
+                return Err(FsError::PermissionDenied);
+            }
+        }
+        self.rmdir(resolved.as_str())
+    }
+
     pub fn rename_beneath(
         &mut self,
         root: FileHandle,

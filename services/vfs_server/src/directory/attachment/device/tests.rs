@@ -38,7 +38,8 @@ fn fat_append_uses_live_eof_and_survives_remount() {
     assert_eq!(files.seek(caller, first, Seek::Start(0)), Ok(0));
     assert_eq!(files.write_with_mode(caller, first, b"C", true), Ok(1));
     assert_eq!(files.seek(caller, first, Seek::Current(0)), Ok(13));
-    assert_eq!(files.sync(caller, first), Ok(()));
+    assert_eq!(files.sync(caller, first, false), Ok(()));
+    assert_eq!(files.sync(caller, read_only, true), Err(FsError::PermissionDenied));
     files.clear();
     namespace.withdraw_device_attachment(&mut mounted).unwrap();
     let _remounted = attach();

@@ -54,6 +54,8 @@ fn panic(_info: &core::panic::PanicInfo) -> ! {
 
 #[cfg(feature = "stat-failure-test")]
 mod stat_failure_probe;
+#[cfg(feature = "vfs-consent")]
+mod vfs_consent;
 
 #[cfg(feature = "vfs-c1e2-test")]
 use sunlight_vfs_server::directory::attachment::{RetainedStorage, StorageDevice};
@@ -61,6 +63,8 @@ use sunlight_vfs_server::directory::attachment::{RetainedStorage, StorageDevice}
 use sunlight_fs::NullDevice as StorageDevice;
 
 struct State {
+    #[cfg(feature = "vfs-consent")]
+    consent: Option<vfs_consent::Fixture>,
     desktop_runtime: Option<(u64, u64, u32)>,
     #[cfg(feature = "stat-failure-test")]
     stat_failure: stat_failure_probe::Probe,
@@ -194,6 +198,8 @@ pub extern "C" fn _start() -> ! {
     }
     #[cfg(feature = "vfs-c2e-candidate")]
     vfs.mount_service_downloads().expect("C2E Downloads mount");
+    #[cfg(feature = "vfs-consent")]
+    let consent = vfs_consent::Fixture::install(&mut vfs).ok();
     #[cfg(all(feature = "vfs-c1e2-test", not(feature = "vfs-c2i1-candidate")))]
     for path in ["/mnt", "/mnt/volume", "/mnt/bad", "/mnt/other", "/mnt/exit"] {
         if matches!(vfs.stat(path), Err(FsError::NotFound)) {
@@ -216,6 +222,8 @@ pub extern "C" fn _start() -> ! {
     let namespace = sunlight_vfs_server::directory::DirectoryNamespace::mount_owner(vfs)
         .expect("service mounted namespace ownership");
     let mut state = State {
+        #[cfg(feature = "vfs-consent")]
+        consent,
         desktop_runtime: None,
         #[cfg(feature = "stat-failure-test")]
         stat_failure: stat_failure_probe::Probe::default(),
@@ -903,6 +911,10 @@ fn realtime_ns() -> u64 {
 // ---------------------------------------------------------------------------
 
 fn handle_request(state: &mut State, msg: IpcMsg) -> IpcMsg {
+    #[cfg(feature = "vfs-consent")]
+    if matches!(msg.label, sunlight_ipc::vfs_consent::SNAPSHOT | sunlight_ipc::vfs_consent::APPLY) {
+        return vfs_consent::handle(state, msg);
+    }
     #[cfg(feature = "stat-failure-test")]
     if let Some(reply) = state.stat_failure.arm(&msg) {
         return reply;
@@ -1084,6 +1096,10 @@ fn handle_request(state: &mut State, msg: IpcMsg) -> IpcMsg {
 
 /// Open a path in the service namespace.
 fn open_path(state: &mut State, path: &str) -> IpcMsg {
+    #[cfg(feature = "vfs-consent")]
+    if sunlight_ipc::vfs_consent::protected(path) {
+        return error_reply(FsError::PermissionDenied);
+    }
     if cfg!(feature = "vfs-persistent-kv")
         && (sunlight_ipc::vfs_rpc::file_transport::KV_SESSION_LOGS.contains(&path)
             || state.vfs.lock().is_trusted_state_path(path))
@@ -1335,6 +1351,10 @@ fn write_handle(state: &mut State, raw: FileHandle, offset: usize, buf: &[u8]) -
 // Unauthenticated legacy messages cannot change protected children or
 // change the directory chain that grants the staging operation its scope.
 fn protected_mutation(path: &str) -> bool {
+    #[cfg(feature = "vfs-consent")]
+    if sunlight_ipc::vfs_consent::protected(path) {
+        return true;
+    }
     matches!(path, "/" | "/etc" | "/etc/sunlight")
         || path == "/run/user" || path.starts_with("/run/user/")
         || sunlight_ipc::vfs_rpc::file_transport::private_child(path)

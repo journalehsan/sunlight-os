@@ -193,6 +193,9 @@ pub trait FileSystem {
     fn chmod(&mut self, path: &str, mode: u16) -> Result<(), FsError>;
     fn chown(&mut self, path: &str, uid: u32, gid: u32) -> Result<(), FsError>;
     fn unlink(&mut self, path: &str) -> Result<(), FsError>;
+    fn rmdir(&mut self, _path: &str) -> Result<(), FsError> {
+        Err(FsError::Unsupported)
+    }
     fn rename(&mut self, old: &str, new: &str) -> Result<(), FsError>;
     /// Call `f` once per entry in the directory at `path`; `f` returns false
     /// to stop early. Non-allocating: entries are built on the stack.
@@ -1123,6 +1126,13 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         }
     }
 
+    fn rmdir(&mut self, path: &str) -> Result<(), FsError> {
+        match self {
+            Self::Ram(fs) => fs.rmdir(path),
+            Self::Fat(fs) => fs.rmdir(path),
+        }
+    }
+
     fn rename(&mut self, old: &str, new: &str) -> Result<(), FsError> {
         match self {
             Self::Ram(fs) => fs.rename(old, new),
@@ -1686,6 +1696,16 @@ impl<D: BlockDevice> Vfs<D> {
             .sync_dir(local_path)
     }
 
+    /// Finish file writes, with no media flush needed for volatile tmpfs.
+    pub fn finish_file(&mut self, handle: FileHandle) -> Result<(), FsError> {
+        let (mount_idx, local_handle) = self.unpack_handle(handle)?;
+        let mount = self.mounts[mount_idx].as_mut().ok_or(FsError::BadHandle)?;
+        match &mut mount.fs {
+            FsNode::Ram(fs) => fs.fstat_handle(local_handle).map(|_| ()),
+            FsNode::Fat(fs) => fs.sync_file(local_handle),
+        }
+    }
+
     /// Return metadata for an open handle.  Used by `sys_fstat` and
     /// `sys_lseek(SEEK_END)` so they can avoid a path round-trip.
     pub fn fstat_handle(&mut self, handle: FileHandle) -> Result<FileStat, FsError> {
@@ -1765,6 +1785,22 @@ impl<D: BlockDevice> Vfs<D> {
             .ok_or(FsError::NotFound)?
             .fs
             .unlink(local_path)
+    }
+
+    fn rmdir(&mut self, path: &str) -> Result<(), FsError> {
+        self.check_service_reservation(path)?;
+        self.check_downloads_mountpoint(path)?;
+        #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
+        self.check_attachment_ancestor(path)?;
+        let (mount_idx, local_path) = self.resolve_mount(path)?;
+        if local_path == "/" {
+            return Err(FsError::Busy);
+        }
+        self.mounts[mount_idx]
+            .as_mut()
+            .ok_or(FsError::NotFound)?
+            .fs
+            .rmdir(local_path)
     }
 
     /// Must be called under the same VFS lock as rename so collisions cannot race.

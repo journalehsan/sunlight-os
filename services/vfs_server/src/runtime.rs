@@ -798,7 +798,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
         }
         match request.op {
             #[cfg(any(feature = "vfs-c1e2-test", feature = "vfs-c2e-candidate"))]
-            api::MKDIR | api::UNLINK | api::RENAME | api::CHMOD => {
+            api::MKDIR | api::UNLINK | api::RMDIR | api::RENAME | api::CHMOD => {
                 if request.token != 0 && !cfg!(feature = "vfs-c2e-candidate") {
                     return reply(95, 0, 0, &[]);
                 }
@@ -834,7 +834,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                     Err(Error::Filesystem(FsError::OperationNotPermitted))
                         if request.op == api::CHMOD => reply(1, 0, 0, &[]),
                     Err(Error::Filesystem(FsError::Unsupported))
-                        if request.op == api::CHMOD => reply(95, 0, 0, &[]),
+                        if matches!(request.op, api::CHMOD | api::RMDIR) => reply(95, 0, 0, &[]),
                     Err(Error::Filesystem(FsError::Unsupported))
                         if request.op == api::RENAME && anchor.is_some() => reply(18, 0, 0, &[]),
                     Err(Error::Filesystem(FsError::Unsupported)) => reply(38, 0, 0, &[]),
@@ -1043,7 +1043,8 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 Err(error) => failed(&error),
             },
             api::SYNC => match self.file_entry_mut(authenticated).ok()?.files
-                .sync(request.caller, request.token).map_err(Error::Filesystem)
+                .sync(request.caller, request.token, request.arg0 == api::SYNC_ALLOW_VOLATILE)
+                .map_err(Error::Filesystem)
             {
                 Ok(()) => reply(0, 0, 0, &[]),
                 Err(error) => failed(&error),
@@ -1170,6 +1171,7 @@ pub(crate) fn errno_for(error: &Error) -> u64 {
         Error::Filesystem(FsError::TooManyOpenFiles) => 24,
         Error::Filesystem(FsError::NoSpace) => 28,
         Error::Filesystem(FsError::NameTooLong) => 36,
+        Error::Filesystem(FsError::NotEmpty) => 39,
         Error::Filesystem(FsError::BufferTooSmall) => 34,
         Error::Filesystem(FsError::ReadOnlyFilesystem) => {
             #[cfg(target_os = "none")]

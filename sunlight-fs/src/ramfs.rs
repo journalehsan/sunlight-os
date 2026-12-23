@@ -521,7 +521,7 @@ pub static INITRAMFS: &[RamEntry] = crate::public_utility_installations!(ramfs_w
     // legible on the Sunlight terminal without requiring writable config.
     RamEntry::dir("/root/.config/yazi", 0, 0, mode::DIR_700),
     RamEntry::dir("/tests", 0, 0, mode::DIR_755),
-    RamEntry::dir("/home/user", 1000, 1000, mode::DIR_755),
+    RamEntry::dir("/home/user", 1000, 1000, mode::DIR_700),
     // Default unprivileged user's standard folders (uid/gid 1000).
     RamEntry::dir("/home/user/Desktop", 1000, 1000, mode::DIR_755),
     RamEntry::dir("/home/user/Documents", 1000, 1000, mode::DIR_755),
