@@ -1,11 +1,8 @@
 //! uac_service — SunlightOS User Access Control daemon.
 //!
 //! Spawned by `sunlightd` and registered with the init nameserver as `"uac"`.
-//! It owns the elevated-session prompt cache and the capability rule table
-//! (both modelled in the `sunlight_uac` library). Policy requests include:
+//! It owns account authentication and the advisory capability rule table.
 //!
-//!   * `OP_RUNAS`  — words[0]=caller_uid, words[1]=target_uid. Reply words[0]
-//!                   is 0 (CacheUsed) or 1 (Prompted).
 //!   * `OP_CHECK`  — words[0]=uid, words[1]=gid, words[2..]=NUL-terminated
 //!                   path. Reply words[0] is 1 (allow) or 0 (deny) for read.
 //! Delegation opcodes 3/4 exchange a delivered root password proof through the
@@ -16,6 +13,7 @@
 
 extern crate alloc;
 mod account_service;
+mod runas_authorize;
 #[cfg(feature = "ssh-development-fixture")]
 #[path = "ssh_development/mod.rs"]
 mod ssh_development;
@@ -50,8 +48,11 @@ macro_rules! serial_println {
     }};
 }
 
+#[cfg(feature = "vfs-consent")]
+mod vfs_consent_broker;
+
 use sunlight_ipc::{
-    endpoint_create, get_time_utc, ipc_recv, ipc_reply_and_wait, nameserver_register, shm_free,
+    endpoint_create, ipc_recv, ipc_reply_and_wait, nameserver_register, shm_free,
     shm_map, IpcMsg,
 };
 use sunlight_uac::auth::{
@@ -59,9 +60,8 @@ use sunlight_uac::auth::{
     AUTH_PASSWORD_OP, AUTH_PASSWORD_SESSION_OP, AUTH_SHADOW_PATH, AUTH_SUCCESS, MAX_PASSWORD_LEN,
 };
 use sunlight_uac::capability::{AccessFlags, PathRule, RuleTable};
-use sunlight_uac::session::{runas, RunasOutcome, RunasRequest, SessionStore};
 
-/// Elevation request (runas / prompt-cache).
+/// Retired mock elevation request. Always denied.
 const OP_RUNAS: u64 = 1;
 /// Capability access check for a path.
 const OP_CHECK: u64 = 2;
@@ -79,8 +79,6 @@ const REPLY_OK: u64 = 1;
 /// Reply label for a rejected/unknown request.
 const REPLY_ERR: u64 = 0xff;
 
-/// Maximum cached elevated sessions.
-type Sessions = SessionStore<16>;
 /// uid rules / gid rules / rules-per-subject bounds for the rule table.
 type Rules = RuleTable<8, 8, 8>;
 
@@ -221,7 +219,7 @@ fn handle_auth_password(msg: &IpcMsg, issue_session_grant: bool) -> IpcMsg {
     reply
 }
 
-fn handle(msg: &IpcMsg, store: &mut Sessions, rules: &Rules) -> IpcMsg {
+fn handle(msg: &IpcMsg, rules: &Rules) -> IpcMsg {
     #[cfg(feature = "ssh-development-fixture")]
     if msg.label == sunlight_ipc::accounts::SSH_KEY_CHECK {
         return ssh_development::check(msg);
@@ -242,22 +240,8 @@ fn handle(msg: &IpcMsg, store: &mut Sessions, rules: &Rules) -> IpcMsg {
         | sunlight_ipc::accounts::AUTHORIZE
         | sunlight_ipc::accounts::MUTATE_GROUP
         | sunlight_ipc::accounts::UPDATE_OWN_PROFILE => return account_service::handle(msg),
-        OP_RUNAS => {
-            let caller_uid = msg.words[0] as u32;
-            let target_uid = msg.words[1] as u32;
-            let req = RunasRequest::new(caller_uid, target_uid, "ipc");
-            match runas(&req, get_time_utc(), store) {
-                Ok(RunasOutcome::CacheUsed) => {
-                    reply.label = REPLY_OK;
-                    reply.words[0] = 0;
-                }
-                Ok(RunasOutcome::Prompted) => {
-                    reply.label = REPLY_OK;
-                    reply.words[0] = 1;
-                }
-                Err(_) => reply.label = REPLY_ERR,
-            }
-        }
+        OP_RUNAS => reply.label = REPLY_ERR,
+        sunlight_ipc::runas::AUTHORIZE => return runas_authorize::handle(msg),
         OP_CHECK => {
             let uid = msg.words[0] as u32;
             let gid = msg.words[1] as u32;
@@ -304,7 +288,6 @@ fn _start() -> ! {
     serial_println!("[UAC] Registered as 'uac'");
     migrate_development_shadow();
 
-    let mut store: Sessions = SessionStore::new();
     let mut rules: Rules = RuleTable::new();
 
     // Seed the default policy: root (uid 0) has full access to the whole tree.
@@ -343,24 +326,47 @@ fn _start() -> ! {
     // message and deadlocks the next client (the bug that hung capabilityctl on
     // its second IPC call).
     let mut msg = ipc_recv(ep);
+    #[cfg(feature = "vfs-consent")]
+    let mut consent = vfs_consent_broker::Queue::new();
     loop {
         #[cfg(feature = "production-grant-test")]
         let reply = if msg.badge == 0xF4F0 && msg.label == 0xF11B07 && msg.cap_count == 0 {
             // Prior synchronous handler has returned and reply-and-wait has
             // settled publication. No delegation/staging registry exists here.
-            let (cached, active) = store.diagnostic_inventory(get_time_utc());
             let heap = ALLOCATOR.lock();
             IpcMsg::with_label(0xF11B07)
                 .word(0, msg.words[0])
-                .word(1, cached as u64)
-                .word(2, active as u64)
+                .word(1, 0)
+                .word(2, 0)
                 .word(3, heap.used() as u64)
         } else {
-            handle(&msg, &mut store, &rules)
+            handle(&msg, &rules)
         };
         #[cfg(not(feature = "production-grant-test"))]
-        let reply = handle(&msg, &mut store, &rules);
-        msg = ipc_reply_and_wait(ep, reply);
+        let reply = handle(&msg, &rules);
+        #[cfg(feature = "vfs-consent")]
+        {
+            let reply = consent.handle(&msg).unwrap_or(reply);
+            if consent.has_pending() {
+                sunlight_ipc::ipc_reply(reply);
+                loop {
+                    let deadline = (sunlight_ipc::monotonic_millis() + 500) * 1_000_000;
+                    match sunlight_ipc::ipc_recv_until(ep, deadline) {
+                        Ok(next) => { msg = next; break; }
+                        Err(sunlight_ipc::IpcReceiveError::Timeout) => consent.sweep(),
+                        Err(_) => sunlight_ipc::ProcessExit::exit(1),
+                    }
+                    if !consent.has_pending() {
+                        msg = ipc_recv(ep);
+                        break;
+                    }
+                }
+                continue;
+            }
+            msg = ipc_reply_and_wait(ep, reply);
+        }
+        #[cfg(not(feature = "vfs-consent"))]
+        { msg = ipc_reply_and_wait(ep, reply); }
     }
 }
 

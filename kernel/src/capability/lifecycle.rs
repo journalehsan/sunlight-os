@@ -475,6 +475,32 @@ impl Scheduler {
         use sunlight_ipc::accounts::Error;
         let recipient = self.grant_requester(pid).ok_or(Error::Denied)?;
         let delivery = self.grant_delivery(recipient).ok_or(Error::Denied)?;
+        #[cfg(feature = "native_runas")]
+        let mut scope = scope;
+        #[cfg(feature = "native_runas")]
+        if scope.operation == sunlight_ipc::accounts::Operation::RunAsCommand {
+            if consume.is_some() || scope.session != 0 || scope.session_generation != 0 {
+                return Err(Error::Denied);
+            }
+            let broker = CAP_BROKER.lock();
+            let reference = self.runas_session(recipient, &broker).ok_or(Error::Denied)?;
+            if !broker.account_session_participants(reference).is_some_and(|(_, issuer)| {
+                issuer == RecipientIdentity::of(self.current_process())
+            }) {
+                return Err(Error::Denied);
+            }
+            if (scope.target, scope.member, scope.revision) == (0, 0, 0) {
+                return Ok(CapabilityToken::INVALID);
+            }
+            if scope.target < sunlight_ipc::runas::ORDINARY_MIN
+                || scope.member < sunlight_ipc::runas::ORDINARY_MIN
+                || sunlight_ipc::runas::Command::from_raw(scope.revision).is_none()
+            {
+                return Err(Error::Denied);
+            }
+            scope.session = reference.id;
+            scope.session_generation = reference.epoch;
+        }
         #[cfg(feature = "native_session_race_test")]
         super::session_race::locked_event(
             "authenticated-requester",

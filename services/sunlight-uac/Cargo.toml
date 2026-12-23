@@ -723,12 +723,13 @@ path = "src/bin/uac_service.rs"
 name = "capabilityctl"
 path = "src/bin/capabilityctl.rs"
 
-# The privilege-delegation tool: lives in RamFs at /bin/runas.
+# The account authorization frontend: lives in RamFs at /bin/runas.
 [[bin]]
 name = "runas"
 path = "src/bin/runas.rs"
 
 [features]
+vfs-consent = []
 ssh-development-fixture = []
 kfp-security-runner = ["session-launch-test"]
 quota-lifecycle-test = ["session-launch-test"]

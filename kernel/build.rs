@@ -644,6 +644,9 @@ fn main() {
         println!("cargo:rerun-if-changed=../ipc/src/vfs_rpc/file_transport.rs");
         let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
         let mut features = String::from("vfs-c2e-candidate");
+        if env::var_os("CARGO_FEATURE_NATIVE_VFS_CONSENT").is_some() {
+            features.push_str(",vfs-consent");
+        }
         if env::var_os("CARGO_FEATURE_VFS_C2K2B2_CANDIDATE").is_some() {
             features.push_str(",vfs-persistent-kv");
         }
@@ -1304,7 +1307,17 @@ fn main() {
             package: "sunlight-uac",
             output: "uac_service",
             rustflags: service_rustflags,
-            args: &["--release"],
+            args: if env::var_os("CARGO_FEATURE_NATIVE_VFS_CONSENT").is_some() {
+                &["--release", "--bin", "uac_service", "--features", "vfs-consent"]
+            } else { &["--release", "--bin", "uac_service"] },
+        },
+        EmbeddedBinary {
+            package: "sunlight-uac",
+            output: "runas",
+            rustflags: service_rustflags,
+            args: if env::var_os("CARGO_FEATURE_NATIVE_VFS_CONSENT").is_some() {
+                &["--release", "--bin", "runas", "--features", "vfs-consent"]
+            } else { &["--release", "--bin", "runas"] },
         },
         EmbeddedBinary {
             package: "sunlight-display",
@@ -1628,7 +1641,7 @@ fn main() {
             bin.output,
             "sunlight-gpu-comp" | "sunlight-sm" | "block-probe" | "sunlightd" | "sunlight-display" | "mezzo" | "sunlight-sessiond" | "wayland"
                 | "sunlight-kbd" | "sunlight-runner" | "sunlight-mouse" | "sunlight-usb-mouse" | "sunlightctl" | "sunlight-tty-server" | "deviced"
-                | "sunlight-clock" | "powerd" | "uac_service" | "pty_server"
+                | "sunlight-clock" | "powerd" | "uac_service" | "runas" | "pty_server"
         ) {
             println!("cargo:rerun-if-changed=../services/{}/src", bin.package);
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);

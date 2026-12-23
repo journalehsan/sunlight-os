@@ -391,6 +391,7 @@ pub enum Operation {
     GroupRemoveMember = 4,
     GroupDelete = 5,
     UpdateOwnProfile = 6,
+    RunAsCommand = 7,
 }
 impl Operation {
     pub fn from_raw(raw: u64) -> Option<Self> {
@@ -401,6 +402,7 @@ impl Operation {
             4 => Some(Self::GroupRemoveMember),
             5 => Some(Self::GroupDelete),
             6 => Some(Self::UpdateOwnProfile),
+            7 => Some(Self::RunAsCommand),
             _ => None,
         }
     }

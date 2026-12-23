@@ -18,6 +18,8 @@ pub(crate) enum Launch {
         service_streams_derived: bool,
         trace: crate::launch_trace::LaunchTrace,
         path: alloc::string::String,
+        #[cfg(feature = "native_runas")]
+        runas: Option<crate::capability::sessions::RunAsLaunch>,
         #[cfg(feature = "vfs_c2i1_candidate")]
         bootstrap_fstab: bool,
     },
@@ -192,6 +194,12 @@ pub(crate) fn resume(
             if !mounts_ready(&launch, sched, parent) {
                 return Err(Error::Preparation);
             }
+            #[cfg(feature = "native_runas")]
+            if let Launch::Native { runas: Some(authorization), .. } = &*launch {
+                if !authorization.live(sched, caps) {
+                    return Err(Error::Preparation);
+                }
+            }
             let valid = match &*launch {
                 Launch::Native { membership, streams, service_tokens, service_streams_derived, .. } => {
                     parent.account_membership == *membership
@@ -244,6 +252,17 @@ pub(crate) fn resume(
             }
             if native {
                 process.child_wait = crate::process::ChildWait::Pending;
+            }
+            #[cfg(feature = "native_runas")]
+            if let Launch::Native { runas: Some(_), path, .. } = &*launch {
+                let requester = &sched.processes[idx];
+                crate::serial_println!(
+                    "[RUNAS] published command={} requester={}:{}:{} uid={} session={:?} child={}:{}:{} uid={} gid={}",
+                    path, requester.pid, requester.foreground.incarnation,
+                    requester.address_space.identity().generation, requester.uid,
+                    requester.account_membership, process.pid, process.foreground.incarnation,
+                    process.address_space.identity().generation, process.uid, process.gid,
+                );
             }
             #[cfg(all(debug_assertions, feature = "vfs_c1a_test"))]
             if process.name_str() == "vfs-c1a-probe" {

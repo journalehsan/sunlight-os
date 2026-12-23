@@ -1694,6 +1694,13 @@ fn mediate_nameserver_register(
         UNAUTHORIZED_REGISTER_COUNT.fetch_add(1, Ordering::Relaxed);
         return Err(IpcError::InvalidCapability);
     }
+    #[cfg(feature = "native_vfs_consent")]
+    if msg.words[0] == name_hash("uac") && !sched.processes.iter().any(|process| {
+        process.pid == caller_pid && process.trusted_auth_broker && !process.is_exiting()
+    }) {
+        UNAUTHORIZED_REGISTER_COUNT.fetch_add(1, Ordering::Relaxed);
+        return Err(IpcError::InvalidCapability);
+    }
     if msg.words[0] == name_hash(sunlight_ipc::KbdMsg::DRIVER_ENDPOINT)
         && !sched.processes.iter().any(|process| {
             process.pid == caller_pid

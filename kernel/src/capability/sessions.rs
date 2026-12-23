@@ -1,6 +1,8 @@
 //! Session authority, always under SCHEDULER -> CAP_BROKER in production.
 //! No callback, IPC, waiting, or user-memory access occurs in this module.
 use super::{CapabilityBroker, CapabilityToken, GrantDelivery, RecipientIdentity};
+#[cfg(feature = "native_vfs_consent")]
+mod vfs_consent;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU64, Ordering};
 use sunlight_ipc::{
@@ -92,6 +94,10 @@ impl SessionTable {
 
 mod launch;
 pub(crate) use launch::LaunchAttachment;
+#[cfg(feature = "native_runas")]
+mod runas;
+#[cfg(feature = "native_runas")]
+pub(crate) use runas::RunAsLaunch;
 
 impl CapabilityBroker {
     #[cfg(feature = "native_session_race_test")]
@@ -348,6 +354,8 @@ impl CapabilityBroker {
             | Operation::GroupRemoveMember
             | Operation::GroupDelete
                 if uid == 0 => {}
+            #[cfg(feature = "native_runas")]
+            Operation::RunAsCommand if uid == 0 && consume.is_none() => {}
             _ => return Err(Error::Denied),
         }
         if let Some(token) = consume {

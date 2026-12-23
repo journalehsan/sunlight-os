@@ -1351,12 +1351,25 @@ impl CapabilityBroker {
                     .delivery
                     .is_some_and(|d| !d.delivered && d.issuer_pid == owner_pid)
         });
+        #[cfg(feature = "native_vfs_consent")]
+        let mut runas_retired = 0;
         self.account_grants.retain(|(_, grant)| {
+            #[cfg(feature = "native_vfs_consent")]
+            if grant.grant.binding.pid == owner_pid as u64
+                && grant.grant.binding.scope.operation == sunlight_ipc::accounts::Operation::RunAsCommand
+                && grant.delivery.is_some_and(|delivery| delivery.delivered)
+            {
+                runas_retired += 1;
+            }
             grant.grant.binding.pid != owner_pid as u64
                 && !grant
                     .delivery
                     .is_some_and(|d| !d.delivered && d.issuer_pid == owner_pid)
         });
+        #[cfg(feature = "native_vfs_consent")]
+        if runas_retired != 0 {
+            crate::serial_println!("[UAC-VFS-03] RunAs recipient retired pid={} tickets={}", owner_pid, runas_retired);
+        }
         self.vfs_caps.retain(|g| {
             !g.delivery.is_some_and(|d| {
                 d.recipient.pid == owner_pid || (!d.delivered && d.issuer_pid == owner_pid)

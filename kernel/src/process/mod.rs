@@ -312,6 +312,8 @@ pub struct Process {
     /// `Caller::Service(key)` without trusting user-supplied names.
     pub service_identity: u64,
     application_instance: Option<application_instance::ApplicationInstance>,
+    #[cfg(feature = "native_runas")]
+    pub(crate) runas_frontend: bool,
     /// This image may publish the executing stack's discovery snapshot only.
     pub(crate) trusted_network_discovery: bool,
     /// When set, this process may only resolve nameserver entries that map to
@@ -727,6 +729,8 @@ impl Process {
             vfs_file_routed: false,
             service_identity: 0,
             application_instance: None,
+            #[cfg(feature = "native_runas")]
+            runas_frontend: false,
             trusted_network_discovery: false,
             service_lookup_restrictions: None,
             mmap_next: 0,
@@ -1001,6 +1005,8 @@ impl Process {
             vfs_file_routed: false,
             service_identity: 0,
             application_instance: None,
+            #[cfg(feature = "native_runas")]
+            runas_frontend: false,
             trusted_network_discovery: false,
             service_lookup_restrictions: None,
             mmap_next: 0,

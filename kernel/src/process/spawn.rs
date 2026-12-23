@@ -495,6 +495,12 @@ fn exec_into_process_inner(
     }
 
     process.commit_application_image(bytes, activate_on_success);
+    #[cfg(feature = "native_runas")]
+    {
+        process.runas_frontend = !process.is_linux_compat()
+            && !bytes.is_empty()
+            && core::ptr::eq(bytes, crate::RUNAS_ELF_BYTES);
+    }
 
     // Bind this one publication to the actual embedded image. Do not reclassify
     // net_server for general service credentials or trust a path/name supplied
