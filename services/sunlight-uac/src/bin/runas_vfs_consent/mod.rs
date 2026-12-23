@@ -57,7 +57,7 @@ pub(super) fn run(args: &[&str]) -> u64 {
                     | ["review-hold"]
                     | ["review-race"]
                     | ["review-restart"]
-            ) {
+            ) && !(cfg!(feature = "uac-gui") && remainder == ["gui"]) {
                 return 2;
             }
             if remainder == ["review-race"] && operation.action != Action::Replace {
@@ -77,7 +77,7 @@ fn work(endpoint: CapabilityToken, operation: Operation, flags: &[&str]) -> u64 
     let before = (sunlight_libc::getuid(), sunlight_libc::getgid());
     let reply = call(
         endpoint,
-        IpcMsg::with_label(wire::REQUEST)
+        IpcMsg::with_label(if flags == ["gui"] { wire::GUI_REQUEST } else { wire::REQUEST })
             .word(0, operation.spec())
             .word(1, operation.value()),
     );

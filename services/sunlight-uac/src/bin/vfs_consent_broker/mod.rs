@@ -3,6 +3,9 @@ use sunlight_ipc::{
     ipc_call_timeout, monotonic_millis, nameserver_lookup_timeout, CapabilityToken, IpcMsg,
 };
 
+#[cfg(feature = "uac-gui")]
+mod graphical;
+
 const CAPACITY: usize = 8;
 
 #[derive(Clone, Copy)]
@@ -15,6 +18,7 @@ struct Request {
     deadline: u64,
     state: Outcome,
     reviewer: Option<Identity>,
+    graphical: bool,
 }
 
 pub(super) struct Queue {
@@ -40,7 +44,11 @@ impl Queue {
             if let Some(request) = *slot {
                 let cause = if now >= request.deadline {
                     Some("expired")
-                } else if wire::peer(Peer::Inspect, request.owner.pid) != Some(request.owner) {
+                } else if wire::peer(Peer::Inspect, request.owner.pid) != Some(request.owner)
+                    || (request.graphical && request.reviewer.is_some_and(|display| {
+                        wire::peer(Peer::InspectDisplay, display.pid) != Some(display)
+                    }))
+                {
                     Some("retired")
                 } else {
                     None
@@ -59,8 +67,14 @@ impl Queue {
     }
 
     pub(super) fn handle(&mut self, msg: &IpcMsg) -> Option<IpcMsg> {
+        #[cfg(feature = "uac-gui")]
+        if wire::graphical_review(msg.label) {
+            return Some(self.graphical(msg));
+        }
         let (kind, words) = match msg.label {
             wire::REQUEST | wire::STATUS | wire::CANCEL | wire::COMMIT => (Peer::Requester, 2),
+            #[cfg(feature = "uac-gui")]
+            wire::GUI_REQUEST => (Peer::Requester, 2),
             wire::REVIEW | wire::DETAILS => (Peer::Reviewer, 2),
             wire::DECIDE => (Peer::Reviewer, 3),
             _ => return None,
@@ -72,14 +86,18 @@ impl Queue {
             return Some(Outcome::Denied.reply());
         };
         self.sweep();
-        if msg.label == wire::REQUEST {
+        if matches!(msg.label, wire::REQUEST | wire::GUI_REQUEST) {
             return Some(self.submit(caller, msg));
         }
         let Some(slot) = self.requests.iter_mut().find(|slot| {
             slot.is_some_and(|request| {
                 request.owner.observer_incarnation == msg.words[0]
                     && request.id == msg.words[1]
-                    && (kind == Peer::Reviewer || request.owner == caller)
+                    && (if kind == Peer::Reviewer {
+                        !request.graphical
+                    } else {
+                        request.owner == caller
+                    })
             })
         }) else {
             return Some(Outcome::Stale.reply());
@@ -205,15 +223,17 @@ impl Queue {
             deadline: monotonic_millis().saturating_add(wire::LIFETIME_MS),
             state: Outcome::Pending,
             reviewer: None,
+            graphical: msg.label == wire::GUI_REQUEST,
         });
         serial_println!(
-            "[UAC-VFS-03] pending id={}:{} uid={} gid={} session={}:{}",
+            "[UAC-VFS-03] pending id={}:{} uid={} gid={} session={}:{} ms={}",
             owner.observer_incarnation,
             id,
             owner.uid,
             owner.gid,
             owner.session,
-            owner.epoch
+            owner.epoch,
+            monotonic_millis()
         );
         Outcome::Pending
             .reply()
