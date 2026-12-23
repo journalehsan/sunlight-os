@@ -344,6 +344,15 @@ fn openssh_peer(config: Arc<server::Config>, trust: &PublicKey) {
 
 fn main() {
     let start = Instant::now();
+    #[cfg(target_os = "sunlightos")]
+    if matches!(
+        std::env::args().nth(2).as_deref(),
+        Some("--remote-shell" | "--remote-shell-pair")
+    ) {
+        std::panic::set_hook(Box::new(|panic| {
+            sunlight_ipc::debug_log(&format!("[SSH2D] fixture panic: {panic}"));
+        }));
+    }
     let unavailable = std::env::args().any(|arg| arg == "--rand-unavailable");
     #[cfg(target_os = "sunlightos")]
     if unavailable {
@@ -392,7 +401,23 @@ fn main() {
     };
     #[cfg(target_os = "sunlightos")]
     if std::env::args().nth(1).as_deref() == Some("--ssh-auth-peer") {
-        std::thread::spawn(move || ssh_auth::serve(key)).join().unwrap();
+        if std::env::args().nth(2).as_deref() == Some("--remote-shell-pair") {
+            let mut sample = metrics::Samples::new();
+            sample.settle("ssh2d_pair_before");
+            assert_eq!(mio::native_registration_count(), 0);
+            let second = key.clone();
+            let first = ssh_auth::start_shell_worker(key, QEMU_PEER.1, true);
+            let second = ssh_auth::start_shell_worker(second, QEMU_PEER.1 + 1, true);
+            ssh_auth::join_shell_worker(first);
+            ssh_auth::join_shell_worker(second);
+            assert_eq!(mio::native_registration_count(), 0);
+            sunlight_ipc::debug_log("[SSH2D-MIO] pair before=0 after=0");
+            sample.settle("ssh2d_pair_after");
+        } else if std::env::args().nth(2).as_deref() == Some("--remote-shell") {
+            ssh_auth::join_shell_worker(ssh_auth::start_shell_worker(key, QEMU_PEER.1, false));
+        } else {
+            std::thread::spawn(move || ssh_auth::serve(key, QEMU_PEER.1, false)).join().unwrap();
+        }
         metrics::Samples::check_protected_quota();
         return;
     }

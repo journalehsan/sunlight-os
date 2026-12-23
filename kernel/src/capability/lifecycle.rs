@@ -341,7 +341,20 @@ impl Scheduler {
         let recipient = self
             .grant_requester_for_role(pid, owner.trusted_session_service)
             .ok_or(Error::Denied)?;
-        if !recipient.trusted_tty_session_service {
+        #[cfg(feature = "native_c_guest")]
+        let fixture = crate::native_c_guest::ssh_sessiond(owner)
+            && crate::native_c_guest::ssh_auth_client(
+                &self.processes[self.shared_process_index(
+                    self.process_index_by_pid(pid).ok_or(Error::Denied)?
+                )]
+            );
+        #[cfg(all(feature = "ssh_dev", not(feature = "native_c_guest")))]
+        let fixture = crate::ssh_dev::ssh_worker(&self.processes[self.shared_process_index(
+            self.process_index_by_pid(pid).ok_or(Error::Denied)?
+        )]);
+        #[cfg(not(any(feature = "native_c_guest", feature = "ssh_dev")))]
+        let fixture = false;
+        if !recipient.trusted_tty_session_service && !fixture {
             return Err(Error::Denied);
         }
         let request = self.grant_delivery(recipient).ok_or(Error::Denied)?;

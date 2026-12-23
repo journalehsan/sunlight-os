@@ -1,0 +1,4 @@
+[
+  {"name":"peer-0","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--deny-ssh-records"],"expected_exit":0},
+  {"name":"peer-pair","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--ssh-auth-peer","--remote-shell-pair"],"expected_exit":0}
+]

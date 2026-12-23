@@ -75,6 +75,13 @@ QEMU Options:
   --debug               Enable QEMU debug output
   --gdb                 Wait for GDB connection on port 1234
 
+SSH Development Mode (QEMU only, default on):
+  --ssh                 Enable the development-only SSH desktop worker
+  --no-ssh              Disable development SSH (ordinary desktop image)
+  --ssh-port PORT       Host IPv4 loopback port for SSH (default: 2020)
+  --ssh-config PATH     Dedicated local SSH config path (default:
+                        target/ssh-dev/ssh_config; never edits ~/.ssh/config)
+
 Other:
   -h, --help            Show this help message
 
@@ -123,6 +130,10 @@ VMWARE_VM_PATH="${SUNLIGHT_VMWARE_VM:-$HOME/vmware/SunlightOS/SunlightOS.vmx}"
 VBOX_MODE=false
 VBOX_VM_NAME="SunlightOS"
 UEFI_MODE=false
+SSH_ENABLED=true
+SSH_PORT="2020"
+SSH_CONFIG_PATH=""
+SSH_DEV_DIR="$PROJECT_ROOT/target/ssh-dev"
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -264,6 +275,24 @@ while [[ $# -gt 0 ]]; do
             GDB_MODE=true
             shift
             ;;
+        --ssh)
+            SSH_ENABLED=true
+            shift
+            ;;
+        --no-ssh)
+            SSH_ENABLED=false
+            shift
+            ;;
+        --ssh-port)
+            [[ -n "${2:-}" ]] || { echo "--ssh-port requires a port" >&2; exit 2; }
+            SSH_PORT="$2"
+            shift 2
+            ;;
+        --ssh-config)
+            [[ -n "${2:-}" ]] || { echo "--ssh-config requires a path" >&2; exit 2; }
+            SSH_CONFIG_PATH="$2"
+            shift 2
+            ;;
         -h|--help)
             show_usage
             exit 0
@@ -303,6 +332,56 @@ if { [ "$VMWARE_MODE" = true ] || [ "$VBOX_MODE" = true ]; } \
     echo -e "${YELLOW}Warning:${NC} --resolution / SUNLIGHT_QEMU_RESOLUTION is QEMU-only and will be ignored for this hypervisor"
 fi
 
+# ── Development SSH validation and provisioning ──────────────────────────────
+SSH_HOST_FINGERPRINT=""
+if [[ "$DEBUG_BUILD" == true || "$SCREENSHOT_MODE" == true || "$USE_NET" == false ]]; then
+    SSH_ENABLED=false
+fi
+if [[ "$SSH_ENABLED" == true ]]; then
+    if ! [[ "$SSH_PORT" =~ ^[1-9][0-9]{0,4}$ ]] || (( SSH_PORT > 65535 || SSH_PORT == 8080 )); then
+        echo -e "${RED}✗ Error: invalid --ssh-port '$SSH_PORT' (expected 1-65535; 8080 reserved for HTTP)${NC}"
+        exit 1
+    fi
+    if [[ "$VMWARE_MODE" == true || "$VBOX_MODE" == true ]]; then
+        echo -e "${YELLOW}Warning:${NC} development SSH is QEMU-only and is disabled for this hypervisor"
+        SSH_ENABLED=false
+    fi
+fi
+
+if [[ "$SSH_ENABLED" == true ]]; then
+    ISO_PATH="$SSH_DEV_DIR/desktop.iso"
+    mkdir -p -m 700 "$SSH_DEV_DIR"
+    exec 9>"$SSH_DEV_DIR/run.lock"
+    flock -n 9 || { echo "Development SSH state already in use; stop the running VM or use --no-ssh." >&2; exit 1; }
+    if [[ "$SSH_CONFIG_PATH" == "" ]]; then
+        SSH_CONFIG_PATH="$SSH_DEV_DIR/ssh_config"
+    fi
+    SSH_CONFIG_PATH="$(realpath -m "$SSH_CONFIG_PATH")"
+    if [[ "$BUILD_ONLY" == false && "$SCREENSHOT_MODE" == false ]]; then
+        if ! python3 - "$SSH_PORT" <<'PY'
+import socket, sys
+port = int(sys.argv[1])
+sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+try:
+    sock.bind(("127.0.0.1", port))
+except OSError:
+    sys.exit(1)
+finally:
+    sock.close()
+PY
+        then
+            echo -e "${RED}✗ Error: host SSH port 127.0.0.1:${SSH_PORT} is already in use${NC}"
+            echo -e "${YELLOW}  Stop the process using it (ss -ltnp | grep :${SSH_PORT}) or choose another port:${NC}"
+            echo -e "${YELLOW}    ./tools/run.sh --ssh-port $((SSH_PORT == 2021 ? 2022 : 2021)) ...${NC}"
+            exit 1
+        fi
+    fi
+    SSH_PROVISION_OUTPUT="$(python3 "$SCRIPT_DIR/ssh-dev/provision.py" \
+        --dir "$SSH_DEV_DIR" --port "$SSH_PORT" --ssh-config "$SSH_CONFIG_PATH")"
+    SSH_HOST_FINGERPRINT="$(sed -n 's/^dev_host_fingerprint=//p' <<< "$SSH_PROVISION_OUTPUT")"
+fi
+
 echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${GREEN}  SunlightOS — QEMU Runner${NC}"
 echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
@@ -323,6 +402,21 @@ if [ "$BUILD_FIRST" = true ]; then
     fi
 
     if [[ "$DEBUG_BUILD" == false ]]; then
+        if [[ "$SSH_ENABLED" == true ]]; then
+            echo -e "${YELLOW}Building development SSH worker...${NC}"
+            export SUNLIGHT_SSH_DEV=1
+            bash "$SCRIPT_DIR/ssh-russh/prepare.sh"
+            SUNLIGHT_NATIVE_GETRANDOM_BACKEND=custom \
+                bash "$SCRIPT_DIR/build_native_std.sh" build --release --offline \
+                --manifest-path "$PROJECT_ROOT/tools/ssh-russh/Cargo.toml" \
+                --target-dir "$PROJECT_ROOT/target/ssh2b/app" \
+                --bin ssh-dev-worker
+            mkdir -p "$PROJECT_ROOT/target/x86_64-unknown-none/release"
+            cp "$PROJECT_ROOT/target/ssh2b/app/x86_64-sunlightos/release/ssh-dev-worker" \
+                "$PROJECT_ROOT/target/x86_64-unknown-none/release/ssh-dev-worker"
+        else
+            unset SUNLIGHT_SSH_DEV
+        fi
         bash "$SCRIPT_DIR/alpha-release.sh" "${ISO_PATH%.iso}"
     fi
 fi
@@ -628,9 +722,12 @@ QEMU_CMD=(
     -device usb-mouse,bus=xhci.0
 )
 
+if [[ -n "${SUNLIGHT_QEMU_QMP_SOCKET:-}" ]]; then
+    QEMU_CMD+=(-qmp "unix:$SUNLIGHT_QEMU_QMP_SOCKET,server=on,wait=off")
+fi
 if [ "$UEFI_MODE" = true ]; then
     resolve_ovmf_firmware
-    OVMF_VARS_WORK="$PROJECT_ROOT/target/ovmf_vars.fd"
+    OVMF_VARS_WORK="$(dirname "$ISO_PATH")/ovmf_vars.fd"
     # Writable private VARS store; never write the system OVMF VARS image.
     if [[ ! -f "$OVMF_VARS_WORK" ]] || [[ "$OVMF_VARS" -nt "$OVMF_VARS_WORK" ]]; then
         cp "$OVMF_VARS" "$OVMF_VARS_WORK"
@@ -679,20 +776,40 @@ else
     fi
 fi
 
-if [ "$USE_DISK" = true ]; then
+if [ "$SSH_ENABLED" = true ]; then
     QEMU_CMD+=(
-        -drive "id=hd0,file=$DISK_PATH,if=none,format=qcow2"
+        -drive "id=state,file=$SSH_DEV_DIR/state.raw,if=none,format=raw"
+        -device "virtio-blk-pci,disable-modern=on,drive=state"
+    )
+    echo -e "${BLUE}State:${NC}   $SSH_DEV_DIR/state.raw (development /state, SUNSTATE)"
+fi
+
+if [ "$USE_DISK" = true ]; then
+    DISK_OPTIONS=""
+    if [[ "$SSH_ENABLED" == true ]]; then
+        DISK_OPTIONS=",snapshot=on"
+    fi
+    QEMU_CMD+=(
+        -drive "id=hd0,file=$DISK_PATH,if=none,format=qcow2$DISK_OPTIONS"
         -device "virtio-blk-pci,disable-modern=on,drive=hd0"
     )
-    echo -e "${BLUE}Disk:${NC}    $DISK_PATH"
+    echo -e "${BLUE}Disk:${NC}    $DISK_PATH $DISK_OPTIONS"
 fi
 
 if [ "$USE_NET" = true ]; then
+    NETDEV_FWD="hostfwd=tcp:127.0.0.1:8080-10.0.2.15:80"
+    if [ "$SSH_ENABLED" = true ]; then
+        NETDEV_FWD="hostfwd=tcp:127.0.0.1:${SSH_PORT}-10.0.2.15:22022,${NETDEV_FWD}"
+    fi
     QEMU_CMD+=(
-        -netdev "user,id=net0,hostfwd=tcp::2222-:22,hostfwd=tcp::8080-:80"
+        -netdev "user,id=net0,${NETDEV_FWD}"
         -device "virtio-net-pci,disable-modern=on,netdev=net0"
     )
-    echo -e "${BLUE}Network:${NC} NAT (host 2222 -> guest 22, host 8080 -> guest 80)"
+    if [ "$SSH_ENABLED" = true ]; then
+        echo -e "${BLUE}Network:${NC} NAT (host 127.0.0.1:${SSH_PORT} -> guest 22022 SSH, host 127.0.0.1:8080 -> guest 80)"
+    else
+        echo -e "${BLUE}Network:${NC} NAT (host 127.0.0.1:8080 -> guest 80)"
+    fi
 fi
 
 if [ "$USE_AUDIO" = true ]; then
@@ -714,7 +831,7 @@ case $DISPLAY_TYPE in
         echo -e "${BLUE}Display:${NC} SDL window"
         ;;
     vnc)
-        QEMU_CMD+=(-vnc :0)
+        QEMU_CMD+=(-vnc 127.0.0.1:0)
         echo -e "${BLUE}Display:${NC} VNC on localhost:5900"
         echo -e "${YELLOW}Connect with:${NC} vncviewer localhost:5900"
         ;;
@@ -870,4 +987,7 @@ fi
 # ── QEMU ───────────────────────────────────────────────────────────────────────
 echo -e "${YELLOW}Starting QEMU...${NC}"
 echo ""
+if [[ "$SSH_ENABLED" == true ]]; then
+    exec > >(python3 -u "$SCRIPT_DIR/ssh-dev/console.py" "$SSH_PORT" "$SSH_HOST_FINGERPRINT" "$SSH_CONFIG_PATH")
+fi
 exec "${QEMU_CMD[@]}"

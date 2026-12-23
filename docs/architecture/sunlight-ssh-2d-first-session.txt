@@ -1,0 +1,38 @@
+SUNLIGHT-SSH-2D — First completed OpenSSH session
+
+Disposable KVM guest, 1 vCPU, 512 MiB. Fictional account: iris (2101:2101).
+Captured from target/ssh2d-run3/kvm-1-512/cycle-0.terminal.bin.
+ANSI styling removed; the terminal's backspace sequence is shown as <DEL>.
+
+Welcome to SunlightOS
+Type commands at the prompt below.
+
+iris@sunlight:/$ pwdx<DEL>
+/
+
+iris@sunlight:/$ help
+Builtins: cd, pwd, useradd, userdel, passwd, groups, chmod, chow
+iris@sunlight:/$ export SSH2D_GREETING=café
+
+iris@sunlight:/$ env
+HOME=/home/iris
+LANG=C.UTF-8
+LC_TIME=C.UTF-8
+PATH=/bin:/usr/bin:/usr/sbin
+SHELL=/bin/sshl
+SSH2D_GREETING=café
+TERM=vt100
+USER=iris
+
+The client then sent exit, and OpenSSH returned 0. Correlated guest serial:
+[SSH2D] launched pid=14 generation=21 uid=2101 gid=2101 session=1 epoch=1
+[SSH2D] resize cols=91 rows=34
+[SSH2D] retired pid=14 status=0 sessions=0
+
+The subsequent tightened fixture also ran sysfetch --plain. Selected lines
+from target/ssh2d-final/kvm-1-512/cycle-0.terminal.bin:
+
+iris@sunlight:/$ sysfetch --plain
+User: iris
+OS: SunlightOS 0.3.11061-alpha.3
+Kernel: SunlightX 0.3.11061-alpha.3

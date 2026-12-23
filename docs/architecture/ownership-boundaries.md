@@ -1,5 +1,24 @@
 # Kernel and user-space ownership
 
+The [manual desktop SSH profile](sunlight-ssh-2d-1.md) enables a separate
+development image. sunlightd launches the worker; the kernel stamps its
+service identity and admits UAC's protected authorization read. UAC,
+Session Manager and the PTY broker retain policy, session and terminal
+ownership. The production profile does not include the worker.
+
+The isolated [SSH shell fixture](sunlight-ssh-2d.md) starts the installed
+Session Manager executable as a separate process. UAC rechecks the account
+and issues a single-use launch proof; Session Manager owns the Account
+session and PTY lifetime. The ordinary multiuser PTY broker owns terminal
+state. The SSH worker holds only its PTY master role, and the kernel
+admits only the fixed non-root `/bin/sshl` launch through the existing
+initial session spawn path. The ordinary startup profile has no SSH listener.
+
+The isolated [SSH session fixture](sunlight-ssh-2c.md) links the Session
+Manager's remote registry into the development PTY broker. UAC admits
+one connection after key verification. Kernel IPC binds the fixture
+processes; no remote process, desktop grant or installed listener is created.
+
 The isolated [SSH authentication fixture](sunlight-ssh-2b.md) uses russh
 for proof of key possession, UAC for live account and key eligibility, and
 VFS for the protected development policy. Kernel admission binds the

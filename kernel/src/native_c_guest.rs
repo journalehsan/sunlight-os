@@ -20,6 +20,46 @@ pub fn identity_owner() -> bool {
 }
 const NET: usize = 6;
 const SUPPORT: usize = 7;
+const BROKER: usize = 8;
+const SESSIOND: usize = 9;
+pub const SSH_SHELL_TEST: bool = SSH_AUTH_TEST && !REMOTE_SESSIOND.is_empty();
+pub const REMOTE_TEST: bool = SSH_AUTH_TEST && !REMOTE_BROKER.is_empty() && !SSH_SHELL_TEST;
+
+pub fn ssh_sessiond(process: &Process) -> bool {
+    SSH_SHELL_TEST && process.pid == SESSIOND && process.trusted_session_service
+}
+
+pub fn ssh_shell_client(process: &Process) -> bool {
+    SSH_SHELL_TEST && ssh_auth_client(process)
+}
+
+pub fn ssh_shell_client_call(receiver: &Process, label: u64) -> bool {
+    use sunlight_ipc::{accounts::*, PtyMsg};
+    match receiver.pid {
+        SUPPORT => label == SSH_KEY_CHECK,
+        SESSIOND => (SSH_SHELL_OPEN..=SSH_SHELL_CLOSE).contains(&label),
+        BROKER => matches!(label, PtyMsg::READ_MASTER | PtyMsg::WRITE_MASTER),
+        _ => true,
+    }
+}
+
+pub fn shell_admitted(sender: &Process, receiver: &Process, label: u64) -> bool {
+    use sunlight_ipc::accounts::*;
+    match label {
+        SSH_SHELL_OPEN..=SSH_SHELL_CLOSE => ssh_auth_client(sender) && ssh_sessiond(receiver),
+        SSH_PTY_CREATE => ssh_sessiond(sender) && receiver.pid == BROKER && receiver.trusted_pty_service,
+        _ => false,
+    }
+}
+
+pub fn remote_admitted(sender: &Process, receiver: &Process, label: u64) -> bool {
+    SSH_AUTH_TEST && !REMOTE_BROKER.is_empty() && receiver.pid == BROKER
+        && receiver.trusted_pty_service && if label == sunlight_ipc::accounts::SSH_ARM {
+            ssh_auth_account(sender)
+        } else {
+            ssh_auth_client(sender)
+        }
+}
 
 pub fn ssh_auth_client(process: &Process) -> bool {
     use crate::ipc::ServiceCapability;
@@ -53,11 +93,27 @@ fn support(sched: &mut Scheduler, hhdm: VirtAddr, pid: usize, name: &str, bytes:
         process.vfs_boot_root = true;
         process.vfs_file_routed = true;
         process.vfs_stat_routed = true;
-        process.service_lookup_restrictions = Some(crate::ipc::ServiceCapability::HostKeyAdmin.bit());
+        use crate::ipc::ServiceCapability;
+        process.service_lookup_restrictions = Some(ServiceCapability::HostKeyAdmin.bit()
+            | if REMOTE_TEST { ServiceCapability::Pty.bit() } else { 0 });
     }
     crate::process::spawn::exec_into_process(
         bytes, &mut process, &mut pmm, hhdm, &[name.as_bytes()], &[], false,
     ).unwrap_or_else(|error| panic!("native C support ELF {}: {:?}", name, error));
+    if pid == BROKER && (REMOTE_TEST || SSH_SHELL_TEST) {
+        process.trusted_pty_service = true;
+    }
+    if pid == SESSIOND && SSH_SHELL_TEST {
+        process.set_initial_args(crate::capability::SPAWN_TOKEN.0, 0, 0, 0);
+        process.trusted_session_service = true;
+        process.vfs_root_metadata = true;
+        process.vfs_boot_root = true;
+        process.vfs_file_routed = true;
+        process.vfs_stat_routed = true;
+    }
+    if pid == 1 && SSH_SHELL_TEST {
+        process.set_initial_args(0, 0, 0, 0);
+    }
     drop(pmm);
     if pid == RUNNER && IDENTITY_TEST {
         assert!(sched.supervision.install_bootstrap(Scheduler::supervision_identity(&process)));
@@ -98,6 +154,12 @@ pub fn boot(hhdm: VirtAddr) -> ! {
         if !SERVICE_ELF.is_empty() {
             let name = if SSH_AUTH_TEST { "uac_service" } else { "tcp-echo-service" };
             support(sched, hhdm, SUPPORT, name, SERVICE_ELF);
+        }
+        if SSH_AUTH_TEST && !REMOTE_BROKER.is_empty() {
+            support(sched, hhdm, BROKER, "pty_server", REMOTE_BROKER);
+        }
+        if SSH_SHELL_TEST {
+            support(sched, hhdm, SESSIOND, "sunlight-sessiond", REMOTE_SESSIOND);
         }
     });
     crate::sched::enter_first_process()

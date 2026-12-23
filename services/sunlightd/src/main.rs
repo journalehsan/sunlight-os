@@ -540,7 +540,10 @@ WantedBy=sunlight.target
         let _ = services.add(unit);
     }
 
-    let sessiond_service = r#"[Unit]
+    // The development SSH shell path resolves the PTY broker by name, so the
+    // Session Manager needs the `pty` lookup capability only in that profile.
+    let sessiond_service = alloc::format!(
+        r#"[Unit]
 Description=SunlightOS Session Manager
 After=sunlight-display.service uac_service.service
 Requires=uac_service.service
@@ -555,14 +558,49 @@ Capability=logging
 Capability=spawn-user
 Capability=session-lock
 Capability=vfs
+{}StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=sunlight.target
+"#,
+        if cfg!(feature = "ssh-dev") { "Capability=pty\n" } else { "" }
+    );
+    if let Ok(unit) = parse_service_unit(sessiond_service.as_bytes()) {
+        let _ = services.add(unit);
+    }
+
+    // Development-only SSH worker (tools/runs.sh --ssh). Absent from ordinary
+    // and production images: the unit is only compiled when the development
+    // build enables the `ssh-dev` feature.
+    if cfg!(feature = "ssh-dev") {
+        let ssh_dev_worker = r#"[Unit]
+Description=SunlightOS Development SSH Worker
+Requires=uac_service.service sunlight-sessiond.service rand_service.service net_server.service
+
+[Service]
+Type=simple
+ExecStart=/sbin/ssh-dev-worker
+Restart=on-failure
+RestartSec=1
+User=root
+Capability=network
+Capability=secure-random
+Capability=authentication
+Capability=session-identity
+Capability=pty
+Capability=vfs
+Capability=host-key-admin
+Capability=logging
 StandardOutput=journal
 StandardError=journal
 
 [Install]
 WantedBy=sunlight.target
 "#;
-    if let Ok(unit) = parse_service_unit(sessiond_service.as_bytes()) {
-        let _ = services.add(unit);
+        if let Ok(unit) = parse_service_unit(ssh_dev_worker.as_bytes()) {
+            let _ = services.add(unit);
+        }
     }
 
     // sunlight-sm.service - Storage Manager for controlled writes to protected paths (whitelist)
@@ -1545,6 +1583,7 @@ fn dep_unit_to_ready_name(dep: &str) -> &str {
         "timezone_service" => "tz",
         "timed" => "timed",
         "uac_service" => "uac",
+        "sunlight-sessiond" => sunlight_ipc::SESSION_ENDPOINT,
         "sunlight-sm" => "sm",
         "rand_service" => "rand",
         "net_server" => "net",

@@ -34,6 +34,8 @@ pub const BUFFER_CAP: usize = 8192;
 /// Register IPC leaves one payload word after a generation-qualified identity
 /// and request length, so each transport operation carries at most eight bytes.
 const CHUNK_BYTES: usize = 8;
+#[cfg(feature = "remote-fixture")]
+mod remote;
 /// Startup fallback used only until a terminal frontend publishes its real
 /// drawable grid. A frontend-supplied size is passed in `CREATE` and therefore
 /// becomes authoritative before the shell is attached.
@@ -809,10 +811,31 @@ pub extern "C" fn _start() -> ! {
     debug_log("[PTY] registered\n");
 
     let mut server = PtyServer::new();
+    #[cfg(not(feature = "remote-fixture"))]
     let mut waiters = [None; MAX_SESSIONS];
+    #[cfg(feature = "remote-fixture")]
+    let mut sessions = sunlight_sessiond::remote::RemoteSessions::default();
+    #[cfg(not(feature = "remote-fixture"))]
     let mut readers = [None; MAX_SESSIONS];
     let mut msg = recv_request(&server, endpoint);
     loop {
+        #[cfg(feature = "remote-fixture")]
+        {
+            remote::reap(&mut server, &mut sessions);
+            if let Some(request) = msg.as_ref() {
+                let reply = remote::dispatch(&mut server, &mut sessions, request)
+                    .unwrap_or_else(|| IpcMsg::with_label(sunlight_ipc::accounts::ERROR));
+                ipc_reply(reply);
+            }
+            msg = if sessions.count() == 0 {
+                recv_request(&server, endpoint)
+            } else {
+                ipc_recv_timeout_result(endpoint, 50).ok()
+            };
+            continue;
+        }
+        #[cfg(not(feature = "remote-fixture"))]
+        {
         reap_dead_owners(&mut server, &mut waiters, &mut readers);
         complete_write_waiters(&server, &mut waiters);
         let Some(current_msg) = msg else {
@@ -945,6 +968,7 @@ pub extern "C" fn _start() -> ! {
             ipc_reply(reply);
         }
         msg = recv_request(&server, endpoint);
+        }
     }
 }
 
@@ -954,6 +978,40 @@ fn handle_message(server: &mut PtyServer, msg: &IpcMsg) -> IpcMsg {
     };
 
     match msg.label {
+        #[cfg(feature = "ssh-shell-fixture")]
+        sunlight_ipc::accounts::SSH_PTY_CREATE => {
+            if msg.word_count != 3 || msg.cap_count != 0 {
+                return error(PtyMsg::ERR_INVALID_PTY);
+            }
+            let Some(transport) = pty_caller_credentials(msg.words[0]) else {
+                return error(PtyMsg::ERR_PEER_CLOSED);
+            };
+            let Some(size) = TerminalWinsize::from_wire(msg.words[2]) else {
+                return error(PtyMsg::ERR_INVALID_WINDOW_SIZE);
+            };
+            let owner = PtyCallerCredentials {
+                uid: msg.words[1] as u32,
+                gid: (msg.words[1] >> 32) as u32,
+                ..caller
+            };
+            if owner.uid == 0 || owner.gid == 0
+                || server.sessions.iter().filter(|session| session.live).count() >= MAX_SESSIONS / 2
+            {
+                return error(PtyMsg::ERR_NO_SLOTS);
+            }
+            let (id, generation, master, control) = match server.create(owner, 0, size) {
+                Ok(created) => created,
+                Err(code) => return error(code),
+            };
+            let session = &mut server.sessions[id as usize - 1];
+            if !tty_publish_winsize(id, generation, Some(size)) {
+                session.destroy();
+                return error(PtyMsg::ERR_INTERNAL);
+            }
+            session.master.pid = transport.pid;
+            session.master.generation = transport.generation;
+            ok_identity(id, generation).with_cap(0, master).with_cap(1, control)
+        }
         PtyMsg::CREATE => {
             let size = if msg.words[1] == 0 {
                 DEFAULT_WINDOW_SIZE

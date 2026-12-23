@@ -4,6 +4,8 @@
 extern crate std;
 
 pub mod profile;
+#[cfg(feature = "remote-fixture")]
+pub mod remote;
 
 pub use profile::*;
 

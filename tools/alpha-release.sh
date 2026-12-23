@@ -23,6 +23,13 @@ select_feature SUNLIGHT_MODERN_TOP alpha_top
 select_feature SUNLIGHT_FIRA alpha_font
 select_feature SUNLIGHT_ICONS alpha_icons
 select_feature SUNLIGHT_SUNRISE alpha_prompt
+# Development-only SSH desktop mode (tools/runs.sh --ssh). Never set for
+# production images; it enables the kernel SSH admission path and trusts the
+# dedicated SUNSTATE development volume as /state.
+if [[ "${SUNLIGHT_SSH_DEV:-0}" == 1 ]]; then
+    features+=(--features ssh_dev)
+    export SUNLIGHT_TRUST_LEGACY_STATE=1
+fi
 unset SUNLIGHT_BOOT_RESOURCE_MODULE SUNLIGHT_TERMINAL_FONT_PILOT
 if [[ ${SUNLIGHT_MODULE:-$enabled} == 1 ]]; then
     export SUNLIGHT_BOOT_RESOURCE_MODULE="$out.resources"

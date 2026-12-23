@@ -1844,9 +1844,10 @@ fn private_caller_authorized(idx: usize, sched: &Scheduler) -> bool {
     let process = &sched.processes[idx];
     !process.vfs_root_rebased
         && !sched.processes[sched.shared_process_index(idx)].vfs_root_rebased
-        && process.service_lookup_restrictions.is_some_and(|mask| {
+        && ((cfg!(feature = "ssh_dev") && process.trusted_auth_broker)
+        || process.service_lookup_restrictions.is_some_and(|mask| {
             mask & sunlight_ipc::ServiceCapability::HostKeyAdmin.bit() != 0
-        })
+        }))
 }
 
 fn private_caller_live(identity: AdmissionIdentity, sched: &Scheduler) -> bool {
@@ -1956,6 +1957,13 @@ pub(crate) fn file_call(
         .position(|p| p.pid == pid && !p.is_exiting())
         .ok_or(Error::Identity)?;
     let caller = process_identity(&sched.processes[idx]);
+    #[cfg(feature = "ssh_dev")]
+    if operation.private() && sched.processes[idx].trusted_auth_broker
+        && !matches!(&operation, FileOperation::Open { path, access, .. }
+            if *path == api::SSH_AUTHORIZATION && *access == api::OPEN_PRIVATE | api::ACCESS_READ)
+    {
+        return Err(Error::Identity);
+    }
     if operation.private() && !private_caller_authorized(idx, sched) {
         return Err(Error::Identity);
     }

@@ -1382,22 +1382,93 @@ pub(crate) fn resolve_ipc_call(
     // Namespace RPC requests are authenticated kernel publications.
     if msg.label != sunlight_ipc::vfs_rpc::REQUEST {
         if let Ok(target) = caps.token_owner(target_cap, CapabilityRights::SEND) {
-            if msg.label != sunlight_ipc::accounts::SSH_KEY_CHECK {
-                return Ok(target);
-            }
             #[cfg(feature = "native_c_guest")]
-            if crate::native_c_guest::SSH_AUTH_TEST {
-                let owner = &sched.processes[sched.shared_process_index(idx)];
-                let client = crate::native_c_guest::ssh_auth_client(owner);
-                let account = sched.process_index_by_pid(target.1).is_some_and(|receiver|
-                    crate::native_c_guest::ssh_auth_account(&sched.processes[receiver]));
-                crate::serial_println!(
-                    "[SSH2B-IPC] caller={} owner={} peer={} authorized={}",
-                    sched.processes[idx].pid, owner.pid, target.1, client && account
-                );
-                if client && account {
+            {
+                if crate::native_c_guest::ssh_shell_client(&sched.processes[sched.shared_process_index(idx)])
+                    && sched.process_index_by_pid(target.1).is_some_and(|receiver|
+                        !crate::native_c_guest::ssh_shell_client_call(&sched.processes[receiver], msg.label))
+                {
+                    return Err(IpcError::InvalidCapability);
+                }
+                if (sunlight_ipc::accounts::SSH_SHELL_OPEN..=sunlight_ipc::accounts::SSH_SHELL_SPAWN)
+                    .contains(&msg.label)
+                {
+                    if sched.process_index_by_pid(target.1).is_some_and(|receiver|
+                        crate::native_c_guest::shell_admitted(
+                            &sched.processes[sched.shared_process_index(idx)],
+                            &sched.processes[receiver],
+                            msg.label,
+                        )) {
+                        return Ok(target);
+                    }
+                    return Err(IpcError::InvalidCapability);
+                }
+                if (sunlight_ipc::accounts::SSH_ARM..=sunlight_ipc::accounts::SSH_EOF).contains(&msg.label) {
+                    let owner = &sched.processes[sched.shared_process_index(idx)];
+                    if sched.process_index_by_pid(target.1).is_some_and(|receiver|
+                        crate::native_c_guest::remote_admitted(owner, &sched.processes[receiver], msg.label)) {
+                        return Ok(target);
+                    }
+                } else if msg.label != sunlight_ipc::accounts::SSH_KEY_CHECK {
                     return Ok(target);
                 }
+                if msg.label == sunlight_ipc::accounts::SSH_KEY_CHECK && crate::native_c_guest::SSH_AUTH_TEST {
+                    let owner = &sched.processes[sched.shared_process_index(idx)];
+                    let client = crate::native_c_guest::ssh_auth_client(owner);
+                    let account = sched.process_index_by_pid(target.1).is_some_and(|receiver|
+                        crate::native_c_guest::ssh_auth_account(&sched.processes[receiver]));
+                    crate::serial_println!(
+                        "[SSH2B-IPC] caller={} owner={} peer={} authorized={}",
+                        sched.processes[idx].pid, owner.pid, target.1, client && account
+                    );
+                    if client && account {
+                        return Ok(target);
+                    }
+                }
+            }
+            #[cfg(feature = "ssh_dev")]
+            {
+                if crate::ssh_dev::ssh_shell_client(&sched.processes[sched.shared_process_index(idx)])
+                    && sched.process_index_by_pid(target.1).is_some_and(|receiver|
+                        !crate::ssh_dev::ssh_shell_client_call(&sched.processes[receiver], msg.label))
+                {
+                    return Err(IpcError::InvalidCapability);
+                }
+                if (sunlight_ipc::accounts::SSH_SHELL_OPEN..=sunlight_ipc::accounts::SSH_SHELL_SPAWN)
+                    .contains(&msg.label)
+                {
+                    if sched.process_index_by_pid(target.1).is_some_and(|receiver|
+                        crate::ssh_dev::shell_admitted(
+                            &sched.processes[sched.shared_process_index(idx)],
+                            &sched.processes[receiver],
+                            msg.label,
+                        )) {
+                        return Ok(target);
+                    }
+                    return Err(IpcError::InvalidCapability);
+                }
+                if (sunlight_ipc::accounts::SSH_ARM..=sunlight_ipc::accounts::SSH_EOF).contains(&msg.label) {
+                    let owner = &sched.processes[sched.shared_process_index(idx)];
+                    if sched.process_index_by_pid(target.1).is_some_and(|receiver|
+                        crate::ssh_dev::remote_admitted(owner, &sched.processes[receiver], msg.label)) {
+                        return Ok(target);
+                    }
+                    return Err(IpcError::InvalidCapability);
+                }
+                if msg.label == sunlight_ipc::accounts::SSH_KEY_CHECK {
+                    let owner = &sched.processes[sched.shared_process_index(idx)];
+                    let account = sched.process_index_by_pid(target.1).is_some_and(|receiver|
+                        crate::ssh_dev::ssh_auth_account(&sched.processes[receiver]));
+                    if crate::ssh_dev::ssh_worker(owner) && account {
+                        return Ok(target);
+                    }
+                    return Err(IpcError::InvalidCapability);
+                }
+                return Ok(target);
+            }
+            #[cfg(not(any(feature = "native_c_guest", feature = "ssh_dev")))]
+            if msg.label != sunlight_ipc::accounts::SSH_KEY_CHECK {
+                return Ok(target);
             }
         }
     }

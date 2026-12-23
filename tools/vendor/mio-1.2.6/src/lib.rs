@@ -74,6 +74,11 @@ pub use poll::{Poll, Registry};
 #[cfg(all(target_os = "sunlightos", feature = "sunlight-poll-diagnostics"))]
 #[doc(hidden)]
 pub use poll::native_poll_counts;
+#[cfg(all(target_os = "sunlightos", feature = "sunlight-poll-diagnostics"))]
+#[doc(hidden)]
+pub fn native_registration_count() -> usize {
+    sys::native_registration_count()
+}
 pub use token::Token;
 #[cfg(not(any(target_os = "horizon", target_os = "wasi")))]
 pub use waker::Waker;

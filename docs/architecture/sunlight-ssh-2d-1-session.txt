@@ -1,0 +1,45 @@
+Welcome to SunlightOS
+Type commands at the prompt below.
+
+user@sunlight:/$ pwd
+/
+
+user@sunlight:/$ help
+Builtins: cd, pwd, useradd, userdel, passwd, groups, chmod, chown, env, export, unset, sysfetch, prompt, hostnamectl, uptime, tzctl, localectl, =<expr> (calc), help, shutdown, reboot
+
+user@sunlight:/$ echo café
+café
+
+user@sunlight:/$ sysfetch
+                                                user@sunlight                                     x86_64
+                        ▄█▄
+               ▄▄▄      ███      ▄▄▄            SYSTEM ─────────────────────────────────────────────────
+               ▀██▄     ███     ▄██▀            + OS         SunlightOS 0.3.11109-alpha.3
+                ▀▀█             █▀▀             + Kernel     SunlightX 0.3.11109-alpha.3
+         ▄▄▄       ▄▄▄███████▄▄▄       ▄▄▄      + Uptime     00:00:31
+         ▄███▄   ▄███████████████▄   ▄███▄
+           ▀▀▀ ▄███████████████████▄ ▀▀▀        HARDWARE ───────────────────────────────────────────────
+               █████████████████████            + CPU        12th Gen Intel(R) Core(TM) i7-1260P
+              ███████████████████████           + Threads    12
+      ▄█████  ███████████████████████  █████▄   + Memory     362 / 3960 MiB  ─────────────   9%
+       ▀▀▀▀▀  ███████████████████████  ▀▀▀▀▀    + Swap       0 / 1937 MiB    ─────────────   0%
+              ▀█████████████████████▀
+       ▀▀▀▀▀▀▀▀█████████████████████▀▀▀▀▀▀▀▀    SESSION ────────────────────────────────────────────────
+          ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           + Shell      sunshell
+          ▄▄▄▄    ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+                  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄  ▄▄▄
+                     ▄▄▄▄▄▄▄▄▄
+                       ▄▄▄▄▄
+
+                    SUNLIGHT OS
+
+user@sunlight:/$ export REMOTE_ONLY=remote
+
+user@sunlight:/$ cat
+foreground
+user@sunlight:/$ pwd
+/
+
+user@sunlight:/$ exit
+exit
+Connection to 127.0.0.1 closed.

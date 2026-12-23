@@ -1,0 +1,103 @@
+{
+  "milestone": "SUNLIGHT-SSH-2C",
+  "status": "PARTIAL",
+  "kernel_sha256": "acb5e48117cabe50ee3cbfd8b1a739053dba8a2b00369db5a287db7678c725ab",
+  "native_evidence_columns": [
+    "acceleration",
+    "vcpus",
+    "memory_mib",
+    "cycles",
+    "abrupt",
+    "zero_session_and_pty_after"
+  ],
+  "native_evidence": [
+    [
+      "kvm",
+      1,
+      512,
+      10,
+      5,
+      10
+    ],
+    [
+      "kvm",
+      1,
+      2048,
+      10,
+      5,
+      10
+    ],
+    [
+      "kvm",
+      4,
+      512,
+      10,
+      5,
+      10
+    ],
+    [
+      "kvm",
+      4,
+      2048,
+      10,
+      5,
+      10
+    ],
+    [
+      "tcg",
+      4,
+      2048,
+      10,
+      5,
+      10
+    ]
+  ],
+  "authenticated": 50,
+  "session_open": 50,
+  "pty_allocations": 50,
+  "resize": "80x24 to 117x43",
+  "verified_echoes": 50,
+  "eof": 25,
+  "client_killed": 25,
+  "per_cycle": {
+    "owned_frames_after": 0,
+    "fds_after": 0,
+    "socket_refs_before_after": [
+      0,
+      0
+    ],
+    "waiters_after": 0,
+    "alive_tokio_tasks_after": 0,
+    "protected_quota_reacquired_bytes": 1048576,
+    "runner_rows_before_after": [
+      0,
+      0
+    ],
+    "runner_refs_before_after": [
+      0,
+      0
+    ],
+    "ipc_cleared_at_reap": 0,
+    "mio_registrations": null,
+    "global_capability_census": null
+  },
+  "regressions": {
+    "archived_ssh_2b": "PASS",
+    "archived_ssh_2a": "PASS",
+    "archived_ssh_1g_kvm": "PASS",
+    "host_terminal": 30,
+    "host_shell_std": 61,
+    "host_sessiond_with_remote": 28,
+    "host_pty_with_remote": 13
+  },
+  "native_concurrent": "NOT_RUN",
+  "desktop_coexistence": "NOT_RUN",
+  "interactive_shell": "DISABLED",
+  "production": "DISABLED",
+  "failed_attempts": [
+    "UAC broker lookup denied",
+    "broker trust cleared by image load",
+    "instrumented confirmation of grant transport failure"
+  ],
+  "post_matrix": "Allocation rollback refinement covered by hosted tests only."
+}

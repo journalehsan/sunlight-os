@@ -1,6 +1,8 @@
 [package]
 name = "sunlight-sessiond"
-version = "0.3.11061-alpha.3"
+version = "0.3.11111-alpha.3"
+
+
 
 
 
@@ -268,6 +270,8 @@ path = "src/main.rs"
 path = "src/lib.rs"
 
 [features]
+remote-fixture = []
+ssh-shell-fixture = []
 default = []
 # Optional: enable ISO inject-phase seeding of a test Startup App.
 session-configuration-inject = []

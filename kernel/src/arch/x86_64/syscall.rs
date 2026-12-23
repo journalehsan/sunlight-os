@@ -2028,6 +2028,18 @@ fn ipc_call(frame: &mut SyscallFrame, entry_cpu: usize) -> u64 {
         let mut sched = crate::sched::SCHEDULER.lock();
         let pid = sched.current_process().pid;
         crate::ipc::clear_next_ipc_deadline(pid, &mut sched);
+        #[cfg(feature = "ssh_dev")]
+        if sched.current_process_index().is_some_and(|index|
+            crate::ssh_dev::ssh_worker(&sched.processes[sched.shared_process_index(index)]))
+        {
+            return IpcError::InvalidCapability as u64;
+        }
+        #[cfg(feature = "native_c_guest")]
+        if sched.current_process_index().is_some_and(|index|
+            crate::native_c_guest::ssh_shell_client(&sched.processes[sched.shared_process_index(index)]))
+        {
+            return IpcError::InvalidCapability as u64;
+        }
         drop(sched);
         return handle_spawn_call(frame, msg);
     }
@@ -2186,7 +2198,12 @@ fn park_ordinary_spawn(frame: &mut SyscallFrame) -> u64 {
 /// Handle a spawn IPC call directly in the kernel.
 /// Extracts path from the message words and spawns a new process.
 fn handle_spawn_call(frame: &mut SyscallFrame, msg: IpcMsg) -> u64 {
-    let path = decode_path_from_words(&msg.words);
+    let remote_shell = msg.label == ::sunlight_ipc::accounts::SSH_SHELL_SPAWN;
+    let path = if remote_shell {
+        alloc::string::String::from("/bin/sshl")
+    } else {
+        decode_path_from_words(&msg.words)
+    };
     #[cfg(feature = "vfs_c1a_candidate")]
     {
         let mut sched = sched::SCHEDULER.lock();
@@ -2211,7 +2228,9 @@ fn handle_spawn_call(frame: &mut SyscallFrame, msg: IpcMsg) -> u64 {
         return 0;
     }
     let authenticated_session = msg.label == crate::ipc::SpawnMsg::SPAWN_AUTHENTICATED;
-    let (mut uid, mut gid, mut service_caps) = if authenticated_session {
+    let (mut uid, mut gid, mut service_caps) = if remote_shell {
+        (0, 0, None)
+    } else if authenticated_session {
         // The grant is bound to the IPC caller and consumed here. In
         // particular, never accept caller-provided identity fields for a user
         // session. Phase 0.5 intentionally permits only the native shell.
@@ -2256,6 +2275,17 @@ fn handle_spawn_call(frame: &mut SyscallFrame, msg: IpcMsg) -> u64 {
     };
 
     let mut sched = crate::sched::SCHEDULER.lock();
+    if remote_shell {
+        #[cfg(feature = "native_c_guest")]
+        let admitted = crate::native_c_guest::ssh_sessiond(sched.current_process());
+        #[cfg(all(feature = "ssh_dev", not(feature = "native_c_guest")))]
+        let admitted = crate::ssh_dev::ssh_sessiond(sched.current_process());
+        #[cfg(not(any(feature = "native_c_guest", feature = "ssh_dev")))]
+        let admitted = false;
+        if !admitted || msg.word_count != 4 || msg.cap_count != 2 {
+            return spawn_ipc_error(frame, crate::process::spawn::SpawnError::SessionRejected);
+        }
+    }
     let caller_identity = crate::sched::Scheduler::supervision_identity(sched.current_process());
     #[cfg(feature = "vfs_c2i1_candidate")]
     if !crate::persistent_boot_mount::ready() {
@@ -2310,7 +2340,7 @@ fn handle_spawn_call(frame: &mut SyscallFrame, msg: IpcMsg) -> u64 {
     let mut caps = crate::capability::CAP_BROKER.lock();
     let hhdm = crate::HHDM_REQ.response().expect("no hhdm").offset;
 
-    let attachment = if matches!(
+    let attachment = if remote_shell || matches!(
         msg.label,
         crate::ipc::SpawnMsg::SPAWN_SESSION_BOUND | crate::ipc::SpawnMsg::SPAWN_SESSION_INITIAL
     ) {
@@ -2319,7 +2349,7 @@ fn handle_spawn_call(frame: &mut SyscallFrame, msg: IpcMsg) -> u64 {
             IpcMsg::with_label(crate::ipc::SpawnMsg::ERROR).to_registers(frame);
             return 0;
         }
-        let authorize = if msg.label == crate::ipc::SpawnMsg::SPAWN_SESSION_INITIAL {
+        let authorize = if remote_shell || msg.label == crate::ipc::SpawnMsg::SPAWN_SESSION_INITIAL {
             crate::capability::CapabilityBroker::authorize_initial_session_launch
         } else {
             crate::capability::CapabilityBroker::authorize_session_launch
@@ -2334,6 +2364,9 @@ fn handle_spawn_call(frame: &mut SyscallFrame, msg: IpcMsg) -> u64 {
             sched.global_tick,
         ) {
             Ok((attachment, session_uid, session_gid)) => {
+                if remote_shell && (session_uid == 0 || session_gid == 0) {
+                    return spawn_ipc_error(frame, crate::process::spawn::SpawnError::SessionRejected);
+                }
                 #[cfg(all(debug_assertions, feature = "session_launch_test"))]
                 let attachment = if path == "/bin/session-launch-probe" {
                     attachment.with_test_failure((msg.words[3] >> 56) as u8)
@@ -2381,7 +2414,9 @@ fn handle_spawn_call(frame: &mut SyscallFrame, msg: IpcMsg) -> u64 {
         let hhdm = VirtAddr::new(hhdm);
         let mut child = match crate::process::spawn::prepare_capability_child(
             &path, &mut pmm, &mut sched, hhdm, uid, gid, None, service_caps,
-            attachment.as_ref(), Some(spawn_parent),
+            attachment.as_ref(), Some(spawn_parent), remote_shell.then_some([
+                msg.words[0], msg.words[1], msg.words[2], msg.words[3],
+            ]),
         ) {
             Ok(child) => child,
             Err(error) => return spawn_ipc_error(frame, error),
@@ -2404,6 +2439,10 @@ fn handle_spawn_call(frame: &mut SyscallFrame, msg: IpcMsg) -> u64 {
             Err(error) => spawn_ipc_error(frame, error),
             _ => unreachable!("new launch must await its receipt"),
         };
+    }
+    #[cfg(not(feature = "vfs_c1a_candidate"))]
+    if remote_shell {
+        return spawn_ipc_error(frame, crate::process::spawn::SpawnError::SessionRejected);
     }
     #[cfg(not(feature = "vfs_c1a_candidate"))]
     match crate::process::spawn::spawn_with_session_attachment(
@@ -2461,6 +2500,10 @@ fn complete_capability_spawn(
     let n4_on_ap =
         option_env!("SUNLIGHT_SESSION_N4_AP") == Some("1") && sched.online_cores > 1;
     let child = &mut sched.processes[slot];
+    #[cfg(feature = "ssh_dev")]
+    if caller_is_trusted_manager && path == crate::ssh_dev::SSH_WORKER_PATH && child.uid == 0 {
+        child.service_identity = ::sunlight_ipc::name_to_u64("ssh-dev-worker");
+    }
     if tracked {
         child.service_reap_watcher = Some(reap_watcher);
     }
@@ -5152,6 +5195,18 @@ fn executable_bytes(
 /// rdx = stdout fd, r10 = stdin fd, r8 = stderr fd (u64::MAX keeps TTY default)
 /// Returns the child pid, or -1 on error.
 fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
+    #[cfg(feature = "ssh_dev")]
+    if sched::with_scheduler(|sched| sched.current_process_index().is_some_and(|index|
+        crate::ssh_dev::ssh_worker(&sched.processes[sched.shared_process_index(index)])))
+    {
+        return u64::MAX;
+    }
+    #[cfg(feature = "native_c_guest")]
+    if sched::with_scheduler(|sched| sched.current_process_index().is_some_and(|index|
+        crate::native_c_guest::ssh_shell_client(&sched.processes[sched.shared_process_index(index)])))
+    {
+        return u64::MAX;
+    }
     #[cfg(feature = "vfs_c2e_candidate")]
     let mut source = executable_source::Acquisition::new(true);
     #[cfg(feature = "vfs_c1a_candidate")]
@@ -5437,7 +5492,10 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
         use crate::ipc::ServiceCapability;
         child.service_lookup_restrictions = Some(ServiceCapability::HostKeyAdmin.bit()
             | ServiceCapability::SecureRandom.bit() | ServiceCapability::Network.bit()
-            | ServiceCapability::Authentication.bit());
+            | ServiceCapability::Authentication.bit()
+            | if crate::native_c_guest::SSH_SHELL_TEST {
+                ServiceCapability::Pty.bit() | ServiceCapability::SessionIdentity.bit()
+            } else if crate::native_c_guest::REMOTE_TEST { ServiceCapability::Pty.bit() } else { 0 });
     }
     #[cfg(all(debug_assertions, feature = "helios_wayland_sunapp_test"))]
     if path_str == "/Applications/SunlightCanvas.sunapp/Program/sunlight-ui-wayland" {
@@ -7874,6 +7932,15 @@ fn service_open_publish(
         _ => api::ACCESS_WRITE,
     };
     let mut options = access;
+    #[cfg(feature = "ssh_dev")]
+    if !is_linux && crate::sched::with_scheduler(|sched| {
+        let Some(index) = sched.current_process_index() else { return false };
+        let owner = &sched.processes[sched.shared_process_index(index)];
+        (path == api::HOST_IDENTITY && crate::ssh_dev::ssh_worker(owner))
+            || (path == api::SSH_AUTHORIZATION && read && !write && owner.trusted_auth_broker)
+    }) {
+        options |= api::OPEN_PRIVATE;
+    }
     #[cfg(feature = "native_c_guest")]
     if !is_linux && path == api::HOST_IDENTITY && has_host_key_admin()
         && crate::native_c_guest::identity_owner()

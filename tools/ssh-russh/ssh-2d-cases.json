@@ -1,0 +1,13 @@
+[
+  {"name":"peer-0","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--deny-ssh-records"],"expected_exit":0},
+  {"name":"peer-1","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--ssh-auth-peer","--remote-shell"],"expected_exit":0},
+  {"name":"peer-2","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--ssh-auth-peer","--remote-shell"],"expected_exit":0},
+  {"name":"peer-3","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--ssh-auth-peer","--remote-shell"],"expected_exit":0},
+  {"name":"peer-4","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--ssh-auth-peer","--remote-shell"],"expected_exit":0},
+  {"name":"peer-5","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--ssh-auth-peer","--remote-shell"],"expected_exit":0},
+  {"name":"peer-6","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--ssh-auth-peer","--remote-shell"],"expected_exit":0},
+  {"name":"peer-7","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--ssh-auth-peer","--remote-shell"],"expected_exit":0},
+  {"name":"peer-8","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--ssh-auth-peer","--remote-shell"],"expected_exit":0},
+  {"name":"peer-9","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--ssh-auth-peer","--remote-shell"],"expected_exit":0},
+  {"name":"peer-10","elf":"target/ssh2b/app/x86_64-sunlightos/release/ssh-1g","args":["--ssh-auth-peer","--remote-shell"],"expected_exit":0}
+]

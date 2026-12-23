@@ -3,7 +3,9 @@ use std::sync::{mpsc, Arc, Condvar, Mutex, Weak};
 use std::thread;
 use std::time::{Duration, Instant};
 use sunlight_ipc::netop::{NetOp, NetPoll, NetReady, NetStatus};
-use sunlight_ipc::{ipc_call_timeout, nameserver_lookup_timeout, shm_alloc, shm_free, IpcMsg};
+use sunlight_ipc::{
+    ipc_call_timeout, nameserver_lookup_timeout, shm_alloc, shm_free, CapabilityToken, IpcCallError, IpcMsg,
+};
 
 use crate::Token;
 
@@ -14,6 +16,17 @@ const FAILURE: u32 = (NetReady::RESET | NetReady::CLOSED | NetReady::ERROR) as u
 const RPC_MS: u64 = 1000;
 type Ticket = [u64; 2];
 type Completion = io::Result<IpcMsg>;
+
+#[cfg(feature = "sunlight-poll-diagnostics")]
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+#[cfg(feature = "sunlight-poll-diagnostics")]
+static LIVE_REGISTRATIONS: AtomicUsize = AtomicUsize::new(0);
+
+#[cfg(feature = "sunlight-poll-diagnostics")]
+pub(crate) fn native_registration_count() -> usize {
+    LIVE_REGISTRATIONS.load(Ordering::SeqCst)
+}
 
 #[derive(Clone, Debug)]
 pub struct Event(Token, u32);
@@ -75,6 +88,13 @@ struct State {
     failed: bool,
 }
 
+#[cfg(feature = "sunlight-poll-diagnostics")]
+impl Drop for State {
+    fn drop(&mut self) {
+        LIVE_REGISTRATIONS.fetch_sub(self.records.len(), Ordering::SeqCst);
+    }
+}
+
 struct Core {
     owner: u64,
     state: Mutex<State>,
@@ -111,7 +131,10 @@ impl Worker {
             for (ticket, lease) in receive {
                 let result = net_cap().and_then(|cap| {
                     ipc_call_timeout(cap, control(NetOp::WAIT_COLLECT, ticket), lease + RPC_MS)
-                        .map_err(transport_error)
+                        .map_err(|error| match error {
+                            IpcCallError::Timeout => interrupted_wait(),
+                            _ => transport_error(error),
+                        })
                 });
                 let Some(core) = weak.upgrade() else { break };
                 core.state.lock().unwrap().completion = Some(result);
@@ -132,6 +155,25 @@ impl Worker {
 pub(crate) struct Selector {
     core: Arc<Core>,
     worker: Mutex<Option<Worker>>,
+    scratch: Mutex<Option<WaitPage>>,
+}
+
+struct WaitPage {
+    base: usize,
+    token: CapabilityToken,
+}
+
+impl WaitPage {
+    fn allocate() -> io::Result<Self> {
+        let (base, token) = shm_alloc().map_err(transport_error)?;
+        Ok(Self { base: base as usize, token })
+    }
+}
+
+impl Drop for WaitPage {
+    fn drop(&mut self) {
+        let _ = shm_free(self.token);
+    }
 }
 
 impl std::fmt::Debug for Selector {
@@ -148,6 +190,10 @@ fn net_cap() -> io::Result<sunlight_ipc::CapabilityToken> {
 
 fn transport_error(error: impl std::fmt::Debug) -> io::Error {
     io::Error::other(format!("native readiness transport: {error:?}"))
+}
+
+fn interrupted_wait() -> io::Error {
+    io::Error::new(io::ErrorKind::Interrupted, "network readiness IPC deadline expired")
 }
 
 fn control(op: u64, ticket: Ticket) -> IpcMsg {
@@ -182,6 +228,7 @@ impl Selector {
                 changed: Condvar::new(),
             }),
             worker: Mutex::new(None),
+            scratch: Mutex::new(None),
         })
     }
 
@@ -189,12 +236,15 @@ impl Selector {
         Ok(Self {
             core: self.core.clone(),
             worker: Mutex::new(None),
+            scratch: Mutex::new(None),
         })
     }
 
     pub fn close(&self) {
         let mut state = self.core.state.lock().unwrap();
         state.closed = true;
+        #[cfg(feature = "sunlight-poll-diagnostics")]
+        LIVE_REGISTRATIONS.fetch_sub(state.records.len(), Ordering::SeqCst);
         state.records.clear();
         state.waker = None;
         self.core.changed(&mut state);
@@ -246,7 +296,8 @@ impl Selector {
                     .min(NetPoll::MAX_LEASE_MS as u128) as u64
             });
             let (request, reply) = self.arm(&snapshot, lease)?;
-            let reply = if reply.label == NetOp::WAIT && reply.words[0] == NetStatus::WOULD_BLOCK {
+            let armed = reply.label == NetOp::WAIT && reply.words[0] == NetStatus::WOULD_BLOCK;
+            let reply = if armed {
                 if lease == 0 {
                     return Ok(());
                 }
@@ -257,6 +308,13 @@ impl Selector {
             } else {
                 reply
             };
+            if armed
+                && reply.label == NetOp::WAIT
+                && reply.words[0] == NetStatus::NOT_CONNECTED
+                && remaining() == Some(Duration::ZERO)
+            {
+                return Ok(());
+            }
             if reply.label == NetOp::WAIT && reply.words[0] == NetStatus::TIMEOUT {
                 if remaining() == Some(Duration::ZERO) {
                     return Ok(());
@@ -267,7 +325,10 @@ impl Selector {
                 ));
             }
             if reply.label != NetOp::WAIT_BATCH || reply.words[0] != NetStatus::OK {
-                return Err(io::Error::other("network readiness request failed"));
+                return Err(io::Error::other(format!(
+                    "network readiness request failed: armed={armed} label={:#x} status={}",
+                    reply.label, reply.words[0]
+                )));
             }
             let mut state = self.core.state.lock().unwrap();
             if state.version != version {
@@ -279,7 +340,13 @@ impl Selector {
     }
 
     fn arm(&self, snapshot: &[(usize, Record)], lease: u64) -> io::Result<(Pending, IpcMsg)> {
-        let cap = net_cap()?;
+        let cap = net_cap().map_err(|error| {
+            if error.kind() == io::ErrorKind::NotConnected {
+                interrupted_wait()
+            } else {
+                error
+            }
+        })?;
         let mut ticket = [0; 2];
         if lease != 0
             && unsafe { sunlight_libc::std_runtime::sl_std_entropy(ticket.as_mut_ptr().cast(), 16) }
@@ -287,7 +354,12 @@ impl Selector {
         {
             return Err(io::Error::other("wait ticket entropy unavailable"));
         }
-        let (page, page_cap) = shm_alloc().map_err(transport_error)?;
+        let mut scratch = self.scratch.lock().unwrap();
+        if scratch.is_none() {
+            *scratch = Some(WaitPage::allocate()?);
+        }
+        let scratch_page = scratch.as_ref().unwrap();
+        let page = scratch_page.base as *mut u8;
         for (index, (_, record)) in snapshot.iter().enumerate() {
             unsafe {
                 page.cast::<u64>().add(index).write(record.identity);
@@ -305,15 +377,16 @@ impl Selector {
                 .word(1, lease)
                 .word(2, ticket[0])
                 .word(3, ticket[1])
-                .with_cap(0, page_cap),
+                .with_cap(0, scratch_page.token),
             RPC_MS,
         );
-        let _ = shm_free(page_cap);
         match reply {
             Ok(reply) => Ok((request, reply)),
             Err(error) => {
-                if lease != 0 {
-                    let _ = request.cancel();
+                *scratch = None;
+                let cancelled = lease == 0 || request.cancel().is_ok();
+                if error == IpcCallError::Timeout && cancelled {
+                    return Err(interrupted_wait());
                 }
                 Err(transport_error(error))
             }
@@ -351,6 +424,10 @@ impl Selector {
         loop {
             if let Some(completion) = state.completion.take() {
                 drop(state);
+                if completion.as_ref().is_err_and(|error| error.kind() == io::ErrorKind::Interrupted) {
+                    request.cancel()?;
+                    return completion.map(Some);
+                }
                 if completion.as_ref().is_err()
                     || completion.as_ref().is_ok_and(|reply| {
                         reply.label != NetOp::WAIT_BATCH

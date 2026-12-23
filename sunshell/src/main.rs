@@ -890,6 +890,10 @@ mod sunlight {
                     let _ = sunlight_libc::close(fd);
                 }
             }
+            if out.len() > MAX_OUT && !unsafe { LONG_OUT_ACTIVE } {
+                long_out_replace(&out);
+                return ([0; MAX_OUT], 0);
+            }
             copy_out(&out)
         }
 
@@ -968,6 +972,39 @@ mod sunlight {
             } else {
                 false
             }
+        }
+
+        fn load_plain_pty_user(&mut self, uid: u32, gid: u32) -> Option<()> {
+            let fd = sunlight_libc::open(b"/etc/passwd").ok()?;
+            let mut records = [0; 8192];
+            let mut used = 0;
+            let result = loop {
+                if used == records.len() {
+                    break None;
+                }
+                match sunlight_libc::read(fd, &mut records[used..]) {
+                    Ok(0) => break Some(used),
+                    Ok(count) => used += count,
+                    Err(_) => break None,
+                }
+            };
+            let _ = sunlight_libc::close(fd);
+            let mut matches = core::str::from_utf8(&records[..result?]).ok()?.lines().filter_map(|record| {
+                let mut fields = record.split(':');
+                let login = fields.next()?.as_bytes();
+                fields.next()?;
+                let owner: u32 = fields.next()?.parse().ok()?;
+                let group: u32 = fields.next()?.parse().ok()?;
+                (uid == owner && gid == group && sunlight_ipc::accounts::ssh_login_valid(login))
+                    .then_some(login)
+            });
+            let login = matches.next()?;
+            if matches.next().is_some() {
+                return None;
+            }
+            self.username[..login.len()].copy_from_slice(login);
+            self.username_len = login.len();
+            Some(())
         }
 
         fn cmd_whoami(&self) -> &[u8] {
@@ -3740,13 +3777,18 @@ mod sunlight {
         session_id: u64,
         generation: u64,
         shell: &mut Shell,
+        plain: bool,
     ) {
         let config = shell.prompt.config;
         let frame = shell.prompt_frame(config, false);
         let op = if config.theme == sunshell::prompt::Theme::Classic { "prompt" } else { "style" };
         let text = &frame[..frame.floor_char_boundary(480)];
-        let wire = alloc::format!("\x1b]9001;{op};{text}\x07");
-        let _ = pty_write(service_cap, slave_cap, session_id, generation, wire.as_bytes());
+        if plain {
+            let _ = pty_write(service_cap, slave_cap, session_id, generation, text.as_bytes());
+        } else {
+            let wire = alloc::format!("\x1b]9001;{op};{text}\x07");
+            let _ = pty_write(service_cap, slave_cap, session_id, generation, wire.as_bytes());
+        }
     }
 
     /// Send OSC 9001;app_start;NAME so the terminal shows the app indicator
@@ -3830,6 +3872,7 @@ mod sunlight {
         service_cap: CapabilityToken,
         slave_cap: CapabilityToken,
         terminal_app: Option<&str>,
+        plain: bool,
     ) -> ! {
         debug_log("[PTY-SHELL] starting PTY slave mode");
         unsafe {
@@ -3847,10 +3890,20 @@ mod sunlight {
             sunlight_libc::exit(1);
         }
         let mut shell = Shell::new();
-        shell.load_user_by_uid(uid);
+        if plain {
+            if shell.load_plain_pty_user(uid, gid).is_none() {
+                sunlight_libc::exit(1);
+            }
+        } else {
+            shell.load_user_by_uid(uid);
+        }
         shell.uid = uid;
         shell.gid = gid;
         shell.init_env();
+        if plain {
+            let username = core::str::from_utf8(&shell.username[..shell.username_len]).unwrap();
+            shell.env.load_defaults(uid, username);
+        }
 
         #[cfg(feature = "graphical-sunrise")]
         if terminal_app.is_none()
@@ -3895,7 +3948,7 @@ mod sunlight {
         }
         pty_write_shell_output(service_cap, slave_cap, session_id, generation, &[]);
         if shell.fg_pid.is_none() {
-            send_osc_prompt(service_cap, slave_cap, session_id, generation, &mut shell);
+            send_osc_prompt(service_cap, slave_cap, session_id, generation, &mut shell, plain);
         }
         debug_log("[PTY-SHELL] welcome+prompt written to PTY master_out\n");
 
@@ -3925,7 +3978,7 @@ mod sunlight {
                 send_osc_app_done(service_cap, slave_cap, session_id, generation);
                 let _ = pty_write(service_cap, slave_cap, session_id, generation, b"\n");
                 shell.finish_prompt_timer();
-                send_osc_prompt(service_cap, slave_cap, session_id, generation, &mut shell);
+                send_osc_prompt(service_cap, slave_cap, session_id, generation, &mut shell, plain);
             } else {
                 let ready = ipc_call(
                     service_cap,
@@ -3943,6 +3996,17 @@ mod sunlight {
                 };
                 if n > 0 {
                     for &byte in &in_buf[..n] {
+                        let byte = if plain && byte == 0x7f { 0x08 } else { byte };
+                        if plain && byte == 4 && shell.line_len == 0 {
+                            let _ = ipc_call(
+                                service_cap,
+                                IpcMsg::with_label(PtyMsg::CLOSE_SLAVE)
+                                    .word(0, session_id)
+                                    .word(1, generation)
+                                    .with_cap(0, slave_cap),
+                            );
+                            sunlight_libc::exit(0);
+                        }
                         if byte == 0x1f {
                             completion_len = Some(0);
                             continue;
@@ -3999,7 +4063,22 @@ mod sunlight {
                             }
                             foreground_scope = id;
                         }
+                        let echo = plain && matches!(shell.passwd_state, PasswdState::None);
+                        let prior_len = shell.line_len;
                         let (out, out_len) = shell.handle_byte(byte);
+                        if echo {
+                            let typed = [byte];
+                            let feedback: &[u8] = if is_enter {
+                                b"\n"
+                            } else if byte == 8 && shell.line_len < prior_len {
+                                b"\x08 \x08"
+                            } else if shell.line_len > prior_len {
+                                &typed
+                            } else {
+                                b""
+                            };
+                            let _ = pty_write(service_cap, slave_cap, session_id, generation, feedback);
+                        }
                         pty_write_shell_output(
                             service_cap,
                             slave_cap,
@@ -4058,6 +4137,7 @@ mod sunlight {
                                     session_id,
                                     generation,
                                     &mut shell,
+                                    plain,
                                 );
                             }
                             cmd_len = 0;
@@ -4230,6 +4310,7 @@ mod sunlight {
         let mut pty_service_cap = None;
         let mut pty_slave_cap = None;
         let mut terminal_app = None;
+        let mut plain = false;
 
         for (idx, ptr) in raw[..raw_count].iter().copied().enumerate() {
             if ptr.is_null() {
@@ -4249,6 +4330,8 @@ mod sunlight {
                 pty_service_cap = parse_u64_bytes(rest).map(CapabilityToken);
             } else if let Some(rest) = bytes.strip_prefix(b"--pty-slave-cap=") {
                 pty_slave_cap = parse_u64_bytes(rest).map(CapabilityToken);
+            } else if cfg!(any(feature = "ssh-shell-fixture", feature = "ssh-dev")) && bytes == b"--plain-pty" {
+                plain = true;
             } else if let Some(rest) = bytes.strip_prefix(sunlight_libc::sun_exec::TERMINAL_APP_ARG) {
                 terminal_app = core::str::from_utf8(rest).ok().filter(|path| path.ends_with(".sunapp"));
             }
@@ -4266,6 +4349,7 @@ mod sunlight {
                 service_cap,
                 slave_cap,
                 terminal_app,
+                plain,
             );
         }
         // A numbered shell spawned by another authenticated TTY shell uses the

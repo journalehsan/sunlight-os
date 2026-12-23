@@ -83,6 +83,10 @@ def main():
                         help='build all guest ELFs in this run directory in release mode')
     parser.add_argument('--identity-test', action='store_true')
     parser.add_argument('--ssh-auth-test', action='store_true')
+    parser.add_argument('--ssh-session-test', action='store_true')
+    parser.add_argument('--ssh-shell-test', action='store_true')
+    parser.add_argument('--ssh-shell-foreground-probe', action='store_true',
+                        help='install native cat for the SSH foreground lifecycle probe')
     parser.add_argument('--build-only', action='store_true',
                         help='prepare the isolated ISO and evidence without booting it')
     parser.add_argument('--without-entropy', action='store_true',
@@ -328,6 +332,12 @@ def main():
     support_env = dict(os.environ)
     if opts.identity_test and not (opts.isolated_release and opts.build_only and not opts.protected_staging):
         parser.error('--identity-test requires an isolated build-only guest')
+    if opts.ssh_shell_test and not (opts.ssh_auth_test and opts.isolated_release and not opts.ssh_session_test):
+        parser.error("--ssh-shell-test requires the isolated SSH authentication guest without the echo broker")
+    if opts.ssh_shell_foreground_probe and not opts.ssh_shell_test:
+        parser.error('--ssh-shell-foreground-probe requires --ssh-shell-test')
+    if opts.ssh_session_test and not (opts.ssh_auth_test and opts.isolated_release):
+        parser.error('--ssh-session-test requires isolated release and --ssh-auth-test')
     if opts.ssh_auth_test and not (opts.identity_test and opts.restrict_net and not opts.service):
         parser.error('--ssh-auth-test requires --identity-test and restricted network without a support service')
     for key in ('CARGO_ENCODED_RUSTFLAGS', 'CARGO_TARGET_DIR'):
@@ -346,11 +356,28 @@ def main():
         support_packages += ['-p', 'sunlight-uac', '--bin', 'uac_service', '--bin', 'sunlight-init',
                              '--bin', 'rand_service', '--bin', 'net_server',
                              '--features', 'sunlight-uac/ssh-development-fixture']
+    if opts.ssh_session_test:
+        support_packages += ['-p', 'pty_server', '--bin', 'pty_server',
+                             '--features', 'pty_server/remote-fixture']
+    if opts.ssh_shell_test:
+        support_packages += ['-p', 'pty_server', '--bin', 'pty_server',
+                             '-p', 'sunlight-sessiond', '--bin', 'sunlight-sessiond',
+                             '--features', 'pty_server/ssh-shell-fixture,sunlight-sessiond/ssh-shell-fixture']
     if command('support-build', ['cargo', 'build', *support_packages,
                                  '--release', '--target', 'x86_64-unknown-none',
                                  '--target-dir', support_target], env=support_env):
         return 1
     release = support_target / 'x86_64-unknown-none/release'
+    if opts.ssh_shell_test and command('shell-build', [
+        'cargo', 'build', '-p', 'sunshell', '--bin', 'sshl', '--release',
+        '--features', 'ssh-shell-fixture', '--target', 'x86_64-unknown-none', '--target-dir', support_target,
+    ], env=support_env):
+        return 1
+    if opts.ssh_shell_foreground_probe and command('shell-cat-build', [
+        'cargo', 'build', '-p', 'sunlight-utils', '--bin', 'cat', '--release',
+        '--target', 'x86_64-unknown-none', '--target-dir', support_target,
+    ], env=support_env):
+        return 1
     seed = out / 'seed.rs'
     locale = rust_bytes(opts.locale_conf.read_bytes() if opts.locale_conf else b'')
     account_seed = ''
@@ -364,6 +391,10 @@ def main():
         shadow += b'lock:!:0:0:99999:7:::\nplain:' + test_hash + b':0:0:99999:7:::\n'
         account_seed = (f'RamEntry::file("/etc/passwd", 0, 0, 0o100644, {rust_bytes(passwd)}),\n'
                         f'RamEntry::file("/etc/shadow", 0, 0, 0o100600, {rust_bytes(shadow)}),\n')
+    foreground_seed = (
+        'RamEntry::dir("/bin", 0, 0, 0o040755),\n'
+        'RamEntry::file("/bin/cat", 0, 0, 0o100755, b"#!/sunlight/sunlight-utils\\n"),\n'
+    ) if opts.ssh_shell_foreground_probe else ''
     seed.write_text(
         '{ static SEED: &[RamEntry] = &[\n'
         'RamEntry::dir("/", 0, 0, 0o040755),\n'
@@ -375,7 +406,7 @@ def main():
         'RamEntry::dir("/root/Downloads", 0, 0, 0o040700),\n'
         'RamEntry::file("/etc/fstab", 0, 0, 0o100444, b"/dev/ram0 / tmpfs defaults\\n"),\n'
         f'RamEntry::file("/etc/locale.conf", 0, 0, 0o100444, {locale}),\n'
-        + account_seed +
+        + account_seed + foreground_seed +
         'RamEntry::dir("/tmp/native-c-dirent", 1000, 1000, 0o040700),\n'
         'RamEntry::dir("/tmp/native-c-denied", 1000, 1000, 0o040000),\n'
         ']; SEED }\n'
@@ -393,7 +424,14 @@ def main():
     service = f'include_bytes!({json.dumps(str(support_service.resolve()))})' if support_service else '&[]'
     network = str(bool(opts.net)).lower()
     rand = '&[]' if opts.without_rand_service else f'include_bytes!({json.dumps(str(release / "rand_service"))})'
+    def fixture_image(name, enabled):
+        return f'include_bytes!({json.dumps(str(release / name))})' if enabled else '&[]'
+    broker = fixture_image("pty_server", opts.ssh_session_test or opts.ssh_shell_test)
     manifest.write_text(
+        f'static REMOTE_BROKER: &[u8] = {broker};\n'
+        f'static REMOTE_SESSIOND: &[u8] = {fixture_image("sunlight-sessiond", opts.ssh_shell_test)};\n'
+        f'pub(crate) static REMOTE_SHELL: &[u8] = {fixture_image("sshl", opts.ssh_shell_test)};\n'
+        f'pub(crate) static REMOTE_SHELL_CAT: &[u8] = {fixture_image("cat", opts.ssh_shell_foreground_probe)};\n'
         f'static INIT_ELF: &[u8] = include_bytes!({json.dumps(str(release / "sunlight-init"))});\n'
         f'static RAND_ELF: &[u8] = {rand};\n'
         f'pub const WANTS_NETWORK: bool = {network};\n'

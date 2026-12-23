@@ -1,6 +1,8 @@
 [package]
 name = "sunlightd"
-version = "0.3.11061-alpha.3"
+version = "0.3.11111-alpha.3"
+
+
 
 
 
@@ -711,6 +713,9 @@ heapless = "0.8"
 [features]
 gpu-comp-test = []
 vfs-persistent-kv = []
+# Development-only SSH desktop worker unit (tools/runs.sh --ssh); never in
+# production images.
+ssh-dev = []
 # Only start docserv when its optional executable is included in the image.
 default = []
 document-service = []

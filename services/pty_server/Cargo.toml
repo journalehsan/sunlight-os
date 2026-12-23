@@ -1,6 +1,8 @@
 [package]
 name = "pty_server"
-version = "0.3.11061-alpha.3"
+version = "0.3.11111-alpha.3"
+
+
 
 
 
@@ -606,3 +608,8 @@ path = "src/main.rs"
 
 [dependencies]
 sunlight-ipc = { path = "../../ipc" }
+sunlight-sessiond = { path = "../sunlight-sessiond", optional = true }
+
+[features]
+remote-fixture = ["dep:sunlight-sessiond", "sunlight-sessiond/remote-fixture"]
+ssh-shell-fixture = []

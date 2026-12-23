@@ -1,6 +1,8 @@
 [package]
 name    = "sunshell"
-version = "0.3.11061-alpha.3"
+version = "0.3.11111-alpha.3"
+
+
 
 
 
@@ -725,5 +727,8 @@ graphical-sunrise = []
 default = ["sunlight"]
 std = []
 sunlight = ["sunlight-libc", "sunlight-uac", "sunlight-telemetry"]
+ssh-shell-fixture = []
+# Development-only SSH desktop mode (tools/runs.sh --ssh); enables --plain-pty.
+ssh-dev = []
 # Private deterministic workloads for tools/test.sh shell-phase1.5.
 native-tests = ["sunlight", "sunlight-telemetry"]

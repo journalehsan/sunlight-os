@@ -68,6 +68,10 @@ def payload(stage, profile, identity):
 def install(stage, capacity, profile):
     identity = str(uuid.uuid4())
     tree = payload(stage, profile, identity)
+    return assemble(stage, capacity, identity, tree)
+
+
+def assemble(stage, capacity, identity, tree):
     raw = stage / "disk.raw"
     with raw.open("xb") as stream:
         stream.truncate(capacity)
@@ -98,3 +102,4 @@ start={ESP_START}, size={ESP_SECTORS}, type=U
     run("qemu-img", "convert", "-f", "raw", "-O", "qcow2", raw, disk)
     run("qemu-img", "check", "-f", "qcow2", disk)
     run("qemu-img", "compare", "-f", "raw", "-F", "qcow2", raw, disk)
+    return disk

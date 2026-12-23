@@ -93,6 +93,48 @@ pub fn manage(request: &str) -> Result<PrivateKey, Failure> {
     Ok(key)
 }
 
+/// Development-only host identity: read or initialize `/state/SSHKEY.BIN`
+/// under a stable binding without an externally supplied pin. The caller logs
+/// the public fingerprint so the host runner can pin it. The private key never
+/// leaves the guest's protected state volume.
+#[cfg(target_os = "sunlightos")]
+pub fn manage_dev(binding: &str) -> Result<PrivateKey, Failure> {
+    use sunlight_libc as fs;
+    use sunlight_ipc::vfs_rpc::file_transport::HOST_IDENTITY;
+    if binding.len() != 64 || !binding.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err(Failure::Binding);
+    }
+    let open = |flags| fs::open_with_flags(HOST_IDENTITY.as_bytes(), flags | fs::O_CLOEXEC)
+        .map_err(|_| Failure::Storage);
+    let read = |fd| {
+        let stat = fs::fstat(fd).map_err(|_| Failure::Storage)?;
+        if stat.uid != 0 || stat.gid != 0 || stat.mode & 0o7777 != 0o600
+            || stat.file_type != fs::FT_FILE || stat.size != 512 {
+            return Err(Failure::Invalid);
+        }
+        let mut slot = Zeroizing::new([0; 512]);
+        if fs::read(fd, slot.as_mut()) != Ok(512) {
+            return Err(Failure::Storage);
+        }
+        Ok(slot)
+    };
+    let fd = open(fs::O_RDWR)?;
+    let result = read(fd).and_then(|mut slot| {
+        if slot.iter().all(|byte| *byte == 0) {
+            let key = initialize(&mut slot, binding)?;
+            if fs::lseek(fd, 0, 0) != Ok(0) || fs::write(fd, slot.as_ref()) != Ok(512)
+                || fs::file_sync(fd).is_err() {
+                return Err(Failure::Storage);
+            }
+            Ok(key)
+        } else {
+            decode(&slot, binding)
+        }
+    });
+    fs::close(fd).map_err(|_| Failure::Storage)?;
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

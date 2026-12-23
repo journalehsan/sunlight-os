@@ -882,6 +882,12 @@ fn main() {
             args: &["--release"],
         },
         EmbeddedBinary {
+            package: "pty_server",
+            output: "pty_server",
+            rustflags: service_rustflags,
+            args: &["--release"],
+        },
+        EmbeddedBinary {
             package: "sunlight-net-server",
             output: "net_server",
             rustflags: service_rustflags,
@@ -1617,7 +1623,7 @@ fn main() {
             bin.output,
             "sunlight-gpu-comp" | "sunlight-sm" | "block-probe" | "sunlightd" | "sunlight-display" | "mezzo" | "sunlight-sessiond" | "wayland"
                 | "sunlight-kbd" | "sunlight-runner" | "sunlight-mouse" | "sunlight-usb-mouse" | "sunlightctl" | "sunlight-tty-server" | "deviced"
-                | "sunlight-clock" | "powerd"
+                | "sunlight-clock" | "powerd" | "uac_service" | "pty_server"
         ) {
             println!("cargo:rerun-if-changed=../services/{}/src", bin.package);
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
@@ -1767,6 +1773,29 @@ fn build_package(
         cmd.args(["--features", "default-fira"]);
         if cfg!(feature = "alpha_icons") {
             cmd.args(["--features", "default-symbols"]);
+        }
+    }
+    // Development-only SSH desktop profile (tools/runs.sh --ssh). Each service
+    // that participates in the native Session Manager / UAC / PTY shell path
+    // enables only its SSH development feature; ordinary builds stay unchanged.
+    if cfg!(feature = "ssh_dev") {
+        match bin.package {
+            "sunlight-sessiond" => {
+                cmd.args(["--features", "ssh-shell-fixture"]);
+            }
+            "sunlight-uac" => {
+                cmd.args(["--features", "ssh-development-fixture"]);
+            }
+            "pty_server" => {
+                cmd.args(["--features", "ssh-shell-fixture"]);
+            }
+            "sunlightd" => {
+                cmd.args(["--features", "ssh-dev"]);
+            }
+            _ => {}
+        }
+        if bin.output == "sshl" {
+            cmd.args(["--features", "ssh-dev"]);
         }
     }
     if bin.output == "sunlight-terminal"

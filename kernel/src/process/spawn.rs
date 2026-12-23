@@ -1720,7 +1720,7 @@ pub(crate) fn spawn_with_session_attachment(
 ) -> Result<usize, SpawnError> {
     let mut process = prepare_capability_child(
         path, pmm, sched, hhdm_offset, uid, gid, env,
-        service_lookup_restrictions, attachment.as_ref(), parent_pid,
+        service_lookup_restrictions, attachment.as_ref(), parent_pid, None,
     )?;
     if let Some(attachment) = attachment {
         // The caller retains the broker guard throughout construction. Thus
@@ -1786,15 +1786,18 @@ pub(crate) fn prepare_capability_child(
     service_lookup_restrictions: Option<u64>,
     attachment: Option<&crate::capability::sessions::LaunchAttachment>,
     parent_pid: Option<usize>,
+    pty_bootstrap: Option<[u64; 4]>,
 ) -> Result<alloc::boxed::Box<Process>, SpawnError> {
     sched
         .reserve_task_storage()
         .map_err(|_| SpawnError::NoMemory)?;
     let bytes = embedded_bytes_for_path(path)?;
+    #[cfg(feature = "native_c_guest")]
+    let bytes = if pty_bootstrap.is_some() { crate::native_c_guest::REMOTE_SHELL } else { bytes };
     // Shells map a tty tab via their shell_id; non-shell paths (e.g. user-level
     // daemons such as timezone_service/niced/gcd spawned by sunlightd) have no
     // shell_id and run detached from any TTY tab.
-    let shell_id = shell_id_from_path(path);
+    let shell_id = if pty_bootstrap.is_some() { None } else { shell_id_from_path(path) };
 
     crate::serial_println!("[SPAWN] Loading {} ({} bytes)", path, bytes.len());
 
@@ -1869,7 +1872,20 @@ pub(crate) fn prepare_capability_child(
         "/bin/vortex-lock-presenter" | "/usr/bin/vortex-lock-presenter"
     );
     let presenter_args = [path.as_bytes()];
-    let argv: &[&[u8]] = if lock_presenter { &presenter_args } else { &[] };
+    let pty_args = pty_bootstrap.map(|[id, generation, service, slave]| [
+        alloc::format!("--pty-session={id}"),
+        alloc::format!("--pty-generation={generation}"),
+        alloc::format!("--pty-service-cap={service}"),
+        alloc::format!("--pty-slave-cap={slave}"),
+        alloc::format!("--shell-id={}", id + u64::from(sunlight_ipc::PTY_TTY_TAB_BASE)),
+    ]);
+    let pty_argv = pty_args.as_ref().map(|args| [
+        b"sshl".as_slice(), args[0].as_bytes(), args[1].as_bytes(),
+        args[2].as_bytes(), args[3].as_bytes(), args[4].as_bytes(), b"--plain-pty",
+    ]);
+    let argv: &[&[u8]] = if let Some(args) = &pty_argv {
+        args
+    } else if lock_presenter { &presenter_args } else { &[] };
     if let Err(error) = exec_into_process(bytes, &mut process, pmm, hhdm_offset, argv, &envp, false)
     {
         unsafe {
@@ -1926,7 +1942,8 @@ pub(crate) fn prepare_capability_child(
     ) {
         return Err(SpawnError::SessionRejected);
     }
-    process.set_initial_args(
+    if pty_bootstrap.is_none() {
+        process.set_initial_args(
         if lock_presenter {
             LOCK_PRESENTER_ENTRY_MAGIC
         } else {
@@ -1935,7 +1952,8 @@ pub(crate) fn prepare_capability_child(
         uid as u64,
         gid as u64,
         0,
-    );
+        );
+    }
 
     #[cfg(all(debug_assertions, feature = "session_launch_test"))]
     if rollback_launch_fault(
@@ -1953,6 +1971,10 @@ pub(crate) fn prepare_capability_child(
 
 /// Get embedded ELF bytes for a given path.
 pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> {
+    #[cfg(feature = "native_c_guest")]
+    if path == "/bin/cat" && !crate::native_c_guest::REMOTE_SHELL_CAT.is_empty() {
+        return Ok(crate::native_c_guest::REMOTE_SHELL_CAT);
+    }
     macro_rules! resolve_public_utility {
         ($(($path:literal, $artifact:literal, $elf:ident),)* ;) => {
             match path {
@@ -2129,6 +2151,10 @@ pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> 
         "/sbin/uac_service" | "/usr/sbin/uac_service" => Ok(crate::UAC_SERVICE_ELF_BYTES),
         "/sbin/sunlight-sessiond" | "/usr/sbin/sunlight-sessiond" => {
             Ok(crate::SUNLIGHT_SESSIOND_ELF_BYTES)
+        }
+        #[cfg(feature = "ssh_dev")]
+        crate::ssh_dev::SSH_WORKER_PATH => {
+            Ok(crate::SSH_DEV_WORKER_ELF_BYTES)
         }
         "/sbin/mezzo" | "/usr/sbin/mezzo" => Ok(crate::MEZZO_ELF_BYTES),
         #[cfg(feature = "cap_issuance_test")]

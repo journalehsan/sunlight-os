@@ -1,0 +1,113 @@
+{
+  "milestone": "SUNLIGHT-SSH-2D",
+  "date_local": "2026-12-23",
+  "scope": "disposable, explicitly enabled SSH fixture; never production startup",
+  "verdict": "first_interactive_shell_demonstrated_full_qualification_open",
+  "matrix_kernel_sha256": "f8b3066173796be932e79038c0663b929ca4cf998abb7804fe38277b1eb9da85",
+  "earlier_passing_matrices": ["target/ssh2d-qualified/results.json", "target/ssh2d-last-matrix/results.json", "target/ssh2d-scratch-matrix/results.json"],
+  "completed_lifecycles": {
+    "total_clean_individually_verified": 60,
+    "normal_exit_command": 18,
+    "terminal_eof": 12,
+    "abrupt_client_termination": 30,
+    "scope": "50 checks in the complete ISO matrix and 10 installed disk checks on the same kernel; independent timing, memory, overlap and failed attempts excluded"
+  },
+  "matrix": [
+    {"accelerator": "kvm", "cpus": 1, "memory_mib": 512, "status": "pass", "cycles": 10, "artifact": "target/ssh2d-final-routed-matrix/kvm-1-512/kvm-1-512/result.json"},
+    {"accelerator": "kvm", "cpus": 1, "memory_mib": 2048, "status": "pass", "cycles": 10, "artifact": "target/ssh2d-final-routed-matrix/kvm-1-2048/kvm-1-2048/result.json"},
+    {"accelerator": "kvm", "cpus": 4, "memory_mib": 512, "status": "pass", "cycles": 10, "artifact": "target/ssh2d-final-routed-matrix/kvm-4-512/kvm-4-512/result.json", "earlier_failure": "OpenSSH authenticated at cycle 4 but saw neither PTY confirmation nor prompt; target/ssh2d-final/kvm-4-512/"},
+    {"accelerator": "kvm", "cpus": 4, "memory_mib": 2048, "status": "pass", "cycles": 10, "artifact": "target/ssh2d-final-routed-matrix/kvm-4-2048/kvm-4-2048/result.json", "earlier_failure": "Shell exited and was reaped; SSH worker exited 101 and OpenSSH never received orderly close; target/ssh2d-final-kvm-4-2048/kvm-4-2048/"},
+    {"accelerator": "tcg", "cpus": 4, "memory_mib": 2048, "status": "pass", "cycles": 10, "artifact": "target/ssh2d-final-routed-matrix/tcg-4-2048/tcg-4-2048/result.json", "earlier_failures": ["target/ssh2d-final-tcg/tcg-4-2048/", "target/ssh2d-tcg-retry/tcg-4-2048/", "target/ssh2d-trace-tcg/tcg-4-2048/"], "earlier_error": "Tokio panic from native Mio: network readiness request failed."},
+    {"accelerator": "kvm", "cpus": 1, "memory_mib": 512, "boot": "disposable installed fixture disk", "status": "pass", "cycles": 10, "kernel_sha256": "f8b3066173796be932e79038c0663b929ca4cf998abb7804fe38277b1eb9da85", "artifact": "target/ssh2d-final-routed-disk-retry/kvm-1-512/result.json", "earlier_attempts": ["target/ssh2d-scratch-installed/kvm-1-512/ passed", "target/ssh2d-mio-installed/kvm-1-512/ timed out before first OpenSSH trust marker", "target/ssh2d-final-routed-disk/kvm-1-512/ parallel attempt had no guest serial output"]}
+  ],
+  "terminal": {
+    "transcript": "docs/architecture/sunlight-ssh-2d-first-session.txt",
+    "passed": ["startup prompt", "typed input", "backspace and Enter", "PTY resize", "UTF-8 round trip", "multiline output", "pwd", "help", "sysfetch version and user", "Account environment", "foreground cat input/output and Ctrl+C", "normal exit", "Ctrl+D at empty prompt", "SSH channel EOF after a complete command", "client SIGKILL with live shell"],
+    "open": ["foreground pipeline and descendant interrupt", "SSH EOF with an unfinished line", "graphical remote shell capture", "simultaneous remote SSH and local Terminal"],
+    "foreground": {"status": "pass", "child_exit_after_ctrl_c": 130, "shell_exit": 0, "kernel_sha256": "813a925075e09b352da57601ff41a37ff2a474624047670ca0e7e78f57760ff1", "artifact": "target/ssh2d-foreground-routed/kvm-1-512/serial.log"},
+    "channel_eof": {"status": "pass_after_complete_command", "exit": 0, "artifact": "target/ssh2d-channel-eof-pty/kvm-1-512/cycle-0.openssh.log", "earlier_attempts": ["target/ssh2d-channel-eof/ EOF before shell confirmation", "target/ssh2d-channel-eof-retry/ zero dimensions from piped stdin refused"]},
+    "earlier_foreground_attempts": ["target/ssh2d-interrupt/kvm-1-512/ timed out waiting for cat", "target/ssh2d-interrupt-retry/kvm-1-512/ reported UnsupportedPersonality because the isolated guest exposed a cat stub without an executable; no signal delivery inferred", "target/ssh2d-foreground-native/ cat executable present but without VFS entry", "target/ssh2d-foreground-native-retry/ cat launched but received no input because the shell relayed to the wrong TTY tab"]
+  },
+  "explicit_request_denials": {
+    "status": "pass",
+    "denied": ["root", "password", "exec", "SFTP subsystem", "remote forwarding", "shell without PTY"],
+    "shells_created": 0,
+    "artifact": "target/ssh2d-policy/kvm-1-512/result.json"
+  },
+  "remote_overlap": {
+    "status": "pass",
+    "kernel_sha256": "cd43827f64999108f97e4888ee906f1629ed5bf4b36d7ad02902152e1eac34ac",
+    "artifact": "target/ssh2d-scratch-pair/pair/result.json",
+    "users_uid_gid": {"iris": [2101, 2101], "plain": [2103, 2103]},
+    "resize_columns_rows": {"iris": [91, 32], "plain": [108, 39]},
+    "session_counts": [0, 2, 1, 0],
+    "observed": "Distinct environments and PTY data; iris exited 0, plain continued to run pwd and then reaped with status 129. Both Tokio task counts, the fixture Mio registry, and global INET references settled to zero.",
+    "limit": "No same-guest desktop, stale/foreign-role injection or capability enumeration."
+  },
+  "inventory": {
+    "scope": "passing single-connection cases",
+    "session_records_before_during_after": [0, 1, 0],
+    "ptys_before_during_after": [0, 1, 0],
+    "shell_processes_before_during_after": [0, 1, 0],
+    "runner_inet_references_before_after": [0, 0],
+    "server_sockets_before_during_after": [0, 1, 0],
+    "inet_waiters_before_after": [0, 0],
+    "tokio_live_tasks_after_join": 0,
+    "runner_owned_frames_fds_stack_at_reap": [0, 0, 0],
+    "runner_vfs_file_frames_rows_refs_before_after": [[0, 0], [0, 0], [0, 0]],
+    "protected_quota_reusable_bytes_after": 1048576,
+    "independent_mio_registrations": {"counts_before_connected_after": [0, 1, 0], "cycles": 50, "artifact": "target/ssh2d-final-routed-matrix/"},
+    "independent_global_ipc_resources": null,
+    "independent_global_capability_references": null,
+    "protected_memory_under_pressure": null
+  },
+  "performance": {
+    "sample": "10 verified sessions, KVM 1 vCPU, 512 MiB; local OpenSSH via QEMU user network",
+    "artifact": "target/ssh2d-scratch-matrix/kvm-1-512/result.json",
+    "unit": "ms",
+    "columns": ["min", "median", "max"],
+    "client_launch_to_TCP": [4.35, 5.42, 7.99],
+    "TCP_to_SSH_authentication_service_accept": [22.73, 32.1, 48.66],
+    "SSH_authentication_service_accept_to_success": [255.98, 258.1, 260.72],
+    "TCP_to_SSH_authentication_success_including_handshake": [278.71, 290.85, 306.19],
+    "native_account_lookup_only": [0, 0, 10],
+    "client_launch_to_first_prompt": [328.88, 344.79, 356.61],
+    "edited_pwd_write_to_result_and_prompt": [12.39, 13.01, 31.89],
+    "idle": {
+      "status": "pass",
+      "openssh_wall_seconds_idle": 900.04085,
+      "kernel_sha256": "a1b841a1ad44ee8b8a2fb4c301dfde4e39e5888de052e5ceebf1018396e3beb5",
+      "artifact": "target/ssh2d-scratch-idle/kvm-1-512/result.json",
+      "guest_cpu_window_seconds_since_boot": [21.014, 686.415],
+      "cpu_percent_of_one_guest_core": {"sshl": 0.0, "fixture_parent": 0.0, "fixture_ssh_thread": 4.386, "fixture_Mio_helper": 1.048, "pty_server": 0.591, "sessiond": 1.049, "net_server": 4.387},
+      "post_idle": {"resize_columns_rows": [91, 34], "edited_pwd_ms": 21.3, "exit_status": 0},
+      "note": "No OpenSSH application keepalive. CPU rates use matched guest runtime counters for the available portion of the idle interval; these are individual task rates, not total host or guest idle CPU.",
+      "earlier_attempts": [
+        {"artifact": "target/ssh2d-idle/kvm-1-512/", "openssh_wall_seconds_before_disconnect": 649.4, "guest_worker_exit": 101, "fixture_parent_percent_of_one_guest_core": 72.249},
+        {"artifact": "target/ssh2d-idle-final/kvm-1-512/", "openssh_wall_seconds_before_disconnect": 511.2, "keepalive_seconds": 30, "guest_worker_exit": 101},
+        {"artifact": "target/ssh2d-mio-idle/kvm-1-512/", "failure": "Tokio panic on native readiness IPC Timeout; shell reaped 129"},
+        {"artifact": "target/ssh2d-idle-fix/kvm-1-512/", "openssh_wall_seconds_before_disconnect": 649.9, "failure": "Mio could no longer allocate a readiness SHM page. Subsequent fresh workers in the same guest failed the same way while the guest retained more than 236 MB of free managed pages."}
+      ]
+    },
+    "memory": {
+      "sshl_mapped_user_bytes": 3682304,
+      "ssh_fixture_mapped_user_bytes_while_live": 8830976,
+      "matched_incremental_guest_managed_pages_bytes": 3768320,
+      "measurement": "Same KVM 1-vCPU/512-MiB guest: free managed bytes fell from 240803840 to 237035520 after accepting one client and reaching idle shell; global private pages rose 3702784, shared pages 8192 and page tables 57344 bytes.",
+      "artifact": "target/ssh2d-memory/guest/serial.log",
+      "note": "This is the one-session increment over a live listener, including associated guest activity. It does not measure host QEMU RSS or two-session scaling."
+    }
+  },
+  "regressions": {
+    "ssh_2c": {"status": "pass", "detail": "50 cycles over all five rows on rebuilt echo fixture", "artifacts": ["target/ssh2d-final-reg-c/results.json", "target/ssh2d-reg-c-current/results.json"]},
+    "ssh_2b": {"status": "pass", "detail": "verified eligible login then channel refusal and five denied cases on rebuilt fixture", "artifact": "target/ssh2d-final-reg-b/results.json"},
+    "ssh_2a": {"status": "pass_after_readiness_recovery", "detail": "Distinct enrollments, all cold boots and clone refusal on the rebuilt identity fixture. An earlier attempt preserved the pin and settled sockets but one owner exited 101 on a cold boot.", "artifacts": ["target/ssh2d-final-reg-a/results.json", "target/ssh2d-reg-a-last/results.json", "target/ssh2d-reg-a-current/second-boot-0/serial.log"]},
+    "desktop": {"status": "partial", "detail": "Calculator and Edit close checks passed; Files window marker timed out on existing desktop ISO", "artifact": "target/ssh2d-reg-desktop/"},
+    "terminal": {"status": "graphical_input_and_orderly_close_pass", "detail": "On the existing desktop ISO, QEMU PS/2 input entered an echo command. Native visual output was visible and Alt+F4 detached the window and reaped Terminal. The earlier TTY-specific SHELL_READY timeout remains separate.", "desktop_iso_sha256": "88228387be0a3cb8f92cbe490a9d6ebfde1f73f537be8e2e581099b57e750886", "artifacts": ["target/ssh2d-reg-terminal-input/result.json", "docs/graphics/ssh-2d-local-terminal-baseline.png", "target/ssh2d-reg-terminal/", "target/ssh2d-reg-graphical-terminal/"]},
+    "host": {"status": "pass", "pty_tests": 12, "session_manager_tests": 27, "artifact": "target/ssh2d-host.log"},
+    "pre_existing_vfs": ["file_channel.rs:111 missing reply", "candidate /etc/gitconfig fixture expects ENOENT"]
+  },
+  "preserved_qualification_attempts": ["target/ssh2d-run1/", "target/ssh2d-run2/", "target/ssh2d-matrix/", "target/ssh2d-reg-b/"],
+  "ssh_2e_prerequisites": "docs/architecture/sunlight-ssh-2d.md#ssh-2e-entry-gates",
+  "production_remote_access_ready": false
+}

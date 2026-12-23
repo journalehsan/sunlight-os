@@ -132,6 +132,9 @@ impl ActiveSession {
     }
 }
 
+#[cfg(feature = "ssh-shell-fixture")]
+mod ssh_shell;
+
 struct ServiceState {
     manifest: Result<SessionManifest, ManifestParseError>,
     active: Option<ActiveSession>,
@@ -144,10 +147,12 @@ struct ServiceState {
     wiseowl_consoles: Vec<WiseOwlConsoleRegistration, MAX_WISEOWL_CONSOLES_PER_SESSION>,
     delegated_console_fixture_launched: bool,
     tty_sessions: Vec<(SessionProcessCredentials, PendingAccountSession), 8>,
+    #[cfg(feature = "ssh-shell-fixture")]
+    ssh_shells: ssh_shell::Shells,
 }
 
 impl ServiceState {
-    fn new() -> Self {
+    fn new(_bootstrap_spawn: u64) -> Self {
         let mut config_stats = ConfigStats::new();
         let catalog = discover_catalog(&mut config_stats);
         if !catalog.is_empty() {
@@ -165,6 +170,8 @@ impl ServiceState {
             wiseowl_consoles: Vec::new(),
             delegated_console_fixture_launched: false,
             tty_sessions: Vec::new(),
+            #[cfg(feature = "ssh-shell-fixture")]
+            ssh_shells: ssh_shell::Shells::new(_bootstrap_spawn),
         }
     }
 
@@ -1730,17 +1737,19 @@ fn handle_profile_status(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
 
 #[cfg(not(test))]
 #[no_mangle]
-pub extern "C" fn _start() -> ! {
+pub extern "C" fn _start(bootstrap_spawn: u64) -> ! {
     let endpoint = endpoint_create();
     nameserver_register(SESSION_ENDPOINT, endpoint);
     write_log("[SESSION-FOUNDATION] SERVICE_READY PASS\n");
     config_log("SERVICE_READY PASS");
-    let mut state = ServiceState::new();
+    let mut state = ServiceState::new(bootstrap_spawn);
     let mut reply = IpcMsg::empty();
     let mut previous_session = None;
     loop {
         supervise(&mut state);
         supervise_tty_sessions(&mut state);
+        #[cfg(feature = "ssh-shell-fixture")]
+        state.ssh_shells.supervise();
         let current = sync_account_session_authority(&state);
         if option_env!("SUNLIGHT_APP_OBSERVE") == Some("1")
             && previous_session.as_ref() != Some(&current)
@@ -1761,7 +1770,11 @@ pub extern "C" fn _start() -> ! {
         // With no session there are no children, deferred launches, readiness
         // or stop deadlines to supervise. Only a queued request can create one.
         // Keep bounded progress for EVERY active state, including Stopping.
-        let received = if state.active.is_none() && state.tty_sessions.is_empty() {
+        #[cfg(feature = "ssh-shell-fixture")]
+        let no_ssh_shells = state.ssh_shells.is_empty();
+        #[cfg(not(feature = "ssh-shell-fixture"))]
+        let no_ssh_shells = true;
+        let received = if state.active.is_none() && state.tty_sessions.is_empty() && no_ssh_shells {
             ipc_recv_result(endpoint)
         } else {
             ipc_recv_timeout_result(endpoint, 50)
@@ -1781,6 +1794,10 @@ pub extern "C" fn _start() -> ! {
             }
         };
         reply = match message.label {
+            #[cfg(feature = "ssh-shell-fixture")]
+            sunlight_ipc::accounts::SSH_SHELL_OPEN..=sunlight_ipc::accounts::SSH_SHELL_CLOSE => {
+                state.ssh_shells.handle(message)
+            }
             SessionMsg::WAYLAND_READY => {
                 if state.active.as_ref().and_then(|active| active.wayland)
                     .zip(session_query_process(message.badge))

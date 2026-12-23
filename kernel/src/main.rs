@@ -21,6 +21,8 @@ mod launch_trace;
 mod memory;
 #[cfg(feature = "native_c_guest")]
 mod native_c_guest;
+#[cfg(feature = "ssh_dev")]
+mod ssh_dev;
 mod panic;
 mod crash_record;
 mod diagnostics;
@@ -148,6 +150,11 @@ static TZUTILS_ELF_BYTES: &[u8] =
 static RAND_SERVICE_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/rand_service");
 static SUNSHELL_ELF_BYTES: &[u8] = embedded_service_bytes!("../../target/x86_64-unknown-none/release/sshl");
+// Development-only SSH worker service (tools/runs.sh --ssh). Absent from
+// ordinary and production images.
+#[cfg(feature = "ssh_dev")]
+static SSH_DEV_WORKER_ELF_BYTES: &[u8] =
+    embedded_service_bytes!("../../target/x86_64-unknown-none/release/ssh-dev-worker");
 // Phase 6.5 Step 3: busybox-style multi-call userland binaries. PATH entries
 // under /sunlight-utils and /sunlight-net-utils all exec one of these; the
 // applet is selected by argv[0].

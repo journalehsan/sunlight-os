@@ -72,6 +72,8 @@ impl IoSourceState {
             armed: interests,
             terminal: 0,
         });
+        #[cfg(feature = "sunlight-poll-diagnostics")]
+        LIVE_REGISTRATIONS.fetch_add(1, Ordering::SeqCst);
         selector.core.changed(&mut state);
         self.registration = Some((Arc::downgrade(&selector.core), identity));
         Ok(())
@@ -119,7 +121,11 @@ impl IoSourceState {
         if let Some((core, identity)) = self.registration.take() {
             if let Some(core) = core.upgrade() {
                 let mut state = core.state.lock().unwrap();
+                #[cfg(feature = "sunlight-poll-diagnostics")]
+                let previous = state.records.len();
                 state.records.retain(|record| record.identity != identity);
+                #[cfg(feature = "sunlight-poll-diagnostics")]
+                LIVE_REGISTRATIONS.fetch_sub(previous - state.records.len(), Ordering::SeqCst);
                 core.changed(&mut state);
             }
         }
