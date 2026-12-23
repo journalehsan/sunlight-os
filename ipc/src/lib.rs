@@ -192,6 +192,7 @@ pub enum SunlightSyscall {
     InputDiagnostic = 0xf1e5,
     /// Session-manager-only credentials + generation lookup for a live process PID.
     SessionGetCredentials = 140,
+    VfsConsentPeer = 0xf230,
     MintAccountGrant = 151,
     ConsumeAccountGrant = 152,
     /// Current process generation (address-space identity generation).
@@ -243,6 +244,8 @@ pub enum SunlightSyscall {
     MonotonicSleep = 195,
     IpcRecvUntil = 196,
     ReadDirV1 = 197,
+    Rmdir = 198,
+    FileFinish = 199,
     /// Anonymous keymap backing for the authenticated Wayland service.
     NativeMemfdResize = 1063,
     NativeMemfdCreate = 1064,
@@ -1834,6 +1837,7 @@ pub mod sgp {
         /// Owner opts a native window into close requests and owner-driven teardown.
         /// words[0]=window id. Reply words[0]=1 on acceptance.
         pub const MANAGE_WINDOW_CLOSE: u64 = 0xA124;
+        pub const TRACK_RUNNER: u64 = 0xA125;
         pub mod input_region {
             pub const BEGIN: u64 = 0;
             pub const APPEND: u64 = 1;
@@ -1881,6 +1885,8 @@ pub mod sgp {
         // bits [63:21] reserved
         pub mod config_flags {
             pub const WIN_TYPE_MASK: u64 = 0x3;
+            pub const DIALOG: u64 = 0x1;
+            pub const CENTER_WINDOW: u64 = 1 << 21;
             pub const STATE_MASK: u64 = 0x3 << 2;
             pub const STATE_SHIFT: u64 = 2;
             pub const BORDER_NONE: u64 = 1 << 4;
@@ -7395,6 +7401,8 @@ mod audio_protocol_tests {
 
 pub mod account_session;
 pub mod accounts;
+pub mod runas;
+pub mod vfs_consent;
 pub mod demand;
 
 /// Native caller-owned execution lifecycle. IDs are never reused.

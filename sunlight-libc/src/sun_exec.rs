@@ -20,6 +20,7 @@ const MAX_MANIFEST_BYTES: usize = 8192;
 const MAX_BUNDLE_PATH: usize = MAX_PATH - 14;
 const CHRONOS_RUNTIME_PATH: &[u8] = b"/bin/sunlight-chronos";
 const CHRONOS_BUNDLE_ARG_COUNT: usize = 11;
+pub const EXECUTABLE_SEARCH_DIRS: &[&str] = &["/bin", "/usr/bin", "/usr/sbin"];
 pub const ACTION_ALIAS_MODEL_VERSION: u16 = 1;
 
 /// Runtime selected by a validated external application bundle.  Native
@@ -101,6 +102,10 @@ impl ApplicationRegistryEntry {
 
     pub const fn aliases(self) -> &'static [RegisteredAlias] {
         self.aliases
+    }
+
+    pub const fn executable(self) -> &'static [u8] {
+        self.executable
     }
 }
 
@@ -656,10 +661,10 @@ pub fn launch_with_environment(
     }
 
     let resolved = match resolve(request.command) {
-        Some(resolved) => resolved,
-        None => {
-            log_error(request.trace, subject, "app_not_found");
-            return Err(LaunchError::AppNotFound);
+        Ok(resolved) => resolved,
+        Err(error) => {
+            log_error(request.trace, subject, "resolution_failed");
+            return Err(error);
         }
     };
     if is_bundle_path(resolved.path()) {
@@ -728,8 +733,7 @@ pub fn launch_with_environment(
 pub fn registered_application_available(app_id: &[u8]) -> bool {
     is_strict_identifier(app_id)
         && map_app_id(app_id)
-            .and_then(ResolvedApp::from_path)
-            .is_some()
+            .is_some_and(|path| ResolvedApp::from_path(path).is_ok())
 }
 
 pub fn launch_registered_application(
@@ -750,8 +754,7 @@ pub fn launch_registered_application(
 pub fn settings_page_available(page_id: &[u8]) -> bool {
     ControlPanelPage::from_id(page_id).is_some()
         && map_app_id(b"settings")
-            .and_then(ResolvedApp::from_path)
-            .is_some()
+            .is_some_and(|path| ResolvedApp::from_path(path).is_ok())
 }
 
 pub fn open_registered_settings_page(
@@ -1336,7 +1339,20 @@ pub fn split_words<'a>(input: &'a [u8], out: &mut [&'a [u8]]) -> Result<usize, L
     Ok(count)
 }
 
-fn resolve(command: &[u8]) -> Option<ResolvedApp> {
+pub fn inspect_command(command: &[u8]) -> Result<([u8; MAX_PATH], usize), LaunchError> {
+    validate_command(command)?;
+    let resolved = resolve(command)?;
+    if !is_bundle_path(resolved.path())
+        && !is_com_path(resolved.path())
+        && !is_mz_path(resolved.path())
+        && !is_executable(resolved.path())
+    {
+        return Err(LaunchError::PermissionDenied);
+    }
+    Ok((resolved.path, resolved.path_len))
+}
+
+fn resolve(command: &[u8]) -> Result<ResolvedApp, LaunchError> {
     if let Some(path) = map_app_id(command) {
         return ResolvedApp::from_path(path);
     }
@@ -1345,18 +1361,24 @@ fn resolve(command: &[u8]) -> Option<ResolvedApp> {
     }
 
     let mut path = [0u8; MAX_PATH];
-    for prefix in [b"/bin/".as_slice(), b"/usr/bin/", b"/usr/sbin/"] {
-        let len = prefix.len().checked_add(command.len())?;
+    let mut failure = LaunchError::AppNotFound;
+    for dir in EXECUTABLE_SEARCH_DIRS {
+        let prefix = dir.as_bytes();
+        let len = prefix.len() + 1 + command.len();
         if len > path.len() {
-            return None;
+            continue;
         }
         path[..prefix.len()].copy_from_slice(prefix);
-        path[prefix.len()..len].copy_from_slice(command);
-        if libc::stat(&path[..len]).is_ok() {
-            return ResolvedApp::from_path(&path[..len]);
+        path[prefix.len()] = b'/';
+        path[prefix.len() + 1..len].copy_from_slice(command);
+        match ResolvedApp::from_path(&path[..len]) {
+            Ok(resolved) => return Ok(resolved),
+            Err(LaunchError::AppNotFound) => {}
+            Err(error) if failure == LaunchError::AppNotFound => failure = error,
+            Err(_) => {}
         }
     }
-    None
+    Err(failure)
 }
 
 fn map_app_id(command: &[u8]) -> Option<&'static [u8]> {
@@ -1395,7 +1417,7 @@ fn is_executable(path: &[u8]) -> bool {
     let Ok(stat) = libc::stat(path) else {
         return false;
     };
-    stat.mode & 0o111 != 0
+    stat.file_type == libc::FT_FILE && stat.mode & 0o111 != 0
 }
 
 fn log_error(trace: LaunchTrace, subject: &str, error: &str) {
@@ -1411,16 +1433,19 @@ struct ResolvedApp {
 }
 
 impl ResolvedApp {
-    fn from_path(path: &[u8]) -> Option<Self> {
+    fn from_path(path: &[u8]) -> Result<Self, LaunchError> {
         if path.is_empty() || path.len() > MAX_PATH {
-            return None;
+            return Err(LaunchError::InvalidCommand);
         }
         let mut out = [0u8; MAX_PATH];
         out[..path.len()].copy_from_slice(path);
-        if libc::stat(path).is_err() {
-            return None;
-        }
-        Some(Self {
+        libc::stat(path).map_err(|error| match error {
+            Errno::Access => LaunchError::PermissionDenied,
+            Errno::NoEntry => LaunchError::AppNotFound,
+            Errno::NotDir => LaunchError::InvalidCommand,
+            _ => LaunchError::SpawnFailed(error),
+        })?;
+        Ok(Self {
             path: out,
             path_len: path.len(),
         })

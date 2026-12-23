@@ -1,342 +1,730 @@
 #![no_std]
 #![no_main]
 
-use sun_font::{FontRole, VecFont};
+extern crate alloc;
+
+mod command;
+mod completion;
+
+use alloc::{format, string::String, vec, vec::Vec};
+use sun_font::{draw_text_vcenter, FontRole, TextStyle, VecFont};
+use sunlight_dialogs::{DialogClient, DialogRequest, DialogResult, OpenFileRequest};
 use sunlight_ipc::{
     debug_log,
-    launch_trace::{self, LaunchSource, LaunchTrace},
-    process_yield, show_notification, NotificationKind, ProcessExit,
+    launch_trace::{LaunchSource, LaunchTrace},
+    monotonic_millis, ProcessExit, SgpMsg,
 };
-use sunlight_libc::sun_exec;
+use sunlight_libc::{
+    self as libc,
+    sun_exec::{self, LaunchError},
+};
 use sunlight_ui::{
     request_close,
-    widgets::{Button, ButtonState, Checkbox, Label, Panel, TextInput},
-    App, Event, HBox, Rect, VBox, Window, WindowConfig, WindowDecoration,
+    widgets::{Button, ButtonState, Checkbox, TextInput},
+    App, Canvas, DesktopShortcut, Event, Point, Rect, Theme, UiSymbol, Window, WindowConfig,
+    WindowDecoration,
 };
 
-static F_UI: VecFont = VecFont(FontRole::UiRegular);
-static F_SMALL: VecFont = VecFont(FontRole::UiSmall);
-
-const WIN_W: u32 = 420;
-const WIN_H: u32 = 180;
-const KEY_ENTER: u8 = 0x1C;
-const MAX_ARGS: usize = 8;
-const MAX_PATH_LEN: usize = 96;
-
-struct NoAlloc;
-
-unsafe impl core::alloc::GlobalAlloc for NoAlloc {
-    unsafe fn alloc(&self, _layout: core::alloc::Layout) -> *mut u8 {
-        core::ptr::null_mut()
-    }
-    unsafe fn dealloc(&self, _ptr: *mut u8, _layout: core::alloc::Layout) {}
-}
-
-#[global_allocator]
-static ALLOC: NoAlloc = NoAlloc;
-
-struct LogBuf {
-    buf: [u8; 192],
-    len: usize,
-}
-
-impl core::fmt::Write for LogBuf {
-    fn write_str(&mut self, text: &str) -> core::fmt::Result {
-        let room = self.buf.len().saturating_sub(self.len);
-        let take = text.len().min(room);
-        self.buf[self.len..self.len + take].copy_from_slice(&text.as_bytes()[..take]);
-        self.len += take;
-        Ok(())
-    }
-}
-
-fn trace(args: core::fmt::Arguments) {
-    let mut out = LogBuf {
-        buf: [0u8; 192],
-        len: 0,
-    };
-    let _ = core::fmt::Write::write_fmt(&mut out, args);
-    if let Ok(text) = core::str::from_utf8(&out.buf[..out.len]) {
-        debug_log(text);
-    }
-}
+static BODY: VecFont = VecFont(FontRole::UiLarge);
+static BUTTON: VecFont = VecFont(FontRole::UiMedium);
+const WIDTH: u32 = 520;
+const HEIGHT: u32 = 332;
+const INPUT: Rect = Rect::new(76, 78, 320, 34);
+const BROWSE: Rect = Rect::new(408, 78, 92, 34);
+const RESULTS: Rect = Rect::new(76, 116, 424, 116);
+const ADMIN: Rect = Rect::new(44, 240, 456, 26);
+const STATUS: Rect = Rect::new(20, 268, 480, 22);
+const CLEAR: Rect = Rect::new(20, 294, 102, 28);
+const PALETTE: Rect = Rect::new(130, 294, 80, 28);
+const CANCEL: Rect = Rect::new(328, 294, 80, 28);
+const RUN: Rect = Rect::new(420, 294, 80, 28);
 
 #[panic_handler]
-fn panic(info: &core::panic::PanicInfo) -> ! {
-    trace(format_args!("[RUNNER] panic: {info}\n"));
-    loop {
-        process_yield();
-    }
+fn panic(_: &core::panic::PanicInfo) -> ! {
+    debug_log("[RUNNER] panic\n");
+    ProcessExit::exit(1);
 }
 
-struct RunnerApp {
-    open: TextInput<'static, 128>,
-    elevated: Checkbox<'static>,
-    status: &'static str,
-    next_launch_id: u64,
+struct Runner {
+    input: TextInput<'static, { command::MAX_INPUT }>,
+    admin: Checkbox<'static>,
+    status: Option<(&'static str, bool)>,
+    icon: Option<sunlight_ui::image::RgbaImage>,
+    light: bool,
+    logical: Vec<u32>,
+    pixel_width: u32,
+    pixel_height: u32,
+    worker: bool,
+    loading_history: bool,
+    history: Vec<String>,
+    rows: Vec<completion::Suggestion>,
+    selected: Option<usize>,
+    serial: u32,
+    pending: bool,
+    edited_at: u64,
 }
 
-impl RunnerApp {
-    fn new() -> Self {
-        let mut open = TextInput::new(Rect::default()).with_font(&F_UI);
-        open.active = true;
+impl Runner {
+    fn new(pixel_width: u32, pixel_height: u32) -> Self {
+        let mut input = TextInput::new(INPUT)
+            .with_placeholder("Application name or path")
+            .with_clipboard_source(b"Run")
+            .with_menu_bounds(Rect::new(0, 0, WIDTH, HEIGHT))
+            .with_font(&BODY);
+        input.active = true;
         Self {
-            open,
-            elevated: Checkbox::new(Rect::default(), "Run with elevated privileges"),
-            status: "Ready",
-            next_launch_id: 1,
+            input,
+            admin: Checkbox::new(ADMIN, "Request administrative privileges").with_font(&BUTTON),
+            status: None,
+            icon: None,
+            light: libc::env::getenv(b"SUNLIGHT_THEME") == Some("light"),
+            logical: if pixel_width == WIDTH && pixel_height == HEIGHT {
+                Vec::new()
+            } else {
+                vec![0; (WIDTH * HEIGHT) as usize]
+            },
+            pixel_width,
+            pixel_height,
+            worker: false,
+            loading_history: false,
+            history: Vec::new(),
+            rows: Vec::new(),
+            selected: None,
+            serial: 0,
+            pending: false,
+            edited_at: 0,
         }
     }
 
-    fn finish(&mut self) {
-        self.open.active = false;
-        self.elevated.active = false;
-        request_close();
+    fn dismiss(&mut self) -> bool {
+        let was_open = self.pending || !self.rows.is_empty();
+        self.pending = false;
+        self.rows.clear();
+        self.selected = None;
+        was_open
     }
 
-    fn next_trace(&mut self) -> LaunchTrace {
-        let trace = LaunchTrace::new(
-            self.next_launch_id,
-            LaunchSource::Runner,
-            sunlight_ipc::monotonic_millis(),
-        );
-        self.next_launch_id = self.next_launch_id.saturating_add(1);
-        trace
-    }
-
-    fn register_launch_trace(&self, trace: LaunchTrace, pid: u64) {
-        let Some(display_ep) = sunlight_ipc::nameserver_lookup("display_server") else {
+    fn query(&mut self, history: bool) {
+        self.dismiss();
+        if !self.worker {
             return;
-        };
-        let _ = sunlight_ipc::ipc_call_timeout(
-            display_ep,
-            sunlight_ipc::IpcMsg::with_label(sunlight_ipc::SgpMsg::LAUNCH_TRACE)
-                .word(0, trace.launch_id)
-                .word(1, trace.source as u64)
-                .word(2, pid)
-                .word(3, trace.requested_at_ms),
-            50,
-        );
+        }
+        let (prefix, _) = command::first(self.input.value());
+        if prefix.is_empty() && !history {
+            return;
+        }
+        self.serial = self.serial.wrapping_add(1);
+        self.pending = true;
+        self.edited_at = monotonic_millis();
+        completion::submit(self.serial, prefix, self.history.clone());
     }
 
-    fn fail(&mut self, status: &'static str, body: &str) -> bool {
-        self.status = status;
-        let _ = show_notification(NotificationKind::Error, "Launch failed", body, 30_000);
-        self.finish();
+    fn receive(&mut self) -> bool {
+        if self.loading_history {
+            if let Some(history) = completion::take_history() {
+                self.loading_history = false;
+                self.history = history;
+            }
+        }
+        if !self.pending {
+            return false;
+        }
+        let Some(result) = completion::take() else {
+            return false;
+        };
+        if self.serial != result.serial {
+            return false;
+        }
+        self.pending = false;
+        self.rows = result.rows;
+        if !self.rows.is_empty() {
+            debug_log(&format!(
+                "[RUNNER] suggestions_ready elapsed_ms={} rows={}\n",
+                monotonic_millis().saturating_sub(self.edited_at),
+                self.rows.len()
+            ));
+        }
         true
     }
 
-    fn layout(&self) -> (Rect, Rect, Rect, Rect, Rect, Rect, Rect) {
-        let root = Rect::new(12, 12, WIN_W - 24, WIN_H - 24);
-        let row_heights = [18, 28, 18, 28];
-        let mut rows = VBox::new(root.inset(12))
-            .with_spacing(10)
-            .layout(&row_heights);
-        let label = rows.next().unwrap_or_default();
-        let input_row = rows.next().unwrap_or_default();
-        let checkbox_row = rows.next().unwrap_or_default();
-        let actions_row = rows.next().unwrap_or_default();
-
-        let input_widths = [input_row.w.saturating_sub(88), 80];
-        let mut input_cells = HBox::new(input_row).with_spacing(8).layout(&input_widths);
-        let input = input_cells.next().unwrap_or_default();
-        let browse = input_cells.next().unwrap_or_default();
-
-        let action_widths = [72, 72];
-        let mut actions = HBox::new(actions_row)
-            .with_spacing(8)
-            .layout(&action_widths);
-        let run = actions
-            .next()
-            .unwrap_or_default()
-            .translate((actions_row.w as i32 - 152).max(0), 0);
-        let cancel = actions
-            .next()
-            .unwrap_or_default()
-            .translate((actions_row.w as i32 - 152).max(0), 0);
-
-        (root, label, input, browse, checkbox_row, run, cancel)
+    fn choose(&mut self, index: usize, run: bool, request_admin: bool) -> bool {
+        if let Some(row) = self.rows.get(index) {
+            let directory = row.directory;
+            let (_, suffix) = command::first(self.input.value());
+            let Some(text) = command::replace_first(&row.value, suffix) else {
+                return self.fail("The completed command is too long.");
+            };
+            self.input.set_text(&text);
+            self.input.active = true;
+            self.status = None;
+            if directory {
+                self.query(false);
+                return true;
+            }
+            self.dismiss();
+        }
+        if run {
+            self.launch(request_admin)
+        } else {
+            true
+        }
     }
 
-    fn launch(&mut self) -> bool {
-        if self.elevated.checked {
-            return self.fail(
-                "Elevated launch is not available here",
-                "Elevated launch is not available here",
-            );
+    fn navigate(&mut self, up: bool) -> bool {
+        if self.rows.is_empty() {
+            if !self.pending {
+                self.query(true);
+            }
+        } else {
+            let count = self.rows.len();
+            self.selected = Some(match self.selected {
+                None if up && !self.input.value().is_empty() => count - 1,
+                None => 0,
+                Some(index) if up && !self.input.value().is_empty() => (index + count - 1) % count,
+                Some(index) => (index + 1) % count,
+            });
         }
+        true
+    }
 
-        let mut input_buf = [0u8; MAX_PATH_LEN];
-        let input_len = {
-            let input = trim_ascii(self.open.value().as_bytes());
-            if input.is_empty() {
-                return self.fail("Enter an application name", "Enter an application name");
+    fn first_visible_row(&self) -> usize {
+        self.selected
+            .unwrap_or(0)
+            .saturating_add(1)
+            .saturating_sub(completion::ROWS)
+    }
+
+    fn fail(&mut self, message: &'static str) -> bool {
+        self.dismiss();
+        self.status = Some((message, true));
+        self.input.active = true;
+        true
+    }
+
+    fn launch(&mut self, chord: bool) -> bool {
+        if chord {
+            self.admin.checked = true;
+        }
+        let words = match command::parse(self.input.value()) {
+            Ok(words) if !words.is_empty() => words,
+            Ok(_) => return self.fail("Enter an application name or path."),
+            Err(command::ParseError::UnclosedQuote) => {
+                return self.fail("Close the quotation mark and try again.")
             }
-            let len = input.len().min(input_buf.len());
-            input_buf[..len].copy_from_slice(&input[..len]);
-            len
+            Err(command::ParseError::TooManyWords) => {
+                return self.fail("Run accepts at most seven arguments.")
+            }
+            Err(command::ParseError::WordTooLong) => {
+                return self.fail("The application name, path or argument is too long.")
+            }
         };
-        let input = &input_buf[..input_len];
-
-        let trace = self.next_trace();
-        let command = core::str::from_utf8(input).unwrap_or("command");
-        launch_trace::log_phase_now(trace, command, "launch_request_received", None);
-        launch_trace::log_phase_now(trace, command, "duplicate_launch_check_done", None);
-        launch_trace::log_phase_now(trace, command, "parse_args_start", None);
-
-        let mut words: [&[u8]; MAX_ARGS] = [&[]; MAX_ARGS];
-        let word_count = match sun_exec::split_words(input, &mut words) {
-            Ok(0) => return self.fail("Enter an application name", "Enter an application name"),
-            Ok(count) => count,
-            Err(sun_exec::LaunchError::TooManyArgs) => {
-                return self.fail("Too many arguments", "Too many arguments")
-            }
-            Err(sun_exec::LaunchError::ArgTooLong) => {
-                return self.fail("Argument is too long", "Argument is too long")
-            }
-            Err(_) => return self.fail("Invalid command", "Invalid command"),
+        let Some(executable) = command::expand_home(&words[0], libc::env::getenv(b"HOME")) else {
+            return self.fail("The home directory is unavailable in this session.");
         };
-        launch_trace::log_phase_now(trace, command, "parse_args_done", None);
-
-        match sun_exec::launch_from_words(trace, LaunchSource::Runner, &words[..word_count], true) {
+        if self.admin.checked {
+            if let Err(error) = sun_exec::inspect_command(executable.as_bytes()) {
+                return self.fail(launch_error(error));
+            }
+            debug_log("[RUNNER] administrative_launch_unavailable\n");
+            return self.fail("Administrative launch is unavailable from Desktop Run.");
+        }
+        let now = monotonic_millis();
+        let trace = LaunchTrace::new(now.max(1), LaunchSource::Runner, now);
+        let args: Vec<&[u8]> = words[1..]
+            .iter()
+            .map(|argument| argument.as_bytes())
+            .collect();
+        let mut request =
+            sun_exec::LaunchRequest::new(trace, LaunchSource::Runner, executable.as_bytes());
+        request.args = &args;
+        match sun_exec::launch(request) {
             Ok(result) => {
-                self.register_launch_trace(trace, result.pid);
-                self.finish();
+                if let Some(history) = completion::take_history() {
+                    self.history = history;
+                }
+                if let Some(entry) = sun_exec::application_registry()
+                    .iter()
+                    .find(|entry| entry.executable() == result.path())
+                {
+                    completion::remember(&mut self.history, entry.canonical_id());
+                } else if matches!(
+                    result.path(),
+                    b"/bin/sshl" | b"/bin/sh" | b"/bin/ssh" | b"/usr/bin/ssh"
+                ) {
+                    if let Some(name) = result
+                        .path()
+                        .rsplit(|byte| *byte == b'/')
+                        .next()
+                        .and_then(|name| core::str::from_utf8(name).ok())
+                    {
+                        completion::remember(&mut self.history, name);
+                    }
+                }
+                request_close();
                 true
             }
-            Err(err) => {
-                let mut body = [0u8; 64];
-                let prefix = launch_error_prefix(err);
-                let mut len = 0usize;
-                body[..prefix.len()].copy_from_slice(prefix);
-                len += prefix.len();
-                let command_bytes = command.as_bytes();
-                let take = command_bytes.len().min(body.len().saturating_sub(len));
-                body[len..len + take].copy_from_slice(&command_bytes[..take]);
-                len += take;
-                let body = core::str::from_utf8(&body[..len]).unwrap_or("Could not start app");
-                self.fail("Launch failed", body)
+            Err(error) => self.fail(launch_error(error)),
+        }
+    }
+
+    fn browse(&mut self) -> bool {
+        self.dismiss();
+        let request = DialogRequest::OpenFile(OpenFileRequest {
+            title: String::from("Choose an executable"),
+            initial_dir: libc::env::getenv(b"HOME").map(String::from),
+            allowed_mime_types: Vec::new(),
+            allowed_extensions: Vec::new(),
+            allow_multiple: false,
+            show_preview: false,
+            confirm_button_label: Some(String::from("Choose")),
+        });
+        match DialogClient::new().show_native(&request) {
+            Ok(DialogResult::FileSelected(path)) => {
+                let (_, suffix) = command::first(self.input.value());
+                let Some(text) = command::replace_first(&path, suffix) else {
+                    return self.fail("The selected path is too long.");
+                };
+                self.input.set_text(&text);
+                self.status = None;
             }
+            Ok(_) => {}
+            Err(_) => return self.fail("The file picker is unavailable."),
+        }
+        self.input.active = true;
+        true
+    }
+
+    fn draw(&self, canvas: &mut Canvas, theme: &Theme) {
+        canvas.fill_rect(Rect::new(0, 0, WIDTH, HEIGHT), theme.bg);
+        let badge = Rect::new(20, 17, 42, 42);
+        canvas.fill_rounded_rect(badge, 9, theme.panel_alt);
+        if let Some(icon) = &self.icon {
+            canvas.draw_rgba_image(icon, badge.inset(5));
+        } else {
+            canvas.draw_ui_symbol_centered(badge, UiSymbol::Forward, theme.accent);
+        }
+        label(
+            canvas,
+            Rect::new(76, 15, 420, 24),
+            "Run",
+            FontRole::UiTitle,
+            theme.text,
+        );
+        label(
+            canvas,
+            Rect::new(76, 40, 424, 24),
+            "Open an application by name or executable path.",
+            FontRole::UiRegular,
+            theme.text_muted,
+        );
+        label(
+            canvas,
+            Rect::new(20, 78, 52, 34),
+            "Open:",
+            FontRole::UiLarge,
+            theme.text,
+        );
+        self.input.draw_field(canvas, theme);
+        self.input.draw_content(canvas, theme);
+        button(canvas, theme, BROWSE, "Browse…", false, true);
+
+        if !self.rows.is_empty() {
+            canvas.fill_rounded_rect(RESULTS, 6, theme.panel);
+            canvas.stroke_rounded_rect(RESULTS, 6, 1, theme.border);
+            let first = self.first_visible_row();
+            for (slot, row) in self
+                .rows
+                .iter()
+                .skip(first)
+                .take(completion::ROWS)
+                .enumerate()
+            {
+                let rect = row_rect(slot);
+                let selected = self.selected == Some(first + slot);
+                if selected {
+                    canvas.fill_rounded_rect(rect, 4, theme.chrome.selection);
+                }
+                let symbol = if row.directory {
+                    UiSymbol::Folder
+                } else if row.app {
+                    UiSymbol::FilesApp
+                } else {
+                    UiSymbol::File
+                };
+                canvas.draw_ui_symbol_centered(
+                    Rect::new(rect.x + 3, rect.y, 22, rect.h),
+                    symbol,
+                    theme.accent,
+                );
+                label(
+                    canvas,
+                    Rect::new(rect.x + 30, rect.y, 230, rect.h),
+                    &row.value,
+                    FontRole::UiMedium,
+                    theme.text,
+                );
+                label(
+                    canvas,
+                    Rect::new(rect.x + 270, rect.y, 142, rect.h),
+                    row.description,
+                    FontRole::UiRegular,
+                    theme.text_muted,
+                );
+            }
+        } else {
+            label(
+                canvas,
+                Rect::new(76, 126, 422, 22),
+                "Type to find applications or start with / or ~/ for paths.",
+                FontRole::UiRegular,
+                theme.text_muted,
+            );
+            label(
+                canvas,
+                Rect::new(76, 153, 422, 22),
+                "Tab completes · ↑ / ↓ select · Esc dismisses",
+                FontRole::UiRegular,
+                theme.text_muted,
+            );
+            label(
+                canvas,
+                Rect::new(76, 180, 422, 22),
+                "With an empty field, press ↑ for recent applications.",
+                FontRole::UiRegular,
+                theme.text_muted,
+            );
+        }
+        let shield = if self.admin.checked {
+            theme.accent
+        } else {
+            theme.text_muted
+        };
+        for (index, line) in [14, 14, 14, 14, 12, 10, 6, 2].into_iter().enumerate() {
+            canvas.hline(27 - line as i32 / 2, 244 + index as i32 * 2, line, shield);
+            canvas.hline(27 - line as i32 / 2, 245 + index as i32 * 2, line, shield);
+        }
+        self.admin.draw(canvas, theme);
+        if let Some((status, error)) = self.status {
+            label(
+                canvas,
+                STATUS,
+                status,
+                FontRole::UiMedium,
+                if error {
+                    theme.danger
+                } else {
+                    theme.text_muted
+                },
+            );
+        } else if self.admin.checked {
+            label(
+                canvas,
+                STATUS,
+                "Administrative launch requires system authorization.",
+                FontRole::UiRegular,
+                theme.text_muted,
+            );
+        }
+        button(
+            canvas,
+            theme,
+            CLEAR,
+            "Clear history",
+            false,
+            !self.loading_history,
+        );
+        button(
+            canvas,
+            theme,
+            PALETTE,
+            if self.light {
+                "Dark mode"
+            } else {
+                "Light mode"
+            },
+            false,
+            true,
+        );
+        button(canvas, theme, CANCEL, "Cancel", false, true);
+        button(
+            canvas,
+            theme,
+            RUN,
+            "Run",
+            true,
+            !self.input.value().trim().is_empty(),
+        );
+        self.input.draw_context_menu(canvas, theme);
+    }
+
+    fn local_event(&self, event: Event) -> Event {
+        let x = |x: i32| ((i64::from(x) * i64::from(WIDTH)) / i64::from(self.pixel_width)) as i32;
+        let y = |y: i32| ((i64::from(y) * i64::from(HEIGHT)) / i64::from(self.pixel_height)) as i32;
+        match event {
+            Event::Click { x: px, y: py } => Event::click(x(px), y(py)),
+            Event::MouseDown {
+                x: px,
+                y: py,
+                button,
+            } => Event::mouse_down(x(px), y(py), button),
+            Event::MouseUp {
+                x: px,
+                y: py,
+                button,
+            } => Event::mouse_up(x(px), y(py), button),
+            Event::MouseMove { x: px, y: py } => Event::mouse_move(x(px), y(py)),
+            _ => event,
         }
     }
 }
 
-impl App for RunnerApp {
-    fn view(&mut self, canvas: &mut sunlight_ui::Canvas, theme: &sunlight_ui::Theme) {
-        canvas.fill_rect(Rect::new(0, 0, WIN_W, WIN_H), theme.bg);
-        let (root, label_rect, input_rect, browse_rect, checkbox_rect, run_rect, cancel_rect) =
-            self.layout();
-        Panel::with_title(root, "Run").draw(canvas, theme);
+impl App for Runner {
+    fn on_ready(&mut self) -> bool {
+        self.worker = completion::start();
+        self.loading_history = self.worker;
+        self.icon = sunlight_ui::image::simg::decode(include_bytes!(
+            "../../../docs/images/simg_v2_proof/system-run.simg"
+        ))
+        .ok();
+        self.icon.is_some()
+    }
 
-        self.open.rect = input_rect;
-        self.elevated.rect = checkbox_rect;
+    fn poll_timeout_ms(&self) -> u64 {
+        if self.pending || self.loading_history {
+            20
+        } else {
+            200
+        }
+    }
 
-        Label::new(label_rect, "Open:")
-            .with_font(&F_UI)
-            .draw(canvas, theme);
-        self.open.draw(canvas, theme);
-        self.elevated.draw(canvas, theme);
-
-        let mut browse = Button::secondary(browse_rect, "Browse").with_font(&F_UI);
-        browse.state = ButtonState::Normal;
-        browse.draw(canvas, theme);
-
-        let mut run = Button::new(run_rect, "Run").with_font(&F_UI);
-        run.state = ButtonState::Normal;
-        run.draw(canvas, theme);
-
-        let mut cancel = Button::secondary(cancel_rect, "Cancel").with_font(&F_UI);
-        cancel.state = ButtonState::Normal;
-        cancel.draw(canvas, theme);
-
-        Label::new(
-            Rect::new(root.x + 12, root.bottom() - 22, 220, 14),
-            self.status,
-        )
-        .with_font(&F_SMALL)
-        .draw(canvas, theme);
+    fn view(&mut self, canvas: &mut Canvas, _: &Theme) {
+        let theme = if self.light {
+            Theme::sunlight_light()
+        } else {
+            Theme::sunlight_dark()
+        };
+        if self.logical.is_empty() {
+            self.draw(canvas, &theme);
+            return;
+        }
+        let mut pixels = core::mem::take(&mut self.logical);
+        self.draw(&mut Canvas::new(&mut pixels, WIDTH, WIDTH, HEIGHT), &theme);
+        for row in 0..canvas.height {
+            for column in 0..canvas.width {
+                let source_x = column * WIDTH / canvas.width;
+                let source_y = row * HEIGHT / canvas.height;
+                canvas.pixels[(row * canvas.stride + column) as usize] =
+                    pixels[(source_y * WIDTH + source_x) as usize];
+            }
+        }
+        self.logical = pixels;
     }
 
     fn update(&mut self, event: Event) -> bool {
-        let (_, _, _, browse_rect, _, run_rect, cancel_rect) = self.layout();
-        if self.open.update(event) || self.elevated.update(event) {
-            trace(format_args!("[RUN] update redraw\n"));
+        let event = self.local_event(event);
+        let updated = self.receive();
+        if event == Event::Tick {
+            return updated;
+        }
+        if matches!(event, Event::FocusChanged { focused: true }) {
+            self.input.active = true;
             return true;
         }
-
-        if let Event::Key('\n') = event {
-            return self.launch();
+        if matches!(event, Event::FocusChanged { focused: false }) {
+            self.dismiss();
         }
-
+        let before = String::from(self.input.value());
+        if self.input.context_menu_open() && self.input.update(event) {
+            if self.input.value() != before {
+                self.status = None;
+                self.query(false);
+            }
+            return true;
+        }
+        if DesktopShortcut::from_event(event) == Some(DesktopShortcut::Quit) {
+            request_close();
+            return false;
+        }
         if let Event::KeyPress {
-            keycode: KEY_ENTER,
+            keycode,
             pressed: true,
+            ctrl,
+            shift,
+            alt: false,
+            super_key: false,
             ..
         } = event
         {
-            return self.launch();
+            match (keycode, ctrl, shift) {
+                (0x01, false, false) => {
+                    if !self.dismiss() {
+                        request_close();
+                    }
+                    return true;
+                }
+                (0x1c, false, false) | (0x1c, true, true) => {
+                    return if let Some(index) = self.selected {
+                        self.choose(index, true, ctrl)
+                    } else {
+                        self.launch(ctrl)
+                    };
+                }
+                (0x0f, false, false) if !self.rows.is_empty() => {
+                    return self.choose(self.selected.unwrap_or(0), false, false)
+                }
+                (0x48 | 0x50, false, false) => return self.navigate(keycode == 0x48),
+                (0x0e, false, _) => {
+                    let changed = self.input.update(Event::Key('\u{8}'));
+                    if changed {
+                        self.status = None;
+                        self.query(false);
+                    }
+                    return changed || updated;
+                }
+                _ => {}
+            }
         }
-
         if let Event::Click { x, y } = event {
-            let point = sunlight_ui::Point::new(x, y);
-            if browse_rect.contains(point) {
-                self.status = "Browse is not implemented";
+            let point = Point::new(x, y);
+            let first = self.first_visible_row();
+            let visible = self.rows.len().saturating_sub(first).min(completion::ROWS);
+            if let Some(slot) = (0..visible).find(|&slot| row_rect(slot).contains(point)) {
+                return self.choose(first + slot, false, false);
+            }
+            if BROWSE.contains(point) {
+                return self.browse();
+            }
+            if CANCEL.contains(point) {
+                request_close();
+                return false;
+            }
+            if RUN.contains(point) && !self.input.value().trim().is_empty() {
+                return self.launch(false);
+            }
+            if PALETTE.contains(point) {
+                self.light = !self.light;
                 return true;
             }
-            if run_rect.contains(point) {
-                return self.launch();
+            if CLEAR.contains(point) && !self.loading_history {
+                if completion::save_history(&[]) {
+                    self.history.clear();
+                    self.dismiss();
+                    self.status = Some(("Recent applications cleared.", false));
+                } else {
+                    self.status = Some(("History storage is unavailable.", true));
+                }
+                return true;
             }
-            if cancel_rect.contains(point) {
-                request_close();
+            if self.admin.update(event) {
+                self.status = None;
                 return true;
             }
         }
-        false
+        let changed = self.input.update(event);
+        if self.input.value() != before {
+            self.status = None;
+            self.query(false);
+        }
+        changed || updated
+    }
+}
+
+fn row_rect(index: usize) -> Rect {
+    Rect::new(
+        RESULTS.x + 2,
+        RESULTS.y + 2 + 28 * index as i32,
+        RESULTS.w - 4,
+        28,
+    )
+}
+
+fn label(
+    canvas: &mut Canvas,
+    rect: Rect,
+    text: &str,
+    role: FontRole,
+    color: sunlight_ui::theme::Color,
+) {
+    let mut clip = canvas.sub_canvas(rect);
+    draw_text_vcenter(&mut clip, text, 0, 0, rect.h, &TextStyle::new(role, color));
+}
+
+fn button(
+    canvas: &mut Canvas,
+    theme: &Theme,
+    rect: Rect,
+    text: &str,
+    primary: bool,
+    enabled: bool,
+) {
+    let mut button = if primary {
+        Button::new(rect, text)
+    } else {
+        Button::secondary(rect, text)
+    }
+    .with_font(&BUTTON);
+    if !enabled {
+        button.state = ButtonState::Disabled;
+    }
+    button.draw(canvas, theme);
+}
+
+fn launch_error(error: LaunchError) -> &'static str {
+    match error {
+        LaunchError::AppNotFound | LaunchError::SpawnFailed(libc::Errno::NoEntry) => {
+            "No application was found at that name or path."
+        }
+        LaunchError::PermissionDenied | LaunchError::SpawnFailed(libc::Errno::Access) => {
+            "Permission denied. Check access and executable permissions."
+        }
+        LaunchError::InvalidCommand => "Enter a valid application name or executable path.",
+        LaunchError::TooManyArgs | LaunchError::ArgTooLong => {
+            "The command has too many arguments or an argument is too long."
+        }
+        LaunchError::InvalidBundle | LaunchError::MissingEntry => {
+            "The application bundle is incomplete or invalid."
+        }
+        LaunchError::UnsupportedBundleFormat | LaunchError::UnsupportedRuntime => {
+            "This application format or runtime is unsupported."
+        }
+        LaunchError::DisplayUnavailable => "Display is unavailable.",
+        LaunchError::SpawnFailed(_) => {
+            "The application could not start. Check the executable format."
+        }
     }
 }
 
 #[no_mangle]
-pub extern "C" fn _start() -> ! {
-    let mut app = RunnerApp::new();
-    let mut window = match Window::connect(WindowConfig {
-        width: WIN_W,
-        height: WIN_H,
+pub extern "C" fn _start(argc: u64, argv: *const *const u8, envp: *const *const u8) -> ! {
+    libc::env::init(envp);
+    libc::launch_trace::init_from_argv(argc, argv);
+    let metrics = sunlight_ipc::nameserver_lookup("display_server")
+        .and_then(sunlight_ipc::query_display_metrics);
+    let one = sunlight_ipc::display_metrics::SCALE_FP_ONE;
+    let scale = metrics.map_or(one, |metrics| {
+        metrics
+            .scale_fp
+            .min(metrics.width_px.saturating_sub(24) * one / WIDTH)
+            .min(metrics.height_px.saturating_sub(78) * one / HEIGHT)
+            .clamp(one / 2, 2 * one)
+    });
+    let (width, height) = (WIDTH * scale / one, HEIGHT * scale / one);
+    let config = WindowConfig {
+        width,
+        height,
         title: "Run",
         decoration: WindowDecoration::CompactClose,
-    }) {
-        Some(window) => window,
-        None => loop {
-            process_yield();
-        },
     };
-    window.run(&mut app);
+    let flags = SgpMsg::config_flags::DIALOG | SgpMsg::config_flags::CENTER_WINDOW;
+    let Some(mut window) = Window::connect_with_flags(config, flags) else {
+        ProcessExit::exit(1)
+    };
+    window.use_physical_keyboard_controls();
+    let size = [width as i32, height as i32];
+    let _ = window.set_size_hints(sunlight_ipc::sgp::SizeHints {
+        min: size,
+        max: size,
+    });
+    window.run(&mut Runner::new(width, height));
     ProcessExit::exit(0);
-}
-
-fn trim_ascii(bytes: &[u8]) -> &[u8] {
-    let mut start = 0usize;
-    let mut end = bytes.len();
-    while start < end && bytes[start].is_ascii_whitespace() {
-        start += 1;
-    }
-    while end > start && bytes[end - 1].is_ascii_whitespace() {
-        end -= 1;
-    }
-    &bytes[start..end]
-}
-
-fn launch_error_prefix(err: sun_exec::LaunchError) -> &'static [u8] {
-    match err {
-        sun_exec::LaunchError::AppNotFound => b"App not found: ",
-        sun_exec::LaunchError::InvalidCommand => b"Invalid command: ",
-        sun_exec::LaunchError::SpawnFailed(_) => b"Spawn failed: ",
-        sun_exec::LaunchError::PermissionDenied => b"Permission denied: ",
-        sun_exec::LaunchError::DisplayUnavailable => b"Display unavailable: ",
-        sun_exec::LaunchError::TooManyArgs => b"Too many args: ",
-        sun_exec::LaunchError::ArgTooLong => b"Argument too long: ",
-        sun_exec::LaunchError::InvalidBundle => b"Invalid bundle: ",
-        sun_exec::LaunchError::UnsupportedBundleFormat => b"Unsupported bundle format: ",
-        sun_exec::LaunchError::UnsupportedRuntime => b"Unsupported runtime: ",
-        sun_exec::LaunchError::MissingEntry => b"Missing application entry: ",
-    }
 }

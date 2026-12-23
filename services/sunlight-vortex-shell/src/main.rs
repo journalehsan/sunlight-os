@@ -1824,6 +1824,7 @@ struct VortexShell {
     last_interleaved_polls: u64,
     /// Next launch trace id assigned by this shell process.
     next_launch_id: u64,
+    runner_pid: Option<u64>,
     /// Dark Start Menu overlay — search, pinned/all-apps/recent sections,
     /// power actions. See `start_menu.rs` and `docs/GUI/START_MENU.md`.
     start_menu: start_menu::StartMenuState,
@@ -2056,6 +2057,7 @@ impl VortexShell {
             last_local_ticks: 0,
             last_interleaved_polls: 0,
             next_launch_id: 1,
+            runner_pid: None,
             start_menu: start_menu::StartMenuState::new(),
             show_system_menu: false,
             system_menu_hover: None,
@@ -2742,6 +2744,26 @@ impl VortexShell {
         let trace = LaunchTrace::new(self.next_launch_id, source, monotonic_millis());
         self.next_launch_id = self.next_launch_id.saturating_add(1);
         trace
+    }
+
+    fn launch_runner(&mut self) {
+        if self.runner_pid.is_some_and(process_is_alive) {
+            return;
+        }
+        let trace = self.next_launch_trace(LaunchSource::Shortcut);
+        let mut argument = [0; 64];
+        let length = sunlight_ipc::launch_trace::format_launch_arg(trace, &mut argument).unwrap_or(0);
+        match libc::spawn(b"/bin/sunlight-runner", &[b"sunlight-runner", &argument[..length]], None) {
+            Ok(pid) => {
+                self.runner_pid = Some(pid);
+                let _ = ipc_call_timeout(
+                    self.display_ep,
+                    IpcMsg::with_label(SgpMsg::TRACK_RUNNER).word(0, pid),
+                    DISPLAY_IPC_TIMEOUT_MS,
+                );
+            }
+            Err(_) => debug_log("[VORTEX] failed to launch Run\n"),
+        }
     }
 
     fn register_launch_trace(&self, trace: LaunchTrace, pid: u64, app_id: AppId) {
@@ -8643,6 +8665,13 @@ impl App for VortexShell {
             }
         }
 
+        if matches!(
+            event,
+            Event::KeyPress { keycode: 0x13, pressed: true, ctrl: false, alt: false, super_key: true, .. }
+        ) {
+            self.launch_runner();
+            return false;
+        }
         if matches!(
             event,
             Event::KeyPress {

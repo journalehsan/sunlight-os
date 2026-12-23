@@ -154,18 +154,29 @@ impl Drop for PixelBuffer {
 }
 
 fn launch_runner(state: &mut CompositorState) {
-    if libc::spawn(b"/bin/sunlight-runner", &[b"sunlight-runner"], None).is_err() {
-        debug_log("[DISPLAY] failed to launch runner\n");
-        push_notification(
-            state,
-            NotificationKind::Error,
-            String::from("Launch failed"),
-            String::from("Could not start /bin/sunlight-runner"),
-            NOTIFICATION_TIMEOUT_MS,
-        );
-        mark_dirty_full(state);
-        redraw_scene(state);
+    if let Some(pid) = state.runner_pid {
+        if sunlight_ipc::process_is_alive(pid) {
+            if let Some(window) = state.windows.iter().find(|window| window.owner_pid == pid) {
+                let id = window.id;
+                let focused = focused_window_id(state);
+                if focused.is_some_and(|focused| state.windows.iter().any(|child| {
+                    child.id == focused && child.parent_focus_window_id == id
+                })) {
+                    return;
+                }
+                if focused != Some(id) {
+                    if let Some(window) = state.windows.iter_mut().find(|window| window.id == id) {
+                        window.parent_focus_window_id = focused.unwrap_or(0);
+                        window.workspace_id = state.active_workspace_id;
+                    }
+                    let _ = activate_window(state, id);
+                }
+            }
+            return;
+        }
+        state.runner_pid = None;
     }
+    queue_desktop_shortcut(state, KEY_R, false, true);
 }
 
 fn find_window_by_title_prefix(state: &CompositorState, prefix: &[u8]) -> Option<(usize, u64)> {
@@ -1376,6 +1387,7 @@ struct CompositorState {
     // True when Desktop session owns the framebuffer; false when TTY/login is active.
     // tty_server sends SESSION_ACTIVATE/SESSION_DEACTIVATE to toggle this.
     session_active: bool,
+    runner_pid: Option<u64>,
     /// Precomputed anti-aliased corner coverage for the inner chrome radius.
     inner_corner_mask: mask::CornerMask,
     /// Scene changes waiting for reconstruction by the Display event loop.
@@ -2388,7 +2400,7 @@ fn queue_desktop_shortcut(
         .iter_mut()
         .find(|win| {
             win.config.window_type == WindowType::Desktop
-                && (keycode != KEY_V
+                && (!matches!(keycode, KEY_R | KEY_V)
                     || sunlight_ipc::validate_session_caller(
                         win.owner_pid,
                         sunlight_ipc::SESSION_CALLER_VORTEX_SHELL,
@@ -7018,6 +7030,7 @@ mod tests {
             active_cursor: CursorShape::Pointer,
             software_cursor: SoftwareCursorState::new(),
             session_active: true,
+            runner_pid: None,
             inner_corner_mask: mask::CornerMask::new(CHROME_RADIUS.saturating_sub(BORDER_W)),
             dirty: dirty::DirtyList::new(),
             presentation_uncertain: false,
@@ -9548,6 +9561,7 @@ pub extern "C" fn _start() -> ! {
         // TTY session owns the framebuffer at boot; tty_server sends
         // SESSION_ACTIVATE to hand the framebuffer to the Desktop session.
         session_active: false,
+        runner_pid: None,
         inner_corner_mask: mask::CornerMask::new(CHROME_RADIUS.saturating_sub(BORDER_W)),
         dirty: dirty::DirtyList::new(),
         presentation_uncertain: false,
@@ -9686,6 +9700,19 @@ pub extern "C" fn _start() -> ! {
             // words[0] = launch_id, words[1] = source, words[2] = pid,
             // words[3] = requested_at_ms
             // -------------------------------------------------------------------
+            SgpMsg::TRACK_RUNNER => {
+                let pid = msg.words[0];
+                let accepted = state.session_active
+                    && state.lock_generation == 0
+                    && sunlight_ipc::validate_session_caller(
+                        msg.badge, sunlight_ipc::SESSION_CALLER_VORTEX_SHELL,
+                    )
+                    && sunlight_ipc::process_is_alive(pid);
+                if accepted {
+                    state.runner_pid = Some(pid);
+                }
+                let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, u64::from(accepted)));
+            }
             SgpMsg::LAUNCH_TRACE => {
                 let launch_id = msg.words[0];
                 let source = launch_source_from_u64(msg.words[1]);
@@ -9752,6 +9779,14 @@ pub extern "C" fn _start() -> ! {
                         let metrics = state.display_metrics();
                         let (win_x, win_y) = if is_desktop_window {
                             (0, 0)
+                        } else if config.window_type == WindowType::Dialog
+                            && msg.words[1] & SgpMsg::config_flags::CENTER_WINDOW != 0
+                        {
+                            metrics.fit_window_origin(
+                                chrome_w, chrome_h, FLOATING_PANEL_RESERVED_H,
+                                metrics.width_px.saturating_sub(chrome_w) / 2,
+                                metrics.height_px.saturating_sub(chrome_h) / 2,
+                            )
                         } else {
                             metrics.initial_window_origin(
                                 id,
@@ -10909,7 +10944,7 @@ pub extern "C" fn _start() -> ! {
                     mark_dirty_full(&mut state);
                     redraw_scene(&mut state);
                     consumed = true;
-                } else if pressed && !was_down && super_down && keycode == KEY_R {
+                } else if state.session_active && pressed && !was_down && super_down && keycode == KEY_R {
                     launch_runner(&mut state);
                     consumed = true;
                 } else if state.session_active && pressed && !was_down && super_down && keycode == KEY_V {
@@ -10919,7 +10954,7 @@ pub extern "C" fn _start() -> ! {
                 {
                     toggle_emoji_picker(&mut state);
                     consumed = true;
-                } else if pressed && !was_down && ctrl_down && keycode == KEY_SPACE {
+                } else if state.session_active && pressed && !was_down && ctrl_down && keycode == KEY_SPACE {
                     launch_runner(&mut state);
                     consumed = true;
                 } else if state.session_active && pressed && !was_down && keycode == KEY_F4
@@ -11648,6 +11683,7 @@ pub extern "C" fn _start() -> ! {
                     state.session_active = false;
                 }
                 if msg.words[0] == SgpMsg::SESSION_ENDED {
+                    state.runner_pid = None;
                     retire_session_focus(&mut state);
                 }
                 state.vortex_launch_pending = false;
