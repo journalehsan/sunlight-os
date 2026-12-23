@@ -102,6 +102,15 @@ pub(super) fn handle(state: &mut State, msg: IpcMsg) -> IpcMsg {
     };
     let still_live =
         || wire::peer(Peer::Relay, 0) == Some(caller) && monotonic_millis() < msg.words[3];
+    #[cfg(feature = "uac-gui-lifecycle-test")]
+    if op.leaf == b'z' && op.action == Action::Create && op.contents().0.starts_with(b"probe") {
+        sunlight_ipc::debug_log(&alloc::format!("[GUI-01B] apply waiting pid={}\n", caller.pid));
+        let limit = monotonic_millis().saturating_add(600);
+        while still_live() && monotonic_millis() < limit {
+            let _ = sunlight_ipc::native_poll(&mut [], 5);
+        }
+        sunlight_ipc::debug_log(&alloc::format!("[GUI-01B] apply resumed pid={} live={}\n", caller.pid, still_live()));
+    }
     let result = if op.action == Action::Mkdir {
         if !still_live() {
             return Outcome::Stale.reply();

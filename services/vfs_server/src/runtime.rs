@@ -329,6 +329,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             flags & api::OPEN_EXECUTABLE != 0,
             flags & api::OPEN_PRIVATE != 0,
             flags & api::OPEN_TRUSTED_KV != 0,
+            flags & api::OPEN_MEMORYDB != 0,
             anchor,
         )?;
         if !revalidate() {
@@ -798,7 +799,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
         }
         match request.op {
             #[cfg(any(feature = "vfs-c1e2-test", feature = "vfs-c2e-candidate"))]
-            api::MKDIR | api::UNLINK | api::RMDIR | api::RENAME | api::CHMOD => {
+            api::MKDIR | api::UNLINK | api::RMDIR | api::RENAME | api::CHMOD | api::DIR_SYNC => {
                 if request.token != 0 && !cfg!(feature = "vfs-c2e-candidate") {
                     return reply(95, 0, 0, &[]);
                 }

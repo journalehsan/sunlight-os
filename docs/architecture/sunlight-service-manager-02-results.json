@@ -1,0 +1,3247 @@
+{
+ "milestone": "SUNLIGHT-SERVICE-MANAGER-02",
+ "status": "PARTIAL",
+ "profile": "SERVICE-01 reproduction, KVM 1 CPU 2048 MiB; no dedicated state",
+ "iso": "5abd355b6a45fd261e56af5fb0799488be25f6b968dfa01ee12c0fbc615fce35",
+ "inventory": {
+  "init": {
+   "owner": "kernel",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "init",
+    "spawn"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "1"
+    ],
+    "activity": {
+     "cpu": 70878404,
+     "calls": 0,
+     "receives": 778
+    },
+    "pages": {
+     "private": 16,
+     "mapped": 16,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "1"
+    ],
+    "activity": {
+     "cpu": 73253467,
+     "calls": 0,
+     "receives": 770
+    },
+    "pages": {
+     "private": 16,
+     "mapped": 16,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "vfs_server": {
+   "owner": "kernel",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "vfs"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "3"
+    ],
+    "activity": {
+     "cpu": 17029317,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 392,
+     "mapped": 22313,
+     "shared": 0,
+     "stack": 43
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "3"
+    ],
+    "activity": {
+     "cpu": 25770741,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 392,
+     "mapped": 22313,
+     "shared": 0,
+     "stack": 43
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "tty_server": {
+   "owner": "kernel",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "tty"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "4"
+    ],
+    "activity": {
+     "cpu": 111315392,
+     "calls": 80,
+     "receives": 892
+    },
+    "pages": {
+     "private": 3431,
+     "mapped": 4204,
+     "shared": 5,
+     "stack": 18
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "4"
+    ],
+    "activity": {
+     "cpu": 110834336,
+     "calls": 80,
+     "receives": 869
+    },
+    "pages": {
+     "private": 3431,
+     "mapped": 4204,
+     "shared": 5,
+     "stack": 18
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "storagectl": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [],
+   "observed": "exit 0, reaped 14 user frames",
+   "live": {
+    "state": "intentionally inactive",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "disk": {
+    "state": "intentionally inactive",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "trusted_state": "intentionally inactive"
+  },
+  "timer_server": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "time"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "6"
+    ],
+    "activity": {
+     "cpu": 49255562,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 6,
+     "mapped": 6,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "6"
+    ],
+    "activity": {
+     "cpu": 48898172,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 6,
+     "mapped": 6,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlight-kbd": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "sunlight-kbd"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "7"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 8,
+     "mapped": 8,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "7"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 8,
+     "mapped": 8,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlight-mouse": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "mouse_driver"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "8"
+    ],
+    "activity": {
+     "cpu": 1029753,
+     "calls": 10,
+     "receives": 10
+    },
+    "pages": {
+     "private": 8,
+     "mapped": 8,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "8"
+    ],
+    "activity": {
+     "cpu": 1715516,
+     "calls": 10,
+     "receives": 10
+    },
+    "pages": {
+     "private": 8,
+     "mapped": 8,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlight-usb-mouse": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "usbblk"
+   ],
+   "observed": "exit 1, reaped 24 user frames",
+   "live": {
+    "state": "failed",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "disk": {
+    "state": "failed",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "trusted_state": "failed"
+  },
+  "sunlight-swapd": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [],
+   "observed": "exit 0, reaped 7 user frames",
+   "live": {
+    "state": "intentionally inactive",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "disk": {
+    "state": "intentionally inactive",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "trusted_state": "intentionally inactive"
+  },
+  "deviced": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "deviced"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "11"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 126,
+     "mapped": 126,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "11"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 126,
+     "mapped": 126,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlightd": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "sunlightd"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "12"
+    ],
+    "activity": {
+     "cpu": 85934076,
+     "calls": 692,
+     "receives": 173
+    },
+    "pages": {
+     "private": 206,
+     "mapped": 206,
+     "shared": 0,
+     "stack": 154
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "12"
+    ],
+    "activity": {
+     "cpu": 88655677,
+     "calls": 678,
+     "receives": 169
+    },
+    "pages": {
+     "private": 206,
+     "mapped": 206,
+     "shared": 0,
+     "stack": 154
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "networkd": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "networkd"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "14"
+    ],
+    "activity": {
+     "cpu": 528216,
+     "calls": 6,
+     "receives": 3
+    },
+    "pages": {
+     "private": 16,
+     "mapped": 16,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "14"
+    ],
+    "activity": {
+     "cpu": 789555,
+     "calls": 6,
+     "receives": 3
+    },
+    "pages": {
+     "private": 16,
+     "mapped": 16,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "resolved": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "resolved"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "16"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 11,
+     "mapped": 11,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "16"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 11,
+     "mapped": 11,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "powerd": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "powerd"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "18"
+    ],
+    "activity": {
+     "cpu": 3852205,
+     "calls": 0,
+     "receives": 29
+    },
+    "pages": {
+     "private": 9,
+     "mapped": 9,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "18"
+    ],
+    "activity": {
+     "cpu": 3611535,
+     "calls": 0,
+     "receives": 30
+    },
+    "pages": {
+     "private": 9,
+     "mapped": 9,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "thermald": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "thermald"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "20"
+    ],
+    "activity": {
+     "cpu": 2077304,
+     "calls": 20,
+     "receives": 10
+    },
+    "pages": {
+     "private": 11,
+     "mapped": 11,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "20"
+    ],
+    "activity": {
+     "cpu": 2490958,
+     "calls": 20,
+     "receives": 10
+    },
+    "pages": {
+     "private": 11,
+     "mapped": 11,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "audiod": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "audiod",
+    "audiod.capture"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "22"
+    ],
+    "activity": {
+     "cpu": 1448180522,
+     "calls": 0,
+     "receives": 870
+    },
+    "pages": {
+     "private": 197,
+     "mapped": 197,
+     "shared": 0,
+     "stack": 27
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "22"
+    ],
+    "activity": {
+     "cpu": 1523772076,
+     "calls": 0,
+     "receives": 848
+    },
+    "pages": {
+     "private": 197,
+     "mapped": 197,
+     "shared": 0,
+     "stack": 27
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlight-display": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "display_server"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "24"
+    ],
+    "activity": {
+     "cpu": 33804546,
+     "calls": 0,
+     "receives": 119
+    },
+    "pages": {
+     "private": 1328,
+     "mapped": 2328,
+     "shared": 1000,
+     "stack": 6
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "24"
+    ],
+    "activity": {
+     "cpu": 47341905,
+     "calls": 0,
+     "receives": 121
+    },
+    "pages": {
+     "private": 1328,
+     "mapped": 2328,
+     "shared": 1000,
+     "stack": 6
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "mezzo": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "mezzo"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "26"
+    ],
+    "activity": {
+     "cpu": 18139651,
+     "calls": 0,
+     "receives": 193
+    },
+    "pages": {
+     "private": 10,
+     "mapped": 10,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "26"
+    ],
+    "activity": {
+     "cpu": 18456960,
+     "calls": 0,
+     "receives": 190
+    },
+    "pages": {
+     "private": 10,
+     "mapped": 10,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "pty_server": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "pty"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "27"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 85,
+     "mapped": 85,
+     "shared": 0,
+     "stack": 77
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "27"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 85,
+     "mapped": 85,
+     "shared": 0,
+     "stack": 77
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "net_server": {
+   "owner": "init",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "net"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "29"
+    ],
+    "activity": {
+     "cpu": 197136,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 320,
+     "mapped": 320,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "28"
+    ],
+    "activity": {
+     "cpu": 329775,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 320,
+     "mapped": 320,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "solar": {
+   "owner": "sunlightd",
+   "after": [
+    "net_server"
+   ],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "solar"
+   ],
+   "observed": "not requested",
+   "live": {
+    "state": "on-demand",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "disk": {
+    "state": "on-demand",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "trusted_state": "on-demand"
+  },
+  "timezone_service": {
+   "owner": "sunlightd",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "tz"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "13"
+    ],
+    "activity": {
+     "cpu": 1435782,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 93,
+     "mapped": 93,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "13"
+    ],
+    "activity": {
+     "cpu": 1351234,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 93,
+     "mapped": 93,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "timed": {
+   "owner": "sunlightd",
+   "after": [
+    "timezone_service"
+   ],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "timed"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "35"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 16,
+     "mapped": 16,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "35"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 16,
+     "mapped": 16,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "niced": {
+   "owner": "sunlightd",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "niced"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "15"
+    ],
+    "activity": {
+     "cpu": 1387057,
+     "calls": 0,
+     "receives": 10
+    },
+    "pages": {
+     "private": 54,
+     "mapped": 59,
+     "shared": 5,
+     "stack": 42
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "15"
+    ],
+    "activity": {
+     "cpu": 1829777,
+     "calls": 0,
+     "receives": 10
+    },
+    "pages": {
+     "private": 54,
+     "mapped": 59,
+     "shared": 5,
+     "stack": 42
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "gcd": {
+   "owner": "sunlightd",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "gcd",
+    "proc"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "17"
+    ],
+    "activity": {
+     "cpu": 982945,
+     "calls": 0,
+     "receives": 10
+    },
+    "pages": {
+     "private": 15,
+     "mapped": 20,
+     "shared": 5,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "17"
+    ],
+    "activity": {
+     "cpu": 1513058,
+     "calls": 0,
+     "receives": 10
+    },
+    "pages": {
+     "private": 15,
+     "mapped": 20,
+     "shared": 5,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "uac_service": {
+   "owner": "sunlightd",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "uac"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "19"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 563,
+     "mapped": 563,
+     "shared": 0,
+     "stack": 17
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "19"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 563,
+     "mapped": 563,
+     "shared": 0,
+     "stack": 17
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlight-sessiond": {
+   "owner": "sunlightd",
+   "after": [
+    "sunlight-display",
+    "uac_service"
+   ],
+   "requires": [
+    "uac_service"
+   ],
+   "wants": [],
+   "endpoints": [
+    "sunlight.session.v1"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "36"
+    ],
+    "activity": {
+     "cpu": 27529758,
+     "calls": 0,
+     "receives": 221
+    },
+    "pages": {
+     "private": 54,
+     "mapped": 54,
+     "shared": 0,
+     "stack": 22
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "36"
+    ],
+    "activity": {
+     "cpu": 27476459,
+     "calls": 0,
+     "receives": 217
+    },
+    "pages": {
+     "private": 54,
+     "mapped": 54,
+     "shared": 0,
+     "stack": 22
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlight-sm": {
+   "owner": "sunlightd",
+   "after": [
+    "uac_service"
+   ],
+   "requires": [
+    "uac_service"
+   ],
+   "wants": [],
+   "endpoints": [
+    "sm"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "21"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 18,
+     "mapped": 18,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "21"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 18,
+     "mapped": 18,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlight-kv": {
+   "owner": "sunlightd",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "sunlight-kv"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "23"
+    ],
+    "activity": {
+     "cpu": 1233091,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 278,
+     "mapped": 281,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "23"
+    ],
+    "activity": {
+     "cpu": 1368949,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 278,
+     "mapped": 281,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlight-clipd": {
+   "owner": "sunlightd",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "clipd"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "25"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 94,
+     "mapped": 94,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "25"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 94,
+     "mapped": 94,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "wiseowl-memoryd": {
+   "owner": "sunlightd",
+   "after": [
+    "sunlight-kv",
+    "wiseowl-memorydb"
+   ],
+   "requires": [],
+   "wants": [
+    "sunlight-kv",
+    "wiseowl-memorydb"
+   ],
+   "endpoints": [
+    "wiseowl-memoryd"
+   ],
+   "observed": "waiting for MemoryDB",
+   "live": {
+    "state": "waiting for dependency",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "disk": {
+    "state": "waiting for dependency",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "trusted_state": "running and ready"
+  },
+  "wiseowl-memorydb": {
+   "owner": "sunlightd",
+   "after": [
+    "vfs_server",
+    "rand_service"
+   ],
+   "requires": [
+    "rand_service"
+   ],
+   "wants": [],
+   "endpoints": [
+    "wiseowl.memorydb.authority.v1",
+    "wiseowl.memorydb.v1",
+    "wiseowl-memorydb"
+   ],
+   "observed": "suspended; identity storage unavailable",
+   "live": {
+    "state": "failed",
+    "tids": [
+     "37"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 107,
+     "mapped": 107,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "failed",
+    "tids": [
+     "37"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 107,
+     "mapped": 107,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "wiseowl-indexd": {
+   "owner": "sunlightd",
+   "after": [
+    "vfs_server",
+    "wiseowl-memorydb"
+   ],
+   "requires": [],
+   "wants": [
+    "wiseowl-memorydb"
+   ],
+   "endpoints": [
+    "wiseowl.index.v1",
+    "wiseowl-indexd"
+   ],
+   "observed": "waiting for MemoryDB",
+   "live": {
+    "state": "waiting for dependency",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "disk": {
+    "state": "waiting for dependency",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "trusted_state": "running and ready"
+  },
+  "wiseowl-braind": {
+   "owner": "sunlightd",
+   "after": [
+    "vfs_server"
+   ],
+   "requires": [],
+   "wants": [
+    "sunlight-kv",
+    "wiseowl-memorydb",
+    "wiseowl-indexd"
+   ],
+   "endpoints": [
+    "wiseowl.brain.v1",
+    "wiseowl.display-lifecycle.v1",
+    "wiseowl.control-lifecycle.v1"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "28"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 329,
+     "mapped": 329,
+     "shared": 0,
+     "stack": 15
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "29"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 329,
+     "mapped": 329,
+     "shared": 0,
+     "stack": 15
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlight-dialogd": {
+   "owner": "sunlightd",
+   "after": [
+    "sunlight-display"
+   ],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "dialogd"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "30",
+     "31"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 5099,
+     "mapped": 5099,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "30",
+     "31"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 5099,
+     "mapped": 5099,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "vortex-lock-presenter": {
+   "owner": "sunlightd",
+   "after": [
+    "uac_service"
+   ],
+   "requires": [
+    "uac_service"
+   ],
+   "wants": [],
+   "endpoints": [],
+   "observed": "not requested",
+   "live": {
+    "state": "intentionally inactive",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "disk": {
+    "state": "intentionally inactive",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "trusted_state": "intentionally inactive"
+  },
+  "rand_service": {
+   "owner": "sunlightd",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "rand"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "32"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 8,
+     "mapped": 8,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "32"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 8,
+     "mapped": 8,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlight-account-broker": {
+   "owner": "sunlightd",
+   "after": [
+    "sunlight-tls",
+    "rand_service"
+   ],
+   "requires": [
+    "sunlight-tls",
+    "rand_service"
+   ],
+   "wants": [],
+   "endpoints": [
+    "sunlight-account-broker"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "38"
+    ],
+    "activity": {
+     "cpu": 40288304,
+     "calls": 0,
+     "receives": 484
+    },
+    "pages": {
+     "private": 288,
+     "mapped": 288,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "38"
+    ],
+    "activity": {
+     "cpu": 42074909,
+     "calls": 0,
+     "receives": 469
+    },
+    "pages": {
+     "private": 288,
+     "mapped": 288,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlight-tls": {
+   "owner": "sunlightd",
+   "after": [
+    "sunlight-kv",
+    "rand_service",
+    "net_server",
+    "networkd",
+    "resolved"
+   ],
+   "requires": [
+    "sunlight-kv",
+    "rand_service",
+    "net_server"
+   ],
+   "wants": [],
+   "endpoints": [
+    "sunlight-tls"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "33"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 364,
+     "mapped": 364,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "33"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 364,
+     "mapped": 364,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "secret_store_test": {
+   "owner": "sunlightd",
+   "after": [
+    "rand_service"
+   ],
+   "requires": [
+    "rand_service"
+   ],
+   "wants": [],
+   "endpoints": [],
+   "observed": "not requested",
+   "live": {
+    "state": "unsupported in the selected profile",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "disk": {
+    "state": "unsupported in the selected profile",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "trusted_state": "unsupported in the selected profile"
+  },
+  "sunlight-gpu-comp": {
+   "owner": "sunlightd",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "gpu.comp.v1"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "34"
+    ],
+    "activity": {
+     "cpu": 3050517,
+     "calls": 0,
+     "receives": 40
+    },
+    "pages": {
+     "private": 10,
+     "mapped": 10,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "34"
+    ],
+    "activity": {
+     "cpu": 3371371,
+     "calls": 0,
+     "receives": 40
+    },
+    "pages": {
+     "private": 10,
+     "mapped": 10,
+     "shared": 0,
+     "stack": 4
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "sunlight-thumbd": {
+   "owner": "sunlightd",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "thumbd"
+   ],
+   "observed": "not requested",
+   "live": {
+    "state": "intentionally inactive",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "disk": {
+    "state": "intentionally inactive",
+    "tids": [],
+    "activity": null,
+    "pages": null
+   },
+   "trusted_state": "intentionally inactive"
+  },
+  "sunlight-vortex-shell": {
+   "owner": "sunlight-sessiond",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "vortex.desktop-config"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "39",
+     "41"
+    ],
+    "activity": {
+     "cpu": 51981340,
+     "calls": 178,
+     "receives": 49
+    },
+    "pages": {
+     "private": 7069,
+     "mapped": 8074,
+     "shared": 1005,
+     "stack": 36
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "39",
+     "41"
+    ],
+    "activity": {
+     "cpu": 72653072,
+     "calls": 184,
+     "receives": 49
+    },
+    "pages": {
+     "private": 7069,
+     "mapped": 8074,
+     "shared": 1005,
+     "stack": 36
+    }
+   },
+   "trusted_state": "running and ready"
+  },
+  "wayland": {
+   "owner": "sunlight-sessiond",
+   "after": [],
+   "requires": [],
+   "wants": [],
+   "endpoints": [
+    "/run/user/<uid>/wayland-<id>-<epoch>"
+   ],
+   "observed": "sampled",
+   "live": {
+    "state": "running and ready",
+    "tids": [
+     "40"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 2081,
+     "mapped": 2081,
+     "shared": 0,
+     "stack": 11
+    }
+   },
+   "disk": {
+    "state": "running and ready",
+    "tids": [
+     "40"
+    ],
+    "activity": {
+     "cpu": 0,
+     "calls": 0,
+     "receives": 0
+    },
+    "pages": {
+     "private": 2081,
+     "mapped": 2081,
+     "shared": 0,
+     "stack": 11
+    }
+   },
+   "trusted_state": "running and ready"
+  }
+ },
+ "samples": {
+  "live": {
+   "serial_sha256": "17d006891f1b00c617a1cd2598fcc5c8e12efe2907b2dde4ee5b164ce4e2135f",
+   "disk": null,
+   "seconds": 10.000184163014637,
+   "unique_pages": 46417,
+   "shared_pages": 1005
+  },
+  "disk": {
+   "serial_sha256": "620a75578082e6b7c9454ee1b1e53b88216224bbb6007f68420468c1a7a39382",
+   "disk": "35b7831574131ff14dd0633f7d726d8de485ec81400ab59b64188807cec6441c",
+   "seconds": 10.00019667999004,
+   "unique_pages": 46417,
+   "shared_pages": 1005
+  }
+ },
+ "healthy_baseline": {
+  "a-live": {
+   "ram": 2048,
+   "cpu": 1,
+   "disk": null,
+   "managed": 472292,
+   "pinned": 21920,
+   "serial": "e98e9b4792ada32f6e4ac997d3b586e917d79d3587cebd76c91f3cde86469612",
+   "windows": {
+    "30": {
+     "elapsed": 30.000129177002236,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.000098778982647,
+     "services": {
+      "init": [1,16,0,16,4,47289431,0,371],
+      "vfs_server": [3,396,0,22317,46,157405765,0,0],
+      "tty_server": [4,3431,5,4204,18,708901382,183,1662],
+      "timer_server": [6,6,0,6,4,133435846,0,0],
+      "sunlight-kbd": [7,8,0,8,4,106456,1,0],
+      "sunlight-mouse": [8,8,0,8,4,4477228,25,25],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,188086409,0,395],
+      "networkd": [14,16,0,16,4,2767492,19,10],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [17,9,0,9,4,9237916,0,68],
+      "thermald": [19,11,0,11,4,17470399,49,24],
+      "audiod": [20,197,0,197,27,8599936382,0,1606],
+      "sunlight-display": [22,1328,1000,2328,6,893751814,0,290],
+      "mezzo": [23,10,0,10,4,39309707,0,397],
+      "pty_server": [25,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,1058558,0,0],
+      "timezone_service": [13,93,0,93,4,4314932,0,0],
+      "timed": [35,16,0,16,4,3635532,18,3],
+      "niced": [16,54,5,59,42,16524868,0,25],
+      "gcd": [18,15,5,20,4,3185273,0,25],
+      "uac_service": [21,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,117774398,0,468],
+      "sunlight-sm": [24,18,0,18,4,0,0,0],
+      "sunlight-kv": [26,278,0,281,4,5420688,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,271512,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,93418955,0,916],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,7952537,0,91],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,1259270838,442,102],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "60": {
+     "elapsed": 60.00009168701945,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 29.999962510017212,
+     "services": {
+      "init": [1,16,0,16,4,46246926,0,425],
+      "vfs_server": [3,396,0,22317,46,45953726,0,0],
+      "tty_server": [4,3431,5,4204,18,245299182,214,2135],
+      "timer_server": [6,6,0,6,4,164962379,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,13103007,28,28],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,139362319,0,494],
+      "networkd": [14,16,0,16,4,1740127,14,7],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [17,9,0,9,4,8654625,0,80],
+      "thermald": [19,11,0,11,4,5017853,55,28],
+      "audiod": [20,197,0,197,27,9008451559,0,2060],
+      "sunlight-display": [22,1328,1000,2328,6,156137203,0,334],
+      "mezzo": [23,10,0,10,4,41507779,0,494],
+      "pty_server": [25,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,727382,0,0],
+      "timezone_service": [13,93,0,93,4,11156693,0,0],
+      "timed": [35,16,0,16,4,88413,0,1],
+      "niced": [16,54,5,59,42,3513726,0,28],
+      "gcd": [18,15,5,20,4,2702062,0,28],
+      "uac_service": [21,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,65332896,0,573],
+      "sunlight-sm": [24,18,0,18,4,0,0,0],
+      "sunlight-kv": [26,278,0,281,4,4747370,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,0,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,143810911,0,1182],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,7976587,0,108],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,198804931,506,128],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "180": {
+     "elapsed": 180.00052225400577,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 120.00043056698632,
+     "services": {
+      "init": [1,16,0,16,4,192675659,0,1110],
+      "vfs_server": [3,396,0,22317,46,1866046018,0,0],
+      "tty_server": [4,3431,5,4204,18,3099164743,560,4500],
+      "timer_server": [6,6,0,6,4,675225683,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,1729198940,86,86],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,387418732,0,1122],
+      "networkd": [14,16,0,16,4,114806751,39,20],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [17,9,0,9,4,41246644,0,226],
+      "thermald": [19,11,0,11,4,70981294,158,79],
+      "audiod": [20,197,0,197,27,32071745162,0,4343],
+      "sunlight-display": [22,1328,1000,2328,6,2439444563,0,895],
+      "mezzo": [23,10,0,10,4,163904177,0,1118],
+      "pty_server": [25,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,3017600,0,0],
+      "timezone_service": [13,93,0,93,4,18483514,0,0],
+      "timed": [35,16,0,16,4,16819764,12,5],
+      "niced": [16,54,5,59,42,71604050,0,91],
+      "gcd": [18,15,5,20,4,577834426,0,91],
+      "uac_service": [21,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,215383181,0,1343],
+      "sunlight-sm": [24,18,0,18,4,0,0,0],
+      "sunlight-kv": [26,278,0,281,4,21251467,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,278798,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,883629146,0,2536],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,41545670,0,277],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,10426065888,1364,282],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    }
+   }
+  },
+  "a-disk": {
+   "ram": 2048,
+   "cpu": 1,
+   "disk": "b616f0c30c342a89a8b96bb08ac6841a4c2cba67ed556ef5fd9482a43f29893b",
+   "managed": 472192,
+   "pinned": 21920,
+   "serial": "1d075c90ea6d393cc9e9d65a12da9ca9a58708afd89b5657503bcc24fb05665a",
+   "windows": {
+    "30": {
+     "elapsed": 30.000081417994807,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.000074259995017,
+     "services": {
+      "init": [1,16,0,16,4,71677974,0,361],
+      "vfs_server": [3,396,0,22317,46,138665975,0,0],
+      "tty_server": [4,3431,5,4204,18,230308820,177,1662],
+      "timer_server": [6,6,0,6,4,110935668,0,0],
+      "sunlight-kbd": [7,8,0,8,4,131523,1,0],
+      "sunlight-mouse": [8,8,0,8,4,9694824,24,24],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,146226477,0,392],
+      "networkd": [14,16,0,16,4,2542158,18,9],
+      "resolved": [16,11,0,11,4,0,0,0],
+      "powerd": [18,9,0,9,4,8712267,0,69],
+      "thermald": [20,11,0,11,4,7964918,46,23],
+      "audiod": [22,197,0,197,27,8082018793,0,1604],
+      "sunlight-display": [24,1328,1000,2328,6,574035867,0,289],
+      "mezzo": [26,10,0,10,4,53155644,0,392],
+      "pty_server": [27,85,0,85,77,0,0,0],
+      "net_server": [29,320,0,320,4,4257954,0,0],
+      "timezone_service": [13,93,0,93,4,5267933,0,0],
+      "timed": [35,16,0,16,4,2989637,12,2],
+      "niced": [15,54,5,59,42,4834463,0,25],
+      "gcd": [17,15,5,20,4,3387609,0,25],
+      "uac_service": [19,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,91257005,0,458],
+      "sunlight-sm": [21,18,0,18,4,0,0,0],
+      "sunlight-kv": [23,278,0,281,4,4861832,0,0],
+      "sunlight-clipd": [25,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [28,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,176397,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,85165949,0,916],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,23287989,0,88],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,341873286,440,101],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "60": {
+     "elapsed": 60.00007724398165,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 29.999995825986844,
+     "services": {
+      "init": [1,16,0,16,4,447508623,0,421],
+      "vfs_server": [3,396,0,22317,46,43377956,0,0],
+      "tty_server": [4,3431,5,4204,18,236532126,213,2109],
+      "timer_server": [6,6,0,6,4,105000584,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,4472846,29,29],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,133920705,0,490],
+      "networkd": [14,16,0,16,4,2082512,14,7],
+      "resolved": [16,11,0,11,4,0,0,0],
+      "powerd": [18,9,0,9,4,8822238,0,79],
+      "thermald": [20,11,0,11,4,5395200,56,28],
+      "audiod": [22,197,0,197,27,6993005244,0,2037],
+      "sunlight-display": [24,1328,1000,2328,6,139661346,0,327],
+      "mezzo": [26,10,0,10,4,39524538,0,490],
+      "pty_server": [27,85,0,85,77,0,0,0],
+      "net_server": [29,320,0,320,4,700858,0,0],
+      "timezone_service": [13,93,0,93,4,8414579,0,0],
+      "timed": [35,16,0,16,4,103173,0,1],
+      "niced": [15,54,5,59,42,4228036,0,29],
+      "gcd": [17,15,5,20,4,3121791,0,29],
+      "uac_service": [19,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,64371375,0,571],
+      "sunlight-sm": [21,18,0,18,4,0,0,0],
+      "sunlight-kv": [23,278,0,281,4,4341030,0,0],
+      "sunlight-clipd": [25,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [28,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,0,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,90773053,0,1169],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,10955485,0,107],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,1565546410,495,123],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "180": {
+     "elapsed": 180.00125575999846,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 120.00117851601681,
+     "services": {
+      "init": [1,16,0,16,4,170764619,0,1108],
+      "vfs_server": [3,396,0,22317,46,1344451852,0,0],
+      "tty_server": [4,3431,5,4204,18,1850162302,545,4356],
+      "timer_server": [6,6,0,6,4,1683563945,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,172554142,91,91],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,2279213712,0,1075],
+      "networkd": [14,16,0,16,4,7081311,44,22],
+      "resolved": [16,11,0,11,4,0,0,0],
+      "powerd": [18,9,0,9,4,75595080,0,223],
+      "thermald": [20,11,0,11,4,42292160,160,80],
+      "audiod": [22,197,0,197,27,41211341492,0,4209],
+      "sunlight-display": [24,1328,1000,2328,6,4092634117,0,866],
+      "mezzo": [26,10,0,10,4,454019237,0,1073],
+      "pty_server": [27,85,0,85,77,0,0,0],
+      "net_server": [29,320,0,320,4,758233232,0,0],
+      "timezone_service": [13,93,0,93,4,16071384,0,0],
+      "timed": [35,16,0,16,4,874768708,11,5],
+      "niced": [15,54,5,59,42,32409843,0,93],
+      "gcd": [17,15,5,20,4,16602385,0,93],
+      "uac_service": [19,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,187101896,0,1295],
+      "sunlight-sm": [21,18,0,18,4,0,0,0],
+      "sunlight-kv": [23,278,0,281,4,21647815,0,0],
+      "sunlight-clipd": [25,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [28,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,117003,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,310283963,0,2441],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,666563784,0,267],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,7234272631,1323,266],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    }
+   }
+  },
+  "b-live": {
+   "ram": 512,
+   "cpu": 4,
+   "disk": null,
+   "managed": 78305,
+   "pinned": 21920,
+   "serial": "20cc3463ba8d3ed5cc13715a768b74c22157f532be04320937e7675bda6fcfc3",
+   "windows": {
+    "30": {
+     "elapsed": 30.000090786023065,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.00007442300557,
+     "services": {
+      "init": [1,16,0,16,4,182008522,0,428],
+      "vfs_server": [3,396,0,22317,46,245163563,0,0],
+      "tty_server": [4,3431,5,4204,18,1515450940,214,2264],
+      "timer_server": [6,6,0,6,4,282820096,0,0],
+      "sunlight-kbd": [7,8,0,8,4,132840,0,0],
+      "sunlight-mouse": [8,8,0,8,4,16506789,30,30],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,280563363,0,513],
+      "networkd": [13,16,0,16,4,3741119,18,9],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [17,9,0,9,4,22903800,0,80],
+      "thermald": [19,11,0,11,4,16778301,58,29],
+      "audiod": [20,197,0,197,27,8133026828,0,1756],
+      "sunlight-display": [22,1328,1000,2328,6,811569944,0,342],
+      "mezzo": [24,10,0,10,4,132502961,0,511],
+      "pty_server": [26,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,1827866,0,0],
+      "timezone_service": [14,93,0,93,4,6865886,0,0],
+      "timed": [35,16,0,16,4,13231792,12,2],
+      "niced": [16,54,5,59,42,25795707,0,30],
+      "gcd": [18,15,5,20,4,10074248,0,30],
+      "uac_service": [21,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,195217914,0,607],
+      "sunlight-sm": [23,18,0,18,4,0,0,0],
+      "sunlight-kv": [25,278,0,281,4,8499878,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,457797,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,255165073,0,1244],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,390559236,0,106],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,620377240,523,129],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "60": {
+     "elapsed": 60.000092189002316,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.00000140297925,
+     "services": {
+      "init": [1,16,0,16,4,1490637667,0,243],
+      "vfs_server": [3,396,0,22317,46,685747518,0,0],
+      "tty_server": [4,3431,5,4204,18,1249203893,118,1045],
+      "timer_server": [6,6,0,6,4,4367938660,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,3253633124,21,21],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,1648143805,0,254],
+      "networkd": [13,16,0,16,4,5531826,12,6],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [17,9,0,9,4,25768833,0,53],
+      "thermald": [19,11,0,11,4,547251039,40,20],
+      "audiod": [20,197,0,197,27,11336115454,0,702],
+      "sunlight-display": [22,1328,1000,2328,6,1000655539,0,202],
+      "mezzo": [24,10,0,10,4,909098651,0,254],
+      "pty_server": [26,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,1268022,0,0],
+      "timezone_service": [14,93,0,93,4,15501540,0,0],
+      "timed": [35,16,0,16,4,1171853,0,1],
+      "niced": [16,54,5,59,42,3241554843,0,21],
+      "gcd": [18,15,5,20,4,6513438,0,21],
+      "uac_service": [21,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,112743052,0,307],
+      "sunlight-sm": [23,18,0,18,4,0,0,0],
+      "sunlight-kv": [25,278,0,281,4,13630546,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,0,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,135269089,0,595],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,57662762,0,60],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,4117259411,312,61],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "180": {
+     "elapsed": 180.00012010202045,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 120.00002791301813,
+     "services": {
+      "init": [1,16,0,16,4,4574304128,0,1357],
+      "vfs_server": [3,396,0,22317,46,3180521952,0,0],
+      "tty_server": [4,3431,5,4204,18,5279519571,680,6438],
+      "timer_server": [6,6,0,6,4,1972067469,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,1103971327,103,103],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,2839283728,0,1520],
+      "networkd": [13,16,0,16,4,396616089,46,23],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [17,9,0,9,4,330224755,0,281],
+      "thermald": [19,11,0,11,4,259015844,204,102],
+      "audiod": [20,197,0,197,27,38497954282,0,4695],
+      "sunlight-display": [22,1328,1000,2328,6,2688342697,0,1086],
+      "mezzo": [24,10,0,10,4,578359419,0,1517],
+      "pty_server": [26,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,4153496,0,0],
+      "timezone_service": [14,93,0,93,4,35224005,0,0],
+      "timed": [35,16,0,16,4,281316215,12,5],
+      "niced": [16,54,5,59,42,898317644,0,103],
+      "gcd": [18,15,5,20,4,1034180401,0,103],
+      "uac_service": [21,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,1815097659,0,1790],
+      "sunlight-sm": [23,18,0,18,4,0,0,0],
+      "sunlight-kv": [25,278,0,281,4,44240371,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,616418,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,1917187142,0,3543],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,596544382,0,342],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,15702175691,1627,368],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    }
+   }
+  },
+  "b-disk": {
+   "ram": 512,
+   "cpu": 4,
+   "disk": "f90911c2892755e8248306359b8bf51010d4fbe7732cf3dc1f55aa5d2e4095d1",
+   "managed": 78205,
+   "pinned": 21920,
+   "serial": "948b6dcfc716c944d9552ee255cfb88b38b598ee09efa12eb1c9afad280fcb8b",
+   "windows": {
+    "30": {
+     "elapsed": 30.000081564998254,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.000039514998207,
+     "services": {
+      "init": [1,16,0,16,4,95223749,0,436],
+      "vfs_server": [3,396,0,22317,46,277731696,0,0],
+      "tty_server": [4,3431,5,4204,18,1086157302,226,2644],
+      "timer_server": [6,6,0,6,4,329846237,0,0],
+      "sunlight-kbd": [7,8,0,8,4,248573,1,0],
+      "sunlight-mouse": [8,8,0,8,4,12616524,29,29],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,262073686,0,536],
+      "networkd": [13,16,0,16,4,3783467,20,10],
+      "resolved": [14,11,0,11,4,0,0,0],
+      "powerd": [15,9,0,9,4,27104117,0,81],
+      "thermald": [17,11,0,11,4,16695634,56,28],
+      "audiod": [19,197,0,197,27,9932260942,0,2077],
+      "sunlight-display": [20,1328,1000,2328,6,190696681,0,342],
+      "mezzo": [21,10,0,10,4,215465487,0,537],
+      "pty_server": [23,85,0,85,77,0,0,0],
+      "net_server": [25,320,0,320,4,1621563,0,0],
+      "timezone_service": [16,93,0,93,4,5121271,0,0],
+      "timed": [36,16,0,16,4,12061744,18,3],
+      "niced": [18,54,5,59,42,16792764,0,28],
+      "gcd": [22,15,5,20,4,7631272,0,28],
+      "uac_service": [24,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [26,54,0,54,22,178323094,0,636],
+      "sunlight-sm": [27,18,0,18,4,0,0,0],
+      "sunlight-kv": [28,278,0,281,4,10495156,0,0],
+      "sunlight-clipd": [29,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [30,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [31,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,466409,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,271470479,0,1336],
+      "sunlight-tls": [34,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [35,10,0,10,4,93476310,0,110],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,2473801998,512,135],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "60": {
+     "elapsed": 60.00012323897681,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.000041673978558,
+     "services": {
+      "init": [1,16,0,16,4,486700528,0,293],
+      "vfs_server": [3,396,0,22317,46,162255688,0,0],
+      "tty_server": [4,3431,5,4204,18,2180533165,144,1450],
+      "timer_server": [6,6,0,6,4,277991367,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,69913023,23,23],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,420185422,0,309],
+      "networkd": [13,16,0,16,4,7582986,12,6],
+      "resolved": [14,11,0,11,4,0,0,0],
+      "powerd": [15,9,0,9,4,54727746,0,64],
+      "thermald": [17,11,0,11,4,13492370,48,24],
+      "audiod": [19,197,0,197,27,10668077211,0,953],
+      "sunlight-display": [20,1328,1000,2328,6,616176250,0,236],
+      "mezzo": [21,10,0,10,4,341123553,0,314],
+      "pty_server": [23,85,0,85,77,0,0,0],
+      "net_server": [25,320,0,320,4,1113366,0,0],
+      "timezone_service": [16,93,0,93,4,23325386,0,0],
+      "timed": [36,16,0,16,4,110655,0,1],
+      "niced": [18,54,5,59,42,29871913,0,24],
+      "gcd": [22,15,5,20,4,139957356,0,24],
+      "uac_service": [24,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [26,54,0,54,22,269745384,0,369],
+      "sunlight-sm": [27,18,0,18,4,0,0,0],
+      "sunlight-kv": [28,278,0,281,4,7754531,0,0],
+      "sunlight-clipd": [29,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [30,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [31,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,0,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,1158650030,0,751],
+      "sunlight-tls": [34,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [35,10,0,10,4,17225406,0,71],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,3413415724,352,76],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "180": {
+     "elapsed": 180.00006413800293,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 119.99994089902611,
+     "services": {
+      "init": [1,16,0,16,4,4864432461,0,1391],
+      "vfs_server": [3,396,0,22317,46,3819195254,0,0],
+      "tty_server": [4,3431,5,4204,18,9844960567,706,7359],
+      "timer_server": [6,6,0,6,4,2282786569,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,168874302,103,103],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,1535056235,0,1587],
+      "networkd": [13,16,0,16,4,31098126,50,25],
+      "resolved": [14,11,0,11,4,0,0,0],
+      "powerd": [15,9,0,9,4,569964888,0,284],
+      "thermald": [17,11,0,11,4,141215965,204,102],
+      "audiod": [19,197,0,197,27,42747621458,0,5520],
+      "sunlight-display": [20,1328,1000,2328,6,4922246464,0,1106],
+      "mezzo": [21,10,0,10,4,1323373129,0,1583],
+      "pty_server": [23,85,0,85,77,0,0,0],
+      "net_server": [25,320,0,320,4,6165739,0,0],
+      "timezone_service": [16,93,0,93,4,38458402,0,0],
+      "timed": [36,16,0,16,4,7266028,12,5],
+      "niced": [18,54,5,59,42,176547193,0,104],
+      "gcd": [22,15,5,20,4,1056584515,0,104],
+      "uac_service": [24,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [26,54,0,54,22,2003199779,0,1860],
+      "sunlight-sm": [27,18,0,18,4,0,0,0],
+      "sunlight-kv": [28,278,0,281,4,147110356,0,0],
+      "sunlight-clipd": [29,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [30,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [31,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,392977,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,4410356385,0,3798],
+      "sunlight-tls": [34,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [35,10,0,10,4,253701299,0,350],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,14875801743,1669,379],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    }
+   }
+  },
+  "c-live": {
+   "ram": 2048,
+   "cpu": 4,
+   "disk": null,
+   "managed": 471521,
+   "pinned": 21920,
+   "serial": "c664b1b4b412082bbbdeffc671ad823b1f395902182a6598d947750c19d505f7",
+   "windows": {
+    "30": {
+     "elapsed": 30.000084340019384,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.000066702021286,
+     "services": {
+      "init": [1,16,0,16,4,210675323,0,428],
+      "vfs_server": [3,396,0,22317,46,295714100,0,0],
+      "tty_server": [4,3431,5,4204,18,1146929944,219,2610],
+      "timer_server": [6,6,0,6,4,351184415,0,0],
+      "sunlight-kbd": [7,8,0,8,4,748052,1,0],
+      "sunlight-mouse": [8,8,0,8,4,9045610,28,28],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,306479384,0,532],
+      "networkd": [13,16,0,16,4,4122712,18,9],
+      "resolved": [14,11,0,11,4,0,0,0],
+      "powerd": [15,9,0,9,4,21897112,0,82],
+      "thermald": [16,11,0,11,4,12891064,56,28],
+      "audiod": [17,197,0,197,27,9714417209,0,2044],
+      "sunlight-display": [19,1328,1000,2328,6,2177214756,0,335],
+      "mezzo": [20,10,0,10,4,148517720,0,532],
+      "pty_server": [22,85,0,85,77,0,0,0],
+      "net_server": [23,320,0,320,4,2203769,0,0],
+      "timezone_service": [18,93,0,93,4,7696063,0,0],
+      "timed": [34,16,0,16,4,9858731,18,3],
+      "niced": [21,54,5,59,42,7009373,0,28],
+      "gcd": [24,15,5,20,4,26425426,0,28],
+      "uac_service": [25,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [35,54,0,54,22,156515528,0,621],
+      "sunlight-sm": [36,18,0,18,4,0,0,0],
+      "sunlight-kv": [26,278,0,281,4,6508244,0,0],
+      "sunlight-clipd": [27,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [28,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [29,5099,0,5099,4,0,0,0],
+      "rand_service": [31,8,0,8,4,466105,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,258987777,0,1317],
+      "sunlight-tls": [32,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [33,10,0,10,4,33075366,0,108],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,546029469,505,133],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "60": {
+     "elapsed": 60.00008239800809,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 29.999998057988705,
+     "services": {
+      "init": [1,16,0,16,4,814637456,0,258],
+      "vfs_server": [3,396,0,22317,46,1729247241,0,0],
+      "tty_server": [4,3431,5,4204,18,726696858,128,1265],
+      "timer_server": [6,6,0,6,4,281402126,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,179573902,21,21],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,228373487,0,276],
+      "networkd": [13,16,0,16,4,211842808,8,4],
+      "resolved": [14,11,0,11,4,0,0,0],
+      "powerd": [15,9,0,9,4,22204885,0,57],
+      "thermald": [16,11,0,11,4,563651189,42,21],
+      "audiod": [17,197,0,197,27,12393247386,0,846],
+      "sunlight-display": [19,1328,1000,2328,6,381351847,0,218],
+      "mezzo": [20,10,0,10,4,116176382,0,265],
+      "pty_server": [22,85,0,85,77,0,0,0],
+      "net_server": [23,320,0,320,4,798132,0,0],
+      "timezone_service": [18,93,0,93,4,13165490,0,0],
+      "timed": [34,16,0,16,4,228799,0,1],
+      "niced": [21,54,5,59,42,97100510,0,22],
+      "gcd": [24,15,5,20,4,604635669,0,21],
+      "uac_service": [25,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [35,54,0,54,22,225489321,0,335],
+      "sunlight-sm": [36,18,0,18,4,0,0,0],
+      "sunlight-kv": [26,278,0,281,4,12379152,0,0],
+      "sunlight-clipd": [27,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [28,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [29,5099,0,5099,4,0,0,0],
+      "rand_service": [31,8,0,8,4,0,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,200911937,0,656],
+      "sunlight-tls": [32,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [33,10,0,10,4,14465908,0,66],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,4732530265,328,65],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "180": {
+     "elapsed": 180.00008307999815,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 120.00000068199006,
+     "services": {
+      "init": [1,16,0,16,4,2680212395,0,1379],
+      "vfs_server": [3,396,0,22317,46,3257873685,0,0],
+      "tty_server": [4,3431,5,4204,18,4814682627,694,7269],
+      "timer_server": [6,6,0,6,4,2079425479,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,791441564,101,101],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,3026442915,0,1536],
+      "networkd": [13,16,0,16,4,15936799,46,23],
+      "resolved": [14,11,0,11,4,0,0,0],
+      "powerd": [15,9,0,9,4,1903556223,0,283],
+      "thermald": [16,11,0,11,4,586040696,200,100],
+      "audiod": [17,197,0,197,27,43279914188,0,5389],
+      "sunlight-display": [19,1328,1000,2328,6,3727511050,0,1098],
+      "mezzo": [20,10,0,10,4,1877292724,0,1547],
+      "pty_server": [22,85,0,85,77,0,0,0],
+      "net_server": [23,320,0,320,4,4214800,0,0],
+      "timezone_service": [18,93,0,93,4,253137032,0,0],
+      "timed": [34,16,0,16,4,34546092,12,5],
+      "niced": [21,54,5,59,42,1239202895,0,103],
+      "gcd": [24,15,5,20,4,596883220,0,104],
+      "uac_service": [25,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [35,54,0,54,22,1393432753,0,1809],
+      "sunlight-sm": [36,18,0,18,4,0,0,0],
+      "sunlight-kv": [26,278,0,281,4,34573218,0,0],
+      "sunlight-clipd": [27,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [28,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [29,5099,0,5099,4,0,0,0],
+      "rand_service": [31,8,0,8,4,278279,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,1583170607,0,3702],
+      "sunlight-tls": [32,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [33,10,0,10,4,1182859613,0,345],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,17671452964,1663,382],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    }
+   }
+  },
+  "c-disk": {
+   "ram": 2048,
+   "cpu": 4,
+   "disk": "665f3102e16d3ef0e6859701dac8a0a4303be272dda90df58cca5478764a5600",
+   "managed": 471421,
+   "pinned": 21920,
+   "serial": "6957a07e95b68a5e64417dcb7561a2fa466a4c3a645e5144f7fe2b088a728cc5",
+   "windows": {
+    "30": {
+     "elapsed": 30.000084439991042,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.000069547997555,
+     "services": {
+      "init": [1,16,0,16,4,182831997,0,433],
+      "vfs_server": [3,396,0,22317,46,195271261,0,0],
+      "tty_server": [4,3431,5,4204,18,1131626528,213,2467],
+      "timer_server": [6,6,0,6,4,361856006,0,0],
+      "sunlight-kbd": [7,8,0,8,4,251793,1,0],
+      "sunlight-mouse": [8,8,0,8,4,21346750,29,29],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,294559313,0,506],
+      "networkd": [13,16,0,16,4,414643840,18,9],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [16,9,0,9,4,24170941,0,81],
+      "thermald": [18,11,0,11,4,33468786,58,29],
+      "audiod": [20,197,0,197,27,8350307843,0,1975],
+      "sunlight-display": [22,1328,1000,2328,6,1455378955,0,328],
+      "mezzo": [23,10,0,10,4,175020237,0,507],
+      "pty_server": [25,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,2386234,0,0],
+      "timezone_service": [14,93,0,93,4,5813371,0,0],
+      "timed": [34,16,0,16,4,1086781292,18,3],
+      "niced": [17,54,5,59,42,9939547,0,29],
+      "gcd": [19,15,5,20,4,10623018,0,29],
+      "uac_service": [21,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [35,54,0,54,22,168856657,0,601],
+      "sunlight-sm": [36,18,0,18,4,0,0,0],
+      "sunlight-kv": [24,278,0,281,4,5943391,0,0],
+      "sunlight-clipd": [26,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [28,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [29,5099,0,5099,4,0,0,0],
+      "rand_service": [31,8,0,8,4,1802753,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,645607726,0,1250],
+      "sunlight-tls": [32,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [33,10,0,10,4,24840947,0,106],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,2804184501,496,125],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "60": {
+     "elapsed": 60.000098299991805,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.000013860000763,
+     "services": {
+      "init": [1,16,0,16,4,1745644054,0,276],
+      "vfs_server": [3,396,0,22317,46,799112174,0,0],
+      "tty_server": [4,3431,5,4204,18,1615688223,134,1291],
+      "timer_server": [6,6,0,6,4,432805418,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,14374558,22,22],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,191103031,0,275],
+      "networkd": [13,16,0,16,4,3663200,12,6],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [16,9,0,9,4,388496523,0,59],
+      "thermald": [18,11,0,11,4,38550440,44,22],
+      "audiod": [20,197,0,197,27,11323178167,0,864],
+      "sunlight-display": [22,1328,1000,2328,6,343150911,0,233],
+      "mezzo": [23,10,0,10,4,915674161,0,275],
+      "pty_server": [25,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,1340418,0,0],
+      "timezone_service": [14,93,0,93,4,17104125,0,0],
+      "timed": [34,16,0,16,4,372000,0,1],
+      "niced": [17,54,5,59,42,778544530,0,21],
+      "gcd": [19,15,5,20,4,9860922,0,22],
+      "uac_service": [21,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [35,54,0,54,22,100573949,0,323],
+      "sunlight-sm": [36,18,0,18,4,0,0,0],
+      "sunlight-kv": [24,278,0,281,4,13196754,0,0],
+      "sunlight-clipd": [26,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [28,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [29,5099,0,5099,4,0,0,0],
+      "rand_service": [31,8,0,8,4,0,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,382110429,0,635],
+      "sunlight-tls": [32,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [33,10,0,10,4,19584282,0,68],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,5577289002,353,69],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "180": {
+     "elapsed": 180.0012082470057,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 120.0011099470139,
+     "services": {
+      "init": [1,16,0,16,4,7690111554,0,1331],
+      "vfs_server": [3,396,0,22317,46,6348913235,0,0],
+      "tty_server": [4,3431,5,4204,18,7662272438,680,7082],
+      "timer_server": [6,6,0,6,4,1653781770,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,609057372,100,100],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,2497073222,0,1499],
+      "networkd": [13,16,0,16,4,21880650,44,23],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [16,9,0,9,4,2163689416,0,281],
+      "thermald": [18,11,0,11,4,314805528,196,98],
+      "audiod": [20,197,0,197,27,38505097370,0,5146],
+      "sunlight-display": [22,1328,1000,2328,6,4535693674,0,1092],
+      "mezzo": [23,10,0,10,4,2140887059,0,1509],
+      "pty_server": [25,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,3824104,0,0],
+      "timezone_service": [14,93,0,93,4,346599338,0,0],
+      "timed": [34,16,0,16,4,4652059,12,5],
+      "niced": [17,54,5,59,42,139184755,0,102],
+      "gcd": [19,15,5,20,4,866701886,0,102],
+      "uac_service": [21,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [35,54,0,54,22,1945622745,0,1804],
+      "sunlight-sm": [36,18,0,18,4,0,0,0],
+      "sunlight-kv": [24,278,0,281,4,47123627,0,0],
+      "sunlight-clipd": [26,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [28,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [29,5099,0,5099,4,0,0,0],
+      "rand_service": [31,8,0,8,4,165088,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,2061507179,0,3621],
+      "sunlight-tls": [32,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [33,10,0,10,4,442742433,0,344],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,19394131029,1636,368],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    }
+   }
+  },
+  "d-live": {
+   "ram": 512,
+   "cpu": 1,
+   "disk": null,
+   "managed": 79076,
+   "pinned": 21920,
+   "serial": "3ef680bfc41a37ad318b8861476f8523cac5d8fcf8b23da85a5127dab2bdf3c6",
+   "windows": {
+    "30": {
+     "elapsed": 30.00009473701357,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.000077288015746,
+     "services": {
+      "init": [1,16,0,16,4,46470261,0,422],
+      "vfs_server": [3,396,0,22317,46,182039880,0,0],
+      "tty_server": [4,3431,5,4204,18,243782306,215,2067],
+      "timer_server": [6,6,0,6,4,114862678,0,0],
+      "sunlight-kbd": [7,8,0,8,4,123164,1,0],
+      "sunlight-mouse": [8,8,0,8,4,5105358,28,28],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,229179128,0,483],
+      "networkd": [13,16,0,16,4,2508567,17,9],
+      "resolved": [14,11,0,11,4,0,0,0],
+      "powerd": [15,9,0,9,4,19703736,0,80],
+      "thermald": [16,11,0,11,4,6454194,56,28],
+      "audiod": [18,197,0,197,27,7368977334,0,1994],
+      "sunlight-display": [19,1328,1000,2328,6,759085577,0,334],
+      "mezzo": [21,10,0,10,4,151499927,0,484],
+      "pty_server": [22,85,0,85,77,0,0,0],
+      "net_server": [24,320,0,320,4,1014637,0,0],
+      "timezone_service": [17,93,0,93,4,4064209,0,0],
+      "timed": [35,16,0,16,4,2238599,12,2],
+      "niced": [20,54,5,59,42,44059266,0,28],
+      "gcd": [23,15,5,20,4,25702999,0,28],
+      "uac_service": [25,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,75887367,0,556],
+      "sunlight-sm": [26,18,0,18,4,0,0,0],
+      "sunlight-kv": [27,278,0,281,4,5137693,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [40,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [39,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,181421,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,91860380,0,1146],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,19262677,0,105],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,1225392895,503,123],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "60": {
+     "elapsed": 60.00011362301302,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.000018885999452,
+     "services": {
+      "init": [1,16,0,16,4,42096623,0,271],
+      "vfs_server": [3,396,0,22317,46,991321845,0,0],
+      "tty_server": [4,3431,5,4204,18,1300830668,126,1018],
+      "timer_server": [6,6,0,6,4,80005373,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,175573788,23,23],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,101141433,0,258],
+      "networkd": [13,16,0,16,4,5456440,13,7],
+      "resolved": [14,11,0,11,4,0,0,0],
+      "powerd": [15,9,0,9,4,8174366,0,54],
+      "thermald": [16,11,0,11,4,5673349,40,20],
+      "audiod": [18,197,0,197,27,8849214873,0,985],
+      "sunlight-display": [19,1328,1000,2328,6,280487883,0,213],
+      "mezzo": [21,10,0,10,4,48458570,0,255],
+      "pty_server": [22,85,0,85,77,0,0,0],
+      "net_server": [24,320,0,320,4,1086389,0,0],
+      "timezone_service": [17,93,0,93,4,11173130,0,0],
+      "timed": [35,16,0,16,4,2405750,6,2],
+      "niced": [20,54,5,59,42,6966797,0,23],
+      "gcd": [23,15,5,20,4,4243231,0,23],
+      "uac_service": [25,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,52725348,0,309],
+      "sunlight-sm": [26,18,0,18,4,0,0,0],
+      "sunlight-kv": [27,278,0,281,4,11547954,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [40,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [39,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,119722,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,58299817,0,576],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,13308957,0,64],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,1399786854,334,63],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "180": {
+     "elapsed": 180.00011883600382,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 120.0000052129908,
+     "services": {
+      "init": [1,16,0,16,4,160693746,0,1296],
+      "vfs_server": [3,396,0,22317,46,342923636,0,0],
+      "tty_server": [4,3431,5,4204,18,2246813239,662,5618],
+      "timer_server": [6,6,0,6,4,360629492,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,73400558,99,99],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,676794089,0,1360],
+      "networkd": [13,16,0,16,4,26518153,40,20],
+      "resolved": [14,11,0,11,4,0,0,0],
+      "powerd": [15,9,0,9,4,52121505,0,257],
+      "thermald": [16,11,0,11,4,1330469088,178,89],
+      "audiod": [18,197,0,197,27,35798348309,0,5421],
+      "sunlight-display": [19,1328,1000,2328,6,3334394974,0,1027],
+      "mezzo": [21,10,0,10,4,669735834,0,1356],
+      "pty_server": [22,85,0,85,77,0,0,0],
+      "net_server": [24,320,0,320,4,262496209,0,0],
+      "timezone_service": [17,93,0,93,4,19526005,0,0],
+      "timed": [35,16,0,16,4,1445153185,5,4],
+      "niced": [20,54,5,59,42,56141207,0,100],
+      "gcd": [23,15,5,20,4,107440635,0,100],
+      "uac_service": [25,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,219410991,0,1616],
+      "sunlight-sm": [26,18,0,18,4,0,0,0],
+      "sunlight-kv": [27,278,0,281,4,31221852,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [40,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [39,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,99786,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,376404611,0,3127],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,54750115,0,325],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,7104947062,1561,345],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    }
+   }
+  },
+  "d-disk": {
+   "ram": 512,
+   "cpu": 1,
+   "disk": "3a8c9c59c3f93bf60c555b946b4268e3983c9a9dd6bebef688658bb5bb00fda2",
+   "managed": 78976,
+   "pinned": 21920,
+   "serial": "5b576ec26356a3cef61675ad9277d99f62351f6adfb9cbf7fa39f1a09fb0dbdf",
+   "windows": {
+    "30": {
+     "elapsed": 30.001025199017022,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.001010197011055,
+     "services": {
+      "init": [1,16,0,16,4,65356258,0,425],
+      "vfs_server": [3,396,0,22317,46,174062189,0,0],
+      "tty_server": [4,3431,5,4204,18,237561984,214,2053],
+      "timer_server": [6,6,0,6,4,111037706,0,0],
+      "sunlight-kbd": [7,8,0,8,4,162962,1,0],
+      "sunlight-mouse": [8,8,0,8,4,9255623,28,28],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,398735041,0,479],
+      "networkd": [13,16,0,16,4,2208417,18,9],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [17,9,0,9,4,10066817,0,75],
+      "thermald": [19,11,0,11,4,13727780,56,28],
+      "audiod": [20,197,0,197,27,8146502386,0,1985],
+      "sunlight-display": [22,1328,1000,2328,6,747396048,2,333],
+      "mezzo": [23,10,0,10,4,44027339,0,480],
+      "pty_server": [25,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,971202,0,0],
+      "timezone_service": [14,93,0,93,4,3766519,0,0],
+      "timed": [35,16,0,16,4,3446127,12,2],
+      "niced": [16,54,5,59,42,38330607,0,28],
+      "gcd": [18,15,5,20,4,3188738,0,28],
+      "uac_service": [21,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,77562425,0,555],
+      "sunlight-sm": [24,18,0,18,4,0,0,0],
+      "sunlight-kv": [26,278,0,281,4,4614347,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,203897,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,211435,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,90438801,0,1138],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,13562730,0,107],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,795434713,498,123],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "60": {
+     "elapsed": 60.001763198000845,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 30.000737998983823,
+     "services": {
+      "init": [1,16,0,16,4,39508371,0,246],
+      "vfs_server": [3,396,0,22317,46,105462361,0,0],
+      "tty_server": [4,3431,5,4204,18,1958596287,119,911],
+      "timer_server": [6,6,0,6,4,65157614,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,14411214,21,21],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,3657392284,0,229],
+      "networkd": [13,16,0,16,4,84979808,10,5],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [17,9,0,9,4,10431504,0,50],
+      "thermald": [19,11,0,11,4,5055835,38,19],
+      "audiod": [20,197,0,197,27,8767420763,0,879],
+      "sunlight-display": [22,1328,1000,2328,6,339321185,0,199],
+      "mezzo": [23,10,0,10,4,58493487,0,227],
+      "pty_server": [25,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,816055,0,0],
+      "timezone_service": [14,93,0,93,4,11689739,0,0],
+      "timed": [35,16,0,16,4,1295545,6,2],
+      "niced": [16,54,5,59,42,5473962,0,21],
+      "gcd": [18,15,5,20,4,13055232,0,21],
+      "uac_service": [21,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,711825334,0,277],
+      "sunlight-sm": [24,18,0,18,4,0,0,0],
+      "sunlight-kv": [26,278,0,281,4,5090165,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,84670,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,57497026,0,513],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,19586206,0,61],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,1891703844,303,57],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "180": {
+     "elapsed": 180.00013525801478,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": null,
+     "seconds": 119.99837206001393,
+     "services": {
+      "init": [1,16,0,16,4,218224974,0,1241],
+      "vfs_server": [3,396,0,22317,46,1550219105,0,0],
+      "tty_server": [4,3431,5,4204,18,3378974230,628,5303],
+      "timer_server": [6,6,0,6,4,405700252,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,452214302,95,95],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,635458845,0,1288],
+      "networkd": [13,16,0,16,4,15706221,41,21],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [17,9,0,9,4,53069236,0,241],
+      "thermald": [19,11,0,11,4,118533728,180,90],
+      "audiod": [20,197,0,197,27,35024751193,0,5128],
+      "sunlight-display": [22,1328,1000,2328,6,1527126636,0,983],
+      "mezzo": [23,10,0,10,4,546487754,0,1290],
+      "pty_server": [25,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,3357449,0,0],
+      "timezone_service": [14,93,0,93,4,18382631,0,0],
+      "timed": [35,16,0,16,4,1577755,6,4],
+      "niced": [16,54,5,59,42,54107782,0,99],
+      "gcd": [18,15,5,20,4,22870838,0,99],
+      "uac_service": [21,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,1555070092,0,1527],
+      "sunlight-sm": [24,18,0,18,4,0,0,0],
+      "sunlight-kv": [26,278,0,281,4,20862555,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,91573,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,1172423648,0,2963],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,33184086,0,313],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,13279399725,1490,319],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    }
+   }
+  },
+  "e-disk": {
+   "ram": 2048,
+   "cpu": 1,
+   "disk": "3b807f726d1c0614f36fad28226caaad7e92afd86970c1bea5bb932fc2dcb0c6",
+   "managed": 472192,
+   "pinned": 21920,
+   "serial": "82610c9f6ceef057d0ffcc9b7b377a2beabc911ff15feacd1fee35f78d7d3000",
+   "windows": {
+    "30": {
+     "elapsed": 30.000098635005997,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": {
+      "2": 32367,
+      "4": 4096,
+      "6": 418,
+      "7": 23603,
+      "8": 1004,
+      "15": 26,
+      "255": 462774
+     },
+     "seconds": 30.000068533990998,
+     "services": {
+      "init": [1,16,0,16,4,32752247,0,238],
+      "vfs_server": [3,396,0,22317,46,142870743,0,0],
+      "tty_server": [4,3431,5,4204,18,1058324779,109,853],
+      "timer_server": [6,6,0,6,4,66966401,0,0],
+      "sunlight-kbd": [7,8,0,8,4,181964,1,0],
+      "sunlight-mouse": [8,8,0,8,4,15368105,20,20],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,81616063,0,215],
+      "networkd": [13,16,0,16,4,2941694,18,9],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [16,9,0,9,4,529207183,0,43],
+      "thermald": [18,11,0,11,4,12770609,30,15],
+      "audiod": [19,197,0,197,27,13090496683,0,824],
+      "sunlight-display": [21,1328,1000,2328,6,1082559673,0,182],
+      "mezzo": [23,10,0,10,4,22702182,0,215],
+      "pty_server": [25,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,10939942,0,0],
+      "timezone_service": [14,93,0,93,4,18066983,0,0],
+      "timed": [35,16,0,16,4,7929408,12,2],
+      "niced": [17,54,5,59,42,9530633,0,21],
+      "gcd": [20,15,5,20,4,3643747,0,21],
+      "uac_service": [22,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,44545164,0,266],
+      "sunlight-sm": [24,18,0,18,4,0,0,0],
+      "sunlight-kv": [26,278,0,281,4,4789685,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,455154,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,852879086,0,483],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,9341539,0,54],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,1441488469,292,55],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "60": {
+     "elapsed": 60.00007969001308,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": {
+      "2": 32367,
+      "4": 4096,
+      "6": 418,
+      "7": 23603,
+      "8": 1004,
+      "15": 26,
+      "255": 462774
+     },
+     "seconds": 29.999981055007083,
+     "services": {
+      "init": [1,16,0,16,4,102685004,0,273],
+      "vfs_server": [3,396,0,22317,46,69687178,0,0],
+      "tty_server": [4,3431,5,4204,18,1399357910,138,1101],
+      "timer_server": [6,6,0,6,4,100558960,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,534701258,23,23],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,108671886,0,273],
+      "networkd": [13,16,0,16,4,2454891,12,6],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [16,9,0,9,4,8886512,0,59],
+      "thermald": [18,11,0,11,4,857879108,38,19],
+      "audiod": [19,197,0,197,27,6039631970,0,1064],
+      "sunlight-display": [21,1328,1000,2328,6,582879368,0,221],
+      "mezzo": [23,10,0,10,4,44776769,0,272],
+      "pty_server": [25,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,1217184,0,0],
+      "timezone_service": [14,93,0,93,4,5888219,0,0],
+      "timed": [35,16,0,16,4,602091350,5,2],
+      "niced": [17,54,5,59,42,5852846,0,24],
+      "gcd": [20,15,5,20,4,3879826,0,24],
+      "uac_service": [22,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,549572758,0,327],
+      "sunlight-sm": [24,18,0,18,4,0,0,0],
+      "sunlight-kv": [26,278,0,281,4,4312351,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,0,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,99300420,0,617],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,369881584,0,68],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,1852262013,329,68],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    },
+    "180": {
+     "elapsed": 180.00007002300117,
+     "unique": 47300,
+     "shared": 1005,
+     "classes": {
+      "2": 32367,
+      "4": 4096,
+      "6": 418,
+      "7": 23603,
+      "8": 1004,
+      "15": 26,
+      "255": 462774
+     },
+     "seconds": 119.99999033298809,
+     "services": {
+      "init": [1,16,0,16,4,175735392,0,1605],
+      "vfs_server": [3,396,0,22317,46,638309362,0,0],
+      "tty_server": [4,3431,5,4204,18,1381896091,826,7982],
+      "timer_server": [6,6,0,6,4,402677006,0,0],
+      "sunlight-kbd": [7,8,0,8,4,0,0,0],
+      "sunlight-mouse": [8,8,0,8,4,46125618,111,111],
+      "deviced": [11,126,0,126,4,0,0,0],
+      "sunlightd": [12,206,0,206,154,557911004,0,1853],
+      "networkd": [13,16,0,16,4,5674671,46,23],
+      "resolved": [15,11,0,11,4,0,0,0],
+      "powerd": [16,9,0,9,4,49921726,0,306],
+      "thermald": [18,11,0,11,4,883123156,216,108],
+      "audiod": [19,197,0,197,27,28791641347,0,7735],
+      "sunlight-display": [21,1328,1000,2328,6,791011718,0,1269],
+      "mezzo": [23,10,0,10,4,166628859,0,1852],
+      "pty_server": [25,85,0,85,77,0,0,0],
+      "net_server": [27,320,0,320,4,2415734,0,0],
+      "timezone_service": [14,93,0,93,4,17870567,0,0],
+      "timed": [35,16,0,16,4,2349974,6,4],
+      "niced": [17,54,5,59,42,31855916,0,112],
+      "gcd": [20,15,5,20,4,18227073,0,112],
+      "uac_service": [22,563,0,563,17,0,0,0],
+      "sunlight-sessiond": [36,54,0,54,22,265213134,0,2145],
+      "sunlight-sm": [24,18,0,18,4,0,0,0],
+      "sunlight-kv": [26,278,0,281,4,23222862,0,0],
+      "sunlight-clipd": [28,94,0,94,4,0,0,0],
+      "wiseowl-memoryd": [39,291,0,291,4,0,0,0],
+      "wiseowl-memorydb": [37,363,0,363,4,0,0,0],
+      "wiseowl-indexd": [40,332,0,332,4,0,0,0],
+      "wiseowl-braind": [29,329,0,329,15,0,0,0],
+      "sunlight-dialogd": [30,5099,0,5099,4,0,0,0],
+      "rand_service": [32,8,0,8,4,94199,0,0],
+      "sunlight-account-broker": [38,288,0,288,4,344847806,0,4416],
+      "sunlight-tls": [33,364,0,364,4,0,0,0],
+      "sunlight-gpu-comp": [34,10,0,10,4,36285859,0,409],
+      "sunlight-vortex-shell": [41,7069,1005,8074,36,4882143545,1911,475],
+      "wayland": [42,2081,0,2081,11,0,0,0]
+     }
+    }
+   }
+  }
+ },
+ "reclaim_bytes": null,
+ "release": "3a30c569ed0e4cb9d37793c08d190573bf495f0c23dcf7af3f006b108fa18400",
+ "columns": [
+  "leader_pid",
+  "private",
+  "shared",
+  "mapped",
+  "stack",
+  "cpu_ns_delta",
+  "calls_delta",
+  "receives_delta"
+ ],
+ "failures": [
+  "e-live",
+  "f-live",
+  "f-disk",
+  "tcg/live-state"
+ ]
+}

@@ -8077,6 +8077,11 @@ fn service_open_publish(
     if parsed.truncate {
         options |= api::OPEN_TRUNCATE;
     }
+    if !is_linux && crate::sched::with_scheduler(|sched|
+        sched.current_process().service_identity == ::sunlight_ipc::service_identity::MEMORYDB)
+    {
+        options |= api::OPEN_MEMORYDB;
+    }
     if options & api::OPEN_TRUSTED_KV == 0 && (parsed.create || parsed.truncate) && has_storage_admin() {
         options |= api::OPEN_STORAGE_ADMIN;
     }
@@ -9632,6 +9637,7 @@ fn submit_service_mutation_at(
     match crate::ipc::vfs_file_call(
         pid, crate::ipc::FileOperation::MutateNamespace {
             op, flags, paths, storage_admin,
+            memorydb: !linux && sched.current_process().service_identity == ::sunlight_ipc::service_identity::MEMORYDB,
             anchor: directory.map_or(0, |(token, _)| token),
         },
         directory.map(|(_, authority)| authority), &mut sched, &caps, |_, _, _| Err(5),
@@ -13117,6 +13123,11 @@ fn sync_service_file(frame: &mut SyscallFrame, linux: bool, allow_volatile: bool
 
 /// Syscall: DirSync (154) — force directory namespace changes to stable media.
 fn sys_dir_sync(frame: &mut SyscallFrame) -> u64 {
+    #[cfg(feature = "vfs_c2e_candidate")]
+    if namespace_mutation_routed((-100, frame.rdi), None) {
+        return service_namespace_mutation(frame, ::sunlight_ipc::vfs_rpc::file_transport::DIR_SYNC,
+            0, (-100, frame.rdi), None);
+    }
     let path_bytes = match read_user_cstr(frame.rdi, USER_PATH_MAX) {
         Ok(bytes) => bytes,
         Err(error) => return user_memory_failure(error),

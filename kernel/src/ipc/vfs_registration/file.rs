@@ -148,7 +148,7 @@ pub(crate) enum FileOperation<'a> {
     AcquireBacking { token: u64, offset: u64, length: u64 },
     ObserveMount { path: Option<&'a str> },
     #[cfg(any(feature = "vfs_c1e2_test", feature = "vfs_c2d_candidate", feature = "vfs_c2e_candidate"))]
-    MutateNamespace { op: u64, flags: u64, anchor: u64, paths: &'a str, storage_admin: bool },
+    MutateNamespace { op: u64, flags: u64, anchor: u64, paths: &'a str, storage_admin: bool, memorydb: bool },
     #[cfg(feature = "vfs_c1e1_test")]
     PrepareStorage { source: u64, path: &'a str, protected_boot: bool, user_data_uid: Option<u32> },
     #[cfg(feature = "vfs_c1e2_test")]
@@ -647,13 +647,13 @@ impl Runtime {
                         receipt.request_id(), receipt.generation())))
             }
             #[cfg(any(feature = "vfs_c1e2_test", feature = "vfs_c2d_candidate", feature = "vfs_c2e_candidate"))]
-            FileOperation::MutateNamespace { op, flags, anchor, paths, storage_admin } => {
+            FileOperation::MutateNamespace { op, flags, anchor, paths, storage_admin, memorydb } => {
                 let receipt = receipt.ok_or(Error::NotReady)?;
                 if !api::namespace_mutation(*op) {
                     return Err(Error::Protocol);
                 }
                 let distinct = *op == api::RENAME && *anchor != 0 && *flags != 0;
-                let options = u64::from(*storage_admin) | if distinct { api::RENAME_DISTINCT_DIRS } else { 0 };
+                let options = u64::from(*storage_admin) | (u64::from(*memorydb) * api::MEMORYDB_MUTATION) | if distinct { api::RENAME_DISTINCT_DIRS } else { 0 };
                 (*op, *anchor, *flags, options, paths.as_bytes(),
                     Some((receipt.scope().namespace_id, receipt.scope().namespace_generation,
                         receipt.request_id(), receipt.generation())))

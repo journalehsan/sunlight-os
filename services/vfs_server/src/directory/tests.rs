@@ -7,6 +7,18 @@ use sunlight_ipc::vfs_rpc::{
 };
 
 #[test]
+fn memorydb_requires_protected_state() {
+    let mut vfs: Vfs = Vfs::new();
+    vfs.mount_tmpfs("/", Tmpfs::new(&[])).unwrap();
+    vfs.mkdir("/state", 0, 0, 0o700).unwrap();
+    for path in ["/state/wiseowl-memorydb", "/state/wiseowl-memorydb/IDENTITY"] {
+        assert!(memorydb_path(path));
+        assert_eq!(memorydb_access(&vfs, path, true), Err(FsError::PermissionDenied));
+    }
+    assert!(!memorydb_path("/state/wiseowl-memorydb-other"));
+}
+
+#[test]
 fn ssh_records_reject_volatile_state_even_with_admin_authority() {
     use sunlight_fs::{vfs::OpenOptions, Credential};
     use sunlight_ipc::vfs_rpc::file_transport::{HOST_IDENTITY, SSH_AUTHORIZATION};
@@ -25,7 +37,7 @@ fn ssh_records_reject_volatile_state_even_with_admin_authority() {
         for private in [false, true] {
             let options = OpenOptions { read: true, ..OpenOptions::default() };
             assert!(matches!(
-                pair.open_file(path, owner, options, false, false, false, private, false, None),
+                pair.open_file(path, owner, options, false, false, false, private, false, false, None),
                 Err(FsError::PermissionDenied)
             ));
         }
@@ -374,7 +386,7 @@ fn session_kv_logs_require_attestation_and_close_with_their_description() {
     };
     let read = OpenOptions { read: true, ..OpenOptions::default() };
     let open = |path, options, trusted| {
-        pair.open_file(path, owner, options, false, false, false, false, trusted, None)
+        pair.open_file(path, owner, options, false, false, false, false, trusted, false, None)
     };
     let retained = namespace.shared();
     let baseline = retained.lock().open_handle_count();

@@ -560,7 +560,7 @@ fn removable_policy_follows_the_attachment_through_last_close() {
     let path = "/mnt/volume/KEEP.TXT";
     let open = |path, caller, options| {
         pair.open_file(
-            path, caller, options, false, false, false, false, false, None,
+            path, caller, options, false, false, false, false, false, false, None,
         )
     };
     let user = Credential {

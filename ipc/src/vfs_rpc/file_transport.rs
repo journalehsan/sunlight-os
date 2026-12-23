@@ -54,6 +54,9 @@ pub const ACCESS_STATUS: u64 = 34;
 pub const ACCESS_REPLY: u64 = 35;
 pub const READ_DIRECTORY_V1: u64 = 36;
 pub const RMDIR: u64 = 37;
+pub const DIR_SYNC: u64 = 38;
+pub const MEMORYDB_MUTATION: u64 = 4;
+pub const OPEN_MEMORYDB: u64 = 2048;
 pub const BACKING_CAPACITY: usize = 32;
 pub const BACKING_PAGES: usize = 64;
 
@@ -157,7 +160,7 @@ pub fn private_temp(path: &str) -> bool {
 pub const RENAME_DISTINCT_DIRS: u64 = 2;
 
 pub fn namespace_mutation(op: u64) -> bool {
-    matches!(op, MKDIR | UNLINK | RMDIR | RENAME | CHMOD)
+    matches!(op, MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC)
 }
 
 pub fn retained_path(op: u64) -> bool {
@@ -436,18 +439,19 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
                 return Err(ProtocolError::Encoding);
             }
         }
-        MKDIR | UNLINK | RMDIR | RENAME | CHMOD => {
+        MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC => {
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
             let valid_path = |part: &str| !part.is_empty() && !part.as_bytes().contains(&0);
             let distinct = request.arg1 & RENAME_DISTINCT_DIRS != 0;
             let valid = match request.op {
+                DIR_SYNC => request.token == 0 && request.arg0 == 0 && valid_path(path),
                 MKDIR => request.arg0 <= 0o777 && valid_path(path),
                 CHMOD => request.token == 0 && request.arg0 <= 0o7777 && valid_path(path),
                 UNLINK | RMDIR => request.arg0 == 0 && valid_path(path),
                 _ => (if distinct { request.token != 0 && request.arg0 != 0 } else { request.arg0 <= 1 }) && path.split_once('\0')
                     .is_some_and(|(old, new)| valid_path(old) && valid_path(new)),
             };
-            if !valid || (request.token != 0 && path.split('\0').any(|part| part.starts_with('/'))) || request.arg1 > (if request.op == RENAME { 1 | RENAME_DISTINCT_DIRS } else { 1 })
+            if !valid || (request.token != 0 && path.split('\0').any(|part| part.starts_with('/'))) || (request.arg1 & !MEMORYDB_MUTATION) > (if request.op == RENAME { 1 | RENAME_DISTINCT_DIRS } else { 1 })
                 || request.namespace_id == 0 || request.namespace_generation == 0
                 || request.receipt_id == 0 || request.receipt_generation == 0
             {
@@ -511,7 +515,7 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
             }
         }
         OPEN => {
-            if request.arg0 & !(OPEN_ACCESS | OPEN_CREATE | OPEN_EXCLUSIVE | OPEN_TRUNCATE | OPEN_STORAGE_ADMIN | OPEN_DIRECTORY | OPEN_EXECUTABLE | OPEN_PRIVATE | OPEN_TRUSTED_KV | OPEN_SHARED_TABLE) != 0
+            if request.arg0 & !(OPEN_ACCESS | OPEN_CREATE | OPEN_EXCLUSIVE | OPEN_TRUNCATE | OPEN_STORAGE_ADMIN | OPEN_DIRECTORY | OPEN_EXECUTABLE | OPEN_PRIVATE | OPEN_TRUSTED_KV | OPEN_MEMORYDB | OPEN_SHARED_TABLE) != 0
                 || (request.arg0 & OPEN_TRUSTED_KV != 0
                     && (request.uid != 0 || request.token != 0
                         || request.arg0 & !(OPEN_ACCESS | OPEN_CREATE | OPEN_TRUSTED_KV) != 0
@@ -811,7 +815,7 @@ fn validate_reply(reply: &Reply<'_>) -> Result<(), ProtocolError> {
         STATFS if reply.result0 != 0 && valid_statfs(reply.payload)
             && crate::storage::local_mount_id(reply.registration.epoch, reply.result1).is_some() => {}
         MOUNTINFO | STATFS => return Err(ProtocolError::Encoding),
-        MKDIR | UNLINK | RMDIR | RENAME | CHMOD => {
+        MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC => {
             if reply.result0 != 0 || reply.result1 != 0 || reply.length != 0 {
                 return Err(ProtocolError::Encoding);
             }

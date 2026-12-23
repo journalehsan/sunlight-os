@@ -114,6 +114,7 @@ pub fn trusted_service_identity_for_path(path: &str) -> u64 {
         "/sbin/sunlight-mouse" | "/usr/sbin/sunlight-mouse" => sunlight_ipc::service_identity::AUX_MOUSE,
         "/sbin/sunlight-usb-mouse" | "/usr/sbin/sunlight-usb-mouse" => sunlight_ipc::service_identity::USB_MOUSE,
         "/sbin/sunlight-kv" | "/usr/sbin/sunlight-kv" => sunlight_ipc::service_identity::KV,
+        "/sbin/wiseowl-memorydb" | "/usr/sbin/wiseowl-memorydb" => sunlight_ipc::service_identity::MEMORYDB,
         "/sbin/sunlight-clipd" | "/usr/sbin/sunlight-clipd" => {
             sunlight_ipc::service_identity::CLIPBOARD
         }

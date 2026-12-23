@@ -4060,7 +4060,7 @@ fn generic_downloads_caller_retirement_drains_active_epoch() {
         fs.mkdir("/root/Downloads/next", 0, 0, 0o755).unwrap();
     }
     let (_, mkdir) = file_exchange(&mut channel, &mut service, (2, worker, worker_receipt), FileOperation::MutateNamespace {
-        op: file::MKDIR, flags: 0o755, anchor: 0, paths: "child", storage_admin: false,
+        op: file::MKDIR, flags: 0o755, anchor: 0, paths: "child", storage_admin: false, memorydb: false,
     });
     assert_eq!(mkdir.errno, 0);
     assert!(shared.lock().stat("/root/Downloads/renamed/child").is_ok());
@@ -4068,7 +4068,7 @@ fn generic_downloads_caller_retirement_drains_active_epoch() {
     for (path, expected) in [("child", 0), ("missing", 2)] {
         let (packet, result) = file_exchange(&mut channel, &mut service, (2, worker, worker_receipt),
             FileOperation::MutateNamespace {
-                op: file::CHMOD, flags: 0o711, anchor: 0, paths: path, storage_admin: false,
+                op: file::CHMOD, flags: 0o711, anchor: 0, paths: path, storage_admin: false, memorydb: false,
             });
         let request = file::Request::decode(&packet).unwrap();
         assert_eq!((request.op, request.arg0, request.payload), (file::CHMOD, 0o711, path.as_bytes()));

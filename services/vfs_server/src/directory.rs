@@ -243,7 +243,11 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
             return Err(FsError::Unsupported);
         };
         let caller = Credential { uid: request.uid, gid: request.gid };
+        let memorydb = request.arg1 & api::MEMORYDB_MUTATION != 0 && caller.uid == 0;
         let authorize = |fs: &mut Vfs<Device>, path: &str, op| {
+            if memorydb_path(path) {
+                return memorydb_access(fs, path, memorydb);
+            }
             if path.eq_ignore_ascii_case(api::SSH_AUTHORIZATION) {
                 return Err(FsError::PermissionDenied);
             }
@@ -261,6 +265,10 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
             fs.check_downloads_beneath(self.root, cwd, first, caller)?;
         }
         match request.op {
+            api::DIR_SYNC => {
+                memorydb_access(&fs, paths, memorydb)?;
+                fs.sync_dir(paths)
+            }
             api::CHMOD => fs.chmod_beneath(self.root, cwd, paths, caller, request.arg0 as u16,
                 |fs, path| {
                     if matches!(path, "/" | "/etc" | "/etc/sunlight") || api::private_child(path)
@@ -425,6 +433,7 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
         executable: bool,
         private: bool,
         trusted_kv: bool,
+        memorydb: bool,
         anchor: Option<FileHandle>,
     ) -> Result<crate::open::File<Device>, FsError> {
         match &self.filesystem {
@@ -438,6 +447,9 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                 let session_log = |candidate: &str| {
                     cfg!(feature = "vfs-persistent-kv") && api::KV_SESSION_LOGS.contains(&candidate)
                 };
+                if memorydb_path(path) {
+                    memorydb_access(&namespace, path, memorydb && caller.uid == 0)?;
+                }
                 if trusted_kv {
                     if session_log(path) {
                         let parent = path.rsplit_once('/').unwrap().0;
@@ -521,6 +533,9 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     caller,
                     options,
                     |path| {
+                        if memorydb_path(path) && (!memorydb || caller.uid != 0 || path != requested_path) {
+                            return Err(FsError::PermissionDenied);
+                        }
                         if protected || path.eq_ignore_ascii_case(api::HOST_IDENTITY)
                             || path.eq_ignore_ascii_case(api::SSH_AUTHORIZATION)
                         {
@@ -555,6 +570,9 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     },
                     |fs, path| {
                         use sunlight_fs::FsOperation;
+                        if memorydb_path(path) {
+                            return memorydb_access(fs, path, memorydb && caller.uid == 0);
+                        }
                         if protected && fs.is_trusted_state_path(path) {
                             return Ok(());
                         }
@@ -608,6 +626,21 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
             }
             Backend::Isolated(_) => Err(FsError::Unsupported),
         }
+    }
+}
+
+fn memorydb_path(path: &str) -> bool {
+    path.strip_prefix("/state/").and_then(|rest| rest.split('/').next())
+        .is_some_and(|name| name.eq_ignore_ascii_case("wiseowl-memorydb"))
+}
+
+fn memorydb_access<D: BlockDevice>(fs: &Vfs<D>, path: &str, authenticated: bool) -> Result<(), FsError> {
+    if authenticated && memorydb_path(path) && fs.is_trusted_state_path(path)
+        && path.split('/').skip(1).all(|part| !matches!(part, "" | "." | ".."))
+    {
+        Ok(())
+    } else {
+        Err(FsError::PermissionDenied)
     }
 }
 
