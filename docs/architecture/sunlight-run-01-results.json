@@ -1,0 +1,79 @@
+{
+  "milestone": "SUNLIGHT-RUN-01",
+  "date": "2026-12-23",
+  "baseline_commit": "98a5db948",
+  "status": "PARTIAL",
+  "policy": "Ordinary Alpha. Desktop administrative launch remains unavailable.",
+  "qualified_iso_sha256": "3775528ccf14364320f87d3278f5b65ca48894d26772f7df6cc3ff5929351d9e",
+  "evidence": "sunlight-run-01-evidence",
+  "raw_evidence_root": "target/run-01",
+  "hosted": {
+    "argv_parser": {"status": "PASS", "passed": 2},
+    "launcher": {"status": "PASS", "passed": 11, "log": "launcher-tests.log"},
+    "ipc": {"status": "PASS", "passed": 196, "log": "host-tests.log"},
+    "dialog_client": {"status": "PASS", "passed": 13, "log": "host-tests.log"},
+    "kv": {"status": "PASS", "passed": 27, "log": "host-tests.log"},
+    "uac": {"status": "PASS", "passed": 19, "log": "uac-tests.log"},
+    "display": {"status": "PASS", "passed": 126, "ignored": 6, "log": "terminal-display-tests.log"},
+    "terminal": {"status": "PASS", "passed": 30, "log": "terminal-display-tests.log"},
+    "vfs_candidate": {
+      "status": "PARTIAL",
+      "passed": 113,
+      "failed": 1,
+      "log": "vfs-tests.log",
+      "note": "Known /etc/gitconfig boot-root fixture mismatch also recorded by UAC-VFS-02."
+    },
+    "aggregate_libc": {
+      "status": "PARTIAL",
+      "passed": 124,
+      "failed": 9,
+      "log": "host-tests.log",
+      "note": "Allocator tests returned null or encountered a poisoned test lock. The standalone launcher target passed."
+    }
+  },
+  "native": {
+    "baseline": {"status": "PASS", "capture": "before.png", "resolution": [1280, 800]},
+    "desktop_replay": {"status": "PASS", "result": "qualified-native/results.json", "resolution": [1280, 800]},
+    "resolution_smokes": {
+      "1024x768": {"status": "PASS", "result": "qualified-1024/results.json"},
+      "1280x720": {"status": "PASS", "result": "qualified-1280/results.json"},
+      "1920x1080": {"status": "PASS", "result": "qualified-1920/results.json"}
+    },
+    "direct_graphical_launch": "PASS",
+    "terminal_launch": "PASS",
+    "browse_and_cancel": "PASS",
+    "helios_terminal_bundle": "NOT_RUN",
+    "repeat_desktop_shortcuts": "PASS",
+    "completion": {"status": "PASS", "scope": "Executable and absolute directory prefix, Tab and arrow selection"},
+    "quoted_path_with_spaces": {"status": "PARTIAL", "note": "A quoted absolute Terminal path executed natively. Hosted argv and completion round trips cover spaces; no native executable fixture with spaces."},
+    "history_reopen": "PASS",
+    "history_clear_and_reopen": "PASS",
+    "account_isolation": {"status": "PARTIAL", "note": "Hosted KV namespace and key ACL checks passed; second graphical account replay was not run."},
+    "cancel_and_reap": {"status": "PASS", "runner_and_worker_pairs": 7},
+    "previous_focus_identity": {"status": "PARTIAL", "note": "Native cancellation and keyboard routing after file-picker cancellation passed. The previous arbitrary window ID was not sampled independently."},
+    "admin_checkbox_denial": "PASS",
+    "admin_chord_denial": "PASS",
+    "scoped_elevation": {"status": "BLOCKED", "note": "No approved desktop process authorization interface. Observed refusal, zero ordinary fallback children."},
+    "ssh_live_client": "NOT_RUN",
+    "non_1x_dpi": {"status": "BLOCKED", "note": "The compositor advertises 1x on tested modes."},
+    "limitations": [
+      "Native phases do not measure panel scanout latency.",
+      "No physical input or cross-reboot persistence qualification.",
+      "Each non-default resolution used an open/close and screenshot smoke."
+    ]
+  },
+  "performance": {
+    "status": "PARTIAL",
+    "source": "qualified-native/results.json",
+    "cold_shell_dispatch_to_first_visible_ms": 70,
+    "warm_new_dialog_ms": [50, 30, 150, 40, 30, 30],
+    "first_suggestion_ms": 220,
+    "observed_suggestion_ready_ms": [220, 40, 60, 360, 160, 60, 30, 80, 70, 40, 180, 130, 50, 60, 130, 40, 90, 60, 40, 60, 60],
+    "reaped_user_frames_per_runner": 341,
+    "reaped_page_tables_per_runner": 10,
+    "visible_rss": "NOT_RUN",
+    "typing_key_to_pixel_presentation": "NOT_RUN",
+    "inactive_cpu_runtime": "NOT_RUN",
+    "note": "Reaped private frames are not visible RSS. The worker thread also reaped and has no separate resident service."
+  }
+}

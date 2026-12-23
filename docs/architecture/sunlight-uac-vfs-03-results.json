@@ -1,0 +1,72 @@
+{
+  "milestone": "SUNLIGHT-UAC-VFS-03",
+  "date": "2026-12-23",
+  "status": "PARTIAL",
+  "activation": "SUNLIGHT_VFS_CONSENT_QUALIFICATION=1; default Alpha and compatibility omit the route",
+  "evidence_root": "target/uac-vfs-03",
+  "sanitized_evidence": "sunlight-uac-vfs-03-evidence.md",
+  "images": {
+    "fixture_iso_sha256": "8eabded7172d9277638fef7d9d70e7a1cbe0a42e42aa656d1a31f7639b7a175e",
+    "fixture_disk_sha256": "480b44b86c18e99679491dabd75abcb14bbe121af3b1962b47be2fa0e074139a",
+    "fixture_installation_uuid": "75dd2f63-faa5-4fda-8190-b3236e4b928a",
+    "runas_probe_iso_sha256": "68659b96e1308ff5c38b762414864a8d48bf5b13fedc38dd2fc98c434dd205b8",
+    "stale_target_probe_iso_sha256": "550cd865843581fdfc0c2469d269fe69040a1788e80df236f1460275c07ed634",
+    "issuer_restart_probe_iso_sha256": "5d9877cc1696e7c8925f79b21ad9ebc82876f1e69bafc8b1924934cdd9bf44e4",
+    "timed_issuer_restart_probe_iso_sha256": "81d6f7b401368fe4b6815a2d30205d4c58a4c545be5531ccec1a13c0240cc20e",
+    "default_alpha_iso_sha256": "6eab0853360fb5e44b6898e607206ad726788b436a4dbef19349403c9e09d733"
+  },
+  "hosted": {
+    "ipc": {"status": "PASS", "passed": 196, "includes": "Canonical bounded consent wire test"},
+    "filesystem": {"status": "PASS", "passed": 150},
+    "uac": {"status": "PASS", "passed": 19},
+    "vfs": {"status": "PARTIAL", "passed": 113, "failed": 1, "note": "Existing /etc/gitconfig seed assertion: expected ENOENT (2), observed success (0)."},
+    "native_service_typecheck": {"status": "PASS", "note": "UAC and VFS binaries checked separately with vfs-consent against x86_64-unknown-none."}
+  },
+  "runas_lifecycle_native": {
+    "expiration": {"status": "PASS", "evidence": "probe-kvm: after authenticated delivery, the probe waited six monotonic seconds, then the launch was denied with no child publication."},
+    "revocation": "NOT_RUN",
+    "cancellation": {"status": "PARTIAL", "evidence": "Empty submit refused and fresh password accepted on all four console runs. Post-delivery cancellation was not independently exercised."},
+    "replay": {"status": "PASS", "evidence": "probe-kvm: first launch completed as UID/GID 1000; resubmission of the same delivered token and command failed, with one child publication total."},
+    "uac_restart": {"status": "PASS", "evidence": "restart-ticket-kvm-r2: a delivered launch ticket was denied 60 ms after delivery, following issuer retirement and re-registration. No child publication."},
+    "vfs_restart": {"status": "BLOCKED", "evidence": "restart-vfs-kvm-r2: supervisor reported vfs_server not-found; VFS is a bootstrap service on this image."},
+    "concurrent_local_sessions": "NOT_RUN",
+    "nested_interactive_ptys": "NOT_RUN",
+    "requester_termination": {"status": "PASS", "evidence": "probe-kvm: frontend exited after delivery without spawning; kernel retirement reported one delivered ticket removed for that recipient."}
+  },
+  "single_operation_native": {
+    "create_file": {"status": "PASS", "evidence": "All four primary console boot cells: explicit approval, one publication, exact bytes read through ordinary VFS."},
+    "replace_contents": {"status": "PASS", "evidence": "All four primary console boot cells: existing private file received the approved replacement and a normal cat read the new bytes."},
+    "create_directory": {"status": "PASS", "evidence": "All four primary console boot cells: approved mkdir followed by successful listing. Ordinary removal stayed denied."},
+    "unauthorized_and_unrelated_denial": {"status": "PASS", "evidence": "Ordinary protected mkdir and rmdir and fresh commit before approval refused; ordinary /tmp mkdir succeeded."},
+    "requester_identity_unchanged": {"status": "PARTIAL", "evidence": "Console applicant verified UID/GID 0 before and after every successful commit. Graphical ordinary UID/GID 1001 submission and refusal observed; successful ordinary-account commit not exercised."},
+    "expiry": {"status": "PASS", "evidence": "Approved request held until UAC's logged deadline sweep; retry stale and target absent in all four boot cells."},
+    "cancellation_and_ordinary_alternative": {"status": "PASS", "evidence": "Requester cancellation and stale retry, Cancel and SaveOrdinary decisions, with no publications. The caller is responsible for selecting/writing the alternative."},
+    "replay": {"status": "PASS", "evidence": "Each successful console client verified that the second commit returned Stale before returning exit 0."},
+    "stale_destination": {"status": "PASS", "evidence": "race-kvm: two native processes were explicitly approved for the same leaf. One replaced the file; the other consumed its stale approval without writing. Ordinary cat read only the winner's bytes."},
+    "requester_termination": {"status": "PASS", "evidence": "Pending owner exited; idle sweep retired the request in each primary console cell."},
+    "independent_sessions": "NOT_RUN",
+    "unrelated_io_while_pending": {"status": "PASS", "evidence": "race-kvm: a separate ordinary native command was resolved and completed while the request was pending and before the reviewer chose a decision."},
+    "uac_restart": {"status": "PARTIAL", "evidence": "restart-consent-kvm: an explicit approval was outstanding during UAC restart. The old endpoint was unavailable, a replacement registered, and VFS logged no commit for the target. The follow-up shell read did not complete."},
+    "vfs_restart": {"status": "BLOCKED", "evidence": "No supervisor restart route for bootstrap VFS."},
+    "resource_cleanup": {"status": "PARTIAL", "evidence": "Observed consumption, post-cancel and post-expiry absence, and recipient retirement. Queue and file-handle census not sampled."}
+  },
+  "native_environment": {
+    "primary_console_live_kvm": {"status": "PASS", "checks": [16, 16], "log": "live-kvm-r2/checks.json", "scope": "Consent suite; RunAs rehearsals reported separately."},
+    "primary_console_live_tcg": {"status": "PASS", "checks": [16, 16], "log": "live-tcg-r2/checks.json", "scope": "Consent suite; RunAs rehearsals reported separately."},
+    "primary_console_installed_kvm": {"status": "PASS", "checks": [35, 35], "log": "disk-kvm-r2/checks.json", "boot_media": 0},
+    "primary_console_installed_tcg": {"status": "PASS", "checks": [35, 35], "log": "disk-tcg-r2/checks.json", "boot_media": 0},
+    "graphical_terminal": {"status": "PARTIAL", "capture": "desktop-kvm/terminal.ppm", "evidence": "Graphical Terminal as UID/GID 1001: ordinary protected mkdir denied, RunAs refused, consent submission and requester cancellation worked, review denied. No approval or commit from this guest."},
+    "concurrent_local_sessions": "NOT_RUN",
+    "nested_interactive_ptys": "NOT_RUN",
+    "default_alpha_refusal": {"status": "PASS", "checks": [3, 3], "log": "default-kvm/checks.json"},
+    "runas_shell_vfs_account_regressions": {"status": "PARTIAL", "evidence": "Independent fictional accounts, login, RunAs credentials, wrong password, cancellation, ordinary home/copy/rmdir, private path and unsupported command refusals. Disk KVM/TCG ran 35/35 checks including consent. Live KVM and TCG had 36/37 checks: FAT read control absent in that topology; mounted-kvm confirmed actual attachment, read success and write refusal on disposable FAT. Account mutation publication guard unchanged, not exercised."},
+    "remote_refusal": "NOT_RUN"
+  },
+  "workspace": {
+    "real_user_data_modified": false,
+    "developer_vm_modified": false,
+    "remote_elevation_enabled": false,
+    "committed": false,
+    "pushed": false
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "milestone": "SUNLIGHT-UAC-VFS-02",
+  "date": "2026-12-23",
+  "baseline_commit": "98a5db948",
+  "status": "PARTIAL",
+  "activation": "Qualification build only; generic command elevation remains unavailable.",
+  "evidence_root": "target/uac-vfs-02",
+  "sanitized_evidence": "sunlight-uac-vfs-02-evidence.md",
+  "images": {
+    "candidate_elf_sha256": "d47e2a3a94fe405335f5ff830bf9a889fd8bf4a4e9d21a14106f24f2cb3e6289",
+    "fixture_iso_sha256": "38d5bcc8efd9facfab5961c30fa4c6f542991428705b2d2288287aeabe2ad50e",
+    "fixture_disk_sha256": "bf8c78885ca3740ed916518f1c9708c7bf3ea362a6c95ff64f8a0bb2bf31f552",
+    "fixture_installation_uuid": "d1789174-a8c1-49c2-bed7-e95b2fffd18b",
+    "default_iso_sha256": "08d7823a91964450f32cbd2e961b9d0b464e1907ffcda05714d3974e76c3f4ab"
+  },
+  "hosted": {
+    "sunlight_fs": 150,
+    "sunlight_ipc": 195,
+    "sunlight_uac": 19,
+    "sunshell": 38,
+    "sunlight_terminal": 30,
+    "sunlight_vfs_server": {
+      "status": "PARTIAL",
+      "feature": "vfs-c2e-candidate",
+      "passed": 113,
+      "failed": 1,
+      "independent_historical_failure": "boot_root_seed_precedes_registration_and_writable_service_publication: /etc/gitconfig expected ENOENT (2), got success (0)."
+    },
+    "strict_vfs_ownership_findings": 0,
+    "new_vfs_ownership_findings": 0
+  },
+  "native": {
+    "default_kvm_console": {"status": "PASS", "checks": [3, 3], "log": "default-kvm-console/checks.json"},
+    "live_kvm_console": {
+      "status": "PASS",
+      "checks": [20, 21],
+      "log": "live-kvm-console-r4/checks.json",
+      "note": "The read control was not mounted on this topology; mounted read and write refusal rerun in live_kvm_mounted."
+    },
+    "live_tcg_console": {
+      "status": "PASS",
+      "checks": [8, 8],
+      "log": "live-tcg-console-r5/checks.json",
+      "scope": "Identity, bad password, cancellation, new approval after cancellation, and legacy refusal. R3 also passed home rmdir, copy and protection checks."
+    },
+    "disk_kvm_console": {"status": "PASS", "checks": [19, 19], "log": "disk-kvm-console-r4/checks.json", "boot_media": 0},
+    "disk_tcg_console": {"status": "PASS", "checks": [19, 19], "log": "disk-tcg-console-r4/checks.json", "boot_media": 0},
+    "live_kvm_mounted": {"status": "PASS", "checks": [4, 4], "log": "live-kvm-mounted/checks.json"},
+    "live_kvm_ssh": {"status": "PASS", "checks": [33, 33], "log": "live-kvm-ssh/checks.json"},
+    "live_tcg_ssh": {"status": "PASS", "checks": [33, 33], "log": "live-tcg-ssh/checks.json"},
+    "second_account_ssh": {"status": "PASS", "checks": [9, 9], "log": "live-kvm-second/checks.json"},
+    "graphical_terminal_concurrent_ssh": {
+      "status": "PASS",
+      "checks": [7, 7],
+      "log": "live-kvm-desktop/checks.json",
+      "capture": "live-kvm-desktop/terminal.ppm",
+      "scope": "Graphical Terminal UID 1001 and concurrent SSH UID 1000, with independent homes and a shared tmp control. Graphical RunAs prompt/admission was not exercised."
+    },
+    "installed_ssh": {
+      "status": "NOT_RUN",
+      "independent_prior_blocker": "UAC-VFS-01 installed VirtIO networking failed before the SSH worker bound. Console R4 deliberately used no NIC."
+    }
+  },
+  "authorization_matrix": {
+    "good_password": "PASS: children ran as UID/GID 1000 and 1001; administrator shell remained UID/GID 0.",
+    "bad_password": "PASS: error and no child publication.",
+    "cancel_before_authorization": "PASS: empty submit refused; next request needed and accepted fresh authentication.",
+    "unsupported_commands_or_root_target": "PASS: no child publication.",
+    "remote": "PASS: new syntax refused on live KVM/TCG isolated SSH fixture.",
+    "ordinary_home": "PASS: target created and removed its directory and copied a synthetic file into its home; another ordinary target could not create there.",
+    "tmp": "PASS: synthetic source copied successfully; SSH fixture also exercised create, remove and rmdir in tmp.",
+    "protected": "PASS: ordinary child could not open the synthetic root-private file; original admin retained access. No real secrets used as targets.",
+    "mount": "PASS: authorized child read disposable FAT content, and writing to that attachment remained denied. No mounted write or physical media qualification.",
+    "credentials_through_vfs": "PASS: child audit UID/GID matched its in-process id result; separate ordinary and private-path controls matched the existing VFS policy.",
+    "live_token_replay_expiry_revocation": "NOT_RUN: implementation reuses Account delivery and expiry; exact wrong-recipient, replay, post-delivery expiry and revoke races not injected in this milestone.",
+    "live_process_termination_and_service_restart": "PARTIAL: ordinary command completion, wait and process reap observed. RunAs issuer restart and post-delivery terminate/revoke races not tested.",
+    "independent_concurrent_local_sessions": "NOT_RUN",
+    "nested_interactive_ptys": "NOT_RUN",
+    "account_mutation_publication": "UNCHANGED_DISABLED",
+    "graphical_consent": "DESIGN_ONLY"
+  },
+  "preserved_attempts": [
+    "candidate-build-attempt1.log: frontend macro scope error; fixed.",
+    "candidate-build-attempt2.log: kernel versus wire token type mismatch; fixed.",
+    "Initial console runs and live-kvm-console-r2: login selector stayed on Desktop; screenshot identified the incorrect key sequence.",
+    "Console R3: escape cancellation refused; next UID 1000 id request refused in this sequence. UID 1001 label was hardcoded as testuser by id despite correct numeric credentials. R4/R5 assert numeric IDs and cover empty cancellation plus fresh authorization.",
+    "Live console R3/R4 mount control: aux was not mounted in the partial device topology. R4 KVM read failed and live TCG did not resolve the shell endpoint. The KVM mounted fixture with a disposable state disk passed read and expected write denial; TCG console R5 used a fresh ISO boot."
+  ],
+  "workspace": {
+    "real_user_data_modified": false,
+    "developer_vm_modified": false,
+    "production_remote_access_enabled": false,
+    "committed": false,
+    "pushed": false
+  }
+}

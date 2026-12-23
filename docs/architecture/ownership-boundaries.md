@@ -1,5 +1,16 @@
 # Kernel and user-space ownership
 
+In the opt-in [native RunAs candidate](sunlight-uac-vfs-02.md), UAC
+verifies administrator consent and resolves a named target account. The
+kernel Account broker binds and consumes the launch ticket and publishes the
+child with its assigned credentials. The TTY service owns console input
+and VFS retains its normal permission checks.
+
+The opt-in [single-operation VFS consent fixture](sunlight-uac-vfs-03.md)
+leaves process identity unchanged. The kernel authenticates the IPC chain and
+live Account membership. UAC owns the consent queue and decisions; VFS owns
+the protected tmpfs, destination version, and the one filesystem mutation.
+
 The [manual desktop SSH profile](sunlight-ssh-2d-1.md) enables a separate
 development image. sunlightd launches the worker; the kernel stamps its
 service identity and admits UAC's protected authorization read. UAC,

@@ -1,0 +1,108 @@
+{
+  "milestone": "SUNLIGHT-UAC-VFS-01",
+  "date": "2026-12-23",
+  "baseline_commit": "98a5db948",
+  "status": "PARTIAL",
+  "evidence_root": "target/uac-vfs-01",
+  "baseline": {
+    "directory_failure": {
+      "status": "PASS",
+      "iso_sha256": "38c3670fff89e043af374e6cf7bd0c45f0b0e0e21ba68268c9c44d54dffce50e",
+      "observed": "SSH user created a home directory, rmdir failed, chdir confirmed it survived, and recursive rm refused.",
+      "log": "baseline-ssh-pty.log"
+    },
+    "historical_vfs_fixture": {
+      "status": "PASS",
+      "observed": "With vfs-c2e-candidate, home assertions passed and the unchanged /etc/gitconfig assertion failed: expected ENOENT (2), got success (0).",
+      "fn": "boot_root_seed_precedes_registration_and_writable_service_publication",
+      "log": "baseline-vfs-host.log"
+    }
+  },
+  "hosted": {
+    "sunlight-fs": { "status": "PASS", "passed": 150 },
+    "sunlight-ipc": { "status": "PASS", "passed": 195 },
+    "sunlight-uac": { "status": "PASS", "passed": 19 },
+    "sunlight-vfs-server": {
+      "status": "PARTIAL",
+      "passed": 113,
+      "failed": 1,
+      "failure": "Unchanged historical /etc/gitconfig fixture",
+      "feature": "vfs-c2e-candidate",
+      "new_removal_regression": "PASS"
+    },
+    "log": "final-host-retry.log",
+    "private_home_seed_recheck": "private-host.log",
+    "ownership_guard": { "status": "PASS", "strict_findings": 0, "no_growth_findings": 0 }
+  },
+  "runas": {
+    "generic_refusal": { "status": "PASS", "log": "private-live-kvm/checks.json", "also_verified": "Live TCG, both installed consoles, and second SSH account" },
+    "command_elevation": { "status": "BLOCKED", "reason": "No kernel command elevation contract; ordinary spawn inherited the requester credentials." },
+    "account_mutation": { "status": "BLOCKED", "reason": "Existing UAC publication guard returns SessionAuthorityUnavailable." },
+    "live_typed_grant_expiry_revocation_retirement": { "status": "NOT_RUN" },
+    "live_invalid_typed_grant": { "status": "NOT_RUN" }
+  },
+  "limitations": {
+    "fat_rmdir": "Unsupported",
+    "recursive_remove": "Unsupported",
+    "mounted_storage_policy": "PARTIAL",
+    "live_failed_destination_flush_injection": "NOT_RUN",
+    "dedicated_native_device_unavailable_error": "BLOCKED",
+    "automated_graphical_elevation": "NOT_RUN",
+    "nested_interactive_pty": "NOT_RUN"
+  },
+  "native": {
+    "release_iso_sha256": "649a27dc8711964a1caa56a1373a07bb45519bd7c7b9a54d399da694de6ba700",
+    "release_elf_sha256": "2bdbdf160492a262e9f07e72bd10632b016933f1112edcc928d5d9a9a3a98ab5",
+    "installed_disk_sha256": "4329998d692364c8e2873cc93994eeb40a89318c266371ea72b5ceff6307482f",
+    "installation_uuid": "f35e0a64-f732-4892-b5af-fa082319f567",
+    "live_kvm_ssh": { "status": "PASS", "media": 1, "checks_passed": 32, "log": "private-live-kvm/checks.json" },
+    "live_tcg_ssh": { "status": "PASS", "media": 1, "checks_passed": 32, "log": "private-live-tcg/checks.json" },
+    "disk_kvm_console": { "status": "PASS", "media": 0, "checks_passed": 8, "log": "private-kvm-console/checks.json" },
+    "disk_tcg_console": { "status": "PASS", "media": 0, "checks_passed": 8, "log": "private-tcg-console/checks.json" },
+    "disk_ssh": { "status": "BLOCKED", "reason": "VirtIO-Net initialization failed, followed by SSH bind error 5, on both installed topologies." },
+    "second_account": {
+      "status": "PASS",
+      "uid": 1001,
+      "checks_passed": 8,
+      "source": "Disposable alternate seed, same release ELF",
+      "pre_fix_evidence": "r2-kvm-second/checks.json",
+      "log": "private-kvm-second/checks.json",
+      "iso_sha256": "cd2a7e8d9978cd79b4a74ca9df7495c881f8ea849fe91cb89e86fb6b2c76c1d1"
+    },
+    "concurrent_desktop_and_ssh": {
+      "status": "PASS",
+      "desktop_uid": 1001,
+      "ssh_uid": 1000,
+      "ssh_checks_passed": 7,
+      "log": "private-r2-kvm-desktop/checks.json",
+      "capture": "private-r2-kvm-desktop/terminal.ppm",
+      "serial": "private-r2-kvm-desktop/serial.log",
+      "iso_sha256": "81775bb4e7715d519a70f72db89543105b350164ac3029dc7f715adfc511fe3b"
+    },
+    "authorization_matrix": {
+      "status": "PARTIAL",
+      "verified": {
+        "own_home": ["read", "create", "write", "append", "rename via mv", "delete", "mkdir", "rmdir", "copy", "move"],
+        "other_home": ["traversal denied", "read denied", "mkdir denied", "rmdir denied"],
+        "tmp": ["create", "write", "delete", "mkdir", "rmdir"],
+        "root_home": ["ordinary traversal and mkdir denied", "admin console mkdir and rmdir"],
+        "root_and_system": ["ordinary mkdir denied", "public account list read"],
+        "state": ["ordinary mkdir denied"],
+        "mounted": ["ordinary FAT read passed", "ordinary write denied"]
+      },
+      "not_run": ["other home append/copy/move", "authorized mount writes", "physical removable media", "complete per-location operation cross-product"]
+    }
+  },
+  "preserved_attempts": [
+    "baseline-ssh.log: zero-size SSH PTY request failed before workload",
+    "revised-build.log: incorrect syscall enum reference; corrected and rebuilt",
+    "live-kvm and live-tcg: initial transcript parser did not accept an OSC before the exit status",
+    "live-kvm-r2 and live-tcg-r2: reproduced unsupported tmpfs stable sync and stale embedded RunAs",
+    "disk-kvm and disk-tcg: installed boot selected the intended UUID, but VirtIO networking failed before SSH bind",
+    "disk-kvm-console and disk-tcg-console: root console reached /root; harness expected a foreground exit marker from builtin pwd",
+    "final-kvm-desktop and r2-kvm-desktop: custom account selection did not reach its login path",
+    "r2-kvm-second: ordinary UID 1001 entered legacy mode-0755 /home/user; mkdir still failed",
+    "private-kvm-desktop: synthetic hash parameters exceeded UAC's heap and panicked during fixture login; the next fixture matches the configured hash parameters"
+  ],
+  "workspace": { "real_user_data_modified": false, "developer_vm_modified": false, "committed": false, "pushed": false }
+}
