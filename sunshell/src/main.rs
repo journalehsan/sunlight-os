@@ -227,22 +227,7 @@ mod sunlight {
 
     /// CPU brand string via CPUID leaves 0x80000002..=0x80000004 (unprivileged).
     /// Returns the bytes written into `buf` (trimmed of NULs/leading spaces).
-    fn cpu_brand(buf: &mut [u8; 48]) -> usize {
-        for (i, leaf) in (0x8000_0002u32..=0x8000_0004).enumerate() {
-            let r = core::arch::x86_64::__cpuid(leaf);
-            for (j, reg) in [r.eax, r.ebx, r.ecx, r.edx].into_iter().enumerate() {
-                buf[i * 16 + j * 4..i * 16 + j * 4 + 4].copy_from_slice(&reg.to_le_bytes());
-            }
-        }
-        let start = buf.iter().position(|&b| b != b' ' && b != 0).unwrap_or(0);
-        let end = buf.iter().rposition(|&b| b != 0).map_or(0, |p| p + 1);
-        if start < end {
-            buf.copy_within(start..end, 0);
-            end - start
-        } else {
-            0
-        }
-    }
+    use sunlight_libc::system_profile::cpu_brand;
 
     const KBD_LABEL: u64 = 1;
     const OUTPUT_LABEL: u64 = 2;

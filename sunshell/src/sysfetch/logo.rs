@@ -12,44 +12,13 @@ const CLASSIC: [&str; 9] = [
     "      ;   :   ;",
 ];
 
-const SUN: [u64; 36] = [
-    0x0000080000,
-    0x00001c0000,
-    0x00001c0000,
-    0x00381c0e00,
-    0x00381c0e00,
-    0x001c1c1c00,
-    0x001c001c00,
-    0x0004001000,
-    0x00007f0000,
-    0x0e03ffe038,
-    0x0707fff070,
-    0x0f8ffff8f8,
-    0x039ffffce0,
-    0x003ffffe00,
-    0x003ffffe00,
-    0x003ffffe00,
-    0x007fffff00,
-    0x007fffff00,
-    0x3e7fffff3e,
-    0x7e7fffff3f,
-    0x3e7fffff3e,
-    0x007fffff00,
-    0x007fffff00,
-    0x003ffffe00,
-    0x3ffffffffe,
-    0x003ffffe00,
-    0x0000000000,
-    0x007ffffff0,
-    0x0000000000,
-    0x007ffff0f0,
-    0x0000000000,
-    0x00e7fff000,
-    0x0000000000,
-    0x0000ff8000,
-    0x0000000000,
-    0x00003e0000,
-];
+#[path = "../../../sunlight-libc/src/system_profile.rs"]
+#[cfg(not(feature = "sunlight"))]
+mod profile;
+#[cfg(not(feature = "sunlight"))]
+use profile::SUN;
+#[cfg(feature = "sunlight")]
+use sunlight_libc::system_profile::SUN;
 
 #[derive(Clone, Copy)]
 pub(super) enum Logo {

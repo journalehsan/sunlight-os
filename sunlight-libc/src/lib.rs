@@ -86,6 +86,7 @@ pub mod stdio;
 pub mod string;
 /// Canonical user-space app launch resolution and tracing.
 pub mod sun_exec;
+pub mod system_profile;
 /// Global file-open resolver (extension MIME + default app associations).
 pub mod sun_open;
 /// Bounded C termination callbacks, separate from Rust's raw exit ABI.
