@@ -109,17 +109,6 @@ impl Shells {
         if msg.cap_count != 1 || msg.word_count != 1 || self.0.is_full() {
             return None;
         }
-        if self.0.iter().any(|shell| shell.owner == owner) {
-            let mut line = heapless::String::<128>::new();
-            use core::fmt::Write;
-            let _ = writeln!(
-                line,
-                "[SSH2D] refused duplicate owner={}:{} sessions={}",
-                owner.pid, owner.generation, self.0.len()
-            );
-            write_log(&line);
-            return None;
-        }
         let size = TerminalWinsize::from_wire(msg.words[0])?;
         // The isolated fixture passes the spawn endpoint as the bootstrap
         // argument; the ordinary desktop launches Session Manager with a zero
@@ -227,19 +216,16 @@ impl Shells {
         if msg.label == accounts::SSH_SHELL_OPEN {
             return self.open(msg, owner);
         }
-        let shell = self.0.iter_mut().find(|shell| shell.owner == owner)?;
-        let expected_words = if msg.label == accounts::SSH_SHELL_RESIZE {
-            2
-        } else {
-            1
-        };
-        if msg.cap_count != 0
-            || msg.word_count != expected_words
-            || msg.words[0] != shell.pty.generation
-            || shell.closed
-        {
+        let resize = msg.label == accounts::SSH_SHELL_RESIZE;
+        if msg.cap_count != 0 || msg.word_count != if resize { 3 } else { 2 } {
             return None;
         }
+        let shell = self.0.iter_mut().find(|shell| {
+            shell.owner == owner
+                && shell.pty.id == msg.words[0]
+                && shell.pty.generation == msg.words[1]
+                && !shell.closed
+        })?;
         let reply = IpcMsg::with_label(accounts::REPLY);
         match msg.label {
             accounts::SSH_SHELL_CLOSE => shell.closed = true,
@@ -247,7 +233,7 @@ impl Shells {
                 return Some(reply.word(0, shell.status.unwrap_or(u64::MAX)))
             }
             accounts::SSH_SHELL_RESIZE => {
-                shell.pty.call(PtyMsg::SET_WINDOW_SIZE, msg.words[1])?;
+                shell.pty.call(PtyMsg::SET_WINDOW_SIZE, msg.words[2])?;
             }
             _ => return None,
         }

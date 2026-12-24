@@ -1,4 +1,4 @@
-"""Manual development fixture: prove the owner limit alongside a graphical Terminal."""
+"""Exercise two shells on one development worker alongside graphical Terminal."""
 import argparse
 import os
 from pathlib import Path
@@ -49,13 +49,19 @@ def desktop(guest, machine, connect, prompt, result):
             result.setdefault("shells", []).append([pid, *slot.groups()])
             remote(client, "sm032-live")
             if index == 0:
+                concurrent = len(guest.log())
                 with connect() as second:
                     second.expect(auth)
+                    prompt(second)
+                    other = wait(guest, machine, r"launched pid=(\d+) generation=\d+ uid=1000 gid=1000", concurrent)[1]
+                    other_slot = wait(guest, machine, rf"PTY-SLOT\] id=(\d+) gen=(\d+) uid=1000 .*master={slot[3]} fg={other} ", concurrent)
+                    assert other != pid and other_slot[1] != slot[1]
+                    result["concurrent_shell"] = [other, *other_slot.groups()]
+                    remote(second, "sm032-second")
+                    remote(client, "sm032-first")
+                    second.sendline("exit")
                     second.expect(pexpect.EOF)
-                worker_pid = slot[3].split(":")[0]
-                refused = wait(guest, machine, rf"refused duplicate owner=({worker_pid}:\d+) sessions=1", mark)
-                result["duplicate_session_owner"] = refused[1]
-                assert guest.log()[mark:].count("[SSH2D] launched") == 1
+                wait(guest, machine, rf"retired pid={other} status=0 sessions=1", concurrent)
                 remote(client, "sm032-survivor")
                 local("status timezone_service", "local", (r"generation\W+\d+", r"state\W+ready"))
                 if result.get("automatic_recovery"):

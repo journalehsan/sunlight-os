@@ -44,9 +44,11 @@ impl Shell {
     }
 
     fn session(&self, label: u64, size: Option<TerminalWinsize>) -> Result<IpcMsg, Error> {
-        let mut request = IpcMsg::with_label(label).word(0, self.generation);
+        let mut request = IpcMsg::with_label(label)
+            .word(0, self.id)
+            .word(1, self.generation);
         if let Some(size) = size {
-            request = request.word(1, size.to_wire());
+            request = request.word(2, size.to_wire());
         }
         let reply = sunlight_ipc::ipc_call_timeout(self.sessiond, request, TIMEOUT_MS)
             .map_err(|_| Error::Disconnect)?;
