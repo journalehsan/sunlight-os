@@ -1264,6 +1264,32 @@ fn authorize_session_control(
     caller.uid == 0 || caller.uid == record.uid
 }
 
+fn drain_shutdown_applications(state: &ServiceState, msg: IpcMsg) -> IpcMsg {
+    use sunlight_ipc::SgpMsg;
+
+    if !session_query_process(msg.badge).is_some_and(|caller| caller.uid == 0) {
+        return error(SessionMsg::ERR_UNAUTHORIZED);
+    }
+    if msg.word_count != 3 || msg.words[2] > 1 || msg.cap_count != 0 {
+        return error(SessionMsg::ERR_INVALID_ARGUMENT);
+    }
+    if !state.active.as_ref().is_some_and(|active| {
+        active.record.session_id.get() == msg.words[0] && active.record.generation.get() == msg.words[1]
+    }) {
+        return error(SessionMsg::ERR_STALE);
+    }
+    let Some(display) = nameserver_lookup("display_server") else {
+        return error(SessionMsg::ERR_INVALID_STATE);
+    };
+    let request = IpcMsg::with_label(SgpMsg::SESSION_DRAIN_APPLICATIONS).word(0, msg.words[2]);
+    match ipc_call_timeout(display, request, 250) {
+        Ok(reply) if reply.label == SgpMsg::REPLY && reply.word_count == 1 => {
+            IpcMsg::with_label(SessionMsg::REPLY).word(0, reply.words[0])
+        }
+        _ => error(SessionMsg::ERR_INVALID_STATE),
+    }
+}
+
 fn session_action(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
     let session_id = msg.words[0];
     let generation = msg.words[1];
@@ -1838,6 +1864,7 @@ pub extern "C" fn _start(bootstrap_spawn: u64) -> ! {
                 _ => error(SessionMsg::ERR_INVALID_STATE),
             },
             SessionMsg::SESSION_GET => get_session(&mut state, message),
+            SessionMsg::SESSION_DRAIN_APPLICATIONS => drain_shutdown_applications(&state, message),
             SessionMsg::SESSION_LIST => list_session(&state, message.words[0]),
             SessionMsg::SESSION_GET_COMPONENTS => get_components(&state, message),
             SessionMsg::SESSION_COMPONENT_HELLO => component_hello(&mut state, message),

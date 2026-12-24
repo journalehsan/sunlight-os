@@ -4274,7 +4274,9 @@ impl VortexShell {
             }
             StartMenuAction::Power(PowerAction::Shutdown) => {
                 debug_log("[VORTEX] start menu: shutdown requested\n");
-                libc::power::shutdown();
+                if libc::power::request_shutdown() != 0 {
+                    debug_log("[VORTEX] start menu: shutdown request refused\n");
+                }
             }
         }
     }

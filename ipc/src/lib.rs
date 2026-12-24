@@ -1870,6 +1870,9 @@ pub mod sgp {
         pub const SESSION_ENDED: u64 = 1;
         pub const SESSION_ACTIVATE: u64 = 0xA110; // Desktop session takes framebuffer
         pub const SESSION_DEACTIVATE: u64 = 0xA111; // TTY session takes framebuffer
+        /// Session manager only: start or query orderly client closure (word 0 = 1).
+        /// Word 0 = 0 abandons the drain after a refused shutdown.
+        pub const SESSION_DRAIN_APPLICATIONS: u64 = 0xA147;
 
         // Display Server -> Client Replies
         pub const REPLY: u64 = 0xA1FF;
@@ -2852,6 +2855,8 @@ impl SessionAction {
 #[allow(non_snake_case)]
 pub mod SessionMsg {
     pub const WAYLAND_READY: u64 = 0xC123;
+    /// Privileged shutdown coordinator: id, generation, and drain intent (1/0).
+    pub const SESSION_DRAIN_APPLICATIONS: u64 = 0xC124;
     /// Read-only active graphical identity; never returns a closed session.
     pub const SESSION_CURRENT_IDENTITY: u64 = 0xC121;
     /// TTY-only login: words[0] is the tab id (0..255), caps[0] the

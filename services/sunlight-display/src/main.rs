@@ -1389,6 +1389,7 @@ struct CompositorState {
     // True when Desktop session owns the framebuffer; false when TTY/login is active.
     // tty_server sends SESSION_ACTIVATE/SESSION_DEACTIVATE to toggle this.
     session_active: bool,
+    shutdown_apps: Option<Vec<u64>>,
     #[cfg(feature = "uac-gui")]
     authorization: authorization::Surface,
     runner_pid: Option<u64>,
@@ -7062,6 +7063,7 @@ mod tests {
             active_cursor: CursorShape::Pointer,
             software_cursor: SoftwareCursorState::new(),
             session_active: true,
+            shutdown_apps: None,
             #[cfg(feature = "uac-gui")]
             authorization: authorization::Surface::new(),
             runner_pid: None,
@@ -9629,6 +9631,7 @@ pub extern "C" fn _start() -> ! {
         // TTY session owns the framebuffer at boot; tty_server sends
         // SESSION_ACTIVATE to hand the framebuffer to the Desktop session.
         session_active: false,
+        shutdown_apps: None,
         #[cfg(feature = "uac-gui")]
         authorization: authorization::Surface::new(),
         runner_pid: None,
@@ -9832,6 +9835,12 @@ pub extern "C" fn _start() -> ! {
             // words[3] = title[0..8]
             // -------------------------------------------------------------------
             SgpMsg::CREATE_WINDOW => {
+                if state.shutdown_apps.as_ref().is_some_and(|owners| {
+                    !owners.contains(&msg.badge) && !state.app_tracker.is_system(msg.badge)
+                }) {
+                    let _ = ipc_reply(IpcMsg::with_label(0xA1FE));
+                    continue;
+                }
                 let creator = sunlight_ipc::observe_window_application(msg.badge, true);
                 let w = (msg.words[0] & 0xffffffff) as u32;
                 let h = (msg.words[0] >> 32) as u32;
@@ -11907,6 +11916,44 @@ pub extern "C" fn _start() -> ! {
             // -------------------------------------------------------------------
             // SESSION_DEACTIVATE — tty_server takes framebuffer for TTY/Login.
             // -------------------------------------------------------------------
+            SgpMsg::SESSION_DRAIN_APPLICATIONS => {
+                if !sunlight_ipc::validate_session_caller(
+                    msg.badge,
+                    sunlight_ipc::SESSION_CALLER_SESSION_SERVICE,
+                ) {
+                    let _ = ipc_reply(IpcMsg::with_label(0xA1FE));
+                    continue;
+                }
+                if msg.words[0] == 0 {
+                    state.shutdown_apps = None;
+                    let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, 0));
+                    continue;
+                }
+                if state.shutdown_apps.is_none() {
+                    let mut owners = Vec::new();
+                    for window in &mut state.windows {
+                        if state.app_tracker.is_system(window.owner_pid)
+                            || window.config.window_type == WindowType::Desktop
+                        {
+                            continue;
+                        }
+                        window.close_requested = true;
+                        if !owners.contains(&window.owner_pid) {
+                            owners.push(window.owner_pid);
+                        }
+                    }
+                    debug_log(&alloc::format!(
+                        "[SHUTDOWN] application_close at_ms={} owners={owners:?}\n",
+                        monotonic_millis()
+                    ));
+                    state.shutdown_apps = Some(owners);
+                }
+                let pending = state.shutdown_apps.as_ref().unwrap().iter()
+                    .filter(|&&pid| sunlight_ipc::process_is_alive(pid)
+                        || state.windows.iter().any(|window| window.owner_pid == pid))
+                    .count();
+                let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, pending as u64));
+            }
             SgpMsg::SESSION_DEACTIVATE => {
                 if !sunlight_ipc::validate_session_caller(
                     msg.badge,
@@ -11941,6 +11988,7 @@ pub extern "C" fn _start() -> ! {
                     state.session_active = false;
                 }
                 if msg.words[0] == SgpMsg::SESSION_ENDED {
+                    state.shutdown_apps = None;
                     state.runner_pid = None;
                     retire_session_focus(&mut state);
                 }

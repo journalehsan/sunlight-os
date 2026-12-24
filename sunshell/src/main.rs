@@ -2708,8 +2708,10 @@ mod sunlight {
             } else {
                 sunlight_ipc::ipc_reply(reply);
             }
-            let result = unsafe { sunlight_libc::sys::syscall1(80, 0) };
-            debug_log("[TTY] shutdown settlement rejected");
+            let result = sunlight_libc::power::request_shutdown();
+            if result != 0 {
+                debug_log("[TTY] shutdown request refused");
+            }
             self.builtin_status.set(u8::from(result != 0));
         }
 

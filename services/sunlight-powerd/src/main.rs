@@ -16,6 +16,13 @@ use sunlight_ipc::{
     ThermalConstraintSource,
 };
 
+fn trace_shutdown(stage: &str) {
+    use core::fmt::Write;
+    let mut line = heapless::String::<128>::new();
+    let _ = writeln!(line, "[SHUTDOWN] {stage} at_ms={}", sunlight_ipc::monotonic_millis());
+    debug_log(line.as_str());
+}
+
 /// Simple in-memory context. v0 treats missing data as None / safe defaults.
 #[derive(Clone, Copy)]
 struct PowerContext {
@@ -367,13 +374,41 @@ fn settle_desktop() -> bool {
             .word(0, summary.words[0])
             .word(1, summary.words[1])
     };
+    let drain = |intent| call(request(SessionMsg::SESSION_DRAIN_APPLICATIONS).word(2, intent));
+    let deadline = sunlight_ipc::monotonic_millis().saturating_add(5_000);
+    if state(&summary) != Some(SessionState::Stopping) {
+        trace_shutdown("session_drain_begin");
+        loop {
+            match drain(1) {
+                Some(reply) if reply.label == SessionMsg::REPLY && reply.word_count == 1 => {
+                    if reply.words[0] == 0 {
+                        trace_shutdown("applications_settled");
+                        break;
+                    }
+                }
+                _ => {
+                    let _ = drain(0);
+                    trace_shutdown("application_drain_refused");
+                    return false;
+                }
+            }
+            if sunlight_ipc::monotonic_millis() >= deadline {
+                let _ = drain(0);
+                trace_shutdown("application_drain_timed_out");
+                return false;
+            }
+            let _ = sleep_for_ns(100_000_000);
+        }
+    }
     if state(&summary) != Some(SessionState::Stopping)
         && !call(request(SessionMsg::SESSION_LOGOUT).word(2, SessionAction::Logout as u64))
             .is_some_and(|reply| reply.label == SessionMsg::REPLY)
     {
+        let _ = drain(0);
         return false;
     }
-    for _ in 0..50 {
+    trace_shutdown("session_logout_requested");
+    while sunlight_ipc::monotonic_millis() < deadline {
         let _ = sleep_for_ns(100_000_000);
         let Some(reply) = call(request(SessionMsg::SESSION_GET)) else {
             return false;
@@ -382,6 +417,7 @@ fn settle_desktop() -> bool {
             return false;
         }
         if state(&reply) == Some(SessionState::Stopped) {
+            trace_shutdown("session_settled");
             return true;
         }
     }
@@ -398,12 +434,17 @@ pub extern "C" fn _start() -> ! {
     let mut state = PowerState::new();
 
     loop {
-        if sunlight_libc::power::take_power_button() {
+        let shutdown_request = sunlight_libc::power::take_shutdown_request();
+        if matches!(shutdown_request, 1 | 2) {
+            trace_shutdown(if shutdown_request == 1 { "host_received" } else { "guest_received" });
             if settle_desktop() {
                 debug_log("[POWERD] desktop settled; requesting guest shutdown");
-                sunlight_libc::power::shutdown();
+                let _ = sunlight_libc::power::finish_shutdown();
+                trace_shutdown("kernel_settlement_refused");
+            } else {
+                debug_log("[POWERD] shutdown refused: desktop settlement unconfirmed");
             }
-            debug_log("[POWERD] shutdown refused: desktop settlement unconfirmed");
+            sunlight_libc::power::clear_shutdown_request();
         }
         let Some(msg) = ipc_recv_timeout(ep, 500) else {
             continue;

@@ -442,7 +442,11 @@ impl Runtime {
             {
                 #[cfg(feature = "vfs_c2j3a_candidate")]
                 if publication.op == api::SETTLE_SHUTDOWN {
-                    crate::serial_println!("[VFS-SHUTDOWN] timed out waiting for quiescence or settlement");
+                    let (rows, refs) = crate::process::fd_table::FdTable::service_description_counts();
+                    crate::serial_println!(
+                        "[VFS-SHUTDOWN] timed out waiting for quiescence or settlement at_ms={} dispatched={} descriptions={} refs={}",
+                        crate::timekeeping::monotonic_ms(), publication.dispatched, rows, refs
+                    );
                 }
                 #[cfg(feature = "vfs_c1e1_test")]
                 publication.cancel_storage();
@@ -1061,6 +1065,10 @@ impl Runtime {
             publication.dispatched = publication.single_delivery();
         }
         let id = publication.id;
+        #[cfg(feature = "vfs_c2j3a_candidate")]
+        if publication.op == api::SETTLE_SHUTDOWN {
+            crate::serial_println!("[SHUTDOWN] storage_dispatch at_ms={}", crate::timekeeping::monotonic_ms());
+        }
         #[cfg(feature = "vfs_wake_trace")]
         record(Stage::Pull, id, registration.owner.pid, publication.op);
         #[cfg(feature = "vfs_c1e10_test")]

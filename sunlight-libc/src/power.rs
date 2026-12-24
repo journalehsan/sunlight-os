@@ -16,8 +16,20 @@ const SYS_POWERCTL: u64 = 80;
 const POWERCTL_SHUTDOWN: u64 = 0;
 const POWERCTL_REBOOT: u64 = 1;
 
-pub fn take_power_button() -> bool {
-    unsafe { syscall1(SYS_POWERCTL, 2) == 1 }
+pub fn take_shutdown_request() -> u64 {
+    unsafe { syscall1(SYS_POWERCTL, 2) }
+}
+
+pub fn request_shutdown() -> i64 {
+    unsafe { syscall1(SYS_POWERCTL, 3) as i64 }
+}
+
+pub fn finish_shutdown() -> i64 {
+    unsafe { syscall1(SYS_POWERCTL, POWERCTL_SHUTDOWN) as i64 }
+}
+
+pub fn clear_shutdown_request() {
+    unsafe { syscall1(SYS_POWERCTL, 4) };
 }
 
 /// Request an ACPI S5 shutdown. Does not return on success.

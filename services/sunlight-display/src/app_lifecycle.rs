@@ -61,6 +61,12 @@ impl AppTracker {
         }
     }
 
+    pub fn is_system(&self, pid: u64) -> bool {
+        self.apps
+            .iter()
+            .any(|app| app.pid == pid && app.policy == LifecyclePolicy::System)
+    }
+
     pub fn register_window(&mut self, pid: u64, win_id: u64, app_name: &str, system_owner: bool) {
         if let Some(app) = self.apps.iter_mut().find(|a| a.pid == pid) {
             app.windows.push(win_id);

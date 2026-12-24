@@ -1407,6 +1407,15 @@ pub(crate) fn resolve_ipc_call(
     // Namespace RPC requests are authenticated kernel publications.
     if msg.label != sunlight_ipc::vfs_rpc::REQUEST {
         if let Ok(target) = caps.token_owner(target_cap, CapabilityRights::SEND) {
+            let caller = &sched.processes[sched.shared_process_index(idx)];
+            if caller.trusted_session_service
+                && msg.label != sunlight_ipc::SgpMsg::SESSION_DRAIN_APPLICATIONS
+                && sched.process_index_by_pid(target.1).is_some_and(|receiver| {
+                    sched.processes[receiver].trusted_display_service
+                })
+            {
+                return Err(IpcError::InvalidCapability);
+            }
             #[cfg(feature = "native_uac_gui")]
             if sunlight_ipc::vfs_consent::graphical_review(msg.label) {
                 let caller = &sched.processes[idx];
@@ -1833,6 +1842,11 @@ fn mediate_nameserver_lookup(
         } else {
             Err(IpcError::InvalidCapability)
         };
+    }
+    if msg.words[0] == name_hash("display_server")
+        && process.trusted_session_service && !process.is_exiting()
+    {
+        return Ok(());
     }
     if msg.words[0] == name_hash(sunlight_ipc::WISEOWL_CONTROL_PANEL_LIFECYCLE_ENDPOINT) {
         return if process.trusted_control_panel {

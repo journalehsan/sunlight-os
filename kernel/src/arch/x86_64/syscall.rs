@@ -17054,24 +17054,47 @@ fn map_usb_mouse_pages(
 /// Syscall: powerctl (80)
 /// Power management: shutdown (0) or reboot (1)
 fn sys_powerctl(frame: &mut SyscallFrame) -> u64 {
+    use core::sync::atomic::{AtomicU8, Ordering};
+    static REQUEST: AtomicU8 = AtomicU8::new(0);
     let command = frame.rdi;
     match command {
-        2 => {
+        2 | 4 => {
             if !sched::with_scheduler(|scheduler| {
                 let caller = scheduler.current_process();
                 caller.uid == 0 && caller.name_str() == "powerd"
             }) {
                 return (-1i64) as u64;
             }
-            if crate::arch::x86_64::acpi::take_power_button() {
+            if command == 4 {
+                REQUEST.store(0, Ordering::Release);
+                return 0;
+            }
+            let host = crate::arch::x86_64::acpi::take_power_button();
+            if REQUEST.load(Ordering::Acquire) == 2 {
+                return 0;
+            }
+            if host || REQUEST.load(Ordering::Acquire) == 1 {
+                REQUEST.store(2, Ordering::Release);
                 close_recovery_admission();
-                1
+                if host { 1 } else { 2 }
             } else {
                 0
             }
         }
+        3 => {
+            if REQUEST.compare_exchange(0, 1, Ordering::AcqRel, Ordering::Acquire).is_ok() {
+                crate::serial_println!(
+                    "[SHUTDOWN] guest_requested at_ms={}", crate::timekeeping::monotonic_ms()
+                );
+                close_recovery_admission();
+            }
+            0
+        }
         0 => {
             close_recovery_admission();
+            crate::serial_println!(
+                "[SHUTDOWN] kernel_entry at_ms={}", crate::timekeeping::monotonic_ms()
+            );
             #[cfg(feature = "vfs_c2j3a_candidate")]
             if crate::vfs_n1j_test::orderly_shutdown_required() {
                 crate::vfs_n1j_test::begin_shutdown();
@@ -17081,6 +17104,10 @@ fn sys_powerctl(frame: &mut SyscallFrame) -> u64 {
                     None,
                     None,
                     |_, completion| {
+                        crate::serial_println!(
+                            "[SHUTDOWN] storage_reply at_ms={} errno={}",
+                            crate::timekeeping::monotonic_ms(), completion.errno
+                        );
                         if completion.errno != 0 {
                             return (-(completion.errno as i64)) as u64;
                         }

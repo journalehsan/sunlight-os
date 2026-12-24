@@ -634,6 +634,7 @@ pub fn take_power_button() -> bool {
     }
     unsafe { outw(port, PWRBTN_STS) };
     crate::serial_println!("[ACPI] fixed power button acknowledged port={:#x}", port);
+    crate::serial_println!("[SHUTDOWN] acpi_button at_ms={}", crate::timekeeping::monotonic_ms());
     true
 }
 
@@ -695,6 +696,7 @@ pub fn shutdown() -> ! {
             sleep_a,
             pm1a_port
         );
+        crate::serial_println!("[SHUTDOWN] acpi_s5 at_ms={}", crate::timekeeping::monotonic_ms());
         unsafe { outw(pm1a_port, sleep_a) };
 
         if pm1b_port != 0 {
