@@ -30,7 +30,7 @@ def show(guest, machine, name, title):
     guest.key("meta_l-r")
     wait(guest, machine, r"Run phase=window_visible_on_screen", mark)
     command(guest, name)
-    return int(wait(guest, machine, rf"{title} phase=window_visible_on_screen[^\n]*pid=(\d+)", mark)[1])
+    return int(wait(guest, machine, rf"{title} phase=window_visible_on_screen[^\n]*pid=(\d+)\n", mark)[1])
 
 
 def close(guest, machine, pid):

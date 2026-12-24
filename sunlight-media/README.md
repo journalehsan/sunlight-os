@@ -18,8 +18,10 @@ decoder and `AudioSink` traits preserve replaceable codec and output boundaries.
 - Channels: mono (upmixed to stereo) or stereo. Other layouts are rejected.
 - Resampling: streaming linear interpolation accepts source rates from 8 to
   192 kHz and converts to the 48 kHz output clock.
-- Input: local seekable files up to 8 MiB. The compressed input is bounded but
-  currently loaded once because the selected no-std Ogg reader is slice-based.
+- Input: local seekable files, read incrementally for all three formats.
+  MP3 reuses a read cache and one frame; Ogg reuses a page and caps packet
+  storage at 2 MiB. The diagnostic WAV preload is separate from ordinary
+  streaming playback.
 - Seek: exact decoder restart plus bounded decode/discard to the requested
   frame; targets past known duration are clamped.
 - WAV parsing validates RIFF/WAVE signatures, PCM integer encoding, 16-bit

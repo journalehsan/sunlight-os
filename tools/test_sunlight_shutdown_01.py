@@ -3,20 +3,55 @@
 
 import argparse
 from contextlib import ExitStack
+from csv import DictReader
 import os
 from pathlib import Path
 import re
 import subprocess
 import time
+from types import SimpleNamespace
 
 from storage_dma_01a_census import Census
-from test_service_manager_03a_desktop import close, show
+from test_media_apps import move_pointer
+from test_service_manager_03a_desktop import capture_until, close, show
 from test_service_manager_03a_regression import ssh
 from test_service_manager_03b_1_desktop import authorized_session
 from test_storage_dma_01a import (boot_ready, closed_media, command, image_digest, launch, login,
                                  shutdown, verify_shutdown, wait, write_json)
 from test_storage_dma_01a_wiseowl import open_console
 from test_uac_gui import disposable_disk
+
+
+def click(guest, point):
+    pointer_qmp = SimpleNamespace(call=lambda name, args: guest.qmp(name, **args))
+    move_pointer(pointer_qmp, point, guest.directory / "pointer.ppm")
+    for buttons in (1, 0):
+        guest.qmp("human-monitor-command", **{"command-line": f"mouse_button {buttons}"})
+        time.sleep(0.18)
+
+
+def label_position(guest, tag, label):
+    guest.shot(tag)
+    words = subprocess.check_output(
+        ["tesseract", guest.directory / f"{tag}.png", "stdout", "--psm", "11", "tsv"],
+        text=True, stderr=subprocess.DEVNULL,
+    )
+    matches = [word for word in DictReader(words.splitlines(), delimiter="\t")
+               if word["text"].lower() == label.lower()]
+    leftmost = min(matches, key=lambda word: int(word["left"]))
+    return (int(leftmost["left"]) + int(leftmost["width"]) // 2,
+            int(leftmost["top"]) + int(leftmost["height"]) // 2)
+
+
+def audiod_idle(census, seconds):
+    first = census.sample(tasks=True)
+    time.sleep(seconds)
+    last = census.sample(tasks=True)
+    owner = next(pid for pid, task in last["tasks"].items() if task["name"] == "audiod")
+    elapsed = last["host_monotonic_ns"] - first["host_monotonic_ns"]
+    runtime = last["tasks"][owner]["cpu_runtime_ns"] - first["tasks"][owner]["cpu_runtime_ns"]
+    return {"duration_ns": elapsed, "cpu_delta_ns": runtime,
+            "percent_one_core": 100 * runtime / elapsed}
 
 
 def observe_audio(guest, machine, census, result, launch_audio, first_audio_mark):
@@ -28,7 +63,10 @@ def observe_audio(guest, machine, census, result, launch_audio, first_audio_mark
 
     def action(chord, command_number, state):
         mark = len(guest.log())
-        guest.key(chord)
+        if isinstance(chord, str):
+            guest.key(chord)
+        else:
+            click(guest, chord)
         event = wait(guest, machine, rf"\[MEDIA\]\[action\] command={command_number} state={state}[^\n]*", mark)
         result.setdefault("audio_actions", []).append(event[0])
 
@@ -38,8 +76,17 @@ def observe_audio(guest, machine, census, result, launch_audio, first_audio_mark
     if options["audio_controls"]:
         action("spc", 3, "Paused")
         sample("paused")
+        if options["audio_seek_point"]:
+            before_seek = len(guest.log())
+            guest.shot("before-seek")
+            click(guest, options["audio_seek_point"])
+            event = wait(guest, machine,
+                         r"\[MEDIA\]\[action\] command=5 state=Paused .*seek_epoch=1 position_ms=(\d+)[^\n]*",
+                         before_seek)
+            assert int(event[1]) > 5000
+            result["audio_actions"].append(event[0])
         time.sleep(3)
-        action("spc", 2, "Playing")
+        action(options["audio_play_point"] or "spc", 2, "Playing")
         mark = len(guest.log())
         wait(guest, machine, r"\[MEDIA\]\[playback\].*consumed_frames=[1-9]", mark)
     close(guest, machine, pid)
@@ -49,8 +96,8 @@ def observe_audio(guest, machine, census, result, launch_audio, first_audio_mark
     result["audio_progress"] = re.findall(r"\[MEDIA\]\[(?:playback|flush)\][^\n]*", guest.log()[first_audio_mark:])
     del result["pids"]["audio"]
     if options["audio_controls"]:
-        time.sleep(10)
-        audio_mark, result["pids"]["audio"] = launch_audio()
+        result["audio_service_idle"] = audiod_idle(census, options["audio_idle_seconds"])
+        audio_mark, result["pids"]["audio"] = launch_audio(restarted=True)
         assert result["pids"]["audio"] != pid
         action("spc", 3, "Paused")
         return audio_mark
@@ -72,17 +119,49 @@ def exercise(guest, machine, connect, prompt, result):
         result["settled_desktop"] = census.sample(tasks=True, resources=True,
                                                   telemetry=options["audio_observe"],
                                                   audio_memory=options["audio_observe"])
+    if options["measure_idle_seconds"]:
+        result["settled_audiod_idle"] = audiod_idle(census, options["measure_idle_seconds"])
     pids = result["pids"] = {}
+    interaction = result.setdefault("desktop_interaction", {}) if options["interact"] else None
     with ExitStack() as stack:
         if case in "GHI":
             pids["files"] = show(guest, machine, "sunlight-files", "Sunlight Files")
+            if interaction is not None:
+                click(guest, label_position(guest, "files-home", "Documents"))
+                interaction["files"] = capture_until(
+                    guest, "files-documents", (r"Documents", r"Reader_Test\.pdf", r"3 items"))
         if case in "GH":
             pids["calendar"] = show(guest, machine, "sunlight-calendar", "Sunlight Calendar")
+            if interaction is not None:
+                guest.key("alt-tab")
+                click(guest, (504, 422))
+                interaction["calendar"] = capture_until(
+                    guest, "calendar-day", (r"Sunlight Calendar", r"Wednesday\s+December\s+23"))
         if case in "EH":
             pids["owl"] = open_console(guest, machine)
+            if interaction is not None:
+                wait(guest, machine, rf"Wise Owl phase=window_visible_on_screen[^\n]*pid={pids['owl']}\n")
+                try:
+                    capture_until(guest, "owl-visible", (r"Conversation", r"Privacy"))
+                except AssertionError:
+                    guest.key("alt-tab")
+                    capture_until(guest, "owl-focused", (r"Conversation", r"Privacy"))
+                click(guest, (620, 720))
+                click(guest, (620, 764))
+                command(guest, "hello turn garden")
+                interaction["owl"] = capture_until(
+                    guest, "owl-reply", (r"hello turn garden", r"wise owl local conversation"))
         if case in "CHJ" or options["request"] == "guest" or options["recovery"] or options["persistence_probe"] or options["pending"]:
             pids["terminal"] = show(guest, machine, "terminal", "Sunlight Terminal")
             wait(guest, machine, rf"\[PTY-SLOT\].*creator={pids['terminal']}:")
+            if interaction is not None:
+                command(guest, "echo 821946")
+                try:
+                    interaction["terminal"] = capture_until(guest, "terminal-echo", (r"(?m)^821946$",))
+                except AssertionError:
+                    guest.key("alt-tab")
+                    command(guest, "echo 821946")
+                    interaction["terminal"] = capture_until(guest, "terminal-focused", (r"(?m)^821946$",))
         if case in "DHJ":
             mark = len(guest.log())
             client = stack.enter_context(authorized_session(connect, prompt, result))
@@ -109,10 +188,12 @@ def exercise(guest, machine, connect, prompt, result):
                                  offset, timeout=25)
                     offset += event.end()
         if audio:
-            def launch_audio():
+            def launch_audio(restarted=False):
                 mark = len(guest.log())
                 pid = show(guest, machine, f"/bin/melody-mina /mnt/{options['audio_name']}", "Melody Mina")
-                wait(guest, machine, r"\[AUDIOD\] dma-progress frames=[1-9]", mark)
+                progress = (r"\[MEDIA\]\[playback\].*consumed_frames=[1-9]" if restarted
+                            else r"\[AUDIOD\] dma-progress frames=[1-9]")
+                wait(guest, machine, progress, mark)
                 return mark, pid
             audio_mark, pids["audio"] = launch_audio()
             if options["eof"]:
@@ -220,6 +301,10 @@ def main():
     parser.add_argument("--audio-name", choices=("SAMPLE.WAV", "SAMPLE.MP3", "SAMPLE.OGG"), default="SAMPLE.WAV")
     parser.add_argument("--audio-observe", action="store_true")
     parser.add_argument("--audio-controls", action="store_true")
+    parser.add_argument("--audio-idle-seconds", type=int, default=10)
+    parser.add_argument("--audio-seek-point", type=int, nargs=2, metavar=("X", "Y"))
+    parser.add_argument("--audio-play-point", type=int, nargs=2, metavar=("X", "Y"))
+    parser.add_argument("--measure-idle-seconds", type=int, default=0)
     parser.add_argument("--audio-capture", action="store_true")
     parser.add_argument("--case", choices="ABCDEFGHIJ", required=True,
                         help="I: Files and audio; J: Terminal, SSH and audio")
@@ -235,15 +320,24 @@ def main():
     parser.add_argument("--symbols", type=Path)
     parser.add_argument("--layout", type=Path)
     parser.add_argument("--require-drain", action="store_true")
+    parser.add_argument("--interact", action="store_true", help="exercise local UI before full-workload shutdown")
     options = parser.parse_args()
     if bool(options.symbols) != bool(options.layout):
         parser.error("census requires both --symbols and --layout")
     if options.audio_controls and not options.audio_observe:
         parser.error("audio controls require --audio-observe")
+    if options.audio_idle_seconds < 0:
+        parser.error("--audio-idle-seconds must be nonnegative")
+    if (options.audio_seek_point or options.audio_play_point) and not options.audio_controls:
+        parser.error("seek and play coordinates require --audio-controls")
+    if options.measure_idle_seconds < 0 or (options.measure_idle_seconds and not options.symbols):
+        parser.error("positive idle measurement requires matching census symbols/layout")
     if options.audio_observe and (not options.symbols or options.case != "F" or options.eof):
         parser.error("audio observation uses the audio-only case and matching census symbols/layout")
     if options.pending and (options.case != "C" or options.recovery or options.persistence_probe):
         parser.error("pending backoff uses the independent Terminal case")
+    if options.interact and options.case != "H":
+        parser.error("--interact requires the full desktop case H")
     if options.case == "A" and (options.recovery or options.request == "guest" or options.persistence_probe):
         parser.error("case A is a login-screen control")
     work = options.work.resolve()

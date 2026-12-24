@@ -1,0 +1,205 @@
+{
+  "qualification": "SUNLIGHT-AUDIO-MEM-01",
+  "evidence_root": "target/audio-mem-01/",
+  "original_evidence_root": "target/shutdown01/",
+  "builds": {
+    "before": {
+      "image": "target/shutdown01/final.iso",
+      "sha256": "cf6e221de615720e45af982bb08bbb77cbcdc6140081d69d2d68911187f6bdf3",
+      "layout": "target/shutdown01/final-build.log",
+      "symbols": "target/shutdown01/final.sym"
+    },
+    "after": {
+      "image": "target/audio-mem-01/qualified.iso",
+      "sha256": "69dbfd55bb12f015f6a739e4ef800f14ceb23f0474ccad8c72a72a1bb46e3afa",
+      "layout": "target/audio-mem-01/qualified-build.log",
+      "symbols": "target/audio-mem-01/qualified.sym",
+      "profile": "Alpha release; authorized SSH, timezone, recovery fixture/census and media trace enabled"
+    }
+  },
+  "first_failure": {
+    "stage": "PlaybackWorker::spawn_native -> Shared::new -> Arc allocation for close state",
+    "before_display_connection": true,
+    "native_executable": "before-mina.elf",
+    "native_allocation_call_address": "0x4122de",
+    "allocator": "Sunlight libc fixed heap, initializing its first anonymous mmap",
+    "reason": "Physical frame exhaustion during eager backing; no contiguous physical run was requested",
+    "requested_bytes": 24,
+    "requested_alignment": 8,
+    "mmap_bytes": 16777216,
+    "mmap_alignment": 4096,
+    "allocator_heap_cap_bytes": 16777216,
+    "mapping_count": 6,
+    "mapping_limit": 512,
+    "reproduced": {
+      "serial": "before-512-H/serial.log:3968",
+      "pages_installed_before_failure": 658,
+      "free_frames_at_failure": 0,
+      "free_frames_after_rollback": 661,
+      "kernel_heap_free_bytes_after_rollback": 10967000
+    },
+    "historical": {
+      "serial": "target/shutdown01/matrix-live-kvm-4-512/serial.log:4418",
+      "pages_installed_before_failure": 678,
+      "free_frames_after_rollback": 681,
+      "kernel_heap_free_bytes_after_rollback": 10969040
+    },
+    "secondary_intermediate_failure": {
+      "stage": "Music directory discovery allocated the entire file for metadata before display connection",
+      "mmap_bytes": 2785280,
+      "requested_pages": 680,
+      "receipts": [
+        {"serial": "stream-repeat-3/serial.log:4599", "free_frames_after_rollback": 649},
+        {"serial": "stream-repeat-4/serial.log:4555", "free_frames_after_rollback": 595}
+      ]
+    }
+  },
+  "matched_matrix": {
+    "platform": "Fresh QEMU Q35/KVM, four vCPUs, BIOS, 1280x800, HDA, disposable fixture images",
+    "side_order": ["before", "after"],
+    "memory_mib_order": [512, 768, 1024, 2048],
+    "default_receipt": "{side}-{memory_mib}-{case}/result.json",
+    "asset": "assets/sounds/the-living-sunlight-48k.wav",
+    "cases": {
+      "B": {"workload": "settled desktop", "results": [["PASS","PASS"],["PASS","PASS"],["PASS","PASS"],["PASS","PASS"]]},
+      "F": {"workload": "Melody Mina", "results": [["PASS","PASS"],["PASS","PASS"],["PASS","PASS"],["PASS","PASS"]]},
+      "I": {"workload": "Files, Melody Mina", "results": [["PASS","PASS"],["PASS","PASS"],["PASS","PASS"],["PASS","PASS"]]},
+      "J": {"workload": "Terminal, authorized SSH, Melody Mina", "results": [["PASS","PASS"],["PASS","PASS"],["PASS","PASS"],["PASS","PASS"]]},
+      "H": {"workload": "Files, Calendar, Wise Owl, Terminal, authorized SSH, Melody Mina",
+            "results": [["ALLOCATION_FAILURE","PASS"],["PASS","PASS"],["PASS","PASS"],["PASS","PASS"]]}
+    },
+    "after_H_512_receipt": "qualified-repeat-1/result.json",
+    "after_H_2048_receipt": "after-2048-H-final/result.json",
+    "before_J_768_receipt": "before-768-J-retry/result.json",
+    "preserved_partial_before_J_768": "before-768-J/result.json",
+    "preserved_partial_after_H_2048": [
+      {"receipt":"after-2048-H/result.json","reason":"Window PID read raced a partially written serial line; real app later reaped and S5 reached"},
+      {"receipt":"after-2048-H-repeat/result.json","reason":"Authorized SSH fixture did not complete authentication; stopped before audio"}
+    ]
+  },
+  "format_memory_512_mib": {
+    "scope": "Mina owner mappings; peak is max(start, steady), not an absolute peak; shared mapping bytes are not additive across processes",
+    "sample_order": ["start", "steady"],
+    "side_order": ["before", "after"],
+    "receipt": "format2-{side}-{format}/result.json",
+    "fixed_original_mapping_bytes": {"elf":1282048,"anon":18882560,"shared":3002368,"stack_resident":40960},
+    "revised_elf_bytes": 1261568,
+    "revised_stack_resident_bytes": 102400,
+    "pmm_order": ["settled","start","steady","closed"],
+    "vfs_order": ["settled","start","steady","closed"],
+    "formats": {
+      "WAV": {
+        "asset": "assets/sounds/the-living-sunlight-48k.wav",
+        "resident_bytes": [[23207936,23207936],[3837952,3833856]],
+        "virtual_bytes": [[25272320,25272320],[5840896,5836800]],
+        "revised_anonymous_bytes": [532480,532480],
+        "revised_shared_bytes": [1941504,1937408],
+        "sampled_peak_reduction_bytes": 19369984,
+        "heap_high_water_bytes_at_during_trace": [4203576,503592],
+        "pmm_free_bytes": [[66355200,38948864,38948864,62255104],[66396160,58400768,58404864,62296064]],
+        "vfs_service_description_refs": [[0,1,1,0],[0,1,1,0]],
+        "revised_close_underruns": 0
+      },
+      "MP3": {
+        "asset": "assets/sounds/014-SecretGarden-SongFromASecretGarden.mp3",
+        "resident_bytes": [[23207936,23207936],[3837952,3837952]],
+        "virtual_bytes": [[25272320,25272320],[5840896,5840896]],
+        "revised_anonymous_bytes": [532480,532480],
+        "revised_shared_bytes": [1941504,1941504],
+        "sampled_peak_reduction_bytes": 19369984,
+        "heap_high_water_bytes_at_during_trace": [9743384,503592],
+        "pmm_free_bytes": [[66355200,38948864,38948864,62255104],[66396160,58400768,58400768,62296064]],
+        "vfs_service_description_refs": [[0,0,0,0],[0,1,1,0]],
+        "revised_close_underruns": 0
+      },
+      "OGG": {
+        "asset": "assets/sounds/catch-the-sunlight-48k.ogg",
+        "resident_bytes": [[23207936,23207936],[4100096,4362240]],
+        "virtual_bytes": [[25272320,25272320],[6103040,6365184]],
+        "revised_anonymous_bytes": [794624,1056768],
+        "revised_shared_bytes": [1941504,1941504],
+        "sampled_peak_reduction_bytes": 18845696,
+        "heap_high_water_bytes_at_during_trace": [4888816,509648],
+        "pmm_free_bytes": [[66355200,38948864,38948864,62255104],[66396160,58138624,57876480,62296064]],
+        "vfs_service_description_refs": [[0,0,0,0],[0,1,1,0]],
+        "revised_close_underruns": 1
+      }
+    },
+    "mina_address_space_after_close": "absent in all six receipts",
+    "unattributed_pmm_difference_settled_to_closed_bytes": 4100096
+  },
+  "playback_512_mib": {
+    "controls_receipt": "format3-controls-{format}/result.json",
+    "formats_passing_pause_resume_close_playing_reopen_after_60_seconds_close_paused": ["WAV","MP3","OGG"],
+    "seeking_while_paused_and_resuming": {
+      "receipt": "format6-seek-{format}/result.json",
+      "seek_epoch": 1,
+      "positions_ms": {"WAV":7380,"MP3":88146,"OGG":79828},
+      "command_ms": {"WAV":0,"MP3":10320,"OGG":6520},
+      "additional_seek_only_receipt": "format5-seek-{format}/result.json",
+      "additional_command_ms": {"WAV":0,"MP3":7840,"OGG":3680},
+      "limitation": "Validates the actual destination and resumed delivery, with substantial time to replay compressed prefixes"
+    },
+    "capture_receiver": "Emulated HDA WAV output",
+    "reference_receipt": "format2-{side}-{format}/pcm-later.json",
+    "direct_capture_comparison": {
+      "receipt": "pcm-matched.json",
+      "WAV": "5,855 aligned frames bit-identical",
+      "MP3": "39,368 of 81,000 frames identical under the initial alignment; full-range bit identity did not pass",
+      "OGG": "81,000 aligned frames bit-identical"
+    },
+    "reference_results": {
+      "WAV": {"status": "PASS on both sides", "offset_spread_frames": [0,0]},
+      "MP3": {"status": "PASS on both sides", "offset_spread_frames": [0,0]},
+      "OGG": {"status": "Both sides below 0.99 FFmpeg reference threshold, with equal results to numerical precision", "offset_spread_frames": [0,0]}
+    },
+    "baseline_close_underruns": null,
+    "physical_output_measured": false
+  },
+  "audiod_idle_512_mib": {
+    "unit": "Percent of one guest core, derived from closed task runtime across a host monotonic interval",
+    "window_seconds": 30,
+    "settled_desktop": {
+      "before": {"receipt":"idle-before-512/result.json","percent":0.4279187392},
+      "after": {"receipt":"idle-after-512/result.json","percent":0.3419701564}
+    },
+    "after_mina_closed_percent": {"WAV":0.4353228471,"MP3":0.4133495686,"OGG":0.3515870164},
+    "after_mina_closed_receipt": "format6-seek-{format}/result.json",
+    "historical_matrix": "docs/architecture/sunlight-audio-perf-01-results.json"
+  },
+  "full_512_mib_cycles": {
+    "passed_consecutive": 10,
+    "requested_consecutive": 10,
+    "receipt": "qualified-repeat-{cycle}/result.json",
+    "guest_ms_from_power_event_to_s5": [430,410,530,740,450,670,490,590,820,600],
+    "verified_each": [
+      "Files and Calendar visible; Wise Owl ready; Terminal PTY; two authorized SSH round trips",
+      "Virtual HDA playback advanced and WAV had not reached EOF at shutdown request",
+      "Graphical apps settled before session logout",
+      "VFS descriptions and references zero, storage leases synchronized and released before S5",
+      "QEMU exited naturally"
+    ]
+  },
+  "shutdown_regressions": {
+    "functional_desktop_512_mib": {
+      "result": "PASS",
+      "receipt": "qualified-interaction10-512/result.json",
+      "checks": ["Files listed Documents","Calendar changed selected day","Wise Owl rendered a reply","local Terminal echo","two authorized SSH round trips","WAV DMA progress","orderly S5"],
+      "separate_from_exact_ten_cycle_cohort": true
+    },
+    "installed_512_mib": {"result":"PASS","receipt":"qualified-disk-512/result.json"},
+    "pending_timezone_512_mib": {"result":"PASS","receipt":"qualified-pending-512/result.json"},
+    "cold_reopen_2048_mib": {"result":"PASS","receipt":"qualified-persist-2048/result.json","checks":["KV bytes","MemoryDB fingerprint/root/head/lineage","five pre-shutdown timezone restart triggers"]},
+    "historical_results": "docs/architecture/sunlight-shutdown-01-results.json"
+  },
+  "host_tests": {
+    "sunlight-media": {"passed":64,"log":"media-host-tests.log"},
+    "melody-mina_lib": {"passed":27,"log":"mina-host-tests.log"}
+  },
+  "boundaries": [
+    "Allocation census does not capture every individual allocation, lifetime or absolute RSS peak.",
+    "Covered failures release file/sink and reach a UI error; a genuine post-fix guest OOM was not injected.",
+    "The ten exact cycles cover the original launch and activity checks; they do not measure physical speakers or modify Calendar events.",
+    "Audio service and scheduler policy were unchanged; the matched idle spot check does not replace the AUDIO-PERF-01 matrix."
+  ]
+}

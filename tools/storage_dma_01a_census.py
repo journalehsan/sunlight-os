@@ -16,14 +16,15 @@ class Census:
         self.layout = layout.read_text()
         names = ("sched9SCHEDULER", "telemetry9TELEMETRY", "pmm12TOTAL_FRAMES.0",
                  "fd_table20SERVICE_DESCRIPTIONS", "capability10CAP_BROKER", "vfs_n1j_test4TEST")
+        optional = ("address_space14REGION_LEDGERS", "pmm11FREE_FRAMES.0")
         self.symbol = {}
         for line in subprocess.check_output(["nm", "-n", symbols], text=True).splitlines():
             parts = line.split()
             if len(parts) == 3:
-                for name in names:
+                for name in names + optional:
                     if parts[2].endswith(name):
                         self.symbol[name] = int(parts[0], 16)
-        assert self.symbol.keys() == set(names)
+        assert set(names) <= self.symbol.keys()
 
     def fields(self, name):
         definition = self.layout.split(f"type: `{name}`: ", 1)[1].split("print-type-size type: ", 1)[0]
@@ -37,13 +38,14 @@ class Census:
         assert offset == size, (name, offset, size)
         return fields, size
 
-    def read(self, address, count):
+    def read(self, address, count, *, physical=False):
         assert count >= 0
         if count == 0:
             return b""
         scratch = (self.guest.directory / "census.scratch").resolve()
         try:
-            self.guest.qmp("memsave", val=address, size=count, filename=str(scratch))
+            self.guest.qmp("pmemsave" if physical else "memsave", val=address,
+                           size=count, filename=str(scratch))
             data = scratch.read_bytes()
             assert len(data) == count
             return data
@@ -57,8 +59,10 @@ class Census:
         assert not length or pointer >> 48 == 0xffff
         return pointer, length
 
-    def tasks(self):
+    def tasks(self, *, audio_memory=False):
         fields, size = self.fields("process::Process")
+        if audio_memory:
+            address_fields, _ = self.fields("process::address_space::AddressSpace")
         sched_fields, _ = self.fields("sched::Scheduler")
         address = self.symbol["sched9SCHEDULER"] + 64 + sched_fields["processes"]
         pointer, length = self.vector(self.read(address, 24))
@@ -79,7 +83,71 @@ class Census:
                          "ipc_receive_generation": number(row, fields["ipc_recv_generation"])}
             if "wake_audit" in fields:
                 rows[pid]["wake_audit"] = list(struct.unpack_from("<4Q", row, fields["wake_audit"]))
+            if audio_memory:
+                offset = fields["address_space"] + address_fields["identity"]
+                rows[pid]["vm_identity"] = row[offset:offset + 16].hex()
+                rows[pid]["vm_borrower"] = bool(row[fields["address_space"] + address_fields["borrower"]])
         return rows
+
+    def audio_memory(self, tasks):
+        slot_fields, slot_size = self.fields("process::address_space::LedgerSlot")
+        ledger_fields, _ = self.fields("process::region::RegionLedger")
+        record_fields, record_size = self.fields("process::region::StoredRegion")
+        address = self.symbol["address_space14REGION_LEDGERS"] + 8
+        slots = self.read(address, slot_size * 64)
+        kinds = ("anonymous", "brk", "stack", "stack_guard", "elf", "shm", "framebuffer",
+                 "telemetry", "boot_shared", "internal", "locked_anonymous")
+        selected = {task["address_space_root"]: task for task in tasks.values()
+                    if not task["vm_borrower"]
+                    and task["name"] in ("melody-mina", "audiod", "vfs_server", "sunlight-display")}
+        totals = {"pmm_free_bytes": 4096 * number(self.read(self.symbol["pmm11FREE_FRAMES.0"], 8)),
+                  "spaces": []}
+        for root, task in selected.items():
+            ident = bytes.fromhex(task["vm_identity"])
+            ledger = None
+            for offset in range(0, len(slots), slot_size):
+                start = offset + slot_fields["identity"]
+                if ident == slots[start:start + 16]:
+                    assert ledger is None
+                    ledger = slots[offset + slot_fields["ledger"]:offset + slot_size]
+            assert ledger is not None, task
+            pointer, count = self.vector(ledger, ledger_fields["records"])
+            count = min(count, number(ledger, ledger_fields["len"]))
+            records = self.read(pointer, count * record_size)
+            ranges = []
+            for offset in range(0, len(records), record_size):
+                start = number(records, offset + record_fields["start_and_protection"]) & ~4095
+                end_kind = number(records, offset + record_fields["end_and_policy_kind"])
+                end = end_kind & ~4095
+                assert 0 < start < end
+                ranges.append((start, end, kinds[(end_kind >> 8) & 15]))
+            cache = {}
+            def resident(virtual):
+                table = root
+                for shift in (39, 30, 21, 12):
+                    if table not in cache:
+                        cache[table] = self.read(table, 4096, physical=True)
+                    flags = number(cache[table], ((virtual >> shift) & 511) * 8)
+                    if flags & 5 != 5:
+                        return None
+                    table = flags & 0x000ffffffffff000
+                    if shift in (30, 21) and flags & 128:
+                        return (table & - (1 << shift)) | (virtual & ((1 << shift) - 1))
+                return table
+            by_kind = {}
+            frames = {}
+            for start, end, kind in ranges:
+                by_kind[kind] = by_kind.get(kind, 0) + end - start
+                backing = frames.setdefault(kind, set())
+                for virtual in range(start, end, 4096):
+                    frame = resident(virtual)
+                    if frame is not None:
+                        backing.add(frame)
+            totals["spaces"].append({"name": task["name"], "root": root,
+                                     "virtual_bytes_by_kind": by_kind,
+                                     "resident_bytes_by_kind": {kind: len(values) * 4096
+                                                                 for kind, values in frames.items()}})
+        return totals
 
     def telemetry(self):
         fields, size = self.fields("telemetry::TelemetryPage")
@@ -174,12 +242,14 @@ class Census:
                 "broker_entries": {table: self.vector(caps, cap_fields[table])[1] for table in tables},
                 "parents_by_queue_address": parents}
 
-    def sample(self, *, tasks=False, telemetry=False, resources=False):
+    def sample(self, *, tasks=False, telemetry=False, resources=False, audio_memory=False):
         self.guest.qmp("stop")
         try:
             result = {"host_monotonic_ns": time.monotonic_ns()}
             if tasks:
-                result["tasks"] = self.tasks()
+                result["tasks"] = self.tasks(audio_memory=audio_memory)
+            if audio_memory:
+                result["audio_memory"] = self.audio_memory(result["tasks"])
             if telemetry:
                 result["telemetry"] = self.telemetry()
             if resources:
