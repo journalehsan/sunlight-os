@@ -582,6 +582,7 @@ path = "src/main.rs"
 required-features = ["native-svg"]
 
 [dependencies]
+sunlight-icons = { path = "../sunlight-icons", features = ["files"], optional = true }
 anyhow = { version = "1", default-features = false }
 sunlight-docserv = { path = "../sunlight-docserv", default-features = false }
 sunlight-ipc = { path = "../ipc" }
@@ -590,5 +591,7 @@ sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
 sun-font = { path = "../sun-font", features = ["rich-label"] }
 
 [features]
+files-icons = ["dep:sunlight-icons"]
+icon-bench = ["files-icons"]
 native-svg = ["sunlight-ui/svg", "sunlight-libc/native-std"]
 document-thumbnail-smoke = []

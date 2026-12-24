@@ -38,6 +38,7 @@ fn main() {
     println!("cargo:rerun-if-env-changed=SUNLIGHT_TERMINAL_FONT_PILOT");
     println!("cargo:rerun-if-env-changed=SUNLIGHT_ICON_VIEWER");
     println!("cargo:rerun-if-env-changed=SUNLIGHT_ICON_PROVIDER");
+    println!("cargo:rerun-if-env-changed=SUNLIGHT_FILES_ICON_BENCH");
     println!("cargo:rerun-if-changed=../sunlight-icons");
     println!("cargo:rustc-check-cfg=cfg(sunlight_terminal_font_pilot)");
     println!("cargo:rerun-if-env-changed=SUNLIGHT_INPUT_DIAGNOSTICS");

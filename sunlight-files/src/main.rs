@@ -6,9 +6,14 @@ extern crate alloc;
 #[path = "../../sunlight-ui/transfer_window.rs"]
 mod transfer_window;
 
+mod dock;
+#[cfg(feature = "icon-bench")]
+mod icon_bench;
 pub mod preview;
 mod removable;
 mod sidebar;
+mod toolbar;
+use toolbar::*;
 mod thumbnails;
 
 use alloc::{format, string::String, vec::Vec};
@@ -86,7 +91,6 @@ static ICON_VIDEO_GENERIC_SVG: &[u8] =
     include_bytes!("../../docs/icons/SunlightOS/mimetypes/32/video-x-generic.svg");
 static ICON_UNKNOWN_FILE_SVG: &[u8] =
     include_bytes!("../../docs/icons/SunlightOS/mimetypes/32/unknown.svg");
-
 
 /// Parse a home-grid folder icon for the given folder index (0=Desktop…5=Videos).
 fn home_folder_tga(idx: usize) -> Option<IconImage> {
@@ -197,7 +201,7 @@ const GAP: u32 = 10;
 const PAD: i32 = 10;
 /// Shared chrome corner radius (aligned with card materials / decoration family).
 const RADIUS: u32 = 8;
-const NAV_BTN_W: u32 = 64;
+
 const SEARCH_W: u32 = 224;
 const SEARCH_H: u32 = 28;
 const COL_HEADER_H: u32 = 26;
@@ -211,17 +215,13 @@ const MOD_W: u32 = 148;
 const MAX_ENTRIES: usize = 64;
 const PATH_LEN: usize = 512;
 const ERROR_LEN: usize = 96;
-/// Bottom details/preview pane height (Vista/7-style). Compact so it does not
-/// eat the file list. Below this window height the pane shrinks further.
-const DETAILS_H: u32 = 132;
-const DETAILS_MIN_H: u32 = 92;
-const DETAILS_PREVIEW_W: u32 = 132;
+
 const DOUBLE_CLICK_MS: u64 = 400;
 const TEXT_PREVIEW_LIMIT: usize = 8 * 1024;
 const TEXT_PREVIEW_BUF_LEN: usize = 8 * 1024;
 
 // Right-click context menu layout.
-const MENU_W: u32 = 176;
+const MENU_W: u32 = 226;
 const MENU_ITEM_H: u32 = 30;
 const MENU_PAD_V: u32 = 4;
 
@@ -247,7 +247,6 @@ const HOME_CARD_H: u32 = 50;
 const HOME_CARD_GAP: u32 = 10;
 const HOME_COLS: usize = 3;
 const HOME_GRID_ROWS: usize = (HOME_FOLDER_COUNT + HOME_COLS - 1) / HOME_COLS;
-
 
 // ---------------------------------------------------------------------------
 // Message / View
@@ -292,6 +291,8 @@ const SIDEBAR_DIRECTORIES: [(usize, &str); 9] = [
 enum ContextTarget {
     Row(usize),
     Background,
+    Menu,
+    HomeMenu,
 }
 
 /// File and directory actions shared with the desktop clipboard.
@@ -299,6 +300,8 @@ enum ContextTarget {
 enum ContextMenuItem {
     File(FileAction),
     ToggleView,
+    Sidebar,
+    Preview,
     Properties,
 }
 
@@ -322,8 +325,8 @@ impl ContextMenu {
     /// The menu card rect, clamped to stay inside the window.
     fn menu_rect(&self) -> Rect {
         let h = MENU_PAD_V * 2 + (self.item_count() as u32) * MENU_ITEM_H;
-        let x = self.x.min(WIN_W as i32 - MENU_W as i32 - 4).max(4);
-        let y = self.y.min(WIN_H as i32 - h as i32 - 4).max(4);
+        let x = self.x.max(4);
+        let y = self.y.max(4);
         Rect::new(x, y, MENU_W, h)
     }
 
@@ -994,6 +997,11 @@ fn load_text_preview_sync(path: &[u8], treat_as_text: bool) {
 // ---------------------------------------------------------------------------
 
 struct State {
+    history: Vec<(ViewMode, PathBuf)>,
+    future: Vec<(ViewMode, PathBuf)>,
+    filter: String,
+    original: Option<Vec<DirEntry>>,
+    descending: bool,
     home_path: PathBuf,
     current_path: PathBuf,
     view_mode: ViewMode,
@@ -1018,6 +1026,11 @@ impl State {
         // navigation or explicit user action.
         let home_path = detect_home_path();
         Self {
+            history: Vec::new(),
+            future: Vec::new(),
+            filter: String::new(),
+            original: None,
+            descending: false,
             current_path: home_path,
             home_path,
             view_mode: ViewMode::Home,
@@ -1048,6 +1061,8 @@ impl State {
     }
 
     fn show_home(&mut self) -> bool {
+        self.remember();
+        self.clear_filter();
         self.navigation_generation = self.navigation_generation.wrapping_add(1);
         self.view_mode = ViewMode::Home;
         self.current_path = self.home_path;
@@ -1061,6 +1076,8 @@ impl State {
     }
 
     fn show_volumes(&mut self) -> bool {
+        self.remember();
+        self.clear_filter();
         self.navigation_generation = self.navigation_generation.wrapping_add(1);
         self.view_mode = ViewMode::Volumes;
         self.selected_row = None;
@@ -1070,6 +1087,8 @@ impl State {
     }
 
     fn show_network(&mut self) -> bool {
+        self.remember();
+        self.clear_filter();
         self.navigation_generation = self.navigation_generation.wrapping_add(1);
         self.view_mode = ViewMode::Network;
         self.selected_row = None;
@@ -1237,7 +1256,11 @@ impl State {
         debug_log("[FILES] navigate_start path=\"");
         debug_log(target.as_str());
         debug_log("\"\n");
+        let previous = (self.view_mode, self.current_path);
         if self.load_directory(target) {
+            if previous != (ViewMode::Directory, target) {
+                self.push_history(previous);
+            }
             self.view_mode = ViewMode::Directory;
             self.current_path = target;
             self.clear_error();
@@ -1260,17 +1283,21 @@ impl State {
     }
 
     fn load_directory(&mut self, path: PathBuf) -> bool {
-        self.entry_count = 0;
-        self.folder_count = 0;
-        self.file_count = 0;
-        self.selected_row = None;
-        self.selected_rows.fill(false);
         match libc::file_ops::read_directory(path.as_str(), 4096) {
             Ok(entries) => {
+                self.original = None;
+                self.filter.clear();
+                self.folder_count = 0;
+                self.file_count = 0;
+                self.selected_row = None;
+                self.selected_rows.clear();
                 self.entries = entries;
                 self.entry_count = self.entries.len();
                 self.selected_rows.resize(self.entry_count, false);
                 self.entries[..self.entry_count].sort_by(compare_entries);
+                if self.descending {
+                    self.entries.reverse();
+                }
                 for entry in self.entries[..self.entry_count].iter() {
                     if entry.file_type == FT_DIR {
                         self.folder_count += 1;
@@ -1288,7 +1315,6 @@ impl State {
             }
         }
     }
-
 
     fn sidebar_target(&self, idx: usize) -> Option<SidebarTarget> {
         match idx {
@@ -1322,7 +1348,6 @@ impl State {
         }
     }
 
-
     fn clear_error(&mut self) {
         self.error_len = 0;
     }
@@ -1349,7 +1374,10 @@ enum ScrollFocus {
 }
 
 struct FilesApp {
-    localized_fonts: core::cell::OnceCell<core::cell::RefCell<sun_font::advanced::FontCache<'static>>>,
+    bar: Bar,
+    dock: dock::Dock,
+    localized_fonts:
+        core::cell::OnceCell<core::cell::RefCell<sun_font::advanced::FontCache<'static>>>,
     media: removable::Media,
     grid_view: bool,
     label_cache: RefCell<Vec<CachedLabel>>,
@@ -1435,6 +1463,8 @@ impl FilesApp {
             media: removable::Media::default(),
             localized_fonts: core::cell::OnceCell::new(),
             thumbnails: thumbnails::Thumbnails::new(),
+            bar: Bar::default(),
+            dock: dock::Dock::default(),
             grid_view: true,
             label_cache: RefCell::new(Vec::new()),
             filename_tooltip: None,
@@ -1468,68 +1498,62 @@ impl FilesApp {
 
     // ── Layout helpers ────────────────────────────────────────────────────
 
+    #[cfg(test)]
     fn compute_layout(root: Rect, sidebar_width: u32) -> FilesLayout {
+        Self::arrange(root, sidebar_width, &dock::Dock::default())
+    }
+
+    fn arrange(root: Rect, sidebar_width: u32, dock: &dock::Dock) -> FilesLayout {
         let fill = Sizing::new(AxisSizing::Fill, AxisSizing::Fill);
         let mut root_children = [
             LayoutBox::new(Rect::new(0, 0, 0, TOOLBAR_H))
                 .with_sizing(Sizing::new(AxisSizing::Fill, AxisSizing::Fixed(TOOLBAR_H))),
-            LayoutBox::new(Rect::new(0, 0, 0, 0))
-                .with_sizing(fill)
-                .with_min_size(Size::new(0, 260)),
-            LayoutBox::new(Rect::new(0, 0, 0, DETAILS_H))
-                .with_sizing(Sizing::new(AxisSizing::Fill, AxisSizing::Flex(1)))
-                .with_natural_size(Size::new(0, DETAILS_H))
-                .with_min_size(Size::new(0, DETAILS_MIN_H))
-                .with_max_size(Size::new(u32::MAX, DETAILS_H)),
+            LayoutBox::new(Rect::new(0, 0, 0, 0)).with_sizing(fill),
             LayoutBox::new(Rect::new(0, 0, 0, STATUS_H))
                 .with_sizing(Sizing::new(AxisSizing::Fill, AxisSizing::Fixed(STATUS_H))),
         ];
         let _ = Column::new(root).arrange(&mut root_children);
         let toolbar = root_children[0].bounds();
         let body = root_children[1].bounds();
-        let details = root_children[2].bounds();
-        let status = root_children[3].bounds();
+        let status = root_children[2].bounds();
 
         let mut body_children = [
-            LayoutBox::new(Rect::new(0, 0, sidebar_width, 0))
-                .with_sizing(Sizing::new(AxisSizing::Fixed(sidebar_width), AxisSizing::Fill)),
+            LayoutBox::new(Rect::new(0, 0, sidebar_width, 0)).with_sizing(Sizing::new(
+                AxisSizing::Fixed(sidebar_width),
+                AxisSizing::Fill,
+            )),
             LayoutBox::new(Rect::new(0, 0, 0, 0)).with_sizing(fill),
         ];
-        let _ = Row::new(body).with_gap(if sidebar_width == 0 { 0 } else { GAP })
+        let _ = Row::new(body)
+            .with_gap(if sidebar_width == 0 { 0 } else { GAP })
             .arrange(&mut body_children);
+        let (main, details) = dock.split(body_children[1].bounds());
 
-        // Explicit fixed gap boxes preserve the existing 8/16 px toolbar
-        // rhythm while only the breadcrumb/path field receives Fill.
-        let fixed = |width| {
-            LayoutBox::new(Rect::new(0, 0, width, SEARCH_H)).with_sizing(Sizing::new(
-                AxisSizing::Fixed(width),
-                AxisSizing::Fixed(SEARCH_H),
-            ))
+        let side = if root.w < 640 { 28 } else { 36 };
+        let search_width = if root.w < 520 {
+            0
+        } else if root.w < 760 {
+            108
+        } else {
+            SEARCH_W
         };
-        let compact = root.w < 700;
-        let nav_width = if compact { 38 } else { NAV_BTN_W };
-        let mut toolbar_children = [
-            fixed(nav_width),
-            fixed(8),
-            fixed(nav_width),
-            fixed(8),
-            fixed(nav_width),
-            fixed(16),
-            LayoutBox::new(Rect::new(0, 0, 0, SEARCH_H))
-                .with_sizing(Sizing::new(AxisSizing::Fill, AxisSizing::Fixed(SEARCH_H))),
-            fixed(16),
-            fixed(if compact { 0 } else { SEARCH_W }),
-            fixed(8),
-            fixed(116),
-        ];
-        let toolbar_inner = Rect::new(
-            toolbar.x + PAD + 44,
-            toolbar.y + (toolbar.h as i32 - SEARCH_H as i32) / 2,
-            toolbar.w.saturating_sub((2 * PAD + 44) as u32),
-            SEARCH_H,
-        );
-        let _ = Row::new(toolbar_inner).arrange(&mut toolbar_children);
-
+        let mut cursor = toolbar.x + 8;
+        let bar_y = toolbar.y + (toolbar.h as i32 - SEARCH_H as i32) / 2;
+        let mut take = |width: u32| {
+            let result = Rect::new(cursor, bar_y, width, SEARCH_H);
+            cursor += width as i32;
+            result
+        };
+        let sidebar_toggle = take(side);
+        let back = take(side);
+        let forward = take(side);
+        let up = take(side);
+        take(6);
+        let breadcrumb = take(root.w.saturating_sub(10 * side + search_width + 40));
+        take(8);
+        let search = take(search_width);
+        take(8 + side * 2);
+        let view_toggle = take(2 * side);
         FilesLayout {
             root,
             toolbar,
@@ -1537,14 +1561,14 @@ impl FilesApp {
             details,
             status,
             sidebar: body_children[0].bounds(),
-            main: body_children[1].bounds(),
-            back: toolbar_children[0].bounds(),
-            forward: toolbar_children[2].bounds(),
-            up: toolbar_children[4].bounds(),
-            breadcrumb: toolbar_children[6].bounds(),
-            search: toolbar_children[8].bounds(),
-            view_toggle: toolbar_children[10].bounds(),
-            sidebar_toggle: Rect::new(toolbar.x + PAD, toolbar_inner.y, 36, SEARCH_H),
+            main,
+            back,
+            forward,
+            up,
+            breadcrumb,
+            search,
+            view_toggle,
+            sidebar_toggle,
         }
     }
 
@@ -1552,7 +1576,11 @@ impl FilesApp {
         if !self.layout_invalidation.update(self.client_bounds) {
             return false;
         }
-        self.layout = Self::compute_layout(self.client_bounds, self.sidebar.width(self.client_bounds.w));
+        self.layout = Self::arrange(
+            self.client_bounds,
+            self.sidebar.width(self.client_bounds.w),
+            &self.dock,
+        );
         true
     }
 
@@ -1561,7 +1589,9 @@ impl FilesApp {
         if bounds == self.client_bounds {
             return false;
         }
+        self.cancel_dock_drag();
         self.client_bounds = bounds;
+        self.context_menu = None;
         self.filename_tooltip = None;
         self.layout_invalidation.invalidate();
         let changed = self.ensure_layout();
@@ -1584,7 +1614,11 @@ impl FilesApp {
     }
 
     fn sidebar_scroll_region(sidebar: Rect) -> Rect {
-        if sidebar.w == 0 || sidebar.h < 8 { Rect::default() } else { sidebar.inset(4) }
+        if sidebar.w == 0 || sidebar.h < 8 {
+            Rect::default()
+        } else {
+            sidebar.inset(4)
+        }
     }
 
     fn main_scroll_region(main: Rect) -> Rect {
@@ -1717,16 +1751,21 @@ impl FilesApp {
         }
     }
 
-
     /// Draw scrollbars for sidebar and main content regions.
     fn draw_scrollbars(&self, canvas: &mut Canvas, theme: &Theme, sidebar: Rect, main: Rect) {
-        draw_scrollbar(
-            canvas,
-            theme,
-            Self::sidebar_scroll_region(sidebar),
-            &self.sidebar_scroll,
-            ScrollPolicy::Auto,
-        );
+        let rail = &self.sidebar_scroll;
+        if sidebar.w > 0 {
+            if let Some(thumb) =
+                rail.thumb_rect(rail.track_rect(Self::sidebar_scroll_region(sidebar)))
+            {
+                let active = rail.hovered || rail.dragging;
+                canvas.fill_rounded_rect(
+                    thumb.inset(2),
+                    3,
+                    if active { theme.accent } else { theme.border },
+                );
+            }
+        }
         draw_scrollbar(
             canvas,
             theme,
@@ -1954,7 +1993,9 @@ impl FilesApp {
     }
 
     fn copy_selected_file_list(&mut self, cut: bool) -> bool {
-        if cut && self.on_volume() { return true; }
+        if cut && self.on_volume() {
+            return true;
+        }
         let result = self.selected_paths().and_then(|paths| {
             clipboard::set_files(b"sunlight-files", &paths, cut).map_err(|error| error.message())
         });
@@ -2130,7 +2171,9 @@ impl FilesApp {
     }
 
     fn create_item(&mut self, folder: bool) -> bool {
-        if self.on_volume() { return true; }
+        if self.on_volume() {
+            return true;
+        }
         if self.state.view_mode != ViewMode::Directory {
             return false;
         }
@@ -2148,7 +2191,9 @@ impl FilesApp {
     }
 
     fn paste_from_clipboard(&mut self) -> bool {
-        if self.on_volume() { return true; }
+        if self.on_volume() {
+            return true;
+        }
         self.state.clear_error();
         if self.state.view_mode != ViewMode::Directory {
             self.set_status_error("Open a destination folder first");
@@ -2165,75 +2210,15 @@ impl FilesApp {
                 return true;
             }
         };
-        match self.transfer.enqueue(item, self.state.current_path.as_str()) {
+        match self
+            .transfer
+            .enqueue(item, self.state.current_path.as_str())
+        {
             Ok(()) => self.set_status("Transfer queued"),
             Err(error) => self.set_status_error(error),
         }
         true
     }
-
-    fn toolbar_layout(&self) -> (Rect, Rect, Rect, Rect, Rect) {
-        (
-            self.layout.back,
-            self.layout.forward,
-            self.layout.up,
-            self.layout.search,
-            self.layout.breadcrumb,
-        )
-    }
-
-    /// Zero-alloc breadcrumb hit test. Iterates path components inline and
-    /// returns the path up to (including) the clicked component as a PathBuf.
-    fn hit_test_breadcrumb(breadcrumb: Rect, x: i32, path: &str) -> Option<PathBuf> {
-        let fudge = 6; // extra click margin
-
-        if x < breadcrumb.x - fudge || x > breadcrumb.right() + fudge {
-            return None;
-        }
-
-        let bytes = path.as_bytes();
-        if bytes.is_empty() {
-            return Some(PathBuf::root());
-        }
-
-        let mut cursor_x = breadcrumb.x + 8;
-        let sep_w = sf_lh(FontRole::UiSmall) as i32;
-
-        // Root "/"
-        let root_w = sun_font::measure_text("/", FontRole::UiSmall).w as i32;
-        let root_rect = Rect::new(cursor_x, breadcrumb.y, (root_w + 6) as u32, breadcrumb.h);
-        if x >= root_rect.x && x <= root_rect.right() {
-            return Some(PathBuf::root());
-        }
-        cursor_x += root_w + 6 + sep_w;
-
-        // Walk components
-        let mut comp_start = 1usize; // skip leading '/'
-        #[allow(unused_assignments)]
-        let mut current_byte = 0usize;
-        while comp_start < bytes.len() {
-            let mut comp_end = comp_start;
-            while comp_end < bytes.len() && bytes[comp_end] != b'/' {
-                comp_end += 1;
-            }
-            if comp_end > comp_start {
-                if let Ok(seg) = core::str::from_utf8(&bytes[comp_start..comp_end]) {
-                    let seg_w = sun_font::measure_text(seg, FontRole::UiSmall).w as i32;
-                    let seg_rect =
-                        Rect::new(cursor_x, breadcrumb.y, (seg_w + 6) as u32, breadcrumb.h);
-                    if x >= seg_rect.x && x <= seg_rect.right() {
-                        current_byte = comp_end;
-                        let subpath = core::str::from_utf8(&bytes[..current_byte]).unwrap_or("/");
-                        return PathBuf::from_str(subpath);
-                    }
-                    cursor_x += seg_w + 6 + sep_w;
-                }
-            }
-            comp_start = comp_end + 1;
-        }
-        None
-    }
-
 
     fn row_rect(&self, main: Rect, idx: usize, scroll_y: i32) -> Rect {
         let inner = main.inset(PAD);
@@ -2278,11 +2263,10 @@ impl FilesApp {
     fn home_folder_rect(inner: Rect, idx: usize) -> Rect {
         let title_y = inner.y + 36;
         let grid_top = title_y + 18;
-        let card_w = (inner
+        let card_w = inner
             .w
             .saturating_sub((HOME_COLS as u32 - 1) * HOME_CARD_GAP)
-            / HOME_COLS as u32)
-            .max(120);
+            / HOME_COLS as u32;
         let col = idx % HOME_COLS;
         let row = idx / HOME_COLS;
         let x = inner.x + (col as u32 * (card_w + HOME_CARD_GAP)) as i32;
@@ -2307,6 +2291,20 @@ impl FilesApp {
 
     fn context_menu_items(target: ContextTarget) -> &'static [ContextMenuItem] {
         match target {
+            ContextTarget::HomeMenu => &[ContextMenuItem::Sidebar, ContextMenuItem::Preview],
+            ContextTarget::Menu => &[
+                ContextMenuItem::File(FileAction::NewFolder),
+                ContextMenuItem::File(FileAction::NewTextFile),
+                ContextMenuItem::File(FileAction::Open),
+                ContextMenuItem::File(FileAction::Copy),
+                ContextMenuItem::File(FileAction::Cut),
+                ContextMenuItem::File(FileAction::Paste),
+                ContextMenuItem::ToggleView,
+                ContextMenuItem::Sidebar,
+                ContextMenuItem::Preview,
+                ContextMenuItem::File(FileAction::Refresh),
+                ContextMenuItem::Properties,
+            ],
             ContextTarget::Row(_) => &[
                 ContextMenuItem::File(FileAction::Open),
                 ContextMenuItem::File(FileAction::Copy),
@@ -2328,6 +2326,8 @@ impl FilesApp {
 
     fn context_menu_item_label(item: ContextMenuItem) -> &'static str {
         match item {
+            ContextMenuItem::Sidebar => "Sidebar   Ctrl+B",
+            ContextMenuItem::Preview => "Preview",
             ContextMenuItem::File(action) => action.label(),
             ContextMenuItem::ToggleView => "Icons / Details (F6)",
             ContextMenuItem::Properties => "Properties",
@@ -2342,6 +2342,14 @@ impl FilesApp {
                 self.select_item(idx);
             }
         }
+        self.bar.paste = !cfg!(test) && !self.on_volume() && clipboard::get_files().is_ok();
+        let x = x.min(self.client_bounds.right() - MENU_W as i32 - 4);
+        let y = y.min(
+            self.client_bounds.bottom()
+                - (2 * MENU_PAD_V + MENU_ITEM_H * Self::context_menu_items(target).len() as u32)
+                    as i32
+                - 4,
+        );
         self.context_menu = Some(ContextMenu {
             x,
             y,
@@ -2437,8 +2445,18 @@ impl FilesApp {
             Some(m) => m.target,
             None => return false,
         };
+        let target = if target == ContextTarget::Menu {
+            self.state
+                .selected_row
+                .map(ContextTarget::Row)
+                .unwrap_or(ContextTarget::Background)
+        } else {
+            target
+        };
         self.context_menu = None;
-        if self.disabled(item) { return true; }
+        if self.disabled(item) {
+            return true;
+        }
         match item {
             ContextMenuItem::File(FileAction::Open) => {
                 if let ContextTarget::Row(idx) = target {
@@ -2454,6 +2472,8 @@ impl FilesApp {
             ContextMenuItem::File(FileAction::NewFolder) => self.create_item(true),
             ContextMenuItem::File(FileAction::NewTextFile) => self.create_item(false),
             ContextMenuItem::File(FileAction::Refresh) => self.refresh_directory(),
+            ContextMenuItem::Sidebar => self.toggle_sidebar(),
+            ContextMenuItem::Preview => self.toggle_preview(),
             ContextMenuItem::ToggleView => self.toggle_view(),
             ContextMenuItem::File(FileAction::CopyPath) => self.copy_selected_path_text(),
             ContextMenuItem::File(FileAction::Paste) => self.paste_from_clipboard(),
@@ -2501,7 +2521,7 @@ impl FilesApp {
                 };
                 Self::properties_for_path(path, Some(entry.file_type), name_bytes)
             }
-            ContextTarget::Background => {
+            ContextTarget::Menu | ContextTarget::HomeMenu | ContextTarget::Background => {
                 let path = self.state.current_path;
                 let basename = path.as_str().rsplit('/').next().unwrap_or("/");
                 Self::properties_for_path(path, Some(FT_DIR), basename.as_bytes())
@@ -2601,9 +2621,15 @@ impl FilesApp {
                     if matches!(entry.name, b"." | b"..") {
                         return true;
                     }
-                    if entry.kind == FT_DIR { folders += 1; } else { files += 1; }
+                    if entry.kind == FT_DIR {
+                        folders += 1;
+                    } else {
+                        files += 1;
+                    }
                     folders + files < PROP_CHILD_BUF
-                }).is_ok() {
+                })
+                .is_ok()
+                {
                     let n = folders + files;
                     props.child_total = n;
                     props.child_folders = folders;
@@ -2617,182 +2643,6 @@ impl FilesApp {
     }
 
     // ── Draw ──────────────────────────────────────────────────────────────
-
-    fn draw_toolbar(&self, canvas: &mut Canvas, theme: &Theme, toolbar: Rect) {
-        canvas.fill_rounded_rect_with_border(
-            toolbar,
-            RADIUS,
-            theme.chrome.window_bg,
-            theme.panel.lighten(20),
-            1,
-        );
-        let (back, forward, up, search, breadcrumb) = self.toolbar_layout();
-        self.draw_sidebar_toggle(canvas, theme);
-        let compact = self.client_bounds.w < 700;
-        let up_disabled = match self.state.view_mode {
-            ViewMode::Directory => self.state.current_path.parent().is_none(),
-            _ => true,
-        };
-        draw_pill(
-            canvas,
-            theme,
-            back,
-            if compact { "" } else { "Back" },
-            Some(UiSymbol::Back),
-            false,
-            true,
-        );
-        draw_pill(
-            canvas,
-            theme,
-            forward,
-            if compact { "" } else { "Fwd" },
-            Some(UiSymbol::Forward),
-            false,
-            true,
-        );
-        draw_pill(
-            canvas,
-            theme,
-            up,
-            if compact { "" } else { "Up" },
-            Some(UiSymbol::Up),
-            false,
-            up_disabled,
-        );
-        if self.state.view_mode == ViewMode::Directory {
-            self.view_toggle().draw(canvas, theme);
-        }
-
-        // ── Breadcrumb bar ─────────────────────────────────────────────────
-        canvas.fill_rounded_rect_with_border(breadcrumb, RADIUS, theme.panel, theme.border, 1);
-
-        match self.state.view_mode {
-            ViewMode::Home => {
-                sf_vcenter(
-                    canvas,
-                    "Home",
-                    breadcrumb.x + 10,
-                    breadcrumb.y,
-                    breadcrumb.h,
-                    &TextStyle::new(FontRole::UiRegular, theme.accent),
-                );
-            }
-            ViewMode::Volumes => {
-                sf_vcenter(
-                    canvas,
-                    "Volumes",
-                    breadcrumb.x + 10,
-                    breadcrumb.y,
-                    breadcrumb.h,
-                    &TextStyle::new(FontRole::UiRegular, theme.accent),
-                );
-            }
-            ViewMode::Network => {
-                sf_vcenter(
-                    canvas,
-                    "Network",
-                    breadcrumb.x + 10,
-                    breadcrumb.y,
-                    breadcrumb.h,
-                    &TextStyle::new(FontRole::UiRegular, theme.accent),
-                );
-            }
-            ViewMode::Directory => {
-                let path = self.state.current_path.as_str();
-                let bytes = path.as_bytes();
-                if bytes.is_empty() {
-                    return;
-                }
-                let mut cx = breadcrumb.x + 10;
-                let mut comp_start = 1usize; // skip leading '/'
-
-                // Root segment
-                let root_w = sun_font::measure_text("/", FontRole::UiSmall).w as i32;
-                let root_color = if comp_start >= bytes.len() {
-                    theme.accent
-                } else {
-                    theme.text
-                };
-                sf_vcenter(
-                    canvas,
-                    "/",
-                    cx,
-                    breadcrumb.y,
-                    breadcrumb.h,
-                    &TextStyle::new(FontRole::UiSmall, root_color),
-                );
-                cx += root_w + 4;
-
-                // Separator for non-root only
-                if comp_start < bytes.len() {
-                    sf_vcenter(
-                        canvas,
-                        ">",
-                        cx,
-                        breadcrumb.y,
-                        breadcrumb.h,
-                        &TextStyle::new(FontRole::UiSmall, theme.text_dim),
-                    );
-                    cx += sf_lh(FontRole::UiSmall) as i32 + 2;
-                }
-
-                while comp_start < bytes.len() {
-                    let mut comp_end = comp_start;
-                    while comp_end < bytes.len() && bytes[comp_end] != b'/' {
-                        comp_end += 1;
-                    }
-                    if comp_end > comp_start {
-                        if let Ok(seg) = core::str::from_utf8(&bytes[comp_start..comp_end]) {
-                            // Last visible segment gets the accent
-                            let seg_w = sun_font::measure_text(seg, FontRole::UiSmall).w as i32;
-                            if cx + seg_w > breadcrumb.right() - 4 {
-                                break; // clip
-                            }
-                            let is_last = comp_end >= bytes.len();
-                            sf_vcenter(
-                                canvas,
-                                seg,
-                                cx,
-                                breadcrumb.y,
-                                breadcrumb.h,
-                                &TextStyle::new(
-                                    FontRole::UiSmall,
-                                    if is_last { theme.accent } else { theme.text },
-                                ),
-                            );
-                            cx += seg_w + 4;
-                            if !is_last && cx < breadcrumb.right() - 20 {
-                                sf_vcenter(
-                                    canvas,
-                                    ">",
-                                    cx,
-                                    breadcrumb.y,
-                                    breadcrumb.h,
-                                    &TextStyle::new(FontRole::UiSmall, theme.text_dim),
-                                );
-                                cx += sf_lh(FontRole::UiSmall) as i32 + 2;
-                            }
-                        }
-                    }
-                    comp_start = comp_end + 1;
-                }
-            }
-        }
-
-        // ── Search field ────────────────────────────────────────────────────
-        canvas.fill_rounded_rect_with_border(search, RADIUS, theme.panel_alt, theme.border, 1);
-        canvas.draw_ui_symbol(search.x + 8, search.y + 9, UiSymbol::Search, theme.text_dim);
-        sf_vcenter(
-            canvas,
-            "Search",
-            search.x + 22,
-            search.y,
-            search.h,
-            &TextStyle::new(FontRole::UiRegular, theme.text_dim),
-        );
-    }
-
 
     fn draw_main(&self, canvas: &mut Canvas, theme: &Theme, main: Rect) {
         canvas.fill_rounded_rect_with_border(main, RADIUS, theme.panel, theme.border, 1);
@@ -2840,12 +2690,6 @@ impl FilesApp {
             &TextStyle::new(FontRole::UiSmall, theme.text_dim),
         );
 
-        let card_w = (inner
-            .w
-            .saturating_sub((HOME_COLS as u32 - 1) * HOME_CARD_GAP)
-            / HOME_COLS as u32)
-            .max(120);
-
         for idx in 0..HOME_FOLDER_COUNT {
             let rect = Self::home_folder_rect(inner, idx);
             let folder = self.state.home_folders[idx];
@@ -2854,7 +2698,20 @@ impl FilesApp {
 
             // Icon — TGA preferred, UiSymbol fallback
             let icon_rect = Rect::new(rect.x + 6, rect.y + 7, 34, 34);
-            if let Some(tga) = home_folder_tga(idx) {
+            if identity(
+                canvas,
+                icon_rect,
+                "Places",
+                [
+                    "desktop",
+                    "documents",
+                    "downloads",
+                    "pictures",
+                    "music",
+                    "videos",
+                ][idx],
+            ) {
+            } else if let Some(tga) = home_folder_tga(idx) {
                 canvas.draw_icon(&tga, icon_rect);
             } else {
                 let sym = home_folder_symbol(idx);
@@ -2863,26 +2720,94 @@ impl FilesApp {
 
             // Name and path hint — no "Missing" labels on startup
             let text_x = rect.x + 46;
-            sf_draw(
+            let width = rect.w.saturating_sub(50);
+            sidebar::draw_label(
                 canvas,
+                Rect::new(text_x, rect.y + 5, width, 20),
                 folder.name,
-                text_x,
-                rect.y + 8,
-                &TextStyle::new(FontRole::UiRegular, theme.text),
+                FontRole::UiRegular,
+                theme.text,
             );
-            // Show a shortened path if there's room
-            let _ = card_w; // used for layout calculation above
-            sf_draw(
+            sidebar::draw_label(
                 canvas,
+                Rect::new(text_x, rect.y + 24, width, 18),
                 folder.path.as_str(),
-                text_x,
-                rect.y + 24,
-                &TextStyle::new(FontRole::UiSmall, theme.text_dim),
+                FontRole::UiSmall,
+                theme.text_dim,
             );
         }
     }
 
     /// Draw the Volumes section; returns the y coordinate directly below it.
+    fn volume_card(&self, canvas: &mut Canvas, theme: &Theme, rect: Rect, volume: &VolumeEntry) {
+        let path = volume.path.as_str();
+        let drive = self
+            .media
+            .drives
+            .iter()
+            .find(|drive| drive.path == Some(volume.path));
+        let kind = if drive.is_some_and(|drive| drive.removable) {
+            "usb"
+        } else if path == "/" {
+            "disk"
+        } else {
+            "volume"
+        };
+        if !cfg!(feature = "files-icons") {
+            DriveCard::new(rect, volume.name_str())
+                .with_layout(DriveCardLayout::Row)
+                .with_mount_path(path)
+                .with_font(&FONT_UI_REG)
+                .draw(canvas, theme);
+            return;
+        }
+        canvas.fill_rounded_rect_with_border(rect, 6, theme.panel_alt, theme.border, 1);
+        identity(
+            canvas,
+            Rect::new(rect.x + 5, rect.y, 46, rect.h),
+            "Devices",
+            kind,
+        );
+        let info = drive.and_then(|drive| drive.info);
+        let width = rect.w.saturating_sub(66);
+        let left = rect.x + 50;
+        sidebar::draw_label(
+            canvas,
+            Rect::new(left, rect.y + 4, width, 20),
+            volume.name_str(),
+            FontRole::UiRegular,
+            theme.text,
+        );
+        let caption = if let Some(capacity) = info.and_then(|info| info.capacity) {
+            let bar = Rect::new(left, rect.bottom() - 7, width, 3);
+            canvas.fill_rounded_rect(bar, 1, theme.border);
+            canvas.fill_rounded_rect(
+                Rect::new(left, bar.y, capacity.proportion(width).max(1), 3),
+                1,
+                theme.accent,
+            );
+            format!(
+                "{path}    {} free of {}{}",
+                sidebar::readable_bytes(capacity.available),
+                sidebar::readable_bytes(capacity.total),
+                if info.unwrap().read_only {
+                    "    Read only"
+                } else {
+                    ""
+                }
+            )
+        } else {
+            path.into()
+        };
+        sidebar::draw_label(
+            canvas,
+            Rect::new(left, rect.y + 24, width, 19),
+            &caption,
+            FontRole::UiSmall,
+            theme.text_dim,
+        );
+    }
+
     fn draw_home_volumes(&self, canvas: &mut Canvas, theme: &Theme, inner: Rect) -> i32 {
         let title_y =
             inner.y + 36 + 18 + HOME_GRID_ROWS as i32 * (HOME_CARD_H + HOME_CARD_GAP) as i32 + 12;
@@ -2917,11 +2842,7 @@ impl FilesApp {
             let rect = Rect::new(inner.x, y, inner.w, DriveCard::ROW_H);
             y += DriveCard::ROW_H as i32 + 6;
 
-            DriveCard::new(rect, volume.name_str())
-                .with_layout(DriveCardLayout::Row)
-                .with_mount_path(volume.path.as_str())
-                .with_font(&FONT_UI_REG)
-                .draw(canvas, theme);
+            self.volume_card(canvas, theme, rect, &volume);
         }
 
         y
@@ -2976,11 +2897,7 @@ impl FilesApp {
             let volume = self.state.volume_entries[idx];
             let rect = Rect::new(inner.x, y, inner.w, DriveCard::ROW_H);
             y += DriveCard::ROW_H as i32 + 8;
-            DriveCard::new(rect, volume.name_str())
-                .with_layout(DriveCardLayout::Row)
-                .with_mount_path(volume.path.as_str())
-                .with_font(&FONT_UI_REG)
-                .draw(canvas, theme);
+            self.volume_card(canvas, theme, rect, &volume);
         }
 
         if self.state.volume_count == 0 {
@@ -3084,7 +3001,11 @@ impl FilesApp {
                 if self.state.error_len != 0 {
                     self.state.error_str()
                 } else {
-                    "Icons · F6: Details"
+                    if self.state.entry_count == 0 && !self.state.filter.is_empty() {
+                        "No matches"
+                    } else {
+                        ""
+                    }
                 },
                 inner.x,
                 inner.y,
@@ -3247,6 +3168,7 @@ impl FilesApp {
                 72,
             );
             let path = self.state.current_path.join(entry_name_str(&entry));
+            let key = file_key(&entry, self.state.current_path == self.state.home_path);
             let ready = path.as_ref().and_then(|p| {
                 self.thumbnails
                     .grid_image(p.as_str().as_bytes(), entry.size)
@@ -3268,6 +3190,7 @@ impl FilesApp {
                         h,
                     ),
                 );
+            } else if identity(&mut clipped, bounds, key.0, key.1) {
             } else if let Some(icon) = self.mime_icons.icon_for_entry(entry) {
                 clipped.draw_icon(&icon, bounds);
             } else {
@@ -3412,7 +3335,9 @@ impl FilesApp {
             // Icon
             let icon_y = row_y + (ROW_H as i32 - 24) / 2;
             let icon_rect = Rect::new(row.x + 8, icon_y, 24, 24);
-            if let Some(icon) = self.mime_icons.icon_for_entry(entry) {
+            let key = file_key(&entry, self.state.current_path == self.state.home_path);
+            if identity(canvas, icon_rect, key.0, key.1) {
+            } else if let Some(icon) = self.mime_icons.icon_for_entry(entry) {
                 canvas.draw_icon(&icon, icon_rect);
             } else {
                 let sym_x = row.x + (ICON_SLOT as i32 - 10) / 2;
@@ -3508,15 +3433,14 @@ impl FilesApp {
         canvas.fill_rounded_rect_with_border(details, RADIUS, theme.panel_alt, theme.border, 1);
 
         let inner = details.inset(PAD);
-        let preview_w = DETAILS_PREVIEW_W.min((inner.h - 8) * 2 / 3);
-        let preview_x = inner.right() - preview_w as i32;
+        let height = inner.h.saturating_sub(174).min(inner.w).max(16);
+        let preview_area = Rect::new(inner.x, inner.y, inner.w, height);
         let left_area = Rect::new(
             inner.x,
-            inner.y,
-            inner.w.saturating_sub(preview_w + 12),
-            inner.h,
+            preview_area.bottom() + 10,
+            inner.w,
+            inner.h.saturating_sub(height + 10),
         );
-        let preview_area = Rect::new(preview_x, inner.y, preview_w, inner.h);
 
         match self.state.view_mode {
             ViewMode::Directory => {
@@ -3538,7 +3462,7 @@ impl FilesApp {
     /// Draw one property row: label in dim text, value in regular text.
     fn draw_prop_row(
         canvas: &mut Canvas,
-        x: i32,
+        area: Rect,
         y: i32,
         label_w: u32,
         label: &str,
@@ -3547,19 +3471,21 @@ impl FilesApp {
         theme: &Theme,
     ) -> i32 {
         let lh = sf_lh(FontRole::UiSmall) as i32;
-        sf_draw(
+        let x = area.x;
+        let width = area.w.saturating_sub(label_w + 8);
+        sidebar::draw_label(
             canvas,
+            Rect::new(x, y, label_w, lh as u32 + 4),
             label,
-            x,
-            y + 1,
-            &TextStyle::new(FontRole::UiSmall, theme.text_dim),
+            FontRole::UiSmall,
+            theme.text_dim,
         );
-        sf_draw(
+        sidebar::draw_label(
             canvas,
+            Rect::new(x + label_w as i32 + 8, y, width, lh as u32 + 4),
             value,
-            x + label_w as i32 + 8,
-            y + 1,
-            &TextStyle::new(value_role, theme.text),
+            value_role,
+            theme.text,
         );
         y + lh + 4
     }
@@ -3579,18 +3505,18 @@ impl FilesApp {
         let mut y = left.y + 4;
 
         // Title row: folder name in accent
-        sf_draw(
+        sidebar::draw_label(
             canvas,
+            Rect::new(left.x, y, left.w, lh_rg as u32),
             folder_name,
-            left.x,
-            y,
-            &TextStyle::new(FontRole::UiMedium, theme.accent),
+            FontRole::UiMedium,
+            theme.accent,
         );
         y += lh_rg + 8;
 
         y = Self::draw_prop_row(
             canvas,
-            left.x,
+            left,
             y,
             label_w,
             "Type",
@@ -3601,7 +3527,7 @@ impl FilesApp {
 
         y = Self::draw_prop_row(
             canvas,
-            left.x,
+            left,
             y,
             label_w,
             "Path",
@@ -3613,11 +3539,18 @@ impl FilesApp {
         let mut buf = [0u8; 48];
         let mut len = 0;
         len += write_usize(&mut buf[len..], self.state.entry_count);
-        len += write_to_buf(&mut buf[len..], b" items");
+        len += write_to_buf(
+            &mut buf[len..],
+            if self.state.entry_count == 1 {
+                b" item"
+            } else {
+                b" items"
+            },
+        );
         if let Ok(s) = core::str::from_utf8(&buf[..len]) {
             y = Self::draw_prop_row(
                 canvas,
-                left.x,
+                left,
                 y,
                 label_w,
                 "Items",
@@ -3632,7 +3565,7 @@ impl FilesApp {
         if let Ok(s) = core::str::from_utf8(&buf[..len]) {
             y = Self::draw_prop_row(
                 canvas,
-                left.x,
+                left,
                 y,
                 label_w,
                 "Files",
@@ -3647,7 +3580,7 @@ impl FilesApp {
         if let Ok(s) = core::str::from_utf8(&buf[..len]) {
             y = Self::draw_prop_row(
                 canvas,
-                left.x,
+                left,
                 y,
                 label_w,
                 "Directories",
@@ -3670,7 +3603,7 @@ impl FilesApp {
                 if let Ok(s) = core::str::from_utf8(&buf[..len]) {
                     Self::draw_prop_row(
                         canvas,
-                        left.x,
+                        left,
                         y,
                         label_w,
                         "Selected",
@@ -3682,7 +3615,6 @@ impl FilesApp {
             }
         }
 
-        // Preview icon (right side)
         let icon_size = preview.h.min(64);
         let icon_x = preview.x + (preview.w as i32 - icon_size as i32) / 2;
         let icon_y = preview.y + (preview.h as i32 - icon_size as i32) / 2;
@@ -3710,21 +3642,25 @@ impl FilesApp {
 
         let name_bytes = entry.name_bytes();
         if let Ok(name) = core::str::from_utf8(name_bytes) {
-            sf_draw(
+            sidebar::draw_label(
                 canvas,
+                Rect::new(left.x, left.y + 4, left.w, lh_rg as u32),
                 name,
-                left.x,
-                left.y + 4,
-                &TextStyle::new(FontRole::UiMedium, theme.accent),
+                FontRole::UiMedium,
+                theme.accent,
             );
         }
         let mut y = left.y + 4 + lh_rg + 8;
 
         let mime = mime_for_name(name_bytes);
-        let type_label = file_type_label(name_bytes, mime);
+        let type_label = if entry.file_type == FT_DIR {
+            "Directory"
+        } else {
+            file_type_label(name_bytes, mime)
+        };
         y = Self::draw_prop_row(
             canvas,
-            left.x,
+            left,
             y,
             label_w,
             "Type",
@@ -3742,7 +3678,7 @@ impl FilesApp {
         if let Some(ep) = entry_path {
             y = Self::draw_prop_row(
                 canvas,
-                left.x,
+                left,
                 y,
                 label_w,
                 "Path",
@@ -3758,7 +3694,7 @@ impl FilesApp {
         if let Ok(s) = core::str::from_utf8(&size_buf[..size_len]) {
             y = Self::draw_prop_row(
                 canvas,
-                left.x,
+                left,
                 y,
                 label_w,
                 "Size",
@@ -3778,7 +3714,7 @@ impl FilesApp {
             if let Ok(s) = core::str::from_utf8(&dim_buf[..dlen]) {
                 y = Self::draw_prop_row(
                     canvas,
-                    left.x,
+                    left,
                     y,
                     label_w,
                     "Dimensions",
@@ -3797,7 +3733,7 @@ impl FilesApp {
             };
             Self::draw_prop_row(
                 canvas,
-                left.x,
+                left,
                 y,
                 label_w,
                 "Format",
@@ -3807,7 +3743,6 @@ impl FilesApp {
             );
         }
 
-        // Preview (right side)
         if is_image_name(name_bytes) || preview::pdf::supports(name_bytes) {
             let icon_inset = preview.inset(4);
             if let Some(ready) = &self.thumbnails.preview {
@@ -3834,8 +3769,31 @@ impl FilesApp {
                     canvas.draw_ui_symbol_centered(icon_inset, UiSymbol::Pictures, theme.accent);
                 }
             }
+        } else if unsafe { TEXT_PREVIEW_READY == 1 } {
+            let text = unsafe {
+                core::slice::from_raw_parts(
+                    core::ptr::addr_of!(TEXT_PREVIEW_BUF).cast::<u8>(),
+                    TEXT_PREVIEW_LEN,
+                )
+            };
+            let line = sf_lh(FontRole::MonoRegular);
+            if let Ok(text) = core::str::from_utf8(text) {
+                for (row, value) in text.lines().take((preview.h / line) as usize).enumerate() {
+                    sidebar::draw_label(
+                        canvas,
+                        Rect::new(
+                            preview.x,
+                            preview.y + row as i32 * line as i32,
+                            preview.w,
+                            line,
+                        ),
+                        value,
+                        FontRole::MonoRegular,
+                        theme.text,
+                    );
+                }
+            }
         } else {
-            // File icon on right
             let sz = preview.h.min(64);
             let ix = preview.x + (preview.w as i32 - sz as i32) / 2;
             let iy = preview.y + (preview.h as i32 - sz as i32) / 2;
@@ -3853,15 +3811,24 @@ impl FilesApp {
 
     fn draw_status(&self, canvas: &mut Canvas, theme: &Theme, status: Rect) {
         canvas.fill_rounded_rect_with_border(status, RADIUS, theme.panel_alt, theme.border, 1);
-        if let Some(drive) = self.current_removable().filter(|_| self.state.error_len == 0 && self.status_msg_len == 0) {
+        if let Some(drive) = self
+            .current_removable()
+            .filter(|_| self.state.error_len == 0 && self.status_msg_len == 0)
+        {
             let permission = drive.permission(removable::tr);
             if !self.draw_persian(canvas, permission, status, theme.text_dim) {
-                sf_right(canvas, status, permission, &TextStyle::new(FontRole::UiSmall, theme.text_dim), 12);
+                sf_right(
+                    canvas,
+                    status,
+                    permission,
+                    &TextStyle::new(FontRole::UiSmall, theme.text_dim),
+                    12,
+                );
             }
             return;
         }
 
-        let mut count_buf = [0u8; 24];
+        let mut count_buf = [0u8; 96];
         let count_len = write_count(
             self.state.entry_count,
             self.state.folder_count,
@@ -3905,25 +3872,28 @@ impl FilesApp {
                 STATUS_H,
                 &TextStyle::new(FontRole::UiSmall, theme.border),
             );
-            sf_vcenter(
+            sidebar::draw_label(
                 canvas,
+                Rect::new(
+                    dot_x + 14,
+                    status.y,
+                    (status.right() - dot_x - 24).max(0) as u32,
+                    status.h,
+                ),
                 summary,
-                dot_x + 14,
-                status.y,
-                STATUS_H,
-                &TextStyle::new(FontRole::UiSmall, summary_color),
+                FontRole::UiSmall,
+                summary_color,
             );
         }
 
-        // Selected indicator on the right
-        if self.state.selected_row.is_some() {
+        if summary.is_empty() && self.state.selected_row.is_some() && status.w > 410 {
             let count = self
                 .state
                 .selected_rows
                 .iter()
                 .filter(|selected| **selected)
                 .count();
-            let sel_text = format!("{} item(s) selected", count);
+            let sel_text = format!("{} selected", count);
             let sel_w = sun_font::measure_text(&sel_text, FontRole::UiSmall).w as i32;
             sf_vcenter(
                 canvas,
@@ -3949,11 +3919,42 @@ impl FilesApp {
             if hovered {
                 canvas.fill_rect(ir, theme.accent);
             }
-            let color = if disabled { theme.text_dim } else if hovered { theme.bg } else { theme.text };
+            let color = if disabled {
+                theme.icon_disabled
+            } else if hovered {
+                theme.text_on_accent
+            } else {
+                theme.text
+            };
+            #[cfg(feature = "files-icons")]
+            {
+                use sunlight_icons::files::*;
+                let icon = match item {
+                    ContextMenuItem::File(action) => match action {
+                        FileAction::Open => Open_16,
+                        FileAction::Copy | FileAction::CopyPath => Copy_16,
+                        FileAction::Cut => Cut_16,
+                        FileAction::Paste => Paste_16,
+                        FileAction::NewFolder => NewFolder_16,
+                        FileAction::NewTextFile => NewFile_16,
+                        FileAction::Refresh => Refresh_16,
+                    },
+                    ContextMenuItem::Properties => Properties_16,
+                    ContextMenuItem::Sidebar => Sidebar_16,
+                    ContextMenuItem::Preview => Preview_16,
+                    ContextMenuItem::ToggleView => Grid_16,
+                };
+                icon.draw(
+                    canvas,
+                    sunlight_icons::Provider::Tabler,
+                    center(Rect::new(ir.x, ir.y, 32, ir.h), 16),
+                    color,
+                );
+            }
             sf_vcenter(
                 canvas,
                 Self::context_menu_item_label(item),
-                ir.x + 12,
+                ir.x + 34,
                 ir.y,
                 ir.h,
                 &TextStyle::new(FontRole::UiRegular, color),
@@ -4126,6 +4127,11 @@ impl App for FilesApp {
     }
 
     fn close_requested(&mut self) -> bool {
+        #[cfg(feature = "icon-bench")]
+        debug_log(&format!(
+            "[ICON03] close_peak={}\n",
+            libc::alloc::heap_stats().high_water_allocated_bytes
+        ));
         if self.media.busy() {
             self.set_status("Wait for the storage operation to finish before closing Files.");
             return true;
@@ -4170,10 +4176,18 @@ impl App for FilesApp {
         }
 
         self.schedule_grid();
+        #[cfg(feature = "icon-bench")]
+        {
+            static ONCE: std::sync::Once = std::sync::Once::new();
+            ONCE.call_once(|| icon_bench::run(self, canvas, theme));
+        }
         self.draw_toolbar(canvas, theme, toolbar);
         self.draw_sidebar(canvas, theme, sidebar);
         self.draw_main(canvas, theme, main);
-        self.draw_details_pane(canvas, theme, details);
+        if details.w != 0 {
+            self.draw_divider(canvas, theme);
+            self.draw_details_pane(canvas, theme, details);
+        }
         self.draw_status(canvas, theme, status);
 
         // Scrollbars draw over content (painted last within their region so
@@ -4183,6 +4197,7 @@ impl App for FilesApp {
         self.draw_filename_tooltip(canvas, theme);
         if self.context_menu.is_none() && self.properties.is_none() {
             self.draw_sidebar_tooltip(canvas, theme);
+            self.bar_tip(canvas, theme);
         }
         // Overlays draw last so they sit above all other content.
         if let Some(menu) = self.context_menu {
@@ -4247,7 +4262,7 @@ impl App for FilesApp {
                 changed |= self.refresh_directory();
             }
             if !focused {
-                changed |= self.sidebar_blur();
+                changed |= self.sidebar_blur() | self.cancel_dock_drag();
                 changed |= self.pressed_scrollbar.take().is_some();
                 changed |= self.sidebar_scroll.end_drag();
                 changed |= self.main_scroll.end_drag();
@@ -4256,7 +4271,6 @@ impl App for FilesApp {
             }
             return changed;
         }
-
 
         // Properties dialog is modal-lite: while open it swallows every event
         // (including right-clicks) until the user closes it. This also keeps
@@ -4288,6 +4302,25 @@ impl App for FilesApp {
             return match event {
                 Event::Click { x, y } => self.handle_context_menu_click(x, y),
                 Event::MouseMove { x, y } => self.update_menu_hover(x, y),
+                Event::KeyPress {
+                    pressed: true,
+                    keycode: code @ (KEY_UP | KEY_DOWN),
+                    ..
+                } => {
+                    let menu = self.context_menu.as_mut().unwrap();
+                    let count = menu.item_count();
+                    menu.hovered = Some(if code == KEY_DOWN {
+                        menu.hovered.map_or(0, |index| (index + 1) % count)
+                    } else {
+                        menu.hovered
+                            .map_or(count - 1, |index| (index + count - 1) % count)
+                    });
+                    true
+                }
+                Event::Key('\u{1b}') => {
+                    self.context_menu = None;
+                    true
+                }
                 Event::Key('\n')
                 | Event::KeyPress {
                     keycode: KEY_ENTER,
@@ -4306,6 +4339,12 @@ impl App for FilesApp {
             };
         }
 
+        if let Some(redraw) = self.dock_pointer(event) {
+            return redraw || tooltip_cleared;
+        }
+        if let Some(redraw) = self.bar_event(event) {
+            return redraw;
+        }
         if let Some(redraw) = self.sidebar_key(event) {
             return redraw || tooltip_cleared;
         }
@@ -4338,31 +4377,6 @@ impl App for FilesApp {
 
                 let (_toolbar, _body, _details, _) = self.root_layout();
                 let (_, main) = self.body_layout();
-                let (_, _, up, _, _) = self.toolbar_layout();
-                if self.state.view_mode == ViewMode::Directory {
-                    if let Some(mode) = self.view_toggle().hit_test(sunlight_ui::Point::new(x, y)) {
-                        return self.set_grid_view(mode == 0);
-                    }
-                }
-                if up.contains(sunlight_ui::Point::new(x, y)) {
-                    debug_log("[FILES] hit_test up_button\n");
-                    return self.state.update(Message::NavigateUp);
-                }
-
-                // Breadcrumb click in Directory mode
-                if self.state.view_mode == ViewMode::Directory {
-                    let (_, _, _, _, breadcrumb) = self.toolbar_layout();
-                    if breadcrumb.contains(sunlight_ui::Point::new(x, y)) {
-                        if let Some(target) = Self::hit_test_breadcrumb(
-                            breadcrumb,
-                            x,
-                            self.state.current_path.as_str(),
-                        ) {
-                            debug_log("[FILES] hit_test breadcrumb\n");
-                            return self.state.navigate_to(target);
-                        }
-                    }
-                }
                 match self.state.view_mode {
                     ViewMode::Home => {
                         let inner = main.inset(PAD);
@@ -4432,9 +4446,7 @@ impl App for FilesApp {
                 keycode: KEY_ESC,
                 pressed: true,
                 ..
-            } => {
-                self.close_requested()
-            }
+            } => self.close_requested(),
             Event::KeyPress {
                 keycode: KEY_LEFT,
                 pressed: true,
@@ -4701,7 +4713,6 @@ fn build_home_folders(home_path: PathBuf) -> [HomeFolder; HOME_FOLDER_COUNT] {
     folders
 }
 
-
 fn make_volume(name: &str, path: PathBuf) -> VolumeEntry {
     let mut entry = VolumeEntry::empty();
     let bytes = name.as_bytes();
@@ -4796,20 +4807,31 @@ fn write_size(size: u64, out: &mut [u8; 16]) -> usize {
     write_number(size / (1024 * 1024), out, b" MiB")
 }
 
-fn write_count(items: usize, folders: usize, files: usize, out: &mut [u8; 24]) -> usize {
-    let mut pos = 0usize;
-    pos += write_number(items as u64, &mut out[pos..], b" items");
-    if pos < out.len() {
-        out[pos] = b' ';
-        pos += 1;
+fn write_count(items: usize, folders: usize, files: usize, out: &mut [u8; 96]) -> usize {
+    let mut pos = write_number(
+        items as u64,
+        out,
+        if items == 1 { b" item" } else { b" items" },
+    );
+    if items > 0 {
+        out[pos..pos + 3].copy_from_slice(b" / ");
+        pos += 3;
+        pos += write_number(
+            folders as u64,
+            &mut out[pos..],
+            if folders == 1 {
+                b" folder, "
+            } else {
+                b" folders, "
+            },
+        );
+        pos += write_number(
+            files as u64,
+            &mut out[pos..],
+            if files == 1 { b" file" } else { b" files" },
+        );
     }
-    pos += write_number(folders as u64, &mut out[pos..], b" folders,");
-    if pos < out.len() {
-        out[pos] = b' ';
-        pos += 1;
-    }
-    pos += write_number(files as u64, &mut out[pos..], b" files");
-    pos.min(out.len())
+    pos
 }
 
 fn write_number(value: u64, out: &mut [u8], suffix: &[u8]) -> usize {
@@ -5061,10 +5083,18 @@ fn application_main(_argc: u64, _argv: *const *const u8, envp: *const *const u8)
 
     // Open the window first so the compositor can begin displaying the
     // skeleton UI while the app model initialises.
+    let (width, height) = sunlight_ipc::nameserver_lookup_timeout("display_server", 100)
+        .and_then(sunlight_ipc::query_display_metrics)
+        .map_or((WIN_W, WIN_H), |metrics| {
+            (
+                WIN_W.min(metrics.width_px.saturating_sub(24)),
+                WIN_H.min(metrics.height_px.saturating_sub(126)),
+            )
+        });
     let mut window = match Window::connect_with_material(
         WindowConfig {
-            width: WIN_W,
-            height: WIN_H,
+            width,
+            height,
             title: "Sunlight Files",
             decoration: sunlight_ui::WindowDecoration::Normal,
         },
@@ -5080,6 +5110,8 @@ fn application_main(_argc: u64, _argv: *const *const u8, envp: *const *const u8)
     };
 
     let mut app = FilesApp::new();
+
+    app.set_client_bounds(width, height);
     files_launch_phase("model_created");
     app.init_sidebar();
     let mut args = [""; libc::MAX_ARGS];
@@ -5145,6 +5177,67 @@ mod tests {
         }
     }
 
+    #[test]
+    fn status_counts_are_complete() {
+        let mut buffer = [0; 96];
+        for (items, folders, files, expected) in [
+            (0, 0, 0, "0 items"),
+            (1, 1, 0, "1 item / 1 folder, 0 files"),
+            (4096, 4095, 1, "4096 items / 4095 folders, 1 file"),
+        ] {
+            let len = write_count(items, folders, files, &mut buffer);
+            assert_eq!(&buffer[..len], expected.as_bytes());
+        }
+    }
+    #[test]
+    fn filter_keeps_identity_and_restores_without_enumeration() {
+        let mut app = directory_fixture(8);
+        app.select_item(4);
+        app.update(Event::Click {
+            x: app.layout.search.x + 4,
+            y: app.layout.search.y + 4,
+        });
+        app.update(Event::Key('4'));
+        assert_eq!(
+            (app.state.entry_count, app.state.selected_row),
+            (1, Some(0))
+        );
+        app.update(key(1));
+        assert_eq!(
+            (app.state.entry_count, app.state.selected_row),
+            (8, Some(4))
+        );
+        assert!(app.disabled(ContextMenuItem::File(FileAction::Paste)));
+    }
+    #[test]
+    fn narrow_geometry_and_location_cancel() {
+        let mut app = directory_fixture(1);
+        for width in [400, 520, 640, 800, 1280] {
+            app.set_client_bounds(width, 560);
+            assert!(app.layout.up.right() <= app.layout.breadcrumb.x);
+            assert!(app.layout.breadcrumb.right() <= app.layout.search.x);
+            assert!(app.layout.view_toggle.right() <= width as i32);
+        }
+        let mut event = key(0x26);
+        if let Event::KeyPress { ctrl, .. } = &mut event {
+            *ctrl = true;
+        }
+        assert!(app.update(event));
+        assert!(app.update(key(1)));
+        assert_eq!(app.state.current_path.as_str(), "/pictures");
+    }
+    #[test]
+    fn file_identity_uses_home_scope_and_mime() {
+        let mut entry = DirEntry::zeroed();
+        entry.file_type = FT_DIR;
+        entry.name[..7].copy_from_slice(b"Desktop");
+        entry.name_len = 7;
+        assert_eq!(file_key(&entry, true), ("Places", "desktop"));
+        assert_eq!(file_key(&entry, false), ("Places", "directory"));
+        entry.file_type = FT_FILE;
+        entry.name[..7].copy_from_slice(b"doc.PDF");
+        assert_eq!(file_key(&entry, false), ("MIME", "application/pdf"));
+    }
     #[test]
     fn toolbar_and_f6_switch_shared_model_and_keep_selection_visible() {
         let mut app = directory_fixture(100);
@@ -5634,12 +5727,68 @@ mod tests {
     }
 
     #[test]
+    fn dock_drag_and_toggles_keep_selection_and_restore_proportions() {
+        let mut app = directory_fixture(100);
+        app.set_client_bounds(1280, 720);
+        app.state.select_row(75);
+        let area = app.layout.details;
+        let x = area.x - 4;
+        let y = area.y + 20;
+        assert!(app.update(Event::MouseDown { x, y, button: 0 }));
+        assert!(app.update(Event::MouseMove { x: 0, y }));
+        assert!(app.update(Event::MouseUp { x: 0, y, button: 0 }));
+        app.update(Event::Click { x: 0, y });
+        let wide = app.layout.details;
+        let start = wide.x - 4;
+        assert!(app.update(Event::MouseDown {
+            x: start,
+            y,
+            button: 0
+        }));
+        assert!(app.update(Event::MouseMove { x: start + 48, y }));
+        assert!(app.update(Event::Click { x: start + 48, y }));
+        let released = app.layout.details;
+        app.update(Event::MouseMove { x: start, y });
+        assert_eq!(released, app.layout.details);
+        assert_eq!(app.state.selected_row, Some(75));
+        app.update(Event::MouseDown {
+            x: released.x - 4,
+            y,
+            button: 0,
+        });
+        app.update(Event::MouseMove { x: 0, y });
+        app.update(Event::Click { x: 0, y });
+        assert!(wide.w > area.w);
+        assert_eq!(wide.w, (1280 - SIDEBAR_W - GAP) * 2 / 5);
+        for _ in 0..20 {
+            app.toggle_preview();
+            assert_eq!(app.layout.main.right(), 1280);
+            assert_eq!(app.layout.details.w, 0);
+            app.toggle_preview();
+            assert_eq!(app.layout.details, wide);
+        }
+        for (width, height) in [(1024, 768), (800, 600), (520, 400), (1280, 720)] {
+            app.set_client_bounds(width, height);
+            assert!(app.layout.main.w >= 300);
+            assert_eq!(app.state.selected_row, Some(75));
+            assert!(app.state.selected_rows[75]);
+        }
+        assert_eq!(app.layout.details, wide);
+    }
+
+    #[test]
     fn major_regions_track_client_width_and_height() {
         for (width, height) in [(800, 600), (1024, 700), (1280, 800)] {
             let layout = FilesApp::compute_layout(Rect::new(0, 0, width, height), SIDEBAR_W);
             assert_eq!(layout.root, Rect::new(0, 0, width, height));
             assert_eq!(layout.toolbar.w, width);
-            assert_eq!(layout.details.w, width);
+            assert_eq!(layout.details.right(), width as i32);
+            assert_eq!(layout.details.h, layout.body.h);
+            assert_eq!(layout.main.right() + GAP as i32, layout.details.x);
+            assert_eq!(
+                layout.main.w + GAP + layout.details.w + GAP + SIDEBAR_W,
+                width
+            );
             assert_eq!(layout.status.w, width);
             assert_eq!(layout.status.bottom(), height as i32);
             assert_eq!(layout.sidebar.h, layout.body.h);
@@ -5653,7 +5802,11 @@ mod tests {
         let wide = FilesApp::compute_layout(Rect::new(0, 0, 1280, 600), SIDEBAR_W);
         assert_eq!(narrow.sidebar.w, SIDEBAR_W);
         assert_eq!(wide.sidebar.w, SIDEBAR_W);
-        assert_eq!(wide.main.w - narrow.main.w, 480);
+        assert_eq!(
+            wide.main.w + wide.details.w - narrow.main.w - narrow.details.w,
+            480
+        );
+        assert!(wide.main.w > narrow.main.w && wide.details.w > narrow.details.w);
         assert_eq!(wide.breadcrumb.w - narrow.breadcrumb.w, 480);
         assert_eq!(narrow.search.w, SEARCH_W);
         assert_eq!(wide.search.w, SEARCH_W);
@@ -5666,9 +5819,10 @@ mod tests {
         assert_ne!(shorter.main, initial.main);
         assert!(shorter.main.w < initial.main.w);
         assert!(shorter.main.h < initial.main.h);
-        assert!(shorter.details.h >= DETAILS_MIN_H);
-        assert!(shorter.details.h <= DETAILS_H);
-        assert_eq!(shorter.details.w, 800);
+        assert_eq!(shorter.details.h, shorter.main.h);
+        assert_eq!(shorter.details.bottom(), shorter.status.y);
+        assert_eq!(shorter.details.right(), 800);
+        assert!(shorter.details.w <= (800 - SIDEBAR_W - GAP) * 2 / 5);
     }
 
     #[test]

@@ -3084,6 +3084,7 @@ dependencies = [
  "anyhow",
  "sun-font",
  "sunlight-docserv",
+ "sunlight-icons",
  "sunlight-ipc",
  "sunlight-libc",
  "sunlight-ui",

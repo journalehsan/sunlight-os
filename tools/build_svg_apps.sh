@@ -10,4 +10,10 @@ done
 if [[ "$selected" == 0 ]]; then
     set -- -p sunlight-vortex-shell -p sunlight-files -p sunlight-dialogd -p sunlight-control-panel "$@"
 fi
+if [[ " $* " =~ [[:space:]](-p|--package)[[:space:]]sunlight-files[[:space:]] && ${SUNLIGHT_ICON_PROVIDER:-tabler} != legacy ]]; then
+    set -- "$@" --features sunlight-files/files-icons
+    if [[ ${SUNLIGHT_FILES_ICON_BENCH:-0} == 1 ]]; then
+        set -- "$@" --features sunlight-files/icon-bench
+    fi
+fi
 bash tools/build_native_std.sh build "$@" --features native-svg --release

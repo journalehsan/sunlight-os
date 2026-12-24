@@ -1,6 +1,6 @@
 use super::*;
 
-fn sidebar_kv(key: &str, value: Option<[u8; 4]>) -> Option<[u8; 4]> {
+pub(super) fn files_kv(key: &str, value: Option<[u8; 4]>) -> Option<[u8; 4]> {
     let mut payload = [0u8; 24];
     let key_len = key.len();
     let value_len = value.as_ref().map_or(0, |bytes| bytes.len());
@@ -90,6 +90,9 @@ pub(super) struct Sidebar {
 }
 
 impl Sidebar {
+    pub fn dragging(&self) -> bool {
+        self.drag.is_some()
+    }
     pub fn width(&self, client_width: u32) -> u32 {
         if self.prefs.visible {
             bounded_width(self.prefs.width, client_width)
@@ -134,7 +137,7 @@ fn place_icon(place: usize) -> UiSymbol {
     }
 }
 
-fn readable_bytes(bytes: u64) -> String {
+pub(super) fn readable_bytes(bytes: u64) -> String {
     for (unit, divisor) in [
         ("TiB", 1u64 << 40),
         ("GiB", 1 << 30),
@@ -171,7 +174,7 @@ fn ellipsis(text: &str, width: u32, role: FontRole) -> (&str, bool) {
     )
 }
 
-fn draw_label(
+pub(super) fn draw_label(
     canvas: &mut Canvas,
     area: Rect,
     label: &str,
@@ -191,8 +194,9 @@ impl FilesApp {
     pub(super) fn init_sidebar(&mut self) {
         let uid = libc::getuid();
         self.media.admin = uid == 0;
+        self.dock.load(uid);
         self.sidebar.key = format!("account:{uid}:F");
-        if let Some(prefs) = sidebar_kv(&self.sidebar.key, None).and_then(Prefs::decode) {
+        if let Some(prefs) = files_kv(&self.sidebar.key, None).and_then(Prefs::decode) {
             self.sidebar.prefs = prefs;
             debug_log("[FILES] sidebar preferences restored\n");
         }
@@ -257,7 +261,7 @@ impl FilesApp {
     fn save_sidebar(&mut self) {
         if self.sidebar.dirty && !self.sidebar.key.is_empty() {
             self.sidebar.dirty =
-                sidebar_kv(&self.sidebar.key, Some(self.sidebar.prefs.encode())).is_none();
+                files_kv(&self.sidebar.key, Some(self.sidebar.prefs.encode())).is_none();
             if self.sidebar.dirty {
                 debug_log("[FILES] sidebar preference save unconfirmed\n");
             }
@@ -460,7 +464,7 @@ impl FilesApp {
         }
     }
 
-    fn toggle_sidebar(&mut self) -> bool {
+    pub(super) fn toggle_sidebar(&mut self) -> bool {
         self.sidebar.prefs.visible = !self.sidebar.prefs.visible;
         self.sidebar.hover = None;
         self.sidebar.dirty = true;
@@ -674,7 +678,7 @@ impl FilesApp {
                 && self.scroll_focus == ScrollFocus::Sidebar
                 && self.sidebar.keyboard == Some(item);
             if active == Some(item) {
-                view.fill_rounded_rect(row, 6, theme.panel_alt.mix(theme.accent, 75));
+                view.fill_rounded_rect(row, 6, theme.accent);
                 view.fill_rounded_rect(
                     Rect::new(row.x + 1, row.y + 7, 3, row.h - 14),
                     2,
@@ -703,6 +707,17 @@ impl FilesApp {
                     let center_x = row.right() - 14;
                     let center_y = row.y + row.h as i32 / 2;
                     let collapsed = self.sidebar.prefs.collapsed & (1 << section) != 0;
+                    #[cfg(feature = "files-icons")]
+                    {
+                        use sunlight_icons::files::*;
+                        (if collapsed { Next_16 } else { Expand_16 }).draw(
+                            &mut view,
+                            sunlight_icons::Provider::Tabler,
+                            Rect::new(center_x - 8, center_y - 8, 16, 16),
+                            theme.text_dim,
+                        );
+                    }
+                    #[cfg(not(feature = "files-icons"))]
                     for offset in -4i32..=4 {
                         let inward = 2 - offset.abs();
                         let (dx, dy) = if collapsed {
@@ -728,7 +743,36 @@ impl FilesApp {
             let pending = drive.is_some_and(|drive| self.media.pending_source(drive.source));
             let capacity = drive.and_then(|drive| drive.info?.capacity);
             let band = if capacity.is_some() { 28 } else { row.h };
-            let color = if pending { theme.text_dim } else { theme.text };
+            let color = if pending {
+                theme.text_dim
+            } else if active == Some(item) {
+                theme.text_on_accent
+            } else {
+                theme.text
+            };
+            #[cfg(feature = "files-icons")]
+            {
+                use sunlight_icons::files::*;
+                let symbol = match icon {
+                    UiSymbol::Home => Home_18,
+                    UiSymbol::Desktop => Desktop_18,
+                    UiSymbol::Documents => Documents_18,
+                    UiSymbol::Downloads => Downloads_18,
+                    UiSymbol::Pictures => Pictures_18,
+                    UiSymbol::Music => Music_18,
+                    UiSymbol::Videos => Videos_18,
+                    UiSymbol::RootFs => FileSystem_18,
+                    UiSymbol::Network => Network_18,
+                    _ => Storage_18,
+                };
+                symbol.draw(
+                    &mut view,
+                    sunlight_icons::Provider::Tabler,
+                    center(Rect::new(row.x + 7, row.y, 22, band), 18),
+                    color,
+                );
+            }
+            #[cfg(not(feature = "files-icons"))]
             view.draw_ui_symbol_centered(Rect::new(row.x + 7, row.y, 22, band), icon, color);
             draw_label(
                 &mut view,
@@ -760,7 +804,19 @@ impl FilesApp {
                 if self.sidebar.hover == Some((item, true)) {
                     view.fill_rounded_rect(control.inset(5), 5, theme.panel);
                 }
+                #[cfg(feature = "files-icons")]
+                {
+                    use sunlight_icons::files::*;
+                    (if pending { Busy_16 } else { Unmount_16 }).draw(
+                        &mut view,
+                        sunlight_icons::Provider::Tabler,
+                        center(control, 16),
+                        color,
+                    );
+                }
+                #[cfg(not(feature = "files-icons"))]
                 let glyph = if pending { "…" } else { "⏏" };
+                #[cfg(not(feature = "files-icons"))]
                 sf_centered(
                     &mut view,
                     control,
@@ -769,24 +825,6 @@ impl FilesApp {
                 );
             }
         }
-    }
-
-    pub(super) fn draw_sidebar_toggle(&self, canvas: &mut Canvas, theme: &Theme) {
-        let rect = self.layout.sidebar_toggle;
-        let active = self.layout.sidebar.w != 0;
-        let color = if active { theme.accent } else { theme.text_dim };
-        canvas.fill_rounded_rect(
-            rect,
-            6,
-            if active {
-                theme.panel_alt.mix(theme.accent, 75)
-            } else {
-                theme.panel
-            },
-        );
-        let mark = Rect::new(rect.x + 10, rect.y + 7, 16, 14);
-        canvas.stroke_rounded_rect(mark, 3, 1, color);
-        canvas.vline(mark.x + 5, mark.y + 1, 12, color);
     }
 
     pub(super) fn draw_sidebar_tooltip(&self, canvas: &mut Canvas, theme: &Theme) {

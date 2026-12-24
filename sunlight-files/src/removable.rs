@@ -423,7 +423,9 @@ impl FilesApp {
     }
 
     pub(super) fn disabled(&self, item: ContextMenuItem) -> bool {
-        self.on_volume()
+        matches!(item,ContextMenuItem::File(FileAction::Paste)) && !self.bar.paste
+            || matches!(item,ContextMenuItem::File(FileAction::Open|FileAction::Copy|FileAction::Cut)) && self.state.selected_row.is_none()
+            || self.on_volume()
             && matches!(item, ContextMenuItem::File(action) if action.requires_mutation())
     }
 
