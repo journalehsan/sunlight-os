@@ -306,9 +306,15 @@ impl<D: BlockDevice> Vfs<D> {
     }
 
     pub fn next_shutdown_attachment(&self) -> Option<u64> {
-        self.mounts.iter().flatten().find_map(|mount| {
-            mount.device_attachment.as_ref().map(|_| u64::from(mount.tag) + 1)
-        })
+        self.shutdown_attachment_after(0)
+    }
+
+    pub fn shutdown_attachment_after(&self, previous: u64) -> Option<u64> {
+        self.mounts.iter().flatten()
+            .filter(|mount| mount.device_attachment.is_some())
+            .map(|mount| u64::from(mount.tag) + 1)
+            .filter(|id| *id > previous)
+            .min()
     }
 
     pub fn disconnected_attachment(&self, removed: impl Fn(&D) -> bool) -> Option<(u64, usize, bool)> {

@@ -209,6 +209,12 @@ fn two_authenticated_parents_keep_mounts_and_settlement_independent() {
         namespace.stage_device_attachment(second_target, second.clone(), &second_session, &second_media).unwrap()
     ).unwrap();
     assert_ne!(first_mount.id(), second_mount.id());
+    {
+        let fs = shared.lock();
+        assert_eq!(fs.next_shutdown_attachment(), Some(first_mount.id()));
+        assert_eq!(fs.shutdown_attachment_after(first_mount.id()), Some(second_mount.id()));
+        assert_eq!(fs.shutdown_attachment_after(second_mount.id()), None);
+    }
     let first_lease = first.snapshot().lease.unwrap();
     let second_lease = second.snapshot().lease.unwrap();
     assert!(first.read_authenticated(&first_session, &second_lease, Extent {
@@ -560,7 +566,7 @@ fn removable_policy_follows_the_attachment_through_last_close() {
     let path = "/mnt/volume/KEEP.TXT";
     let open = |path, caller, options| {
         pair.open_file(
-            path, caller, options, false, false, false, false, false, false, None,
+            path, caller, options, false, false, false, false, false, false, false, None,
         )
     };
     let user = Credential {

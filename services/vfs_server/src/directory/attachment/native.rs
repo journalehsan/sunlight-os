@@ -740,8 +740,12 @@ impl RetainedStorage {
             }
             log_shutdown_progress("revoked USB grant", lease.0);
         }
+        let mut detached = false;
         let withdrawal = (|| {
-            work.synchronize()?;
+            if let Err(error) = work.synchronize() {
+                log_shutdown_progress("synchronization failed; recovery required", lease.0);
+                return Err(error);
+            }
             if let Some(volume) = work.device().usb.as_ref().filter(|volume| volume.writable()) {
                 log_shutdown_progress("synchronized writable USB FAT", lease.0);
                 volume.seal(lease.0).map_err(|_| FsError::Io)?;
@@ -755,6 +759,7 @@ impl RetainedStorage {
             fixture_lease_log("synchronized", lease.0);
             lease.control(0x106)?;
             owner.lock().finish_device_withdrawal(&work)?;
+            detached = true;
             let released = lease.control(0x107);
             if released.is_ok() {
                 if let Some(volume) = &work.device().usb {
@@ -778,6 +783,9 @@ impl RetainedStorage {
         })();
         if withdrawal.is_err() {
             let _ = lease.control(0x108);
+            if !detached {
+                owner.lock().retry_device_withdrawal(work).map_err(|error| storage_errno(error.into()))?;
+            }
         }
         withdrawal.map_err(|error| storage_errno(error.into()))
     }
@@ -896,14 +904,22 @@ impl RetainedStorage {
                         return Err(16);
                     }
                     let owner = namespace.attachment_owner().map_err(storage_errno)?;
+                    let mut previous = 0;
+                    let mut failure = None;
                     loop {
-                        let Some(id) = owner.lock().next_shutdown_attachment() else {
+                        let Some(id) = owner.lock().shutdown_attachment_after(previous) else {
                             break;
                         };
+                        previous = id;
                         let token = sunlight_ipc::storage::service_mount_id(registration.epoch, id)
                             .ok_or(75u64)?;
-                        Self::unmount(namespace, registration.epoch, token, true,
-                            Some(&mut self.unsettled_shutdown_dma))?;
+                        if let Err(errno) = Self::unmount(namespace, registration.epoch, token, true,
+                            Some(&mut self.unsettled_shutdown_dma)) {
+                            failure.get_or_insert(errno);
+                        }
+                    }
+                    if let Some(errno) = failure {
+                        return Err(errno);
                     }
                     self.unsettled_shutdown_dma.require_settled(|lease| {
                         log_shutdown_progress("S5 blocked by unsettled controller DMA", lease);

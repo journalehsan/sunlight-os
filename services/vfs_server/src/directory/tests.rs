@@ -37,7 +37,7 @@ fn ssh_records_reject_volatile_state_even_with_admin_authority() {
         for private in [false, true] {
             let options = OpenOptions { read: true, ..OpenOptions::default() };
             assert!(matches!(
-                pair.open_file(path, owner, options, false, false, false, private, false, false, None),
+                pair.open_file(path, owner, options, false, false, false, private, false, false, false, None),
                 Err(FsError::PermissionDenied)
             ));
         }
