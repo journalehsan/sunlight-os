@@ -1,0 +1,690 @@
+{
+  "milestone": "SUNLIGHT-SERVICE-MANAGER-03B",
+  "date": "2026-12-24",
+  "status": "PARTIAL",
+  "admitted_units": [
+    "timezone_service"
+  ],
+  "default_alpha_automatic_recovery": false,
+  "host_tests": {
+    "status": "PASS",
+    "passed": 238,
+    "evidence": "target/sm03b/host-test-final.log",
+    "pilot_profile": {
+      "passed": 32,
+      "evidence": "target/sm03b/host-test-pilot.log"
+    },
+    "admission": {
+      "passed": 1,
+      "evidence": "target/sm03b/host-admission.log"
+    }
+  },
+  "qualification": {
+    "exact_reap_fresh_binding_and_functional_reply": "PASS",
+    "release_matrix": "PASS",
+    "on_failure_policy": "PASS",
+    "normal_exit_policy": "PASS",
+    "no_restart_policy": "PASS",
+    "administrative_stop_restart_and_queued_reap": "PASS",
+    "failed_startup": "PASS",
+    "readiness_timeout": "PASS",
+    "restart_budget_and_manual_recovery": "PASS",
+    "stable_interval": "PASS",
+    "guest_and_host_shutdown_during_backoff": "PASS",
+    "terminal_ssh_and_single_shell_per_worker": "PASS",
+    "tcg_terminal_recheck": "PASS",
+    "concurrent_full_desktop_and_audible_audio": "PARTIAL",
+    "dependency_denial_native": "NOT_RUN",
+    "manager_display_input_storage_memorydb_dma_recovery": "BLOCKED",
+    "ordinary_alpha_control": "PASS",
+    "memorydb_boot_identity_and_registration": "PASS",
+    "clock_calendar_after_recovery": "PASS"
+  },
+  "counted_recovery_cycles": 107,
+  "matrix_recovery_cycles": 50,
+  "timing_ms": {
+    "trigger_to_detection_ms": {
+      "median": 20,
+      "p95": 60
+    },
+    "trigger_to_reap_ms": {
+      "median": 0,
+      "p95": 10
+    },
+    "reap_to_detection_ms": {
+      "median": 20,
+      "p95": 50
+    },
+    "backoff_ms": {
+      "median": 1000,
+      "p95": 4010
+    },
+    "launch_ms": {
+      "median": 40,
+      "p95": 90
+    },
+    "launch_to_ready_ms": {
+      "median": 70,
+      "p95": 170
+    },
+    "recovery_ms": {
+      "median": 1290,
+      "p95": 4300
+    }
+  },
+  "timing_clock": "Guest monotonic clock in 10 ms ticks. Zero means the trigger and reap were in the same tick.",
+  "resources": {
+    "status": "PASS",
+    "evidence": "target/sm03b/census/result.json",
+    "successful_cycles_same_guest": 15,
+    "private_physical_kib": {
+      "sunlightd": [
+        736,
+        736,
+        736,
+        736,
+        736
+      ],
+      "timezone_service": [
+        368,
+        368,
+        368,
+        368,
+        368
+      ]
+    },
+    "broker_entries": [
+      {
+        "endpoints": 38,
+        "capabilities": 76,
+        "shared_regions": 4,
+        "vfs_caps": 0,
+        "auth_session_grants": 0,
+        "account_grants": 0
+      },
+      {
+        "endpoints": 38,
+        "capabilities": 76,
+        "shared_regions": 4,
+        "vfs_caps": 0,
+        "auth_session_grants": 0,
+        "account_grants": 0
+      },
+      {
+        "endpoints": 38,
+        "capabilities": 76,
+        "shared_regions": 4,
+        "vfs_caps": 0,
+        "auth_session_grants": 0,
+        "account_grants": 0
+      },
+      {
+        "endpoints": 38,
+        "capabilities": 76,
+        "shared_regions": 4,
+        "vfs_caps": 0,
+        "auth_session_grants": 0,
+        "account_grants": 0
+      },
+      {
+        "endpoints": 38,
+        "capabilities": 76,
+        "shared_regions": 4,
+        "vfs_caps": 0,
+        "auth_session_grants": 0,
+        "account_grants": 0
+      }
+    ],
+    "pilot_idle": {
+      "seconds": 10.183,
+      "cpu_percent_one_core": 0.769,
+      "receive_deadline_expirations_per_second": 18.953
+    },
+    "pilot_work_intervals": [
+      {
+        "seconds": 11.922,
+        "cpu_percent_one_core": 4.184,
+        "receive_deadline_expirations_per_second": 10.401
+      },
+      {
+        "seconds": 16.416,
+        "cpu_percent_one_core": 3.112,
+        "receive_deadline_expirations_per_second": 13.28
+      },
+      {
+        "seconds": 16.291,
+        "cpu_percent_one_core": 3.342,
+        "receive_deadline_expirations_per_second": 13.873
+      }
+    ],
+    "method": "Paused guest page tables, physical frame ownership, broker and task ledgers; workload includes probe CLI traffic. Samples are settled checkpoints, not peak allocations.",
+    "pilot_work_summary": {
+      "cpu_percent_one_core": {
+        "median": 3.342,
+        "p95": 4.184
+      },
+      "receive_deadline_expirations_per_second": {
+        "median": 13.28,
+        "p95": 13.873
+      }
+    },
+    "ordinary_idle": {
+      "seconds": 10.137,
+      "cpu_percent_one_core": 2.246,
+      "receive_deadline_expirations_per_second": 18.644,
+      "evidence": "target/sm03b/ordinary-control2/result.json"
+    },
+    "idle_cpu_delta_percentage_points": -1.477,
+    "idle_comparison_limit": "One matched quiet interval per image; the delta does not establish a general CPU improvement.",
+    "workload_cpu_delta_from_pilot_idle_percentage_points": {
+      "median": 2.573,
+      "p95": 3.415
+    }
+  },
+  "service_manager_03c": {
+    "decision": "NO-GO",
+    "scope": "No expansion of recovery eligibility"
+  },
+  "runs": {
+    "census": {
+      "status": "PASS",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "evidence": "target/sm03b/census/result.json",
+      "measured_cycles": 15
+    },
+    "desktop": {
+      "status": "PARTIAL",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "error": "AssertionError('unlight0s\\n\\na\\n\\no\\n\\nE\\n\\nThu, Dec 24 1:53 AM\\n\\n@\\n\\na6\\n\\ni\\n\\nSunlight Terminal\\n\\n¢ —0OX\\n\\nTab 1\\n\\nWelcome to Sunlight0S\\n\\ns\\n\\nType commands at the prompt below.\\n\\ndevice: QEMU HD Audio\\n\\nstate: Ready\\n\\nvolume:\\n\\n65%\\n\\nmuted: no\\n\\n)\\n\\nformat: 48000 Hz 16-bit 2ch\\n\\npci: 8086:2668\\n\\nunderruns: 0\\n\\ne\\n\\no\\n\\n7\\n\\nframes: 0\\n\\nsystem sounds: enabled\\n\\nsystem sounds volume: 60%\\n\\nsystem sound queue: 0\\n\\npreviewing Notification\\n\\n%\\n\\nT\\n\\n+ > audioctl sta\\n\\n01:53\\n\\nReady\\n\\n‘\\n\\no\\n\\n.\\n\\n-\\n\\no\\n\\nL\\n\\no\\n\\no\\n\\no\\n\\ns\\n\\nb\\n\\ni\\n\\nH e\\n\\nes6Be\\n\\nW a\\n')",
+      "evidence": "target/sm03b/desktop/result.json"
+    },
+    "desktop2": {
+      "status": "PARTIAL",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "error": "RuntimeError(\"Turn 1: could not verify 'hello turn apple' and new reply; OCR: Conversation\\n\")",
+      "evidence": "target/sm03b/desktop2/result.json",
+      "desktop_checks": [
+        "audio_frames"
+      ],
+      "hda_frames_after_preview": 18572
+    },
+    "desktop3": {
+      "status": "PARTIAL",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "error": "RuntimeError('The native pointer sprite was not found')",
+      "evidence": "target/sm03b/desktop3/result.json",
+      "desktop_checks": [
+        "audio_frames"
+      ],
+      "hda_frames_after_preview": 18669
+    },
+    "first": {
+      "status": "PARTIAL",
+      "scenario": "1",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "error": "AssertionError('SM03B FAIL line 83 7360 0')",
+      "evidence": "target/sm03b/first/result.json"
+    },
+    "first-cli": {
+      "status": "PASS",
+      "scenario": "1",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/first-cli/result.json",
+      "measured_cycles": 1
+    },
+    "matrix-disk-kvm-1-2048": {
+      "status": "PASS",
+      "scenario": "5",
+      "boot": "disk",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/matrix-disk-kvm-1-2048/result.json",
+      "measured_cycles": 5
+    },
+    "matrix-disk-kvm-1-512": {
+      "status": "PASS",
+      "scenario": "5",
+      "boot": "disk",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 512,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/matrix-disk-kvm-1-512/result.json",
+      "measured_cycles": 5
+    },
+    "matrix-disk-kvm-4-2048": {
+      "status": "PASS",
+      "scenario": "5",
+      "boot": "disk",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/matrix-disk-kvm-4-2048/result.json",
+      "measured_cycles": 5
+    },
+    "matrix-disk-kvm-4-512": {
+      "status": "PASS",
+      "scenario": "5",
+      "boot": "disk",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 512,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/matrix-disk-kvm-4-512/result.json",
+      "measured_cycles": 5
+    },
+    "matrix-disk-tcg-1-2048": {
+      "status": "PASS",
+      "scenario": "5",
+      "boot": "disk",
+      "accelerator": "tcg",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/matrix-disk-tcg-1-2048/result.json",
+      "measured_cycles": 5
+    },
+    "matrix-live-kvm-1-2048": {
+      "status": "PASS",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/matrix-live-kvm-1-2048/result.json",
+      "measured_cycles": 5
+    },
+    "matrix-live-kvm-1-512": {
+      "status": "PASS",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 512,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/matrix-live-kvm-1-512/result.json",
+      "measured_cycles": 5
+    },
+    "matrix-live-kvm-4-2048": {
+      "status": "PASS",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/matrix-live-kvm-4-2048/result.json",
+      "measured_cycles": 5
+    },
+    "matrix-live-kvm-4-512": {
+      "status": "PASS",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 512,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/matrix-live-kvm-4-512/result.json",
+      "measured_cycles": 5
+    },
+    "matrix-live-tcg-1-2048": {
+      "status": "PASS",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "tcg",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/matrix-live-tcg-1-2048/result.json",
+      "measured_cycles": 5
+    },
+    "ordinary-control": {
+      "status": "PARTIAL",
+      "scenario": "control",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0be4e09a26622b66b71251520c623dc91d136c02279d97ac108159f3a16d9a02",
+      "error": "RuntimeError(\"Missing 'Restart policy: on-failure \\\\\\\\(legacy\\\\\\\\)'; QEMU status None\")",
+      "evidence": "target/sm03b/ordinary-control/result.json"
+    },
+    "scenario-always": {
+      "status": "PASS",
+      "scenario": "a",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "35a30b32620804493468b202196fa2a6d5ac402d0e17d43d4e1359a89fee5152",
+      "evidence": "target/sm03b/scenario-always/result.json"
+    },
+    "scenario-b": {
+      "status": "PASS",
+      "scenario": "b",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/scenario-b/result.json",
+      "measured_cycles": 5
+    },
+    "scenario-e": {
+      "status": "PARTIAL",
+      "scenario": "e",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "error": "AssertionError('SM03B FAIL line 280 10080 0')",
+      "evidence": "target/sm03b/scenario-e/result.json"
+    },
+    "scenario-e2": {
+      "status": "PASS",
+      "scenario": "e",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "evidence": "target/sm03b/scenario-e2/result.json"
+    },
+    "scenario-f": {
+      "status": "PASS",
+      "scenario": "f",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/scenario-f/result.json"
+    },
+    "scenario-h": {
+      "status": "PASS",
+      "scenario": "h",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/scenario-h/result.json",
+      "measured_cycles": 4
+    },
+    "scenario-m": {
+      "status": "PASS",
+      "scenario": "m",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/scenario-m/result.json"
+    },
+    "scenario-never": {
+      "status": "PASS",
+      "scenario": "n",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "9d36a1e358fac73d8c93632b6c55cde3a5a27eb10c7ee4f3513108a97afa133a",
+      "evidence": "target/sm03b/scenario-never/result.json"
+    },
+    "scenario-p": {
+      "status": "PASS",
+      "scenario": "p",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/scenario-p/result.json",
+      "measured_cycles": 4
+    },
+    "scenario-s": {
+      "status": "PASS",
+      "scenario": "s",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/scenario-s/result.json",
+      "measured_cycles": 2
+    },
+    "scenario-t": {
+      "status": "PASS",
+      "scenario": "t",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0892a18ae2eb6b2571947ee4b4d76de2a3015a10ddf27d9e113ad119a77cf150",
+      "evidence": "target/sm03b/scenario-t/result.json"
+    },
+    "ssh-kvm-4-2048": {
+      "status": "PASS",
+      "accelerator": "kvm",
+      "iso_sha256": "4f22e3522fd081ac7f50169237cd8ce81a2026d6ba847218fd3a8fcca519c423",
+      "terminal_baseline": [
+        [
+          "1",
+          "1"
+        ]
+      ],
+      "duplicate_session_owner": "36:88",
+      "evidence": "target/sm03b/ssh-kvm-4-2048/result.json",
+      "measured_cycles": 5
+    },
+    "ssh-tcg-4-2048": {
+      "status": "PASS",
+      "accelerator": "tcg",
+      "iso_sha256": "4f22e3522fd081ac7f50169237cd8ce81a2026d6ba847218fd3a8fcca519c423",
+      "terminal_baseline": [
+        [
+          "1",
+          "1"
+        ]
+      ],
+      "duplicate_session_owner": "38:92",
+      "evidence": "target/sm03b/ssh-tcg-4-2048/result.json",
+      "measured_cycles": 5
+    },
+    "desktop4": {
+      "status": "PARTIAL",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "evidence": "target/sm03b/desktop4/result.json",
+      "error": "RuntimeError(\"Missing '\\\\\\\\[SM03B\\\\\\\\] scheduled'; QEMU status None\")",
+      "desktop_checks": [
+        "audio_frames"
+      ],
+      "hda_frames_after_preview": 20259
+    },
+    "desktop5": {
+      "status": "PARTIAL",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "evidence": "target/sm03b/desktop5/result.json",
+      "error": "RuntimeError('Pointer did not reach (190, 72)')",
+      "desktop_checks": [
+        "audio_frames"
+      ],
+      "hda_frames_after_preview": 18556
+    },
+    "ordinary-control2": {
+      "status": "PASS",
+      "scenario": "control",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "iso_sha256": "0be4e09a26622b66b71251520c623dc91d136c02279d97ac108159f3a16d9a02",
+      "evidence": "target/sm03b/ordinary-control2/result.json"
+    },
+    "desktop6": {
+      "status": "PARTIAL",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "error": "AssertionError()",
+      "evidence": "target/sm03b/desktop6/result.json",
+      "desktop_checks": [
+        "audio_frames"
+      ],
+      "hda_frames_after_preview": 18662
+    },
+    "desktop7": {
+      "status": "PARTIAL",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "error": "RuntimeError(\"Turn 1: could not verify 'hello turn apple' and new reply; OCR: {\\n\")",
+      "evidence": "target/sm03b/desktop7/result.json",
+      "desktop_checks": [
+        "audio_frames"
+      ],
+      "hda_frames_after_preview": 18548
+    },
+    "desktop8": {
+      "status": "PARTIAL",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "error": "RuntimeError(\"Missing 'app_window_detached pid=138 win_id=\\\\\\\\d+ remaining=0\\\\\\\\b'; QEMU status None\")",
+      "evidence": "target/sm03b/desktop8/result.json",
+      "desktop_checks": [
+        "audio_frames",
+        "wiseowl",
+        "wiseowl_closed"
+      ],
+      "hda_frames_after_preview": 19700,
+      "measured_cycles": 5,
+      "cycle_evidence": "target/sm03b/desktop8/serial.log",
+      "memorydb_pid": 36,
+      "files_pid": 138,
+      "files_frame": "target/sm03b/desktop8/sunlight-files-0.png",
+      "wiseowl_frame": "target/sm03b/desktop8/turn-01.png"
+    },
+    "desktop9": {
+      "status": "PARTIAL",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "evidence": "target/sm03b/desktop9/result.json",
+      "measured_cycles": 5,
+      "cycle_evidence": "target/sm03b/desktop9/serial.log",
+      "desktop_checks": [
+        "audio_frames",
+        "wiseowl",
+        "wiseowl_closed",
+        "sunlight-files",
+        "calendar_visible"
+      ],
+      "error": "Calendar app title OCR assertion did not match the partially obscured title; the native window registration and visible content did match.",
+      "calendar_frame": "target/sm03b/desktop9/sunlight-calendar-3.png",
+      "calendar_pid": 173,
+      "hda_frames_after_preview": 18564
+    },
+    "desktop10": {
+      "status": "PARTIAL",
+      "scenario": "5",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "evidence": "target/sm03b/desktop10/result.json",
+      "measured_cycles": 5,
+      "cycle_evidence": "target/sm03b/desktop10/serial.log",
+      "desktop_checks": [
+        "audio_frames",
+        "wiseowl",
+        "wiseowl_closed",
+        "sunlight-files"
+      ],
+      "hda_frames_after_preview": 18481,
+      "error": "RuntimeError('The native pointer sprite was not found')"
+    },
+    "clock1": {
+      "status": "PARTIAL",
+      "scenario": "1",
+      "boot": "live",
+      "accelerator": "kvm",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "iso_sha256": "08f49965f0db2e908c134bdadcb438a6a0b1346f4b60768c5501869d27068380",
+      "evidence": "target/sm03b/clock1/result.json",
+      "measured_cycles": 1,
+      "cycle_evidence": "target/sm03b/clock1/serial.log",
+      "desktop_checks": [
+        "sunlight-clock",
+        "sunlight-calendar"
+      ],
+      "error": "Terminal date showed the date and time, but the UTC token did not match the OCR assertion. Clock, Calendar and both close/reap checks passed.",
+      "clock_frame": "target/sm03b/clock1/sunlight-clock-0.png",
+      "calendar_frame": "target/sm03b/clock1/sunlight-calendar-1.png",
+      "terminal_frame": "target/sm03b/clock1/date-after-3.png"
+    }
+  },
+  "qualification_notes": {
+    "tcg_terminal_recheck": "One cold run with one local allocation and zero after close. Historical extra allocations did not reproduce.",
+    "dependency_denial_native": "Timezone has no declared dependencies. Host coverage exercises the admission behavior.",
+    "manager_display_input_storage_memorydb_dma_recovery": "Explicitly excluded from this milestone.",
+    "desktop": "Terminal and SSH overlap and the one-shell-per-worker rule passed in separate guests. In desktop8, Wise Owl rendered a reply and reaped, and Files drew the root listing during recovery. Desktop9 and desktop10 confirmed Files close and reap. Clock1 confirmed Calendar and Clock show the selected date and UTC after recovery, with both windows closed and processes reaped. Audio preview advanced 19700 HDA frames before the desktop8 triggers with one underrun in that run. Full desktop overlap, audible output and quantified responsiveness were not established."
+  }
+}

@@ -77,6 +77,8 @@ class Census:
                          "cpu_runtime_ns": number(row, fields["cpu_runtime_ns"]),
                          "ipc_calls_generation": number(row, fields["ipc_call_generation"]),
                          "ipc_receive_generation": number(row, fields["ipc_recv_generation"])}
+            if "wake_audit" in fields:
+                rows[pid]["wake_audit"] = list(struct.unpack_from("<4Q", row, fields["wake_audit"]))
         return rows
 
     def telemetry(self):

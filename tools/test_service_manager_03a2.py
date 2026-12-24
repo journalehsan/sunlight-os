@@ -58,7 +58,23 @@ def desktop(guest, machine, connect, prompt, result):
                 assert guest.log()[mark:].count("[SSH2D] launched") == 1
                 remote(client, "sm032-survivor")
                 local("status timezone_service", "local", (r"generation\W+\d+", r"state\W+ready"))
-                if result["pilot"]:
+                if result.get("automatic_recovery"):
+                    from test_service_manager_03b import measurements
+                    client.sendline("sunlightctl status timezone_service")
+                    client.expect(r"Restart policy: on-failure \(supervised\)")
+                    client.expect(r"Restart budget: 5/5")
+                    prompt(client)
+                    offset = len(guest.log())
+                    command(guest, "/mnt/SM03B.ELF 5")
+                    wait(guest, machine, r"\[SM03B\] scheduled", offset)
+                    remote(client, "sm03b-during")
+                    outcome = wait(guest, machine, r"SM03B (?:PASS|FAIL).*", offset)
+                    assert outcome[0].startswith("SM03B PASS"), outcome[0]
+                    result["timezone_samples"], result["timing_ms"] = measurements(guest.log()[offset:])
+                    assert len(result["timezone_samples"]) == 5
+                    remote(client, "sm03b-after")
+                    local("status timezone_service", "local-recovery", (r"generation\W+\d+", r"state\W+ready"))
+                elif result["pilot"]:
                     result["timezone"] = pilot(guest, machine, 50)
                     remote(client, "sm032-after")
             mark = len(guest.log())
@@ -90,16 +106,21 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("row")
     parser.add_argument("--probe", type=Path)
+    parser.add_argument("--automatic-recovery", action="store_true")
     args = parser.parse_args()
+    if args.automatic_recovery and not args.probe:
+        parser.error("--automatic-recovery requires --probe")
     accel, cpus, memory = args.row.split("-")
     os.umask(0o077)
     folder = args.output.resolve()
     folder.mkdir()
     result = dict(status="FAIL", cpus=int(cpus), memory=int(memory), accelerator=accel,
-                  iso_sha256=image_digest(args.iso), pilot=bool(args.probe))
+                  iso_sha256=image_digest(args.iso), pilot=bool(args.probe),
+                  automatic_recovery=args.automatic_recovery)
     try:
         ssh(args.iso.resolve(), folder, result, probe=args.probe, cpus=int(cpus),
-            memory=int(memory), accel=accel, exercise=desktop)
+            memory=int(memory), accel=accel, exercise=desktop,
+            probe_name="SM03B.ELF" if args.automatic_recovery else "SM03A.ELF")
         result["status"] = "PASS"
     finally:
         write_json(folder / "result.json", result)

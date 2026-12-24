@@ -66,6 +66,8 @@ class LifecycleCensus(Census):
                     task["cross_space_shared_kib"] = 4 * sum(references[frame] > 1 for frame in frames)
                     task["mapped_kib"] = 4 * len(frames)
             result["address_spaces"] = len(spaces)
+            result["process_count"] = len(tasks)
+            result["distinct_user_frames"] = len(references)
             result["tasks"] = {pid: task for pid, task in tasks.items() if task["name"] in selected}
             return result
         finally:

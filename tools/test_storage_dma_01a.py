@@ -80,11 +80,11 @@ def closed_media(image, work, clients):
 
 
 def launch(folder, iso, disk, state, aux, cpus, memory, accelerator, stderr, *,
-           debug_block=False, fixture_ram=None):
+           debug_block=False, fixture_ram=None, audio=False, cpu_model=None):
     guest = Guest(folder)
     args = [
         "qemu-system-x86_64", "-machine", f"q35,accel={accelerator}", "-cpu",
-        "host" if accelerator == "kvm" else "max", "-smp", str(cpus), "-m", str(memory),
+        cpu_model or ("host" if accelerator == "kvm" else "max"), "-smp", str(cpus), "-m", str(memory),
         "-display", "none", "-nic", "none", "-vga", "none", "-device",
         "virtio-vga,xres=1280,yres=800", "-no-reboot", "-serial", f"file:{guest.serial}",
         "-qmp", f"unix:{folder / 'qmp.sock'},server=on,wait=off", "-trace", "virtio_blk_*",
@@ -93,6 +93,9 @@ def launch(folder, iso, disk, state, aux, cpus, memory, accelerator, stderr, *,
         args[2] += ",memory-backend=fixture"
         args += ["-object", f"memory-backend-file,id=fixture,mem-path={fixture_ram},"
                  f"size={memory}M,share=on"]
+    if audio:
+        args += ["-audiodev", "none,id=snd0", "-device", "intel-hda",
+                 "-device", "hda-micro,audiodev=snd0"]
     if disk:
         args += ["-drive", f"if=none,id=os,file={disk},format=qcow2,snapshot=on",
                  "-device", "ide-hd,bus=ide.0,drive=os,bootindex=1"]
@@ -160,14 +163,14 @@ def hold_device(guest, census, event, output, history, during_hold=None):
         assert not message, message
 
 
-def boot_ready(guest, machine, cpus):
+def boot_ready(guest, machine, cpus, *, autostart=True):
     for pattern in (
         rf"Per-core work-stealing scheduler: {cpus} online core\(s\)",
         r"\[WISEOWL-DB\] identity status Ready",
         r"\[WISEOWL-DB\] registered wiseowl.memorydb.v1",
         r"\[WISEOWL\] registered wiseowl-memoryd",
         r"\[WISEOWL-INDEX\] registered wiseowl.index.v1",
-        r"Autostart queue drained",
+        *(("Autostart queue drained",) if autostart else ()),
         r"Login screen ready",
     ):
         wait(guest, machine, pattern, timeout=120)

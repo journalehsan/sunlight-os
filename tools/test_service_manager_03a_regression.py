@@ -70,7 +70,8 @@ def wiseowl(iso, work, result):
 
 
 def ssh(iso, work, result, seed=None, verbose=False, gdb_socket=None, lifecycle=False,
-        probe=None, *, cpus=2, memory=2048, accel="kvm", exercise=None):
+        probe=None, *, cpus=2, memory=2048, accel="kvm", exercise=None, probe_name="SM03A.ELF",
+        audio_asset=None):
     import pexpect
 
     with socket.socket() as listener:
@@ -103,7 +104,13 @@ def ssh(iso, work, result, seed=None, verbose=False, gdb_socket=None, lifecycle=
     if probe:
         aux = work / "aux.raw"
         prepare_image(aux, "SUNAUX")
-        subprocess.run(["mcopy", "-i", aux, probe, "::/SM03A.ELF"], check=True)
+        subprocess.run(["mcopy", "-i", aux, probe, f"::/{probe_name}"], check=True)
+        if audio_asset:
+            subprocess.run(["mcopy", "-i", aux, audio_asset, "::/SAMPLE.WAV"], check=True)
+            args[args.index("virtio")] = "none"
+            args += ["-device", "virtio-vga,xres=1280,yres=800"]
+            args += ["-audiodev", "none,id=snd0", "-device", "intel-hda",
+                     "-device", "hda-micro,audiodev=snd0"]
         args += ["-drive", f"if=none,id=aux,file={aux},format=raw",
                  "-device", "virtio-blk-pci,disable-modern=on,drive=aux"]
     result["state_boot_sha256"] = image_digest(work / "state.raw")
