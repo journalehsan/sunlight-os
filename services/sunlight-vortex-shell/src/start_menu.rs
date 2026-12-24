@@ -188,7 +188,7 @@ static APP_CATALOG: [AppCatalogEntry; APP_CATALOG_LEN] = [
     },
     AppCatalogEntry {
         id: CatalogId::App(AppId::Tasks),
-        name: "Task Manager",
+        name: "System Monitor",
         category: "System",
         icon_bytes: Some(ICON_TASKS_SVG),
         available: true,

@@ -131,8 +131,8 @@ pub(crate) static SEARCH_REGISTRY: &[SearchEntry] = &[
     },
     SearchEntry {
         app_id: AppId::Tasks,
-        title: "Task Manager",
-        aliases: &["tasks", "processes", "monitor"],
+        title: "System Monitor",
+        aliases: &["tasks", "processes", "monitor", "task manager", "tasks monitor"],
         keywords: &["cpu", "memory", "ram", "telemetry", "process"],
         action: SearchAction::LaunchApp(AppId::Tasks),
         category: "System",
@@ -1108,7 +1108,7 @@ mod tests {
         let t = titles_for("web");
         assert!(t.iter().any(|x| *x == "Rappid Rabbit"));
         let t = titles_for("cpu");
-        assert!(t.iter().any(|x| *x == "Task Manager"));
+        assert!(t.iter().any(|x| *x == "System Monitor"));
     }
 
     #[test]

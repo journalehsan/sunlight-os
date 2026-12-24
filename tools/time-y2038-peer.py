@@ -320,7 +320,7 @@ def desktop(args):
             report["desktop"] = True
             shot("desktop")
             if args.tasks_only:
-                task_pattern = r"Tasks Monitor phase=window_visible_on_screen[^\n]+pid=(\d+)"
+                task_pattern = r"Sunlight System Monitor phase=window_visible_on_screen[^\n]+pid=(\d+)"
                 for attempt in range(3):
                     key("esc")
                     offset = len(read())

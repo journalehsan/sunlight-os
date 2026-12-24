@@ -213,7 +213,7 @@ static APPLICATION_REGISTRY: &[ApplicationRegistryEntry] = &[
     },
     ApplicationRegistryEntry {
         canonical_id: "tasks",
-        display_name: "Tasks",
+        display_name: "System Monitor",
         aliases: aliases![("en", "task-manager"), ("en", "sunlight-tasks")],
         executable: b"/bin/sunlight-tasks",
     },

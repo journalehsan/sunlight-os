@@ -1990,7 +1990,7 @@ impl VortexShell {
                 DockAppState::new(AppId::Files, "Sunlight Files", AppId::Files),
                 DockAppState::new(AppId::Settings, "System Preferences", AppId::Settings),
                 // Start-Menu / running-strip only (not in DOCK_PINNED).
-                DockAppState::new(AppId::Tasks, "Task Manager", AppId::Tasks),
+                DockAppState::new(AppId::Tasks, "System Monitor", AppId::Tasks),
                 DockAppState::new(AppId::Bench, "Sunlight Bench", AppId::Bench),
                 DockAppState::new(AppId::TextEditor, "Sunlight Edit", AppId::TextEditor),
                 DockAppState::new(AppId::Writer, "Sunlight Writer", AppId::Writer),
