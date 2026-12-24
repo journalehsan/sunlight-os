@@ -14,6 +14,34 @@ const MAX_DEPTH: usize = 64;
 
 pub mod job;
 
+pub fn home() -> Option<String> {
+    let mut accounts = [0u8; 4096];
+    let fd = crate::open(b"/etc/passwd").ok()?;
+    let count = crate::read(fd, &mut accounts);
+    let _ = crate::close(fd);
+    let uid = crate::getuid();
+    let entry = core::str::from_utf8(&accounts[..count.ok()?]).ok()?.lines().find_map(|line| {
+        let mut fields = line.split(':');
+        let owner = fields.nth(2)?.parse::<u64>().ok()?;
+        let home = fields.nth(2)?;
+        fields.next()?;
+        (owner == uid).then_some(home)
+    })?;
+    let path = normalize(entry).ok()?;
+    (path != "/" && crate::stat(path.as_bytes()).is_ok_and(|s| s.file_type == crate::FT_DIR))
+        .then_some(path)
+}
+
+pub fn documents() -> Option<String> {
+    let home = home()?;
+    let path = format!("{home}/Documents");
+    if crate::stat(path.as_bytes()).is_ok_and(|s| s.file_type == crate::FT_DIR) {
+        Some(path)
+    } else {
+        Some(home)
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FileAction {
     Open,

@@ -688,7 +688,7 @@ impl EditApp {
     fn save_as(&mut self, close_after_save: bool) -> bool {
         let request = DialogRequest::SaveFile(SaveFileRequest {
             title: String::from("Save File"),
-            initial_dir: Some(self.dialog_initial_dir()),
+            initial_dir: self.dialog_initial_dir(),
             suggested_name: Some(self.dialog_suggested_name()),
             default_extension: self.dialog_default_extension(),
             allowed_extensions: Vec::new(),
@@ -2295,11 +2295,10 @@ impl App for EditApp {
 }
 
 impl EditApp {
-    fn dialog_initial_dir(&self) -> String {
+    fn dialog_initial_dir(&self) -> Option<String> {
         self.user_path
-            .or(self.backing_path)
             .and_then(path_parent_string)
-            .unwrap_or_else(|| String::from(user_home_dir()))
+            .or_else(libc::file_ops::documents)
     }
 
     fn dialog_suggested_name(&self) -> String {
@@ -2338,7 +2337,7 @@ impl EditApp {
         }
         let request = DialogRequest::OpenFile(OpenFileRequest {
             title: String::from("Open File"),
-            initial_dir: Some(self.dialog_initial_dir()),
+            initial_dir: self.dialog_initial_dir(),
             allowed_mime_types: Vec::new(),
             allowed_extensions: Vec::new(),
             allow_multiple: false,
@@ -2463,14 +2462,6 @@ fn write_utf8_file(path: &[u8], data: &[u8]) -> Result<(), &'static str> {
 
 fn touch_empty_file(path: &[u8]) -> Result<(), &'static str> {
     write_utf8_file(path, &[])
-}
-
-fn user_home_dir() -> &'static str {
-    if libc::getuid() == 0 {
-        "/root"
-    } else {
-        "/home/user"
-    }
 }
 
 fn create_temp_backing_path() -> Result<PathBuf, &'static str> {
@@ -2610,7 +2601,8 @@ fn dialog_error_message(err: DialogError) -> &'static str {
 
 #[cfg(not(test))]
 #[no_mangle]
-pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const u8) -> ! {
+pub extern "C" fn _start(argc: u64, argv: *const *const u8, envp: *const *const u8) -> ! {
+    libc::env::init(envp);
     sunlight_libc::launch_trace::init_from_argv(argc, argv);
     let trace = launch_trace::current().unwrap_or(LaunchTrace::new(0, LaunchSource::Unknown, 0));
     launch_trace::log_phase_now(

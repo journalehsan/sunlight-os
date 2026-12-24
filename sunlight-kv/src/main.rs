@@ -1840,7 +1840,7 @@ pub extern "C" fn _start(_argc: u64, _argv: *const *const u8, _envp: *const *con
             KV_GET_SHM2 => {
                 let key_len = msg.words[0] as usize;
                 let key_tok = msg.caps[0];
-                let Some(key_bytes) = read_shm_bytes(key_tok, key_len) else {
+                let Ok(page) = shm_map(key_tok) else {
                     reply.label = KV_ERROR;
                     reply.words[0] = 1;
                     decode_error = true;
@@ -1849,8 +1849,21 @@ pub extern "C" fn _start(_argc: u64, _argv: *const *const u8, _envp: *const *con
                     finish_reply(ep, reply, &mut msg);
                     continue;
                 };
+                let key_bytes = if key_len <= SHM_PAGE {
+                    unsafe { core::slice::from_raw_parts(page, key_len) }.to_vec()
+                } else {
+                    Vec::new()
+                };
                 match String::from_utf8(key_bytes) {
                     Ok(key) if !key.is_empty() => match do_get_caller(&key, &caller) {
+                        Ok(value) if msg.words[1] == 1 && value.len() <= SHM_PAGE => {
+                            unsafe {
+                                core::ptr::copy_nonoverlapping(value.as_ptr(), page, value.len());
+                            }
+                            reply.label = KV_VALUE;
+                            reply.words[0] = value.len() as u64;
+                            reply.words[1] = 1;
+                        }
                         Ok(v) => {
                             send_shm_value_reply(&mut reply, &v);
                             if reply.label == KV_ERROR {
@@ -1874,6 +1887,7 @@ pub extern "C" fn _start(_argc: u64, _argv: *const *const u8, _envp: *const *con
                         diag_note_error(diag_err::EMPTY_KEY);
                     }
                 }
+                let _ = shm_free(key_tok);
             }
             KV_DELETE_SHM2 => {
                 let key_len = msg.words[0] as usize;

@@ -1,0 +1,107 @@
+{
+  "milestone": "SUNLIGHT-STORAGE-01B",
+  "generation": 15,
+  "build": "9b3c29ee567bc3d1f00c76e5947e933967e7334937a7046c517da43207af92ca",
+  "stopped": true,
+  "retained": [
+    8,
+    9,
+    14
+  ],
+  "status": {
+    "editor_default": "PASS",
+    "home_resolution_uid1000": "PASS",
+    "editor_persian_input": "PARTIAL",
+    "private_dialog_listing": "BLOCKED",
+    "virtual_capture": "PASS",
+    "physical_capture": "BLOCKED",
+    "recording_persistence": "PASS",
+    "native_multiuser": "BLOCKED",
+    "capacity": "PASS",
+    "storage_regression": "PASS",
+    "cleanup": "PASS"
+  },
+  "editor": {
+    "path": "Documents/گزارش.txt",
+    "initial_name_via": "SSH rename after graphical save",
+    "content": "گزارش.txt hello edited",
+    "sha256": "c928563eb55b5c1570cd51c2cd441124bbaa59c0d998d2807eb61901110b5d23",
+    "cancelled": true,
+    "overwrite": "second Save required when stat unavailable"
+  },
+  "recorder": {
+    "path": "Music/Recordings/stg01b.wav",
+    "backend": "none",
+    "frames": 44032,
+    "peak": 0,
+    "bytes": 176172,
+    "format": "pcm_s16le 48000 Hz stereo",
+    "sha256": "c300b79c1232262749df9995f02ca1c5312d119e811ac34014974ff0a05abccd",
+    "mina_eof": true
+  },
+  "boots": {
+    "creation": 739203,
+    "verified_cold": [
+      741168,
+      741778
+    ],
+    "cleanup": 742415,
+    "ssh_uid": 1000,
+    "first_listener_deadline_missed": true,
+    "storage_errno": 0,
+    "leases_released": [
+      1,
+      2
+    ],
+    "live_kv_keys": 10
+  },
+  "inventory_bytes": {
+    "baseline_generation": 12,
+    "sector_bytes": 512,
+    "system": {
+      "virtual": 17179869184,
+      "host_allocated": 1137725440,
+      "gpt": [
+        {
+          "type": "BIOS boot",
+          "start": 2048,
+          "sectors": 2048
+        },
+        {
+          "type": "ESP FAT32",
+          "start": 4096,
+          "sectors": 1048576
+        }
+      ],
+      "outside_partitions": 16641949696,
+      "esp_data": 535801856,
+      "esp_free": 324083712,
+      "snapshot_extra_data_bytes": 599982080,
+      "esp_used": 211718144
+    },
+    "home": {
+      "virtual": 268435456,
+      "host_allocated": 45969408,
+      "gpt": [
+        {
+          "type": "ESP FAT32",
+          "start": 2048,
+          "sectors": 520192
+        }
+      ],
+      "data": 265285632,
+      "free": 220940288,
+      "used": 44345344
+    },
+    "state": {
+      "virtual": 67108864,
+      "host_allocated": 1118208,
+      "type": "raw FAT32",
+      "data": 66059264,
+      "free": 65994752,
+      "used": 64512
+    }
+  },
+  "final_system_host_allocated": 1339052032,
+  "final_snapshot_extra_data_bytes": 801308672
+}

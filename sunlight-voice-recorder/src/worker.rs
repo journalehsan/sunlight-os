@@ -248,19 +248,12 @@ fn capture_error(e: AudioClientError) -> Error {
     }
 }
 
-pub fn recording_directory() -> String {
-    format!("{}/Musics", storage_home())
+pub fn recording_directory() -> Result<String, Error> {
+    Ok(format!("{}/Music/Recordings", storage_home()?))
 }
 
-fn storage_home() -> String {
-    if let Some(home) =
-        libc::env::getenv(b"HOME").and_then(|home| libc::file_ops::normalize(home).ok())
-    {
-        if libc::stat(home.as_bytes()).is_ok_and(|stat| stat.file_type == libc::FT_DIR) {
-            return home;
-        }
-    }
-    format!("/tmp/voice-recorder-{}", libc::getuid())
+fn storage_home() -> Result<String, Error> {
+    libc::file_ops::home().ok_or(Error::Io(2))
 }
 
 fn ensure_directory(path: &str) -> Result<(), Error> {
@@ -290,11 +283,11 @@ fn ensure_directory(path: &str) -> Result<(), Error> {
 }
 
 fn temp_directory() -> Result<String, Error> {
-    let home = storage_home();
-    ensure_directory(&home)?;
-    let temp = format!("{}/.voice-recorder-{}", home, libc::getuid());
+    let home = storage_home()?;
+    ensure_directory(&format!("{home}/Music"))?;
+    let temp = format!("/tmp/.voice-recorder-{}", libc::getuid());
     ensure_directory(&temp)?;
-    ensure_directory(&recording_directory())?;
+    ensure_directory(&recording_directory()?)?;
     let mut page = [libc::DirEntry::zeroed(); 64];
     let mut offset = 0;
     // Names are exclusively created by this app. Remove only candidates whose

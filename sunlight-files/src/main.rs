@@ -4670,14 +4670,11 @@ impl App for FilesApp {
 // ---------------------------------------------------------------------------
 
 /// Determine the home path from the environment — no filesystem probing.
-/// Trusts the HOME env var; falls back to /root then /.
 fn detect_home_path() -> PathBuf {
-    if let Some(home) = env::getenv(b"HOME") {
-        if let Some(path) = PathBuf::from_str(home) {
-            return path;
-        }
-    }
-    PathBuf::from_str("/root").unwrap_or_else(PathBuf::root)
+    libc::file_ops::home()
+        .as_deref()
+        .and_then(PathBuf::from_str)
+        .unwrap_or_else(PathBuf::root)
 }
 
 /// Build the home folder model — paths only, no presence probing.

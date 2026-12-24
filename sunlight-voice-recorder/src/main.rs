@@ -132,12 +132,16 @@ impl RecorderApp {
         )
     }
     fn save(&mut self) {
+        let Ok(directory) = recording_directory() else {
+            self.message = "Recording storage is unavailable";
+            return;
+        };
         let timestamp = sunlight_ipc::get_time_utc();
         // Unix seconds are an unambiguous filesystem-safe timestamp even when
         // no local timezone/date service is available.
         let request = DialogRequest::SaveFile(SaveFileRequest {
             title: String::from("Save Recording As"),
-            initial_dir: Some(recording_directory()),
+            initial_dir: Some(directory),
             suggested_name: Some(format!("Recording {}.wav", timestamp)),
             default_extension: Some(String::from("wav")),
             allowed_extensions: vec![String::from("wav")],

@@ -29,7 +29,7 @@ impl Error {
             Self::Length => "The PCM WAV size limit has been reached",
             Self::State => "This action is currently unavailable",
             Self::Storage => {
-                "Recording storage is unavailable; choose a writable home or /tmp folder"
+                "Recording storage is unavailable; check your home folder"
             }
             Self::Capture => "Microphone unavailable or capture service failed",
             Self::Busy => "Microphone is busy; stop input monitoring in Sound settings",

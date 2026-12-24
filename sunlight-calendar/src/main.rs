@@ -678,8 +678,21 @@ fn kv_get(key: &str) -> Result<Vec<u8>, KvClientError> {
     }
     let msg = IpcMsg::with_label(KV_GET_SHM2)
         .word(0, key.len() as u64)
+        .word(1, 1)
         .with_cap(0, key_tok);
     let reply_res = ipc_call_timeout(cap, msg, KV_TIMEOUT_MS);
+    if let Ok(reply) = &reply_res {
+        if reply.label == KV_VALUE && reply.words[1] == 1 {
+            let len = reply.words[0] as usize;
+            let value = if len <= SHM_PAGE {
+                Ok(unsafe { core::slice::from_raw_parts(key_ptr, len) }.to_vec())
+            } else {
+                Err(KvClientError::TooLarge)
+            };
+            let _ = shm_free(key_tok);
+            return value;
+        }
+    }
     let _ = shm_free(key_tok);
     let reply = reply_res.map_err(|_| {
         debug_log("[CALENDAR-KV] get timeout/error\n");
@@ -930,23 +943,6 @@ fn valid_time_str(s: &str) -> bool {
     hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59
 }
 
-fn user_data_dir() -> String {
-    let home = if libc::getuid() == 0 {
-        "/root"
-    } else {
-        "/home/user"
-    };
-    let mut path = String::from(home);
-    path.push_str("/.local/share/sunlight-calendar");
-    path
-}
-
-fn events_file_path() -> String {
-    let mut path = user_data_dir();
-    path.push_str("/events.dat");
-    path
-}
-
 fn read_file_bytes(path: &str) -> Option<Vec<u8>> {
     let path_bytes = path.as_bytes();
     let fd = libc::open(path_bytes).ok()?;
@@ -977,7 +973,10 @@ fn read_file_bytes(path: &str) -> Option<Vec<u8>> {
 const EVENTS_MAGIC: u32 = 0xCA1ECA1E;
 
 fn load_events() -> Vec<CalendarEvent> {
-    let path = events_file_path();
+    let Some(mut path) = libc::file_ops::home() else {
+        return Vec::new();
+    };
+    path.push_str("/.local/share/sunlight-calendar/events.dat");
     let data = match read_file_bytes(&path) {
         Some(d) => d,
         None => return Vec::new(),
@@ -3445,7 +3444,8 @@ impl CalendarApp {
 
 #[cfg(not(test))]
 #[no_mangle]
-pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const u8) -> ! {
+pub extern "C" fn _start(argc: u64, argv: *const *const u8, envp: *const *const u8) -> ! {
+    libc::env::init(envp);
     sunlight_libc::launch_trace::init_from_argv(argc, argv);
 
     let mut app = CalendarApp::new();

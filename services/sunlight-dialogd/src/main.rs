@@ -368,9 +368,7 @@ impl FileDialogState {
                     req.title.clone()
                 };
                 if let Some(dir) = req.initial_dir.as_ref().and_then(|d| PathBuf::from_str(d)) {
-                    if directory_is_readable(dir) {
-                        current_dir = dir;
-                    }
+                    current_dir = dir;
                 }
                 confirm_label = req
                     .confirm_button_label
@@ -580,10 +578,14 @@ impl FileDialogState {
             self.status = String::from("A folder already has this name");
             return None;
         }
-        if self.overwrite_confirm && stat.is_ok() {
+        if self.overwrite_confirm && !matches!(stat, Err(libc::sys::Errno::NoEntry)) {
             if !self.pending_overwrite_confirm {
                 self.pending_overwrite_confirm = true;
-                self.status = String::from("Press Save again to overwrite");
+                self.status = String::from(if stat.is_ok() {
+                    "Press Save again to overwrite"
+                } else {
+                    "Cannot check name. Save again to allow overwrite"
+                });
                 return None;
             }
         }
@@ -1466,7 +1468,7 @@ fn update_file_dialog(
 }
 
 fn file_body_rect(card: Rect, save_mode: bool) -> Rect {
-    let bottom_reserved = if save_mode { 150 } else { 108 };
+    let bottom_reserved = if save_mode { 270 } else { 108 };
     Rect::new(
         card.x + PAD,
         card.y + 70,

@@ -2125,8 +2125,17 @@ pub fn notification_kv_get_into(key: &str, out: &mut [u8]) -> Option<usize> {
     }
     let msg = IpcMsg::with_label(KV_GET_SHM2)
         .word(0, key.len() as u64)
+        .word(1, 1)
         .with_cap(0, key_tok);
     let reply_res = ipc_call_timeout(cap, msg, 100);
+    if let Ok(reply) = &reply_res {
+        if reply.label == KV_VALUE && reply.words[1] == 1 {
+            let len = (reply.words[0] as usize).min(SHM_PAGE).min(out.len());
+            unsafe { core::ptr::copy_nonoverlapping(key_ptr, out.as_mut_ptr(), len) };
+            let _ = shm_free(key_tok);
+            return Some(len);
+        }
+    }
     let _ = shm_free(key_tok);
     let reply = reply_res.ok()?;
     if reply.label == KV_ERROR || reply.label != KV_VALUE {

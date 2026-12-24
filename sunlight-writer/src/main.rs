@@ -1771,6 +1771,15 @@ impl WriterApp {
         }
     }
 
+    fn dialog_directory(&self) -> Option<String> {
+        self.session
+            .path
+            .as_deref()
+            .and_then(|path| path.rsplit_once('/'))
+            .map(|(dir, _)| String::from(if dir.is_empty() { "/" } else { dir }))
+            .or_else(sunlight_libc::file_ops::documents)
+    }
+
     fn open_document(&mut self) -> bool {
         if !self.confirm_replace("Open another document and discard unsaved changes?") {
             return true;
@@ -1778,7 +1787,7 @@ impl WriterApp {
         let request =
             sunlight_dialogs::DialogRequest::OpenFile(sunlight_dialogs::OpenFileRequest {
                 title: String::from("Open Document"),
-                initial_dir: Some(String::from("/root")),
+                initial_dir: self.dialog_directory(),
                 allowed_mime_types: Vec::from([
                     String::from("text/markdown"),
                     String::from("text/plain"),
@@ -1859,7 +1868,7 @@ impl WriterApp {
             let request =
                 sunlight_dialogs::DialogRequest::SaveFile(sunlight_dialogs::SaveFileRequest {
                     title: String::from("Save Document As"),
-                    initial_dir: Some(String::from("/root")),
+                    initial_dir: self.dialog_directory(),
                     suggested_name: Some(String::from("untitled.rtf")),
                     default_extension: Some(String::from(".rtf")),
                     allowed_extensions: Vec::from([
@@ -2266,7 +2275,8 @@ impl App for WriterApp {
 
 #[cfg(not(test))]
 #[no_mangle]
-pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const u8) -> ! {
+pub extern "C" fn _start(argc: u64, argv: *const *const u8, envp: *const *const u8) -> ! {
+    sunlight_libc::env::init(envp);
     sunlight_libc::launch_trace::init_from_argv(argc, argv);
     let trace = launch_trace::current().unwrap_or(LaunchTrace::new(0, LaunchSource::Unknown, 0));
     launch_trace::log_phase_now(
