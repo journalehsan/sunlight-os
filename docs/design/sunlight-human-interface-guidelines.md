@@ -316,6 +316,10 @@ repeated dividers, gradients, shadows, decorative rounding or nested cards.
 
 ### Icons and cursors
 
+Use the [semantic icon API](sunlight-icon-system.md) for new standard actions.
+Check the actual physical size and selected, disabled and focused contrast.
+Keep launcher and document identity in the color theme.
+
 Use color for application identity, launchers, folders, file types,
 desktop objects and media thumbnails. Use small, theme-tinted symbolic
 icons for toolbars, navigation, menus and system controls. Prefer existing

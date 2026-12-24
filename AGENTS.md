@@ -90,6 +90,10 @@ boot tests deterministic and serial-output based.
 
 ## SunlightOS Native UI and Human Interface Guidelines
 
+Use [semantic icons](docs/design/sunlight-icon-system.md) for standard actions.
+Declare exact sizes in a consumer pack and keep color identity separate.
+Avoid application-local font codepoints, duplicate geometry and viewer assets.
+
 For graphical work only, read the [Sunlight HIG](docs/design/sunlight-human-interface-guidelines.md)
 before creating or substantially changing an application, desktop surface
 or native widget. Inspect existing widgets, themes, icons and reference

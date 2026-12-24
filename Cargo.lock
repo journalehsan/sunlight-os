@@ -3131,6 +3131,18 @@ name = "sunlight-http"
 version = "0.3.11111-alpha.3"
 
 [[package]]
+name = "sunlight-icons"
+version = "0.1.0"
+dependencies = [
+ "fontdue",
+ "heapless",
+ "resvg",
+ "sha2",
+ "sun-font",
+ "sunlight-ui",
+]
+
+[[package]]
 name = "sunlight-init"
 version = "0.3.11111-alpha.3"
 dependencies = [

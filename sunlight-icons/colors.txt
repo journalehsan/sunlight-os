@@ -1,0 +1,9 @@
+Applications apps/48 utilities-terminal:terminal ksysguard:tasks preferences-system:settings accessories-calculator:calculator accessories-text-editor:sunlight-edit accessories-image-viewer accessories-document-viewer accessories-camera applications-system:generic
+Places places/64 folder:directory folder-download:downloads folder-documents:documents folder-music:music folder-pictures:pictures folder-videos:videos folder-open folder-network:network desktop file-manager:files
+Devices devices/64 computer computer-laptop drive-harddisk:disk drive-removable-media-usb:usb drive-optical:optical drive-harddisk-root:volume cpu memory monitor network-card:network printer audio-card camera-photo
+MIME mimetypes/64 text-plain:text/plain application-pdf:application/pdf application-json:application/json application-zip:application/zip image-x-generic:image audio-x-generic:audio video-x-generic:video application-octet-stream:file text-x-script:source application-x-executable:executable
+Categories categories/32 applications-system applications-utilities applications-office applications-internet applications-graphics applications-games
+Applications apps/48 office-calendar:calendar libreoffice-writer:writer help-browser:help-center
+Applications places/64 system-file-manager:files
+Applications mimetypes/32 audio-x-generic:melody-mina
+Places places/64 user-home:home folder-public:public folder-templates:templates user-trash:trash

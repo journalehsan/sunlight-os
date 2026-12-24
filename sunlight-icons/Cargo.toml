@@ -1,0 +1,18 @@
+[package]
+name = "sunlight-icons"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+gallery = []
+viewer = ["dep:sun-font", "dep:heapless", "sunlight-ui/app"]
+
+[dependencies]
+sunlight-ui = { path = "../sunlight-ui" }
+sun-font = { path = "../sun-font", optional = true }
+heapless = { version = "0.8", optional = true }
+
+[build-dependencies]
+resvg = { version = "=0.45.1", default-features = false }
+fontdue = "=0.7.3"
+sha2 = "0.10"
