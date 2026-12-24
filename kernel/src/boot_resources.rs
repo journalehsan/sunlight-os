@@ -25,6 +25,11 @@ impl Module {
             panic!("expected one boot resource module");
         };
         let bytes = file.data();
+        #[cfg(feature = "ssh_dev")]
+        {
+            use sha2::{Digest, Sha256};
+            crate::serial_println!("[DEV-RESOURCES] {:x}", Sha256::digest(bytes));
+        }
         assert_eq!(archive_size(bytes), Ok(bytes.len()), "boot module size");
         let phys = (bytes.as_ptr() as u64)
             .checked_sub(hhdm.as_u64())

@@ -815,6 +815,15 @@ pub extern "C" fn _start() -> ! {
             file.media_type,
             installation
         );
+        #[cfg(feature = "ssh_dev")]
+        {
+            use sha2::{Digest, Sha256};
+            serial_println!(
+                "[DEV-BUILD] {} {:x} profile=alpha-ssh",
+                env!("CARGO_PKG_VERSION"),
+                Sha256::digest(file.data())
+            );
+        }
         input_diag::configure(file.cmdline());
     }
 

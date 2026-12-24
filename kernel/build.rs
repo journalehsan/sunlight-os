@@ -12,6 +12,7 @@ struct EmbeddedBinary<'a> {
 }
 
 fn main() {
+    println!("cargo:rerun-if-env-changed=SUNLIGHT_DEV_INPUTS");
     if env::var("TARGET").as_deref() == Ok("x86_64-unknown-none") {
         println!("cargo:rustc-link-arg-bin=sunlight-kernel=--build-id=sha1");
         println!("cargo:rerun-if-changed=src/arch/x86_64/linker.ld");
@@ -1716,7 +1717,9 @@ fn main() {
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
             continue;
         }
-        let needs_build = !path.exists() || !userspace_elf_looks_valid(&path);
+        let needs_build = env::var_os("SUNLIGHT_DEV_INPUTS").is_some()
+            || !path.exists()
+            || !userspace_elf_looks_valid(&path);
         if needs_build {
             if path.exists() {
                 println!(

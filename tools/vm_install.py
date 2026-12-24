@@ -2,6 +2,7 @@
 import datetime
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import uuid
@@ -24,6 +25,8 @@ def digest(path):
 
 def payload(stage, profile, identity):
     release = TARGET / ("sunlightos" if profile == "alpha" else "previous")
+    if profile == "alpha" and os.environ.get("SUNLIGHT_VM_DIR"):
+        release = Path(os.environ["SUNLIGHT_VM_DIR"]) / "staging"
     iso = release.with_suffix(".iso")
     tree = stage / "tree"
     files = {
@@ -103,3 +106,141 @@ start={ESP_START}, size={ESP_SECTORS}, type=U
     run("qemu-img", "check", "-f", "qcow2", disk)
     run("qemu-img", "compare", "-f", "raw", "-F", "qcow2", raw, disk)
     return disk
+
+
+KERNEL = "boot/sunlight-kernel.elf"
+RESOURCES = "boot/sunlight-resources.bin"
+STAGED = {KERNEL: Path("../staging.elf"), RESOURCES: Path("../staging.resources")}
+BUILD = Path("../staging.json")
+RECOVERY = Path("previous.json")
+PENDING = Path("deployment.pending")
+TAG = "dev-previous"
+
+
+def identity(version, revision, dirty, hashes):
+    value = dict(version=version, revision=revision, dirty=dirty, profile="alpha-ssh",
+                 sha256=hashes)
+    value["id"] = hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+    return value
+
+
+def staged():
+    record = json.loads(BUILD.read_text())
+    for name, magic in [(KERNEL, b"\x7fELF\x02\x01"), (RESOURCES, b"SUNRES01")]:
+        with STAGED[name].open("rb") as stream:
+            if stream.read(len(magic)) != magic:
+                raise ValueError(f"invalid {name}")
+    hashes = {name: digest(path) for name, path in STAGED.items()}
+    if record != identity(record["version"], record["revision"], record["dirty"], hashes):
+        raise ValueError("staging manifest mismatch")
+    return record
+
+
+def publish(path, data):
+    temp = path.with_suffix(".new")
+    with temp.open("wb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    temp.replace(path)
+    directory = os.open(path.parent, os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def extract(path, sector, count):
+    opts = (f"driver=raw,offset={sector * 512},size={count * 512},file.driver=qcow2,"
+            "file.file.driver=file,file.file.filename=disk.qcow2")
+    run("qemu-img", "convert", "--image-opts", opts, "-O", "raw", path)
+
+
+def layout(work, capacity, installed):
+    header = work / "gpt"
+    tail = work / "backup"
+    extract(header, 0, 34)
+    extract(tail, capacity // 512 - 33, 33)
+    with header.open("r+b") as stream:
+        stream.seek(capacity - tail.stat().st_size)
+        stream.write(tail.read_bytes())
+    run("sfdisk", "--verify", header)
+    table = json.loads(run("sfdisk", "--json", header))["partitiontable"]
+    parts = [(part["start"], part["size"], part["type"]) for part in table["partitions"]]
+    if (table["label"] != "gpt" or table["id"].lower() != installed["installation_uuid"]
+            or parts != [(2048, 2048, "21686148-6449-6E6F-744E-656564454649"),
+                         (ESP_START, ESP_SECTORS, "C12A7328-F81F-11D2-BA4B-00A0C93EC93B")]
+            or installed["layout"] != 1 or installed["schema"] != 1 or installed["profile"] != "alpha"):
+        raise ValueError("incompatible installation")
+
+
+def verify_esp(esp, record):
+    run("fsck.fat", "-n", esp)
+    if run("mtype", "-i", esp, "::/installation.json") != record:
+        raise ValueError("installation record mismatch")
+    hashes = json.loads(record)["sha256"]
+    if set(hashes) != {*STAGED, "boot/limine/limine.conf", "boot/limine/limine-bios.sys",
+                       "EFI/BOOT/BOOTX64.EFI"}:
+        raise ValueError("incomplete installation")
+    for name, expected in hashes.items():
+        copy = esp.parent / "readback"
+        run("mcopy", "-i", esp, "::/" + name, copy)
+        if digest(copy) != expected:
+            raise ValueError(f"ESP mismatch: {name}")
+        copy.unlink()
+
+
+def deploy(work, capacity, recover=False):
+    disk = Path("disk.qcow2")
+    manifest = Path("installation.json")
+    before = (RECOVERY if recover else manifest).read_bytes()
+    installed = json.loads(before)
+    layout(work, capacity, installed)
+    esp = work / "esp"
+    if recover:
+        publish(PENDING, before)
+        run("qemu-img", "snapshot", "-a", TAG, disk)
+        record = before
+    else:
+        build = staged()
+        if shutil.disk_usage(work).free < 2 << 30:
+            raise ValueError("need 2 GiB scratch and recovery space")
+        extract(esp, ESP_START, ESP_SECTORS)
+        verify_esp(esp, before)
+        if installed.get("build") == build and all(
+                installed["sha256"][key] == value for key, value in build["sha256"].items()):
+            print("unchanged", build["id"])
+            return
+        changed = {name: path for name, path in STAGED.items()
+                   if installed["sha256"][name] != build["sha256"][name]}
+        installed.update(build=build, generation=installed.get("generation", 0) + 1,
+                         build_iso_sha256=None)
+        installed["sha256"].update(build["sha256"])
+        record = (json.dumps(installed, indent=2) + "\n").encode()
+        (work / manifest).write_bytes(record)
+        original = work / "original"
+        shutil.copyfile(esp, original)
+        for name, path in {**changed, manifest.name: work / manifest}.items():
+            run("mcopy", "-o", "-i", esp, path, "::/" + name)
+        verify_esp(esp, record)
+        snapshots = json.loads(run("qemu-img", "info", "--output=json", disk)).get("snapshots", [])
+        if any(item["name"] == TAG for item in snapshots):
+            run("qemu-img", "snapshot", "-d", TAG, disk)
+        run("qemu-img", "snapshot", "-c", TAG, disk)
+        publish(RECOVERY, before)
+        publish(PENDING, before)
+        commands = []
+        with original.open("rb") as old, esp.open("rb") as new:
+            while data := new.read(4 << 20):
+                offset = ESP_START * 512 + old.tell()
+                if old.read(len(data)) != data:
+                    chunk = work / str(offset)
+                    chunk.write_bytes(data)
+                    commands.extend(["-c", f"write -q -s {chunk} {offset} {len(data)}"])
+        run("qemu-io", "-f", "qcow2", *commands, "-c", "flush", disk)
+    run("qemu-img", "check", disk)
+    extract(esp, ESP_START, ESP_SECTORS)
+    verify_esp(esp, record)
+    publish(manifest, record)
+    PENDING.unlink()
+    print("verified generation", installed.get("generation", 0))

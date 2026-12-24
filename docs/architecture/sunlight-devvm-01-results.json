@@ -1,0 +1,300 @@
+{
+  "milestone": "SUNLIGHT-DEVVM-01",
+  "date": "2026-12-24",
+  "status": "PARTIAL",
+  "state": "stopped",
+  "machine_uuid": "e44cea13-571a-4ca5-99f5-d9b683f4869f",
+  "installation_uuid": "38c48f7a-43bb-4dc0-ab08-68c4d3eb546f",
+  "host_key": "SHA256:cszSrg29798j8nMJLqJy3mvTNcBWU01QkN9P5f2tuS4",
+  "uid": 1000,
+  "gid": 1000,
+  "home": "/home/user",
+  "marker": "devvm01e44c=alive",
+  "disk": {
+    "path": "vm/dev/disk.qcow2",
+    "format": "qcow2",
+    "virtual_bytes": 17179869184,
+    "backing": null,
+    "allocated_before": 212209664,
+    "allocated_after": 554250240,
+    "inode": 44760510,
+    "after_first_deploy": 430387200,
+    "repeat": [
+      554184704,
+      554184704
+    ],
+    "snapshot": "dev-previous"
+  },
+  "baseline_kernel": "3871ab261fc369e237da0d32c9b868232f572fdfba2d17e14bc6d1f0326d9dea",
+  "first_kernel": "c92e6cfa3853ef95e0f71929077e623aa11dd766c6debdf5579838ff45e9c71e",
+  "generation": 2,
+  "final": {
+    "version": "0.3.11111-alpha.3",
+    "revision": "47bae5aad0a756ad7a20e3cc232ca96f79d61bc7",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "a6a95fdd5d28b6008c6cd30bfe79b3e0b0059a08b36a81b359195e04690cda23",
+      "boot/sunlight-resources.bin": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+    },
+    "id": "e5d192f4ef2f6795fd362915ba9a127d422ffb653c0a96bb1c5a521f075441e3"
+  },
+  "seconds": {
+    "initial_ssh": 216.768,
+    "ordinary_alpha": 56.098,
+    "warm_changed": 57.192,
+    "no_change_build": 1.417,
+    "first_deploy": 1.732,
+    "final_deploy": 1.802,
+    "no_change_deploy": 0.55,
+    "changed_update": 60.657,
+    "no_change_update_stopped": 7.909,
+    "recover": 0.403
+  },
+  "failures": [
+    "recovery pid 446732 accept timeout before handshake",
+    "449431 login before sessiond",
+    "451682 post-prompt readiness panic; retired status 129"
+  ],
+  "columns": [
+    "pid",
+    "listener_ms",
+    "shell_approx_ms",
+    "desktop_ms",
+    "shutdown_ms"
+  ],
+  "boots": [
+    [
+      452414,
+      5432,
+      5983,
+      6995,
+      567
+    ],
+    [
+      453035,
+      5349,
+      5900,
+      6929,
+      479
+    ],
+    [
+      453667,
+      5286,
+      5837,
+      6849,
+      461
+    ],
+    [
+      454262,
+      5295,
+      5846,
+      6867,
+      562
+    ],
+    [
+      454833,
+      5334,
+      5886,
+      6894,
+      464
+    ]
+  ],
+  "all_five": {
+    "kvm": true,
+    "media": 0,
+    "hashes": true,
+    "ssh_exit": 0,
+    "s5": true
+  },
+  "storage_bytes": {
+    "initial": 203480739840,
+    "before_cleanup": 204264091648,
+    "after_cleanup": 191554998272,
+    "removed_files": 47,
+    "removed_blocks": 12709101568,
+    "df_available": [
+      238787186688,
+      238789324800
+    ],
+    "categories": {
+      "source_other": 355782656,
+      "Git": 2098642944,
+      "Cargo": 1514536960,
+      "cross": 14426353664,
+      "incremental": 4869005312,
+      "SDK_toolchain": 79556608,
+      "dependencies": 1555390464,
+      "screens_recordings": 199520256,
+      "historical": 173490020352,
+      "logs_traces": 4150300672,
+      "binaries": 89661440,
+      "VM": 649310208
+    },
+    "directories": [
+      [
+        120125382656,
+        ".fastlane-evidence"
+      ],
+      [
+        57499983872,
+        "docs"
+      ],
+      [
+        57208688640,
+        "docs/audit"
+      ],
+      [
+        39139672064,
+        "docs/audit/probes"
+      ],
+      [
+        32658149376,
+        "docs/audit/probes/native-foundation"
+      ],
+      [
+        25283473408,
+        ".fastlane-evidence/m53r2-20261109T153723Z"
+      ],
+      [
+        17652350976,
+        "docs/audit/sunfs"
+      ],
+      [
+        16689766400,
+        ".fastlane-evidence/m53r2-20261109T153723Z/snapshots"
+      ],
+      [
+        14561726464,
+        "tools"
+      ],
+      [
+        12752637952,
+        ".fastlane-evidence/m51-archives"
+      ],
+      [
+        9450020864,
+        "docs/audit/sunfs/sfs-5b6"
+      ],
+      [
+        9354383360,
+        "docs/audit/sunfs/sfs-5b6/raw"
+      ],
+      [
+        8978427904,
+        "tools/tests"
+      ],
+      [
+        8977776640,
+        "tools/tests/fd-description"
+      ],
+      [
+        8977760256,
+        "tools/tests/fd-description/target"
+      ],
+      [
+        8896749568,
+        ".fastlane-evidence/m53r5-20261109T204407Z"
+      ],
+      [
+        8737763328,
+        ".fastlane-evidence/m53r-20261108T234821Z"
+      ],
+      [
+        7952502784,
+        "tools/tests/fd-description/target/x86_64-unknown-linux-gnu"
+      ],
+      [
+        7952498688,
+        "tools/tests/fd-description/target/x86_64-unknown-linux-gnu/debug"
+      ],
+      [
+        7727882240,
+        "target"
+      ]
+    ],
+    "files": [
+      [
+        12752617472,
+        ".fastlane-evidence/m51-archives/final-20261102T173617.452746Z.tar.gz"
+      ],
+      [
+        1659199488,
+        "docs/audit/sunfs/sfs-5b6/raw/20261115T142654.981094Z/diff.txt"
+      ],
+      [
+        1206591488,
+        ".git/objects/pack/pack-b322109ace151604bcdf65ec476afa058adb83f0.pack"
+      ],
+      [
+        311492608,
+        ".git/objects/pack/pack-ef7c30ef5aaa7c9e249dde7f52de060667a82c27.pack"
+      ],
+      [
+        295292928,
+        ".fastlane-evidence/m53r2-20261109T153723Z/comparison/m53r/build-20261109T162643.586323Z/fixture.iso"
+      ],
+      [
+        295292928,
+        ".fastlane-evidence/m53r2-20261109T153723Z/comparison/m53/build-20261109T162643.586737Z/fixture.iso"
+      ],
+      [
+        295268352,
+        ".fastlane-evidence/m53r2-20261109T153723Z/comparison/pristine/build-20261109T162525.452068Z/fixture.iso"
+      ],
+      [
+        291405824,
+        ".fastlane-evidence/m53r55-20261110T080804Z/retirement-first/native-20261110T081121Z/fixture.iso"
+      ],
+      [
+        291405824,
+        ".fastlane-evidence/m53r55-20261110T080804Z/r54-regression/native-20261110T081925Z/fixture.iso"
+      ],
+      [
+        291405824,
+        ".fastlane-evidence/m53r55-20261110T080804Z/qualified-retirement-first/native-20261110T081810Z/fixture.iso"
+      ],
+      [
+        291405824,
+        ".fastlane-evidence/m53r55-20261110T080804Z/final-retirement-first/native-20261110T081512Z/fixture.iso"
+      ],
+      [
+        291405824,
+        ".fastlane-evidence/m53r55-20261110T080804Z/final-cleanup-first/native-20261110T081642Z/fixture.iso"
+      ],
+      [
+        291405824,
+        ".fastlane-evidence/m53r55-20261110T080804Z/cleanup-first/native-20261110T081246Z/fixture.iso"
+      ],
+      [
+        291405824,
+        ".fastlane-evidence/m53r54-20261110T073847Z/restricted-final/native-20261110T074947Z/fixture.iso"
+      ],
+      [
+        291405824,
+        ".fastlane-evidence/m53r54-20261110T073847Z/attempt-4/native-20261110T074758Z/fixture.iso"
+      ],
+      [
+        291405824,
+        ".fastlane-evidence/m53r54-20261110T073847Z/attempt-3/native-20261110T074549Z/fixture.iso"
+      ],
+      [
+        291405824,
+        ".fastlane-evidence/m53r54-20261110T073847Z/attempt-2/native-20261110T074233Z/fixture.iso"
+      ],
+      [
+        291405824,
+        ".fastlane-evidence/m53r5-20261109T204407Z/remote-authenticated/native-20261109T212703Z/fixture.iso"
+      ],
+      [
+        291401728,
+        ".fastlane-evidence/m53r53-20261109T233500Z/abi-image/native-20261109T234204Z/fixture.iso"
+      ],
+      [
+        291393536,
+        ".fastlane-evidence/m53r52-20261109T231507Z/abi-image/native-20261109T231954Z/fixture.iso"
+      ]
+    ],
+    "directory_metadata": 2658304
+  }
+}

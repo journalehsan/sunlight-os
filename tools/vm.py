@@ -1,6 +1,7 @@
 """Manage private SunlightOS development images, never host devices."""
 import argparse
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -12,6 +13,8 @@ import sys
 import tempfile
 import time
 import uuid
+import tomllib
+import vm_install as dev
 from pathlib import Path
 
 from vm_install import TARGET, install, payload, run
@@ -30,7 +33,7 @@ CHOICES = dict(firmware=["uefi", "bios"], gpu=["virtio", "std"],
 
 def options():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices="create config install start stop restart status reinstall snapshot restore info".split())
+    parser.add_argument("action", choices="create config install start stop restart status reinstall snapshot restore info build deploy recover version verify".split())
     parser.add_argument("name")
     parser.add_argument("--yes", action="store_true", help="confirm replacement or restore")
     parser.add_argument("--headless", action="store_true")
@@ -72,6 +75,8 @@ def validate(config):
 
 
 def freshness(installed, profile):
+    if "build" in installed:
+        return versions(False)
     result = dict(installed=installed["build_iso_sha256"], available=None,
                   profile=profile, recommendation="unknown")
     try:
@@ -202,8 +207,17 @@ def launch(config, lease, headless):
         args += ["-device", f"virtio-gpu-pci,id=scene,xres={width},yres={height}"]
     else:
         args += ["-vga", "std"]
+    network = "user,id=net0"
+    if os.environ.get("SUNLIGHT_VM_DIR"):
+        private(Path("../ssh"))
+        state = Path("../ssh/state.raw")
+        if config["network"] != "user" or not stat.S_ISREG(state.lstat().st_mode):
+            raise ValueError("development VM requires user networking and SUNSTATE")
+        network += ",hostfwd=tcp:127.0.0.1:2020-:22022"
+        args += ["-drive", "id=state,file=../ssh/state.raw,if=none,format=raw",
+                 "-device", "virtio-blk-pci,drive=state,disable-modern=on"]
     if config["network"] == "user":
-        args += ["-netdev", "user,id=net0", "-device", "virtio-net-pci,netdev=net0,disable-modern=on"]
+        args += ["-netdev", network, "-device", "virtio-net-pci,netdev=net0,disable-modern=on"]
     else:
         args += ["-nic", "none"]
     if config["firmware"] == "uefi":
@@ -217,6 +231,9 @@ def launch(config, lease, headless):
     if headless:
         args += ["-display", "none"]
     SOCK.unlink(missing_ok=True)
+    for log_path in (Path("serial.log"), Path("qemu.log")):
+        if log_path.exists():
+            log_path.replace(log_path.with_suffix(".log.old"))
     with open("qemu.log", "w") as log:
         child = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                                  pass_fds=[lease.fileno()], start_new_session=True)
@@ -259,6 +276,135 @@ def snapshot(restore, confirmed):
         run("qemu-img", "snapshot", "-c", tag, DISK)
 
 
+def build_inputs(repo):
+    inputs = hashlib.sha256()
+    paths = run("git", "ls-files", "-co", "--exclude-standard", "-z", "--",
+                ":!docs/audit", ":!.fastlane-evidence", ":!**/target/**", ":!.claude",
+                ":!*.md", ":!docs/architecture/*-results.json", cwd=repo)
+    for name in sorted(set(paths.split(b"\0")) | {b"hello-linux/hello-linux.elf"}):
+        path = repo / os.fsdecode(name)
+        if path.is_file():
+            inputs.update(name + b"\0" + dev.digest(path).encode())
+    inputs.update(run("rustc", "-Vv", cwd=repo))
+    inputs.update(run("git", "rev-parse", "HEAD", cwd=repo))
+    inputs.update(bytes([bool(run("git", "status", "--porcelain", cwd=repo))]))
+    for key, value in sorted(os.environ.items()):
+        if key.startswith(("SUNLIGHT_", "RUST", "CARGO_", "DOCSERV_", "FPC_", "PPC8086")):
+            inputs.update(os.fsencode(f"{key}={value}\0"))
+    return inputs.hexdigest()
+
+
+def build():
+    repo = TARGET.parent
+    root = Path.cwd().parent
+    inputs = build_inputs(repo)
+    cache = root / "staging.inputs"
+    try:
+        previous = dev.staged()
+        if cache.read_text() == inputs + previous["id"]:
+            print("unchanged", previous["id"])
+            return
+    except (OSError, ValueError, KeyError):
+        pass
+    dev.BUILD.unlink(missing_ok=True)
+    env = dict(os.environ, SUNLIGHT_PROFILE="alpha", SUNLIGHT_ARTIFACTS_ONLY="1",
+               SUNLIGHT_DEV_INPUTS=inputs,
+               SUNLIGHT_SSH_DEV_DIR=str(root / "ssh"), SUNLIGHT_SSH_DEV_ISO=str(root / "staging.iso"))
+    subprocess.run(["bash", "tools/runs.sh", "--ssh", "--build-only", "--no-version-update"],
+                   cwd=repo, env=env, check=True)
+    if inputs != build_inputs(repo):
+        raise ValueError("build inputs changed during compilation; rebuild")
+    record_build(repo)
+    dev.publish(cache, (inputs + dev.staged()["id"]).encode())
+
+
+def record_build(repo):
+    version = tomllib.loads((repo / "kernel/Cargo.toml").read_text())["package"]["version"]
+    revision = run("git", "rev-parse", "HEAD", cwd=repo).decode().strip()
+    dirty = bool(run("git", "status", "--porcelain", cwd=repo))
+    record = dev.identity(version, revision, dirty, {k: dev.digest(v) for k, v in dev.STAGED.items()})
+    dev.publish(dev.BUILD, json.dumps(record, indent=2).encode())
+    print("built", dev.staged()["id"])
+
+
+def versions(running):
+    installed = json.loads(MANIFEST.read_text())
+    current = installed.get("build")
+    result = dict(expected=None, installed=current or installed["sha256"],
+                  generation=installed.get("generation", 0), running=None)
+    try:
+        result["expected"] = dev.staged()
+    except (OSError, ValueError, KeyError) as error:
+        result["staging_error"] = str(error)
+    if running:
+        log = Path("serial.log").read_text(errors="replace")
+        kernel = re.search(r"\[DEV-BUILD\] (\S+) ([a-f0-9]{64})", log)
+        module = re.search(r"\[DEV-RESOURCES\] ([a-f0-9]{64})", log)
+        if kernel and module:
+            hashes = {dev.KERNEL: kernel[2], dev.RESOURCES: module[1]}
+            result["running"] = dict(version=kernel[1], sha256=hashes)
+            if current and current["sha256"] == hashes and current["version"] == kernel[1]:
+                result["running"] = current
+    return result
+
+
+def verify(config):
+    import pexpect
+
+    print("VM running", flush=True)
+    start = time.monotonic()
+    deadline = start + 30
+    serial = Path("serial.log")
+    while "[SSH2D-DEV] listening" not in serial.read_text(errors="replace"):
+        if time.monotonic() >= deadline:
+            raise ValueError("SSH listener deadline expired")
+        time.sleep(.05)
+    print(f"listener announced +{time.monotonic() - start:.2f}s", flush=True)
+    boot = evidence(config)
+    ids = versions(True)
+    if not ids["expected"] or ids["expected"] != ids["installed"] or ids["running"] != ids["expected"]:
+        raise ValueError("build mismatch; inspect dev.sh version")
+    print(f"running generation {ids['generation']} matches staging", flush=True)
+    history = serial.read_bytes()
+    desktop = (b"[SESSION] switched to F2 GraphicalDesktop" in history
+               and b"[VORTEX] wallpaper decode ok" in history)
+    print(f"desktop ready before probe: {desktop}", flush=True)
+    prior = len(history)
+    child = pexpect.spawn("ssh", ["-F", "../ssh/config", "-oBatchMode=yes",
+                          "-oConnectTimeout=8", "sunlight-dev"], encoding="utf8",
+                          dimensions=(30, 100))
+    try:
+        child.expect_exact("user@sunlight:~$ ", timeout=max(0, deadline - time.monotonic()))
+        print("SSH listener reachable; user prompt received", flush=True)
+        session = serial.read_bytes()[prior:].decode(errors="replace")
+        launches = re.findall(r"\[SSH2D\] launched pid=(\d+) .*uid=1000 gid=1000 ", session)
+        if len(launches) != 1 or "[SSH2B] authenticated uid=1000 gid=1000" not in session:
+            raise ValueError("missing or ambiguous non-root SSH launch")
+        print("SSH authenticated uid=1000 gid=1000", flush=True)
+        child.sendline("pwd")
+        for part in ("/home/user", "user@sunlight:~$ "):
+            child.expect_exact(part, timeout=max(0, deadline - time.monotonic()))
+        print(f"authenticated shell +{time.monotonic() - start:.2f}s", flush=True)
+        child.sendline("exit")
+        child.expect(pexpect.EOF, timeout=max(0, deadline - time.monotonic()))
+    except (pexpect.TIMEOUT, pexpect.EOF) as error:
+        raise ValueError(f"SSH failed: {child.before}") from error
+    finally:
+        child.close()
+    if child.exitstatus != 0:
+        raise ValueError("SSH client exit failed")
+    retired = f"[SSH2D] retired pid={launches[0]} status=0 sessions=".encode()
+    while retired not in serial.read_bytes()[prior:]:
+        if time.monotonic() >= deadline:
+            raise ValueError("SSH shell retirement not confirmed")
+        time.sleep(.05)
+    if b"panicked at" in serial.read_bytes():
+        raise ValueError("guest panic detected this boot")
+    print(json.dumps(dict(boot=boot, generation=ids["generation"], build=ids["running"]["id"],
+                          listener_reachable=True, authenticated=True, native_shell=True,
+                          desktop_ready_at_probe=desktop, post_desktop_ssh=True if desktop else None)))
+
+
 def manage(args, lease):
     action = args.action
     config = dict(DEFAULTS, uuid=str(uuid.uuid4())) if action == "create" else json.loads(CONFIG.read_text())
@@ -272,6 +418,26 @@ def manage(args, lease):
         save(config)
         return
     running = not locked(lease)
+    if dev.PENDING.exists() and action not in ("recover", "status", "stop"):
+        raise ValueError("interrupted deployment; run dev.sh recover")
+    if action in ("build", "deploy", "recover", "verify", "version"):
+        if not os.environ.get("SUNLIGHT_VM_DIR") or config["profile"] != "alpha":
+            raise ValueError("use dev.sh with an Alpha installation")
+        if action == "build":
+            return build()
+        if action == "version":
+            print(json.dumps(versions(running), indent=2))
+            return
+        if action == "verify":
+            if not running:
+                raise ValueError("VM stopped")
+            return verify(config)
+        if running:
+            raise ValueError("VM busy")
+        check_disk(capacity)
+        with tempfile.TemporaryDirectory(dir="..") as directory:
+            dev.deploy(Path(directory), capacity, action == "recover")
+        return
     if action == "config":
         if updates:
             if running:
@@ -336,6 +502,11 @@ def main():
     if os.getuid() == 0 or TARGET.resolve() != TARGET:
         raise ValueError("use an unprivileged workspace with a local target directory")
     root = TARGET / "vms"
+    if os.environ.get("SUNLIGHT_VM_DIR"):
+        root = Path(os.environ["SUNLIGHT_VM_DIR"]).resolve()
+        if root.is_relative_to(TARGET) or args.name != "dev":
+            raise ValueError("use dev outside Cargo target")
+        os.environ["SUNLIGHT_VM_DIR"] = str(root)
     root.mkdir(parents=True, exist_ok=True)
     private(root)
     directory = root / args.name

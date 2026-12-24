@@ -1,0 +1,32 @@
+{
+  "milestone": "SUNLIGHT-DEVVM-00",
+  "status": "PARTIAL",
+  "date": "2026-12-24",
+  "source_base": "98a5db948",
+  "head_verified": false,
+  "previous_installation_found": false,
+  "state": "stopped",
+  "machine_uuid": "e44cea13-571a-4ca5-99f5-d9b683f4869f",
+  "installation_uuid": "38c48f7a-43bb-4dc0-ab08-68c4d3eb546f",
+  "host_key": "SHA256:cszSrg29798j8nMJLqJy3mvTNcBWU01QkN9P5f2tuS4",
+  "disk": {"path":"vm/dev/disk.qcow2","format":"qcow2","virtual_bytes":17179869184,"backing":null,"allocated_before":212209664,"allocated_after":212209664},
+  "state_volume": {"path":"vm/ssh/state.raw","format":"raw","virtual_bytes":67108864,"allocated_before":1052672,"allocated_after":1056768},
+  "staging": {"path":"vm/staging.iso","bytes":214870016,"sha256":"2053c4ef7abf1ec34c09687734ed3721928fa412f8847ace0ccb2ce8791c72f4"},
+  "repository_bytes": [274130382848,203480727552],
+  "cargo_target_bytes": [561414144,7727882240],
+  "removed_allocations_bytes": {"cargo":561414144,"probe_iso":42391441408,"probe_staging":34100834304,"fastlane_duplicate":2219823104},
+  "inventory_local": "vm/run/images.jsonl",
+  "iso_before":825,"iso_removed":744,"raw_fixtures_preserved":276,
+  "columns": ["boot","qemu_pid","banner_s","desktop_s","ssh_listening_s","stop_s","ssh_result"],
+  "boots": [
+    [1,418124,4.9,6.9,6.3,0.5,"sized PTY passed"],
+    [2,425549,3.0,5.2,4.5,0.4,"panic then reconnect passed"],
+    [3,426492,3.1,5.2,4.6,0.7,"panic and bind timeout"],
+    [4,427603,2.9,5.1,4.5,0.4,"pass"],
+    [5,428511,3.0,5.1,4.5,0.4,"pass"],
+    [6,429404,3.0,5.1,4.5,0.6,"pass"]
+  ],
+  "final_series": {"boots":[4,5,6],"media":0,"uid":1000,"gid":1000,"pwd":"/home/user","acpi_s5":true,"stable_identity":true},
+  "marker": {"key":"devvm00e44c","created":1,"recovered":[2,4,5,6],"deleted_and_absent":6},
+  "blockers":["no prior installation recovered","HEAD Voice Recorder build failure","early SSH native readiness transport timeout","deployment unverified"]
+}

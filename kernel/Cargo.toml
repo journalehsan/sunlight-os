@@ -876,7 +876,7 @@ native_std_probe = []
 # Isolated arbitrary native ELF acceptance fixture; never used in normal boots.
 native_c_guest = []
 # Development-only SSH desktop mode (tools/runs.sh --ssh); never in production.
-ssh_dev = []
+ssh_dev = ["dep:sha2"]
 timezone_recovery = []
 recovery_dependency_fixtures = ["timezone_recovery"]
 # Optional isolated JavaScript CLI smoke fixture.

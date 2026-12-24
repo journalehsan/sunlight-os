@@ -133,7 +133,7 @@ UEFI_MODE=false
 SSH_ENABLED=true
 SSH_PORT="2020"
 SSH_CONFIG_PATH=""
-SSH_DEV_DIR="$PROJECT_ROOT/target/ssh-dev"
+SSH_DEV_DIR="${SUNLIGHT_SSH_DEV_DIR:-$PROJECT_ROOT/target/ssh-dev}"
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -349,7 +349,7 @@ if [[ "$SSH_ENABLED" == true ]]; then
 fi
 
 if [[ "$SSH_ENABLED" == true ]]; then
-    ISO_PATH="$SSH_DEV_DIR/desktop.iso"
+    ISO_PATH="${SUNLIGHT_SSH_DEV_ISO:-$SSH_DEV_DIR/desktop.iso}"
     mkdir -p -m 700 "$SSH_DEV_DIR"
     exec 9>"$SSH_DEV_DIR/run.lock"
     flock -n 9 || { echo "Development SSH state already in use; stop the running VM or use --no-ssh." >&2; exit 1; }
@@ -377,9 +377,11 @@ PY
             exit 1
         fi
     fi
-    SSH_PROVISION_OUTPUT="$(python3 "$SCRIPT_DIR/ssh-dev/provision.py" \
-        --dir "$SSH_DEV_DIR" --port "$SSH_PORT" --ssh-config "$SSH_CONFIG_PATH")"
-    SSH_HOST_FINGERPRINT="$(sed -n 's/^dev_host_fingerprint=//p' <<< "$SSH_PROVISION_OUTPUT")"
+    if [[ ${SUNLIGHT_ARTIFACTS_ONLY:-0} != 1 || $BUILD_ONLY != true ]]; then
+        SSH_PROVISION_OUTPUT="$(python3 "$SCRIPT_DIR/ssh-dev/provision.py" \
+            --dir "$SSH_DEV_DIR" --port "$SSH_PORT" --ssh-config "$SSH_CONFIG_PATH")"
+        SSH_HOST_FINGERPRINT="$(sed -n 's/^dev_host_fingerprint=//p' <<< "$SSH_PROVISION_OUTPUT")"
+    fi
 fi
 
 echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
@@ -412,8 +414,9 @@ if [ "$BUILD_FIRST" = true ]; then
                 --target-dir "$PROJECT_ROOT/target/ssh2b/app" \
                 --bin ssh-dev-worker
             mkdir -p "$PROJECT_ROOT/target/x86_64-unknown-none/release"
-            cp "$PROJECT_ROOT/target/ssh2b/app/x86_64-sunlightos/release/ssh-dev-worker" \
-                "$PROJECT_ROOT/target/x86_64-unknown-none/release/ssh-dev-worker"
+            worker="$PROJECT_ROOT/target/ssh2b/app/x86_64-sunlightos/release/ssh-dev-worker"
+            embedded="$PROJECT_ROOT/target/x86_64-unknown-none/release/ssh-dev-worker"
+            cmp -s "$worker" "$embedded" || cp "$worker" "$embedded"
         else
             unset SUNLIGHT_SSH_DEV
         fi

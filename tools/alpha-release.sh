@@ -85,6 +85,11 @@ if [[ ${SUNLIGHT_MODULE:-$enabled} == 1 ]]; then
 fi
 printf 'Release features: %s\n' "${features[*]}"
 cargo rustc --release -p sunlight-kernel --bin sunlight-kernel "${features[@]}" -- "${kernel_flags[@]}"
+if [[ ${SUNLIGHT_ARTIFACTS_ONLY:-0} == 1 ]]; then
+    strip -o "$out.elf" target/x86_64-unknown-none/release/sunlight-kernel
+    sha256sum "$out.elf" "$out.resources"
+    exit 0
+fi
 cp target/x86_64-unknown-none/release/sunlight-kernel "$out.sym"
 strip -o "$out.elf" "$out.sym"
 bash tools/make_hybrid_iso.sh "$out.elf" "$out.iso"

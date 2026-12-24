@@ -32,6 +32,45 @@ the live state. Check ordinary builds and relevant feature-gated paths.
 - Update the ownership inventory when the change moves a responsibility across
   the boundary.
 
+## Default native development and integration
+
+Reuse the installed development VM across tasks. From the repository root:
+
+```sh
+./tools/vm/dev.sh status
+./tools/vm/dev.sh update --headless  # build, stop, deploy, start, verify SSH
+./tools/vm/dev.sh version            # expected, installed and running payload
+./tools/vm/dev.sh verify             # installed boot, payload hashes, user PTY
+./tools/vm/dev.sh start          # or start --headless
+./tools/vm/dev.sh info           # after kernel entry: verify boot source
+./tools/vm/dev.sh ssh            # alternatively: ssh -F vm/ssh/config sunlight-dev
+./tools/vm/dev.sh reboot         # ACPI shutdown followed by a cold start
+./tools/vm/dev.sh stop
+```
+
+Use the canonical private `vm/` (or export an absolute `SUNLIGHT_VM_DIR`
+outside Cargo targets). Keep one installed `dev/disk.qcow2`, its firmware,
+manifest, SSH keys and `ssh/state.raw` together. Reuse the incremental caches
+and single staging ELF/resource pair. For separate steps use `dev.sh build`,
+`dev.sh stop`, `dev.sh deploy`, then start and verify. Deploy changes before
+native verification. Report a stale or unavailable guest identity explicitly.
+Use `dev.sh recover` while stopped to restore the previous system generation
+after a failed deployment. Never duplicate the installed disk. See
+[DEVVM-01](docs/architecture/sunlight-devvm-01.md) for evidence and limits.
+Reserve live ISO builds for installer, bootloader, recovery or compatibility
+work that needs them. Run focused regression tests; avoid one-off automation.
+Use interactive SSH for guest commands and existing QMP facilities on
+`dev/qmp.sock` for graphical verification. On shutdown timeout use the
+guest's Shutdown action and confirm stopped. Never recreate missing identity
+or reinstall automatically. The installed payload is independent of local
+builds: never claim a source change was verified there without matching the
+running installation and payload hashes to the tested build.
+
+Preserve incremental caches; never automatically run cargo clean per task.
+No per-milestone images by default, one-off Python tests or dedicated
+screenshot scripts. Prefer shared tools and tests relevant to the changed
+subsystem. Reserve fresh installs and broad matrices for explicit qualification.
+
 ## Build, Test, and Development Commands
 
 - `./tools/run.sh --build` builds and launches the Alpha release. Use
@@ -82,7 +121,7 @@ not add writable directories to the default command search path.
 
 ## Testing Guidelines
 
-The primary integration test is the QEMU boot gate in `./tools/test.sh`. Update
+For live-image boot qualification use the QEMU gate in `./tools/test.sh`. Update
 its `EXPECTED` messages when intentionally changing boot output. For pure Rust
 logic in non-kernel crates, add normal `#[cfg(test)]` unit tests near the code
 and run them with `cargo test --workspace` when the target supports it. Keep
