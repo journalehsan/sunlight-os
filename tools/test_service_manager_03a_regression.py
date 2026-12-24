@@ -71,7 +71,8 @@ def wiseowl(iso, work, result):
 
 def ssh(iso, work, result, seed=None, verbose=False, gdb_socket=None, lifecycle=False,
         probe=None, *, cpus=2, memory=2048, accel="kvm", exercise=None, probe_name="SM03A.ELF",
-        audio_asset=None, shutdown_guest=True, disk=None, persistence_probe=None):
+        audio_asset=None, audio_name="SAMPLE.WAV", audio_capture=False,
+        shutdown_guest=True, disk=None, persistence_probe=None):
     import pexpect
 
     with socket.socket() as listener:
@@ -112,10 +113,12 @@ def ssh(iso, work, result, seed=None, verbose=False, gdb_socket=None, lifecycle=
         if persistence_probe:
             subprocess.run(["mcopy", "-i", aux, persistence_probe, "::/DMA01A.ELF"], check=True)
         if audio_asset:
-            subprocess.run(["mcopy", "-i", aux, audio_asset, "::/SAMPLE.WAV"], check=True)
+            subprocess.run(["mcopy", "-i", aux, audio_asset, f"::/{audio_name}"], check=True)
             args[args.index("virtio")] = "none"
             args += ["-device", "virtio-vga,xres=1280,yres=800"]
-            args += ["-audiodev", "none,id=snd0", "-device", "intel-hda",
+            backend = (f"wav,id=snd0,path={work / 'output.wav'},out.frequency=48000"
+                       if audio_capture else "none,id=snd0")
+            args += ["-audiodev", backend, "-device", "intel-hda",
                      "-device", "hda-micro,audiodev=snd0"]
         args += ["-drive", f"if=none,id=aux,file={aux},format=raw",
                  "-device", "virtio-blk-pci,disable-modern=on,drive=aux"]

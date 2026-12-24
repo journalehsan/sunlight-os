@@ -10,13 +10,51 @@ import subprocess
 import time
 
 from storage_dma_01a_census import Census
-from test_service_manager_03a_desktop import show
+from test_service_manager_03a_desktop import close, show
 from test_service_manager_03a_regression import ssh
 from test_service_manager_03b_1_desktop import authorized_session
 from test_storage_dma_01a import (boot_ready, closed_media, command, image_digest, launch, login,
                                  shutdown, verify_shutdown, wait, write_json)
 from test_storage_dma_01a_wiseowl import open_console
 from test_uac_gui import disposable_disk
+
+
+def observe_audio(guest, machine, census, result, launch_audio, first_audio_mark):
+    options = result["options"]
+    pid = result["pids"]["audio"]
+    samples = result["audio_samples"] = {}
+    def sample(stage):
+        samples[stage] = census.sample(tasks=True, telemetry=True, resources=True, audio_memory=True)
+
+    def action(chord, command_number, state):
+        mark = len(guest.log())
+        guest.key(chord)
+        event = wait(guest, machine, rf"\[MEDIA\]\[action\] command={command_number} state={state}[^\n]*", mark)
+        result.setdefault("audio_actions", []).append(event[0])
+
+    sample("start")
+    time.sleep(2)
+    sample("steady")
+    if options["audio_controls"]:
+        action("spc", 3, "Paused")
+        sample("paused")
+        time.sleep(3)
+        action("spc", 2, "Playing")
+        mark = len(guest.log())
+        wait(guest, machine, r"\[MEDIA\]\[playback\].*consumed_frames=[1-9]", mark)
+    close(guest, machine, pid)
+    sample("closed")
+    assert str(pid) not in samples["closed"]["tasks"] and pid not in samples["closed"]["tasks"]
+    assert samples["closed"]["resources"]["service_description_refs"] == result["settled_desktop"]["resources"]["service_description_refs"]
+    result["audio_progress"] = re.findall(r"\[MEDIA\]\[(?:playback|flush)\][^\n]*", guest.log()[first_audio_mark:])
+    del result["pids"]["audio"]
+    if options["audio_controls"]:
+        time.sleep(10)
+        audio_mark, result["pids"]["audio"] = launch_audio()
+        assert result["pids"]["audio"] != pid
+        action("spc", 3, "Paused")
+        return audio_mark
+    return first_audio_mark
 
 
 def exercise(guest, machine, connect, prompt, result):
@@ -31,7 +69,9 @@ def exercise(guest, machine, connect, prompt, result):
         wait(guest, machine, r"\[BOOT-SOURCE\] media=0 installation=")
     census = Census(guest, Path(options["symbols"]), Path(options["layout"])) if options["symbols"] else None
     if census:
-        result["settled_desktop"] = census.sample(tasks=True, resources=True)
+        result["settled_desktop"] = census.sample(tasks=True, resources=True,
+                                                  telemetry=options["audio_observe"],
+                                                  audio_memory=options["audio_observe"])
     pids = result["pids"] = {}
     with ExitStack() as stack:
         if case in "GHI":
@@ -69,11 +109,16 @@ def exercise(guest, machine, connect, prompt, result):
                                  offset, timeout=25)
                     offset += event.end()
         if audio:
-            audio_mark = len(guest.log())
-            pids["audio"] = show(guest, machine, "/bin/melody-mina /mnt/SAMPLE.WAV", "Melody Mina")
-            wait(guest, machine, r"\[AUDIOD\] dma-progress frames=[1-9]", audio_mark)
+            def launch_audio():
+                mark = len(guest.log())
+                pid = show(guest, machine, f"/bin/melody-mina /mnt/{options['audio_name']}", "Melody Mina")
+                wait(guest, machine, r"\[AUDIOD\] dma-progress frames=[1-9]", mark)
+                return mark, pid
+            audio_mark, pids["audio"] = launch_audio()
             if options["eof"]:
                 wait(guest, machine, r"\[MEDIA\]\[eof\]", audio_mark, timeout=120)
+            if options["audio_observe"]:
+                audio_mark = observe_audio(guest, machine, census, result, launch_audio, audio_mark)
         if options["request"] == "guest" and audio:
             guest.key("alt-tab")
         if recovery_mark is not None:
@@ -134,7 +179,7 @@ def exercise(guest, machine, connect, prompt, result):
             for name, pid in pids.items():
                 if name != "ssh":
                     assert re.search(rf"process_reaped pid={pid}\b", shutdown_log), (name, pid)
-            if audio and not options["eof"]:
+            if audio and not options["eof"] and not options["audio_observe"]:
                 assert not result["audio_eof_at_request"]
 
 
@@ -172,6 +217,10 @@ def main():
     parser.add_argument("work", type=Path)
     parser.add_argument("--probe", required=True, type=Path)
     parser.add_argument("--audio-asset", required=True, type=Path)
+    parser.add_argument("--audio-name", choices=("SAMPLE.WAV", "SAMPLE.MP3", "SAMPLE.OGG"), default="SAMPLE.WAV")
+    parser.add_argument("--audio-observe", action="store_true")
+    parser.add_argument("--audio-controls", action="store_true")
+    parser.add_argument("--audio-capture", action="store_true")
     parser.add_argument("--case", choices="ABCDEFGHIJ", required=True,
                         help="I: Files and audio; J: Terminal, SSH and audio")
     parser.add_argument("--accel", choices=("kvm", "tcg"), default="kvm")
@@ -189,6 +238,10 @@ def main():
     options = parser.parse_args()
     if bool(options.symbols) != bool(options.layout):
         parser.error("census requires both --symbols and --layout")
+    if options.audio_controls and not options.audio_observe:
+        parser.error("audio controls require --audio-observe")
+    if options.audio_observe and (not options.symbols or options.case != "F" or options.eof):
+        parser.error("audio observation uses the audio-only case and matching census symbols/layout")
     if options.pending and (options.case != "C" or options.recovery or options.persistence_probe):
         parser.error("pending backoff uses the independent Terminal case")
     if options.case == "A" and (options.recovery or options.request == "guest" or options.persistence_probe):
@@ -208,7 +261,8 @@ def main():
             disk, result["installation_id"] = disposable_disk(options.iso.resolve(), work)
         ssh(options.iso.resolve(), work, result, cpus=options.cpus, memory=options.memory,
             accel=options.accel, exercise=exercise, probe=options.probe, probe_name="SM03B.ELF",
-            audio_asset=options.audio_asset, shutdown_guest=False, disk=disk,
+            audio_asset=options.audio_asset, audio_name=options.audio_name,
+            audio_capture=options.audio_capture, shutdown_guest=False, disk=disk,
             persistence_probe=options.persistence_probe)
         if options.persistence_probe:
             reopen(options, work, disk, result)
