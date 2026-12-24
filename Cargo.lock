@@ -3897,6 +3897,7 @@ name = "timezone_service"
 version = "0.3.11111-alpha.3"
 dependencies = [
  "sunlight-ipc",
+ "sunlight-libc",
  "sunlight-tz",
 ]
 

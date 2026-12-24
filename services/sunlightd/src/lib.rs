@@ -14,3 +14,4 @@ pub mod journal;
 pub mod socket_act;
 pub mod supervisor;
 pub mod unit;
+pub mod recovery;

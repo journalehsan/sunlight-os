@@ -137,8 +137,7 @@ static TTY_SERVER_ELF_BYTES: &[u8] =
 static PTY_SERVER_ELF_BYTES: &[u8] = embedded_service_bytes!(profile "pty_server");
 static NET_SERVER_ELF_BYTES: &[u8] = embedded_service_bytes!(profile "net_server");
 static SUNLIGHTD_ELF_BYTES: &[u8] = embedded_service_bytes!(profile "sunlightd");
-static TIMEZONE_SERVICE_ELF_BYTES: &[u8] =
-    embedded_service_bytes!("../../target/x86_64-unknown-none/release/timezone_service");
+static TIMEZONE_SERVICE_ELF_BYTES: &[u8] = embedded_service_bytes!(profile "timezone_service");
 static TIMED_ELF_BYTES: &[u8] = embedded_service_bytes!("../../target/x86_64-unknown-none/release/timed");
 static TZUTILS_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/tzutils");

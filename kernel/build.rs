@@ -1558,7 +1558,25 @@ fn main() {
             .arg(&worker).arg(&private).arg("worker")
             .status().expect("verify SSH worker").success());
     }
+    if cfg!(feature = "recovery_dependency_fixtures") {
+        assert!(!cfg!(feature = "idle_test"), "D2 fixture names already in use");
+        for output in ["sm03b-provider", "sm03b-dependent"] {
+            build_package(workspace_root, &scratch_target_dir, &private, EmbeddedBinary {
+                package: "sunlightd",
+                output,
+                rustflags: service_rustflags,
+                args: &["--release", "--features", "recovery-dependency-fixtures", "--bin", output],
+            });
+        }
+    }
     for bin in binaries {
+        if matches!(bin.output, "sunlightd" | "timezone_service") {
+            println!("cargo:rerun-if-changed=../services/{}", bin.package);
+            println!("cargo:rerun-if-changed=../ipc/src");
+            println!("cargo:rerun-if-env-changed=SUNLIGHT_TIMEZONE_RESTART");
+            build_package(workspace_root, &scratch_target_dir, &private, bin);
+            continue;
+        }
         if bin.output == "sunlight-terminal"
             && (cfg!(feature = "alpha_font") || env::var("SUNLIGHT_TERMINAL_FONT_PILOT").as_deref() == Ok("1"))
         {
@@ -1844,6 +1862,21 @@ fn build_package(
     if cfg!(feature = "ssh_dev") {
         if let Some(feature) = ssh_feature(bin.output) {
             cmd.args(["--features", feature]);
+        }
+    }
+    if cfg!(feature = "timezone_recovery") && bin.output == "sunlightd" {
+        cmd.args(["--bin", "sunlightd", "--features", if cfg!(feature = "recovery_dependency_fixtures") {
+            "recovery-dependency-fixtures"
+        } else {
+            "timezone-recovery"
+        }]);
+    }
+    if bin.output == "timezone_service" {
+        println!("cargo:rerun-if-env-changed=SUNLIGHT_TIMEZONE_FIXTURES");
+        if cfg!(feature = "timezone_recovery")
+            && env::var("SUNLIGHT_TIMEZONE_FIXTURES").as_deref() == Ok("1")
+        {
+            cmd.args(["--features", "recovery-fixture"]);
         }
     }
     if bin.output == "sunlight-terminal"

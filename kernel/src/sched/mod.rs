@@ -2454,6 +2454,26 @@ impl Scheduler {
         self.wake_ipc_index(idx);
     }
 
+    pub(crate) fn notify_service_reap(&mut self) {
+        let Some((manager, endpoint)) = self.supervision.reap_receiver() else {
+            return;
+        };
+        let pid = manager.pid as usize;
+        if !self.processes.iter().any(|process| {
+            Self::supervision_identity(process) == manager && !process.is_exiting()
+        }) || crate::capability::CAP_BROKER.lock().endpoint_owner(endpoint) != Some(pid)
+        {
+            return;
+        }
+        crate::ipc::with_shard(endpoint, |bus| {
+            bus.send_service_reap_notification(endpoint);
+            crate::ipc::deliver_absolute_receive(self, bus, endpoint, pid);
+            if bus.waiting_receiver_pid(endpoint, self) == Some(pid) {
+                self.wake_pid(pid);
+            }
+        });
+    }
+
     pub(crate) fn wake_ipc_index(&mut self, idx: usize) {
         if self.processes[idx].state == ProcessState::BlockedOnIpc {
             #[cfg(feature = "scheduler_timer_trace")]
@@ -3083,6 +3103,9 @@ impl Scheduler {
         crate::capability::lifecycle_trace::process(lifecycle_who,crate::capability::lifecycle_trace::CLEANUP_STARTED,0,self.processes[idx].state as u64,u64::from(self.processes[idx].exit_cleanup_pending));
         #[cfg(feature = "native_c_guest")]
         crate::native_c_guest::before_reap(&self.processes[idx]);
+        let timing = cfg!(feature = "timezone_recovery") && name == "timezone_service"
+            && self.processes[idx].service_reap_watcher.is_some();
+        let cleanup_ns = timing.then(crate::arch::x86_64::shadow_clock::monotonic_now_ns);
         let leaked_fds = self.processes[idx].fd_table.take_all_handles();
         #[cfg(feature = "authenticated_cancel_test")]
         crate::capability::exec_retirement_trace::caller_reap(&self.processes[idx], "reap-ready", self.processes[idx].address_space.identity().generation);
@@ -3273,6 +3296,7 @@ impl Scheduler {
             reclaim.page_tables as u64,
             crate::PMM.lock().free_page_count() as u64,
         ];
+        let settled_ns = timing.then(crate::arch::x86_64::shadow_clock::monotonic_now_ns);
 
         // Ownership evidence outlives both the old manager and reusable process slots.
         let identity = sunlight_ipc::supervision::Identity {
@@ -3310,6 +3334,24 @@ impl Scheduler {
             endpoints_revoked,
         ) {
             crate::ipc::complete_vfs_image_exit(proof);
+        }
+        if self.processes[idx].service_reap_watcher.is_some() && owner_live {
+            let reaped_ns = timing.then(crate::arch::x86_64::shadow_clock::monotonic_now_ns);
+            let reaped_ms = timing.then(crate::timekeeping::monotonic_ms);
+            self.notify_service_reap();
+            if let (Some(cleanup), Some(settled), Some(reaped), Some(at)) =
+                (cleanup_ns, settled_ns, reaped_ns, reaped_ms)
+            {
+                let notified = crate::arch::x86_64::shadow_clock::monotonic_now_ns();
+                serial_println!(
+                    "[SM03B] exact reap pid={} generation={} at={}",
+                    pid, reaped_generation, at
+                );
+                serial_println!(
+                    "[SM03B1] reap {} {} {} {} {} {}",
+                    pid, reaped_generation, cleanup, settled, reaped, notified
+                );
+            }
         }
         #[cfg(all(debug_assertions, feature = "helios_dynamic_elf_orphan_fixture"))]
         if matches!(name, "probe" | "helios-orphan-parent")

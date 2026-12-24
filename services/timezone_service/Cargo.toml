@@ -705,5 +705,9 @@ version = "0.3.11111-alpha.3"
 edition = "2021"
 
 [dependencies]
+sunlight-libc = { path = "../../sunlight-libc", optional = true }
 sunlight-ipc = { path = "../../ipc" }
 sunlight-tz  = { path = "../../sunlight-tz" }
+
+[features]
+recovery-fixture = ["dep:sunlight-libc"]

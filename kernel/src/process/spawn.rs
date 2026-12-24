@@ -2195,6 +2195,10 @@ pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> 
         // Session Configuration Phase 1 fixtures (SpawnRequest path must be ≤31 chars).
         #[cfg(feature = "dependency_test")]
         "/sbin/d3-parent" => Ok(crate::D3_PARENT_ELF_BYTES),
+        #[cfg(feature = "recovery_dependency_fixtures")]
+        "/test/d2-fixture" => Ok(include_bytes!(concat!(env!("OUT_DIR"), "/sm03b-provider"))),
+        #[cfg(feature = "recovery_dependency_fixtures")]
+        "/test/d2-dependent" => Ok(include_bytes!(concat!(env!("OUT_DIR"), "/sm03b-dependent"))),
         #[cfg(feature = "dependency_test")]
         "/sbin/d3-leaf" => Ok(crate::D3_LEAF_ELF_BYTES),
         #[cfg(feature = "dependency_test")]

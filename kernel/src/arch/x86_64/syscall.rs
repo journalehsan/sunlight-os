@@ -2317,6 +2317,16 @@ fn handle_spawn_call(frame: &mut SyscallFrame, msg: IpcMsg) -> u64 {
     );
     let tracked = msg.label == ::sunlight_ipc::demand::SPAWN_TRACKED;
     let manager_launch = caller_is_init && path == "/sbin/sunlightd";
+    if tracked
+        && caller_is_trusted_manager
+        && (path == "/sbin/timezone_service"
+            || (cfg!(feature = "recovery_dependency_fixtures")
+                && matches!(path.as_str(), "/test/d2-fixture" | "/test/d2-dependent")))
+        && sched.supervision.reap_receiver().is_some()
+        && sched.supervision.shutting_down()
+    {
+        return spawn_ipc_error(frame, crate::process::spawn::SpawnError::PermissionDenied);
+    }
     if (sched.current_process().trusted_service_manager
         && (!caller_is_trusted_manager || !sched.supervision.can_spawn(caller_identity)))
         || (manager_launch && !sched.supervision.attempt(caller_identity))
@@ -2546,6 +2556,11 @@ fn complete_capability_spawn(
             caller_identity, child_identity,
             [msg.words[0], msg.words[1], msg.words[2], msg.words[3]], tracked,
         );
+    }
+    if cfg!(feature = "timezone_recovery") && tracked && path == "/sbin/timezone_service" {
+        let published = super::shadow_clock::monotonic_now_ns();
+        crate::serial_println!("[SM03B1] created {} {} {}",
+            child_identity.pid, child_identity.generation, published);
     }
     let mut reply = IpcMsg::with_label(crate::ipc::SpawnMsg::REPLY);
     reply.words[0] = child_identity.pid as u64;
@@ -2957,6 +2972,27 @@ fn sys_session_get_credentials(frame: &mut SyscallFrame) -> u64 {
     let target_pid = frame.rdi as usize;
     let mut sched = crate::sched::SCHEDULER.lock();
     let caller = sched.current_process();
+    if frame.rsi == ::sunlight_ipc::supervision::SUBSCRIBE_REAP {
+        let pid = caller.pid;
+        let identity = crate::sched::Scheduler::supervision_identity(caller);
+        if !cfg!(feature = "timezone_recovery") || !sched.active_manager(caller) {
+            return u64::MAX;
+        }
+        let endpoint = crate::capability::CAP_BROKER
+            .lock()
+            .token_owner(CapabilityToken(frame.rdi), CapabilityRights::RECV_ONLY);
+        return match endpoint {
+            Ok((endpoint, owner)) if owner == pid && sched.supervision.subscribe_reap(identity, endpoint) => 0,
+            _ => u64::MAX,
+        };
+    }
+    if frame.rsi == ::sunlight_ipc::supervision::SHUTDOWN_STATE {
+        if !sched.active_manager(caller) {
+            return u64::MAX;
+        }
+        frame.r8 = u64::from(sched.supervision.shutting_down());
+        return 0;
+    }
     if matches!(
         frame.rsi,
         ::sunlight_ipc::supervision::STATUS
@@ -17027,9 +17063,15 @@ fn sys_powerctl(frame: &mut SyscallFrame) -> u64 {
             }) {
                 return (-1i64) as u64;
             }
-            crate::arch::x86_64::acpi::take_power_button() as u64
+            if crate::arch::x86_64::acpi::take_power_button() {
+                close_recovery_admission();
+                1
+            } else {
+                0
+            }
         }
         0 => {
+            close_recovery_admission();
             #[cfg(feature = "vfs_c2j3a_candidate")]
             if crate::vfs_n1j_test::orderly_shutdown_required() {
                 crate::vfs_n1j_test::begin_shutdown();
@@ -17059,6 +17101,7 @@ fn sys_powerctl(frame: &mut SyscallFrame) -> u64 {
             crate::arch::x86_64::acpi::shutdown();
         }
         1 => {
+            close_recovery_admission();
             // Reboot
             crate::serial_println!("[SYSCALL] reboot requested");
             crate::arch::x86_64::acpi::reboot();
@@ -17068,6 +17111,20 @@ fn sys_powerctl(frame: &mut SyscallFrame) -> u64 {
             return u64::MAX;
         }
     }
+}
+
+fn close_recovery_admission() {
+    if !cfg!(feature = "timezone_recovery") {
+        return;
+    }
+    sched::with_scheduler(|scheduler| {
+        if scheduler.supervision.begin_shutdown() {
+            if scheduler.supervision.reap_receiver().is_some() {
+                crate::serial_println!("[SM03B] shutdown admission closed at={}", crate::timekeeping::monotonic_ms());
+            }
+            scheduler.notify_service_reap();
+        }
+    });
 }
 
 // ---------------------------------------------------------------------------

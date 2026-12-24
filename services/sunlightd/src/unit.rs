@@ -42,6 +42,7 @@ pub enum ServiceType {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u8)]
 pub enum RestartPolicy {
     No,
     OnFailure,
@@ -78,6 +79,7 @@ pub struct ServiceUnit {
     pub exec_stop: Option<String<256>>,
     pub restart: RestartPolicy,
     pub restart_sec: u32,
+    pub recovery: Option<crate::recovery::RecoveryPolicy>,
     pub environment: Vec<EnvPair, 16>,
     pub environment_file: Option<String<128>>,
     pub user: String<32>,
@@ -108,6 +110,7 @@ impl Default for ServiceUnit {
             exec_stop: None,
             restart: RestartPolicy::No,
             restart_sec: 5,
+            recovery: None,
             environment: Vec::new(),
             environment_file: None,
             user,
@@ -233,6 +236,12 @@ pub fn parse_service_unit(content: &[u8]) -> Result<ServiceUnit, ParseError> {
     if unit.idle.unload_when_idle && unit.activation != ActivationPolicy::OnDemand {
         return Err(ParseError::InvalidKey);
     }
+    if unit.recovery.is_some_and(|policy| !policy.valid())
+        || (unit.recovery.is_some() && (unit.activation != ActivationPolicy::Resident
+            || unit.service_type == ServiceType::Oneshot))
+    {
+        return Err(ParseError::InvalidKey);
+    }
     Ok(unit)
 }
 
@@ -326,6 +335,20 @@ fn parse_service_key(unit: &mut ServiceUnit, key: &str, value: &str) -> Result<(
         "RestartSec" => {
             if let Ok(sec) = value.parse::<u32>() {
                 unit.restart_sec = sec;
+            }
+        }
+        "RecoveryLimits" => {
+            let mut fields = value.split_ascii_whitespace();
+            let mut next = || fields.next().and_then(|field| field.parse().ok()).ok_or(ParseError::InvalidKey);
+            unit.recovery = Some(crate::recovery::RecoveryPolicy {
+                initial_ms: next()?,
+                max_ms: next()?,
+                attempts: next()?,
+                window_ms: next()?,
+                stable_ms: next()?,
+            });
+            if fields.next().is_some() {
+                return Err(ParseError::InvalidKey);
             }
         }
         "Environment" => {

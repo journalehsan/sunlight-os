@@ -11,6 +11,9 @@ pub const RECORD: u64 = 0xD360_0002;
 pub const DETAIL: u64 = 0xD360_0003;
 pub const ACCOUNT: u64 = 0xD360_0004;
 pub const PATH: u64 = 0xD360_0005;
+pub const SUBSCRIBE_REAP: u64 = 0xD360_0006;
+pub const SHUTDOWN_STATE: u64 = 0xD360_0007;
+pub const REAP_CHANGED: u64 = 0xD365;
 pub const RPC_STATUS: u64 = 0xD360;
 pub const RPC_RECORD: u64 = 0xD361;
 pub const RPC_DETAIL: u64 = 0xD362;
@@ -50,6 +53,8 @@ pub struct Supervisor {
     attempts: u64,
     next_record: u64,
     records: [Option<Record>; CAPACITY],
+    reap_endpoint: Option<u32>,
+    shutting_down: bool,
 }
 impl Default for Supervisor {
     fn default() -> Self {
@@ -66,6 +71,8 @@ impl Supervisor {
             attempts: 0,
             next_record: 0,
             records: [None; CAPACITY],
+            reap_endpoint: None,
+            shutting_down: false,
         }
     }
     pub fn install_bootstrap(&mut self, identity: Identity) -> bool {
@@ -115,7 +122,28 @@ impl Supervisor {
     pub fn manager_reaped(&mut self, identity: Identity) {
         if self.manager == Some(identity) {
             self.reaped = true;
+            self.reap_endpoint = None;
         }
+    }
+
+    pub fn subscribe_reap(&mut self, caller: Identity, endpoint: u32) -> bool {
+        if !self.active(caller) || self.reap_endpoint.is_some() {
+            return false;
+        }
+        self.reap_endpoint = Some(endpoint);
+        true
+    }
+
+    pub fn reap_receiver(&self) -> Option<(Identity, u32)> {
+        Some((self.manager?, self.reap_endpoint?))
+    }
+
+    pub fn begin_shutdown(&mut self) -> bool {
+        !core::mem::replace(&mut self.shutting_down, true)
+    }
+
+    pub fn shutting_down(&self) -> bool {
+        self.shutting_down
     }
     pub fn status(&self) -> [u64; 4] {
         [

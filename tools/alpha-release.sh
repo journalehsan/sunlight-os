@@ -9,6 +9,7 @@ esac
 out=${1:-target/sunlightos}
 mkdir -p "$(dirname "$out")"
 features=()
+kernel_flags=(-C strip=none)
 select_feature() {
     case ${!1:-$enabled} in
         1) features+=(--features "$2") ;;
@@ -30,6 +31,33 @@ if [[ "${SUNLIGHT_SSH_DEV:-0}" == 1 ]]; then
     features+=(--features ssh_dev)
     export SUNLIGHT_TRUST_LEGACY_STATE=1
 fi
+case ${SUNLIGHT_TIMEZONE_RECOVERY:-0} in
+    1)
+        features+=(--features timezone_recovery)
+        case ${SUNLIGHT_TIMEZONE_RESTART:-on-failure} in
+            no|on-failure|always) ;;
+            *) echo "Expected no, on-failure, or always for SUNLIGHT_TIMEZONE_RESTART" >&2; exit 2 ;;
+        esac
+        ;;
+    0) ;;
+    *) echo "SUNLIGHT_TIMEZONE_RECOVERY must be 0 or 1" >&2; exit 2 ;;
+esac
+case ${SUNLIGHT_RECOVERY_CENSUS:-0} in
+    1)
+        features+=(--features cpu_accounting_diag)
+        kernel_flags+=(-Zprint-type-sizes)
+        ;;
+    0) ;;
+    *) echo "SUNLIGHT_RECOVERY_CENSUS must be 0 or 1" >&2; exit 2 ;;
+esac
+case ${SUNLIGHT_RECOVERY_DEPENDENCY_FIXTURES:-0} in
+    1)
+        [[ ${SUNLIGHT_TIMEZONE_RECOVERY:-0} == 1 ]] || exit 2
+        features+=(--features recovery_dependency_fixtures)
+        ;;
+    0) ;;
+    *) echo "SUNLIGHT_RECOVERY_DEPENDENCY_FIXTURES must be 0 or 1" >&2; exit 2 ;;
+esac
 case ${SUNLIGHT_RUNAS_QUALIFICATION:-0} in
     1) features+=(--features native_runas) ;;
     0) ;;
@@ -56,7 +84,7 @@ if [[ ${SUNLIGHT_MODULE:-$enabled} == 1 ]]; then
         --target x86_64-unknown-linux-gnu -- "$SUNLIGHT_BOOT_RESOURCE_MODULE"
 fi
 printf 'Release features: %s\n' "${features[*]}"
-cargo rustc --release -p sunlight-kernel --bin sunlight-kernel "${features[@]}" -- -C strip=none
+cargo rustc --release -p sunlight-kernel --bin sunlight-kernel "${features[@]}" -- "${kernel_flags[@]}"
 cp target/x86_64-unknown-none/release/sunlight-kernel "$out.sym"
 strip -o "$out.elf" "$out.sym"
 bash tools/make_hybrid_iso.sh "$out.elf" "$out.iso"

@@ -150,6 +150,7 @@ pub struct ServiceEntry {
     pub last_failure: (u32, u32),
     pub waiting_for_dependencies: bool,
     pub recovery_blocked: bool,
+    pub recovery: crate::recovery::Recovery,
 }
 
 impl ServiceEntry {
@@ -172,6 +173,7 @@ impl ServiceEntry {
             last_failure: (DETAIL_NONE, 0),
             waiting_for_dependencies: false,
             recovery_blocked: false,
+            recovery: crate::recovery::Recovery::default(),
         }
     }
 
@@ -273,11 +275,15 @@ impl ServiceEntry {
     }
 
     pub fn lifecycle_state(&self) -> State {
-        if self.recovery_blocked || matches!(self.state, ServiceState::Stopping { timed_out: true, .. }) {
+        if self.recovery_blocked || matches!(self.state, ServiceState::Stopping { timed_out: true, .. })
+            || !matches!(self.recovery.blocked, sunlight_ipc::service_lifecycle::RecoveryReason::None
+                | sunlight_ipc::service_lifecycle::RecoveryReason::DependencyUnavailable)
+        {
             return State::RecoveryBlocked;
         }
         match self.state {
             ServiceState::Stopped if self.waiting_for_dependencies => State::WaitingForDependencies,
+            ServiceState::Restarting { .. } if self.waiting_for_dependencies => State::WaitingForDependencies,
             ServiceState::Stopped if self.generation != 0 => State::Exited,
             ServiceState::Stopped => State::Inactive,
             ServiceState::Starting { .. } | ServiceState::Running { .. }

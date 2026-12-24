@@ -877,6 +877,8 @@ native_std_probe = []
 native_c_guest = []
 # Development-only SSH desktop mode (tools/runs.sh --ssh); never in production.
 ssh_dev = []
+timezone_recovery = []
+recovery_dependency_fixtures = ["timezone_recovery"]
 # Optional isolated JavaScript CLI smoke fixture.
 sunjs_probe = []
 document_service = []

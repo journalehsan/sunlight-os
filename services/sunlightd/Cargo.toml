@@ -711,6 +711,8 @@ sunlight-libc = { path = "../../sunlight-libc" }
 heapless = "0.8"
 
 [features]
+timezone-recovery = []
+recovery-dependency-fixtures = ["timezone-recovery"]
 gpu-comp-test = []
 vfs-persistent-kv = []
 # Development-only SSH desktop worker unit (tools/runs.sh --ssh); never in
@@ -736,4 +738,16 @@ test = true
 [[bin]]
 name = "sunlightd"
 path = "src/main.rs"
+test = false
+
+[[bin]]
+name = "sm03b-provider"
+path = "fixtures/provider.rs"
+required-features = ["recovery-dependency-fixtures"]
+test = false
+
+[[bin]]
+name = "sm03b-dependent"
+path = "fixtures/dependent.rs"
+required-features = ["recovery-dependency-fixtures"]
 test = false

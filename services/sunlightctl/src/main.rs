@@ -329,6 +329,29 @@ fn cmd_status(cap: CapabilityToken, unit: &str) {
             println!("   Last exit:  {}", reply.words[3] as i32);
         }
         println!("   Last failure: {} ({})", detail_str(u32::from(failure)), reply.words[3] >> 32);
+        if let Some(recovery) = sunlight_ipc::demand::request(lifecycle::RECOVERY, unit)
+            .and_then(|request| sunlight_ipc::ipc_call_timeout(cap, request, 500).ok())
+            .filter(|reply| reply.label == REPLY_OK)
+        {
+                let flags = recovery.words[0];
+                let approved = (flags >> 24) & 1 != 0;
+                let policy = match flags as u8 {
+                    1 => "on-failure",
+                    2 => "always",
+                    _ => "no",
+                };
+                println!("   Restart policy: {} ({})", policy, if approved { "supervised" } else { "legacy" });
+                if approved {
+                    println!("   Last exit reason: {}", lifecycle::RecoveryReason::label((flags >> 8) as u8));
+                    println!("   Recent failures: {}", recovery.words[1] as u32);
+                    println!("   Restart budget: {}/{}", recovery.words[1] >> 32, recovery.words[3]);
+                    let next = recovery.words[2];
+                    if next != 0 {
+                        println!("   Next recovery: {} ms from boot", next);
+                    }
+                    println!("   Recovery reason: {}", lifecycle::RecoveryReason::label((flags >> 16) as u8));
+                }
+        }
         cmd_dependencies(cap, unit);
         return;
     }

@@ -81,6 +81,42 @@ impl State {
 pub const STATUS: u64 = 12;
 pub const DEPENDENCIES: u64 = 13;
 pub const LIST: u64 = 14;
+pub const RECOVERY: u64 = 15;
+
+#[repr(u8)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RecoveryReason {
+    #[default]
+    None,
+    NormalExit,
+    UnexpectedExit,
+    AdministrativeStop,
+    StartupFailed,
+    ReadinessTimeout,
+    DependencyUnavailable,
+    Shutdown,
+    BudgetExhausted,
+    SettlementUnconfirmed,
+    Disabled,
+}
+
+impl RecoveryReason {
+    pub const fn label(code: u8) -> &'static str {
+        match code {
+            1 => "normal exit",
+            2 => "unexpected exit",
+            3 => "administrative stop",
+            4 => "startup failed",
+            5 => "readiness timeout",
+            6 => "dependency unavailable",
+            7 => "system shutdown",
+            8 => "restart budget exhausted",
+            9 => "settlement unconfirmed",
+            10 => "disabled",
+            _ => "none",
+        }
+    }
+}
 
 pub const fn inspection_allowed(restrictions: Option<u64>, operation: u64) -> bool {
     use crate::ServiceCapability;
@@ -88,7 +124,7 @@ pub const fn inspection_allowed(restrictions: Option<u64>, operation: u64) -> bo
         Some(mask) if mask & ServiceCapability::ServiceInspect.bit() != 0
             && mask & ServiceCapability::ServiceLifecycle.bit() == 0 =>
         {
-            matches!(operation, STATUS | DEPENDENCIES | LIST)
+            matches!(operation, STATUS | DEPENDENCIES | LIST | RECOVERY)
         }
         _ => true,
     }
@@ -113,7 +149,7 @@ mod tests {
             inspection,
             crate::name_to_u64("sunlightd"),
         ));
-        for operation in [STATUS, DEPENDENCIES, LIST] {
+        for operation in [STATUS, DEPENDENCIES, LIST, RECOVERY] {
             assert!(inspection_allowed(Some(inspection), operation));
         }
         for operation in [1, 2, 3, 5, 6, 7, 8, crate::demand::ACTIVATE, crate::supervision::RPC_RECORD] {

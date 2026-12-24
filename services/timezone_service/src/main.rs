@@ -57,9 +57,32 @@ static mut ACTIVE_CFG: LocalTimeCfg = LocalTimeCfg {
 static NEXT_DIAGNOSTIC_CHECKPOINT: AtomicUsize = AtomicUsize::new(0);
 const DIAGNOSTIC_CHECKPOINT_SECS: [u64; 5] = [60, 3_600, 21_600, 86_400, 476_220];
 
+#[cfg(feature = "recovery-fixture")]
+fn take_fixture(path: &[u8]) -> bool {
+    let Ok(fd) = sunlight_libc::open(path) else {
+        return false;
+    };
+    let _ = sunlight_libc::close(fd);
+    sunlight_libc::unlink(path).is_ok()
+}
+
 #[no_mangle]
 pub extern "C" fn _start() -> ! {
+    #[cfg(feature = "recovery-fixture")]
+    let entered = sunlight_ipc::monotonic::monotonic_now_ns().unwrap_or(u64::MAX);
     debug_log("[TZ] Starting timezone_service");
+    #[cfg(feature = "recovery-fixture")]
+    {
+        if take_fixture(b"/root/.sm03b-fail") {
+            debug_log("[SM03B] fixture startup failure");
+            sunlight_ipc::ProcessExit::exit(75);
+        }
+        if take_fixture(b"/root/.sm03b-hold") {
+            debug_log("[SM03B] fixture withholding registration");
+            let _ = ipc_recv(endpoint_create());
+            sunlight_ipc::ProcessExit::exit(76);
+        }
+    }
 
     // Load active timezone from /etc/localtime (falls back to UTC inside)
     // SAFETY: single-threaded init before main loop.
@@ -115,15 +138,33 @@ pub extern "C" fn _start() -> ! {
     debug_log("[TZ] Zone database loaded");
 
     // Register with nameserver as "tz"
+    #[cfg(feature = "recovery-fixture")]
+    let initialized = sunlight_ipc::monotonic::monotonic_now_ns().unwrap_or(u64::MAX);
     let ep = endpoint_create();
     if !nameserver_register("tz", ep) {
         debug_log("[TZ] Registration refused");
         sunlight_ipc::ProcessExit::exit(1);
     }
+    #[cfg(feature = "recovery-fixture")]
+    {
+        let registered = sunlight_ipc::monotonic::monotonic_now_ns().unwrap_or(u64::MAX);
+        debug_log(&alloc::format!("[SM03B1] executable {} {} {} {}",
+            sunlight_ipc::getpid(), entered, initialized, registered));
+    }
     debug_log("[TZ] Registered as 'tz'");
 
     let mut msg = ipc_recv(ep);
     loop {
+        #[cfg(feature = "recovery-fixture")]
+        if msg.label == 0x70fd {
+            sunlight_ipc::ipc_reply(IpcMsg::with_label(TzMsg::REPLY));
+            if take_fixture(b"/root/.sm03b-exit") {
+                debug_log("[SM03B] fixture normal exit");
+                sunlight_ipc::ProcessExit::exit(0);
+            }
+            msg = ipc_recv(ep);
+            continue;
+        }
         let reply = handle(&mut msg);
         msg = ipc_reply_and_wait(ep, reply);
     }

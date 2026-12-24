@@ -458,6 +458,7 @@ enum MessageKind {
     Ordinary(IpcCallId),
     Timer,
     Input,
+    ServiceReap,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -486,6 +487,7 @@ struct EndpointQueue {
     timer_base_tick: Option<u64>,
     timer_latest_tick: u64,
     input_status: NotificationStatus,
+    service_reap_status: NotificationStatus,
 }
 
 impl EndpointQueue {
@@ -496,6 +498,7 @@ impl EndpointQueue {
             timer_base_tick: None,
             timer_latest_tick: 0,
             input_status: NotificationStatus::None,
+            service_reap_status: NotificationStatus::None,
         }
     }
 
@@ -586,6 +589,9 @@ impl IpcBusShard {
 
     pub fn pop_pending(&mut self, endpoint_id: u32) -> Option<PendingMessage> {
         let queue = self.queues.get_mut(&endpoint_id)?;
+        if queue.messages.is_empty() {
+            materialize_deferred(queue);
+        }
         let queued = queue.messages.pop_front()?;
         CURRENT_QUEUE_DEPTH.fetch_sub(1, Ordering::Relaxed);
         DEQUEUE_COUNT.fetch_add(1, Ordering::Relaxed);
@@ -600,6 +606,10 @@ impl IpcBusShard {
             }
             MessageKind::Input => {
                 queue.input_status = NotificationStatus::None;
+                (queued.msg, None)
+            }
+            MessageKind::ServiceReap => {
+                queue.service_reap_status = NotificationStatus::None;
                 (queued.msg, None)
             }
         };
@@ -728,6 +738,14 @@ impl IpcBusShard {
         }
     }
 
+    pub(crate) fn send_service_reap_notification(&mut self, endpoint_id: u32) {
+        let queue = self.queue_for(endpoint_id);
+        if queue.service_reap_status == NotificationStatus::None {
+            queue.service_reap_status = NotificationStatus::Deferred;
+            materialize_deferred(queue);
+        }
+    }
+
     pub fn remove_endpoint(&mut self, endpoint_id: u32) -> Vec<IpcCallId> {
         if let Some(queue) = self.queues.remove(&endpoint_id) {
             CURRENT_QUEUE_DEPTH.fetch_sub(queue.messages.len(), Ordering::Relaxed);
@@ -845,6 +863,13 @@ fn materialize_deferred(queue: &mut EndpointQueue) {
             kind: MessageKind::Input,
         });
         queue.input_status = NotificationStatus::Queued;
+        record_enqueue(queue.messages.len());
+    } else if queue.service_reap_status == NotificationStatus::Deferred {
+        queue.messages.push_back(QueuedMessage {
+            msg: IpcMsg::with_label(sunlight_ipc::supervision::REAP_CHANGED),
+            kind: MessageKind::ServiceReap,
+        });
+        queue.service_reap_status = NotificationStatus::Queued;
         record_enqueue(queue.messages.len());
     }
 }
