@@ -3468,6 +3468,8 @@ dependencies = [
 name = "sunlight-tasks"
 version = "0.3.11111-alpha.3"
 dependencies = [
+ "heapless",
+ "resvg",
  "sun-font",
  "sunlight-ipc",
  "sunlight-libc",

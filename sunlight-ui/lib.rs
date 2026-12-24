@@ -36,6 +36,7 @@ pub mod damage;
 pub mod event;
 pub mod font;
 pub mod geom;
+pub mod graph;
 pub mod horizon;
 pub mod image;
 pub mod layout;

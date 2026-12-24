@@ -7,7 +7,10 @@ use sunlight_ipc::{
     launch_trace::{self, LaunchSource, LaunchTrace},
     process_yield, ProcessExit,
 };
-use sunlight_libc::kill as libc_kill;
+mod dashboard;
+mod inventory;
+mod samples;
+use sunlight_telemetry::{Monitor, PollStatus};
 use sunlight_telemetry::{ProcessState, SystemSnapshot, Telemetry, MAX_CORES, MAX_PROCESSES};
 use sunlight_ui::layout::Column as LayoutColumn;
 use sunlight_ui::scroll::{draw_scrollbar, hit_test_scrollbar, ScrollState};
@@ -204,7 +207,7 @@ struct TasksApp {
     last_update_ms: u64,
     paused: bool,
     toast_until_ms: u64,
-    confirm_pid: Option<u32>,
+    confirm_pid: Option<(u32, u32)>,
     details: bool,
     widths: [u32; TABLE_COLS],
     col_order: [usize; TABLE_COLS],
@@ -215,7 +218,8 @@ struct TasksApp {
     history_pos: usize,
     warning_bp: u16,
     danger_bp: u16,
-    telemetry: Telemetry,
+    telemetry: Monitor,
+    samples: samples::Samples,
     snapshot: SystemSnapshot,
     status: [u8; 96],
     status_len: usize,
@@ -268,7 +272,8 @@ impl TasksApp {
             history_pos: 0,
             warning_bp: 5000,
             danger_bp: 8000,
-            telemetry,
+            telemetry: Monitor::from_reader(telemetry),
+            samples: samples::Samples::new(),
             snapshot: SystemSnapshot::default(),
             status: [0; 96],
             status_len: 0,
@@ -470,54 +475,38 @@ impl TasksApp {
         core::str::from_utf8(&self.status[..self.status_len]).unwrap_or("")
     }
 
-    /// Deliver SIGKILL to the currently-selected process and refresh the
-    /// telemetry view. Refuses to kill pid 0 (kernel sentinel), pid 1 (init),
-    /// or our own pid — those are protected. The vortex shell and the dock's
-    /// running-app indicator observe the pid's death on the next
-    /// `process_is_alive` poll (`APP_STATE_POLL_MS = 250ms`) and clear the
-    /// indicator. See `docs/GUI/START_MENU.md` (lifecycle rules) and
-    /// `sunlight-shell-appstate`.
     fn end_task(&mut self) {
-        let Some(target) = self.selected_pid else {
+        let Some(process) = self.snapshot.procs[..self.snapshot.proc_count]
+            .iter()
+            .find(|process| Some(process.pid) == self.selected_pid)
+        else {
             self.set_status("Select a process first");
             return;
         };
-        if target == 0 {
-            self.set_status("Refused: protected pid");
+        let identity = (process.pid, process.generation);
+        if self.paused
+            || self.samples.stale
+            || identity.1 == 0
+            || identity.0 <= 1
+            || u64::from(identity.0) == sunlight_ipc::getpid()
+        {
+            self.confirm_pid = None;
+            self.set_status("Cannot end this task. Check the live selection.");
             return;
         }
-        if self.confirm_pid != Some(target) {
-            self.confirm_pid = Some(target);
-            let system = self.snapshot.procs[..self.snapshot.proc_count]
-                .iter()
-                .find(|p| p.pid == target)
-                .is_some_and(|p| {
-                    p.pid == 1 || p.name_str().starts_with("sunlight") || p.name_str() == "init"
-                });
-            self.set_status(if system {
-                "System process: Delete confirms termination; Esc cancels"
-            } else {
-                "Confirm End task: press Delete again (Esc cancels)"
-            });
+        if self.confirm_pid != Some(identity) {
+            self.confirm_pid = Some(identity);
+            self.set_status("End selected task? Delete confirms. Esc cancels.");
             return;
         }
         self.confirm_pid = None;
-        let self_pid = sunlight_ipc::getpid();
-        if u64::from(target) == self_pid {
-            self.set_status("Refused: cannot end self");
-            return;
-        }
-        self.toast_until_ms = sunlight_ipc::monotonic_millis().saturating_add(3000);
-        match libc_kill(u64::from(target), 9) {
-            Ok(()) => {
-                self.set_status("End task sent");
-                debug_log("[TASKS] end_task dispatched\n");
-                let _ = self.refresh(true);
-            }
-            Err(_) => {
-                self.set_status("End task failed");
-            }
-        }
+        self.set_status(
+            if sunlight_ipc::end_task_if_current(identity.0, identity.1) {
+                "End task requested"
+            } else {
+                "Permission denied or process changed"
+            },
+        );
     }
 
     fn rebuild_hw_info(&mut self) {
@@ -538,14 +527,12 @@ impl TasksApp {
             return false;
         }
         self.last_poll_ms = now;
-        let changed = self.telemetry.poll();
+        let changed = self.telemetry.poll() == PollStatus::Fresh;
         if !changed
             && !self.paused
             && now.saturating_sub(self.last_update_ms) > self.interval_ms * 3
         {
-            self.snapshot = SystemSnapshot::default();
-            self.row_count = 0;
-            self.selected_pid = None;
+            self.samples.stale = true;
             self.set_status("Telemetry degraded: no current sample");
             return true;
         }
@@ -573,6 +560,7 @@ impl TasksApp {
                 self.confirm_pid = None;
             }
             if changed {
+                self.samples.record(&self.telemetry, self.interval_ms);
                 self.last_update_ms = now;
                 self.record_history();
                 if self.selected_pid.is_some_and(|pid| {
@@ -987,6 +975,9 @@ impl TasksApp {
                         core::str::from_utf8(trim_zeros(&right.metrics.app_id)).unwrap_or(""),
                     ))
             }
+            8 => left.ppid.cmp(&right.ppid),
+            9 => left.metrics.threads.cmp(&right.metrics.threads),
+            10 => left.cpu_ticks.cmp(&right.cpu_ticks),
             _ => left.cpu_bp.cmp(&right.cpu_bp),
         };
         SortState {
@@ -1301,7 +1292,8 @@ impl TasksApp {
         ];
         let mut x = rect.x;
         for (i, bytes) in categories.iter().enumerate() {
-            let w = ((*bytes as u128 * rect.w as u128) / acct.tracked_capacity_bytes().max(1) as u128)
+            let w = ((*bytes as u128 * rect.w as u128)
+                / acct.tracked_capacity_bytes().max(1) as u128)
                 .min(rect.right().saturating_sub(x).max(0) as u128) as u32;
             canvas.fill_rect(Rect::new(x, rect.bottom() - 5, w, 4), colors[i]);
             x += w as i32;
@@ -1382,7 +1374,7 @@ impl App for TasksApp {
 
         let materials = MaterialPalette::new(theme);
 
-        Label::new(self.layout.title, "Tasks Monitor")
+        Label::new(self.layout.title, "Sunlight System Monitor")
             .with_font(&F_MED)
             .draw(canvas, theme);
         Label::new(
@@ -1953,15 +1945,17 @@ impl App for TasksApp {
                     }
                     0x19 if ctrl => {
                         self.paused = !self.paused;
-                        self.telemetry.set_paused(self.paused);
+                        if !self.paused {
+                            self.telemetry.rebase_cpu();
+                        }
                     }
                     0x0D if ctrl => {
                         self.interval_ms = (self.interval_ms * 2).min(60000);
-                        self.telemetry.set_interval_ms(self.interval_ms);
+                        self.interval_ms = self.interval_ms.min(5000);
                     }
                     0x0C if ctrl => {
                         self.interval_ms = (self.interval_ms / 2).max(1000);
-                        self.telemetry.set_interval_ms(self.interval_ms);
+                        self.interval_ms = self.interval_ms.min(5000);
                     }
                     KEY_BACKSPACE if self.search_focus => {
                         self.query_len = self.query_len.saturating_sub(1);
@@ -2002,12 +1996,12 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
         }
     };
 
-    let mut app = TasksApp::new(telemetry);
+    let mut app = dashboard::Dashboard::new(TasksApp::new(telemetry));
     let mut window = match Window::connect_with_material(
         WindowConfig {
-            width: WIN_W,
-            height: WIN_H,
-            title: "Tasks Monitor",
+            width: app.width,
+            height: app.height,
+            title: "Sunlight System Monitor",
             decoration: sunlight_ui::WindowDecoration::Normal,
         },
         WindowMaterial::WindowGlass,
@@ -2015,9 +2009,7 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
         Some(window) => window,
         None => {
             debug_log("[TASKS] failed to connect window\n");
-            loop {
-                process_yield();
-            }
+            ProcessExit::exit(1);
         }
     };
     window.run(&mut app);

@@ -395,7 +395,7 @@ fn deliver_pending_signals(
 }
 
 fn send_signal(pid: usize, signal: crate::process::signal::Signal) -> Result<(), ()> {
-    send_signal_generation(pid, signal, None, false)
+    send_signal_generation(pid, signal, None, false, None)
 }
 
 fn send_signal_generation(
@@ -403,6 +403,7 @@ fn send_signal_generation(
     signal: crate::process::signal::Signal,
     generation: Option<u64>,
     linux_thread_caught: bool,
+    checked_target: Option<u64>,
 ) -> Result<(), ()> {
     use crate::process::signal::Signal;
 
@@ -444,6 +445,11 @@ fn send_signal_generation(
             &sched.processes[idx],
             crate::capability::lifecycle_trace::RETIREMENT_CONTENDER_ACQUIRED,
         );
+    }
+    if checked_target.is_some_and(|expected| {
+        expected == 0 || sched.processes[idx].address_space.identity().generation != expected
+    }) {
+        return Err(());
     }
     let retained_group_kill = matches!(signal, Signal::SIGKILL)
         && sched.processes[idx].native_group_owner()
@@ -5975,6 +5981,9 @@ fn select_c1a_file_probe(
 }
 
 fn spawn_service_capability(path: &str, uid: u32) -> u64 {
+    if matches!(path, "/bin/sunlight-tasks" | "/usr/bin/sunlight-tasks") {
+        return crate::ipc::ServiceCapability::ServiceInspect.bit();
+    }
     if matches!(path, "/bin/voice-recorder" | "/usr/bin/voice-recorder") {
         return crate::ipc::ServiceCapability::Microphone.bit();
     }
@@ -6025,6 +6034,15 @@ fn spawn_service_capability(path: &str, uid: u32) -> u64 {
 mod spawn_service_capability_tests {
     use super::spawn_service_capability;
     use crate::ipc::ServiceCapability;
+
+    #[test]
+    fn monitor_only_receives_service_inspection() {
+        for path in ["/bin/sunlight-tasks", "/usr/bin/sunlight-tasks"] {
+            for uid in [0, 1000] {
+                assert_eq!(spawn_service_capability(path, uid), ServiceCapability::ServiceInspect.bit());
+            }
+        }
+    }
 
     #[test]
     fn devices_gui_receives_deviced_lookup_capability_at_any_uid() {
@@ -12222,7 +12240,7 @@ fn sys_linux_tkill(frame: &mut SyscallFrame) -> u64 {
     let Some(signal) = crate::process::signal::Signal::try_from_u32(sig as u32) else {
         return linux_errno(22);
     };
-    match send_signal_generation(tid, signal, None, caught_signal) {
+    match send_signal_generation(tid, signal, None, caught_signal, None) {
         Ok(()) => 0,
         Err(()) => linux_errno(22),
     }
@@ -14742,7 +14760,9 @@ fn sys_kill(frame: &mut SyscallFrame) -> u64 {
     } else {
         None
     };
-    match send_signal_generation(pid, signal, expected, false) {
+    let checked_target = (frame.rsi & ::sunlight_ipc::CHECK_TARGET_GENERATION != 0)
+        .then_some(frame.rdx);
+    match send_signal_generation(pid, signal, expected, false, checked_target) {
         Ok(()) => 0,
         Err(()) => u64::MAX,
     }

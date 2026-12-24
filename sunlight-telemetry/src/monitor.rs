@@ -112,6 +112,11 @@ pub struct Monitor {
 }
 
 impl Monitor {
+    pub fn from_reader(mut reader: Telemetry) -> Self {
+        reader.interval_ns = 0;
+        Self { reader, validity: Validity::new() }
+    }
+
     pub fn unavailable() -> Self {
         Self {
             reader: Telemetry::unavailable(),

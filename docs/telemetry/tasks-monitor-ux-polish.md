@@ -1,5 +1,8 @@
 # Tasks Monitor UX polish
 
+Historical implementation notes. For the current dashboard, F6 diagnostics,
+accounting and qualification, see [Sunlight System Monitor](../architecture/sunlight-monitor-01.md).
+
 The monitor continues to consume `Telemetry` snapshots exclusively. No dependencies,
 accounting changes, kernel queries, or changes to unrelated applications were added.
 

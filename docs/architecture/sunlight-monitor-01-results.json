@@ -1,0 +1,646 @@
+{
+  "milestone": "SUNLIGHT-MONITOR-01",
+  "date": "2026-12-24",
+  "status": "PARTIAL",
+  "base": "4c7e8e9c3",
+  "root": "target/monitor01/",
+  "iso_sha256": {
+    "pre.iso": "bc1ec84e9bba433199d51595351a545a7cd220e5fbc40cbb3b5932b09f6c31aa",
+    "candidate.iso": "df034ee2da1f2f43786bbe85dd3691a745c1bd8cb0e792699eb9203f0dde203b",
+    "final.iso": "76192499c9e517d5219ac89eb3427ca3c72a5e86816af2e922c0ebe08ccc6dee",
+    "qualified.iso": "c9458382d7314849c7a5495dfbf76128a7c10b7df34c421787e282cebe236886",
+    "release.iso": "d8bc4cae2e651812aabf9a4a653b55e31367cc2f38f6debdd0fe60be6d15a5bb"
+  },
+  "implementation": {
+    "pages": [
+      "Overview",
+      "Applications",
+      "Processes",
+      "Performance: CPU, memory, network",
+      "Services",
+      "System",
+      "Settings"
+    ],
+    "sources": [
+      "sunlight-telemetry v6 / Monitor / MemoryView",
+      "networkd LIST_INTERFACES",
+      "sunlightd LIST, STATUS, DEPENDENCIES",
+      "sun_exec application registry",
+      "sysfetch sunset, CPUID brand"
+    ],
+    "service_access": "ServiceInspect only",
+    "graph": {
+      "history_seconds": 60,
+      "slots": 128,
+      "default_interval_ms": 1000
+    },
+    "blocked": [
+      "physical disk counters",
+      "service control and logs",
+      "reliable app window ownership",
+      "authorized startup and session inventory"
+    ]
+  },
+  "hosted": {
+    "status": "PASS",
+    "passed": 700,
+    "ignored": 7,
+    "failed": 0,
+    "baseline_passed": 30,
+    "tests": {
+      "tasks": 20,
+      "telemetry": 16,
+      "ui": 296,
+      "ui_doc": 5,
+      "ipc": 197,
+      "sunshell": 38,
+      "display": 128
+    },
+    "logs": [
+      "baseline-host.log",
+      "host4.log",
+      "ipc-shell.log",
+      "display-app.log"
+    ],
+    "configuration": "Display isolated build without sunlight-ui/app: E0599 DamageRegion::publication (display-host.log); feature-enabled suite passed."
+  },
+  "benchmarks": {
+    "status": "PARTIAL",
+    "configuration": "4 KVM CPUs, SeaBIOS 2048 MiB 1280x800, offline. 30 seconds per observation; not repeated distributions. Candidate predates last UI changes.",
+    "units": "Host QEMU and guest task CPU in percent of one logical CPU, private/whole-desktop tracked resident in MiB.",
+    "visible_ms": {
+      "bench-old": 80,
+      "bench-new": 70
+    },
+    "samples": {
+      "bench-old": [
+        {
+          "page": "desktop",
+          "seconds": 30.000226359999942,
+          "host_cpu": 28.399785714150244,
+          "tasks": 38,
+          "tracked_mib": 322.7421875
+        },
+        {
+          "page": "original",
+          "seconds": 30.000432707000073,
+          "host_cpu": 29.832903036467453,
+          "tasks": 39,
+          "tracked_mib": 326.3984375,
+          "guest_percent_one_core": 0.976020063090771,
+          "guest_ns": 29997557947,
+          "private_mib": 1.25390625,
+          "identity": "44:100"
+        },
+        {
+          "page": "closed",
+          "seconds": 30.00044031499965,
+          "host_cpu": 26.69960812540192,
+          "tasks": 38,
+          "tracked_mib": 322.7421875
+        }
+      ],
+      "bench-new": [
+        {
+          "page": "desktop",
+          "seconds": 30.000408871999753,
+          "host_cpu": 27.232962173476565,
+          "tasks": 38,
+          "tracked_mib": 322.89453125
+        },
+        {
+          "page": "overview",
+          "seconds": 30.00055267800053,
+          "host_cpu": 29.632787420343277,
+          "tasks": 39,
+          "tracked_mib": 327.40234375,
+          "guest_percent_one_core": 0.8265572782396281,
+          "guest_ns": 30002203178,
+          "private_mib": 1.6171875,
+          "identity": "44:100"
+        },
+        {
+          "page": "applications",
+          "seconds": 30.00040493800043,
+          "host_cpu": 28.99960856521648,
+          "tasks": 39,
+          "tracked_mib": 327.40234375,
+          "guest_percent_one_core": 0.7887955567943101,
+          "guest_ns": 30002042603,
+          "private_mib": 1.6171875,
+          "identity": "44:100"
+        },
+        {
+          "page": "processes",
+          "seconds": 30.000236251000388,
+          "host_cpu": 31.36641965506593,
+          "tasks": 39,
+          "tracked_mib": 327.40234375,
+          "guest_percent_one_core": 1.0251322653997117,
+          "guest_ns": 29991907813,
+          "private_mib": 1.6171875,
+          "identity": "44:100"
+        },
+        {
+          "page": "cpu",
+          "seconds": 30.000250707000305,
+          "host_cpu": 29.533086528282226,
+          "tasks": 39,
+          "tracked_mib": 327.40234375,
+          "guest_percent_one_core": 0.7920346979135444,
+          "guest_ns": 29992031615,
+          "private_mib": 1.6171875,
+          "identity": "44:100"
+        },
+        {
+          "page": "memory",
+          "seconds": 30.000366229000065,
+          "host_cpu": 30.13296548113943,
+          "tasks": 39,
+          "tracked_mib": 327.40234375,
+          "guest_percent_one_core": 0.8832789881722858,
+          "guest_ns": 30002172875,
+          "private_mib": 1.6171875,
+          "identity": "44:100"
+        },
+        {
+          "page": "services",
+          "seconds": 30.000388618000216,
+          "host_cpu": 31.766255168714732,
+          "tasks": 39,
+          "tracked_mib": 327.40234375,
+          "guest_percent_one_core": 0.8865419186729532,
+          "guest_ns": 30002048679,
+          "private_mib": 1.6171875,
+          "identity": "44:100"
+        },
+        {
+          "page": "paused",
+          "seconds": 30.000304477998725,
+          "host_cpu": 28.066381813474464,
+          "tasks": 39,
+          "tracked_mib": 327.40234375,
+          "guest_percent_one_core": 0.21340021498082432,
+          "guest_ns": 29998241101,
+          "private_mib": 1.6171875,
+          "identity": "44:100"
+        },
+        {
+          "page": "closed",
+          "seconds": 30.00032527700023,
+          "host_cpu": 27.799698579914622,
+          "tasks": 38,
+          "tracked_mib": 322.89453125
+        }
+      ],
+      "restore": [
+        {
+          "page": "desktop",
+          "seconds": 30.00053880700034,
+          "host_cpu": 27.06618055174821,
+          "tasks": 38,
+          "tracked_mib": 322.89453125
+        },
+        {
+          "page": "overview",
+          "seconds": 30.00030775399864,
+          "host_cpu": 27.666382852001647,
+          "tasks": 39,
+          "tracked_mib": 327.40234375,
+          "guest_percent_one_core": 0.6915893125850122,
+          "guest_ns": 30003084522,
+          "private_mib": 1.6171875,
+          "identity": "44:100"
+        },
+        {
+          "page": "minimized",
+          "seconds": 30.000395041000957,
+          "host_cpu": 27.399639200636813,
+          "tasks": 39,
+          "tracked_mib": 327.40234375,
+          "guest_percent_one_core": 0.20038345112722614,
+          "guest_ns": 29993251769,
+          "private_mib": 1.6171875,
+          "identity": "44:100"
+        }
+      ]
+    }
+  },
+  "settlement": {
+    "close": "PASS",
+    "plateau": "PARTIAL",
+    "observed_growth_kib_each_build": 116,
+    "observations": [
+      {
+        "name": "old-cycles",
+        "cycles": 30,
+        "distinct_pids": 30,
+        "counts": [
+          38
+        ],
+        "before_mib": 322.7421875,
+        "after_mib": 322.85546875,
+        "checkpoints_mib": [
+          322.7421875,
+          322.74609375,
+          322.75,
+          322.75390625,
+          322.7578125,
+          322.76171875,
+          322.765625,
+          322.76953125,
+          322.7734375,
+          322.77734375,
+          322.78125,
+          322.78515625,
+          322.7890625,
+          322.79296875,
+          322.796875,
+          322.80078125,
+          322.8046875,
+          322.80859375,
+          322.8125,
+          322.81640625,
+          322.8203125,
+          322.82421875,
+          322.828125,
+          322.83203125,
+          322.8359375,
+          322.83984375,
+          322.84375,
+          322.84765625,
+          322.8515625,
+          322.85546875
+        ],
+        "cleanup_values_frames_and_following": [
+          "321 pts=10 swap=0 ipc_entries_cleared=0"
+        ],
+        "s5": true
+      },
+      {
+        "name": "final-cycles",
+        "cycles": 30,
+        "distinct_pids": 30,
+        "counts": [
+          38
+        ],
+        "before_mib": 322.88671875,
+        "after_mib": 323,
+        "checkpoints_mib": [
+          322.88671875,
+          322.890625,
+          322.89453125,
+          322.8984375,
+          322.90234375,
+          322.90625,
+          322.91015625,
+          322.9140625,
+          322.91796875,
+          322.921875,
+          322.92578125,
+          322.9296875,
+          322.93359375,
+          322.9375,
+          322.94140625,
+          322.9453125,
+          322.94921875,
+          322.953125,
+          322.95703125,
+          322.9609375,
+          322.96484375,
+          322.96875,
+          322.97265625,
+          322.9765625,
+          322.98046875,
+          322.984375,
+          322.98828125,
+          322.9921875,
+          322.99609375,
+          323
+        ],
+        "cleanup_values_frames_and_following": [
+          "414 pts=10 swap=0 ipc_entries_cleared=0"
+        ],
+        "s5": true
+      }
+    ]
+  },
+  "shutdown": {
+    "kvm": "PASS",
+    "tcg_closed": "PASS",
+    "tcg_open": "BLOCKED",
+    "reason": "tcg/serial.log: application_drain_refused; desktop settlement unconfirmed"
+  },
+  "not_run": [
+    "kernel capability unit test",
+    "independent simultaneous Top cross-check",
+    "sustained benchmark, allocation, transfer, audio and controlled local traffic",
+    "timer, redraw, endpoint and VFS reference censuses",
+    "destructive identity races and service mutation",
+    "full matrix repeated after Display coordinate fix"
+  ],
+  "native_matrix": [
+    {
+      "run": "bench-old",
+      "iso": "pre.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "bench-new",
+      "iso": "candidate.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "restore",
+      "iso": "candidate.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "NOT_RUN"
+    },
+    {
+      "run": "dock2",
+      "iso": "candidate.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "dual",
+      "iso": "candidate.iso",
+      "firmware": "OVMF",
+      "accel": "kvm",
+      "cpu": 2,
+      "ram": "1024M",
+      "display": "1280x720",
+      "s5": "PASS"
+    },
+    {
+      "run": "eight",
+      "iso": "candidate.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 8,
+      "ram": "2048M",
+      "display": "1366x768",
+      "s5": "PASS"
+    },
+    {
+      "run": "large",
+      "iso": "candidate.iso",
+      "firmware": "OVMF",
+      "accel": "kvm",
+      "cpu": 12,
+      "ram": "2048M",
+      "display": "1920x1080",
+      "s5": "PASS"
+    },
+    {
+      "run": "min-s5",
+      "iso": "candidate.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "paused-s5",
+      "iso": "candidate.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "cycles",
+      "iso": "candidate.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "tcg",
+      "iso": "candidate.iso",
+      "firmware": "SeaBIOS",
+      "accel": "tcg",
+      "cpu": 2,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "BLOCKED"
+    },
+    {
+      "run": "final-tour",
+      "iso": "final.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "final-apps",
+      "iso": "final.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "final-overview",
+      "iso": "final.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "final-small",
+      "iso": "final.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 1,
+      "ram": "512M",
+      "display": "800x600",
+      "s5": "PASS"
+    },
+    {
+      "run": "final-large",
+      "iso": "final.iso",
+      "firmware": "OVMF",
+      "accel": "kvm",
+      "cpu": 12,
+      "ram": "2048M",
+      "display": "1920x1080",
+      "s5": "NOT_RUN"
+    },
+    {
+      "run": "final-1024",
+      "iso": "final.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 2,
+      "ram": "1024M",
+      "display": "1024x768",
+      "s5": "PASS"
+    },
+    {
+      "run": "final-bios12",
+      "iso": "final.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 12,
+      "ram": "2048M",
+      "display": "1920x1080",
+      "s5": "PASS"
+    },
+    {
+      "run": "final-closed-tcg",
+      "iso": "final.iso",
+      "firmware": "SeaBIOS",
+      "accel": "tcg",
+      "cpu": 2,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "final-cycles",
+      "iso": "final.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "old-cycles",
+      "iso": "pre.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "final-resize",
+      "iso": "final.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "qualified-resize",
+      "iso": "qualified.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "qualified-tour",
+      "iso": "qualified.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "release-resize",
+      "iso": "release.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    },
+    {
+      "run": "release-tour",
+      "iso": "release.iso",
+      "firmware": "SeaBIOS",
+      "accel": "kvm",
+      "cpu": 4,
+      "ram": "2048M",
+      "display": "1280x800",
+      "s5": "PASS"
+    }
+  ],
+  "history": [
+    "initial debug media not a release baseline",
+    "ovmf, small and final-large timed out before login",
+    "tour: service inspection denied before capability fix",
+    "restore and dock: missed restore; dock2 verified",
+    "final-resize and qualified-resize: maximized click-through; release-resize passed after correcting Display event origin"
+  ],
+  "screenshots": [
+    "bench-old/original.png",
+    "final-apps/start-menu.png",
+    "final-apps/applications-launch.png",
+    "final-apps/filtered-dependencies.png",
+    "final-apps/before-launch.png",
+    "final-apps/files-running.png",
+    "final-apps/cpu-launch.png",
+    "final-apps/overview-launch.png",
+    "final-apps/after-launch.png",
+    "final-small/overview.png",
+    "final-1024/cpu.png",
+    "dual/shutdown-performance.png",
+    "final-bios12/cpu.png",
+    "release-resize/maximized-cpu.png",
+    "release-resize/maximized-paused.png",
+    "release-resize/maximized-resumed.png",
+    "release-tour/overview.png",
+    "release-tour/applications.png",
+    "release-tour/processes.png",
+    "release-tour/properties.png",
+    "release-tour/cpu.png",
+    "release-tour/memory.png",
+    "release-tour/network.png",
+    "release-tour/services.png",
+    "release-tour/selected.png",
+    "release-tour/dependencies.png",
+    "release-tour/system.png",
+    "release-tour/settings.png",
+    "release-tour/light.png",
+    "release-tour/paused.png",
+    "release-tour/resumed.png",
+    "release-tour/reopened.png",
+    "release-tour/closed.png"
+  ]
+}

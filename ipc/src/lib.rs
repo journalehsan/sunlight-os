@@ -6104,6 +6104,19 @@ pub fn kill(pid: u64, sig: u32) -> bool {
     ret == 0
 }
 
+pub const CHECK_TARGET_GENERATION: u64 = 1 << 62;
+
+pub fn end_task_if_current(pid: u32, generation: u32) -> bool {
+    if generation == 0 || pid <= 1 || u64::from(pid) == getpid() {
+        return false;
+    }
+    let (result, _) = unsafe {
+        raw_syscall(SunlightSyscall::Kill, u64::from(pid), CHECK_TARGET_GENERATION | 9,
+            u64::from(generation), 0, 0, 0, 0)
+    };
+    result == 0
+}
+
 /// Set the nice value (-10..=10) for `pid` (0 = current process).
 /// Wraps syscall 83 (SetNice), kernel clamps to NICE_MIN..=NICE_MAX.
 pub fn set_nice(pid: u64, nice: i8) -> bool {

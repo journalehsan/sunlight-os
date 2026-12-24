@@ -603,6 +603,10 @@ sunlight-libc = { path = "../../sunlight-libc" }
 sunlight-telemetry = { path = "../../sunlight-telemetry" }
 sunlight-ui = { path = "../../sunlight-ui", features = ["app"] }
 sun-font = { path = "../../sun-font" }
+heapless = "0.8"
+
+[build-dependencies]
+resvg = { version = "=0.45.1", default-features = false }
 
 [[bin]]
 name = "sunlight-tasks"
