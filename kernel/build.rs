@@ -1548,6 +1548,16 @@ fn main() {
             args: &["--release", "--features", "gpu-comp-test", "--bin", "comp-peer"],
         });
     }
+    println!("cargo:rerun-if-changed=../tools/stage_service.py");
+    let private = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    if cfg!(feature = "ssh_dev") {
+        let worker = release_dir.join("ssh-dev-worker");
+        println!("cargo:rerun-if-changed={}", worker.display());
+        assert!(Command::new("python3")
+            .arg(workspace_root.join("tools/stage_service.py"))
+            .arg(&worker).arg(&private).arg("worker")
+            .status().expect("verify SSH worker").success());
+    }
     for bin in binaries {
         if bin.output == "sunlight-terminal"
             && (cfg!(feature = "alpha_font") || env::var("SUNLIGHT_TERMINAL_FONT_PILOT").as_deref() == Ok("1"))
@@ -1620,20 +1630,30 @@ fn main() {
             );
             continue;
         }
+        if ssh_feature(bin.output).is_some() {
+            let source = match bin.output {
+                "sshl" => "sunshell",
+                "net_server" => "services/net_server",
+                _ => &format!("services/{}", bin.package),
+            };
+            println!("cargo:rerun-if-changed=../{source}");
+            if bin.output == "net_server" {
+                println!("cargo:rerun-if-changed=../sunlight-net");
+            }
+            build_package(workspace_root, &scratch_target_dir, &private, bin);
+            continue;
+        }
         let path = release_dir.join(bin.output);
         if bin.output == "fetch" {
             println!("cargo:rerun-if-changed=../sunlight-fetch/src");
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
             continue;
         }
-        if matches!(bin.output, "sunlight-utils" | "find" | "sshl" | "sunlight-terminal" | "sunlight-top" | "memoryctl" | "sunlight-tasks") {
+        if matches!(bin.output, "sunlight-utils" | "find" | "sunlight-terminal" | "sunlight-top" | "memoryctl" | "sunlight-tasks") {
             if matches!(bin.output, "sunlight-utils" | "find") {
                 println!("cargo:rerun-if-changed=../sunlight-utils/src");
                 println!("cargo:rerun-if-changed=../sunlight-libc/src");
                 println!("cargo:rerun-if-changed=../ipc/src");
-            }
-            if bin.output == "sshl" {
-                println!("cargo:rerun-if-changed=../sunshell/src");
             }
             if bin.output == "sunlight-terminal" {
                 println!("cargo:rerun-if-changed=../services/sunlight-terminal/src");
@@ -1643,9 +1663,9 @@ fn main() {
         }
         if matches!(
             bin.output,
-            "sunlight-gpu-comp" | "sunlight-sm" | "block-probe" | "sunlightd" | "sunlight-display" | "mezzo" | "sunlight-sessiond" | "wayland"
+            "sunlight-gpu-comp" | "sunlight-sm" | "block-probe" | "sunlight-display" | "mezzo" | "wayland"
                 | "sunlight-kbd" | "sunlight-runner" | "sunlight-mouse" | "sunlight-usb-mouse" | "sunlightctl" | "sunlight-tty-server" | "deviced"
-                | "sunlight-clock" | "powerd" | "uac_service" | "runas" | "pty_server" | "sunlight-sessionctl"
+                | "sunlight-clock" | "powerd" | "runas" | "sunlight-sessionctl"
         ) {
             println!("cargo:rerun-if-changed=../services/{}/src", bin.package);
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
@@ -1725,6 +1745,16 @@ fn userspace_elf_looks_valid(path: &Path) -> bool {
     let entry = u64::from_le_bytes(bytes[24..32].try_into().unwrap_or([0; 8]));
     // Userspace services link at 0x400000; kernel image lives in high canonical space.
     entry >= 0x400000 && entry < 0x0000_8000_0000_0000
+}
+
+fn ssh_feature(output: &str) -> Option<&'static str> {
+    match output {
+        "pty_server" | "sunlight-sessiond" => Some("ssh-shell-fixture"),
+        "uac_service" => Some("ssh-development-fixture"),
+        "sshl" | "sunlightd" => Some("ssh-dev"),
+        "net_server" => Some("socket-inventory"),
+        _ => None,
+    }
 }
 
 fn build_package(
@@ -1812,23 +1842,8 @@ fn build_package(
     // that participates in the native Session Manager / UAC / PTY shell path
     // enables only its SSH development feature; ordinary builds stay unchanged.
     if cfg!(feature = "ssh_dev") {
-        match bin.package {
-            "sunlight-sessiond" => {
-                cmd.args(["--features", "ssh-shell-fixture"]);
-            }
-            "sunlight-uac" => {
-                cmd.args(["--features", "ssh-development-fixture"]);
-            }
-            "pty_server" => {
-                cmd.args(["--features", "ssh-shell-fixture"]);
-            }
-            "sunlightd" => {
-                cmd.args(["--features", "ssh-dev"]);
-            }
-            _ => {}
-        }
-        if bin.output == "sshl" {
-            cmd.args(["--features", "ssh-dev"]);
+        if let Some(feature) = ssh_feature(bin.output) {
+            cmd.args(["--features", feature]);
         }
     }
     if bin.output == "sunlight-terminal"
@@ -1874,6 +1889,21 @@ fn build_package(
     }
 
 
+    if let Some(feature) = ssh_feature(bin.output) {
+        use std::process::Stdio;
+        let mut cargo = cmd.arg("--message-format=json-render-diagnostics")
+            .stdout(Stdio::piped()).spawn().expect("build profiled service");
+        let checked = Command::new("python3")
+            .arg(workspace_root.join("tools/stage_service.py"))
+            .arg(scratch_release_dir.join(bin.output))
+            .arg(release_dir)
+            .arg(if cfg!(feature = "ssh_dev") { feature } else { "ordinary" })
+            .stdin(cargo.stdout.take().unwrap())
+            .status().expect("check profiled service");
+        assert!(cargo.wait().unwrap().success() && checked.success(),
+            "embedded profile verification failed for {}", bin.output);
+        return;
+    }
     let status = cmd.status().unwrap_or_else(|err| {
         panic!("failed to invoke cargo for {}: {err}", bin.package);
     });

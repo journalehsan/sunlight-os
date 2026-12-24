@@ -76,10 +76,12 @@ static STACK_SIZE_REQ: limine::request::StackSizeRequest =
 // still embed exactly the same production binaries through the builtin macro.
 #[cfg(not(feature = "native_c_guest"))]
 macro_rules! embedded_service_bytes {
+    (profile $name:literal) => { include_bytes!(concat!(env!("OUT_DIR"), "/", $name)) };
     ($path:literal) => { include_bytes!($path) };
 }
 #[cfg(feature = "native_c_guest")]
 macro_rules! embedded_service_bytes {
+    (profile $name:literal) => { b"" as &[u8] };
     ($path:literal) => { b"" as &[u8] };
 }
 #[cfg(not(feature = "boot_resources"))]
@@ -132,15 +134,9 @@ static VFS_SERVER_ELF_BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/s
 static VFS_SERVER_ELF_BYTES: &[u8] = include_bytes!(env!("SUNLIGHT_VFS_N1J_ELF"));
 static TTY_SERVER_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/sunlight-tty-server");
-static PTY_SERVER_ELF_BYTES: &[u8] =
-    embedded_service_bytes!("../../target/x86_64-unknown-none/release/pty_server");
-static NET_SERVER_ELF_BYTES: &[u8] =
-    embedded_service_bytes!("../../target/x86_64-unknown-none/release/net_server");
-#[cfg(not(any(feature = "vfs_c2k2b2_candidate", feature = "document_service")))]
-static SUNLIGHTD_ELF_BYTES: &[u8] =
-    embedded_service_bytes!("../../target/x86_64-unknown-none/release/sunlightd");
-#[cfg(any(feature = "vfs_c2k2b2_candidate", feature = "document_service"))]
-static SUNLIGHTD_ELF_BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/sunlightd"));
+static PTY_SERVER_ELF_BYTES: &[u8] = embedded_service_bytes!(profile "pty_server");
+static NET_SERVER_ELF_BYTES: &[u8] = embedded_service_bytes!(profile "net_server");
+static SUNLIGHTD_ELF_BYTES: &[u8] = embedded_service_bytes!(profile "sunlightd");
 static TIMEZONE_SERVICE_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/timezone_service");
 static TIMED_ELF_BYTES: &[u8] = embedded_service_bytes!("../../target/x86_64-unknown-none/release/timed");
@@ -149,12 +145,12 @@ static TZUTILS_ELF_BYTES: &[u8] =
 // Random service (ChaCha20 CSPRNG) launched by sunlightd.
 static RAND_SERVICE_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/rand_service");
-static SUNSHELL_ELF_BYTES: &[u8] = embedded_service_bytes!("../../target/x86_64-unknown-none/release/sshl");
+static SUNSHELL_ELF_BYTES: &[u8] = embedded_service_bytes!(profile "sshl");
 // Development-only SSH worker service (tools/runs.sh --ssh). Absent from
 // ordinary and production images.
 #[cfg(feature = "ssh_dev")]
 static SSH_DEV_WORKER_ELF_BYTES: &[u8] =
-    embedded_service_bytes!("../../target/x86_64-unknown-none/release/ssh-dev-worker");
+    embedded_service_bytes!(profile "ssh-dev-worker");
 // Phase 6.5 Step 3: busybox-style multi-call userland binaries. PATH entries
 // under /sunlight-utils and /sunlight-net-utils all exec one of these; the
 // applet is selected by argv[0].
@@ -295,9 +291,9 @@ static CERTIFICATECTL_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/certificatectl");
 // User Access Control: daemon spawned by sunlightd + its control client.
 static UAC_SERVICE_ELF_BYTES: &[u8] =
-    embedded_service_bytes!("../../target/x86_64-unknown-none/release/uac_service");
+    embedded_service_bytes!(profile "uac_service");
 static SUNLIGHT_SESSIOND_ELF_BYTES: &[u8] =
-    embedded_service_bytes!("../../target/x86_64-unknown-none/release/sunlight-sessiond");
+    embedded_service_bytes!(profile "sunlight-sessiond");
 #[cfg(feature = "dependency_test")]
 static D3_PARENT_ELF_BYTES: &[u8] = embedded_service_bytes!("../../target/x86_64-unknown-none/release/d3-parent");
 #[cfg(feature = "dependency_test")]

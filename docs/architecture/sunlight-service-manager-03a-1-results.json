@@ -1,0 +1,198 @@
+{
+  "milestone": "SUNLIGHT-SERVICE-MANAGER-03A.1",
+  "root_cause": {
+    "status": "CONFIRMED_AND_REPAIRED",
+    "classification": "mixed-profile PTY packaging",
+    "fault": "The development kernel embedded a PTY ELF without SSH_PTY_CREATE (0xc214). Session Manager resolved the registered PTY server but could not create a native PTY for the authenticated shell.",
+    "historical_staging_command": null,
+    "legacy_staging_path": "target/x86_64-unknown-none/release/pty_server",
+    "repair": "Build and embed the PTY ELF per kernel Cargo OUT_DIR, preserving the existing ssh-shell-fixture feature condition.",
+    "ssh_first_divergence": [
+      {"boundary": "SSH transport, key authentication and channel open", "result": "pass"},
+      {"boundary": "SSH protocol PTY request", "result": "acknowledged; no native PTY implied"},
+      {"boundary": "Session Manager and PTY service resolution", "result": "both returned reply 0x3"},
+      {"boundary": "native PTY creation in authenticated session open", "result": "fixture dispatch absent in candidate; worker received Account ERROR 0xc2fe"},
+      {"boundary": "shell process, prompt and command output", "result": "absent on candidate; present in controls and corrected candidate"}
+    ],
+    "other_hypotheses": {
+      "service_manager_03a_source_delta": "rejected by matching pre/post rebuilds and the bidirectional PTY substitution",
+      "readiness_race_or_stale_endpoint": "the registered services resolved; the dispatch was missing regardless of readiness",
+      "qualification_harness": "OpenSSH reproduced the failure; swapping only embedded PTY bytes changed the outcome in both directions"
+    },
+    "debugger_trace": "debug-shell-gdb.log",
+    "registration_correlation": "PTY registered before Session Manager SERVICE_READY in the repack and both matched controls. In each case the listener and eligible bundles were both present before connecting. The repacked failure bound the account and resolved both service endpoints."
+  },
+  "provenance": {
+    "workspace_head": "0c608f9ffbe8e4a02aa0a2d8aa07dcfbff62dcae",
+    "pre_03a_revision": "71d67ea881a58e097ec555baee82de905ccdee74",
+    "post_03a_runtime_revision": "67aa10dd9bdc3156ee3d05aa74e849bb7b5ffa5a",
+    "post_runtime_delta_sha256": "907b99ad1dc891eefb665f86a0692bb0898cd390e738e2339e06e6d7a2f6d98e",
+    "repair_build_delta_sha256": "3d3aa6b5b41696dc47b54530ba9595fbf90a892da33c0108cdcddfe8518d04e0",
+    "build_notes": "Pre source archived without docs/audit, post applied the exact IPC/kernel/services delta, repair added the two packaging edits. The matched rebuilds reused staged runtime inputs, including the prebuilt worker and hello-linux.elf. Exact original dirty-tree deltas are unavailable.",
+    "features": ["boot_resources", "demand_main_stack", "alpha_display", "alpha_top", "alpha_font", "alpha_icons", "alpha_prompt", "ssh_dev"],
+    "compiler": "rustc 1.98.0-nightly (8954863c8 2026-06-05)",
+    "qemu": "11.1.4",
+    "openssh": "10.6p2",
+    "boot_config_and_loader_sha256": {
+      "scope": "historical control, repack, matched pre/post, repair and manual runner",
+      "limine.conf": "ace03e18e74fc3176731ee2c22875f712c8c3088f13bb84fd3dccf5cac5bb617",
+      "limine-bios-cd.bin": "673de33ee72a388ed4b682605ae9f43ce576c80d71608e04f1fea45db8195be5",
+      "limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+      "limine-uefi-cd.bin": "65fabeb180c55d5a5b96eec5aa1e2202fc9f524e245c6dd7dbcc25250696df74",
+      "BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf"
+    },
+    "artifact_sha256": {
+      "historical_control": {
+        "source_revision": null,
+        "iso": "fe96faab145907b93dc42dd72c278f9ff638f57fbad3ee3cef5c4c9a59251f32",
+        "kernel": "9a092fdd55c1b7f784e50d224be157dffc21da7c61ed8d218a6b638b20831fc6",
+        "resources": "8cebd4beb3c12a88526853800ee13b083545aab855c9521500121700c329450c"
+      },
+      "original_candidate": {
+        "source_revision": null,
+        "original_iso": "ed6b3a14e17fd83518e9e88622db6f6ebf8e9552d8abdd927c5ff252ac9ec8ce",
+        "repack_iso": "3e54064f3937f2239013631354360687a2b8851162f43b52ce406e98d687a3f8",
+        "kernel": "6209433432122a432e2ff18d351d5e2834e329e9a4edb325287607745fe022a5",
+        "symbols": "e26f364d17acacc9dcec169217761653b1cec7d22575698468b342ea42345c3f",
+        "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      },
+      "matched_pre": {
+        "iso": "16d55e5616e011c428f0b2839a46192fa502e9b89a39adaf4342e0af342235d2",
+        "kernel": "89009b3590c06eff8c60c68f03434d53be58976c9b9a9bfc6c4b3b680d3afcac",
+        "symbols": "da0e3cebda301f8a4be49077547b528787306d2f9af5f78bb5c64b22a9b66dc8",
+        "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      },
+      "matched_post": {
+        "iso": "1fdab48dc9e520b91b34db44bc17c2ff767439f4f9322a7b1fa37d5937f11794",
+        "kernel": "39a522beff2dd7547ae07895e44b77f4078482d17bd4a84920b28fd7f001c1d0",
+        "symbols": "7b2276864b35bf7c1167c2715ea508c04c2d86f30e57998bc8d269c965eb83a7",
+        "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      },
+      "repaired": {
+        "iso": "ef83ee34ba1f4b508544bc29e94b84ad81de539b5ed5bd9f82d2f5e6d522432d",
+        "kernel": "912370eb8e82cd5dd72d4e8f5506ff324af770a3b305b7e9b77452c539d560fa",
+        "symbols": "6c1162a2bbfdb8a3f4e2e146c271c82e908b1c32f4e65379b571950c402ef21f",
+        "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      },
+      "repaired_ordinary": {
+        "iso": "5f5edec958adcafa8a85e2a04d0a33b05563ab6c622133ad18ff40386ddeee93",
+        "kernel": "f8780cb5e81af149295118e8127484b2c42380cd561e69e4ad586c2b44b0ad15",
+        "symbols": "4b3f4e5e1e0664d7bfc2169faf3881d2ef66b56b2dd7d98954b89f0e914856b1",
+        "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      },
+      "repaired_ordinary_trusted_state": {
+        "iso": "265e67141672c8152f78b76b31a451ab75d38ffcedb5ad8d9a3b391d7e9bcc22",
+        "kernel": "dc0e270f6d8feaeb96e398eff110822b39d6450424fa026fce8e8a1b1e7f1e4c",
+        "symbols": "8e1e61b41117ccd848358a473f6f4edf7e2739419c394d8eddafa76e0b204e37",
+        "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      },
+      "manual_runner": {
+        "iso": "377ea6f8dffac8ead987ebdee9be318a556a1e131edad09e4b5e4d7eae6fa731",
+        "kernel": "349bba22db6686e0ada5f7b823b6d2349ee93be408986bd315df3e3b775382c9",
+        "symbols": "a13178847339fbf9d558a7144011ad7e4fbabfbd1ee553dea7c05b5934c12dfc",
+        "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      }
+    },
+    "critical_userspace_sha256": {
+      "worker_original_historical_and_matched": "72cc4be11a49ca421e7e18cf0b7011b52a8660847dbe8f9e1cf31416706f2a1b",
+      "session_manager_original_and_matched_pre": "d9fc21298d1a370e2a17804f82963aa74853c37b4ed2d7cae30db7562dc01a26",
+      "uac_original_and_matched_pre": "8925832ed323d31bbbc76d7c3be6507d6d1279e4a0d57d19cfcfbd78551c8730",
+      "shell_original_and_matched_pre": "8ed71d8b5a8b7a0d71093c0d0888329a09251de976dfe42db5aca89f971a6003",
+      "pty_wrong": "d4077e8e942538b76d8782ac29566d3a64cf743a8bc27ffc4d73a1889e564b38",
+      "pty_fixture": "599b804196dae9d9c832361a880656274932523baaad940af0cbfc327467317f",
+      "net_original": "c727abda44e93607c90f3b50288639a789bd765daa90ff103249f2e3fcdeb598",
+      "net_matched_pre_post_and_repaired": "68f275dde8c5c1a706997db2490852ea799f8ca454834c7a2af2fc39130a2acc",
+      "init_original_post_and_repaired": "ec68f65e0c3bcb517bf2f3c8646e18e7ff61503384d2c463d1bb023610ac0c85",
+      "sunlightd_post_and_repaired_ssh": "ece86025cfe4f64bcb9805b76c4e38e7be6125540607504c224e2c3719bdac02",
+      "timezone_post_and_repaired": "88d7af6ee60a17610ab2f7c05a754775bd398d1cdecf20ab384bf96aeacd49fd"
+    },
+    "profile_switch": {
+      "result": "PASS",
+      "method": "built ordinary Alpha after development in the same isolated checkout and scanned exact embedded ELF bytes",
+      "development": "contains fixture PTY ELF",
+      "ordinary": "contains ordinary PTY ELF and lacks fixture PTY ELF; regular PTY service started and registered"
+    }
+  },
+  "matched_fixture": {
+    "machine": "q35/KVM with host CPU, BIOS boot from CD, VirtIO VGA, legacy VirtIO block and Ethernet",
+    "vcpus": 2,
+    "memory_mib": 2048,
+    "ssh_forward": "127.0.0.1:<per-boot-port> to 10.0.2.15:22022",
+    "authentication": "dedicated OpenSSH public key and strict host identity verification",
+    "account": {"name": "user", "uid": 1000, "gid": 1000, "home": "/home/user", "remote_shell": "sshl"},
+    "session_manager": "default fixture bundles; SERVICE_READY, WELCOME_BUNDLE_DISCOVERED and ELIGIBLE_BUNDLES verified",
+    "persistent_state_seed_sha256": "f8aae7a2701b9d89e74caf2a88f018fe5ae1abf1890564d33274aebce549862a",
+    "state_match": "each run booted from a fresh verified byte copy; no persistent state carried forward"
+  },
+  "reproduction": [
+    {"runs": "historical-1..5", "fresh_boots": 5, "keys_accepted": [2, 2, 2, 2, 2], "shells_opened": [2, 2, 2, 2, 2]},
+    {"runs": "repack-1..5", "fresh_boots": 5, "keys_accepted": [1, 1, 1, 1, 1], "shells_opened": [0, 0, 0, 0, 0]},
+    {"runs": "pre-1..5", "fresh_boots": 5, "keys_accepted": [2, 2, 2, 2, 2], "shells_opened": [2, 2, 2, 2, 2]},
+    {"runs": "post-1..5", "fresh_boots": 5, "keys_accepted": [2, 2, 2, 2, 2], "shells_opened": [2, 2, 2, 2, 2]},
+    {"runs": "repaired-1..4-r1 and repaired-5-r2", "fresh_boots": 5, "keys_accepted": [2, 2, 2, 2, 2], "shells_opened": [2, 2, 2, 2, 2]}
+  ],
+  "single_variable_substitution": [
+    {"runs": "original-pty-swap and original-pty-swap-2..5-r1", "fresh_boots": 5, "iso_sha256": "4305d922039bd4f9cdb64d60b096bda9a87aa3da59b338178ba17133ed628e22", "change": "fixture PTY ELF only", "keys_accepted": [2, 2, 2, 2, 2], "shells_opened": [2, 2, 2, 2, 2]},
+    {"runs": "matched-pre-pty-swap and matched-pre-pty-swap-2..5-r1", "fresh_boots": 5, "iso_sha256": "33f6fd3fd298fecef1854656bf23180a38cbc159b6fac1d36283296a7f77f6df", "change": "failing PTY ELF only", "keys_accepted": [1, 1, 1, 1, 1], "shells_opened": [0, 0, 0, 0, 0]}
+  ],
+  "native_ssh": {
+    "run": "repaired-lifecycle-final",
+    "status": "PARTIAL",
+    "normal_cycles": 10,
+    "abrupt_client_kill_cycles": 1,
+    "normal_shell_pids": [41, 46, 48, 50, 52, 54, 56, 58, 60, 62],
+    "abrupt_shell_pid": 64,
+    "checks": ["public key", "UID/GID 1000", "home and prompt", "sysfetch --plain", "command response", "117x43 resize", "exact reap and retirement", "PTY destroy", "distinct TCP close records for each successful shell", "VFS S5 settlement"],
+    "two_concurrent_independent_shells": "FAIL; second authenticated and was refused during the first shell; first remained usable",
+    "manual_sdl": {
+      "runner": "./tools/run.sh --sdl --cpus 12 --resolution 1280x720 --uefi --build --no-version-update --disk <disposable> --ssh-port 21203",
+      "memory_mib": 4096,
+      "guest_screendump_pixels": [1876, 1085],
+      "coexistence": "PASS; a native screenshot visibly shows local echo output after the remote shell prompt appeared and before its PID reaped",
+      "evidence": "manual/terminal-while-ssh-live-3.png",
+      "terminal_close_settlement": "PASS in a separate close action on the same boot; PID 49 window detached and process reaped; VFS settled before S5"
+    }
+  },
+  "timezone_lifecycle": {
+    "repaired_ssh_guest": {"run": "repaired-lifecycle-final", "cycles": 50, "exact_reaps": 50, "readiness_events": 51, "initial_pid_generation": [14, 46], "final_pid_generation": [328, 670]},
+    "ordinary_03a_guest": {"run": "timezone-50", "iso_sha256": "60b7e35f7aa4e1e78fbf29715b652975a5167733c7dd489cb4652505ea5d2e67", "cycles": 50, "exact_reaps": 50, "readiness_events": 51, "initial_pid_generation": [13, 44], "final_pid_generation": [298, 612]},
+    "repaired_ordinary_trusted_state_guest": {"run": "trusted-repaired-50", "cycles": 50, "exact_reaps": 50, "readiness_events": 51, "initial_pid_generation": [13, 44], "final_pid_generation": [296, 608]},
+    "ordinary_default_fat_fixture": "Boot and PTY registration passed. Wise Owl's protected state gate rejected the untrusted disposable FAT fixture, so the ordinary pilot harness stopped before running its probe. The trusted-state qualification build above uses the same explicit test option as 03A.",
+    "checks": ["sunlightctl and native status ownership", "generation advancement", "stale endpoint rejection", "reap before replacement", "no duplicate PID", "fresh client response", "MemoryDB restart refused"],
+    "ssh_across_restart_series": "PASS; same open shell before and after all 50 cycles, followed by fresh SSH login"
+  },
+  "resource_accounting": {
+    "shell_processes": "all lifecycle fixture shells exactly reaped",
+    "session_records": "zero after each open shell retired",
+    "ptys": "13 PTY destroys observed for 13 shells including the timezone hold and reconnect; independent PTY slot census pending",
+    "network": "distinct socket close events observed for 13 successful shells; independent live socket inventory pending",
+    "service_instances": "timezone generation and PID inventory settled to one current instance",
+    "single_logout_census": {
+      "scope": "Three QMP samples per window on the matched post-03A control and repaired SSH guest; one shell open/close per guest.",
+      "evidence": ["census-matched-post/result.json", "census-repaired/result.json"],
+      "matching_after_counts": {"live_tasks": 38, "sshl_tasks": 0, "file_descriptions": 0, "file_description_refs": 0, "endpoints": 37, "capabilities": 74, "shared_regions": 5, "vfs_caps": 0, "auth_session_grants": 0, "account_grants": 0},
+      "matching_during_ssh_counts": {"live_tasks": 39, "sshl_tasks": 1, "shared_regions": 7},
+      "managed_used_after_bytes": {"matched_control": 215244800, "repair": 215244800},
+      "aggregate_idle_after_percent": {"matched_control": 96.967, "repair": 96.489},
+      "instrumentation": "exact ELF symbol addresses; compiler layout from a separate build of the repaired sources with the same kernel features"
+    },
+    "post_50_cycle_census": {
+      "scope": "Three settled QMP samples in each matched guest after 50 timezone restarts and SSH reconnect, with the local root console still active. Counts and managed bytes were stable across the samples; CPU is a short window only.",
+      "evidence": ["final-census-matched-post/result.json", "final-census-repaired/result.json"],
+      "matching_after_counts": {"live_tasks": 39, "remote_shells": 0, "local_shells": 1, "timezone_instances": 1, "file_descriptions": 0, "file_description_refs": 0, "endpoints": 38, "capabilities": 76, "shared_regions": 5, "vfs_caps": 0, "auth_session_grants": 1, "account_grants": 0},
+      "managed_used_after_bytes": {"matched_control": 217509888, "repair": 217509888},
+      "aggregate_idle_after_percent": {"matched_control": 96.966, "repair": 96.301}
+    }
+  },
+  "preserved_evidence": {
+    "directory": "target/sm03a-1/evidence/",
+    "sanitized_trace": "sanitized-session-events.jsonl",
+    "recovered_and_repaired_images": "images/",
+    "excluded_attempts": ["initial original runs (three reproductions, two setup failures)", "earlier ambiguous debugger breakpoint", "initial lifecycle prompt matcher rejected valid pwd output", "ordinary pilot layout/setup attempt", "manual OCR mismatch despite a visible marker"],
+    "historical_loss": "Original ignored target/sm03a artifacts stopped being available during the investigation; tracked records and accessible evidence were retained. Exact failing kernel recovered and matched."
+  },
+  "service_manager_03b": {
+    "decision": "NO_GO",
+    "open_gates": ["concurrent independent SSH shells", "independent PTY and TCP slot counts", "recovery and reconciliation remain outside this pilot"]
+  }
+}
