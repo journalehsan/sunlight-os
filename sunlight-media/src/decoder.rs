@@ -218,8 +218,22 @@ pub fn probe(source: &[u8]) -> Result<AudioStreamInfo, MediaError> {
     Err(MediaError::new(MediaErrorKind::UnsupportedContainer, 10))
 }
 
+#[cfg(target_os = "none")]
+pub fn with_ogg_comments<T>(path: &str, use_comments: impl FnOnce(&[u8]) -> T) -> Result<T, MediaError> {
+    let source = NativeWavSource::open(path.as_bytes())?;
+    let mut packets = crate::ogg_input::Packets::new(crate::source::ReadAhead::new(source));
+    let malformed = || MediaError::new(MediaErrorKind::MalformedMedia, 1);
+    let ident = packets.next()?.ok_or_else(malformed)?;
+    if !ident.bytes.starts_with(b"\x01vorbis") {
+        return Err(malformed());
+    }
+    let comment = packets.next()?.ok_or_else(malformed)?;
+    let bytes = comment.bytes.strip_prefix(b"\x03vorbis").ok_or_else(malformed)?;
+    Ok(use_comments(bytes))
+}
+
 pub enum ProbeDecoder<'a> {
-    Mp3(crate::mp3::Mp3Decoder<'a>),
+    Mp3(crate::mp3::Mp3Decoder<&'a [u8]>),
     Vorbis(VorbisDecoder<'a>),
     Wav(WavPcmDecoder<'a>),
 }
@@ -402,52 +416,102 @@ fn probe_wav_reader(source: &mut impl WavSource) -> Result<WavLayout, MediaError
     })
 }
 
-pub struct VorbisDecoder<'a> {
-    source: &'a [u8],
-    reader: lewton::inside_ogg::OggStreamReader<'a>,
+pub type VorbisDecoder<'a> = StreamingVorbis<&'a [u8]>;
+
+pub struct StreamingVorbis<S> {
+    packets: crate::ogg_input::Packets<S>,
+    restart_offset: usize,
+    ident: lewton::header::IdentHeader,
+    setup: lewton::header::SetupHeader,
+    overlap: lewton::audio::PreviousWindowRight,
+    granule: Option<u64>,
     info: AudioStreamInfo,
     pending: Vec<i16>,
     pending_offset: usize,
     frame_position: u64,
 }
 
-impl<'a> VorbisDecoder<'a> {
-    pub fn open(source: &'a [u8]) -> Result<Self, MediaError> {
-        validate_ogg_vorbis(source)?;
-        let frames = single_ogg_stream_frames(source)?;
-        let reader = lewton::inside_ogg::OggStreamReader::new(source)
-            .map_err(|_| MediaError::new(MediaErrorKind::MalformedMedia, 1))?;
-        let rate = reader.ident_hdr.audio_sample_rate;
-        let channels = reader.ident_hdr.audio_channels;
-        let duration = Some(MediaTime::from_frames(frames, rate));
-        let info = AudioStreamInfo {
-            sample_rate_hz: rate,
+impl<S: WavSource> StreamingVorbis<S> {
+    pub fn open(mut source: S) -> Result<Self, MediaError> {
+        use lewton::header::{read_header_comment, read_header_ident, read_header_setup};
+        let malformed = || MediaError::new(MediaErrorKind::MalformedMedia, 1);
+        crate::ogg_input::validate_vorbis_signature(&mut source)?;
+        let frames = crate::ogg_input::inspect(&mut source)?;
+        let mut packets = crate::ogg_input::Packets::new(source);
+        let first = packets.next()?.ok_or_else(malformed)?;
+        if first.bytes.get(..7) != Some(b"\x01vorbis") {
+            return Err(MediaError::new(MediaErrorKind::UnsupportedCodec, 1));
+        }
+        let ident = read_header_ident(first.bytes).map_err(|_| malformed())?;
+        let rate = ident.audio_sample_rate;
+        let channels = ident.audio_channels;
+        if !(8_000..=192_000).contains(&rate) || !matches!(channels, 1 | 2) {
+            return Err(MediaError::new(MediaErrorKind::UnsupportedSampleFormat, 1));
+        }
+        let comment = packets.next()?.ok_or_else(malformed)?;
+        read_header_comment(comment.bytes).map_err(|_| malformed())?;
+        let setup_packet = packets.next()?.ok_or_else(malformed)?;
+        let setup = read_header_setup(
+            setup_packet.bytes,
             channels,
-            sample_format: PcmFormat::Signed16LeInterleaved,
-            duration,
-            seekable: duration.is_some(),
-        };
+            (ident.blocksize_0, ident.blocksize_1),
+        ).map_err(|_| malformed())?;
+        let restart_offset = packets.restart_offset();
+        packets.restart(restart_offset);
         Ok(Self {
-            source,
-            reader,
-            info,
+            packets,
+            restart_offset,
+            ident,
+            setup,
+            overlap: lewton::audio::PreviousWindowRight::new(),
+            granule: None,
+            info: AudioStreamInfo {
+                sample_rate_hz: rate,
+                channels,
+                sample_format: PcmFormat::Signed16LeInterleaved,
+                duration: Some(MediaTime::from_frames(frames, rate)),
+                seekable: true,
+            },
             pending: Vec::new(),
             pending_offset: 0,
             frame_position: 0,
         })
     }
 
-    fn reset(&mut self) -> Result<(), MediaError> {
-        self.reader = lewton::inside_ogg::OggStreamReader::new(self.source)
-            .map_err(|_| MediaError::new(MediaErrorKind::Seek, 1))?;
+    fn reset(&mut self) {
+        self.packets.restart(self.restart_offset);
+        self.overlap = lewton::audio::PreviousWindowRight::new();
+        self.granule = None;
         self.pending.clear();
         self.pending_offset = 0;
         self.frame_position = 0;
-        Ok(())
+    }
+
+    fn next_pcm(&mut self) -> Result<bool, MediaError> {
+        use lewton::samples::{InterleavedSamples, Samples};
+        let Some(packet) = self.packets.next()? else {
+            return Ok(false);
+        };
+        let mut decoded: InterleavedSamples<i16> = lewton::audio::read_audio_packet_generic(
+            &self.ident, &self.setup, packet.bytes, &mut self.overlap,
+        ).map_err(|_| MediaError::new(MediaErrorKind::Decode, 3))?;
+        if let (Some(previous), true) = (self.granule, packet.last_in_stream) {
+            let limit = usize::try_from(packet.granule.saturating_sub(previous)).unwrap_or(usize::MAX);
+            if limit < decoded.num_samples() {
+                decoded.truncate(limit);
+            }
+        }
+        if packet.last_in_page {
+            self.granule = Some(packet.granule);
+        } else if let Some(previous) = &mut self.granule {
+            *previous = previous.saturating_add(decoded.num_samples() as u64);
+        }
+        self.pending = decoded.samples;
+        Ok(true)
     }
 }
 
-impl AudioDecoder for VorbisDecoder<'_> {
+impl<S: WavSource> AudioDecoder for StreamingVorbis<S> {
     fn stream_info(&self) -> AudioStreamInfo {
         self.info
     }
@@ -472,16 +536,9 @@ impl AudioDecoder for VorbisDecoder<'_> {
             }
             self.pending.clear();
             self.pending_offset = 0;
-            match self
-                .reader
-                .read_dec_packet_itl()
-                .map_err(|_| MediaError::new(MediaErrorKind::Decode, 3))?
-            {
-                Some(packet) => self.pending = packet,
-                None => {
-                    eos = true;
-                    break;
-                }
+            if !self.next_pcm()? {
+                eos = true;
+                break;
             }
         }
         let frames = written / channels;
@@ -499,7 +556,7 @@ impl AudioDecoder for VorbisDecoder<'_> {
             .map(|duration| position.min(duration))
             .unwrap_or(position);
         let target = bounded.frames_at(self.info.sample_rate_hz);
-        self.reset()?;
+        self.reset();
         let channels = self.info.channels as usize;
         let mut scratch = [0i16; 4096];
         while self.frame_position < target {
@@ -517,85 +574,6 @@ impl AudioDecoder for VorbisDecoder<'_> {
             self.info.sample_rate_hz,
         ))
     }
-}
-
-fn validate_ogg_vorbis(source: &[u8]) -> Result<(), MediaError> {
-    if source.len() < 35 || source.get(..4) != Some(b"OggS") {
-        return Err(MediaError::new(MediaErrorKind::UnsupportedContainer, 1));
-    }
-    let segments = source[26] as usize;
-    let header_end = 27usize
-        .checked_add(segments)
-        .ok_or_else(|| MediaError::new(MediaErrorKind::MalformedMedia, 4))?;
-    if header_end > source.len() {
-        return Err(MediaError::new(MediaErrorKind::MalformedMedia, 5));
-    }
-    let first_packet = source[27..header_end]
-        .iter()
-        .try_fold(0usize, |sum, value| sum.checked_add(*value as usize))
-        .ok_or_else(|| MediaError::new(MediaErrorKind::MalformedMedia, 6))?;
-    let packet_end = header_end
-        .checked_add(first_packet)
-        .ok_or_else(|| MediaError::new(MediaErrorKind::MalformedMedia, 7))?;
-    let packet = source
-        .get(header_end..packet_end)
-        .ok_or_else(|| MediaError::new(MediaErrorKind::MalformedMedia, 8))?;
-    if packet.get(..7) != Some(b"\x01vorbis") {
-        return Err(MediaError::new(MediaErrorKind::UnsupportedCodec, 1));
-    }
-    Ok(())
-}
-
-// The player has one immutable channel/rate contract per source. Lewton can
-// follow chained logical streams, but their format and granule clock can
-// change. Reject chained/multiplexed input before any PCM reaches the sink.
-fn single_ogg_stream_frames(source: &[u8]) -> Result<u64, MediaError> {
-    let malformed = || MediaError::new(MediaErrorKind::MalformedMedia, 9);
-    let mut offset = 0usize;
-    let mut serial = None;
-    let mut sequence = 0u32;
-    while offset < source.len() {
-        let header_end = offset.checked_add(27).ok_or_else(malformed)?;
-        let header = source.get(offset..header_end).ok_or_else(malformed)?;
-        if &header[..4] != b"OggS" || header[4] != 0 || header[5] & !7 != 0 {
-            return Err(malformed());
-        }
-        let page_serial = u32::from_le_bytes(header[14..18].try_into().unwrap());
-        if serial.is_some_and(|serial| serial != page_serial) || (offset != 0 && header[5] & 2 != 0)
-        {
-            return Err(MediaError::new(MediaErrorKind::UnsupportedContainer, 2));
-        }
-        if (offset == 0 && header[5] & 3 != 2)
-            || u32::from_le_bytes(header[18..22].try_into().unwrap()) != sequence
-        {
-            return Err(malformed());
-        }
-        serial = Some(page_serial);
-        sequence = sequence.wrapping_add(1);
-        let segments = header[26] as usize;
-        let table_end = header_end.checked_add(segments).ok_or_else(malformed)?;
-        let body = source.get(header_end..table_end).ok_or_else(malformed)?;
-        let body_len = body
-            .iter()
-            .try_fold(0usize, |sum, value| sum.checked_add(*value as usize))
-            .ok_or_else(malformed)?;
-        let page_end = table_end.checked_add(body_len).ok_or_else(malformed)?;
-        if page_end > source.len() {
-            return Err(malformed());
-        }
-        if header[5] & 4 != 0 {
-            if page_end != source.len() {
-                return Err(MediaError::new(MediaErrorKind::UnsupportedContainer, 2));
-            }
-            let frames = u64::from_le_bytes(header[6..14].try_into().unwrap());
-            if frames == u64::MAX {
-                return Err(malformed());
-            }
-            return Ok(frames);
-        }
-        offset = page_end;
-    }
-    Err(malformed())
 }
 
 #[cfg(test)]
@@ -915,7 +893,7 @@ mod tests {
                 .iter()
                 .map(|v| *v as usize)
                 .sum::<usize>();
-        assert!(single_ogg_stream_frames(&TEST_OGG[..first_page_end]).is_err());
+        assert!(crate::ogg_input::inspect(&mut &TEST_OGG[..first_page_end]).is_err());
     }
 
     #[test]
@@ -929,13 +907,13 @@ mod tests {
         let mut bytes = TEST_OGG.to_vec();
         bytes[second + 14] ^= 1;
         assert_eq!(
-            single_ogg_stream_frames(&bytes).unwrap_err().kind,
+            crate::ogg_input::inspect(&mut bytes.as_slice()).unwrap_err().kind,
             MediaErrorKind::UnsupportedContainer
         );
         let mut bytes = TEST_OGG.to_vec();
         bytes[second + 18] ^= 1;
         assert_eq!(
-            single_ogg_stream_frames(&bytes).unwrap_err().kind,
+            crate::ogg_input::inspect(&mut bytes.as_slice()).unwrap_err().kind,
             MediaErrorKind::MalformedMedia
         );
     }

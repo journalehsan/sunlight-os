@@ -17,6 +17,7 @@ pub mod decoder;
 pub mod error;
 pub mod generation;
 mod mp3;
+mod ogg_input;
 pub mod output;
 pub mod player;
 mod resampler;

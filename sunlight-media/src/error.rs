@@ -15,6 +15,7 @@ pub enum MediaErrorKind {
     InvalidState = 11,
     Busy = 12,
     Worker = 13,
+    Allocation = 14,
 }
 
 impl MediaErrorKind {
@@ -33,6 +34,7 @@ impl MediaErrorKind {
             11 => Self::InvalidState,
             12 => Self::Busy,
             13 => Self::Worker,
+            14 => Self::Allocation,
             _ => Self::None,
         }
     }
@@ -55,6 +57,7 @@ impl MediaErrorKind {
             Self::InvalidState => "That playback action is not available",
             Self::Busy => "The media player is busy",
             Self::Worker => "The media playback worker could not start",
+            Self::Allocation => "Not enough memory to play this file",
         }
     }
 }
@@ -80,6 +83,9 @@ impl MediaError {
             }
             MediaErrorKind::UnsupportedSampleFormat if self.detail == 20 => {
                 "WAV requires 16-bit integer PCM with mono or stereo channels"
+            }
+            MediaErrorKind::SourceTooLarge if self.detail == 3 => {
+                "This Ogg packet exceeds the 2 MiB player limit"
             }
             MediaErrorKind::AudioOutput => match self.detail {
                 1 => "Audio service is unavailable",

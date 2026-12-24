@@ -84,41 +84,60 @@ pub fn supported_extension(path: &str) -> Option<MediaFormat> {
 }
 
 #[cfg(target_os = "none")]
-pub fn read_metadata_bytes(path: &str, format: MediaFormat) -> Option<Vec<u8>> {
-    use sunlight_libc::{self, O_RDONLY, SEEK_END};
-    use sunlight_media::decoder::MAX_COMPRESSED_BYTES;
-    let size = usize::try_from(sunlight_libc::stat(path.as_bytes()).ok()?.size).ok()?;
-    if size == 0 || size > MAX_COMPRESSED_BYTES {
-        return None;
+pub fn read_song_metadata(path: &str, format: MediaFormat, include_cover: bool) -> metadata::SongMetadata {
+    if format == MediaFormat::OggVorbis {
+        return sunlight_media::decoder::with_ogg_comments(path, |bytes| {
+            let mut tags = metadata::SongMetadata::default();
+            metadata::parse_vorbis_comments(bytes, &mut tags, include_cover);
+            tags
+        }).unwrap_or_default();
     }
+    let Some(bytes) = read_metadata_bytes(path, format) else {
+        return metadata::SongMetadata::default();
+    };
+    if include_cover { metadata::parse(format, &bytes) } else { metadata::parse_labels(format, &bytes) }
+}
+
+#[cfg(target_os = "none")]
+fn read_metadata_bytes(path: &str, format: MediaFormat) -> Option<Vec<u8>> {
+    use sunlight_libc::{self, O_RDONLY};
     let fd = sunlight_libc::open_with_flags(path.as_bytes(), O_RDONLY).ok()?;
-    if format == MediaFormat::WavPcm {
-        let result = read_wav_metadata(fd, size);
-        let _ = sunlight_libc::close(fd);
-        return result;
-    }
-    // The decoder worker can already own the entire audio source. Keep UI tag
-    // inspection bounded so opening an 8 MiB song fits the 16 MiB app heap.
-    let prefix = size.min(metadata::MAX_TAG_BYTES + 10);
-    let mut bytes = Vec::new();
-    bytes.resize(prefix, 0);
-    let mut offset = 0;
-    while offset < prefix {
-        match sunlight_libc::read(fd, &mut bytes[offset..]) {
-            Ok(0) | Err(_) => break,
-            Ok(read) => offset += read,
+    let result = (|| {
+        let size = usize::try_from(sunlight_libc::fstat(fd).ok()?.size).ok()?;
+        match format {
+            MediaFormat::WavPcm => read_wav_metadata(fd, size),
+            MediaFormat::Mp3 => read_mp3_metadata(fd, size),
+            MediaFormat::OggVorbis => None,
         }
-    }
-    if offset == prefix && size > prefix && format == MediaFormat::Mp3 {
-        if sunlight_libc::lseek(fd, -128, SEEK_END).is_ok() {
-            let mut tail = [0u8; 128];
-            if sunlight_libc::read(fd, &mut tail).ok() == Some(128) {
-                bytes.extend_from_slice(&tail);
-            }
-        }
-    }
+    })();
     let _ = sunlight_libc::close(fd);
-    (offset == prefix).then_some(bytes)
+    result
+}
+
+#[cfg(target_os = "none")]
+fn read_mp3_metadata(fd: sunlight_libc::Fd, size: usize) -> Option<Vec<u8>> {
+    use sunlight_libc::{lseek, SEEK_END};
+    let mut header = [0; 10];
+    let mut bytes = Vec::new();
+    if size >= header.len() && read_exact(fd, &mut header).is_some() && &header[..3] == b"ID3" {
+        if let Some(length) = metadata::synchsafe(&header[6..10])
+            .filter(|length| *length <= metadata::MAX_TAG_BYTES && *length <= size - header.len())
+        {
+            let end = header.len() + length;
+            bytes.try_reserve_exact(end + 128).ok()?;
+            bytes.extend_from_slice(&header);
+            bytes.resize(end, 0);
+            read_exact(fd, &mut bytes[header.len()..])?;
+        }
+    }
+    if size >= 128 && lseek(fd, -128, SEEK_END).is_ok() {
+        let mut tail = [0; 128];
+        if read_exact(fd, &mut tail).is_some() && &tail[..3] == b"TAG" {
+            bytes.try_reserve_exact(tail.len()).ok()?;
+            bytes.extend_from_slice(&tail);
+        }
+    }
+    Some(bytes)
 }
 
 #[cfg(target_os = "none")]
@@ -142,7 +161,9 @@ fn read_wav_metadata(fd: sunlight_libc::Fd, size: usize) -> Option<Vec<u8>> {
     if &header[..4] != b"RIFF" || &header[8..] != b"WAVE" {
         return None;
     }
-    let mut result = Vec::from(header);
+    let mut result = Vec::new();
+    result.try_reserve_exact(header.len()).ok()?;
+    result.extend_from_slice(&header);
     let mut offset = 12usize;
     while offset + 8 <= size {
         sunlight_libc::lseek(fd, offset as i64, SEEK_SET).ok()?;
@@ -158,6 +179,7 @@ fn read_wav_metadata(fd: sunlight_libc::Fd, size: usize) -> Option<Vec<u8>> {
             && result.len() + 8 + length <= metadata::MAX_TAG_BYTES
         {
             let start = result.len();
+            result.try_reserve_exact(8 + length + (length & 1)).ok()?;
             result.extend_from_slice(&chunk);
             result.resize(start + 8 + length, 0);
             read_exact(fd, &mut result[start + 8..])?;
@@ -172,8 +194,7 @@ fn read_wav_metadata(fd: sunlight_libc::Fd, size: usize) -> Option<Vec<u8>> {
 
 #[cfg(target_os = "none")]
 pub fn scan_music_directory(root: &str) -> Vec<MediaEntry> {
-    use sunlight_libc::{self, DirEntry, FT_DIR, MAX_PATH, O_RDONLY};
-    use sunlight_media::decoder::MAX_COMPRESSED_BYTES;
+    use sunlight_libc::{self, DirEntry, FT_DIR, MAX_PATH};
     let mut result = Vec::new();
     let mut pending = Vec::new();
     pending.push(String::from(root));
@@ -205,52 +226,15 @@ pub fn scan_music_directory(root: &str) -> Vec<MediaEntry> {
             let Some(format) = supported_extension(&path) else {
                 continue;
             };
-            let Ok(stat) = sunlight_libc::stat(path.as_bytes()) else {
+            let Ok(info) = sunlight_media::player::probe_file(&path) else {
                 continue;
-            };
-            let size = usize::try_from(stat.size).ok();
-            let Some(size) = size.filter(|size| *size > 0 && *size <= MAX_COMPRESSED_BYTES) else {
-                continue;
-            };
-            let Ok(fd) = sunlight_libc::open_with_flags(path.as_bytes(), O_RDONLY) else {
-                continue;
-            };
-            let mut bytes = Vec::with_capacity(size);
-            bytes.resize(size, 0);
-            let mut offset = 0;
-            while offset < size {
-                let Ok(read) = sunlight_libc::read(fd, &mut bytes[offset..]) else {
-                    break;
-                };
-                if read == 0 {
-                    break;
-                }
-                offset += read;
-            }
-            let _ = sunlight_libc::close(fd);
-            if offset == 0 {
-                continue;
-            }
-            let info = match sunlight_media::decoder::probe(&bytes[..offset]) {
-                Ok(info) => info,
-                Err(_)
-                    if format == MediaFormat::WavPcm
-                        && bytes[..offset].get(..12) == Some(b"RIFF\x00\x00\x00\x00WAVE") =>
-                {
-                    sunlight_media::AudioStreamInfo {
-                        sample_rate_hz: 0,
-                        channels: 0,
-                        sample_format: sunlight_media::PcmFormat::Signed16LeInterleaved,
-                        duration: None,
-                        seekable: false,
-                    }
-                }
-                Err(_) => continue,
             };
             if result.iter().any(|entry: &MediaEntry| entry.path == path) {
                 continue;
             }
-            let (display_title, artist, album) = labels_for(&path, format, &bytes[..offset]);
+            let metadata::SongMetadata { title, artist, album, .. } =
+                read_song_metadata(&path, format, false);
+            let display_title = title.unwrap_or_else(|| title_from_path(&path));
             result.push(MediaEntry {
                 display_title,
                 path,

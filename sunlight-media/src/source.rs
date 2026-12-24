@@ -9,6 +9,49 @@ use sunlight_libc::Errno;
 pub const MAX_INPUT_BUFFER_BYTES: usize = sunlight_ipc::vfs_rpc::file_transport::IO_BYTES;
 pub const DEFAULT_INPUT_BUFFER_BYTES: usize = MAX_INPUT_BUFFER_BYTES;
 
+#[cfg(any(target_os = "none", test))]
+pub(crate) struct ReadAhead<S> {
+    source: S,
+    bytes: [u8; DEFAULT_INPUT_BUFFER_BYTES],
+    start: usize,
+    len: usize,
+}
+
+#[cfg(any(target_os = "none", test))]
+impl<S> ReadAhead<S> {
+    pub(crate) fn new(source: S) -> Self {
+        Self { source, bytes: [0; DEFAULT_INPUT_BUFFER_BYTES], start: 0, len: 0 }
+    }
+}
+
+#[cfg(any(target_os = "none", test))]
+impl<S: crate::decoder::WavSource> crate::decoder::WavSource for ReadAhead<S> {
+    fn len(&self) -> usize {
+        self.source.len()
+    }
+
+    fn read_at(&mut self, mut offset: usize, mut output: &mut [u8]) -> Result<(), crate::MediaError> {
+        if output.len() > self.len().saturating_sub(offset) {
+            return Err(crate::MediaError::new(crate::MediaErrorKind::FileRead, 4));
+        }
+        while !output.is_empty() {
+            if offset < self.start || offset - self.start >= self.len {
+                self.len = 0;
+                let count = self.bytes.len().min(self.len() - offset);
+                self.source.read_at(offset, &mut self.bytes[..count])?;
+                self.start = offset;
+                self.len = count;
+            }
+            let start = offset - self.start;
+            let count = output.len().min(self.len - start);
+            output[..count].copy_from_slice(&self.bytes[start..start + count]);
+            output = &mut output[count..];
+            offset += count;
+        }
+        Ok(())
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SourceError {
     Io(Errno),

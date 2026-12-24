@@ -1,12 +1,13 @@
-//! Bounded MPEG Layer III decoding over an immutable, complete local file.
+//! Bounded MPEG Layer III decoding over a seekable source.
 
 use crate::{
-    decoder::{AudioDecoder, DecodeChunk},
+    decoder::{AudioDecoder, DecodeChunk, WavSource},
     error::{MediaError, MediaErrorKind},
     types::{AudioStreamInfo, MediaTime, PcmFormat},
 };
 
 const MAX_SAMPLES: usize = nanomp3::MAX_SAMPLES_PER_FRAME;
+const MAX_FRAME_BYTES: usize = 1441;
 
 #[derive(Clone, Copy)]
 struct Header {
@@ -57,7 +58,7 @@ pub fn is_mp3(source: &[u8]) -> bool {
     source.get(..3) == Some(b"ID3") || header(source).is_some()
 }
 
-fn audio_start(source: &[u8]) -> Result<usize, MediaError> {
+fn audio_start(source: &[u8], length: usize) -> Result<usize, MediaError> {
     if source.get(..3) != Some(b"ID3") {
         return Ok(0);
     }
@@ -79,14 +80,14 @@ fn audio_start(source: &[u8]) -> Result<usize, MediaError> {
             })
         })
         .ok_or_else(invalid)?;
-    if end > source.len() {
+    if end > length {
         return Err(invalid());
     }
     Ok(end)
 }
 
-pub struct Mp3Decoder<'a> {
-    source: &'a [u8],
+pub struct Mp3Decoder<S> {
+    source: S,
     start: usize,
     end: usize,
     cursor: usize,
@@ -98,20 +99,24 @@ pub struct Mp3Decoder<'a> {
     info: AudioStreamInfo,
 }
 
-impl<'a> Mp3Decoder<'a> {
-    pub fn open(source: &'a [u8]) -> Result<Self, MediaError> {
+impl<S: WavSource> Mp3Decoder<S> {
+    pub fn open(mut source: S) -> Result<Self, MediaError> {
         let invalid = || MediaError::new(MediaErrorKind::MalformedMedia, 51);
-        let start = audio_start(source)?;
-        let first = header(source.get(start..).ok_or_else(invalid)?)
+        let len = source.len();
+        let mut prefix = [0; 10];
+        let prefix_len = prefix.len().min(len);
+        source.read_at(0, &mut prefix[..prefix_len])?;
+        let start = audio_start(&prefix[..prefix_len], len)?;
+        let first = header_at(&mut source, start)?
             .ok_or_else(|| MediaError::new(MediaErrorKind::UnsupportedCodec, 2))?;
         let mut cursor = start;
         let mut frames = 0u64;
-        while let Some(frame) = source.get(cursor..).and_then(header) {
+        while let Some(frame) = header_at(&mut source, cursor)? {
             if frame.rate != first.rate || frame.channels != first.channels {
                 return Err(MediaError::new(MediaErrorKind::UnsupportedSampleFormat, 52));
             }
             cursor = cursor.checked_add(frame.bytes).ok_or_else(invalid)?;
-            if cursor > source.len() {
+            if cursor > len {
                 return Err(invalid());
             }
             frames = frames
@@ -120,17 +125,7 @@ impl<'a> Mp3Decoder<'a> {
         }
         // ID3v1 and APEv2 metadata can follow the audio frames. Reject other
         // trailing bytes and truncated frames before accepting a local file.
-        let mut tail = &source[cursor..];
-        if tail.get(..8) == Some(b"APETAGEX") {
-            let ape = tail.get(..32).ok_or_else(invalid)?;
-            let size = u32::from_le_bytes(ape[12..16].try_into().unwrap()) as usize;
-            // The files use a 32-byte header followed by the APE body/footer.
-            tail = tail.get(32 + size..).ok_or_else(invalid)?;
-        }
-        if tail.len() == 128 && tail.get(..3) == Some(b"TAG") {
-            tail = &[];
-        }
-        if frames == 0 || !tail.is_empty() {
+        if frames == 0 || !valid_tail(&mut source, cursor)? {
             return Err(invalid());
         }
         let info = AudioStreamInfo {
@@ -155,7 +150,37 @@ impl<'a> Mp3Decoder<'a> {
     }
 }
 
-impl AudioDecoder for Mp3Decoder<'_> {
+fn header_at(source: &mut impl WavSource, offset: usize) -> Result<Option<Header>, MediaError> {
+    if source.len().saturating_sub(offset) < 4 {
+        return Ok(None);
+    }
+    let mut bytes = [0; 4];
+    source.read_at(offset, &mut bytes)?;
+    Ok(header(&bytes))
+}
+
+fn valid_tail(source: &mut impl WavSource, mut offset: usize) -> Result<bool, MediaError> {
+    let len = source.len();
+    if len - offset >= 32 {
+        let mut ape = [0; 32];
+        source.read_at(offset, &mut ape)?;
+        if &ape[..8] == b"APETAGEX" {
+            let size = u32::from_le_bytes(ape[12..16].try_into().unwrap()) as usize;
+            match offset.checked_add(32).and_then(|end| end.checked_add(size)) {
+                Some(end) if end <= len => offset = end,
+                _ => return Ok(false),
+            }
+        }
+    }
+    if len - offset == 128 {
+        let mut tag = [0; 3];
+        source.read_at(offset, &mut tag)?;
+        return Ok(&tag == b"TAG");
+    }
+    Ok(offset == len)
+}
+
+impl<S: WavSource> AudioDecoder for Mp3Decoder<S> {
     fn stream_info(&self) -> AudioStreamInfo {
         self.info
     }
@@ -180,11 +205,14 @@ impl AudioDecoder for Mp3Decoder<'_> {
             if self.cursor == self.end {
                 break;
             }
+            let mut input = [0; MAX_FRAME_BYTES];
+            let header = header_at(&mut self.source, self.cursor)?
+                .filter(|header| header.bytes <= input.len() && header.bytes <= self.end - self.cursor)
+                .ok_or_else(|| MediaError::new(MediaErrorKind::Decode, 53))?;
+            self.source.read_at(self.cursor, &mut input[..header.bytes])?;
             let mut pcm = [0.0f32; MAX_SAMPLES];
-            let (consumed, frame) = self
-                .decoder
-                .decode(&self.source[self.cursor..self.end], &mut pcm);
-            if consumed == 0 || consumed > self.end - self.cursor {
+            let (consumed, frame) = self.decoder.decode(&input[..header.bytes], &mut pcm);
+            if consumed != header.bytes {
                 return Err(MediaError::new(MediaErrorKind::Decode, 53));
             }
             self.cursor += consumed;
@@ -252,7 +280,7 @@ mod tests {
             let path = std::format!("{}/../assets/sounds/{name}", env!("CARGO_MANIFEST_DIR"));
             let bytes = std::fs::read(path).unwrap();
             assert!(bytes.len() <= crate::decoder::MAX_COMPRESSED_BYTES);
-            let mut decoder = Mp3Decoder::open(&bytes).unwrap();
+            let mut decoder = Mp3Decoder::open(crate::source::ReadAhead::new(bytes.as_slice())).unwrap();
             assert_eq!(decoder.stream_info().sample_rate_hz, expected_rate);
             assert_eq!(decoder.stream_info().channels, 2);
             let mut pcm = [0i16; 2048];
@@ -286,7 +314,7 @@ mod tests {
     #[test]
     fn invalid_tags_and_truncated_audio_are_rejected() {
         assert_eq!(
-            Mp3Decoder::open(b"ID3").err().unwrap().kind,
+            Mp3Decoder::open(b"ID3".as_slice()).err().unwrap().kind,
             MediaErrorKind::MalformedMedia
         );
         let path = std::format!(

@@ -1662,6 +1662,16 @@ fn main() {
             continue;
         }
         let path = release_dir.join(bin.output);
+        if bin.output == "melody-mina" {
+            for source in ["../melody-mina", "../sunlight-media", "../sunlight-libc", "../sunlight-ui"] {
+                println!("cargo:rerun-if-changed={source}");
+            }
+            for name in ["SUNLIGHT_MEDIA_AUDIO_TRACE", "SUNLIGHT_MEDIA_DIAG_PRELOADED_WAV"] {
+                println!("cargo:rerun-if-env-changed={name}");
+            }
+            build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
+            continue;
+        }
         if bin.output == "fetch" {
             println!("cargo:rerun-if-changed=../sunlight-fetch/src");
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);

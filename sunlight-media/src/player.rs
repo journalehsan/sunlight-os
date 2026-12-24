@@ -11,10 +11,13 @@ use core::{
 #[cfg(target_os = "none")]
 use crate::{
     decoder::{
-        AudioDecoder, NativeWavSource, ProbeDecoder, WavDecoder, WavSource, MAX_COMPRESSED_BYTES,
+        AudioDecoder, NativeWavSource, ProbeDecoder, StreamingVorbis, WavDecoder, WavSource,
+        MAX_COMPRESSED_BYTES,
     },
+    mp3::Mp3Decoder,
     output::{AudioSink, PcmPacketizer, SunlightAudioSink},
     resampler::LinearResampler,
+    source::ReadAhead,
     state::{transition, PlaybackAction},
 };
 use crate::{
@@ -193,10 +196,15 @@ impl MediaPlayer {
         #[cfg(target_os = "none")]
         let worker = {
             let ptr = (&*shared as *const Shared).cast_mut().cast::<u8>();
-            match unsafe { sunlight_libc::thread::spawn(worker_entry, ptr) } {
+            match unsafe { sunlight_libc::thread::spawn_with_stack(worker_entry, ptr, 256 * 1024, false) } {
                 Ok(handle) => Some(handle),
-                Err(_) => {
-                    shared.publish_error(MediaError::new(MediaErrorKind::Worker, 1));
+                Err(error) => {
+                    let kind = if error == sunlight_libc::Errno::NoMemory {
+                        MediaErrorKind::Allocation
+                    } else {
+                        MediaErrorKind::Worker
+                    };
+                    shared.publish_error(MediaError::new(kind, 1));
                     None
                 }
             }
@@ -284,7 +292,7 @@ impl MediaPlayer {
     pub fn open(&mut self, path: &str) -> Result<(), MediaError> {
         #[cfg(target_os = "none")]
         if self._worker.is_none() {
-            return Err(MediaError::new(MediaErrorKind::Worker, 1));
+            return Err(self.snapshot().error.unwrap_or(MediaError::new(MediaErrorKind::Worker, 1)));
         }
         if path.is_empty() || path.len() > MAX_PATH_BYTES || path.as_bytes().contains(&0) {
             return Err(MediaError::new(MediaErrorKind::FileOpen, 1));
@@ -432,18 +440,18 @@ impl Drop for MediaPlayer {
     }
 }
 
-/// Buffered compressed sources retain their original bound; PCM WAV sources
-/// use a file descriptor and the same decoder, resampler, and audiod sink.
 #[cfg(target_os = "none")]
 struct LoadedMedia {
     decoder: LoadedDecoder,
-    _source: Option<Box<[u8]>>,
+    _source: Option<Vec<u8>>,
     info: AudioStreamInfo,
 }
 
 #[cfg(target_os = "none")]
 enum LoadedDecoder {
     Buffered(ProbeDecoder<'static>),
+    Mp3(Mp3Decoder<ReadAhead<NativeWavSource>>),
+    Vorbis(StreamingVorbis<ReadAhead<NativeWavSource>>),
     Wav(WavDecoder<NativeWavSource>),
 }
 
@@ -452,18 +460,24 @@ impl AudioDecoder for LoadedDecoder {
     fn stream_info(&self) -> AudioStreamInfo {
         match self {
             Self::Buffered(d) => d.stream_info(),
+            Self::Mp3(d) => d.stream_info(),
+            Self::Vorbis(d) => d.stream_info(),
             Self::Wav(d) => d.stream_info(),
         }
     }
     fn decode(&mut self, output: &mut [i16]) -> Result<crate::decoder::DecodeChunk, MediaError> {
         match self {
             Self::Buffered(d) => d.decode(output),
+            Self::Mp3(d) => d.decode(output),
+            Self::Vorbis(d) => d.decode(output),
             Self::Wav(d) => d.decode(output),
         }
     }
     fn seek(&mut self, position: MediaTime) -> Result<MediaTime, MediaError> {
         match self {
             Self::Buffered(d) => d.seek(position),
+            Self::Mp3(d) => d.seek(position),
+            Self::Vorbis(d) => d.seek(position),
             Self::Wav(d) => d.seek(position),
         }
     }
@@ -474,6 +488,7 @@ impl LoadedDecoder {
     fn wav_diagnostics(&self) -> Option<crate::decoder::WavDiagnostics> {
         match self {
             Self::Buffered(d) => d.wav_diagnostics(),
+            Self::Mp3(_) | Self::Vorbis(_) => None,
             Self::Wav(d) => Some(d.diagnostics()),
         }
     }
@@ -481,12 +496,8 @@ impl LoadedDecoder {
 
 #[cfg(target_os = "none")]
 impl LoadedMedia {
-    fn open(path: &[u8; sunlight_libc::MAX_PATH]) -> Result<Self, MediaError> {
-        let len = path
-            .iter()
-            .position(|byte| *byte == 0)
-            .unwrap_or(path.len());
-        let mut file = NativeWavSource::open(&path[..len])?;
+    fn open(path: &[u8]) -> Result<Self, MediaError> {
+        let mut file = NativeWavSource::open(path)?;
         let mut magic = [0u8; 4];
         file.read_at(0, &mut magic)?;
         if &magic == b"RIFF"
@@ -500,8 +511,28 @@ impl LoadedMedia {
                 info,
             });
         }
-        drop(file);
-        let source = read_source(path)?;
+        if crate::mp3::is_mp3(&magic) {
+            let decoder = Mp3Decoder::open(ReadAhead::new(file))?;
+            let info = decoder.stream_info();
+            return Ok(Self {
+                decoder: LoadedDecoder::Mp3(decoder),
+                _source: None,
+                info,
+            });
+        }
+        if &magic == b"OggS" {
+            let decoder = StreamingVorbis::open(ReadAhead::new(file))?;
+            let info = decoder.stream_info();
+            return Ok(Self {
+                decoder: LoadedDecoder::Vorbis(decoder),
+                _source: None,
+                info,
+            });
+        }
+        if &magic != b"RIFF" {
+            return Err(MediaError::new(MediaErrorKind::UnsupportedContainer, 10));
+        }
+        let source = read_source(file)?;
         if &magic == b"RIFF" {
             sunlight_ipc::debug_log("[MEDIA][diagnostic] preloaded WAV\n");
         }
@@ -514,6 +545,11 @@ impl LoadedMedia {
             info,
         })
     }
+}
+
+#[cfg(target_os = "none")]
+pub fn probe_file(path: &str) -> Result<AudioStreamInfo, MediaError> {
+    Ok(LoadedMedia::open(path.as_bytes())?.info)
 }
 
 #[cfg(target_os = "none")]
@@ -574,6 +610,14 @@ fn run_worker(shared: &Shared) {
             let was_playing = PlaybackState::from_u8(shared.state.load(Ordering::Acquire))
                 == PlaybackState::Playing;
             if let Err(error) = handle_command(command, shared, &mut loaded, &mut sink) {
+                if error.kind == MediaErrorKind::Allocation {
+                    if let Some(output) = sink.as_mut() {
+                        let _ = output.flush();
+                    }
+                    loaded = None;
+                    sink = None;
+                    packetizer.clear();
+                }
                 shared.publish_error(error);
             } else if command != COMMAND_PLAY || !was_playing {
                 packetizer.clear();
@@ -633,6 +677,9 @@ fn run_worker(shared: &Shared) {
             Ok(result) => result,
             Err(error) => {
                 let _ = output.flush();
+                loaded = None;
+                sink = None;
+                packetizer.clear();
                 if PlaybackState::from_u8(shared.state.load(Ordering::Acquire))
                     == PlaybackState::Playing
                 {
@@ -652,7 +699,7 @@ fn run_worker(shared: &Shared) {
             if decoded_frames >= next_trace_frame || result.end_of_stream {
                 let (read_count, read_max_ms) = match &media.decoder {
                     LoadedDecoder::Wav(decoder) => decoder.native_read_trace(),
-                    LoadedDecoder::Buffered(_) => (0, 0),
+                    LoadedDecoder::Buffered(_) | LoadedDecoder::Mp3(_) | LoadedDecoder::Vorbis(_) => (0, 0),
                 };
                 sunlight_ipc::debug_log(&alloc::format!(
                     "[MEDIA][decode] generated_frames={decoded_frames} decode_ms={decoded_ms} decode_max_ms={decode_max_ms} wav_reads={read_count} wav_read_max_ms={read_max_ms}\n"
@@ -803,7 +850,8 @@ fn handle_command(
             let loading = transition(current, PlaybackAction::BeginOpen)?;
             shared.state.store(loading as u8, Ordering::Release);
             let path = copy_path(shared)?;
-            let media = LoadedMedia::open(&path)?;
+            let end = path.iter().position(|byte| *byte == 0).unwrap_or(path.len());
+            let media = LoadedMedia::open(&path[..end])?;
             validate_output_contract(media.info)?;
             log_opened_media(&media);
             let mut output = SunlightAudioSink::open(shared.volume.load(Ordering::Acquire))?;
@@ -1049,49 +1097,18 @@ fn copy_path(shared: &Shared) -> Result<[u8; sunlight_libc::MAX_PATH], MediaErro
 }
 
 #[cfg(target_os = "none")]
-fn read_source(path: &[u8; sunlight_libc::MAX_PATH]) -> Result<Box<[u8]>, MediaError> {
-    let len = path
-        .iter()
-        .position(|byte| *byte == 0)
-        .unwrap_or(path.len());
-    let fd = sunlight_libc::open(&path[..len])
-        .map_err(|_| MediaError::new(MediaErrorKind::FileOpen, 3))?;
-    let size = match sunlight_libc::lseek(fd, 0, sunlight_libc::SEEK_END) {
-        Ok(size) if size > 0 && size <= MAX_COMPRESSED_BYTES as u64 => size as usize,
-        Ok(_) => {
-            let _ = sunlight_libc::close(fd);
-            return Err(MediaError::new(MediaErrorKind::SourceTooLarge, 1));
-        }
-        Err(_) => {
-            let _ = sunlight_libc::close(fd);
-            return Err(MediaError::new(MediaErrorKind::FileRead, 1));
-        }
-    };
-    if sunlight_libc::lseek(fd, 0, sunlight_libc::SEEK_SET).is_err() {
-        let _ = sunlight_libc::close(fd);
-        return Err(MediaError::new(MediaErrorKind::FileRead, 2));
+fn read_source(mut file: NativeWavSource) -> Result<Vec<u8>, MediaError> {
+    let size = file.len();
+    if size == 0 || size > MAX_COMPRESSED_BYTES {
+        return Err(MediaError::new(MediaErrorKind::SourceTooLarge, 1));
     }
     let mut bytes = Vec::new();
     bytes
         .try_reserve_exact(size)
-        .map_err(|_| MediaError::new(MediaErrorKind::SourceTooLarge, 2))?;
+        .map_err(|_| MediaError::new(MediaErrorKind::Allocation, 2))?;
     bytes.resize(size, 0);
-    let mut offset = 0usize;
-    while offset < size {
-        match sunlight_libc::read(fd, &mut bytes[offset..]) {
-            Ok(0) => break,
-            Ok(count) => offset = offset.saturating_add(count),
-            Err(_) => {
-                let _ = sunlight_libc::close(fd);
-                return Err(MediaError::new(MediaErrorKind::FileRead, 3));
-            }
-        }
-    }
-    let _ = sunlight_libc::close(fd);
-    if offset != size {
-        return Err(MediaError::new(MediaErrorKind::FileRead, 4));
-    }
-    Ok(bytes.into_boxed_slice())
+    file.read_at(0, &mut bytes)?;
+    Ok(bytes)
 }
 
 #[cfg(test)]

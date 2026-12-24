@@ -82,7 +82,7 @@ fn id3_text(bytes: &[u8]) -> Option<String> {
     clean_text(text)
 }
 
-fn synchsafe(bytes: &[u8]) -> Option<usize> {
+pub(crate) fn synchsafe(bytes: &[u8]) -> Option<usize> {
     if bytes.len() != 4 || bytes.iter().any(|b| b & 0x80 != 0) {
         return None;
     }
@@ -163,7 +163,7 @@ fn parse_id3(bytes: &[u8], result: &mut SongMetadata, include_cover: bool) {
                             };
                             if let Some(image) = offset.and_then(|n| description.get(n..)) {
                                 if !image.is_empty() && image.len() <= MAX_COVER_BYTES {
-                                    result.cover = Some(image.to_vec());
+                                    result.cover = copy_cover(image);
                                 }
                             }
                         }
@@ -236,7 +236,7 @@ fn take_le32<'a>(bytes: &mut &'a [u8]) -> Option<usize> {
     Some(u32::from_le_bytes(head.try_into().ok()?) as usize)
 }
 
-fn parse_vorbis_comments(mut bytes: &[u8], result: &mut SongMetadata, include_cover: bool) {
+pub(crate) fn parse_vorbis_comments(mut bytes: &[u8], result: &mut SongMetadata, include_cover: bool) {
     let Some(vendor) = take_le32(&mut bytes) else {
         return;
     };
@@ -288,7 +288,12 @@ fn decode_base64(encoded: &[u8], max_decoded: usize) -> Option<Vec<u8>> {
     if encoded.len() > MAX_COVER_BYTES * 2 {
         return None;
     }
-    let mut decoded = Vec::with_capacity(encoded.len() * 3 / 4);
+    let capacity = encoded.len() * 3 / 4;
+    if capacity > max_decoded + 2 {
+        return None;
+    }
+    let mut decoded = Vec::new();
+    decoded.try_reserve_exact(capacity).ok()?;
     let mut bits = 0u32;
     let mut count = 0;
     for &byte in encoded {
@@ -328,7 +333,14 @@ fn decode_flac_picture_base64(encoded: &[u8]) -> Option<Vec<u8>> {
     let image = picture
         .get(..data_length)
         .filter(|image| !image.is_empty() && image.len() <= MAX_COVER_BYTES)?;
-    Some(image.to_vec())
+    copy_cover(image)
+}
+
+fn copy_cover(image: &[u8]) -> Option<Vec<u8>> {
+    let mut cover = Vec::new();
+    cover.try_reserve_exact(image.len()).ok()?;
+    cover.extend_from_slice(image);
+    Some(cover)
 }
 
 fn take_be32(bytes: &mut &[u8]) -> Option<usize> {

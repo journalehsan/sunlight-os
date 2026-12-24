@@ -9,10 +9,9 @@ use melody_mina::{
     controller::MelodyMediaController,
     layout::{LayoutMode, MelodyLayout, MelodyView},
     library::{
-        builtin_entry, read_metadata_bytes, scan_music_directory, supported_extension, MediaEntry,
+        builtin_entry, read_song_metadata, scan_music_directory, supported_extension, MediaEntry,
         MediaSource,
     },
-    metadata,
     model::{format_time, next_playlist_index, seek_target_ms, timeline_percent, PlaybackState},
     visualizer::VisualizationFrame,
 };
@@ -37,8 +36,8 @@ use sunlight_ui::{
     Size, Theme, UiSymbol, Window, WindowConfig, WindowDecoration, WindowEvent,
 };
 
-const WIN_W: u32 = 1040;
-const WIN_H: u32 = 720;
+const WIN_W: u32 = 864;
+const WIN_H: u32 = 560;
 const KEY_ESC: u8 = 0x01;
 const KEY_TAB: u8 = 0x0F;
 const KEY_ENTER: u8 = 0x1C;
@@ -828,10 +827,7 @@ impl MelodyMinaApp {
                     .map(|entry| entry.display_title.clone())
                     .unwrap_or_else(|| String::from("Unknown"));
                 let tags = supported_extension(path)
-                    .and_then(|format| {
-                        read_metadata_bytes(path, format)
-                            .map(|bytes| metadata::parse(format, &bytes))
-                    })
+                    .map(|format| read_song_metadata(path, format, true))
                     .unwrap_or_default();
                 self.track_title = tags.title.unwrap_or(fallback_title);
                 self.track_artist = tags.artist.unwrap_or_else(|| String::from("Unknown"));
