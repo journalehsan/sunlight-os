@@ -323,6 +323,13 @@ pub fn capture_telemetry_snapshot(
         if proc_state == 7 || is_finished_or_cleanup {
             continue;
         }
+        #[cfg(devvm_apps)]
+        if proc.mapped_shared.len() > 2 || proc.owned_shared.len() > 2 {
+            crate::serial_println!(
+                "[DEV-MAPS] pid={} mapped={} owned={} caps={}",
+                proc.pid, proc.mapped_shared.len(), proc.owned_shared.len(), proc.capabilities.len()
+            );
+        }
         procs.push(ProcSnap {
             app_id: proc
                 .env
@@ -368,6 +375,26 @@ pub fn capture_telemetry_snapshot(
         zram_agg.stored_pages.saturating_mul(4096),
         zram_agg.allocator_consumed_bytes,
     );
+    #[cfg(devvm_apps)]
+    {
+        let heap = crate::memory::heap::heap_stats();
+        crate::serial_println!(
+            "[DEV-MEM] ticks={} used={} private={} shared={} pt={} fs={} graphics={} tasks={} users={} heap={} reusable={} ramfs={} unknown={}",
+            global_timekeeper_ticks,
+            mem_acct.managed_bytes - mem_acct.free_bytes,
+            mem_acct.task_private_unique_bytes,
+            mem_acct.shared_memory_unique_bytes,
+            mem_acct.page_table_bytes,
+            mem_acct.filesystem_cache_bytes,
+            mem_acct.graphics_buffer_bytes,
+            active_task_count,
+            active_user_task_count,
+            heap.allocated,
+            heap.reusable,
+            mem_acct.ramfs_file_data_bytes,
+            mem_acct.unclassified_bytes
+        );
+    }
 
     let online = sched.online_cores.min(MAX_CORES);
     let mut cores = Vec::with_capacity(online);

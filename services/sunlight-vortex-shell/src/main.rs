@@ -2716,8 +2716,11 @@ impl VortexShell {
     }
 
     fn launch_runner(&mut self) {
-        if self.runner_pid.is_some_and(process_is_alive) {
-            return;
+        if let Some(pid) = self.runner_pid {
+            if matches!(libc::try_waitpid(pid), Ok(None)) || process_is_alive(pid) {
+                return;
+            }
+            self.runner_pid = None;
         }
         let trace = self.next_launch_trace(LaunchSource::Shortcut);
         let mut argument = [0; 64];
