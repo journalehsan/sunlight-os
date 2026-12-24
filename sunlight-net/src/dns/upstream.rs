@@ -1,17 +1,11 @@
 //! Phase 3.1: upstream DNS-over-UDP using the hand-written RFC 1035 wire
 //! format from [`super::wire`] and smoltcp's UDP socket for transport.
-//!
-//! This mirrors the existing `dhcp::acquire_lease` / `icmp::ping` shape
-//! (taking `&mut Interface`, `&mut SocketSet`, `&mut SunlightNetDevice`) so
-//! it plugs into the same poll loop once net_server has a real device.
 
 use super::wire::{BytePacketBuffer, DnsPacket, QueryType};
 use super::DnsError;
 use core::sync::atomic::{AtomicU16, Ordering};
-use smoltcp::iface::{Interface, SocketHandle, SocketSet};
-use smoltcp::phy::Device;
+use smoltcp::iface::{SocketHandle, SocketSet};
 use smoltcp::socket::udp;
-use smoltcp::time::Instant;
 use smoltcp::wire::{IpAddress, IpEndpoint, IpListenEndpoint, Ipv4Address};
 
 const DNS_PORT: u16 = 53;
@@ -44,12 +38,21 @@ static mut RX_PAYLOAD: [u8; 512] = [0u8; 512];
 static mut TX_META: [udp::PacketMetadata; 4] = [udp::PacketMetadata::EMPTY; 4];
 static mut TX_PAYLOAD: [u8; 512] = [0u8; 512];
 
-pub fn query_a<D: Device>(
+pub fn query_a(
     hostname: &str,
     server: [u8; 4],
-    iface: &mut Interface,
-    sockets: &mut SocketSet,
-    device: &mut D,
+    sockets: &mut SocketSet<'static>,
+    progress: &mut impl FnMut(&mut SocketSet<'static>),
+) -> Result<([u8; 4], u32), DnsError> {
+    query_with_clock(hostname, server, sockets, progress, sunlight_ipc::monotonic_millis)
+}
+
+fn query_with_clock(
+    hostname: &str,
+    server: [u8; 4],
+    sockets: &mut SocketSet<'static>,
+    progress: &mut impl FnMut(&mut SocketSet<'static>),
+    now: impl Fn() -> u64,
 ) -> Result<([u8; 4], u32), DnsError> {
     // SAFETY: net_server is single-threaded and `query_a` runs to completion
     // (including the socket removal below) before any other call can reuse
@@ -63,21 +66,21 @@ pub fn query_a<D: Device>(
     let udp_socket = udp::Socket::new(rx_buffer, tx_buffer);
     let handle = sockets.add(udp_socket);
 
-    let result = run_query(hostname, server, iface, sockets, device, handle, 0)
-        .or_else(|_| run_query(hostname, server, iface, sockets, device, handle, 1));
+    let result = run_query(hostname, server, sockets, progress, handle, 0, &now)
+        .or_else(|_| run_query(hostname, server, sockets, progress, handle, 1, &now));
 
     sockets.remove(handle);
     result
 }
 
-fn run_query<D: Device>(
+fn run_query(
     hostname: &str,
     server: [u8; 4],
-    iface: &mut Interface,
-    sockets: &mut SocketSet,
-    device: &mut D,
+    sockets: &mut SocketSet<'static>,
+    progress: &mut impl FnMut(&mut SocketSet<'static>),
     handle: SocketHandle,
     attempt: u16,
+    now: &impl Fn() -> u64,
 ) -> Result<([u8; 4], u32), DnsError> {
     let server_addr = IpAddress::Ipv4(Ipv4Address::new(server[0], server[1], server[2], server[3]));
     let remote = IpEndpoint::new(server_addr, DNS_PORT);
@@ -116,12 +119,11 @@ fn run_query<D: Device>(
     let timeout_ms = DNS_TIMEOUT_SECS
         .checked_mul(1_000)
         .ok_or(DnsError::Timeout)?;
-    let deadline = sunlight_ipc::monotonic_millis()
+    let deadline = now()
         .checked_add(timeout_ms)
         .ok_or(DnsError::Timeout)?;
     loop {
-        let now = Instant::from_millis(sunlight_ipc::monotonic_millis() as i64);
-        iface.poll(now, device, sockets);
+        progress(sockets);
 
         let socket = sockets.get_mut::<udp::Socket>(handle);
         if socket.can_recv() {
@@ -143,13 +145,9 @@ fn run_query<D: Device>(
             }
         }
 
-        if sunlight_ipc::monotonic_millis() >= deadline {
+        if now() >= deadline {
             return Err(DnsError::Timeout);
         }
-
-        // Each poll is a syscall round trip to the kernel's frame proxy;
-        // yield so other processes get scheduled while we wait for a reply.
-        sunlight_ipc::process_yield();
     }
 }
 
@@ -176,6 +174,26 @@ fn matches_response(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn silent_upstream_keeps_dispatching_until_both_deadlines() {
+        use smoltcp::iface::SocketStorage;
+        let mut sockets = SocketSet::new(alloc::vec![SocketStorage::EMPTY]);
+        let clock = core::cell::Cell::new(0);
+        let result = query_with_clock(
+            "0.pool.ntp.org",
+            [10, 0, 2, 3],
+            &mut sockets,
+            &mut |set| {
+                assert_eq!(set.iter().count(), 1);
+                clock.set(clock.get() + 10);
+            },
+            || clock.get(),
+        );
+        assert_eq!(result, Err(DnsError::Timeout));
+        assert_eq!(clock.get(), 6000);
+        assert_eq!(sockets.iter().count(), 0);
+    }
 
     fn server() -> IpEndpoint {
         IpEndpoint::new(IpAddress::Ipv4(Ipv4Address::new(10, 0, 2, 3)), DNS_PORT)

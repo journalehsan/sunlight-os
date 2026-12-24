@@ -215,6 +215,7 @@ pub extern "C" fn _start() -> ! {
     let mut last_snapshot = None;
     #[cfg(feature = "socket-inventory")]
     let mut next_waiter_sample = 0;
+    let mut pending = Exchanges::new();
     let mut next_msg = Some(ipc_recv(ep));
     #[cfg(feature = "native-guest-activity")]
     let mut activity = [0u64; 4];
@@ -273,19 +274,53 @@ pub extern "C" fn _start() -> ! {
         }
         #[cfg(feature = "native-guest-activity")]
         { activity[3] += 1; }
-        if matches!(msg.label, NetOp::WAIT_COLLECT | NetOp::WAIT_CANCEL) {
-            if let Some(reply) = control_wait(msg) {
-                ipc_reply(reply);
-            }
-        } else if matches!(msg.label, NetOp::WAIT | NetOp::WAIT_ARM | NetOp::WAIT_BATCH) {
-            #[cfg(feature = "native-guest-activity")]
-            { activity[2] += 1; }
-            if let Some(reply) = handle_wait(msg, &mut sockets) {
-                ipc_reply(reply);
-            }
-        } else {
-            ipc_reply(handle_msg(msg, &mut sockets));
+        #[cfg(feature = "native-guest-activity")]
+        if matches!(msg.label, NetOp::WAIT | NetOp::WAIT_ARM | NetOp::WAIT_BATCH) {
+            activity[2] += 1;
         }
+        dispatch(msg, &mut sockets, &mut pending);
+        while let Some((token, request)) = pending.pop_front() {
+            if ipc_deferred_reply_is_live(token) {
+                let reply = handle_exchange(request, &mut sockets, &mut |set| {
+                    progress_network(set);
+                    complete_waiters(set);
+                    if let Some(next) = ipc_recv_timeout(ep, NETWORK_TICK_MS) {
+                        dispatch(next, set, &mut pending);
+                    }
+                });
+                let _ = ipc_complete_deferred_reply(token, reply);
+            } else if request.label == NetOp::UDP_EXCHANGE {
+                let _ = shm_free(request.caps[0]);
+            }
+        }
+    }
+}
+
+type Exchanges = alloc::collections::VecDeque<(u64, IpcMsg)>;
+
+fn dispatch(msg: IpcMsg, sockets: &mut SocketSet<'static>, pending: &mut Exchanges) {
+    if matches!(msg.label, NetOp::RESOLVE | NetOp::UDP_EXCHANGE | NetOp::RELOAD_HOSTS | NetOp::PING) {
+        match ipc_defer_reply() {
+            Ok(token) => pending.push_back((token, msg)),
+            Err(_) => {
+                if msg.label == NetOp::UDP_EXCHANGE {
+                    let _ = shm_free(msg.caps[0]);
+                }
+                ipc_reply(IpcMsg::with_label(msg.label).word(0, 0).word(1, NetStatus::INTERNAL));
+            }
+        }
+        return;
+    }
+    if matches!(msg.label, NetOp::WAIT_COLLECT | NetOp::WAIT_CANCEL) {
+        if let Some(reply) = control_wait(msg) {
+            ipc_reply(reply);
+        }
+    } else if matches!(msg.label, NetOp::WAIT | NetOp::WAIT_ARM | NetOp::WAIT_BATCH) {
+        if let Some(reply) = handle_wait(msg, sockets) {
+            ipc_reply(reply);
+        }
+    } else {
+        ipc_reply(handle_msg(msg, sockets));
     }
 }
 
@@ -769,6 +804,16 @@ fn handle_msg(msg: IpcMsg, sockets: &mut SocketSet<'static>) -> IpcMsg {
             }
             reply
         }
+        _ => IpcMsg::with_label(0).word(0, 0),
+    }
+}
+
+fn handle_exchange(
+    msg: IpcMsg,
+    sockets: &mut SocketSet<'static>,
+    progress: &mut impl FnMut(&mut SocketSet<'static>),
+) -> IpcMsg {
+    match msg.label {
         NetOp::RESOLVE => {
             // Phase 3.0: resolver chain - /etc/hosts -> TTL cache -> upstream DNS.
             // Unpack hostname from client (same packing as before for RESOLVE).
@@ -829,72 +874,61 @@ fn handle_msg(msg: IpcMsg, sockets: &mut SocketSet<'static>) -> IpcMsg {
                             refresh_upstream_from_resolved(chain);
                             // Phase 3.1/3.4: fall through to upstream DNS-over-UDP via
                             // the kernel frame proxy.
-                            match (NET_IFACE.as_mut(), NET_DEVICE.as_mut()) {
-                                (Some(iface), Some(device)) => {
-                                    match sunlight_net::dns::upstream::query_a(
+                            match sunlight_net::dns::upstream::query_a(
+                                hostname,
+                                chain.upstream,
+                                sockets,
+                                progress,
+                            ) {
+                                Ok((ip, ttl)) => {
+                                    debug_log(&alloc::format!(
+                                        "[DNSDBG] upstream ok host='{}' ip={}.{}.{}.{} ttl={}",
+                                        hostname, ip[0], ip[1], ip[2], ip[3], ttl
+                                    ));
+                                    chain.cache_insert(hostname, ip, ttl, now);
+                                    Some(ip)
+                                }
+                                Err(err) => {
+                                    debug_log(&alloc::format!(
+                                        "[DNSDBG] upstream err host='{}' err={:?}",
                                         hostname,
-                                        chain.upstream,
-                                        iface,
-                                        sockets,
-                                        device,
-                                    ) {
-                                        Ok((ip, ttl)) => {
+                                        err
+                                    ));
+                                    if err == sunlight_net::DnsError::Timeout {
+                                        let mut resolved = None;
+                                        for server in DNS_FALLBACK_SERVERS {
                                             debug_log(&alloc::format!(
-                                                "[DNSDBG] upstream ok host='{}' ip={}.{}.{}.{} ttl={}",
-                                                hostname, ip[0], ip[1], ip[2], ip[3], ttl
+                                                "[DNSDBG] fallback try host='{}' upstream={}.{}.{}.{}",
+                                                hostname, server[0], server[1], server[2], server[3]
                                             ));
-                                            chain.cache_insert(hostname, ip, ttl, now);
-                                            Some(ip)
-                                        }
-                                        Err(err) => {
-                                            debug_log(&alloc::format!(
-                                                "[DNSDBG] upstream err host='{}' err={:?}",
-                                                hostname,
-                                                err
-                                            ));
-                                            if err == sunlight_net::DnsError::Timeout {
-                                                let mut resolved = None;
-                                                for server in DNS_FALLBACK_SERVERS {
+                                            match sunlight_net::dns::upstream::query_a(
+                                                hostname, server, sockets, progress,
+                                            ) {
+                                                Ok((ip, ttl)) => {
                                                     debug_log(&alloc::format!(
-                                                        "[DNSDBG] fallback try host='{}' upstream={}.{}.{}.{}",
-                                                        hostname, server[0], server[1], server[2], server[3]
+                                                        "[DNSDBG] fallback ok host='{}' ip={}.{}.{}.{} ttl={}",
+                                                        hostname, ip[0], ip[1], ip[2], ip[3], ttl
                                                     ));
-                                                    match sunlight_net::dns::upstream::query_a(
-                                                        hostname, server, iface, sockets, device,
-                                                    ) {
-                                                        Ok((ip, ttl)) => {
-                                                            debug_log(&alloc::format!(
-                                                                "[DNSDBG] fallback ok host='{}' ip={}.{}.{}.{} ttl={}",
-                                                                hostname, ip[0], ip[1], ip[2], ip[3], ttl
-                                                            ));
-                                                            chain.cache_insert(
-                                                                hostname, ip, ttl, now,
-                                                            );
-                                                            resolved = Some(ip);
-                                                            break;
-                                                        }
-                                                        Err(fallback_err) => {
-                                                            debug_log(&alloc::format!(
-                                                                "[DNSDBG] fallback err host='{}' upstream={}.{}.{}.{} err={:?}",
-                                                                hostname,
-                                                                server[0], server[1], server[2], server[3],
-                                                                fallback_err
-                                                            ));
-                                                        }
-                                                    }
+                                                    chain.cache_insert(
+                                                        hostname, ip, ttl, now,
+                                                    );
+                                                    resolved = Some(ip);
+                                                    break;
                                                 }
-                                                resolved
-                                            } else {
-                                                None // no route / NXDOMAIN / parse error
+                                                Err(fallback_err) => {
+                                                    debug_log(&alloc::format!(
+                                                        "[DNSDBG] fallback err host='{}' upstream={}.{}.{}.{} err={:?}",
+                                                        hostname,
+                                                        server[0], server[1], server[2], server[3],
+                                                        fallback_err
+                                                    ));
+                                                }
                                             }
                                         }
+                                        resolved
+                                    } else {
+                                        None // no route / NXDOMAIN / parse error
                                     }
-                                }
-                                _ => {
-                                    debug_log(
-                                        "[DNSDBG] upstream unavailable: iface/device missing",
-                                    );
-                                    None // interface not yet brought up
                                 }
                             }
                         }
@@ -921,7 +955,7 @@ fn handle_msg(msg: IpcMsg, sockets: &mut SocketSet<'static>) -> IpcMsg {
             }
             IpcMsg::with_label(NetOp::RELOAD_HOSTS).word(0, 1)
         }
-        NetOp::UDP_EXCHANGE => handle_udp_exchange(msg, sockets),
+        NetOp::UDP_EXCHANGE => handle_udp_exchange(msg, sockets, progress),
         NetOp::PING => {
             // ICMP echo (ping) over the real device.
             // words[0] = packed IPv4, words[1] = count (1..16).
@@ -959,9 +993,12 @@ fn handle_msg(msg: IpcMsg, sockets: &mut SocketSet<'static>) -> IpcMsg {
 /// Request payload is in the SHM page (`caps[0]`); the response overwrites it.
 /// Timeouts use the monotonic clock so wall-clock steps cannot stall or rush
 /// the exchange.
-fn handle_udp_exchange(msg: IpcMsg, sockets: &mut SocketSet<'static>) -> IpcMsg {
+fn handle_udp_exchange(
+    msg: IpcMsg,
+    sockets: &mut SocketSet<'static>,
+    progress: &mut impl FnMut(&mut SocketSet<'static>),
+) -> IpcMsg {
     use smoltcp::socket::udp;
-    use smoltcp::time::Instant;
     use smoltcp::wire::{IpAddress, IpEndpoint, IpListenEndpoint, Ipv4Address};
 
     let dest = unpack_ipv4(msg.words[0]);
@@ -999,71 +1036,54 @@ fn handle_udp_exchange(msg: IpcMsg, sockets: &mut SocketSet<'static>) -> IpcMsg 
     static mut LOCAL_PORT_SEQ: u16 = 40_000;
 
     let result = unsafe {
-        match (NET_IFACE.as_mut(), NET_DEVICE.as_mut()) {
-            (Some(iface), Some(device)) => {
-                let (rx_buffer, tx_buffer) = (
-                    udp::PacketBuffer::new(&mut RX_META[..], &mut RX_PAYLOAD[..]),
-                    udp::PacketBuffer::new(&mut TX_META[..], &mut TX_PAYLOAD[..]),
-                );
-                let handle = sockets.add(udp::Socket::new(rx_buffer, tx_buffer));
-                LOCAL_PORT_SEQ = LOCAL_PORT_SEQ.wrapping_add(1);
-                if LOCAL_PORT_SEQ < 40_000 {
-                    LOCAL_PORT_SEQ = 40_000;
-                }
-                let local_port = LOCAL_PORT_SEQ;
+        let (rx_buffer, tx_buffer) = (
+            udp::PacketBuffer::new(&mut RX_META[..], &mut RX_PAYLOAD[..]),
+            udp::PacketBuffer::new(&mut TX_META[..], &mut TX_PAYLOAD[..]),
+        );
+        let handle = sockets.add(udp::Socket::new(rx_buffer, tx_buffer));
+        LOCAL_PORT_SEQ = LOCAL_PORT_SEQ.wrapping_add(1);
+        if LOCAL_PORT_SEQ < 40_000 {
+            LOCAL_PORT_SEQ = 40_000;
+        }
+        let local_port = LOCAL_PORT_SEQ;
 
-                let remote = IpEndpoint::new(
-                    IpAddress::Ipv4(Ipv4Address::new(dest[0], dest[1], dest[2], dest[3])),
-                    port,
-                );
+        let remote = IpEndpoint::new(
+            IpAddress::Ipv4(Ipv4Address::new(dest[0], dest[1], dest[2], dest[3])),
+            port,
+        );
 
-                {
+        {
+            let socket = sockets.get_mut::<udp::Socket>(handle);
+            if socket
+                .bind(IpListenEndpoint {
+                    addr: None,
+                    port: local_port,
+                })
+                .is_err()
+            {
+                sockets.remove(handle);
+                Err(NetStatus::INTERNAL)
+            } else if socket.send_slice(&req, remote).is_err() {
+                sockets.remove(handle);
+                Err(NetStatus::INTERNAL)
+            } else {
+                let deadline = monotonic_millis().saturating_add(timeout_ms);
+                let mut out: Result<alloc::vec::Vec<u8>, u64> = Err(NetStatus::TIMEOUT);
+                loop {
+                    progress(sockets);
                     let socket = sockets.get_mut::<udp::Socket>(handle);
-                    if socket
-                        .bind(IpListenEndpoint {
-                            addr: None,
-                            port: local_port,
-                        })
-                        .is_err()
-                    {
-                        sockets.remove(handle);
-                        Err(NetStatus::INTERNAL)
-                    } else if socket.send_slice(&req, remote).is_err() {
-                        sockets.remove(handle);
-                        Err(NetStatus::INTERNAL)
-                    } else {
-                        let deadline = monotonic_millis().saturating_add(timeout_ms);
-                        let mut out: Result<alloc::vec::Vec<u8>, u64> = Err(NetStatus::TIMEOUT);
-                        // Poll a few times per yield-burst so we still respond
-                        // quickly, but always yield so interactive services
-                        // (tty/shell) are not starved for the full timeout.
-                        loop {
-                            for _ in 0..4 {
-                                let now = Instant::from_millis(monotonic_millis() as i64);
-                                iface.poll(now, device, sockets);
-                                let socket = sockets.get_mut::<udp::Socket>(handle);
-                                if socket.can_recv() {
-                                    let mut buf = [0u8; 512];
-                                    if let Ok((n, _meta)) = socket.recv_slice(&mut buf) {
-                                        out = Ok(buf[..n.min(512)].to_vec());
-                                        break;
-                                    }
-                                }
-                            }
-                            if matches!(out, Ok(_)) {
-                                break;
-                            }
-                            if monotonic_millis() >= deadline {
-                                break;
-                            }
-                            sunlight_ipc::process_yield();
-                        }
-                        sockets.remove(handle);
-                        out
+                    let mut buf = [0u8; 512];
+                    if let Ok((n, _)) = socket.recv_slice(&mut buf) {
+                        out = Ok(buf[..n].to_vec());
+                        break;
+                    }
+                    if monotonic_millis() >= deadline {
+                        break;
                     }
                 }
+                sockets.remove(handle);
+                out
             }
-            _ => Err(NetStatus::INTERNAL),
         }
     };
 
