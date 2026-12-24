@@ -9,6 +9,8 @@ be documented alongside its subsystem.
 - [Build and boot Sunlight OS](../README.md#build-instructions)
 - [Check the Rust workspace](workspace-checks.md)
 - [Trace kernel and user-space ownership](architecture/ownership-boundaries.md)
+- [Sunlight Human Interface Guidelines](design/sunlight-human-interface-guidelines.md)
+  — native application design, desktop integration and review checklist
 - [Desktop compositor](architecture/sunlight-gpu-comp-05f.md),
   [media playback](architecture/sunlight-media-04b.md), and
   [high-resolution timers](architecture/sunlight-time-hr-05f.md)

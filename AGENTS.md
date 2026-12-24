@@ -88,6 +88,26 @@ logic in non-kernel crates, add normal `#[cfg(test)]` unit tests near the code
 and run them with `cargo test --workspace` when the target supports it. Keep
 boot tests deterministic and serial-output based.
 
+## SunlightOS Native UI and Human Interface Guidelines
+
+For graphical work only, read the [Sunlight HIG](docs/design/sunlight-human-interface-guidelines.md)
+before creating or substantially changing an application, desktop surface
+or native widget. Inspect existing widgets, themes, icons and reference
+apps first. Avoid framework rewrites for isolated changes.
+
+- Prefer Display-managed decorations. Preserve system control of the outer
+  window for specialized and client-decorated surfaces.
+- Follow the standard layout where useful: toolbar, left navigation, main
+  content and optional right inspector. Prefer a top-right hamburger menu;
+  retain professional menu bars where justified. Reuse actions across surfaces.
+- Use theme tokens and native assets. Support light and dark themes,
+  keyboard access and responsive layouts. Verify low-resolution usability.
+- Limit CPU, memory, repaint and IPC costs. Respect capability boundaries,
+  application lifecycle and the desktop shortcuts below.
+- Use the HIG checklist. Capture genuine native screenshots for significant
+  visual changes where possible. Document unsupported features, qualification
+  gaps and justified deviations.
+
 ## Desktop lifecycle shortcuts
 
 | Shortcut | Action |
