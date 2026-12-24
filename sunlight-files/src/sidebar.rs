@@ -196,17 +196,51 @@ impl FilesApp {
             self.sidebar.prefs = prefs;
             debug_log("[FILES] sidebar preferences restored\n");
         }
+        files_launch_phase("sidebar_preferences_loaded");
         self.layout_invalidation.invalidate();
         self.ensure_layout();
+        files_launch_phase("initial_layout_done");
         self.refresh_sidebar_places();
         self.sync_mounted_cards();
         self.rebuild_sidebar();
+        files_launch_phase("sidebar_initialized");
     }
 
     pub(super) fn refresh_sidebar_places(&mut self) -> bool {
         let mut mask = 0u16;
-        for place in [1, 2, 3, 4, 5, 6, 11, 12, 10] {
-            if let Some(SidebarTarget::Path(path)) = self.state.sidebar_target(place) {
+        let mut verify = 0u16;
+        let mut count = 0;
+        let mut page = [0; libc::DIRECTORY_PAGE_BYTES];
+        let listed = libc::visit_directory_v1(
+            self.state.home_path.as_str().as_bytes(),
+            &mut page,
+            |entry| {
+                count += 1;
+                if count > 64 {
+                    return false;
+                }
+                if let Some((place, name)) = SIDEBAR_DIRECTORIES
+                    .iter()
+                    .find(|(_, name)| name.as_bytes().eq_ignore_ascii_case(entry.name))
+                {
+                    if entry.kind == FT_DIR && name.as_bytes() == entry.name {
+                        mask |= 1 << place;
+                    } else {
+                        verify |= 1 << place;
+                    }
+                }
+                true
+            },
+        );
+        if listed.is_err() || count > 64 {
+            mask = 0;
+            verify = u16::MAX;
+        }
+        for (place, name) in SIDEBAR_DIRECTORIES {
+            if verify & (1 << place) != 0 {
+                let Some(path) = self.state.home_path.join(name) else {
+                    continue;
+                };
                 if libc::stat(path.as_str().as_bytes()).is_ok_and(|stat| stat.file_type == FT_DIR) {
                     mask |= 1 << place;
                 }

@@ -1,0 +1,774 @@
+{
+  "milestone": "SUNLIGHT-FILES-UI-01A",
+  "date": "2026-12-24",
+  "status": "PARTIAL",
+  "evidence_root": "target/files-ui-01a",
+  "builds": {
+    "prior_baseline": {
+      "iso": "target/files-ui-01/baseline.iso",
+      "sha256": "08dbb60e26ee6bd76aa531e64854e96a9cfd5450130bbb589a4eeef650a1f4df"
+    },
+    "sidebar_01": {
+      "iso": "target/files-ui-01/complete.iso",
+      "sha256": "5063331c18b57067d36d3404e294f98e6b61a7aa33684b8ed5dd7d0ba4133743"
+    },
+    "first_repair": {
+      "iso": "repaired.iso",
+      "sha256": "dc1b48895f9c84d19fe1a4ca0a4003c07a3d216becade76d6d151eaab066ea7c"
+    },
+    "final_repair": {
+      "iso": "final.iso",
+      "sha256": "b73902eb3edf813f7bd5525b7bc63aff4608b779f35e47f9e39af3f26100a2f1"
+    },
+    "final_durable_variant": {
+      "iso": "final-state.iso",
+      "sha256": "29eac6fa37e406f210dbda4ba1d46b5d37ff4c9fbaf342cd2bee65628cffbfee",
+      "build_option": "SUNLIGHT_TRUST_LEGACY_STATE=1"
+    }
+  },
+  "matched_host_cpu": {
+    "status": "NO_CONSISTENT_REGRESSION_OBSERVED",
+    "units": "Percent of one host core, whole QEMU process",
+    "configuration": "Offline SeaBIOS Q35, 2 KVM vCPU, 2048 MiB, 1280x720, fresh identical-content disposable FAT media, 8-second settle, 60-second primary windows",
+    "pairs": "matched-{1..5}; alternating baseline/candidate order per lane. Pair affinities 0-3,4-7,8-9,10-11,12-13; concurrent lanes on different physical cores.",
+    "states": {
+      "desktop": {
+        "baseline": {
+          "median": 7.8166,
+          "range": [6.3166, 9.9666],
+          "stdev": 1.3182,
+          "samples": [6.3166, 7.5, 7.8166, 9.9666, 7.9833]
+        },
+        "sidebar_01": {
+          "median": 7.6666,
+          "range": [6.15, 9.95],
+          "stdev": 1.6457,
+          "samples": [7.45, 6.15, 9.8499, 7.6666, 9.95]
+        },
+        "paired_delta": {
+          "median": 1.1333,
+          "range": [-2.3, 2.0333],
+          "stdev": 1.9974,
+          "samples": [1.1333, -1.35, 2.0333, -2.3, 1.9667]
+        },
+        "tracked_mib": [320.984375, 320.9921875],
+        "files_private_mib": [
+          null,
+          null
+        ],
+        "min_sample_seconds": 60.000200963
+      },
+      "visible_mounted_home": {
+        "baseline": {
+          "median": 12.2666,
+          "range": [7.3833, 15.6166],
+          "stdev": 3.3909,
+          "samples": [12.2666, 7.3833, 14.8833, 10.2, 15.6166]
+        },
+        "sidebar_01": {
+          "median": 9.9833,
+          "range": [7.5666, 15.4166],
+          "stdev": 2.9779,
+          "samples": [7.5666, 12.3666, 9.8666, 15.4166, 9.9833]
+        },
+        "paired_delta": {
+          "median": -4.7,
+          "range": [-5.6333, 5.2166],
+          "stdev": 5.6065,
+          "samples": [-4.7, 4.9833, -5.0167, 5.2166, -5.6333]
+        },
+        "tracked_mib": [344.76171875, 344.7734375],
+        "files_private_mib": [21.40625, 21.41015625],
+        "min_sample_seconds": 60.00020829
+      },
+      "image_directory_preview": {
+        "baseline": {
+          "median": 11.7833,
+          "range": [8.1166, 14.4166],
+          "stdev": 2.514,
+          "samples": [11.7833, 8.1166, 13.7333, 10.7333, 14.4166]
+        },
+        "sidebar_01": {
+          "median": 10.4332,
+          "range": [8.3333, 13.7833],
+          "stdev": 2.0165,
+          "samples": [8.3333, 11.8666, 10.4332, 13.7833, 10.4166]
+        },
+        "paired_delta": {
+          "median": -3.3001,
+          "range": [-4, 3.75],
+          "stdev": 3.8418,
+          "samples": [-3.45, 3.75, -3.3001, 3.05, -4]
+        },
+        "tracked_mib": [344.765625, 344.77734375],
+        "files_private_mib": [21.40625, 21.41015625],
+        "min_sample_seconds": 60.000196842
+      },
+      "closed_after_cycles": {
+        "baseline": {
+          "median": 9.2666,
+          "range": [7.3, 10.4666],
+          "stdev": 1.1892,
+          "samples": [7.3, 9.2666, 9, 10.4666, 9.8333]
+        },
+        "sidebar_01": {
+          "median": 9.4833,
+          "range": [7.2333, 10.4333],
+          "stdev": 1.2852,
+          "samples": [9.4166, 7.2333, 10.3166, 9.4833, 10.4333]
+        },
+        "paired_delta": {
+          "median": 0.6,
+          "range": [-2.0333, 2.1167],
+          "stdev": 1.6933,
+          "samples": [2.1167, -2.0333, 1.3167, -0.9833, 0.6]
+        },
+        "tracked_mib": [320.99609375, 321.00390625],
+        "files_private_mib": [
+          null,
+          null
+        ],
+        "min_sample_seconds": 60.000203137
+      }
+    },
+    "variants": {
+      "mixed_mounted_unmounted": {
+        "status": "DESCRIPTIVE",
+        "host_percent_one_core": 7.2833,
+        "evidence": "variant/02-candidate/checks.json"
+      },
+      "sidebar_hidden": {
+        "status": "DESCRIPTIVE",
+        "host_percent_one_core": 10.2499,
+        "evidence": "variant-final/02-candidate/checks.json"
+      },
+      "drives_collapsed": {
+        "status": "DESCRIPTIVE",
+        "host_percent_one_core": 22.4165,
+        "files_guest_percent_one_core": 0.1791,
+        "wall_seconds": 60.00034,
+        "evidence": "collapse-60/02-candidate/checks.json"
+      },
+      "minimized": {
+        "status": "ONE_PAIR_DESCRIPTIVE",
+        "comparison": "prior_baseline versus final_repair",
+        "host_percent_one_core": [22.5164, 23.2832],
+        "files_guest_percent_one_core": [0.1730, 0.1850],
+        "wall_seconds": [60.00060, 60.00043],
+        "restore_from_dock_and_s5": [true, true],
+        "evidence": ["minimize-dock/01-baseline/checks.json", "minimize-dock/01-candidate/checks.json"],
+        "earlier_attempts": ["minimize-pair.log", "minimize-pair-retry.log"]
+      }
+    }
+  },
+  "guest_attribution": {
+    "status": "ONE_PAIR_DESCRIPTIVE",
+    "comparison": "sidebar_01 versus first repair",
+    "observations": [
+      {
+        "file": "target/files-ui-01a/attribution-retry/01-baseline/checks.json",
+        "data": {
+          "host_percent_one_core": 8.56664526076182,
+          "guest_elapsed_ns": 59995927255,
+          "selected_guest_tasks": [
+            {
+              "name": "vfs_server",
+              "guest_cpu_ns": 111842463,
+              "guest_percent_one_core": 0.18641675879870523
+            },
+            {
+              "name": "sunlight-kv",
+              "guest_cpu_ns": 5062516,
+              "guest_percent_one_core": 0.008438099437121534
+            },
+            {
+              "name": "sunlight-display",
+              "guest_cpu_ns": 333437880,
+              "guest_percent_one_core": 0.5557675249901428
+            },
+            {
+              "name": "sunlight-files",
+              "guest_cpu_ns": 0,
+              "guest_percent_one_core": 0
+            },
+            {
+              "name": "sunlight-files",
+              "guest_cpu_ns": 42633066,
+              "guest_percent_one_core": 0.07105993348314657
+            }
+          ],
+          "guest_cores": {
+            "0": {
+              "timer_ticks": 5995,
+              "context_switches": 35518
+            },
+            "1": {
+              "timer_ticks": 5993,
+              "context_switches": 28464
+            }
+          }
+        }
+      },
+      {
+        "file": "target/files-ui-01a/attribution-retry/01-candidate/checks.json",
+        "data": {
+          "host_percent_one_core": 10.133271974007101,
+          "guest_elapsed_ns": 59999617225,
+          "selected_guest_tasks": [
+            {
+              "name": "vfs_server",
+              "guest_cpu_ns": 106885341,
+              "guest_percent_one_core": 0.17814337148048365
+            },
+            {
+              "name": "sunlight-kv",
+              "guest_cpu_ns": 7377369,
+              "guest_percent_one_core": 0.01229569344140095
+            },
+            {
+              "name": "sunlight-display",
+              "guest_cpu_ns": 383191893,
+              "guest_percent_one_core": 0.6386572293670162
+            },
+            {
+              "name": "sunlight-files",
+              "guest_cpu_ns": 0,
+              "guest_percent_one_core": 0
+            },
+            {
+              "name": "sunlight-files",
+              "guest_cpu_ns": 50305877,
+              "guest_percent_one_core": 0.08384366322096982
+            }
+          ],
+          "guest_cores": {
+            "0": {
+              "timer_ticks": 5994,
+              "context_switches": 36792
+            },
+            "1": {
+              "timer_ticks": 5993,
+              "context_switches": 29690
+            }
+          }
+        }
+      }
+    ],
+    "limits": ["Per-core timer and switch counts, not per-task wakeups", "No counts for paint, allocation churn, IPC requests or VFS metadata", "Published mapped memory includes aliases; no commit measurement"]
+  },
+  "launch": {
+    "comparisons": {
+      "matched": "prior baseline versus sidebar_01",
+      "startup": "sidebar_01 versus first repair",
+      "final-startup": "sidebar_01 versus final repair"
+    },
+    "semantics": "milliseconds from Run request unless a duration is named; first interactive is proxied by on_ready_done, with later native input exercised separately; default Home enumerates no initial directory",
+    "phases_ms": {
+      "matched": {
+        "baseline": {
+          "process_created": {
+            "median": 40,
+            "range": [40, 40],
+            "stdev": 0,
+            "samples": [40, 40, 40, 40, 40]
+          },
+          "window_registered": {
+            "median": 100,
+            "range": [50, 110],
+            "stdev": 27.0185,
+            "samples": [50, 60, 100, 100, 110]
+          },
+          "first_frame_or_first_draw": {
+            "median": 130,
+            "range": [80, 130],
+            "stdev": 24.8998,
+            "samples": [80, 90, 130, 130, 130]
+          },
+          "window_visible_on_screen": {
+            "median": 150,
+            "range": [90, 160],
+            "stdev": 32.4037,
+            "samples": [90, 100, 150, 150, 160]
+          },
+          "on_ready_done": {
+            "median": 140,
+            "range": [80, 160],
+            "stdev": 34.3511,
+            "samples": [80, 100, 140, 150, 160]
+          },
+          "window_registration_to_draw": {
+            "median": 30,
+            "range": [20, 30],
+            "stdev": 4.4721,
+            "samples": [30, 30, 30, 30, 20]
+          }
+        },
+        "candidate": {
+          "process_created": {
+            "median": 40,
+            "range": [40, 40],
+            "stdev": 0,
+            "samples": [40, 40, 40, 40, 40]
+          },
+          "window_registered": {
+            "median": 100,
+            "range": [50, 100],
+            "stdev": 23.0217,
+            "samples": [70, 50, 100, 100, 100]
+          },
+          "first_frame_or_first_draw": {
+            "median": 220,
+            "range": [160, 230],
+            "stdev": 30.3315,
+            "samples": [180, 160, 230, 220, 220]
+          },
+          "window_visible_on_screen": {
+            "median": 240,
+            "range": [170, 250],
+            "stdev": 33.9116,
+            "samples": [200, 170, 250, 240, 240]
+          },
+          "on_ready_done": {
+            "median": 240,
+            "range": [170, 250],
+            "stdev": 35.6371,
+            "samples": [190, 170, 250, 240, 240]
+          },
+          "window_registration_to_draw": {
+            "median": 120,
+            "range": [110, 130],
+            "stdev": 8.3666,
+            "samples": [110, 110, 130, 120, 120]
+          }
+        }
+      },
+      "startup": {
+        "baseline": {
+          "process_created": {
+            "median": 40,
+            "range": [30, 40],
+            "stdev": 4.4721,
+            "samples": [30, 40, 40, 40, 40]
+          },
+          "window_registered": {
+            "median": 100,
+            "range": [50, 130],
+            "stdev": 32.0936,
+            "samples": [50, 80, 130, 100, 120]
+          },
+          "first_frame_or_first_draw": {
+            "median": 250,
+            "range": [180, 270],
+            "stdev": 41.833,
+            "samples": [180, 190, 260, 250, 270]
+          },
+          "window_visible_on_screen": {
+            "median": 270,
+            "range": [190, 300],
+            "stdev": 49.1935,
+            "samples": [190, 210, 290, 270, 300]
+          },
+          "on_ready_done": {
+            "median": 270,
+            "range": [190, 290],
+            "stdev": 47.2229,
+            "samples": [190, 200, 280, 270, 290]
+          },
+          "window_registration_to_draw": {
+            "median": 130,
+            "range": [110, 150],
+            "stdev": 16.7332,
+            "samples": [130, 110, 130, 150, 150]
+          }
+        },
+        "candidate": {
+          "process_created": {
+            "median": 40,
+            "range": [30, 40],
+            "stdev": 5.4772,
+            "samples": [30, 30, 40, 40, 40]
+          },
+          "window_registered": {
+            "median": 100,
+            "range": [50, 130],
+            "stdev": 32.7109,
+            "samples": [60, 50, 100, 130, 100]
+          },
+          "first_frame_or_first_draw": {
+            "median": 220,
+            "range": [170, 260],
+            "stdev": 38.4708,
+            "samples": [180, 170, 240, 260, 220]
+          },
+          "window_visible_on_screen": {
+            "median": 240,
+            "range": [180, 290],
+            "stdev": 46.1519,
+            "samples": [200, 180, 270, 290, 240]
+          },
+          "on_ready_done": {
+            "median": 270,
+            "range": [200, 320],
+            "stdev": 51.672,
+            "samples": [210, 200, 290, 320, 270]
+          },
+          "window_registration_to_draw": {
+            "median": 120,
+            "range": [120, 140],
+            "stdev": 8.9443,
+            "samples": [120, 120, 140, 130, 120]
+          },
+          "configuration_and_model": {
+            "median": 30,
+            "range": [30, 50],
+            "stdev": 8.9443,
+            "samples": [30, 30, 50, 30, 30]
+          },
+          "preferences": {
+            "median": 0,
+            "range": [0, 0],
+            "stdev": 0,
+            "samples": [0, 0, 0, 0, 0]
+          },
+          "initial_layout": {
+            "median": 0,
+            "range": [0, 0],
+            "stdev": 0,
+            "samples": [0, 0, 0, 0, 0]
+          },
+          "sidebar_model_and_places": {
+            "median": 90,
+            "range": [90, 100],
+            "stdev": 4.4721,
+            "samples": [90, 90, 90, 100, 90]
+          },
+          "initial_navigation": {
+            "median": 0,
+            "range": [0, 0],
+            "stdev": 0,
+            "samples": [0, 0, 0, 0, 0]
+          },
+          "storage_discovery": {
+            "median": 10,
+            "range": [0, 20],
+            "stdev": 8.3666,
+            "samples": [10, 20, 20, 10, 0]
+          }
+        }
+      },
+      "final-startup": {
+        "baseline": {
+          "process_created": {
+            "median": 40,
+            "range": [40, 40],
+            "stdev": 0,
+            "samples": [40, 40, 40, 40, 40]
+          },
+          "window_registered": {
+            "median": 90,
+            "range": [60, 90],
+            "stdev": 16.4317,
+            "samples": [60, 60, 90, 90, 90]
+          },
+          "first_frame_or_first_draw": {
+            "median": 210,
+            "range": [170, 230],
+            "stdev": 26.8328,
+            "samples": [170, 170, 210, 210, 230]
+          },
+          "window_visible_on_screen": {
+            "median": 230,
+            "range": [180, 250],
+            "stdev": 32.0936,
+            "samples": [180, 180, 230, 230, 250]
+          },
+          "on_ready_done": {
+            "median": 230,
+            "range": [180, 260],
+            "stdev": 36.3318,
+            "samples": [180, 180, 230, 240, 260]
+          },
+          "window_registration_to_draw": {
+            "median": 120,
+            "range": [110, 140],
+            "stdev": 12.2474,
+            "samples": [110, 110, 120, 120, 140]
+          }
+        },
+        "candidate": {
+          "process_created": {
+            "median": 40,
+            "range": [40, 40],
+            "stdev": 0,
+            "samples": [40, 40, 40, 40, 40]
+          },
+          "window_registered": {
+            "median": 90,
+            "range": [50, 90],
+            "stdev": 19.4936,
+            "samples": [60, 50, 90, 90, 90]
+          },
+          "first_frame_or_first_draw": {
+            "median": 130,
+            "range": [80, 130],
+            "stdev": 27.3861,
+            "samples": [80, 80, 130, 130, 130]
+          },
+          "window_visible_on_screen": {
+            "median": 150,
+            "range": [90, 150],
+            "stdev": 32.8634,
+            "samples": [90, 90, 150, 150, 150]
+          },
+          "on_ready_done": {
+            "median": 170,
+            "range": [100, 180],
+            "stdev": 42.19,
+            "samples": [100, 100, 170, 180, 180]
+          },
+          "window_registration_to_draw": {
+            "median": 40,
+            "range": [20, 40],
+            "stdev": 8.9443,
+            "samples": [20, 30, 40, 40, 40]
+          },
+          "configuration_and_model": {
+            "median": 30,
+            "range": [20, 30],
+            "stdev": 4.4721,
+            "samples": [20, 30, 30, 30, 30]
+          },
+          "preferences": {
+            "median": 0,
+            "range": [0, 0],
+            "stdev": 0,
+            "samples": [0, 0, 0, 0, 0]
+          },
+          "initial_layout": {
+            "median": 0,
+            "range": [0, 0],
+            "stdev": 0,
+            "samples": [0, 0, 0, 0, 0]
+          },
+          "sidebar_model_and_places": {
+            "median": 0,
+            "range": [0, 0],
+            "stdev": 0,
+            "samples": [0, 0, 0, 0, 0]
+          },
+          "initial_navigation": {
+            "median": 10,
+            "range": [0, 10],
+            "stdev": 5.4772,
+            "samples": [0, 0, 10, 10, 10]
+          },
+          "storage_discovery": {
+            "median": 20,
+            "range": [10, 20],
+            "stdev": 5.4772,
+            "samples": [10, 10, 20, 20, 20]
+          }
+        }
+      }
+    },
+    "metadata_query_ms": {
+      "startup": {
+        "median": 10,
+        "range": [0, 10],
+        "stdev": 4.4721,
+        "samples": [0, 10, 10, 10, 10]
+      },
+      "final-startup": {
+        "median": 10,
+        "range": [10, 20],
+        "stdev": 4.4721,
+        "samples": [10, 10, 20, 10, 10]
+      }
+    }
+  },
+  "hosted": {
+    "files": {
+      "status": "PASS",
+      "passed": 32,
+      "ignored": 1,
+      "log": "final-host-files-retry.log"
+    },
+    "dynamic_libc": {
+      "status": "PRE_EXISTING_ENVIRONMENT_LIMITATION",
+      "passed": 124,
+      "failed": 9,
+      "logs": ["pre-libc-dynamic.log", "current-libc-dynamic.log"],
+      "cause": "Hosted native mmap returns Unsupported; allocation failures and poisoned lock cascades"
+    },
+    "static_libc": {
+      "status": "PASS",
+      "passed": 133,
+      "log": "current-libc-static.log"
+    },
+    "default_vfs": {
+      "status": "PRE_EXISTING_TEST_CONFIGURATION",
+      "passed": 110,
+      "failed": 1,
+      "logs": ["pre-vfs-retry.log", "current-vfs.log"],
+      "test": "runtime::tests::file_channel::boot_root_seed_precedes_registration_and_writable_service_publication",
+      "handler_enabled_reproduction": {
+        "status": "PRE_EXISTING_CAUSE_UNRESOLVED",
+        "expected": 2,
+        "observed": 0,
+        "logs": ["pre-vfs-feature.log", "current-vfs-feature.log"]
+      }
+    }
+  },
+  "storage": {
+    "lifecycle": {
+      "status": "PASS",
+      "receipt": "final-storage/checks.json"
+    },
+    "invalid_mount": {
+      "status": "UI_RECOVERY_PASS_SHUTDOWN_UNRESOLVED",
+      "receipt": "failure-recovery/checks.json"
+    },
+    "generation_guard": {
+      "status": "HOSTED_PASS",
+      "test": "removable::tests::pending_mount_does_not_navigate_after_round_trip"
+    },
+    "overlap": {
+      "status": "UNRESOLVED",
+      "attempts": ["overlap", "overlap-retry", "overlap-final", "overlap-activation", "overlap-original-01"],
+      "partial_receipt": "overlap-activation/checks.json",
+      "transport_log": "overlap-activation/overlap/serial.log",
+      "observed": "One storagectl child while pending after repeated activation with disposable aux read throttling",
+      "reason": "The VFS transport fenced the medium and panicked before navigation or completion; disposable fixture retired",
+      "original_sidebar_reproduction": {
+        "classification": "PRE_EXISTING_UNDER_INJECTED_READ_THROTTLE",
+        "receipt": "overlap-original-01/checks.json",
+        "transport_log": "overlap-original-01/overlap/serial.log"
+      },
+      "open": ["duplicate effective mounts and navigation", "different volumes", "pending unmount", "two windows", "pending close", "delayed completion in native guest", "active-operation shutdown"]
+    },
+    "identity": {
+      "status": "PARTIAL",
+      "receipts": ["label-max/checks.json", "label-empty/checks.json", "label-mixed/checks.json"],
+      "unsupported": "Only printable ASCII FAT boot labels are exposed",
+      "open": ["identical visible labels", "similar and identical capacity action isolation", "tooltip and hit target matrix"]
+    }
+  },
+  "preferences": {
+    "status": "PASS",
+    "receipt": "final-reboot/checks.json",
+    "cold_boots": [
+      [1280, 720],
+      [1280, 720],
+      [800, 600]
+    ],
+    "coverage": ["width drag", "collapsed groups", "hidden sidebar", "same-session reopen", "durable cold boots", "invalid four-byte record falls back", "read-only FAT check", "S5 each boot"],
+    "field_bounds": "hosted preference_validation"
+  },
+  "lifecycle": {
+    "status": "PARTIAL",
+    "build": "first repair",
+    "cycles": 30,
+    "receipt": "lifecycle-retry/checks.json",
+    "task_count_before_after": [38, 38],
+    "physical_mib_before_after": [320.95703125, 321.0703125],
+    "checkpoints_mib": [320.95703125, 320.9921875, 321.03125, 321.0703125],
+    "resident_mapping_change": {
+      "process": "sunlight-kv",
+      "mapped_bytes": 118784,
+      "private_bytes": 0
+    },
+    "shutdown": "S5; zero VFS descriptions and refs; both parents settled",
+    "limits": "No interim global VFS/IPC census or settled memory plateau; cache growth and active-operation shutdown remain open"
+  },
+  "native": {
+    "scanout": [
+      {
+        "mode": "800x600 / 100%",
+        "status": "PASS",
+        "path": "narrow-kvm/checks.json"
+      },
+      {
+        "mode": "2560x1440 / 100%",
+        "status": "PASS",
+        "path": "qhd-retry/checks.json"
+      },
+      {
+        "mode": "3840x2160 / 100%",
+        "status": "FALLBACK_1024x768",
+        "path": "uhd-retry/checks.json"
+      },
+      {
+        "mode": "125%, 150%, 200%",
+        "status": "PLATFORM_UNAVAILABLE"
+      }
+    ],
+    "platform": ["narrow-kvm/checks.json", "ovmf-retry/checks.json", "tcg-retry/checks.json"],
+    "regression": [
+      {
+        "gate": "Files copy/paste and native cmp",
+        "status": "PASS_BEFORE_LATER_HARNESS_FAILURE",
+        "path": "clipboard-files-retry/checks.json"
+      },
+      {
+        "gate": "Files to Vertex and native cmp",
+        "status": "PASS",
+        "path": "clipboard-vertex-retry/checks.json"
+      },
+      {
+        "gate": "Vertex to Files",
+        "status": "NOT_RUN"
+      },
+      {
+        "gate": "Image preview and grid",
+        "status": "PASS",
+        "path": "lifecycle-retry/checks.json"
+      },
+      {
+        "gate": "Keyboard, visibility and theme",
+        "status": "PASS",
+        "paths": ["final-storage/checks.json", "clipboard-vertex-retry/checks.json"]
+      }
+    ]
+  },
+  "screenshots": {
+    "narrow": "narrow-kvm/scanout/files-native.png",
+    "qhd": "qhd-retry/scanout/files-native.png",
+    "uhd_fallback": "uhd-retry/scanout/files-native.png",
+    "mounted_and_busy": "final-storage/files-busy-unmount.png",
+    "keyboard": "final-storage/files-desktop-selection.png",
+    "preview": "lifecycle-retry/cycles/cycle-30-preview.png",
+    "vertex": "clipboard-vertex-retry/vertex-file-menu.png",
+    "light": "clipboard-vertex-retry/files-light.png",
+    "cold_preference_1280": "final-reboot/boot-2/cold-groups-and-width.png",
+    "cold_preference_800": "final-reboot/boot-3/cold-groups-and-width.png",
+    "invalid_preference": "final-reboot/boot-3/invalid-record-defaults.png",
+    "fat_max_label": "label-max/scanout/files-native.png",
+    "drives_collapsed": "collapse-60/02-candidate/drives-collapsed.png",
+    "minimized": "minimize-dock/01-candidate/minimized.png",
+    "restored_from_dock": "minimize-dock/01-candidate/restored.png"
+  },
+  "retained_attempts": [
+    "perf.log",
+    "perf-pair-{1..5}.log",
+    "pre-vfs.log",
+    "lifecycle.log",
+    "reboot.log",
+    "reboot-retry.log",
+    "reboot-keyboard.log",
+    "qhd.log",
+    "uhd.log",
+    "ovmf-512.log",
+    "tcg-800.log",
+    "clipboard-files.log",
+    "clipboard-vertex.log",
+    "attribution.log",
+    "repaired-build.log",
+    "final-build.log"
+  ],
+  "platform_dependencies": ["Recent provider", "Remote browsing", "Physical eject"],
+  "files_ops_01": {
+    "decision": "READY_TO_BEGIN_BOUNDED_IMPLEMENTATION",
+    "implemented": false,
+    "promotion_dependency": "Destination ownership and atomic no-replace publication, cancellation with outstanding VFS settlement, and cut-clipboard reconciliation for committed moves"
+  }
+}

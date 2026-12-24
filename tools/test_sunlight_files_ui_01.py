@@ -254,7 +254,12 @@ def main():
         click_label("files-fixture-home", r"UIFIXTURE")
         guest.wait_match(r'\[FILES\] navigate_done path="\s*/mnt\s*"')
         click_label("files-fixture-dir", r"IMAGE\.PNG[.]?")
-        preview = guest.capture("files-image-preview")
+        for attempt in range(10):
+            capture = "files-image-preview" if attempt == 0 else f"files-image-preview-{attempt}"
+            preview = guest.capture(capture)
+            if "PNG" in preview and re.search(r"Dimensi[oa]ns", preview):
+                results["image_preview_capture"] = capture + ".png"
+                break
         assert "PNG" in preview and re.search(r"Dimensi[oa]ns", preview), preview
         results["image_preview_dimensions"] = True
         click_label("files-fixture-copy-source", r"KEE[PR].?TXT[.]?")

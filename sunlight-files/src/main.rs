@@ -268,6 +268,18 @@ enum ViewMode {
     Directory,
 }
 
+const SIDEBAR_DIRECTORIES: [(usize, &str); 9] = [
+    (1, "Desktop"),
+    (2, "Documents"),
+    (3, "Downloads"),
+    (4, "Pictures"),
+    (5, "Music"),
+    (6, "Videos"),
+    (11, "Public"),
+    (12, "Templates"),
+    (10, ".Trash"),
+];
+
 // ---------------------------------------------------------------------------
 // Right-click context menu + Properties dialog model
 // ---------------------------------------------------------------------------
@@ -982,6 +994,7 @@ struct State {
     home_path: PathBuf,
     current_path: PathBuf,
     view_mode: ViewMode,
+    navigation_generation: u64,
     selected_row: Option<usize>,
     selected_rows: Vec<bool>,
     entries: Vec<DirEntry>,
@@ -1005,6 +1018,7 @@ impl State {
             current_path: home_path,
             home_path,
             view_mode: ViewMode::Home,
+            navigation_generation: 0,
             selected_row: None,
             selected_rows: Vec::new(),
             entries: Vec::new(),
@@ -1031,6 +1045,7 @@ impl State {
     }
 
     fn show_home(&mut self) -> bool {
+        self.navigation_generation = self.navigation_generation.wrapping_add(1);
         self.view_mode = ViewMode::Home;
         self.current_path = self.home_path;
         self.selected_row = None;
@@ -1043,6 +1058,7 @@ impl State {
     }
 
     fn show_volumes(&mut self) -> bool {
+        self.navigation_generation = self.navigation_generation.wrapping_add(1);
         self.view_mode = ViewMode::Volumes;
         self.selected_row = None;
         self.selected_rows.fill(false);
@@ -1051,6 +1067,7 @@ impl State {
     }
 
     fn show_network(&mut self) -> bool {
+        self.navigation_generation = self.navigation_generation.wrapping_add(1);
         self.view_mode = ViewMode::Network;
         self.selected_row = None;
         self.selected_rows.fill(false);
@@ -1192,6 +1209,7 @@ impl State {
     }
 
     fn navigate_to(&mut self, target: PathBuf) -> bool {
+        self.navigation_generation = self.navigation_generation.wrapping_add(1);
         let input = if target.as_str().starts_with('/') {
             alloc::string::String::from(target.as_str())
         } else {
@@ -1272,19 +1290,14 @@ impl State {
     fn sidebar_target(&self, idx: usize) -> Option<SidebarTarget> {
         match idx {
             0 => Some(SidebarTarget::Home),
-            1 => self.home_path.join("Desktop").map(SidebarTarget::Path),
-            2 => self.home_path.join("Documents").map(SidebarTarget::Path),
-            3 => self.home_path.join("Downloads").map(SidebarTarget::Path),
-            4 => self.home_path.join("Pictures").map(SidebarTarget::Path),
-            5 => self.home_path.join("Music").map(SidebarTarget::Path),
-            6 => self.home_path.join("Videos").map(SidebarTarget::Path),
             7 => Some(SidebarTarget::Path(PathBuf::root())),
             8 => Some(SidebarTarget::Volumes),
             9 => Some(SidebarTarget::Network),
-            10 => self.home_path.join(".Trash").map(SidebarTarget::Path),
-            11 => self.home_path.join("Public").map(SidebarTarget::Path),
-            12 => self.home_path.join("Templates").map(SidebarTarget::Path),
-            _ => None,
+            _ => SIDEBAR_DIRECTORIES
+                .iter()
+                .find(|(place, _)| *place == idx)
+                .and_then(|(_, name)| self.home_path.join(name))
+                .map(SidebarTarget::Path),
         }
     }
 
@@ -4082,6 +4095,10 @@ impl FilesApp {
 }
 
 impl App for FilesApp {
+    fn on_ready(&mut self) -> bool {
+        self.poll_media(true)
+    }
+
     fn desktop_shortcut(&mut self, shortcut: sunlight_ui::DesktopShortcut) -> Option<bool> {
         match shortcut {
             sunlight_ui::DesktopShortcut::Quit => Some(self.close_requested()),
@@ -4201,10 +4218,13 @@ impl App for FilesApp {
         const KEY_END: u8 = 0x4F;
 
         if let Event::FocusChanged { focused } = event {
-            let mut changed = focused && (self.poll_media(true) | self.refresh_sidebar_places());
-            if self.window_focused != focused {
-                self.window_focused = focused;
-                changed = true;
+            if self.window_focused == focused {
+                return false;
+            }
+            self.window_focused = focused;
+            let mut changed = true;
+            if focused {
+                changed |= self.poll_media(true) | self.refresh_sidebar_places();
             }
             if focused && self.properties.is_none() {
                 changed |= self.refresh_directory();
@@ -4447,7 +4467,7 @@ impl App for FilesApp {
                 keycode: 0x3F,
                 pressed: true,
                 ..
-            } => self.refresh_directory() | self.refresh_sidebar_places() | self.poll_media(true),
+            } => self.refresh_directory() | self.refresh_sidebar_places() | self.refresh_media(),
             Event::KeyPress {
                 keycode: 0x31,
                 pressed: true,
@@ -5045,10 +5065,9 @@ fn application_main(_argc: u64, _argv: *const *const u8, envp: *const *const u8)
         }
     };
 
-    // Lightweight model init — no filesystem probing, no IPC beyond env.
     let mut app = FilesApp::new();
+    files_launch_phase("model_created");
     app.init_sidebar();
-    app.poll_media(true);
     let mut args = [""; libc::MAX_ARGS];
     let count = unsafe { libc::crt0::collect_utf8_args(_argc, _argv, &mut args, libc::MAX_PATH) };
     if let Some(path) = args[1..count.max(1)]
@@ -5059,6 +5078,7 @@ fn application_main(_argc: u64, _argv: *const *const u8, envp: *const *const u8)
             app.state.navigate_to(path);
         }
     }
+    files_launch_phase("initial_navigation_done");
     if env::getenv(b"SUNLIGHT_THEME") == Some("light") {
         window.run_with(&mut app, &Theme::sunlight_light());
     } else {
@@ -5066,6 +5086,12 @@ fn application_main(_argc: u64, _argv: *const *const u8, envp: *const *const u8)
     }
     drop(app);
     ProcessExit::exit(0);
+}
+
+fn files_launch_phase(phase: &str) {
+    if let Some(trace) = launch_trace::current() {
+        launch_trace::log_phase_now(trace, "app=files", phase, Some(sunlight_ipc::getpid()));
+    }
 }
 
 #[cfg(test)]

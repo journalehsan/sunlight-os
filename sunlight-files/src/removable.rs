@@ -141,7 +141,11 @@ struct Source {
     candidate: bool,
 }
 
-fn scan(metadata: bool, previous: &[Drive]) -> Result<Vec<Drive>, ()> {
+fn scan(
+    metadata: bool,
+    previous: &[Drive],
+    mut startup: Option<&mut ScanTiming>,
+) -> Result<Vec<Drive>, ()> {
     let mut sources = Vec::new();
     for index in 0..=api::MAX_DEVICES {
         let mut row = [0; api::INVENTORY_RECORD_SIZE];
@@ -190,17 +194,23 @@ fn scan(metadata: bool, previous: &[Drive]) -> Result<Vec<Drive>, ()> {
         let prior = previous
             .iter()
             .find(|drive| drive.mount == Some(mount) && drive.path == Some(path));
-        let info = if metadata || prior.is_none() {
-            volume_info(name, mount)
+        let (info, access) = if metadata || prior.is_none() {
+            let started = startup.as_ref().map(|_| monotonic_millis());
+            let value = (
+                volume_info(name, mount),
+                libc::volume_access::query(name, false).filter(|status| {
+                    api::service_mount_id(status.epoch, status.publication) == Some(mount)
+                }),
+            );
+            if let (Some(timing), Some(started)) = (startup.as_deref_mut(), started) {
+                timing.note_metadata(started);
+            }
+            value
         } else {
-            prior.and_then(|drive| drive.info)
-        };
-        let access = if metadata || prior.is_none() {
-            libc::volume_access::query(name, false).filter(|status| {
-                api::service_mount_id(status.epoch, status.publication) == Some(mount)
-            })
-        } else {
-            prior.and_then(|drive| drive.access)
+            (
+                prior.and_then(|drive| drive.info),
+                prior.and_then(|drive| drive.access),
+            )
         };
         let label = match name {
             "/" => "File System".into(),
@@ -240,7 +250,12 @@ fn scan(metadata: bool, previous: &[Drive]) -> Result<Vec<Drive>, ()> {
                 name: "File System".into(),
                 access: None,
                 info: if metadata {
-                    volume_info("/", 0)
+                    let started = startup.as_ref().map(|_| monotonic_millis());
+                    let info = volume_info("/", 0);
+                    if let (Some(timing), Some(started)) = (startup, started) {
+                        timing.note_metadata(started);
+                    }
+                    info
                 } else {
                     previous
                         .iter()
@@ -267,6 +282,19 @@ fn scan(metadata: bool, previous: &[Drive]) -> Result<Vec<Drive>, ()> {
     Ok(drives)
 }
 
+#[derive(Default)]
+struct ScanTiming {
+    metadata_ms: u64,
+    metadata_rows: usize,
+}
+
+impl ScanTiming {
+    fn note_metadata(&mut self, started: u64) {
+        self.metadata_ms += monotonic_millis().saturating_sub(started);
+        self.metadata_rows += 1;
+    }
+}
+
 fn volume_name(source: u64, bytes: u64, removable: bool) -> String {
     if bytes >= 1_000_000_000 {
         format!("{} GB Volume", bytes / 1_000_000_000)
@@ -285,7 +313,13 @@ struct Pending {
     source: u64,
     mount: Option<u64>,
     target: PathBuf,
-    origin: (ViewMode, PathBuf),
+    navigation_generation: u64,
+}
+
+impl Pending {
+    fn should_navigate(&self, state: &State) -> bool {
+        self.mount.is_none() && self.navigation_generation == state.navigation_generation
+    }
 }
 
 #[derive(Default)]
@@ -393,6 +427,11 @@ impl FilesApp {
             && matches!(item, ContextMenuItem::File(action) if action.requires_mutation())
     }
 
+    pub(super) fn refresh_media(&mut self) -> bool {
+        self.media.next_metadata = 0;
+        self.poll_media(true)
+    }
+
     pub(super) fn poll_media(&mut self, force: bool) -> bool {
         let now = monotonic_millis();
         let completed =
@@ -406,8 +445,9 @@ impl FilesApp {
         if !force && completed.is_none() && now < self.media.next {
             return false;
         }
+        let startup = self.media.next == 0;
         self.media.next = now + if self.media.busy() { 1000 } else { 4000 };
-        let metadata = force || completed.is_some() || now >= self.media.next_metadata;
+        let metadata = completed.is_some() || now >= self.media.next_metadata;
         if metadata {
             self.media.next_metadata = now + 30_000;
         }
@@ -419,7 +459,21 @@ impl FilesApp {
             None
         };
         let mut changed = false;
-        match scan(metadata, &self.media.drives) {
+        let mut timing = ScanTiming::default();
+        if startup {
+            files_launch_phase("storage_discovery_start");
+        }
+        let discovered = scan(metadata, &self.media.drives, startup.then_some(&mut timing));
+        if startup {
+            files_launch_phase("storage_discovery_done");
+            debug_log(&format!(
+                "[FILES-STARTUP] pid={} storage_metadata_ms={} storage_metadata_rows={}\n",
+                sunlight_ipc::getpid(),
+                timing.metadata_ms,
+                timing.metadata_rows
+            ));
+        }
+        match discovered {
             Ok(drives) => {
                 changed |= self.media.unavailable || drives != self.media.drives;
                 self.media.unavailable = false;
@@ -476,9 +530,7 @@ impl FilesApp {
                     })
                 };
             if exit == Some(0) && confirmed {
-                if job.mount.is_none()
-                    && job.origin == (self.state.view_mode, self.state.current_path)
-                {
+                if job.should_navigate(&self.state) {
                     self.state.navigate_to(job.target);
                 }
                 self.set_status(if job.mount.is_some() {
@@ -574,7 +626,7 @@ impl FilesApp {
                     source,
                     mount,
                     target,
-                    origin: (self.state.view_mode, self.state.current_path),
+                    navigation_generation: self.state.navigation_generation,
                 });
                 self.set_status(if unmount {
                     "Unmounting…"
@@ -594,6 +646,26 @@ impl FilesApp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pending_mount_does_not_navigate_after_round_trip() {
+        let mut state = State::new();
+        let job = Pending {
+            pid: 1,
+            output: libc::Fd(0),
+            source: 2,
+            mount: None,
+            target: PathBuf::from_str("/mnt").unwrap(),
+            navigation_generation: state.navigation_generation,
+        };
+        let home = state.current_path;
+        assert!(job.should_navigate(&state));
+        state.show_volumes();
+        state.show_home();
+        assert_eq!(state.current_path, home);
+        assert!(state.view_mode == ViewMode::Home);
+        assert!(!job.should_navigate(&state));
+    }
 
     #[test]
     fn capacity_is_incarnation_bound_and_handles_large_volumes() {

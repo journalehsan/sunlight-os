@@ -17,6 +17,11 @@ operation. The existing VFS and clipboard authorization gates still apply.
 
 ## SUNLIGHT-FILES-OPS-01 proposal
 
+[SUNLIGHT-FILES-UI-01A](sunlight-files-ui-01a.md#readiness) found no
+sidebar dependency that blocks starting the shared job and dialog.
+Production asynchronous cancellation still requires the output ownership,
+publication, and VFS settlement contract below.
+
 `transfer` builds a bounded plan of at most 8,192 nodes and 64 levels.
 Execution occurs synchronously in the UI event call; a slow backend can
 delay presentation and close input until it returns. There is no detached

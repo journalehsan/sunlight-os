@@ -102,6 +102,10 @@ choice of other targets would require an explicit mount-target policy.
 
 ## Qualification and rollback
 
+For follow-up qualification, startup repairs and retained limitations, see
+[SUNLIGHT-FILES-UI-01A](sunlight-files-ui-01a.md). The original measurements
+and evidence below still describe the SUNLIGHT-FILES-UI-01 release.
+
 See [the results manifest](sunlight-files-ui-01-results.json) for exact
 configurations, evidence paths, measurements and historical failures.
 Run `./tools/build.sh --release target/files-ui-01/manual` and then
