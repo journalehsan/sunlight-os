@@ -10820,19 +10820,8 @@ pub extern "C" fn _start() -> ! {
                         && state.windows[win_idx].id != state.lock_presenter_window;
                     #[cfg(feature = "uac-gui")]
                     let input_isolated = input_isolated || state.authorization.visible();
-                    let (cx, cy) = {
-                        let win = &state.windows[win_idx];
-                        match win.config.state {
-                            WindowState::Fullscreen => (0u64, 0u64),
-                            WindowState::Maximized => {
-                                (BORDER_W as u64, win.titlebar_height() as u64)
-                            }
-                            _ => {
-                                let (cx, cy) = win.client_origin();
-                                (cx as u64, cy as u64)
-                            }
-                        }
-                    };
+                    let content = window_content_rect(&state, &state.windows[win_idx]);
+                    let (cx, cy) = (content.x as u32 as u64, content.y as u32 as u64);
                     let (previous_mouse_x, previous_mouse_y, previous_buttons, focus_press) = {
                         let win = &state.windows[win_idx];
                         (
@@ -10910,6 +10899,9 @@ pub extern "C" fn _start() -> ! {
                         } else {
                             0
                         };
+                    let minimized = if state.windows[win_idx].config.state == WindowState::Minimized {
+                        SgpMsg::EVENT_FLAG_MINIMIZED
+                    } else { 0 };
                     let close = if core::mem::take(&mut state.windows[win_idx].close_requested) {
                         SgpMsg::EVENT_FLAG_CLOSE_REQUESTED
                     } else { 0 };
@@ -10918,7 +10910,7 @@ pub extern "C" fn _start() -> ! {
                     } else { 0 };
                     wake = wake.word(0, mouse_word).word(1, cx | (cy << 32)).word(
                         3,
-                        button_word | SgpMsg::EVENT_FLAG_WINDOW_VALID | desktop_state | close | shutdown,
+                        button_word | SgpMsg::EVENT_FLAG_WINDOW_VALID | desktop_state | close | shutdown | minimized,
                     );
                     if state.windows[win_idx].client_managed_close
                         && button_word & SgpMsg::EVENT_FLAG_FOCUSED != 0

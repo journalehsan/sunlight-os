@@ -320,6 +320,7 @@ pub struct EventPollCounters {
     pub interleaved_polls: u64,
     pub active_workspace_id: u8,
     pub integrated_top_panel: bool,
+    pub minimized: bool,
 }
 
 /// An event-loop–driven window connected to the display server.
@@ -615,6 +616,7 @@ impl Window {
 
         // words[3]: mouse buttons plus focus/input-ownership flags.
         let input_word = words[3];
+        self.event_counters.minimized = input_word & SgpMsg::EVENT_FLAG_MINIMIZED != 0;
         let buttons = (input_word & 0xFF) as u8;
         let focused = input_word & SgpMsg::EVENT_FLAG_FOCUSED != 0;
         let pointer_owned = input_word & SgpMsg::EVENT_FLAG_POINTER_OWNED != 0;
