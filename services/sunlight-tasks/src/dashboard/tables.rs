@@ -3,15 +3,17 @@ use super::*;
 #[cfg(feature = "monitor-icons")]
 fn service_symbol(id: &str) -> sunlight_icons::Symbol {
     use sunlight_icons::monitor::*;
-    match id {
+    match id.strip_suffix(".service").unwrap_or(id) {
         "vfs_server" => Storage_16,
         "networkd" | "net_server" => Network_16,
         "audiod" => Volume_16,
         "sunlight-display" | "sunlight-gpu-comp" => Display_16,
-        "sshl" => Terminal_16,
-        "timed" => Clock_16,
+        "ssh-dev-worker" | "sshl" => Terminal_16,
+        "timezone_service" | "timezone" | "timed" => Clock_16,
         "powerd" => Power_16,
-        "sunlight-account-broker" => Users_16,
+        "sunlight-clipd" => Copy_16,
+        "sunlight-sm" | "sunlight-kv" => Storage_16,
+        "sunlight-sessiond" | "sunlight-account-broker" => Users_16,
         "uac_service" => Security_16,
         "deviced" => Processor_16,
         _ => Services_16,
@@ -22,6 +24,19 @@ fn service_symbol(id: &str) -> sunlight_icons::Symbol {
 #[test]
 fn exact_service_identity() {
     use sunlight_icons::Symbol;
+    for (unit, icon) in [
+        ("sunlight-clipd", Symbol::Copy),
+        ("timezone_service", Symbol::Clock),
+        ("sunlight-sessiond", Symbol::Users),
+        ("ssh-dev-worker", Symbol::Terminal),
+        ("vfs_server", Symbol::Storage),
+        ("uac_service", Symbol::Security),
+        ("sunlight-gpu-comp", Symbol::Display),
+        ("sunlight-sm.service", Symbol::Storage),
+        ("sunlight-kv", Symbol::Storage),
+    ] {
+        assert_eq!(service_symbol(unit), icon);
+    }
     assert_eq!(service_symbol("networkd"), Symbol::Network);
     assert_eq!(service_symbol("Other networkd"), Symbol::Services);
 }
