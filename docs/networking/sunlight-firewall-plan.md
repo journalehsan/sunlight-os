@@ -401,4 +401,3 @@ post-release repair for broken return traffic.
   `networkd` from raw frames, smoltcp, and future firewall integration.
 - [`ipc/src/service_lifecycle.rs`](../../ipc/src/service_lifecycle.rs): current
   init-owned service inventory and startup placement for `net_server`.
-
