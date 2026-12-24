@@ -493,6 +493,16 @@ pub(super) fn serve_dev(key: PrivateKey, addr: (std::net::Ipv4Addr, u16)) {
         loop {
             let (stream, _) = match listener.accept().await {
                 Ok(pair) => pair,
+                Err(error)
+                    if matches!(
+                        error.kind(),
+                        std::io::ErrorKind::TimedOut | std::io::ErrorKind::Interrupted
+                    ) =>
+                {
+                    sunlight_ipc::debug_log("[SSH2D-DEV] accept interrupted; polling listener again");
+                    tokio::task::yield_now().await;
+                    continue;
+                }
                 Err(error) => {
                     sunlight_ipc::debug_log(&format!("[SSH2D-DEV] accept failed: {error}"));
                     break;
