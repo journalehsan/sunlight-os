@@ -1,0 +1,482 @@
+{
+  "status": "PARTIAL",
+  "icons03a": {
+    "status": "PARTIAL",
+    "broader_migration": false,
+    "evidence": "target/icons03a/",
+    "screenshots": "optical/index.txt",
+    "matrix": {
+      "PASS": {
+        "Repeated launches, navigation, Grid/Details, filters, menus, preview": "lifecycle/anchored (3 cycles); optical/tour",
+        "Settled task and tracked memory restoration": "lifecycle/anchored; transfers/close",
+        "Single copy, owner detachment and reaping": "transfers/focused",
+        "Multiple, nested, recursive, empty file and directory": "transfers/tree",
+        "Repeat paste, conflict Skip and destination comparison": "transfers/conflict",
+        "Progress, graph, pause, resume, cancellation": "transfers/cancel",
+        "Active host close and session shutdown": "transfers/close, shutdown",
+        "Private budget, executable sizes and pack accounting": "performance/base, final; environment/payloads",
+        "Batched icons and allocator counters": "performance/batch",
+        "Files, pack, Viewer, Monitor, UI, Terminal, file operations": "regression logs: 37 (1 ignored), 4, 9, 22, 296 + 5 docs, 30, 15",
+        "Offline release with developer Viewer; gallery and comparison": "regression/viewer-build.log, gallery",
+        "Legacy Files rollback": "regression/rollback",
+        "KVM SeaBIOS 800×600, 1280×720, 1920×1080, 2560×1440": "regression/small, optical/tour, regression/hd, qhd",
+        "KVM OVMF and TCG SeaBIOS 1024×768": "regression/efi, tcg",
+        "Busy unmount, release, Home fallback and remount": "regression/mounted",
+        "Vertex clipboard bytes": "regression/vertex",
+        "ACPI S5 and storage reconciliation": "lifecycle/anchored, regression/mounted, transfers/shutdown",
+        "Unicode café-東京.txt": "transfers/unicode: nine items, 1048750 bytes; guest script cmp PID 61"
+      },
+      "PARTIAL": {
+        "Worker cleanup and callback safety": "No observed orphan; no direct stale callback, pending thumbnail or endpoint census",
+        "Transfer matrix": "No full settlement census per variant; busy transfer destination distinct from busy unmount",
+        "Idle CPU, launch and repeated scrolling": "Single paired idle/startup samples; baseline Grid transition missing",
+        "Optical and Monitor mappings": "Visible rows only; bottom clipping and faint disabled controls; provider pairs incomplete",
+        "Legacy Monitor rollback": "Hosted default 20 tests; native legacy Monitor not exercised"
+      },
+      "FAIL": {
+        "Original detachment probe": "transfers/replay; addressed by focused",
+        "Original storage and lifecycle selectors": "regression/storage, selected, gold; lifecycle/mixed, repeated; addressed by mounted and anchored",
+        "Baseline Grid transition detector": "performance/base; one timeout, cause unresolved"
+      },
+      "BLOCKED": {
+        "Peak physical RSS, isolated pack residency": "Frame snapshots are not high water marks",
+        "First use and empty timer pair": "10 ms clock",
+        "Live theme switch": "Files selects theme at launch; light launch is not a live transition",
+        "FileManager.webp": "Missing",
+        "Persistent replacement and cross-filesystem removal": "Unsupported paths remain outside native guarantees"
+      },
+      "NOT_RUN": {
+        "Busy transfer destination, native publication race, cut and Keep Both": "Only Skip exercised natively; hosted conflict/race tests separate",
+        "Close with confirmed outstanding thumbnail callback": "No in-flight barrier",
+        "Installed VM, fresh ordinary production rebuild, RAMFS delta": "Original matched images reused",
+        "Host framebuffer preview writer": "Ignored by Files tests"
+      }
+    },
+    "profiles": {
+      "base": {
+        "status": "FAIL",
+        "grid": [
+          203,
+          null
+        ],
+        "details": [
+          82,
+          104,
+          337,
+          91,
+          342,
+          102,
+          417,
+          179,
+          124,
+          345
+        ],
+        "grid_mib": 21.4609375,
+        "details_mib": 21.4609375,
+        "home": {
+          "private_mib": 21.4609375,
+          "shared_per_task": [
+            24887296,
+            24887296
+          ],
+          "cpu": 0.05887833350439269,
+          "visible_ms": 120,
+          "ready_ms": 130
+        },
+        "monitor": {
+          "private_mib": 1.6484375,
+          "shared_per_task": [
+            2637824
+          ],
+          "cpu": 0.36160778791852743,
+          "visible_ms": 100,
+          "ready_ms": 100
+        }
+      },
+      "final": {
+        "status": "PASS",
+        "grid": [
+          139,
+          156,
+          144,
+          72,
+          83,
+          98,
+          114,
+          104,
+          98,
+          116
+        ],
+        "details": [
+          129,
+          104,
+          94,
+          91,
+          291,
+          79,
+          164,
+          91,
+          96,
+          210
+        ],
+        "grid_mib": 21.75390625,
+        "details_mib": 21.75390625,
+        "home": {
+          "private_mib": 21.75390625,
+          "shared_per_task": [
+            25092096,
+            25092096
+          ],
+          "cpu": 0.06828660105868195,
+          "visible_ms": 110,
+          "ready_ms": 130
+        },
+        "monitor": {
+          "private_mib": 1.6484375,
+          "shared_per_task": [
+            2637824
+          ],
+          "cpu": 0.3539411144278529,
+          "visible_ms": 70,
+          "ready_ms": 80
+        }
+      },
+      "wheel_units": "host ms to scanout; null = timeout",
+      "private_delta_kib": 300,
+      "budget_kib": 512
+    },
+    "timing": {
+      "batches": 21,
+      "counts": [
+        524288,
+        8388608,
+        32768,
+        128
+      ],
+      "records": [
+        "[ICON03] resolution=Ok(10000000)",
+        "[ICON03] clock size=0 first=0 median=0 p95=0 allocations=0 peak=108944",
+        "[ICON03] lookup size=16 first=0 median=19 p95=19 allocations=0 peak=108944",
+        "[ICON03] mask size=16 first=0 median=2 p95=3 allocations=0 peak=108944",
+        "[ICON03] draw size=16 first=0 median=610 p95=915 allocations=0 peak=108944",
+        "[ICON03] lookup size=18 first=0 median=19 p95=19 allocations=0 peak=108944",
+        "[ICON03] mask size=18 first=0 median=2 p95=2 allocations=0 peak=108944",
+        "[ICON03] draw size=18 first=0 median=1220 p95=1525 allocations=0 peak=108944",
+        "[ICON03] lookup size=20 first=0 median=95 p95=114 allocations=0 peak=108944",
+        "[ICON03] mask size=20 first=0 median=2 p95=2 allocations=0 peak=108944",
+        "[ICON03] draw size=20 first=0 median=2136 p95=2441 allocations=0 peak=108944",
+        "[ICON03] lookup size=24 first=0 median=38 p95=38 allocations=0 peak=108944",
+        "[ICON03] mask size=24 first=0 median=2 p95=3 allocations=0 peak=108944",
+        "[ICON03] draw size=24 first=0 median=1831 p95=2441 allocations=0 peak=108944",
+        "[ICON03] toolbar size=0 first=0 median=78125 p95=78125 allocations=0 peak=108944",
+        "[ICON03] sidebar size=0 first=0 median=234375 p95=390625 allocations=0 peak=108944",
+        "[ICON03] close_peak=4495168"
+      ]
+    },
+    "cycles": {
+      "pids": [
+        44,
+        48,
+        52
+      ],
+      "tasks": [
+        38,
+        40,
+        38
+      ],
+      "settled_mib": 321.53515625
+    },
+    "transfers": {
+      "unicode": {
+        "id": 446679744513,
+        "bytes": 1048750,
+        "items": 9,
+        "failed": 0,
+        "skipped": 0,
+        "active_ns": 520000000,
+        "paused_ns": 0
+      },
+      "tree": {
+        "id": 446679744513,
+        "bytes": 4194370,
+        "items": 7,
+        "failed": 0,
+        "skipped": 0,
+        "active_ns": 6040000000,
+        "paused_ns": 0
+      },
+      "close": {
+        "id": 446679744513,
+        "bytes": 7004160,
+        "items": 0,
+        "failed": 0,
+        "skipped": 0,
+        "active_ns": 10060000000,
+        "paused_ns": 0
+      }
+    }
+  },
+  "evidence": "target/icons03/",
+  "builds": {
+    "base": {
+      "bytes": [
+        214304768,
+        3722904,
+        1167992,
+        89783838
+      ],
+      "sha256": {
+        "iso": "9cef5da488bdccea0e4f8ec2a7a65a5e4724e3ab6481ad170056dc6ad6f7bffb",
+        "files": "df921e89ff127bcce3426aab6e73df7ca33f6ec84cff4c58f07de1fb5b076158",
+        "tasks": "865d3edbdb36d85ff611eeeca5346b76b85a26ec9064c4b547427189c6b71e84",
+        "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      }
+    },
+    "final": {
+      "bytes": [
+        214616064,
+        4034280,
+        1167992,
+        89783838
+      ],
+      "sha256": {
+        "iso": "02ce750d4e4f3e2561b94abfa5b94a7e6816cc94ea45e73594dc14ee0b3a5bcf",
+        "files": "cbed6f7a8634798a69ec0f5c5dfb5d5fe8f8b99e4fd8d41433fd8fa440831d15",
+        "tasks": "b042ef74b2c1493b8dac8c271caab8780ded624bf6bfea3abfed4a2b090e6c03",
+        "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      }
+    },
+    "legacy": {
+      "bytes": [
+        214288384,
+        3739680,
+        1135224,
+        89783838
+      ],
+      "sha256": {
+        "iso": "0a5718dbea2e8c91777096407317e7f2a175845f0a46be8b9f8e8496c2e134c8",
+        "files": "abd19c762431082a507d62b9e1b4e24293b5678790c70aa87024cc6a955a15ad",
+        "tasks": "7bfd74e804952a81df134c155f180abd22ef073df39b679ee033617f7c11680f",
+        "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      }
+    }
+  },
+  "hosted_passed": {
+    "files": 37,
+    "files_ignored": 1,
+    "files_pack": 4,
+    "viewer": 9,
+    "monitor": 22,
+    "ui": 296,
+    "ui_doc": 5,
+    "terminal": 30,
+    "file_ops": 15
+  },
+  "packs_bytes": {
+    "files_symbolic": 12060,
+    "files_color": 276480,
+    "files_total": 288540,
+    "monitor": 36116
+  },
+  "samples": {
+    "base-sample": {
+      "launch": {
+        "request_received": 0,
+        "app_resolved": 10,
+        "spawn_entered": 20,
+        "spawn_returned": 40,
+        "process_created": 40,
+        "app_main_started": 40,
+        "display_connect_start": 40,
+        "display_connect_done": 40,
+        "launch_trace_registered": 40,
+        "window_create_request_sent": 50,
+        "display_server_received_window_create": 50,
+        "window_registered": 90,
+        "model_created": 120,
+        "sidebar_preferences_loaded": 120,
+        "initial_layout_done": 120,
+        "sidebar_initialized": 120,
+        "initial_navigation_done": 120,
+        "first_frame_or_first_draw": 120,
+        "on_ready_start": 130,
+        "storage_discovery_start": 130,
+        "window_visible_on_screen": 140,
+        "storage_discovery_done": 140,
+        "on_ready_done": 150
+      },
+      "private_mib": 21.4609375,
+      "cpu_percent": 0.05846182956884728,
+      "shared_per_task_bytes": [
+        24887296,
+        24887296
+      ]
+    },
+    "final-sample": {
+      "launch": {
+        "request_received": 0,
+        "app_resolved": 10,
+        "spawn_entered": 20,
+        "spawn_returned": 40,
+        "process_created": 40,
+        "app_main_started": 40,
+        "display_connect_start": 40,
+        "display_connect_done": 40,
+        "launch_trace_registered": 60,
+        "window_create_request_sent": 90,
+        "display_server_received_window_create": 90,
+        "window_registered": 90,
+        "model_created": 120,
+        "sidebar_preferences_loaded": 120,
+        "initial_layout_done": 120,
+        "sidebar_initialized": 120,
+        "initial_navigation_done": 120,
+        "first_frame_or_first_draw": 120,
+        "window_visible_on_screen": 130,
+        "on_ready_start": 130,
+        "storage_discovery_start": 130,
+        "storage_discovery_done": 180,
+        "on_ready_done": 190
+      },
+      "private_mib": 21.75390625,
+      "cpu_percent": 0.0795804561079818,
+      "shared_per_task_bytes": [
+        25092096,
+        25092096
+      ]
+    }
+  },
+  "matrix": {
+    "life": {
+      "status": "PASS",
+      "cycles": 30,
+      "settled": [
+        [
+          38,
+          321.53515625
+        ],
+        [
+          38,
+          321.53515625
+        ],
+        [
+          38,
+          321.53515625
+        ],
+        [
+          38,
+          321.53515625
+        ]
+      ],
+      "evidence": "life/checks.json"
+    },
+    "small": {
+      "status": "PASS",
+      "scanout": [
+        800,
+        600
+      ],
+      "evidence": "small/checks.json"
+    },
+    "efi": {
+      "status": "PASS",
+      "scanout": [
+        1024,
+        768
+      ],
+      "evidence": "efi/checks.json"
+    },
+    "hd": {
+      "status": "PASS",
+      "scanout": [
+        1920,
+        1080
+      ],
+      "evidence": "hd/checks.json"
+    },
+    "qhd": {
+      "status": "PASS",
+      "scanout": [
+        2560,
+        1440
+      ],
+      "evidence": "qhd/checks.json"
+    },
+    "tcg": {
+      "status": "PASS",
+      "scanout": [
+        1024,
+        768
+      ],
+      "evidence": "tcg/checks.json"
+    },
+    "tour": {
+      "status": "PASS",
+      "evidence": "tour/checks.json"
+    },
+    "final-tour": {
+      "status": "PASS",
+      "evidence": "final-tour/checks.json"
+    },
+    "storage2": {
+      "status": "PASS",
+      "evidence": "storage2/checks.json"
+    },
+    "vertex": {
+      "status": "PASS",
+      "evidence": "vertex/checks.json"
+    },
+    "copy2": {
+      "status": "PARTIAL",
+      "error": "Guest timeout: app_window_detached pid=44 win_id=\\d+ remaining=0\\b",
+      "evidence": "copy2/checks.json"
+    },
+    "rollback": {
+      "status": "PASS",
+      "scanout": [
+        1280,
+        720
+      ],
+      "evidence": "rollback/checks.json"
+    },
+    "light": {
+      "status": "PASS",
+      "evidence": "light/checks.json"
+    }
+  },
+  "native_timing": {
+    "source": "timing2/toolbar/serial.log",
+    "resolution_ns": 10000000,
+    "first_use": "BLOCKED",
+    "units": "ns per operation; median and p95 of batch means",
+    "records": [
+      "resolution=Ok(10000000)",
+      "clock size=0 first=0 median=0 p95=0 allocations=0 peak=108944",
+      "lookup size=16 first=0 median=19 p95=19 allocations=0 peak=108944",
+      "mask size=16 first=0 median=2 p95=3 allocations=0 peak=108944",
+      "draw size=16 first=0 median=305 p95=915 allocations=0 peak=108944",
+      "lookup size=18 first=0 median=0 p95=19 allocations=0 peak=108944",
+      "mask size=18 first=0 median=2 p95=4 allocations=0 peak=108944",
+      "draw size=18 first=0 median=1220 p95=2136 allocations=0 peak=108944",
+      "lookup size=20 first=0 median=95 p95=133 allocations=0 peak=108944",
+      "mask size=20 first=0 median=2 p95=4 allocations=0 peak=108944",
+      "draw size=20 first=0 median=2136 p95=3051 allocations=0 peak=108944",
+      "lookup size=24 first=0 median=38 p95=57 allocations=0 peak=108944",
+      "mask size=24 first=0 median=2 p95=4 allocations=0 peak=108944",
+      "draw size=24 first=0 median=1831 p95=2746 allocations=0 peak=108944",
+      "toolbar size=0 first=0 median=78125 p95=234375 allocations=0 peak=108944",
+      "sidebar size=0 first=0 median=234375 p95=312500 allocations=0 peak=108944",
+      "close_peak=4495168"
+    ]
+  },
+  "limitations": {
+    "peak_residency": "NOT_RUN",
+    "scroll_and_theme_latency": "NOT_RUN",
+    "optical": "PARTIAL",
+    "transfer_matrix": "PARTIAL",
+    "copy_window_detachment": "BLOCKED",
+    "concept": "BLOCKED",
+    "viewer_iso": "NOT_RUN",
+    "ramfs_delta": "NOT_RUN"
+  }
+}

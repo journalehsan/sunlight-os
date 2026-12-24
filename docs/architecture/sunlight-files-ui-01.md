@@ -1,5 +1,14 @@
 # SUNLIGHT-FILES-UI-01
 
+[FILES-PREVIEW-01](sunlight-files-preview-01.md) supersedes the bottom
+preview geometry below. The listing and sidebar now span the content height;
+the optional right dock shares the account KV path with sidebar preferences.
+
+[ICONS-03](sunlight-icons-03.md) implements part of FILES-UI-02:
+semantic navigation, editable breadcrumbs, loaded-directory filtering,
+view and preview toggles, action menu and storage identity. The original
+measurements below describe the earlier sidebar.
+
 ## Baseline source audit
 
 Files is a native `sunlight_ui::App`. Display owns input, resize, and
