@@ -16,6 +16,8 @@ pub const AUTOMATIC_MNT_SOURCE: u64 = 8;
 pub const PUBLISH_RUNTIME: u64 = 9;
 pub const RETIRE_RUNTIME: u64 = 10;
 pub const ACCESS_STATUS: u64 = 11;
+pub const VOLUME_INFO: u64 = 12;
+pub const VOLUME_INFO_RECORD_SIZE: usize = 8 + crate::vfs_rpc::file_transport::VOLUME_INFO_BYTES;
 
 pub mod runtime_resource {
     pub const ID: u64 = 1;
@@ -89,7 +91,7 @@ pub const PRIVATE_USER_DATA_ATTACHMENT: u64 = 2;
 pub const INVENTORY_RECORD_SIZE: usize = 96;
 pub const MAX_DEVICES: usize = 258;
 pub fn read_only(op: u64) -> bool {
-    matches!(op, INVENTORY | INVENTORY_MOUNTS | ACCESS_STATUS)
+    matches!(op, INVENTORY | INVENTORY_MOUNTS | ACCESS_STATUS | VOLUME_INFO)
 }
 pub const DEVICE_RECORD_SIZE: usize = 64;
 pub const MOUNT_RECORD_SIZE: usize = 160;

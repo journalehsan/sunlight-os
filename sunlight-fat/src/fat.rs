@@ -30,12 +30,17 @@ pub struct Fat32<D: BlockDevice> {
     pub(super) rc: u32,  // root cluster number
     pub(super) cluster_count: u32,
     pub(super) free_clusters: Option<u32>,
+    volume_label: [u8; 11],
     fsinfo_sectors: [Option<u32>; 2],
     fsinfo_invalidated: bool,
     clock: fn() -> u64,
 }
 
 impl<D: BlockDevice> Fat32<D> {
+    pub fn volume_label(&self) -> &[u8; 11] {
+        &self.volume_label
+    }
+
     pub fn device(&self) -> &D {
         &self.dev.inner
     }
@@ -190,6 +195,11 @@ impl<D: BlockDevice> Fat32<D> {
             .filter(|_| backup != 0 && backup < reserved)
             .map(|sector| backup + sector)
             .filter(|&sector| sector < reserved);
+        let raw_label = &s[71..82];
+        let mut volume_label = [0; 11];
+        if s[66] == 0x29 && raw_label != b"NO NAME    " && raw_label.iter().all(|byte| (0x20..=0x7e).contains(byte)) {
+            volume_label.copy_from_slice(raw_label);
+        }
         Some(Fat32 {
             dev: MountIo { inner: dev, failure: None, modified: false },
             spc,
@@ -200,6 +210,7 @@ impl<D: BlockDevice> Fat32<D> {
             rc: root_cluster,
             cluster_count,
             free_clusters: None,
+            volume_label,
             fsinfo_sectors: [primary_info, backup_info],
             fsinfo_invalidated: false,
             clock: || 0,

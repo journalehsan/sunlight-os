@@ -608,6 +608,7 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         receipt: Receipt,
         caller: sunlight_fs::Credential,
         path: Option<&str>,
+        volume_info: bool,
     ) -> Result<(u64, u64, alloc::vec::Vec<u8>), crate::directory::attachment::Error> {
         use crate::directory::attachment::Error;
         if self.retired || authenticated != self.registration
@@ -616,7 +617,7 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
             return Err(Error::Stale);
         }
         self.leases.get(authenticated, receipt).map_err(|_| Error::Stale)?
-            .mount_observation(caller, authenticated.epoch, path)
+            .mount_observation(caller, authenticated.epoch, path, volume_info)
     }
 
     #[cfg(feature = "vfs-c2e-candidate")]

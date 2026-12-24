@@ -146,7 +146,7 @@ impl Publication {
 pub(crate) enum FileOperation<'a> {
     #[allow(dead_code)]
     AcquireBacking { token: u64, offset: u64, length: u64 },
-    ObserveMount { path: Option<&'a str> },
+    ObserveMount { path: Option<&'a str>, volume_info: bool },
     #[cfg(any(feature = "vfs_c1e2_test", feature = "vfs_c2d_candidate", feature = "vfs_c2e_candidate"))]
     MutateNamespace { op: u64, flags: u64, anchor: u64, paths: &'a str, storage_admin: bool, memorydb: bool },
     #[cfg(feature = "vfs_c1e1_test")]
@@ -272,8 +272,9 @@ impl FileOperation<'_> {
         match self {
             #[cfg(feature = "vfs_c2j3a_candidate")]
             Self::SettleShutdown => api::SETTLE_SHUTDOWN,
-            Self::ObserveMount { path: None } => api::MOUNTINFO,
-            Self::ObserveMount { path: Some(_) } => api::STATFS,
+            Self::ObserveMount { path: None, .. } => api::MOUNTINFO,
+            Self::ObserveMount { path: Some(_), volume_info: false } => api::STATFS,
+            Self::ObserveMount { path: Some(_), volume_info: true } => api::VOLUME_INFO,
             #[cfg(any(feature = "vfs_c1e2_test", feature = "vfs_c2d_candidate", feature = "vfs_c2e_candidate"))]
             Self::MutateNamespace { op, .. } => *op,
             #[cfg(feature = "vfs_c1e1_test")]
@@ -644,7 +645,7 @@ impl Runtime {
         #[cfg(feature = "vfs_wake_trace")]
         record(Stage::Submit, request_id, identity.caller.pid, operation.op());
         let (op, token, arg0, arg1, payload, receipt_words) = match &operation {
-            FileOperation::ObserveMount { path } => {
+            FileOperation::ObserveMount { path, .. } => {
                 let receipt = receipt.ok_or(Error::NotReady)?;
                 (operation.op(), 0, 0, 0, path.unwrap_or("").as_bytes(),
                     Some((receipt.scope().namespace_id, receipt.scope().namespace_generation,
@@ -2021,7 +2022,7 @@ pub(crate) fn file_call(
                 return Err(Error::Busy);
             }
             if let Some((path, flags)) = match &operation {
-                FileOperation::ObserveMount { path } => Some((path.unwrap_or(""), [0, 0])),
+                FileOperation::ObserveMount { path, .. } => Some((path.unwrap_or(""), [0, 0])),
                 #[cfg(any(feature = "vfs_c1e2_test", feature = "vfs_c2d_candidate", feature = "vfs_c2e_candidate"))]
                 FileOperation::MutateNamespace { paths, flags, .. } => Some((*paths, [*flags, 0])),
                 #[cfg(feature = "vfs_c2e_candidate")]

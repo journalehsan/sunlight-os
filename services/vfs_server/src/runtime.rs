@@ -842,7 +842,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                     Err(error) => failed(&error),
                 }
             }
-            api::MOUNTINFO | api::STATFS => {
+            api::MOUNTINFO | api::STATFS | api::VOLUME_INFO => {
                 use crate::directory::attachment::Error as ObservationError;
                 let Some(receipt) = Receipt::from_parts(
                     authenticated,
@@ -856,7 +856,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 ) else {
                     return reply(22, 0, 0, &[]);
                 };
-                let path = if request.op == api::STATFS {
+                let path = if request.op != api::MOUNTINFO {
                     Some(core::str::from_utf8(request.payload).ok()?)
                 } else {
                     None
@@ -864,6 +864,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 let entry = self.file_entry_mut(authenticated).ok()?;
                 match entry.policy.mount_observation(
                     authenticated, receipt, Credential { uid: request.uid, gid: request.gid }, path,
+                    request.op == api::VOLUME_INFO,
                 ) {
                     Ok((revision, mount, payload)) => reply(0, revision, mount, &payload),
                     Err(ObservationError::Stale) => reply(116, 0, 0, &[]),

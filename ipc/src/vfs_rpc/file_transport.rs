@@ -55,6 +55,8 @@ pub const ACCESS_REPLY: u64 = 35;
 pub const READ_DIRECTORY_V1: u64 = 36;
 pub const RMDIR: u64 = 37;
 pub const DIR_SYNC: u64 = 38;
+pub const VOLUME_INFO: u64 = 39;
+pub const VOLUME_INFO_BYTES: usize = 32;
 pub const MEMORYDB_MUTATION: u64 = 4;
 pub const OPEN_MEMORYDB: u64 = 2048;
 pub const BACKING_CAPACITY: usize = 32;
@@ -168,7 +170,20 @@ pub fn retained_path(op: u64) -> bool {
 }
 
 pub fn mount_observation(op: u64) -> bool {
-    matches!(op, MOUNTINFO | STATFS)
+    matches!(op, MOUNTINFO | STATFS | VOLUME_INFO)
+}
+
+pub fn valid_volume_info(payload: &[u8]) -> bool {
+    if payload.len() != VOLUME_INFO_BYTES {
+        return false;
+    }
+    let kind = u32::from_le_bytes(payload[12..16].try_into().unwrap());
+    matches!(kind, STATFS_VFAT | STATFS_TMPFS)
+        && (valid_statfs(&payload[..16]) || (payload[..12] == [0; 12] && kind == STATFS_VFAT))
+        && payload[16] <= 1
+        && payload[17..21] == [0; 4]
+        && (payload[21..] == [0; 11]
+            || (kind == STATFS_VFAT && payload[21..].iter().all(|byte| (0x20..=0x7e).contains(byte))))
 }
 
 fn valid_statfs(payload: &[u8]) -> bool {
@@ -490,7 +505,7 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
                 return Err(ProtocolError::Encoding);
             }
         }
-        MOUNTINFO | STATFS => {
+        MOUNTINFO | STATFS | VOLUME_INFO => {
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
             if request.token != 0 || request.arg0 != 0 || request.arg1 != 0
                 || request.namespace_id == 0 || request.namespace_generation == 0
@@ -814,7 +829,9 @@ fn validate_reply(reply: &Reply<'_>) -> Result<(), ProtocolError> {
             && reply.length != 0 && core::str::from_utf8(reply.payload).is_ok() => {}
         STATFS if reply.result0 != 0 && valid_statfs(reply.payload)
             && crate::storage::local_mount_id(reply.registration.epoch, reply.result1).is_some() => {}
-        MOUNTINFO | STATFS => return Err(ProtocolError::Encoding),
+        VOLUME_INFO if reply.result0 != 0 && valid_volume_info(reply.payload)
+            && crate::storage::local_mount_id(reply.registration.epoch, reply.result1).is_some() => {}
+        MOUNTINFO | STATFS | VOLUME_INFO => return Err(ProtocolError::Encoding),
         MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC => {
             if reply.result0 != 0 || reply.result1 != 0 || reply.length != 0 {
                 return Err(ProtocolError::Encoding);

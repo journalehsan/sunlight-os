@@ -7077,6 +7077,27 @@ fn has_storage_admin() -> bool {
 /// no caller identity or trust assertion is accepted in the request.
 fn sys_storage_ctl(frame: &mut SyscallFrame) -> u64 {
     use ::sunlight_ipc::storage as api;
+    if frame.rdi == api::VOLUME_INFO {
+        let out = frame.rdx;
+        let Ok(bytes) = read_user_cstr(frame.rsi, api::TARGET_MAX) else {
+            return (-14i64) as u64;
+        };
+        let Ok(path) = core::str::from_utf8(&bytes) else {
+            return (-22i64) as u64;
+        };
+        if !path.starts_with('/') {
+            return (-22i64) as u64;
+        }
+        return service_mount_query(frame, Some(path), true, |sched, completion| {
+            let mut record = [0; api::VOLUME_INFO_RECORD_SIZE];
+            record[..8].copy_from_slice(&completion.result1.to_le_bytes());
+            record[8..].copy_from_slice(&completion.payload);
+            let copied = crate::memory::user::current_hhdm().and_then(|hhdm| {
+                crate::memory::user::copy_to_process_bytes(sched.current_process(), hhdm, out, &record)
+            });
+            copied.map_or_else(|error| user_memory_failure_for(true, error), |()| 0)
+        });
+    }
     if frame.rdi == api::ACCESS_STATUS {
         #[cfg(not(feature = "vfs_c1e2_test"))]
         return (-95i64) as u64;
@@ -7651,11 +7672,20 @@ fn service_mount_observation(
     path: Option<&str>,
     complete: impl FnOnce(&mut crate::sched::Scheduler, crate::ipc::FileCompletion) -> u64,
 ) -> u64 {
+    service_mount_query(frame, path, false, complete)
+}
+
+fn service_mount_query(
+    frame: &mut SyscallFrame,
+    path: Option<&str>,
+    volume_info: bool,
+    complete: impl FnOnce(&mut crate::sched::Scheduler, crate::ipc::FileCompletion) -> u64,
+) -> u64 {
     let mut sched = crate::sched::SCHEDULER.lock();
     let caps = crate::capability::CAP_BROKER.lock();
     let pid = sched.current_pid();
     let result = crate::ipc::vfs_file_call(
-        pid, crate::ipc::FileOperation::ObserveMount { path }, None, &mut sched, &caps,
+        pid, crate::ipc::FileOperation::ObserveMount { path, volume_info }, None, &mut sched, &caps,
         |_, _, _| Err(5),
     );
     match result {

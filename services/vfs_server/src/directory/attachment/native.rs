@@ -692,6 +692,8 @@ impl RetainedStorage {
             let mut owner = owner.lock();
             if shutdown {
                 owner.prepare_shutdown_with_unclean_withdrawal(id)
+            } else if unsettled_shutdown_dma.is_none() {
+                owner.prepare_interactive_device_withdrawal(id)
             } else {
                 owner.prepare_device_withdrawal(id)
             }

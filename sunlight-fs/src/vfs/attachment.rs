@@ -36,6 +36,14 @@ pub struct AttachmentCapacity {
     pub fat: bool,
 }
 
+pub struct AttachmentVolume {
+    pub id: u64,
+    pub fat: bool,
+    pub read_only: bool,
+    pub label: [u8; 11],
+    pub capacity: Option<(u32, u32, u32)>,
+}
+
 /// Unique work item for one closing mount incarnation.
 pub struct DeviceWithdrawal<D: BlockDevice> {
     id: u64,
@@ -90,6 +98,18 @@ impl<D: BlockDevice> Vfs<D> {
         path: &str,
         caller: Credential,
     ) -> Result<AttachmentCapacity, FsError> {
+        let volume = self.attachment_volume_beneath(root, cwd, path, caller)?;
+        let (unit, blocks, free) = volume.capacity.ok_or(FsError::Unsupported)?;
+        Ok(AttachmentCapacity { id: volume.id, unit, blocks, free, fat: volume.fat })
+    }
+
+    pub fn attachment_volume_beneath(
+        &mut self,
+        root: FileHandle,
+        cwd: FileHandle,
+        path: &str,
+        caller: Credential,
+    ) -> Result<AttachmentVolume, FsError> {
         let resolved = self.walk_beneath(root, cwd, path, caller, |fs, parent, _| fs.stat(parent))?;
         let stat = self.stat(resolved.as_str())?;
         if path.ends_with('/') && stat.file_type != FileType::Directory {
@@ -98,20 +118,17 @@ impl<D: BlockDevice> Vfs<D> {
         let (slot, _) = self.resolve_mount(resolved.as_str())?;
         let mount = self.mounts[slot].as_ref().ok_or(FsError::NotFound)?;
         let id = u64::from(mount.tag) + 1;
-        let (fat, (unit, blocks, free)) = match &mount.fs {
-            FsNode::Ram(fs) => (false, fs.block_capacity()),
-            FsNode::Fat(_) if matches!(mount.device_attachment, Some(DeviceState::Active)) => {
-                (true, self.fat_capacity(id)?)
-            }
-            FsNode::Fat(_) => return Err(FsError::Unsupported),
-        };
-        Ok(AttachmentCapacity {
-            id,
-            unit,
-            blocks,
-            free,
-            fat,
-        })
+        match &mount.fs {
+            FsNode::Ram(fs) => Ok(AttachmentVolume {
+                id, fat: false, read_only: false, label: [0; 11], capacity: Some(fs.block_capacity()),
+            }),
+            FsNode::Fat(fs) if matches!(mount.device_attachment, Some(DeviceState::Active))
+                && !fs.poisoned && !fs.fat.media_uncertain() => Ok(AttachmentVolume {
+                    id, fat: true, read_only: fs.fat.device().is_read_only(),
+                    label: *fs.fat.volume_label(), capacity: fs.fat.capacity(),
+                }),
+            FsNode::Fat(_) => Err(FsError::Unsupported),
+        }
     }
 
     pub fn topology_revision(&self) -> u64 {
@@ -264,6 +281,17 @@ impl<D: BlockDevice> Vfs<D> {
     }
 
     pub fn prepare_device_withdrawal(&mut self, id: u64) -> Result<DeviceWithdrawal<D>, FsError> {
+        self.prepare_device_retirement(id, false, false)
+    }
+
+    pub fn prepare_interactive_device_withdrawal(&mut self, id: u64) -> Result<DeviceWithdrawal<D>, FsError> {
+        let mount = self.mounts[self.device_attachment_index(id)?].as_ref().unwrap();
+        if mount.protected {
+            return Err(FsError::PermissionDenied);
+        }
+        if mount.open_handles != 0 {
+            return Err(FsError::Busy);
+        }
         self.prepare_device_retirement(id, false, false)
     }
 

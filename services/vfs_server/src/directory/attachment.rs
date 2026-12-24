@@ -213,6 +213,7 @@ impl<D: BlockDevice> DirectoryPair<D> {
         caller: Credential,
         epoch: u64,
         path: Option<&str>,
+        volume_info: bool,
     ) -> Result<(u64, u64, Vec<u8>), Error> {
         let Backend::Mounted(owner) = &self.filesystem else {
             return Err(FsError::Unsupported.into());
@@ -221,17 +222,24 @@ impl<D: BlockDevice> DirectoryPair<D> {
         let revision = fs.topology_revision();
         let id = |local| sunlight_ipc::storage::service_mount_id(epoch, local);
         if let Some(path) = path {
-            let capacity = fs.attachment_capacity_beneath(self.root, self.directory, path, caller)?;
-            let mount = id(capacity.id).ok_or(FsError::Unsupported)?;
-            let mut payload = Vec::new();
-            payload.try_reserve_exact(16).map_err(|_| FsError::NoMemory)?;
-            let fs_type = if capacity.fat {
-                sunlight_ipc::vfs_rpc::file_transport::STATFS_VFAT
-            } else {
-                sunlight_ipc::vfs_rpc::file_transport::STATFS_TMPFS
+            use sunlight_ipc::vfs_rpc::file_transport as api;
+            let volume = fs.attachment_volume_beneath(self.root, self.directory, path, caller)?;
+            let mount = id(volume.id).ok_or(FsError::Unsupported)?;
+            let (unit, blocks, free) = match volume.capacity {
+                Some(capacity) => capacity,
+                None if volume_info => (0, 0, 0),
+                None => return Err(FsError::Unsupported.into()),
             };
-            for word in [capacity.unit, capacity.blocks, capacity.free, fs_type] {
+            let mut payload = Vec::new();
+            payload.try_reserve_exact(if volume_info { api::VOLUME_INFO_BYTES } else { 16 })
+                .map_err(|_| FsError::NoMemory)?;
+            let fs_type = if volume.fat { api::STATFS_VFAT } else { api::STATFS_TMPFS };
+            for word in [unit, blocks, free, fs_type] {
                 payload.extend_from_slice(&word.to_le_bytes());
+            }
+            if volume_info {
+                payload.extend_from_slice(&[u8::from(volume.read_only), 0, 0, 0, 0]);
+                payload.extend_from_slice(&volume.label);
             }
             Ok((revision, mount, payload))
         } else {

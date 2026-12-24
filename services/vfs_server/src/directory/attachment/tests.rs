@@ -23,20 +23,28 @@ fn mount_observation_uses_retained_root_and_hides_preparations() {
     let full = namespace.pin("/", "/").unwrap();
     let rebased = namespace.pin("/restricted", "/restricted").unwrap();
     let pending = namespace.stage_attachment(TARGET, backend()).unwrap();
-    let (revision, _, hidden) = full.mount_observation(USER, 7, None).unwrap();
+    let (revision, _, hidden) = full.mount_observation(USER, 7, None, false).unwrap();
     assert!(!core::str::from_utf8(&hidden).unwrap().contains(TARGET));
     let mount = namespace.publish_attachment(pending).unwrap();
-    let (new_revision, _, visible) = full.mount_observation(USER, 7, None).unwrap();
+    let (new_revision, _, visible) = full.mount_observation(USER, 7, None, false).unwrap();
     assert!(new_revision > revision);
     let id = sunlight_ipc::storage::service_mount_id(7, mount).unwrap();
     assert!(core::str::from_utf8(&visible).unwrap()
         .lines().any(|row| row.starts_with(&std::format!("{id} ")) && row.contains(TARGET)));
-    let (_, _, scoped) = rebased.mount_observation(USER, 7, None).unwrap();
+    let (_, _, scoped) = rebased.mount_observation(USER, 7, None, false).unwrap();
     assert!(!core::str::from_utf8(&scoped).unwrap().contains(TARGET));
     assert!(matches!(
-        rebased.mount_observation(USER, 7, Some("/mnt/volume/data")),
+        rebased.mount_observation(USER, 7, Some("/mnt/volume/data"), false),
         Err(Error::Filesystem(FsError::NotFound))
     ));
+    assert!(matches!(
+        rebased.mount_observation(USER, 7, Some(TARGET), true),
+        Err(Error::Filesystem(FsError::NotFound))
+    ));
+    let (volume_revision, volume_id, info) =
+        full.mount_observation(USER, 7, Some(TARGET), true).unwrap();
+    assert_eq!((volume_revision, volume_id), (new_revision, id));
+    assert!(sunlight_ipc::vfs_rpc::file_transport::valid_volume_info(&info));
 }
 
 #[test]

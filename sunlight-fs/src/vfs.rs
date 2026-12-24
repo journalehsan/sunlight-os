@@ -2526,6 +2526,10 @@ mod tests {
         let target = "/mnt/disk";
         let old = fs.publish_prepared_device(target, make(&mut first)).unwrap();
         let handle = fs.open("/mnt/disk/HELLO.TXT").unwrap();
+        let revision = fs.topology_revision();
+        assert!(matches!(fs.prepare_interactive_device_withdrawal(old), Err(FsError::Busy)));
+        assert_eq!(fs.topology_revision(), revision);
+        assert!(fs.stat("/mnt/disk/HELLO.TXT").is_ok());
         present.set(false);
         assert_eq!(fs.disconnected_attachment(|dev| !dev.available()), Some((old, 1, true)));
         for _ in 0..2 {
