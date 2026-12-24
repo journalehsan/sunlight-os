@@ -20,7 +20,12 @@ pub(crate) struct ReadAhead<S> {
 #[cfg(any(target_os = "none", test))]
 impl<S> ReadAhead<S> {
     pub(crate) fn new(source: S) -> Self {
-        Self { source, bytes: [0; DEFAULT_INPUT_BUFFER_BYTES], start: 0, len: 0 }
+        Self {
+            source,
+            bytes: [0; DEFAULT_INPUT_BUFFER_BYTES],
+            start: 0,
+            len: 0,
+        }
     }
 }
 
@@ -30,7 +35,11 @@ impl<S: crate::decoder::WavSource> crate::decoder::WavSource for ReadAhead<S> {
         self.source.len()
     }
 
-    fn read_at(&mut self, mut offset: usize, mut output: &mut [u8]) -> Result<(), crate::MediaError> {
+    fn read_at(
+        &mut self,
+        mut offset: usize,
+        mut output: &mut [u8],
+    ) -> Result<(), crate::MediaError> {
         if output.len() > self.len().saturating_sub(offset) {
             return Err(crate::MediaError::new(crate::MediaErrorKind::FileRead, 4));
         }

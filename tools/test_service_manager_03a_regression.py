@@ -71,7 +71,7 @@ def wiseowl(iso, work, result):
 
 def ssh(iso, work, result, seed=None, verbose=False, gdb_socket=None, lifecycle=False,
         probe=None, *, cpus=2, memory=2048, accel="kvm", exercise=None, probe_name="SM03A.ELF",
-        audio_asset=None):
+        audio_asset=None, shutdown_guest=True, disk=None, persistence_probe=None):
     import pexpect
 
     with socket.socket() as listener:
@@ -94,17 +94,23 @@ def ssh(iso, work, result, seed=None, verbose=False, gdb_socket=None, lifecycle=
             "host" if accel == "kvm" else "max", "-smp", str(cpus),
             "-m", str(memory), "-display", "none", "-vga", "virtio", "-no-reboot",
             "-serial", f"file:{guest.serial}", "-qmp", f"unix:{work / 'qmp.sock'},server=on,wait=off",
-            "-cdrom", str(iso), "-boot", "d",
             "-drive", f"if=none,id=state,file={work / 'state.raw'},format=raw",
             "-device", "virtio-blk-pci,disable-modern=on,drive=state",
             "-netdev", f"user,id=app,hostfwd=tcp:127.0.0.1:{port}-10.0.2.15:22022",
             "-device", "virtio-net-pci,netdev=app,disable-modern=on"]
+    if disk is None:
+        args += ["-cdrom", str(iso), "-boot", "d"]
+    else:
+        args += ["-drive", f"if=none,id=os,file={disk},format=qcow2,snapshot=on",
+                 "-device", "ide-hd,bus=ide.0,drive=os,bootindex=1"]
     if gdb_socket:
         args += ["-gdb", f"unix:{gdb_socket},server=on,wait=off"]
     if probe:
         aux = work / "aux.raw"
         prepare_image(aux, "SUNAUX")
         subprocess.run(["mcopy", "-i", aux, probe, f"::/{probe_name}"], check=True)
+        if persistence_probe:
+            subprocess.run(["mcopy", "-i", aux, persistence_probe, "::/DMA01A.ELF"], check=True)
         if audio_asset:
             subprocess.run(["mcopy", "-i", aux, audio_asset, "::/SAMPLE.WAV"], check=True)
             args[args.index("virtio")] = "none"
@@ -153,7 +159,8 @@ def ssh(iso, work, result, seed=None, verbose=False, gdb_socket=None, lifecycle=
                         assert client.exitstatus == 0
                     result["authenticated_sessions"] = count + 1
                 transcript.finish()
-            result["shutdown"] = shutdown(guest, machine, True, 2 if probe else 1)
+            if shutdown_guest:
+                result["shutdown"] = shutdown(guest, machine, True, 2 if probe else 1)
         finally:
             if machine.poll() is None:
                 machine.terminate()

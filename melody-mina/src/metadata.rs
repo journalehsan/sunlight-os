@@ -236,7 +236,11 @@ fn take_le32<'a>(bytes: &mut &'a [u8]) -> Option<usize> {
     Some(u32::from_le_bytes(head.try_into().ok()?) as usize)
 }
 
-pub(crate) fn parse_vorbis_comments(mut bytes: &[u8], result: &mut SongMetadata, include_cover: bool) {
+pub(crate) fn parse_vorbis_comments(
+    mut bytes: &[u8],
+    result: &mut SongMetadata,
+    include_cover: bool,
+) {
     let Some(vendor) = take_le32(&mut bytes) else {
         return;
     };

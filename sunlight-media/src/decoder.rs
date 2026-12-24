@@ -129,6 +129,7 @@ pub(crate) struct NativeWavSource {
     size: usize,
     read_count: u64,
     read_max_ms: u64,
+    closing: Option<alloc::sync::Arc<core::sync::atomic::AtomicBool>>,
 }
 
 #[cfg(target_os = "none")]
@@ -155,7 +156,26 @@ impl NativeWavSource {
             size,
             read_count: 0,
             read_max_ms: 0,
+            closing: None,
         })
+    }
+
+    pub(crate) fn cancel_on_close(
+        &mut self,
+        closing: &alloc::sync::Arc<core::sync::atomic::AtomicBool>,
+    ) {
+        self.closing = Some(closing.clone());
+    }
+
+    fn check_cancel(&self) -> Result<(), MediaError> {
+        if self
+            .closing
+            .as_ref()
+            .is_some_and(|closing| closing.load(core::sync::atomic::Ordering::Acquire))
+        {
+            return Err(MediaError::new(MediaErrorKind::InvalidState, 40));
+        }
+        Ok(())
     }
 }
 
@@ -165,6 +185,7 @@ impl WavSource for NativeWavSource {
         self.size
     }
     fn read_at(&mut self, offset: usize, output: &mut [u8]) -> Result<(), MediaError> {
+        self.check_cancel()?;
         if offset
             .checked_add(output.len())
             .is_none_or(|end| end > self.size)
@@ -180,6 +201,7 @@ impl WavSource for NativeWavSource {
             .map_err(|_| MediaError::new(MediaErrorKind::FileRead, 2))?;
         let mut position = 0;
         while position < output.len() {
+            self.check_cancel()?;
             let count = sunlight_libc::read(self.fd, &mut output[position..])
                 .map_err(|_| MediaError::new(MediaErrorKind::FileRead, 3))?;
             if count == 0 {
@@ -219,7 +241,10 @@ pub fn probe(source: &[u8]) -> Result<AudioStreamInfo, MediaError> {
 }
 
 #[cfg(target_os = "none")]
-pub fn with_ogg_comments<T>(path: &str, use_comments: impl FnOnce(&[u8]) -> T) -> Result<T, MediaError> {
+pub fn with_ogg_comments<T>(
+    path: &str,
+    use_comments: impl FnOnce(&[u8]) -> T,
+) -> Result<T, MediaError> {
     let source = NativeWavSource::open(path.as_bytes())?;
     let mut packets = crate::ogg_input::Packets::new(crate::source::ReadAhead::new(source));
     let malformed = || MediaError::new(MediaErrorKind::MalformedMedia, 1);
@@ -228,7 +253,10 @@ pub fn with_ogg_comments<T>(path: &str, use_comments: impl FnOnce(&[u8]) -> T) -
         return Err(malformed());
     }
     let comment = packets.next()?.ok_or_else(malformed)?;
-    let bytes = comment.bytes.strip_prefix(b"\x03vorbis").ok_or_else(malformed)?;
+    let bytes = comment
+        .bytes
+        .strip_prefix(b"\x03vorbis")
+        .ok_or_else(malformed)?;
     Ok(use_comments(bytes))
 }
 
@@ -455,7 +483,8 @@ impl<S: WavSource> StreamingVorbis<S> {
             setup_packet.bytes,
             channels,
             (ident.blocksize_0, ident.blocksize_1),
-        ).map_err(|_| malformed())?;
+        )
+        .map_err(|_| malformed())?;
         let restart_offset = packets.restart_offset();
         packets.restart(restart_offset);
         Ok(Self {
@@ -493,10 +522,15 @@ impl<S: WavSource> StreamingVorbis<S> {
             return Ok(false);
         };
         let mut decoded: InterleavedSamples<i16> = lewton::audio::read_audio_packet_generic(
-            &self.ident, &self.setup, packet.bytes, &mut self.overlap,
-        ).map_err(|_| MediaError::new(MediaErrorKind::Decode, 3))?;
+            &self.ident,
+            &self.setup,
+            packet.bytes,
+            &mut self.overlap,
+        )
+        .map_err(|_| MediaError::new(MediaErrorKind::Decode, 3))?;
         if let (Some(previous), true) = (self.granule, packet.last_in_stream) {
-            let limit = usize::try_from(packet.granule.saturating_sub(previous)).unwrap_or(usize::MAX);
+            let limit =
+                usize::try_from(packet.granule.saturating_sub(previous)).unwrap_or(usize::MAX);
             if limit < decoded.num_samples() {
                 decoded.truncate(limit);
             }
@@ -907,13 +941,17 @@ mod tests {
         let mut bytes = TEST_OGG.to_vec();
         bytes[second + 14] ^= 1;
         assert_eq!(
-            crate::ogg_input::inspect(&mut bytes.as_slice()).unwrap_err().kind,
+            crate::ogg_input::inspect(&mut bytes.as_slice())
+                .unwrap_err()
+                .kind,
             MediaErrorKind::UnsupportedContainer
         );
         let mut bytes = TEST_OGG.to_vec();
         bytes[second + 18] ^= 1;
         assert_eq!(
-            crate::ogg_input::inspect(&mut bytes.as_slice()).unwrap_err().kind,
+            crate::ogg_input::inspect(&mut bytes.as_slice())
+                .unwrap_err()
+                .kind,
             MediaErrorKind::MalformedMedia
         );
     }

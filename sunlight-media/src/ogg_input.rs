@@ -40,11 +40,25 @@ impl Page {
         let mut lace = [0; MAX_SEGMENTS];
         let count = usize::from(header[26]);
         let table = offset + HEADER_BYTES;
-        let body = table.checked_add(count).filter(|end| *end <= source.len()).ok_or_else(malformed)?;
+        let body = table
+            .checked_add(count)
+            .filter(|end| *end <= source.len())
+            .ok_or_else(malformed)?;
         source.read_at(table, &mut lace[..count])?;
-        let bytes: usize = lace[..count].iter().map(|&segment| usize::from(segment)).sum();
-        let end = body.checked_add(bytes).filter(|end| *end <= source.len()).ok_or_else(malformed)?;
-        Ok(Self { header, lace, body, end })
+        let bytes: usize = lace[..count]
+            .iter()
+            .map(|&segment| usize::from(segment))
+            .sum();
+        let end = body
+            .checked_add(bytes)
+            .filter(|end| *end <= source.len())
+            .ok_or_else(malformed)?;
+        Ok(Self {
+            header,
+            lace,
+            body,
+            end,
+        })
     }
 
     fn flags(&self) -> u8 {
@@ -63,10 +77,14 @@ impl Page {
         let mut header = self.header;
         let expected = u32::from_le_bytes(header[22..26].try_into().unwrap());
         header[22..26].fill(0);
-        let actual = header.iter().chain(self.segments()).chain(body).fold(0u32, |crc, &byte| {
-            let index = ((crc >> 24) as u8 ^ byte) as usize;
-            (crc << 8) ^ CRC_TABLE[index]
-        });
+        let actual = header
+            .iter()
+            .chain(self.segments())
+            .chain(body)
+            .fold(0u32, |crc, &byte| {
+                let index = ((crc >> 24) as u8 ^ byte) as usize;
+                (crc << 8) ^ CRC_TABLE[index]
+            });
         if actual != expected {
             return Err(malformed());
         }
@@ -81,7 +99,11 @@ const CRC_TABLE: [u32; 256] = {
         let mut value = (entry as u32) << 24;
         let mut bit = 0;
         while bit < 8 {
-            value = if value & 0x8000_0000 != 0 { (value << 1) ^ 0x04c1_1db7 } else { value << 1 };
+            value = if value & 0x8000_0000 != 0 {
+                (value << 1) ^ 0x04c1_1db7
+            } else {
+                value << 1
+            };
             bit += 1;
         }
         table[entry] = value;
@@ -119,7 +141,9 @@ pub(crate) fn inspect(source: &mut impl WavSource) -> Result<u64, MediaError> {
     while offset < source.len() {
         let page = Page::read(source, offset)?;
         let page_serial = u32::from_le_bytes(page.header[14..18].try_into().unwrap());
-        if serial.is_some_and(|serial| serial != page_serial) || (offset != 0 && page.flags() & 2 != 0) {
+        if serial.is_some_and(|serial| serial != page_serial)
+            || (offset != 0 && page.flags() & 2 != 0)
+        {
             return Err(chained());
         }
         if (offset == 0 && page.flags() & 3 != 2)
@@ -173,7 +197,15 @@ pub(crate) struct Packets<S> {
 
 impl<S: WavSource> Packets<S> {
     pub(crate) fn new(source: S) -> Self {
-        Self { source, offset: 0, page: None, body: Vec::new(), packet: Vec::new(), segment: 0, cursor: 0 }
+        Self {
+            source,
+            offset: 0,
+            page: None,
+            body: Vec::new(),
+            packet: Vec::new(),
+            segment: 0,
+            cursor: 0,
+        }
     }
 
     pub(crate) fn restart_offset(&self) -> usize {
@@ -189,14 +221,24 @@ impl<S: WavSource> Packets<S> {
     pub(crate) fn next(&mut self) -> Result<Option<Packet<'_>>, MediaError> {
         self.packet.clear();
         loop {
-            if self.page.as_ref().is_none_or(|page| self.segment == page.segments().len()) {
+            if self
+                .page
+                .as_ref()
+                .is_none_or(|page| self.segment == page.segments().len())
+            {
                 if self.offset == self.source.len() {
-                    return if self.packet.is_empty() { Ok(None) } else { Err(malformed()) };
+                    return if self.packet.is_empty() {
+                        Ok(None)
+                    } else {
+                        Err(malformed())
+                    };
                 }
                 let page = Page::read(&mut self.source, self.offset)?;
                 let count = page.end - page.body;
                 self.body.clear();
-                self.body.try_reserve_exact(count).map_err(|_| allocation())?;
+                self.body
+                    .try_reserve_exact(count)
+                    .map_err(|_| allocation())?;
                 self.body.resize(count, 0);
                 self.source.read_at(page.body, &mut self.body)?;
                 page.verify_crc(&self.body)?;
@@ -207,21 +249,30 @@ impl<S: WavSource> Packets<S> {
             }
             let page = self.page.as_ref().unwrap();
             let segments = page.segments();
-            let Some(&segment) = segments.get(self.segment) else { continue };
+            let Some(&segment) = segments.get(self.segment) else {
+                continue;
+            };
             let count = usize::from(segment);
             if self.packet.len() + count > MAX_PACKET_BYTES {
                 return Err(MediaError::new(MediaErrorKind::SourceTooLarge, 3));
             }
             let needed = self.packet.len() + count;
             if needed > self.packet.capacity() {
-                let capacity = (self.packet.capacity() * 2).max(needed).min(MAX_PACKET_BYTES);
-                self.packet.try_reserve_exact(capacity - self.packet.len()).map_err(|_| allocation())?;
+                let capacity = (self.packet.capacity() * 2)
+                    .max(needed)
+                    .min(MAX_PACKET_BYTES);
+                self.packet
+                    .try_reserve_exact(capacity - self.packet.len())
+                    .map_err(|_| allocation())?;
             }
-            self.packet.extend_from_slice(&self.body[self.cursor..self.cursor + count]);
+            self.packet
+                .extend_from_slice(&self.body[self.cursor..self.cursor + count]);
             self.cursor += count;
             self.segment += 1;
             if count != 255 {
-                let last_in_page = segments[self.segment..].iter().all(|&segment| segment == 255);
+                let last_in_page = segments[self.segment..]
+                    .iter()
+                    .all(|&segment| segment == 255);
                 return Ok(Some(Packet {
                     bytes: &self.packet,
                     granule: page.granule(),

@@ -207,9 +207,12 @@ impl<S: WavSource> AudioDecoder for Mp3Decoder<S> {
             }
             let mut input = [0; MAX_FRAME_BYTES];
             let header = header_at(&mut self.source, self.cursor)?
-                .filter(|header| header.bytes <= input.len() && header.bytes <= self.end - self.cursor)
+                .filter(|header| {
+                    header.bytes <= input.len() && header.bytes <= self.end - self.cursor
+                })
                 .ok_or_else(|| MediaError::new(MediaErrorKind::Decode, 53))?;
-            self.source.read_at(self.cursor, &mut input[..header.bytes])?;
+            self.source
+                .read_at(self.cursor, &mut input[..header.bytes])?;
             let mut pcm = [0.0f32; MAX_SAMPLES];
             let (consumed, frame) = self.decoder.decode(&input[..header.bytes], &mut pcm);
             if consumed != header.bytes {
@@ -280,7 +283,8 @@ mod tests {
             let path = std::format!("{}/../assets/sounds/{name}", env!("CARGO_MANIFEST_DIR"));
             let bytes = std::fs::read(path).unwrap();
             assert!(bytes.len() <= crate::decoder::MAX_COMPRESSED_BYTES);
-            let mut decoder = Mp3Decoder::open(crate::source::ReadAhead::new(bytes.as_slice())).unwrap();
+            let mut decoder =
+                Mp3Decoder::open(crate::source::ReadAhead::new(bytes.as_slice())).unwrap();
             assert_eq!(decoder.stream_info().sample_rate_hz, expected_rate);
             assert_eq!(decoder.stream_info().channels, 2);
             let mut pcm = [0i16; 2048];

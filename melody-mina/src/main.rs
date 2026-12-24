@@ -1868,7 +1868,10 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, envp: *const *const 
     }
     window.run(&mut app);
     if option_env!("SUNLIGHT_MEDIA_AUDIO_TRACE").is_some() {
-        debug_log(&alloc::format!("[MELODY-MINA][close] at_ms={}\n", monotonic_millis()));
+        debug_log(&alloc::format!(
+            "[MELODY-MINA][close] at_ms={}\n",
+            monotonic_millis()
+        ));
     }
     drop(app);
     ProcessExit::exit(0);

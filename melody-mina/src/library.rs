@@ -84,18 +84,27 @@ pub fn supported_extension(path: &str) -> Option<MediaFormat> {
 }
 
 #[cfg(target_os = "none")]
-pub fn read_song_metadata(path: &str, format: MediaFormat, include_cover: bool) -> metadata::SongMetadata {
+pub fn read_song_metadata(
+    path: &str,
+    format: MediaFormat,
+    include_cover: bool,
+) -> metadata::SongMetadata {
     if format == MediaFormat::OggVorbis {
         return sunlight_media::decoder::with_ogg_comments(path, |bytes| {
             let mut tags = metadata::SongMetadata::default();
             metadata::parse_vorbis_comments(bytes, &mut tags, include_cover);
             tags
-        }).unwrap_or_default();
+        })
+        .unwrap_or_default();
     }
     let Some(bytes) = read_metadata_bytes(path, format) else {
         return metadata::SongMetadata::default();
     };
-    if include_cover { metadata::parse(format, &bytes) } else { metadata::parse_labels(format, &bytes) }
+    if include_cover {
+        metadata::parse(format, &bytes)
+    } else {
+        metadata::parse_labels(format, &bytes)
+    }
 }
 
 #[cfg(target_os = "none")]
@@ -232,8 +241,12 @@ pub fn scan_music_directory(root: &str) -> Vec<MediaEntry> {
             if result.iter().any(|entry: &MediaEntry| entry.path == path) {
                 continue;
             }
-            let metadata::SongMetadata { title, artist, album, .. } =
-                read_song_metadata(&path, format, false);
+            let metadata::SongMetadata {
+                title,
+                artist,
+                album,
+                ..
+            } = read_song_metadata(&path, format, false);
             let display_title = title.unwrap_or_else(|| title_from_path(&path));
             result.push(MediaEntry {
                 display_title,

@@ -1,0 +1,1568 @@
+{
+  "milestone": "SUNLIGHT-SHUTDOWN-01",
+  "date": "2026-12-24",
+  "status": "PARTIAL",
+  "gates": {
+    "historical_failure_attribution": "PASS",
+    "audio_only_minimal_reproduction": "PASS",
+    "graceful_graphical_clients_and_vfs_repair": "PASS",
+    "consecutive_full_load_kvm_live_4vcpu_2048mib": "PASS",
+    "full_load_kvm_2048mib_live_and_installed": "PASS",
+    "full_load_kvm_512mib": "BLOCKED",
+    "reduced_kvm_512mib_live_and_installed": "PASS",
+    "tcg_live_and_installed_audio_smoke": "PASS",
+    "live_cold_persistence_with_recovery": "PASS",
+    "installed_cold_persistence_with_recovery": "PASS",
+    "restart_suppression_pending_backoff_both_initiators": "PASS",
+    "graceful_remote_ssh_pty_tcp_settlement": "PARTIAL",
+    "resources_at_all_five_boundaries": "PARTIAL",
+    "hardware_dma_reclamation_and_audible_output": "NOT_RUN",
+    "ordinary_no_pilot_full_workload_rerun": "NOT_RUN"
+  },
+  "historical": [
+    {
+      "path": "target/sm03b-1/desktop-final-control-3/serial.log",
+      "sha256": "2113baaea61a92f9906f2e2df5be5558582e02e10749861da0037e87bd346495",
+      "status": "PARTIAL",
+      "last_transition": "VFS settlement dispatch blocked by one live description ref",
+      "owner": {
+        "pid": 69,
+        "incarnation": 137,
+        "vm_generation": 134,
+        "fd": 3
+      }
+    },
+    {
+      "path": "target/sm03b-1/desktop-final-recovery-4/serial.log",
+      "sha256": "66f3e2de92b501dcf031ace65b33dbd45c3d21e411b376c32f346bf526c8e1fc",
+      "status": "PARTIAL",
+      "last_transition": "VFS settlement dispatch blocked by one live description ref",
+      "owner": {
+        "pid": 69,
+        "incarnation": 137,
+        "vm_generation": 134,
+        "fd": 3
+      }
+    },
+    {
+      "path": "target/sm03b-1/desktop-ui-retry/serial.log",
+      "sha256": "c29b2f709e532edc001040886daaa8a5f6dadb3ed5477d4954abb9604389c8b5",
+      "status": "PARTIAL",
+      "last_transition": "VFS settlement dispatch blocked by one live description ref",
+      "owner": {
+        "pid": 69,
+        "incarnation": 137,
+        "vm_generation": 134,
+        "fd": 3
+      }
+    }
+  ],
+  "original_release": {
+    "path": "target/sm03b-1/dependency-ssh3.iso",
+    "sha256": "cec9b70ef7d159a760208a0670dc890181d0fe12af7db5b2bbd2b31e57624d16"
+  },
+  "repaired_release": {
+    "path": "target/shutdown01/final.iso",
+    "sha256": "cf6e221de615720e45af982bb08bbb77cbcdc6140081d69d2d68911187f6bdf3",
+    "build_log": "target/shutdown01/final-build.log"
+  },
+  "smallest_reproducer": {
+    "case": "F",
+    "active_control": "target/shutdown01/base-f/result.json",
+    "with_timezone_recovery": "target/shutdown01/baseline-recovery-f/result.json",
+    "descriptor": "WAV worker's fd=3",
+    "storage_gate": "SETTLE_SHUTDOWN is not dispatched while other file publications or live description references remain."
+  },
+  "runs": [
+    {
+      "evidence": "target/shutdown01/backoff-guest/result.json",
+      "status": "PASS",
+      "workload": "C",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "guest",
+      "timezone_recoveries": 0,
+      "pending_backoff_marker": "SM03B power pending 332 10410 0",
+      "no_post_request_recovery_launch": true
+    },
+    {
+      "evidence": "target/shutdown01/backoff-host/result.json",
+      "status": "PASS",
+      "workload": "C",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "pending_backoff_marker": "SM03B power pending 332 10310 0",
+      "no_post_request_recovery_launch": true
+    },
+    {
+      "evidence": "target/shutdown01/base-b/result.json",
+      "status": "PARTIAL",
+      "workload": "B",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "limit": "S5 and QEMU exit verified; old harness attempted an additional QMP shutdown after exit."
+    },
+    {
+      "evidence": "target/shutdown01/base-f/result.json",
+      "status": "PARTIAL",
+      "workload": "F",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "last_transition": "VFS entry with a live WAV description; guest VFS timeout and QEMU still running.",
+      "qmp_status_at_timeout": "running"
+    },
+    {
+      "evidence": "target/shutdown01/baseline-a/result.json",
+      "status": "PASS",
+      "workload": "A",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0
+    },
+    {
+      "evidence": "target/shutdown01/baseline-b/result.json",
+      "status": "PASS",
+      "workload": "B",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0
+    },
+    {
+      "evidence": "target/shutdown01/baseline-c/result.json",
+      "status": "PASS",
+      "workload": "C",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0
+    },
+    {
+      "evidence": "target/shutdown01/baseline-d/result.json",
+      "status": "PASS",
+      "workload": "D",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0
+    },
+    {
+      "evidence": "target/shutdown01/baseline-e/result.json",
+      "status": "PASS",
+      "workload": "E",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0
+    },
+    {
+      "evidence": "target/shutdown01/baseline-g/result.json",
+      "status": "PASS",
+      "workload": "G",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0
+    },
+    {
+      "evidence": "target/shutdown01/baseline-h/result.json",
+      "status": "PARTIAL",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "last_transition": "VFS entry with a live WAV description; guest VFS timeout and QEMU still running.",
+      "qmp_status_at_timeout": "running"
+    },
+    {
+      "evidence": "target/shutdown01/baseline-recovery-b/result.json",
+      "status": "PASS",
+      "workload": "B",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 5
+    },
+    {
+      "evidence": "target/shutdown01/baseline-recovery-c/result.json",
+      "status": "PASS",
+      "workload": "C",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 5
+    },
+    {
+      "evidence": "target/shutdown01/baseline-recovery-d/result.json",
+      "status": "PASS",
+      "workload": "D",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 5,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/baseline-recovery-e/result.json",
+      "status": "PASS",
+      "workload": "E",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 5
+    },
+    {
+      "evidence": "target/shutdown01/baseline-recovery-f/result.json",
+      "status": "PARTIAL",
+      "workload": "F",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 5,
+      "last_transition": "VFS entry with a live WAV description; guest VFS timeout and QEMU still running.",
+      "qmp_status_at_timeout": "running"
+    },
+    {
+      "evidence": "target/shutdown01/baseline-recovery-g/result.json",
+      "status": "PASS",
+      "workload": "G",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 5
+    },
+    {
+      "evidence": "target/shutdown01/baseline-recovery-h/result.json",
+      "status": "PARTIAL",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 5,
+      "ssh_live_at_request": true,
+      "last_transition": "VFS entry with a live WAV description; guest VFS timeout and QEMU still running.",
+      "qmp_status_at_timeout": "running"
+    },
+    {
+      "evidence": "target/shutdown01/candidate-f/result.json",
+      "status": "PARTIAL",
+      "workload": "F",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "limit": "Display lookup denied for sessiond; no S5."
+    },
+    {
+      "evidence": "target/shutdown01/candidate-h/result.json",
+      "status": "PARTIAL",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "guest",
+      "timezone_recoveries": null,
+      "limit": "Persistence fixture held at its gate while harness waited for the wrong Terminal marker; no shutdown request."
+    },
+    {
+      "evidence": "target/shutdown01/final-f/result.json",
+      "status": "PARTIAL",
+      "workload": "F",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "limit": "S5, storage inventory and app reap verified. Initial timing assertion used the kernel continuation reentry instead of the first entry."
+    },
+    {
+      "evidence": "target/shutdown01/final-h/result.json",
+      "status": "PARTIAL",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "guest",
+      "timezone_recoveries": 5,
+      "audio_eof_at_request": true,
+      "ssh_live_at_request": true,
+      "limit": "S5 and write fixture verified. Timing parser used the continuation reentry; this arm also reached EOF before shutdown and did not reopen."
+    },
+    {
+      "evidence": "target/shutdown01/matrix-disk-kvm-1-2048/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "disk",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "installation_id": "cc8f569c-0324-4497-9c54-d516f2948e88",
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/matrix-disk-kvm-1-512/result.json",
+      "status": "BLOCKED",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "disk",
+      "vcpus": 1,
+      "memory_mib": 512,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "installation_id": "0b4e9cb3-820d-4155-86b6-e7f248e5480f",
+      "limit": "Melody Mina 4096-page allocation exhausted free guest frames before request."
+    },
+    {
+      "evidence": "target/shutdown01/matrix-disk-kvm-4-2048/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "disk",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "installation_id": "fbaa3893-3286-4187-bf66-ce478e7a9890",
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/matrix-disk-kvm-4-512/result.json",
+      "status": "BLOCKED",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "disk",
+      "vcpus": 4,
+      "memory_mib": 512,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "installation_id": "5a5fef86-d57a-4eca-b85f-5bff57b6189b",
+      "limit": "Melody Mina 4096-page allocation exhausted free guest frames before request."
+    },
+    {
+      "evidence": "target/shutdown01/matrix-live-kvm-1-2048/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/matrix-live-kvm-1-512/result.json",
+      "status": "BLOCKED",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 1,
+      "memory_mib": 512,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "limit": "Melody Mina 4096-page allocation exhausted free guest frames before request."
+    },
+    {
+      "evidence": "target/shutdown01/matrix-live-kvm-4-2048/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/matrix-live-kvm-4-512/result.json",
+      "status": "BLOCKED",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 512,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "limit": "Melody Mina 4096-page allocation exhausted free guest frames before request."
+    },
+    {
+      "evidence": "target/shutdown01/pending-h/result.json",
+      "status": "PARTIAL",
+      "workload": null,
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": null,
+      "limit": "Old runner awaited a quiet autostart marker absent in this profile."
+    },
+    {
+      "evidence": "target/shutdown01/pending-p/result.json",
+      "status": "PARTIAL",
+      "workload": null,
+      "accelerator": null,
+      "media": null,
+      "vcpus": null,
+      "memory_mib": null,
+      "initiator": null,
+      "timezone_recoveries": 0,
+      "limit": "Old runner awaited a quiet autostart marker absent in this profile."
+    },
+    {
+      "evidence": "target/shutdown01/qualified-disk-recovery-retry/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "disk",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 5,
+      "installation_id": "29b545be-1b75-435d-b3d6-ee72eeb4ea89",
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/qualified-disk-recovery/result.json",
+      "status": "PARTIAL",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "disk",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": null,
+      "installation_id": "fde3f6b7-fdfa-4157-bab2-552c7dfe5e97",
+      "limit": "Did not reach authorized SSH shell during workload setup."
+    },
+    {
+      "evidence": "target/shutdown01/qualified-h-recovery/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "guest",
+      "timezone_recoveries": 5,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/reduced-disk-kvm-1-512/result.json",
+      "status": "PASS",
+      "workload": "F",
+      "accelerator": "kvm",
+      "media": "disk",
+      "vcpus": 1,
+      "memory_mib": 512,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "installation_id": "dc7d4f42-b687-43fc-8db0-dcc0aacad77e",
+      "audio_eof_at_request": false
+    },
+    {
+      "evidence": "target/shutdown01/reduced-disk-kvm-4-512/result.json",
+      "status": "PASS",
+      "workload": "F",
+      "accelerator": "kvm",
+      "media": "disk",
+      "vcpus": 4,
+      "memory_mib": 512,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "installation_id": "46e648c5-b850-488d-8250-975f20f1c6e6",
+      "audio_eof_at_request": false
+    },
+    {
+      "evidence": "target/shutdown01/reduced-live-kvm-1-512/result.json",
+      "status": "PASS",
+      "workload": "F",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 1,
+      "memory_mib": 512,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false
+    },
+    {
+      "evidence": "target/shutdown01/reduced-live-kvm-4-512/result.json",
+      "status": "PASS",
+      "workload": "F",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 512,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false
+    },
+    {
+      "evidence": "target/shutdown01/repeat-1/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/repeat-10/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "guest",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/repeat-2/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/repeat-3/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "guest",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/repeat-4/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/repeat-5/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "guest",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/repeat-6/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/repeat-7/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/repeat-8/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "guest",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/repeat-9/result.json",
+      "status": "PASS",
+      "workload": "H",
+      "accelerator": "kvm",
+      "media": "live",
+      "vcpus": 4,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false,
+      "ssh_live_at_request": true
+    },
+    {
+      "evidence": "target/shutdown01/smoke-disk-tcg-retry/result.json",
+      "status": "PASS",
+      "workload": "F",
+      "accelerator": "tcg",
+      "media": "disk",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "installation_id": "ddfdce58-83b3-4096-95c4-4bd9349c5ca2",
+      "audio_eof_at_request": false
+    },
+    {
+      "evidence": "target/shutdown01/smoke-disk-tcg/result.json",
+      "status": "PARTIAL",
+      "workload": "F",
+      "accelerator": "tcg",
+      "media": "disk",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "installation_id": "aef3595d-2a26-47e2-a6ef-3787ed1e494a",
+      "limit": "Sandbox refused loopback fixture provisioning before boot."
+    },
+    {
+      "evidence": "target/shutdown01/smoke-live-tcg-retry/result.json",
+      "status": "PASS",
+      "workload": "F",
+      "accelerator": "tcg",
+      "media": "live",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "audio_eof_at_request": false
+    },
+    {
+      "evidence": "target/shutdown01/smoke-live-tcg/result.json",
+      "status": "PARTIAL",
+      "workload": "F",
+      "accelerator": "tcg",
+      "media": "live",
+      "vcpus": 1,
+      "memory_mib": 2048,
+      "initiator": "host",
+      "timezone_recoveries": 0,
+      "limit": "Sandbox refused loopback fixture provisioning before boot."
+    }
+  ],
+  "timing": {
+    "unit": "milliseconds",
+    "guest_clock_resolution_ms": 10,
+    "p95": "nearest rank",
+    "notes": "Host totals and guest stage intervals use independent monotonic clocks. Guest request-to-S5 starts at ACPI acknowledgement for host requests. The first kernel entry is used; continuation reentry can also produce an entry marker. Audio-only reduced or smoke runs are not pooled with the full workload.",
+    "groups": {
+      "repeat_live_kvm_4vcpu_2048mib_host": {
+        "runs": [
+          "target/shutdown01/repeat-1/result.json",
+          "target/shutdown01/repeat-2/result.json",
+          "target/shutdown01/repeat-4/result.json",
+          "target/shutdown01/repeat-6/result.json",
+          "target/shutdown01/repeat-7/result.json",
+          "target/shutdown01/repeat-9/result.json"
+        ],
+        "statistics_ms": {
+          "request_to_powerd": {
+            "n": 6,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "request_to_kernel_entry": {
+            "n": 6,
+            "median": 570,
+            "p95": 690,
+            "max": 690
+          },
+          "session_drain_and_logout": {
+            "n": 6,
+            "median": 570,
+            "p95": 690,
+            "max": 690
+          },
+          "display_client_shutdown": {
+            "n": 6,
+            "median": 440,
+            "p95": 550,
+            "max": 550
+          },
+          "session_logout": {
+            "n": 6,
+            "median": 120,
+            "p95": 130,
+            "max": 130
+          },
+          "storage_handoff_wait": {
+            "n": 6,
+            "median": 5,
+            "p95": 30,
+            "max": 30
+          },
+          "storage_settlement": {
+            "n": 6,
+            "median": 15,
+            "p95": 40,
+            "max": 40
+          },
+          "storage_reply_to_s5": {
+            "n": 6,
+            "median": 0,
+            "p95": 20,
+            "max": 20
+          },
+          "guest_request_to_s5": {
+            "n": 6,
+            "median": 615,
+            "p95": 720,
+            "max": 720
+          },
+          "host_request_to_exit_observed": {
+            "n": 6,
+            "median": 944,
+            "p95": 1068.8,
+            "max": 1068.8
+          }
+        }
+      },
+      "repeat_live_kvm_4vcpu_2048mib_guest": {
+        "runs": [
+          "target/shutdown01/repeat-10/result.json",
+          "target/shutdown01/repeat-3/result.json",
+          "target/shutdown01/repeat-5/result.json",
+          "target/shutdown01/repeat-8/result.json"
+        ],
+        "statistics_ms": {
+          "request_to_powerd": {
+            "n": 4,
+            "median": 245,
+            "p95": 470,
+            "max": 470
+          },
+          "request_to_kernel_entry": {
+            "n": 4,
+            "median": 720,
+            "p95": 1040,
+            "max": 1040
+          },
+          "session_drain_and_logout": {
+            "n": 4,
+            "median": 540,
+            "p95": 570,
+            "max": 570
+          },
+          "display_client_shutdown": {
+            "n": 4,
+            "median": 405,
+            "p95": 450,
+            "max": 450
+          },
+          "session_logout": {
+            "n": 4,
+            "median": 120,
+            "p95": 130,
+            "max": 130
+          },
+          "storage_handoff_wait": {
+            "n": 4,
+            "median": 10,
+            "p95": 20,
+            "max": 20
+          },
+          "storage_settlement": {
+            "n": 4,
+            "median": 5,
+            "p95": 20,
+            "max": 20
+          },
+          "storage_reply_to_s5": {
+            "n": 4,
+            "median": 5,
+            "p95": 30,
+            "max": 30
+          },
+          "guest_request_to_s5": {
+            "n": 4,
+            "median": 735,
+            "p95": 1110,
+            "max": 1110
+          },
+          "host_request_to_exit_observed": {
+            "n": 4,
+            "median": 969.46,
+            "p95": 1320.05,
+            "max": 1320.05
+          }
+        }
+      },
+      "matrix_live_kvm_2048mib_host": {
+        "runs": [
+          "target/shutdown01/matrix-live-kvm-1-2048/result.json",
+          "target/shutdown01/matrix-live-kvm-4-2048/result.json"
+        ],
+        "statistics_ms": {
+          "request_to_powerd": {
+            "n": 2,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "request_to_kernel_entry": {
+            "n": 2,
+            "median": 495,
+            "p95": 530,
+            "max": 530
+          },
+          "session_drain_and_logout": {
+            "n": 2,
+            "median": 495,
+            "p95": 530,
+            "max": 530
+          },
+          "display_client_shutdown": {
+            "n": 2,
+            "median": 380,
+            "p95": 420,
+            "max": 420
+          },
+          "session_logout": {
+            "n": 2,
+            "median": 100,
+            "p95": 100,
+            "max": 100
+          },
+          "storage_handoff_wait": {
+            "n": 2,
+            "median": 5,
+            "p95": 10,
+            "max": 10
+          },
+          "storage_settlement": {
+            "n": 2,
+            "median": 20,
+            "p95": 20,
+            "max": 20
+          },
+          "storage_reply_to_s5": {
+            "n": 2,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "guest_request_to_s5": {
+            "n": 2,
+            "median": 520,
+            "p95": 550,
+            "max": 550
+          },
+          "host_request_to_exit_observed": {
+            "n": 2,
+            "median": 793.96,
+            "p95": 1019.31,
+            "max": 1019.31
+          }
+        }
+      },
+      "matrix_disk_kvm_2048mib_host": {
+        "runs": [
+          "target/shutdown01/matrix-disk-kvm-1-2048/result.json",
+          "target/shutdown01/matrix-disk-kvm-4-2048/result.json"
+        ],
+        "statistics_ms": {
+          "request_to_powerd": {
+            "n": 2,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "request_to_kernel_entry": {
+            "n": 2,
+            "median": 515,
+            "p95": 520,
+            "max": 520
+          },
+          "session_drain_and_logout": {
+            "n": 2,
+            "median": 515,
+            "p95": 520,
+            "max": 520
+          },
+          "display_client_shutdown": {
+            "n": 2,
+            "median": 400,
+            "p95": 400,
+            "max": 400
+          },
+          "session_logout": {
+            "n": 2,
+            "median": 100,
+            "p95": 100,
+            "max": 100
+          },
+          "storage_handoff_wait": {
+            "n": 2,
+            "median": 5,
+            "p95": 10,
+            "max": 10
+          },
+          "storage_settlement": {
+            "n": 2,
+            "median": 5,
+            "p95": 10,
+            "max": 10
+          },
+          "storage_reply_to_s5": {
+            "n": 2,
+            "median": 5,
+            "p95": 10,
+            "max": 10
+          },
+          "guest_request_to_s5": {
+            "n": 2,
+            "median": 530,
+            "p95": 540,
+            "max": 540
+          },
+          "host_request_to_exit_observed": {
+            "n": 2,
+            "median": 697.02,
+            "p95": 772.61,
+            "max": 772.61
+          }
+        }
+      },
+      "reduced_live_kvm_512mib_host": {
+        "runs": [
+          "target/shutdown01/reduced-live-kvm-1-512/result.json",
+          "target/shutdown01/reduced-live-kvm-4-512/result.json"
+        ],
+        "statistics_ms": {
+          "request_to_powerd": {
+            "n": 2,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "request_to_kernel_entry": {
+            "n": 2,
+            "median": 210,
+            "p95": 210,
+            "max": 210
+          },
+          "session_drain_and_logout": {
+            "n": 2,
+            "median": 210,
+            "p95": 210,
+            "max": 210
+          },
+          "display_client_shutdown": {
+            "n": 2,
+            "median": 100,
+            "p95": 100,
+            "max": 100
+          },
+          "session_logout": {
+            "n": 2,
+            "median": 100,
+            "p95": 100,
+            "max": 100
+          },
+          "storage_handoff_wait": {
+            "n": 2,
+            "median": 5,
+            "p95": 10,
+            "max": 10
+          },
+          "storage_settlement": {
+            "n": 2,
+            "median": 5,
+            "p95": 10,
+            "max": 10
+          },
+          "storage_reply_to_s5": {
+            "n": 2,
+            "median": 5,
+            "p95": 10,
+            "max": 10
+          },
+          "guest_request_to_s5": {
+            "n": 2,
+            "median": 225,
+            "p95": 230,
+            "max": 230
+          },
+          "host_request_to_exit_observed": {
+            "n": 2,
+            "median": 691.97,
+            "p95": 766.69,
+            "max": 766.69
+          }
+        }
+      },
+      "reduced_disk_kvm_512mib_host": {
+        "runs": [
+          "target/shutdown01/reduced-disk-kvm-1-512/result.json",
+          "target/shutdown01/reduced-disk-kvm-4-512/result.json"
+        ],
+        "statistics_ms": {
+          "request_to_powerd": {
+            "n": 2,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "request_to_kernel_entry": {
+            "n": 2,
+            "median": 215,
+            "p95": 220,
+            "max": 220
+          },
+          "session_drain_and_logout": {
+            "n": 2,
+            "median": 215,
+            "p95": 220,
+            "max": 220
+          },
+          "display_client_shutdown": {
+            "n": 2,
+            "median": 100,
+            "p95": 100,
+            "max": 100
+          },
+          "session_logout": {
+            "n": 2,
+            "median": 105,
+            "p95": 110,
+            "max": 110
+          },
+          "storage_handoff_wait": {
+            "n": 2,
+            "median": 5,
+            "p95": 10,
+            "max": 10
+          },
+          "storage_settlement": {
+            "n": 2,
+            "median": 10,
+            "p95": 10,
+            "max": 10
+          },
+          "storage_reply_to_s5": {
+            "n": 2,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "guest_request_to_s5": {
+            "n": 2,
+            "median": 230,
+            "p95": 230,
+            "max": 230
+          },
+          "host_request_to_exit_observed": {
+            "n": 2,
+            "median": 594.03,
+            "p95": 768.87,
+            "max": 768.87
+          }
+        }
+      },
+      "smoke_live_tcg_2048mib_host": {
+        "runs": [
+          "target/shutdown01/smoke-live-tcg-retry/result.json"
+        ],
+        "statistics_ms": {
+          "request_to_powerd": {
+            "n": 1,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "request_to_kernel_entry": {
+            "n": 1,
+            "median": 320,
+            "p95": 320,
+            "max": 320
+          },
+          "session_drain_and_logout": {
+            "n": 1,
+            "median": 320,
+            "p95": 320,
+            "max": 320
+          },
+          "display_client_shutdown": {
+            "n": 1,
+            "median": 200,
+            "p95": 200,
+            "max": 200
+          },
+          "session_logout": {
+            "n": 1,
+            "median": 100,
+            "p95": 100,
+            "max": 100
+          },
+          "storage_handoff_wait": {
+            "n": 1,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "storage_settlement": {
+            "n": 1,
+            "median": 10,
+            "p95": 10,
+            "max": 10
+          },
+          "storage_reply_to_s5": {
+            "n": 1,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "guest_request_to_s5": {
+            "n": 1,
+            "median": 330,
+            "p95": 330,
+            "max": 330
+          },
+          "host_request_to_exit_observed": {
+            "n": 1,
+            "median": 618.38,
+            "p95": 618.38,
+            "max": 618.38
+          }
+        }
+      },
+      "smoke_disk_tcg_2048mib_host": {
+        "runs": [
+          "target/shutdown01/smoke-disk-tcg-retry/result.json"
+        ],
+        "statistics_ms": {
+          "request_to_powerd": {
+            "n": 1,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "request_to_kernel_entry": {
+            "n": 1,
+            "median": 230,
+            "p95": 230,
+            "max": 230
+          },
+          "session_drain_and_logout": {
+            "n": 1,
+            "median": 230,
+            "p95": 230,
+            "max": 230
+          },
+          "display_client_shutdown": {
+            "n": 1,
+            "median": 110,
+            "p95": 110,
+            "max": 110
+          },
+          "session_logout": {
+            "n": 1,
+            "median": 100,
+            "p95": 100,
+            "max": 100
+          },
+          "storage_handoff_wait": {
+            "n": 1,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "storage_settlement": {
+            "n": 1,
+            "median": 10,
+            "p95": 10,
+            "max": 10
+          },
+          "storage_reply_to_s5": {
+            "n": 1,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "guest_request_to_s5": {
+            "n": 1,
+            "median": 240,
+            "p95": 240,
+            "max": 240
+          },
+          "host_request_to_exit_observed": {
+            "n": 1,
+            "median": 669.32,
+            "p95": 669.32,
+            "max": 669.32
+          }
+        }
+      },
+      "live_kvm_4vcpu_2048mib_guest_recovery_persistence": {
+        "runs": [
+          "target/shutdown01/qualified-h-recovery/result.json"
+        ],
+        "statistics_ms": {
+          "request_to_powerd": {
+            "n": 1,
+            "median": 20,
+            "p95": 20,
+            "max": 20
+          },
+          "request_to_kernel_entry": {
+            "n": 1,
+            "median": 460,
+            "p95": 460,
+            "max": 460
+          },
+          "session_drain_and_logout": {
+            "n": 1,
+            "median": 440,
+            "p95": 440,
+            "max": 440
+          },
+          "display_client_shutdown": {
+            "n": 1,
+            "median": 300,
+            "p95": 300,
+            "max": 300
+          },
+          "session_logout": {
+            "n": 1,
+            "median": 130,
+            "p95": 130,
+            "max": 130
+          },
+          "storage_handoff_wait": {
+            "n": 1,
+            "median": 10,
+            "p95": 10,
+            "max": 10
+          },
+          "storage_settlement": {
+            "n": 1,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "storage_reply_to_s5": {
+            "n": 1,
+            "median": 10,
+            "p95": 10,
+            "max": 10
+          },
+          "guest_request_to_s5": {
+            "n": 1,
+            "median": 480,
+            "p95": 480,
+            "max": 480
+          },
+          "host_request_to_exit_observed": {
+            "n": 1,
+            "median": 668.23,
+            "p95": 668.23,
+            "max": 668.23
+          }
+        }
+      },
+      "disk_kvm_1vcpu_2048mib_host_recovery_persistence": {
+        "runs": [
+          "target/shutdown01/qualified-disk-recovery-retry/result.json"
+        ],
+        "statistics_ms": {
+          "request_to_powerd": {
+            "n": 1,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "request_to_kernel_entry": {
+            "n": 1,
+            "median": 510,
+            "p95": 510,
+            "max": 510
+          },
+          "session_drain_and_logout": {
+            "n": 1,
+            "median": 510,
+            "p95": 510,
+            "max": 510
+          },
+          "display_client_shutdown": {
+            "n": 1,
+            "median": 400,
+            "p95": 400,
+            "max": 400
+          },
+          "session_logout": {
+            "n": 1,
+            "median": 100,
+            "p95": 100,
+            "max": 100
+          },
+          "storage_handoff_wait": {
+            "n": 1,
+            "median": 10,
+            "p95": 10,
+            "max": 10
+          },
+          "storage_settlement": {
+            "n": 1,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "storage_reply_to_s5": {
+            "n": 1,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "guest_request_to_s5": {
+            "n": 1,
+            "median": 520,
+            "p95": 520,
+            "max": 520
+          },
+          "host_request_to_exit_observed": {
+            "n": 1,
+            "median": 619.2,
+            "p95": 619.2,
+            "max": 619.2
+          }
+        }
+      }
+    }
+  },
+  "resources": {
+    "audio_only": {
+      "evidence": "target/shutdown01/final-f/result.json",
+      "settled": {
+        "tasks": 41,
+        "broker": {
+          "endpoints": 39,
+          "capabilities": 76,
+          "shared_regions": 6,
+          "vfs_caps": 0,
+          "auth_session_grants": 0,
+          "account_grants": 0
+        },
+        "refs": 0
+      },
+      "active": {
+        "tasks": 44,
+        "broker": {
+          "endpoints": 41,
+          "capabilities": 78,
+          "shared_regions": 8,
+          "vfs_caps": 0,
+          "auth_session_grants": 0,
+          "account_grants": 0
+        },
+        "refs": 1
+      }
+    },
+    "full_with_recovery": {
+      "evidence": "target/shutdown01/qualified-h-recovery/result.json",
+      "settled": {
+        "tasks": 41,
+        "broker": {
+          "endpoints": 39,
+          "capabilities": 76,
+          "shared_regions": 6,
+          "vfs_caps": 0,
+          "auth_session_grants": 0,
+          "account_grants": 0
+        },
+        "refs": 0
+      },
+      "active": {
+        "tasks": 52,
+        "broker": {
+          "endpoints": 47,
+          "capabilities": 85,
+          "shared_regions": 24,
+          "vfs_caps": 0,
+          "auth_session_grants": 0,
+          "account_grants": 0
+        },
+        "refs": 1
+      }
+    },
+    "vfs_at_kernel_entry_and_before_s5": {
+      "descriptions": 0,
+      "refs": 0
+    },
+    "each_storage_parent_before_s5": {
+      "outstanding": 0,
+      "mapping_users": 0,
+      "payloads": 0,
+      "flush_pending": false,
+      "status": "Vacant",
+      "lease": false,
+      "retained_dma_bytes": 20480,
+      "reclaimed_dma_bytes": 0
+    },
+    "ssh_remote_limit": "Active authorized SSH was last sampled established after local app shutdown; its PTY and final socket/waiter retirement were not proved before S5.",
+    "examples_of_live_service_residency": [
+      "TTY/display",
+      "audiod/HDA",
+      "Net server",
+      "MemoryDB and KV",
+      "SSH dev worker"
+    ],
+    "not_sampled_together": [
+      "all pending IPC and capability rows during shutdown",
+      "service readiness callers and user-space timers at pre-S5",
+      "HDA DMA and scanout references at pre-S5"
+    ]
+  },
+  "persistence": {
+    "live": {
+      "evidence": "target/shutdown01/qualified-h-recovery/result.json",
+      "identity": "136F4FF7",
+      "verified": {
+        "files": {
+          "users/0/r0.txt": "client0",
+          "users/0/r1.txt": "client1"
+        },
+        "kv_sha256": "da6650460f288b4c5f047a2391428ddcbc4efb755845f29e775bd5a647e98967",
+        "identity_sha256": {
+          "root": "560249a43d63e68d632505323776acc30e315c29d0267dfffcc91ed9f7e60442",
+          "head": "cd463b919fac6d55a489856cafb2960a161c10c084a5789cdd6b5af821e01a2a",
+          "lineage": "fbc9b667f8384ee27f3ffedbda4a82b665368552310315825efd3560a085b67a",
+          "local": "01357e01255c0fe3bbd452b91ffc215b1208ce043a93d305e1c14db8ef016404"
+        }
+      },
+      "checks": [
+        "Native file and directory reopen",
+        "KV native reopen and exact parsed records",
+        "MemoryDB stable identity and root/head/lineage hashes",
+        "Read-only FAT integrity checks after both boots"
+      ]
+    },
+    "installed": {
+      "evidence": "target/shutdown01/qualified-disk-recovery-retry/result.json",
+      "identity": "3B1BA20B",
+      "verified": {
+        "files": {
+          "users/0/r0.txt": "client0",
+          "users/0/r1.txt": "client1"
+        },
+        "kv_sha256": "da6650460f288b4c5f047a2391428ddcbc4efb755845f29e775bd5a647e98967",
+        "identity_sha256": {
+          "root": "8cf8f9ca9eec64e8cd6408d006cf860144b717d5fd757e92b16a93c0c8a914a3",
+          "head": "744e0efd228d3af3b7e70fa27356baf3322e54ad3d871d16942b99d210215215",
+          "lineage": "2f0bf48201251deb741e77ac92f368388c49c68509424cdb591b5c13652bd839",
+          "local": "83addadfb5881f25306d1fe012358699bf6ab33b515990bfc6116ab138026e2e"
+        }
+      },
+      "checks": [
+        "Native file and directory reopen",
+        "KV native reopen and exact parsed records",
+        "MemoryDB stable identity and root/head/lineage hashes",
+        "Read-only FAT integrity checks after both boots"
+      ]
+    }
+  },
+  "service_manager_03c": {
+    "stateless": "Scoped development GO. Keep shutdown suppression latched.",
+    "dependency_aware": "Fixture development GO. Verify real shutdown dependency ordering and terminal IPC disposition.",
+    "sunlightd_recovery": "Design GO; automatic handoff BLOCKED pending retained unit generations, exact child/reap/reservation snapshot, surviving endpoint ownership, recovered deadlines and budgets, shutdown intent inheritance, positive IPC/epoch fencing and atomic successor activation.",
+    "ipc_activation": "Isolated development GO; widening BLOCKED pending queued activation/readiness cancellation and exact endpoint handoff under shutdown and manager loss.",
+    "critical_recovery": "BLOCKED on service-specific graceful closure, DMA/lease release, in-flight IPC and capability reconciliation, and independent handoff qualification."
+  }
+}
