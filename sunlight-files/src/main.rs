@@ -3,6 +3,9 @@
 
 extern crate alloc;
 
+#[path = "../../sunlight-ui/transfer_window.rs"]
+mod transfer_window;
+
 pub mod preview;
 mod removable;
 mod sidebar;
@@ -1371,6 +1374,7 @@ struct FilesApp {
     status_is_error: bool,
     /// Tracks compositor focus for quieter inactive selection.
     window_focused: bool,
+    transfer: transfer_window::TransferWindow,
     /// Tracks pointer hover over sidebar items for hover state rendering.
     sidebar: sidebar::Sidebar,
     /// Scroll state for the left navigation sidebar.
@@ -1448,6 +1452,7 @@ impl FilesApp {
             status_msg_len: 0,
             status_is_error: false,
             window_focused: true,
+            transfer: transfer_window::TransferWindow::new(),
             sidebar: sidebar::Sidebar::default(),
             sidebar_scroll,
             main_scroll,
@@ -2160,32 +2165,9 @@ impl FilesApp {
                 return true;
             }
         };
-        if item.cut && item.paths.iter().any(|path| path == "/mnt" || path.starts_with("/mnt/")) {
-            self.set_status_error(removable::tr("Move unavailable", "انتقال در دسترس نیست"));
-            return true;
-        }
-        let result =
-            libc::file_ops::transfer(&item.paths, self.state.current_path.as_str(), item.cut);
-        let completed = match &result {
-            Ok(count) => *count,
-            Err(error) => error.completed,
-        };
-        let consumed = clipboard::finish_cut(&item, completed, b"sunlight-files");
-        self.refresh_directory();
-        match result {
-            Ok(count) => self.set_status(&format!(
-                "{} item(s) {}",
-                count,
-                if item.cut { "moved" } else { "copied" }
-            )),
-            Err(error) => {
-                self.set_status_error(&format!("{} completed. {}", completed, error.message))
-            }
-        }
-        if consumed.is_err() {
-            self.set_status_error(
-                "Move completed, but clipboard update failed; copy the remaining items again",
-            );
+        match self.transfer.enqueue(item, self.state.current_path.as_str()) {
+            Ok(()) => self.set_status("Transfer queued"),
+            Err(error) => self.set_status_error(error),
         }
         true
     }
@@ -4095,6 +4077,37 @@ impl FilesApp {
 }
 
 impl App for FilesApp {
+    fn poll_timeout_ms(&self) -> u64 {
+        self.transfer.poll_timeout()
+    }
+
+    fn session_shutdown_changed(&mut self, shutting_down: bool) -> bool {
+        if shutting_down {
+            self.transfer.cancel_for_close();
+        } else {
+            self.transfer.reopen_admission();
+        }
+        false
+    }
+
+    fn event_poll_counters(&mut self, _: sunlight_ui::app::EventPollCounters) -> bool {
+        let completion = self.transfer.tick();
+        if self.transfer.can_close() && !self.media.busy() {
+            self.sidebar_blur();
+            sunlight_ui::request_close();
+        }
+        if let Some(completion) = completion {
+            self.refresh_directory();
+            if completion.success {
+                self.set_status(&completion.message);
+            } else {
+                self.set_status_error(&completion.message);
+            }
+            return true;
+        }
+        false
+    }
+
     fn on_ready(&mut self) -> bool {
         self.poll_media(true)
     }
@@ -4115,6 +4128,10 @@ impl App for FilesApp {
     fn close_requested(&mut self) -> bool {
         if self.media.busy() {
             self.set_status("Wait for the storage operation to finish before closing Files.");
+            return true;
+        }
+        if !self.transfer.request_host_close() {
+            self.set_status("Close again to cancel transfers and close Files.");
             return true;
         }
         self.sidebar_blur();

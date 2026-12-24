@@ -362,6 +362,7 @@ pub struct Window {
     current_cursor: CursorShape,
     window_valid: bool,
     window_close_requested: bool,
+    session_shutting_down: bool,
     physical_controls: bool,
 }
 
@@ -508,6 +509,7 @@ impl Window {
             current_cursor: CursorShape::Pointer,
             window_valid: true,
             window_close_requested: false,
+            session_shutting_down: false,
             physical_controls: false,
         })
     }
@@ -750,6 +752,9 @@ impl Window {
         }
         self.window_valid = true;
         self.window_close_requested |= reply.words[3] & SgpMsg::EVENT_FLAG_CLOSE_REQUESTED != 0;
+        if reply.words[3] & SgpMsg::EVENT_FLAG_RESIZED == 0 {
+            self.session_shutting_down = reply.words[3] & SgpMsg::EVENT_FLAG_SESSION_SHUTDOWN != 0;
+        }
 
         if reply.words[3] & SgpMsg::EVENT_FLAG_RESIZED != 0 {
             let Some(resized) = decode_resize_surface_reply(&reply) else {
@@ -961,9 +966,17 @@ impl Window {
     }
 
     pub fn set_client_size(&mut self, width: u32, height: u32) -> bool {
+        self.request_client_size(width, height, false)
+    }
+
+    pub fn set_client_size_in_work_area(&mut self, width: u32, height: u32) -> bool {
+        self.request_client_size(width, height, true)
+    }
+
+    fn request_client_size(&mut self, width: u32, height: u32, keep_visible: bool) -> bool {
         let packed = u64::from(width) | (u64::from(height) << 32);
         if !matches!(ipc_call_timeout(self.display_ep, IpcMsg::with_label(SgpMsg::SET_CLIENT_SIZE)
-            .word(0, self.win_id).word(1, packed), WINDOW_IPC_TIMEOUT_MS),
+            .word(0, self.win_id).word(1, packed).word(2, u64::from(keep_visible)), WINDOW_IPC_TIMEOUT_MS),
             Ok(reply) if reply.label == SgpMsg::REPLY && reply.words[0] == 1) {
             return false;
         }
@@ -1123,6 +1136,7 @@ impl Window {
 
         let mut local_tick_streak = 0u8;
         let mut shortcut_keys = 0u128;
+        let mut shutting_down = false;
         loop {
             let timeout_ms = app.poll_timeout_ms();
             // Runnable apps receive a bounded local burst, then one bounded
@@ -1150,6 +1164,10 @@ impl Window {
                 self.event_counters.events_dequeued =
                     self.event_counters.events_dequeued.wrapping_add(1);
             }
+            let shutdown_redraw = if shutting_down != self.session_shutting_down {
+                shutting_down = self.session_shutting_down;
+                app.session_shutdown_changed(shutting_down)
+            } else { false };
             let event_poll_redraw = app.event_poll_counters(self.event_counters);
             let window_event_redraw = self
                 .take_window_event()
@@ -1180,7 +1198,7 @@ impl Window {
             } else {
                 app.update(event)
             };
-            let needs_redraw = close_redraw || key_redraw || event_poll_redraw || window_event_redraw;
+            let needs_redraw = close_redraw || key_redraw || event_poll_redraw || window_event_redraw || shutdown_redraw;
 
             // Apply any cursor shape the app requested during update().
             if let Some(shape) = take_requested_cursor() {
@@ -1438,6 +1456,10 @@ impl Drop for Window {
 /// }
 /// ```
 pub trait App {
+    fn session_shutdown_changed(&mut self, _shutting_down: bool) -> bool {
+        false
+    }
+
     /// Handle an application shortcut. Some(redraw) consumes the chord;
     /// None leaves it with the normal input handler.
     fn desktop_shortcut(&mut self, shortcut: DesktopShortcut) -> Option<bool> {

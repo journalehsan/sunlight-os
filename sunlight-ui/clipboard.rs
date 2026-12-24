@@ -12,7 +12,7 @@ const WIRE_VERSION: u16 = 1;
 const KIND_TEXT: u8 = 1;
 const KIND_FILES: u8 = 2;
 const MIME_FILES: &[u8] = b"x-sunlight/file-list";
-const MIME_CUT: &[u8] = b"x-sunlight/file-list;operation=cut";
+const MIME_CUT: &[u8] = ClipMsg::CUT_MIME.as_bytes();
 const MIME_TEXT: &[u8] = b"text/plain";
 const DEFAULT_SOURCE: &[u8] = b"sunlight-ui";
 
@@ -317,6 +317,21 @@ pub fn finish_cut(
         return Err(from_service_error(reply.words[0]));
     }
     Ok(())
+}
+
+pub fn claim_cut(id: u32) -> bool {
+    ensure_service().is_some_and(|cap| {
+        let reply = ipc_call(cap, IpcMsg::with_label(ClipMsg::CLAIM_CUT).word(0, u64::from(id)));
+        reply.label == ClipMsg::REPLY && reply.words[0] == 1
+    })
+}
+
+pub fn finish_cut_claim(id: u32, committed: u64) -> bool {
+    ensure_service().is_some_and(|cap| {
+        let reply = ipc_call(cap, IpcMsg::with_label(ClipMsg::FINISH_CUT)
+            .word(0, u64::from(id)).word(1, committed));
+        reply.label == ClipMsg::REPLY && reply.words[0] == 1
+    })
 }
 
 fn parse_files_item(bytes: &[u8]) -> Result<FileClipboard, ClipboardError> {

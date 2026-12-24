@@ -1,0 +1,86 @@
+{
+  "milestone": "SUNLIGHT-FILES-OPS-01",
+  "status": "PARTIAL",
+  "artifact_root": "target/files-ops-01",
+  "qualified_iso_sha256": "5e7eda7b4a6cfb02281e5b175c590513c8abc08e9457909bccc64ea3f0bbb788",
+  "release_iso_sha256": "7578e69b1d1989e192c1b4b1bf092438ad4ab444aee3c7366d58d27053215ecd",
+  "initial_candidate_iso_sha256": "e7b30266e6be59b93d875c628760aeae1791b2f5b3a6a07d54e0e4b2eb6c30c4",
+  "fixture_policy": "Fresh QEMU disk files only. Source is a disposable FAT image; copied data lands on root tmpfs.",
+  "hosted": {
+    "engine": {"status": "PASS", "passed": 15, "log": "host-engine-final.log"},
+    "clipboard": {"status": "PASS", "passed": 22, "log": "host-clipd-verified.log"},
+    "vfs_guarded_objects": {"status": "PASS", "passed": 2, "log": "host-guarded-retry.log"},
+    "vfs_full": {
+      "status": "PARTIAL",
+      "passed": 114,
+      "failed": ["boot_root_seed_precedes_registration_and_writable_service_publication"],
+      "log": "host-vfs.log",
+      "baseline_log": "target/files-ui-01a/current-vfs.log"
+    },
+    "files": {"status": "PASS", "passed": 32, "ignored": 1, "log": "host-app-tests.log"},
+    "vertex": {
+      "status": "PARTIAL",
+      "passed": 68,
+      "failed": ["sidebar::tests::telemetry_missing_before_first_sample_is_unavailable"],
+      "log": "host-app-tests.log"
+    }
+  },
+  "native": [
+    {"status": "PASS", "build": "qualified", "scenario": "1 MiB Files cut and paste on tmpfs, clipboard claim and completion accepted, cmp, original path absent and ordinary S5", "accel": "KVM", "cpus": 2, "ram_mib": 2048, "firmware": "SeaBIOS", "resolution": "1280x720", "artifact": "final-move/checks.json"},
+    {"status": "PASS", "build": "qualified", "scenario": "Four selected roots, seven completed entries, including nested files, empty file and empty directory; native comparisons and ordinary S5", "accel": "KVM", "cpus": 2, "ram_mib": 2048, "firmware": "SeaBIOS", "resolution": "1280x720", "artifact": "final-multiple/checks.json"},
+    {"status": "PASS", "build": "qualified", "scenario": "ACPI shutdown interrupts active 8 MiB copy; 2080768 bytes staged, no items published, VFS descriptions=0 refs=0 and S5", "accel": "KVM", "cpus": 2, "ram_mib": 2048, "firmware": "SeaBIOS", "resolution": "1280x720", "artifact": "final-active/checks.json"},
+    {"status": "PASS", "build": "qualified", "scenario": "Cancel during 16 MiB copy; no destination opens, no completed items, VFS descriptions=0 refs=0 and S5", "accel": "KVM", "cpus": 2, "ram_mib": 2048, "firmware": "SeaBIOS", "resolution": "1280x720", "artifact": "final-cancel/checks.json"},
+    {"status": "PASS", "build": "qualified", "scenario": "32 MiB copy with compact, graph, Pause, Resume and Cancel; no destination opens, no completed items, VFS descriptions=0 refs=0 and S5", "accel": "KVM", "cpus": 2, "ram_mib": 2048, "firmware": "SeaBIOS", "resolution": "1280x720", "artifact": "final-metrics/checks.json"},
+    {"status": "PASS", "build": "release", "scenario": "1 MiB Files copy, cmp, ordinary S5", "accel": "KVM", "cpus": 4, "ram_mib": 1024, "firmware": "OVMF", "resolution": "1920x1080", "artifact": "release-ovmf/checks.json"},
+    {"status": "PASS", "build": "release", "scenario": "1 MiB Files copy, repeat paste conflict, Skip, original destination cmp and ordinary S5", "accel": "KVM", "cpus": 2, "ram_mib": 2048, "firmware": "SeaBIOS", "resolution": "1280x720", "artifact": "release-conflict/checks.json"},
+    {"status": "PASS", "build": "release", "scenario": "1 MiB Files copy, cmp and ordinary S5", "accel": "TCG", "cpus": 2, "ram_mib": 2048, "firmware": "SeaBIOS", "resolution": "1280x720", "artifact": "release-tcg/checks.json"},
+    {"status": "PASS", "build": "candidate", "scenario": "1 MiB Files copy, cmp, ordinary S5", "accel": "KVM", "cpus": 2, "ram_mib": 2048, "firmware": "SeaBIOS", "resolution": "1280x720", "artifact": "kvm-bench1/checks.json"},
+    {"status": "PASS", "build": "candidate", "scenario": "Files clipboard to Vertex desktop paste, 1 MiB cmp and ordinary S5", "accel": "KVM", "cpus": 2, "ram_mib": 2048, "firmware": "SeaBIOS", "resolution": "1280x720", "artifact": "kvm-vertex3/checks.json"},
+    {"status": "PASS", "build": "candidate", "scenario": "ACPI shutdown during active 8 MiB copy; Cancelled, VFS descriptions=0 refs=0 and S5", "accel": "KVM", "cpus": 2, "ram_mib": 2048, "firmware": "SeaBIOS", "resolution": "1280x720", "artifact": "kvm-active/checks.json"},
+    {"status": "PARTIAL", "build": "candidate", "scenario": "Cancel during 16 MiB copy, no destination open, VFS descriptions=0 refs=0 and S5; harness adapter failed after QEMU exited", "accel": "KVM", "cpus": 2, "ram_mib": 2048, "firmware": "SeaBIOS", "resolution": "1280x720", "artifact": "kvm-cancel/serial.log"},
+    {"status": "PARTIAL", "build": "candidate", "scenario": "8 MiB copy completed after pause and resume; subsequent byte comparison did not finish within the probe window", "accel": "KVM", "cpus": 2, "ram_mib": 2048, "firmware": "SeaBIOS", "resolution": "1280x720", "artifact": "kvm-copy8/checks.json"},
+    {"status": "PARTIAL", "build": "release", "scenario": "8 MiB copy completed after pause and resume; requested cancel arrived after publication", "accel": "KVM", "cpus": 1, "ram_mib": 512, "firmware": "SeaBIOS", "resolution": "800x600", "artifact": "release-lowres/serial.log"},
+    {"status": "PARTIAL", "build": "candidate", "scenario": "64 MiB visual attempt: progress, pause and resume observed, completion not established before timeout", "artifact": "kvm-files3/checks.json"},
+    {"status": "PARTIAL", "build": "qualified", "scenario": "FAT destination rejection was not established: the first probe used the mount-root Files view, while the subdirectory retry timed out waiting for source window detachment", "artifact": "final-failure/checks.json"},
+    {"status": "NOT_RUN", "scenario": "Vertex-to-Files, native multi-cut reconciliation, busy unmount, native disk-full/read-only, cold reboot and full repeated-cycle matrix"}
+  ],
+  "screenshots": {
+    "compact_dark": "final-metrics/compact.png",
+    "detailed_graph_frames": ["final-metrics/graph-1.png", "final-metrics/graph-2.png"],
+    "paused": "final-metrics/paused.png",
+    "resumed": "final-metrics/resumed.png",
+    "cancelled": "final-cancel/cancelled.png",
+    "conflict": "release-conflict/conflict.png",
+    "low_resolution": "release-lowres/graph-2.png",
+    "light": "release-light/graph-2.png",
+    "initiated_in_vertex": "release-vertex/graph-2.png",
+    "vertex_result": "kvm-vertex3/after-copy.png",
+    "not_run": ["queued", "failed-operation"]
+  },
+  "measurements": {
+    "status": "PARTIAL",
+    "comparison": "Single matched 1 MiB FAT-to-tmpfs copy fixture. Both cmp runs returned 0. Baseline S5 was refused during application drain. Wall and process CPU windows include input and observation, using OCR for baseline and the terminal job marker for candidate. This is not a storage throughput benchmark.",
+    "baseline": {"artifact": "kvm-base1/checks.json", "host_wall_s": 1.796060722, "qemu_cpu_s": 0.89},
+    "candidate": {"artifact": "kvm-bench1/checks.json", "host_wall_s": 0.854394271, "qemu_cpu_s": 0.92, "active_seconds": 0.51, "logical_mib_per_s": 1.96, "desktop_tracked_mib": 321.21484375},
+    "release_desktop": {"artifact": "release-conflict/checks.json", "tracked_mib": 321.13671875, "tasks": 38},
+    "qualified_visual_samples": {
+      "status": "PASS",
+      "artifact": "final-metrics/checks.json",
+      "scope": "Point samples in one guest, inclusive of open Files, display surfaces and staged data. Settled was sampled before closing the retained cancellation dialog.",
+      "compact": {"tracked_mib": 350.9765625, "files_private_mib": 23.46484375, "tasks": 41},
+      "detailed": {"tracked_mib": 355.03515625, "files_private_mib": 23.46484375, "tasks": 41},
+      "paused": {"tracked_mib": 355.03515625, "files_private_mib": 23.46484375, "tasks": 41},
+      "settled": {"tracked_mib": 346.01171875, "files_private_mib": 21.45703125, "tasks": 40}
+    },
+    "detailed_candidate": {"artifact": "kvm-copy8/checks.json", "bytes_written": 8388608, "active_seconds": 11.79, "paused_seconds": 2.5, "qemu_cpu_s": 19.48, "byte_comparison_status": "PARTIAL"},
+    "not_run": ["worker peak residency", "per-mode attributable CPU", "IPC census and latency", "matched settled post-transfer memory"]
+  },
+  "blocked": ["Persistent destination publication", "Replace", "Cross-filesystem source deletion"],
+  "qualification_notes": [
+    "KVM QEMU runs used separate disposable fixture files; no persistent developer VM or physical disk was used.",
+    "Do not generalize S5 settlement into busy unmount qualification or persistence.",
+    "The intermediate release ISO embedded a stale clipboard daemon and rejected the cut claim. The qualified ISO adds clipd to the normal embedded build list. Its claim and completion replies both succeeded on native cut and paste.",
+    "UI-01A's injected slow-read VFS panic was not deliberately reproduced. No kernel panic occurred in the passing ordinary native attempts.",
+    "Preserved driver failures include initial display marker mismatch, Vertex menu OCR misses, an incorrect stripped ELF symbols input, and the first S5 verification adapter failure."
+  ]
+}

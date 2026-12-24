@@ -330,6 +330,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             flags & api::OPEN_PRIVATE != 0,
             flags & api::OPEN_TRUSTED_KV != 0,
             flags & api::OPEN_MEMORYDB != 0,
+            flags & api::OPEN_TRANSFER != 0,
             anchor,
         )?;
         if !revalidate() {
@@ -799,7 +800,8 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
         }
         match request.op {
             #[cfg(any(feature = "vfs-c1e2-test", feature = "vfs-c2e-candidate"))]
-            api::MKDIR | api::UNLINK | api::RMDIR | api::RENAME | api::CHMOD | api::DIR_SYNC => {
+            api::MKDIR | api::UNLINK | api::RMDIR | api::RENAME | api::CHMOD | api::DIR_SYNC
+            | api::GUARDED_MUTATION => {
                 if request.token != 0 && !cfg!(feature = "vfs-c2e-candidate") {
                     return reply(95, 0, 0, &[]);
                 }
@@ -816,13 +818,19 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 let entry = self.file_entry_mut(authenticated).ok()?;
                 let anchor = if request.token == 0 {
                     None
+                } else if request.op == api::GUARDED_MUTATION {
+                    match entry.files.object_handle(request.caller, request.token) {
+                        Ok(handle) => Some(handle),
+                        Err(error) => return failed(&Error::Filesystem(error)),
+                    }
                 } else {
                     match entry.files.directory_handle(request.caller, request.token) {
                         Ok(handle) => Some(handle),
                         Err(error) => return failed(&Error::Filesystem(error)),
                     }
                 };
-                let target = if request.op == api::RENAME && request.arg1 & api::RENAME_DISTINCT_DIRS != 0 {
+                let target = if (request.op == api::RENAME && request.arg1 & api::RENAME_DISTINCT_DIRS != 0)
+                    || (request.op == api::GUARDED_MUTATION && request.arg0 != 0) {
                     match entry.files.directory_handle(request.caller, request.arg0) {
                         Ok(handle) => Some(handle),
                         Err(error) => return failed(&Error::Filesystem(error)),
@@ -831,11 +839,17 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                     None
                 };
                 match entry.policy.mutate_namespace(authenticated, receipt, request, (anchor, target)) {
-                    Ok(()) => reply(0, 0, 0, &[]),
+                    Ok(()) => {
+                        #[cfg(feature = "vfs-c2e-candidate")]
+                        if request.op == api::GUARDED_MUTATION {
+                            entry.files.disarm_staging(request.caller, request.token);
+                        }
+                        reply(0, 0, 0, &[])
+                    }
                     Err(Error::Filesystem(FsError::OperationNotPermitted))
                         if request.op == api::CHMOD => reply(1, 0, 0, &[]),
                     Err(Error::Filesystem(FsError::Unsupported))
-                        if matches!(request.op, api::CHMOD | api::RMDIR) => reply(95, 0, 0, &[]),
+                        if matches!(request.op, api::CHMOD | api::RMDIR | api::GUARDED_MUTATION) => reply(95, 0, 0, &[]),
                     Err(Error::Filesystem(FsError::Unsupported))
                         if request.op == api::RENAME && anchor.is_some() => reply(18, 0, 0, &[]),
                     Err(Error::Filesystem(FsError::Unsupported)) => reply(38, 0, 0, &[]),

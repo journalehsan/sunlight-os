@@ -10065,6 +10065,9 @@ pub extern "C" fn _start() -> ! {
             SgpMsg::SET_CLIENT_SIZE => {
                 let width = msg.words[1] as u32;
                 let height = (msg.words[1] >> 32) as u32;
+                let keep_visible = msg.words[2] == 1;
+                let screen_width = state.fb_width;
+                let screen_height = state.fb_height;
                 let accepted = width > 0 && height > 0 && width <= 8192 && height <= 8192
                     && state.windows.iter_mut()
                         .find(|window| window.id == msg.words[0] && window.owner_pid == msg.badge)
@@ -10073,7 +10076,13 @@ pub extern "C" fn _start() -> ! {
                                 return false;
                             }
                             let origin = client_geometry(window);
-                            set_client_geometry(window, Rect::new(origin.x, origin.y, width, height));
+                            let (x, y) = if keep_visible {
+                                (origin.x.min(screen_width.saturating_sub(width) as i32),
+                                    origin.y.min(screen_height.saturating_sub(height).saturating_sub(52) as i32))
+                            } else {
+                                (origin.x, origin.y)
+                            };
+                            set_client_geometry(window, Rect::new(x, y, width, height));
                             true
                         });
                 if accepted {
@@ -10904,9 +10913,12 @@ pub extern "C" fn _start() -> ! {
                     let close = if core::mem::take(&mut state.windows[win_idx].close_requested) {
                         SgpMsg::EVENT_FLAG_CLOSE_REQUESTED
                     } else { 0 };
+                    let shutdown = if state.shutdown_apps.is_some() {
+                        SgpMsg::EVENT_FLAG_SESSION_SHUTDOWN
+                    } else { 0 };
                     wake = wake.word(0, mouse_word).word(1, cx | (cy << 32)).word(
                         3,
-                        button_word | SgpMsg::EVENT_FLAG_WINDOW_VALID | desktop_state | close,
+                        button_word | SgpMsg::EVENT_FLAG_WINDOW_VALID | desktop_state | close | shutdown,
                     );
                     if state.windows[win_idx].client_managed_close
                         && button_word & SgpMsg::EVENT_FLAG_FOCUSED != 0

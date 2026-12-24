@@ -1213,6 +1213,10 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         197 if !linux_compat => sys_readdir(frame, frame.r10 as usize, true),
         198 if !linux_compat => sys_rmdir(frame),
         199 if !linux_compat => sync_service_file(frame, false, true),
+        #[cfg(feature = "vfs_c2e_candidate")]
+        201 if !linux_compat => sys_guarded_file_mutation(frame),
+        #[cfg(feature = "vfs_c2e_candidate")]
+        202 if !linux_compat => sys_guarded_file_create(frame),
         149 => sys_rename(frame, true),
         150 => sys_file_reserve(frame),
         153 => sys_file_sync(frame),
@@ -13076,6 +13080,93 @@ fn sys_rmdir(_frame: &mut SyscallFrame) -> u64 {
         );
     }
     ERR_EOPNOTSUPP
+}
+
+#[cfg(feature = "vfs_c2e_candidate")]
+fn sys_guarded_file_mutation(frame: &mut SyscallFrame) -> u64 {
+    use ::sunlight_ipc::vfs_rpc::file_transport as api;
+    use crate::process::fd_table::CapRights;
+    let Some((object, authority, rights)) = service_fd(frame.rdi as i32) else {
+        return ERR_EBADF;
+    };
+    if !rights.contains(CapRights::new(CapRights::FSTAT)) {
+        return ERR_EACCES;
+    }
+    let mut paths = match read_file_path(frame.rsi) {
+        Ok(path) => path,
+        Err(error) => return error,
+    };
+    let mut target = 0;
+    if frame.rdx != 0 {
+        let Some((directory, owner, rights)) = service_fd(frame.r10 as i32) else {
+            return ERR_EBADF;
+        };
+        if authority != owner || !rights.contains(CapRights::new(CapRights::FSTAT)) {
+            return ERR_EACCES;
+        }
+        let name = match read_file_path(frame.rdx) {
+            Ok(path) => path,
+            Err(error) => return error,
+        };
+        if paths.len() + 1 + name.len() > api::IO_BYTES {
+            return ERR_EINVAL;
+        }
+        if paths.try_reserve_exact(1 + name.len()).is_err() {
+            return service_errno_raw(12, false);
+        }
+        paths.push(0);
+        paths.extend_from_slice(&name);
+        target = directory;
+    }
+    let paths = match core::str::from_utf8(&paths) {
+        Ok(paths) => paths,
+        Err(_) => return ERR_EINVAL,
+    };
+    service_file(
+        frame,
+        crate::ipc::FileOperation::MutateNamespace {
+            op: api::GUARDED_MUTATION,
+            flags: target,
+            paths,
+            storage_admin: has_storage_admin(),
+            memorydb: false,
+            anchor: object,
+        },
+        Some(authority),
+        None,
+        |_, completion| if completion.errno == 0 { 0 } else { service_errno_raw(completion.errno, false) },
+    )
+}
+
+#[cfg(feature = "vfs_c2e_candidate")]
+fn sys_guarded_file_create(frame: &mut SyscallFrame) -> u64 {
+    use ::sunlight_ipc::vfs_rpc::file_transport as api;
+    use crate::process::fd_table::CapRights;
+    let Some((anchor, authority, rights)) = service_fd(frame.rdi as i32) else {
+        return ERR_EBADF;
+    };
+    if !rights.contains(CapRights::new(CapRights::FSTAT)) {
+        return ERR_EACCES;
+    }
+    let bytes = match read_file_path(frame.rsi) {
+        Ok(bytes) => bytes,
+        Err(error) => return error,
+    };
+    let Ok(path) = core::str::from_utf8(&bytes) else {
+        return ERR_EINVAL;
+    };
+    if !path.starts_with('/') || frame.r10 > 1 {
+        return ERR_EINVAL;
+    }
+    let access = if frame.r10 == 1 { api::ACCESS_READ } else { api::ACCESS_WRITE };
+    let flags = if frame.r10 == 1 { api::OPEN_DIRECTORY } else { 0 };
+    let operation = crate::ipc::FileOperation::Open {
+        anchor, path, mode: frame.rdx & 0o777,
+        access: access | flags | api::OPEN_TRANSFER | api::OPEN_CREATE | api::OPEN_EXCLUSIVE
+            | if has_storage_admin() { api::OPEN_STORAGE_ADMIN } else { 0 },
+    };
+    service_file(frame, operation, Some(authority), Some((access, O_CLOEXEC as u32)),
+        |_, completion| if completion.errno == 0 { completion.result0 } else { service_errno_raw(completion.errno, false) })
 }
 
 /// Syscall: unlink (65) — remove a file.

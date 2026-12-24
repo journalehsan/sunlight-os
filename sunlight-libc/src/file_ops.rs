@@ -12,6 +12,8 @@ use tests::backend as libc;
 const MAX_NODES: usize = 8192;
 const MAX_DEPTH: usize = 64;
 
+pub mod job;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FileAction {
     Open,

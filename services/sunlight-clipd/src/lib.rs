@@ -105,6 +105,13 @@ pub struct ClipboardState {
     current_id: Option<u32>,
     next_id: u32,
     history_limit: usize,
+    cut: Option<(u32, CutOwner, usize)>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CutOwner {
+    pub pid: u64,
+    pub generation: u64,
 }
 
 impl ClipboardState {
@@ -114,6 +121,7 @@ impl ClipboardState {
             current_id: None,
             next_id: 1,
             history_limit: HISTORY_LIMIT,
+            cut: None,
         }
     }
 
@@ -125,6 +133,7 @@ impl ClipboardState {
             current_id: None,
             next_id: 1,
             history_limit: limit.clamp(1, HISTORY_LIMIT),
+            cut: None,
         }
     }
 
@@ -138,6 +147,7 @@ impl ClipboardState {
             current_id,
             next_id: if next_id == 0 { 1 } else { next_id },
             history_limit: HISTORY_LIMIT,
+            cut: None,
         };
         state.compact();
         state
@@ -159,6 +169,52 @@ impl ClipboardState {
 
     pub fn current_id(&self) -> Option<u32> {
         self.current_id
+    }
+
+    pub fn claim_cut(&mut self, id: u32, owner: CutOwner, live: impl FnOnce(CutOwner) -> bool) -> bool {
+        if let Some((previous, claimant, _)) = self.cut {
+            if live(claimant) { return false; }
+            self.remove_item(previous);
+            self.cut = None;
+        }
+        let Some(item) = self.current() else { return false; };
+        if item.id != id || item.kind != ClipboardKind::FileList || item.mime != sunlight_ipc::ClipMsg::CUT_MIME {
+            return false;
+        }
+        let count = item.payload.split(|byte| *byte == 0).filter(|path| !path.is_empty()).count();
+        if !(1..=64).contains(&count) { return false; }
+        self.cut = Some((id, owner, count));
+        true
+    }
+
+    pub fn finish_cut(&mut self, id: u32, owner: CutOwner, completed: u64) -> bool {
+        let Some((claimed, claimant, count)) = self.cut else { return false; };
+        if claimed != id || claimant != owner || (count < 64 && completed >> count != 0) {
+            return false;
+        }
+        self.cut = None;
+        if completed == 0 { return true; }
+        let Some(item) = self.history.iter_mut().find(|item| item.id == id) else { return true; };
+        let mut remaining = Vec::with_capacity(item.payload.len());
+        for (index, path) in item.payload.split(|byte| *byte == 0).filter(|path| !path.is_empty()).enumerate() {
+            if completed & (1 << index) == 0 {
+                if !remaining.is_empty() {
+                    remaining.push(0);
+                }
+                remaining.extend_from_slice(path);
+            }
+        }
+        if remaining.is_empty() {
+            self.remove_item(id);
+        } else {
+            item.payload = remaining;
+        }
+        true
+    }
+
+    fn remove_item(&mut self, id: u32) {
+        self.history.retain(|item| item.id != id);
+        if self.current_id == Some(id) { self.current_id = None; }
     }
 
     pub fn next_id(&self) -> u32 {
@@ -188,7 +244,8 @@ impl ClipboardState {
         validate_request(&request)?;
 
         if let Some(current_id) = self.current().and_then(|current| {
-            (current.kind == request.kind
+            (self.cut.is_none_or(|(id, _, _)| id != current.id)
+                && current.kind == request.kind
                 && current.mime == request.mime
                 && current.payload == request.payload)
                 .then_some(current.id)
@@ -1045,6 +1102,59 @@ mod tests {
         assert!(state.matches_expected_current(0));
         state.clear_current();
         assert!(!state.matches_expected_current(cut.id as u64));
+    }
+
+    #[test]
+    fn cut_completion_consumes_only_the_claimed_entries() {
+        let mut state = ClipboardState::new();
+        let owner = super::CutOwner { pid: 10, generation: 4 };
+        let reused_pid = super::CutOwner { pid: 10, generation: 5 };
+        state
+            .set_item(ClipboardSetRequest {
+                kind: ClipboardKind::FileList,
+                mime: sunlight_ipc::ClipMsg::CUT_MIME.to_string(),
+                source_app: None,
+                payload: encode_file_list(&["/home/first", "/home/second"]),
+            }, 1)
+            .unwrap();
+        let id = state.current_id().unwrap();
+        assert!(state.claim_cut(id, owner, |_| true));
+        assert!(!state.claim_cut(id, reused_pid, |_| true));
+        assert!(!state.finish_cut(id, reused_pid, 1));
+        assert!(!state.finish_cut(id, owner, 4));
+
+        state.set_item(text_request("new clipboard"), 2).unwrap();
+        let current = state.current_id().unwrap();
+        assert!(state.finish_cut(id, owner, 1));
+        assert_eq!(state.current_id(), Some(current));
+        assert_eq!(state.current().unwrap().payload, b"new clipboard");
+        let pending = state.history().iter().find(|item| item.id == id).unwrap();
+        assert_eq!(pending.payload, encode_file_list(&["/home/second"]));
+
+        state.select_listed_item(id, Some(1)).unwrap();
+        assert!(state.claim_cut(id, reused_pid, |_| false));
+        assert!(state.finish_cut(id, reused_pid, 1));
+        assert!(!state.claim_cut(id, reused_pid, |_| true));
+        assert!(state.history().iter().all(|item| item.id != id));
+    }
+
+    #[test]
+    fn retired_cut_owner_cannot_leave_replayable_history() {
+        let mut state = ClipboardState::new();
+        let owner = super::CutOwner { pid: 7, generation: 8 };
+        state
+            .set_item(ClipboardSetRequest {
+                kind: ClipboardKind::FileList,
+                mime: sunlight_ipc::ClipMsg::CUT_MIME.to_string(),
+                source_app: None,
+                payload: encode_file_list(&["/already-moved"]),
+            }, 1)
+            .unwrap();
+        let id = state.current_id().unwrap();
+        assert!(state.claim_cut(id, owner, |_| true));
+        assert!(!state.claim_cut(id, super::CutOwner { pid: 7, generation: 9 }, |_| false));
+        assert!(state.current().is_none());
+        assert!(state.history().is_empty());
     }
 
     #[test]

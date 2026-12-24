@@ -691,6 +691,38 @@ pub fn file_finish(fd: Fd) -> Result<(), Errno> {
     sys::check(ret).map(|_| ())
 }
 
+/// Moving a retained object publishes only at a vacant name under the retained
+/// destination directory. Without a target, remove only the exact regular file.
+pub fn guarded_file_mutation(
+    object: Fd,
+    source: &[u8],
+    target: Option<(Fd, &[u8])>,
+) -> Result<(), Errno> {
+    with_native_path(source, |source| {
+        let call = |target, directory| sys::check(unsafe {
+            sys::syscall4(
+                sunlight_ipc::SunlightSyscall::GuardedFileMutation as u64,
+                object.0 as u64, source.as_ptr() as u64, target, directory,
+            )
+        }).map(|_| ());
+        match target {
+            Some((directory, target)) => with_native_path(target, |target| {
+                call(target.as_ptr() as u64, directory.0 as u64)
+            }),
+            None => call(0, 0),
+        }
+    })
+}
+
+pub fn guarded_file_create(directory: Fd, path: &[u8], mode: u16, folder: bool) -> Result<Fd, Errno> {
+    with_native_path(path, |path| checked_fd(unsafe {
+        sys::syscall4(
+            sunlight_ipc::SunlightSyscall::GuardedFileCreate as u64,
+            directory.0 as u64, path.as_ptr() as u64, u64::from(mode), u64::from(folder),
+        )
+    }))
+}
+
 /// Force directory-entry changes for `path` to stable media.
 pub fn dir_sync(path: &[u8]) -> Result<(), Errno> {
     let mut path_buf = [0u8; MAX_PATH];

@@ -658,7 +658,7 @@ impl Runtime {
                     return Err(Error::Protocol);
                 }
                 let distinct = *op == api::RENAME && *anchor != 0 && *flags != 0;
-                let options = u64::from(*storage_admin) | (u64::from(*memorydb) * api::MEMORYDB_MUTATION) | if distinct { api::RENAME_DISTINCT_DIRS } else { 0 };
+                let options = u64::from(*storage_admin) | (u64::from(*memorydb && *op != api::GUARDED_MUTATION) * api::MEMORYDB_MUTATION) | if distinct { api::RENAME_DISTINCT_DIRS } else { 0 };
                 (*op, *anchor, *flags, options, paths.as_bytes(),
                     Some((receipt.scope().namespace_id, receipt.scope().namespace_generation,
                         receipt.request_id(), receipt.generation())))

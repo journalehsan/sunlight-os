@@ -259,12 +259,27 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
         let paths = core::str::from_utf8(request.payload).map_err(|_| FsError::InvalidPath)?;
         let mut fs = fs.lock();
         let (anchor, target_anchor) = anchors;
-        let cwd = anchor.unwrap_or(self.directory);
-        if self.downloads_cwd || anchor.is_some() {
+        let guarded = request.op == api::GUARDED_MUTATION;
+        let cwd = if guarded { self.directory } else { anchor.unwrap_or(self.directory) };
+        if self.downloads_cwd || (anchor.is_some() && !guarded) {
             let first = paths.split('\0').next().ok_or(FsError::InvalidPath)?;
             fs.check_downloads_beneath(self.root, cwd, first, caller)?;
         }
         match request.op {
+            api::GUARDED_MUTATION => {
+                let object = anchor.ok_or(FsError::BadHandle)?;
+                let (source, target) = paths.split_once('\0').map_or((paths, None), |(old, new)| (old, Some(new)));
+                if self.downloads_cwd {
+                    if let Some(target) = target {
+                        fs.check_downloads_beneath(self.root, cwd, target, caller)?;
+                    }
+                }
+                fs.guard_file_mutation(
+                    (self.root, cwd), (object, source), target.zip(target_anchor), caller,
+                    |fs, path, create| authorize_transfer(fs, path, caller,
+                        if create { FsOperation::Create } else { FsOperation::Delete }, request.arg1 & 1 != 0),
+                )
+            }
             api::DIR_SYNC => {
                 memorydb_access(&fs, paths, memorydb)?;
                 fs.sync_dir(paths)
@@ -434,6 +449,7 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
         private: bool,
         trusted_kv: bool,
         memorydb: bool,
+        transfer: bool,
         anchor: Option<FileHandle>,
     ) -> Result<crate::open::File<Device>, FsError> {
         match &self.filesystem {
@@ -441,6 +457,31 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                 let cwd = anchor.unwrap_or(self.directory);
                 let mut namespace = fs.lock();
                 use sunlight_ipc::vfs_rpc::file_transport as api;
+                if transfer {
+                    #[cfg(not(feature = "vfs-c2e-candidate"))]
+                    return Err(FsError::Unsupported);
+                    #[cfg(feature = "vfs-c2e-candidate")]
+                    {
+                        let parent = anchor.ok_or(FsError::BadHandle)?;
+                        if self.downloads_cwd {
+                            namespace.check_downloads_beneath(self.root, self.directory, path, caller)?;
+                        }
+                        let (handle, retained) = namespace.guarded_transfer_create(
+                            (self.root, self.directory), (parent, path), caller,
+                            options.create_mode.ok_or(FsError::InvalidPath)?, directory_open,
+                            |fs, path| authorize_transfer(fs, path, caller, if directory_open {
+                                sunlight_fs::FsOperation::Mkdir
+                            } else {
+                                sunlight_fs::FsOperation::Create
+                            }, storage_admin),
+                        )?;
+                        return Ok(if directory_open {
+                            crate::open::File::directory(Arc::clone(fs), handle)
+                        } else {
+                            crate::open::File::new(Arc::clone(fs), handle).staging(retained)
+                        });
+                    }
+                }
                 let state_log = |candidate: &str| {
                     api::KV_STATE_LOGS.iter().any(|log| candidate.eq_ignore_ascii_case(log))
                 };
@@ -642,6 +683,24 @@ fn memorydb_access<D: BlockDevice>(fs: &Vfs<D>, path: &str, authenticated: bool)
     } else {
         Err(FsError::PermissionDenied)
     }
+}
+
+#[cfg(any(feature = "vfs-c1e2-test", feature = "vfs-c2e-candidate"))]
+fn authorize_transfer<D: BlockDevice>(
+    fs: &mut Vfs<D>, path: &str, caller: sunlight_fs::Credential,
+    op: sunlight_fs::FsOperation, storage_admin: bool,
+) -> Result<(), FsError> {
+    use sunlight_ipc::vfs_rpc::file_transport as api;
+    if api::private_child(path) || api::kv_session_path(path) || memorydb_path(path)
+        || fs.is_trusted_state_path(path)
+        || path.eq_ignore_ascii_case(api::SSH_AUTHORIZATION)
+    {
+        return Err(FsError::PermissionDenied);
+    }
+    if fs.is_protected_boot_path(path) {
+        return Err(FsError::ReadOnlyFilesystem);
+    }
+    authorize_write(fs, path, caller, op, storage_admin)
 }
 
 fn authorize_write<D: BlockDevice>(

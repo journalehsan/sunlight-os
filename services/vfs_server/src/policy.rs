@@ -563,6 +563,7 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         private: bool,
         trusted_kv: bool,
         memorydb: bool,
+        transfer: bool,
         anchor: Option<sunlight_fs::FileHandle>,
     ) -> Result<crate::open::File<Device>, Error> {
         if self.retired || authenticated != self.registration {
@@ -580,7 +581,7 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         {
             return Err(Error::Scope);
         }
-        pair.open_file(path, caller, options, storage_admin, directory_open, executable, private, trusted_kv, memorydb, anchor)
+        pair.open_file(path, caller, options, storage_admin, directory_open, executable, private, trusted_kv, memorydb, transfer, anchor)
             .map_err(Error::Filesystem)
     }
 

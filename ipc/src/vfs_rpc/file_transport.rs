@@ -56,9 +56,11 @@ pub const READ_DIRECTORY_V1: u64 = 36;
 pub const RMDIR: u64 = 37;
 pub const DIR_SYNC: u64 = 38;
 pub const VOLUME_INFO: u64 = 39;
+pub const GUARDED_MUTATION: u64 = 40;
 pub const VOLUME_INFO_BYTES: usize = 32;
 pub const MEMORYDB_MUTATION: u64 = 4;
 pub const OPEN_MEMORYDB: u64 = 2048;
+pub const OPEN_TRANSFER: u64 = 4096;
 pub const BACKING_CAPACITY: usize = 32;
 pub const BACKING_PAGES: usize = 64;
 
@@ -162,7 +164,7 @@ pub fn private_temp(path: &str) -> bool {
 pub const RENAME_DISTINCT_DIRS: u64 = 2;
 
 pub fn namespace_mutation(op: u64) -> bool {
-    matches!(op, MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC)
+    matches!(op, MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC | GUARDED_MUTATION)
 }
 
 pub fn retained_path(op: u64) -> bool {
@@ -454,6 +456,21 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
                 return Err(ProtocolError::Encoding);
             }
         }
+        GUARDED_MUTATION => {
+            let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
+            let absolute = |value: &str| value.starts_with('/') && !value.contains('\0')
+                && value.len() <= super::MAX_PATH_BYTES;
+            let valid = match path.split_once('\0') {
+                Some((old, new)) => request.arg0 != 0 && absolute(old) && absolute(new),
+                None => request.arg0 == 0 && absolute(path),
+            };
+            if !valid || request.token == 0 || request.arg1 > 1
+                || request.namespace_id == 0 || request.namespace_generation == 0
+                || request.receipt_id == 0 || request.receipt_generation == 0
+            {
+                return Err(ProtocolError::Encoding);
+            }
+        }
         MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC => {
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
             let valid_path = |part: &str| !part.is_empty() && !part.as_bytes().contains(&0);
@@ -530,14 +547,15 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
             }
         }
         OPEN => {
-            if request.arg0 & !(OPEN_ACCESS | OPEN_CREATE | OPEN_EXCLUSIVE | OPEN_TRUNCATE | OPEN_STORAGE_ADMIN | OPEN_DIRECTORY | OPEN_EXECUTABLE | OPEN_PRIVATE | OPEN_TRUSTED_KV | OPEN_MEMORYDB | OPEN_SHARED_TABLE) != 0
+            let transfer = request.arg0 & OPEN_TRANSFER != 0;
+            if request.arg0 & !(OPEN_ACCESS | OPEN_CREATE | OPEN_EXCLUSIVE | OPEN_TRUNCATE | OPEN_STORAGE_ADMIN | OPEN_DIRECTORY | OPEN_EXECUTABLE | OPEN_PRIVATE | OPEN_TRUSTED_KV | OPEN_MEMORYDB | OPEN_SHARED_TABLE | OPEN_TRANSFER) != 0
                 || (request.arg0 & OPEN_TRUSTED_KV != 0
                     && (request.uid != 0 || request.token != 0
                         || request.arg0 & !(OPEN_ACCESS | OPEN_CREATE | OPEN_TRUSTED_KV) != 0
                         || (request.arg0 & OPEN_CREATE != 0 && request.arg1 != 0o600)))
                 || (request.arg0 & OPEN_EXECUTABLE != 0 && (request.arg0 != ACCESS_READ | OPEN_EXECUTABLE || request.token != 0))
-                || (request.arg0 & OPEN_DIRECTORY != 0 && request.arg0 & !OPEN_SHARED_TABLE != ACCESS_READ | OPEN_DIRECTORY)
-                || (request.token != 0 && (request.payload.is_empty() || request.payload.starts_with(b"/")))
+                || (!transfer && request.arg0 & OPEN_DIRECTORY != 0 && request.arg0 & !OPEN_SHARED_TABLE != ACCESS_READ | OPEN_DIRECTORY)
+                || (!transfer && request.token != 0 && (request.payload.is_empty() || request.payload.starts_with(b"/")))
                 || request.arg0 & OPEN_ACCESS == 0
                 || (request.arg0 & OPEN_EXCLUSIVE != 0 && request.arg0 & OPEN_CREATE == 0)
                 || (request.arg0 & OPEN_TRUNCATE != 0 && request.arg0 & ACCESS_WRITE == 0)
@@ -551,6 +569,16 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
                 return Err(ProtocolError::Encoding);
             }
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
+            if transfer {
+                let flags = request.arg0 & !(OPEN_SHARED_TABLE | OPEN_STORAGE_ADMIN);
+                let create = OPEN_TRANSFER | OPEN_CREATE | OPEN_EXCLUSIVE;
+                if request.token == 0 || !path.starts_with('/')
+                    || (flags != create | ACCESS_WRITE
+                        && flags != create | ACCESS_READ | OPEN_DIRECTORY)
+                {
+                    return Err(ProtocolError::Encoding);
+                }
+            }
             if request.arg0 & OPEN_PRIVATE != 0 {
                 let flags = request.arg0 & !OPEN_PRIVATE;
                 let valid = if path == HOST_IDENTITY {
@@ -832,7 +860,7 @@ fn validate_reply(reply: &Reply<'_>) -> Result<(), ProtocolError> {
         VOLUME_INFO if reply.result0 != 0 && valid_volume_info(reply.payload)
             && crate::storage::local_mount_id(reply.registration.epoch, reply.result1).is_some() => {}
         MOUNTINFO | STATFS | VOLUME_INFO => return Err(ProtocolError::Encoding),
-        MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC => {
+        MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC | GUARDED_MUTATION => {
             if reply.result0 != 0 || reply.result1 != 0 || reply.length != 0 {
                 return Err(ProtocolError::Encoding);
             }

@@ -18,6 +18,14 @@ compositor input.
 
 ## SUNLIGHT-VERTEX-FILES-01
 
+Desktop paste now uses the same controller and transfer dialog as Files
+([SUNLIGHT-FILES-OPS-01](sunlight-files-ops-01.md)). Vertex owns jobs it
+starts. Paste still targets the resolved Desktop path. The shared clipboard
+daemon arbitrates cut claims for Files and Vertex in the same session.
+Vertex reloads its icons when its own jobs settle; a Files job targeting
+the Desktop may require Refresh in Vertex. Refer to the milestone's
+results ledger for which cross-client paths were exercised natively.
+
 Use the typed action IDs to share eligibility rules where context matches.
 Keep shortcut icons outside mutations. Reuse the transfer job and dialog
 described in [file operations](sunlight-file-operations.md). Preserve

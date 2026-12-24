@@ -209,6 +209,95 @@ impl<D: BlockDevice> Vfs<D> {
         self.rename_between(root, (cwd, old), (cwd, new), caller, no_replace, authorize)
     }
 
+    pub fn guard_file_mutation(
+        &mut self,
+        (root, cwd): (FileHandle, FileHandle),
+        (object, source): (FileHandle, &str),
+        target: Option<(&str, FileHandle)>,
+        caller: Credential,
+        authorize: impl Fn(&mut Self, &str, bool) -> Result<(), FsError>,
+    ) -> Result<(), FsError> {
+        let source = self.mutation_leaf(root, cwd, source, caller)?;
+        let source = source.as_str();
+        authorize(self, source, false)?;
+        let (index, local) = self.unpack_handle(object)?;
+        let (visible, name) = self.resolve_mount(source)?;
+        let filesystem = &mut self.mounts[index].as_mut().ok_or(FsError::BadHandle)?.fs;
+        if !matches!(filesystem, FsNode::Ram(_)) {
+            return Err(FsError::Unsupported);
+        }
+        if index != visible || filesystem.handle_object_id(local)? != Some(Self::path_id(filesystem, name)?) {
+            return Err(FsError::BadHandle);
+        }
+        let stat = filesystem.fstat_handle(local)?;
+        if stat.uid != caller.uid && caller.uid != 0 {
+            let (parent, _) = source.rsplit_once('/').ok_or(FsError::InvalidPath)?;
+            let parent = self.lookup_metadata(if parent.is_empty() { "/" } else { parent })?.stat;
+            if parent.mode & 0o1000 != 0 && parent.uid != caller.uid {
+                return Err(FsError::PermissionDenied);
+            }
+        }
+        let Some((target, directory)) = target else {
+            if stat.file_type != FileType::File {
+                return Err(FsError::IsDir);
+            }
+            return self.unlink(source);
+        };
+        let target = self.mutation_leaf(root, cwd, target, caller)?;
+        let target = target.as_str();
+        let (parent, _) = target.rsplit_once('/').ok_or(FsError::InvalidPath)?;
+        let parent = if parent.is_empty() { "/" } else { parent };
+        if self.lookup_anchor(directory)?.as_str() != parent {
+            return Err(FsError::BadHandle);
+        }
+        authorize(self, target, true)?;
+        if stat.file_type == FileType::Directory && beneath(source, parent) {
+            return Err(FsError::InvalidPath);
+        }
+        self.rename_no_replace(source, target)
+    }
+
+    pub fn guarded_transfer_create(
+        &mut self,
+        (root, cwd): (FileHandle, FileHandle),
+        (parent, path): (FileHandle, &str),
+        caller: Credential,
+        mode: u16,
+        directory: bool,
+        authorize: impl FnOnce(&mut Self, &str) -> Result<(), FsError>,
+    ) -> Result<(FileHandle, alloc::string::String), FsError> {
+        let path = self.mutation_leaf(root, cwd, path, caller)?;
+        let path = path.as_str();
+        let (name, _) = path.rsplit_once('/').ok_or(FsError::InvalidPath)?;
+        let name = if name.is_empty() { "/" } else { name };
+        if self.lookup_anchor(parent)?.as_str() != name {
+            return Err(FsError::BadHandle);
+        }
+        let (parent_mount, _) = self.unpack_handle(parent)?;
+        let (target_mount, _) = self.resolve_mount_for_create(path)?;
+        if parent_mount != target_mount || !matches!(
+            self.mounts[parent_mount].as_ref().map(|mount| &mount.fs),
+            Some(FsNode::Ram(_))
+        ) {
+            return Err(FsError::Unsupported);
+        }
+        authorize(self, path)?;
+        let retained = copy_boundary_path(path, "")?;
+        let handle = if directory {
+            self.mkdir(path, caller.uid, caller.gid, mode)?;
+            match self.open(path) {
+                Ok(handle) => handle,
+                Err(error) => {
+                    let _ = self.rmdir(path);
+                    return Err(error);
+                }
+            }
+        } else {
+            self.create_file_exclusive(path, caller.uid, caller.gid, mode & 0o777)?
+        };
+        Ok((handle, retained))
+    }
+
     pub fn rename_between(
         &mut self,
         root: FileHandle,

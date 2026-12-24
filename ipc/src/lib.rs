@@ -247,6 +247,8 @@ pub enum SunlightSyscall {
     ReadDirV1 = 197,
     Rmdir = 198,
     FileFinish = 199,
+    GuardedFileMutation = 201,
+    GuardedFileCreate = 202,
     /// Anonymous keymap backing for the authenticated Wayland service.
     NativeMemfdResize = 1063,
     NativeMemfdCreate = 1064,
@@ -1759,6 +1761,7 @@ pub mod sgp {
         /// EVENT_POLL reply words[3] bit 24 indicates that a visible maximized
         /// normal window is driving the shell's integrated top-panel mode.
         pub const EVENT_DESKTOP_INTEGRATED_PANEL: u64 = 1 << 24;
+        pub const EVENT_FLAG_SESSION_SHUTDOWN: u64 = 1 << 25;
         /// Normal window lifecycle cleanup. Clients should send this before
         /// releasing their local SHM mapping so the compositor can drop its
         /// window metadata and display-side SHM ownership.
@@ -4022,6 +4025,7 @@ impl LeaseState {
 
 #[allow(non_snake_case)]
 pub mod ClipMsg {
+    pub const CUT_MIME: &str = "x-sunlight/file-list;operation=cut";
     /// word 0: byte count; optional word 1: expected current ID (0 = unconditional).
     pub const SET_CLIPBOARD: u64 = 0xD101;
     pub const GET_CLIPBOARD: u64 = 0xD102;
@@ -4031,6 +4035,8 @@ pub mod ClipMsg {
     /// Optional word 0: expected current ID (0 = unconditional).
     pub const CLEAR_CLIPBOARD: u64 = 0xD106;
     pub const CLEAR_CLIPBOARD_HISTORY: u64 = 0xD107;
+    pub const CLAIM_CUT: u64 = 0xD108;
+    pub const FINISH_CUT: u64 = 0xD109;
 
     pub const REPLY: u64 = 0xD1FF;
     pub const ERROR: u64 = 0xD1FE;

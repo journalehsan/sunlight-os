@@ -395,6 +395,18 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
         Ok(description.file.handle)
     }
 
+    #[cfg(any(feature = "vfs-c1e2-test", feature = "vfs-c2e-candidate"))]
+    pub(crate) fn object_handle(&self, owner: Caller, token: u64) -> Result<FileHandle, FsError> {
+        Ok(self.description(owner, token)?.lock().file.handle)
+    }
+
+    #[cfg(feature = "vfs-c2e-candidate")]
+    pub(crate) fn disarm_staging(&self, owner: Caller, token: u64) {
+        if let Ok(description) = self.description(owner, token) {
+            description.lock().file.staging = None;
+        }
+    }
+
     #[cfg(feature = "vfs-c2e-candidate")]
     pub(crate) fn read_directory(
         &self, owner: Caller, token: u64, budget: usize,

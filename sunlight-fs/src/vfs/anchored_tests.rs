@@ -4,6 +4,76 @@ const OWNER: Credential = Credential { uid: 42, gid: 42 };
 const OTHER: Credential = Credential { uid: 43, gid: 43 };
 
 #[test]
+fn guarded_transfer_preserves_concurrent_destination_and_staging_replacement() {
+    let (mut fs, root, cwd) = fixture();
+    let scope = (root, cwd);
+    let (stage, name) = fs.guarded_transfer_create(
+        scope, (cwd, "/cwd/.stage"), OWNER, 0o640, false, |_, _| Ok(()),
+    ).unwrap();
+    assert_eq!(name, "/jail/cwd/.stage");
+    fs.write(stage, 0, b"copy").unwrap();
+    let existing = fs.create_file_exclusive("/jail/cwd/target", OWNER.uid, OWNER.gid, 0o600).unwrap();
+    fs.write(existing, 0, b"keep").unwrap();
+    assert_eq!(
+        fs.guard_file_mutation(scope, (stage, "/cwd/.stage"), Some(("/cwd/target", cwd)), OWNER, |_, _, _| Ok(())),
+        Err(FsError::AlreadyExists),
+    );
+    fs.rename("/jail/cwd/.stage", "/jail/cwd/exchanged").unwrap();
+    let replacement = fs.create_file_exclusive("/jail/cwd/.stage", OWNER.uid, OWNER.gid, 0o600).unwrap();
+    fs.write(replacement, 0, b"safe").unwrap();
+    assert_eq!(
+        fs.guard_file_mutation(scope, (stage, "/cwd/.stage"), None, OWNER, |_, _, _| Ok(())),
+        Err(FsError::BadHandle),
+    );
+    let mut output = [0; 4];
+    fs.read(existing, 0, &mut output).unwrap();
+    assert_eq!(&output, b"keep");
+    fs.read(replacement, 0, &mut output).unwrap();
+    assert_eq!(&output, b"safe");
+    fs.guard_file_mutation(
+        scope, (stage, "/cwd/exchanged"), Some(("/cwd/new", cwd)), OWNER, |_, _, _| Ok(()),
+    ).unwrap();
+    assert_eq!(fs.stat("/jail/cwd/exchanged"), Err(FsError::NotFound));
+    assert_eq!(fs.stat("/jail/cwd/new").unwrap().mode & 0o777, 0o640);
+    for handle in [stage, existing, replacement, cwd, root] {
+        fs.close(handle).unwrap();
+    }
+    assert_eq!(fs.open_handle_count(), 0);
+}
+
+#[test]
+fn guarded_transfer_checks_directory_identity_and_authority() {
+    let (mut fs, root, cwd) = fixture();
+    let scope = (root, cwd);
+    let (folder, _) = fs.guarded_transfer_create(
+        scope, (cwd, "/cwd/new"), OWNER, 0o750, true, |_, _| Ok(()),
+    ).unwrap();
+    let (stage, _) = fs.guarded_transfer_create(
+        scope, (cwd, "/cwd/stage"), OWNER, 0o600, false, |_, _| Ok(()),
+    ).unwrap();
+    assert_eq!(fs.guard_file_mutation(
+        scope, (stage, "/cwd/stage"), Some(("/cwd/new/file", folder)), OWNER,
+        |_, _, create| if create { Err(FsError::PermissionDenied) } else { Ok(()) },
+    ), Err(FsError::PermissionDenied));
+    fs.rename("/jail/cwd/new", "/jail/cwd/moved").unwrap();
+    fs.mkdir("/jail/cwd/new", OWNER.uid, OWNER.gid, 0o750).unwrap();
+    assert_eq!(fs.guarded_transfer_create(
+        scope, (folder, "/cwd/new/stage"), OWNER, 0o600, false, |_, _| Ok(()),
+    ), Err(FsError::BadHandle));
+    assert_eq!(fs.guard_file_mutation(
+        scope, (stage, "/cwd/stage"), Some(("/cwd/new/file", folder)), OWNER, |_, _, _| Ok(()),
+    ), Err(FsError::BadHandle));
+    assert_eq!(fs.stat("/jail/cwd/new/file"), Err(FsError::NotFound));
+    assert_eq!(fs.stat("/jail/cwd/new/stage"), Err(FsError::NotFound));
+    fs.guard_file_mutation(scope, (stage, "/cwd/stage"), None, OWNER, |_, _, _| Ok(())).unwrap();
+    assert_eq!(fs.stat("/jail/cwd/stage"), Err(FsError::NotFound));
+    for handle in [stage, folder, cwd, root] {
+        fs.close(handle).unwrap();
+    }
+    assert_eq!(fs.open_handle_count(), 0);
+}
+
+#[test]
 fn chmod_rejects_protected_boot_even_for_root() {
     let mut fs: Vfs = Vfs::new();
     fs.mount_tmpfs("/", Tmpfs::new(&[])).unwrap();

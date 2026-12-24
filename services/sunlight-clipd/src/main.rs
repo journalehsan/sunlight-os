@@ -217,7 +217,7 @@ fn emit_shm_census(table: &SessionTable, ledger: &ReplyLedger) {
 /// identity comes from the clipboard credential syscall. No field in the
 /// request is trusted as identity. A caller with no live authenticated session
 /// is rejected before any clipboard state is touched.
-fn caller_session(msg: &IpcMsg) -> Result<SessionKey, ClipError> {
+fn caller_session(msg: &IpcMsg) -> Result<(SessionKey, sunlight_clipd::CutOwner), ClipError> {
     let credentials =
         clipboard_caller_credentials(msg.badge).ok_or(ClipError::Unauthorized)?;
     let key = SessionKey::new(credentials.session_id, credentials.session_epoch)
@@ -231,12 +231,26 @@ fn caller_session(msg: &IpcMsg) -> Result<SessionKey, ClipError> {
         key.epoch,
         msg.label
     );
-    Ok(key)
+    Ok((key, sunlight_clipd::CutOwner { pid: credentials.pid, generation: credentials.generation }))
 }
 
 fn handle_request(table: &mut SessionTable, msg: &IpcMsg) -> Result<IpcMsg, ClipError> {
-    let key = caller_session(msg)?;
+    let (key, owner) = caller_session(msg)?;
     match msg.label {
+        ClipMsg::CLAIM_CUT | ClipMsg::FINISH_CUT => {
+            let id = u32::try_from(msg.words[0]).map_err(|_| ClipError::BadRequest)?;
+            let Some(state) = table.get_mut(key) else {
+                return Ok(IpcMsg::with_label(ClipMsg::REPLY).word(0, 0));
+            };
+            let accepted = if msg.label == ClipMsg::CLAIM_CUT {
+                state.claim_cut(id, owner, |previous| clipboard_caller_credentials(previous.pid)
+                    .is_some_and(|credentials| credentials.generation == previous.generation
+                        && credentials.session_id == key.id && credentials.session_epoch == key.epoch))
+            } else {
+                msg.word_count == 2 && state.finish_cut(id, owner, msg.words[1])
+            };
+            Ok(IpcMsg::with_label(ClipMsg::REPLY).word(0, u64::from(accepted)))
+        }
         ClipMsg::SET_CLIPBOARD => {
             let request = decode_set_request(&take_request_page(msg)?)?;
             // Optional compare-and-set for a partially completed cut operation.

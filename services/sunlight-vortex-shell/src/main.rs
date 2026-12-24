@@ -53,6 +53,9 @@
 
 extern crate alloc;
 
+#[path = "../../../sunlight-ui/transfer_window.rs"]
+mod transfer_window;
+
 mod calendar_math;
 mod lock_presenter;
 mod search_palette;
@@ -1640,6 +1643,7 @@ struct VortexShell {
     wallpaper: Option<Wallpaper>,
     display_ep: CapabilityToken,
     desktop_paths: DesktopPaths,
+    transfer: transfer_window::TransferWindow,
     desktop_icons: Vec<DesktopIcon>,
     screen_w: u32,
     screen_h: u32,
@@ -1887,6 +1891,7 @@ impl VortexShell {
             wallpaper,
             display_ep,
             desktop_paths,
+            transfer: transfer_window::TransferWindow::new(),
             desktop_icons: Vec::new(),
             screen_w: SAFE_FALLBACK_W,
             screen_h: SAFE_FALLBACK_H,
@@ -2558,38 +2563,8 @@ impl VortexShell {
                 return true;
             }
         };
-        let result =
-            libc::file_ops::transfer(&item.paths, &self.desktop_paths.desktop_dir, item.cut);
-        let completed = match &result {
-            Ok(count) => *count,
-            Err(error) => error.completed,
-        };
-        let consumed =
-            sunlight_ui::clipboard::finish_cut(&item, completed, b"sunlight-vortex-shell");
-        self.reload_desktop_icons();
-        match result {
-            Ok(_) => {
-                let _ = show_notification(
-                    NotificationKind::Info,
-                    "Desktop files",
-                    if item.cut {
-                        "Selection moved to Desktop"
-                    } else {
-                        "Selection copied to Desktop"
-                    },
-                    3000,
-                );
-            }
-            Err(error) => Self::desktop_file_error(&alloc::format!(
-                "{} completed. {}",
-                completed,
-                error.message
-            )),
-        }
-        if consumed.is_err() {
-            Self::desktop_file_error(
-                "Move completed, but clipboard update failed; copy the remaining items again",
-            );
+        if let Err(message) = self.transfer.enqueue(item, &self.desktop_paths.desktop_dir) {
+            Self::desktop_file_error(message);
         }
         true
     }
@@ -8258,6 +8233,15 @@ mod shelf_control_tests {
 // ---------------------------------------------------------------------------
 
 impl App for VortexShell {
+    fn session_shutdown_changed(&mut self, shutting_down: bool) -> bool {
+        if shutting_down {
+            self.transfer.cancel_for_close();
+        } else {
+            self.transfer.reopen_admission();
+        }
+        false
+    }
+
     fn desktop_shortcut(&mut self, _: sunlight_ui::DesktopShortcut) -> Option<bool> {
         None
     }
@@ -8336,7 +8320,7 @@ impl App for VortexShell {
         {
             1
         } else {
-            200
+            self.transfer.poll_timeout()
         }
     }
 
@@ -9724,6 +9708,15 @@ impl App for VortexShell {
         self.last_local_ticks = counters.local_ticks;
         self.last_interleaved_polls = counters.interleaved_polls;
         let mut dirty = false;
+        if let Some(completion) = self.transfer.tick() {
+            self.reload_desktop_icons();
+            if completion.success {
+                let _ = show_notification(NotificationKind::Info, "Desktop files", &completion.message, 3000);
+            } else {
+                Self::desktop_file_error(&completion.message);
+            }
+            dirty = true;
+        }
         if (1..=4).contains(&counters.active_workspace_id)
             && self.current_workspace != counters.active_workspace_id
         {
@@ -9839,6 +9832,7 @@ fn application_main(argc: u64, argv: *const *const u8) -> ! {
     debug_log("[VORTEX] desktop layer registered, entering event loop\n");
 
     window.run(&mut shell);
+    drop(shell);
     ProcessExit::exit(0);
 }
 

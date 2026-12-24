@@ -1334,6 +1334,12 @@ fn main() {
             },
         },
         EmbeddedBinary {
+            package: "sunlight-clipd",
+            output: "sunlight-clipd",
+            rustflags: service_rustflags,
+            args: &["--release"],
+        },
+        EmbeddedBinary {
             package: "sunlight-sessiond",
             output: "sunlight-sessiond",
             rustflags: service_rustflags,
@@ -1693,7 +1699,7 @@ fn main() {
             bin.output,
             "sunlight-gpu-comp" | "sunlight-sm" | "block-probe" | "sunlight-display" | "mezzo" | "wayland"
                 | "sunlight-kbd" | "sunlight-runner" | "sunlight-mouse" | "sunlight-usb-mouse" | "sunlightctl" | "sunlight-tty-server" | "deviced"
-                | "sunlight-clock" | "powerd" | "runas" | "sunlight-sessionctl"
+                | "sunlight-clock" | "powerd" | "runas" | "sunlight-sessionctl" | "sunlight-clipd"
         ) {
             println!("cargo:rerun-if-changed=../services/{}/src", bin.package);
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
