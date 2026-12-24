@@ -54,9 +54,34 @@ def lifecycle(options, results):
         results["settled_before"] = {"telemetry": telemetry.sample(), "memory": memory.sample()}
         results["cycles"] = []
         for number in range(1, options.cycles + 1):
+            before = {"telemetry": telemetry.sample(), "memory": memory.sample()}
             pid, phases = launch(guest)
-            cycle = {"pid": pid, "phases_ms": phases}
-            if number in (1, 10, 20, 30):
+            cycle = {"pid": pid, "phases_ms": phases, "before": before}
+            if options.exercise:
+                places = match_word(screenshot_words(guest, f"home-{number}"), "Places")
+                left, top = int(places["left"]) - 14, int(places["top"]) - 45
+                for path in ("/usr/share", "/mnt"):
+                    offset = len(guest.read())
+                    guest.key("ctrl", "l")
+                    guest.type(path)
+                    guest.key("ret")
+                    guest.wait_match(r'\[FILES\] navigate_done path="\s*' + path + r'\s*"', offset)
+                guest.key("f6")
+                guest.key("ctrl", "f")
+                guest.type("keep")
+                filtered = guest.capture(f"filtered-{number}")
+                assert re.search(r"1 item / [0O] folders, 1 file", filtered), filtered
+                guest.key("esc")
+                guest.key("f6")
+                guest.capture(f"grid-{number}")
+                guest.click(left + 895, top)
+                guest.click(left + 895, top)
+                guest.click(left + 932, top)
+                guest.capture(f"menu-{number}")
+                guest.key("esc")
+                click_word(guest, f"directory-{number}", r"IMAGE\.PNG[.]?")
+                assert "PNG" in guest.capture(f"preview-{number}")
+            elif number in (1, 10, 20, 30):
                 guest.key("tab")
                 guest.key("down")
                 offset = len(guest.read())
@@ -69,12 +94,11 @@ def lifecycle(options, results):
                 click_word(guest, f"cycle-{number:02d}-directory", r"IMAGE\.PNG[.]?")
                 assert "PNG" in guest.capture(f"cycle-{number:02d}-preview")
                 cycle["navigated_and_previewed"] = True
-                cycle["open"] = {"telemetry": telemetry.sample(), "memory": memory.sample(pid)}
+            cycle["open"] = {"telemetry": telemetry.sample(), "memory": memory.sample(pid)}
             close(guest, pid)
             results["cycles"].append(cycle)
-            if number in (1, 10, 20, 30):
-                time.sleep(3)
-                cycle["settled"] = {"telemetry": telemetry.sample(), "memory": memory.sample()}
+            time.sleep(3)
+            cycle["settled"] = {"telemetry": telemetry.sample(), "memory": memory.sample()}
             save(options.out / "checks.json", results)
         time.sleep(8)
         results["settled_after"] = {"telemetry": telemetry.sample(), "memory": memory.sample()}
@@ -237,12 +261,127 @@ def overlap(options, results):
         guest.close()
 
 
+def toolbar(guest, results):
+    pid, results["phases_ms"] = launch(guest)
+    words = screenshot_words(guest, "home")
+    places = match_word(words, "Places")
+    left, top = int(places["left"]) - 14, int(places["top"]) - 45
+
+    def navigate(path):
+        offset = len(guest.read())
+        guest.key("ctrl", "l")
+        guest.type(path)
+        guest.capture("location")
+        guest.key("ret")
+        guest.wait_match(r'\[FILES\] navigate_done path="\s*' + re.escape(path) + r'\s*"', offset)
+
+    navigate("/mnt")
+    click_word(guest, "grid", r"IMAGE\.PNG[.]?")
+    assert "PNG" in guest.capture("preview")
+    guest.key("ctrl", "f")
+    guest.type("keep")
+    filtered = guest.capture("filter")
+    assert re.search(r"KEE[PR]\.TXT", filtered) and "IMAGE.PNG" not in filtered, filtered
+    guest.key("esc")
+    guest.key("f6")
+    guest.capture("details")
+    guest.click(left + 895, top)
+    guest.capture("hidden-preview")
+    guest.click(left + 932, top)
+    guest.capture("menu")
+    guest.key("esc")
+    guest.key("ctrl", "b")
+    guest.capture("hidden-sidebar")
+    guest.key("ctrl", "b")
+    guest.click(left + 132, top)
+    guest.capture("up")
+    guest.click(left + 60, top)
+    guest.capture("back")
+    guest.click(left + 98, top)
+    guest.capture("forward")
+    navigate("/usr/share")
+    guest.capture("breadcrumbs")
+    guest.click(left + 270, top)
+    guest.capture("parent")
+    close(guest, pid)
+    results["shutdown"] = shutdown(guest)
+
+
+def profile(guest, options, results):
+    from PIL import Image, ImageChops
+    meter = Telemetry(guest, options.iso.with_suffix(".sym"))
+    memory = Memory(guest, options.iso.with_suffix(".sym"), options.ram)
+
+    def checkpoint(label):
+        time.sleep(3)
+        start = meter.sample()
+        time.sleep(10)
+        end = meter.sample()
+        results[label] = dict(pid=pid, phases=phases, frames=memory.sample(pid),
+                              snapshot=end, cpu=meter.delta(start, end))
+        save(options.out / "checks.json", results)
+
+    if options.mode == "viewer":
+        pid, _ = launch(guest, "sunlight-tasks icons", "Sunlight Icon Viewer")
+        guest.capture("viewer")
+        guest.key("f3")
+        guest.capture("compare")
+        close(guest, pid)
+        return
+
+    pid, phases = launch(guest)
+    checkpoint("home")
+    close(guest, pid)
+    pid, phases = launch(guest, "sunlight-tasks", "Sunlight System Monitor")
+    checkpoint("monitor")
+    guest.key("ctrl", "5")
+    guest.capture("services")
+    close(guest, pid)
+    pid, phases = launch(guest, "sunlight-files /usr/bin")
+    guest.move(800, 330)
+
+    def region():
+        dump = guest.out / "sample.ppm"
+        guest.request("screendump", {"filename": str(dump)})
+        with Image.open(dump) as frame:
+            return frame.crop((460, 180, 1080, 470))
+
+    for layout in ("grid", "details"):
+        if layout == "details":
+            guest.key("f6")
+        guest.capture(layout)
+        samples = results[layout] = []
+        for direction in ["down", "up"] * 5:
+            time.sleep(.3)
+            prior = region()
+            start = time.monotonic_ns()
+            button = dict(type="btn", data=dict(button="wheel-" + direction, down=True))
+            guest.request("input-send-event", {"events": [button]})
+            button["data"]["down"] = False
+            guest.request("input-send-event", {"events": [button]})
+            while time.monotonic_ns() - start < 2_000_000_000:
+                diff = ImageChops.difference(prior, region()).convert("L")
+                if sum(diff.histogram()[30:]) > 1000:
+                    samples.append(round((time.monotonic_ns() - start) / 1e6))
+                    break
+            else:
+                samples.append(None)
+                break
+        results[layout + "_frames"] = memory.sample(pid)
+        save(options.out / "checks.json", results)
+    close(guest, pid)
+    if any(None in results[key] for key in ("grid", "details")):
+        raise RuntimeError("Missing scanout transition")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("iso", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("mode", choices=("cycles", "preferences", "scanout", "overlap"))
+    parser.add_argument("mode", choices=("toolbar", "cycles", "preferences", "scanout", "overlap",
+                                         "profile", "viewer"))
     parser.add_argument("--cycles", type=int, default=30)
+    parser.add_argument("--exercise", action="store_true")
     parser.add_argument("--ram", type=int, default=2048)
     parser.add_argument("--cpus", type=int, default=2)
     parser.add_argument("--label", default="UIFIXTURE")
@@ -259,7 +398,18 @@ def main():
         prepare_image(options.out / "state.raw", "SUNSTATE")
         prepare_image(options.out / "aux.raw", options.label)
         storage_files(options.out)
-        if options.mode == "cycles":
+        if options.mode in ("toolbar", "profile", "viewer"):
+            guest = guest_for(options, options.out / options.mode, options.resolution)
+            try:
+                boot(guest)
+                if options.mode == "toolbar":
+                    toolbar(guest, results)
+                else:
+                    profile(guest, options, results)
+                    results["shutdown"] = shutdown(guest)
+            finally:
+                guest.close()
+        elif options.mode == "cycles":
             lifecycle(options, results)
         elif options.mode == "preferences":
             preferences(options, results)

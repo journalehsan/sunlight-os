@@ -20,7 +20,7 @@ def cpu_ticks(guest):
     return int(fields[11]) + int(fields[12])
 
 
-def fixture(out, mib):
+def fixture(out, mib, unicode_names=False):
     prepare_image(out / "state.raw", "SUNSTATE")
     subprocess.run(["mkfs.fat", "-F", "32", "-n", "FILEOPS", "-C",
                     out / "aux.raw", str(max(65536, (mib + 64) * 1024))], check=True)
@@ -38,6 +38,12 @@ def fixture(out, mib):
         subprocess.run(["mcopy", "-i", out / "aux.raw", source, "::/" + name], check=True)
     subprocess.run(["mmd", "-i", out / "aux.raw", "::/TREE", "::/TREE/SUB", "::/TREE/EMPTY"], check=True)
     subprocess.run(["mcopy", "-i", out / "aux.raw", seed_small, "::/TREE/SUB/NOTE.TXT"], check=True)
+    if unicode_names:
+        path = "TREE/SUB/café-東京.txt"
+        script = out / "verify.sh"
+        script.write_text(f"cmp /mnt/{path} /root/Desktop/{path}\n", encoding="utf-8")
+        for source, target in [(seed_small, path), (script, "TREE/VERIFY.SH")]:
+            subprocess.run(["mcopy", "-i", out / "aux.raw", source, "::/" + target], check=True)
 
 
 def click_word(guest, capture, pattern):
@@ -135,8 +141,29 @@ def transfer(guest, vertex, args, checks):
         else:
             raise RuntimeError("Baseline copy never became visible")
     else:
-        if args.visual or args.shutdown_active or args.cancel:
+        if args.visual or args.shutdown_active or args.cancel or args.close_active:
             guest.wait_match(r"Sunlight File Operations phase=window_visible_on_screen", offset, timeout=15)
+        if args.close_active:
+            assert not vertex and not args.light and args.resolution == (1280, 720)
+            guest.capture("in-progress")
+            guest.click(390, 110)
+            guest.key("alt", "f4")
+            confirmation = guest.capture("confirmation")
+            assert "Close again" in confirmation, confirmation
+            assert "[FILE-OPS]" not in guest.read()[offset:]
+            guest.key("alt", "f4")
+            checks["cancel"] = result(guest, offset, "Cancelled")
+            guest.wait_app_closed(owner)
+            checks["closed_owner"] = owner
+            if args.symbols:
+                time.sleep(3)
+                checks["after_close"] = Memory(guest, args.symbols, args.ram).sample()
+                checks["after_tasks"] = Telemetry(guest, args.symbols).sample()
+            launch(guest, "terminal", "Sunlight Terminal")
+            terminal_command(guest, "cmp /mnt/LARGE.BIN /root/Desktop/LARGE.BIN",
+                             r"process_mark_finished pid=\d+ name='cmp' reason=exit code=2")
+            guest.capture("after-close")
+            return
         if args.visual:
             compact = guest.capture("compact")
             assert "Pause" in compact and "Cancel" in compact, compact
@@ -175,7 +202,9 @@ def transfer(guest, vertex, args, checks):
         expected_bytes = args.mib * 1024 * 1024
         if args.multiple:
             expected_bytes += (guest.out / "seed.txt").stat().st_size * 2
-            assert checks["copy"]["items"] == 7, checks["copy"]
+            if args.unicode_names:
+                expected_bytes += (guest.out / "seed.txt").stat().st_size + (guest.out / "verify.sh").stat().st_size
+            assert checks["copy"]["items"] == (9 if args.unicode_names else 7), checks["copy"]
         assert checks["copy"]["bytes"] == expected_bytes, checks["copy"]
     checks["copy_host_window"] = {
         "wall_ns": time.monotonic_ns() - wall_start,
@@ -205,6 +234,10 @@ def transfer(guest, vertex, args, checks):
         terminal_command(guest, "ls " + destination + "/TREE/EMPTY",
                          r"process_mark_finished pid=\d+ name='ls' reason=exit code=0")
         checks["verified_recursive_and_empty"] = True
+        if args.unicode_names:
+            terminal_command(guest, "/bin/sh /mnt/TREE/VERIFY.SH",
+                             r"process_mark_finished pid=\d+ name='cmp' reason=exit code=0")
+            checks["unicode_compared"] = True
     if args.move or args.failure:
         guest.key("ctrl", "q")
         source_pid, _ = launch(guest, "sunlight-files /root/Desktop")
@@ -250,13 +283,17 @@ def main():
     parser.add_argument("--visual", action="store_true")
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--shutdown-active", action="store_true")
+    parser.add_argument("--close-active", action="store_true")
     parser.add_argument("--cancel", action="store_true")
     parser.add_argument("--conflict", action="store_true")
     parser.add_argument("--move", action="store_true")
     parser.add_argument("--light", action="store_true")
     parser.add_argument("--failure", action="store_true")
     parser.add_argument("--multiple", action="store_true")
+    parser.add_argument("--unicode-names", action="store_true")
     args = parser.parse_args()
+    if args.unicode_names and not args.multiple:
+        parser.error("--unicode-names requires --multiple")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     checks = {
@@ -267,7 +304,7 @@ def main():
     }
     guest = None
     try:
-        fixture(out, args.mib)
+        fixture(out, args.mib, args.unicode_names)
         guest = Guest(args.iso, out, accel=args.accel, offline=True, ram=args.ram,
                       cpus=args.cpus, optical_firmware=None if args.uefi else "",
                       resolution=args.resolution, q35_dvd=True, extra_qemu_args=storage_args(out),

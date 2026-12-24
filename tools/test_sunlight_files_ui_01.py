@@ -266,7 +266,7 @@ def main():
         guest.key("ctrl", "c")
         if args.exercise_vertex:
             return
-        click_label("files-fixture-clipboard", r"Desktop")
+        click_label("files-fixture-clipboard", r"Desktop,?")
         guest.wait_match(r'\[FILES\] navigate_done path="\s*[^"]*/Desktop\s*"')
         guest.key("ctrl", "v")
         copied = guest.capture("files-copy-result")
@@ -310,6 +310,12 @@ def main():
         results["filesystem_label"] = "UIFIXTURE"
         guest.click(drive_x, drive_y)
         guest.wait_match(r'\[FILES\] navigate_done path="\s*/mnt\s*"')
+        guest.capture("files-selected-drive")
+        with Image.open(guest.out / "files-selected-drive.png") as screen:
+            gold = [y for y in range(300, 530)
+                    if screen.getpixel((unmount_x - 28, y))[:3] == (255, 165, 0)]
+        assert gold and max(gold) - min(gold) < 50, gold
+        drive_y = (min(gold) + max(gold)) // 2
         _, terminal = launch("terminal", "Sunlight Terminal")
         guest.type("/mnt/HOLD.ELF\n")
         guest.wait("[FILES-UI-01] held KEEP.TXT")
@@ -366,11 +372,12 @@ def main():
         if args.candidate and not args.smoke:
             if args.exercise_files:
                 exercise_files()
+                guest.key("ctrl", "q")
+                guest.wait_app_closed(pid)
+                results["files_fixture_owner_closed"] = pid
                 if args.exercise_vertex:
-                    guest.key("ctrl", "q")
-                    guest.wait_app_closed(pid)
                     exercise_vertex()
-                    pid = open_files()
+                pid = open_files()
             if args.exercise_resize:
                 exercise_resize()
             if args.exercise_storage:
