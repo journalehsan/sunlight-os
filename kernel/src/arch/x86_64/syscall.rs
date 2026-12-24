@@ -5320,7 +5320,12 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
                 return park_ordinary_spawn(frame);
             }
             Some(Ok(ordinary::Progress::Published(slot, launch))) => {
-                let ordinary::Launch::Native { cpu, membership, streams, mut trace, path, .. } = *launch
+                let ordinary::Launch::Native {
+                    cpu, membership, streams, mut trace, path,
+                    #[cfg(devvm_apps)]
+                    app_digest,
+                    ..
+                } = *launch
                     else { unreachable!("native launch continuation") };
                 let child = &mut sched.processes[slot];
                 child.account_membership = membership;
@@ -5328,6 +5333,10 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
                     stream.map(|(_, entry)| entry).filter(|entry| !entry.handle.is_service())
                 }));
                 let pid = child.pid;
+                #[cfg(devvm_apps)]
+                if let Some(digest) = app_digest {
+                    crate::serial_println!("[DEV-APP] {} pid={} sha256={:x}", path, pid, digest);
+                }
                 #[cfg(all(debug_assertions, feature = "helios_dynamic_elf_relocation_fixture"))]
                 sched.trace_wait_lifecycle(slot, "published", None);
                 sched.enqueue_ready_on_cpu(slot, cpu);
@@ -5484,6 +5493,15 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
         }
         #[cfg(feature = "vfs_c2e_candidate")]
         Err(ExecutableSourceError::Service(result)) => return result,
+    };
+    #[cfg(devvm_apps)]
+    let (source_bytes, app_digest) = if let Some(slot) = crate::dev_apps::slot(path_str).filter(|_| !runas) {
+        match crate::dev_apps::select(slot, source_bytes) {
+            Some(selection) => selection,
+            None => return u64::MAX,
+        }
+    } else {
+        (source_bytes, None)
     };
     let bytes = source_bytes.as_ref();
 
@@ -5851,6 +5869,8 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
         };
         let result = ordinary::stage(
             child, ordinary::Launch::Native {
+                #[cfg(devvm_apps)]
+                app_digest,
                 cpu: current_cpu, membership: inherited_membership, streams, trace, path,
                 service_tokens: [0; 3],
                 service_streams_derived: false,
@@ -5892,6 +5912,10 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
 
         child.child_wait = crate::process::ChildWait::Pending;
         let idx = sched.add_process_after_reaping(child);
+        #[cfg(devvm_apps)]
+        if let Some(digest) = app_digest {
+            crate::serial_println!("[DEV-APP] {} pid={} sha256={:x}", path_str, child_pid, digest);
+        }
         #[cfg(all(debug_assertions, feature = "helios_dynamic_elf_relocation_fixture"))]
         sched.trace_wait_lifecycle(idx, "published", None);
         // The initial-cwd fixture deliberately exercises boot-root provisioning.

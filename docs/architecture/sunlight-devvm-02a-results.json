@@ -1,0 +1,615 @@
+{
+  "date": "2026-12-24",
+  "status": {
+    "resource_settlement": "PARTIAL",
+    "independent_coverage": "PASS",
+    "deployment_isolation": "PASS for live sessions and overrides; settings unverified",
+    "rollback": "PASS",
+    "persistent_state": "UNVERIFIED",
+    "full_system": "PASS installed Alpha SSH"
+  },
+  "installed": {
+    "version": "0.3.11111-alpha.3",
+    "revision": "01ec3cc9d2cfe13cad8b99b77a5070e7088132bc",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "7eff7156b23cac1f28eedf262e45879c28c40372daacc4b4bc20326cb33c5c68",
+      "boot/sunlight-resources.bin": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+    },
+    "id": "da904dea403a0e45be3c5e55bc5f2909a41bb213692875a388a6fc74cdb5902e"
+  },
+  "generation": 9,
+  "recovery": 8,
+  "workloads": {
+    "A": {
+      "cycles": 100,
+      "samples": {
+        "0": {
+          "ticks": 1468,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5002200,
+          "reusable": 11775016,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            0
+          ],
+          "window_event_balance": 1
+        },
+        "10": {
+          "ticks": 3368,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5004280,
+          "reusable": 11772936,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            0
+          ],
+          "window_event_balance": 1
+        },
+        "25": {
+          "ticks": 6573,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5004280,
+          "reusable": 11772936,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            0
+          ],
+          "window_event_balance": 1
+        },
+        "50": {
+          "ticks": 11973,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5008376,
+          "reusable": 11768840,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            0
+          ],
+          "window_event_balance": 1
+        },
+        "75": {
+          "ticks": 17273,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5010424,
+          "reusable": 11766792,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            0
+          ],
+          "window_event_balance": 1
+        },
+        "100": {
+          "ticks": 22373,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5012472,
+          "reusable": 11764744,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            0
+          ],
+          "window_event_balance": 1
+        }
+      },
+      "median_deploy_s": null,
+      "deploy_timings": 0
+    },
+    "B": {
+      "cycles": 100,
+      "samples": {
+        "0": {
+          "ticks": 25773,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5012472,
+          "reusable": 11764744,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            2326528
+          ],
+          "window_event_balance": 1
+        },
+        "10": {
+          "ticks": 26073,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5014520,
+          "reusable": 11762696,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            2326528
+          ],
+          "window_event_balance": 1
+        },
+        "25": {
+          "ticks": 26473,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5014520,
+          "reusable": 11762696,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            2326528
+          ],
+          "window_event_balance": 1
+        },
+        "50": {
+          "ticks": 27173,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5014520,
+          "reusable": 11762696,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            2326528
+          ],
+          "window_event_balance": 1
+        },
+        "75": {
+          "ticks": 27873,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5014520,
+          "reusable": 11762696,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            2326528
+          ],
+          "window_event_balance": 1
+        },
+        "100": {
+          "ticks": 28573,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5014520,
+          "reusable": 11762696,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            2326528
+          ],
+          "window_event_balance": 1
+        }
+      },
+      "median_deploy_s": 0.21565,
+      "deploy_timings": 100
+    },
+    "C": {
+      "cycles": 100,
+      "samples": {
+        "0": {
+          "ticks": 29573,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5014520,
+          "reusable": 11762696,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            2326528
+          ],
+          "window_event_balance": 1
+        },
+        "10": {
+          "ticks": 31773,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5014520,
+          "reusable": 11762696,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            2326528
+          ],
+          "window_event_balance": 1
+        },
+        "25": {
+          "ticks": 38373,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5016568,
+          "reusable": 11760648,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            2326528
+          ],
+          "window_event_balance": 1
+        },
+        "50": {
+          "ticks": 43673,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5020664,
+          "reusable": 11756552,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            2326528
+          ],
+          "window_event_balance": 1
+        },
+        "75": {
+          "ticks": 48973,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5022712,
+          "reusable": 11754504,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            2326528
+          ],
+          "window_event_balance": 1
+        },
+        "100": {
+          "ticks": 54273,
+          "used": 256081920,
+          "private": 99688448,
+          "shared": 3710976,
+          "pt": 1806336,
+          "fs": 0,
+          "graphics": 0,
+          "tasks": 42,
+          "users": 42,
+          "heap": 5024760,
+          "reusable": 11752456,
+          "ramfs": 0,
+          "unknown": 0,
+          "allocated": [
+            676016128,
+            2326528
+          ],
+          "window_event_balance": 1
+        }
+      },
+      "median_deploy_s": 0.2436,
+      "deploy_timings": 99
+    }
+  },
+  "applications": [
+    {
+      "app": "sunlight-tasks",
+      "pid": "728",
+      "sha256": "7bfd74e804952a81df134c155f180abd22ef073df39b679ee033617f7c11680f",
+      "launch_ms": 100,
+      "deploy_s": 0.2744,
+      "rollback_pid": "731",
+      "rollback": "865d3edbdb36d85ff611eeeca5346b76b85a26ec9064c4b547427189c6b71e84",
+      "warm_s": 3.445,
+      "no_change_s": 0.3919,
+      "ordinary_bytes": 1167992,
+      "ordinary_sha256": "865d3edbdb36d85ff611eeeca5346b76b85a26ec9064c4b547427189c6b71e84",
+      "cached_update_s": 0.8244
+    },
+    {
+      "app": "sunlight-files",
+      "pid": "689",
+      "sha256": "52e59c49db4ffa73a4b5ca8da382cbf08efe1ba325e726d8fd0a168450ec75cf",
+      "launch_ms": 90,
+      "deploy_s": 0.2784,
+      "rollback_pid": "693",
+      "rollback": "602efbf92ea02ad8e0b599701a074055e4091bad89f857ff601b865a63703104",
+      "warm_s": 11.1764,
+      "no_change_s": 0.2918,
+      "ordinary_bytes": 3722752,
+      "ordinary_sha256": "602efbf92ea02ad8e0b599701a074055e4091bad89f857ff601b865a63703104",
+      "cached_update_s": 0.864
+    },
+    {
+      "app": "calculator",
+      "pid": "683",
+      "sha256": "b1568499363fb1844839da4cd838c50f43bf96e7ecedb3012916d8548c76898d",
+      "launch_ms": 60,
+      "deploy_s": 0.2449,
+      "rollback_pid": "686",
+      "rollback": "851978e0aaac975d1cb3967a06bc11379997b492ffe422e0f141f9bf369648aa",
+      "warm_s": 1.8231,
+      "no_change_s": 0.3934,
+      "ordinary_bytes": 877176,
+      "ordinary_sha256": "851978e0aaac975d1cb3967a06bc11379997b492ffe422e0f141f9bf369648aa",
+      "cached_update_s": 0.4092
+    },
+    {
+      "app": "sunlight-edit",
+      "pid": "697",
+      "sha256": "6304c431aa7526dbb6aaf1c42a52e4334060998208b6bc03622baf9c5a600745",
+      "launch_ms": 60,
+      "deploy_s": 0.2644,
+      "rollback_pid": "700",
+      "rollback": "2a7285163f7cf4d655692d43162074361a26409c430c54041b6daa15673d5835",
+      "warm_s": 2.626,
+      "no_change_s": 0.1807,
+      "ordinary_bytes": 1020536,
+      "ordinary_sha256": "6304c431aa7526dbb6aaf1c42a52e4334060998208b6bc03622baf9c5a600745",
+      "cached_update_s": 0.3602
+    },
+    {
+      "app": "sunlight-calendar",
+      "pid": "703",
+      "sha256": "f9b31dbd6a23d4cd3743e28bc01e1234ef63d5c63676cb84195148d64f627619",
+      "launch_ms": 60,
+      "deploy_s": 0.2848,
+      "rollback_pid": "706",
+      "rollback": "d2f82993765012eaae92b2c01a8efbdc8110a8b1a0da77de160b59707a11d59e",
+      "warm_s": 3.0401,
+      "no_change_s": 0.1839,
+      "ordinary_bytes": 893560,
+      "ordinary_sha256": "d2f82993765012eaae92b2c01a8efbdc8110a8b1a0da77de160b59707a11d59e",
+      "cached_update_s": 0.3865
+    },
+    {
+      "app": "sunlight-terminal",
+      "pid": "719",
+      "sha256": "632f9b3555e2523eba2d0a4bcf30c100b36a6fdc77fa7badb6136ba196878720",
+      "launch_ms": 100,
+      "deploy_s": 0.2612,
+      "rollback_pid": "724",
+      "rollback": "3bb5e53f31f0f6192a6a8d87bc705b3ffa6f9dcc791a42052c0f9ea03e2bf2cd",
+      "warm_s": 3.4132,
+      "no_change_s": 0.1943,
+      "ordinary_bytes": 1745528,
+      "ordinary_sha256": "3bb5e53f31f0f6192a6a8d87bc705b3ffa6f9dcc791a42052c0f9ea03e2bf2cd",
+      "cached_update_s": 0.3766
+    },
+    {
+      "app": "voice-recorder",
+      "pid": "709",
+      "sha256": "0ec0f0f9f44d4b87fef2c7a2e2c3573dd9c371874756b62d2938bf1b77975828",
+      "launch_ms": 60,
+      "deploy_s": 0.2673,
+      "rollback_pid": "714",
+      "rollback": "7bd40447a8b9e281dd5d65a516a0a3c895c76a2d0c88996eac7aa8b762aff996",
+      "warm_s": 2.8276,
+      "no_change_s": 0.1917,
+      "ordinary_bytes": 1081976,
+      "ordinary_sha256": "7bd40447a8b9e281dd5d65a516a0a3c895c76a2d0c88996eac7aa8b762aff996",
+      "cached_update_s": 0.3869
+    }
+  ],
+  "allocation_order": [
+    "qcow2",
+    "apps.raw"
+  ],
+  "initial_bytes": [
+    671821824,
+    5111808
+  ],
+  "final_bytes": [
+    676016128,
+    11665408
+  ],
+  "unavailable": [
+    "executable mapping counts",
+    "VFS descriptions and references",
+    "global endpoints and capabilities",
+    "Display surface bytes",
+    "guest deployment buffer high water",
+    "cache attribution",
+    "per-app persistent data checksums"
+  ],
+  "pre_fix": {
+    "0": {
+      "ticks": 3472,
+      "used": 256102400,
+      "private": 99688448,
+      "shared": 3731456,
+      "pt": 1806336,
+      "fs": 0,
+      "graphics": 0,
+      "tasks": 42,
+      "users": 42,
+      "heap": 5044896,
+      "reusable": 11732320,
+      "ramfs": 0,
+      "unknown": 0
+    },
+    "10": {
+      "ticks": 5572,
+      "used": 256143360,
+      "private": 99688448,
+      "shared": 3772416,
+      "pt": 1806336,
+      "fs": 0,
+      "graphics": 0,
+      "tasks": 42,
+      "users": 42,
+      "heap": 5154752,
+      "reusable": 11622464
+    },
+    "25": {
+      "ticks": 8576,
+      "used": 256204800
+    },
+    "50": {
+      "ticks": 13778,
+      "used": 256307200,
+      "private": 99688448,
+      "shared": 3936256,
+      "pt": 1806336,
+      "fs": 0,
+      "graphics": 0
+    },
+    "75": {
+      "ticks": 19078,
+      "used": 256413696,
+      "private": 99688448,
+      "shared": 4038656,
+      "pt": 1810432,
+      "fs": 0,
+      "graphics": 0,
+      "tasks": 42,
+      "users": 42,
+      "heap": 5859984,
+      "reusable": 10917232,
+      "ramfs": 0,
+      "unknown": 0
+    },
+    "100": {
+      "ticks": 24378,
+      "used": 256516096,
+      "private": 99688448,
+      "shared": 4141056,
+      "pt": 1810432,
+      "fs": 0,
+      "graphics": 0,
+      "tasks": 42,
+      "users": 42,
+      "heap": 6125280,
+      "reusable": 10651936,
+      "ramfs": 0,
+      "unknown": 0
+    }
+  },
+  "isolation": {
+    "terminal": 747,
+    "original_calculator": 752,
+    "updated_calculator": 755,
+    "qemu": 617382
+  },
+  "after_coverage": {
+    "used": 256098304,
+    "private": 99688448,
+    "shared": 3723264,
+    "pt": 1810432,
+    "tasks": 42,
+    "heap": 5174864
+  }
+}

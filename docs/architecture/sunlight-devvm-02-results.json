@@ -1,0 +1,178 @@
+{
+  "date": "2026-12-24",
+  "status": {
+    "independent_build": "PASS",
+    "independent_deployment": "PASS",
+    "online": "PASS",
+    "live_identity": "PASS",
+    "rollback": "PASS",
+    "functional_smoke": "PASS",
+    "settlement": "PARTIAL",
+    "full_system": "PASS"
+  },
+  "generation": {
+    "before": 4,
+    "installed": 5,
+    "recovery": 4,
+    "stopped": true
+  },
+  "kernel": "9c8e42231f015a6c52a9a0dc115d18eae2d468af4057c75a72fb593e022a4f42",
+  "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104",
+  "baseline": {
+    "uptime_s": 301,
+    "private_MiB": 1.6,
+    "override": false
+  },
+  "artifacts": {
+    "tabler": {
+      "bytes": 1167992,
+      "sha256": "865d3edbdb36d85ff611eeeca5346b76b85a26ec9064c4b547427189c6b71e84"
+    },
+    "viewer": {
+      "bytes": 3961464,
+      "sha256": "8b465ee97b93bec6a6da531ebc2301ec6f273b02f425d6e6280020e95aa53805"
+    },
+    "legacy": {
+      "bytes": 1135224,
+      "sha256": "7bfd74e804952a81df134c155f180abd22ef073df39b679ee033617f7c11680f"
+    }
+  },
+  "seconds": {
+    "uncached_workspace": null,
+    "first_viewer_existing_cache": 5.424,
+    "warm_recompile": 3.228,
+    "no_change": 0.253,
+    "viewer_deploy_including_staging": 0.044,
+    "changed_legacy_update": 3.132,
+    "full_deploy": 1.756
+  },
+  "cycle_fields": [
+    "pid",
+    "sha256_prefix",
+    "update_s",
+    "qmp_launch_with_wait_s",
+    "visible_ms",
+    "reaped_user_frames",
+    "detached"
+  ],
+  "cycles": [
+    [
+      61,
+      "7bfd74e8",
+      0.152509557,
+      2.299974017,
+      100,
+      413,
+      true
+    ],
+    [
+      64,
+      "865d3edb",
+      0.372754857,
+      2.298554661,
+      70,
+      421,
+      true
+    ],
+    [
+      67,
+      "7bfd74e8",
+      0.141938019,
+      2.303480152,
+      80,
+      413,
+      true
+    ],
+    [
+      70,
+      "865d3edb",
+      0.360738961,
+      2.298557955,
+      70,
+      421,
+      true
+    ],
+    [
+      73,
+      "7bfd74e8",
+      0.163341591,
+      2.29971299,
+      80,
+      413,
+      true
+    ],
+    [
+      76,
+      "865d3edb",
+      0.367243073,
+      2.302883395,
+      80,
+      421,
+      true
+    ],
+    [
+      79,
+      "7bfd74e8",
+      0.158410611,
+      2.302026679,
+      70,
+      413,
+      true
+    ],
+    [
+      82,
+      "865d3edb",
+      0.381560513,
+      2.299546527,
+      70,
+      421,
+      true
+    ],
+    [
+      85,
+      "7bfd74e8",
+      0.151728844,
+      2.297070179,
+      80,
+      413,
+      true
+    ],
+    [
+      88,
+      "865d3edb",
+      0.441849854,
+      2.301649914,
+      90,
+      421,
+      true
+    ]
+  ],
+  "guest_used_MB": [
+    245,
+    246
+  ],
+  "qcow2_allocated_bytes": [
+    667627520,
+    671821824,
+    671821824
+  ],
+  "bank_allocated_bytes_during_cycles": [
+    5111808,
+    5111808
+  ],
+  "rejected_unchanged_window": [
+    "invalid",
+    "wrong_id",
+    "wrong_machine",
+    "truncated",
+    "wrong_digest"
+  ],
+  "mixed_pids": [
+    49,
+    54
+  ],
+  "rollback_viewer_pid": 57,
+  "post_reboot_legacy_pid": 49,
+  "restored_tabler_pid": 52,
+  "final": "tabler"
+}

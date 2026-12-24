@@ -3,6 +3,8 @@ import argparse
 import fcntl
 import hashlib
 import json
+import mmap
+import struct
 import os
 import re
 import shutil
@@ -33,7 +35,8 @@ CHOICES = dict(firmware=["uefi", "bios"], gpu=["virtio", "std"],
 
 def options():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices="create config install start stop restart status reinstall snapshot restore info build deploy recover version verify".split())
+    parser.add_argument("action", choices="create config install start stop restart status reinstall snapshot restore info build deploy recover version verify update rollback apps".split())
+    parser.add_argument("--app", choices=ALIASES)
     parser.add_argument("name")
     parser.add_argument("--yes", action="store_true", help="confirm replacement or restore")
     parser.add_argument("--headless", action="store_true")
@@ -45,6 +48,10 @@ def options():
     parser.add_argument("--cpu", type=int, help="vCPU count")
     parser.add_argument("--resolution", help="auto or WIDTHxHEIGHT (VirtIO)")
     args = parser.parse_args()
+    if args.app and args.action not in ("build", "deploy", "update", "version", "verify", "rollback"):
+        parser.error("invalid application operation")
+    if not args.app and args.action in ("update", "rollback"):
+        parser.error("application required")
     if not re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}", args.name):
         parser.error("invalid VM name")
     if args.size is not None and args.action != "create":
@@ -214,6 +221,12 @@ def launch(config, lease, headless):
         if config["network"] != "user" or not stat.S_ISREG(state.lstat().st_mode):
             raise ValueError("development VM requires user networking and SUNSTATE")
         network += ",hostfwd=tcp:127.0.0.1:2020-:22022"
+        args += ["-audiodev", "none,id=snd0", "-device", "intel-hda",
+                 "-device", "hda-micro,audiodev=snd0"]
+        if app_enabled():
+            prepare_window()
+            args += ["-object", f"memory-backend-file,id=apps,mem-path=apps.raw,size={window_size()},share=on,readonly=on,rom=on",
+                     "-device", "ivshmem-plain,memdev=apps,addr=1e"]
         args += ["-drive", "id=state,file=../ssh/state.raw,if=none,format=raw",
                  "-device", "virtio-blk-pci,drive=state,disable-modern=on"]
     if config["network"] == "user":
@@ -324,7 +337,221 @@ def record_build(repo):
     dirty = bool(run("git", "status", "--porcelain", cwd=repo))
     record = dev.identity(version, revision, dirty, {k: dev.digest(v) for k, v in dev.STAGED.items()})
     dev.publish(dev.BUILD, json.dumps(record, indent=2).encode())
+    recipe = dict(kernel=record["sha256"][dev.KERNEL], abi=abi(),
+                  bases={app: dev.digest((SCRATCH / "terminal-font-pilot" if app == "sunlight-terminal"
+                                          else TARGET) / arch / "release" / app)
+                         for app, (_, _, arch, _) in APPS.items()},
+                  flags=(SCRATCH / "service.flags").read_text())
+    dev.publish(Path("../staging.apps"), json.dumps(recipe).encode())
     print("built", dev.staged()["id"])
+
+
+BANK = 4 << 20
+WINDOW = Path("apps.raw")
+RECIPE = Path("apps.json")
+HEADER = struct.Struct("<8s16sQ32s32s")
+SCRATCH = TARGET / "embedded-build"
+ARCH = "x86_64-unknown-none"
+NATIVE = "x86_64-sunlightos"
+APPS = {
+    "sunlight-tasks": ("system-monitor", "services/sunlight-tasks", ARCH, []),
+    "sunlight-files": ("files", "sunlight-files", NATIVE, []),
+    "calculator": ("calculator", "sunlight-calculator", ARCH, []),
+    "sunlight-edit": ("text-editor", "sunlight-edit", ARCH, []),
+    "sunlight-calendar": ("calendar", "sunlight-calendar", ARCH, []),
+    "sunlight-terminal": ("terminal", "services/sunlight-terminal", ARCH, ["default-fira", "default-symbols"]),
+    "voice-recorder": ("voice-recorder", "sunlight-voice-recorder", ARCH, []),
+}
+ALIASES = {key: app for app, (alias, directory, _, _) in APPS.items()
+           for key in (alias, app, Path(directory).name)}
+
+
+def window_size():
+    return (64 if "bases" in json.loads(RECIPE.read_text()) else 8) << 20
+
+
+def app_recipe(app):
+    recipe = json.loads(RECIPE.read_text())
+    bases = recipe.get("bases", {"sunlight-tasks": recipe.get("base")})
+    if app not in bases:
+        raise ValueError("update the installed development loader first")
+    return dict(recipe, base=bases[app], slot=list(APPS).index(app),
+                tag=(app.removeprefix("sunlight-") if "bases" in recipe else app).encode())
+
+
+def abi():
+    repo = TARGET.parent
+    digest = hashlib.sha256()
+    for name in ("ipc", "sunlight-libc", "services/user-space.ld", "rust-toolchain.toml"):
+        root = repo / name
+        paths = sorted(root.rglob("*.rs")) + [root / "Cargo.toml"] if root.is_dir() else [root]
+        for path in paths:
+            digest.update(str(path.relative_to(repo)).encode() + bytes.fromhex(dev.digest(path)))
+    return digest.hexdigest()
+
+
+def app_enabled():
+    return RECIPE.exists() and json.loads(RECIPE.read_text())["kernel"] == json.loads(
+        MANIFEST.read_text())["sha256"][dev.KERNEL]
+
+
+def prepare_window():
+    if not WINDOW.exists():
+        with WINDOW.open("xb") as stream:
+            stream.truncate(window_size())
+    if WINDOW.stat().st_size != window_size():
+        raise ValueError("invalid application window")
+
+
+def validate_elf(data):
+    if not 64 <= len(data) <= BANK - 128 or data[:7] != b"\x7fELF\x02\x01\x01":
+        raise ValueError("invalid application ELF")
+    kind, machine, version, entry, offset = struct.unpack_from("<HHIQQ", data, 16)
+    size, count = struct.unpack_from("<HH", data, 54)
+    if (kind, machine, version, size) != (2, 62, 1, 56) or not 1 <= count <= 64 or offset + count * size > len(data):
+        raise ValueError("incompatible native executable")
+    executable = False
+    for index in range(count):
+        segment, flags, start, addr, _, length, memory, _ = struct.unpack_from(
+            "<IIQQQQQQ", data, offset + size * index)
+        if segment in (2, 3) or start + length > len(data):
+            raise ValueError("dynamic or truncated application")
+        if segment == 1:
+            if length > memory or addr < 0x400000 or addr + memory > 0x80000000 or flags & 3 == 3:
+                raise ValueError("invalid load segment")
+            executable |= bool(flags & 1 and addr <= entry < addr + length)
+    if not executable:
+        raise ValueError("invalid native entry point")
+
+
+def build_app(app, recipe):
+    repo = TARGET.parent
+    _, directory, arch, defaults = APPS[app]
+    package = tomllib.loads((repo / directory / "Cargo.toml").read_text())["package"]
+    if package["name"] != Path(directory).name or abi() != recipe["abi"]:
+        raise ValueError("application ABI changed; run full update")
+    provider = os.getenv("SUNLIGHT_ICON_PROVIDER", "tabler")
+    if os.getenv("SUNLIGHT_ICON_VIEWER") == "1":
+        provider = "viewer"
+    features = ({"tabler": ["monitor-icons"], "legacy": [], "viewer": ["icon-viewer"]}[provider]
+                if app == "sunlight-tasks" else defaults)
+    env = dict(os.environ, CARGO_TARGET_DIR=str(SCRATCH))
+    env.pop("CARGO_ENCODED_RUSTFLAGS", None)
+    if arch == NATIVE:
+        command = ["bash", "tools/build_svg_apps.sh"]
+    else:
+        env["RUSTFLAGS"] = recipe["flags"]
+        command = ["cargo", "build", "--release"]
+    if features:
+        command.extend(["--features", ",".join(features)])
+    subprocess.run([*command, "--locked", "--package", package["name"], "--bin", app],
+                   cwd=repo, check=True, env=env)
+    data = (SCRATCH / arch / "release" / app).read_bytes()
+    validate_elf(data)
+    record = dict(app=app, arch=arch, kernel=recipe["kernel"], abi=recipe["abi"],
+                  version=package["version"], features=features,
+                  sha256=hashlib.sha256(data).hexdigest(), size=len(data))
+    dev.publish(Path(app + ".elf"), data)
+    dev.publish(Path(app + ".json"), json.dumps(record, indent=2).encode())
+    dev.publish(Path(app + ".receipt"), hashlib.sha256(json.dumps(record, sort_keys=True).encode()).digest())
+    print(json.dumps(record))
+
+
+def bank_digest(window, bank, app, recipe):
+    if bank == 0:
+        return recipe["base"]
+    if bank not in (1, 2):
+        raise ValueError("invalid selector")
+    start = (bank - 1) * BANK
+    magic, name, length, kernel, digest = HEADER.unpack_from(window, start + 32)
+    if (magic != b"DEVAPP01" or name != recipe["tag"].ljust(16, b"\0")
+            or kernel.hex() != recipe["kernel"] or length > BANK - 128):
+        raise ValueError("incompatible application bank")
+    data = window[start + 128:start + 128 + length]
+    validate_elf(data)
+    if hashlib.sha256(data).digest() != digest:
+        raise ValueError("bank checksum mismatch")
+    return digest.hex()
+
+
+def expected_app(app, recipe):
+    record = json.loads(Path(app + ".json").read_text())
+    data = Path(app + ".elf").read_bytes()
+    validate_elf(data)
+    if (record["app"], record["arch"], record["kernel"], record["abi"]) != (
+            app, APPS[app][2], recipe["kernel"], recipe["abi"]):
+        raise ValueError("incompatible application identity")
+    digest = hashlib.sha256(data).digest()
+    if len(data) != record["size"] or digest.hex() != record["sha256"]:
+        raise ValueError("application size or checksum mismatch")
+    if hashlib.sha256(json.dumps(record, sort_keys=True).encode()).digest() != Path(app + ".receipt").read_bytes():
+        raise ValueError("artifact differs from the local build receipt")
+    return data, digest
+
+
+def activate(window, app, recipe, rollback):
+    active = window[0]
+    if rollback:
+        if active not in (1, 2):
+            raise ValueError("already at base")
+        target = window[(active - 1) * BANK + 1]
+    else:
+        current = bank_digest(window, active, app, recipe)
+        data, digest = expected_app(app, recipe)
+        if current == digest.hex():
+            return
+        target = 1 if active != 1 else 2
+        start = (target - 1) * BANK
+        window[start + 1] = active
+        HEADER.pack_into(window, start + 32, b"DEVAPP01", recipe["tag"], len(data),
+                         bytes.fromhex(recipe["kernel"]), digest)
+        window[start + 128:start + 128 + len(data)] = data
+        window.flush()
+    bank_digest(window, target, app, recipe)
+    window[0] = target
+    window.flush()
+
+
+def application(action, app, running, config):
+    if not app_enabled():
+        raise ValueError("install the development loader with a full update first")
+    recipe = app_recipe(app)
+    if action in ("build", "update"):
+        build_app(app, recipe)
+        if action == "build":
+            return
+    live = {}
+    if running:
+        evidence(config)
+        status = versions(True)
+        log = Path("serial.log").read_text(errors="replace")
+        if status["running"] != status["installed"] or f"[DEV-BASE] {app} {recipe['base']}" not in log:
+            raise ValueError("running loader or system identity mismatch")
+        for line in log.splitlines():
+            name = r"sunlight-(?:edit|text)" if app == "sunlight-edit" else re.escape(app)
+            match = re.fullmatch(r"\[DEV-APP\] /(?:usr/)?bin/" + name
+                                 + r" pid=(\d+) sha256=([0-9a-f]{64})", line)
+            if match:
+                live[match[1]] = match[2]
+            retired = re.search(r"process_(?:mark_finished|reaped) pid=(\d+) ", line)
+            if retired:
+                live.pop(retired[1], None)
+    prepare_window()
+    with WINDOW.open("r+b") as stream, mmap.mmap(stream.fileno(), 2 * BANK,
+                                                 offset=recipe["slot"] * 2 * BANK) as window:
+        if action in ("deploy", "rollback", "update"):
+            activate(window, app, recipe, action == "rollback")
+        deployed = bank_digest(window, window[0], app, recipe)
+        expected = None
+        try:
+            expected = expected_app(app, recipe)[1].hex()
+        except (OSError, KeyError, ValueError, TypeError):
+            if action == "verify":
+                raise
+        print(json.dumps(dict(app=app, expected=expected, base=recipe["base"],
+                              deployed=deployed, bank=window[0], running=live)))
+        if action == "verify" and (not live or expected != deployed or set(live.values()) != {deployed}):
+            raise ValueError("launch or reopen the expected application; check all instances")
 
 
 def versions(running):
@@ -420,9 +647,29 @@ def manage(args, lease):
     running = not locked(lease)
     if dev.PENDING.exists() and action not in ("recover", "status", "stop"):
         raise ValueError("interrupted deployment; run dev.sh recover")
-    if action in ("build", "deploy", "recover", "verify", "version"):
+    if args.app or action in ("apps", "build", "deploy", "recover", "verify", "version"):
         if not os.environ.get("SUNLIGHT_VM_DIR") or config["profile"] != "alpha":
             raise ValueError("use dev.sh with an Alpha installation")
+        if action == "apps":
+            rows = []
+            for app, (alias, directory, _, _) in APPS.items():
+                supported = False
+                override = None
+                if app_enabled() and (app == "sunlight-tasks" or window_size() > 2 * BANK):
+                    recipe = app_recipe(app)
+                    supported = True
+                    if WINDOW.exists():
+                        with WINDOW.open("rb") as stream, mmap.mmap(
+                                stream.fileno(), 2 * BANK, access=mmap.ACCESS_READ,
+                                offset=recipe["slot"] * 2 * BANK) as window:
+                            if window[0]:
+                                override = bank_digest(window, window[0], app, recipe)
+                rows.append(dict(id=alias, executable=app, package=Path(directory).name,
+                                 build=supported, deploy=supported, override=override))
+            print(json.dumps(rows, indent=2))
+            return
+        if args.app:
+            return application(action, ALIASES[args.app], running, config)
         if action == "build":
             return build()
         if action == "version":
@@ -437,6 +684,11 @@ def manage(args, lease):
         check_disk(capacity)
         with tempfile.TemporaryDirectory(dir="..") as directory:
             dev.deploy(Path(directory), capacity, action == "recover")
+        if action == "deploy" and Path("../staging.apps").exists():
+            recipe = Path("../staging.apps").read_bytes()
+            if not RECIPE.exists() or recipe != RECIPE.read_bytes():
+                WINDOW.unlink(missing_ok=True)
+                dev.publish(RECIPE, recipe)
         return
     if action == "config":
         if updates:

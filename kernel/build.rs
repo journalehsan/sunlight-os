@@ -13,6 +13,10 @@ struct EmbeddedBinary<'a> {
 
 fn main() {
     println!("cargo:rerun-if-env-changed=SUNLIGHT_DEV_INPUTS");
+    println!("cargo:rustc-check-cfg=cfg(devvm_apps)");
+    if cfg!(feature = "ssh_dev") && env::var_os("SUNLIGHT_DEV_INPUTS").is_some() {
+        println!("cargo:rustc-cfg=devvm_apps");
+    }
     if env::var("TARGET").as_deref() == Ok("x86_64-unknown-none") {
         println!("cargo:rustc-link-arg-bin=sunlight-kernel=--build-id=sha1");
         println!("cargo:rerun-if-changed=src/arch/x86_64/linker.ld");
@@ -1441,6 +1445,18 @@ fn main() {
             args: &["--release"],
         },
         EmbeddedBinary {
+            package: "sunlight-edit",
+            output: "sunlight-edit",
+            rustflags: service_rustflags,
+            args: &["--release"],
+        },
+        EmbeddedBinary {
+            package: "sunlight-writer",
+            output: "sunlight-writer",
+            rustflags: service_rustflags,
+            args: &["--release"],
+        },
+        EmbeddedBinary {
             package: "sunlight-chronos",
             output: "sunlight-chronos",
             rustflags: service_rustflags,
@@ -1830,6 +1846,10 @@ fn build_package(
         bin.rustflags,
         linker_hash.finish()
     );
+    if bin.package == "sunlight-tasks" && env::var_os("SUNLIGHT_DEV_INPUTS").is_some() {
+        fs::write(scratch_target_dir.join("service.flags"), &rustflags)
+            .expect("record development application flags");
+    }
     let mut cmd = Command::new(env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
     cmd.current_dir(workspace_root)
         .env("CARGO_TARGET_DIR", scratch_target_dir)

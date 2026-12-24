@@ -90,6 +90,8 @@ const BOOT_INITRAMFS: &[sunlight_fs::RamEntry] = sunlight_fs::INITRAMFS;
 compile_error!("boot_resources requires the ordinary bootstrap services");
 #[cfg(feature = "boot_resources")]
 mod boot_resources;
+#[cfg(devvm_apps)]
+mod dev_apps;
 
 // Embedded service binaries (must be built before kernel)
 #[cfg(not(all(
@@ -818,6 +820,8 @@ pub extern "C" fn _start() -> ! {
         #[cfg(feature = "ssh_dev")]
         {
             use sha2::{Digest, Sha256};
+            #[cfg(devvm_apps)]
+            dev_apps::KERNEL.call_once(|| Sha256::digest(file.data()).into());
             serial_println!(
                 "[DEV-BUILD] {} {:x} profile=alpha-ssh",
                 env!("CARGO_PKG_VERSION"),
@@ -1460,6 +1464,9 @@ pub extern "C" fn _start() -> ! {
             }
         }
     }
+
+    #[cfg(devvm_apps)]
+    dev_apps::init(&mut vmm, hhdm_offset.as_u64());
 
     // --- VirtIO GPU init (optional; display_server uses proxy syscalls 119-124) ---
     {

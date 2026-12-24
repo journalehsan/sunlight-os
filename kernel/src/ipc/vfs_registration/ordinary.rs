@@ -11,6 +11,8 @@ pub(crate) static REJECT_STDIO_PUBLICATION: core::sync::atomic::AtomicUsize =
 
 pub(crate) enum Launch {
     Native {
+        #[cfg(devvm_apps)]
+        app_digest: Option<sha2::digest::Output<sha2::Sha256>>,
         cpu: usize,
         membership: Option<sunlight_ipc::account_session::SessionRef>,
         streams: [Option<(i32, FileDescriptor)>; 3],

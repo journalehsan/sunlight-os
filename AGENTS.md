@@ -71,6 +71,23 @@ No per-milestone images by default, one-off Python tests or dedicated
 screenshot scripts. Prefer shared tools and tests relevant to the changed
 subsystem. Reserve fresh installs and broad matrices for explicit qualification.
 
+## Independent desktop application development
+
+For application-only edits use independent deployment by default whenever
+`./tools/vm/dev.sh apps` reports support. The expanded loader covers
+`system-monitor`, `files`, `calculator`, `text-editor`, `calendar`, `terminal`
+and `voice-recorder`. Use `./tools/vm/dev.sh update files` (or separate
+`build files` and `deploy files`). Use `version files` to compare base,
+expected, selected and live hashes. Close existing instances normally,
+reopen the listed executable through Run, then `./tools/vm/dev.sh verify files`.
+Deployment changes future launches only. Use `rollback files`
+and reopen for the prior selection. Check its live digest against deployed;
+verify expects the last build. Use existing SSH/QMP and focused UI checks.
+
+Use full `./tools/vm/dev.sh update --headless` for initial loader installation,
+unsupported applications, kernel, ABI, shared dependencies, loader or system
+resource changes. See [DEVVM-02A](docs/architecture/sunlight-devvm-02a.md).
+
 ## Build, Test, and Development Commands
 
 - `./tools/run.sh --build` builds and launches the Alpha release. Use
