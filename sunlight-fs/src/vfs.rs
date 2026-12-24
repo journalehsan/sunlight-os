@@ -462,7 +462,7 @@ impl<D: BlockDevice> FatFs<D> {
             // Raw FAT mutations are not transactional. Even an error may have
             // published an alias or released part of a chain. Never retry I/O
             // through that uncertain state within this mount incarnation.
-            self.poisoned = true;
+            self.poisoned |= self.fat.media_uncertain() || error == FatError::Io;
             Self::map_error(error)
         })
     }
@@ -494,7 +494,9 @@ impl<D: BlockDevice> FatFs<D> {
             FatError::NotDirectory => FsError::NotDir,
             FatError::IsDirectory => FsError::IsDir,
             FatError::InvalidName => FsError::InvalidPath,
-            FatError::NoSpace | FatError::Io => FsError::Io,
+            FatError::UnsupportedEncoding => FsError::Unsupported,
+            FatError::NoSpace => FsError::NoSpace,
+            FatError::Io => FsError::Io,
             FatError::NotEmpty => FsError::OperationNotPermitted,
         }
     }
@@ -835,6 +837,21 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
     fn chown(&mut self, _path: &str, _uid: u32, _gid: u32) -> Result<(), FsError> {
         if self.fat.device().is_read_only() { return Err(FsError::ReadOnlyFilesystem); }
         Err(FsError::Unsupported)
+    }
+
+    fn rmdir(&mut self, path: &str) -> Result<(), FsError> {
+        self.ensure_healthy()?;
+        path::validate_absolute(path)?;
+        self.check_path_writable(path.as_bytes())?;
+        self.check_path_writable(parent_path(path)?.as_bytes())?;
+        let (_, location) = self.canonical_location(path, &mut [0; 128])?;
+        if self.pinned(location) {
+            return Err(FsError::Busy);
+        }
+        let result = self.fat.rmdir_path(path.as_bytes());
+        self.mutation(result)?;
+        self.identities.remove(&location);
+        Ok(())
     }
 
     fn unlink(&mut self, path: &str) -> Result<(), FsError> {

@@ -14,6 +14,7 @@ pub enum FatError {
     NotDirectory,
     IsDirectory,
     InvalidName,
+    UnsupportedEncoding,
     NoSpace,
     NotEmpty,
     Io,
@@ -174,7 +175,10 @@ impl<D: BlockDevice> Fat32<D> {
             &path[..split]
         };
         let leaf = &path[split + 1..];
-        if leaf.is_empty() || leaf.len() > MAX_LFN || !leaf.is_ascii() {
+        let name = core::str::from_utf8(leaf).map_err(|_| FatError::UnsupportedEncoding)?;
+        if leaf.is_empty() || leaf.len() > MAX_LFN || name.ends_with([' ', '.'])
+            || name.chars().any(|ch| ch.is_control() || "\"*:<>?\\|\u{ffff}".contains(ch))
+        {
             return Err(FatError::InvalidName);
         }
         Ok((parent, leaf))
@@ -240,6 +244,7 @@ impl<D: BlockDevice> Fat32<D> {
                 hash = hash.wrapping_mul(0x0100_0193);
             }
             let mut candidate = [b' '; 11];
+            candidate[..2].fill(b'_');
             for (index, byte) in leaf
                 .iter()
                 .copied()
@@ -322,7 +327,7 @@ impl<D: BlockDevice> Fat32<D> {
             .map_err(|_| FatError::Io)
     }
 
-    fn lfn_entry(leaf: &[u8], ordinal: usize, count: usize, checksum: u8) -> [u8; 32] {
+    fn lfn_entry(leaf: &[u16], ordinal: usize, count: usize, checksum: u8) -> [u8; 32] {
         const OFFSETS: [usize; 13] = [1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30];
         let mut entry = [0xFFu8; 32];
         entry[0] = ordinal as u8 | if ordinal == count { 0x40 } else { 0 };
@@ -335,7 +340,7 @@ impl<D: BlockDevice> Fat32<D> {
         for (index, offset) in OFFSETS.iter().copied().enumerate() {
             let position = base + index;
             let unit = if position < leaf.len() {
-                leaf[position] as u16
+                leaf[position]
             } else if position == leaf.len() {
                 0
             } else {
@@ -363,8 +368,14 @@ impl<D: BlockDevice> Fat32<D> {
             return Err(FatError::AlreadyExists);
         }
         let short = self.make_short_name(parent.first_cluster, leaf)?;
+        let mut units = [0u16; MAX_LFN];
+        let mut length = 0;
         let lfn_count = if Self::needs_lfn(leaf, &short) {
-            leaf.len().div_ceil(13)
+            for unit in core::str::from_utf8(leaf).map_err(|_| FatError::InvalidName)?.encode_utf16() {
+                units[length] = unit;
+                length += 1;
+            }
+            length.div_ceil(13)
         } else {
             0
         };
@@ -377,7 +388,7 @@ impl<D: BlockDevice> Fat32<D> {
             let ordinal = lfn_count - disk_index;
             self.write_slot(
                 slots[disk_index],
-                &Self::lfn_entry(leaf, ordinal, lfn_count, checksum),
+                &Self::lfn_entry(&units[..length], ordinal, lfn_count, checksum),
             )?;
         }
         let mut short_entry = [0u8; 32];
@@ -544,6 +555,10 @@ impl<D: BlockDevice> Fat32<D> {
         let new_size = (entry.size as usize).max(end);
         let new_size_u32 = u32::try_from(new_size).map_err(|_| FatError::NoSpace)?;
         let cluster_bytes = self.cluster_bytes();
+        let growth = new_size.div_ceil(cluster_bytes) - (entry.size as usize).div_ceil(cluster_bytes);
+        if self.free_clusters.is_some_and(|free| growth > free as usize) {
+            return Err(FatError::NoSpace);
+        }
         let mut first = entry.cluster;
         let mut written = 0usize;
         let mut position = offset;
@@ -604,6 +619,30 @@ impl<D: BlockDevice> Fat32<D> {
 
     pub fn unlink_path(&mut self, path: &[u8]) -> Result<(), FatError> {
         self.mutate(|fs| fs.unlink(path))
+    }
+
+    pub fn rmdir_path(&mut self, path: &[u8]) -> Result<(), FatError> {
+        self.mutate(|fs| {
+            let entry = fs.resolve_entry(path)?;
+            if entry.attr & ATTR_DIRECTORY == 0 {
+                return Err(FatError::NotDirectory);
+            }
+            if entry.cluster < 2 || entry.cluster == fs.rc {
+                return Err(FatError::InvalidName);
+            }
+            let mut occupied = false;
+            fs.walk_dir(entry.cluster, &mut |child| {
+                occupied = child.name != *b".          " && child.name != *b"..         ";
+                !occupied
+            }).ok_or(FatError::Io)?;
+            if occupied {
+                return Err(FatError::NotEmpty);
+            }
+            fs.mark_deleted(&entry)?;
+            fs.touch_parent(path, timestamp::encode((fs.clock)()))?;
+            fs.dev.flush().map_err(|_| FatError::Io)?;
+            fs.free_chain(entry.cluster)
+        })
     }
 
     fn unlink(&mut self, path: &[u8]) -> Result<(), FatError> {

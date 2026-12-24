@@ -41,6 +41,28 @@ mod tests {
     }
 
     #[test]
+    fn rejected_names_and_oversized_growth_leave_volume_writable() {
+        use crate::FatError;
+        let mut image = FatImageBuilder::new(1).build();
+        let mut fat = Fat32::mount(MemDisk::new(&mut image)).unwrap();
+        fat.sample_capacity(u32::MAX).unwrap();
+        let (unit, _, free) = fat.capacity().unwrap();
+        for (name, error) in [
+            (&b"/bad?"[..], FatError::InvalidName),
+            (b"/bad\xff", FatError::UnsupportedEncoding),
+            (b"/bad\xed\xa0\x80", FatError::UnsupportedEncoding),
+            (b"/missing/file", FatError::NotFound),
+        ] {
+            assert_eq!(fat.create_file_path(name).err(), Some(error));
+        }
+        fat.create_file_path(b"/ok").unwrap();
+        assert_eq!(fat.write_path(b"/ok", (free * unit) as usize, b"x"), Err(FatError::NoSpace));
+        assert!(!fat.media_uncertain());
+        assert_eq!(fat.write_path(b"/ok", 0, b"x"), Ok(1));
+        fat.sync().unwrap();
+    }
+
+    #[test]
     fn capacity_counts_allocations_and_reclaims_clusters() {
         let mut image = FatImageBuilder::new(1).build();
         let mut fat = Fat32::mount(MemDisk::new(&mut image)).unwrap();

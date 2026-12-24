@@ -299,7 +299,7 @@ impl<D: BlockDevice> Fat32<D> {
     fn walk_dir(&mut self, cluster: u32, f: &mut dyn FnMut(&DirEntry) -> bool) -> Option<()> {
         let mut cluster = cluster;
         let mut sec = [0u8; BLOCK_SIZE];
-        let mut lfn = [0xFFu8; MAX_LFN];
+        let mut lfn = [0xFFFFu16; MAX_LFN];
         let mut lfn_checksum = 0u8;
         let mut lfn_expected = 0u8;
         let mut lfn_valid = false;
@@ -331,7 +331,7 @@ impl<D: BlockDevice> Fat32<D> {
                             continue;
                         }
                         if is_last {
-                            lfn.fill(0xFF);
+                            lfn.fill(0xFFFF);
                             lfn_checksum = sec[o + 13];
                             lfn_expected = ordinal;
                             lfn_valid = true;
@@ -364,22 +364,20 @@ impl<D: BlockDevice> Fat32<D> {
                     let mut name = [0u8; 11];
                     name.copy_from_slice(&sec[o..o + 11]);
                     let mut display_name = [0u8; MAX_LFN];
-                    let display_len = if lfn_valid
+                    let long_len = if lfn_valid
                         && lfn_expected == 0
                         && short_name_checksum(&name) == lfn_checksum
                     {
-                        let len = lfn
-                            .iter()
-                            .position(|&byte| byte == 0 || byte == 0xFF)
-                            .unwrap_or(MAX_LFN);
-                        display_name[..len].copy_from_slice(&lfn[..len]);
-                        len as u8
+                        decode_lfn(&lfn, &mut display_name)
                     } else {
+                        None
+                    };
+                    let display_len = long_len.unwrap_or_else(|| {
                         let mut short = [0u8; MAX_NAME_83];
                         let len = format_83(&name, &mut short);
                         display_name[..len].copy_from_slice(&short[..len]);
                         len as u8
-                    };
+                    });
                     let chi = u16::from_le_bytes([sec[o + 20], sec[o + 21]]) as u32;
                     let clo = u16::from_le_bytes([sec[o + 26], sec[o + 27]]) as u32;
                     let entry = DirEntry {
@@ -615,18 +613,28 @@ impl<D: BlockDevice> Fat32<D> {
     }
 }
 
-fn decode_lfn_part(raw: &[u8], ordinal: u8, out: &mut [u8; MAX_LFN]) -> bool {
+fn decode_lfn(units: &[u16], out: &mut [u8; MAX_LFN]) -> Option<u8> {
+    let mut length = 0;
+    for scalar in core::char::decode_utf16(units.iter().copied().take_while(|&unit| unit != 0 && unit != 0xffff)) {
+        let scalar = scalar.ok()?;
+        if matches!(scalar, '/' | '\\') || scalar.is_control() {
+            return None;
+        }
+        let end = length + scalar.len_utf8();
+        scalar.encode_utf8(out.get_mut(length..end)?);
+        length = end;
+    }
+    (length != 0).then_some(length as u8)
+}
+
+fn decode_lfn_part(raw: &[u8], ordinal: u8, out: &mut [u16; MAX_LFN]) -> bool {
     const OFFSETS: [usize; 13] = [1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30];
     let base = (ordinal as usize - 1) * 13;
     for (index, offset) in OFFSETS.iter().copied().enumerate() {
         let unit = u16::from_le_bytes([raw[offset], raw[offset + 1]]);
-        if unit == 0 || unit == 0xFFFF {
-            if base + index < MAX_LFN {
-                out[base + index] = if unit == 0 { 0 } else { 0xFF };
-            }
-        } else if unit <= 0x7F && base + index < MAX_LFN {
-            out[base + index] = unit as u8;
-        } else {
+        if base + index < MAX_LFN {
+            out[base + index] = unit;
+        } else if unit != 0 && unit != 0xffff {
             return false;
         }
     }
@@ -640,6 +648,9 @@ pub(super) fn short_name_checksum(name: &[u8; 11]) -> u8 {
 
 /// Convert an ASCII filename component to FAT32 8.3 form (uppercase, space-padded).
 pub(super) fn parse_83(component: &[u8]) -> Option<([u8; 8], [u8; 3])> {
+    if !component.is_ascii() {
+        return None;
+    }
     let mut name = [b' '; 8];
     let mut ext = [b' '; 3];
 
