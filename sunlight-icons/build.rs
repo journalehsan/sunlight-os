@@ -101,18 +101,29 @@ fn main() {
     let mut required = HashSet::new();
     let mut identities = HashSet::new();
     println!("cargo:rerun-if-changed=packs/monitor.txt");
-    for line in include_str!("packs/monitor.txt").lines() {
+    let files = cfg!(feature = "files");
+    println!("cargo:rerun-if-changed=packs/files.txt");
+    let declaration = if files {
+        include_str!("packs/files.txt")
+    } else {
+        include_str!("packs/monitor.txt")
+    };
+    for line in declaration.lines() {
         let mut fields = line.split_whitespace();
         let kind = fields.next().unwrap();
         for id in fields {
-            if kind == "Applications" {
-                assert!(identities.insert(id));
+            if matches!(kind, "Applications" | "MIME" | "Places" | "Devices") {
+                assert!(identities.insert((kind, id)));
             } else {
                 let size = kind.parse::<u32>().unwrap();
                 assert!(sizes.contains(&size) && required.insert((id, size)));
             }
         }
     }
+    if files && std::env::var("SUNLIGHT_FILES_ICON_BENCH").as_deref() == Ok("1") {
+        required.insert(("SaveAs", 24));
+    }
+    println!("cargo:rerun-if-env-changed=SUNLIGHT_FILES_ICON_BENCH");
     let mut bytes = Vec::new();
     let mut offsets = HashMap::new();
     let mut pack = |pixels: Vec<u8>, size: u32, stride: usize| {
@@ -199,14 +210,16 @@ fn main() {
             for key in [name, alias] {
                 assert!(key.is_empty() || unique.insert((category, key)));
             }
-            let monitor = category == "Applications" && identities.remove(alias);
-            if !monitor && !gallery && !viewer && !(category == "MIME" && alias == "file") {
+            let selected =
+                identities.remove(&(category, if alias.is_empty() { name } else { alias }));
+            let monitor = !files && selected;
+            if !selected && !gallery && !viewer && !(category == "MIME" && alias == "file") {
                 continue;
             }
             let path = format!("{directory}/{name}.svg");
             let svg = read(&format!("docs/icons/SunlightOS/{path}"));
             let starts = sizes.map(|size| {
-                if viewer || size == 24 {
+                if viewer || size == 24 || (files && selected && size == 48) {
                     pack(raster(&svg, size, false), size, 4)
                 } else {
                     usize::MAX
@@ -215,11 +228,12 @@ fn main() {
             writeln!(colors,"ColorIcon{{category:{category:?},name:{name:?},alias:{alias:?},path:{path:?},starts:{starts:?},monitor:{monitor}}},").unwrap();
         }
     }
-    assert!(identities.is_empty(), "unknown applications {identities:?}");
+    assert!(identities.is_empty(), "unknown identities {identities:?}");
+    let consumer = if files { "files" } else { "monitor" };
     fs::write(out.join("atlas.bin"), bytes).unwrap();
     fs::write(out.join("catalog.rs"),format!("#[derive(Debug,Clone,Copy,PartialEq,Eq)] pub enum Symbol{{{variants}}}
     pub static SYMBOLS:&[Entry]=&[{entries}];pub static COLORS:&[ColorIcon]=&[{colors}];pub const SIZES:[u32;8]={sizes:?};
-    #[allow(non_upper_case_globals)] pub mod monitor {{ use super::Symbol; {bindings} }}
+    #[allow(non_upper_case_globals)] pub mod {consumer} {{ use super::Symbol; {bindings} }}
     pub const MONITOR:&[(Symbol,u32)]=&[{manifest}];
     fn offset(symbol:Symbol,provider:Provider,size:u32)->Option<usize>{{Some(match (symbol,provider,size){{{lookup}_=>return None}})}}")).unwrap();
 }

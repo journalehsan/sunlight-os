@@ -175,8 +175,31 @@ impl Symbol {
 mod tests {
     extern crate std;
     use super::*;
+    fn test_symbol() -> Symbol {
+        if cfg!(feature = "files") {
+            Symbol::Grid
+        } else {
+            Symbol::Pause
+        }
+    }
     #[test]
     fn declared_pairs_and_provider_isolation() {
+        if cfg!(feature = "files") {
+            for (category, key) in [
+                ("Places", "home"),
+                ("MIME", "application/pdf"),
+                ("Devices", "usb"),
+            ] {
+                let icon = ColorIcon::lookup(category, key).unwrap();
+                for size in [24, 48] {
+                    assert!(icon
+                        .rgba(size)
+                        .unwrap()
+                        .chunks_exact(4)
+                        .any(|pixel| pixel[3] > 0));
+                }
+            }
+        }
         for &(symbol, size) in MONITOR {
             let mask = symbol.mask(Provider::Tabler, size).unwrap();
             assert_eq!(mask.len(), (size * size) as usize);
@@ -204,11 +227,12 @@ mod tests {
                 }
             }
             if !cfg!(feature = "gallery") {
-                assert!(ATLAS.len() < 40 * 1024);
+                assert!(ATLAS.len() < if cfg!(feature = "files") { 320 } else { 40 } * 1024);
             }
         }
     }
     #[test]
+    #[cfg(not(feature = "files"))]
     fn gallery_contract() {
         use gallery::{catalog, Preview};
         let terminal = catalog(Some("Applications"), "TERMINAL", 24)
@@ -292,7 +316,7 @@ mod tests {
             let start = Instant::now();
             for _ in 0..20000 {
                 core::hint::black_box(
-                    core::hint::black_box(Symbol::Pause)
+                    core::hint::black_box(test_symbol())
                         .mask(Provider::Tabler, 20)
                         .unwrap(),
                 );
@@ -300,7 +324,7 @@ mod tests {
             let lookup = start.elapsed();
             let start = Instant::now();
             for _ in 0..20000 {
-                Symbol::Pause.draw(
+                test_symbol().draw(
                     &mut canvas,
                     Provider::Tabler,
                     Rect::new(0, 0, 20, 20),
@@ -326,7 +350,10 @@ mod tests {
                     let mask = entry.symbol.mask(*provider, size);
                     if matches!(
                         (entry.symbol, *provider),
-                        (Symbol::Unpin, Provider::Regular | Provider::Outlined)
+                        (
+                            Symbol::Unpin | Symbol::Unmount | Symbol::Mount | Symbol::Busy,
+                            Provider::Regular | Provider::Outlined
+                        )
                     ) {
                         assert!(mask.is_none());
                         continue;
@@ -373,7 +400,7 @@ mod tests {
     fn tint_changes_channels_not_geometry() {
         let mut pixels = [0xff000000; 400];
         let draw = |pixels: &mut [u32], color| {
-            Symbol::Pause.draw(
+            test_symbol().draw(
                 &mut Canvas::new(pixels, 20, 20, 20),
                 Provider::Tabler,
                 Rect::new(0, 0, 20, 20),

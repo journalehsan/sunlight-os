@@ -104,3 +104,15 @@ Columns View view_column e8ec e8ec columns
 Tree View account_tree e97a e97a hierarchy
 SortAscending View arrow_upward e5d8 e5d8 sort-ascending
 SortDescending View arrow_downward e5db e5db sort-descending
+Desktop Locations desktop_windows e30c e30c device-desktop
+Documents Locations description e873 e873 files
+Downloads Locations download f090 f090 download
+Pictures Locations photo e410 e410 photo
+Music Locations music_note e405 e405 music
+Videos Locations videocam e04b e04b video
+FileSystem Locations folder e2c7 e2c7 folders
+Unmount Locations - 0 0 plug-off
+Eject Locations eject e8fb e8fb player-eject
+Mount Locations - 0 0 plug
+Busy Locations - 0 0 loader
+Preview Locations visibility e8f4 e8f4 eye

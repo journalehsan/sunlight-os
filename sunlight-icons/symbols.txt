@@ -113,3 +113,16 @@ Columns view_column columns
 Tree account_tree hierarchy
 SortAscending arrow_upward sort-ascending
 SortDescending arrow_downward sort-descending
+Locations
+Desktop desktop_windows device-desktop
+Documents description files
+Downloads download download
+Pictures photo photo
+Music music_note music
+Videos videocam video
+FileSystem folder folders
+Unmount - plug-off
+Eject eject player-eject
+Mount - plug
+Busy - loader
+Preview visibility eye

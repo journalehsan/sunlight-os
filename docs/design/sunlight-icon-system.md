@@ -9,7 +9,10 @@ its artwork. Never paste PUA characters into user text.
 
 ## Application contract
 
-The Alpha Monitor pack is the default for this first consumer. Enable
+The default Alpha pack is Monitor. Files builds separately with the
+`files` feature and `packs/files.txt`; use generated `files::Grid_20`
+bindings and scoped ColorIcon lookups. Ready thumbnails take precedence.
+See [Files qualification](../architecture/sunlight-icons-03.md). Enable
 `gallery` for production discovery at 24 px, or `viewer` only for development.
 Use `sunlight_icons::monitor::Search_18` with an 18 px square and
 `Provider::Tabler` in Monitor. Generated bindings disappear at compile time if

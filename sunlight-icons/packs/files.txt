@@ -1,0 +1,6 @@
+16 Next Expand Unmount Busy Open Copy Cut Paste NewFolder NewFile Refresh Properties Grid Sidebar Preview Close
+18 Home Desktop Documents Downloads Pictures Music Videos FileSystem Storage Network Filter
+20 Sidebar Back Forward Up NewFolder SortAscending SortDescending Preview Menu Grid Details
+Places directory downloads documents music pictures videos desktop home public templates trash
+Devices disk usb volume
+MIME text/plain application/pdf application/json application/zip image audio video file source executable
