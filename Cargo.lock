@@ -1994,6 +1994,7 @@ dependencies = [
 name = "pty_server"
 version = "0.3.11111-alpha.3"
 dependencies = [
+ "heapless",
  "sunlight-ipc",
  "sunlight-sessiond",
 ]

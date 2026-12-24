@@ -269,8 +269,8 @@ def concurrent(peers, output, serial):
         require(peer.wait(timeout=12) == 0, f"{first}: pair orderly exit")
         peer, master, _ = clients[second]
         wait_for(peer, serial, r"\[SSH2D\] retired pid=\d+ status=0 sessions=1", 0)
-        os.write(master, b"pwd\r")
-        read(second, peer, f"\n/home/{second}\n".encode())
+        os.write(master, b"env\r")
+        read(second, peer, f"\nSSH2D_ONLY={second}\n".encode())
         peer.kill()
         require(peer.wait(timeout=12) == -9, f"{second}: pair disconnect")
     return [first, second]

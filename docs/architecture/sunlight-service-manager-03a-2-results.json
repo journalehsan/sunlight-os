@@ -1,0 +1,3058 @@
+{
+  "milestone": "SUNLIGHT-SERVICE-MANAGER-03A.2",
+  "date": "2026-12-24",
+  "base_commit": "0c608f9ff + local 03A.1 repair and 03A.2 changes",
+  "readiness": {
+    "SERVICE_MANAGER_03B": "GO for ordinary non-storage supervision development only",
+    "A": "GO for per-unit work, manual timezone qualified",
+    "B": "NO-GO automatic sunlightd recovery",
+    "C": "NO-GO Display/Input recovery",
+    "D": "NO-GO storage owner recovery",
+    "E": "GO for two isolated owners; NO-GO concurrent shells on one desktop worker"
+  },
+  "refusal": {
+    "first_component": "sunlight-sessiond Shells::open",
+    "reason": "duplicate SessionProcessCredentials",
+    "before": [
+      "account registration",
+      "PTY creation",
+      "spawn"
+    ],
+    "worker_limit": 1,
+    "session_records": 8,
+    "lease_minutes": 30,
+    "pty_slots": 16,
+    "tcp_slots": 128
+  },
+  "checks": {
+    "host_tests": 70,
+    "ordinary_development_cargo_mismatch_rejected_both_directions": true,
+    "all_expected_binaries_embedded": true,
+    "opposite_profile_binaries_absent": true,
+    "profile_negative_tests": "simulated Cargo feature mismatch plus real opposite PTY ELFs"
+  },
+  "profiles": {
+    "final-dev": {
+      "artifacts": {
+        "ssh-dev-worker": {
+          "expected": "worker",
+          "actual": "worker",
+          "sha256": "72cc4be11a49ca421e7e18cf0b7011b52a8660847dbe8f9e1cf31416706f2a1b",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/x86_64-unknown-none/release/ssh-dev-worker"
+        },
+        "pty_server": {
+          "expected": "ssh-shell-fixture",
+          "actual": "ssh-shell-fixture",
+          "sha256": "f504dd2876572a747483ea77a147bc9825651b05775928b64537b955ee20af36",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/embedded-build/x86_64-unknown-none/release/pty_server",
+          "features": [
+            "ssh-shell-fixture"
+          ]
+        },
+        "net_server": {
+          "expected": "socket-inventory",
+          "actual": "socket-inventory",
+          "sha256": "96e2179a3c35ed6ad060811879d88f7233a7f97fea7c348be3382d70ecb95598",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/embedded-build/x86_64-unknown-none/release/net_server",
+          "features": [
+            "socket-inventory"
+          ]
+        },
+        "sunlightd": {
+          "expected": "ssh-dev",
+          "actual": "ssh-dev",
+          "sha256": "ece86025cfe4f64bcb9805b76c4e38e7be6125540607504c224e2c3719bdac02",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/embedded-build/vfs-persistent-kv/x86_64-unknown-none/release/sunlightd",
+          "features": [
+            "default",
+            "ssh-dev",
+            "vfs-persistent-kv"
+          ]
+        },
+        "sshl": {
+          "expected": "ssh-dev",
+          "actual": "ssh-dev",
+          "sha256": "8ed71d8b5a8b7a0d71093c0d0888329a09251de976dfe42db5aca89f971a6003",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/embedded-build/x86_64-unknown-none/release/sshl",
+          "features": [
+            "graphical-sunrise",
+            "ssh-dev",
+            "sunlight",
+            "sunlight-libc",
+            "sunlight-telemetry",
+            "sunlight-uac"
+          ]
+        },
+        "uac_service": {
+          "expected": "ssh-development-fixture",
+          "actual": "ssh-development-fixture",
+          "sha256": "8925832ed323d31bbbc76d7c3be6507d6d1279e4a0d57d19cfcfbd78551c8730",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/embedded-build/x86_64-unknown-none/release/uac_service",
+          "features": [
+            "ssh-development-fixture"
+          ]
+        },
+        "sunlight-sessiond": {
+          "expected": "ssh-shell-fixture",
+          "actual": "ssh-shell-fixture",
+          "sha256": "e1e408cae314043672722256839ed21edbfcdbd3189648c3b967a712fe664b85",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/embedded-build/x86_64-unknown-none/release/sunlight-sessiond",
+          "features": [
+            "default",
+            "ssh-shell-fixture"
+          ]
+        }
+      },
+      "elf": "b5f38260fb768798ffb1d54099081bd993c96ca86a19420909b4f5a184e4ff1b",
+      "iso": "1ae63e03afb8ac4fedea75ef64506f83caf22f2cc32e03f1b5de58be5e0cb445",
+      "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+    },
+    "final-ordinary": {
+      "artifacts": {
+        "pty_server": {
+          "expected": "ordinary",
+          "actual": "ordinary",
+          "sha256": "d4077e8e942538b76d8782ac29566d3a64cf743a8bc27ffc4d73a1889e564b38",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/embedded-build/x86_64-unknown-none/release/pty_server",
+          "features": []
+        },
+        "net_server": {
+          "expected": "ordinary",
+          "actual": "ordinary",
+          "sha256": "68f275dde8c5c1a706997db2490852ea799f8ca454834c7a2af2fc39130a2acc",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/embedded-build/x86_64-unknown-none/release/net_server",
+          "features": []
+        },
+        "sunlightd": {
+          "expected": "ordinary",
+          "actual": "ordinary",
+          "sha256": "b4b2a588cb5dcb2fabd36f247dd78ce74bdc0fb40e1e8b8995800ef029bf0bd4",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/embedded-build/vfs-persistent-kv/x86_64-unknown-none/release/sunlightd",
+          "features": [
+            "default",
+            "vfs-persistent-kv"
+          ]
+        },
+        "sshl": {
+          "expected": "ordinary",
+          "actual": "ordinary",
+          "sha256": "5b8e4fc726865da932f0c51d424c0dd2089d556c0a95e57d5a1d6cf0002b060f",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/embedded-build/x86_64-unknown-none/release/sshl",
+          "features": [
+            "graphical-sunrise",
+            "sunlight",
+            "sunlight-libc",
+            "sunlight-telemetry",
+            "sunlight-uac"
+          ]
+        },
+        "uac_service": {
+          "expected": "ordinary",
+          "actual": "ordinary",
+          "sha256": "2c60a5b50bc0ef4bfca543fa370047461961b045ca505a1d3767cdcbb28caab8",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/embedded-build/x86_64-unknown-none/release/uac_service",
+          "features": []
+        },
+        "sunlight-sessiond": {
+          "expected": "ordinary",
+          "actual": "ordinary",
+          "sha256": "84086084d29de44418f1494deeea3912637697ec52e5899333547aee9f1caa46",
+          "source": "/home/ehsantor/Projects/sunlightos-kernel/target/embedded-build/x86_64-unknown-none/release/sunlight-sessiond",
+          "features": [
+            "default"
+          ]
+        }
+      },
+      "elf": "f44c95d512d90f4fe57320549f222ec758b88044f830224baf0b99be9c2a0388",
+      "iso": "a3a55653ba96286dcefd0a8ace748ebfce64a17966aa36d2622b8e6601781f97",
+      "resources": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+    }
+  },
+  "isolated": {
+    "kernel": "9282936dbc2c22e6a9b5a0ac502b38fb34961be3b53ed9222683fd47e108ff1a",
+    "artifacts": {
+      "target/sm032-final-build/support/x86_64-unknown-none/release/net_server": "321a1c13810fcd718f0513e1eff9f31838367562b91ebc8eb83d82171406e90d",
+      "target/sm032-final-build/support/x86_64-unknown-none/release/pty_server": "f504dd2876572a747483ea77a147bc9825651b05775928b64537b955ee20af36",
+      "target/sm032-final-build/support/x86_64-unknown-none/release/sshl": "ae41f64a001affd6ee63346a26bd6c79691b992191069e67413febd030fe4a17",
+      "target/sm032-final-build/support/x86_64-unknown-none/release/sunlight-sessiond": "e1e408cae314043672722256839ed21edbfcdbd3189648c3b967a712fe664b85",
+      "target/sm032-final-build/support/x86_64-unknown-none/release/uac_service": "8925832ed323d31bbbc76d7c3be6507d6d1279e4a0d57d19cfcfbd78551c8730",
+      "target/ssh2b/app/x86_64-sunlightos/release/ssh-1g": "a9b6250dd0e2bcf2c061e2fa0363c46b7e238019b967892da80191f75bfab084"
+    },
+    "profile": "native-c isolated release; ssh-shell-fixture PTY, sessiond and sshl; ssh-development-fixture UAC; socket-inventory and native-guest-activity net"
+  },
+  "schema": {
+    "shells": [
+      "pid",
+      "process_generation",
+      "uid",
+      "gid",
+      "session",
+      "epoch"
+    ],
+    "pty": [
+      "id",
+      "generation",
+      "uid",
+      "master_pid:incarnation",
+      "foreground_pid",
+      "columns",
+      "rows"
+    ],
+    "desktop_shells": [
+      "pid",
+      "pty_id",
+      "pty_generation",
+      "master_pid:incarnation"
+    ],
+    "ready": [
+      "pid",
+      "generation",
+      "ready_ms"
+    ],
+    "reaped": [
+      "pid",
+      "generation",
+      "private_frames",
+      "page_tables",
+      "exit"
+    ],
+    "registrations": "socket interests in net_server waiters; independent Mio count zero after each pair",
+    "clock": "guest monotonic milliseconds; first closing to all free includes survivor work"
+  },
+  "qualification": {
+    "pair_cycles": 24,
+    "shells": 48,
+    "distinct_account_pairs": 12,
+    "same_account_pairs": 12,
+    "normal_first": 12,
+    "abrupt_first": 12,
+    "remaining_client_survivor_checks": 24,
+    "per_cycle_settlement": "all 16 PTY and 128 TCP slots free, no waiters or interests; Mio 0; joined tasks 0",
+    "desktop": "one SSH + one graphical Terminal; two remote + Terminal not supported in these fixtures",
+    "restart_probe": "1ec91249d7021861c3b08cf2a732b4232c5d7d58c2a517d0b72f570a89ab8b55",
+    "observed_first_closing_to_all_free_ms": [
+      200,
+      440
+    ],
+    "earlier_instrumentation": "target/sm032/matrix also passed 24 pairs before counting half-closed PTYs and sampling waiter-only changes. Excluded from final totals.",
+    "ordinary_legacy_state": "SUNLIGHT_TRUST_LEGACY_STATE=1 for disposable SUNSTATE, no ssh_dev"
+  },
+  "failures": [
+    {
+      "path": "target/sm032/final-dev-tcg-4-2048",
+      "reason": "OCR did not confirm status before capture deadline; sunlightctl exited 0. Added exact command reap before capture."
+    },
+    {
+      "path": "target/sm032/final-recheck-tcg-4-2048",
+      "reason": "Three Terminal-owned PTYs before SSH, one foreground. Remote released, harness incorrectly expected exactly one local slot. Extra local allocations and final settlement unresolved in this attempt. Fresh baseline-aware run passed."
+    },
+    {
+      "path": "target/sm032/control/pair",
+      "reason": "Historical /home/plain pwd assertion; captured / and live prompt. Survivor check now requires its exported value."
+    },
+    {
+      "path": "target/sm032/desk",
+      "reason": "Probe incorrectly equated PTY incarnation and Session Manager address-space generation. First refusal was logged. Corrected correlation uses authenticated worker PID."
+    }
+  ],
+  "paired": {
+    "kvm-1-512": {
+      "directory": "target/sm032/final-matrix/kvm-1-512",
+      "serial_sha256": "1b7e4aaecb8b28a8ecda97614ad26e57b8bb842aa3168e717491d48f74e7e4ad",
+      "cycles": [
+        {
+          "abrupt_first": false,
+          "shells": [
+            [
+              "16",
+              "21",
+              "2101",
+              "2101",
+              "1",
+              "1"
+            ],
+            [
+              "17",
+              "23",
+              "2103",
+              "2103",
+              "2",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "1",
+              "2101",
+              "12:11",
+              "16",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "1",
+              "2103",
+              "13:14",
+              "17",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 10060,
+          "first_closing_ms": 10970,
+          "tcp_free_ms": 11180,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": false,
+          "shells": [
+            [
+              "23",
+              "27",
+              "2101",
+              "2101",
+              "3",
+              "1"
+            ],
+            [
+              "24",
+              "29",
+              "2101",
+              "2101",
+              "4",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "2",
+              "2101",
+              "19:32",
+              "23",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "2",
+              "2101",
+              "20:35",
+              "24",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 18020,
+          "first_closing_ms": 18900,
+          "tcp_free_ms": 19140,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": true,
+          "shells": [
+            [
+              "30",
+              "33",
+              "2103",
+              "2103",
+              "5",
+              "1"
+            ],
+            [
+              "31",
+              "35",
+              "2101",
+              "2101",
+              "6",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "2",
+              "3",
+              "2101",
+              "26:53",
+              "31",
+              "91",
+              "32"
+            ],
+            [
+              "1",
+              "3",
+              "2103",
+              "27:56",
+              "30",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 25950,
+          "first_closing_ms": 26800,
+          "tcp_free_ms": 27240,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": true,
+          "shells": [
+            [
+              "37",
+              "39",
+              "2101",
+              "2101",
+              "7",
+              "1"
+            ],
+            [
+              "38",
+              "41",
+              "2101",
+              "2101",
+              "8",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "4",
+              "2101",
+              "33:74",
+              "37",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "4",
+              "2101",
+              "34:77",
+              "38",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 34210,
+          "first_closing_ms": 34990,
+          "tcp_free_ms": 35310,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        }
+      ],
+      "tcp_before": {
+        "capacity": 128,
+        "free": 128,
+        "listen": 0,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 8740
+      },
+      "listening": {
+        "capacity": 128,
+        "free": 126,
+        "listen": 2,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 9990
+      },
+      "active": {
+        "capacity": 128,
+        "free": 124,
+        "listen": 2,
+        "established": 2,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 10060
+      },
+      "closing": {
+        "capacity": 128,
+        "free": 126,
+        "listen": 0,
+        "established": 1,
+        "closing": 1,
+        "other": 0,
+        "queued": 0,
+        "waiters": 2,
+        "registrations": 2,
+        "tickets": 2,
+        "ms": 10970
+      },
+      "tcp_final": {
+        "capacity": 128,
+        "free": 128,
+        "listen": 0,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 35310
+      },
+      "pty_before": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_active": {
+        "capacity": 16,
+        "used": 2,
+        "free": 14,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_final": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "exit": "native-c clean, isa-debug-exit 33"
+    },
+    "kvm-1-2048": {
+      "directory": "target/sm032/final-matrix/kvm-1-2048",
+      "serial_sha256": "c8bb042f9487c823346e8010d30d2e5ba5063bdaffe55035875cac2a2ddc8f41",
+      "cycles": [
+        {
+          "abrupt_first": false,
+          "shells": [
+            [
+              "16",
+              "21",
+              "2103",
+              "2103",
+              "1",
+              "1"
+            ],
+            [
+              "17",
+              "23",
+              "2101",
+              "2101",
+              "2",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "2",
+              "1",
+              "2101",
+              "12:11",
+              "17",
+              "91",
+              "32"
+            ],
+            [
+              "1",
+              "1",
+              "2103",
+              "13:14",
+              "16",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 10150,
+          "first_closing_ms": 11220,
+          "tcp_free_ms": 11450,
+          "pty_closing_peak": 1,
+          "waiters_peak": 1,
+          "registrations_peak": 1,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": false,
+          "shells": [
+            [
+              "23",
+              "27",
+              "2101",
+              "2101",
+              "3",
+              "1"
+            ],
+            [
+              "24",
+              "29",
+              "2101",
+              "2101",
+              "4",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "2",
+              "2101",
+              "19:32",
+              "23",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "2",
+              "2101",
+              "20:35",
+              "24",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 18250,
+          "first_closing_ms": 19110,
+          "tcp_free_ms": 19340,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": true,
+          "shells": [
+            [
+              "30",
+              "33",
+              "2101",
+              "2101",
+              "5",
+              "1"
+            ],
+            [
+              "31",
+              "35",
+              "2103",
+              "2103",
+              "6",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "3",
+              "2101",
+              "26:53",
+              "30",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "3",
+              "2103",
+              "27:56",
+              "31",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 26120,
+          "first_closing_ms": 26910,
+          "tcp_free_ms": 27220,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": true,
+          "shells": [
+            [
+              "37",
+              "39",
+              "2101",
+              "2101",
+              "7",
+              "1"
+            ],
+            [
+              "38",
+              "41",
+              "2101",
+              "2101",
+              "8",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "4",
+              "2101",
+              "33:74",
+              "37",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "4",
+              "2101",
+              "34:77",
+              "38",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 33970,
+          "first_closing_ms": 34770,
+          "tcp_free_ms": 35060,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        }
+      ],
+      "tcp_before": {
+        "capacity": 128,
+        "free": 128,
+        "listen": 0,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 8870
+      },
+      "listening": {
+        "capacity": 128,
+        "free": 126,
+        "listen": 2,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 10110
+      },
+      "active": {
+        "capacity": 128,
+        "free": 124,
+        "listen": 2,
+        "established": 2,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 10150
+      },
+      "closing": {
+        "capacity": 128,
+        "free": 126,
+        "listen": 0,
+        "established": 1,
+        "closing": 1,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 11220
+      },
+      "tcp_final": {
+        "capacity": 128,
+        "free": 128,
+        "listen": 0,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 35060
+      },
+      "pty_before": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_active": {
+        "capacity": 16,
+        "used": 2,
+        "free": 14,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_final": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "exit": "native-c clean, isa-debug-exit 33"
+    },
+    "kvm-4-512": {
+      "directory": "target/sm032/final-matrix/kvm-4-512",
+      "serial_sha256": "2c39e1665da9b4715ea5fdcfd9b69370cb71e1d3da24cd6ff0709d86785a4719",
+      "cycles": [
+        {
+          "abrupt_first": false,
+          "shells": [
+            [
+              "16",
+              "21",
+              "2101",
+              "2101",
+              "1",
+              "1"
+            ],
+            [
+              "17",
+              "23",
+              "2103",
+              "2103",
+              "2",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "1",
+              "2101",
+              "12:11",
+              "16",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "1",
+              "2103",
+              "13:14",
+              "17",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 2360,
+          "first_closing_ms": 3220,
+          "tcp_free_ms": 3440,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": false,
+          "shells": [
+            [
+              "23",
+              "27",
+              "2101",
+              "2101",
+              "3",
+              "1"
+            ],
+            [
+              "24",
+              "29",
+              "2101",
+              "2101",
+              "4",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "2",
+              "2101",
+              "19:32",
+              "23",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "2",
+              "2101",
+              "20:35",
+              "24",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 6140,
+          "first_closing_ms": 7060,
+          "tcp_free_ms": 7290,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": true,
+          "shells": [
+            [
+              "30",
+              "33",
+              "2103",
+              "2103",
+              "5",
+              "1"
+            ],
+            [
+              "31",
+              "35",
+              "2101",
+              "2101",
+              "6",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "2",
+              "3",
+              "2101",
+              "26:53",
+              "31",
+              "91",
+              "32"
+            ],
+            [
+              "1",
+              "3",
+              "2103",
+              "27:56",
+              "30",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 10090,
+          "first_closing_ms": 10890,
+          "tcp_free_ms": 11240,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": true,
+          "shells": [
+            [
+              "37",
+              "39",
+              "2101",
+              "2101",
+              "7",
+              "1"
+            ],
+            [
+              "38",
+              "41",
+              "2101",
+              "2101",
+              "8",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "2",
+              "4",
+              "2101",
+              "33:74",
+              "38",
+              "91",
+              "32"
+            ],
+            [
+              "1",
+              "4",
+              "2101",
+              "34:77",
+              "37",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 14040,
+          "first_closing_ms": 14880,
+          "tcp_free_ms": 15180,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        }
+      ],
+      "tcp_before": {
+        "capacity": 128,
+        "free": 128,
+        "listen": 0,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 1080
+      },
+      "listening": {
+        "capacity": 128,
+        "free": 126,
+        "listen": 2,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 2330
+      },
+      "active": {
+        "capacity": 128,
+        "free": 124,
+        "listen": 2,
+        "established": 2,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 2360
+      },
+      "closing": {
+        "capacity": 128,
+        "free": 126,
+        "listen": 0,
+        "established": 1,
+        "closing": 1,
+        "other": 0,
+        "queued": 0,
+        "waiters": 2,
+        "registrations": 2,
+        "tickets": 2,
+        "ms": 3220
+      },
+      "tcp_final": {
+        "capacity": 128,
+        "free": 128,
+        "listen": 0,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 15180
+      },
+      "pty_before": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_active": {
+        "capacity": 16,
+        "used": 2,
+        "free": 14,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_final": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "exit": "native-c clean, isa-debug-exit 33"
+    },
+    "kvm-4-2048": {
+      "directory": "target/sm032/final-matrix/kvm-4-2048",
+      "serial_sha256": "53f36148ce5fa7452c72f7bcc7f58bed981efb9eb1ac3f10d75c99cc97f7e9a8",
+      "cycles": [
+        {
+          "abrupt_first": false,
+          "shells": [
+            [
+              "16",
+              "21",
+              "2103",
+              "2103",
+              "1",
+              "1"
+            ],
+            [
+              "17",
+              "23",
+              "2101",
+              "2101",
+              "2",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "2",
+              "1",
+              "2101",
+              "12:11",
+              "17",
+              "91",
+              "32"
+            ],
+            [
+              "1",
+              "1",
+              "2103",
+              "13:14",
+              "16",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 2340,
+          "first_closing_ms": 3280,
+          "tcp_free_ms": 3520,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": false,
+          "shells": [
+            [
+              "23",
+              "27",
+              "2101",
+              "2101",
+              "3",
+              "1"
+            ],
+            [
+              "24",
+              "29",
+              "2101",
+              "2101",
+              "4",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "2",
+              "2101",
+              "19:32",
+              "23",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "2",
+              "2101",
+              "20:35",
+              "24",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 6290,
+          "first_closing_ms": 7140,
+          "tcp_free_ms": 7380,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": true,
+          "shells": [
+            [
+              "30",
+              "33",
+              "2101",
+              "2101",
+              "5",
+              "1"
+            ],
+            [
+              "31",
+              "35",
+              "2103",
+              "2103",
+              "6",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "3",
+              "2101",
+              "26:53",
+              "30",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "3",
+              "2103",
+              "27:56",
+              "31",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 10160,
+          "first_closing_ms": 10950,
+          "tcp_free_ms": 11240,
+          "pty_closing_peak": 1,
+          "waiters_peak": 1,
+          "registrations_peak": 1,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": true,
+          "shells": [
+            [
+              "37",
+              "39",
+              "2101",
+              "2101",
+              "7",
+              "1"
+            ],
+            [
+              "38",
+              "41",
+              "2101",
+              "2101",
+              "8",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "2",
+              "4",
+              "2101",
+              "33:74",
+              "38",
+              "91",
+              "32"
+            ],
+            [
+              "1",
+              "4",
+              "2101",
+              "34:77",
+              "37",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 14000,
+          "first_closing_ms": 14820,
+          "tcp_free_ms": 15120,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        }
+      ],
+      "tcp_before": {
+        "capacity": 128,
+        "free": 128,
+        "listen": 0,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 1060
+      },
+      "listening": {
+        "capacity": 128,
+        "free": 126,
+        "listen": 2,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 2300
+      },
+      "active": {
+        "capacity": 128,
+        "free": 125,
+        "listen": 1,
+        "established": 2,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 2340
+      },
+      "closing": {
+        "capacity": 128,
+        "free": 126,
+        "listen": 0,
+        "established": 1,
+        "closing": 1,
+        "other": 0,
+        "queued": 0,
+        "waiters": 2,
+        "registrations": 2,
+        "tickets": 2,
+        "ms": 3280
+      },
+      "tcp_final": {
+        "capacity": 128,
+        "free": 128,
+        "listen": 0,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 15120
+      },
+      "pty_before": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_active": {
+        "capacity": 16,
+        "used": 2,
+        "free": 14,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_final": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "exit": "native-c clean, isa-debug-exit 33"
+    },
+    "tcg-4-2048": {
+      "directory": "target/sm032/final-matrix/tcg-4-2048",
+      "serial_sha256": "546f0d63deab5498f08a30c3e34c531f6a6a348cf8d6783e5f58d9b24cd224b5",
+      "cycles": [
+        {
+          "abrupt_first": false,
+          "shells": [
+            [
+              "16",
+              "21",
+              "2101",
+              "2101",
+              "1",
+              "1"
+            ],
+            [
+              "17",
+              "23",
+              "2103",
+              "2103",
+              "2",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "1",
+              "2101",
+              "12:11",
+              "16",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "1",
+              "2103",
+              "13:14",
+              "17",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 3820,
+          "first_closing_ms": 4890,
+          "tcp_free_ms": 5100,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": false,
+          "shells": [
+            [
+              "23",
+              "27",
+              "2101",
+              "2101",
+              "3",
+              "1"
+            ],
+            [
+              "24",
+              "29",
+              "2101",
+              "2101",
+              "4",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "2",
+              "2101",
+              "19:32",
+              "23",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "2",
+              "2101",
+              "20:35",
+              "24",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 8570,
+          "first_closing_ms": 9630,
+          "tcp_free_ms": 9830,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": true,
+          "shells": [
+            [
+              "30",
+              "33",
+              "2103",
+              "2103",
+              "5",
+              "1"
+            ],
+            [
+              "31",
+              "35",
+              "2101",
+              "2101",
+              "6",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "2",
+              "3",
+              "2101",
+              "26:53",
+              "31",
+              "91",
+              "32"
+            ],
+            [
+              "1",
+              "3",
+              "2103",
+              "27:56",
+              "30",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 13200,
+          "first_closing_ms": 14210,
+          "tcp_free_ms": 14520,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": true,
+          "shells": [
+            [
+              "37",
+              "39",
+              "2101",
+              "2101",
+              "7",
+              "1"
+            ],
+            [
+              "38",
+              "41",
+              "2101",
+              "2101",
+              "8",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "4",
+              "2101",
+              "33:74",
+              "37",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "4",
+              "2101",
+              "34:77",
+              "38",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 17890,
+          "first_closing_ms": 18900,
+          "tcp_free_ms": 19210,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        }
+      ],
+      "tcp_before": {
+        "capacity": 128,
+        "free": 128,
+        "listen": 0,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 2520
+      },
+      "listening": {
+        "capacity": 128,
+        "free": 126,
+        "listen": 2,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 3770
+      },
+      "active": {
+        "capacity": 128,
+        "free": 124,
+        "listen": 2,
+        "established": 2,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 3820
+      },
+      "closing": {
+        "capacity": 128,
+        "free": 126,
+        "listen": 0,
+        "established": 1,
+        "closing": 1,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 4890
+      },
+      "tcp_final": {
+        "capacity": 128,
+        "free": 128,
+        "listen": 0,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 19210
+      },
+      "pty_before": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_active": {
+        "capacity": 16,
+        "used": 2,
+        "free": 14,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_final": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "exit": "native-c clean, isa-debug-exit 33"
+    },
+    "installed": {
+      "directory": "target/sm032/final-matrix/installed",
+      "serial_sha256": "917e72ca9d5b0d5b9a41939eff15a4e40de5ad4b0c5e1dbae2a723513209c6eb",
+      "cycles": [
+        {
+          "abrupt_first": false,
+          "shells": [
+            [
+              "16",
+              "21",
+              "2101",
+              "2101",
+              "1",
+              "1"
+            ],
+            [
+              "17",
+              "23",
+              "2103",
+              "2103",
+              "2",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "1",
+              "2101",
+              "12:11",
+              "16",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "1",
+              "2103",
+              "13:14",
+              "17",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 10380,
+          "first_closing_ms": 11310,
+          "tcp_free_ms": 11520,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": false,
+          "shells": [
+            [
+              "23",
+              "27",
+              "2101",
+              "2101",
+              "3",
+              "1"
+            ],
+            [
+              "24",
+              "29",
+              "2101",
+              "2101",
+              "4",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "2",
+              "2",
+              "2101",
+              "19:32",
+              "24",
+              "91",
+              "32"
+            ],
+            [
+              "1",
+              "2",
+              "2101",
+              "20:35",
+              "23",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 18240,
+          "first_closing_ms": 19120,
+          "tcp_free_ms": 19340,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": true,
+          "shells": [
+            [
+              "30",
+              "33",
+              "2101",
+              "2101",
+              "5",
+              "1"
+            ],
+            [
+              "31",
+              "35",
+              "2103",
+              "2103",
+              "6",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "3",
+              "2101",
+              "26:53",
+              "30",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "3",
+              "2103",
+              "27:56",
+              "31",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 26060,
+          "first_closing_ms": 26850,
+          "tcp_free_ms": 27190,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        },
+        {
+          "abrupt_first": true,
+          "shells": [
+            [
+              "37",
+              "39",
+              "2101",
+              "2101",
+              "7",
+              "1"
+            ],
+            [
+              "38",
+              "41",
+              "2101",
+              "2101",
+              "8",
+              "1"
+            ]
+          ],
+          "pty": [
+            [
+              "1",
+              "4",
+              "2101",
+              "33:74",
+              "37",
+              "91",
+              "32"
+            ],
+            [
+              "2",
+              "4",
+              "2101",
+              "34:77",
+              "38",
+              "108",
+              "39"
+            ]
+          ],
+          "tcp_established_ms": 33990,
+          "first_closing_ms": 35110,
+          "tcp_free_ms": 35420,
+          "pty_closing_peak": 1,
+          "waiters_peak": 2,
+          "registrations_peak": 2,
+          "survivor_env": true
+        }
+      ],
+      "tcp_before": {
+        "capacity": 128,
+        "free": 128,
+        "listen": 0,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 9090
+      },
+      "listening": {
+        "capacity": 128,
+        "free": 126,
+        "listen": 2,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 10330
+      },
+      "active": {
+        "capacity": 128,
+        "free": 124,
+        "listen": 2,
+        "established": 2,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 10380
+      },
+      "closing": {
+        "capacity": 128,
+        "free": 126,
+        "listen": 0,
+        "established": 1,
+        "closing": 1,
+        "other": 0,
+        "queued": 0,
+        "waiters": 2,
+        "registrations": 2,
+        "tickets": 2,
+        "ms": 11310
+      },
+      "tcp_final": {
+        "capacity": 128,
+        "free": 128,
+        "listen": 0,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 35420
+      },
+      "pty_before": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_active": {
+        "capacity": 16,
+        "used": 2,
+        "free": 14,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_final": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "exit": "native-c clean, isa-debug-exit 33"
+    }
+  },
+  "graphical": {
+    "kvm-1-512": {
+      "directory": "target/sm032/final-dev-kvm-1-512",
+      "serial_sha256": "08662fad78c4a8c58d855bc2111b29e7e502c5ae74a43440faebcf18ff73c04c",
+      "shells": [
+        [
+          "50",
+          "2",
+          "1",
+          "37:86"
+        ],
+        [
+          "54",
+          "2",
+          "2",
+          "37:86"
+        ]
+      ],
+      "refused": "37:90",
+      "terminal": 48,
+      "screenshots": {
+        "local-0.png": "a2e129245bb56da430a9065be0d8f02691474f6a4506378ae413abdf9ffdab4b",
+        "local-1.png": "d953675efecde6efe2f26b2f32c5e38e16705afaad0ec134b0be3661380a8558",
+        "survivor-0.png": "663fa329f695284ed9bb11d1556a08bba1a729db8aaff4f0189256227ee2b48b"
+      },
+      "shutdown": "settled S5",
+      "pty_before": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_active": {
+        "capacity": 16,
+        "used": 2,
+        "free": 14,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_final": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "listening": {
+        "capacity": 128,
+        "free": 127,
+        "listen": 1,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 2420
+      },
+      "overlap": {
+        "capacity": 128,
+        "free": 125,
+        "listen": 1,
+        "established": 2,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 5780
+      },
+      "tcp_final": {
+        "capacity": 128,
+        "free": 127,
+        "listen": 1,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 13410
+      }
+    },
+    "kvm-1-2048": {
+      "directory": "target/sm032/final-dev-kvm-1-2048",
+      "serial_sha256": "4841a2f7070f3bd856f319da83ef1f4658e3d7935b8290a1b46fa65d4d61c691",
+      "shells": [
+        [
+          "50",
+          "2",
+          "1",
+          "37:86"
+        ],
+        [
+          "54",
+          "2",
+          "2",
+          "37:86"
+        ]
+      ],
+      "refused": "37:90",
+      "terminal": 48,
+      "screenshots": {
+        "local-0.png": "a2e129245bb56da430a9065be0d8f02691474f6a4506378ae413abdf9ffdab4b",
+        "local-1.png": "6b7d64953808de1fdb9a6c4c3c765deb061d3314e88ddad934a8489e435a99dc",
+        "survivor-0.png": "1cf748aaa6fd50304ceb052d2a003c3a8246ae0e73d7bbf2ed6013230cd9a123"
+      },
+      "shutdown": "settled S5",
+      "pty_before": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_active": {
+        "capacity": 16,
+        "used": 2,
+        "free": 14,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_final": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "listening": {
+        "capacity": 128,
+        "free": 127,
+        "listen": 1,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 2250
+      },
+      "overlap": {
+        "capacity": 128,
+        "free": 125,
+        "listen": 1,
+        "established": 2,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 5630
+      },
+      "tcp_final": {
+        "capacity": 128,
+        "free": 127,
+        "listen": 1,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 13130
+      }
+    },
+    "kvm-4-512": {
+      "directory": "target/sm032/final-dev-kvm-4-512",
+      "serial_sha256": "d1cc35657cc3e9ab4ddcb1c858ed8b029bc0e6477a03aa921a689e2ec58729b3",
+      "shells": [
+        [
+          "50",
+          "2",
+          "1",
+          "36:85"
+        ],
+        [
+          "54",
+          "2",
+          "2",
+          "36:85"
+        ]
+      ],
+      "refused": "36:88",
+      "terminal": 48,
+      "screenshots": {
+        "local-0.png": "c2b4e24513b69ba2bd0af47e5a892654e61ca90b04f5f557e2e2c063c9157bb6",
+        "local-1.png": "cc294de73d9c3a2e585e3958677fc9c8fa86600f0f1c6da89966e7d2a17b0b23",
+        "survivor-0.png": "7478ec32b4a846733b99ecf84592a3389e68f7aef85e442f9435f5d5ae5eedca"
+      },
+      "shutdown": "settled S5",
+      "pty_before": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_active": {
+        "capacity": 16,
+        "used": 2,
+        "free": 14,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_final": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "listening": {
+        "capacity": 128,
+        "free": 127,
+        "listen": 1,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 1860
+      },
+      "overlap": {
+        "capacity": 128,
+        "free": 125,
+        "listen": 1,
+        "established": 2,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 5200
+      },
+      "tcp_final": {
+        "capacity": 128,
+        "free": 127,
+        "listen": 1,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 13730
+      }
+    },
+    "kvm-4-2048": {
+      "directory": "target/sm032/final-dev-kvm-4-2048",
+      "serial_sha256": "9d15704102062ee93b7d710c390838d7d272956709a9737cfa656b17cfdad026",
+      "shells": [
+        [
+          "50",
+          "2",
+          "1",
+          "36:85"
+        ],
+        [
+          "315",
+          "2",
+          "2",
+          "36:85"
+        ]
+      ],
+      "refused": "36:88",
+      "terminal": 48,
+      "screenshots": {
+        "local-0.png": "34e596cef35f458b1e0709f9308fe632a193fc5fa07e60773f3d55a26ec1997a",
+        "local-1.png": "5f7cb86b3b5d3d9fad71902da840e347fef61de662bea82149dbfc553c272064",
+        "survivor-0.png": "4a645dc205ca5d3b55fcaf490511902511711b6b34a6c9027217ca2a802f0edc"
+      },
+      "shutdown": "settled S5",
+      "pty_before": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_active": {
+        "capacity": 16,
+        "used": 2,
+        "free": 14,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_final": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "listening": {
+        "capacity": 128,
+        "free": 127,
+        "listen": 1,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 2310
+      },
+      "overlap": {
+        "capacity": 128,
+        "free": 125,
+        "listen": 1,
+        "established": 2,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 5600
+      },
+      "tcp_final": {
+        "capacity": 128,
+        "free": 127,
+        "listen": 1,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 26510
+      },
+      "timezone": {
+        "cycles": 50,
+        "ready": [
+          [
+            14,
+            46,
+            670
+          ],
+          [
+            61,
+            132,
+            40
+          ],
+          [
+            66,
+            142,
+            30
+          ],
+          [
+            71,
+            152,
+            50
+          ],
+          [
+            77,
+            164,
+            40
+          ],
+          [
+            82,
+            174,
+            30
+          ],
+          [
+            87,
+            184,
+            50
+          ],
+          [
+            92,
+            194,
+            40
+          ],
+          [
+            97,
+            204,
+            50
+          ],
+          [
+            103,
+            216,
+            30
+          ],
+          [
+            108,
+            226,
+            30
+          ],
+          [
+            113,
+            236,
+            40
+          ],
+          [
+            118,
+            246,
+            30
+          ],
+          [
+            123,
+            256,
+            30
+          ],
+          [
+            128,
+            266,
+            70
+          ],
+          [
+            134,
+            278,
+            30
+          ],
+          [
+            139,
+            288,
+            60
+          ],
+          [
+            144,
+            298,
+            50
+          ],
+          [
+            148,
+            306,
+            50
+          ],
+          [
+            153,
+            316,
+            30
+          ],
+          [
+            158,
+            326,
+            30
+          ],
+          [
+            163,
+            336,
+            20
+          ],
+          [
+            168,
+            346,
+            70
+          ],
+          [
+            175,
+            360,
+            50
+          ],
+          [
+            179,
+            368,
+            40
+          ],
+          [
+            184,
+            378,
+            50
+          ],
+          [
+            189,
+            388,
+            30
+          ],
+          [
+            194,
+            398,
+            50
+          ],
+          [
+            199,
+            408,
+            80
+          ],
+          [
+            205,
+            420,
+            50
+          ],
+          [
+            211,
+            432,
+            60
+          ],
+          [
+            217,
+            444,
+            50
+          ],
+          [
+            221,
+            452,
+            40
+          ],
+          [
+            226,
+            462,
+            30
+          ],
+          [
+            231,
+            472,
+            50
+          ],
+          [
+            235,
+            480,
+            40
+          ],
+          [
+            240,
+            490,
+            50
+          ],
+          [
+            246,
+            502,
+            40
+          ],
+          [
+            251,
+            512,
+            40
+          ],
+          [
+            256,
+            522,
+            50
+          ],
+          [
+            261,
+            532,
+            50
+          ],
+          [
+            265,
+            540,
+            20
+          ],
+          [
+            270,
+            550,
+            50
+          ],
+          [
+            276,
+            562,
+            40
+          ],
+          [
+            281,
+            572,
+            40
+          ],
+          [
+            286,
+            582,
+            30
+          ],
+          [
+            291,
+            592,
+            50
+          ],
+          [
+            295,
+            600,
+            20
+          ],
+          [
+            300,
+            610,
+            40
+          ],
+          [
+            305,
+            620,
+            40
+          ],
+          [
+            310,
+            630,
+            40
+          ]
+        ],
+        "reaped": [
+          [
+            14,
+            46,
+            93,
+            8,
+            143
+          ],
+          [
+            61,
+            132,
+            93,
+            8,
+            143
+          ],
+          [
+            66,
+            142,
+            93,
+            8,
+            143
+          ],
+          [
+            71,
+            152,
+            93,
+            8,
+            143
+          ],
+          [
+            77,
+            164,
+            93,
+            8,
+            143
+          ],
+          [
+            82,
+            174,
+            93,
+            8,
+            143
+          ],
+          [
+            87,
+            184,
+            93,
+            8,
+            143
+          ],
+          [
+            92,
+            194,
+            93,
+            8,
+            143
+          ],
+          [
+            97,
+            204,
+            93,
+            8,
+            143
+          ],
+          [
+            103,
+            216,
+            93,
+            8,
+            143
+          ],
+          [
+            108,
+            226,
+            93,
+            8,
+            143
+          ],
+          [
+            113,
+            236,
+            93,
+            8,
+            143
+          ],
+          [
+            118,
+            246,
+            93,
+            8,
+            143
+          ],
+          [
+            123,
+            256,
+            93,
+            8,
+            143
+          ],
+          [
+            128,
+            266,
+            93,
+            8,
+            143
+          ],
+          [
+            134,
+            278,
+            93,
+            8,
+            143
+          ],
+          [
+            139,
+            288,
+            93,
+            8,
+            143
+          ],
+          [
+            144,
+            298,
+            93,
+            8,
+            143
+          ],
+          [
+            148,
+            306,
+            93,
+            8,
+            143
+          ],
+          [
+            153,
+            316,
+            93,
+            8,
+            143
+          ],
+          [
+            158,
+            326,
+            93,
+            8,
+            143
+          ],
+          [
+            163,
+            336,
+            93,
+            8,
+            143
+          ],
+          [
+            168,
+            346,
+            93,
+            8,
+            143
+          ],
+          [
+            175,
+            360,
+            93,
+            8,
+            143
+          ],
+          [
+            179,
+            368,
+            93,
+            8,
+            143
+          ],
+          [
+            184,
+            378,
+            93,
+            8,
+            143
+          ],
+          [
+            189,
+            388,
+            93,
+            8,
+            143
+          ],
+          [
+            194,
+            398,
+            93,
+            8,
+            143
+          ],
+          [
+            199,
+            408,
+            93,
+            8,
+            143
+          ],
+          [
+            205,
+            420,
+            93,
+            8,
+            143
+          ],
+          [
+            211,
+            432,
+            93,
+            8,
+            143
+          ],
+          [
+            217,
+            444,
+            93,
+            8,
+            143
+          ],
+          [
+            221,
+            452,
+            93,
+            8,
+            143
+          ],
+          [
+            226,
+            462,
+            93,
+            8,
+            143
+          ],
+          [
+            231,
+            472,
+            93,
+            8,
+            143
+          ],
+          [
+            235,
+            480,
+            93,
+            8,
+            143
+          ],
+          [
+            240,
+            490,
+            93,
+            8,
+            143
+          ],
+          [
+            246,
+            502,
+            93,
+            8,
+            143
+          ],
+          [
+            251,
+            512,
+            93,
+            8,
+            143
+          ],
+          [
+            256,
+            522,
+            93,
+            8,
+            143
+          ],
+          [
+            261,
+            532,
+            93,
+            8,
+            143
+          ],
+          [
+            265,
+            540,
+            93,
+            8,
+            143
+          ],
+          [
+            270,
+            550,
+            93,
+            8,
+            143
+          ],
+          [
+            276,
+            562,
+            93,
+            8,
+            143
+          ],
+          [
+            281,
+            572,
+            93,
+            8,
+            143
+          ],
+          [
+            286,
+            582,
+            93,
+            8,
+            143
+          ],
+          [
+            291,
+            592,
+            93,
+            8,
+            143
+          ],
+          [
+            295,
+            600,
+            93,
+            8,
+            143
+          ],
+          [
+            300,
+            610,
+            93,
+            8,
+            143
+          ],
+          [
+            305,
+            620,
+            93,
+            8,
+            143
+          ]
+        ]
+      }
+    },
+    "tcg-4-2048": {
+      "directory": "target/sm032/final-tcg-tcg-4-2048",
+      "serial_sha256": "28d8f527da5e254589d7ff93c9b8f56ab1ad7fd1f59021584c506150b699cc50",
+      "shells": [
+        [
+          "50",
+          "2",
+          "1",
+          "36:85"
+        ],
+        [
+          "54",
+          "2",
+          "2",
+          "36:85"
+        ]
+      ],
+      "refused": "36:88",
+      "terminal": 48,
+      "screenshots": {
+        "local-0.png": "3bb36d51b48edf86591115250f70d4f9a40f0bccf48fad895ff29b956a11e7bb",
+        "local-1.png": "0415a97c91f90970975aaff353e600fbdadd64fc1e44770a18f1a40c78eeb088",
+        "survivor-0.png": "5ebc5cd778c62dfa5fc08b5eb0f1d39bc5bb6ac8e9064314bc07548f51109050"
+      },
+      "shutdown": "settled S5",
+      "pty_before": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_active": {
+        "capacity": 16,
+        "used": 2,
+        "free": 14,
+        "pending": 0,
+        "closing": 0
+      },
+      "pty_final": {
+        "capacity": 16,
+        "used": 0,
+        "free": 16,
+        "pending": 0,
+        "closing": 0
+      },
+      "listening": {
+        "capacity": 128,
+        "free": 127,
+        "listen": 1,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 2700
+      },
+      "overlap": {
+        "capacity": 128,
+        "free": 125,
+        "listen": 1,
+        "established": 2,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 0,
+        "registrations": 0,
+        "tickets": 0,
+        "ms": 8450
+      },
+      "tcp_final": {
+        "capacity": 128,
+        "free": 127,
+        "listen": 1,
+        "established": 0,
+        "closing": 0,
+        "other": 0,
+        "queued": 0,
+        "waiters": 1,
+        "registrations": 1,
+        "tickets": 1,
+        "ms": 18790
+      }
+    }
+  },
+  "ordinary": {
+    "kvm-1-512": {
+      "directory": "target/sm032/final-ord-kvm-1-512",
+      "serial_sha256": "bfc4a14b1829f194db3783f5553a58c7780cd9c8a8a64e26053de69ff1c833fa",
+      "cycles": 1,
+      "shutdown": "settled S5",
+      "iso": "a3a55653ba96286dcefd0a8ace748ebfce64a17966aa36d2622b8e6601781f97"
+    },
+    "kvm-1-2048": {
+      "directory": "target/sm032/final-ord-kvm-1-2048",
+      "serial_sha256": "5b484e6595e2602599d9077376b9931a950296d07970730813e8e33f74db3911",
+      "cycles": 50,
+      "shutdown": "settled S5",
+      "iso": "a3a55653ba96286dcefd0a8ace748ebfce64a17966aa36d2622b8e6601781f97"
+    },
+    "kvm-4-512": {
+      "directory": "target/sm032/final-ord-kvm-4-512",
+      "serial_sha256": "d5da3983e008540daae8a71fd7cb29f6e223e546201864f7f09e79036da99137",
+      "cycles": 1,
+      "shutdown": "settled S5",
+      "iso": "a3a55653ba96286dcefd0a8ace748ebfce64a17966aa36d2622b8e6601781f97"
+    },
+    "kvm-4-2048": {
+      "directory": "target/sm032/final-ord-kvm-4-2048",
+      "serial_sha256": "aa297c3f5864b813cb19524ff72dd6b6acceeff9b9e08ae226dc3c7daab77d7c",
+      "cycles": 1,
+      "shutdown": "settled S5",
+      "iso": "a3a55653ba96286dcefd0a8ace748ebfce64a17966aa36d2622b8e6601781f97"
+    },
+    "tcg-4-2048": {
+      "directory": "target/sm032/final-ord-tcg-4-2048",
+      "serial_sha256": "7ba1abb600e7d5a40bc807e0189326d03882795b6a9203eeeab2bd16f8d201c2",
+      "cycles": 1,
+      "shutdown": "settled S5",
+      "iso": "a3a55653ba96286dcefd0a8ace748ebfce64a17966aa36d2622b8e6601781f97"
+    },
+    "disk": {
+      "directory": "target/sm032/final-ord-disk",
+      "serial_sha256": "647b98b997f9eb54e45299fbb9585386df7e4b5d97efbe752a386932895825af",
+      "cycles": 50,
+      "shutdown": "settled S5",
+      "iso": "a3a55653ba96286dcefd0a8ace748ebfce64a17966aa36d2622b8e6601781f97"
+    }
+  }
+}

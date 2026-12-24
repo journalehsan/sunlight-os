@@ -211,6 +211,10 @@ pub extern "C" fn _start() -> ! {
     // A bounded timed receive drives the frame-proxy cadence. Socket waiters
     // themselves sleep in the kernel and are completed only by a state change,
     // close, cancellation, or their deadline.
+    #[cfg(feature = "socket-inventory")]
+    let mut last_snapshot = None;
+    #[cfg(feature = "socket-inventory")]
+    let mut next_waiter_sample = 0;
     let mut next_msg = Some(ipc_recv(ep));
     #[cfg(feature = "native-guest-activity")]
     let mut activity = [0u64; 4];
@@ -219,6 +223,27 @@ pub extern "C" fn _start() -> ! {
         { activity[0] += 1; }
         progress_network(&mut sockets);
         complete_waiters(&mut sockets);
+        #[cfg(feature = "socket-inventory")]
+        {
+            let manager = unsafe { TCP_MANAGER.as_ref().unwrap() };
+            let waiters = unsafe { WAITERS.as_ref().unwrap() };
+            let slots = manager.inventory(&sockets);
+            let registrations: usize = waiters.iter().map(|waiter| waiter.identities.len()).sum();
+            let tickets = waiters.iter().filter(|waiter| waiter.ticket.is_some()).count();
+            let snapshot = (slots, waiters.len(), registrations, tickets);
+            let now = monotonic_millis();
+            let topology_changed = last_snapshot.map(|(previous, _, _, _)| previous) != Some(slots);
+            if topology_changed || (last_snapshot != Some(snapshot) && now >= next_waiter_sample) {
+                last_snapshot = Some(snapshot);
+                next_waiter_sample = now.saturating_add(250);
+                debug_log(&alloc::format!(
+                    "[TCP-INV] capacity={} free={} listen={} established={} closing={} other={} queued={} waiters={} registrations={} tickets={} ms={}\n",
+                    slots.capacity, slots.available, slots.listeners, slots.established,
+                    slots.closing, slots.other, slots.pending_accepts, waiters.len(),
+                    registrations, tickets, now
+                ));
+            }
+        }
 
         let msg = match next_msg.take() {
             Some(msg) => msg,

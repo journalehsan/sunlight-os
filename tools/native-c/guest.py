@@ -362,7 +362,7 @@ def main():
     if opts.ssh_shell_test:
         support_packages += ['-p', 'pty_server', '--bin', 'pty_server',
                              '-p', 'sunlight-sessiond', '--bin', 'sunlight-sessiond',
-                             '--features', 'pty_server/ssh-shell-fixture,sunlight-sessiond/ssh-shell-fixture']
+                             '--features', 'pty_server/ssh-shell-fixture,sunlight-sessiond/ssh-shell-fixture,sunlight-net-server/socket-inventory']
     if command('support-build', ['cargo', 'build', *support_packages,
                                  '--release', '--target', 'x86_64-unknown-none',
                                  '--target-dir', support_target], env=support_env):

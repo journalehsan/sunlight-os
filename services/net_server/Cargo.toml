@@ -710,6 +710,7 @@ path = "src/main.rs"
 
 [features]
 native-guest-activity = []
+socket-inventory = []
 
 [dependencies]
 sunlight-ipc = { path = "../../ipc" }

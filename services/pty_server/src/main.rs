@@ -784,6 +784,35 @@ fn complete_reader(slot: &mut Option<u64>, reply: IpcMsg) {
     }
 }
 
+#[cfg(all(not(test), feature = "ssh-shell-fixture"))]
+fn inventory(server: &PtyServer) {
+    use core::fmt::Write;
+    let mut line = heapless::String::<256>::new();
+    let live = server.sessions.iter().filter(|slot| slot.live);
+    let used = live.clone().count();
+    let retiring = |slot: &PtySession| {
+        slot.closing || !slot.master_open || !slot.slave_open || !slot.control_open
+    };
+    let closing = live.clone().filter(|slot| retiring(slot)).count();
+    let _ = writeln!(
+        line,
+        "[PTY-INV] capacity={MAX_SESSIONS} used={used} free={} pending=0 closing={closing}",
+        MAX_SESSIONS - used
+    );
+    debug_log(&line);
+    for slot in live {
+        line.clear();
+        let _ = writeln!(
+            line,
+            "[PTY-SLOT] id={} gen={} uid={} creator={}:{} master={}:{} fg={} cols={} rows={} closing={}",
+            slot.id, slot.generation, slot.owner.uid, slot.owner.creator_pid,
+            slot.owner.creator_generation, slot.master.pid, slot.master.generation,
+            slot.foreground_pid.unwrap_or(0), slot.size.columns, slot.size.rows, retiring(slot)
+        );
+        debug_log(&line);
+    }
+}
+
 #[cfg(not(test))]
 fn recv_request(server: &PtyServer, endpoint: EndpointId) -> Option<IpcMsg> {
     let has_live_sessions = server.sessions.iter().any(|session| session.live);
@@ -811,6 +840,8 @@ pub extern "C" fn _start() -> ! {
     debug_log("[PTY] registered\n");
 
     let mut server = PtyServer::new();
+    #[cfg(feature = "ssh-shell-fixture")]
+    inventory(&server);
     #[cfg(not(feature = "remote-fixture"))]
     let mut waiters = [None; MAX_SESSIONS];
     #[cfg(feature = "remote-fixture")]
@@ -836,7 +867,13 @@ pub extern "C" fn _start() -> ! {
         }
         #[cfg(not(feature = "remote-fixture"))]
         {
+        #[cfg(feature = "ssh-shell-fixture")]
+        let before = server.sessions.each_ref().map(|slot| slot.live);
         reap_dead_owners(&mut server, &mut waiters, &mut readers);
+        #[cfg(feature = "ssh-shell-fixture")]
+        if before != server.sessions.each_ref().map(|slot| slot.live) {
+            inventory(&server);
+        }
         complete_write_waiters(&server, &mut waiters);
         let Some(current_msg) = msg else {
             msg = recv_request(&server, endpoint);
@@ -964,6 +1001,13 @@ pub extern "C" fn _start() -> ! {
             }
         }
         complete_write_waiters(&server, &mut waiters);
+        #[cfg(feature = "ssh-shell-fixture")]
+        if matches!(current_msg.label, sunlight_ipc::accounts::SSH_PTY_CREATE | PtyMsg::CREATE
+            | PtyMsg::SET_FOREGROUND_PROCESS | PtyMsg::CLOSE_MASTER | PtyMsg::CLOSE_SLAVE
+            | PtyMsg::CLOSE_SESSION | PtyMsg::SET_WINDOW_SIZE)
+        {
+            inventory(&server);
+        }
         if !deferred {
             ipc_reply(reply);
         }

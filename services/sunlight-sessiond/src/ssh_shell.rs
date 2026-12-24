@@ -106,11 +106,18 @@ impl Shells {
     }
 
     fn open(&mut self, msg: IpcMsg, owner: SessionProcessCredentials) -> Option<IpcMsg> {
-        if msg.cap_count != 1
-            || msg.word_count != 1
-            || self.0.is_full()
-            || self.0.iter().any(|shell| shell.owner == owner)
-        {
+        if msg.cap_count != 1 || msg.word_count != 1 || self.0.is_full() {
+            return None;
+        }
+        if self.0.iter().any(|shell| shell.owner == owner) {
+            let mut line = heapless::String::<128>::new();
+            use core::fmt::Write;
+            let _ = writeln!(
+                line,
+                "[SSH2D] refused duplicate owner={}:{} sessions={}",
+                owner.pid, owner.generation, self.0.len()
+            );
+            write_log(&line);
             return None;
         }
         let size = TerminalWinsize::from_wire(msg.words[0])?;

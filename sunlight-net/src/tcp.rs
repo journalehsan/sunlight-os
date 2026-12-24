@@ -132,6 +132,17 @@ pub struct TcpDiagnostics {
     pub owner_exit_reaps_total: u64,
 }
 
+#[derive(Default, Clone, Copy, PartialEq, Eq)]
+pub struct TcpInventory {
+    pub capacity: usize,
+    pub available: usize,
+    pub listeners: usize,
+    pub pending_accepts: usize,
+    pub established: usize,
+    pub closing: usize,
+    pub other: usize,
+}
+
 pub struct TcpManager {
     slots: BTreeMap<u32, TcpSlot>,
     next_generation: u32,
@@ -753,6 +764,29 @@ impl TcpManager {
 
     pub const fn diagnostics(&self) -> TcpDiagnostics {
         self.diagnostics
+    }
+
+    pub fn inventory(&self, sockets: &SocketSet<'static>) -> TcpInventory {
+        let mut result = TcpInventory {
+            capacity: MAX_SOCKETS,
+            available: MAX_SOCKETS - self.slots.len(),
+            ..Default::default()
+        };
+        for slot in self.slots.values() {
+            match &slot.kind {
+                SocketKind::Listener { pending, .. } => {
+                    result.listeners += 1;
+                    result.pending_accepts += pending.len();
+                }
+                SocketKind::Unbound => result.other += 1,
+                SocketKind::Connected => match sockets.get::<tcp::Socket>(slot.handle).state() {
+                    tcp::State::Established => result.established += 1,
+                    tcp::State::SynSent | tcp::State::SynReceived => result.other += 1,
+                    _ => result.closing += 1,
+                },
+            }
+        }
+        result
     }
 
     fn queue_completed_accept(

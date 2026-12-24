@@ -48,8 +48,8 @@ def wait_for(guest, serial, pattern, index):
 
 
 def boot(build, output, disk, binding, pin, tests, cpus, memory, accel, terminal=None, *, shell=False,
-         installed=False, pair=None):
-    rounds = 1 if pair else 10 if terminal else 6
+         installed=False, pair=None, pair_rounds=1):
+    rounds = pair_rounds if pair else 10 if terminal else 6
     output.mkdir()
     (output / "limine.conf").write_text(
         Path("limine.conf").read_text() + f"    cmdline: ssh_owner={binding}:{pin}\n")
@@ -104,15 +104,20 @@ def boot(build, output, disk, binding, pin, tests, cpus, memory, accel, terminal
         guest = subprocess.Popen(args, stdout=log, stderr=log)
         try:
             if pair and pin != "initialize":
-                peers = []
-                for guest_port, host_port, identity in zip((22022, 22023), (port, second_port), tests):
-                    public = wait_for(guest, serial, TRUST.replace("SSH2B-OPENSSH-TRUST", f"SSH2D-PAIR-{guest_port}"), 0)
-                    trust = output / f"known_hosts.{identity.name}"
-                    trust.write_text(public + "\n")
-                    require(key(trust)[1] == pin, "guest host key differs from external pin")
-                    trust.write_text(f"[127.0.0.1]:{host_port} {public}\n")
-                    peers.append((identity.name, client_arguments(host_port, trust, identity)))
-                results = pair(peers, output, serial)
+                for cycle in range(rounds):
+                    peers = []
+                    identities = tests if cycle % 2 == 0 else [tests[0], tests[0]]
+                    for guest_port, host_port, identity in zip((22022, 22023), (port, second_port), identities):
+                        public = wait_for(guest, serial, TRUST.replace("SSH2B-OPENSSH-TRUST", f"SSH2D-PAIR-{guest_port}"), cycle)
+                        trust = output / f"known_hosts.{guest_port}"
+                        trust.write_text(public + "\n")
+                        require(key(trust)[1] == pin, "guest host key differs from external pin")
+                        trust.write_text(f"[127.0.0.1]:{host_port} {public}\n")
+                        peers.append((identity.name, client_arguments(host_port, trust, identity)))
+                    if rounds == 1:
+                        results = pair(peers, output, serial)
+                    else:
+                        results.append(pair(peers, output, serial, cycle))
             for index, (name, login, identity, authorized) in enumerate([] if pair else tests):
                 public = wait_for(guest, serial, TRUST, index)
                 trust = output / "known_hosts"
@@ -161,7 +166,12 @@ def boot(build, output, disk, binding, pin, tests, cpus, memory, accel, terminal
     require(pins == [pin] * rounds and exits == ["0"] * (rounds + 1), "stable pin and runner cleanup")
     require(len(re.findall(r"NATIVE-C-REAP-END\].*owned_frames=0 fds=0 stack=0", content)) == rounds + 1,
             "process reap")
-    require(content.count("[SSH2B] joined_tasks=0") == (2 if pair else rounds), "Tokio task settlement")
+    require(content.count("[SSH2B] joined_tasks=0") == (2 * rounds if pair else rounds), "Tokio task settlement")
+    if pair and rounds > 1:
+        require(content.count("[SSH2D-MIO] pair before=0 after=0") == rounds, "Mio settlement")
+        require(content.count("[PTY] destroy") == 2 * rounds, "PTY retirement")
+        require(content.count("ssh2d_pair_after") == rounds, "network retirement")
+        return results
     if pair:
         launches = re.findall(r"\[SSH2D\] launched pid=(\d+) generation=(\d+) uid=(\d+) gid=(\d+) session=(\d+) epoch=(\d+)", content)
         reaps = re.findall(r"\[SSH2D\] retired pid=(\d+) status=(\d+) sessions=(\d+)", content)
