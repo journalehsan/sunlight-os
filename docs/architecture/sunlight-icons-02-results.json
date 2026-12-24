@@ -1,0 +1,1592 @@
+{
+  "status": "PARTIAL",
+  "artifacts": {
+    "production": {
+      "iso": {
+        "bytes": 214468608,
+        "sha256": "eac5bf644467f9b34bde67d5b3ec4bb2a840b21ab6be6eb0821e655f85d761b4"
+      },
+      "tasks": {
+        "bytes": 1167992,
+        "sha256": "865d3edbdb36d85ff611eeeca5346b76b85a26ec9064c4b547427189c6b71e84"
+      },
+      "resources": {
+        "bytes": 89783838,
+        "sha256": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      },
+      "pack": {
+        "bytes": 35860,
+        "sha256": "eb45d3afdff7ed34c3f638a00553934de3c8570d23111370c2fc165a83de99d8"
+      }
+    },
+    "viewer": {
+      "iso": {
+        "bytes": 217262080,
+        "sha256": "366bb47270943ff08fafafd258ce198ca0e41a4e0a63ff37a22593f12dad8b8d"
+      },
+      "tasks": {
+        "bytes": 3961464,
+        "sha256": "8b465ee97b93bec6a6da531ebc2301ec6f273b02f425d6e6280020e95aa53805"
+      },
+      "resources": {
+        "bytes": 89783838,
+        "sha256": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      },
+      "pack": {
+        "bytes": 2684992,
+        "sha256": "a049ba12d8dc1c527b21f12361794d91255066fd831eb55f6a613c12e1553f4e"
+      }
+    },
+    "rollback": {
+      "iso": {
+        "bytes": 214435840,
+        "sha256": "b72659c3233aed5040308b8888aa115bf5d5a4723f35f91b3c3f436d5f847540"
+      },
+      "tasks": {
+        "bytes": 1135224,
+        "sha256": "7bfd74e804952a81df134c155f180abd22ef073df39b679ee033617f7c11680f"
+      },
+      "resources": {
+        "bytes": 89783838,
+        "sha256": "ab02c9bd17469c86e95ccb29dba7e5f20fefd3a065aef2a0cc9a948664fb2104"
+      },
+      "pack": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "coverage": {
+    "ids": 106,
+    "Tabler": 106,
+    "Regular": 105,
+    "Outlined": 105,
+    "colors": 57,
+    "monitor_pairs": 28,
+    "monitor_colors": 12
+  },
+  "hosted": {
+    "minimal": 5,
+    "gallery": 5,
+    "viewer": 9,
+    "monitor": 22,
+    "legacy_monitor": 20,
+    "terminal": 34,
+    "ui": 308
+  },
+  "native": {
+    "tour": {
+      "s5": true,
+      "raw": "target/icons02/tour",
+      "captures": [
+        "applications.png",
+        "closed.png",
+        "cpu.png",
+        "dependencies.png",
+        "desktop.png",
+        "light.png",
+        "maximized-cpu.png",
+        "maximized-paused.png",
+        "maximized-resumed.png",
+        "maximized.png",
+        "memory.png",
+        "network.png",
+        "overview.png",
+        "paused.png",
+        "processes.png",
+        "properties.png",
+        "resumed.png",
+        "selected.png",
+        "services.png",
+        "settings.png",
+        "system.png"
+      ]
+    },
+    "low": {
+      "s5": true,
+      "raw": "target/icons02/low",
+      "captures": [
+        "closed.png",
+        "desktop.png",
+        "overview.png"
+      ]
+    },
+    "wide": {
+      "s5": true,
+      "raw": "target/icons02/wide",
+      "captures": [
+        "closed.png",
+        "desktop.png",
+        "overview.png"
+      ]
+    },
+    "full": {
+      "s5": true,
+      "raw": "target/icons02/full",
+      "captures": [
+        "closed.png",
+        "desktop.png",
+        "overview.png"
+      ]
+    },
+    "large": {
+      "s5": true,
+      "raw": "target/icons02/large",
+      "captures": [
+        "closed.png",
+        "desktop.png",
+        "overview.png"
+      ]
+    },
+    "ovmf": {
+      "s5": true,
+      "raw": "target/icons02/ovmf",
+      "captures": [
+        "closed.png",
+        "desktop.png",
+        "overview.png"
+      ]
+    },
+    "tcg": {
+      "s5": true,
+      "raw": "target/icons02/tcg",
+      "captures": [
+        "closed.png",
+        "desktop.png",
+        "overview.png"
+      ]
+    },
+    "rollback-smoke": {
+      "s5": true,
+      "raw": "target/icons02/rollback-smoke",
+      "captures": [
+        "closed.png",
+        "desktop.png",
+        "overview.png"
+      ]
+    },
+    "viewer-tour": {
+      "s5": true,
+      "raw": "target/icons02/viewer-tour",
+      "captures": [
+        "applications.png",
+        "closed.png",
+        "color.png",
+        "compare-12.png",
+        "compare-14.png",
+        "compare-16.png",
+        "compare-18.png",
+        "compare-20.png",
+        "compare-24.png",
+        "compare-32.png",
+        "compare-48.png",
+        "copy-id.png",
+        "copy-name.png",
+        "copy-usage.png",
+        "desktop.png",
+        "devices.png",
+        "drag-inspector.png",
+        "drag-sidebar.png",
+        "gallery-native.png",
+        "gallery-outlined.png",
+        "gallery-regular.png",
+        "gallery-tabler.png",
+        "home.png",
+        "light-20.png",
+        "list.png",
+        "mime.png",
+        "outlined-processes.png",
+        "outlined-services.png",
+        "outlined.png",
+        "pack-16.png",
+        "pack-18.png",
+        "pack-20.png",
+        "pack-24.png",
+        "places.png",
+        "regular-processes.png",
+        "regular-services.png",
+        "regular.png",
+        "save-16.png",
+        "save-18.png",
+        "save-20.png",
+        "save-24.png",
+        "scrolled.png",
+        "search.png",
+        "symbolic.png",
+        "tabler-processes.png",
+        "tabler-services.png",
+        "tabler.png",
+        "terminal.png",
+        "viewer.png"
+      ]
+    },
+    "legacy": {
+      "s5": true,
+      "raw": "target/icons02/legacy",
+      "captures": [
+        "overview.png"
+      ]
+    },
+    "comparison": {
+      "s5": true,
+      "raw": "target/icons02/comparison",
+      "captures": [
+        "overview.png"
+      ]
+    },
+    "optimized": {
+      "s5": true,
+      "raw": "target/icons02/optimized",
+      "captures": [
+        "overview.png"
+      ]
+    },
+    "repeat-legacy": {
+      "s5": true,
+      "raw": "target/icons02/repeat-legacy",
+      "captures": [
+        "overview.png"
+      ]
+    },
+    "repeat-comparison": {
+      "s5": true,
+      "raw": "target/icons02/repeat-comparison",
+      "captures": [
+        "overview.png"
+      ]
+    },
+    "repeat-production": {
+      "s5": true,
+      "raw": "target/icons02/repeat-production",
+      "captures": [
+        "overview.png"
+      ]
+    }
+  },
+  "samples": {
+    "legacy": {
+      "cpu": {
+        "page": "overview",
+        "seconds": 30.000281794997136,
+        "host_cpu": 21.86646127135362,
+        "tasks": 39,
+        "tracked_mib": 327.39453125,
+        "guest_percent_one_core": 0.698112559233891,
+        "guest_ns": 30997330751,
+        "private_mib": 1.6171875,
+        "identity": "44:100"
+      },
+      "pair": {
+        "44:100": {
+          "pid": 44,
+          "ppid": 42,
+          "state": 2,
+          "name": "sunlight-tasks",
+          "app": "sunlight-tasks",
+          "cpu_ns": 300731341,
+          "private_bytes": 1695744,
+          "shared_bytes": 2990080,
+          "mapped_bytes": 4685824
+        },
+        "47:104": {
+          "pid": 47,
+          "ppid": 45,
+          "state": 2,
+          "name": "sunlight-tasks",
+          "app": "sunlight-tasks",
+          "cpu_ns": 35402001,
+          "private_bytes": 1695744,
+          "shared_bytes": 2990080,
+          "mapped_bytes": 4685824
+        }
+      },
+      "settled": [
+        {
+          "cycle": 0,
+          "pid": null,
+          "tasks": 38,
+          "tracked_mib": 322.88671875
+        },
+        {
+          "cycle": 1,
+          "pid": 44,
+          "tasks": 38,
+          "tracked_mib": 322.890625
+        },
+        {
+          "cycle": 2,
+          "pid": 50,
+          "tasks": 38,
+          "tracked_mib": 322.89453125
+        },
+        {
+          "cycle": 3,
+          "pid": 53,
+          "tasks": 38,
+          "tracked_mib": 322.8984375
+        },
+        {
+          "cycle": 4,
+          "pid": 56,
+          "tasks": 38,
+          "tracked_mib": 322.90234375
+        },
+        {
+          "cycle": 5,
+          "pid": 59,
+          "tasks": 38,
+          "tracked_mib": 322.90625
+        },
+        {
+          "cycle": 6,
+          "pid": 62,
+          "tasks": 38,
+          "tracked_mib": 322.91015625
+        },
+        {
+          "cycle": 7,
+          "pid": 65,
+          "tasks": 38,
+          "tracked_mib": 322.9140625
+        },
+        {
+          "cycle": 8,
+          "pid": 68,
+          "tasks": 38,
+          "tracked_mib": 322.91796875
+        },
+        {
+          "cycle": 9,
+          "pid": 71,
+          "tasks": 38,
+          "tracked_mib": 322.921875
+        },
+        {
+          "cycle": 10,
+          "pid": 74,
+          "tasks": 38,
+          "tracked_mib": 322.92578125
+        },
+        {
+          "cycle": 11,
+          "pid": 77,
+          "tasks": 38,
+          "tracked_mib": 322.9296875
+        },
+        {
+          "cycle": 12,
+          "pid": 80,
+          "tasks": 38,
+          "tracked_mib": 322.93359375
+        },
+        {
+          "cycle": 13,
+          "pid": 83,
+          "tasks": 38,
+          "tracked_mib": 322.9375
+        },
+        {
+          "cycle": 14,
+          "pid": 86,
+          "tasks": 38,
+          "tracked_mib": 322.94140625
+        },
+        {
+          "cycle": 15,
+          "pid": 89,
+          "tasks": 38,
+          "tracked_mib": 322.9453125
+        },
+        {
+          "cycle": 16,
+          "pid": 92,
+          "tasks": 38,
+          "tracked_mib": 322.94921875
+        },
+        {
+          "cycle": 17,
+          "pid": 95,
+          "tasks": 38,
+          "tracked_mib": 322.953125
+        },
+        {
+          "cycle": 18,
+          "pid": 98,
+          "tasks": 38,
+          "tracked_mib": 322.95703125
+        },
+        {
+          "cycle": 19,
+          "pid": 101,
+          "tasks": 38,
+          "tracked_mib": 322.9609375
+        },
+        {
+          "cycle": 20,
+          "pid": 104,
+          "tasks": 38,
+          "tracked_mib": 322.96484375
+        },
+        {
+          "cycle": 21,
+          "pid": 107,
+          "tasks": 38,
+          "tracked_mib": 322.96875
+        },
+        {
+          "cycle": 22,
+          "pid": 110,
+          "tasks": 38,
+          "tracked_mib": 322.97265625
+        },
+        {
+          "cycle": 23,
+          "pid": 113,
+          "tasks": 38,
+          "tracked_mib": 322.9765625
+        },
+        {
+          "cycle": 24,
+          "pid": 116,
+          "tasks": 38,
+          "tracked_mib": 322.98046875
+        },
+        {
+          "cycle": 25,
+          "pid": 119,
+          "tasks": 38,
+          "tracked_mib": 322.984375
+        },
+        {
+          "cycle": 26,
+          "pid": 122,
+          "tasks": 38,
+          "tracked_mib": 322.98828125
+        },
+        {
+          "cycle": 27,
+          "pid": 125,
+          "tasks": 38,
+          "tracked_mib": 322.9921875
+        },
+        {
+          "cycle": 28,
+          "pid": 128,
+          "tasks": 38,
+          "tracked_mib": 322.99609375
+        },
+        {
+          "cycle": 29,
+          "pid": 131,
+          "tasks": 38,
+          "tracked_mib": 323
+        },
+        {
+          "cycle": 30,
+          "pid": 134,
+          "tasks": 38,
+          "tracked_mib": 323.00390625
+        }
+      ],
+      "launches": [
+        {
+          "pid": 44,
+          "seconds": 0.15224651500102482
+        },
+        {
+          "pid": 47,
+          "seconds": 0.15161658299984992
+        },
+        {
+          "pid": 50,
+          "seconds": 0.15219018800053163
+        },
+        {
+          "pid": 53,
+          "seconds": 0.15145537700300338
+        },
+        {
+          "pid": 56,
+          "seconds": 0.15179435399841168
+        },
+        {
+          "pid": 59,
+          "seconds": 0.35320565499932854
+        },
+        {
+          "pid": 62,
+          "seconds": 0.3525555219966918
+        },
+        {
+          "pid": 65,
+          "seconds": 0.15141648300050292
+        },
+        {
+          "pid": 68,
+          "seconds": 0.35162168299939367
+        },
+        {
+          "pid": 71,
+          "seconds": 0.15135316099986085
+        },
+        {
+          "pid": 74,
+          "seconds": 0.35350060400014627
+        },
+        {
+          "pid": 77,
+          "seconds": 0.15174091899825726
+        },
+        {
+          "pid": 80,
+          "seconds": 0.15296275099899503
+        },
+        {
+          "pid": 83,
+          "seconds": 0.15334241700111306
+        },
+        {
+          "pid": 86,
+          "seconds": 0.15115822799998568
+        },
+        {
+          "pid": 89,
+          "seconds": 0.15109299899995676
+        },
+        {
+          "pid": 92,
+          "seconds": 0.2520397420012159
+        },
+        {
+          "pid": 95,
+          "seconds": 0.1514539509989845
+        },
+        {
+          "pid": 98,
+          "seconds": 0.15184366199900978
+        },
+        {
+          "pid": 101,
+          "seconds": 0.1521455160000187
+        },
+        {
+          "pid": 104,
+          "seconds": 0.15296061700064456
+        },
+        {
+          "pid": 107,
+          "seconds": 0.15110504100084654
+        },
+        {
+          "pid": 110,
+          "seconds": 0.15152273700005026
+        },
+        {
+          "pid": 113,
+          "seconds": 0.15265518600062933
+        },
+        {
+          "pid": 116,
+          "seconds": 0.35234027199840057
+        },
+        {
+          "pid": 119,
+          "seconds": 0.15270663100091042
+        },
+        {
+          "pid": 122,
+          "seconds": 0.15133178899850463
+        },
+        {
+          "pid": 125,
+          "seconds": 0.15136096399874077
+        },
+        {
+          "pid": 128,
+          "seconds": 0.35529031500118435
+        },
+        {
+          "pid": 131,
+          "seconds": 0.15289600599862752
+        },
+        {
+          "pid": 134,
+          "seconds": 0.15341999999873224
+        }
+      ],
+      "first_frame_or_first_draw": [
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "on_ready_start": [
+        60,
+        70,
+        60,
+        60,
+        60
+      ],
+      "window_visible_on_screen": [
+        60,
+        70,
+        60,
+        70,
+        70
+      ]
+    },
+    "comparison": {
+      "cpu": {
+        "page": "overview",
+        "seconds": 30.000233500999457,
+        "host_cpu": 25.89979841237283,
+        "tasks": 39,
+        "tracked_mib": 332.1953125,
+        "guest_percent_one_core": 0.791192486164978,
+        "guest_ns": 29995831122,
+        "private_mib": 4.015625,
+        "identity": "44:100"
+      },
+      "pair": {
+        "44:100": {
+          "pid": 44,
+          "ppid": 42,
+          "state": 2,
+          "name": "sunlight-tasks",
+          "app": "sunlight-tasks",
+          "cpu_ns": 316581461,
+          "private_bytes": 4210688,
+          "shared_bytes": 2990080,
+          "mapped_bytes": 7200768
+        },
+        "47:104": {
+          "pid": 47,
+          "ppid": 45,
+          "state": 2,
+          "name": "sunlight-tasks",
+          "app": "sunlight-tasks",
+          "cpu_ns": 27815868,
+          "private_bytes": 4210688,
+          "shared_bytes": 2990080,
+          "mapped_bytes": 7200768
+        }
+      },
+      "settled": [
+        {
+          "cycle": 0,
+          "pid": null,
+          "tasks": 38,
+          "tracked_mib": 325.28515625
+        },
+        {
+          "cycle": 1,
+          "pid": 44,
+          "tasks": 38,
+          "tracked_mib": 325.2890625
+        },
+        {
+          "cycle": 2,
+          "pid": 50,
+          "tasks": 38,
+          "tracked_mib": 325.29296875
+        },
+        {
+          "cycle": 3,
+          "pid": 53,
+          "tasks": 38,
+          "tracked_mib": 325.296875
+        },
+        {
+          "cycle": 4,
+          "pid": 56,
+          "tasks": 38,
+          "tracked_mib": 325.30078125
+        },
+        {
+          "cycle": 5,
+          "pid": 59,
+          "tasks": 38,
+          "tracked_mib": 325.3046875
+        }
+      ],
+      "launches": [
+        {
+          "pid": 44,
+          "seconds": 0.15259820199935348
+        },
+        {
+          "pid": 47,
+          "seconds": 0.15131640400068136
+        },
+        {
+          "pid": 50,
+          "seconds": 0.1518049529986456
+        },
+        {
+          "pid": 53,
+          "seconds": 0.15241685399814742
+        },
+        {
+          "pid": 56,
+          "seconds": 0.15233570000054897
+        },
+        {
+          "pid": 59,
+          "seconds": 0.1523892959994555
+        }
+      ],
+      "first_frame_or_first_draw": [
+        60,
+        60,
+        60,
+        80,
+        60
+      ],
+      "on_ready_start": [
+        60,
+        60,
+        70,
+        80,
+        70
+      ],
+      "window_visible_on_screen": [
+        70,
+        70,
+        70,
+        80,
+        70
+      ]
+    },
+    "optimized": {
+      "cpu": {
+        "page": "overview",
+        "seconds": 30.000289151001198,
+        "host_cpu": 12.533212533634922,
+        "tasks": 39,
+        "tracked_mib": 327.45703125,
+        "guest_percent_one_core": 0.3922667193883838,
+        "guest_ns": 30009098448,
+        "private_mib": 1.6484375,
+        "identity": "44:100"
+      },
+      "pair": {
+        "44:100": {
+          "pid": 44,
+          "ppid": 42,
+          "state": 2,
+          "name": "sunlight-tasks",
+          "app": "sunlight-tasks",
+          "cpu_ns": 225466136,
+          "private_bytes": 1728512,
+          "shared_bytes": 2990080,
+          "mapped_bytes": 4718592
+        },
+        "47:104": {
+          "pid": 47,
+          "ppid": 45,
+          "state": 2,
+          "name": "sunlight-tasks",
+          "app": "sunlight-tasks",
+          "cpu_ns": 39757891,
+          "private_bytes": 1728512,
+          "shared_bytes": 2990080,
+          "mapped_bytes": 4718592
+        }
+      },
+      "settled": [
+        {
+          "cycle": 0,
+          "pid": null,
+          "tasks": 38,
+          "tracked_mib": 322.91796875
+        },
+        {
+          "cycle": 1,
+          "pid": 44,
+          "tasks": 38,
+          "tracked_mib": 322.921875
+        },
+        {
+          "cycle": 2,
+          "pid": 50,
+          "tasks": 38,
+          "tracked_mib": 322.92578125
+        },
+        {
+          "cycle": 3,
+          "pid": 53,
+          "tasks": 38,
+          "tracked_mib": 322.9296875
+        },
+        {
+          "cycle": 4,
+          "pid": 56,
+          "tasks": 38,
+          "tracked_mib": 322.93359375
+        },
+        {
+          "cycle": 5,
+          "pid": 59,
+          "tasks": 38,
+          "tracked_mib": 322.9375
+        },
+        {
+          "cycle": 6,
+          "pid": 62,
+          "tasks": 38,
+          "tracked_mib": 322.94140625
+        },
+        {
+          "cycle": 7,
+          "pid": 65,
+          "tasks": 38,
+          "tracked_mib": 322.9453125
+        },
+        {
+          "cycle": 8,
+          "pid": 68,
+          "tasks": 38,
+          "tracked_mib": 322.94921875
+        },
+        {
+          "cycle": 9,
+          "pid": 71,
+          "tasks": 38,
+          "tracked_mib": 322.953125
+        },
+        {
+          "cycle": 10,
+          "pid": 74,
+          "tasks": 38,
+          "tracked_mib": 322.95703125
+        },
+        {
+          "cycle": 11,
+          "pid": 77,
+          "tasks": 38,
+          "tracked_mib": 322.9609375
+        },
+        {
+          "cycle": 12,
+          "pid": 80,
+          "tasks": 38,
+          "tracked_mib": 322.96484375
+        },
+        {
+          "cycle": 13,
+          "pid": 83,
+          "tasks": 38,
+          "tracked_mib": 322.96875
+        },
+        {
+          "cycle": 14,
+          "pid": 86,
+          "tasks": 38,
+          "tracked_mib": 322.97265625
+        },
+        {
+          "cycle": 15,
+          "pid": 89,
+          "tasks": 38,
+          "tracked_mib": 322.9765625
+        },
+        {
+          "cycle": 16,
+          "pid": 92,
+          "tasks": 38,
+          "tracked_mib": 322.98046875
+        },
+        {
+          "cycle": 17,
+          "pid": 95,
+          "tasks": 38,
+          "tracked_mib": 322.984375
+        },
+        {
+          "cycle": 18,
+          "pid": 98,
+          "tasks": 38,
+          "tracked_mib": 322.98828125
+        },
+        {
+          "cycle": 19,
+          "pid": 101,
+          "tasks": 38,
+          "tracked_mib": 322.9921875
+        },
+        {
+          "cycle": 20,
+          "pid": 104,
+          "tasks": 38,
+          "tracked_mib": 322.99609375
+        },
+        {
+          "cycle": 21,
+          "pid": 107,
+          "tasks": 38,
+          "tracked_mib": 323
+        },
+        {
+          "cycle": 22,
+          "pid": 110,
+          "tasks": 38,
+          "tracked_mib": 323.00390625
+        },
+        {
+          "cycle": 23,
+          "pid": 113,
+          "tasks": 38,
+          "tracked_mib": 323.0078125
+        },
+        {
+          "cycle": 24,
+          "pid": 116,
+          "tasks": 38,
+          "tracked_mib": 323.01171875
+        },
+        {
+          "cycle": 25,
+          "pid": 119,
+          "tasks": 38,
+          "tracked_mib": 323.015625
+        },
+        {
+          "cycle": 26,
+          "pid": 122,
+          "tasks": 38,
+          "tracked_mib": 323.01953125
+        },
+        {
+          "cycle": 27,
+          "pid": 125,
+          "tasks": 38,
+          "tracked_mib": 323.0234375
+        },
+        {
+          "cycle": 28,
+          "pid": 128,
+          "tasks": 38,
+          "tracked_mib": 323.02734375
+        },
+        {
+          "cycle": 29,
+          "pid": 131,
+          "tasks": 38,
+          "tracked_mib": 323.03125
+        },
+        {
+          "cycle": 30,
+          "pid": 134,
+          "tasks": 38,
+          "tracked_mib": 323.03515625
+        }
+      ],
+      "launches": [
+        {
+          "pid": 44,
+          "seconds": 0.2520784860025742
+        },
+        {
+          "pid": 47,
+          "seconds": 0.35186216100191814
+        },
+        {
+          "pid": 50,
+          "seconds": 0.2520150290001766
+        },
+        {
+          "pid": 53,
+          "seconds": 0.25133178800024325
+        },
+        {
+          "pid": 56,
+          "seconds": 0.3520143290006672
+        },
+        {
+          "pid": 59,
+          "seconds": 0.15089914300187957
+        },
+        {
+          "pid": 62,
+          "seconds": 0.2533563939978194
+        },
+        {
+          "pid": 65,
+          "seconds": 0.2521267160009302
+        },
+        {
+          "pid": 68,
+          "seconds": 0.1514728930014826
+        },
+        {
+          "pid": 71,
+          "seconds": 0.2521156479997444
+        },
+        {
+          "pid": 74,
+          "seconds": 0.35492979799892055
+        },
+        {
+          "pid": 77,
+          "seconds": 0.25269048100017244
+        },
+        {
+          "pid": 80,
+          "seconds": 0.3526707580022048
+        },
+        {
+          "pid": 83,
+          "seconds": 0.15129728600004455
+        },
+        {
+          "pid": 86,
+          "seconds": 0.15161063200139324
+        },
+        {
+          "pid": 89,
+          "seconds": 0.15124418100094772
+        },
+        {
+          "pid": 92,
+          "seconds": 0.15177001799747813
+        },
+        {
+          "pid": 95,
+          "seconds": 0.15120212499823538
+        },
+        {
+          "pid": 98,
+          "seconds": 0.15151778500148794
+        },
+        {
+          "pid": 101,
+          "seconds": 0.25256686599823297
+        },
+        {
+          "pid": 104,
+          "seconds": 0.151618307998433
+        },
+        {
+          "pid": 107,
+          "seconds": 0.15221617499992135
+        },
+        {
+          "pid": 110,
+          "seconds": 0.25259792799988645
+        },
+        {
+          "pid": 113,
+          "seconds": 0.15218751200154657
+        },
+        {
+          "pid": 116,
+          "seconds": 0.15192937100073323
+        },
+        {
+          "pid": 119,
+          "seconds": 0.1514950429991586
+        },
+        {
+          "pid": 122,
+          "seconds": 0.1515276480022294
+        },
+        {
+          "pid": 125,
+          "seconds": 0.1513510580007278
+        },
+        {
+          "pid": 128,
+          "seconds": 0.15182161899792845
+        },
+        {
+          "pid": 131,
+          "seconds": 0.35390117000133614
+        },
+        {
+          "pid": 134,
+          "seconds": 0.15255024599900935
+        }
+      ],
+      "first_frame_or_first_draw": [
+        110,
+        130,
+        110,
+        90,
+        70
+      ],
+      "on_ready_start": [
+        120,
+        140,
+        110,
+        100,
+        70
+      ],
+      "window_visible_on_screen": [
+        120,
+        150,
+        120,
+        100,
+        80
+      ]
+    },
+    "repeat-legacy": {
+      "cpu": {
+        "page": "overview",
+        "seconds": 30.000332321000315,
+        "host_cpu": 20.799769593325415,
+        "tasks": 39,
+        "tracked_mib": 327.39453125,
+        "guest_percent_one_core": 0.6845628152738339,
+        "guest_ns": 29998662419,
+        "private_mib": 1.6171875,
+        "identity": "44:100"
+      },
+      "pair": {
+        "44:100": {
+          "pid": 44,
+          "ppid": 42,
+          "state": 2,
+          "name": "sunlight-tasks",
+          "app": "sunlight-tasks",
+          "cpu_ns": 292131227,
+          "private_bytes": 1695744,
+          "shared_bytes": 2990080,
+          "mapped_bytes": 4685824
+        },
+        "47:104": {
+          "pid": 47,
+          "ppid": 45,
+          "state": 2,
+          "name": "sunlight-tasks",
+          "app": "sunlight-tasks",
+          "cpu_ns": 29024396,
+          "private_bytes": 1695744,
+          "shared_bytes": 2990080,
+          "mapped_bytes": 4685824
+        }
+      },
+      "settled": [
+        {
+          "cycle": 0,
+          "pid": null,
+          "tasks": 38,
+          "tracked_mib": 322.88671875
+        },
+        {
+          "cycle": 1,
+          "pid": 44,
+          "tasks": 38,
+          "tracked_mib": 322.890625
+        },
+        {
+          "cycle": 2,
+          "pid": 50,
+          "tasks": 38,
+          "tracked_mib": 322.89453125
+        },
+        {
+          "cycle": 3,
+          "pid": 53,
+          "tasks": 38,
+          "tracked_mib": 322.8984375
+        },
+        {
+          "cycle": 4,
+          "pid": 56,
+          "tasks": 38,
+          "tracked_mib": 322.90234375
+        },
+        {
+          "cycle": 5,
+          "pid": 59,
+          "tasks": 38,
+          "tracked_mib": 322.90625
+        }
+      ],
+      "launches": [
+        {
+          "pid": 44,
+          "seconds": 0.25224962900028913
+        },
+        {
+          "pid": 47,
+          "seconds": 0.15160361800008104
+        },
+        {
+          "pid": 50,
+          "seconds": 0.15182367200031877
+        },
+        {
+          "pid": 53,
+          "seconds": 0.15232818900040002
+        },
+        {
+          "pid": 56,
+          "seconds": 0.15126102799695218
+        },
+        {
+          "pid": 59,
+          "seconds": 0.2528439090019674
+        }
+      ],
+      "first_frame_or_first_draw": [
+        60,
+        60,
+        60,
+        80,
+        70
+      ],
+      "on_ready_start": [
+        60,
+        60,
+        60,
+        80,
+        70
+      ],
+      "window_visible_on_screen": [
+        70,
+        60,
+        70,
+        90,
+        70
+      ]
+    },
+    "repeat-comparison": {
+      "cpu": {
+        "page": "overview",
+        "seconds": 30.00036635500146,
+        "host_cpu": 31.599614110777544,
+        "tasks": 39,
+        "tracked_mib": 332.1953125,
+        "guest_percent_one_core": 0.8620500906036787,
+        "guest_ns": 30000548439,
+        "private_mib": 4.015625,
+        "identity": "44:100"
+      },
+      "pair": {
+        "44:100": {
+          "pid": 44,
+          "ppid": 42,
+          "state": 2,
+          "name": "sunlight-tasks",
+          "app": "sunlight-tasks",
+          "cpu_ns": 407370650,
+          "private_bytes": 4210688,
+          "shared_bytes": 2990080,
+          "mapped_bytes": 7200768
+        },
+        "47:104": {
+          "pid": 47,
+          "ppid": 45,
+          "state": 2,
+          "name": "sunlight-tasks",
+          "app": "sunlight-tasks",
+          "cpu_ns": 30777491,
+          "private_bytes": 4210688,
+          "shared_bytes": 2990080,
+          "mapped_bytes": 7200768
+        }
+      },
+      "settled": [
+        {
+          "cycle": 0,
+          "pid": null,
+          "tasks": 38,
+          "tracked_mib": 325.28515625
+        },
+        {
+          "cycle": 1,
+          "pid": 44,
+          "tasks": 38,
+          "tracked_mib": 325.2890625
+        },
+        {
+          "cycle": 2,
+          "pid": 50,
+          "tasks": 38,
+          "tracked_mib": 325.29296875
+        },
+        {
+          "cycle": 3,
+          "pid": 53,
+          "tasks": 38,
+          "tracked_mib": 325.296875
+        },
+        {
+          "cycle": 4,
+          "pid": 56,
+          "tasks": 38,
+          "tracked_mib": 325.30078125
+        },
+        {
+          "cycle": 5,
+          "pid": 59,
+          "tasks": 38,
+          "tracked_mib": 325.3046875
+        }
+      ],
+      "launches": [
+        {
+          "pid": 44,
+          "seconds": 0.35340732099939487
+        },
+        {
+          "pid": 47,
+          "seconds": 0.15169759900163626
+        },
+        {
+          "pid": 50,
+          "seconds": 0.15192091400240315
+        },
+        {
+          "pid": 53,
+          "seconds": 0.15155479600070976
+        },
+        {
+          "pid": 56,
+          "seconds": 0.1522368000005372
+        },
+        {
+          "pid": 59,
+          "seconds": 0.1527152449998539
+        }
+      ],
+      "first_frame_or_first_draw": [
+        60,
+        60,
+        70,
+        80,
+        60
+      ],
+      "on_ready_start": [
+        60,
+        60,
+        80,
+        80,
+        60
+      ],
+      "window_visible_on_screen": [
+        70,
+        70,
+        80,
+        90,
+        70
+      ]
+    },
+    "repeat-production": {
+      "cpu": {
+        "page": "overview",
+        "seconds": 30.000530989000254,
+        "host_cpu": 29.832805303617903,
+        "tasks": 39,
+        "tracked_mib": 327.45703125,
+        "guest_percent_one_core": 0.8931482732224318,
+        "guest_ns": 30001271909,
+        "private_mib": 1.6484375,
+        "identity": "44:100"
+      },
+      "pair": {
+        "44:100": {
+          "pid": 44,
+          "ppid": 42,
+          "state": 2,
+          "name": "sunlight-tasks",
+          "app": "sunlight-tasks",
+          "cpu_ns": 378464608,
+          "private_bytes": 1728512,
+          "shared_bytes": 2990080,
+          "mapped_bytes": 4718592
+        },
+        "47:104": {
+          "pid": 47,
+          "ppid": 45,
+          "state": 2,
+          "name": "sunlight-tasks",
+          "app": "sunlight-tasks",
+          "cpu_ns": 31686823,
+          "private_bytes": 1728512,
+          "shared_bytes": 2990080,
+          "mapped_bytes": 4718592
+        }
+      },
+      "settled": [
+        {
+          "cycle": 0,
+          "pid": null,
+          "tasks": 38,
+          "tracked_mib": 322.91796875
+        },
+        {
+          "cycle": 1,
+          "pid": 44,
+          "tasks": 38,
+          "tracked_mib": 322.921875
+        },
+        {
+          "cycle": 2,
+          "pid": 50,
+          "tasks": 38,
+          "tracked_mib": 322.92578125
+        },
+        {
+          "cycle": 3,
+          "pid": 53,
+          "tasks": 38,
+          "tracked_mib": 322.9296875
+        },
+        {
+          "cycle": 4,
+          "pid": 56,
+          "tasks": 38,
+          "tracked_mib": 322.93359375
+        },
+        {
+          "cycle": 5,
+          "pid": 59,
+          "tasks": 38,
+          "tracked_mib": 322.9375
+        }
+      ],
+      "launches": [
+        {
+          "pid": 44,
+          "seconds": 0.15262355899903923
+        },
+        {
+          "pid": 47,
+          "seconds": 0.1517932530005055
+        },
+        {
+          "pid": 50,
+          "seconds": 0.1520391930025653
+        },
+        {
+          "pid": 53,
+          "seconds": 0.15197063199957483
+        },
+        {
+          "pid": 56,
+          "seconds": 0.15177519900316838
+        },
+        {
+          "pid": 59,
+          "seconds": 0.15233171900035813
+        }
+      ],
+      "first_frame_or_first_draw": [
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "on_ready_start": [
+        60,
+        60,
+        70,
+        60,
+        60
+      ],
+      "window_visible_on_screen": [
+        60,
+        60,
+        70,
+        60,
+        70
+      ]
+    }
+  },
+  "not_run": [
+    "isolated native icon timing",
+    "peak RSS and heap high water",
+    "scroll and theme latency",
+    "all service identities",
+    "independent clipboard paste"
+  ],
+  "blocked": [
+    "Material Symbols 2.874 upstream identity",
+    "missing plasma-browser-integration target"
+  ],
+  "hosted_timings": {
+    "minimal2": [
+      "run=0 lookup=2ns draw=2.143µs",
+      "run=1 lookup=2ns draw=2.072µs",
+      "run=2 lookup=2ns draw=2.069µs",
+      "run=3 lookup=2ns draw=2.044µs",
+      "run=4 lookup=2ns draw=2.003µs"
+    ],
+    "development2": [
+      "run=0 lookup=4ns draw=2.298µs",
+      "Some(Regular) first=5.404µs repeat=2.624µs",
+      "run=1 lookup=3ns draw=2.246µs",
+      "Some(Outlined) first=3.724µs repeat=2.075µs",
+      "run=2 lookup=2ns draw=2.203µs",
+      "Some(Tabler) first=5.209µs repeat=2.519µs",
+      "Some(Native) first=985ns repeat=130ns",
+      "run=3 lookup=2ns draw=2.204µs",
+      "None first=4.511µs repeat=3.417µs",
+      "run=4 lookup=2ns draw=2.206µs"
+    ]
+  },
+  "viewer_samples": [
+    {
+      "page": "desktop",
+      "seconds": 5.000199618003535,
+      "host_cpu": 18.199273419474842,
+      "tasks": 38,
+      "tracked_mib": 325.58203125
+    },
+    {
+      "page": "viewer",
+      "seconds": 5.000238313998125,
+      "host_cpu": 17.799151642601764,
+      "tasks": 39,
+      "tracked_mib": 332.640625,
+      "guest_percent_one_core": 0.11680474646812915,
+      "guest_ns": 5004101440,
+      "private_mib": 4.2578125,
+      "identity": "44:100"
+    },
+    {
+      "page": "regular",
+      "seconds": 5.0002873729972634,
+      "host_cpu": 17.199011493703416,
+      "tasks": 39,
+      "tracked_mib": 332.80078125,
+      "guest_percent_one_core": 0.6813259978468367,
+      "guest_ns": 5003802454,
+      "private_mib": 4.3125,
+      "identity": "50:108"
+    },
+    {
+      "page": "outlined",
+      "seconds": 5.000244798997301,
+      "host_cpu": 20.399001268988684,
+      "tasks": 39,
+      "tracked_mib": 332.80078125,
+      "guest_percent_one_core": 0.5813145505927881,
+      "guest_ns": 5004116613,
+      "private_mib": 4.3125,
+      "identity": "53:112"
+    },
+    {
+      "page": "tabler",
+      "seconds": 5.00051561500004,
+      "host_cpu": 31.396762271684004,
+      "tasks": 39,
+      "tracked_mib": 332.8046875,
+      "guest_percent_one_core": 1.0119820398035266,
+      "guest_ns": 4993846038,
+      "private_mib": 4.3125,
+      "identity": "56:116"
+    },
+    {
+      "page": "closed",
+      "seconds": 5.000412935001805,
+      "host_cpu": 20.59829884828558,
+      "tasks": 38,
+      "tracked_mib": 325.6015625
+    }
+  ]
+}

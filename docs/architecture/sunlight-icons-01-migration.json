@@ -1,0 +1,4734 @@
+{
+  "generators": {
+    "services/sunlight-control-panel/build.rs": {
+      "fonts": [
+        "MaterialSymbolsOutlined.ttf"
+      ],
+      "outputs": [
+        "sunlightos-logo.tga",
+        "{name}.tga"
+      ]
+    },
+    "services/sunlight-display/build.rs": {
+      "fonts": [
+        "MaterialSymbolsOutlined.ttf"
+      ],
+      "outputs": [
+        "icon_{name}.tga"
+      ]
+    },
+    "services/sunlight-tasks/build.rs": {
+      "fonts": [],
+      "outputs": [
+        "{name}.tga"
+      ]
+    },
+    "services/sunlight-vortex-shell/build.rs": {
+      "fonts": [
+        "MaterialSymbolsOutlined.ttf"
+      ],
+      "outputs": [
+        "icon_{}.tga"
+      ]
+    },
+    "sunlight-calendar/build.rs": {
+      "fonts": [
+        "MaterialIcons-Regular.ttf"
+      ],
+      "outputs": [
+        "icon_add.tga",
+        "icon_back.tga",
+        "icon_close.tga",
+        "icon_delete.tga",
+        "icon_edit.tga",
+        "icon_event.tga",
+        "icon_forward.tga",
+        "icon_menu.tga",
+        "icon_next.tga",
+        "icon_prev.tga",
+        "icon_today.tga"
+      ]
+    },
+    "sunlight-devices/build.rs": {
+      "fonts": [
+        "MaterialIcons-Regular.ttf"
+      ],
+      "outputs": [
+        "icon_{name}.tga"
+      ]
+    },
+    "sunlight-edit/build.rs": {
+      "fonts": [
+        "MaterialIcons-Regular.ttf"
+      ],
+      "outputs": [
+        "icon_copy.tga",
+        "icon_cut.tga",
+        "icon_find.tga",
+        "icon_menu.tga",
+        "icon_new.tga",
+        "icon_next.tga",
+        "icon_open.tga",
+        "icon_paste.tga",
+        "icon_prev.tga",
+        "icon_replace.tga",
+        "icon_save.tga",
+        "icon_save_as.tga",
+        "icon_select_all.tga"
+      ]
+    },
+    "sunlight-light-lens/build.rs": {
+      "fonts": [
+        "MaterialIcons-Regular.ttf"
+      ],
+      "outputs": [
+        "icon_app.tga",
+        "icon_missing.tga"
+      ]
+    },
+    "sunlight-tui/build.rs": {
+      "fonts": [
+        "FiraCode-Regular.ttf",
+        "FiraCode-SemiBold.ttf",
+        "Inter_18pt-Regular.ttf",
+        "MaterialIcons-Regular.ttf"
+      ],
+      "outputs": [
+        "icon_luggage.tga",
+        "icon_reboot.tga",
+        "icon_shutdown.tga",
+        "icon_users.tga"
+      ]
+    },
+    "sunlight-writer/build.rs": {
+      "fonts": [
+        "MaterialIcons-Regular.ttf"
+      ],
+      "outputs": [
+        "icon_align_center.tga",
+        "icon_align_justify.tga",
+        "icon_align_left.tga",
+        "icon_align_right.tga",
+        "icon_bold.tga",
+        "icon_bullets.tga",
+        "icon_doc.tga",
+        "icon_italic.tga",
+        "icon_link.tga",
+        "icon_menu.tga",
+        "icon_new.tga",
+        "icon_numbering.tga",
+        "icon_open.tga",
+        "icon_picture.tga",
+        "icon_print.tga",
+        "icon_save.tga",
+        "icon_share.tga",
+        "icon_underline.tga"
+      ]
+    }
+  },
+  "rasters": [
+    {
+      "action": "retain",
+      "bytes": 3,
+      "consumers": [
+        "ChronosDosShell.sunapp"
+      ],
+      "exact_stem_candidates": [],
+      "file": "ChronosDosShell.sunapp/Resources/icon.tga",
+      "kind": "bundle artwork",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 3,
+      "consumers": [
+        "ChronosFileLab.sunapp"
+      ],
+      "exact_stem_candidates": [],
+      "file": "ChronosFileLab.sunapp/Resources/icon.tga",
+      "kind": "bundle artwork",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 3,
+      "consumers": [
+        "ChronosMzLab.sunapp"
+      ],
+      "exact_stem_candidates": [],
+      "file": "ChronosMzLab.sunapp/Resources/icon.tga",
+      "kind": "bundle artwork",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 30,
+      "consumers": [
+        "StartupOne.sunapp"
+      ],
+      "exact_stem_candidates": [],
+      "file": "StartupOne.sunapp/Resources/icon.tga",
+      "kind": "bundle artwork",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 30,
+      "consumers": [
+        "StartupTwo.sunapp"
+      ],
+      "exact_stem_candidates": [],
+      "file": "StartupTwo.sunapp/Resources/icon.tga",
+      "kind": "bundle artwork",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 3,
+      "consumers": [
+        "sunlight-fs/src/ramfs.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "SunlightMines.sunapp/Resources/icon-large.tga",
+      "kind": "bundle artwork",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 3,
+      "consumers": [
+        "SunlightMines.sunapp"
+      ],
+      "exact_stem_candidates": [],
+      "file": "SunlightMines.sunapp/Resources/icon.tga",
+      "kind": "bundle artwork",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 30,
+      "consumers": [
+        "WiseOwl.sunapp"
+      ],
+      "exact_stem_candidates": [],
+      "file": "WiseOwl.sunapp/Resources/icon.tga",
+      "kind": "bundle artwork",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 30,
+      "consumers": [
+        "WiseOwlWelcome.sunapp"
+      ],
+      "exact_stem_candidates": [],
+      "file": "WiseOwlWelcome.sunapp/Resources/icon.tga",
+      "kind": "bundle artwork",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4114,
+      "consumers": [
+        "services/sunlight-display/src/main.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "assets/cursors/hand.tga",
+      "kind": "cursor",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4114,
+      "consumers": [
+        "services/sunlight-display/src/main.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "assets/cursors/move.tga",
+      "kind": "cursor",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4114,
+      "consumers": [
+        "services/sunlight-display/src/main.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "assets/cursors/pointer.tga",
+      "kind": "cursor",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4114,
+      "consumers": [
+        "services/sunlight-display/src/main.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "assets/cursors/question.tga",
+      "kind": "cursor",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4114,
+      "consumers": [
+        "services/sunlight-display/src/main.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "assets/cursors/resize-h.tga",
+      "kind": "cursor",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4114,
+      "consumers": [
+        "services/sunlight-display/src/main.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "assets/cursors/resize-nesw.tga",
+      "kind": "cursor",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4114,
+      "consumers": [
+        "services/sunlight-display/src/main.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "assets/cursors/resize-nwse.tga",
+      "kind": "cursor",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4114,
+      "consumers": [
+        "services/sunlight-display/src/main.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "assets/cursors/resize-v.tga",
+      "kind": "cursor",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4114,
+      "consumers": [
+        "services/sunlight-display/src/main.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "assets/cursors/text.tga",
+      "kind": "cursor",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4114,
+      "consumers": [
+        "services/sunlight-display/src/main.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "assets/cursors/wait.tga",
+      "kind": "cursor",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 445498,
+      "consumers": [
+        "rappid-rabbit/src/internal.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "assets/rappid-rabbit/start/aslan.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 148194,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/MiniType Demo.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 576720,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/1024x768.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 678256,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/1280x720.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 1419141,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/1920x1080.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 760538,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/admin-selected.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 769449,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/authorization-unavailable.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 871889,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/before.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 519167,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/browse.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 757962,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/directory-autocomplete.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 761349,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/executable-autocomplete.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 445384,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/history-cleared.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 766262,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/initial-dark.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 764554,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/initial-light.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 766467,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-run-01-evidence/invalid-command.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 182705,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01-evidence/1024x768.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 794586,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01-evidence/1920x1080.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 343723,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01-evidence/authorized.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 377274,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01-evidence/cancelled.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 272627,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01-evidence/dark-create.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 280228,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01-evidence/details.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 299694,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01-evidence/expired.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 275537,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01-evidence/light-create.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 288041,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01-evidence/mkdir.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 380274,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01-evidence/readback.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 278888,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01-evidence/replace.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4564,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01-evidence/small-screen-guard.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 44009,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01a-evidence/1024x768.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 49292,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01a-evidence/1920x1080.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4564,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01a-evidence/640x480-guard.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 391101,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01a-evidence/cancelled.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 44483,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01a-evidence/dark-create.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 50951,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01a-evidence/details.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 36319,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01a-evidence/expired.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 50090,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01a-evidence/light-create.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 43193,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01a-evidence/mkdir.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 43999,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01a-evidence/protected-shortcuts.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 43383,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01a-evidence/replace.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 210422,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/architecture/sunlight-uac-gui-01a-evidence/terminal-after-dismissal.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 656,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-19/direct.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4568,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-19/launcher.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 882,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-20/direct.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4790,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-20/launcher.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 882,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-20/verification-direct.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4790,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-20/verification-launcher.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 882,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/baseline-direct.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4790,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/baseline-launcher.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 882,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/direct-down.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 882,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/direct-f10.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 882,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/final-direct-down.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 338,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/final-direct-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 1832,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/final-direct-f10.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 882,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/final-direct-no-input.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4941,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/final-launcher-down.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 819,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/final-launcher-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4546,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/final-launcher-f10.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4790,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/final-launcher-no-input.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4790,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/launcher-down.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4790,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/launcher-f10.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 1832,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/repeat-direct-f10.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4941,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-21/repeat-launcher-down.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 338,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/direct-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4920,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/direct-focus-down.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4794,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/direct-focus.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 882,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/direct-menu-escape.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 3295,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/direct-menu.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4760,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/direct-panels.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 1032,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/direct-picker.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4760,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/direct-shortcut.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 882,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/direct.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 819,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/launcher-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4790,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/launcher.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 3331,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/menu-down.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 1032,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/menu-picker.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 1832,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/menu-top.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 3295,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/menu-up.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 7225,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/reference-direct.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 7539,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/reference-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 6498,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/reference-focus.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 6377,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/reference-panels.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 7249,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/reference-picker.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 7642,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-22/reference-shell.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 32397,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/01-desktop.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 665288,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/02-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474120,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/03-dn-first.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 471670,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/04-f10.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 498609,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/05-manager.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 498729,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/09-down.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474993,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/11-ctrl-f3.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 475012,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/12-escape.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 475012,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/13-alt-x.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 471127,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/14-new-mnemonic.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 469528,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/15-c-selected.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474754,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/16-tab.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 475782,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/17-arrow.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 475804,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/18-enter.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487489,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/19-kp-enter.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487811,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/20-ctrl-f3.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 496562,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/21-system-menu.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 516415,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/22-file-menu.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483014,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/23-quit-confirm.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 428986,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/24-guest-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 498629,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/30-before-escape.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474551,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/31-after-escape.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 429026,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/32-first-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625422,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/33-desktop-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 898909,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/40-repeat-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 475715,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/41-repeat.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 430147,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/42-repeat-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 955652,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/43-repeat-closed.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 898730,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/44-mines-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 426438,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/45-mines.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 423411,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/46-mines-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 955652,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-23/47-mines-closed.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 473839,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/keys/03-dn-first.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 497933,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/keys/05-manager.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474529,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/keys/11-ctrl-f3.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474529,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/keys/13-alt-x.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 471323,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/keys/17-arrow.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 475225,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/keys/18-enter.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 476771,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/keys/19-kp-enter.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 477223,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/keys/20-ctrl-f3.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 428913,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/keys/24-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625254,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/keys/25-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 497789,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/lifecycle/30-before-escape.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 473726,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/lifecycle/31-after-escape.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 428698,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/lifecycle/32-first-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625035,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/baseline/lifecycle/33-desktop-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 482402,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/first-desktop-attempt/dn-1-alt-x.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 32443,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/desktop.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 482054,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-1-alt-x.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 481733,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-1-ctrl-f3.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487026,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-1-directory-opened.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 475303,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-1-directory-selected.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 486900,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-1-escape.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 471327,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-1-f10.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474191,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-1-first.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 470637,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-1-manager-new.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 471440,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-1-new-panels.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625086,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-1-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 665348,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-1-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 468859,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-2-alt-x.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 467969,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-2-ctrl-f3.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 473945,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-2-directory-opened.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 460920,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-2-directory-selected.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 473945,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-2-escape.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 456869,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-2-f10.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 459831,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-2-first.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 456580,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-2-manager-new.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 457273,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-2-new-panels.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625086,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-2-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 665181,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/dn-2-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 401275,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/mines-first.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 398273,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/mines-guest-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 401275,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/mines-play.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625320,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/mines-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 663921,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-24/native/mines-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 488481,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/dn-1-dedicated-down.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 486991,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/dn-1-directory-opened.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483322,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/dn-1-keypad-command-line-num-on.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 488724,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/dn-1-keypad-down-num-off.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 489282,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/dn-1-keypad-up-num-off.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625251,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/dn-1-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 489303,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/dn-1-shift-keypad-num-on.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474599,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/dn-2-directory-opened.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625296,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/dn-2-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 401255,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/mines-first.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 398255,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/mines-guest-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 401255,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/mines-play.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 664139,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-matrix/mines-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 482408,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-unchanged/dn-1-alt-x.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 481906,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-unchanged/dn-1-ctrl-f3.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487211,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-unchanged/dn-1-directory-opened.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625511,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-unchanged/dn-1-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 469478,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-unchanged/dn-2-alt-x.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 468750,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-unchanged/dn-2-ctrl-f3.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474546,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-unchanged/dn-2-directory-opened.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625511,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/baseline-unchanged/dn-2-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 489171,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/first-built-native/dn-1-keypad-command-line-num-on.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625330,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/first-built-native/dn-1-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625232,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/first-built-native/dn-2-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625435,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/first-built-native/mines-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 32433,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/desktop.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483921,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-alt-x.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 481915,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-ctrl-f3.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483393,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-dedicated-delete.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 488577,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-dedicated-down.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487905,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-dedicated-end.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487240,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-dedicated-home.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 488766,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-dedicated-insert.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487240,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-dedicated-left.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487885,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-dedicated-pgdn.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487240,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-dedicated-pgup.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487885,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-dedicated-right.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487217,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-dedicated-up.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487217,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-directory-opened.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 475531,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-directory-selected.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487217,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-escape.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 471532,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-f10.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474427,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-first.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 484977,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-keypad-arithmetic.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 490822,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-keypad-command-line-num-on.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 488766,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-keypad-down-num-off.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 489387,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-keypad-up-num-off.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 470851,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-manager-new.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 471650,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-new-panels.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625357,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 665329,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 489280,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-shift-keypad-num-on.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 489041,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-1-unmodified-after-chords.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 469566,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-2-alt-x.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 468528,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-2-ctrl-f3.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474537,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-2-directory-opened.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 461520,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-2-directory-selected.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474537,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-2-escape.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 457448,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-2-f10.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 460446,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-2-first.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 457169,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-2-manager-new.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 457821,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-2-new-panels.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625427,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-2-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 665445,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/dn-2-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 401377,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/mines-first.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 398371,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/mines-guest-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 401377,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/mines-play.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625427,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/mines-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 664259,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-25/native/mines-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 32503,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/desktop.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 494417,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-1-keypad-command-line-num-on.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 490542,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-1-mask-accepted.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483900,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-1-mask-backspace.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487377,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-1-mask-cancel.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483678,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-1-mask-chords.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483707,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-1-mask-delete.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483288,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-1-mask-empty.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483558,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-1-mask-initial.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483662,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-1-mask-insert-mode.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483539,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-1-mask-reopened.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483913,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-1-mask-typed.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625302,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-1-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474786,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-2-directory-opened.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625518,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/dn-2-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 401487,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/mines-first.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625518,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-26/native/mines-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487251,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/baseline/mask-initial.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 484297,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/baseline/plain-left.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 484301,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/baseline/plain-right.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 484084,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/baseline/shift-1-left.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 484084,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/baseline/shift-5-right.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 484073,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/baseline/shift_r-1-left.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 484084,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/baseline/shift_r-5-right.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 492972,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/dn-1-alt-x.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 494341,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/dn-1-keypad-command-line-num-on.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 490443,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/dn-1-mask-accepted.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487159,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/dn-1-mask-cancel.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483302,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/dn-1-mask-reopened.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625029,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/dn-1-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 665322,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/dn-1-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 468885,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/dn-2-alt-x.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 473950,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/dn-2-directory-opened.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625250,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/dn-2-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 665129,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/dn-2-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483330,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/mask-initial.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 470464,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/mask-regression-backspace.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 470216,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/mask-regression-chords.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 470285,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/mask-regression-delete.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 470194,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/mask-regression-insert.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 398203,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/mines-guest-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 401205,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/mines-play.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625250,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/mines-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 484199,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/plain-left.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483160,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/shift-1-left.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483187,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/shift-3-right.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483217,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/shift-5-right.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483213,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/shift_r-1-left.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483217,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/shift_r-5-right.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 484251,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/shift_r-plain-after-release.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 484230,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-27/native/shift_r-released-before-arrow.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483921,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/failed-search-gesture/shift-lost.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450343,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/failed-two-window-cycle/shift-before-loss.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 389460,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/failed-two-window-cycle/shift-lost.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 410146,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/failed-two-window-cycle/shift-regained.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 449964,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/both-before-loss.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450883,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/both-fresh-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 449969,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/both-fresh-make.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 389387,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/both-lost.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450802,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/both-ordinary-held.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450817,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/both-ordinary-released.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450805,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/both-regained.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450802,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/both-release-shift.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450802,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/both-release-shift_r.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 457044,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/dn-1-mask-accepted.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 454284,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/dn-1-mask-cancel.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 423756,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/dn-1-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 423779,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/dn-2-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 461896,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/dn-2-search.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450030,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/mask-initial.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 340108,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/mines-guest-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 343003,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/mines-play.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 423779,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/mines-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450067,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift-before-loss.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450898,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift-fresh-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450069,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift-fresh-make.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 389493,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift-lost.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450913,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift-ordinary-held.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450921,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift-ordinary-released.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450917,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift-regained.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450898,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift-release-shift.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450067,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift_r-before-loss.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450817,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift_r-fresh-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 449969,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift_r-fresh-make.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 389493,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift_r-lost.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450815,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift_r-ordinary-held.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450837,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift_r-ordinary-released.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450910,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift_r-regained.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450802,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-28/native/shift_r-release-shift_r.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450369,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/baseline/both-before-loss.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 389731,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/baseline/both-lost.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 451203,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/baseline/both-ordinary-held.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 451209,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/baseline/both-regained.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 339959,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/baseline/mines-guest-exit.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 342847,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/baseline/mines-play.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 423638,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/baseline/mines-restored.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450284,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/baseline/shift-before-loss.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 451142,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/baseline/shift-regained.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 450374,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/baseline/shift_r-before-loss.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 451218,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/baseline/shift_r-regained.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 474641,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/file-mask.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 490459,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/mask-accepted.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 487171,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/mask-canceled.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625291,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/restored-1.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 625291,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/restored-2.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 665232,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/search-1.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 665392,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/search-2.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 482972,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/shift-both-left.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483996,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/shift-both-released.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 482996,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/shift-fresh.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 482952,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/shift-one-held.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 482972,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/shift_r-both-left.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 483996,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/shift_r-both-released.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 482992,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/shift_r-fresh.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 482966,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/desktop/shift_r-one-held.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433168,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/initial.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433402,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift-before-focus-loss.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433402,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift-both.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433168,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift-delayed-first-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433168,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift-delayed-held-snapshot.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433013,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift-delayed-second-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433238,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift-first-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 445424,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift-focus-lost.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433168,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift-focus-regained.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433013,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift-fresh-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433079,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift-fresh-make.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433178,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift-make.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433168,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift-second-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433246,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift_r-before-focus-loss.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433402,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift_r-both.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433013,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift_r-delayed-first-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433013,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift_r-delayed-held-snapshot.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433013,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift_r-delayed-second-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433178,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift_r-first-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 445263,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift_r-focus-lost.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433013,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift_r-focus-regained.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433013,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift_r-fresh-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433020,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift_r-fresh-make.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433238,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift_r-make.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 433168,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/chronos-dn/dn-29/probe/shift_r-second-break.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 475272,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/audit/probes/native-foundation/results-2026-11-10-fp-triage/replay-2cpu-observed/screen.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 358691,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip02-broken-next-key.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 358736,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip02-broken-paste.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 355084,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip02-edit-copied.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 394403,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip02-run-multiline-reject.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 359768,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip02-run-next-key.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 359647,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip02-run-paste.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 359399,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip02-run-repeat.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 359561,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip02-run-replacement.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 394980,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip02-run-unicode.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 340582,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip05-alpha.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 226566,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip05-cleared-current.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 229111,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip05-cleared.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 800035,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip05-empty.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 338627,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip05-focus-refresh.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 229111,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip05-pointer.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 356004,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip05-restored-paste.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 380748,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip05-session-a.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 225748,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip05-unicode-multiline.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 249629,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip05-unicode-paste.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 415992,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip06-after-pointer.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 387123,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip06-dark.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 209024,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip06-edit-paste.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 387935,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip06-light.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 399379,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip06-narrow.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 386583,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip06-recovered.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 381876,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/clip06-unavailable.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 366225,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/edit-self.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 371392,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/postclick.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 371392,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/postpaste-key.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 850645,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/desktop/clipboard-qualification-evidence/run-ordinary.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 727992,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-03-dark.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 727129,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-03-light.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 836948,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-03-resized.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 732593,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-04-keyboard.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 734384,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-04-pointer.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 733380,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-04-scroll.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 733452,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-04-theme.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 831132,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-05-calculator.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 827596,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-05-editor.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 810251,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-05-light.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 810700,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-05-mouse.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 469867,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-05-recovery.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 757114,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-05-resized.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 721980,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-06-clipboard-failure.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 358834,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-06-clipboard-replay.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 818419,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-06-light-after.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 766712,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-06-resized.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 749759,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-backend-02-guest.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 751682,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/font-backend-guest.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 1266628,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/ssh-2d-1-after.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 1271235,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/ssh-2d-1-desktop.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 416028,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/graphics/ssh-2d-local-terminal-baseline.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 445498,
+      "consumers": [
+        "services/sunlight-control-panel/build.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "docs/images/SunlightOS-Logo.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 1211869,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/images/sunlight-login-background.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4717602,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/images/sunlight-login-background.tga",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 5419026,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/images/wallpaper.tga",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4720074,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/images/wallpaper1.tga",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4720074,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/images/wallpaper2.tga",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4720074,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/images/wallpaper3.tga",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 4720074,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/images/wallpaper4.tga",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 21118,
+      "consumers": [],
+      "exact_stem_candidates": [],
+      "file": "docs/minitype-samples.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 344,
+      "consumers": [
+        "services/sunlight-control-panel/build.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "services/sunlight-control-panel/assets/icons/preferences-symbolic.png",
+      "kind": "icon candidate",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 78,
+      "consumers": [
+        "rappid-rabbit/src/images.rs",
+        "sun-img/tests/compressed.rs",
+        "sunlight-files/src/thumbnails.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "sun-img/tests/fixtures/adam7.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 67,
+      "consumers": [
+        "sun-img/tests/compressed.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "sun-img/tests/fixtures/gray1.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 70,
+      "consumers": [
+        "sun-img/tests/compressed.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "sun-img/tests/fixtures/gray16.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 109,
+      "consumers": [
+        "rappid-rabbit/src/images.rs",
+        "sun-img/tests/compressed.rs",
+        "sunlight-files/src/thumbnails.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "sun-img/tests/fixtures/palette.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 90,
+      "consumers": [
+        "sun-img/tests/compressed.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "sun-img/tests/fixtures/rgb_trns.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    },
+    {
+      "action": "retain",
+      "bytes": 83,
+      "consumers": [
+        "rappid-rabbit/src/render.rs",
+        "sun-img/tests/compressed.rs",
+        "sunlight-files/src/thumbnails.rs",
+        "sunlight-ui/image/simg.rs"
+      ],
+      "exact_stem_candidates": [],
+      "file": "sun-img/tests/fixtures/rgba.png",
+      "kind": "non-icon or documentation",
+      "runtime": "unchanged",
+      "visual": "not verified"
+    }
+  ]
+}

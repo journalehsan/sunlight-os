@@ -1,0 +1,575 @@
+{
+  "status": "PARTIAL",
+  "iso": {
+    "base": {
+      "bytes": 214435840,
+      "sha256": "6c14b2a6d5c58161033cfadd555f14bb76402d4cc3ea23742899c5faeaaef2a2"
+    },
+    "dev": {
+      "bytes": 216950784,
+      "sha256": "2875ff89456625648876cbc293a4714e44b6d931b5c4f8de7e9f3351cfc380df"
+    },
+    "final": {
+      "bytes": 216950784,
+      "sha256": "8762e4622591497eb0770df5aa24e858ffd7627e4d36e074decd786a377caa44"
+    },
+    "ordinary": {
+      "bytes": 214435840,
+      "sha256": "48c1c3e6e3607be83614e2a5264d6cf05704bbd4804f2eae832da22e9269cebe"
+    }
+  },
+  "runs": {
+    "baseline": {
+      "iso": "base.iso",
+      "accel": "kvm",
+      "cpus": "4",
+      "ram": "2048M",
+      "firmware": "SeaBIOS",
+      "acpi_s5": true,
+      "screenshots": [
+        "target/icons01/baseline/closed.png",
+        "target/icons01/baseline/desktop.png",
+        "target/icons01/baseline/overview.png"
+      ],
+      "samples": [
+        {
+          "page": "desktop",
+          "seconds": 5.000564869998925,
+          "host_cpu": 28.796746716342657,
+          "tasks": 38,
+          "tracked_mib": 322.88671875
+        },
+        {
+          "page": "overview",
+          "seconds": 5.00056084300013,
+          "host_cpu": 30.796545594595017,
+          "tasks": 39,
+          "tracked_mib": 327.39453125,
+          "guest_percent_one_core": 0.9436812738588263,
+          "guest_ns": 5005121783,
+          "private_mib": 1.6171875,
+          "identity": "44:100"
+        },
+        {
+          "page": "closed",
+          "seconds": 5.000546192000911,
+          "host_cpu": 28.796854277708423,
+          "tasks": 38,
+          "tracked_mib": 322.88671875
+        }
+      ],
+      "status": "PASS"
+    },
+    "tour": {
+      "iso": "dev.iso",
+      "accel": "kvm",
+      "cpus": "4",
+      "ram": "2048M",
+      "firmware": "SeaBIOS",
+      "acpi_s5": true,
+      "screenshots": [
+        "target/icons01/tour/applications.png",
+        "target/icons01/tour/closed.png",
+        "target/icons01/tour/color.png",
+        "target/icons01/tour/compare-12.png",
+        "target/icons01/tour/compare-14.png",
+        "target/icons01/tour/compare-16.png",
+        "target/icons01/tour/compare-18.png",
+        "target/icons01/tour/compare-20.png",
+        "target/icons01/tour/compare-24.png",
+        "target/icons01/tour/compare-32.png",
+        "target/icons01/tour/compare-48.png",
+        "target/icons01/tour/desktop.png",
+        "target/icons01/tour/devices.png",
+        "target/icons01/tour/gallery-native.png",
+        "target/icons01/tour/gallery-outlined.png",
+        "target/icons01/tour/gallery-regular.png",
+        "target/icons01/tour/gallery-tabler.png",
+        "target/icons01/tour/home.png",
+        "target/icons01/tour/light-20.png",
+        "target/icons01/tour/list.png",
+        "target/icons01/tour/mime.png",
+        "target/icons01/tour/outlined-processes.png",
+        "target/icons01/tour/outlined-services.png",
+        "target/icons01/tour/outlined.png",
+        "target/icons01/tour/places.png",
+        "target/icons01/tour/regular-processes.png",
+        "target/icons01/tour/regular-services.png",
+        "target/icons01/tour/regular.png",
+        "target/icons01/tour/scrolled.png",
+        "target/icons01/tour/search.png",
+        "target/icons01/tour/symbolic.png",
+        "target/icons01/tour/tabler-processes.png",
+        "target/icons01/tour/tabler-services.png",
+        "target/icons01/tour/tabler.png",
+        "target/icons01/tour/terminal.png",
+        "target/icons01/tour/viewer.png"
+      ],
+      "samples": [
+        {
+          "page": "desktop",
+          "seconds": 5.001393958002154,
+          "host_cpu": 19.594537207612188,
+          "tasks": 38,
+          "tracked_mib": 325.28515625
+        },
+        {
+          "page": "viewer",
+          "seconds": 5.000609820999671,
+          "host_cpu": 28.996463469532017,
+          "tasks": 39,
+          "tracked_mib": 332.11328125,
+          "guest_percent_one_core": 0.19586940481362716,
+          "guest_ns": 5003776373,
+          "private_mib": 3.9609375,
+          "identity": "44:100"
+        },
+        {
+          "page": "regular",
+          "seconds": 5.000378613000066,
+          "host_cpu": 29.397773924123864,
+          "tasks": 39,
+          "tracked_mib": 332.20703125,
+          "guest_percent_one_core": 0.8666377466178407,
+          "guest_ns": 4993783639,
+          "private_mib": 4.015625,
+          "identity": "50:108"
+        },
+        {
+          "page": "outlined",
+          "seconds": 5.000297638001939,
+          "host_cpu": 28.79828570715657,
+          "tasks": 39,
+          "tracked_mib": 332.20703125,
+          "guest_percent_one_core": 0.6470109422171982,
+          "guest_ns": 4993935325,
+          "private_mib": 4.015625,
+          "identity": "53:112"
+        },
+        {
+          "page": "tabler",
+          "seconds": 5.000253873000474,
+          "host_cpu": 31.998375295290696,
+          "tasks": 39,
+          "tracked_mib": 332.2109375,
+          "guest_percent_one_core": 0.9124213729358333,
+          "guest_ns": 4994033278,
+          "private_mib": 4.015625,
+          "identity": "56:116"
+        },
+        {
+          "page": "closed",
+          "seconds": 5.000272372999461,
+          "host_cpu": 28.198463899961475,
+          "tasks": 38,
+          "tracked_mib": 325.3046875
+        }
+      ],
+      "launch": [
+        {
+          "command": "sunlight-tasks icons",
+          "pid": 44,
+          "seconds": 0.1524078600014036
+        },
+        {
+          "command": "sunlight-tasks icons",
+          "pid": 47,
+          "seconds": 0.15216583499932312
+        },
+        {
+          "command": "sunlight-tasks regular",
+          "pid": 50,
+          "seconds": 0.15237316099955933
+        },
+        {
+          "command": "sunlight-tasks outlined",
+          "pid": 53,
+          "seconds": 0.15205511800013483
+        },
+        {
+          "command": "sunlight-tasks tabler",
+          "pid": 56,
+          "seconds": 0.35307814900079393
+        },
+        {
+          "command": "terminal",
+          "pid": 59,
+          "seconds": 0.25308776200108696
+        }
+      ],
+      "settlement": [
+        {
+          "cycle": 1,
+          "pid": 44,
+          "tasks": 38,
+          "tracked_mib": 325.28515625
+        },
+        {
+          "cycle": 2,
+          "pid": 47,
+          "tasks": 38,
+          "tracked_mib": 325.2890625
+        },
+        {
+          "cycle": "regular",
+          "pid": 50,
+          "tasks": 38,
+          "tracked_mib": 325.29296875
+        },
+        {
+          "cycle": "outlined",
+          "pid": 53,
+          "tasks": 38,
+          "tracked_mib": 325.296875
+        },
+        {
+          "cycle": "tabler",
+          "pid": 56,
+          "tasks": 38,
+          "tracked_mib": 325.30078125
+        }
+      ],
+      "status": "PARTIAL"
+    },
+    "small": {
+      "iso": "dev.iso",
+      "accel": "kvm",
+      "cpus": "1",
+      "ram": "512M",
+      "firmware": "SeaBIOS",
+      "acpi_s5": true,
+      "screenshots": [
+        "target/icons01/small/compare-24.png",
+        "target/icons01/small/home.png"
+      ],
+      "launch": [
+        {
+          "command": "sunlight-tasks icons",
+          "pid": 44,
+          "seconds": 0.1525621159998991
+        }
+      ],
+      "status": "PARTIAL"
+    },
+    "qualified": {
+      "iso": "final.iso",
+      "accel": "kvm",
+      "cpus": "4",
+      "ram": "2048M",
+      "firmware": "SeaBIOS",
+      "acpi_s5": true,
+      "screenshots": [
+        "target/icons01/qualified/applications.png",
+        "target/icons01/qualified/closed.png",
+        "target/icons01/qualified/color.png",
+        "target/icons01/qualified/compare-12.png",
+        "target/icons01/qualified/compare-14.png",
+        "target/icons01/qualified/compare-16.png",
+        "target/icons01/qualified/compare-18.png",
+        "target/icons01/qualified/compare-20.png",
+        "target/icons01/qualified/compare-24.png",
+        "target/icons01/qualified/compare-32.png",
+        "target/icons01/qualified/compare-48.png",
+        "target/icons01/qualified/desktop.png",
+        "target/icons01/qualified/devices.png",
+        "target/icons01/qualified/gallery-native.png",
+        "target/icons01/qualified/gallery-outlined.png",
+        "target/icons01/qualified/gallery-regular.png",
+        "target/icons01/qualified/gallery-tabler.png",
+        "target/icons01/qualified/home.png",
+        "target/icons01/qualified/light-20.png",
+        "target/icons01/qualified/list.png",
+        "target/icons01/qualified/mime.png",
+        "target/icons01/qualified/outlined-processes.png",
+        "target/icons01/qualified/outlined-services.png",
+        "target/icons01/qualified/outlined.png",
+        "target/icons01/qualified/places.png",
+        "target/icons01/qualified/regular-processes.png",
+        "target/icons01/qualified/regular-services.png",
+        "target/icons01/qualified/regular.png",
+        "target/icons01/qualified/scrolled.png",
+        "target/icons01/qualified/search.png",
+        "target/icons01/qualified/symbolic.png",
+        "target/icons01/qualified/tabler-processes.png",
+        "target/icons01/qualified/tabler-services.png",
+        "target/icons01/qualified/tabler.png",
+        "target/icons01/qualified/terminal.png",
+        "target/icons01/qualified/viewer.png"
+      ],
+      "samples": [
+        {
+          "page": "desktop",
+          "seconds": 5.000234180999541,
+          "host_cpu": 16.399231922295346,
+          "tasks": 38,
+          "tracked_mib": 325.28515625
+        },
+        {
+          "page": "viewer",
+          "seconds": 5.000556538998353,
+          "host_cpu": 22.597484723697313,
+          "tasks": 39,
+          "tracked_mib": 332.046875,
+          "guest_percent_one_core": 0.1875363108291957,
+          "guest_ns": 5007418008,
+          "private_mib": 3.9609375,
+          "identity": "44:100"
+        },
+        {
+          "page": "regular",
+          "seconds": 5.000326970999595,
+          "host_cpu": 11.999215320914434,
+          "tasks": 39,
+          "tracked_mib": 332.20703125,
+          "guest_percent_one_core": 0.38218094712771494,
+          "guest_ns": 5007192573,
+          "private_mib": 4.015625,
+          "identity": "50:108"
+        },
+        {
+          "page": "outlined",
+          "seconds": 5.000210501002584,
+          "host_cpu": 11.999494818862026,
+          "tasks": 39,
+          "tracked_mib": 332.20703125,
+          "guest_percent_one_core": 0.45045834899246223,
+          "guest_ns": 5000352652,
+          "private_mib": 4.015625,
+          "identity": "53:112"
+        },
+        {
+          "page": "tabler",
+          "seconds": 5.000382330999855,
+          "host_cpu": 31.79756856076384,
+          "tasks": 39,
+          "tracked_mib": 332.2109375,
+          "guest_percent_one_core": 0.8517492386889844,
+          "guest_ns": 4997264813,
+          "private_mib": 4.015625,
+          "identity": "56:116"
+        },
+        {
+          "page": "closed",
+          "seconds": 5.000326332003169,
+          "host_cpu": 28.998107397904946,
+          "tasks": 38,
+          "tracked_mib": 325.3046875
+        }
+      ],
+      "launch": [
+        {
+          "command": "sunlight-tasks icons",
+          "pid": 44,
+          "seconds": 0.35151379799935967
+        },
+        {
+          "command": "sunlight-tasks icons",
+          "pid": 47,
+          "seconds": 0.15178287600065232
+        },
+        {
+          "command": "sunlight-tasks regular",
+          "pid": 50,
+          "seconds": 0.15114844399795402
+        },
+        {
+          "command": "sunlight-tasks outlined",
+          "pid": 53,
+          "seconds": 0.3518908849982836
+        },
+        {
+          "command": "sunlight-tasks tabler",
+          "pid": 56,
+          "seconds": 0.3530580269980419
+        },
+        {
+          "command": "terminal",
+          "pid": 59,
+          "seconds": 0.15208839799743146
+        }
+      ],
+      "settlement": [
+        {
+          "cycle": 1,
+          "pid": 44,
+          "tasks": 38,
+          "tracked_mib": 325.28515625
+        },
+        {
+          "cycle": 2,
+          "pid": 47,
+          "tasks": 38,
+          "tracked_mib": 325.2890625
+        },
+        {
+          "cycle": "regular",
+          "pid": 50,
+          "tasks": 38,
+          "tracked_mib": 325.29296875
+        },
+        {
+          "cycle": "outlined",
+          "pid": 53,
+          "tasks": 38,
+          "tracked_mib": 325.296875
+        },
+        {
+          "cycle": "tabler",
+          "pid": 56,
+          "tasks": 38,
+          "tracked_mib": 325.30078125
+        }
+      ],
+      "status": "PASS"
+    },
+    "low": {
+      "iso": "final.iso",
+      "accel": "kvm",
+      "cpus": "1",
+      "ram": "512M",
+      "firmware": "SeaBIOS",
+      "acpi_s5": true,
+      "screenshots": [
+        "target/icons01/low/compare-24.png",
+        "target/icons01/low/home.png"
+      ],
+      "launch": [
+        {
+          "command": "sunlight-tasks icons",
+          "pid": 44,
+          "seconds": 0.58113310599947
+        }
+      ],
+      "status": "PASS"
+    },
+    "medium": {
+      "iso": "final.iso",
+      "accel": "kvm",
+      "cpus": "4",
+      "ram": "1024M",
+      "firmware": "OVMF",
+      "acpi_s5": true,
+      "screenshots": [
+        "target/icons01/medium/compare-24.png",
+        "target/icons01/medium/home.png"
+      ],
+      "launch": [
+        {
+          "command": "sunlight-tasks icons",
+          "pid": 44,
+          "seconds": 0.3530906989981304
+        }
+      ],
+      "status": "PASS"
+    },
+    "wide": {
+      "iso": "final.iso",
+      "accel": "kvm",
+      "cpus": "12",
+      "ram": "2048M",
+      "firmware": "SeaBIOS",
+      "acpi_s5": true,
+      "screenshots": [
+        "target/icons01/wide/compare-24.png",
+        "target/icons01/wide/home.png"
+      ],
+      "launch": [
+        {
+          "command": "sunlight-tasks icons",
+          "pid": 44,
+          "seconds": 0.15157014000214986
+        }
+      ],
+      "status": "PASS"
+    },
+    "full": {
+      "iso": "final.iso",
+      "accel": "kvm",
+      "cpus": "4",
+      "ram": "2048M",
+      "firmware": "SeaBIOS",
+      "acpi_s5": true,
+      "screenshots": [
+        "target/icons01/full/compare-24.png",
+        "target/icons01/full/home.png"
+      ],
+      "launch": [
+        {
+          "command": "sunlight-tasks icons",
+          "pid": 44,
+          "seconds": 0.3573868310013495
+        }
+      ],
+      "status": "PASS"
+    },
+    "large": {
+      "iso": "final.iso",
+      "accel": "kvm",
+      "cpus": "4",
+      "ram": "2048M",
+      "firmware": "SeaBIOS",
+      "acpi_s5": true,
+      "screenshots": [
+        "target/icons01/large/compare-24.png",
+        "target/icons01/large/home.png"
+      ],
+      "launch": [
+        {
+          "command": "sunlight-tasks icons",
+          "pid": 44,
+          "seconds": 0.25211458500052686
+        }
+      ],
+      "status": "PASS"
+    },
+    "tcg": {
+      "iso": "final.iso",
+      "accel": "tcg",
+      "cpus": "1",
+      "ram": "1024M",
+      "firmware": "SeaBIOS",
+      "acpi_s5": true,
+      "screenshots": [
+        "target/icons01/tcg/compare-24.png",
+        "target/icons01/tcg/home.png"
+      ],
+      "launch": [
+        {
+          "command": "sunlight-tasks icons",
+          "pid": 44,
+          "seconds": 2.559704216000682
+        }
+      ],
+      "status": "PASS"
+    }
+  },
+  "hosted": {
+    "icons": 5,
+    "monitor": 21,
+    "terminal": 34,
+    "ui": 308
+  },
+  "missing": {
+    "Regular": [
+      "Unpin"
+    ],
+    "Outlined": [
+      "Unpin"
+    ],
+    "Tabler": [
+      "SaveAs"
+    ]
+  },
+  "atlas_bytes": 2455280,
+  "task_bytes": {
+    "normal": 1135224,
+    "comparison": 3650168
+  },
+  "limitations": [
+    "No native per-paint timing",
+    "Clipboard and divider drag NOT_RUN",
+    "Variable font tuning NOT_RUN",
+    "Theme-wide raster parity NOT_RUN",
+    "Source match for Symbols 2.874 BLOCKED"
+  ]
+}
