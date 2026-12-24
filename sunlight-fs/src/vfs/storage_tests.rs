@@ -272,6 +272,43 @@ fn observation_follows_publication_without_mutating_or_pinning_media() {
 }
 
 #[test]
+fn private_home_roundtrip_and_rejected_names() {
+    static ROOT: &[crate::RamEntry] = &[
+        crate::RamEntry::dir("/home", 0, 0, mode::DIR_755),
+        crate::RamEntry::dir("/home/user", 0, 0, 0o700),
+    ];
+    let (mut vfs, disk) = fixture_with_root(ROOT);
+    let backend = || FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());
+    let target = "/home/user";
+    let dir = "/home/user/آزمایش";
+    let file = "/home/user/آزمایش/123456789012🌞 café.txt";
+    for owner in [None, Some(0), Some(1001)] {
+        assert_eq!(vfs.publish_retained_device_with_owner(target, 42, false, owner, backend),
+            Err(FsError::PermissionDenied));
+    }
+    let id = vfs.publish_retained_device_with_owner(target, 42, false, Some(1000), backend).unwrap();
+    assert!(vfs.mkdir("/home/user/bad?", 1000, 1000, 0o700).is_err());
+    vfs.mkdir(dir, 1000, 1000, 0o700).unwrap();
+    let handle = vfs.create_file_exclusive(file, 1000, 1000, 0o600).unwrap();
+    vfs.write(handle, 0, b"\0\xffdata").unwrap();
+    vfs.close(handle).unwrap();
+    assert!(vfs.rmdir(dir).is_err());
+    let mut withdrawal = vfs.prepare_device_withdrawal(id).unwrap();
+    withdrawal.synchronize().unwrap();
+    vfs.finish_device_withdrawal(&withdrawal).unwrap();
+    drop(withdrawal);
+    vfs.publish_retained_device_with_owner(target, 42, false, Some(1000), backend).unwrap();
+    let handle = vfs.open(file).unwrap();
+    let mut data = [0; 6];
+    assert_eq!(vfs.read(handle, 0, &mut data).unwrap(), 6);
+    assert_eq!(&data, b"\0\xffdata");
+    vfs.close(handle).unwrap();
+    vfs.unlink(file).unwrap();
+    vfs.rmdir(dir).unwrap();
+    assert_eq!(vfs.stat(dir), Err(FsError::NotFound));
+}
+
+#[test]
 fn private_fat_enforces_uid_and_drops_policy_at_withdrawal() {
     static ROOT: &[crate::RamEntry] = &[
         crate::RamEntry::dir("/mnt", 0, 0, mode::DIR_755),

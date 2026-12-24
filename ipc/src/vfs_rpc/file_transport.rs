@@ -443,7 +443,8 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
                 crate::storage::PROTECTED_BOOT_ATTACHMENT => request.arg0 == 0
                     && matches!(path, "/boot" | "/state" | "/mnt"),
                 crate::storage::PRIVATE_USER_DATA_ATTACHMENT => request.arg0 <= u32::MAX as u64
-                    && path.strip_prefix("/mnt/").is_some_and(|child| !child.is_empty()),
+                    && (path.strip_prefix("/mnt/").is_some_and(|child| !child.is_empty())
+                        || (path == "/home/user" && request.arg0 == 1000)),
                 _ => false,
             };
             if request.token == 0 || !valid_policy

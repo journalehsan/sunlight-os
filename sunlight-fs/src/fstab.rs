@@ -1,7 +1,10 @@
 //! The single boot mount configuration, shared by the legacy VFS and storagectl.
 pub const MAX_FSTAB_ENTRIES: usize = 8;
 #[cfg(not(any(feature = "vfs-c2c-fixture", feature = "vfs-c2j1b-fixture", feature = "vfs-user-data-fixture")))]
-pub const FSTAB_TEXT: &str = include_str!("../etc/fstab");
+pub const FSTAB_TEXT: &str = match option_env!("SUNLIGHT_DEV_HOME") {
+    Some(table) => table,
+    None => include_str!("../etc/fstab"),
+};
 #[cfg(all(feature = "vfs-c2c-fixture", not(any(feature = "vfs-c2j1b-fixture", feature = "vfs-user-data-fixture"))))]
 pub const FSTAB_TEXT: &str = include_str!("../etc/fstab.vfs-c2c");
 #[cfg(all(feature = "vfs-c2j1b-fixture", not(feature = "vfs-user-data-fixture")))]
@@ -128,7 +131,8 @@ pub fn parse_fstab(text: &str) -> Result<FstabTable<'_>, FstabError> {
                 if parse_partuuid(device).is_none() {
                     return Err(fail("fat32 source requires a nonzero GPT PARTUUID"));
                 }
-                if mountpoint != "/mnt" && !mountpoint.starts_with("/mnt/") {
+                let home = mountpoint == "/home/user" && options == "rw,user-data=1000";
+                if !home && mountpoint != "/mnt" && !mountpoint.starts_with("/mnt/") {
                     return Err(fail(
                         "ordinary FAT mounts are restricted to /mnt; no /state trust",
                     ));
@@ -151,7 +155,7 @@ pub fn parse_fstab(text: &str) -> Result<FstabTable<'_>, FstabError> {
                 if !mode {
                     return Err(fail("explicit defaults or rw required"));
                 }
-                if private && (!mountpoint.starts_with("/mnt/")
+                if private && !home && (!mountpoint.starts_with("/mnt/")
                     || !options.split(',').any(|option| option == "rw")
                     || user_data_uid(&FstabEntry { device, mountpoint, fs_type, options }).is_none())
                 {

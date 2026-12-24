@@ -1,0 +1,126 @@
+{
+  "milestone": "SUNLIGHT-STORAGE-01",
+  "status": "BLOCKED",
+  "date": "2026-12-24",
+  "installation": "38c48f7a-43bb-4dc0-ab08-68c4d3eb546f",
+  "active": 10,
+  "recovery": 9,
+  "retained": {
+    "8": "dev-previous",
+    "9": "dev-pre-home",
+    "app_archive": "vm/pre-home"
+  },
+  "verified_build": "5e4f48bbe40ac296c78835941e0a986c1924acaa76baeaeb9b1da8a233b59044",
+  "home": {
+    "path": "/home/user",
+    "source": "27071291-96d8-418a-91c4-805a150bbcb9",
+    "runtime": 3,
+    "free_before": 220954624,
+    "uid": 1000,
+    "gid": 1000,
+    "directory": "0700",
+    "file": "0600"
+  },
+  "gates": {
+    "persistent_home": "PARTIAL_MOUNT_AND_IO_ONLY",
+    "files": "NOT_RUN",
+    "text_editor": "NOT_RUN",
+    "voice_recorder": "DESTINATION_LISTED_CAPTURE_NOT_RUN",
+    "unicode": "FAILED_NATIVE_FIXED_HOST_ONLY",
+    "isolation": "PARTIAL_NATIVE_OWNER_HOST_DENIAL",
+    "cold_boot": "BLOCKED",
+    "system_update": "NOT_VERIFIED_WITH_USER_DATA",
+    "resource_settlement": "FAILED",
+    "app_deploy": "NOT_RUN",
+    "app_rollback": "NOT_RUN",
+    "cleanup": "BLOCKED"
+  },
+  "native": {
+    "passed": [
+      "mkdir",
+      "create",
+      "read",
+      "write",
+      "append",
+      "rename",
+      "copy",
+      "move",
+      "nested traversal",
+      "truncate",
+      "empty file",
+      "space name creation",
+      "duplicate mkdir rejected",
+      "root traversal denied"
+    ],
+    "failed": [
+      "empty rmdir unsupported",
+      "café.txt rejected and mount poisoned"
+    ],
+    "blocked": [
+      "سلام.txt after poison",
+      "binary copy 4201187 bytes after poison",
+      "delete",
+      "cold boot integrity",
+      "unavailable storage",
+      "ENOSPC",
+      "interrupted write"
+    ],
+    "readbacks": {
+      "sub/moved": "sunlight\nnext\n",
+      "test.txt": "x\n"
+    },
+    "pending_cleanup": [
+      "/home/user/Documents/stg01",
+      "/home/user/sub"
+    ]
+  },
+  "shutdown": {
+    "acpi_errno": 5,
+    "guest_errno": 16,
+    "descriptions": 0,
+    "refs": 0,
+    "mapping_users": [
+      0,
+      0
+    ],
+    "leases_before": 2,
+    "released": [
+      1
+    ],
+    "unsettled": [
+      2
+    ],
+    "physical_used_bytes": [
+      215080960,
+      215080960
+    ],
+    "sample_ticks": [
+      868,
+      11968
+    ],
+    "kv_mappings": [
+      4,
+      4
+    ],
+    "free_delta_bytes": 18432,
+    "serial": "vm/logs/storage-gen10-refusal.log"
+  },
+  "state": {
+    "kv_store_sha256_before_and_after": "f4467ed7367c2ec1fac50c8df8700fdadd807cd2c6ca63020fb27b9535d96377",
+    "known_hosts_unchanged": true,
+    "authenticated_uid": 1000,
+    "uac_full_comparison": false,
+    "app_selections": "original Calendar and Monitor overrides archived; identical ELF hashes embedded in generation 10"
+  },
+  "host": {
+    "fat": 26,
+    "fs": 153,
+    "edit": 4,
+    "recorder": 16,
+    "vfs_pass": 110,
+    "vfs_fail": [
+      "boot_root_seed_precedes_registration_and_writable_service_publication: file_channel.rs:111 no reply"
+    ],
+    "native_retest": false
+  }
+}

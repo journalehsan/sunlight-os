@@ -20,8 +20,8 @@ case "$action" in
         "$0" deploy
         "$0" start "${@:2}"
         exec "$0" verify ;;
-    apps|start|stop|info|status|build|deploy|recover|verify|version) ;;
-    *) echo "usage: $0 {status|start|ssh|stop|reboot|info|build|deploy|recover|update|version|verify}" >&2; exit 2 ;;
+    apps|start|stop|info|status|build|deploy|recover|verify|version|init-home) ;;
+    *) echo "usage: $0 {status|start|ssh|stop|reboot|info|init-home|build|deploy|recover|update|version|verify}" >&2; exit 2 ;;
 esac
 shift
 exec "$repo/tools/vm.sh" "$action" dev "$@"

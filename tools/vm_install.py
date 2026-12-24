@@ -117,9 +117,11 @@ PENDING = Path("deployment.pending")
 TAG = "dev-previous"
 
 
-def identity(version, revision, dirty, hashes):
+def identity(version, revision, dirty, hashes, home=None):
     value = dict(version=version, revision=revision, dirty=dirty, profile="alpha-ssh",
                  sha256=hashes)
+    if home:
+        value["home"] = home
     value["id"] = hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
     return value
 
@@ -131,7 +133,7 @@ def staged():
             if stream.read(len(magic)) != magic:
                 raise ValueError(f"invalid {name}")
     hashes = {name: digest(path) for name, path in STAGED.items()}
-    if record != identity(record["version"], record["revision"], record["dirty"], hashes):
+    if record != identity(record["version"], record["revision"], record["dirty"], hashes, record.get("home")):
         raise ValueError("staging manifest mismatch")
     return record
 
@@ -190,6 +192,14 @@ def verify_esp(esp, record):
         copy.unlink()
 
 
+def record_tag(record):
+    if record.get("build", {}).get("home"):
+        return "dev-home-previous"
+    if Path("pre-home-recovery.json").exists() and record != json.loads(Path("pre-home-recovery.json").read_text()):
+        return "dev-pre-home"
+    return TAG
+
+
 def deploy(work, capacity, recover=False):
     disk = Path("disk.qcow2")
     manifest = Path("installation.json")
@@ -199,7 +209,7 @@ def deploy(work, capacity, recover=False):
     esp = work / "esp"
     if recover:
         publish(PENDING, before)
-        run("qemu-img", "snapshot", "-a", TAG, disk)
+        run("qemu-img", "snapshot", "-a", record_tag(installed), disk)
         record = before
     else:
         build = staged()
@@ -224,9 +234,16 @@ def deploy(work, capacity, recover=False):
             run("mcopy", "-o", "-i", esp, path, "::/" + name)
         verify_esp(esp, record)
         snapshots = json.loads(run("qemu-img", "info", "--output=json", disk)).get("snapshots", [])
-        if any(item["name"] == TAG for item in snapshots):
-            run("qemu-img", "snapshot", "-d", TAG, disk)
-        run("qemu-img", "snapshot", "-c", TAG, disk)
+        tag = record_tag(json.loads(before))
+        if build.get("home") and not json.loads(before).get("build", {}).get("home"):
+            if RECOVERY.exists():
+                publish(Path("pre-home-recovery.json"), RECOVERY.read_bytes())
+            tag = "dev-pre-home"
+        if any(item["name"] == tag for item in snapshots):
+            if tag == "dev-pre-home":
+                raise ValueError("refusing to replace retained generation")
+            run("qemu-img", "snapshot", "-d", tag, disk)
+        run("qemu-img", "snapshot", "-c", tag, disk)
         publish(RECOVERY, before)
         publish(PENDING, before)
         commands = []

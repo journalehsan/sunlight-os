@@ -1478,7 +1478,7 @@ impl<D: BlockDevice> Vfs<D> {
         if if protected_boot {
             !matches!(path, "/boot" | "/state" | "/mnt")
         } else {
-            path != "/mnt" && !path.starts_with("/mnt/")
+            path != "/mnt" && !path.starts_with("/mnt/") && path != "/home/user"
         } {
             return Err(FsError::OperationNotPermitted);
         }

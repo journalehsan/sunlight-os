@@ -24,6 +24,23 @@ impl BootRoot {
         match self {
             Self::Compatibility => vfs.mount_ramfs("/", RamFs::new(seed)),
             Self::Writable => {
+                let mut buffer = [0; sunlight_fs::fstab::MAX_FSTAB_BYTES];
+                let private_home = sunlight_fs::parse_boot_fstab(seed, &mut buffer)
+                    .is_ok_and(|table| table.iter().flatten().any(|entry| {
+                        entry.mountpoint == "/home/user"
+                            && sunlight_fs::fstab::user_data_uid(entry) == Some(1000)
+                    }));
+                let seed = if private_home {
+                    let mut entries = alloc::vec::Vec::new();
+                    entries.try_reserve_exact(seed.len()).map_err(|_| FsError::NoMemory)?;
+                    entries.extend(seed.iter().filter(|entry| {
+                        entry.path != "/home/user" && !entry.path.starts_with("/home/user/")
+                    }).cloned());
+                    entries.push(RamEntry::dir("/home/user", 0, 0, 0o700));
+                    alloc::boxed::Box::leak(entries.into_boxed_slice()) as &'static [RamEntry]
+                } else {
+                    seed
+                };
                 vfs.mount_tmpfs("/", Tmpfs::new(seed).with_clock(clock)?)?;
                 provision_seed_homes(vfs, seed)
             }
