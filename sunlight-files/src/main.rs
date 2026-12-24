@@ -5,6 +5,7 @@ extern crate alloc;
 
 pub mod preview;
 mod removable;
+mod sidebar;
 mod thumbnails;
 
 use alloc::{format, string::String, vec::Vec};
@@ -24,13 +25,13 @@ use sunlight_ipc::{
     launch_trace::{self, LaunchSource, LaunchTrace},
     monotonic_millis, process_yield, ProcessExit,
 };
+use sunlight_libc::file_ops::FileAction;
 use sunlight_libc::{self as libc, env, sun_open, NativeDirEntry as DirEntry, FT_DIR, FT_FILE};
 use sunlight_ui::image::{mime_icon, IconImage};
 use sunlight_ui::widgets::drive_card::{DriveCard, DriveCardLayout};
-use sunlight_ui::widgets::sidebar_item::{SidebarItem, SidebarState};
 use sunlight_ui::{
     draw_scrollbar, App, AxisSizing, Canvas, Column, Event, LayoutBox, LayoutInvalidation, Rect,
-    Row, ScrollPolicy, ScrollState, Size, Sizing, Theme, UiSymbol, VBox, Window, WindowConfig,
+    Row, ScrollPolicy, ScrollState, Size, Sizing, Theme, UiSymbol, Window, WindowConfig,
     WindowEvent, WindowMaterial,
 };
 
@@ -45,7 +46,6 @@ static FONT_UI_SMALL: VecFont = VecFont(FontRole::UiSmall);
 // Embedded SVG place icons (rasterized at widget size)
 // ---------------------------------------------------------------------------
 
-static ICON_HOME_SVG: &[u8] = include_bytes!("../../docs/icons/SunlightOS/places/16/user-home.svg");
 static ICON_FOLDER_DESKTOP_SVG: &[u8] =
     include_bytes!("../../docs/icons/SunlightOS/places/16/folder-desktop.svg");
 static ICON_FOLDER_DOCUMENTS_SVG: &[u8] =
@@ -58,10 +58,6 @@ static ICON_FOLDER_PICTURES_SVG: &[u8] =
     include_bytes!("../../docs/icons/SunlightOS/places/16/folder-pictures.svg");
 static ICON_FOLDER_VIDEOS_SVG: &[u8] =
     include_bytes!("../../docs/icons/SunlightOS/places/16/folder-videos.svg");
-static ICON_FOLDER_NETWORK_SVG: &[u8] =
-    include_bytes!("../../docs/icons/SunlightOS/places/16/folder-network.svg");
-static ICON_USER_TRASH_SVG: &[u8] =
-    include_bytes!("../../docs/icons/SunlightOS/places/16/user-trash.svg");
 static ICON_FOLDER_SVG: &[u8] = include_bytes!("../../docs/icons/SunlightOS/places/16/folder.svg");
 static ICON_INODE_DIRECTORY_SVG: &[u8] =
     include_bytes!("../../docs/icons/SunlightOS/mimetypes/32/inode-directory.svg");
@@ -88,25 +84,6 @@ static ICON_VIDEO_GENERIC_SVG: &[u8] =
 static ICON_UNKNOWN_FILE_SVG: &[u8] =
     include_bytes!("../../docs/icons/SunlightOS/mimetypes/32/unknown.svg");
 
-/// Load the embedded SVG place icon for the given sidebar index.
-/// Returns `None` if parsing fails (the widget falls back to the UiSymbol).
-fn sidebar_tga(idx: usize) -> Option<IconImage> {
-    let bytes: &'static [u8] = match idx {
-        0 => ICON_HOME_SVG,
-        1 => ICON_FOLDER_DESKTOP_SVG,
-        2 => ICON_FOLDER_DOCUMENTS_SVG,
-        3 => ICON_FOLDER_DOWNLOADS_SVG,
-        4 => ICON_FOLDER_PICTURES_SVG,
-        5 => ICON_FOLDER_MUSIC_SVG,
-        6 => ICON_FOLDER_VIDEOS_SVG,
-        7 => ICON_FOLDER_SVG, // Root /
-        8 => ICON_FOLDER_SVG, // Volumes (no device icon in places set)
-        9 => ICON_FOLDER_NETWORK_SVG,
-        10 => ICON_USER_TRASH_SVG,
-        _ => return None,
-    };
-    IconImage::parse(bytes).ok()
-}
 
 /// Parse a home-grid folder icon for the given folder index (0=Desktop…5=Videos).
 fn home_folder_tga(idx: usize) -> Option<IconImage> {
@@ -220,13 +197,6 @@ const RADIUS: u32 = 8;
 const NAV_BTN_W: u32 = 64;
 const SEARCH_W: u32 = 224;
 const SEARCH_H: u32 = 28;
-/// Height passed to VBox for each SidebarItem — fits inside the sidebar.
-const SIDEBAR_ITEM_H: u32 = 44;
-const SIDEBAR_ITEM_GAP: u32 = 1;
-/// Sidebar section-header label height + gap below it.
-const SIDEBAR_HEADER_H: u32 = 22;
-/// Gap after a section header before the first item.
-const SIDEBAR_SECTION_GAP: u32 = 2;
 const COL_HEADER_H: u32 = 26;
 const ROW_H: u32 = 34;
 const GRID_W: u32 = 128;
@@ -275,35 +245,6 @@ const HOME_CARD_GAP: u32 = 10;
 const HOME_COLS: usize = 3;
 const HOME_GRID_ROWS: usize = (HOME_FOLDER_COUNT + HOME_COLS - 1) / HOME_COLS;
 
-// Sidebar: 11 entries — trimmed to the most-used destinations.
-// 0:Home  1:Desktop  2:Documents  3:Downloads  4:Pictures  5:Music  6:Videos
-// 7:Root  8:Volumes  9:Network   10:Trash
-const SIDEBAR_COUNT: usize = 14;
-
-/// Sidebar group definition: header label + the indices in the flat sidebar list.
-struct SidebarGroup {
-    label: &'static str,
-    indices: &'static [usize],
-}
-
-const SIDEBAR_GROUPS: &[SidebarGroup] = &[
-    SidebarGroup {
-        label: "Removable devices",
-        indices: &[11, 12, 13],
-    },
-    SidebarGroup {
-        label: "Places",
-        indices: &[0, 1, 2, 3, 4, 5, 6],
-    },
-    SidebarGroup {
-        label: "Storage",
-        indices: &[7, 8],
-    },
-    SidebarGroup {
-        label: "Other",
-        indices: &[9, 10],
-    },
-];
 
 // ---------------------------------------------------------------------------
 // Message / View
@@ -311,7 +252,6 @@ const SIDEBAR_GROUPS: &[SidebarGroup] = &[
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Message {
-    ShowHome,
     SelectSidebar(usize),
     SelectRow(usize),
     OpenRow(usize),
@@ -335,7 +275,6 @@ enum ViewMode {
 /// Target captured when the menu opened.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ContextTarget {
-    Usb(u64),
     Row(usize),
     Background,
 }
@@ -343,16 +282,8 @@ enum ContextTarget {
 /// File and directory actions shared with the desktop clipboard.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ContextMenuItem {
-    Format,
-    Open,
-    Copy,
-    Cut,
-    NewFolder,
-    NewTextFile,
-    Refresh,
+    File(FileAction),
     ToggleView,
-    CopyPath,
-    Paste,
     Properties,
 }
 
@@ -586,11 +517,19 @@ impl PropertiesState {
 // PathBuf — fixed-capacity path string (unchanged)
 // ---------------------------------------------------------------------------
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 struct PathBuf {
     buf: [u8; PATH_LEN],
     len: usize,
 }
+
+impl PartialEq for PathBuf {
+    fn eq(&self, other: &Self) -> bool {
+        self.as_str() == other.as_str()
+    }
+}
+
+impl Eq for PathBuf {}
 
 impl PathBuf {
     const fn root() -> Self {
@@ -1043,7 +982,6 @@ struct State {
     home_path: PathBuf,
     current_path: PathBuf,
     view_mode: ViewMode,
-    selected_sidebar: usize,
     selected_row: Option<usize>,
     selected_rows: Vec<bool>,
     entries: Vec<DirEntry>,
@@ -1067,7 +1005,6 @@ impl State {
             current_path: home_path,
             home_path,
             view_mode: ViewMode::Home,
-            selected_sidebar: 0,
             selected_row: None,
             selected_rows: Vec::new(),
             entries: Vec::new(),
@@ -1084,7 +1021,6 @@ impl State {
 
     fn update(&mut self, message: Message) -> bool {
         match message {
-            Message::ShowHome => self.show_home(),
             Message::SelectSidebar(idx) => self.go_to_sidebar(idx),
             Message::SelectRow(idx) => self.select_row(idx),
             Message::OpenRow(idx) => self.open_row(idx),
@@ -1097,28 +1033,25 @@ impl State {
     fn show_home(&mut self) -> bool {
         self.view_mode = ViewMode::Home;
         self.current_path = self.home_path;
-        self.selected_sidebar = 0;
         self.selected_row = None;
         self.selected_rows.fill(false);
+        self.entry_count = 0;
+        self.folder_count = 0;
+        self.file_count = 0;
         self.clear_error();
-        // Refresh volumes on demand (user navigated home explicitly).
-        self.refresh_home_volumes();
         true
     }
 
     fn show_volumes(&mut self) -> bool {
         self.view_mode = ViewMode::Volumes;
-        self.selected_sidebar = 8;
         self.selected_row = None;
         self.selected_rows.fill(false);
         self.clear_error();
-        self.refresh_home_volumes();
         true
     }
 
     fn show_network(&mut self) -> bool {
         self.view_mode = ViewMode::Network;
-        self.selected_sidebar = 9;
         self.selected_row = None;
         self.selected_rows.fill(false);
         self.clear_error();
@@ -1131,10 +1064,6 @@ impl State {
             Some(SidebarTarget::Volumes) => self.show_volumes(),
             Some(SidebarTarget::Network) => self.show_network(),
             Some(SidebarTarget::Path(target)) => {
-                self.selected_sidebar = idx;
-                // Navigate; if the directory doesn't exist, load_directory
-                // sets the error message — no pre-probing needed.
-                // Always return true: sidebar selection changed, or error needs display.
                 let _ = self.navigate_to(target);
                 true
             }
@@ -1165,9 +1094,7 @@ impl State {
         debug_log("\"\n");
         // Navigate immediately; error surfaces only if the path is unreadable.
         // Always return true: either we navigated, or error needs to be displayed.
-        if self.navigate_to(folder.path) {
-            self.selected_sidebar = self.sidebar_index_for_path();
-        }
+        self.navigate_to(folder.path);
         true
     }
 
@@ -1176,9 +1103,7 @@ impl State {
             return false;
         };
         // Always return true: either we navigated, or error needs to be displayed.
-        if self.navigate_to(volume.path) {
-            self.selected_sidebar = self.sidebar_index_for_path();
-        }
+        self.navigate_to(volume.path);
         true
     }
 
@@ -1297,7 +1222,6 @@ impl State {
             self.clear_error();
             self.selected_row = None;
             self.selected_rows.fill(false);
-            self.selected_sidebar = self.sidebar_index_for_path();
             debug_log("[FILES] navigate_done path=\"");
             debug_log(self.current_path.as_str());
             debug_log("\" items=");
@@ -1344,9 +1268,6 @@ impl State {
         }
     }
 
-    fn refresh_home_volumes(&mut self) {
-        self.volume_count = build_volumes(&mut self.volume_entries);
-    }
 
     fn sidebar_target(&self, idx: usize) -> Option<SidebarTarget> {
         match idx {
@@ -1361,6 +1282,8 @@ impl State {
             8 => Some(SidebarTarget::Volumes),
             9 => Some(SidebarTarget::Network),
             10 => self.home_path.join(".Trash").map(SidebarTarget::Path),
+            11 => self.home_path.join("Public").map(SidebarTarget::Path),
+            12 => self.home_path.join("Templates").map(SidebarTarget::Path),
             _ => None,
         }
     }
@@ -1374,63 +1297,15 @@ impl State {
             4 => "Pictures",
             5 => "Music",
             6 => "Videos",
-            7 => "Root",
+            7 => "File System",
             8 => "Volumes",
             9 => "Network",
-            11..=13 => "USB",
+            11 => "Public",
+            12 => "Templates",
             _ => "Trash",
         }
     }
 
-    fn sidebar_index_for_path(&self) -> usize {
-        match self.view_mode {
-            ViewMode::Home => return 0,
-            ViewMode::Volumes => return 8,
-            ViewMode::Network => return 9,
-            ViewMode::Directory => {}
-        }
-        let current = self.current_path.as_str();
-        if path_matches(current, self.home_path.as_str()) {
-            return 0;
-        }
-        let check = |name: &str, idx: usize| -> Option<usize> {
-            self.home_path
-                .join(name)
-                .filter(|p| path_matches(current, p.as_str()))
-                .map(|_| idx)
-        };
-        if let Some(i) = check("Desktop", 1) {
-            return i;
-        }
-        if let Some(i) = check("Documents", 2) {
-            return i;
-        }
-        if let Some(i) = check("Downloads", 3) {
-            return i;
-        }
-        if let Some(i) = check("Pictures", 4) {
-            return i;
-        }
-        if let Some(i) = check("Music", 5) {
-            return i;
-        }
-        if let Some(i) = check("Videos", 6) {
-            return i;
-        }
-        if current == "/" {
-            return 7;
-        }
-        if current == "/mnt" || current.starts_with("/mnt/") {
-            return 8;
-        }
-        if current == "/boot" || current.starts_with("/boot/") {
-            return 8;
-        }
-        if current == "/network" || current.starts_with("/network/") {
-            return 9;
-        }
-        7
-    }
 
     fn clear_error(&mut self) {
         self.error_len = 0;
@@ -1484,7 +1359,7 @@ struct FilesApp {
     /// Tracks compositor focus for quieter inactive selection.
     window_focused: bool,
     /// Tracks pointer hover over sidebar items for hover state rendering.
-    hovered_sidebar: Option<usize>,
+    sidebar: sidebar::Sidebar,
     /// Scroll state for the left navigation sidebar.
     sidebar_scroll: ScrollState,
     /// Scroll state for the main file/directory list.
@@ -1531,6 +1406,7 @@ struct FilesLayout {
     search: Rect,
     breadcrumb: Rect,
     view_toggle: Rect,
+    sidebar_toggle: Rect,
 }
 
 impl FilesApp {
@@ -1559,7 +1435,7 @@ impl FilesApp {
             status_msg_len: 0,
             status_is_error: false,
             window_focused: true,
-            hovered_sidebar: None,
+            sidebar: sidebar::Sidebar::default(),
             sidebar_scroll,
             main_scroll,
             scroll_focus: ScrollFocus::Main,
@@ -1574,7 +1450,7 @@ impl FilesApp {
 
     // ── Layout helpers ────────────────────────────────────────────────────
 
-    fn compute_layout(root: Rect) -> FilesLayout {
+    fn compute_layout(root: Rect, sidebar_width: u32) -> FilesLayout {
         let fill = Sizing::new(AxisSizing::Fill, AxisSizing::Fill);
         let mut root_children = [
             LayoutBox::new(Rect::new(0, 0, 0, TOOLBAR_H))
@@ -1597,11 +1473,12 @@ impl FilesApp {
         let status = root_children[3].bounds();
 
         let mut body_children = [
-            LayoutBox::new(Rect::new(0, 0, SIDEBAR_W, 0))
-                .with_sizing(Sizing::new(AxisSizing::Fixed(SIDEBAR_W), AxisSizing::Fill)),
+            LayoutBox::new(Rect::new(0, 0, sidebar_width, 0))
+                .with_sizing(Sizing::new(AxisSizing::Fixed(sidebar_width), AxisSizing::Fill)),
             LayoutBox::new(Rect::new(0, 0, 0, 0)).with_sizing(fill),
         ];
-        let _ = Row::new(body).with_gap(GAP).arrange(&mut body_children);
+        let _ = Row::new(body).with_gap(if sidebar_width == 0 { 0 } else { GAP })
+            .arrange(&mut body_children);
 
         // Explicit fixed gap boxes preserve the existing 8/16 px toolbar
         // rhythm while only the breadcrumb/path field receives Fill.
@@ -1611,26 +1488,26 @@ impl FilesApp {
                 AxisSizing::Fixed(SEARCH_H),
             ))
         };
+        let compact = root.w < 700;
+        let nav_width = if compact { 38 } else { NAV_BTN_W };
         let mut toolbar_children = [
-            fixed(NAV_BTN_W),
+            fixed(nav_width),
             fixed(8),
-            fixed(NAV_BTN_W),
+            fixed(nav_width),
             fixed(8),
-            fixed(NAV_BTN_W),
+            fixed(nav_width),
             fixed(16),
             LayoutBox::new(Rect::new(0, 0, 0, SEARCH_H))
                 .with_sizing(Sizing::new(AxisSizing::Fill, AxisSizing::Fixed(SEARCH_H))),
             fixed(16),
-            fixed(SEARCH_W),
+            fixed(if compact { 0 } else { SEARCH_W }),
             fixed(8),
             fixed(116),
         ];
         let toolbar_inner = Rect::new(
-            toolbar.x + PAD,
+            toolbar.x + PAD + 44,
             toolbar.y + (toolbar.h as i32 - SEARCH_H as i32) / 2,
-            toolbar
-                .w
-                .saturating_sub((PAD.max(0) as u32).saturating_mul(2)),
+            toolbar.w.saturating_sub((2 * PAD + 44) as u32),
             SEARCH_H,
         );
         let _ = Row::new(toolbar_inner).arrange(&mut toolbar_children);
@@ -1649,6 +1526,7 @@ impl FilesApp {
             breadcrumb: toolbar_children[6].bounds(),
             search: toolbar_children[8].bounds(),
             view_toggle: toolbar_children[10].bounds(),
+            sidebar_toggle: Rect::new(toolbar.x + PAD, toolbar_inner.y, 36, SEARCH_H),
         }
     }
 
@@ -1656,7 +1534,7 @@ impl FilesApp {
         if !self.layout_invalidation.update(self.client_bounds) {
             return false;
         }
-        self.layout = Self::compute_layout(self.client_bounds);
+        self.layout = Self::compute_layout(self.client_bounds, self.sidebar.width(self.client_bounds.w));
         true
     }
 
@@ -1688,7 +1566,7 @@ impl FilesApp {
     }
 
     fn sidebar_scroll_region(sidebar: Rect) -> Rect {
-        sidebar.inset(PAD)
+        if sidebar.w == 0 || sidebar.h < 8 { Rect::default() } else { sidebar.inset(4) }
     }
 
     fn main_scroll_region(main: Rect) -> Rect {
@@ -1735,7 +1613,7 @@ impl FilesApp {
                 let scrolled = match focus {
                     ScrollFocus::Sidebar => self
                         .sidebar_scroll
-                        .scroll_by_wheel(delta, (SIDEBAR_ITEM_H + SIDEBAR_ITEM_GAP) as i32),
+                        .scroll_by_wheel(delta, sidebar::ROW as i32),
                     ScrollFocus::Main => self.main_scroll.scroll_by_wheel(delta, ROW_H as i32),
                 };
                 Some(focus_changed || scrolled)
@@ -1821,17 +1699,6 @@ impl FilesApp {
         }
     }
 
-    /// Total content height of the sidebar (groups + headers + items + gaps).
-    fn sidebar_content_height() -> u32 {
-        let mut h: u32 = 0;
-        for group in SIDEBAR_GROUPS {
-            h += SIDEBAR_HEADER_H + SIDEBAR_SECTION_GAP;
-            let count = group.indices.len() as u32;
-            h += count * SIDEBAR_ITEM_H + count.saturating_sub(1) * SIDEBAR_ITEM_GAP;
-            h += 4; // trailing gap after group
-        }
-        h
-    }
 
     /// Draw scrollbars for sidebar and main content regions.
     fn draw_scrollbars(&self, canvas: &mut Canvas, theme: &Theme, sidebar: Rect, main: Rect) {
@@ -2372,40 +2239,6 @@ impl FilesApp {
         None
     }
 
-    /// Compute the rect for sidebar item `idx` using the same grouped layout as
-    /// `draw_sidebar`.
-    fn sidebar_item_rect(sidebar: Rect, idx: usize) -> Rect {
-        let inner = sidebar.inset(PAD);
-        let items_x = inner.x + 2;
-        let items_w = inner.w.saturating_sub(4);
-        let mut y = inner.y as u32;
-
-        for group in SIDEBAR_GROUPS {
-            y += SIDEBAR_HEADER_H + SIDEBAR_SECTION_GAP;
-            let group_start = y as i32;
-            for (local_idx, &gidx) in group.indices.iter().enumerate() {
-                if gidx == idx {
-                    let item_y =
-                        group_start + local_idx as i32 * (SIDEBAR_ITEM_H + SIDEBAR_ITEM_GAP) as i32;
-                    return Rect::new(items_x, item_y, items_w, SIDEBAR_ITEM_H);
-                }
-            }
-            y += group.indices.len() as u32 * (SIDEBAR_ITEM_H + SIDEBAR_ITEM_GAP) + 4;
-        }
-        Rect::default()
-    }
-
-    fn hit_test_sidebar(sidebar: Rect, x: i32, y: i32, scroll_y: i32) -> Option<usize> {
-        // Adjust pointer y into content space by adding scroll offset
-        let content_y = y + scroll_y;
-        let point = sunlight_ui::Point::new(x, content_y);
-        for idx in 0..SIDEBAR_COUNT {
-            if Self::sidebar_item_rect(sidebar, idx).contains(point) {
-                return Some(idx);
-            }
-        }
-        None
-    }
 
     fn row_rect(&self, main: Rect, idx: usize, scroll_y: i32) -> Rect {
         let inner = main.inset(PAD);
@@ -2479,20 +2312,19 @@ impl FilesApp {
 
     fn context_menu_items(target: ContextTarget) -> &'static [ContextMenuItem] {
         match target {
-            ContextTarget::Usb(_) => &[ContextMenuItem::Format],
             ContextTarget::Row(_) => &[
-                ContextMenuItem::Open,
-                ContextMenuItem::Copy,
-                ContextMenuItem::Cut,
-                ContextMenuItem::Paste,
-                ContextMenuItem::CopyPath,
+                ContextMenuItem::File(FileAction::Open),
+                ContextMenuItem::File(FileAction::Copy),
+                ContextMenuItem::File(FileAction::Cut),
+                ContextMenuItem::File(FileAction::Paste),
+                ContextMenuItem::File(FileAction::CopyPath),
                 ContextMenuItem::Properties,
             ],
             ContextTarget::Background => &[
-                ContextMenuItem::Paste,
-                ContextMenuItem::NewFolder,
-                ContextMenuItem::NewTextFile,
-                ContextMenuItem::Refresh,
+                ContextMenuItem::File(FileAction::Paste),
+                ContextMenuItem::File(FileAction::NewFolder),
+                ContextMenuItem::File(FileAction::NewTextFile),
+                ContextMenuItem::File(FileAction::Refresh),
                 ContextMenuItem::ToggleView,
                 ContextMenuItem::Properties,
             ],
@@ -2501,16 +2333,8 @@ impl FilesApp {
 
     fn context_menu_item_label(item: ContextMenuItem) -> &'static str {
         match item {
-            ContextMenuItem::Format => removable::tr("Format…", "قالب‌بندی…"),
-            ContextMenuItem::Open => "Open",
-            ContextMenuItem::Copy => "Copy",
-            ContextMenuItem::Cut => "Cut",
-            ContextMenuItem::NewFolder => "New Folder",
-            ContextMenuItem::NewTextFile => "New Text File",
-            ContextMenuItem::Refresh => "Refresh",
+            ContextMenuItem::File(action) => action.label(),
             ContextMenuItem::ToggleView => "Icons / Details (F6)",
-            ContextMenuItem::CopyPath => "Copy Path",
-            ContextMenuItem::Paste => "Paste",
             ContextMenuItem::Properties => "Properties",
         }
     }
@@ -2537,11 +2361,6 @@ impl FilesApp {
         let sidebar = self.body_layout().0;
         if sidebar.contains(sunlight_ui::Point::new(x, y)) {
             self.context_menu = None;
-            if Self::hit_test_sidebar(sidebar, x, y, self.sidebar_scroll.offset_y) == Some(11) {
-                if let Some(source) = self.media.source() {
-                    return self.open_context_menu(x, y, ContextTarget::Usb(source));
-                }
-            }
             return true;
         }
         if self.state.view_mode == ViewMode::Directory {
@@ -2626,13 +2445,7 @@ impl FilesApp {
         self.context_menu = None;
         if self.disabled(item) { return true; }
         match item {
-            ContextMenuItem::Format => {
-                if let ContextTarget::Usb(source) = target {
-                    self.media.format_open = self.media.source() == Some(source);
-                }
-                true
-            }
-            ContextMenuItem::Open => {
+            ContextMenuItem::File(FileAction::Open) => {
                 if let ContextTarget::Row(idx) = target {
                     if idx < self.state.entry_count {
                         // Reuse the exact open path used by double-click/Enter.
@@ -2641,14 +2454,14 @@ impl FilesApp {
                 }
                 true
             }
-            ContextMenuItem::Copy => self.copy_selected_file_list(false),
-            ContextMenuItem::Cut => self.copy_selected_file_list(true),
-            ContextMenuItem::NewFolder => self.create_item(true),
-            ContextMenuItem::NewTextFile => self.create_item(false),
-            ContextMenuItem::Refresh => self.refresh_directory(),
+            ContextMenuItem::File(FileAction::Copy) => self.copy_selected_file_list(false),
+            ContextMenuItem::File(FileAction::Cut) => self.copy_selected_file_list(true),
+            ContextMenuItem::File(FileAction::NewFolder) => self.create_item(true),
+            ContextMenuItem::File(FileAction::NewTextFile) => self.create_item(false),
+            ContextMenuItem::File(FileAction::Refresh) => self.refresh_directory(),
             ContextMenuItem::ToggleView => self.toggle_view(),
-            ContextMenuItem::CopyPath => self.copy_selected_path_text(),
-            ContextMenuItem::Paste => self.paste_from_clipboard(),
+            ContextMenuItem::File(FileAction::CopyPath) => self.copy_selected_path_text(),
+            ContextMenuItem::File(FileAction::Paste) => self.paste_from_clipboard(),
             ContextMenuItem::Properties => {
                 self.properties = Some(self.build_properties(target));
                 true
@@ -2693,7 +2506,6 @@ impl FilesApp {
                 };
                 Self::properties_for_path(path, Some(entry.file_type), name_bytes)
             }
-            ContextTarget::Usb(_) => PropertiesState::missing(self.state.current_path),
             ContextTarget::Background => {
                 let path = self.state.current_path;
                 let basename = path.as_str().rsplit('/').next().unwrap_or("/");
@@ -2820,6 +2632,8 @@ impl FilesApp {
             1,
         );
         let (back, forward, up, search, breadcrumb) = self.toolbar_layout();
+        self.draw_sidebar_toggle(canvas, theme);
+        let compact = self.client_bounds.w < 700;
         let up_disabled = match self.state.view_mode {
             ViewMode::Directory => self.state.current_path.parent().is_none(),
             _ => true,
@@ -2828,7 +2642,7 @@ impl FilesApp {
             canvas,
             theme,
             back,
-            "Back",
+            if compact { "" } else { "Back" },
             Some(UiSymbol::Back),
             false,
             true,
@@ -2837,7 +2651,7 @@ impl FilesApp {
             canvas,
             theme,
             forward,
-            "Fwd",
+            if compact { "" } else { "Fwd" },
             Some(UiSymbol::Forward),
             false,
             true,
@@ -2846,7 +2660,7 @@ impl FilesApp {
             canvas,
             theme,
             up,
-            "Up",
+            if compact { "" } else { "Up" },
             Some(UiSymbol::Up),
             false,
             up_disabled,
@@ -2984,116 +2798,6 @@ impl FilesApp {
         );
     }
 
-    fn draw_sidebar(&self, canvas: &mut Canvas, theme: &Theme, sidebar: Rect) {
-        canvas.fill_rounded_rect_with_border(
-            sidebar,
-            RADIUS,
-            theme.chrome.window_bg,
-            theme.panel.lighten(20),
-            1,
-        );
-
-        let inner = sidebar.inset(PAD);
-        let scroll = self.sidebar_scroll.offset_y;
-        let clip_top = inner.y;
-        let clip_bottom = inner.bottom();
-
-        // Content is built at Y=inner.y and shifted up by the scroll offset.
-        let content_y = inner.y - scroll;
-        let mut y = content_y;
-
-        // Measure item X before any per-group layout — used for hit-test helpers
-        let items_x = inner.x + 2;
-        let items_w = inner.w.saturating_sub(4);
-
-        for group in SIDEBAR_GROUPS {
-            let header_rect = Rect::new(inner.x, y, inner.w, SIDEBAR_HEADER_H);
-            // Only draw if header is at least partially visible
-            if header_rect.bottom() > clip_top && header_rect.y < clip_bottom {
-                let heading = if group.indices[0] == 11 {
-                    removable::tr("Removable devices", "دستگاه‌های جداشدنی")
-                } else {
-                    group.label
-                };
-                if !self.draw_persian(canvas, heading, header_rect, theme.text_dim) {
-                    sf_vcenter(
-                        canvas,
-                        heading,
-                        header_rect.x + 6,
-                        header_rect.y,
-                        header_rect.h,
-                        &TextStyle::new(FontRole::UiSmall, theme.text_dim),
-                    );
-                }
-            }
-            y += SIDEBAR_HEADER_H as i32 + SIDEBAR_SECTION_GAP as i32;
-
-            // VBox layout the items in this group
-            let count = group.indices.len();
-            let items_h =
-                count as u32 * SIDEBAR_ITEM_H + (count.saturating_sub(1) as u32) * SIDEBAR_ITEM_GAP;
-            let items_area = Rect::new(items_x, y, items_w, items_h);
-
-            // Quick reject: skip group entirely if outside clip
-            if items_area.bottom() <= clip_top || items_area.y >= clip_bottom {
-                y += items_h as i32 + 4;
-                continue;
-            }
-
-            let heights = [SIDEBAR_ITEM_H; SIDEBAR_COUNT]; // big enough for max
-            let mut layout_iter = VBox::new(items_area)
-                .with_spacing(SIDEBAR_ITEM_GAP)
-                .layout(&heights);
-
-            for &idx in group.indices {
-                let Some(item_rect) = layout_iter.next() else {
-                    break;
-                };
-                // Skip items fully outside the viewport
-                if item_rect.bottom() <= clip_top {
-                    continue;
-                }
-                if item_rect.y >= clip_bottom {
-                    break;
-                }
-                let state = if idx == self.state.selected_sidebar {
-                    SidebarState::Selected
-                } else if self.hovered_sidebar == Some(idx) {
-                    SidebarState::Hovered
-                } else {
-                    SidebarState::Normal
-                };
-                let tga = sidebar_tga(idx);
-                let usb_label;
-                let label = if idx >= 11 {
-                    usb_label = self.media.label(idx);
-                    &usb_label
-                } else {
-                    State::sidebar_label(idx)
-                };
-
-                let localized = idx >= 11 && removable::has_persian(label);
-                let title = if localized { "" } else { label };
-                if let Some(ref icon) = tga {
-                    SidebarItem::new(item_rect, title)
-                        .with_icon(icon)
-                        .with_state(state)
-                        .with_font(&FONT_UI_REG)
-                        .draw(canvas, theme);
-                } else {
-                    SidebarItem::new(item_rect, title)
-                        .with_state(state)
-                        .with_font(&FONT_UI_REG)
-                        .draw(canvas, theme);
-                }
-                if localized {
-                    self.draw_persian(canvas, label, item_rect, theme.text);
-                }
-            }
-
-            y += items_h as i32 + 4;
-        }
-    }
 
     fn draw_main(&self, canvas: &mut Canvas, theme: &Theme, main: Rect) {
         canvas.fill_rounded_rect_with_border(main, RADIUS, theme.panel, theme.border, 1);
@@ -4154,8 +3858,11 @@ impl FilesApp {
 
     fn draw_status(&self, canvas: &mut Canvas, theme: &Theme, status: Rect) {
         canvas.fill_rounded_rect_with_border(status, RADIUS, theme.panel_alt, theme.border, 1);
-        if self.on_volume() && self.state.error_len == 0 && self.status_msg_len == 0 {
-            self.draw_permission(canvas, theme, status, removable::tr);
+        if let Some(drive) = self.current_removable().filter(|_| self.state.error_len == 0 && self.status_msg_len == 0) {
+            let permission = drive.permission(removable::tr);
+            if !self.draw_persian(canvas, permission, status, theme.text_dim) {
+                sf_right(canvas, status, permission, &TextStyle::new(FontRole::UiSmall, theme.text_dim), 12);
+            }
             return;
         }
 
@@ -4388,6 +4095,16 @@ impl App for FilesApp {
         }
     }
 
+    fn close_requested(&mut self) -> bool {
+        if self.media.busy() {
+            self.set_status("Wait for the storage operation to finish before closing Files.");
+            return true;
+        }
+        self.sidebar_blur();
+        sunlight_ui::request_close();
+        false
+    }
+
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
         if self.client_bounds.size() != Size::new(canvas.width, canvas.height) {
             let _ = self.set_client_bounds(canvas.width, canvas.height);
@@ -4399,16 +4116,7 @@ impl App for FilesApp {
         let (toolbar, _body, details, status) = self.root_layout();
         let (sidebar, main) = self.body_layout();
 
-        // Update scroll geometry before drawing — content sizes are driven by
-        // the current view mode and directory state.
-        {
-            let sidebar_inner = sidebar.inset(PAD);
-            self.sidebar_scroll
-                .set_viewport(sidebar_inner.w, sidebar_inner.h);
-            let sidebar_content_h = Self::sidebar_content_height();
-            self.sidebar_scroll.content_h = sidebar_content_h;
-            self.sidebar_scroll.clamp();
-        }
+        self.sync_sidebar_scroll();
         {
             self.sync_main_scroll();
 
@@ -4439,10 +4147,8 @@ impl App for FilesApp {
         // content layers so they stay on top.
         self.draw_scrollbars(canvas, theme, sidebar, main);
         self.draw_filename_tooltip(canvas, theme);
-
-        if self.media.format_open {
-            self.draw_format(canvas, theme, removable::tr);
-            return;
+        if self.context_menu.is_none() && self.properties.is_none() {
+            self.draw_sidebar_tooltip(canvas, theme);
         }
         // Overlays draw last so they sit above all other content.
         if let Some(menu) = self.context_menu {
@@ -4495,7 +4201,7 @@ impl App for FilesApp {
         const KEY_END: u8 = 0x4F;
 
         if let Event::FocusChanged { focused } = event {
-            let mut changed = focused && self.poll_media(true);
+            let mut changed = focused && (self.poll_media(true) | self.refresh_sidebar_places());
             if self.window_focused != focused {
                 self.window_focused = focused;
                 changed = true;
@@ -4504,6 +4210,7 @@ impl App for FilesApp {
                 changed |= self.refresh_directory();
             }
             if !focused {
+                changed |= self.sidebar_blur();
                 changed |= self.pressed_scrollbar.take().is_some();
                 changed |= self.sidebar_scroll.end_drag();
                 changed |= self.main_scroll.end_drag();
@@ -4513,22 +4220,6 @@ impl App for FilesApp {
             return changed;
         }
 
-        if self.media.format_open {
-            // StorageCtl has no format contract. Only dismissal has an action.
-            let cancel = match event {
-                Event::Click { x, y } => {
-                    self.format_cancel().contains(sunlight_ui::Point::new(x, y))
-                }
-                Event::KeyPress {
-                    keycode: KEY_ESC,
-                    pressed: true,
-                    ..
-                } => true,
-                _ => false,
-            };
-            self.media.format_open = !cancel;
-            return cancel;
-        }
 
         // Properties dialog is modal-lite: while open it swallows every event
         // (including right-clicks) until the user closes it. This also keeps
@@ -4578,22 +4269,18 @@ impl App for FilesApp {
             };
         }
 
+        if let Some(redraw) = self.sidebar_key(event) {
+            return redraw || tooltip_cleared;
+        }
+        if let Some(redraw) = self.sidebar_pointer(event) {
+            return redraw || tooltip_cleared;
+        }
         if let Some(redraw) = self.handle_scroll_pointer_event(event) {
             return redraw || tooltip_cleared;
         }
 
-        // Track sidebar hover for visual feedback (must be before the click handler
-        // since it fires on mouse-move, not click).
         if let Event::MouseMove { x, y } = event {
-            let tooltip_changed = self.hover_filename(x, y);
-            let (sidebar_rect, _) = self.body_layout();
-            let new_hover =
-                Self::hit_test_sidebar(sidebar_rect, x, y, self.sidebar_scroll.offset_y);
-            if self.hovered_sidebar != new_hover {
-                self.hovered_sidebar = new_hover;
-                return true;
-            }
-            return tooltip_changed;
+            return self.hover_filename(x, y) | self.sidebar_hover(x, y);
         }
 
         // Right-click opens (or repositions) the context menu. Checked before
@@ -4613,7 +4300,7 @@ impl App for FilesApp {
                 debug_log("\n");
 
                 let (_toolbar, _body, _details, _) = self.root_layout();
-                let (sidebar, main) = self.body_layout();
+                let (_, main) = self.body_layout();
                 let (_, _, up, _, _) = self.toolbar_layout();
                 if self.state.view_mode == ViewMode::Directory {
                     if let Some(mode) = self.view_toggle().hit_test(sunlight_ui::Point::new(x, y)) {
@@ -4638,27 +4325,6 @@ impl App for FilesApp {
                             return self.state.navigate_to(target);
                         }
                     }
-                }
-                if let Some(idx) =
-                    Self::hit_test_sidebar(sidebar, x, y, self.sidebar_scroll.offset_y)
-                {
-                    debug_log("[FILES] hit_test sidebar idx=");
-                    log_usize(idx);
-                    debug_log(" label=\"");
-                    debug_log(State::sidebar_label(idx));
-                    debug_log("\"\n");
-                    debug_log("[FILES] sidebar_item_click idx=");
-                    log_usize(idx);
-                    debug_log(" label=\"");
-                    debug_log(State::sidebar_label(idx));
-                    debug_log("\"\n");
-                    return if idx >= 11 {
-                        self.media_click(idx)
-                    } else if idx == 0 {
-                        self.state.update(Message::ShowHome)
-                    } else {
-                        self.state.update(Message::SelectSidebar(idx))
-                    };
                 }
                 match self.state.view_mode {
                     ViewMode::Home => {
@@ -4730,8 +4396,7 @@ impl App for FilesApp {
                 pressed: true,
                 ..
             } => {
-                sunlight_ui::request_close();
-                true
+                self.close_requested()
             }
             Event::KeyPress {
                 keycode: KEY_LEFT,
@@ -4782,7 +4447,7 @@ impl App for FilesApp {
                 keycode: 0x3F,
                 pressed: true,
                 ..
-            } => self.refresh_directory(),
+            } => self.refresh_directory() | self.refresh_sidebar_places() | self.poll_media(true),
             Event::KeyPress {
                 keycode: 0x31,
                 pressed: true,
@@ -4823,36 +4488,26 @@ impl App for FilesApp {
                 pressed: true,
                 ..
             } => {
-                if self.scroll_focus == ScrollFocus::Sidebar {
-                    self.sidebar_scroll
-                        .scroll_by(-((SIDEBAR_ITEM_H + SIDEBAR_ITEM_GAP) as i32))
+                let changed = self.change_row_selection(if self.grid_view {
+                    -(Self::grid_columns(self.body_layout().1) as isize)
                 } else {
-                    let changed = self.change_row_selection(if self.grid_view {
-                        -(Self::grid_columns(self.body_layout().1) as isize)
-                    } else {
-                        -1
-                    });
-                    self.ensure_selected_visible();
-                    changed
-                }
+                    -1
+                });
+                self.ensure_selected_visible();
+                changed
             }
             Event::KeyPress {
                 keycode: KEY_DOWN,
                 pressed: true,
                 ..
             } => {
-                if self.scroll_focus == ScrollFocus::Sidebar {
-                    self.sidebar_scroll
-                        .scroll_by((SIDEBAR_ITEM_H + SIDEBAR_ITEM_GAP) as i32)
+                let changed = self.change_row_selection(if self.grid_view {
+                    Self::grid_columns(self.body_layout().1) as isize
                 } else {
-                    let changed = self.change_row_selection(if self.grid_view {
-                        Self::grid_columns(self.body_layout().1) as isize
-                    } else {
-                        1
-                    });
-                    self.ensure_selected_visible();
-                    changed
-                }
+                    1
+                });
+                self.ensure_selected_visible();
+                changed
             }
             Event::KeyPress {
                 keycode: KEY_PAGE_UP,
@@ -5012,51 +4667,6 @@ fn build_home_folders(home_path: PathBuf) -> [HomeFolder; HOME_FOLDER_COUNT] {
     folders
 }
 
-fn build_volumes(out: &mut [VolumeEntry; MAX_ENTRIES]) -> usize {
-    let mut count = 0usize;
-
-    if count < out.len() {
-        out[count] = make_volume("Root Filesystem", PathBuf::root());
-        count += 1;
-    }
-
-    if let Some(boot) = PathBuf::from_str("/boot") {
-        if libc::stat(boot.as_str().as_bytes()).is_ok() && count < out.len() {
-            out[count] = make_volume("Boot", boot);
-            count += 1;
-        }
-    }
-
-    let mut mounts = Vec::new();
-    let mut page = [0; libc::DIRECTORY_PAGE_BYTES];
-    if libc::visit_directory_v1(b"/mnt", &mut page, |entry| {
-        if entry.kind == FT_DIR && !matches!(entry.name, b"." | b"..") {
-            mounts.push(DirEntry::from_record(entry));
-        }
-        mounts.len() < MAX_ENTRIES
-    }).is_ok() {
-        mounts.sort_by(compare_entries);
-        let n = mounts.len();
-        let mut i = 0usize;
-        while i < n && count < out.len() {
-            let entry = mounts[i];
-            i += 1;
-            if entry.file_type != FT_DIR {
-                continue;
-            }
-            let name = core::str::from_utf8(entry.name_bytes()).unwrap_or("");
-            if name.is_empty() {
-                continue;
-            }
-            if let Some(path) = PathBuf::from_str("/mnt").and_then(|b| b.join(name)) {
-                out[count] = make_volume(name, path);
-                count += 1;
-            }
-        }
-    }
-
-    count
-}
 
 fn make_volume(name: &str, path: PathBuf) -> VolumeEntry {
     let mut entry = VolumeEntry::empty();
@@ -5073,6 +4683,7 @@ fn make_volume(name: &str, path: PathBuf) -> VolumeEntry {
 
 fn path_matches(current: &str, base: &str) -> bool {
     current == base
+        || (base == "/" && current.starts_with('/'))
         || (current.starts_with(base) && current.as_bytes().get(base.len()) == Some(&b'/'))
 }
 
@@ -5436,6 +5047,8 @@ fn application_main(_argc: u64, _argv: *const *const u8, envp: *const *const u8)
 
     // Lightweight model init — no filesystem probing, no IPC beyond env.
     let mut app = FilesApp::new();
+    app.init_sidebar();
+    app.poll_media(true);
     let mut args = [""; libc::MAX_ARGS];
     let count = unsafe { libc::crt0::collect_utf8_args(_argc, _argv, &mut args, libc::MAX_PATH) };
     if let Some(path) = args[1..count.max(1)]
@@ -5983,7 +5596,7 @@ mod tests {
     #[test]
     fn major_regions_track_client_width_and_height() {
         for (width, height) in [(800, 600), (1024, 700), (1280, 800)] {
-            let layout = FilesApp::compute_layout(Rect::new(0, 0, width, height));
+            let layout = FilesApp::compute_layout(Rect::new(0, 0, width, height), SIDEBAR_W);
             assert_eq!(layout.root, Rect::new(0, 0, width, height));
             assert_eq!(layout.toolbar.w, width);
             assert_eq!(layout.details.w, width);
@@ -5996,8 +5609,8 @@ mod tests {
 
     #[test]
     fn sidebar_stays_fixed_while_content_and_path_fill_grow() {
-        let narrow = FilesApp::compute_layout(Rect::new(0, 0, 800, 600));
-        let wide = FilesApp::compute_layout(Rect::new(0, 0, 1280, 600));
+        let narrow = FilesApp::compute_layout(Rect::new(0, 0, 800, 600), SIDEBAR_W);
+        let wide = FilesApp::compute_layout(Rect::new(0, 0, 1280, 600), SIDEBAR_W);
         assert_eq!(narrow.sidebar.w, SIDEBAR_W);
         assert_eq!(wide.sidebar.w, SIDEBAR_W);
         assert_eq!(wide.main.w - narrow.main.w, 480);
@@ -6008,8 +5621,8 @@ mod tests {
 
     #[test]
     fn shrink_recomputes_instead_of_retaining_old_geometry() {
-        let initial = FilesApp::compute_layout(Rect::new(0, 0, WIN_W, WIN_H));
-        let shorter = FilesApp::compute_layout(Rect::new(0, 0, 800, 500));
+        let initial = FilesApp::compute_layout(Rect::new(0, 0, WIN_W, WIN_H), SIDEBAR_W);
+        let shorter = FilesApp::compute_layout(Rect::new(0, 0, 800, 500), SIDEBAR_W);
         assert_ne!(shorter.main, initial.main);
         assert!(shorter.main.w < initial.main.w);
         assert!(shorter.main.h < initial.main.h);
@@ -6022,8 +5635,8 @@ mod tests {
     fn repeated_files_layout_is_identical() {
         let bounds = Rect::new(0, 0, 1024, 700);
         assert_eq!(
-            FilesApp::compute_layout(bounds),
-            FilesApp::compute_layout(bounds)
+            FilesApp::compute_layout(bounds, SIDEBAR_W),
+            FilesApp::compute_layout(bounds, SIDEBAR_W)
         );
     }
 }

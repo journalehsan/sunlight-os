@@ -37,7 +37,8 @@ def normal_close_patterns(pid):
 class Guest:
     def __init__(self, iso, out, vga="virtio", accel=None, serial_control=False, offline=False,
                  qmp=True, ram=4096, optical_firmware=None, gpu_trace=False, rendernode=None,
-                 q35_dvd=False, vnc_capture=False, cpus=2):
+                 q35_dvd=False, vnc_capture=False, cpus=2, resolution=(1280, 800),
+                 extra_qemu_args=(), exit_on_shutdown=False):
         self.out = out.resolve()
         self.out.mkdir(parents=True, exist_ok=True)
         self.serial = self.out / "serial.log"
@@ -49,7 +50,9 @@ class Guest:
         variables = Path(os.environ.get("SUNLIGHT_OVMF_VARS", "/usr/share/edk2/x64/OVMF_VARS.4m.fd"))
         cmd = ["qemu-system-x86_64", "-cdrom", str(iso.resolve()),
                "-serial", f"file:{self.serial}", "-display", "none", "-m", f"{ram}M", "-smp", str(cpus),
-               "-device", "virtio-rng-pci,disable-modern=on", "-no-reboot", "-no-shutdown"]
+               "-device", "virtio-rng-pci,disable-modern=on", "-no-reboot"]
+        if not exit_on_shutdown:
+            cmd.append("-no-shutdown")
         if optical_firmware is None:
             shutil.copyfile(variables, self.out / "vars.fd")
             cmd += ["-drive", f"if=pflash,format=raw,readonly=on,file={code}",
@@ -62,11 +65,12 @@ class Guest:
             cmd += ["-qmp", f"unix:{self.socket_path},server=on,wait=off"]
         if q35_dvd:
             cmd += ["-machine", "q35", "-boot", "order=d"]
+        xres, yres = resolution
         if rendernode:
             cmd[cmd.index("-display") + 1] = f"egl-headless,rendernode={rendernode}"
-            cmd += ["-device", "virtio-vga-gl,xres=1280,yres=800"]
+            cmd += ["-device", f"virtio-vga-gl,xres={xres},yres={yres}"]
         else:
-            cmd += (["-device", "virtio-vga,xres=1280,yres=800"] if vga == "virtio" else ["-vga", vga])
+            cmd += (["-device", f"virtio-vga,xres={xres},yres={yres}"] if vga == "virtio" else ["-vga", vga])
         if vnc_capture:
             cmd += ["-vnc", f"unix:{self.out / 'vnc.sock'}"]
         if gpu_trace:
@@ -82,6 +86,7 @@ class Guest:
                 cmd += ["-cpu", "host"]
         elif Path("/dev/kvm").exists():
             cmd += ["-enable-kvm", "-cpu", "host"]
+        cmd.extend(extra_qemu_args)
         (self.out / "command.json").write_text(json.dumps(cmd, indent=2))
         self.log = (self.out / "qemu.log").open("w")
         self.process = subprocess.Popen(cmd, cwd=ROOT, stdout=self.log, stderr=subprocess.STDOUT)
@@ -174,7 +179,19 @@ class Guest:
         ppm = self.out / f"{name}.ppm"
         self.request("screendump", {"filename": str(ppm)})
         png = self.out / f"{name}.png"
-        subprocess.run(["convert", str(ppm), str(png)], check=True)
+        with ppm.open("rb") as scanout:
+            header = scanout.readline()
+            dimensions = scanout.readline()
+            maximum = scanout.readline()
+            raw = scanout.read()
+        width, height = map(int, dimensions.split())
+        row = width * 3
+        pitch = (row + 3) & ~3
+        if header == b"P6\n" and maximum == b"255\n" and pitch != row and len(raw) == pitch * height:
+            from PIL import Image
+            Image.frombytes("RGB", (width, height), raw, "raw", "RGB", pitch).save(png)
+        else:
+            subprocess.run(["convert", str(ppm), str(png)], check=True)
         text = subprocess.check_output(["tesseract", str(png), "stdout", "--psm", "11"],
                                        stderr=subprocess.DEVNULL, text=True)
         (self.out / f"{name}.txt").write_text(text)

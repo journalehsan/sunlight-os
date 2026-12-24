@@ -1,0 +1,117 @@
+{
+  "milestone": "SUNLIGHT-FILES-UI-01",
+  "date": "2026-12-24",
+  "status": "PARTIAL",
+  "evidence_root": "target/files-ui-01",
+  "milestone_files": {
+    "files_ui": ["sunlight-files/src/main.rs", "sunlight-files/src/sidebar.rs", "sunlight-files/src/removable.rs"],
+    "shared_actions": ["sunlight-libc/src/file_ops.rs", "services/sunlight-vortex-shell/src/main.rs"],
+    "storage": ["ipc/src/storage.rs", "ipc/src/vfs_rpc/file_transport.rs", "kernel/src/arch/x86_64/syscall.rs", "kernel/src/ipc/vfs_registration/file.rs", "services/vfs_server/src/policy.rs", "services/vfs_server/src/runtime.rs", "services/vfs_server/src/directory/attachment.rs", "services/vfs_server/src/directory/attachment/native.rs", "services/vfs_server/src/directory/attachment/tests.rs", "sunlight-fs/src/vfs.rs", "sunlight-fs/src/vfs/attachment.rs", "sunlight-fat/src/fat.rs"],
+    "native_qualification": ["tools/desktop_tty_ux_gate.py", "tools/test_sunlight_files_ui_01.py", "tools/files_ui_01_hold.S"],
+    "documentation": ["docs/architecture/sunlight-files-ui-01.md", "docs/architecture/sunlight-files-ui-01-results.json", "docs/architecture/sunlight-file-operations.md", "docs/architecture/sunlight-vertex-file-integration.md"]
+  },
+  "builds": {
+    "baseline_iso_sha256": "08dbb60e26ee6bd76aa531e64854e96a9cfd5450130bbb589a4eeef650a1f4df",
+    "final_alpha_iso_sha256": "5063331c18b57067d36d3404e294f98e6b61a7aa33684b8ed5dd7d0ba4133743",
+    "final_log": "complete-build.log"
+  },
+  "matched_before_after": {
+    "configuration": "Q35, KVM 2 vCPUs, 2048 MiB, SeaBIOS, 1280x720, offline, fresh disposable SUNSTATE and UIFIXTURE FAT disks",
+    "historical_alpha_settled_mib": 320.92,
+    "logs": ["before-matched/checks.json", "complete-matched/checks.json"],
+    "physical_memory_mib": {
+      "desktop_settled": [320.984375, 320.9921875],
+      "files_private": [21.40625, 21.41015625],
+      "desktop_with_files_open": [344.76171875, 344.7734375],
+      "after_three_orderly_closes": [320.9921875, 321.0]
+    },
+    "launch_to_visible_ms": [[130, 190, 160], [170, 180, 180]],
+    "cpu_percent_of_one_host_core": {
+      "desktop_idle": [16.5, 18.5],
+      "files_idle": [12.5, 16.25],
+      "method": "One four-second /proc QEMU process sample per state. Host contention and run-to-run noise were not controlled. This is not isolated guest CPU or evidence that an idle regression was eliminated."
+    },
+    "method": "Guest PMM physical frame ledger reconciled with allocated pages plus pinned Limine resource pages outside the allocator; Files-private owner ID sampled from native launch PID",
+    "refresh": "Four-second inventory, 30-second metadata cadence in source; foreground and operation-triggered reconciliation observed in serial. Per-refresh latency and cost were not isolated.",
+    "shutdown": "PASS: ordinary ACPI S5, exit code 0; each of two parents vacant without retained lease, active transfer or mapping; zero VFS descriptions and references"
+  },
+  "native_matrix": [
+    {"gate": "Baseline, matched", "status": "PASS", "evidence": "before-matched/checks.json"},
+    {"gate": "Final, matched with two disks", "status": "PASS", "evidence": "complete-matched/checks.json"},
+    {"gate": "Final, partitioned FAT mount lifecycle and shutdown", "status": "PASS", "evidence": "complete-storage/checks.json"},
+    {"gate": "Final, invalid FAT mount failure, UI recovery and shutdown", "status": "PASS", "evidence": "failure-recovery/checks.json"},
+    {"gate": "SeaBIOS KVM1 2 GiB 800x600", "status": "PASS", "scope": "previous candidate: scanout, three close cycles, ACPI S5; no storage reconciliation fixture", "evidence": "kvm1-800/checks.json"},
+    {"gate": "OVMF KVM4 1 GiB 1024x768", "status": "PASS", "scope": "previous candidate: scanout, three close cycles, ACPI S5; no storage reconciliation fixture", "evidence": "ovmf4-1024/checks.json"},
+    {"gate": "SeaBIOS KVM4 2 GiB 1920x1080", "status": "PASS", "scope": "previous candidate: scanout, three close cycles, ACPI S5; no storage reconciliation fixture", "evidence": "fhd/checks.json"},
+    {"gate": "SeaBIOS KVM1 512 MiB 1024x768", "status": "PASS", "evidence": "low-1024/checks.json"},
+    {"gate": "Final SeaBIOS KVM1 512 MiB 1366x768", "status": "PASS", "evidence": "1366-retry/checks.json"},
+    {"gate": "SeaBIOS TCG1 2 GiB 1280x720", "status": "PASS", "evidence": "tcg-retry/checks.json"},
+    {"gate": "Higher resolution or UI scaling", "status": "NOT_RUN"}
+  ],
+  "feature_gates": {
+    "keyboard_selection_scrolling_collapse_and_hide": {"status": "PASS", "evidence": "complete-matched/checks.json"},
+    "same_session_preference_reopen": {"status": "PASS", "evidence": "complete-matched/checks.json"},
+    "width_change_with_real_divider_drag": {"status": "PASS", "evidence": "resize-final/checks.json"},
+    "cross_boot_preference_persistence": {"status": "NOT_RUN"},
+    "light_palette": {"status": "PASS", "evidence": "light-verify/checks.json"},
+    "mounted_fat_label_capacity_and_busy_refusal": {"status": "PASS", "evidence": "complete-storage/files-busy-unmount.png"},
+    "unmount_after_last_handle_and_active_directory_fallback": {"status": "PASS", "evidence": "complete-storage/checks.json"},
+    "mount_and_navigate_after_authoritative_confirmation": {"status": "PASS", "evidence": "complete-storage/checks.json"},
+    "invalid_fat_mount_error_and_recovery": {"status": "PASS", "evidence": "failure-recovery/checks.json"},
+    "overlapping_duplicate_mount_request_under_deliberate_delay": {"status": "NOT_RUN"},
+    "image_preview_and_grid_thumbnail": {"status": "PASS", "evidence": "file-verified/files-image-preview.png"},
+    "files_copy_to_desktop_byte_comparison": {"status": "PASS", "evidence": "file-verified/checks.json"},
+    "unicode_identical_labels_and_unknown_capacity_native": {"status": "NOT_RUN"},
+    "physical_eject_and_remote_locations": {"status": "BLOCKED", "reason": "No supported interface and no physical disks used."},
+    "vertex_paste_from_files_byte_comparison": {"status": "PASS", "evidence": "vertex-native/checks.json", "hosted_menu_gate": "PASS"},
+    "other_vertex_file_mutations": {"status": "NOT_RUN"}
+  },
+  "hosted": {
+    "files": {"status": "PASS", "passed": 31, "ignored": 1, "log": "host-files.log"},
+    "filesystem": {"status": "PASS", "passed": 150, "log": "host-final.log"},
+    "interactive_busy_preserves_mount_and_disconnect_semantics": {"status": "PASS", "passed": 2, "log": "host-disconnect.log"},
+    "fat": {"status": "PASS", "passed": 26, "log": "host-final.log"},
+    "ipc": {"status": "PASS", "passed": 206, "log": "host-final.log"},
+    "shared_transfer": {"status": "PASS", "passed": 9, "log": "host-file-ops.log"},
+    "vertex_menu": {"status": "PASS", "passed": 1, "log": "host-vertex.log"},
+    "retained_vfs_scope": {"status": "PASS", "passed": 1, "log": "host-vfs-observe.log"},
+    "broader_libc": {"status": "PARTIAL", "passed": 124, "failed": 9, "log": "host-final.log"},
+    "broader_vfs": {"status": "PARTIAL", "passed": 110, "failed": 1, "log": "host-vfs.log"},
+    "vfs_ownership_guard": {"status": "PASS", "log": "ownership-guard.log"}
+  },
+  "screenshots": {
+    "original": "before-matched/files-original.png",
+    "redesigned": "complete-matched/files-home.png",
+    "selected": "complete-matched/files-desktop-selection.png",
+    "scrolled": "complete-matched/files-drive-scroll.png",
+    "groups_collapsed": "complete-matched/files-collapsed.png",
+    "multiple_mounted_drives": "complete-storage/files-multiple-mounted.png",
+    "busy_unmount_and_capacity_tooltip": "complete-storage/files-busy-unmount.png",
+    "mixed_mounted_and_unmounted": "complete-storage/files-unmounted-volume.png",
+    "successful_remount": "complete-storage/files-mounted-again.png",
+    "mount_failure": "failure-recovery/files-mount-failure.png",
+    "bottom_preview_and_thumbnail": "file-verified/files-image-preview.png",
+    "vertex_file_menu": "vertex-native/vertex-file-menu.png",
+    "narrow_sidebar": "resize-final/files-narrow-sidebar.png",
+    "wide_sidebar": "resize-final/files-wide-sidebar.png",
+    "800x600": "kvm1-800/files-original.png",
+    "1920x1080": "fhd/files-original.png",
+    "1366x768": "1366-retry/files-home.png",
+    "light": "light-verify/files-light.png"
+  },
+  "retained_attempts": {
+    "initial_baseline_run_launch_timeout": "before-driver.log",
+    "baseline_attempt_had_unreliable_shutdown_match": "before-run-driver.log",
+    "early_build_missed_legacy_capacity_call_site": "final-build.log",
+    "initial_preference_failure": "after-matched.log",
+    "preferences_restored_but_home_card_confused_ocr": "after-qualified/files-reopen-hidden.png",
+    "verified_pre_fix_busy_withdrawal_changed_inventory": "storage-qualified/files-unmount-retry.png",
+    "post_fix_busy_preserved_mount_but_ocr_found_the_tooltip": "storage-final/files-unmount-retry.png",
+    "initial_tcg_launch_expected_optional_timestamp": "tcg.log",
+    "first_512_mib_attempt": "low-1366.log",
+    "1366_ppm_row_padding_misdecoded_by_original_capture": "resolution-1366/files-home.ppm",
+    "first_copy_preview_attempt_was_missing_fixture_contents": "file-regression.log",
+    "copy_bytes_verified_but_later_keyboard_step_opened_selected_file": "file-verified.log",
+    "child_mount_target_unavailable_in_ordinary_namespace": "mount-diagnostic/files-mount-failure.png"
+  }
+}

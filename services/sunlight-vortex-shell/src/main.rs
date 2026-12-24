@@ -78,6 +78,7 @@ use sunlight_ipc::{
     ProcessExit, SessionAction, SessionMsg, SgpMsg, TzMsg, NOTIFICATION_RECENT_KEY,
     SAFE_FALLBACK_H, SAFE_FALLBACK_W, SESSION_ENDPOINT, SESSION_PROTOCOL_VERSION, SHM_PAGE,
 };
+use sunlight_libc::file_ops::FileAction;
 use sunlight_libc::{self as libc, sun_exec, sun_open, DirEntry, FT_DIR};
 use sunlight_networkd::{
     DerivedConnectionState, NetworkClient, NetworkPanelSummary, SnapshotError,
@@ -1533,14 +1534,7 @@ struct DesktopPaths {
 
 #[derive(Clone, Copy)]
 enum ContextMenuAction {
-    Open,
-    Copy,
-    Cut,
-    CopyPath,
-    Paste,
-    NewFolder,
-    NewTextFile,
-    Refresh,
+    File(FileAction),
     SortByName,
     OpenTerminalHere,
     WallpaperSettings,
@@ -1577,10 +1571,10 @@ const SYSTEM_MENU_ITEMS: [(&str, SystemMenuAction); 5] = [
 ];
 
 const MENU_LABELS: [(&str, ContextMenuAction); 7] = [
-    ("Paste", ContextMenuAction::Paste),
-    ("New Folder", ContextMenuAction::NewFolder),
-    ("New Text File", ContextMenuAction::NewTextFile),
-    ("Refresh", ContextMenuAction::Refresh),
+    (FileAction::Paste.label(), ContextMenuAction::File(FileAction::Paste)),
+    (FileAction::NewFolder.label(), ContextMenuAction::File(FileAction::NewFolder)),
+    (FileAction::NewTextFile.label(), ContextMenuAction::File(FileAction::NewTextFile)),
+    (FileAction::Refresh.label(), ContextMenuAction::File(FileAction::Refresh)),
     ("Sort By Name", ContextMenuAction::SortByName),
     ("Open Terminal", ContextMenuAction::OpenTerminalHere),
     ("Wallpaper Settings", ContextMenuAction::WallpaperSettings),
@@ -6207,13 +6201,13 @@ fn make_context_menu(
 ) -> ContextMenuState {
     let mut labels = Vec::new();
     if selected {
-        labels.push(("Open", ContextMenuAction::Open));
+        labels.push((FileAction::Open.label(), ContextMenuAction::File(FileAction::Open)));
     }
     if transferable {
         labels.extend_from_slice(&[
-            ("Copy", ContextMenuAction::Copy),
-            ("Cut", ContextMenuAction::Cut),
-            ("Copy Path", ContextMenuAction::CopyPath),
+            (FileAction::Copy.label(), ContextMenuAction::File(FileAction::Copy)),
+            (FileAction::Cut.label(), ContextMenuAction::File(FileAction::Cut)),
+            (FileAction::CopyPath.label(), ContextMenuAction::File(FileAction::CopyPath)),
         ]);
     }
     labels.extend_from_slice(&MENU_LABELS);
@@ -6229,9 +6223,9 @@ fn make_context_menu(
         .enumerate()
         .map(|(i, (label, action))| {
             let icon = match action {
-                ContextMenuAction::NewFolder => IconImage::parse(MENU_NEW_FOLDER_SVG).ok(),
-                ContextMenuAction::NewTextFile => IconImage::parse(MENU_NEW_TEXT_SVG).ok(),
-                ContextMenuAction::Refresh => IconImage::parse(MENU_REFRESH_SVG).ok(),
+                ContextMenuAction::File(FileAction::NewFolder) => IconImage::parse(MENU_NEW_FOLDER_SVG).ok(),
+                ContextMenuAction::File(FileAction::NewTextFile) => IconImage::parse(MENU_NEW_TEXT_SVG).ok(),
+                ContextMenuAction::File(FileAction::Refresh) => IconImage::parse(MENU_REFRESH_SVG).ok(),
                 ContextMenuAction::SortByName => IconImage::parse(MENU_SORT_SVG).ok(),
                 ContextMenuAction::OpenTerminalHere => IconImage::parse(MENU_TERMINAL_SVG).ok(),
                 ContextMenuAction::WallpaperSettings => IconImage::parse(ICON_SETTINGS_SVG).ok(),
@@ -8156,33 +8150,33 @@ mod shelf_control_tests {
         assert!(background
             .items
             .iter()
-            .any(|item| matches!(item.action, super::ContextMenuAction::Paste)));
+            .any(|item| matches!(item.action, super::ContextMenuAction::File(super::FileAction::Paste))));
         assert!(!background
             .items
             .iter()
-            .any(|item| matches!(item.action, super::ContextMenuAction::Cut)));
+            .any(|item| matches!(item.action, super::ContextMenuAction::File(super::FileAction::Cut))));
         let files = super::make_context_menu(790, 590, 800, 600, true, true);
         assert!(files
             .items
             .iter()
-            .any(|item| matches!(item.action, super::ContextMenuAction::Copy)));
+            .any(|item| matches!(item.action, super::ContextMenuAction::File(super::FileAction::Copy))));
         assert!(files
             .items
             .iter()
-            .any(|item| matches!(item.action, super::ContextMenuAction::Cut)));
+            .any(|item| matches!(item.action, super::ContextMenuAction::File(super::FileAction::Cut))));
         assert!(files
             .items
             .iter()
-            .any(|item| matches!(item.action, super::ContextMenuAction::CopyPath)));
+            .any(|item| matches!(item.action, super::ContextMenuAction::File(super::FileAction::CopyPath))));
         assert!(files.rect.right() <= 800 && files.rect.bottom() <= 600);
         let shortcut = super::make_context_menu(10, 10, 800, 600, true, false);
         assert!(shortcut
             .items
             .iter()
-            .any(|item| matches!(item.action, super::ContextMenuAction::Open)));
+            .any(|item| matches!(item.action, super::ContextMenuAction::File(super::FileAction::Open))));
         assert!(!shortcut.items.iter().any(|item| matches!(
             item.action,
-            super::ContextMenuAction::Copy | super::ContextMenuAction::Cut
+            super::ContextMenuAction::File(super::FileAction::Copy) | super::ContextMenuAction::File(super::FileAction::Cut)
         )));
     }
 
@@ -8959,30 +8953,30 @@ impl App for VortexShell {
                 if let Some(menu) = self.context_menu.take() {
                     if let Some(action) = menu_action_at(&menu, point) {
                         match action {
-                            ContextMenuAction::Open => {
+                            ContextMenuAction::File(FileAction::Open) => {
                                 if let Some(index) = self.selected_icons.first().copied() {
                                     self.launch_desktop_icon(index, monotonic_millis());
                                 }
                             }
-                            ContextMenuAction::Copy => {
+                            ContextMenuAction::File(FileAction::Copy) => {
                                 self.copy_desktop_files(false, false);
                             }
-                            ContextMenuAction::Cut => {
+                            ContextMenuAction::File(FileAction::Cut) => {
                                 self.copy_desktop_files(true, false);
                             }
-                            ContextMenuAction::CopyPath => {
+                            ContextMenuAction::File(FileAction::CopyPath) => {
                                 self.copy_desktop_files(false, true);
                             }
-                            ContextMenuAction::Paste => {
+                            ContextMenuAction::File(FileAction::Paste) => {
                                 self.paste_desktop_files();
                             }
-                            ContextMenuAction::NewFolder => {
+                            ContextMenuAction::File(FileAction::NewFolder) => {
                                 self.create_desktop_item(true);
                             }
-                            ContextMenuAction::NewTextFile => {
+                            ContextMenuAction::File(FileAction::NewTextFile) => {
                                 self.create_desktop_item(false);
                             }
-                            ContextMenuAction::Refresh | ContextMenuAction::SortByName => {
+                            ContextMenuAction::File(FileAction::Refresh) | ContextMenuAction::SortByName => {
                                 self.reload_desktop_icons();
                             }
                             ContextMenuAction::OpenTerminalHere => {

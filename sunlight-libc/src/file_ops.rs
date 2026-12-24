@@ -12,6 +12,37 @@ use tests::backend as libc;
 const MAX_NODES: usize = 8192;
 const MAX_DEPTH: usize = 64;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FileAction {
+    Open,
+    Copy,
+    Cut,
+    CopyPath,
+    Paste,
+    NewFolder,
+    NewTextFile,
+    Refresh,
+}
+
+impl FileAction {
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Open => "Open",
+            Self::Copy => "Copy",
+            Self::Cut => "Cut",
+            Self::CopyPath => "Copy Path",
+            Self::Paste => "Paste",
+            Self::NewFolder => "New Folder",
+            Self::NewTextFile => "New Text File",
+            Self::Refresh => "Refresh",
+        }
+    }
+
+    pub const fn requires_mutation(self) -> bool {
+        matches!(self, Self::Cut | Self::Paste | Self::NewFolder | Self::NewTextFile)
+    }
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub struct TransferError {
     pub completed: usize,
