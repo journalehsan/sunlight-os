@@ -205,6 +205,8 @@ pub mod native {
             Errno::Failed => 5,
             Errno::BrokenPipe => 32,
             Errno::NoSpace => 28,
+            Errno::ReadOnly => 30,
+            Errno::NotEmpty => 39,
             Errno::NoMemory => 12,
             Errno::Busy => 16,
             Errno::Exists => 17,
