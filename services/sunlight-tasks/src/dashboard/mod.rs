@@ -254,6 +254,8 @@ impl AppGroup {
 }
 
 pub struct Dashboard {
+    #[cfg(feature = "monitor-icons")]
+    pub provider: Option<sunlight_icons::Provider>,
     app: TasksApp,
     prefs: Prefs,
     saved: [u8; 12],
@@ -378,6 +380,8 @@ impl Dashboard {
         let mut brand = [0; 48];
         let brand_len = sunlight_libc::system_profile::cpu_brand(&mut brand);
         let mut dashboard = Self {
+            #[cfg(feature = "monitor-icons")]
+            provider: Some(sunlight_icons::Provider::Tabler),
             app,
             prefs,
             saved,
@@ -475,6 +479,30 @@ impl Dashboard {
             },
         );
         canvas.stroke_rounded_rect(rect, 6, 1, if active { ink.gold } else { ink.line });
+        #[cfg(feature = "monitor-icons")]
+        if let Some(provider) = self.provider {
+            use sunlight_icons::monitor;
+            let glyph = match action {
+                Action::Refresh => Some(monitor::Refresh_16),
+                Action::Collapse => Some(if self.services.collapsed {
+                    monitor::Expand_16
+                } else {
+                    monitor::Collapse_16
+                }),
+                _ => None,
+            };
+            if let Some(glyph) = glyph {
+                glyph.draw(
+                    canvas,
+                    provider,
+                    Rect::new(rect.x + 8, rect.y + (rect.h as i32 - 16) / 2, 16, 16),
+                    ink.text,
+                );
+                if action == Action::Collapse {
+                    return;
+                }
+            }
+        }
         let pad = rect.w.saturating_sub(F_MED.measure_w(value)) / 2;
         text(
             canvas,

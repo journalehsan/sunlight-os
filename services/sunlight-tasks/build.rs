@@ -2,6 +2,9 @@ use resvg::{tiny_skia, usvg};
 use std::{env, fs, path::PathBuf};
 
 fn main() {
+    if cfg!(all(feature = "monitor-icons", not(feature = "icon-viewer"))) {
+        return;
+    }
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     for (name, source) in [
         ("terminal", "apps/48/utilities-terminal"),

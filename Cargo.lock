@@ -3483,6 +3483,7 @@ dependencies = [
  "heapless",
  "resvg",
  "sun-font",
+ "sunlight-icons",
  "sunlight-ipc",
  "sunlight-libc",
  "sunlight-telemetry",

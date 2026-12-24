@@ -31,6 +31,9 @@ fn main() {
     }
     println!("cargo:rerun-if-env-changed=SUNLIGHT_COMPATBENCH_ELF");
     println!("cargo:rerun-if-env-changed=SUNLIGHT_TERMINAL_FONT_PILOT");
+    println!("cargo:rerun-if-env-changed=SUNLIGHT_ICON_VIEWER");
+    println!("cargo:rerun-if-env-changed=SUNLIGHT_ICON_PROVIDER");
+    println!("cargo:rerun-if-changed=../sunlight-icons");
     println!("cargo:rustc-check-cfg=cfg(sunlight_terminal_font_pilot)");
     println!("cargo:rerun-if-env-changed=SUNLIGHT_INPUT_DIAGNOSTICS");
     println!("cargo:rerun-if-env-changed=SUNLIGHT_USB_RUNTIME");
@@ -1446,7 +1449,15 @@ fn main() {
             package: "sunlight-tasks",
             output: "sunlight-tasks",
             rustflags: service_rustflags,
-            args: &["--release"],
+            args: if env::var("SUNLIGHT_ICON_VIEWER").as_deref() == Ok("1") {
+                &["--release", "--features", "icon-viewer"]
+            } else {
+                match env::var("SUNLIGHT_ICON_PROVIDER").as_deref() {
+                    Err(env::VarError::NotPresent) | Ok("tabler") => &["--release", "--features", "monitor-icons"],
+                    Ok("legacy") => &["--release"],
+                    _ => panic!("SUNLIGHT_ICON_PROVIDER must be tabler or legacy"),
+                }
+            },
         },
         EmbeddedBinary {
             package: "sunlight-bench",

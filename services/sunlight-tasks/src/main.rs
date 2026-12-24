@@ -1981,6 +1981,38 @@ impl App for TasksApp {
 pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const u8) -> ! {
     sunlight_libc::env::init(_envp);
     sunlight_libc::launch_trace::init_from_argv(argc, argv);
+    #[cfg(feature = "icon-viewer")]
+    let mut arguments = [""; 16];
+    #[cfg(feature = "icon-viewer")]
+    {
+        unsafe {
+            sunlight_libc::crt0::collect_utf8_args(argc, argv, &mut arguments, 128);
+        }
+        if arguments.contains(&"icons") {
+            let mut viewer = sunlight_icons::viewer::Viewer::default();
+            let (width, height) = sunlight_ipc::nameserver_lookup_timeout("display_server", 100)
+                .and_then(sunlight_ipc::query_display_metrics)
+                .map_or((770, 474), |metrics| {
+                    (
+                        metrics.width_px.saturating_sub(30).min(1100),
+                        metrics.height_px.saturating_sub(146).min(670),
+                    )
+                });
+            let Some(mut window) = Window::connect_with_material(
+                WindowConfig {
+                    width,
+                    height,
+                    title: "Sunlight Icon Viewer",
+                    decoration: sunlight_ui::WindowDecoration::Normal,
+                },
+                WindowMaterial::WindowGlass,
+            ) else {
+                ProcessExit::exit(1)
+            };
+            window.run(&mut viewer);
+            ProcessExit::exit(0);
+        }
+    }
     let trace = launch_trace::current().unwrap_or(LaunchTrace::new(0, LaunchSource::Unknown, 0));
     launch_trace::log_phase_now(
         trace,
@@ -1997,6 +2029,15 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
     };
 
     let mut app = dashboard::Dashboard::new(TasksApp::new(telemetry));
+    #[cfg(feature = "icon-viewer")]
+    {
+        app.provider = arguments.iter().find_map(|arg| match *arg {
+            "regular" => Some(sunlight_icons::Provider::Regular),
+            "outlined" => Some(sunlight_icons::Provider::Outlined),
+            "tabler" => Some(sunlight_icons::Provider::Tabler),
+            _ => None,
+        });
+    }
     let mut window = match Window::connect_with_material(
         WindowConfig {
             width: app.width,

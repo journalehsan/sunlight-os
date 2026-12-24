@@ -1,5 +1,32 @@
 use super::*;
 
+#[cfg(feature = "monitor-icons")]
+fn service_symbol(id: &str) -> sunlight_icons::Symbol {
+    use sunlight_icons::monitor::*;
+    match id {
+        "vfs_server" => Storage_16,
+        "networkd" | "net_server" => Network_16,
+        "audiod" => Volume_16,
+        "sunlight-display" | "sunlight-gpu-comp" => Display_16,
+        "sshl" => Terminal_16,
+        "timed" => Clock_16,
+        "powerd" => Power_16,
+        "sunlight-account-broker" => Users_16,
+        "uac_service" => Security_16,
+        "deviced" => Processor_16,
+        _ => Services_16,
+    }
+}
+
+#[cfg(all(test, feature = "monitor-icons"))]
+#[test]
+fn exact_service_identity() {
+    use sunlight_icons::Symbol;
+    assert_eq!(service_symbol("networkd"), Symbol::Network);
+    assert_eq!(service_symbol("Other networkd"), Symbol::Services);
+}
+
+#[cfg(any(not(feature = "monitor-icons"), feature = "icon-viewer"))]
 fn icon(id: &str) -> &'static [u8] {
     macro_rules! asset {
         ($name:literal) => {
@@ -111,11 +138,47 @@ impl Dashboard {
                 ink,
             );
             self.hit(rect, Action::Application(position));
-            if let Ok(image) = sunlight_ui::image::IconImage::parse(icon(entry.canonical_id())) {
-                canvas.draw_icon(
-                    &image,
-                    Rect::new(area.x + 16, top + (height as i32 - 22) / 2, 22, 22),
+            #[cfg(all(feature = "monitor-icons", not(feature = "icon-viewer")))]
+            {
+                let id = entry.canonical_id();
+                sunlight_icons::ColorIcon::lookup(
+                    "Applications",
+                    if id == "sunlight-files" { "files" } else { id },
+                )
+                .unwrap_or_else(|| {
+                    sunlight_icons::ColorIcon::lookup("Applications", "generic").unwrap()
+                })
+                .draw(
+                    canvas,
+                    Rect::new(area.x + 15, top + (height as i32 - 24) / 2, 24, 24),
                 );
+            }
+            #[cfg(any(not(feature = "monitor-icons"), feature = "icon-viewer"))]
+            {
+                #[cfg(not(feature = "monitor-icons"))]
+                let drawn = false;
+                #[cfg(feature = "monitor-icons")]
+                let mut drawn = false;
+                #[cfg(feature = "monitor-icons")]
+                if self.icon_pilot() {
+                    if let Some(asset) =
+                        sunlight_icons::ColorIcon::lookup("Applications", entry.canonical_id())
+                    {
+                        drawn = asset.draw(
+                            canvas,
+                            Rect::new(area.x + 15, top + (height as i32 - 24) / 2, 24, 24),
+                        );
+                    }
+                }
+                if let Some(image) = (!drawn)
+                    .then(|| sunlight_ui::image::IconImage::parse(icon(entry.canonical_id())).ok())
+                    .flatten()
+                {
+                    canvas.draw_icon(
+                        &image,
+                        Rect::new(area.x + 16, top + (height as i32 - 22) / 2, 22, 22),
+                    );
+                }
             }
             let mut name = cell(0, top, height);
             name.x += 32;
@@ -160,6 +223,16 @@ impl Dashboard {
     fn search(&mut self, canvas: &mut Canvas, rect: Rect, service: bool, ink: Ink) {
         self.hit(rect, Action::Search);
         panel(canvas, rect, ink);
+        #[cfg(feature = "monitor-icons")]
+        if let Some(provider) = self.provider {
+            sunlight_icons::monitor::Search_18.draw(
+                canvas,
+                provider,
+                Rect::new(rect.x + 8, rect.y + 8, 18, 18),
+                ink.sub,
+            );
+        }
+        let inset = if self.icon_pilot() { 32 } else { 12 };
         let query = if service {
             self.service_query.as_str()
         } else {
@@ -176,7 +249,12 @@ impl Dashboard {
         text(
             canvas,
             &F_UI,
-            Rect::new(rect.x + 12, rect.y, rect.w - 24, rect.h),
+            Rect::new(
+                rect.x + inset,
+                rect.y,
+                rect.w.saturating_sub(inset as u32 + 12),
+                rect.h,
+            ),
             if query.is_empty() { hint } else { query },
             if query.is_empty() { ink.sub } else { ink.text },
             false,
@@ -239,6 +317,34 @@ impl Dashboard {
                 continue;
             };
             self.hit(visible, Action::Sort(id));
+            #[cfg(feature = "monitor-icons")]
+            if let Some(provider) = self
+                .provider
+                .filter(|_| self.app.sort_col == id && visible.w > 40)
+            {
+                use sunlight_icons::monitor;
+                (if self.app.descending {
+                    monitor::SortDescending_16
+                } else {
+                    monitor::SortAscending_16
+                })
+                .draw(
+                    canvas,
+                    provider,
+                    Rect::new(visible.right() - 20, visible.y + 8, 16, 16),
+                    ink.cpu,
+                );
+                text(
+                    canvas,
+                    &BOLD,
+                    Rect::new(visible.x + 5, visible.y, visible.w - 26, visible.h),
+                    COLUMNS[id],
+                    ink.cpu,
+                    false,
+                );
+                cells[id] = visible;
+                continue;
+            }
             let marker = if self.app.sort_col != id {
                 ""
             } else if self.app.descending {
@@ -361,6 +467,15 @@ impl Dashboard {
             false,
             ink,
         );
+        #[cfg(feature = "monitor-icons")]
+        if let Some(provider) = self.provider {
+            sunlight_icons::monitor::Filter_18.draw(
+                canvas,
+                provider,
+                Rect::new(area.right() - 214, area.y + 8, 18, 18),
+                ink.text,
+            );
+        }
         let lower = if self.services.collapsed {
             48
         } else {
@@ -388,6 +503,33 @@ impl Dashboard {
         {
             let rect = cell(index, table.y + 2);
             self.hit(rect, Action::Sort(index));
+            #[cfg(feature = "monitor-icons")]
+            if let Some(provider) = self
+                .provider
+                .filter(|_| self.services.sort == index && rect.w > 24)
+            {
+                use sunlight_icons::monitor;
+                (if self.services.descending {
+                    monitor::SortDescending_16
+                } else {
+                    monitor::SortAscending_16
+                })
+                .draw(
+                    canvas,
+                    provider,
+                    Rect::new(rect.right() - 19, rect.y + 6, 16, 16),
+                    ink.cpu,
+                );
+                text(
+                    canvas,
+                    &BOLD,
+                    Rect::new(rect.x, rect.y, rect.w - 22, rect.h),
+                    title,
+                    ink.text,
+                    false,
+                );
+                continue;
+            }
             let marker = if self.services.sort != index {
                 ""
             } else if self.services.descending {
@@ -433,7 +575,18 @@ impl Dashboard {
             );
             canvas.hline(rect.x, rect.y, rect.w, ink.line);
             let mut name = cell(0, top);
-            super::controls::symbol(canvas, name.x, name.y + 6, 4, ink.sub);
+            #[cfg(feature = "monitor-icons")]
+            if let Some(provider) = self.provider {
+                service_symbol(unit.text()).draw(
+                    canvas,
+                    provider,
+                    Rect::new(name.x, name.y + 6, 16, 16),
+                    ink.sub,
+                );
+            }
+            if !self.icon_pilot() {
+                super::controls::symbol(canvas, name.x, name.y + 6, 4, ink.sub);
+            }
             name.x += 26;
             name.w -= 26;
             let friendly = display_name(unit.text());

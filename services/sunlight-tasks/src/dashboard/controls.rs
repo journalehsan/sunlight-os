@@ -1,5 +1,31 @@
 use super::*;
 
+#[cfg(feature = "monitor-icons")]
+use sunlight_icons::monitor;
+
+#[cfg(feature = "monitor-icons")]
+const NAV: [sunlight_icons::Symbol; 7] = [
+    monitor::Overview_18,
+    monitor::Applications_18,
+    monitor::Processes_18,
+    monitor::Performance_18,
+    monitor::Services_18,
+    monitor::System_18,
+    monitor::Settings_18,
+];
+#[cfg(all(test, feature = "monitor-icons"))]
+#[test]
+fn pilot_matches_dashboard_order_and_has_all_navigation_masks() {
+    for (symbol, page) in NAV.iter().zip(PAGES) {
+        assert!(symbol.mask(sunlight_icons::Provider::Tabler, 18).is_some());
+        assert_eq!(symbol.entry().id, page);
+        #[cfg(feature = "icon-viewer")]
+        for provider in &sunlight_icons::PROVIDERS[..3] {
+            assert!(symbol.mask(*provider, 18).is_some())
+        }
+    }
+}
+
 pub(super) fn symbol(canvas: &mut Canvas, left: i32, top: i32, id: usize, color: Color) {
     let stroke = |canvas: &mut Canvas, dx, dy, width, height| {
         canvas.stroke_rounded_rect(Rect::new(left + dx, top + dy, width, height), 2, 1, color)
@@ -85,6 +111,24 @@ impl Dashboard {
                 );
             }
             let color = if active { ink.black } else { ink.text };
+            #[cfg(feature = "monitor-icons")]
+            if let Some(provider) = self.provider {
+                NAV[index].draw(
+                    canvas,
+                    provider,
+                    Rect::new(if rail < 100 { 18 } else { 24 }, top + 10, 18, 18),
+                    color,
+                );
+            } else {
+                symbol(
+                    canvas,
+                    if rail < 100 { 18 } else { 24 },
+                    top + 10,
+                    index,
+                    color,
+                );
+            }
+            #[cfg(not(feature = "monitor-icons"))]
             symbol(
                 canvas,
                 if rail < 100 { 18 } else { 24 },
@@ -139,12 +183,30 @@ impl Dashboard {
         self.button(
             canvas,
             Rect::new(right - 80, 12, 35, 34),
-            if self.app.paused { ">" } else { "" },
+            if self.app.paused && !self.icon_pilot() {
+                ">"
+            } else {
+                ""
+            },
             Action::Pause,
             false,
             ink,
         );
-        if !self.app.paused {
+        #[cfg(feature = "monitor-icons")]
+        if let Some(provider) = self.provider {
+            (if self.app.paused {
+                monitor::Play_20
+            } else {
+                monitor::Pause_20
+            })
+            .draw(
+                canvas,
+                provider,
+                Rect::new(right - 72, 19, 20, 20),
+                ink.text,
+            );
+        }
+        if !self.app.paused && !self.icon_pilot() {
             for offset in [68, 60] {
                 canvas.fill_rect(Rect::new(right - offset, 22, 3, 14), ink.text);
             }
@@ -157,9 +219,26 @@ impl Dashboard {
             false,
             ink,
         );
+        #[cfg(feature = "monitor-icons")]
+        if let Some(provider) = self.provider {
+            monitor::Menu_20.draw(
+                canvas,
+                provider,
+                Rect::new(right - 28, 19, 20, 20),
+                ink.text,
+            );
+            return;
+        }
         for offset in [22, 28, 34] {
             canvas.hbar(right - 26, offset, 17, 2, ink.text);
         }
+    }
+
+    pub(super) fn icon_pilot(&self) -> bool {
+        #[cfg(feature = "monitor-icons")]
+        return self.provider.is_some();
+        #[cfg(not(feature = "monitor-icons"))]
+        false
     }
 
     fn settings(&mut self, canvas: &mut Canvas, area: Rect, ink: Ink) {

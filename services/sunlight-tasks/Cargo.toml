@@ -598,6 +598,7 @@ version = "0.3.11111-alpha.3"
 edition = "2021"
 
 [dependencies]
+sunlight-icons = { path = "../../sunlight-icons", optional = true }
 sunlight-ipc = { path = "../../ipc" }
 sunlight-libc = { path = "../../sunlight-libc" }
 sunlight-telemetry = { path = "../../sunlight-telemetry" }
@@ -607,6 +608,10 @@ heapless = "0.8"
 
 [build-dependencies]
 resvg = { version = "=0.45.1", default-features = false }
+
+[features]
+monitor-icons = ["dep:sunlight-icons"]
+icon-viewer = ["monitor-icons", "sunlight-icons/viewer"]
 
 [[bin]]
 name = "sunlight-tasks"
