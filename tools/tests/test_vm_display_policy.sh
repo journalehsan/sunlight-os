@@ -86,6 +86,12 @@ assert_false "hardware is not treated as vm" sunlight_is_vm_environment "hardwar
 assert_true "valid resolution parses" sunlight_parse_resolution "1366x768"
 assert_false "invalid resolution rejected" sunlight_parse_resolution "1366-768"
 
+assert_true "plain KVM" sunlight_qemu_advertises_kvm <<< $'tcg\nkvm'
+assert_true "annotated KVM" sunlight_qemu_advertises_kvm <<< $'tcg\nkvm (secure)'
+assert_false "no KVM" sunlight_qemu_advertises_kvm <<< $'tcg\nnitro (secure)'
+assert_false "other accelerator names" sunlight_qemu_advertises_kvm <<< $'nonkvm\nkvm-test'
+assert_false "diagnostic text" sunlight_qemu_advertises_kvm <<< $'warning: kvm\nkvm is unavailable'
+
 assert_eq "kvm" "$(sunlight_select_qemu_accel auto yes)" \
     "auto accelerator prefers usable KVM"
 assert_eq "tcg" "$(sunlight_select_qemu_accel auto no)" \

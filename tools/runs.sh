@@ -589,7 +589,7 @@ echo ""
 
 KVM_USABLE="no"
 if [[ -r /dev/kvm && -w /dev/kvm ]] \
-    && qemu-system-x86_64 -accel help 2>/dev/null | rg -qx 'kvm'; then
+    && qemu-system-x86_64 -accel help 2>/dev/null | sunlight_qemu_advertises_kvm; then
     KVM_USABLE="yes"
 fi
 if ! SELECTED_ACCEL="$(sunlight_select_qemu_accel "$ACCEL_MODE" "$KVM_USABLE")"; then

@@ -180,6 +180,10 @@ sunlight_qemu_device_supports_resolution() {
         | grep -q "xres=<uint32>"
 }
 
+sunlight_qemu_advertises_kvm() {
+    grep -Eqx '[[:blank:]]*kvm([[:blank:]]+\([^()]+\))*[[:blank:]]*'
+}
+
 # Resolve the QEMU accelerator without letting an "auto" launch silently look
 # like KVM while it is actually using TCG.  The caller performs the host probe
 # and passes "yes" only when /dev/kvm is accessible and QEMU advertises KVM.
