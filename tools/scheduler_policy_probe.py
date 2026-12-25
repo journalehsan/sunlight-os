@@ -36,7 +36,6 @@ static CORE_STATES: [Lock<Core>; 1] = [Lock(Mutex::new(Core {
     rr_queue: VecDeque::new(), empty_pops: 0, stale_pops: 0
 }))];
 #[derive(Clone, Copy)] enum ProcessState { Ready }
-enum BurstReason { EarlyBlock, FullQuantum, Aged }
 struct Process { state: ProcessState, queued_on_core: u8, cpu_mask: u64,
     last_run_tick: u64, aging_boosted_this_pick: bool, counter: i32,
     nice: i8, slice_credit: Option<()>, quantum_override: Option<u32>, burst_score: u32,
@@ -87,9 +86,6 @@ fn main() {
         if nice == 0 { assert_eq!(selected, [5000, 5000]); }
     }
     }
-    for score in [0, 256, 1024] {
-        println!("burst={} nice=0 quantum_ticks={}", score, calculate_quantum_with_nice(score, 0));
-    }
     if !LEGACY {
         let p = Process { state: ProcessState::Ready, queued_on_core: 0,
             cpu_mask: 1, last_run_tick: 0, aging_boosted_this_pick: false,
@@ -115,10 +111,17 @@ for legacy in [True, False]:
     code += '\nconst MAX_CORES: usize = 2;\nstatic STACK_HANDOFFS: handoff::Handoffs<MAX_CORES> = handoff::Handoffs::new();\n'
     code += f'#[path = "{root / "kernel/src/sched/handoff.rs"}"] mod handoff;\n'
     code += '\nconst LEGACY: bool = ' + str(legacy).lower() + ';\n'
-    code += '\n#[derive(PartialEq)] enum SchedulerMode { RoundRobin, Bore }\n'
-    code += 'const SCHEDULER_MODE: SchedulerMode = if LEGACY { SchedulerMode::Bore } else { SchedulerMode::RoundRobin };\n'
     if legacy:
+        code += """const QUANTUM_MAX: u32 = 50;
+        fn calculate_quantum_with_nice(burst: u32, nice: i8) -> u32 {
+            5 + ((burst as i32 + i32::from(nice) * 16).clamp(0, 1024) as u32 * 45 / 1024)
+        }\n"""
         code += 'const PROMOTE_LIMIT: i32 = 3;\nconst STARVATION_BOOST: i32 = 2;\n'
+        code += '''enum BurstReason { Aged }
+        fn update_burst_score(process: &mut Process, _: BurstReason) {
+            process.burst_score = process.burst_score.saturating_sub(20).max(256);
+            process.aging_counter += 1;
+        }\n'''
         code += '''fn accumulate_counter(process: &mut Process) {
             let factor = if process.burst_score > BURST_SCORE_LOW { 2 } else { 1 };
             if process.nice < 0 {
@@ -130,9 +133,12 @@ for legacy in [True, False]:
             }
         }\n'''
     code += '\n' + '\n'.join(function(n) for n in [
-        'update_burst_score', 'calculate_quantum_with_nice', 'quantum_ticks',
+        'quantum_ticks',
         'nice_visit_charge', 'on_task_ran'])
     with tempfile.TemporaryDirectory(prefix='scheduler-policy-') as directory:
+        code += '\nuse std::sync::atomic::{AtomicBool, Ordering};\n'
+        code += 'static EEVDF_ENABLED: AtomicBool = AtomicBool::new(false);\n'
+        code += f'#[path = "{root / "kernel/src/sched/eevdf.rs"}"] mod eevdf;\n'
         source = Path(directory) / 'probe.rs'
         binary = Path(directory) / 'probe'
         source.write_text(code)

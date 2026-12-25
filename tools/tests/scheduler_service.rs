@@ -15,9 +15,6 @@ impl<T> Lock<T> {
 }
 struct Core {
     rr_queue: VecDeque<usize>,
-    run_queue_high: VecDeque<usize>,
-    run_queue_medium: VecDeque<usize>,
-    run_queue_low: VecDeque<usize>,
     current_task: Option<usize>,
     slice: quantum::Slice,
     priority_bypass_streak: u8,
@@ -29,9 +26,6 @@ impl Core {
     const fn new() -> Self {
         Self {
             rr_queue: VecDeque::new(),
-            run_queue_high: VecDeque::new(),
-            run_queue_medium: VecDeque::new(),
-            run_queue_low: VecDeque::new(),
             current_task: None,
             slice: quantum::Slice::new(),
             priority_bypass_streak: 0,
@@ -62,12 +56,7 @@ fn reschedule_bit(cpu: usize) -> u64 {
     1 << cpu
 }
 const MAX_CORES: usize = 1;
-#[derive(PartialEq)]
-enum SchedulerMode {
-    RoundRobin,
-    Bore,
-}
-const SCHEDULER_MODE: SchedulerMode = SchedulerMode::RoundRobin;
+static EEVDF_ENABLED: AtomicBool = AtomicBool::new(false);
 #[derive(PartialEq, Debug, Clone, Copy)]
 enum ProcessState {
     BlockedOnIpc,
@@ -75,18 +64,9 @@ enum ProcessState {
     Ready,
     Running,
     BlockedOnTimer,
+    BlockedOnDeadline,
     Finished,
     Reaped,
-}
-enum QueueTier {
-    High,
-    Medium,
-    Low,
-}
-enum BurstReason {
-    EarlyBlock,
-    FullQuantum,
-    Aged,
 }
 struct Dummy;
 impl Dummy {
@@ -104,6 +84,7 @@ struct Process {
     quantum_override: Option<u32>,
     timeslice_used: u32,
     slice_credit: Option<quantum::Credit>,
+    fair: eevdf::Entity,
     priority_wake_pending: bool,
     last_start_ns: u64,
     cpu_charge_since: Option<u64>,
@@ -120,17 +101,14 @@ struct Process {
     fx_state: Dummy,
 }
 impl Process {
-    fn get_queue_tier(&self) -> QueueTier {
-        QueueTier::Medium
-    }
     fn is_exiting(&self) -> bool {
         matches!(self.state, ProcessState::Finished | ProcessState::Reaped)
     }
 }
 struct Scheduler {
     processes: Vec<Process>,
-    cores: [Core; 1],
     global_tick: u64,
+    fair_floor: [u64; MAX_CORES],
 }
 impl Scheduler {
     fn core_current_task(&self, c: usize) -> Option<usize> {
@@ -168,7 +146,11 @@ impl Scheduler {
         self.processes[i].queued_on_core = u8::MAX;
     }
     fn pick_next(&mut self, c: usize) -> Option<usize> {
-        self.pick_next_round_robin(c)
+        if EEVDF_ENABLED.load(Ordering::Relaxed) {
+            self.pick_next_eevdf(c)
+        } else {
+            self.pick_next_round_robin(c)
+        }
     }
     fn reap_process_resources(&mut self, i: usize) {
         self.processes[i].state = ProcessState::Reaped;
@@ -216,6 +198,9 @@ mod memory {
 }
 mod process {
     pub const KERNEL_STACK_SIZE: usize = 128;
+    pub mod thread_admission {
+        pub const MAX_THREAD_TASK_SLOTS: usize = 512;
+    }
 }
 mod sunlight_ipc {
     pub(crate) use crate::cpu_accounting;
@@ -228,6 +213,11 @@ macro_rules! serial_println { ($($a:tt)*) => { let _ = format_args!($($a)*); }; 
 use serial_println;
 
 fn setup(workers: usize) -> Scheduler {
+    setup_policy(workers, false)
+}
+
+fn setup_policy(workers: usize, fair: bool) -> Scheduler {
+    EEVDF_ENABLED.store(fair, Ordering::Relaxed);
     *CORE_STATES[0].lock() = Core::new();
     CLOCK.store(1, Ordering::Relaxed);
     RESCHEDULE_MASK.take(0);
@@ -248,6 +238,7 @@ fn setup(workers: usize) -> Scheduler {
                 quantum_override: None,
                 timeslice_used: 0,
                 slice_credit: None,
+                fair: eevdf::Entity::new(),
                 priority_wake_pending: i != 0,
                 last_start_ns: 0,
                 cpu_charge_since: None,
@@ -264,8 +255,8 @@ fn setup(workers: usize) -> Scheduler {
                 fx_state: Dummy,
             })
             .collect(),
-        cores: [Core::new()],
         global_tick: 0,
+        fair_floor: [0; MAX_CORES],
     };
     s.set_core_current_task(0, Some(0));
     s.start_charging_runtime(0);
@@ -273,6 +264,93 @@ fn setup(workers: usize) -> Scheduler {
         s.queue_process_to_core(i, 0, false);
     }
     s
+}
+
+#[test]
+fn fair_dispatch_tracks_nice_and_skips_ineligible_affinity() {
+    let mut sched = setup_policy(4, true);
+    sched.processes[1].nice = 0;
+    sched.processes[2].nice = 10;
+    sched.processes[3].nice = -10;
+    sched.processes[3].cpu_mask = 2;
+    let mut turns = [0; 4];
+    for _ in 0..240 {
+        let selected = sched.pick_next_eevdf(0).expect("local ready task");
+        turns[selected] += 1;
+        let weight = eevdf::weight(sched.processes[selected].nice);
+        sched.processes[selected].fair.start(weight, 0);
+        sched.processes[selected].fair.charge(20_000_000);
+        sched.queue_process_to_core(selected, 0, false);
+    }
+    assert_eq!(turns[3], 0, "respect CPU affinity");
+    assert!((6 * turns[2]..=12 * turns[2]).contains(&turns[1]));
+}
+
+#[test]
+fn default_policy_requires_an_unambiguous_rollback() {
+    assert!(eevdf::selected(""));
+    assert!(eevdf::selected("scheduler=eevdf"));
+    assert!(eevdf::selected("scheduler=rr scheduler=eevdf"));
+    assert!(eevdf::selected("scheduler=unknown"));
+    assert!(!eevdf::selected("quiet scheduler=rr"));
+}
+
+#[test]
+fn eevdf_live_nice_change_reverses_service_share_and_preserves_runtime() {
+    let mut sched = setup_policy(2, true);
+    let mut previous = [0; 2];
+    for favored in [0, 1] {
+        sched.processes[favored].nice = 0;
+        sched.processes[1 - favored].nice = 10;
+        for _ in 0..240 {
+            dispatch(&mut sched, 20_000_000);
+            assert_eq!(queue().len(), 1);
+            assert_ne!(sched.core_current_task(0), Some(queue()[0]));
+        }
+        let current = [runtime(&sched, 0), runtime(&sched, 1)];
+        let fast = current[favored] - previous[favored];
+        let slow = current[1 - favored] - previous[1 - favored];
+        assert_eq!(fast + slow, 240 * 20_000_000);
+        assert!(slow > 0 && (8 * slow..=11 * slow).contains(&fast));
+        previous = current;
+    }
+}
+
+#[test]
+fn eevdf_priority_interruption_keeps_only_the_residual_service() {
+    let mut sched = setup_policy(2, true);
+    sched.processes[1].nice = -5;
+    assert_eq!(dispatch(&mut sched, 5_000_000), 2000);
+    sched.processes[1].state = ProcessState::BlockedOnIpc;
+    assert_eq!(dispatch(&mut sched, 1_000_000), 1000);
+    assert_eq!(dispatch(&mut sched, 14_000_000), 0);
+    dispatch(&mut sched, 1_000_000);
+    assert_eq!(sched.processes[0].fair.vruntime, 20_000_000);
+    assert_eq!(runtime(&sched, 0), 20_000_000);
+    assert_eq!(runtime(&sched, 1), 1_000_000);
+}
+
+#[test]
+fn eevdf_migration_and_sleep_bound_placement_credit() {
+    let mut entity = eevdf::Entity::new();
+    let weight = eevdf::weight(0);
+    entity.place(0, &[100, 500], 20, weight);
+    assert_eq!(entity.vruntime, 100);
+    entity.place(1, &[110, 500], 20, weight);
+    assert_eq!(entity.vruntime, 490);
+    entity.place(1, &[110, 900], 20, weight);
+    assert_eq!(entity.vruntime, 860);
+}
+
+#[test]
+fn fair_request_does_not_charge_carried_service_twice() {
+    let mut entity = eevdf::Entity::new();
+    let weight = eevdf::weight(0);
+    entity.start(weight, 0);
+    entity.charge(5_000_000);
+    entity.start(weight, 5_000_000);
+    entity.charge(12_000_000);
+    assert_eq!(entity.vruntime, 12_000_000);
 }
 fn dispatch(s: &mut Scheduler, elapsed_ns: u64) -> u64 {
     CLOCK.fetch_add(elapsed_ns, Ordering::Relaxed);

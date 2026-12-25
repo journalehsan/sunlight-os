@@ -3,18 +3,12 @@
 from pathlib import Path
 import subprocess
 import tempfile
-import argparse
-parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--bore',action='store_true')
-args=parser.parse_args()
 ROOT = Path(__file__).resolve().parents[1]
 fixture = (ROOT / 'tools/tests/thread_admission.rs').read_text()
 helpers = '\n'.join(f'#[path = "{ROOT / "kernel/src/process" / (name + ".rs")}"] pub mod {name};'
                     for name in ('thread_admission', 'env'))
 fixture = fixture.replace('// PRODUCTION_HELPERS', helpers).replace(
     '// PRODUCTION_ADMISSION', (ROOT / 'kernel/src/sched/thread_admission.rs').read_text().replace('//!', '//'))
-if args.bore:
-    fixture=fixture.replace('const SCHEDULER_MODE: SchedulerMode = SchedulerMode::RoundRobin;', 'const SCHEDULER_MODE: SchedulerMode = SchedulerMode::Bore;')
 source = (ROOT / 'kernel/src/sched/mod.rs').read_text()
 def function(name):
     start = source.index('fn ' + name + '(')

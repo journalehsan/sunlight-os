@@ -16,12 +16,6 @@ impl<T> Lock<T> {
 const MAX_CORES: usize = 64;
 static BORROWER_SLOTS_REUSED: AtomicUsize = AtomicUsize::new(0);
 static PROCESS_CREATED: AtomicUsize = AtomicUsize::new(0);
-#[derive(PartialEq)]
-enum SchedulerMode {
-    RoundRobin,
-    Bore,
-}
-const SCHEDULER_MODE: SchedulerMode = SchedulerMode::RoundRobin;
 #[derive(Debug, PartialEq, Clone, Copy)]
 enum ProcessState {
     Ready,
@@ -30,17 +24,11 @@ enum ProcessState {
 }
 struct CoreState {
     rr_queue: VecDeque<usize>,
-    run_queue_high: VecDeque<usize>,
-    run_queue_medium: VecDeque<usize>,
-    run_queue_low: VecDeque<usize>,
 }
 impl CoreState {
     const fn new() -> Self {
         Self {
             rr_queue: VecDeque::new(),
-            run_queue_high: VecDeque::new(),
-            run_queue_medium: VecDeque::new(),
-            run_queue_low: VecDeque::new(),
         }
     }
 }
@@ -122,6 +110,7 @@ struct Process {
     ppid: usize,
     linux_tgid: Option<usize>,
     native_thread: bool,
+    native_group_exit: Option<u64>,
     owns_address_space: bool,
     state: ProcessState,
     address_space: AddressSpace,
@@ -142,6 +131,7 @@ impl Process {
             ppid: 0,
             linux_tgid: None,
             native_thread: !owner,
+            native_group_exit: None,
             owns_address_space: owner,
             state: ProcessState::Ready,
             address_space: AddressSpace(Identity {
@@ -162,17 +152,18 @@ impl Process {
     fn is_exiting(&self) -> bool {
         self.state != ProcessState::Ready
     }
+    fn native_group_owner(&self) -> bool {
+        self.owns_address_space && self.linux_tgid.is_none()
+    }
 }
 struct Scheduler {
     processes: Vec<Process>,
-    cores: [CoreState; MAX_CORES],
     online_cores: usize,
 }
 impl Scheduler {
     fn new(global: usize, vm: usize) -> Self {
         let mut s = Self {
             processes: vec![Process::new(true, 1)],
-            cores: [const { CoreState::new() }; MAX_CORES],
             online_cores: 2,
         };
         for group in 0..global.saturating_sub(vm).div_ceil(32) {
@@ -198,6 +189,9 @@ impl Scheduler {
     }
     fn stack_is_pinned(&self, idx: usize) -> bool {
         self.processes[idx].pinned
+    }
+    fn child_wait_retained(&self, _: usize) -> bool {
+        false
     }
     fn core_current_task(&self, _: usize) -> Option<usize> {
         None
@@ -307,14 +301,7 @@ fn storage_is_bounded_and_pinned_or_watched_slots_are_not_reused() {
 #[test]
 fn every_reservation_failure_rolls_back_without_publication() {
     let mut s = Scheduler::new(0, 0);
-    for ordinal in 1..=(MAX_CORES
-        * if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-            1
-        } else {
-            3
-        }
-        + 2)
-    {
+    for ordinal in 1..=(MAX_CORES + 2) {
         // task table, all active-mode CPU queues, publication
         process::thread_admission::host_fault::arm(ordinal);
         assert!(s.create().is_err());
