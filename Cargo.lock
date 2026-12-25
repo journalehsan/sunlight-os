@@ -3722,6 +3722,7 @@ dependencies = [
  "sunlight-calendar",
  "sunlight-cert",
  "sunlight-fetch",
+ "sunlight-icons",
  "sunlight-ipc",
  "sunlight-libc",
  "sunlight-locale",
