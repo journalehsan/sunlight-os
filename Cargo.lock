@@ -3745,6 +3745,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sun-img",
+ "sunlight-fs",
  "sunlight-libc",
 ]
 
