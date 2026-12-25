@@ -5,6 +5,53 @@ use alloc::{string::String, vec};
 use crate::{Document, Node, NodeId};
 
 impl Document {
+    /// Allocate a detached HTML element with a stable node ID.
+    pub fn create_element(&mut self, name: &str) -> NodeId {
+        self.alloc_node(Node::Element {
+            tag_name: name.to_ascii_lowercase(),
+            attributes: Default::default(),
+            children: Default::default(),
+        })
+    }
+
+    /// Append or move an element, rejecting cycles before making any changes.
+    pub fn append_element(&mut self, parent: NodeId, child: NodeId) -> Option<()> {
+        if !self.get(parent).is_some_and(Node::is_element)
+            || !self.get(child).is_some_and(Node::is_element)
+        {
+            return None;
+        }
+        let mut ancestor = Some(parent);
+        while let Some(node) = ancestor {
+            if node == child {
+                return None;
+            }
+            ancestor = self.parent(node);
+        }
+        self.detach_element(child)?;
+        self.set_parent(child, parent);
+        self.append_child(parent, child);
+        Some(())
+    }
+
+    /// Remove an element from its parent while retaining the subtree.
+    pub fn detach_element(&mut self, node: NodeId) -> Option<bool> {
+        if !self.get(node).is_some_and(Node::is_element) {
+            return None;
+        }
+        let Some(parent) = self.parent(node) else {
+            return Some(false);
+        };
+        match self.get_mut(parent)? {
+            Node::Document { children } | Node::Element { children, .. } => {
+                children.retain(|&child| child != node);
+            }
+            _ => return None,
+        }
+        self.detach_root(node);
+        Some(true)
+    }
+
     /// Case-insensitive HTML attribute lookup.
     pub fn get_attribute(&self, node: NodeId, name: &str) -> Option<&str> {
         self.attributes(node)?

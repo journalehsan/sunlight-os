@@ -2075,9 +2075,12 @@ dependencies = [
 name = "rappid-rabbit"
 version = "0.3.11481-alpha.3"
 dependencies = [
+ "anyhow",
  "golden-fish",
+ "serde_json",
  "sun-font",
  "sunlight-cert",
+ "sunlight-docserv",
  "sunlight-fetch",
  "sunlight-http",
  "sunlight-icons",

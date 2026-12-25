@@ -120,6 +120,46 @@ self-reloads, documents with a base URL override and further refreshes are
 unsupported. Both searches automatically reached JavaScript help on Wayland
 without a fallback click. Neither rendered result titles or a result to open.
 
+### Trusted Release Viewer
+
+Run these in separate terminals from the workspace root:
+
+```sh
+python3 rappid-rabbit/fixtures/releases.py --delay 5
+cargo run --locked -p rappid-rabbit --features js-dom-fixture --target x86_64-unknown-linux-gnu -- --release-fixture
+```
+
+Only the explicit launch runs the compiled HTML and JS fixture. Its origin
+is http://127.0.0.1:8765/ and its one outstanding GET is restricted to
+`/api/releases`, including redirect checks. The shared sunlight-fetch worker
+returns at most 64 KiB. Rabbit parses JSON as data and the viewer shows
+the three sample releases. Ordinary navigation to the same server leaves
+the button inert.
+
+Click Load releases to see loading and then the list. Repeat and click
+Leave viewer during loading: the window replaces the document and drops
+its session and receiver. The worker can finish without updating the new
+document. Restart the server with `--missing` for HTTP 404 or stop it
+for connection refusal. Reopen the fixture after leaving.
+
+### Trusted Task List
+
+```sh
+cargo run --locked -p rappid-rabbit --features js-dom-fixture --target x86_64-unknown-linux-gnu -- --task-fixture
+```
+
+Add a title using Enter or Add, mark tasks complete with their checkboxes,
+and remove them with Delete. The count shows incomplete tasks. Titles use
+plain text, and the list resets when the window closes. This fixture needs
+no server. Only the explicit launch runs its compiled script; opening
+`fixtures/tasks.html` through ordinary navigation leaves the script inert.
+
+To check row identity, enter the same title twice, first with Enter and
+then with Add. Check only the second row and delete the first. The checked
+row should remain with `0 remaining`. Add `<b>x</b>` and verify that the
+angle brackets are visible and the new checkbox and Delete button work.
+Submitting only spaces should leave the list and count unchanged.
+
 ### Inline script control
 
 Stop the search fixture server, then serve the existing trusted fixture:

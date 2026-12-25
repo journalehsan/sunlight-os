@@ -235,6 +235,7 @@ impl RabbitApp {
     }
 
     pub(super) fn refresh_tab_title(&mut self) {
+        if self.pdf.is_some() { return; }
         if self.pending_fetch {
             return;
         }
@@ -275,7 +276,7 @@ impl RabbitApp {
         } else if !self.navigation_url.is_empty() {
             self.url_input.set_text(&self.navigation_url);
         }
-        self.queue_fetch();
+        self.open_address(true);
     }
 
     pub(super) fn stop_navigation(&mut self) {
@@ -284,6 +285,7 @@ impl RabbitApp {
             return;
         }
         self.pending_fetch = false;
+        self.pending_post = None;
         // Keep the receiver until the single blocking worker finishes. Repeated
         // Stop/Reload cannot accumulate queued network closures or DOM buffers.
         self.navigation_draining = self.completion.is_some();

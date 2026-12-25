@@ -2213,9 +2213,10 @@ impl<'a> LayoutEngine<'a> {
         &mut self,
         parent: LayoutId,
         width: f32,
-        height: f32,
+        available_height: f32,
         definite_height: Option<f32>,
     ) -> f32 {
+        let height = definite_height.unwrap_or(available_height);
         let p = parent.0 as usize;
         let style = self.tree.boxes[p].style.clone();
         let origin = self.tree.boxes[p].content_box;
@@ -3921,6 +3922,26 @@ mod tests {
         assert_eq!(items.len(), 2);
         assert_eq!(items[0].bounds.x, 0.0);
         assert_eq!(items[1].bounds.x, 280.0);
+    }
+
+    #[test]
+    fn flex_input_percentage_height_uses_container_content_box() {
+        let result = layout(
+            "<style>
+               body { margin: 0; }
+               div { display: flex; align-items: center; box-sizing: border-box;
+                     height: 52px; padding: 4px; border: 1px solid black; }
+               input { box-sizing: border-box; height: 100%; }
+             </style><div><input type=search></div>",
+            320,
+        );
+        let input = result
+            .render_boxes
+            .iter()
+            .find(|item| matches!(item.node_type, BoxType::Form(_)))
+            .expect("search input");
+        assert_eq!(input.bounds.height, 42.0);
+        assert_eq!(input.bounds.y, 5.0);
     }
 
     #[test]

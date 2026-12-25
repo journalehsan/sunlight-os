@@ -8,7 +8,7 @@ use sun_font::{FontRole, VecFont};
 use sunlight_ui::font::VecText;
 static FIXTURE_FONT: VecFont = VecFont(FontRole::UiRegular);
 use sunlight_ui::{
-    app::{App, Window, WindowConfig, WindowDecoration},
+    app::{App, WindowConfig, WindowDecoration},
     widgets::{DocumentCanvas, DocumentCanvasPresentation},
     Canvas, Event, Point, Rect, Size, Theme,
 };
@@ -25,11 +25,14 @@ impl TextMeasurer for Measure {
     }
 }
 pub fn document(generation: u64) -> DocumentRenderState {
-    let dom = golden_fish::parse_html(HTML).expect("compiled fixture HTML");
+    fixture_document(generation, "fixture:account", HTML)
+}
+fn fixture_document(generation: u64, url: &str, html: &str) -> DocumentRenderState {
+    let dom = golden_fish::parse_html(html).expect("compiled fixture HTML");
     let styles = StyleContext::build_with_viewport(&dom, &collect_embedded_stylesheets(&dom), 640);
     DocumentRenderState::new(
         generation,
-        "fixture:account".into(),
+        url.into(),
         dom,
         styles,
         Size::new(640, 700),
@@ -37,13 +40,44 @@ pub fn document(generation: u64) -> DocumentRenderState {
     )
 }
 /// UI-owned session is deliberately separate from Rabbit's Send navigation worker.
-pub struct AccountFixture {
+pub type AccountFixture = FixtureWindow;
+pub struct FixtureWindow {
     pub render: DocumentRenderState,
     pub session: FixtureSession,
     failed: bool,
     modifiers: KeyModifiers,
 }
-impl AccountFixture {
+impl FixtureWindow {
+    pub fn tasks() -> sunlight_js::JsResult<Self> {
+        let mut render = fixture_document(1, "fixture:tasks", include_str!("../fixtures/tasks.html"));
+        let mut session = FixtureSession::new(&render)?;
+        session.evaluate(&mut render, include_str!("../fixtures/tasks.js"), &Measure)?;
+        Ok(Self {
+            render,
+            session,
+            failed: false,
+            modifiers: KeyModifiers::default(),
+        })
+    }
+    pub fn releases(port: u16) -> sunlight_js::JsResult<Self> {
+        let mut render = fixture_document(
+            1,
+            &format!("http://127.0.0.1:{port}/"),
+            include_str!("../fixtures/releases.html"),
+        );
+        let mut session = FixtureSession::trusted_release(&render, port)?;
+        session.evaluate(
+            &mut render,
+            include_str!("../fixtures/releases.js"),
+            &Measure,
+        )?;
+        Ok(Self {
+            render,
+            session,
+            failed: false,
+            modifiers: KeyModifiers::default(),
+        })
+    }
     pub fn new() -> sunlight_js::JsResult<Self> {
         let mut render = document(1);
         let mut session = FixtureSession::new(&render)?;
@@ -65,7 +99,7 @@ impl AccountFixture {
         .with_scene(&self.render.current_scene)
     }
 }
-impl App for AccountFixture {
+impl App for FixtureWindow {
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
         self.canvas().draw(canvas, theme);
     }
@@ -93,13 +127,18 @@ impl App for AccountFixture {
         }
         let result = match event {
             Event::Tick => {
-                return match self.session.complete(&mut self.render, true, &Measure) {
+                let completion = if self.render.final_url == "fixture:account" {
+                    self.session.complete(&mut self.render, true, &Measure)
+                } else {
+                    self.session.poll_fetch(&mut self.render, &Measure)
+                };
+                return match completion {
                     Ok(changed) => changed,
                     Err(_) => {
                         self.failed = true;
                         true
                     }
-                }
+                };
             }
             Event::Click { x, y } => {
                 let node = self
@@ -107,6 +146,21 @@ impl App for AccountFixture {
                     .hit_test(Point::new(x, y))
                     .map(|o| o.owner_node_id.0 as usize);
                 if let Some(node) = node {
+                    if self.render.dom.get_element_by_id("leave") == Some(node) {
+                        let render = fixture_document(
+                            self.render.document_id + 1,
+                            "fixture:home",
+                            include_str!("../fixtures/away.html"),
+                        );
+                        match FixtureSession::new(&render) {
+                            Ok(session) => {
+                                self.session = session;
+                                self.render = render;
+                            }
+                            Err(_) => self.failed = true,
+                        }
+                        return true;
+                    }
                     self.session.click(&mut self.render, node, &Measure)
                 } else {
                     return false;
@@ -157,14 +211,35 @@ impl App for AccountFixture {
     }
 }
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let mut app = AccountFixture::new().map_err(|_| "fixture initialization failed")?;
-    let mut window = Window::connect(WindowConfig {
+    show(
+        AccountFixture::new().map_err(|_| "fixture initialization failed")?,
+        "Rappid Rabbit — Account Lab",
+    )
+}
+pub fn run_releases() -> Result<(), Box<dyn std::error::Error>> {
+    show(
+        FixtureWindow::releases(8765)?,
+        "Rappid Rabbit — Release Viewer",
+    )
+}
+pub fn run_tasks() -> Result<(), Box<dyn std::error::Error>> {
+    show(
+        FixtureWindow::tasks().map_err(|_| "Task List initialization failed")?,
+        "Rappid Rabbit — Task List",
+    )
+}
+fn show(mut app: FixtureWindow, title: &'static str) -> Result<(), Box<dyn std::error::Error>> {
+    let config = WindowConfig {
         width: 640,
         height: 700,
-        title: "Rappid Rabbit — Account Lab",
+        title,
         decoration: WindowDecoration::Normal,
-    })
-    .ok_or("failed to connect window")?;
-    window.run(&mut app);
+    };
+    #[cfg(target_os = "linux")]
+    sunlight_ui::wayland::run(&mut app, config)?;
+    #[cfg(not(target_os = "linux"))]
+    sunlight_ui::Window::connect(config)
+        .ok_or("failed to connect window")?
+        .run(&mut app);
     Ok(())
 }

@@ -372,6 +372,32 @@ fn disabled_history_has_no_action_and_reload_uses_current_document_url() {
 }
 
 #[test]
+fn shared_fetch_keeps_only_the_latest_submission_when_slots_are_busy() {
+    let mut app = app();
+    let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+    app.runtime = Some(runtime.handle().clone());
+    let slots = alloc::sync::Arc::new(tokio::sync::Semaphore::new(2));
+    app.fetch_slots = Some(slots.clone());
+    let busy = slots.try_acquire_many(2).unwrap();
+    let (sender, receiver) = oneshot::channel();
+    app.queue_fetch();
+    app.completion = Some(receiver);
+    app.url_input.set_text("http://example.invalid/");
+    app.queue_fetch();
+    assert!(sender.is_closed());
+    app.update(Event::Tick);
+    assert!(app.completion.is_none());
+    app.url_input.set_text("rappid:startpage");
+    app.queue_fetch();
+    app.url_input.set_text("unsubmitted edit");
+    drop(busy);
+    app.update(Event::Tick);
+    assert_eq!(app.url_input.value(), "unsubmitted edit");
+    assert!(app.completion.is_some());
+    assert!(rappid_rabbit::startpage::is_custom_url(&app.navigation_url));
+}
+
+#[test]
 fn stop_discards_late_navigation_and_bounds_outstanding_work() {
     let mut app = app();
     let (sender, receiver) = oneshot::channel();
@@ -413,7 +439,7 @@ fn narrow_toolbar_keeps_address_and_devtools_with_one_tab() {
 }
 
 #[test]
-fn link_and_get_form_still_navigate_and_post_remains_explicitly_unsupported() {
+fn link_and_get_form_still_navigate_and_multipart_is_unsupported() {
     let mut app = app();
     let p = point(&mut app, "link");
     app.update(Event::click(p.x, p.y));
@@ -424,7 +450,7 @@ fn link_and_get_form_still_navigate_and_post_remains_explicitly_unsupported() {
     app.update(Event::click(p.x, p.y));
     assert!(app.pending_fetch);
     assert_eq!(app.url_input.value(), "http://fixture/search?q=rabbit");
-    let mut app = fixture("<form method='post' action='/save'><input name='v' value='x'><button id='submit'>Save</button></form>");
+    let mut app = fixture("<form method='post' enctype='multipart/form-data' action='/save'><input name='v' value='x'><button id='submit'>Save</button></form>");
     let p = point(&mut app, "submit");
     app.update(Event::click(p.x, p.y));
     assert!(!app.pending_fetch);
@@ -432,7 +458,92 @@ fn link_and_get_form_still_navigate_and_post_remains_explicitly_unsupported() {
         .developer_tools
         .console
         .rendered_text()
-        .contains("POST forms are not supported"));
+        .contains("Unsupported form encoding"));
+}
+
+#[test]
+fn post_form_on_enter_and_click_follows_redirects() {
+    use std::io::{BufRead, BufReader, Read, Write};
+    use std::net::TcpListener;
+    use std::time::{Duration, Instant};
+
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .build()
+        .unwrap();
+    for enter in [true, false] {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let origin = format!("http://{}", listener.local_addr().unwrap());
+        let mut app = fixture(&format!(
+            "<base href='{origin}/dir/'><form method='PoSt' action='save?keep=1#section'>
+             <input id='field' name='q' value='café &amp; tea'>
+             <input type='hidden' name='q' value='二'>
+             <button id='submit' name='send' value='yes'>Save</button></form>"
+        ));
+        app.runtime = Some(runtime.handle().clone());
+        let pos = point(&mut app, if enter { "field" } else { "submit" });
+        app.update(Event::click(pos.x, pos.y));
+        if enter {
+            app.update(Event::Key('\n'));
+        }
+        assert!(app.pending_fetch);
+        assert_eq!(
+            app.url_input.value(),
+            format!("{origin}/dir/save?keep=1#section")
+        );
+        app.perform_pending_fetch();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        for (path, status, next) in [
+            ("/dir/save?keep=1", 307, "/temporary"),
+            ("/temporary", 308, "/permanent"),
+            ("/permanent", 303, "/done"),
+            ("/done", 200, ""),
+        ] {
+            let mut socket = loop {
+                match listener.accept() {
+                    Ok((socket, _)) => break socket,
+                    Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
+                        assert!(Instant::now() < deadline, "Missing request for {path}");
+                        std::thread::sleep(Duration::from_millis(5));
+                    }
+                    Err(err) => panic!("{err}"),
+                }
+            };
+            socket
+                .set_read_timeout(Some(Duration::from_secs(2)))
+                .unwrap();
+            let mut reader = BufReader::new(&mut socket);
+            let mut lines = reader.by_ref().lines().map(Result::unwrap);
+            let method = if status == 200 { "GET" } else { "POST" };
+            assert_eq!(lines.next().unwrap(), format!("{method} {path} HTTP/1.1"));
+            let headers = lines
+                .take_while(|line| !line.is_empty())
+                .collect::<Vec<_>>()
+                .join("\n")
+                .to_ascii_lowercase();
+            if method == "POST" {
+                let expected = "q=caf%C3%A9+%26+tea&q=%E4%BA%8C&send=yes";
+                assert!(headers.contains("content-type: application/x-www-form-urlencoded"));
+                assert!(headers.contains(&format!("content-length: {}", expected.len())));
+                let mut body = vec![0; expected.len()];
+                reader.read_exact(&mut body).unwrap();
+                assert_eq!(body, expected.as_bytes());
+            } else {
+                assert!(!headers.contains("content-type:") && !headers.contains("content-length:"));
+            }
+            write!(socket, "HTTP/1.1 {status} Test\r\nLocation: {next}\r\nContent-Type: text/html\r\nContent-Length: 2\r\nConnection: close\r\n\r\nOK").unwrap();
+        }
+        while app.pending_fetch {
+            assert!(Instant::now() < deadline);
+            app.perform_pending_fetch();
+            std::thread::yield_now();
+        }
+        assert_eq!(
+            app.render_state.unwrap().final_url,
+            format!("{origin}/done")
+        );
+        assert!(!app.developer_tools.console.rendered_text().contains("caf"));
+    }
 }
 
 #[test]

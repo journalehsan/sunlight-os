@@ -4,6 +4,7 @@ extern crate alloc;
 
 mod browser_ui;
 mod chrome;
+mod pdf;
 #[cfg(feature = "dom")]
 mod meta_refresh;
 #[cfg(feature = "dom")]
@@ -341,12 +342,16 @@ struct RabbitApp {
     history: chrome::History,
     refresh_target: Option<String>,
     runtime: Option<Handle>,
+    fetch_slots: Option<alloc::sync::Arc<tokio::sync::Semaphore>>,
+    submitted_address: Option<String>,
     completion: Option<oneshot::Receiver<NavigationOutput>>,
     url_input: TextInput<'static, URL_INPUT_CAP>,
     url_hovered: bool,
     url_action_hovered: bool,
     status: String,
     pending_fetch: bool,
+    pdf: Option<pdf::PdfTab>,
+    pending_post: Option<(String, Vec<u8>)>,
     focus: FocusPane,
     source_scroll: usize,
     source: SourceContent,
@@ -452,12 +457,16 @@ impl RabbitApp {
             history: Default::default(),
             refresh_target: None,
             runtime: None,
+            fetch_slots: None,
+            submitted_address: None,
             completion: None,
             url_input,
             url_hovered: false,
             url_action_hovered: false,
             status: String::from("Idle"),
             pending_fetch: false,
+            pdf: None,
+            pending_post: None,
             focus: FocusPane::Render,
             source_scroll: 0,
             source: SourceContent::Placeholder("Enter a URL and press Enter to open a page."),
@@ -487,7 +496,7 @@ impl RabbitApp {
         let _ = app.ensure_layout();
         if let Some(url) = initial_url {
             app.url_input.set_text(url);
-            app.queue_fetch();
+            app.open_address(true);
         }
         app
     }
@@ -497,9 +506,19 @@ impl RabbitApp {
     }
 
     fn start_fetch(&mut self, record_history: bool) {
-        if self.pending_fetch || self.navigation_draining {
+        self.start_navigation(record_history, None);
+    }
+
+    fn start_navigation(&mut self, record_history: bool, post: Option<(String, Vec<u8>)>) {
+        if self.fetch_slots.is_some() {
+            self.completion = None;
+            self.navigation_draining = false;
+            self.submitted_address = Some(self.url_input.value().into());
+        } else if self.pending_fetch || self.navigation_draining {
             return;
         }
+        self.pdf = None;
+        self.pending_post = post;
         if record_history && self.navigation_url != self.url_input.value().trim() {
             self.history.visit(&self.navigation_url);
         }
@@ -540,12 +559,10 @@ impl RabbitApp {
         self.developer_tools.console.push(
             ConsoleSeverity::Quiet,
             ConsoleSource::Browser,
-            format!("Navigation queued for {}", self.url_input.value().trim()),
+            "Navigation queued.",
         );
     }
 
-    // A single in-flight navigation bounds source/DOM scratch memory. The
-    // blocking pool performs DNS, TLS, subresources, parsing and initial layout.
     fn perform_pending_fetch(&mut self) -> bool {
         if let Some(receiver) = self.completion.as_mut() {
             match receiver.try_recv() {
@@ -611,6 +628,15 @@ impl RabbitApp {
             }
             return true;
         }
+        let permit = match &self.fetch_slots {
+            Some(slots) => match slots.clone().try_acquire_owned() {
+                Ok(permit) => Some(permit),
+                Err(_) => return false,
+            },
+            None => None,
+        };
+        let submitted = self.submitted_address.take();
+        let post = self.pending_post.take();
         let Some(runtime) = self.runtime.as_ref() else {
             self.pending_fetch = false;
             self.set_navigation_error("Navigation runtime unavailable");
@@ -618,9 +644,11 @@ impl RabbitApp {
         };
         let runtime = runtime.clone();
         let refresh = self.refresh_target.is_some();
-        let address = self
-            .refresh_target
-            .as_deref()
+        let address = post
+            .as_ref()
+            .map(|(url, _)| url.as_str())
+            .or(self.refresh_target.as_deref())
+            .or(submitted.as_deref())
             .unwrap_or(self.url_input.value());
         let normalized = match normalize_url_input(address) {
             Ok(url) => url,
@@ -646,12 +674,27 @@ impl RabbitApp {
         let normalized = rappid_rabbit::startpage::resolve_custom_url(&normalized)
             .map(String::from)
             .unwrap_or(normalized);
-        if !refresh {
+        if !refresh && submitted.as_deref().is_none_or(|url| url == self.url_input.value()) {
             self.url_input.set_text(&normalized);
         }
         self.navigation_url = normalized.clone();
-        if let Some(parsed) = parsed.as_ref() {
-            self.begin_navigation_session(&normalized, &build_get_request(parsed));
+        let request = parsed.as_ref().map(|parsed| {
+            let mut request = build_get_request(parsed);
+            if let Some((_, body)) = post {
+                request.method = "POST";
+                if let Some(fragment) = request.path.find('#') {
+                    request.path.truncate(fragment);
+                }
+                request.headers.push((
+                    "Content-Type".into(),
+                    "application/x-www-form-urlencoded".into(),
+                ));
+                request.body = Some(body);
+            }
+            request
+        });
+        if let Some(request) = request.as_ref() {
+            self.begin_navigation_session(&normalized, request);
         } else {
             self.begin_internal_navigation_session(&normalized);
         }
@@ -669,6 +712,10 @@ impl RabbitApp {
         let (sender, receiver) = oneshot::channel();
         self.completion = Some(receiver);
         runtime.spawn_blocking(move || {
+            let _permit = permit;
+            if _permit.is_some() && sender.is_closed() {
+                return;
+            }
             let mut worker = RabbitApp::new(None);
             worker.shield = shield;
             worker.shield_stats = shield_stats;
@@ -677,10 +724,11 @@ impl RabbitApp {
             worker.document_lifecycle = lifecycle;
             worker.developer_tools.panel = panel;
             worker.set_client_bounds(bounds.w, bounds.h);
-            worker.perform_fetch_sync_existing_session(refresh);
+            worker.perform_fetch_sync_inner(false, refresh, request);
             let output = worker.into_navigation_output();
-            // A closed window drops the receiver and the completed document.
-            let _ = sender.send(output);
+            if sender.send(output).is_err() && _permit.is_some() {
+                debug_log("[RABBIT] Superseded or closed navigation result discarded");
+            }
         });
         true
     }
@@ -710,18 +758,19 @@ impl RabbitApp {
     }
 
     fn perform_fetch_sync(&mut self) {
-        self.perform_fetch_sync_inner(true, false);
+        self.perform_fetch_sync_inner(true, false, None);
     }
 
     // The UI thread has already opened the navigation session before handing
     // work to the blocking pool. Starting another session here would advance
     // the document generation and cause the completed output to be discarded
     // as stale.
-    fn perform_fetch_sync_existing_session(&mut self, refresh: bool) {
-        self.perform_fetch_sync_inner(false, refresh);
-    }
-
-    fn perform_fetch_sync_inner(&mut self, begin_session: bool, refresh: bool) {
+    fn perform_fetch_sync_inner(
+        &mut self,
+        begin_session: bool,
+        refresh: bool,
+        request: Option<HttpRequest>,
+    ) {
         self.pending_fetch = false;
         self.source_scroll = 0;
 
@@ -780,7 +829,7 @@ impl RabbitApp {
             }
         };
 
-        let request = build_get_request(&parsed);
+        let request = request.unwrap_or_else(|| build_get_request(&parsed));
         if begin_session {
             self.begin_navigation_session(&normalized, &request);
         }
@@ -825,7 +874,7 @@ impl RabbitApp {
         self.developer_tools.console.push(
             ConsoleSeverity::Quiet,
             ConsoleSource::Fetch,
-            format!("Main document request started: {requested_url}"),
+            format!("Main document request started: {}", request.method),
         );
         self.log_heap_stage("before fetch", generation, None);
     }
@@ -2327,9 +2376,37 @@ impl RabbitApp {
             return false;
         };
         let Some(form_id) = control.form_owner() else {
+            let address = control.current_value().trim();
+            if matches!(control.kind(), FormControlKind::SearchInput)
+                && rappid_rabbit::startpage::resolve_custom_url(&render_state.final_url).is_some()
+                && !address.is_empty()
+            {
+                self.url_input.set_text(address);
+                self.queue_fetch();
+            }
             return true;
         };
         let method = rappid_rabbit::form::get_form_method(&render_state.dom, form_id.0 as usize);
+        if method == "post" {
+            match rappid_rabbit::form::build_post_submission(
+                &self.form_state,
+                &render_state.dom,
+                form_id,
+                &render_state.final_url,
+                submitter,
+            ) {
+                Ok((target, body)) => {
+                    self.url_input.set_text(&target);
+                    self.start_navigation(true, Some((target, body)));
+                }
+                Err(message) => self.developer_tools.console.push(
+                    ConsoleSeverity::Warn,
+                    ConsoleSource::Browser,
+                    message,
+                ),
+            }
+            return true;
+        }
         if method != "get" {
             self.developer_tools.console.push(
                 ConsoleSeverity::Warn,
@@ -2353,7 +2430,7 @@ impl RabbitApp {
         self.developer_tools.console.push(
             ConsoleSeverity::Quiet,
             ConsoleSource::Browser,
-            format!("Form submitted: GET {target}"),
+            "Form submitted: GET",
         );
         self.url_input.set_text(&target);
         self.queue_fetch();
@@ -3359,6 +3436,9 @@ impl App for RabbitApp {
         self.draw_top_bar(canvas, theme);
 
         match self.document_view {
+            DocumentView::Render if self.pdf.is_some() => {
+                self.pdf.as_ref().unwrap().draw(canvas, theme, self.content_rect());
+            }
             DocumentView::Source => {
                 let source_panel = Panel::with_title(self.source_panel_rect(), "Source");
                 source_panel.draw(canvas, theme);
@@ -3552,6 +3632,12 @@ impl RabbitApp {
         }
         if self.update_shield_ui(event) { return true; }
 
+        let bounds = self.content_rect();
+        if self.document_view == DocumentView::Render && !self.url_input.active {
+            if let Some(pdf) = &mut self.pdf {
+                if pdf.update(event, bounds) { return true; }
+            }
+        }
         if self.handle_document_scroll(event) {
             return true;
         }
@@ -3569,7 +3655,8 @@ impl RabbitApp {
         }
 
         if self.url_input.active && matches!(event, Event::Key('\n') | Event::Key('\r')) {
-            self.queue_fetch();
+            self.url_input.active = false;
+            self.open_address(true);
             return true;
         }
         let url_was_active = self.url_input.active;
@@ -3587,6 +3674,9 @@ impl RabbitApp {
 
         match event {
             Event::Tick => {
+                if let Some(pdf) = &mut self.pdf {
+                    return pdf.poll();
+                }
                 if self.navigation_draining {
                     return self.poll_stopped_navigation();
                 }
@@ -3919,6 +4009,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     #[cfg(feature = "js-dom-fixture")]
+    if std::env::args().nth(1).as_deref()==Some("--release-fixture") {
+        return rappid_rabbit::account_fixture::run_releases();
+    }
+    #[cfg(feature = "js-dom-fixture")]
+    if std::env::args().nth(1).as_deref() == Some("--task-fixture") {
+        return rappid_rabbit::account_fixture::run_tasks();
+    }
+    #[cfg(feature = "js-dom-fixture")]
     if std::env::args().any(|arg| arg == "--account-fixture") {
         return rappid_rabbit::account_fixture::run();
     }
@@ -3971,13 +4069,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         None
     };
+    let mut shared_fetch = false;
     for argument in arguments.iter().skip(1) {
         #[cfg(not(target_os = "linux"))]
         if let Some(trace) = launch_trace::parse_launch_arg(argument.as_bytes()) {
             launch_trace::set_current(trace);
             continue;
         }
-        if argument == "--trace-document" {
+        if argument == "--tokio-fetch" {
+            shared_fetch = true;
+        } else if argument == "--trace-document" {
             TRACE_DOCUMENT.store(true, core::sync::atomic::Ordering::Relaxed);
         } else if initial_url.is_none() {
             initial_url =
@@ -3998,16 +4099,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Native std supplies threads, parking, TLS and monotonic time to Tokio.
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_time()
-        .max_blocking_threads(1)
+        .max_blocking_threads(if shared_fetch { 4 } else { 1 })
         .thread_stack_size(4 * 1024 * 1024)
         .build()?;
-    // Resource IO/decode cannot hold up a navigation or viewport reflow.
-    // Layout/DOM still use only the original single blocking worker.
     #[cfg(feature = "dom")]
-    let image_runtime = tokio::runtime::Builder::new_current_thread()
-        .max_blocking_threads(1)
-        .thread_stack_size(4 * 1024 * 1024)
-        .build()?;
+    let image_runtime = if shared_fetch {
+        None
+    } else {
+        Some(
+            tokio::runtime::Builder::new_current_thread()
+                .max_blocking_threads(1)
+                .thread_stack_size(4 * 1024 * 1024)
+                .build()?,
+        )
+    };
     let mut app = RabbitApp::new(initial_url.as_deref());
     if let Some(settings) = rappid_rabbit::content_shield::load_settings() {
         app.shield.settings = settings;
@@ -4015,17 +4120,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         app.shield_persistence_status = "Preferences restored".into();
     }
     app.runtime = Some(runtime.handle().clone());
+    if shared_fetch {
+        app.fetch_slots = Some(alloc::sync::Arc::new(tokio::sync::Semaphore::new(2)));
+        debug_log("[RABBIT] Shared Tokio fetch enabled");
+    }
     if initial_url.is_none() {
         app.queue_fetch();
     }
     #[cfg(feature = "dom")]
-    {
-        app.image_runtime = Some(image_runtime.handle().clone());
+    if let Some(images) = &image_runtime {
+        app.image_runtime = Some(images.handle().clone());
     }
     let mut app = chrome::Browser::new(app);
+    #[cfg(target_os = "linux")]
+    let (width, height) = (WIN_W, WIN_H);
+    #[cfg(not(target_os = "linux"))]
+    let (width, height) = sunlight_ipc::nameserver_lookup_timeout("display_server", 100)
+        .and_then(sunlight_ipc::query_display_metrics)
+        .map_or((WIN_W, WIN_H), |metrics| {
+            (
+                WIN_W.min(metrics.width_px.saturating_sub(24)),
+                WIN_H.min(metrics.height_px.saturating_sub(126)),
+            )
+        });
     let config = WindowConfig {
-        width: WIN_W,
-        height: WIN_H,
+        width,
+        height,
         title: "Rappid Rabbit",
         decoration: WindowDecoration::Client,
     };
@@ -4041,7 +4161,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // waiting for a network timeout; native std group exit reaps all workers.
     runtime.shutdown_timeout(std::time::Duration::ZERO);
     #[cfg(feature = "dom")]
-    image_runtime.shutdown_timeout(std::time::Duration::ZERO);
+    if let Some(images) = image_runtime {
+        images.shutdown_timeout(std::time::Duration::ZERO);
+    }
     #[cfg(target_os = "linux")]
     result?;
     Ok(())

@@ -12,6 +12,7 @@ use golden_fish::{Document, Node, NodeId};
 use sunlight_js::{Context, Error, ErrorKind, Handle, HostRoot, JsResult, Limits, Value};
 
 use crate::render::{DocumentRenderState, TextMeasurer};
+mod fetch;
 
 const MAX_DOM_NODES: usize = 4096;
 const MAX_TEXT_BYTES: usize = 256 * 1024;
@@ -164,6 +165,14 @@ impl DomHost {
         }
         .ok_or_else(|| Error::new(ErrorKind::Type, "invalid element receiver"))
     }
+
+    fn charge_mutation(&mut self) -> JsResult<()> {
+        self.mutations = self
+            .mutations
+            .checked_sub(1)
+            .ok_or_else(|| limit("fixture DOM mutation limit"))?;
+        Ok(())
+    }
 }
 
 fn limit(message: &str) -> Error {
@@ -262,6 +271,36 @@ fn install(js: &mut Context, host: &Rc<RefCell<DomHost>>) -> JsResult<()> {
             }
         })?;
     js.define_data(document, "querySelector", query, false)?;
+    let create_host = host.clone();
+    let create =
+        js.native_function_with_roots(vec![Value::Object(document)], move |js, receiver, args| {
+            if receiver != Value::Object(document) {
+                return Err(type_error("invalid document receiver"));
+            }
+            let node = {
+                let mut h = create_host.borrow_mut();
+                h.charge()?;
+                let name = string_argument(args.first(), &mut h)?;
+                let mut bytes = name.bytes();
+                if !bytes.next().is_some_and(|byte| byte.is_ascii_alphabetic())
+                    || !bytes.all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+                {
+                    return Err(type_error("unsupported HTML element name"));
+                }
+                if h.dom.node_count() >= MAX_DOM_NODES {
+                    return Err(limit("fixture DOM node limit"));
+                }
+                h.charge_mutation()?;
+                h.text_budget = h
+                    .text_budget
+                    .checked_sub(name.len())
+                    .ok_or_else(|| limit("fixture DOM text allocation limit"))?;
+                h.dirty = true;
+                Arc::make_mut(&mut h.dom).create_element(&name)
+            };
+            wrapper(js, &create_host, node)
+        })?;
+    js.define_data(document, "createElement", create, false)?;
     let focus_host = host.clone();
     let active = js.native_function(move |js, _, _| {
         let node = focus_host.borrow().forms.focused_control;
@@ -291,7 +330,7 @@ mod gc_tests {
         js.set_gc_threshold(0);
         js.register_native("gc", |js, _, _| {
             js.collect_garbage()?;
-            Ok(Value::Undefined)
+        Ok(Value::Undefined)
         })
         .unwrap();
         assert_eq!(js.eval("let child=document.getElementById('child');gc();child===document.getElementById('child')", "identity").unwrap(), Value::Boolean(true));
@@ -363,10 +402,23 @@ fn attribute(h: &mut DomHost, node: NodeId, name: &str, value: Option<&str>) -> 
         .set_attribute(node, name, value)
         .ok_or_else(|| type_error("invalid element"))?;
     h.dirty |= changed;
+    refresh_controls(h, (name == "checked").then_some(node));
+    Ok(())
+}
+
+fn refresh_controls(h: &mut DomHost, changed_checked: Option<NodeId>) {
     // Re-read reflected metadata without overwriting dirty runtime values.
-    let old = h.forms.clone();
+    let old = std::mem::take(&mut h.forms);
     h.forms.build_from_dom(&h.dom);
-    h.forms.focused_control = old.focused_control;
+    h.forms.focused_control = old.focused_control.filter(|id| {
+        h.forms.controls.contains_key(id)
+            || (h.dom.tag_name(id.0 as usize) == Some("a")
+                && std::iter::successors(Some(id.0 as usize), |&node| h.dom.parent(node))
+                    .any(|node| node == h.dom.root()))
+    });
+    if h.forms.focused_control.is_none() {
+        h.focus_value = None;
+    }
     for (id, control) in &mut h.forms.controls {
         if let (
             crate::form::FormControlState::Text { state, .. },
@@ -377,7 +429,7 @@ fn attribute(h: &mut DomHost, node: NodeId, name: &str, value: Option<&str>) -> 
                 *state = before.clone();
             }
         }
-        if name != "checked" {
+        if changed_checked.map(control_id) != Some(*id) {
             if let Some(before) = old.controls.get(id) {
                 if let (
                     crate::form::FormControlState::Button {
@@ -392,7 +444,6 @@ fn attribute(h: &mut DomHost, node: NodeId, name: &str, value: Option<&str>) -> 
             }
         }
     }
-    Ok(())
 }
 
 fn install_controls(
@@ -568,11 +619,37 @@ fn install_controls(
         "focus",
         "blur",
         "requestSubmit",
+        "appendChild",
+        "remove",
     ] {
         let host = host.clone();
         let function = js.native_function(move |js, receiver, args| {
             let node = host.borrow().receiver(&receiver)?;
             match method {
+                "appendChild" | "remove" => {
+                    let mut dom_host = host.borrow_mut();
+                    dom_host.charge()?;
+                    dom_host.charge_mutation()?;
+                    if method == "appendChild" {
+                        let child = args.first().ok_or_else(|| type_error("missing child"))?;
+                        let child_node = dom_host.receiver(child)?;
+                        dom_host.dirty = true;
+                        Arc::make_mut(&mut dom_host.dom)
+                            .append_element(node, child_node)
+                            .ok_or_else(|| type_error("invalid DOM insertion"))?;
+                        refresh_controls(&mut dom_host, None);
+                        Ok(child.clone())
+                    } else {
+                        if dom_host.dom.parent(node).is_some() {
+                            Arc::make_mut(&mut dom_host.dom)
+                                .detach_element(node)
+                                .ok_or_else(|| type_error("invalid DOM removal"))?;
+                            dom_host.dirty = true;
+                            refresh_controls(&mut dom_host, None);
+                        }
+                        Ok(Value::Undefined)
+                    }
+                }
                 "addEventListener" | "removeEventListener" => {
                     let mut h = host.borrow_mut();
                     let kind = string_argument(args.first(), &mut h)?;
@@ -874,6 +951,7 @@ fn activate(js: &mut Context, host: &Rc<RefCell<DomHost>>, node: NodeId) -> JsRe
 /// Persistent capability for one explicitly selected local document. Drop on navigation.
 /// No Debug implementation: control values and pending callbacks are private.
 pub struct FixtureSession {
+    pending_fetch: Rc<RefCell<Option<fetch::Pending>>>,
     js: Context,
     host: Rc<RefCell<DomHost>>,
     generation: u64,
@@ -886,6 +964,7 @@ impl FixtureSession {
         install(&mut js, &host)?;
         Ok(Self {
             js,
+            pending_fetch: Default::default(),
             host,
             generation: render.document_id,
             active: true,
@@ -965,6 +1044,7 @@ impl FixtureSession {
         self.js.collect_garbage().map(|_| ())
     }
     fn clear(&mut self) {
+        self.pending_fetch.borrow_mut().take();
         self.active = false;
         let mut h = self.host.borrow_mut();
         h.focus_value = None;

@@ -31,7 +31,7 @@ impl History {
 
 impl RabbitApp {
     fn traverse(&mut self, forward: bool) {
-        if self.pending_fetch || self.navigation_draining {
+        if self.fetch_slots.is_none() && (self.pending_fetch || self.navigation_draining) {
             return;
         }
         let history = &mut self.history;
@@ -43,7 +43,7 @@ impl RabbitApp {
         if let Some(url) = from.pop() {
             to.push(self.navigation_url.clone());
             self.url_input.set_text(&url);
-            self.start_fetch(false);
+            self.open_address(false);
         }
     }
 }
@@ -225,6 +225,7 @@ impl Browser {
             Target::NewTab if count < MAX_TABS => {
                 let mut next = RabbitApp::new(Some("rappid:startpage"));
                 next.runtime = current.runtime.clone();
+                next.fetch_slots = current.fetch_slots.clone();
                 next.image_runtime = current.image_runtime.clone();
                 next.image_lane = current.image_lane.clone();
                 next.shield = current.shield.clone();
@@ -260,7 +261,7 @@ impl Browser {
         if let Some(logo) = &self.logo {
             canvas.draw_icon(logo, Rect::new(7, 6, 20, 20));
         }
-        let busy = current.pending_fetch || current.navigation_draining;
+        let busy = current.fetch_slots.is_none() && (current.pending_fetch || current.navigation_draining);
         for (target, rect, glyph, enabled) in [
             (
                 Target::Back,

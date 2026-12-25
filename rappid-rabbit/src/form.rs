@@ -566,7 +566,7 @@ pub fn resolve_form_action(
     resolved.unwrap_or_else(|| String::from(document_url))
 }
 
-// ── GET form serialization ──────────────────────────────────────────
+// ── URL-encoded form serialization ──────────────────────────────────
 
 pub fn serialize_get_form(
     form_state: &FormState,
@@ -574,6 +574,16 @@ pub fn serialize_get_form(
     form_node_id: DomNodeId,
     submitter: Option<DocumentNodeId>,
 ) -> String {
+    encode_form(form_state, document, form_node_id, submitter, false).unwrap()
+}
+
+fn encode_form(
+    form_state: &FormState,
+    document: &Document,
+    form_node_id: DomNodeId,
+    submitter: Option<DocumentNodeId>,
+    post: bool,
+) -> Option<String> {
     let mut pairs: Vec<(String, String)> = Vec::new();
     let mut stack = vec![document.root()];
     while let Some(node_id) = stack.pop() {
@@ -608,6 +618,9 @@ pub fn serialize_get_form(
         let pair = format!("{}={}", percent_encode(name), percent_encode(value));
         let extra = pair.len() + usize::from(index != 0);
         if query.len().saturating_add(extra) > MAX_SERIALIZED_QUERY_LEN {
+            if post {
+                return None;
+            }
             break;
         }
         if index != 0 {
@@ -615,16 +628,14 @@ pub fn serialize_get_form(
         }
         query.push_str(&pair);
     }
-    query
+    Some(query)
 }
 
-pub fn build_get_submission_url(
-    form_state: &FormState,
+fn submission_action(
     document: &Document,
     form_node_id: DomNodeId,
     document_url: &str,
     base_url: Option<&ParsedUrl>,
-    submitter: Option<DocumentNodeId>,
 ) -> String {
     let action = get_form_action(document, form_node_id.0 as usize);
 
@@ -636,11 +647,63 @@ pub fn build_get_submission_url(
         .and_then(|attrs| attrs.iter().find(|a| a.name().eq_ignore_ascii_case("href")))
         .and_then(|attr| base_url.and_then(|base| resolve_url(base, attr.value()).ok()))
         .and_then(|url| ParsedUrl::parse(&url).ok());
-    let action_url = resolve_form_action(
+    resolve_form_action(
         action.as_deref(),
         document_url,
         html_base.as_ref().or(base_url),
-    );
+    )
+}
+
+pub fn build_post_submission(
+    state: &FormState,
+    document: &Document,
+    form: DomNodeId,
+    document_url: &str,
+    control: DocumentNodeId,
+) -> Result<(String, Vec<u8>), &'static str> {
+    if let Some(encoding) = document.attributes(form.0 as usize).and_then(|attrs| {
+        attrs
+            .iter()
+            .find(|attr| attr.name().eq_ignore_ascii_case("enctype"))
+    }) {
+        if matches!(
+            encoding.value().to_ascii_lowercase().as_str(),
+            "multipart/form-data" | "text/plain"
+        ) {
+            return Err("Unsupported form encoding");
+        }
+    }
+    let submitter = if state
+        .controls
+        .get(&control)
+        .is_some_and(|item| item.kind().is_submit())
+    {
+        Some(control)
+    } else {
+        let default = state
+            .controls
+            .iter()
+            .find(|(_, item)| item.form_owner() == Some(form) && item.kind().is_submit());
+        if default.is_some_and(|(_, item)| item.is_disabled()) {
+            return Err("Default submit button is disabled");
+        }
+        default.map(|(id, _)| *id)
+    };
+    let body = encode_form(state, document, form, submitter, true)
+        .ok_or("Form data exceeds the submission limit")?;
+    let target = submission_action(document, form, document_url, None);
+    Ok((target, body.into_bytes()))
+}
+
+pub fn build_get_submission_url(
+    form_state: &FormState,
+    document: &Document,
+    form_node_id: DomNodeId,
+    document_url: &str,
+    base_url: Option<&ParsedUrl>,
+    submitter: Option<DocumentNodeId>,
+) -> String {
+    let action_url = submission_action(document, form_node_id, document_url, base_url);
     let query = serialize_get_form(form_state, document, form_node_id, submitter);
 
     if query.is_empty() {
@@ -1159,7 +1222,7 @@ mod tests {
     }
 
     #[test]
-    fn post_form_rejected_safely() {
+    fn recognizes_post_method() {
         let (doc, _state) = build_state(r#"<form method="post"><input name="q"></form>"#);
         let form_id = doc.find_first_element("form").unwrap();
         assert!(is_post_form(&doc, DocumentNodeId(form_id as u64)));

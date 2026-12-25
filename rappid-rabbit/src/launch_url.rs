@@ -1,5 +1,15 @@
 //! Bounded launch-argument helpers for initial browser navigation.
 
+pub fn local_pdf(text: &str) -> Option<&str> {
+    let path = text.strip_prefix("file://").unwrap_or(text);
+    (path.starts_with('/')
+        && !path.starts_with("//")
+        && path
+            .get(path.len().saturating_sub(4)..)?
+            .eq_ignore_ascii_case(".pdf"))
+    .then_some(path)
+}
+
 /// Return the first explicit browser URL from an argv-like byte list.
 ///
 /// Unknown flags, launch-trace metadata, file paths, and malformed UTF-8 are
@@ -7,7 +17,8 @@
 pub fn initial_url_from_values<'a>(values: &[&'a [u8]]) -> Option<&'a str> {
     values.iter().find_map(|value| {
         let text = core::str::from_utf8(value).ok()?;
-        if text.starts_with("http://")
+        if local_pdf(text).is_some()
+            || text.starts_with("http://")
             || text.starts_with("https://")
             || text
                 .get(..7)

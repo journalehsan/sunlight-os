@@ -5,7 +5,7 @@ It has a normal Rust main function, native thread/TLS startup and the reclaiming
 locked libc/System allocator with a 128 MiB process heap budget. The kernel keeps
 its freestanding target; Rabbit no longer embeds a 32 MiB static heap.
 
-The UI thread owns the window and widgets. A Tokio current-thread runtime owns
+The UI thread owns the window and widgets. By default a Tokio current-thread runtime owns
 one blocking worker, with a 4 MiB stack, for DNS, TLS, response collection,
 HTML parsing, stylesheet loading and initial scene construction. A second
 single-worker runtime prepares images independently, with one shared lane guard
@@ -18,6 +18,19 @@ requests a worker reflow if the window changed size during loading. Startup
 selects Render with DevTools closed. Explicit navigation selects Render; an
 asynchronous completion never overrides Source/DevTools choices made during
 loading, on success or failure.
+
+Launch `rappid-rabbit --tokio-fetch` on Linux or SunlightOS to share a single
+Tokio blocking pool across tabs, navigation, reflow and images. The pool has
+four workers at most. Two shared permits bound concurrent navigation jobs;
+when both are busy, the tab retains only its latest submission until a tick
+can acquire a permit. An address submitted with Enter supersedes the old
+receiver immediately. In-flight calls may finish and still consume a permit,
+but cannot publish into the replacement page. This does not undo a sent POST.
+
+Both modes use the same synchronous sunlight-fetch implementation with Linux
+sockets or SunlightOS service IPC. The experiment changes scheduling, not
+the transport. Wayland and Display still deliver UI ticks, and the UI still
+polls one-shot receivers. No socket reactor or JavaScript executor is added.
 
 Viewport events only replace a latest viewport request and increment its
 version. UI ticks submit at most one reflow to the same bounded blocking pool.
@@ -39,8 +52,8 @@ made while the worker ran survive. Inspector DOM/styles share the same owned
 snapshots, and accepted media styles invalidate its text caches. Image completion
 revision checks prevent an old reflow from replacing newly attached pixels.
 Image resources now complete independently of presentation, and viewport-aware
-paint admission progressively exposes cached pixels. The original layout worker
-still serializes all DOM/layout operations. Image response/decode/cache limits
+paint admission progressively exposes cached pixels. In baseline mode the layout
+worker serializes all DOM/layout operations. Image response/decode/cache limits
 remain bounded. See [progressive presentation](rappid-rabbit-progressive-presentation.md)
 for resource readiness, cache metadata, cancellation and measurements.
 

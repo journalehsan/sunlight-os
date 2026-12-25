@@ -62,6 +62,30 @@ fn paint(state: &DocumentRenderState) -> Vec<u32> {
 }
 
 #[test]
+fn creates_appends_and_removes_an_element() {
+    let mut state = render("<div id='parent'></div>");
+    run_fixture_script(
+        &mut state,
+        r#"
+        const parent = document.getElementById('parent');
+        const child = document.createElement('span');
+        child.setAttribute('id', 'child');
+        child.textContent = '<b>literal</b>';
+        if (document.getElementById('child') !== null) throw 'detached lookup';
+        if (parent.appendChild(child) !== child) throw 'append identity';
+        if (document.getElementById('child') !== child) throw 'connected lookup';
+        child.remove();
+        if (document.getElementById('child') !== null) throw 'removed lookup';
+        if (child.textContent !== '<b>literal</b>') throw 'detached text';
+        "#,
+        "tree-mutation",
+        &Measure,
+    )
+    .evaluation
+    .unwrap();
+}
+
+#[test]
 fn local_fixture_updates_dom_arena_scene_patch_and_viewport_pixels() {
     let mut state = render(HTML);
     let counter = state.dom.get_element_by_id("counter").unwrap();

@@ -111,7 +111,16 @@ fn event_order_identity_this_bubbling_cancellation_and_listener_mutation() {
         function removed(e){order=order+'bad';}
         function late(e){order=order+'L';}
         email.addEventListener('probe',function(e){
-            if(this!==email || e.target!==email || e.currentTarget!==email) throw 'identity';
+            const target=e.target;
+            const snapshot={target, current:e.currentTarget};
+            if(this!==email || snapshot.target!==email || snapshot.current!==email) throw 'identity';
+            const nodes=Array(3);
+            nodes[1]=target;
+            const matches=nodes.map(function(node,index,array){
+                return node===this && index===1 && array===nodes;
+            },e.currentTarget);
+            if(matches.length!==3 || matches.hasOwnProperty('0') || matches[1]!==true ||
+               matches.hasOwnProperty('2')) throw 'map callback';
             order=order+'A'; email.removeEventListener('probe',removed); email.addEventListener('probe',late);
         });
         email.addEventListener('probe',removed);

@@ -475,6 +475,8 @@ name = "progressive_presentation"
 required-features = ["dom"]
 
 [dependencies]
+sunlight-docserv = { path = "../sunlight-docserv", default-features = false, features = ["std"] }
+anyhow = "1"
 sunlight-icons = { path = "../sunlight-icons", features = ["rabbit"] }
 sunlight-cert = { path = "../sunlight-cert" }
 unicode-segmentation = { version = "1.12", default-features = false }
@@ -483,6 +485,7 @@ sunlight-http = { path = "../sunlight-http" }
 sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
 golden-fish = { path = "../golden-fish", optional = true }
 sunlight-js = { path = "../sunlight-js", optional = true }
+serde_json = { version = "1", optional = true }
 tokio = { version = "1.48", default-features = false, features = ["rt", "sync", "time"] }
 
 [features]
@@ -494,7 +497,10 @@ svg = ["sunlight-ui/svg"]
 # Native std uses Golden Fish's `tl` parser.
 dom = ["dep:golden-fish"]
 # Explicit host test harness only; navigation never invokes SunJS.
-js-dom-fixture = ["dom", "dep:sunlight-js"]
+js-dom-fixture = ["dom", "dep:sunlight-js", "dep:serde_json"]
+
+[target.'cfg(all(target_os = "linux", target_env = "gnu"))'.dependencies]
+sunlight-docserv = { path = "../sunlight-docserv", features = ["hayro-host"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 sunlight-fetch = { path = "../sunlight-fetch", default-features = false, features = ["host-linux"] }
