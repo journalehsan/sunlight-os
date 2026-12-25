@@ -571,6 +571,9 @@ path = "src/main.rs"
 required-features = ["native-svg"]
 
 [dependencies]
+sunlight-fetch = { path = "../../sunlight-fetch", default-features = false, features = ["sunlightos"] }
+sunlight-cert = { path = "../../sunlight-cert" }
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
 sunlight-icons = { path = "../../sunlight-icons" }
 sunlight-ipc = { path = "../../ipc" }
 # Replaces the former private 8 MiB bump allocator with libc's reclaiming

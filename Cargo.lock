@@ -2900,9 +2900,12 @@ version = "0.3.11475-alpha.3"
 dependencies = [
  "fontdue",
  "image",
+ "serde_json",
  "sun-font",
  "sunlight-audio",
  "sunlight-audiod",
+ "sunlight-cert",
+ "sunlight-fetch",
  "sunlight-icons",
  "sunlight-ipc",
  "sunlight-libc",

@@ -33,7 +33,12 @@ const SETTINGS: &[(Page, &str, &str, u32)] = &[
         "desktop background personal pictures refresh",
         200,
     ),
-    (Wallpaper, "Bing Image of the Day", "daily background", BING),
+    (
+        Wallpaper,
+        "Bing Image of the Day",
+        "download daily background",
+        BING,
+    ),
     (
         Wallpaper,
         "Wallpaper fit",
@@ -351,7 +356,7 @@ impl ControlPanelApp {
     }
     pub fn content_height(&self) -> u32 {
         self.nav.height.max(match self.page {
-            Wallpaper => self.bing_y() as u32 + 144,
+            Wallpaper => self.bing_rect().bottom() as u32 + 86,
             Sound => 730,
             PowerThermal | LoginSession => 705,
             Grid => 660,

@@ -24,6 +24,7 @@ extern crate alloc;
 
 mod about;
 mod accounts;
+mod bing;
 mod clipboard;
 mod date_time;
 mod gallery;
@@ -59,8 +60,7 @@ use sunlight_ui::{
     WindowEvent, WindowMaterial,
 };
 use sunlight_wallpaper::{
-    is_supported_wallpaper, load_desktop_config, save_desktop_config, scan_wallpapers,
-    DesktopConfig, WallpaperEntry,
+    load_desktop_config, save_desktop_config, scan_wallpapers, DesktopConfig, WallpaperEntry,
 };
 
 use about::{AboutAction, AboutPageState};
@@ -124,7 +124,6 @@ const DISPLAY_DIALOG_H: u32 = 190;
 const KEY_ESC: u8 = 0x01;
 const KEY_ENTER: u8 = 0x1C;
 const FP_ONE: i32 = 65536;
-const WALLPAPER_PREVIEW_MAX_BYTES: usize = 8 * 1024 * 1024;
 
 // Map slider value 1-10 to a pointer sensitivity fixed-point multiplier.
 // Slider 5 → 1.0× (FP_ONE).  Range: ~0.6× (1) … ~1.8× (10).
@@ -439,8 +438,7 @@ impl ControlPanelApp {
         let wallpaper_config = loaded.unwrap_or_default();
         let wallpaper_items = Vec::new();
         let wallpaper_selected = 0;
-        let mut gallery = gallery::Gallery::default();
-        gallery.daily = wallpaper_config.bing;
+        let gallery = gallery::Gallery::default();
         let mut app = Self {
             page: initial_page,
             nav: Default::default(),
@@ -696,36 +694,6 @@ impl ControlPanelApp {
         let n = bytes.len().min(self.wallpaper_status.len());
         self.wallpaper_status[..n].copy_from_slice(&bytes[..n]);
         self.wallpaper_status_len = n;
-    }
-
-    fn refresh_wallpaper_preview(&mut self) {
-        self.wallpaper_preview = None;
-        if self.wallpaper_items.is_empty() {
-            self.set_wallpaper_status("No wallpapers found");
-            return;
-        }
-        let path = self.wallpaper_items[self.wallpaper_selected]
-            .preview_path
-            .clone();
-        let Some(bytes) = read_preview_wallpaper_bytes(path.as_bytes()) else {
-            // Keep the previous valid preview (if any) and surface the problem.
-            self.set_wallpaper_status("Selected wallpaper missing");
-            return;
-        };
-        if !is_supported_wallpaper(&bytes) {
-            self.set_wallpaper_status("Unsupported or corrupt wallpaper");
-            return;
-        }
-        match decode_simg(&bytes) {
-            Ok(img) => {
-                self.wallpaper_preview = Some(sunlight_ui::image::scale_fit(&img, 480, 270));
-                self.wallpaper_status_len = 0;
-            }
-            Err(_) => {
-                self.wallpaper_preview = None;
-                self.set_wallpaper_status("Unsupported or corrupt wallpaper");
-            }
-        }
     }
 
     fn apply_mouse_settings(&mut self) {
@@ -1647,7 +1615,12 @@ impl ControlPanelApp {
         246 + self.wallpaper_items.len().div_ceil(4).max(1) as i32 * 88
     }
     fn bing_rect(&self) -> Rect {
-        Rect::new(16, self.bing_y(), self.win_w() - 32, 60)
+        Rect::new(
+            16,
+            self.bing_y(),
+            self.win_w() - 32,
+            if self.win_w() < 542 { 180 } else { 116 },
+        )
     }
     fn bing_focused(&self) -> bool {
         self.page == Page::Wallpaper && self.nav.focus == navigation::BING
@@ -1663,7 +1636,7 @@ impl ControlPanelApp {
     }
 
     fn wallpaper_pending(&self) -> bool {
-        self.wallpaper_preview.is_some()
+        !self.gallery.applying
             && self
                 .wallpaper_items
                 .get(self.wallpaper_selected)
@@ -1771,7 +1744,7 @@ impl ControlPanelApp {
                 Self::draw_dim_label(
                     canvas,
                     Rect::new(rect.x + 8, rect.y + 40, rect.w - 16, 22),
-                    if index >= 48 || self.gallery.tiles.get(index).is_some() {
+                    if self.gallery.attempted[index] {
                         "Unavailable"
                     } else {
                         "Loading…"
@@ -1784,32 +1757,7 @@ impl ControlPanelApp {
                 canvas.stroke_rounded_rect(rect, 7, 3, theme.accent);
             }
         }
-        let top = self.bing_y();
-        canvas.fill_rounded_rect(self.bing_rect(), 10, theme.panel);
-        label(
-            canvas,
-            30,
-            top + 6,
-            "Bing Image of the Day",
-            FontRole::UiMedium,
-        );
-        Self::draw_dim_label(
-            canvas,
-            Rect::new(30, top + 29, width - 120, 22),
-            "Check daily while signed in",
-            theme,
-            FontRole::UiRegular,
-        );
-        let mut toggle = Checkbox::new(Rect::new(width as i32 - 110, top + 17, 90, 26), "Daily");
-        toggle.checked = self.gallery.daily;
-        toggle.draw(canvas, theme);
-        label(
-            canvas,
-            20,
-            top + 63,
-            self.wallpaper_status_str(),
-            FontRole::UiRegular,
-        );
+        self.draw_bing(canvas, theme);
         self.draw_actions(canvas, theme, self.wallpaper_pending());
         Self::draw_button(
             canvas,
@@ -1826,98 +1774,25 @@ impl ControlPanelApp {
             32,
         )
     }
-    fn apply_wallpaper(&mut self) {
-        if self.wallpaper_preview.is_none() {
-            self.set_wallpaper_status("Choose a valid wallpaper");
-            return;
-        }
-
-        if self.wallpaper_items.is_empty() {
-            self.set_wallpaper_status("No wallpapers found");
-            return;
-        }
-        self.wallpaper_config.wallpaper = self.wallpaper_items[self.wallpaper_selected]
-            .apply_path
-            .clone();
-        let Ok(current) = load_desktop_config() else {
-            self.set_wallpaper_status("Cannot read wallpaper settings");
-            return;
-        };
-        self.wallpaper_config.bing = current.bing;
-        self.gallery.daily = current.bing;
-        match save_desktop_config(&self.wallpaper_config) {
-            Ok(()) => {
-                self.saved_wallpaper = self.wallpaper_config.clone();
-                use sunlight_wallpaper::{CONFIG_CHANGED, CONFIG_CHANGED_ENDPOINT};
-                if let Some(cap) = sunlight_ipc::nameserver_lookup(CONFIG_CHANGED_ENDPOINT) {
-                    let _ = sunlight_ipc::ipc_call_timeout(
-                        cap,
-                        sunlight_ipc::IpcMsg::with_label(CONFIG_CHANGED),
-                        25,
-                    );
-                }
-                for idx in 0..self.wallpaper_items.len() {
-                    self.wallpaper_items[idx].selected = idx == self.wallpaper_selected;
-                }
-                self.set_wallpaper_status("Wallpaper applied");
-                let _ = show_notification(
-                    NotificationKind::Info,
-                    "Control Panel",
-                    "Wallpaper applied",
-                    3000,
-                );
-            }
-            Err(_) => self.set_wallpaper_status("Config write failed"),
-        }
-    }
-
-    /// Rescan the wallpaper directory and rebuild the grid, preserving the
-    /// current selection when possible (matched by `apply_path`).
-    fn refresh_wallpaper_list(&mut self) {
-        self.gallery.reset();
-        let prev_apply = self
-            .wallpaper_items
-            .get(self.wallpaper_selected)
-            .map(|item| item.apply_path.clone());
-        self.wallpaper_items = scan_wallpapers(&self.wallpaper_config.wallpaper);
-        self.wallpaper_selected = prev_apply
-            .and_then(|p| {
-                self.wallpaper_items
-                    .iter()
-                    .position(|item| item.apply_path == p)
-            })
-            .unwrap_or_else(|| {
-                self.wallpaper_items
-                    .iter()
-                    .position(|item| item.selected)
-                    .unwrap_or(0)
-            });
-        self.refresh_wallpaper_preview();
-        if self.wallpaper_items.is_empty() {
-            self.set_wallpaper_status("No wallpapers found");
-        } else {
-            self.set_wallpaper_status("Wallpaper list refreshed");
-        }
-    }
-
     fn wallpaper_item_at(&self, pt: Point, len: usize) -> Option<usize> {
         (0..len).find(|&idx| self.wallpaper_item_rect(idx).contains(pt))
     }
 
-    fn select_wallpaper(&mut self, idx: usize) {
-        if idx >= self.wallpaper_items.len() {
-            return;
-        }
-        self.wallpaper_selected = idx;
-        self.refresh_wallpaper_preview();
-    }
-
     fn update_wallpaper_page(&mut self, event: Event) -> bool {
         use sunlight_wallpaper::WallpaperMode;
+        if let Event::KeyPress {
+            keycode: 0x0f,
+            pressed: true,
+            ..
+        } = event
+        {
+            self.bing_tab();
+            return true;
+        }
         if let Event::Click { x, y } = event {
             let point = Point::new(x, y);
             if self.bing_rect().contains(point) {
-                self.toggle_daily();
+                self.bing_click(point);
                 return true;
             }
             for (index, mode) in [
@@ -1940,7 +1815,7 @@ impl ControlPanelApp {
                 pressed: true,
                 ..
             } if self.bing_focused() => {
-                self.toggle_daily();
+                self.bing_activate();
                 return true;
             }
             Event::MouseDown { x, y, button: 0 } => {
@@ -2198,7 +2073,9 @@ impl App for ControlPanelApp {
     }
 
     fn poll_timeout_ms(&self) -> u64 {
-        if self.display_transaction.is_some() {
+        if self.page == Page::Wallpaper && self.gallery.busy() {
+            50
+        } else if self.display_transaction.is_some() {
             250
         } else if self.page == Page::PowerThermal {
             500
@@ -2330,46 +2207,6 @@ fn fmt_countdown<'a>(previous_mode: DisplayMode, seconds: u32, buf: &'a mut [u8;
         }
     }
     core::str::from_utf8(&buf[..pos]).unwrap_or("Reverting automatically.")
-}
-
-fn read_preview_wallpaper_bytes(path: &[u8]) -> Option<alloc::vec::Vec<u8>> {
-    use sunlight_libc as libc;
-
-    let fd = libc::open(path).ok()?;
-    let reserve = libc::fstat(fd)
-        .ok()
-        .map(|stat| (stat.size as usize).min(WALLPAPER_PREVIEW_MAX_BYTES))
-        .unwrap_or(0);
-    let mut out = alloc::vec::Vec::new();
-    if out.try_reserve_exact(reserve).is_err() {
-        let _ = libc::close(fd);
-        return None;
-    }
-    let mut buf = [0u8; 4096];
-    loop {
-        let n = match libc::read(fd, &mut buf) {
-            Ok(n) => n,
-            Err(libc::sys::Errno::Again) => continue,
-            Err(_) => {
-                let _ = libc::close(fd);
-                return None;
-            }
-        };
-        if n == 0 {
-            break;
-        }
-        let take = (WALLPAPER_PREVIEW_MAX_BYTES - out.len()).min(n);
-        out.extend_from_slice(&buf[..take]);
-        if out.len() >= WALLPAPER_PREVIEW_MAX_BYTES || take < n {
-            break;
-        }
-    }
-    let _ = libc::close(fd);
-    if out.is_empty() {
-        None
-    } else {
-        Some(out)
-    }
 }
 
 /// Fit-blit a decoded wallpaper with forced opaque ARGB (no gray alpha hole).

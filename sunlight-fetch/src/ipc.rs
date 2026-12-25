@@ -213,8 +213,38 @@ pub fn read_body_limited(
     initial_body: &[u8],
     limit: usize,
 ) -> FetchResult<Vec<u8>> {
+    read_body_limited_with_progress(
+        handle,
+        request_method,
+        response,
+        initial_body,
+        limit,
+        |_, _| {},
+    )
+}
+
+pub fn read_body_limited_with_progress(
+    handle: &mut TcpHandle,
+    request_method: &str,
+    response: &HttpResponse,
+    initial_body: &[u8],
+    limit: usize,
+    mut progress: impl FnMut(usize, Option<usize>),
+) -> FetchResult<Vec<u8>> {
+    let total = if response.is_chunked() {
+        None
+    } else {
+        response.content_length()
+    };
+    let mut received = initial_body.len();
+    progress(received, total);
     collect_body_limited(request_method, response, initial_body, limit, || {
-        handle.recv(4096)
+        let chunk = handle.recv(4096)?;
+        received = received.saturating_add(chunk.len());
+        if received <= limit {
+            progress(received, total);
+        }
+        Ok(chunk)
     })
 }
 
