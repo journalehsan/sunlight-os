@@ -902,6 +902,42 @@ pub static INITRAMFS: &[RamEntry] = crate::public_utility_installations!(ramfs_w
         mode::FILE_644,
         include_bytes!("../../docs/images/wallpaper4.simg"),
     ),
+    // Stable-ID 144x90 previews are packaged beside their source wallpapers.
+    RamEntry::file(
+        "/var/sunlightos/wallpapers/wallpaper.thumb.tga",
+        0,
+        0,
+        mode::FILE_644,
+        include_bytes!("../../docs/images/wallpaper.thumb.tga"),
+    ),
+    RamEntry::file(
+        "/var/sunlightos/wallpapers/wallpaper1.thumb.tga",
+        0,
+        0,
+        mode::FILE_644,
+        include_bytes!("../../docs/images/wallpaper1.thumb.tga"),
+    ),
+    RamEntry::file(
+        "/var/sunlightos/wallpapers/wallpaper2.thumb.tga",
+        0,
+        0,
+        mode::FILE_644,
+        include_bytes!("../../docs/images/wallpaper2.thumb.tga"),
+    ),
+    RamEntry::file(
+        "/var/sunlightos/wallpapers/wallpaper3.thumb.tga",
+        0,
+        0,
+        mode::FILE_644,
+        include_bytes!("../../docs/images/wallpaper3.thumb.tga"),
+    ),
+    RamEntry::file(
+        "/var/sunlightos/wallpapers/wallpaper4.thumb.tga",
+        0,
+        0,
+        mode::FILE_644,
+        include_bytes!("../../docs/images/wallpaper4.thumb.tga"),
+    ),
     // System config files (world-readable)
     RamEntry::file(
         "/etc/passwd",

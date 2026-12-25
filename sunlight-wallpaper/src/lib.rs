@@ -83,6 +83,9 @@ pub struct WallpaperEntry {
     pub apply_path: String,
     /// Path the settings preview loads (same render-ready image formats).
     pub preview_path: String,
+    /// Packaged small preview for built-in assets. Personal wallpapers may
+    /// have no thumbnail and continue through the bounded preview worker.
+    pub thumbnail_path: Option<String>,
     pub label: String,
     pub source: WallpaperSource,
     pub selected: bool,
@@ -92,6 +95,7 @@ pub struct WallpaperEntry {
 pub enum WallpaperSource {
     Builtin,
     User,
+    Bing,
     Legacy,
 }
 
@@ -307,8 +311,12 @@ pub fn read_file_bytes(path: &[u8], limit: usize) -> Option<Vec<u8>> {
         .ok()
         .map(|stat| (stat.size as usize).min(limit))
         .unwrap_or(0);
-    let mut out = Vec::with_capacity(reserve);
-    let mut buf = [0u8; 256];
+    let mut out = Vec::new();
+    if out.try_reserve_exact(reserve).is_err() {
+        let _ = libc::close(fd);
+        return None;
+    }
+    let mut buf = [0u8; 4096];
     loop {
         let n = match libc::read(fd, &mut buf) {
             Ok(n) => n,
@@ -324,6 +332,10 @@ pub fn read_file_bytes(path: &[u8], limit: usize) -> Option<Vec<u8>> {
             break;
         }
         let take = (limit - out.len()).min(n);
+        if out.try_reserve(take).is_err() {
+            let _ = libc::close(fd);
+            return None;
+        }
         out.extend_from_slice(&buf[..take]);
         if out.len() >= limit || take < n {
             break;
@@ -333,25 +345,43 @@ pub fn read_file_bytes(path: &[u8], limit: usize) -> Option<Vec<u8>> {
     Some(out)
 }
 
+fn packaged_thumbnail(path: &str, source: WallpaperSource) -> Option<String> {
+    if source == WallpaperSource::User {
+        return None;
+    }
+    path.strip_suffix(".simg")
+        .map(|stem| alloc::format!("{stem}.thumb.tga"))
+}
+
 fn scan_dir(dir: &str, source: WallpaperSource, active_path: &str, out: &mut Vec<WallpaperEntry>) {
-    let mut entries = [libc::DirEntry::zeroed(); 64];
-    let Ok(count) = libc::read_dir(dir.as_bytes(), &mut entries) else {
+    let mut entries = Vec::new();
+    let mut page = [0; libc::DIRECTORY_PAGE_BYTES];
+    if libc::visit_directory_v1(dir.as_bytes(), &mut page, |record| {
+        entries.push(libc::NativeDirEntry::from_record(record));
+        entries.len() < 64
+    })
+    .is_err()
+    {
         return;
-    };
-    for entry in entries.iter().take(count) {
+    }
+    for entry in entries {
         let name = sanitize_ascii(entry.name_bytes());
-        if !is_wallpaper_candidate(&name) {
+        if (source != WallpaperSource::User && name.ends_with(".thumb.tga"))
+            || !is_wallpaper_candidate(&name)
+        {
             continue;
         }
         if name.contains('"') || name.contains('\\') || name.chars().any(char::is_control) {
             continue;
         }
         let path = join_path(dir, &name);
+        let thumbnail_path = packaged_thumbnail(&path, source);
         out.push(WallpaperEntry {
             label: wallpaper_label(&name),
             selected: path == active_path,
             apply_path: path.clone(),
             preview_path: path.clone(),
+            thumbnail_path,
             path,
             source,
         });
@@ -463,6 +493,44 @@ extern crate std;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shipped_cards_have_matching_thumbnails_without_thumbd() {
+        use sun_img::crc32::crc32_ieee;
+        use sunlight_fs::INITRAMFS;
+        let pairs = [
+            (1247877528, 1457482705),
+            (2264148810, 2654471498),
+            (3609074682, 2336760842),
+            (4276923703, 162665797),
+            (372571968, 1949261783),
+        ];
+        let mut count = 0;
+        for entry in INITRAMFS {
+            let Some((dir, name)) = entry.path.rsplit_once('/') else {
+                continue;
+            };
+            if !matches!(dir, BUILTIN_WALLPAPER_DIR | LEGACY_WALLPAPER_DIR)
+                || name.ends_with(".thumb.tga")
+                || !is_wallpaper_candidate(name)
+            {
+                continue;
+            }
+            let path = packaged_thumbnail(entry.path, WallpaperSource::Legacy).unwrap();
+            let tile = INITRAMFS
+                .iter()
+                .find(|asset| asset.path == path)
+                .expect("missing thumbnail");
+            let image = sun_img::decode_image(tile.data).unwrap();
+            assert_eq!((image.width, image.height), (144, 90));
+            assert!(
+                pairs.contains(&(crc32_ieee(entry.data), crc32_ieee(tile.data))),
+                "mismatch: {path}"
+            );
+            count += 1;
+        }
+        assert_eq!(count, pairs.len());
+    }
 
     #[test]
     fn modes_center_and_crop() {
@@ -618,6 +686,7 @@ mod tests {
                 path: String::from("/system/share/wallpapers/dark.tga"),
                 apply_path: String::from("/system/share/wallpapers/dark.tga"),
                 preview_path: String::from("/system/share/wallpapers/dark.tga"),
+                thumbnail_path: None,
                 label: String::from("Dark"),
                 source: WallpaperSource::Builtin,
                 selected: false,
@@ -626,6 +695,7 @@ mod tests {
                 path: String::from("/system/share/wallpapers/default.tga"),
                 apply_path: String::from("/system/share/wallpapers/default.tga"),
                 preview_path: String::from("/system/share/wallpapers/default.tga"),
+                thumbnail_path: None,
                 label: String::from("Default"),
                 source: WallpaperSource::Builtin,
                 selected: true,

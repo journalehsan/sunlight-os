@@ -487,3 +487,6 @@ serde_json = { version = "1", default-features = false, features = ["alloc"] }
 sunlight-libc = { path = "../sunlight-libc", features = ["file-ops"] }
 # SIMG v2 header validation (no_std + alloc).
 sun-img = { path = "../sun-img", default-features = false }
+
+[dev-dependencies]
+sunlight-fs = { path = "../sunlight-fs" }
