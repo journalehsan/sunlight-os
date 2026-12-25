@@ -1978,6 +1978,9 @@ fn build_package(
     if bin.package == "sunlight-vfs-server" && env::var_os("SUNLIGHT_COMPATBENCH_ELF").is_some() {
         cmd.args(["--features", "sunlight-fs/compatbench"]);
     }
+    if bin.package == "sunlight-vfs-server" && cfg!(feature = "solar_basic_demo") {
+        cmd.args(["--features", "sunlight-fs/solar-basic-demo"]);
+    }
 
 
     if let Some(feature) = ssh_feature(bin.output) {

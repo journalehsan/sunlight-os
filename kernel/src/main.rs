@@ -428,6 +428,9 @@ static SUNLIGHT_WELCOME_ELF_BYTES: &[u8] =
 // Developer widget gallery (DigitalNumber / SolarClock / WorldMap preview).
 static SUNLIGHT_WIDGET_GALLERY_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/widget-gallery");
+#[cfg(feature = "solar_basic_demo")]
+static CLICK_FORM_ELF_BYTES: &[u8] =
+    embedded_service_bytes!("../../target/x86_64-sunlightos/release/examples/click-form");
 // Silicon Echoes: 1993: native graphical narrative-game vertical slice.
 static SILICON_ECHOES_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/silicon-echoes");

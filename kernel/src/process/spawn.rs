@@ -2274,6 +2274,8 @@ pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> 
         "/bin/widget-gallery" | "/usr/bin/widget-gallery" => {
             Ok(crate::SUNLIGHT_WIDGET_GALLERY_ELF_BYTES)
         }
+        #[cfg(feature = "solar_basic_demo")]
+        "/usr/bin/click-form" => Ok(crate::CLICK_FORM_ELF_BYTES),
         "/bin/sunlight-empires" | "/usr/bin/sunlight-empires" => {
             Ok(crate::SUNLIGHT_EMPIRES_ELF_BYTES)
         }

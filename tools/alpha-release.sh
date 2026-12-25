@@ -9,6 +9,7 @@ esac
 out=${1:-target/sunlightos}
 mkdir -p "$(dirname "$out")"
 features=()
+resource_features=boot-resources
 kernel_flags=(-C strip=none)
 select_feature() {
     case ${!1:-$enabled} in
@@ -30,6 +31,12 @@ select_feature SUNLIGHT_SUNRISE alpha_prompt
 if [[ "${SUNLIGHT_SSH_DEV:-0}" == 1 ]]; then
     features+=(--features ssh_dev)
     export SUNLIGHT_TRUST_LEGACY_STATE=1
+fi
+if [[ ${SUNLIGHT_CLICK_FORM:-0} == 1 ]]; then
+    [[ ${SUNLIGHT_SSH_DEV:-0} == 1 ]] || { echo "click-form requires a development guest" >&2; exit 2; }
+    bash tools/build_native_std.sh build --locked --release -p solar-basic --features gui-demo --example click-form
+    features+=(--features solar_basic_demo)
+    resource_features+=,solar-basic-demo
 fi
 case ${SUNLIGHT_TIMEZONE_RECOVERY:-0} in
     1)
@@ -80,7 +87,7 @@ if [[ ${SUNLIGHT_UAC_GUI_LIFECYCLE_TEST:-0} == 1 ]]; then
 fi
 if [[ ${SUNLIGHT_MODULE:-$enabled} == 1 ]]; then
     export SUNLIGHT_BOOT_RESOURCE_MODULE="$out.resources"
-    cargo run --release -p sunlight-fs --example pack_boot_resources --features boot-resources \
+    cargo run --release -p sunlight-fs --example pack_boot_resources --features "$resource_features" \
         --target x86_64-unknown-linux-gnu -- "$SUNLIGHT_BOOT_RESOURCE_MODULE"
 fi
 printf 'Release features: %s\n' "${features[*]}"

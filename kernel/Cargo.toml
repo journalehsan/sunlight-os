@@ -876,6 +876,7 @@ native_vfs_consent = ["native_runas"]
 native_uac_gui = ["native_vfs_consent"]
 uac_gui_lifecycle_test = ["native_uac_gui"]
 native_std_probe = []
+solar_basic_demo = ["sunlight-fs/solar-basic-demo"]
 # Isolated arbitrary native ELF acceptance fixture; never used in normal boots.
 native_c_guest = []
 # Development-only SSH desktop mode (tools/runs.sh --ssh); never in production.

@@ -2680,6 +2680,14 @@ StandardOutput=journal\nStandardError=journal\n\n\
         mode::FILE_755,
         b"#!/sunlight/widget-gallery\n",
     ),
+    #[cfg(feature = "solar-basic-demo")]
+    RamEntry::file(
+        "/usr/bin/click-form",
+        0,
+        0,
+        mode::FILE_755,
+        b"#!/sunlight/click-form\n",
+    ),
     RamEntry::file(
         "/usr/bin/sunlight-files",
         0,
