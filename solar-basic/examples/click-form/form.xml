@@ -1,0 +1,4 @@
+<window>
+  <button id="compute" text="Calculate" />
+  <label id="result" text="Ready" />
+</window>

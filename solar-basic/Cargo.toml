@@ -1,0 +1,26 @@
+[package]
+name = "solar-basic"
+version = "0.1.0"
+edition = "2021"
+description = "Standalone Solar BASIC expression interpreter"
+
+[features]
+gui-demo = ["dep:roxmltree", "dep:sunlight-libc", "dep:sunlight-ui"]
+
+[dependencies]
+roxmltree = { version = "0.20.0", optional = true }
+sunlight-ui = { path = "../sunlight-ui", features = ["app"], optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+sunlight-ui = { path = "../sunlight-ui", features = ["wayland"], optional = true }
+
+[target.'cfg(target_os = "sunlightos")'.dependencies]
+sunlight-libc = { path = "../sunlight-libc", features = ["native-std"], optional = true }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("sunlightos"))'] }
+
+[[example]]
+name = "click-form"
+path = "examples/click-form/main.rs"
+required-features = ["gui-demo"]

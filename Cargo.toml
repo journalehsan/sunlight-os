@@ -9,6 +9,7 @@ members = [
     "sunlight-account-broker",
     "sunlight-js",
     "sunlight-js-cli",
+    "solar-basic",
     "fastlane-ring",
     "fastlane-doorbell",
     "kernel",

@@ -16,6 +16,7 @@ HOST = next(line.split(": ", 1)[1] for line in subprocess.check_output(
     ["rustc", "-Vv"], text=True).splitlines() if line.startswith("host: "))
 NATIVE = "x86_64-unknown-none"
 HOST_PACKAGES = {
+    "solar-basic",
     "sunlight-js-cli", "helios-note", "sun-imgc", "sun-font",
     "sunlight-fetch", "sunlight-kv", "sunlight-kvctl", "sunlight-tls",
     "certificatectl", "wiseowl-memory", "wiseowl-memorydb",
