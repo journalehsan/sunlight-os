@@ -332,12 +332,14 @@ std = ["sun-img/std"]
 # Requires sunlight-ipc (display server SGP protocol).
 app = ["dep:sunlight-ipc"]
 wayland = ["app", "dep:bytemuck", "dep:tempfile", "dep:wayland-client", "dep:wayland-protocols"]
+wayland-keyboard = ["wayland", "dep:xkbcommon"]
 
 [target.'cfg(target_os = "linux")'.dependencies]
 bytemuck = { version = "1", optional = true }
 tempfile = { version = "3", optional = true }
 wayland-client = { version = "0.31.11", optional = true }
 wayland-protocols = { version = "0.32.9", features = ["client"], optional = true }
+xkbcommon = { version = "0.8", default-features = false, optional = true }
 
 [lib]
 name = "sunlight_ui"

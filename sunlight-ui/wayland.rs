@@ -1,6 +1,9 @@
-//! Linux runner for pointer-driven Sunlight UI apps. Uses one xdg-toplevel
-//! and opaque shared-memory buffers. Keyboard, app timers, cursor requests,
-//! and Sunlight desktop extensions are outside this runner's current scope.
+//! Linux runner for Sunlight UI apps. Uses one xdg-toplevel and opaque
+//! shared-memory buffers. Keyboard is opt-in; timers and cursor requests
+//! are outside this runner's current scope.
+
+#[cfg(feature = "wayland-keyboard")]
+mod keyboard;
 
 use crate::{app::take_close_requested, App, Canvas, Event, Theme, WindowConfig, WindowEvent};
 use std::{
@@ -49,6 +52,8 @@ pub fn run(app: &mut dyn App, config: WindowConfig) -> Result<()> {
         surface,
         shm,
         pointer: None,
+        #[cfg(feature = "wayland-keyboard")]
+        keyboard: keyboard::Keyboard::default(),
         input: Pointer::default(),
         preferred,
         pending_size: preferred,
@@ -184,6 +189,8 @@ struct Host {
     surface: wl_surface::WlSurface,
     shm: wl_shm::WlShm,
     pointer: Option<wl_pointer::WlPointer>,
+    #[cfg(feature = "wayland-keyboard")]
+    keyboard: keyboard::Keyboard,
     input: Pointer,
     preferred: Size,
     pending_size: Size,
@@ -348,6 +355,18 @@ impl Dispatch<wl_seat::WlSeat, ()> for Host {
                     bits & wl_seat::Capability::Pointer.bits() != 0
                 }
             };
+            #[cfg(feature = "wayland-keyboard")]
+            {
+                let has_keyboard = match capabilities {
+                    wayland_client::WEnum::Value(caps) => {
+                        caps.contains(wl_seat::Capability::Keyboard)
+                    }
+                    wayland_client::WEnum::Unknown(bits) => {
+                        bits & wl_seat::Capability::Keyboard.bits() != 0
+                    }
+                };
+                host.keyboard_capability(seat, handle, has_keyboard);
+            }
             if has_pointer && host.pointer.is_none() {
                 host.pointer = Some(seat.get_pointer(handle, ()));
             } else if !has_pointer {
