@@ -34,7 +34,7 @@ unsafe impl core::alloc::GlobalAlloc for BumpAllocator {
 static BUMP: BumpAllocator = BumpAllocator;
 
 use sunlight_ipc::{
-    debug_log, endpoint_create, get_time_utc, getuid, ipc_call, ipc_call_timeout, ipc_recv_timeout,
+    debug_log, endpoint_create, get_time_utc, ipc_call, ipc_call_timeout, ipc_recv_timeout,
     ipc_reply, monotonic_millis, nameserver_lookup, nameserver_lookup_timeout, nameserver_register,
     set_time_utc, shm_alloc, shm_free, CapabilityToken, IpcMsg, NetOp, NtpSyncState, TimeMsg,
     TzMsg,
@@ -90,6 +90,11 @@ pub extern "C" fn _start() -> ! {
 
     let mut time_state = TimeState::new();
     let mut sync = SyncStatus::new();
+    sync.automatic = automatic_setting().unwrap_or_else(|| {
+        debug_log("[timed] invalid or unreadable automatic setting; scheduling suspended");
+        false
+    });
+    log_ntp(format_args!("[timed] automatic={}\n", sync.automatic));
 
     time_state.utc_epoch = get_time_utc();
     load_explicit_servers(&mut sync);
@@ -108,7 +113,9 @@ pub extern "C" fn _start() -> ! {
         // Cap per-wait so a single long sleep cannot fail arming; we re-check
         // next_attempt after each wake. Also avoids saturating deadline ticks.
         const MAX_WAIT_MS: u64 = 30_000;
-        let wait_ms = if sync.next_attempt_mono_ms > now {
+        let wait_ms = if !sync.automatic {
+            MAX_WAIT_MS
+        } else if sync.next_attempt_mono_ms > now {
             (sync.next_attempt_mono_ms - now).min(MAX_WAIT_MS).max(1)
         } else {
             1
@@ -124,12 +131,41 @@ pub extern "C" fn _start() -> ! {
                 // Spurious early wakes (deadline arm failure, partial wait) must
                 // not thrash DNS/UDP and starve interactive IPC (shell keys).
                 let now = monotonic_millis();
-                if now >= sync.next_attempt_mono_ms {
+                if sync.scheduled(now) {
+                    debug_log("[timed] scheduled NTP attempt");
                     let _ = run_sync_attempt(&mut time_state, &mut sync, false);
                 }
             }
         }
     }
+}
+
+const AUTOMATIC: &[u8] = sunlight_ipc::vfs_rpc::file_transport::TIMED_CONFIG.as_bytes();
+
+fn automatic_setting() -> Option<bool> {
+    use sunlight_libc as fs;
+    let fd = match fs::open(AUTOMATIC) {
+        Ok(fd) => fd,
+        Err(fs::Errno::NoEntry) => return Some(true),
+        Err(_) => return None,
+    };
+    let mut data = [0; 2];
+    let result = fs::read(fd, &mut data);
+    fs::close(fd).ok()?;
+    match (result.ok()?, data[0]) {
+        (1, b'0') => Some(false),
+        (1, b'1') => Some(true),
+        _ => None,
+    }
+}
+
+fn save_automatic(enabled: bool) -> Result<(), sunlight_libc::Errno> {
+    use sunlight_libc as fs;
+    let fd = fs::open_with_flags_mode(AUTOMATIC, fs::O_CREAT | fs::O_WRONLY, 0o600)?;
+    let write = fs::write_all(fd, if enabled { b"1" } else { b"0" })
+        .and_then(|_| fs::file_sync(fd));
+    let close = fs::close(fd);
+    write.and(close)
 }
 
 fn handle_msg(msg: &IpcMsg, time_state: &mut TimeState, sync: &mut SyncStatus) -> IpcMsg {
@@ -153,14 +189,38 @@ fn handle_msg(msg: &IpcMsg, time_state: &mut TimeState, sync: &mut SyncStatus) -
             apply_timezone_notification(msg, sync);
             IpcMsg::with_label(TimeMsg::REPLY)
         }
+        TimeMsg::SET_AUTOMATIC | TimeMsg::SET_MANUAL_UTC => {
+            if TimeMsg::caller().is_none() {
+                return IpcMsg::with_label(TimeMsg::ERROR).word(0, TimeMsg::ERR_PERMISSION);
+            }
+            if msg.label == TimeMsg::SET_AUTOMATIC {
+                let enabled = msg.words[0] == 1;
+                if msg.words[0] > 1 || save_automatic(enabled).is_err() {
+                    return IpcMsg::with_label(TimeMsg::ERROR).word(0, TimeMsg::ERR_FAILED);
+                }
+                if enabled && !sync.automatic {
+                    sync.next_attempt_mono_ms = monotonic_millis().saturating_add(2_000);
+                }
+                sync.automatic = enabled;
+                log_ntp(format_args!("[timed] automatic={} persisted\n", enabled));
+            } else {
+                if set_time_utc(msg.words[0]) != 0 {
+                    return IpcMsg::with_label(TimeMsg::ERROR).word(0, TimeMsg::ERR_CLOCK_UPDATE);
+                }
+                sync.ntp_synced = false;
+                sync.state = SyncState::Unsynchronized;
+            }
+            IpcMsg::with_label(TimeMsg::REPLY)
+        }
         TimeMsg::SYNC_NTP => {
             let force = (msg.words[0] & TimeMsg::SYNC_FLAG_FORCE) != 0;
-            if force && getuid() != 0 {
+            if force && TimeMsg::caller().is_none() {
                 sync.last_error = TimeMsg::ERR_PERMISSION;
                 return IpcMsg::with_label(TimeMsg::ERROR).word(0, TimeMsg::ERR_PERMISSION);
             }
             // Manual sync always runs now; --force also clears backoff state
             // and permits the larger-step correction policy.
+            debug_log("[timed] explicit NTP attempt");
             sync.next_attempt_mono_ms = 0;
             if force {
                 sync.backoff_ms = 0;
@@ -218,7 +278,8 @@ fn pack_sync_status(sync: &SyncStatus, utc: u64) -> IpcMsg {
     // queried from the authoritative timezone service, not duplicated here.
     let flags = u64::from(sync.ntp_synced)
         | (u64::from(sync.rtc_updated) << 1)
-        | (u64::from(sync.explicit_servers) << 2);
+        | (u64::from(sync.explicit_servers) << 2)
+        | (u64::from(!sync.automatic) * TimeMsg::AUTOMATIC_DISABLED);
     let w0 = sync.state.as_u64()
         | ((sync.stratum as u64) << 8)
         | ((sync.ntp_region as u64) << 16)

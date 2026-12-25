@@ -594,6 +594,7 @@ Restart=on-failure
 RestartSec=3
 User=root
 Capability=authentication
+Capability=time-sync
 Capability=session-identity
 Capability=vfs
 Capability=logging

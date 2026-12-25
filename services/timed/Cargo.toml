@@ -302,5 +302,6 @@ name = "timed"
 path = "src/main.rs"
 
 [dependencies]
+sunlight-libc = { path = "../../sunlight-libc" }
 sunlight-ipc = { path = "../../ipc" }
 sunlight-tz = { path = "../../sunlight-tz" }

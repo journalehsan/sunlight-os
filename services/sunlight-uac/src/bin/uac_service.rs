@@ -219,6 +219,8 @@ fn handle_auth_password(msg: &IpcMsg, issue_session_grant: bool) -> IpcMsg {
     reply
 }
 
+mod clock_authorize;
+
 fn handle(msg: &IpcMsg, rules: &Rules) -> IpcMsg {
     #[cfg(feature = "ssh-development-fixture")]
     if msg.label == sunlight_ipc::accounts::SSH_KEY_CHECK {
@@ -235,6 +237,7 @@ fn handle(msg: &IpcMsg, rules: &Rules) -> IpcMsg {
     let mut reply = IpcMsg::empty();
 
     match msg.label {
+        sunlight_ipc::TimeMsg::AUTHORIZE => return clock_authorize::handle(msg),
         sunlight_ipc::accounts::SNAPSHOT
         | sunlight_ipc::accounts::CHANGE_OWN_PASSWORD
         | sunlight_ipc::accounts::AUTHORIZE

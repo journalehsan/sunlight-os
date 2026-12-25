@@ -37,7 +37,7 @@ fn ssh_records_reject_volatile_state_even_with_admin_authority() {
         for private in [false, true] {
             let options = OpenOptions { read: true, ..OpenOptions::default() };
             assert!(matches!(
-                pair.open_file(path, owner, options, false, false, false, private, false, false, false, None),
+                pair.open_file(path, owner, options, false, false, false, private, false, false, false, false, None),
                 Err(FsError::PermissionDenied)
             ));
         }
@@ -386,7 +386,7 @@ fn session_kv_logs_require_attestation_and_close_with_their_description() {
     };
     let read = OpenOptions { read: true, ..OpenOptions::default() };
     let open = |path, options, trusted| {
-        pair.open_file(path, owner, options, false, false, false, false, trusted, false, None)
+        pair.open_file(path, owner, options, false, false, false, false, trusted, false, false, false, None)
     };
     let retained = namespace.shared();
     let baseline = retained.lock().open_handle_count();

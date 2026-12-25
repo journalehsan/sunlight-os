@@ -4,6 +4,8 @@
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TzutilsArgs {
+    pub automatic: Option<bool>,
+    pub manual: Option<u64>,
     pub sync: bool,
     pub force: bool,
     pub status: bool,
@@ -15,6 +17,8 @@ pub struct TzutilsArgs {
 /// Parse `tzutils` argv tokens (including optional program name at index 0).
 pub fn parse_tzutils_args(argv: &[&str]) -> TzutilsArgs {
     let mut args = TzutilsArgs {
+        automatic: None,
+        manual: None,
         sync: false,
         force: false,
         status: false,
@@ -26,6 +30,24 @@ pub fn parse_tzutils_args(argv: &[&str]) -> TzutilsArgs {
         .map(|s| s.contains("tzutils") || s.ends_with("tzutils"))
         .unwrap_or(false);
     let iter = if skip0 { &argv[1..] } else { argv };
+    match iter {
+        ["--automatic", mode] => {
+            args.automatic = match *mode {
+                "on" => Some(true),
+                "off" => Some(false),
+                _ => None,
+            };
+            args.invalid = args.automatic.is_none();
+            args.status = !args.invalid;
+            return args;
+        }
+        ["--set-utc", seconds] => {
+            args.manual = seconds.parse().ok();
+            args.invalid = args.manual.is_none();
+            return args;
+        }
+        _ => {}
+    }
     for a in iter {
         if *a == "--sync" || *a == "-s" {
             args.sync = true;
@@ -61,6 +83,15 @@ pub fn parse_tzutils_args(argv: &[&str]) -> TzutilsArgs {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn configuration_is_not_an_immediate_sync() {
+        let args = parse_tzutils_args(&["tzutils", "--automatic", "off"]);
+        assert_eq!(args.automatic, Some(false));
+        assert!(args.status && !args.sync);
+        assert!(parse_tzutils_args(&["--automatic", "off", "--sync"]).invalid);
+        assert!(parse_tzutils_args(&["--set-utc", "-1"]).invalid);
+    }
 
     #[test]
     fn sf_equals_sync_force() {

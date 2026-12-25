@@ -10,6 +10,7 @@ pub const ZONE_ID_MAX: usize = 64;
 /// Runtime NTP synchronization state owned by timed.
 #[derive(Clone, Debug)]
 pub struct SyncStatus {
+    pub automatic: bool,
     pub state: SyncState,
     pub zone_id: [u8; ZONE_ID_MAX],
     pub zone_len: usize,
@@ -33,6 +34,7 @@ pub struct SyncStatus {
 impl SyncStatus {
     pub const fn new() -> Self {
         Self {
+            automatic: true,
             state: SyncState::Unsynchronized,
             zone_id: [0; ZONE_ID_MAX],
             zone_len: 0,
@@ -52,6 +54,10 @@ impl SyncStatus {
             ntp_synced: false,
             explicit_servers: false,
         }
+    }
+
+    pub fn scheduled(&self, now: u64) -> bool {
+        self.automatic && now >= self.next_attempt_mono_ms
     }
 
     pub fn set_zone(&mut self, id: &str) {
@@ -198,6 +204,18 @@ impl SampleBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn disabled_schedule_ignores_expired_deadlines_and_zone_changes() {
+        let mut sync = SyncStatus::new();
+        sync.next_attempt_mono_ms = 2000;
+        assert!(!sync.scheduled(1999));
+        assert!(sync.scheduled(2000));
+        sync.automatic = false;
+        sync.set_zone("Asia/Tehran");
+        assert!(!sync.scheduled(u64::MAX));
+        assert_eq!(sync.next_attempt_mono_ms, 2000);
+    }
 
     #[test]
     fn zone_and_server_roundtrip() {

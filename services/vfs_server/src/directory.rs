@@ -449,6 +449,7 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
         private: bool,
         trusted_kv: bool,
         memorydb: bool,
+        timed: bool,
         transfer: bool,
         anchor: Option<FileHandle>,
     ) -> Result<crate::open::File<Device>, FsError> {
@@ -457,6 +458,12 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                 let cwd = anchor.unwrap_or(self.directory);
                 let mut namespace = fs.lock();
                 use sunlight_ipc::vfs_rpc::file_transport as api;
+                if timed && (caller.uid != 0 || path != api::TIMED_CONFIG || anchor.is_some()
+                    || !namespace.is_trusted_state_path(path) || options.truncate || transfer
+                    || directory_open || executable || private || trusted_kv || memorydb)
+                {
+                    return Err(FsError::PermissionDenied);
+                }
                 if transfer {
                     #[cfg(not(feature = "vfs-c2e-candidate"))]
                     return Err(FsError::Unsupported);
@@ -574,6 +581,13 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     caller,
                     options,
                     |path| {
+                        if timed || path.eq_ignore_ascii_case(api::TIMED_CONFIG) {
+                            return if timed && path == api::TIMED_CONFIG {
+                                Ok(())
+                            } else {
+                                Err(FsError::PermissionDenied)
+                            };
+                        }
                         if memorydb_path(path) && (!memorydb || caller.uid != 0 || path != requested_path) {
                             return Err(FsError::PermissionDenied);
                         }
@@ -611,6 +625,9 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     },
                     |fs, path| {
                         use sunlight_fs::FsOperation;
+                        if timed && path == api::TIMED_CONFIG && fs.is_trusted_state_path(path) {
+                            return Ok(());
+                        }
                         if memorydb_path(path) {
                             return memorydb_access(fs, path, memorydb && caller.uid == 0);
                         }

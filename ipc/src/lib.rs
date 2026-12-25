@@ -194,6 +194,7 @@ pub enum SunlightSyscall {
     /// Session-manager-only credentials + generation lookup for a live process PID.
     SessionGetCredentials = 140,
     VfsConsentPeer = 0xf230,
+    ClockPeer = 0xf231,
     MintAccountGrant = 151,
     ConsumeAccountGrant = 152,
     /// Current process generation (address-space identity generation).
@@ -1355,6 +1356,18 @@ pub mod TimerMsg {
 
 #[allow(non_snake_case)]
 pub mod TimeMsg {
+    pub const AUTHORIZE: u64 = 0x54494d45;
+    pub const ERR_FRONTEND: u64 = 9;
+    pub const ERR_AUTH: u64 = 10;
+
+    pub const NEED_ADMIN: u64 = 11;
+    pub const NEED_CALLER: u64 = 12;
+    pub fn caller() -> Option<(u32, u32, bool)> {
+        let (identity, reply) = unsafe {
+            super::raw_syscall(super::SunlightSyscall::ClockPeer, 0, 0, 0, 0, 0, 0, 0)
+        };
+        (identity != u64::MAX).then_some((identity as u32, (identity >> 32) as u32, reply.words[0] == 1))
+    }
     pub const GET_TIME: u64 = 1; // Query current UTC time
     pub const GET_STATE: u64 = 2; // Get full TimeState (back-compat: tz fields are 0)
     pub const SET_TIMEZONE: u64 = 3; // No-op (timezone moved to "tz")
@@ -1363,6 +1376,9 @@ pub mod TimeMsg {
     pub const GET_UTC: u64 = 5; // Preferred alias for GET_TIME (pure UTC)
     /// Extended NTP sync status (see `NtpSyncStatus` packing in timed).
     pub const GET_SYNC_STATUS: u64 = 6;
+    pub const SET_AUTOMATIC: u64 = 7;
+    pub const SET_MANUAL_UTC: u64 = 8;
+    pub const AUTOMATIC_DISABLED: u64 = 1 << 3;
     pub const REPLY: u64 = 100;
     pub const ERROR: u64 = 101;
 

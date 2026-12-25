@@ -61,6 +61,8 @@ pub const VOLUME_INFO_BYTES: usize = 32;
 pub const MEMORYDB_MUTATION: u64 = 4;
 pub const OPEN_MEMORYDB: u64 = 2048;
 pub const OPEN_TRANSFER: u64 = 4096;
+pub const OPEN_TIMED: u64 = 8192;
+pub const TIMED_CONFIG: &str = "/state/timed.cfg";
 pub const BACKING_CAPACITY: usize = 32;
 pub const BACKING_PAGES: usize = 64;
 
@@ -549,7 +551,7 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
         }
         OPEN => {
             let transfer = request.arg0 & OPEN_TRANSFER != 0;
-            if request.arg0 & !(OPEN_ACCESS | OPEN_CREATE | OPEN_EXCLUSIVE | OPEN_TRUNCATE | OPEN_STORAGE_ADMIN | OPEN_DIRECTORY | OPEN_EXECUTABLE | OPEN_PRIVATE | OPEN_TRUSTED_KV | OPEN_MEMORYDB | OPEN_SHARED_TABLE | OPEN_TRANSFER) != 0
+            if request.arg0 & !(OPEN_ACCESS | OPEN_CREATE | OPEN_EXCLUSIVE | OPEN_TRUNCATE | OPEN_STORAGE_ADMIN | OPEN_DIRECTORY | OPEN_EXECUTABLE | OPEN_PRIVATE | OPEN_TRUSTED_KV | OPEN_MEMORYDB | OPEN_SHARED_TABLE | OPEN_TRANSFER | OPEN_TIMED) != 0
                 || (request.arg0 & OPEN_TRUSTED_KV != 0
                     && (request.uid != 0 || request.token != 0
                         || request.arg0 & !(OPEN_ACCESS | OPEN_CREATE | OPEN_TRUSTED_KV) != 0

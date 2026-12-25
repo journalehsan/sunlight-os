@@ -1,5 +1,8 @@
 # Kernel and user-space ownership
 
+[Clock operations](clock-operations.md) use kernel-verified session and
+IPC provenance. UAC owns review and timed owns UTC and the NTP schedule.
+
 In the opt-in [native RunAs candidate](sunlight-uac-vfs-02.md), UAC
 verifies administrator consent and resolves a named target account. The
 kernel Account broker binds and consumes the launch ticket and publishes the

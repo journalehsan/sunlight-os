@@ -3535,6 +3535,7 @@ name = "sunlight-timed"
 version = "0.3.11111-alpha.3"
 dependencies = [
  "sunlight-ipc",
+ "sunlight-libc",
  "sunlight-tz",
 ]
 
@@ -3737,6 +3738,8 @@ dependencies = [
 name = "sunlight-wallpaper"
 version = "0.3.11111-alpha.3"
 dependencies = [
+ "serde",
+ "serde_json",
  "sun-img",
  "sunlight-libc",
 ]

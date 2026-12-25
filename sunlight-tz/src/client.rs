@@ -31,6 +31,7 @@ pub enum TimeClientError {
 /// Packed NTP synchronization status (authoritative from `timed`).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct SyncStatusSnapshot {
+    pub automatic: bool,
     pub state: u64,
     pub stratum: u8,
     pub region: u8,
@@ -107,6 +108,38 @@ pub struct TimeClient {
 }
 
 impl TimeClient {
+    pub fn configure(&self, operation: u64, value: u64) -> Result<(), TimeClientError> {
+        self.authorize(operation, value, None)
+    }
+
+    pub fn authorize(&self, operation: u64, value: u64, password: Option<&[u8]>) -> Result<(), TimeClientError> {
+        let broker = nameserver_lookup_timeout("uac", LOOKUP_TIMEOUT_MS)
+            .ok_or(TimeClientError::ServiceUnavailable)?;
+        let mut request = IpcMsg::with_label(TimeMsg::AUTHORIZE)
+            .word(0, operation)
+            .word(1, value);
+        let shared = if let Some(secret) = password {
+            if secret.is_empty() || secret.len() > sunlight_ipc::accounts::SECRET_LIMIT {
+                return Err(TimeClientError::Failed(TimeMsg::ERR_AUTH));
+            }
+            let (ptr, token) = sunlight_ipc::shm_create(secret.len(), 0).map_err(|_| TimeClientError::Transport)?;
+            unsafe { core::ptr::copy_nonoverlapping(secret.as_ptr(), ptr, secret.len()) };
+            request = request.word(2, secret.len() as u64).with_cap(0, token);
+            Some((ptr, token, secret.len()))
+        } else { None };
+        let result = ipc_call_timeout(broker, request, 8000);
+        if let Some((ptr, token, len)) = shared {
+            unsafe { sunlight_ipc::accounts::clear_secret(core::slice::from_raw_parts_mut(ptr, len)) };
+            let _ = sunlight_ipc::shm_free(token);
+        }
+        match result {
+            Ok(reply) if reply.label == TimeMsg::REPLY => Ok(()),
+            Ok(reply) if reply.label == TimeMsg::ERROR => Err(TimeClientError::Failed(reply.words[0])),
+            Ok(_) => Err(TimeClientError::Unexpected),
+            Err(_) => Err(TimeClientError::Timeout),
+        }
+    }
+
     pub fn connect() -> Result<Self, TimeClientError> {
         let cap = nameserver_lookup_timeout("timed", LOOKUP_TIMEOUT_MS)
             .ok_or(TimeClientError::ServiceUnavailable)?;
@@ -173,6 +206,7 @@ fn unpack_sync_status(r: &IpcMsg) -> SyncStatusSnapshot {
     let zone_prefix = [0u8; 8];
     let zone_prefix_len = 0usize;
     SyncStatusSnapshot {
+        automatic: flags & TimeMsg::AUTOMATIC_DISABLED == 0,
         state: r.words[0] & 0xff,
         stratum: ((r.words[0] >> 8) & 0xff) as u8,
         region: ((r.words[0] >> 16) & 0xff) as u8,

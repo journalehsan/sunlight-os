@@ -187,6 +187,11 @@ impl CapabilityBroker {
             && s.state == State::Active && now < s.deadline && s.uid == uid && uid == 0)
     }
 
+    pub(crate) fn clock_origin(&self, reference: SessionRef) -> Option<RecipientIdentity> {
+        self.sessions.rows.iter().find(|row| row.reference == reference)
+            .map(|row| row.registration.recipient)
+    }
+
     pub(crate) fn account_session_participants(
         &self,
         reference: SessionRef,

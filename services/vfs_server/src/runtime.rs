@@ -330,6 +330,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             flags & api::OPEN_PRIVATE != 0,
             flags & api::OPEN_TRUSTED_KV != 0,
             flags & api::OPEN_MEMORYDB != 0,
+            flags & api::OPEN_TIMED != 0,
             flags & api::OPEN_TRANSFER != 0,
             anchor,
         )?;

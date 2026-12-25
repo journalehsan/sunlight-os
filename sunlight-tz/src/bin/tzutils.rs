@@ -79,6 +79,29 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
     ProcessExit::exit(code);
 }
 
+fn read_secret(secret: &mut [u8]) -> Option<usize> {
+    let mut length = 0;
+    loop {
+        let mut byte = [0];
+        match sunlight_libc::read(sunlight_libc::STDIN, &mut byte) {
+            Ok(1) => match byte[0] {
+                b'\r' | b'\n' => return (length != 0).then_some(length),
+                8 | 127 if length > 0 => {
+                    length -= 1;
+                    secret[length] = 0;
+                }
+                32..=126 if length < secret.len() => {
+                    secret[length] = byte[0];
+                    length += 1;
+                }
+                _ => return None,
+            },
+            Err(sunlight_libc::Errno::Again) => sunlight_libc::yield_now(),
+            _ => return None,
+        }
+    }
+}
+
 fn run(args: TzutilsArgs) -> i32 {
     if args.help {
         print_usage();
@@ -96,6 +119,36 @@ fn run(args: TzutilsArgs) -> i32 {
     };
 
     let mut exit = 0i32;
+    let change = args.automatic.map(|enabled| (TimeMsg::SET_AUTOMATIC, u64::from(enabled)))
+        .or_else(|| args.manual.map(|seconds| (TimeMsg::SET_MANUAL_UTC, seconds)));
+    if let Some((operation, value)) = change {
+        let mut result = client.configure(operation, value);
+        if let Err(TimeClientError::Failed(kind @ (TimeMsg::NEED_ADMIN | TimeMsg::NEED_CALLER))) = result {
+            stdout_write(if kind == TimeMsg::NEED_ADMIN { "Administrator password: " } else { "Your password: " });
+            let mut secret = [0; sunlight_ipc::accounts::SECRET_LIMIT];
+            let length = read_secret(&mut secret);
+            stdout_write("\n");
+            if let Some(len) = length {
+                result = client.authorize(operation, value, Some(&secret[..len]));
+            }
+            sunlight_ipc::accounts::clear_secret(&mut secret);
+            if length.is_none() {
+                println!("tzutils: cancelled");
+                return 1;
+            }
+        }
+        match result {
+            Ok(()) => println!("tzutils: clock configuration saved"),
+            Err(TimeClientError::Failed(TimeMsg::ERR_FRONTEND)) => {
+                println!("tzutils: trusted interactive authorization unavailable");
+                return 1;
+            }
+            Err(error) => {
+                println!("tzutils: clock configuration failed: {:?}", error);
+                return 1;
+            }
+        }
+    }
 
     if args.sync {
         let mut flags = 0u64;
@@ -138,6 +191,7 @@ fn run(args: TzutilsArgs) -> i32 {
 
 fn print_status(st: &sunlight_tz::client::SyncStatusSnapshot) {
     println!("Synchronization state: {}", state_name(st.state));
+    println!("Automatic synchronization: {}", if st.automatic { "on" } else { "off" });
     println!("NTP region: {}", st.region_label());
     match TzClient::connect().and_then(|client| client.get_zone()) {
         Ok(zone) => println!("Timezone: {}", zone.id_str()),
@@ -191,6 +245,8 @@ fn err_name(e: u64) -> &'static str {
 
 fn print_usage() {
     println!("Usage: tzutils [--sync|-s] [--force|-f] [--status|-S]");
+    println!("       tzutils --automatic on|off");
+    println!("       tzutils --set-utc UNIX_SECONDS");
     println!("  -s, --sync     request immediate NTP synchronization via timed");
     println!("  -f, --force    with --sync: bypass backoff, allow forced step");
     println!("  -sf            equivalent to --sync --force");

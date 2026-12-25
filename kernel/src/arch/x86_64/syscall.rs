@@ -1621,6 +1621,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         140 => sys_session_get_credentials(frame),
         #[cfg(feature = "native_vfs_consent")]
         0xf230 if !linux_compat => sys_vfs_consent_peer(frame),
+        0xf231 if !linux_compat => sys_clock_peer(frame).unwrap_or(u64::MAX),
         151 => sys_account_grant(frame, false),
         152 => sys_account_grant(frame, true),
         141 => sys_get_process_generation(),
@@ -2556,6 +2557,9 @@ fn complete_capability_spawn(
             child.cpu_mask = if n4_on_ap { 2 } else { 1 };
             crate::capability::session_race::locked_event("account-activated", child, 0, 0, 0);
         }
+    }
+    if caller_is_trusted_manager && path == "/sbin/timed" {
+        child.service_identity = ::sunlight_ipc::name_to_u64("timed");
     }
     let child_identity = crate::sched::Scheduler::supervision_identity(child);
     if caller_is_init && path == "/sbin/sunlightd" {
@@ -8196,6 +8200,11 @@ fn service_open_publish(
         sched.current_process().service_identity == ::sunlight_ipc::service_identity::MEMORYDB)
     {
         options |= api::OPEN_MEMORYDB;
+    }
+    if !is_linux && path == api::TIMED_CONFIG && crate::sched::with_scheduler(|sched|
+        sched.current_process().service_identity == ::sunlight_ipc::name_to_u64("timed"))
+    {
+        options |= api::OPEN_TIMED;
     }
     if options & api::OPEN_TRUSTED_KV == 0 && (parsed.create || parsed.truncate) && has_storage_admin() {
         options |= api::OPEN_STORAGE_ADMIN;
@@ -15835,14 +15844,67 @@ fn sys_get_time_utc() -> u64 {
     crate::arch::x86_64::rtc::unix_time()
 }
 
+fn sys_clock_peer(frame: &mut SyscallFrame) -> Option<u64> {
+    use crate::capability::delivery::RecipientIdentity;
+    let sched = crate::sched::SCHEDULER.lock();
+    let observer = sched.current_process();
+    let broker = if observer.service_identity == ::sunlight_ipc::name_to_u64("timed") {
+        let target = observer.ipc_reply_target?;
+        if !crate::ipc::reply_target_is_live(target, &sched) {
+            return None;
+        }
+        sched.processes.iter().find(|peer| peer.pid == target.call.pid)?
+    } else {
+        observer
+    };
+    if !broker.trusted_auth_broker || broker.is_exiting() {
+        return None;
+    }
+    let target = broker.ipc_reply_target?;
+    if !crate::ipc::reply_target_is_live(target, &sched) {
+        return None;
+    }
+    let client = sched.processes.iter().find(|peer| peer.pid == target.call.pid)?;
+    let caps = crate::capability::CAP_BROKER.lock();
+    let reference = client.account_membership?;
+    let credentials = caps.active_session_credentials(reference, crate::timekeeping::global_ticks())?;
+    if caps.account_session_participants(reference)?.1 != RecipientIdentity::of(broker) {
+        return None;
+    }
+    let origin = caps.clock_origin(reference)?;
+    let login = sched.processes.iter().find(|peer| {
+        !peer.is_exiting() && RecipientIdentity::of(peer) == origin
+    })?;
+    let terminal = client.fd_table.get(0).zip(client.fd_table.get(1));
+    #[cfg(feature = "ssh_dev")]
+    let remote = crate::ssh_dev::ssh_worker(&sched.processes[sched.shared_process_index(
+        sched.process_index_by_pid(login.pid)?
+    )]) && terminal.is_some_and(|(input, output)| {
+        input.handle.is_service() && output.handle.is_service()
+    });
+    #[cfg(not(feature = "ssh_dev"))]
+    let remote = false;
+    let console = login.trusted_tty_session_service && client.tty_generation == 0
+        && terminal.is_some_and(|(input, output)| {
+            input.handle.is_tty_stdin() && output.handle.is_tty_stdout()
+                && client.tty_tab == Some(input.handle.tty_tab())
+                && client.tty_tab == Some(output.handle.tty_tab())
+        });
+    frame.r8 = u64::from(remote || console);
+    if client.is_exiting() || credentials != (client.uid, client.gid) {
+        return None;
+    }
+    Some(u64::from(client.uid) | (u64::from(client.gid) << 32))
+}
+
 /// Syscall: set_time_utc (97)
 ///
-/// Step the running UTC wall clock. Restricted to process name `timed`.
+/// Step the running UTC wall clock. Restricted to the managed timed service.
 /// Monotonic time, timers, and scheduler accounting are not modified.
 fn sys_set_time_utc(frame: &mut SyscallFrame) -> u64 {
     {
         let sched = crate::sched::SCHEDULER.lock();
-        if sched.current_process().name_str() != "timed" {
+        if sched.current_process().service_identity != ::sunlight_ipc::name_to_u64("timed") {
             return u64::MAX;
         }
     }
