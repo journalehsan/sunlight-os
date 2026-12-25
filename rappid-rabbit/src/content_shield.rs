@@ -40,7 +40,7 @@ pub fn check_request(
     match decision {
         Decision::Block => {
             stats.blocked.fetch_add(1, Ordering::Relaxed);
-            sunlight_ipc::debug_log(&format!(
+            crate::debug_log(&format!(
                 "[SHIELD] blocked type={kind:?} revision={}",
                 manager.revision
             ));
@@ -155,7 +155,7 @@ pub fn bundled_manager() -> FilterListManager {
                 )
                 .expect("validated bundled EasyList");
             let list = &manager.lists[0].compiled;
-            sunlight_ipc::debug_log(&format!(
+            crate::debug_log(&format!(
                 "[SHIELD] parse_us={} supported={} unsupported={} compiled_bytes={}",
                 started.elapsed().as_micros(),
                 list.diagnostics.supported,
@@ -231,7 +231,7 @@ fn cosmetic_index(list: &Arc<CompiledList>) -> Arc<CosmeticIndex> {
         list: Arc::downgrade(list),
         index: index.clone(),
     });
-    sunlight_ipc::debug_log(&format!(
+    crate::debug_log(&format!(
         "[SHIELD] cosmetic_index_us={} rules={}",
         start.elapsed().as_micros(),
         list.cosmetic.len()
@@ -289,7 +289,7 @@ impl CosmeticPolicy {
                     || budget < bytes
                     || attributes.iter().any(|a| a.name().len() > 128)
                 {
-                    sunlight_ipc::debug_log("[SHIELD] cosmetic feature limit; policy not applied");
+                    crate::debug_log("[SHIELD] cosmetic feature limit; policy not applied");
                     return BTreeSet::new();
                 }
                 budget -= bytes;
@@ -300,7 +300,7 @@ impl CosmeticPolicy {
                         .or_default();
                     *entry = (*entry).max(attr.value().len());
                     if attribute_bytes.len() > 256 {
-                        sunlight_ipc::debug_log(
+                        crate::debug_log(
                             "[SHIELD] cosmetic feature limit; policy not applied",
                         );
                         return BTreeSet::new();
@@ -326,7 +326,7 @@ impl CosmeticPolicy {
                 if attr.name().eq_ignore_ascii_case("class") {
                     for c in attr.value().split_ascii_whitespace() {
                         if keys.len() >= 256 {
-                            sunlight_ipc::debug_log(
+                            crate::debug_log(
                                 "[SHIELD] cosmetic feature limit; policy not applied",
                             );
                             return BTreeSet::new();
@@ -396,7 +396,7 @@ impl CosmeticPolicy {
                         .saturating_mul(part_work)
                         .saturating_mul(max_attributes + 1);
                     if budget < work {
-                        sunlight_ipc::debug_log("[SHIELD] cosmetic work limit; policy not applied");
+                        crate::debug_log("[SHIELD] cosmetic work limit; policy not applied");
                         return BTreeSet::new();
                     }
                     budget -= work;
@@ -407,7 +407,7 @@ impl CosmeticPolicy {
                 }
             }
         }
-        sunlight_ipc::debug_log(&format!(
+        crate::debug_log(&format!(
             "[SHIELD] cosmetic_us={} hidden={} revision={}",
             started.elapsed().as_micros(),
             hidden.len(),

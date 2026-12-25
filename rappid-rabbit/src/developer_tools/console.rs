@@ -87,7 +87,7 @@ impl ConsoleState {
             .collect();
         #[cfg(target_os = "sunlightos")]
         if message.starts_with("[RABBIT][IMAGE]") {
-            sunlight_ipc::debug_log(&format!("{message}\n"));
+            crate::debug_log(&format!("{message}\n"));
         }
         self.entries.push(ConsoleEntry {
             severity,

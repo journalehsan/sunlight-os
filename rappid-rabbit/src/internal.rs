@@ -90,9 +90,20 @@ fn normalize(url: &str) -> Option<String> {
     None
 }
 
+#[cfg(target_os = "linux")]
+pub fn read(resource: &InternalResource) -> Result<Vec<u8>, String> {
+    let bytes: &[u8] = match resource.ramfs_path {
+        START_HTML_PATH => include_bytes!("../../assets/rappid-rabbit/start/index.html"),
+        START_IMAGE_PATH => include_bytes!("../../assets/rappid-rabbit/start/aslan.png"),
+        _ => return Err(String::from("Unknown internal resource")),
+    };
+    Ok(bytes.to_vec())
+}
+
 /// Read an allow-listed resource through the ordinary user-space file API.
 /// The browser process cannot address arbitrary RAMFS paths through this
 /// function because callers can only obtain the two paths returned by `resolve`.
+#[cfg(not(target_os = "linux"))]
 pub fn read(resource: &InternalResource) -> Result<Vec<u8>, String> {
     let fd = sunlight_libc::open(resource.ramfs_path.as_bytes())
         .map_err(|_| String::from("RAMFS open failed"))?;

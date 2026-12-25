@@ -478,10 +478,7 @@ required-features = ["dom"]
 sunlight-cert = { path = "../sunlight-cert" }
 unicode-segmentation = { version = "1.12", default-features = false }
 sun-font = { path = "../sun-font" }
-sunlight-fetch = { path = "../sunlight-fetch", default-features = false, features = ["sunlightos"] }
 sunlight-http = { path = "../sunlight-http" }
-sunlight-ipc = { path = "../ipc" }
-sunlight-libc = { path = "../sunlight-libc" }
 sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
 golden-fish = { path = "../golden-fish", optional = true }
 sunlight-js = { path = "../sunlight-js", optional = true }
@@ -497,6 +494,15 @@ svg = ["sunlight-ui/svg"]
 dom = ["dep:golden-fish"]
 # Explicit host test harness only; navigation never invokes SunJS.
 js-dom-fixture = ["dom", "dep:sunlight-js"]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+sunlight-fetch = { path = "../sunlight-fetch", default-features = false, features = ["host-linux"] }
+sunlight-ui = { path = "../sunlight-ui", features = ["wayland-keyboard"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+sunlight-fetch = { path = "../sunlight-fetch", default-features = false, features = ["sunlightos"] }
+sunlight-ipc = { path = "../ipc" }
+sunlight-libc = { path = "../sunlight-libc" }
 
 [target.'cfg(target_os = "sunlightos")'.dependencies]
 sunlight-libc = { path = "../sunlight-libc", features = ["native-std", "dynamic-heap-128m"] }

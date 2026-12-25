@@ -55,10 +55,9 @@ use sun_font::{FontRole, VecFont};
 use sunlight_fetch::backend::{perform_request, perform_request_limited, RequestResult};
 use sunlight_fetch::FetchError;
 use sunlight_http::{HttpRequest, ParsedUrl};
-use sunlight_ipc::{
-    debug_log,
-    launch_trace::{self, LaunchSource, LaunchTrace},
-};
+use rappid_rabbit::debug_log;
+#[cfg(not(target_os = "linux"))]
+use sunlight_ipc::launch_trace::{self, LaunchSource, LaunchTrace};
 use sunlight_ui::scroll::{draw_scrollbar, ScrollPolicy, ScrollState, SCROLLBAR_WIDTH};
 use sunlight_ui::widgets::{
     Button, ButtonState, Column as TableColumn, DocumentCanvas, DocumentCanvasPresentation, Label,
@@ -70,7 +69,7 @@ use sunlight_ui::widgets::{
 };
 use sunlight_ui::{
     set_client_cursor, App, AxisSizing, Canvas, Color, Column, CursorShape, Event,
-    LayoutBox, LayoutInvalidation, Point, Rect, Row, Size, Sizing, Theme, VecText, Window,
+    LayoutBox, LayoutInvalidation, Point, Rect, Row, Size, Sizing, Theme, VecText,
     WindowConfig, WindowDecoration, WindowEvent,
 };
 
@@ -3872,7 +3871,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return rappid_rabbit::account_fixture::run();
     }
     let arguments: Vec<String> = std::env::args().collect();
-    let broker_url = if arguments.get(1).map(String::as_str) == Some("--account-broker") {
+    #[cfg(target_os = "linux")]
+    let mut initial_url = None;
+    #[cfg(target_os = "linux")]
+    if arguments.get(1).map(String::as_str) == Some("--account-broker") {
+        return Err("account broker requires SunlightOS".into());
+    }
+    #[cfg(not(target_os = "linux"))]
+    let mut initial_url = if arguments.get(1).map(String::as_str) == Some("--account-broker") {
         let id = arguments
             .get(2)
             .and_then(|s| s.parse::<u64>().ok())
@@ -3913,11 +3919,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         None
     };
-    let mut initial_url = broker_url;
-    for argument in std::env::args().skip(1) {
+    for argument in arguments.iter().skip(1) {
+        #[cfg(not(target_os = "linux"))]
         if let Some(trace) = launch_trace::parse_launch_arg(argument.as_bytes()) {
             launch_trace::set_current(trace);
-        } else if argument == "--trace-document" {
+            continue;
+        }
+        if argument == "--trace-document" {
             TRACE_DOCUMENT.store(true, core::sync::atomic::Ordering::Relaxed);
         } else if initial_url.is_none() {
             initial_url =
@@ -3925,7 +3933,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     .map(String::from);
         }
     }
+    #[cfg(not(target_os = "linux"))]
     let trace = launch_trace::current().unwrap_or(LaunchTrace::new(0, LaunchSource::Unknown, 0));
+    #[cfg(not(target_os = "linux"))]
     launch_trace::log_phase_now(
         trace,
         "app=rappid-rabbit",
@@ -3960,20 +3970,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     {
         app.image_runtime = Some(image_runtime.handle().clone());
     }
-    let mut window = Window::connect(WindowConfig {
+    let config = WindowConfig {
         width: WIN_W,
         height: WIN_H,
         title: "Rappid Rabbit",
         decoration: WindowDecoration::Normal,
-    })
-    .ok_or("failed to connect window")?;
-    window.run(&mut app);
+    };
+    #[cfg(target_os = "linux")]
+    let result = sunlight_ui::wayland::run(&mut app, config);
+    #[cfg(not(target_os = "linux"))]
+    {
+        let mut window = sunlight_ui::Window::connect(config).ok_or("failed to connect window")?;
+        window.run(&mut app);
+    }
     drop(app);
     // Blocking IPC cannot be aborted by Tokio. Do not hold window close up
     // waiting for a network timeout; native std group exit reaps all workers.
     runtime.shutdown_timeout(std::time::Duration::ZERO);
     #[cfg(feature = "dom")]
     image_runtime.shutdown_timeout(std::time::Duration::ZERO);
+    #[cfg(target_os = "linux")]
+    result?;
     Ok(())
 }
 

@@ -1,5 +1,13 @@
 extern crate alloc;
 
+#[cfg(not(target_os = "linux"))]
+pub use sunlight_ipc::debug_log;
+
+#[cfg(target_os = "linux")]
+pub fn debug_log(message: &str) {
+    eprintln!("{message}");
+}
+
 use alloc::{format, string::String, vec::Vec};
 
 use sunlight_http::{HttpError, HttpRequest, ParsedUrl, UrlScheme};
