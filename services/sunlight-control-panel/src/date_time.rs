@@ -8,6 +8,7 @@
 //! Widgets never query services. All IPC goes through `sunlight_tz::client`.
 //! City search and map nearest-hit use the shared `sunlight_tz::catalog`.
 
+use alloc::format;
 use core::fmt::Write;
 
 use sun_font::{self, FontRole, TextStyle, Typography};
@@ -83,9 +84,7 @@ pub struct DateTimePageState {
     proposed_country: FixedStr<32>,
     proposed_coord: Option<GeoCoord>,
     search: BoundedSearchField<48>,
-    search_hits_zones: [FixedStr<64>; MAX_SEARCH_RESULTS],
-    search_hits_cities: [FixedStr<40>; MAX_SEARCH_RESULTS],
-    search_hits_countries: [FixedStr<32>; MAX_SEARCH_RESULTS],
+    hits: [Option<&'static TzLocation>; MAX_SEARCH_RESULTS],
     search_hits_len: usize,
     selected_result: usize,
     /// Transient map/search feedback only (never shares the preview row).
@@ -121,9 +120,7 @@ impl DateTimePageState {
             proposed_country: FixedStr::empty(),
             proposed_coord: None,
             search: BoundedSearchField::new(),
-            search_hits_zones: [FixedStr::empty(); MAX_SEARCH_RESULTS],
-            search_hits_cities: [FixedStr::empty(); MAX_SEARCH_RESULTS],
-            search_hits_countries: [FixedStr::empty(); MAX_SEARCH_RESULTS],
+            hits: [None; MAX_SEARCH_RESULTS],
             search_hits_len: 0,
             selected_result: 0,
             map_feedback: FixedStr::empty(),
@@ -358,9 +355,7 @@ impl DateTimePageState {
             if i >= MAX_SEARCH_RESULTS {
                 break;
             }
-            self.search_hits_zones[i].set(hit.location.zone_id);
-            self.search_hits_cities[i].set(hit.location.city);
-            self.search_hits_countries[i].set(hit.location.country);
+            self.hits[i] = Some(hit.location);
             self.search_hits_len = i + 1;
         }
         if self.selected_result >= self.search_hits_len {
@@ -380,22 +375,11 @@ impl DateTimePageState {
         if index >= self.search_hits_len {
             return;
         }
-        let zone = self.search_hits_zones[index].as_str();
-        if let Some(loc) = location_by_zone_id(zone) {
-            self.propose_location(loc);
+        if let Some(location) = self.hits[index] {
+            self.propose_location(location);
             self.map_feedback.clear();
-        } else {
-            // Unsupported catalog/zone pairing — keep selection invalid for Apply.
-            self.proposed_zone.set(zone);
-            self.proposed_city
-                .set(self.search_hits_cities[index].as_str());
-            self.proposed_country
-                .set(self.search_hits_countries[index].as_str());
-            self.proposed_coord = None;
-            self.map_feedback.set("Unsupported timezone");
-            self.apply_feedback.clear();
+            self.selected_result = index;
         }
-        self.selected_result = index;
     }
 
     fn handle_map_click(&mut self, coord: GeoCoord) {
@@ -464,20 +448,8 @@ impl DateTimePageState {
     }
 
     // -----------------------------------------------------------------------
-    // Layout helpers — fixed non-overlapping bands (WIN 500×560)
-    //
-    //   y 276–302  search field (left) | map top (right)
-    //   y 308–380  result list (left)  | map continues
-    //   y 276–392  map bounds (right)
-    //   y 400–418  proposed preview (full width)
-    //   y 420–436  transient map/search feedback
-    //   y 438–454  apply action feedback
-    //   y 520–548  Back / Apply buttons
-    // -----------------------------------------------------------------------
-
     fn back_rect(win_w: u32, win_h: u32) -> Rect {
-        let _ = win_w;
-        Rect::new(12, win_h as i32 - 40, 80, 28)
+        super::action_rects(win_w, win_h).0
     }
 
     fn clock_rect() -> Rect {
@@ -495,7 +467,7 @@ impl DateTimePageState {
 
     fn results_band_rect() -> Rect {
         // Exactly SEARCH_VISIBLE rows of RESULT_ROW_H.
-        Rect::new(12, 308, 220, (SEARCH_VISIBLE as i32 * RESULT_ROW_H) as u32)
+        Rect::new(12, 332, 220, (SEARCH_VISIBLE as i32 * RESULT_ROW_H) as u32)
     }
 
     fn result_row_rect(index: usize) -> Rect {
@@ -509,28 +481,23 @@ impl DateTimePageState {
     }
 
     fn map_rect(win_w: u32) -> Rect {
-        // Right column; ends at y=392 so it stays above the preview band.
-        Rect::new(246, 276, win_w.saturating_sub(258), 116)
+        Rect::new(246, 276, win_w.saturating_sub(258), 196)
     }
 
     fn preview_rect(win_w: u32) -> Rect {
-        Rect::new(12, 400, win_w.saturating_sub(24), 18)
+        Rect::new(12, 478, win_w - 24, 22)
     }
-
-    fn map_feedback_rect(win_w: u32) -> Rect {
-        Rect::new(12, 420, win_w.saturating_sub(24), 16)
+    fn map_feedback_rect(_: u32) -> Rect {
+        Rect::new(12, 414, 228, 44)
     }
-
     fn apply_feedback_rect(win_w: u32) -> Rect {
-        Rect::new(12, 438, win_w.saturating_sub(24), 16)
+        Rect::new(12, 502, win_w - 24, 20)
     }
-
     fn apply_rect(win_w: u32, win_h: u32) -> Rect {
-        Rect::new(win_w as i32 - 120, win_h as i32 - 40, 100, 28)
+        super::action_rects(win_w, win_h).1
     }
-
-    fn format_rect(index: usize) -> Rect {
-        Rect::new(158 + index as i32 * 108, 469, 104, 32)
+    fn format_rect(win_w: u32, index: usize) -> Rect {
+        Rect::new(win_w as i32 - 190 + index as i32 * 90, 7, 86, 30)
     }
     fn sync_btn_rect(win_w: u32) -> Rect {
         Rect::new(win_w as i32 - 112, 214, 88, 28)
@@ -558,17 +525,17 @@ impl DateTimePageState {
 
         canvas.fill_rounded_rect(Rect::new(12, 50, win_w - 24, 138), 10, theme.panel);
         self.draw_current_time(canvas, theme, win_w);
-        canvas.fill_rounded_rect(Rect::new(12, 461, win_w - 24, 50), 9, theme.panel);
+
         draw_text(
             canvas,
-            Rect::new(24, 468, 150, 34),
+            Rect::new(win_w as i32 - 300, 6, 108, 32),
             "Clock format",
             theme,
             FontRole::UiMedium,
             theme.text,
         );
         for (index, label) in ["12-hour", "24-hour"].into_iter().enumerate() {
-            let rect = Self::format_rect(index);
+            let rect = Self::format_rect(win_w, index);
             let button = if (index == 0) == self.twelve {
                 Button::new(rect, label)
             } else {
@@ -649,7 +616,7 @@ impl DateTimePageState {
         draw_text(
             canvas,
             Rect::new(info_x, y, 300, 16),
-            zone,
+            &format!("Active: {zone}"),
             theme,
             FontRole::UiMedium,
             theme.text,
@@ -690,8 +657,8 @@ impl DateTimePageState {
 
         draw_text(
             canvas,
-            Rect::new(card.x + 12, card.y + 8, 160, 16),
-            "Time synchronization",
+            Rect::new(card.x + 12, card.y + 8, card.w.saturating_sub(120), 16),
+            "Automatic synchronization · managed by timed",
             theme,
             FontRole::UiMedium,
             theme.text,
@@ -723,7 +690,13 @@ impl DateTimePageState {
         let mut line2 = FixedStr::<96>::empty();
         if let Some(st) = self.sync {
             if st.last_sync_unix != 0 {
-                let _ = write!(&mut line2, "Last sync UTC {}", st.last_sync_unix);
+                if let Some((year, month, day, hour, minute, second)) =
+                    sunlight_tz::offset::decompose(st.last_sync_unix)
+                {
+                    let _=write!(&mut line2,"Last sync: {year:04}-{month:02}-{day:02} {hour:02}:{minute:02}:{second:02} UTC");
+                } else {
+                    line2.set("Last sync unavailable");
+                }
             } else {
                 line2.set("No successful sync yet");
             }
@@ -781,6 +754,13 @@ impl DateTimePageState {
         );
 
         // 2) Result list (left band — clipped rows)
+        draw_text_clipped(
+            canvas,
+            Rect::new(16, 306, 216, 22),
+            "Search results",
+            FontRole::UiSmall,
+            theme.text_dim,
+        );
         let results_band = Self::results_band_rect();
         if self.search_hits_len == 0 {
             draw_text_clipped(
@@ -798,26 +778,18 @@ impl DateTimePageState {
         } else {
             for i in 0..self.search_hits_len.min(SEARCH_VISIBLE) {
                 let row = Self::result_row_rect(i);
-                if i == self.selected_result {
+                let Some(hit) = self.hits[i] else { continue };
+                if self.search.active && i == self.selected_result {
                     canvas.fill_rounded_rect(row, 4, theme.panel_alt.lighten(10));
                 }
                 let mut label = FixedStr::<72>::empty();
-                let _ = write!(
-                    &mut label,
-                    "{}, {}",
-                    self.search_hits_cities[i].as_str(),
-                    self.search_hits_countries[i].as_str()
-                );
+                let _ = write!(&mut label, "{}, {}", hit.city, hit.country);
                 draw_text_clipped(
                     canvas,
                     Rect::new(row.x + 6, row.y, row.w.saturating_sub(10), row.h),
                     label.as_str(),
                     FontRole::UiSmall,
-                    if i == self.selected_result {
-                        theme.accent
-                    } else {
-                        theme.text
-                    },
+                    theme.text,
                 );
             }
         }
@@ -840,7 +812,7 @@ impl DateTimePageState {
         let mut map = WorldMapWidget::new(map_rect)
             .with_markers(marker_slice)
             .with_grid(false);
-        map.land = Some(theme.accent.darken(30));
+        map.land = Some(theme.text_dim);
         map.ocean = Some(theme.panel_alt);
         map.fill_background = true;
         if let Some(c) = self.proposed_coord {
@@ -854,7 +826,11 @@ impl DateTimePageState {
         if self.proposed_zone.is_empty() {
             preview_text.set("Select a city or click the map");
         } else {
-            // city[, country] · zone → HH:MM
+            preview_text.set(if self.pending() {
+                "Pending: "
+            } else {
+                "Active: "
+            });
             if !self.proposed_city.is_empty() {
                 let _ = write!(&mut preview_text, "{}", self.proposed_city.as_str());
                 if !self.proposed_country.is_empty() {
@@ -872,7 +848,7 @@ impl DateTimePageState {
                 if let Some(proposed_local) = (utc != 0).then(|| local_now(utc, entry)).flatten() {
                     let _ = write!(
                         &mut preview_text,
-                        "  →  {:02}:{:02}",
+                        "  ·  Local time {:02}:{:02}",
                         proposed_local.hour, proposed_local.minute
                     );
                 }
@@ -882,8 +858,12 @@ impl DateTimePageState {
             canvas,
             preview,
             preview_text.as_str(),
-            FontRole::UiSmall,
-            theme.text,
+            FontRole::UiMedium,
+            if self.pending() {
+                theme.accent
+            } else {
+                theme.text
+            },
         );
 
         // 5) Transient map/search feedback (never overlaps preview)
@@ -909,11 +889,13 @@ impl DateTimePageState {
         }
 
         // 7) Apply button — only for a pending *valid* proposed zone
-        let mut apply = Button::new(Self::apply_rect(win_w, win_h), "Apply");
-        if !self.pending() || tz_by_id(self.proposed_zone.as_str()).is_none() {
-            apply.state = ButtonState::Disabled;
+        if self.pending() && tz_by_id(self.proposed_zone.as_str()).is_some() {
+            draw_button(
+                canvas,
+                theme,
+                Button::new(Self::apply_rect(win_w, win_h), "Apply"),
+            );
         }
-        draw_button(canvas, theme, apply);
     }
 
     // -----------------------------------------------------------------------
@@ -982,10 +964,10 @@ impl DateTimePageState {
                 }
                 (false, DateTimeAction::None)
             }
-            Event::Click { x, y } | Event::MouseDown { x, y, button: 0 } => {
+            Event::Click { x, y } => {
                 let pt = Point::new(x, y);
                 for index in 0..2 {
-                    if Self::format_rect(index).contains(pt) {
+                    if Self::format_rect(win_w, index).contains(pt) {
                         let _ = sunlight_libc::mkdir_recursive(b"/root/.config/sunlight");
                         if super::gallery::save(
                             "/root/.config/sunlight/clock-format",
