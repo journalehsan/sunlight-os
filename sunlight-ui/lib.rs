@@ -28,7 +28,7 @@
 #![cfg_attr(not(test), no_std)]
 
 extern crate alloc;
-#[cfg(feature = "svg")]
+#[cfg(any(feature = "svg", all(feature = "wayland", target_os = "linux")))]
 extern crate std;
 
 pub mod draw;
@@ -51,6 +51,8 @@ pub mod widgets;
 pub mod app;
 #[cfg(feature = "app")]
 pub mod clipboard;
+#[cfg(all(feature = "wayland", target_os = "linux"))]
+pub mod wayland;
 
 // Top-level re-exports for convenience
 pub use event::{DesktopShortcut, Event, WindowEvent};
