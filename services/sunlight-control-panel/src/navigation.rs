@@ -33,7 +33,7 @@ const SETTINGS: &[(Page, &str, &str, u32)] = &[
         "desktop background personal pictures refresh",
         200,
     ),
-    (Wallpaper, "Bing Image of the Day", "daily background", 422),
+    (Wallpaper, "Bing Image of the Day", "daily background", BING),
     (
         Wallpaper,
         "Wallpaper fit",
@@ -86,7 +86,7 @@ const SETTINGS: &[(Page, &str, &str, u32)] = &[
         DateTime,
         "Clock format",
         "12-hour 24-hour 12 hour 24 hour am pm",
-        468,
+        12,
     ),
     (
         LoginSession,
@@ -191,6 +191,7 @@ fn text(canvas: &mut Canvas, rect: Rect, label: &str, ink: Color, role: FontRole
         &TextStyle::new(role, ink),
     );
 }
+pub const BING: u32 = 422;
 impl ControlPanelApp {
     pub fn chrome(&self, canvas: &mut Canvas, theme: &Theme) {
         let nav = &self.nav;
@@ -323,20 +324,22 @@ impl ControlPanelApp {
         self.about = AboutPageState::new();
         self.page = page;
         self.nav.dismiss();
-        self.nav.focus = if page == Wallpaper && top == 422 {
-            self.bing_y() as u32 + 10
+        self.nav.focus = top;
+        if page == Wallpaper {
+            self.refresh_wallpaper_list();
+        }
+        self.status_len = 0;
+        self.set_client_bounds(self.win_w(), self.content_height());
+        let target = if self.bing_focused() {
+            self.bing_y() as u32 + 30
         } else {
             top
         };
-        self.status_len = 0;
-        self.set_client_bounds(self.win_w(), self.content_height());
-        self.nav.scroll = self
-            .nav
-            .focus
+        self.nav.scroll = target
             .saturating_sub(self.nav.height / 2)
             .min(self.win_h().saturating_sub(self.nav.height));
         match page {
-            Wallpaper => self.refresh_wallpaper_list(),
+            Wallpaper => {}
             AboutComputer | AboutOs => self.refresh_sysinfo(),
             LoginSession => {
                 self.login_session.activate();

@@ -359,6 +359,7 @@ struct ControlPanelApp {
     display_ep: Option<CapabilityToken>,
     screen_w: u32,
     screen_h: u32,
+    saved_mouse: (u32, bool),
     sens_slider: Slider,
     accel_cb: Checkbox<'static>,
     status_msg: [u8; 40],
@@ -382,6 +383,7 @@ struct ControlPanelApp {
     icon_session: Option<IconImage>,
     icon_sound: Option<IconImage>,
     wallpaper_items: Vec<WallpaperEntry>,
+    saved_wallpaper: DesktopConfig,
     wallpaper_config: DesktopConfig,
     wallpaper_selected: usize,
     wallpaper_preview: Option<RgbaImage>,
@@ -445,6 +447,7 @@ impl ControlPanelApp {
             display_ep,
             screen_w,
             screen_h,
+            saved_mouse: (sens_slider.value, accel_cb.checked),
             sens_slider,
             accel_cb,
             status_msg: [0u8; 40],
@@ -466,6 +469,7 @@ impl ControlPanelApp {
             icon_session: IconImage::parse(ICON_SESSION_SVG).ok(),
             icon_sound: IconImage::parse(ICON_SOUND_SVG).ok(),
             wallpaper_items,
+            saved_wallpaper: wallpaper_config.clone(),
             wallpaper_config,
             wallpaper_selected,
             wallpaper_preview: None,
@@ -734,6 +738,7 @@ impl ControlPanelApp {
                 .word(1, accel),
         );
         if reply.label == SgpMsg::REPLY {
+            self.saved_mouse = (self.sens_slider.value, self.accel_cb.checked);
             self.set_status(b"Settings applied");
             let _ = show_notification(
                 NotificationKind::Info,
@@ -1367,7 +1372,7 @@ impl ControlPanelApp {
             theme,
             FontRole::UiTitle,
         );
-        navigation::card(canvas, theme, Rect::new(12, 44, content.w, 217));
+        navigation::card(canvas, theme, Rect::new(12, 44, content.w, 166));
 
         let inner = Rect::new(
             content.x + 14,
@@ -1382,7 +1387,6 @@ impl ControlPanelApp {
         let slider_row = rows.next().unwrap_or_default();
         let accel_row = rows.next().unwrap_or_default();
         let status_row = rows.next().unwrap_or_default();
-        let actions_row = rows.next().unwrap_or_default();
 
         Label::new(desc_row, "Adjust pointer speed and acceleration.")
             .with_font(&Typography::UI_SMALL)
@@ -1417,59 +1421,54 @@ impl ControlPanelApp {
         self.accel_cb.rect = accel_row;
         self.accel_cb.draw(canvas, theme);
 
-        if self.status_len > 0 {
-            Label::new(status_row, self.status_str())
-                .with_font(&Typography::UI_SMALL)
-                .draw(canvas, theme);
+        if self.status_len > 0 || self.mouse_pending() {
+            Label::new(
+                status_row,
+                if self.status_len > 0 {
+                    self.status_str()
+                } else {
+                    "Unapplied changes"
+                },
+            )
+            .with_font(&Typography::UI_SMALL)
+            .draw(canvas, theme);
         }
 
-        // Buttons
-        let back_r = Rect::new(actions_row.x, actions_row.y, 80, actions_row.h);
-        let apply_r = Rect::new(actions_row.right() - 80, actions_row.y, 80, actions_row.h);
-
-        let mut back = Button::secondary(back_r, "Back");
-        back.state = ButtonState::Normal;
-        Self::draw_button(canvas, theme, back);
-
-        let mut apply = Button::new(apply_r, "Apply");
-        apply.state = ButtonState::Normal;
-        Self::draw_button(canvas, theme, apply);
+        self.draw_actions(canvas, theme, self.mouse_pending());
     }
 
-    fn mouse_action_rects(&self) -> (Rect, Rect) {
-        let content = self.page_content();
-        let inner = Rect::new(
-            content.x + 14,
-            content.y + 32,
-            content.w - 28,
-            content.h - 46,
-        );
-        let heights = [16u32, 28, 24, 18, 28];
-        let mut rows = VBox::new(inner).with_spacing(14).layout(&heights);
-        for _ in 0..4 {
-            rows.next();
+    fn mouse_pending(&self) -> bool {
+        self.saved_mouse != (self.sens_slider.value, self.accel_cb.checked)
+    }
+
+    fn actions(&self) -> (Rect, Rect) {
+        action_rects(self.win_w(), self.win_h())
+    }
+
+    fn draw_actions(&self, canvas: &mut Canvas, theme: &Theme, pending: bool) {
+        let (back, apply) = self.actions();
+        Self::draw_button(canvas, theme, Button::secondary(back, "Back"));
+        if pending {
+            Self::draw_button(canvas, theme, Button::new(apply, "Apply"));
         }
-        let actions_row = rows.next().unwrap_or_default();
-        let back_r = Rect::new(actions_row.x, actions_row.y, 80, actions_row.h);
-        let apply_r = Rect::new(actions_row.right() - 80, actions_row.y, 80, actions_row.h);
-        (back_r, apply_r)
     }
 
     fn update_mouse_page(&mut self, event: Event) -> bool {
         let slider_changed = self.sens_slider.update(event);
         let accel_changed = self.accel_cb.update(event);
         if slider_changed || accel_changed {
+            self.status_len = 0;
             return true;
         }
         if let Event::Click { x, y } = event {
             let pt = Point::new(x, y);
-            let (back_r, apply_r) = self.mouse_action_rects();
+            let (back_r, apply_r) = self.actions();
             if back_r.contains(pt) {
                 self.page = Page::Grid;
                 self.status_len = 0;
                 return true;
             }
-            if apply_r.contains(pt) {
+            if self.mouse_pending() && apply_r.contains(pt) {
                 self.apply_mouse_settings();
                 return true;
             }
@@ -1574,22 +1573,14 @@ impl ControlPanelApp {
             .draw(canvas, theme);
         }
 
-        let (back_r, apply_r) = self.monitor_action_rects();
-        let mut back = Button::secondary(back_r, "Back");
-        back.state = ButtonState::Normal;
-        Self::draw_button(canvas, theme, back);
-        let can_apply = self
-            .display_modes
+        self.draw_actions(canvas, theme, self.monitor_pending());
+    }
+
+    fn monitor_pending(&self) -> bool {
+        self.display_modes
             .get(self.selected_mode)
             .is_some_and(|mode| !mode.current)
-            && self.display_transaction.is_none();
-        let mut apply = Button::new(apply_r, "Apply");
-        apply.state = if can_apply {
-            ButtonState::Normal
-        } else {
-            ButtonState::Disabled
-        };
-        Self::draw_button(canvas, theme, apply);
+            && self.display_transaction.is_none()
     }
 
     fn monitor_inner_rect(&self) -> Rect {
@@ -1616,23 +1607,15 @@ impl ControlPanelApp {
         )
     }
 
-    fn monitor_action_rects(&self) -> (Rect, Rect) {
-        let inner = self.monitor_inner_rect();
-        (
-            Rect::new(inner.x, inner.bottom() - 30, 80, 28),
-            Rect::new(inner.right() - 80, inner.bottom() - 30, 80, 28),
-        )
-    }
-
     fn update_monitor_page(&mut self, event: Event) -> bool {
         if let Event::Click { x, y } = event {
             let pt = Point::new(x, y);
-            let (back_rect, apply_rect) = self.monitor_action_rects();
+            let (back_rect, apply_rect) = self.actions();
             if back_rect.contains(pt) {
                 self.page = Page::Grid;
                 return true;
             }
-            if apply_rect.contains(pt) {
+            if self.monitor_pending() && apply_rect.contains(pt) {
                 self.apply_selected_display_mode();
                 return true;
             }
@@ -1659,8 +1642,11 @@ impl ControlPanelApp {
     fn bing_y(&self) -> i32 {
         246 + self.wallpaper_items.len().div_ceil(4).max(1) as i32 * 88
     }
-    fn wallpaper_back_rect(&self) -> Rect {
-        Rect::new(28, self.win_h() as i32 - 44, 80, 28)
+    fn bing_rect(&self) -> Rect {
+        Rect::new(16, self.bing_y(), self.win_w() - 32, 60)
+    }
+    fn bing_focused(&self) -> bool {
+        self.page == Page::Wallpaper && self.nav.focus == navigation::BING
     }
 
     fn wallpaper_refresh_rect(&self) -> Rect {
@@ -1672,8 +1658,16 @@ impl ControlPanelApp {
         )
     }
 
-    fn wallpaper_apply_rect(&self) -> Rect {
-        Rect::new(self.win_w() as i32 - 108, self.win_h() as i32 - 44, 80, 28)
+    fn wallpaper_pending(&self) -> bool {
+        self.wallpaper_preview.is_some()
+            && self
+                .wallpaper_items
+                .get(self.wallpaper_selected)
+                .is_some_and(|item| {
+                    item.apply_path != self.saved_wallpaper.wallpaper
+                        || self.wallpaper_config.wallpaper_mode
+                            != self.saved_wallpaper.wallpaper_mode
+                })
     }
 
     fn draw_wallpaper_page(&mut self, canvas: &mut Canvas, theme: &Theme) {
@@ -1763,10 +1757,23 @@ impl ControlPanelApp {
                 let mut tile = canvas.sub_canvas(rect);
                 Self::draw_dim_label(
                     &mut tile,
-                    Rect::new(8, 0, rect.w, rect.h),
+                    Rect::new(8, 10, rect.w - 16, 24),
                     &item.label,
                     theme,
                     FontRole::UiRegular,
+                );
+            }
+            if !matches!(self.gallery.tiles.get(index), Some(Some(_))) {
+                Self::draw_dim_label(
+                    canvas,
+                    Rect::new(rect.x + 8, rect.y + 40, rect.w - 16, 22),
+                    if index >= 48 || self.gallery.tiles.get(index).is_some() {
+                        "Unavailable"
+                    } else {
+                        "Loading…"
+                    },
+                    theme,
+                    FontRole::UiSmall,
                 );
             }
             if self.wallpaper_selected == index {
@@ -1774,7 +1781,7 @@ impl ControlPanelApp {
             }
         }
         let top = self.bing_y();
-        canvas.fill_rounded_rect(Rect::new(16, top, width - 32, 60), 10, theme.panel);
+        canvas.fill_rounded_rect(self.bing_rect(), 10, theme.panel);
         label(
             canvas,
             30,
@@ -1785,7 +1792,7 @@ impl ControlPanelApp {
         Self::draw_dim_label(
             canvas,
             Rect::new(30, top + 29, width - 120, 22),
-            "Check daily when Settings is open",
+            "Check daily while signed in",
             theme,
             FontRole::UiRegular,
         );
@@ -1799,13 +1806,12 @@ impl ControlPanelApp {
             self.wallpaper_status_str(),
             FontRole::UiRegular,
         );
-        for button in [
-            Button::secondary(self.wallpaper_back_rect(), "Back"),
+        self.draw_actions(canvas, theme, self.wallpaper_pending());
+        Self::draw_button(
+            canvas,
+            theme,
             Button::secondary(self.wallpaper_refresh_rect(), "Refresh"),
-            Button::new(self.wallpaper_apply_rect(), "Apply"),
-        ] {
-            Self::draw_button(canvas, theme, button);
-        }
+        );
     }
     fn fit_button(&self, index: usize) -> Rect {
         let width = (self.win_w() / 2 - 30) / 3;
@@ -1831,6 +1837,7 @@ impl ControlPanelApp {
             .clone();
         match save_desktop_config(&self.wallpaper_config) {
             Ok(()) => {
+                self.saved_wallpaper = self.wallpaper_config.clone();
                 use sunlight_wallpaper::{CONFIG_CHANGED, CONFIG_CHANGED_ENDPOINT};
                 if let Some(cap) = sunlight_ipc::nameserver_lookup(CONFIG_CHANGED_ENDPOINT) {
                     let _ = sunlight_ipc::ipc_call_timeout(
@@ -1899,7 +1906,7 @@ impl ControlPanelApp {
         use sunlight_wallpaper::WallpaperMode;
         if let Event::Click { x, y } = event {
             let point = Point::new(x, y);
-            if Rect::new(self.win_w() as i32 - 114, self.bing_y(), 100, 60).contains(point) {
+            if self.bing_rect().contains(point) {
                 self.toggle_daily();
                 return true;
             }
@@ -1918,6 +1925,14 @@ impl ControlPanelApp {
             }
         }
         match event {
+            Event::KeyPress {
+                keycode: 0x39 | 0x1c,
+                pressed: true,
+                ..
+            } if self.bing_focused() => {
+                self.toggle_daily();
+                return true;
+            }
             Event::MouseDown { x, y, button: 0 } => {
                 let pt = Point::new(x, y);
                 self.wallpaper_pending_item =
@@ -1929,12 +1944,12 @@ impl ControlPanelApp {
             }
             Event::MouseUp { x, y, button: 0 } | Event::Click { x, y } => {
                 let pt = Point::new(x, y);
-                if self.wallpaper_back_rect().contains(pt) {
+                if self.actions().0.contains(pt) {
                     self.wallpaper_pending_item = None;
                     self.page = Page::Grid;
                     return true;
                 }
-                if self.wallpaper_apply_rect().contains(pt) {
+                if self.wallpaper_pending() && self.actions().1.contains(pt) {
                     self.wallpaper_pending_item = None;
                     self.apply_wallpaper();
                     return true;
@@ -1966,6 +1981,14 @@ impl ControlPanelApp {
 // ---------------------------------------------------------------------------
 // App trait impl
 // ---------------------------------------------------------------------------
+
+fn action_rects(width: u32, height: u32) -> (Rect, Rect) {
+    let top = height as i32 - 44;
+    (
+        Rect::new(16, top, 80, 28),
+        Rect::new(width as i32 - 96, top, 80, 28),
+    )
+}
 
 impl App for ControlPanelApp {
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
@@ -2027,7 +2050,9 @@ impl App for ControlPanelApp {
                 Page::Sound => self.sound.draw(canvas, theme, win_w, win_h),
             }
         }
-        if self.nav.focus > 0 {
+        if self.bing_focused() {
+            surface.stroke_rounded_rect(self.bing_rect(), 10, 2, theme.accent);
+        } else if self.nav.focus > 0 {
             surface.stroke_rounded_rect(
                 Rect::new(8, self.nav.focus as i32 - 4, width - 16, 38),
                 7,
