@@ -5,6 +5,7 @@ use alloc::{sync::Arc, vec::Vec};
 pub(super) enum DeviceState {
     Active,
     Closing,
+    Quiesced(Arc<()>),
     Settling(Arc<()>),
 }
 
@@ -310,6 +311,49 @@ impl<D: BlockDevice> Vfs<D> {
         self.prepare_device_retirement(id, true, true)
     }
 
+    pub fn quiesce_shutdown_attachments(&mut self) -> Result<(), FsError> {
+        self.quiesce_shutdown_attachments_with(|| Arc::try_new(()).map_err(|_| FsError::NoMemory))
+    }
+
+    pub(super) fn quiesce_shutdown_attachments_with(
+        &mut self,
+        mut reserve_transaction: impl FnMut() -> Result<Arc<()>, FsError>,
+    ) -> Result<(), FsError> {
+        let mut count = 0;
+        let mut active = false;
+        for mount in self.mounts.iter().flatten() {
+            let Some(state) = &mount.device_attachment else {
+                continue;
+            };
+            if mount.open_handles != 0 || matches!(state, DeviceState::Settling(_)) {
+                return Err(FsError::Busy);
+            }
+            active |= matches!(state, DeviceState::Active);
+            count += 1;
+        }
+        let revision = self
+            .topology_revision
+            .checked_add(u64::from(active))
+            .ok_or(FsError::NoSpace)?;
+        revision.checked_add(count).ok_or(FsError::NoSpace)?;
+        let mut transactions = [const { None }; MAX_MOUNTS];
+        for (mount, transaction) in self.mounts.iter().zip(&mut transactions) {
+            if matches!(
+                mount.as_ref().and_then(|mount| mount.device_attachment.as_ref()),
+                Some(DeviceState::Active | DeviceState::Closing)
+            ) {
+                *transaction = Some(reserve_transaction()?);
+            }
+        }
+        for (mount, transaction) in self.mounts.iter_mut().zip(transactions) {
+            if let Some(transaction) = transaction {
+                mount.as_mut().unwrap().device_attachment = Some(DeviceState::Quiesced(transaction));
+            }
+        }
+        self.topology_revision = revision;
+        Ok(())
+    }
+
     pub fn next_shutdown_attachment(&self) -> Option<u64> {
         self.shutdown_attachment_after(0)
     }
@@ -371,10 +415,11 @@ impl<D: BlockDevice> Vfs<D> {
         if !allow_unclean && matches!(&mount.fs, FsNode::Fat(fs) if fs.fat.media_uncertain() && !fs.fat.device().is_read_only()) {
             return Err(FsError::Io);
         }
-        if !matches!(mount.device_attachment, Some(DeviceState::Closing)) {
-            return Err(FsError::Busy);
-        }
-        let transaction = Arc::try_new(()).map_err(|_| FsError::NoMemory)?;
+        let transaction = match &mount.device_attachment {
+            Some(DeviceState::Closing) => Arc::try_new(()).map_err(|_| FsError::NoMemory)?,
+            Some(DeviceState::Quiesced(transaction)) => Arc::clone(transaction),
+            _ => return Err(FsError::Busy),
+        };
         let FsNode::Fat(backend) =
             core::mem::replace(&mut mount.fs, FsNode::Ram(RamFs::new(&[])))
         else {

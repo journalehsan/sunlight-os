@@ -903,24 +903,17 @@ impl RetainedStorage {
                     if !retained.is_empty() || !files_settled() {
                         return Err(16);
                     }
+                    self.unsettled_shutdown_dma.require_settled(|lease| {
+                        log_shutdown_progress("S5 blocked by unsettled controller DMA", lease);
+                    })?;
+                    let mount_token = |id| sunlight_ipc::storage::service_mount_id(registration.epoch, id);
+                    mount_token(1).ok_or(75u64)?;
                     let owner = namespace.attachment_owner().map_err(storage_errno)?;
-                    let mut previous = 0;
-                    let mut failure = None;
-                    loop {
-                        let Some(id) = owner.lock().shutdown_attachment_after(previous) else {
-                            break;
-                        };
-                        previous = id;
-                        let token = sunlight_ipc::storage::service_mount_id(registration.epoch, id)
-                            .ok_or(75u64)?;
-                        if let Err(errno) = Self::unmount(namespace, registration.epoch, token, true,
-                            Some(&mut self.unsettled_shutdown_dma)) {
-                            failure.get_or_insert(errno);
-                        }
-                    }
-                    if let Some(errno) = failure {
-                        return Err(errno);
-                    }
+                    settle_attachments(owner, |error| storage_errno(error.into()), |id| {
+                        let token = mount_token(id).expect("validated epoch and u16 mount tag");
+                        Self::unmount(namespace, registration.epoch, token, true,
+                            Some(&mut self.unsettled_shutdown_dma))
+                    })?;
                     self.unsettled_shutdown_dma.require_settled(|lease| {
                         log_shutdown_progress("S5 blocked by unsettled controller DMA", lease);
                     })

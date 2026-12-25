@@ -392,6 +392,44 @@ fn uncertain_attachment_closes_handles_and_retains_mount_for_verification() {
 }
 
 #[test]
+fn shutdown_preflight_reservation_failure_keeps_both_mounts_open() {
+    static ROOT: &[crate::RamEntry] = &[
+        crate::RamEntry::dir("/mnt", 0, 0, mode::DIR_755),
+        crate::RamEntry::dir("/other", 0, 0, mode::DIR_755),
+    ];
+    let (mut vfs, disk) = fixture_with_root(ROOT);
+    for (path, source) in [("/mnt", 42), ("/other", 43)] {
+        let backend = || FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());
+        vfs.publish_retained_device(path, source, true, backend).unwrap();
+    }
+    let revision = vfs.topology_revision();
+    let mut reservations = 0;
+    let result = vfs.quiesce_shutdown_attachments_with(|| {
+        reservations += 1;
+        if reservations == 2 {
+            Err(FsError::NoMemory)
+        } else {
+            Ok(alloc::sync::Arc::new(()))
+        }
+    });
+    assert_eq!(result, Err(FsError::NoMemory));
+    assert_eq!(vfs.topology_revision(), revision);
+    for path in ["/mnt/HELLO.TXT", "/other/HELLO.TXT"] {
+        let handle = vfs.open(path).unwrap();
+        let mut data = [0; 8];
+        assert_eq!(vfs.read(handle, 0, &mut data), Ok(data.len()));
+        assert_eq!(&data, b"fixture\n");
+        vfs.close(handle).unwrap();
+    }
+    vfs.quiesce_shutdown_attachments().unwrap();
+    while let Some(id) = vfs.next_shutdown_attachment() {
+        let mut work = vfs.prepare_shutdown_with_unclean_withdrawal(id).unwrap();
+        work.synchronize().unwrap();
+        vfs.finish_device_withdrawal(&work).unwrap();
+    }
+}
+
+#[test]
 fn protected_shutdown_requires_close_and_successful_sync_before_withdrawal() {
     let (mut vfs, disk) = fixture();
     let backend = FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());

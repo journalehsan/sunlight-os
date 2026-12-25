@@ -299,6 +299,27 @@ pub use native::qualify_storage;
 #[cfg(all(target_os = "none", feature = "vfs-c1e2-test"))]
 pub use native::{Device as StorageDevice, RetainedStorage};
 
+#[cfg(any(test, all(target_os = "none", feature = "vfs-c1e2-test")))]
+fn settle_attachments<D: BlockDevice, E>(
+    owner: &Mutex<Vfs<D>>,
+    map_error: impl FnOnce(FsError) -> E,
+    mut withdraw: impl FnMut(u64) -> Result<(), E>,
+) -> Result<(), E> {
+    owner.lock().quiesce_shutdown_attachments().map_err(map_error)?;
+    let mut previous = 0;
+    let mut failure = None;
+    loop {
+        let Some(id) = owner.lock().shutdown_attachment_after(previous) else {
+            break;
+        };
+        previous = id;
+        if let Err(error) = withdraw(id) {
+            failure.get_or_insert(error);
+        }
+    }
+    failure.map_or(Ok(()), Err)
+}
+
 /// An unclean receipt can release a logical lease while leaving a hardware
 /// obligation. No subsequent lease or shutdown retry can clear that latch.
 #[cfg(any(test, all(target_os = "none", feature = "vfs-c1e2-test")))]

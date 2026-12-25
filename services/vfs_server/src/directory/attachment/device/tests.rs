@@ -194,6 +194,80 @@ fn vacant(device: &DeviceLease) {
 }
 
 #[test]
+fn shutdown_busy_second_attachment_preserves_both_until_retry() {
+    shutdown_pair(true);
+}
+
+#[test]
+fn clean_shutdown_quiesces_both_before_first_release() {
+    shutdown_pair(false);
+}
+
+fn shutdown_pair(busy: bool) {
+    let namespace = namespace();
+    let shared = namespace.shared();
+    shared.lock().mkdir("/mnt/second", 0, 0, 0o755).unwrap();
+    let attach = |target| {
+        let (authority, media, session) = device(true);
+        let staged = namespace
+            .stage_device_attachment(target, authority.clone(), &session, &media)
+            .unwrap();
+        (authority, namespace.publish_device_attachment(staged).unwrap())
+    };
+    let (first, mut left) = attach(TARGET);
+    let (second, mut right) = attach("/mnt/second");
+    let paths = ["/mnt/volume/KEEP.TXT", "/mnt/second/KEEP.TXT"];
+    let root = namespace.pin("/", "/").unwrap();
+    let caller = Credential { uid: 0, gid: 0 };
+    let mut settle = || {
+        settle_attachments(&shared, Error::Filesystem, |id| {
+            if id == left.id() {
+                for path in paths {
+                    assert_eq!(shared.lock().open(path), Err(FsError::Busy));
+                }
+                assert_eq!(namespace.pin("/", "/mnt/second").err(), Some(FsError::Busy));
+                assert_eq!(
+                    root.change_directory("/mnt/second", caller).err(),
+                    Some(FsError::Busy)
+                );
+                assert_eq!(
+                    shared.lock().create_file_exclusive(FILE, 0, 0, 0o600),
+                    Err(FsError::Busy)
+                );
+            }
+            let mount = if id == left.id() { &mut left } else { &mut right };
+            namespace.withdraw_device_attachment(mount)
+        })
+    };
+    if busy {
+        let revision = shared.lock().topology_revision();
+        let assert_refused = |settle: &mut dyn FnMut() -> Result<(), Error>| {
+            assert_eq!(settle(), Err(Error::Filesystem(FsError::Busy)));
+            assert_eq!(first.snapshot().status, Status::Active);
+            assert_eq!(second.snapshot().status, Status::Active);
+            let mut fs = shared.lock();
+            assert_eq!(fs.topology_revision(), revision);
+            for path in paths {
+                let handle = fs.open(path).unwrap();
+                let mut data = [0; 9];
+                assert_eq!(fs.read(handle, 0, &mut data), Ok(9));
+                assert_eq!(&data, b"untouched");
+                fs.close(handle).unwrap();
+            }
+        };
+        let file = shared.lock().open(paths[1]).unwrap();
+        assert_refused(&mut settle);
+        shared.lock().close(file).unwrap();
+        let held = root.change_directory("/mnt/second", caller).unwrap();
+        assert_refused(&mut settle);
+        drop(held);
+    }
+    settle().unwrap();
+    vacant(&first);
+    vacant(&second);
+}
+
+#[test]
 fn two_authenticated_parents_keep_mounts_and_settlement_independent() {
     let namespace = namespace();
     let shared = namespace.shared();
@@ -566,7 +640,7 @@ fn removable_policy_follows_the_attachment_through_last_close() {
     let path = "/mnt/volume/KEEP.TXT";
     let open = |path, caller, options| {
         pair.open_file(
-            path, caller, options, false, false, false, false, false, false, false, None,
+            path, caller, options, false, false, false, false, false, false, false, false, None,
         )
     };
     let user = Credential {
