@@ -339,16 +339,15 @@ pub struct Process {
     /// value is harmless: the stable per-CPU handoff slot must also match.
     pub stack_handoff_core: u8,
 
-    // === BORE Scheduling Metrics (Phase 3.0) ===
-    /// Burst score: 0-1024 (0=interactive, 1024=CPU-bound)
-    /// Lower scores → moved to HIGH priority queue
+    /// Burst estimate for RR rollback and diagnostics.
     pub burst_score: u32,
     /// Ticks consumed in current timeslice (0-10)
     pub timeslice_used: u32,
-    /// Unexpired RR service entitlement after a forced priority interruption.
+    /// Unexpired service entitlement after a forced priority interruption.
     pub(crate) slice_credit: Option<crate::sched::quantum::Credit>,
+    pub(crate) fair: crate::sched::eevdf::Entity,
     /// An external Ready publication not yet satisfied by a dispatch. Internal
-    /// RR rotation/residual requeue must never create another wake entitlement.
+    /// rotation/residual requeue must never create another wake entitlement.
     pub(crate) priority_wake_pending: bool,
     /// Global tick counter when this process last ran
     pub last_run_tick: u64,
@@ -357,14 +356,8 @@ pub struct Process {
     pub perf_ready_since_ns: u64,
     #[cfg(feature = "scheduler_perf_diag")]
     pub perf_ready_cpu: u8,
-    /// Ticks spent blocked on IPC/IO (for interactivity detection)
-    pub io_wait_time: u32,
-    /// Latency bonus ticks for interactive processes (-50..+50)
-    pub interactive_bonus: i32,
     /// Global tick when this process entered BlockedOnIpc state
     pub block_start_tick: u64,
-    /// Counter for aging mechanism (prevent starvation)
-    pub aging_counter: u32,
     /// Child pid this process is blocked in `waitpid` on, if any. Used to wake
     /// the parent from `BlockedOnIpc` when that child exits, instead of having
     /// the parent busy-spin in a yield loop.
@@ -438,13 +431,6 @@ pub enum ProcessState {
     BlockedOnDeadline,
     /// Blocked waiting for I/O completion. [FEAT-2]
     BlockedOnIo,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum QueueTier {
-    High,
-    Medium,
-    Low,
 }
 
 /// A capability held by a process.
@@ -740,8 +726,9 @@ impl Process {
             owning_core: u8::MAX,    // not running on any core
             queued_on_core: u8::MAX, // not in any ready queue
             stack_handoff_core: u8::MAX,
-            burst_score: 256, // Start at MEDIUM tier (interactive bias)
+            burst_score: 256,
             slice_credit: None,
+            fair: crate::sched::eevdf::Entity::new(),
             priority_wake_pending: false,
             timeslice_used: 0, // Fresh quantum
             last_run_tick: 0,  // Will be set on first run
@@ -749,10 +736,7 @@ impl Process {
             perf_ready_since_ns: 0,
             #[cfg(feature = "scheduler_perf_diag")]
             perf_ready_cpu: u8::MAX,
-            io_wait_time: 0,       // No wait yet
-            interactive_bonus: 20, // Assume interactive initially
             block_start_tick: 0,   // Not blocked yet
-            aging_counter: 0,      // No aging yet
             wait_child: None,      // Not waiting on a child
             child_wait: ChildWait::Untracked,
             tty_tab: None,         // Attached to a TTY tab only when spawned for one
@@ -1018,6 +1002,7 @@ impl Process {
             stack_handoff_core: u8::MAX,
             burst_score: 256,
             slice_credit: None,
+            fair: crate::sched::eevdf::Entity::new(),
             priority_wake_pending: false,
             timeslice_used: 0,
             last_run_tick: 0,
@@ -1025,10 +1010,7 @@ impl Process {
             perf_ready_since_ns: 0,
             #[cfg(feature = "scheduler_perf_diag")]
             perf_ready_cpu: u8::MAX,
-            io_wait_time: 0,
-            interactive_bonus: 20,
             block_start_tick: 0,
-            aging_counter: 0,
             wait_child: None,
             child_wait: ChildWait::Untracked,
             tty_tab,
@@ -1064,15 +1046,6 @@ impl Process {
         }
     }
 
-    /// Determine which priority queue this process belongs to based on burst_score
-    pub fn get_queue_tier(&self) -> QueueTier {
-        match self.burst_score {
-            0..=256 => QueueTier::High,     // Interactive
-            257..=768 => QueueTier::Medium, // Mixed
-            769..=1024 => QueueTier::Low,   // CPU-bound
-            _ => QueueTier::Low,            // Clamp to Low for out-of-range values
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -108,20 +108,8 @@ impl Scheduler {
                 )
                 .ok_or(Error::Capacity)?;
         }
-        for (cpu, state) in CORE_STATES.iter().enumerate() {
-            let missing = if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-                usize::from(state.lock().rr_queue.capacity() < MAX_THREAD_TASK_SLOTS)
-            } else {
-                let core = &self.cores[cpu];
-                [
-                    &core.run_queue_high,
-                    &core.run_queue_medium,
-                    &core.run_queue_low,
-                ]
-                .iter()
-                .filter(|q| q.capacity() < MAX_THREAD_TASK_SLOTS)
-                .count()
-            };
+        for state in &CORE_STATES {
+            let missing = usize::from(state.lock().rr_queue.capacity() < MAX_THREAD_TASK_SLOTS);
             required = required
                 .checked_add(
                     missing
@@ -172,27 +160,13 @@ impl Scheduler {
         self.processes
             .try_reserve_exact(extra)
             .map_err(|_| Error::NoMemory)?;
-        for (cpu, state) in CORE_STATES.iter().enumerate() {
-            if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-                let mut core = state.lock();
-                let extra = MAX_THREAD_TASK_SLOTS.saturating_sub(core.rr_queue.len());
-                checkpoint("run-queue")?;
-                core.rr_queue
-                    .try_reserve_exact(extra)
-                    .map_err(|_| Error::NoMemory)?;
-            } else {
-                let core = &mut self.cores[cpu];
-                for queue in [
-                    &mut core.run_queue_high,
-                    &mut core.run_queue_medium,
-                    &mut core.run_queue_low,
-                ] {
-                    checkpoint("run-queue")?;
-                    queue
-                        .try_reserve_exact(MAX_THREAD_TASK_SLOTS.saturating_sub(queue.len()))
-                        .map_err(|_| Error::NoMemory)?;
-                }
-            }
+        for state in &CORE_STATES {
+            let mut core = state.lock();
+            let extra = MAX_THREAD_TASK_SLOTS.saturating_sub(core.rr_queue.len());
+            checkpoint("run-queue")?;
+            core.rr_queue
+                .try_reserve_exact(extra)
+                .map_err(|_| Error::NoMemory)?;
         }
         Ok(())
     }

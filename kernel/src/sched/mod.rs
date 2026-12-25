@@ -1,45 +1,6 @@
-//! SunBrust Distributed Work-Stealing Scheduler (SunlightOS)
-//!
-//! This module implements the "SunBrust" per-core distributed scheduler with
-//! work-stealing. Each logical CPU owns a `CoreState` holding its local run
-//! queues and currently-executing task; when a core's local queues are empty
-//! it calls `steal_work()` to pop a task from the tail of another core's
-//! lowest-priority tier queue, respecting per-process CPU affinity masks.
-//!
-//! ## Scheduling Model
-//!
-//! ### Burst Score (0..=1024)
-//! - Low score (0-256)   => HIGH tier queue (favors interactive / short-running tasks)
-//! - Mid score (257-768) => MEDIUM tier
-//! - High score (769-1024)=> LOW tier (CPU-bound tasks get longer quanta but lower dispatch freq)
-//!
-//! In BORE mode, burst score is adjusted by:
-//! - Early block / short run (< ~3 ticks or <2ms) => decrease burst (more interactive credit)
-//! - Full quantum consumption => increase burst (CPU-bound behavior)
-//! - Periodic aging for tasks waiting >100 ticks => mild decrease (anti-starvation)
-//! - Short-burst churn penalty (Phase 4) => increase burst temporarily when a task
-//!   runs for extremely short periods and blocks/yields immediately. This prevents
-//!   thrashing tasks from causing excessive idle churn.
-//!
-//! Burst score is always clamped to [BURST_SCORE_MIN, BURST_SCORE_MAX].
-//!
-//! ### Round Robin
-//! The dispatch slice ranges from 1 to 8 ticks, based on a per-task EMA of
-//! execution over completed turns. Nice controls wake preemption and whether
-//! a positive-nice task defers an admission. An interrupted turn can retain
-//! its remainder. Yield, block, exit and expiration retire the turn.
-//!
-//! ### Per-Core Tiered Queues (BORE mode)
-//! Each `CoreState` maintains three ready queues (high/med/low). pick_next_bore
-//! prefers high then medium then low. When all local queues are empty,
-//! steal_work() attempts a try_lock-style steal from the tail of another core's
-//! lowest-priority non-empty queue, checking cpu_mask affinity before taking.
-//!
-//! ### Aging & Starvation Prevention
-//! - Every AGING_INTERVAL_TICKS, tasks that have waited > AGING_THRESHOLD_TICKS
-//!   without running receive a small burst reduction (but never below
-//!   MINIMUM_AGED_BURST_SCORE) in BORE. The RR picker waives positive-nice
-//!   deferrals for tasks that have waited past the same threshold.
+//! Per-CPU EEVDF scheduling with bounded work stealing.
+//! Both EEVDF and the explicit RR rollback use the same ready queues,
+//! priority wakeups, execution clocks and stack handoff protocol.
 //!
 //! ### CPU accounting
 //! `cpu_runtime_ns` plus the open `cpu_charge_since: Option<u64>` interval
@@ -47,7 +8,6 @@
 //! Checkpointing at an IPC block/yield does not close the execution interval:
 //! only actual descheduling/exit does. Samples include open intervals at one
 //! publication timestamp, irrespective of a pending Ready/Blocked transition.
-//! `last_start_ns` remains a separate clock for the existing burst/churn policy.
 //!
 //! `accounting` independently measures each CPU's halt intervals. Interrupt
 //! entry closes idle before kernel work; all idle and exit trampolines use the
@@ -64,7 +24,7 @@
 //! tasks from its own per-core queue or steal from neighbours.
 //!
 //! ## Invariants (Phase 2)
-//! - Only Ready or Running processes may reside in the tiered ready queues.
+//! - Only detached Ready processes may reside in ready queues.
 //! - Blocking (IPC, timer, IO, waitpid, yield-to-block, exit, suspend) removes
 //!   the task from ready queues before it stops being current.
 //! - pick_next_* only returns Ready tasks (or falls back safely).
@@ -116,41 +76,25 @@ pub mod regression;
 #[cfg(all(debug_assertions, feature = "remote_wake_test"))]
 pub mod remote_wake_test;
 use crate::arch::x86_64::interrupts::now_ns;
-use crate::process::{Process, ProcessState, QueueTier};
+use crate::process::{Process, ProcessState};
 use crate::serial_println;
 use alloc::collections::VecDeque;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
-pub const TIME_SLICE_TICKS: u64 = 10;
+pub(crate) mod eevdf;
+static EEVDF_ENABLED: AtomicBool = AtomicBool::new(true);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SchedulerMode {
-    RoundRobin,
-    Bore,
+pub(crate) fn configure_policy(cmdline: &str) {
+    let enabled = eevdf::selected(cmdline);
+    EEVDF_ENABLED.store(enabled, Ordering::Release);
+    serial_println!("[SCHED] policy={}", if enabled { "eevdf" } else { "rr" });
 }
 
-pub const SCHEDULER_MODE: SchedulerMode = SchedulerMode::RoundRobin;
-
-// === Phase 3 BORE Scheduler Constants ===
-pub const BURST_SCORE_MIN: u32 = 0;
 pub const BURST_SCORE_MAX: u32 = 1024;
-pub const BURST_SCORE_DEFAULT: u32 = 256;
-pub const BURST_SCORE_HIGH: u32 = 256; // Interactive threshold
 pub const BURST_SCORE_LOW: u32 = 768; // CPU-bound threshold
 
-pub const BURST_REDUCTION_EARLY_BLOCK: u32 = 64; // ~6% reduction
-pub const BURST_INCREASE_FULL_QUANTUM: u32 = 32; // ~3% increase
-pub const BURST_REDUCTION_AGING: u32 = 20; // ~2% per aging tick
-
-pub const AGING_INTERVAL_TICKS: u64 = 10;
-pub const AGING_THRESHOLD_TICKS: u64 = 100; // Age after one second at 100 Hz
-pub const MINIMUM_AGED_BURST_SCORE: u32 = 256; // Don't starve below HIGH
-pub const INTERACTIVE_DETECTION_THRESHOLD: u32 = 3; // Block < 3 ticks = interactive
-
-// === Phase 4: short-burst / churn detection ===
-const SHORT_BURST_NS: u64 = 2_000_000; // < 2 ms run is "extremely short"
-const SHORT_BURST_PENALTY: u32 = 48; // temporary de-prio by bumping burst (lower prio)
+pub const AGING_THRESHOLD_TICKS: u64 = 100;
 
 // === Feature 3: Nice-weighted counter system (RoundRobin mode only) ===
 pub const MAX_CREDIT: i32 = 6;
@@ -159,41 +103,6 @@ pub const SKIP_LIMIT: i32 = -3;
 pub const DECAY_RATE: i32 = 1;
 const RR_PRIORITY_BYPASS_CAP: u8 = 4;
 
-#[derive(Debug, Clone, Copy)]
-pub enum BurstReason {
-    EarlyBlock,  // Task blocked early (< 3 ticks)
-    FullQuantum, // Task used full 10-tick quantum
-    Aged,        // Task hasn't run in 100+ ticks
-}
-
-/// Update burst score based on why the task yielded
-pub fn update_burst_score(process: &mut Process, reason: BurstReason) {
-    if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-        return;
-    }
-    match reason {
-        BurstReason::EarlyBlock => {
-            process.burst_score = process
-                .burst_score
-                .saturating_sub(BURST_REDUCTION_EARLY_BLOCK);
-            process.interactive_bonus = 20;
-        }
-        BurstReason::FullQuantum => {
-            process.burst_score = process
-                .burst_score
-                .saturating_add(BURST_INCREASE_FULL_QUANTUM)
-                .min(BURST_SCORE_MAX);
-            process.interactive_bonus = 0;
-        }
-        BurstReason::Aged => {
-            process.burst_score = process
-                .burst_score
-                .saturating_sub(BURST_REDUCTION_AGING)
-                .max(MINIMUM_AGED_BURST_SCORE);
-            process.aging_counter += 1;
-        }
-    }
-}
 
 /// Per-core reschedule request mask.
 ///
@@ -222,25 +131,12 @@ static BORROWER_SLOTS_REUSED: AtomicUsize = AtomicUsize::new(0);
 static LIVE_NATIVE_BORROWERS: AtomicUsize = AtomicUsize::new(0);
 static MAX_LIVE_NATIVE_BORROWERS: AtomicUsize = AtomicUsize::new(0);
 
-pub const QUANTUM_MIN: u32 = 5;
-pub const QUANTUM_MAX: u32 = 50;
-
-fn calculate_quantum_with_nice(burst_score: u32, nice: i8) -> u32 {
-    let nice_modifier = (nice as i32) * 16;
-    let effective_score =
-        (burst_score as i32 + nice_modifier).clamp(0, BURST_SCORE_MAX as i32) as u32;
-    let bonus_quantum = (effective_score * (QUANTUM_MAX - QUANTUM_MIN)) / BURST_SCORE_MAX;
-    QUANTUM_MIN + bonus_quantum
-}
-
 /// Return the dispatch budget in ticks for the active scheduler.
 pub(crate) fn quantum_ticks(process: &Process) -> u32 {
-    if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-        return 1 + process.burst_score * 7 / BURST_SCORE_MAX;
+    if EEVDF_ENABLED.load(Ordering::Relaxed) {
+        return eevdf::SLICE_TICKS;
     }
-    process
-        .quantum_override
-        .unwrap_or_else(|| calculate_quantum_with_nice(process.burst_score, process.nice))
+    1 + process.burst_score * 7 / BURST_SCORE_MAX
 }
 
 fn nice_visit_charge(process: &Process) -> i32 {
@@ -327,24 +223,15 @@ pub fn mark_scheduler_ready() {
     }
 }
 
-const RR_STEAL_BATCH_MAX: usize = 32;
+const STEAL_BATCH_MAX: usize = 32;
 
-/// Per-core scheduling state: local RoundRobin FIFO, BORE-tiered run queues,
-/// and current task. The type is cache-line aligned so adjacent core locks do
+/// Cache-aligned per-core scheduling state. Adjacent core locks must
 /// not share a line and bounce between CPUs on every LAPIC tick.
 #[repr(align(64))]
 pub struct CoreState {
-    /// RoundRobin ready FIFO. A task in this queue has
+    /// Shared ready queue. A task in this queue has
     /// `Process::queued_on_core == this_cpu`; the current task is never queued.
     pub rr_queue: VecDeque<usize>,
-    /// Highest-priority ready tasks (burst_score 0–256, interactive).
-    pub run_queue_high: VecDeque<usize>,
-    /// Medium-priority ready tasks (burst_score 257–768).
-    pub run_queue_medium: VecDeque<usize>,
-    /// Lowest-priority ready tasks (burst_score 769–1024, CPU-bound).
-    /// Work-stealing steals from the *back* of this queue first, so the
-    /// longest-waiting, least-urgent tasks migrate preferentially.
-    pub run_queue_low: VecDeque<usize>,
     /// Index into Scheduler::processes for the task currently running on this
     /// core. None when the core is idle.
     pub current_task: Option<usize>,
@@ -370,9 +257,6 @@ impl CoreState {
     pub const fn new() -> Self {
         Self {
             rr_queue: VecDeque::new(),
-            run_queue_high: VecDeque::new(),
-            run_queue_medium: VecDeque::new(),
-            run_queue_low: VecDeque::new(),
             current_task: None,
             current_ticks: 0,
             slice: quantum::Slice::new(),
@@ -386,17 +270,9 @@ impl CoreState {
         }
     }
 
-    fn total_ready(&self) -> usize {
-        self.rr_queue.len()
-            + self.run_queue_high.len()
-            + self.run_queue_medium.len()
-            + self.run_queue_low.len()
-    }
 }
 
-/// Per-core scheduler state. RoundRobin uses this array for its hot FIFO and
-/// current-task metadata; Bore keeps using `Scheduler::cores` so the existing
-/// tiered code paths continue compiling.
+/// Per-core scheduler state.
 ///
 /// Lock ordering: normal enqueue/dequeue takes the process-table lock
 /// (`SCHEDULER`) before a single core lock. Work stealing never blocks on a
@@ -410,6 +286,7 @@ pub static CORE_STATES: [spin::Mutex<CoreState>; MAX_CORES] =
 
 pub struct Scheduler {
     deadlines: deadline::Queue<{ crate::process::thread_admission::MAX_THREAD_TASK_SLOTS }>,
+    fair_floor: [u64; MAX_CORES],
     #[cfg(feature = "time_hr_smp_test")]
     pub(crate) sleep_stats: [u64; 16],
     #[cfg(feature = "time_hr_smp_test")]
@@ -425,8 +302,6 @@ pub struct Scheduler {
     pub(crate) ipc_recv_deadline_slots: Vec<usize>,
     pub(crate) pending_children: crate::process::pending_state::Pending<alloc::boxed::Box<Process>, 8>,
 
-    /// Per-core scheduling state. Only indices 0..online_cores are active.
-    pub cores: [CoreState; MAX_CORES],
     /// Number of online cores (1 until init_cores() is called).
     pub online_cores: usize,
 
@@ -460,13 +335,13 @@ impl Scheduler {
             processes: Vec::new(),
             ipc_call_deadline_slots: Vec::new(),
             deadlines: deadline::Queue::new(),
+            fair_floor: [0; MAX_CORES],
             #[cfg(feature = "time_hr_smp_test")]
             sleep_stats: [0; 16],
             #[cfg(feature = "time_hr_smp_test")]
             hr06a_waits: [0; 9],
             ipc_recv_deadline_slots: Vec::new(),
             pending_children: crate::process::pending_state::Pending::new(),
-            cores: [const { CoreState::new() }; MAX_CORES],
             online_cores: 1,
             global_tick: 0,
             idle_context_rsp: 0,
@@ -478,10 +353,7 @@ impl Scheduler {
 
     #[inline]
     fn core_current_task(&self, cpu_id: usize) -> Option<usize> {
-        match SCHEDULER_MODE {
-            SchedulerMode::RoundRobin => CORE_STATES[cpu_id].lock().current_task,
-            SchedulerMode::Bore => self.cores[cpu_id].current_task,
-        }
+        CORE_STATES[cpu_id].lock().current_task
     }
 
     #[inline]
@@ -496,18 +368,11 @@ impl Scheduler {
         }
         #[cfg(all(debug_assertions, feature = "fastlane_measurement_test"))]
         let previous;
-        match SCHEDULER_MODE {
-            SchedulerMode::RoundRobin => {
-                let mut core = CORE_STATES[cpu_id].lock();
-                #[cfg(all(debug_assertions, feature = "fastlane_measurement_test"))]
-                { previous = core.current_task; }
-                core.current_task = task;
-            }
-            SchedulerMode::Bore => {
-                #[cfg(all(debug_assertions, feature = "fastlane_measurement_test"))]
-                { previous = self.cores[cpu_id].current_task; }
-                self.cores[cpu_id].current_task = task;
-            }
+        {
+            let mut core = CORE_STATES[cpu_id].lock();
+            #[cfg(all(debug_assertions, feature = "fastlane_measurement_test"))]
+            { previous = core.current_task; }
+            core.current_task = task;
         }
         crate::diagnostics::task(cpu_id, task.and_then(|idx| self.processes.get(idx)).map(|process| process.pid));
         #[cfg(all(debug_assertions, feature = "fastlane_measurement_test"))]
@@ -521,51 +386,31 @@ impl Scheduler {
         all(feature = "time_hr_smp_test", feature = "time_hr_auto_qualification")
     ))]
     pub(crate) fn fastlane_context_switches(&self) -> u64 {
-        (0..self.online_cores).map(|cpu| match SCHEDULER_MODE {
-            SchedulerMode::RoundRobin => CORE_STATES[cpu].lock().context_switches,
-            SchedulerMode::Bore => self.cores[cpu].context_switches,
-        }).sum()
+        (0..self.online_cores)
+            .map(|cpu| CORE_STATES[cpu].lock().context_switches)
+            .sum()
     }
 
     #[inline]
     fn increment_context_switches(&mut self, cpu_id: usize) {
         #[cfg(feature = "scheduler_perf_diag")]
         perf::add(&perf::CPU[cpu_id].switches, 1);
-        match SCHEDULER_MODE {
-            SchedulerMode::RoundRobin => {
-                let mut core = CORE_STATES[cpu_id].lock();
-                core.context_switches = core.context_switches.saturating_add(1);
-                crate::diagnostics::switches(cpu_id, core.context_switches);
-            }
-            SchedulerMode::Bore => {
-                self.cores[cpu_id].context_switches =
-                    self.cores[cpu_id].context_switches.saturating_add(1);
-                crate::diagnostics::switches(cpu_id, self.cores[cpu_id].context_switches);
-            }
-        }
+        let mut core = CORE_STATES[cpu_id].lock();
+        core.context_switches = core.context_switches.saturating_add(1);
+        crate::diagnostics::switches(cpu_id, core.context_switches);
     }
 
     #[inline]
     fn core_idle_context_rsp(&self, cpu_id: usize) -> u64 {
-        match SCHEDULER_MODE {
-            SchedulerMode::RoundRobin => CORE_STATES[cpu_id].lock().idle_context_rsp,
-            SchedulerMode::Bore => self.cores[cpu_id].idle_context_rsp,
-        }
+        CORE_STATES[cpu_id].lock().idle_context_rsp
     }
 
     #[inline]
     fn set_core_idle_context_rsp(&mut self, cpu_id: usize, rsp: u64) {
-        match SCHEDULER_MODE {
-            SchedulerMode::RoundRobin => {
-                CORE_STATES[cpu_id].lock().idle_context_rsp = rsp;
-            }
-            SchedulerMode::Bore => {
-                self.cores[cpu_id].idle_context_rsp = rsp;
-            }
-        }
+        CORE_STATES[cpu_id].lock().idle_context_rsp = rsp;
     }
 
-    fn choose_rr_core(&self, idx: usize) -> usize {
+    fn target_core_for_process(&self, idx: usize) -> usize {
         let online = self.online_cores.min(MAX_CORES).max(1);
         let cpu_mask = if idx < self.processes.len() {
             self.processes[idx].cpu_mask
@@ -669,18 +514,7 @@ impl Scheduler {
     }
 
     pub(crate) fn reserve_private_publication(&mut self) -> Result<(), ()> {
-        self.processes.try_reserve(1).map_err(|_| ())?;
-        for cpu in 0..self.online_cores.min(MAX_CORES) {
-            if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-                CORE_STATES[cpu].lock().rr_queue.try_reserve(1).map_err(|_| ())?;
-            } else {
-                let core = &mut self.cores[cpu];
-                core.run_queue_high.try_reserve(1).map_err(|_| ())?;
-                core.run_queue_medium.try_reserve(1).map_err(|_| ())?;
-                core.run_queue_low.try_reserve(1).map_err(|_| ())?;
-            }
-        }
-        Ok(())
+        self.reserve_task_storage().map_err(|_| ())
     }
 
     pub fn add_process_after_reaping(&mut self, mut process: Process) -> usize {
@@ -763,12 +597,11 @@ impl Scheduler {
                 BORROWER_SLOTS_REUSED.fetch_add(1, Ordering::Relaxed);
             }
             serial_println!(
-                "[SCHED] CREATED process #{} '{}' idx={} burst_score={} tier={:?} (reused reaped slot)",
+                "[SCHED] CREATED process #{} '{}' idx={} burst_score={} (reused reaped slot)",
                 created_count + 1,
                 self.processes[id].name_str(),
                 id,
-                self.processes[id].burst_score,
-                self.processes[id].get_queue_tier()
+                self.processes[id].burst_score
             );
             return id;
         }
@@ -800,24 +633,22 @@ impl Scheduler {
                 BORROWER_SLOTS_REUSED.fetch_add(1, Ordering::Relaxed);
             }
             serial_println!(
-                "[SCHED] CREATED process #{} '{}' idx={} burst_score={} tier={:?} (reused reaped)",
+                "[SCHED] CREATED process #{} '{}' idx={} burst_score={} (reused reaped)",
                 created_count + 1,
                 self.processes[id].name_str(),
                 id,
-                self.processes[id].burst_score,
-                self.processes[id].get_queue_tier()
+                self.processes[id].burst_score
             );
             return id;
         }
 
         let id = self.processes.len();
         serial_println!(
-            "[SCHED] CREATED process #{} '{}' idx={} burst_score={} tier={:?}",
+            "[SCHED] CREATED process #{} '{}' idx={} burst_score={}",
             created_count + 1,
             process.name_str(),
             id,
-            process.burst_score,
-            process.get_queue_tier()
+            process.burst_score
         );
         self.processes.push(process);
         #[cfg(all(debug_assertions, feature = "helios_dynamic_elf_relocation_fixture"))]
@@ -825,35 +656,8 @@ impl Scheduler {
         id
     }
 
-    /// Choose the least-loaded core that the process's cpu_mask permits.
-    fn target_core_for_process(&self, idx: usize) -> usize {
-        if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-            return self.choose_rr_core(idx);
-        }
 
-        let online = self.online_cores;
-        let cpu_mask = if idx < self.processes.len() {
-            self.processes[idx].cpu_mask
-        } else {
-            u64::MAX
-        };
-
-        let mut best_core = 0;
-        let mut best_len = usize::MAX;
-        for core_id in 0..online {
-            if cpu_mask & (1u64 << core_id) == 0 {
-                continue;
-            }
-            let len = self.cores[core_id].total_ready();
-            if len < best_len {
-                best_len = len;
-                best_core = core_id;
-            }
-        }
-        best_core
-    }
-
-    /// Enqueue a Ready process onto a specific core's tier queue.
+    /// Enqueue a Ready process onto a specific core's ready queue.
     fn enqueue_process_to_core(&mut self, idx: usize, core_id: usize) {
         self.queue_process_to_core(idx, core_id, true);
     }
@@ -889,56 +693,40 @@ impl Scheduler {
                 self.diagnostic_current_pid(core_id).unwrap_or(0) as u64,
             );
         }
-        if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-            self.processes[idx].queued_on_core = core_id as u8;
-            #[cfg(feature = "scheduler_perf_diag")]
-            {
-                let writer_cpu = current_cpu_id();
-                let timestamp = now_ns();
-                let _ = perf::observe_clock(writer_cpu, timestamp);
-                self.processes[idx].perf_ready_since_ns = timestamp;
-                self.processes[idx].perf_ready_cpu = writer_cpu as u8;
-            }
-            let depth = {
-                let mut core = CORE_STATES[core_id].lock();
-                core.rr_queue.push_back(idx);
-                core.rr_queue.len() as u64
-            };
-            #[cfg(not(feature = "scheduler_perf_diag"))]
-            let _ = depth;
-            #[cfg(feature = "scheduler_perf_diag")]
-            if core_id == current_cpu_id() {
-                let rec = &perf::CPU[core_id];
-                perf::add(&rec.enqueues, 1);
-                rec.queue_depth.store(depth, Ordering::Relaxed);
-                let mut old = rec.queue_high_water.load(Ordering::Relaxed);
-                while depth > old {
-                    match rec.queue_high_water.compare_exchange_weak(
-                        old,
-                        depth,
-                        Ordering::Relaxed,
-                        Ordering::Relaxed,
-                    ) {
-                        Ok(_) => break,
-                        Err(v) => old = v,
-                    }
+        self.processes[idx].queued_on_core = core_id as u8;
+        #[cfg(feature = "scheduler_perf_diag")]
+        {
+            let writer_cpu = current_cpu_id();
+            let timestamp = now_ns();
+            let _ = perf::observe_clock(writer_cpu, timestamp);
+            self.processes[idx].perf_ready_since_ns = timestamp;
+            self.processes[idx].perf_ready_cpu = writer_cpu as u8;
+        }
+        let depth = {
+            let mut core = CORE_STATES[core_id].lock();
+            core.rr_queue.push_back(idx);
+            core.rr_queue.len() as u64
+        };
+        #[cfg(not(feature = "scheduler_perf_diag"))]
+        let _ = depth;
+        #[cfg(feature = "scheduler_perf_diag")]
+        if core_id == current_cpu_id() {
+            let rec = &perf::CPU[core_id];
+            perf::add(&rec.enqueues, 1);
+            rec.queue_depth.store(depth, Ordering::Relaxed);
+            let mut old = rec.queue_high_water.load(Ordering::Relaxed);
+            while depth > old {
+                match rec.queue_high_water.compare_exchange_weak(
+                    old,
+                    depth,
+                    Ordering::Relaxed,
+                    Ordering::Relaxed,
+                ) {
+                    Ok(_) => break,
+                    Err(v) => old = v,
                 }
             }
-            if notify {
-                request_reschedule_on(core_id);
-            }
-            return;
         }
-        let tier = self.processes[idx].get_queue_tier();
-        self.processes[idx].queued_on_core = core_id as u8;
-        let core = &mut self.cores[core_id];
-        match tier {
-            QueueTier::High => core.run_queue_high.push_back(idx),
-            QueueTier::Medium => core.run_queue_medium.push_back(idx),
-            QueueTier::Low => core.run_queue_low.push_back(idx),
-        }
-        // Publish the queue before requesting dispatch. BORE previously left
-        // a detached consumer on an idle CPU until its next periodic tick.
         if notify {
             request_reschedule_on(core_id);
         }
@@ -976,25 +764,12 @@ impl Scheduler {
     }
 
     pub(crate) fn diagnostic_ready_occurrences(&self, idx: usize) -> usize {
-        if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-            return (0..self.online_cores.min(MAX_CORES))
-                .map(|core_id| {
-                    CORE_STATES[core_id]
-                        .lock()
-                        .rr_queue
-                        .iter()
-                        .filter(|&&queued| queued == idx)
-                        .count()
-                })
-                .sum();
-        }
-        self.cores[..self.online_cores.min(MAX_CORES)]
-            .iter()
-            .map(|core| {
-                core.run_queue_high
+        (0..self.online_cores.min(MAX_CORES))
+            .map(|core_id| {
+                CORE_STATES[core_id]
+                    .lock()
+                    .rr_queue
                     .iter()
-                    .chain(core.run_queue_medium.iter())
-                    .chain(core.run_queue_low.iter())
                     .filter(|&&queued| queued == idx)
                     .count()
             })
@@ -1004,7 +779,7 @@ impl Scheduler {
     #[cfg(all(debug_assertions, feature = "vfs_l1p_test"))]
     pub(crate) fn pending_test_ready_count(&self) -> usize {
         (0..self.online_cores.min(MAX_CORES))
-            .map(|cpu| CORE_STATES[cpu].lock().rr_queue.len() + self.cores[cpu].total_ready())
+            .map(|cpu| CORE_STATES[cpu].lock().rr_queue.len())
             .sum()
     }
 
@@ -1054,14 +829,7 @@ impl Scheduler {
         }
         let core_id = qcore as usize;
         if core_id < self.online_cores.min(MAX_CORES) {
-            if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-                CORE_STATES[core_id].lock().rr_queue.retain(|&q| q != idx);
-            } else {
-                let core = &mut self.cores[core_id];
-                core.run_queue_high.retain(|&q| q != idx);
-                core.run_queue_medium.retain(|&q| q != idx);
-                core.run_queue_low.retain(|&q| q != idx);
-            }
+            CORE_STATES[core_id].lock().rr_queue.retain(|&q| q != idx);
         }
         self.processes[idx].queued_on_core = u8::MAX;
     }
@@ -1150,14 +918,7 @@ impl Scheduler {
     pub fn seed_ready_queues_except(&mut self, running_idx: usize) {
         let online = self.online_cores;
         for core_id in 0..online {
-            if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-                CORE_STATES[core_id].lock().rr_queue.clear();
-            } else {
-                let core = &mut self.cores[core_id];
-                core.run_queue_high.clear();
-                core.run_queue_medium.clear();
-                core.run_queue_low.clear();
-            }
+            CORE_STATES[core_id].lock().rr_queue.clear();
         }
         for idx in 0..self.processes.len() {
             if idx != running_idx && matches!(self.processes[idx].state, ProcessState::Ready) {
@@ -1229,22 +990,9 @@ impl Scheduler {
         delta
     }
 
-    /// Account runtime and apply the Phase 4 short-burst churn penalty.
+    /// Checkpoint at existing yield and block call sites.
     pub fn account_and_apply_churn_penalty(&mut self) -> u64 {
-        let delta = self.account_current_runtime();
-        if SCHEDULER_MODE == SchedulerMode::Bore && delta > 0 && delta < SHORT_BURST_NS {
-            let cpu_id = current_cpu_id();
-            if let Some(current) = self.core_current_task(cpu_id) {
-                if current < self.processes.len() {
-                    let p = &mut self.processes[current];
-                    p.burst_score = p
-                        .burst_score
-                        .saturating_add(SHORT_BURST_PENALTY)
-                        .min(BURST_SCORE_MAX);
-                }
-            }
-        }
-        delta
+        self.account_current_runtime()
     }
 
     /// Begin charging CPU time to the given process.
@@ -1260,17 +1008,18 @@ impl Scheduler {
         let cpu_id = current_cpu_id();
         let budget = quantum_ticks(&self.processes[idx]);
         let credit = self.processes[idx].slice_credit.take();
-        match SCHEDULER_MODE {
-            SchedulerMode::RoundRobin => {
-                let mut core = CORE_STATES[cpu_id].lock();
-                core.slice.resume(now, budget, credit);
-                core.current_ticks = 0;
-            }
-            SchedulerMode::Bore => {
-                self.cores[cpu_id].slice.start(now, budget);
-                self.cores[cpu_id].current_ticks = 0;
-            }
+        if EEVDF_ENABLED.load(Ordering::Relaxed) {
+            let calibrated = crate::arch::x86_64::interrupts::tsc_hz() != 0;
+            let carried = credit.as_ref().map_or(0, |credit| credit.consumed_ns(calibrated));
+            let task = &mut self.processes[idx];
+            let weight = eevdf::weight(task.nice);
+            let request = u64::from(budget) * quantum::NS_PER_TICK;
+            task.fair.place(cpu_id, &self.fair_floor, request, weight);
+            task.fair.start(weight, carried);
         }
+        let mut core = CORE_STATES[cpu_id].lock();
+        core.slice.resume(now, budget, credit);
+        core.current_ticks = 0;
     }
 
     /// Snapshot all task clocks at the publication timestamp under SCHEDULER.
@@ -1294,45 +1043,36 @@ impl Scheduler {
         );
         let cpu_id = current_cpu_id();
         let calibrated = crate::arch::x86_64::interrupts::tsc_hz() != 0;
-        let usage = match SCHEDULER_MODE {
-            SchedulerMode::RoundRobin => {
-                let mut core = CORE_STATES[cpu_id].lock();
-                core.current_ticks = 0;
-                core.slice.interrupt(now, calibrated)
-            }
-            SchedulerMode::Bore => {
-                self.cores[cpu_id].current_ticks = 0;
-                self.cores[cpu_id].slice.interrupt(now, calibrated)
-            }
+        let usage = {
+            let mut core = CORE_STATES[cpu_id].lock();
+            core.current_ticks = 0;
+            core.slice.interrupt(now, calibrated)
         };
         self.processes[idx].slice_credit = None;
         if let Some((usage, credit)) = usage {
             let p = &mut self.processes[idx];
             p.timeslice_used = usage.ticks.min(u32::MAX as u64) as u32;
+            if EEVDF_ENABLED.load(Ordering::Relaxed) {
+                p.fair.charge(usage.service_ns);
+            }
             if preserve_turn
                 && credit.as_ref().is_some_and(|credit| credit.meets_floor(calibrated))
             {
                 p.slice_credit = credit;
                 return; // Policy feedback belongs to the whole turn, once.
             }
-            // Retire the old override before modifying burst/quantum policy.
-            if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-                on_task_ran(p, usage.ticks, usage.budget_ticks);
-                let ceiling = 2 * quantum::NS_PER_TICK;
-                let sample = (usage.service_ns.min(ceiling) * u64::from(BURST_SCORE_MAX)
-                    / ceiling) as u32;
-                let step = p.burst_score.abs_diff(sample).div_ceil(4);
-                if sample >= p.burst_score {
-                    p.burst_score += step;
-                } else {
-                    p.burst_score -= step;
-                }
-            } else {
-                p.quantum_override = None;
-                p.aging_boosted_this_pick = false;
+            if EEVDF_ENABLED.load(Ordering::Relaxed) {
+                return;
             }
-            if usage.expired {
-                update_burst_score(p, BurstReason::FullQuantum);
+            on_task_ran(p, usage.ticks, usage.budget_ticks);
+            let ceiling = 2 * quantum::NS_PER_TICK;
+            let sample = (usage.service_ns.min(ceiling) * u64::from(BURST_SCORE_MAX)
+                / ceiling) as u32;
+            let step = p.burst_score.abs_diff(sample).div_ceil(4);
+            if sample >= p.burst_score {
+                p.burst_score += step;
+            } else {
+                p.burst_score -= step;
             }
         }
     }
@@ -1378,14 +1118,8 @@ impl Scheduler {
         }
         let now = now_ns();
         let calibrated = crate::arch::x86_64::interrupts::tsc_hz() != 0;
-        let usage = if SCHEDULER_MODE == SchedulerMode::RoundRobin {
+        let usage = {
             let mut core = CORE_STATES[cpu_id].lock();
-            core.timer_ticks += 1;
-            let usage = core.slice.timer(now, calibrated);
-            core.current_ticks = usage.ticks;
-            usage
-        } else {
-            let core = &mut self.cores[cpu_id];
             core.timer_ticks += 1;
             let usage = core.slice.timer(now, calibrated);
             core.current_ticks = usage.ticks;
@@ -1437,7 +1171,6 @@ impl Scheduler {
                 }
             }
 
-            self.age_ready_tasks();
             request_reschedule_on(cpu_id);
         }
 
@@ -1449,110 +1182,16 @@ impl Scheduler {
         }
     }
 
-    fn age_ready_tasks(&mut self) {
-        if SCHEDULER_MODE == SchedulerMode::RoundRobin
-            || !self.global_tick.is_multiple_of(AGING_INTERVAL_TICKS)
-        {
-            return;
-        }
-        for idx in 0..self.processes.len() {
-            let p = &mut self.processes[idx];
-            if !matches!(p.state, ProcessState::Ready) {
-                continue;
-            }
-            let ticks_since_run = self.global_tick.saturating_sub(p.last_run_tick);
-            if ticks_since_run > AGING_THRESHOLD_TICKS {
-                update_burst_score(p, BurstReason::Aged);
-            }
-        }
-    }
 
     // ── Work stealing ────────────────────────────────────────────────────────
 
-    /// Search a queue (back to front) for a process whose cpu_mask permits
-    /// `thief_id`. Returns the queue index (not process index) if found.
-    fn find_stealable(
-        queue: &VecDeque<usize>,
-        processes: &[Process],
-        thief_id: usize,
-    ) -> Option<usize> {
-        for i in (0..queue.len()).rev() {
-            let pidx = queue[i];
-            if pidx < processes.len()
-                && matches!(processes[pidx].state, ProcessState::Ready)
-                && processes[pidx].cpu_mask & (1u64 << thief_id) != 0
-            {
-                return Some(i);
-            }
-        }
-        None
-    }
-
-    /// Iterate all other online cores and steal one task from the tail of their
-    /// lowest-priority non-empty queue. Respects cpu_mask affinity.
-    ///
-    /// In a future SMP Phase 1 design each CoreState will have its own
-    /// `spin::Mutex`; stealing will use `try_lock()` to skip busy victims
-    /// without blocking the thief's timer handler. Under the current
-    /// single-lock design (all CoreState under SCHEDULER's lock) the
-    /// "skip if empty or insufficient" check plays the same role.
-    pub fn steal_work(&mut self, thief_id: usize) -> Option<usize> {
-        if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-            return self.steal_work_round_robin(thief_id);
-        }
-
-        let online = self.online_cores;
-        for victim_id in 0..online {
-            if victim_id == thief_id {
-                continue;
-            }
-            // Phase 1: inspect victim's queues under shared SCHEDULER lock.
-            // We need separate borrows of cores[victim_id] and processes.
-            let low_pos = {
-                let core = &self.cores[victim_id];
-                // Only steal if victim has more than one task (leave them work).
-                if core.total_ready() <= 1 {
-                    None
-                } else {
-                    Self::find_stealable(&core.run_queue_low, &self.processes, thief_id)
-                        .map(|p| (2u8, p))
-                        .or_else(|| {
-                            Self::find_stealable(&core.run_queue_medium, &self.processes, thief_id)
-                                .map(|p| (1u8, p))
-                        })
-                        .or_else(|| {
-                            Self::find_stealable(&core.run_queue_high, &self.processes, thief_id)
-                                .map(|p| (0u8, p))
-                        })
-                }
-            };
-
-            // Phase 2: perform the steal.
-            if let Some((tier, pos)) = low_pos {
-                let core = &mut self.cores[victim_id];
-                let stolen = match tier {
-                    2 => core.run_queue_low.remove(pos),
-                    1 => core.run_queue_medium.remove(pos),
-                    _ => core.run_queue_high.remove(pos),
-                };
-                if let Some(pidx) = stolen {
-                    if let Some(p) = self.processes.get_mut(pidx) {
-                        p.queued_on_core = u8::MAX;
-                    }
-                    return Some(pidx);
-                }
-            }
-        }
-        None
-    }
-
-    /// RoundRobin work stealing: take up to half of a victim FIFO, bounded by a
+    /// Take up to half of a victim queue, bounded by a
     /// small fixed stack batch, using try_lock so a timer interrupt never blocks
     /// behind another core's queue lock. One valid task is returned immediately;
     /// the rest are moved to the thief's FIFO to amortize future steals.
-    pub fn steal_work_round_robin(&mut self, thief_id: usize) -> Option<usize> {
+    pub fn steal_work(&mut self, thief_id: usize) -> Option<usize> {
         let online = self.online_cores.min(MAX_CORES).max(1);
-        let mut batch = [usize::MAX; RR_STEAL_BATCH_MAX];
+        let mut batch = [usize::MAX; STEAL_BATCH_MAX];
 
         for victim_id in 0..online {
             if victim_id == thief_id {
@@ -1565,7 +1204,7 @@ impl Scheduler {
                 if available <= 1 {
                     continue;
                 }
-                let to_take = (available / 2).min(RR_STEAL_BATCH_MAX);
+                let to_take = (available / 2).min(STEAL_BATCH_MAX);
                 while count < to_take {
                     let Some(idx) = victim.rr_queue.pop_back() else {
                         break;
@@ -1647,104 +1286,6 @@ impl Scheduler {
     }
 
     // ── Pick-next ────────────────────────────────────────────────────────────
-
-    /// Pick the next Ready process using BORE tiered queues for `cpu_id`.
-    /// Falls back to work-stealing if local queues are empty.
-    pub fn pick_next_bore(&mut self, cpu_id: usize) -> Option<usize> {
-        let current = self.cores[cpu_id].current_task.unwrap_or(usize::MAX);
-        let mut skipped_high: Option<usize> = None;
-        let mut skipped_medium: Option<usize> = None;
-        let mut skipped_low: Option<usize> = None;
-
-        if let Some(idx) = pop_ready_excluding_current(
-            &mut self.cores[cpu_id].run_queue_high,
-            &self.processes,
-            current,
-            &mut skipped_high,
-        ) {
-            if let Some(c) = skipped_high {
-                self.enqueue_process_once(c);
-            }
-            self.processes[idx].queued_on_core = u8::MAX;
-            return Some(idx);
-        }
-
-        if let Some(idx) = pop_ready_excluding_current(
-            &mut self.cores[cpu_id].run_queue_medium,
-            &self.processes,
-            current,
-            &mut skipped_medium,
-        ) {
-            if let Some(c) = skipped_high {
-                self.enqueue_process_once(c);
-            }
-            if let Some(c) = skipped_medium {
-                self.enqueue_process_once(c);
-            }
-            self.processes[idx].queued_on_core = u8::MAX;
-            return Some(idx);
-        }
-
-        if let Some(idx) = pop_ready_excluding_current(
-            &mut self.cores[cpu_id].run_queue_low,
-            &self.processes,
-            current,
-            &mut skipped_low,
-        ) {
-            if let Some(c) = skipped_high {
-                self.enqueue_process_once(c);
-            }
-            if let Some(c) = skipped_medium {
-                self.enqueue_process_once(c);
-            }
-            if let Some(c) = skipped_low {
-                self.enqueue_process_once(c);
-            }
-            self.processes[idx].queued_on_core = u8::MAX;
-            return Some(idx);
-        }
-
-        if let Some(c) = skipped_high.or(skipped_medium).or(skipped_low) {
-            // This item was popped from the queue (skipped because it's `current`),
-            // then immediately re-enqueued — queued_on_core is already set by re-enqueue.
-            return Some(c);
-        }
-
-        // Local queues empty — attempt work stealing.
-        if let Some(stolen) = self.steal_work(cpu_id) {
-            return Some(stolen);
-        }
-
-        // Last-resort linear scan (safety net for races during queue migration).
-        let len = self.processes.len();
-        if len == 0 {
-            return None;
-        }
-        let start = (current.wrapping_add(1)) % len;
-        let mut idx = start;
-        loop {
-            // Skip any process that is the live `current_task` of another core.
-            // A woken-while-live task is Ready but deliberately not enqueued (it
-            // is still executing/owned by its core); the run queues won't offer
-            // it, but this raw state scan would — and dispatching it here would
-            // run the same context on two cores at once. Let its owning core
-            // re-dispatch it.
-            if matches!(self.processes[idx].state, ProcessState::Ready)
-                && !self.is_live_on_other_core(idx, cpu_id)
-            {
-                serial_println!(
-                    "[SCHED] WARNING: pick_next_bore fallback linear search idx={}",
-                    idx
-                );
-                return Some(idx);
-            }
-            idx = (idx + 1) % len;
-            if idx == start {
-                break;
-            }
-        }
-        None
-    }
 
     /// Pick the next Ready process for RoundRobin mode for `cpu_id`. [FEAT-3]
     pub fn pick_next_round_robin(&mut self, cpu_id: usize) -> Option<usize> {
@@ -1832,9 +1373,10 @@ impl Scheduler {
     }
 
     pub fn pick_next(&mut self, cpu_id: usize) -> Option<usize> {
-        let next = match SCHEDULER_MODE {
-            SchedulerMode::RoundRobin => self.pick_next_round_robin(cpu_id),
-            SchedulerMode::Bore => self.pick_next_bore(cpu_id),
+        let next = if EEVDF_ENABLED.load(Ordering::Relaxed) {
+            self.pick_next_eevdf(cpu_id)
+        } else {
+            self.pick_next_round_robin(cpu_id)
         };
         if let Some(idx) = next {
             let next_pid = self.processes[idx].pid;
@@ -1849,7 +1391,82 @@ impl Scheduler {
         next
     }
 
-    /// Lower nice is the only wake-preemption priority in RR. Burst score
+    fn pick_next_eevdf(&mut self, cpu_id: usize) -> Option<usize> {
+        let request = u64::from(eevdf::SLICE_TICKS) * quantum::NS_PER_TICK;
+        let mut core = CORE_STATES[cpu_id].lock();
+        let mut clock = eevdf::Clock::default();
+        let mut minimum = u64::MAX;
+        let mut position = 0;
+        let mut first = None;
+        while position < core.rr_queue.len() {
+            let idx = core.rr_queue[position];
+            if !self.processes.get(idx).is_some_and(|task| {
+                task.queued_on_core as usize == cpu_id
+                    && task.state == ProcessState::Ready
+                    && task.owning_core == u8::MAX
+            }) {
+                core.rr_queue.remove(position);
+                core.stale_pops += 1;
+                if let Some(task) = self.processes.get_mut(idx) {
+                    if task.queued_on_core as usize == cpu_id {
+                        task.queued_on_core = u8::MAX;
+                    }
+                }
+                continue;
+            }
+            let dispatchable = self.processes[idx].cpu_mask & (1u64 << cpu_id) != 0
+                && !(self.stack_is_pinned_remotely(idx, cpu_id)
+                    && self.wait_for_pin_release(idx, cpu_id))
+                && self.context_is_dispatchable(idx);
+            self.processes[idx].fair.candidate = dispatchable;
+            if dispatchable {
+                first.get_or_insert(position);
+                let task = &mut self.processes[idx];
+                let weight = eevdf::weight(task.nice);
+                task.fair.place(cpu_id, &self.fair_floor, request, weight);
+                minimum = minimum.min(task.fair.vruntime);
+                clock.include(task.fair.vruntime, weight);
+            }
+            position += 1;
+        }
+        let Some(first) = first else {
+            drop(core);
+            return self.steal_work(cpu_id);
+        };
+        self.fair_floor[cpu_id] = self.fair_floor[cpu_id].max(minimum);
+        let mut selected = first;
+        if core.rr_queue.len() > 1 {
+            let virtual_time = clock.virtual_time().expect("nonempty fair queue");
+            let calibrated = crate::arch::x86_64::interrupts::tsc_hz() != 0;
+            let mut earliest = None;
+            for (position, &idx) in core.rr_queue.iter().enumerate() {
+                let task = &self.processes[idx];
+                if !task.fair.candidate || task.fair.vruntime > virtual_time {
+                    continue;
+                }
+                let carried = task.slice_credit.as_ref()
+                    .map_or(0, |credit| credit.consumed_ns(calibrated));
+                let deadline = task.fair.deadline(
+                    request.saturating_sub(carried), eevdf::weight(task.nice),
+                );
+                if earliest.is_none_or(|best| deadline < best) {
+                    earliest = Some(deadline);
+                    selected = position;
+                }
+            }
+        }
+        let idx = core.rr_queue.remove(selected).expect("selected queue entry");
+        self.processes[idx].queued_on_core = u8::MAX;
+        #[cfg(feature = "scheduler_perf_diag")]
+        {
+            let metrics = &perf::CPU[cpu_id];
+            perf::add(&metrics.dequeues, 1);
+            metrics.queue_depth.store(core.rr_queue.len() as u64, Ordering::Relaxed);
+        }
+        Some(idx)
+    }
+
+    /// Lower nice is the only wake-preemption priority here. RR burst score
     /// controls quantum length, never permission to interrupt an equal peer.
     /// Search the local FIFO without changing peers' order or stealing.
     fn priority_preemption_candidate(&self, cpu_id: usize, current: usize) -> Option<usize> {
@@ -1874,8 +1491,7 @@ impl Scheduler {
     /// for the next safe dispatch opportunity; the already-Ready task may not
     /// publish another wake. Equal/lower peers never rearm a rotation.
     fn retain_priority_request(&self, cpu_id: usize, selected: usize) {
-        if SCHEDULER_MODE == SchedulerMode::RoundRobin
-            && self
+        if self
                 .priority_preemption_candidate(cpu_id, selected)
                 .is_some()
         {
@@ -1955,9 +1571,7 @@ impl Scheduler {
         // pick a task immediately.  There is nothing to save or re-queue.
         if self.core_current_task(cpu_id).is_none() {
             self.set_core_idle_context_rsp(cpu_id, saved_rsp);
-            if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-                CORE_STATES[cpu_id].lock().priority_bypass_streak = 0;
-            }
+            CORE_STATES[cpu_id].lock().priority_bypass_streak = 0;
             if let Some(next) = self.pick_next(cpu_id) {
                 #[cfg(feature = "scheduler_perf_diag")]
                 record_perf_dispatch(&self.processes[next], cpu_id);
@@ -2007,13 +1621,12 @@ impl Scheduler {
         }
 
         // A request means re-evaluate, not necessarily rotate. Equal/lower
-        // priority Ready publications leave an eligible unexpired RR turn open.
+        // priority Ready publications leave an eligible unexpired turn open.
         // Ready (explicit yield or raced wake), blocked and terminal tasks must
-        // still leave the CPU. BORE retains its existing dispatch behavior.
+        // still leave the CPU.
         let mut priority_next = None;
         let mut preserve_turn = false;
-        if SCHEDULER_MODE == SchedulerMode::RoundRobin
-            && self.processes[current].state == ProcessState::Running
+        if self.processes[current].state == ProcessState::Running
             && self.processes[current].cpu_mask & (1u64 << cpu_id) != 0
         {
             let slice_expired = CORE_STATES[cpu_id]
@@ -2033,22 +1646,7 @@ impl Scheduler {
         // Ownership can be published before Rust returns, but this physical
         // stack remains in use until the naked epilogue releases the pin.
         self.pin_outgoing_stack(cpu_id, current);
-        // Some block/yield callers already checkpoint; their last_start_ns is
-        // zero, so this cannot penalize twice. Other I/O/futex waits rely on
-        // dispatch to account voluntary churn. Forced preemption and teardown
-        // must never be classified as voluntary short-burst behavior.
-        if matches!(
-            self.processes[current].state,
-            ProcessState::Ready
-                | ProcessState::BlockedOnIpc
-                | ProcessState::BlockedOnTimer
-                | ProcessState::BlockedOnDeadline
-                | ProcessState::BlockedOnIo
-        ) {
-            self.account_and_apply_churn_penalty();
-        } else {
-            self.account_current_runtime();
-        }
+        self.account_current_runtime();
         self.stop_execution_clock(current, preserve_turn);
         #[cfg(feature = "scheduler_timer_trace")]
         crate::scheduler_timer_trace::checkpoint(self, 1, self.processes[current].pid);
@@ -2087,7 +1685,7 @@ impl Scheduler {
             self.remove_from_ready_queues(current);
         }
 
-        if SCHEDULER_MODE == SchedulerMode::RoundRobin {
+        {
             let mut core = CORE_STATES[cpu_id].lock();
             core.priority_bypass_streak = if priority_next.is_some() {
                 core.priority_bypass_streak + 1
@@ -2487,12 +2085,6 @@ impl Scheduler {
                     self.processes[idx].pending_call.is_some() as u64,
                 );
             }
-            let ticks_blocked = self
-                .global_tick
-                .saturating_sub(self.processes[idx].block_start_tick);
-            if ticks_blocked < INTERACTIVE_DETECTION_THRESHOLD as u64 {
-                update_burst_score(&mut self.processes[idx], BurstReason::EarlyBlock);
-            }
             self.record_wakeup(idx, self.processes[idx].state == ProcessState::BlockedOnIpc);
             self.processes[idx].state = ProcessState::Ready;
             self.processes[idx].priority_wake_pending = true;
@@ -2521,12 +2113,6 @@ impl Scheduler {
             self.processes[idx].native_poll_wake_tick = None;
             if let Some(state) = self.processes[idx].linux_state_mut() {
                 state.poll_wake_tick = None;
-            }
-            let ticks_blocked = self
-                .global_tick
-                .saturating_sub(self.processes[idx].block_start_tick);
-            if ticks_blocked < INTERACTIVE_DETECTION_THRESHOLD as u64 {
-                update_burst_score(&mut self.processes[idx], BurstReason::EarlyBlock);
             }
             self.record_wakeup(idx, self.processes[idx].state == ProcessState::BlockedOnIpc);
             self.processes[idx].state = ProcessState::Ready;
@@ -2835,12 +2421,6 @@ impl Scheduler {
             self.doorbell_spurious_wake(idx);
             #[cfg(all(debug_assertions, feature = "fastlane_doorbell_test"))]
             self.fastlane_bell_spurious(idx);
-            let ticks_blocked = self
-                .global_tick
-                .saturating_sub(self.processes[idx].block_start_tick);
-            if ticks_blocked < INTERACTIVE_DETECTION_THRESHOLD as u64 {
-                update_burst_score(&mut self.processes[idx], BurstReason::EarlyBlock);
-            }
             self.record_wakeup(idx, self.processes[idx].state == ProcessState::BlockedOnIpc);
             self.processes[idx].state = ProcessState::Ready;
             #[cfg(all(debug_assertions, feature = "native_doorbell_test"))]
@@ -3856,24 +3436,10 @@ impl Scheduler {
             .filter(|p| p.state == ProcessState::Reaped)
             .count();
 
-        let (ready_high, ready_mid, ready_low) = if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-            let rr_ready: usize = (0..self.online_cores)
-                .map(|c| CORE_STATES[c].lock().rr_queue.len())
-                .sum();
-            (0, rr_ready, 0)
-        } else {
-            (
-                (0..self.online_cores)
-                    .map(|c| self.cores[c].run_queue_high.len())
-                    .sum(),
-                (0..self.online_cores)
-                    .map(|c| self.cores[c].run_queue_medium.len())
-                    .sum(),
-                (0..self.online_cores)
-                    .map(|c| self.cores[c].run_queue_low.len())
-                    .sum(),
-            )
-        };
+        let ready_mid: usize = (0..self.online_cores)
+            .map(|cpu| CORE_STATES[cpu].lock().rr_queue.len())
+            .sum();
+        let (ready_high, ready_low) = (0, 0);
 
         let blocked_ipc = self
             .processes
@@ -3945,19 +3511,8 @@ impl Scheduler {
 
         // Cross check: any running task present in any queue, or queued flag pointing to wrong core's queues.
         for c in 0..self.online_cores {
-            let queue_iter: alloc::vec::Vec<usize> = if SCHEDULER_MODE == SchedulerMode::RoundRobin
-            {
-                let core = CORE_STATES[c].lock();
-                core.rr_queue.iter().copied().collect()
-            } else {
-                let core = &self.cores[c];
-                core.run_queue_high
-                    .iter()
-                    .chain(core.run_queue_medium.iter())
-                    .chain(core.run_queue_low.iter())
-                    .copied()
-                    .collect()
-            };
+            let queue_iter: alloc::vec::Vec<usize> =
+                CORE_STATES[c].lock().rr_queue.iter().copied().collect();
             for q in queue_iter {
                 if q < self.processes.len() {
                     let p = &self.processes[q];
@@ -3979,16 +3534,7 @@ impl Scheduler {
                     if oc == owner {
                         continue;
                     }
-                    let present = if SCHEDULER_MODE == SchedulerMode::RoundRobin {
-                        CORE_STATES[oc].lock().rr_queue.iter().any(|&x| x == idx)
-                    } else {
-                        let co = &self.cores[oc];
-                        co.run_queue_high
-                            .iter()
-                            .chain(&co.run_queue_medium)
-                            .chain(&co.run_queue_low)
-                            .any(|&x| x == idx)
-                    };
+                    let present = CORE_STATES[oc].lock().rr_queue.contains(&idx);
                     if present {
                         serial_println!("[SCHED-INV] VIOLATION running on {} present in foreign queue {} pid={}", owner, oc, p.pid);
                     }
@@ -4014,7 +3560,7 @@ impl Scheduler {
                 steal_count,
                 stale_pops,
                 empty_pops,
-            ) = if SCHEDULER_MODE == SchedulerMode::RoundRobin {
+            ) = {
                 let core = CORE_STATES[core_id].lock();
                 (
                     core.current_task,
@@ -4022,20 +3568,6 @@ impl Scheduler {
                     0,
                     core.rr_queue.len(),
                     0,
-                    core.timer_ticks,
-                    core.context_switches,
-                    core.steal_count,
-                    core.stale_pops,
-                    core.empty_pops,
-                )
-            } else {
-                let core = &self.cores[core_id];
-                (
-                    core.current_task,
-                    core.current_ticks,
-                    core.run_queue_high.len(),
-                    core.run_queue_medium.len(),
-                    core.run_queue_low.len(),
                     core.timer_ticks,
                     core.context_switches,
                     core.steal_count,
@@ -5098,13 +4630,12 @@ pub fn init_cores(total_cpus: usize) {
     {
         let mut sched = SCHEDULER.lock();
         sched.online_cores = count;
-        for core_id in 0..count {
-            let idle_rsp = CORE_STATES[core_id].lock().idle_context_rsp;
-            sched.cores[core_id].idle_context_rsp = idle_rsp;
-        }
     }
     for core_id in 0..count {
-        CORE_STATES[core_id].lock().rr_queue.reserve(128);
+        CORE_STATES[core_id]
+            .lock()
+            .rr_queue
+            .reserve_exact(crate::process::thread_admission::MAX_THREAD_TASK_SLOTS);
     }
     serial_println!(
         "[SCHED] Per-core work-stealing scheduler: {} online core(s)",

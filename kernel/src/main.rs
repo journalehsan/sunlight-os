@@ -931,6 +931,11 @@ pub extern "C" fn _start() -> ! {
             thermal_hw::set_logical_cpu_count(1);
         }
     }
+    sched::configure_policy(
+        EXECUTABLE_FILE_REQ
+            .response()
+            .map_or("", |response| response.executable_file().cmdline()),
+    );
     arch::x86_64::clock_event::configure(
         EXECUTABLE_FILE_REQ
             .response()

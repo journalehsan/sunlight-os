@@ -29,6 +29,14 @@ pub struct Usage {
 }
 
 impl Credit {
+    pub(crate) fn consumed_ns(&self, calibrated: bool) -> u64 {
+        if calibrated {
+            self.consumed_ns
+        } else {
+            self.fallback_ticks.saturating_mul(NS_PER_TICK)
+        }
+    }
+
     pub fn meets_floor(&self, calibrated: bool) -> bool {
         if calibrated {
             u64::from(self.budget_ticks) * NS_PER_TICK >= self.consumed_ns.saturating_add(1_000_000)

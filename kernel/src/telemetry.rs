@@ -410,33 +410,18 @@ pub fn capture_telemetry_snapshot(
             current_ticks: 0,
             nice: 0,
         };
-        if crate::sched::SCHEDULER_MODE == crate::sched::SchedulerMode::RoundRobin {
-            let core = crate::sched::CORE_STATES[c].lock();
-            cs.local_timer_ticks = core.timer_ticks;
-            cs.context_switches = core.context_switches;
-            if let Some(idx) = core.current_task {
-                if idx < sched.processes.len() {
-                    let p = &sched.processes[idx];
-                    cs.current_pid = p.pid as u32;
-                    cs.current_ticks = core.current_ticks.min(u32::MAX as u64) as u32;
-                    cs.nice = p.nice;
-                }
+        let core = crate::sched::CORE_STATES[c].lock();
+        cs.local_timer_ticks = core.timer_ticks;
+        cs.context_switches = core.context_switches;
+        if let Some(idx) = core.current_task {
+            if idx < sched.processes.len() {
+                let p = &sched.processes[idx];
+                cs.current_pid = p.pid as u32;
+                cs.current_ticks = core.current_ticks.min(u32::MAX as u64) as u32;
+                cs.nice = p.nice;
             }
-            ticks_per_core[c] = core.timer_ticks;
-        } else {
-            let core = &sched.cores[c];
-            cs.local_timer_ticks = core.timer_ticks;
-            cs.context_switches = core.context_switches;
-            if let Some(idx) = core.current_task {
-                if idx < sched.processes.len() {
-                    let p = &sched.processes[idx];
-                    cs.current_pid = p.pid as u32;
-                    cs.current_ticks = core.current_ticks.min(u32::MAX as u64) as u32;
-                    cs.nice = p.nice;
-                }
-            }
-            ticks_per_core[c] = core.timer_ticks;
         }
+        ticks_per_core[c] = core.timer_ticks;
         cs.counters.switches = cs.context_switches;
         cs.counters.timer_irqs = cs.local_timer_ticks;
         #[cfg(feature = "cpu_accounting_diag")]

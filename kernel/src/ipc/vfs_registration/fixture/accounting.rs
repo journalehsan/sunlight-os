@@ -400,25 +400,19 @@ fn log_heap(sched: &Scheduler, phase: &str, cycle: usize, pid: usize) {
         }
     }
     let mut rr_bytes = 0;
-    let mut tier_bytes = 0;
-    for (cpu, cell) in crate::sched::CORE_STATES.iter().enumerate() {
+    for cell in &crate::sched::CORE_STATES {
         rr_bytes += cell.lock().rr_queue.capacity() * size_of::<usize>();
-        let core = &sched.cores[cpu];
-        tier_bytes += (core.run_queue_high.capacity()
-            + core.run_queue_medium.capacity()
-            + core.run_queue_low.capacity())
-            * size_of::<usize>();
     }
     let pmm = crate::PMM.lock();
     use crate::memory::accounting::{class_frame_count, PhysicalMemoryClass};
     crate::serial_println!(
-        "[VFS-HEAP] phase={} cycle={} pid={} heap={} frames={} user_frames={} page_tables={} rows={} row_bytes={} slots={} table_bytes={} reaped={} fd_box_bytes={} reaped_ipc={} live_ipc={} rr_bytes={} tier_bytes={}",
+        "[VFS-HEAP] phase={} cycle={} pid={} heap={} frames={} user_frames={} page_tables={} rows={} row_bytes={} slots={} table_bytes={} reaped={} fd_box_bytes={} reaped_ipc={} live_ipc={} rr_bytes={} tier_bytes=0",
         phase, cycle, pid, crate::memory::heap::heap_stats().allocated,
         pmm.free_page_count(),
         class_frame_count(PhysicalMemoryClass::UserPrivate),
         class_frame_count(PhysicalMemoryClass::PageTable),
         sched.processes.len(), process_size, sched.processes.capacity(), table_bytes,
-        reaped, fd_box_bytes, reaped_ipc, live_ipc, rr_bytes, tier_bytes,
+        reaped, fd_box_bytes, reaped_ipc, live_ipc, rr_bytes,
     );
 }
 

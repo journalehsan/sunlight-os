@@ -130,13 +130,8 @@ static STATE: Protected = Protected(UnsafeCell::new(State {
     switches: 0,
 }));
 
-fn switches(sched: &Scheduler) -> u64 {
-    match crate::sched::SCHEDULER_MODE {
-        crate::sched::SchedulerMode::RoundRobin => {
-            crate::sched::CORE_STATES[0].lock().context_switches
-        }
-        crate::sched::SchedulerMode::Bore => sched.cores[0].context_switches,
-    }
+fn switches(_sched: &Scheduler) -> u64 {
+    crate::sched::CORE_STATES[0].lock().context_switches
 }
 
 /// Diagnostic Ready publication under SCHEDULER; no allocation or logging.
