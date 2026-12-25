@@ -173,10 +173,10 @@ impl NetworkPageState {
     }
 
     pub fn draw(&self, canvas: &mut Canvas, theme: &Theme, win_w: u32, win_h: u32) {
-        canvas.clear_transparent(Rect::new(0, 0, win_w, win_h));
+        canvas.fill_rect(Rect::new(0, 0, win_w, win_h), theme.bg);
         let materials = MaterialPalette::new(theme);
         let header = Rect::new(0, 0, win_w, 44);
-        canvas.fill_material(header, materials.card_glass.with_radius(0).without_border());
+        canvas.fill_rect(header, theme.bg);
         canvas.draw_rect(Rect::new(0, 43, win_w, 1), theme.chrome.subtle_border);
         draw_text(canvas, "Network", 18, 10, 24, FontRole::UiTitle, theme.text);
 
@@ -190,10 +190,7 @@ impl NetworkPageState {
             .draw(canvas, theme);
 
         let summary = Rect::new(14, 54, win_w.saturating_sub(28), 42);
-        canvas.fill_material(
-            summary,
-            materials.card_glass.with_radius(7).without_border(),
-        );
+        canvas.fill_material(summary, materials.card_glass.with_radius(10));
         canvas.stroke_rounded_rect(summary, 7, 1, theme.chrome.subtle_border);
         let count = self.interfaces().count();
         let primary = self

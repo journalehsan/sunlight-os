@@ -204,9 +204,9 @@ pub fn draw_computer_page(
     state: &AboutPageState,
     icon_computer: Option<TgaImage>,
 ) {
-    canvas.clear_transparent(Rect::new(0, 0, win_w, win_h));
+    canvas.fill_rect(Rect::new(0, 0, win_w, win_h), theme.bg);
     let content = content_rect(win_w, win_h);
-    canvas.fill_rounded_rect(content, 10, theme.panel_alt);
+    canvas.fill_rounded_rect(content, 10, theme.panel);
     canvas.stroke_rounded_rect(content, 10, 1, theme.border);
 
     // Clip drawing to content above the action bar.
@@ -471,9 +471,9 @@ pub fn draw_os_page(
     state: &AboutPageState,
     logo: Option<TgaImage>,
 ) {
-    canvas.clear_transparent(Rect::new(0, 0, win_w, win_h));
+    canvas.fill_rect(Rect::new(0, 0, win_w, win_h), theme.bg);
     let content = content_rect(win_w, win_h);
-    canvas.fill_rounded_rect(content, 10, theme.panel_alt);
+    canvas.fill_rounded_rect(content, 10, theme.panel);
     canvas.stroke_rounded_rect(content, 10, 1, theme.border);
 
     let view_bottom = action_bar_y(win_h) - 6;

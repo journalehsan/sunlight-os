@@ -136,10 +136,10 @@ impl SoundPageState {
     }
 
     pub fn draw(&self, canvas: &mut Canvas, theme: &Theme, win_w: u32, win_h: u32) {
-        canvas.clear_transparent(Rect::new(0, 0, win_w, win_h));
+        canvas.fill_rect(Rect::new(0, 0, win_w, win_h), theme.bg);
         let materials = MaterialPalette::new(theme);
         let header = Rect::new(0, 0, win_w, 44);
-        canvas.fill_material(header, materials.card_glass.with_radius(0).without_border());
+        canvas.fill_rect(header, theme.bg);
         canvas.draw_rect(Rect::new(0, 43, win_w, 1), theme.chrome.subtle_border);
         draw_text(canvas, "Sound", 18, 10, 24, FontRole::UiTitle, theme.text);
 
@@ -151,7 +151,7 @@ impl SoundPageState {
             .draw(canvas, theme);
 
         let card = Rect::new(14, 54, win_w.saturating_sub(28), 100);
-        canvas.fill_material(card, materials.card_glass.with_radius(7).without_border());
+        canvas.fill_material(card, materials.card_glass.with_radius(10));
         canvas.stroke_rounded_rect(card, 7, 1, theme.chrome.subtle_border);
         draw_text(
             canvas,
@@ -207,7 +207,7 @@ impl SoundPageState {
         }
 
         let vol = Rect::new(14, 164, win_w.saturating_sub(28), 76);
-        canvas.fill_material(vol, materials.card_glass.with_radius(7).without_border());
+        canvas.fill_material(vol, materials.card_glass.with_radius(10));
         canvas.stroke_rounded_rect(vol, 7, 1, theme.chrome.subtle_border);
         draw_text(
             canvas,
@@ -244,10 +244,7 @@ impl SoundPageState {
         );
 
         let system_card = system_card_rect(win_w);
-        canvas.fill_material(
-            system_card,
-            materials.card_glass.with_radius(7).without_border(),
-        );
+        canvas.fill_material(system_card, materials.card_glass.with_radius(10));
         canvas.stroke_rounded_rect(system_card, 7, 1, theme.chrome.subtle_border);
         draw_text(
             canvas,
@@ -303,10 +300,7 @@ impl SoundPageState {
         }
 
         let test_card = test_card_rect(win_w);
-        canvas.fill_material(
-            test_card,
-            materials.card_glass.with_radius(7).without_border(),
-        );
+        canvas.fill_material(test_card, materials.card_glass.with_radius(10));
         canvas.stroke_rounded_rect(test_card, 7, 1, theme.chrome.subtle_border);
         draw_text(
             canvas,
@@ -338,7 +332,7 @@ impl SoundPageState {
         }
 
         let input = input_card_rect(win_w);
-        canvas.fill_material(input, materials.card_glass.with_radius(7).without_border());
+        canvas.fill_material(input, materials.card_glass.with_radius(10));
         canvas.stroke_rounded_rect(input, 7, 1, theme.chrome.subtle_border);
         draw_text(
             canvas,

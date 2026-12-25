@@ -233,7 +233,7 @@ impl SessionPageState {
     }
 
     pub fn draw(&mut self, canvas: &mut Canvas, theme: &Theme, win_w: u32, win_h: u32) {
-        canvas.clear_transparent(Rect::new(0, 0, win_w, win_h));
+        canvas.fill_rect(Rect::new(0, 0, win_w, win_h), theme.bg);
         draw_text(
             canvas,
             Rect::new(16, 12, win_w - 32, 22),
@@ -254,10 +254,7 @@ impl SessionPageState {
         // Required components section
         canvas.fill_material(
             Rect::new(12, 64, win_w - 24, 56),
-            MaterialPalette::new(theme)
-                .card_glass
-                .with_radius(8)
-                .without_border(),
+            MaterialPalette::new(theme).card_glass.with_radius(10),
         );
         draw_text(
             canvas,

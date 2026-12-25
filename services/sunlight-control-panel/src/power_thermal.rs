@@ -285,16 +285,10 @@ impl PowerThermalPageState {
     }
 
     pub fn draw(&self, canvas: &mut Canvas, theme: &Theme, win_w: u32, win_h: u32) {
-        canvas.clear_transparent(Rect::new(0, 0, win_w, win_h));
+        canvas.fill_rect(Rect::new(0, 0, win_w, win_h), theme.bg);
 
         let header = Rect::new(0, 0, win_w, 44);
-        canvas.fill_material(
-            header,
-            MaterialPalette::new(theme)
-                .card_glass
-                .with_radius(0)
-                .without_border(),
-        );
+        canvas.fill_rect(header, theme.bg);
         canvas.draw_rect(Rect::new(0, 43, win_w, 1), theme.chrome.subtle_border);
 
         draw_text(

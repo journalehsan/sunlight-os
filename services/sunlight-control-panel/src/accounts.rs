@@ -235,7 +235,10 @@ impl AccountsPage {
         (r.h / 48).max(1) as usize
     }
     pub fn draw(&mut self, canvas: &mut Canvas, theme: &Theme, w: u32, h: u32) {
+        canvas.fill_rect(Rect::new(0, 0, w, h), theme.bg);
         let [head, tabs, list, details, status] = Self::layout(w, h);
+        super::navigation::card(canvas, theme, list);
+        super::navigation::card(canvas, theme, details);
         button(canvas, theme, Rect::new(head.x, head.y, 60, 30), "Back");
         label(
             canvas,
@@ -249,18 +252,15 @@ impl AccountsPage {
             Rect::new(head.right() - 86, head.y, 86, 30),
             "Refresh",
         );
-        button(
-            canvas,
-            theme,
-            Rect::new(tabs.x, tabs.y, 90, 30),
-            if self.groups { "Users" } else { "[Users]" },
-        );
-        button(
-            canvas,
-            theme,
-            Rect::new(tabs.x + 100, tabs.y, 100, 30),
-            if self.groups { "[Groups]" } else { "Groups" },
-        );
+        for (index, name) in ["Users", "Groups"].into_iter().enumerate() {
+            let rect = Rect::new(tabs.x + index as i32 * 100, tabs.y, 96, 30);
+            let tab = if (index == 1) == self.groups {
+                Button::new(rect, name)
+            } else {
+                Button::secondary(rect, name)
+            };
+            super::ControlPanelApp::draw_button(canvas, theme, tab);
+        }
         button(
             canvas,
             theme,
@@ -471,7 +471,11 @@ impl AccountsPage {
         message(canvas, theme, status, self.status);
         if self.create_group {
             let r = Self::dialog(w, h);
-            canvas.fill_rounded_rect(r, 8, theme.accent.darken(85));
+            canvas.blend_rect(
+                Rect::new(0, 0, w, h),
+                sunlight_ui::Color::rgba(0, 0, 0, 110),
+            );
+            super::navigation::card(canvas, theme, r);
             label(
                 canvas,
                 theme,
@@ -530,7 +534,11 @@ impl AccountsPage {
     }
     fn draw_password(&self, canvas: &mut Canvas, theme: &Theme, w: u32, h: u32) {
         let r = Self::dialog(w, h);
-        canvas.fill_rounded_rect(r, 8, theme.accent.darken(85));
+        canvas.blend_rect(
+            Rect::new(0, 0, w, h),
+            sunlight_ui::Color::rgba(0, 0, 0, 110),
+        );
+        super::navigation::card(canvas, theme, r);
         label(
             canvas,
             theme,

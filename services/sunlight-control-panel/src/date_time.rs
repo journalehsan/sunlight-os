@@ -61,6 +61,7 @@ enum SyncUiPhase {
 }
 
 pub struct DateTimePageState {
+    twelve: bool,
     // --- Applied (authoritative) ---
     applied_zone: FixedStr<64>,
     local: Option<LocalTimeSnapshot>,
@@ -102,6 +103,9 @@ pub struct DateTimePageState {
 impl DateTimePageState {
     pub fn new() -> Self {
         Self {
+            twelve: sunlight_wallpaper::read_file_bytes(b"/root/.config/sunlight/clock-format", 8)
+                .as_deref()
+                == Some(b"12"),
             applied_zone: FixedStr::empty(),
             local: None,
             last_snapshot: SolarClockSnapshot::new(0, 0, 0),
@@ -525,6 +529,9 @@ impl DateTimePageState {
         Rect::new(win_w as i32 - 120, win_h as i32 - 40, 100, 28)
     }
 
+    fn format_rect(index: usize) -> Rect {
+        Rect::new(158 + index as i32 * 108, 469, 104, 32)
+    }
     fn sync_btn_rect(win_w: u32) -> Rect {
         Rect::new(win_w as i32 - 112, 214, 88, 28)
     }
@@ -534,17 +541,11 @@ impl DateTimePageState {
     // -----------------------------------------------------------------------
 
     pub fn draw(&self, canvas: &mut Canvas, theme: &Theme, win_w: u32, win_h: u32) {
-        canvas.clear_transparent(Rect::new(0, 0, win_w, win_h));
+        canvas.fill_rect(Rect::new(0, 0, win_w, win_h), theme.bg);
 
         // Header
         let header = Rect::new(0, 0, win_w, 44);
-        canvas.fill_material(
-            header,
-            MaterialPalette::new(theme)
-                .card_glass
-                .with_radius(0)
-                .without_border(),
-        );
+        canvas.fill_rect(header, theme.bg);
         canvas.draw_rect(Rect::new(0, 43, win_w, 1), theme.chrome.subtle_border);
         draw_text(
             canvas,
@@ -555,7 +556,26 @@ impl DateTimePageState {
             theme.text,
         );
 
+        canvas.fill_rounded_rect(Rect::new(12, 50, win_w - 24, 138), 10, theme.panel);
         self.draw_current_time(canvas, theme, win_w);
+        canvas.fill_rounded_rect(Rect::new(12, 461, win_w - 24, 50), 9, theme.panel);
+        draw_text(
+            canvas,
+            Rect::new(24, 468, 150, 34),
+            "Clock format",
+            theme,
+            FontRole::UiMedium,
+            theme.text,
+        );
+        for (index, label) in ["12-hour", "24-hour"].into_iter().enumerate() {
+            let rect = Self::format_rect(index);
+            let button = if (index == 0) == self.twelve {
+                Button::new(rect, label)
+            } else {
+                Button::secondary(rect, label)
+            };
+            draw_button(canvas, theme, button);
+        }
         self.draw_sync_card(canvas, theme, win_w);
         self.draw_timezone_section(canvas, theme, win_w, win_h);
 
@@ -585,7 +605,12 @@ impl DateTimePageState {
         // Digital HH:MM via DigitalNumberWidget (updates only with minute change
         // from the controller-supplied snapshot).
         let mut hhmm = [0u8; 5];
-        sunlight_ui::widgets::format_hhmm(snap.hour, snap.minute, &mut hhmm);
+        let hour = if self.twelve {
+            (snap.hour + 11) % 12 + 1
+        } else {
+            snap.hour
+        };
+        sunlight_ui::widgets::format_hhmm(hour, snap.minute, &mut hhmm);
         let hhmm_str = core::str::from_utf8(&hhmm).unwrap_or("--:--");
         let mut digital = DigitalNumberWidget::new(Rect::new(info_x, y, 120, 28))
             .with_digit_size(12, 20)
@@ -594,6 +619,16 @@ impl DateTimePageState {
             .with_colors(theme.accent, theme.panel_alt.lighten(12));
         let _ = digital.set_value_str(hhmm_str);
         digital.draw(canvas, theme);
+        if self.twelve {
+            draw_text(
+                canvas,
+                Rect::new(info_x + 120, y, 50, 28),
+                if snap.hour < 12 { "AM" } else { "PM" },
+                theme,
+                FontRole::UiMedium,
+                theme.text,
+            );
+        }
         y += 34;
 
         draw_text(
@@ -949,6 +984,21 @@ impl DateTimePageState {
             }
             Event::Click { x, y } | Event::MouseDown { x, y, button: 0 } => {
                 let pt = Point::new(x, y);
+                for index in 0..2 {
+                    if Self::format_rect(index).contains(pt) {
+                        let _ = sunlight_libc::mkdir_recursive(b"/root/.config/sunlight");
+                        if super::gallery::save(
+                            "/root/.config/sunlight/clock-format",
+                            if index == 0 { b"12" } else { b"24" },
+                        ) {
+                            self.twelve = index == 0;
+                            self.apply_feedback.set("Clock format saved");
+                        } else {
+                            self.apply_feedback.set("Could not save clock format");
+                        }
+                        return (true, DateTimeAction::None);
+                    }
+                }
                 if Self::back_rect(win_w, win_h).contains(pt) {
                     return (true, DateTimeAction::Back);
                 }

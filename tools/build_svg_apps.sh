@@ -8,7 +8,8 @@ for arg in "$@"; do
     if [[ "$arg" == -p || "$arg" == --package || "$arg" == --package=* ]]; then selected=1; fi
 done
 if [[ "$selected" == 0 ]]; then
-    set -- -p sunlight-vortex-shell -p sunlight-files -p sunlight-dialogd -p sunlight-control-panel "$@"
+    bash "$0" -p sunlight-control-panel "$@"
+    set -- -p sunlight-vortex-shell -p sunlight-files -p sunlight-dialogd "$@"
 fi
 if [[ " $* " =~ [[:space:]](-p|--package)[[:space:]]sunlight-files[[:space:]] && ${SUNLIGHT_ICON_PROVIDER:-tabler} != legacy ]]; then
     set -- "$@" --features sunlight-files/files-icons

@@ -26,6 +26,8 @@ mod about;
 mod accounts;
 mod clipboard;
 mod date_time;
+mod gallery;
+mod navigation;
 mod network;
 mod online_accounts;
 mod power_thermal;
@@ -51,10 +53,10 @@ use sunlight_libc::{crt0, sun_exec::ControlPanelPage};
 use sunlight_ui::{
     image::{decode_simg, draw_mono_icon, IconImage, MonoIcon, RgbaImage},
     request_close,
-    widgets::{Button, ButtonState, Checkbox, Label, Panel, Slider},
+    widgets::{Button, ButtonState, Checkbox, Label, Slider},
     App, AxisSizing, Canvas, Color, Column, Event, HBox, LayoutBox, LayoutInvalidation,
-    MaterialPalette, Point, Rect, Size, Sizing, Theme, VBox, Window, WindowConfig,
-    WindowDecoration, WindowEvent, WindowMaterial,
+    MaterialPalette, Point, Rect, Sizing, Theme, VBox, Window, WindowConfig, WindowDecoration,
+    WindowEvent, WindowMaterial,
 };
 use sunlight_wallpaper::{
     is_supported_wallpaper, load_desktop_config, save_desktop_config, scan_wallpapers,
@@ -110,8 +112,8 @@ static ICON_SOUND_SVG: &[u8] =
 const ICON_PREFS_MONO: MonoIcon<'static> = MonoIcon::new(16, 16, ICON_PREFS_MONO_RAW);
 
 // Tall enough to show the complete About SunlightOS details without scrolling.
-const WIN_W: u32 = 500;
-const WIN_H: u32 = 700;
+const WIN_W: u32 = 960;
+const WIN_H: u32 = 592;
 const PAGE_HEADER_H: u32 = 44;
 const GRID_SIDE_MARGIN: u32 = 16;
 const GRID_COLUMN_GAP: u32 = 10;
@@ -122,8 +124,6 @@ const DISPLAY_DIALOG_H: u32 = 190;
 const KEY_ESC: u8 = 0x01;
 const KEY_ENTER: u8 = 0x1C;
 const FP_ONE: i32 = 65536;
-const WALLPAPER_PREVIEW_W: u32 = 240;
-const WALLPAPER_PREVIEW_H: u32 = 112;
 const WALLPAPER_PREVIEW_MAX_BYTES: usize = 8 * 1024 * 1024;
 
 // Map slider value 1-10 to a pointer sensitivity fixed-point multiplier.
@@ -353,6 +353,8 @@ fn run_display_confirmation_dialog(
 }
 
 struct ControlPanelApp {
+    nav: navigation::Navigation,
+    gallery: gallery::Gallery,
     page: Page,
     display_ep: Option<CapabilityToken>,
     screen_w: u32,
@@ -438,6 +440,8 @@ impl ControlPanelApp {
             .unwrap_or(0);
         let mut app = Self {
             page: initial_page,
+            nav: Default::default(),
+            gallery: gallery::Gallery::new(),
             display_ep,
             screen_w,
             screen_h,
@@ -687,6 +691,7 @@ impl ControlPanelApp {
     }
 
     fn refresh_wallpaper_preview(&mut self) {
+        self.wallpaper_preview = None;
         if self.wallpaper_items.is_empty() {
             self.set_wallpaper_status("No wallpapers found");
             return;
@@ -705,7 +710,7 @@ impl ControlPanelApp {
         }
         match decode_simg(&bytes) {
             Ok(img) => {
-                self.wallpaper_preview = Some(img);
+                self.wallpaper_preview = Some(sunlight_ui::image::scale_fit(&img, 480, 270));
                 self.wallpaper_status_len = 0;
             }
             Err(_) => {
@@ -878,17 +883,11 @@ impl ControlPanelApp {
     }
 
     fn draw_grid(&mut self, canvas: &mut Canvas, theme: &Theme) {
-        canvas.clear_transparent(self.layout.root);
+        canvas.fill_rect(self.layout.root, theme.bg);
 
         // Header bar — denser surface in the same charcoal family as WindowGlass.
         let header = self.layout.header;
-        canvas.fill_material(
-            header,
-            MaterialPalette::new(theme)
-                .card_glass
-                .with_radius(0)
-                .without_border(),
-        );
+        canvas.fill_rect(header, theme.bg);
         canvas.draw_rect(
             Rect::new(header.x, header.bottom() - 1, header.w, 1),
             theme.chrome.subtle_border,
@@ -915,7 +914,7 @@ impl ControlPanelApp {
             if header.w < 460 {
                 "Settings"
             } else {
-                "System Preferences"
+                "Sunlight System Settings"
             },
             theme,
             FontRole::UiTitle,
@@ -1274,27 +1273,20 @@ impl ControlPanelApp {
     }
 
     fn notification_dnd_rect(&self) -> Rect {
-        Rect::new(self.win_w() as i32 - 148, self.win_h() as i32 - 44, 120, 28)
+        Rect::new(self.win_w() as i32 - 148, 82, 120, 28)
     }
 
     fn draw_notifications_page(&mut self, canvas: &mut Canvas, theme: &Theme) {
-        canvas.clear_transparent(self.layout.root);
+        canvas.fill_rect(self.layout.root, theme.bg);
         let content = self.page_content();
-        Panel::new(content).draw(canvas, theme);
-        let title_bar = Rect::new(content.x, content.y, content.w, 28);
-        canvas.fill_rect(title_bar, theme.panel_alt);
-        canvas.draw_rect(
-            Rect::new(title_bar.x, title_bar.bottom(), title_bar.w, 1),
-            theme.border,
-        );
-        sun_font::draw_text_vcenter(
+        Self::draw_label(
             canvas,
+            Rect::new(20, 10, content.w, 28),
             "Notifications",
-            title_bar.x + 12,
-            title_bar.y,
-            title_bar.h,
-            &TextStyle::new(FontRole::UiTitle, theme.accent),
+            theme,
+            FontRole::UiTitle,
         );
+        navigation::card(canvas, theme, Rect::new(12, 44, content.w, 104));
         let dnd = notification_dnd_enabled();
         if let Some(icon) = self.icon_notifications {
             canvas.draw_icon_tinted(&icon, Rect::new(28, 56, 20, 20), theme.accent);
@@ -1317,7 +1309,11 @@ impl ControlPanelApp {
         Self::draw_label(
             canvas,
             Rect::new(54, 88, self.win_w().saturating_sub(82), 18),
-            if dnd { "DND is On." } else { "DND is Off." },
+            if dnd {
+                "Do Not Disturb is on"
+            } else {
+                "Do Not Disturb is off"
+            },
             theme,
             FontRole::UiMedium,
         );
@@ -1361,12 +1357,17 @@ impl ControlPanelApp {
     // -----------------------------------------------------------------------
 
     fn draw_mouse_page(&mut self, canvas: &mut Canvas, theme: &Theme) {
-        canvas.clear_transparent(self.layout.root);
+        canvas.fill_rect(self.layout.root, theme.bg);
 
         let content = self.page_content();
-        Panel::with_title(content, "Mouse")
-            .with_font(&Typography::UI_MEDIUM)
-            .draw(canvas, theme);
+        Self::draw_label(
+            canvas,
+            Rect::new(20, 10, content.w, 28),
+            "Mouse",
+            theme,
+            FontRole::UiTitle,
+        );
+        navigation::card(canvas, theme, Rect::new(12, 44, content.w, 217));
 
         let inner = Rect::new(
             content.x + 14,
@@ -1481,12 +1482,17 @@ impl ControlPanelApp {
     // -----------------------------------------------------------------------
 
     fn draw_monitor_page(&mut self, canvas: &mut Canvas, theme: &Theme) {
-        canvas.clear_transparent(self.layout.root);
+        canvas.fill_rect(self.layout.root, theme.bg);
 
         let content = self.page_content();
-        Panel::with_title(content, "Monitor")
-            .with_font(&Typography::UI_MEDIUM)
-            .draw(canvas, theme);
+        Self::draw_label(
+            canvas,
+            Rect::new(20, 10, content.w, 28),
+            "Display",
+            theme,
+            FontRole::UiTitle,
+        );
+        navigation::card(canvas, theme, Rect::new(12, 44, content.w, content.h - 36));
         let inner = self.monitor_inner_rect();
         let backend = self
             .display_capabilities
@@ -1641,35 +1647,18 @@ impl ControlPanelApp {
         false
     }
 
-    fn wallpaper_preview_rect(&self) -> Rect {
-        Rect::new(
-            ((self.win_w().saturating_sub(WALLPAPER_PREVIEW_W)) / 2) as i32,
-            46,
-            WALLPAPER_PREVIEW_W,
-            WALLPAPER_PREVIEW_H,
-        )
-    }
-
-    /// 3-column wrapping grid tile for wallpaper `idx` (rows of 3,3,1 for 7 items).
     fn wallpaper_item_rect(&self, idx: usize) -> Rect {
-        const COLS: i32 = 3;
-        const TILE_W: i32 = 102;
-        const TILE_H: i32 = 34;
-        const HGAP: i32 = 10;
-        const VGAP: i32 = 5;
-        const GRID_Y: i32 = 166;
-        let total_w = COLS * TILE_W + (COLS - 1) * HGAP;
-        let start_x = (self.win_w() as i32 - total_w) / 2;
-        let col = (idx as i32) % COLS;
-        let row = (idx as i32) / COLS;
+        let width = (self.win_w() - 40) / 4;
         Rect::new(
-            start_x + col * (TILE_W + HGAP),
-            GRID_Y + row * (TILE_H + VGAP),
-            TILE_W as u32,
-            TILE_H as u32,
+            20 + (idx % 4) as i32 * width as i32,
+            238 + (idx / 4) as i32 * 88,
+            width - 8,
+            80,
         )
     }
-
+    fn bing_y(&self) -> i32 {
+        246 + self.wallpaper_items.len().div_ceil(4).max(1) as i32 * 88
+    }
     fn wallpaper_back_rect(&self) -> Rect {
         Rect::new(28, self.win_h() as i32 - 44, 80, 28)
     }
@@ -1688,71 +1677,151 @@ impl ControlPanelApp {
     }
 
     fn draw_wallpaper_page(&mut self, canvas: &mut Canvas, theme: &Theme) {
-        canvas.clear_transparent(self.layout.root);
-        let content = self.page_content();
-        Panel::with_title(content, "Wallpaper")
-            .with_font(&Typography::UI_MEDIUM)
-            .draw(canvas, theme);
-
-        let preview = self.wallpaper_preview_rect();
-        canvas.fill_rect(preview, theme.panel_alt);
-        canvas.draw_rect(preview, theme.border);
-        if let Some(ref img) = self.wallpaper_preview {
-            let dst = fit_image_rect(img.width, img.height, preview.inset(4));
-            // Force-opaque samples (same fix as Light Lens / Files SIMG gray hole).
-            draw_wallpaper_preview_opaque(canvas, img, dst);
+        use sunlight_wallpaper::WallpaperMode;
+        let width = self.win_w();
+        canvas.fill_rect(self.layout.root, theme.bg);
+        let label = |canvas: &mut Canvas, left, top, value: &str, role| {
+            Self::draw_label(
+                canvas,
+                Rect::new(left, top, width - 32, 24),
+                value,
+                theme,
+                role,
+            )
+        };
+        label(canvas, 18, 12, "Wallpaper", FontRole::UiTitle);
+        let preview = Rect::new(20, 52, width / 2 - 20, 142);
+        canvas.fill_rounded_rect(preview, 10, theme.panel);
+        if let Some(image) = &self.wallpaper_preview {
+            let (left, top, scaled_w, scaled_h) = self.wallpaper_config.wallpaper_mode.placement(
+                image.width,
+                image.height,
+                preview.w,
+                preview.h,
+            );
+            draw_wallpaper_preview_opaque(
+                &mut canvas.sub_canvas(preview),
+                image,
+                Rect::new(left, top, scaled_w, scaled_h),
+            );
         } else {
-            Label::new(
-                Rect::new(preview.x + 8, preview.y + 8, preview.w - 16, preview.h - 16),
-                "Preview unavailable",
-            )
-            .with_font(&Typography::UI_SMALL)
-            .draw(canvas, theme);
+            label(canvas, 32, 104, "Preview unavailable", FontRole::UiRegular);
         }
-
-        for idx in 0..self.wallpaper_items.len() {
-            let item = &self.wallpaper_items[idx];
-            let r = self.wallpaper_item_rect(idx);
-            let fill = if idx == self.wallpaper_selected {
-                theme.accent.darken(140)
+        let left = width as i32 / 2 + 16;
+        label(canvas, left, 52, "Desktop preview", FontRole::UiMedium);
+        if let Some(item) = self.wallpaper_items.get(self.wallpaper_selected) {
+            let rect = Rect::new(left, 79, width / 2 - 30, 24);
+            let mut sub = canvas.sub_canvas(rect);
+            Self::draw_label(
+                &mut sub,
+                Rect::new(0, 0, rect.w, 24),
+                &item.label,
+                theme,
+                FontRole::UiRegular,
+            );
+        }
+        label(canvas, left, 114, "Wallpaper fit", FontRole::UiMedium);
+        for (index, (mode, name)) in [
+            (WallpaperMode::Cover, "Fill"),
+            (WallpaperMode::Fit, "Fit"),
+            (WallpaperMode::Stretch, "Stretch"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let rect = self.fit_button(index);
+            Self::draw_button(
+                canvas,
+                theme,
+                if mode == self.wallpaper_config.wallpaper_mode {
+                    Button::new(rect, name)
+                } else {
+                    Button::secondary(rect, name)
+                },
+            );
+        }
+        label(canvas, 20, 204, "Wallpaper gallery", FontRole::UiMedium);
+        if self.wallpaper_items.is_empty() {
+            label(
+                canvas,
+                20,
+                246,
+                "No wallpapers found. Add an image to Pictures.",
+                FontRole::UiRegular,
+            );
+        }
+        for (index, item) in self.wallpaper_items.iter().enumerate() {
+            let rect = self.wallpaper_item_rect(index);
+            canvas.fill_rounded_rect(rect, 8, theme.panel);
+            if let Some(Some(image)) = self.gallery.tiles.get(index) {
+                draw_wallpaper_preview_opaque(
+                    canvas,
+                    image,
+                    fit_image_rect(image.width, image.height, rect),
+                );
             } else {
-                theme.panel
-            };
-            let border = if idx == self.wallpaper_selected {
-                theme.accent
-            } else {
-                theme.border
-            };
-            canvas.fill_rounded_rect(r, 6, fill);
-            canvas.stroke_rounded_rect(r, 6, 1, border);
-            Label::new(Rect::new(r.x + 8, r.y + 9, r.w - 16, 16), &item.label)
-                .with_font(&Typography::UI_REGULAR)
-                .draw(canvas, theme);
+                let mut tile = canvas.sub_canvas(rect);
+                Self::draw_dim_label(
+                    &mut tile,
+                    Rect::new(8, 0, rect.w, rect.h),
+                    &item.label,
+                    theme,
+                    FontRole::UiRegular,
+                );
+            }
+            if self.wallpaper_selected == index {
+                canvas.stroke_rounded_rect(rect, 7, 3, theme.accent);
+            }
         }
-
-        if self.wallpaper_status_len > 0 {
-            Label::new(
-                Rect::new(28, 270, self.win_w().saturating_sub(56), 14),
-                self.wallpaper_status_str(),
-            )
-            .with_font(&Typography::UI_SMALL)
-            .draw(canvas, theme);
+        let top = self.bing_y();
+        canvas.fill_rounded_rect(Rect::new(16, top, width - 32, 60), 10, theme.panel);
+        label(
+            canvas,
+            30,
+            top + 6,
+            "Bing Image of the Day",
+            FontRole::UiMedium,
+        );
+        Self::draw_dim_label(
+            canvas,
+            Rect::new(30, top + 29, width - 120, 22),
+            "Check daily when Settings is open",
+            theme,
+            FontRole::UiRegular,
+        );
+        let mut toggle = Checkbox::new(Rect::new(width as i32 - 110, top + 17, 90, 26), "Daily");
+        toggle.checked = self.gallery.daily;
+        toggle.draw(canvas, theme);
+        label(
+            canvas,
+            20,
+            top + 63,
+            self.wallpaper_status_str(),
+            FontRole::UiRegular,
+        );
+        for button in [
+            Button::secondary(self.wallpaper_back_rect(), "Back"),
+            Button::secondary(self.wallpaper_refresh_rect(), "Refresh"),
+            Button::new(self.wallpaper_apply_rect(), "Apply"),
+        ] {
+            Self::draw_button(canvas, theme, button);
         }
-
-        let mut back = Button::secondary(self.wallpaper_back_rect(), "Back");
-        back.state = ButtonState::Normal;
-        Self::draw_button(canvas, theme, back);
-
-        let mut refresh = Button::secondary(self.wallpaper_refresh_rect(), "Refresh");
-        refresh.state = ButtonState::Normal;
-        Self::draw_button(canvas, theme, refresh);
-
-        let mut apply = Button::new(self.wallpaper_apply_rect(), "Apply");
-        apply.state = ButtonState::Normal;
-        Self::draw_button(canvas, theme, apply);
     }
-
+    fn fit_button(&self, index: usize) -> Rect {
+        let width = (self.win_w() / 2 - 30) / 3;
+        Rect::new(
+            self.win_w() as i32 / 2 + 16 + index as i32 * width as i32,
+            144,
+            width - 4,
+            32,
+        )
+    }
     fn apply_wallpaper(&mut self) {
+        if self.wallpaper_preview.is_none() {
+            self.set_wallpaper_status("Choose a valid wallpaper");
+            return;
+        }
+
         if self.wallpaper_items.is_empty() {
             self.set_wallpaper_status("No wallpapers found");
             return;
@@ -1788,6 +1857,7 @@ impl ControlPanelApp {
     /// Rescan the wallpaper directory and rebuild the grid, preserving the
     /// current selection when possible (matched by `apply_path`).
     fn refresh_wallpaper_list(&mut self) {
+        self.gallery.reset();
         let prev_apply = self
             .wallpaper_items
             .get(self.wallpaper_selected)
@@ -1826,6 +1896,27 @@ impl ControlPanelApp {
     }
 
     fn update_wallpaper_page(&mut self, event: Event) -> bool {
+        use sunlight_wallpaper::WallpaperMode;
+        if let Event::Click { x, y } = event {
+            let point = Point::new(x, y);
+            if Rect::new(self.win_w() as i32 - 114, self.bing_y(), 100, 60).contains(point) {
+                self.toggle_daily();
+                return true;
+            }
+            for (index, mode) in [
+                WallpaperMode::Cover,
+                WallpaperMode::Fit,
+                WallpaperMode::Stretch,
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                if self.fit_button(index).contains(point) {
+                    self.wallpaper_config.wallpaper_mode = mode;
+                    return true;
+                }
+            }
+        }
         match event {
             Event::MouseDown { x, y, button: 0 } => {
                 let pt = Point::new(x, y);
@@ -1878,54 +1969,120 @@ impl ControlPanelApp {
 
 impl App for ControlPanelApp {
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
-        if self.client_bounds.size() != Size::new(canvas.width, canvas.height) {
-            let _ = self.set_client_bounds(canvas.width, canvas.height);
-        } else {
-            let _ = self.ensure_layout();
+        self.nav.height = canvas.height;
+        let width = canvas.width.saturating_sub(navigation::RAIL);
+        if width < 360 || canvas.height < 260 {
+            canvas.fill_rect(Rect::new(0, 0, canvas.width, canvas.height), theme.bg);
+            canvas.draw_text(10, 10, "Enlarge the window to view settings", theme.text);
+            return;
         }
-        let (win_w, win_h) = (self.win_w(), self.win_h());
-        match self.page {
-            Page::Grid => self.draw_grid(canvas, theme),
-            Page::Mouse => self.draw_mouse_page(canvas, theme),
-            Page::Monitor => self.draw_monitor_page(canvas, theme),
-            Page::Wallpaper => self.draw_wallpaper_page(canvas, theme),
-            Page::Notifications => self.draw_notifications_page(canvas, theme),
-            Page::AboutComputer => about::draw_computer_page(
-                canvas,
-                theme,
-                win_w,
-                win_h,
-                &self.sysinfo,
-                &self.about,
-                self.icon_computer,
-            ),
-            Page::AboutOs => about::draw_os_page(
-                canvas,
-                theme,
-                win_w,
-                win_h,
-                &self.sysinfo,
-                &self.about,
-                self.icon_logo.or(self.icon_about_os),
-            ),
-            Page::Network => self.network.draw(canvas, theme, win_w, win_h),
-            Page::PowerThermal => self.power_thermal.draw(canvas, theme, win_w, win_h),
-            Page::DateTime => self.date_time.draw(canvas, theme, win_w, win_h),
-            Page::UsersGroups => self.accounts.draw(canvas, theme, win_w, win_h),
-            Page::OnlineAccounts => self.online_accounts.draw(canvas, theme, win_w, win_h),
-            Page::LoginSession => self.login_session.draw(canvas, theme, win_w, win_h),
-            Page::Sound => self.sound.draw(canvas, theme, win_w, win_h),
+        let (win_w, win_h) = (width, self.content_height());
+        self.set_client_bounds(width, win_h);
+        let maximum = win_h - self.nav.height;
+        self.nav.scroll = self.nav.scroll.min(maximum);
+        let mut storage = core::mem::take(&mut self.nav.buffer);
+        let length = width as usize * win_h as usize;
+        if storage
+            .try_reserve(length.saturating_sub(storage.len()))
+            .is_err()
+        {
+            self.nav.buffer = storage;
+            canvas.draw_text(20, 20, "Not enough memory to draw settings", theme.text);
+            return;
         }
+        storage.resize(length, 0);
+        let mut surface = Canvas::new(&mut storage, width, width, win_h);
+        {
+            let canvas = &mut surface;
+            match self.page {
+                Page::Grid => self.draw_grid(canvas, theme),
+                Page::Mouse => self.draw_mouse_page(canvas, theme),
+                Page::Monitor => self.draw_monitor_page(canvas, theme),
+                Page::Wallpaper => self.draw_wallpaper_page(canvas, theme),
+                Page::Notifications => self.draw_notifications_page(canvas, theme),
+                Page::AboutComputer => about::draw_computer_page(
+                    canvas,
+                    theme,
+                    win_w,
+                    win_h,
+                    &self.sysinfo,
+                    &self.about,
+                    self.icon_computer,
+                ),
+                Page::AboutOs => about::draw_os_page(
+                    canvas,
+                    theme,
+                    win_w,
+                    win_h,
+                    &self.sysinfo,
+                    &self.about,
+                    self.icon_logo.or(self.icon_about_os),
+                ),
+                Page::Network => self.network.draw(canvas, theme, win_w, win_h),
+                Page::PowerThermal => self.power_thermal.draw(canvas, theme, win_w, win_h),
+                Page::DateTime => self.date_time.draw(canvas, theme, win_w, win_h),
+                Page::UsersGroups => self.accounts.draw(canvas, theme, win_w, win_h),
+                Page::OnlineAccounts => self.online_accounts.draw(canvas, theme, win_w, win_h),
+                Page::LoginSession => self.login_session.draw(canvas, theme, win_w, win_h),
+                Page::Sound => self.sound.draw(canvas, theme, win_w, win_h),
+            }
+        }
+        if self.nav.focus > 0 {
+            surface.stroke_rounded_rect(
+                Rect::new(8, self.nav.focus as i32 - 4, width - 16, 38),
+                7,
+                2,
+                theme.accent,
+            );
+        }
+        let start = (self.nav.scroll * width) as usize;
+        let mut body = canvas.sub_canvas(Rect::new(
+            navigation::RAIL as i32,
+            0,
+            width,
+            self.nav.height,
+        ));
+        for (target, source) in body
+            .pixels
+            .chunks_mut(body.stride as usize)
+            .take(body.height as usize)
+            .zip(storage[start..].chunks_exact(width as usize))
+        {
+            target[..width as usize].copy_from_slice(source);
+        }
+        if maximum > 0 {
+            let thumb = self.nav.height * self.nav.height / win_h;
+            body.fill_rounded_rect(
+                Rect::new(
+                    width as i32 - 6,
+                    (self.nav.scroll * (self.nav.height - thumb) / maximum) as i32,
+                    4,
+                    thumb,
+                ),
+                2,
+                theme.text_muted,
+            );
+        }
+        self.nav.buffer = storage;
+        self.chrome(canvas, theme);
     }
 
     fn update(&mut self, event: Event) -> bool {
+        if event == Event::Tick && self.gallery_tick() {
+            return true;
+        }
+        let event = match self.route(event) {
+            Ok(event) => event,
+            Err(redraw) => return redraw,
+        };
         if matches!(event, Event::Tick)
             && matches!(self.page, Page::Grid | Page::UsersGroups)
             && self.accounts.poll()
         {
             return true;
         }
-        match self.page {
+        let previous = self.page;
+        let redraw = match self.page {
             Page::OnlineAccounts => {
                 if self
                     .online_accounts
@@ -1961,7 +2118,12 @@ impl App for ControlPanelApp {
                 }
             }
             Page::Sound => self.update_sound_page(event),
+        };
+        if previous != self.page {
+            self.nav.focus = 0;
+            self.nav.scroll = 0;
         }
+        redraw
     }
 
     fn on_ready(&mut self) -> bool {
@@ -1993,7 +2155,11 @@ impl App for ControlPanelApp {
 
     fn window_event(&mut self, event: WindowEvent) -> bool {
         let WindowEvent::Resized { width, height } = event;
-        self.set_client_bounds(width, height)
+        self.nav.height = height;
+        self.set_client_bounds(
+            width.saturating_sub(navigation::RAIL),
+            self.content_height(),
+        )
     }
 
     fn poll_timeout_ms(&self) -> u64 {
@@ -2282,9 +2448,9 @@ fn application_main(argc: u64, argv: *const *const u8, _envp: *const *const u8) 
 
     let mut window = match Window::connect_with_material(
         WindowConfig {
-            width: WIN_W,
-            height: WIN_H,
-            title: "System Preferences",
+            width: WIN_W.min(screen_w.saturating_sub(30)),
+            height: WIN_H.min(screen_h.saturating_sub(108)),
+            title: "Sunlight System Settings",
             decoration: sunlight_ui::WindowDecoration::Normal,
         },
         WindowMaterial::WindowGlass,

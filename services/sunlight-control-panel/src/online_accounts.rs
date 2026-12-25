@@ -181,7 +181,13 @@ impl OnlineAccounts {
         (h.saturating_sub(240) / 76).max(1) as usize
     }
     pub fn draw(&self, c: &mut Canvas, t: &Theme, w: u32, h: u32) {
-        c.clear_transparent(Rect::new(0, 0, w, h));
+        c.fill_rect(Rect::new(0, 0, w, h), t.bg);
+        super::navigation::card(c, t, Rect::new(10, 48, w.saturating_sub(20), 114));
+        super::navigation::card(
+            c,
+            t,
+            Rect::new(10, 172, w.saturating_sub(20), h.saturating_sub(184)),
+        );
         button(c, t, Rect::new(12, 10, 70, 30), "Back");
         label(
             c,
