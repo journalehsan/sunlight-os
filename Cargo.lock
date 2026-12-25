@@ -3674,6 +3674,7 @@ version = "0.3.11481-alpha.3"
 dependencies = [
  "bytemuck",
  "resvg",
+ "rustix",
  "sun-img",
  "sunlight-cert",
  "sunlight-ipc",

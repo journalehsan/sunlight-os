@@ -1,15 +1,16 @@
 //! Linux runner for Sunlight UI apps. Uses one xdg-toplevel and opaque
-//! shared-memory buffers. Keyboard is opt-in; timers and cursor requests
-//! are outside this runner's current scope.
+//! shared-memory buffers. Keyboard is opt-in; cursor requests are unsupported.
 
 #[cfg(feature = "wayland-keyboard")]
 mod keyboard;
 
 use crate::{app::take_close_requested, App, Canvas, Event, Theme, WindowConfig, WindowEvent};
+use rustix::event::{poll, PollFd, PollFlags};
 use std::{
     boxed::Box,
     fs::File,
     os::{fd::AsFd, unix::fs::FileExt},
+    time::{Duration, Instant},
     vec,
     vec::Vec,
 };
@@ -62,16 +63,41 @@ pub fn run(app: &mut dyn App, config: WindowConfig) -> Result<()> {
     };
     let theme = Theme::sunlight_dark();
     let mut ready = false;
+    let mut last_tick = Instant::now();
     while !take_close_requested() {
         if host.present(&handle, &mut ui, &theme)? && !ready {
             ready = true;
+            last_tick = Instant::now();
             connection.flush()?;
             ui.dirty |= ui.app.on_ready();
             continue;
         }
-        queue.blocking_dispatch(&mut host)?;
+        queue.flush()?;
+        if !ready {
+            queue.blocking_dispatch(&mut host)?;
+        } else if queue.dispatch_pending(&mut host)? == 0 {
+            if let Some(reader) = queue.prepare_read() {
+                let interval = Duration::from_millis(ui.app.poll_timeout_ms());
+                let timeout = interval.saturating_sub(last_tick.elapsed()).try_into()?;
+                let fd = reader.connection_fd();
+                let mut fds = [PollFd::new(&fd, PollFlags::IN)];
+                match poll(&mut fds, Some(&timeout)) {
+                    Ok(0) => (),
+                    Ok(_) => {
+                        reader.read()?;
+                        queue.dispatch_pending(&mut host)?;
+                    }
+                    Err(rustix::io::Errno::INTR) => continue,
+                    Err(error) => return Err(error.into()),
+                }
+            }
+        }
         for event in host.events.drain(..) {
             ui.dispatch(event);
+        }
+        if ready && last_tick.elapsed() >= Duration::from_millis(ui.app.poll_timeout_ms()) {
+            ui.dispatch(HostEvent::Input(Event::Tick));
+            last_tick = Instant::now();
         }
     }
     toplevel.destroy();

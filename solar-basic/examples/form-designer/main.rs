@@ -52,7 +52,7 @@ impl Designer {
                 self.confirm = None;
                 self.status = "Ready".into();
             }
-            Event::KeyPress { keycode: 0x1c, .. } => self.commit()?,
+            Event::Key('\n') | Event::KeyPress { keycode: 0x1c, .. } => self.commit()?,
             Event::KeyPress { keycode: 0x3f, .. } => self.action(Action::Preview)?,
             Event::KeyPress {
                 keycode: 0x0f,

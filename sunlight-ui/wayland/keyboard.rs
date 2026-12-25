@@ -121,6 +121,7 @@ fn translate(state: &xkb::State, key: u32) -> Option<Event> {
     let raw = match symbol {
         KEY_Escape => 0x01,
         KEY_Tab | KEY_ISO_Left_Tab => 0x0f,
+        KEY_Return | KEY_KP_Enter if !ctrl && !alt && !super_key => return Some(Event::key('\n')),
         KEY_Return | KEY_KP_Enter => 0x1c,
         KEY_Home | KEY_KP_Home => 0x47,
         KEY_Left | KEY_KP_Left => 0x4b,
