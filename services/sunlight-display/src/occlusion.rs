@@ -376,7 +376,7 @@ impl Plan {
 fn opaque_rect(state: &CompositorState, win: &Window, no_chrome: bool) -> Option<Rect> {
     #[cfg(feature = "display-latency")]
     let _opacity = latency::stage(latency::Stage::Opacity);
-    if !no_chrome {
+    if !no_chrome && !win.config.client_decorated {
         let (x, y, width, height) = win.chrome_rect(state.fb_width, state.fb_height);
         let trim = if win.config.state == WindowState::Maximized {
             0
@@ -407,7 +407,13 @@ fn opaque_rect(state: &CompositorState, win: &Window, no_chrome: bool) -> Option
     .ok()?;
     let content = window_content_rect(state, win);
     let source = layout.readable_rect(0, 0, content.w, content.h).ok()?;
-    Some(Rect::new(content.x, content.y, source.width, source.height))
+    let trim = if win.config.client_decorated && floating_application_window(win) {
+        CHROME_RADIUS.min(content.w / 2).min(content.h / 2)
+    } else {
+        0
+    };
+    let height = source.height.saturating_sub(2 * trim);
+    (height > 0).then(|| Rect::new(content.x, content.y + trim as i32, source.width, height))
 }
 
 #[cfg(test)]

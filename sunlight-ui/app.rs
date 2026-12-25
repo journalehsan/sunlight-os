@@ -267,12 +267,24 @@ pub enum WindowDecoration {
     CompactClose = 1,
     CompactCloseMinimize = 2,
     HiddenOverlay = 3,
+    Client,
 }
 
 impl WindowDecoration {
     const fn config_flag_bits(self) -> u64 {
-        (self as u64) << sunlight_ipc::sgp::SgpMsg::config_flags::DECORATION_SHIFT
+        match self {
+            Self::Client => SgpMsg::config_flags::CLIENT_DECORATIONS,
+            _ => (self as u64) << SgpMsg::config_flags::DECORATION_SHIFT,
+        }
     }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WindowAction {
+    Drag,
+    Minimize,
+    MaximizeToggle,
+    Close,
 }
 
 pub struct WindowConfig {
@@ -938,6 +950,30 @@ impl Window {
         );
     }
 
+    fn request_action(&self, action: u64) -> bool {
+        let msg = IpcMsg::with_label(SgpMsg::CLIENT_WINDOW_ACTION)
+            .word(0, self.win_id)
+            .word(1, action);
+        matches!(ipc_call_timeout(self.display_ep, msg, WINDOW_IPC_TIMEOUT_MS),
+            Ok(reply) if reply.label == SgpMsg::REPLY && reply.words[0] == 1)
+    }
+
+    pub fn request_drag(&self) -> bool {
+        self.request_action(SgpMsg::window_action::DRAG)
+    }
+
+    pub fn request_minimize(&self) -> bool {
+        self.request_action(SgpMsg::window_action::MINIMIZE)
+    }
+
+    pub fn request_maximize_toggle(&self) -> bool {
+        self.request_action(SgpMsg::window_action::MAXIMIZE_TOGGLE)
+    }
+
+    pub fn request_close(&self) -> bool {
+        self.request_action(SgpMsg::window_action::CLOSE)
+    }
+
     /// Custom event loops can opt in before presenting their first frame.
     pub fn manage_close(&self) -> bool {
         let reply = ipc_call(
@@ -1200,6 +1236,14 @@ impl Window {
             } else {
                 app.update(event)
             };
+            if let Some(action) = app.take_window_action() {
+                match action {
+                    WindowAction::Drag => self.request_drag(),
+                    WindowAction::Minimize => self.request_minimize(),
+                    WindowAction::MaximizeToggle => self.request_maximize_toggle(),
+                    WindowAction::Close => self.request_close(),
+                };
+            }
             let needs_redraw = close_redraw || key_redraw || event_poll_redraw || window_event_redraw || shutdown_redraw;
 
             // Apply any cursor shape the app requested during update().
@@ -1458,6 +1502,10 @@ impl Drop for Window {
 /// }
 /// ```
 pub trait App {
+    fn take_window_action(&mut self) -> Option<WindowAction> {
+        None
+    }
+
     fn session_shutdown_changed(&mut self, _shutting_down: bool) -> bool {
         false
     }

@@ -4,7 +4,7 @@
 #[cfg(feature = "wayland-keyboard")]
 mod keyboard;
 
-use crate::{app::take_close_requested, App, Canvas, Event, Theme, WindowConfig, WindowEvent};
+use crate::{app::take_close_requested, App, Canvas, Event, Theme, WindowAction, WindowConfig, WindowDecoration, WindowEvent};
 use rustix::event::{poll, PollFd, PollFlags};
 use std::{
     boxed::Box,
@@ -42,7 +42,7 @@ pub fn run(app: &mut dyn App, config: WindowConfig) -> Result<()> {
     let xdg = shell.get_xdg_surface(&surface, &handle, ());
     let toplevel = xdg.get_toplevel(&handle, ());
     toplevel.set_title(config.title.into());
-    let _seat = globals
+    let seat = globals
         .bind::<wl_seat::WlSeat, _, _>(&handle, 1..=3, ())
         .ok();
     surface.commit();
@@ -58,6 +58,7 @@ pub fn run(app: &mut dyn App, config: WindowConfig) -> Result<()> {
         input: Pointer::default(),
         preferred,
         pending_size: preferred,
+        maximized: false,
         size: None,
         slots: Vec::new(),
     };
@@ -93,7 +94,25 @@ pub fn run(app: &mut dyn App, config: WindowConfig) -> Result<()> {
             }
         }
         for event in host.events.drain(..) {
+            let press = match &event {
+                HostEvent::Press(_, serial) => Some(*serial),
+                _ => None,
+            };
             ui.dispatch(event);
+            if config.decoration == WindowDecoration::Client {
+                match ui.app.take_window_action() {
+                    Some(WindowAction::Drag) => {
+                        if let (Some(seat), Some(serial)) = (&seat, press) {
+                            toplevel._move(seat, serial);
+                        }
+                    }
+                    Some(WindowAction::Minimize) => toplevel.set_minimized(),
+                    Some(WindowAction::MaximizeToggle) if host.maximized => toplevel.unset_maximized(),
+                    Some(WindowAction::MaximizeToggle) => toplevel.set_maximized(),
+                    Some(WindowAction::Close) => ui.dispatch(HostEvent::Close),
+                    None => {}
+                }
+            }
         }
         if ready && last_tick.elapsed() >= Duration::from_millis(ui.app.poll_timeout_ms()) {
             ui.dispatch(HostEvent::Input(Event::Tick));
@@ -118,6 +137,7 @@ struct Ui<'a> {
 
 enum HostEvent {
     Input(Event),
+    Press(Event, u32),
     Configure(Option<WindowEvent>),
     Close,
 }
@@ -125,7 +145,7 @@ enum HostEvent {
 impl Ui<'_> {
     fn dispatch(&mut self, event: HostEvent) {
         self.dirty |= match event {
-            HostEvent::Input(event) => self.app.update(event),
+            HostEvent::Input(event) | HostEvent::Press(event, _) => self.app.update(event),
             HostEvent::Configure(event) => {
                 if let Some(event) = event {
                     self.app.window_event(event);
@@ -220,6 +240,7 @@ struct Host {
     input: Pointer,
     preferred: Size,
     pending_size: Size,
+    maximized: bool,
     size: Option<Size>,
     slots: Vec<Slot>,
 }
@@ -326,7 +347,10 @@ impl Dispatch<xdg_toplevel::XdgToplevel, ()> for Host {
         _: &QueueHandle<Self>,
     ) {
         match event {
-            xdg_toplevel::Event::Configure { width, height, .. } => {
+            xdg_toplevel::Event::Configure { width, height, states } => {
+                host.maximized = states.chunks_exact(4).any(|bytes| {
+                    u32::from_ne_bytes(bytes.try_into().unwrap()) == xdg_toplevel::State::Maximized as u32
+                });
                 host.pending_size = (
                     u32::try_from(width)
                         .ok()
@@ -442,10 +466,23 @@ impl Dispatch<wl_pointer::WlPointer, ()> for Host {
                 ..
             } => host.input.motion(surface_x, surface_y),
             wl_pointer::Event::Button {
-                button,
+                button, serial,
                 state: wayland_client::WEnum::Value(state),
                 ..
-            } => host.input.button(button, state),
+            } => {
+                let event = host.input.button(button, state);
+                if state == wl_pointer::ButtonState::Pressed {
+                    host.events.extend(event.map(|event| HostEvent::Press(event, serial)));
+                    return;
+                }
+                event
+            }
+            wl_pointer::Event::Axis {
+                axis: wayland_client::WEnum::Value(wl_pointer::Axis::VerticalScroll),
+                value, ..
+            } if value != 0.0 => host.input.position.map(|(x, y)| Event::MouseWheel {
+                x, y, delta: if value > 0.0 { -1 } else { 1 },
+            }),
             _ => None,
         };
         host.input(input);

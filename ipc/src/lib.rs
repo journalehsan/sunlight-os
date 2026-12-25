@@ -1865,6 +1865,13 @@ pub mod sgp {
         /// words[0]=window id. Reply words[0]=1 on acceptance.
         pub const MANAGE_WINDOW_CLOSE: u64 = 0xA124;
         pub const TRACK_RUNNER: u64 = 0xA125;
+        pub const CLIENT_WINDOW_ACTION: u64 = 0xA126;
+        pub mod window_action {
+            pub const DRAG: u64 = 1;
+            pub const MINIMIZE: u64 = 2;
+            pub const MAXIMIZE_TOGGLE: u64 = 3;
+            pub const CLOSE: u64 = 4;
+        }
         pub mod input_region {
             pub const BEGIN: u64 = 0;
             pub const APPEND: u64 = 1;
@@ -1912,11 +1919,12 @@ pub mod sgp {
         //   1 = reserved legacy WindowGlass — accepted for compatibility;
         //       compositor maps to opaque chrome + straight-alpha client pixels
         //       (not backdrop blur / acrylic)
-        // bits [63:21] reserved
+        // bit  [21] center window, [22] client decorations (creation only)
         pub mod config_flags {
             pub const WIN_TYPE_MASK: u64 = 0x3;
             pub const DIALOG: u64 = 0x1;
             pub const CENTER_WINDOW: u64 = 1 << 21;
+            pub const CLIENT_DECORATIONS: u64 = 1 << 22;
             pub const STATE_MASK: u64 = 0x3 << 2;
             pub const STATE_SHIFT: u64 = 2;
             pub const BORDER_NONE: u64 = 1 << 4;

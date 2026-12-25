@@ -105,7 +105,8 @@ transfer input ownership or confer privileges.
 
 ### Profiles and current equivalents
 
-[WindowDecoration](../../sunlight-ui/app.rs) has four values. The
+[WindowDecoration](../../sunlight-ui/app.rs) has four server styles and an
+opt-in client mode. The
 [SGP definitions](../../ipc/src/lib.rs) encode decoration separately from
 window type, state, border and material. `WindowConfig` selects decoration
 at creation. `Window::configure_flags` sends a configuration word; Display
@@ -120,7 +121,19 @@ setter. Preserve other applicable settings and follow the returned geometry.
 | Overlay | `HiddenOverlay` lets Display reveal and hide compact chrome. It still uses compact title height. | Media controls may independently appear over the content. Keep keyboard recovery. |
 | Dialog | `DIALOG` is a window type flag. Dialogs also use ordinary or overlay decorations. | Owned decisions and progress; specify the owner and modality separately. |
 | Frameless | `BORDER_NONE` is a flag, not a general frameless profile. Fullscreen is a separate state. | Only for supported special surfaces with reliable exit and restoration. |
-| Client Decorated | No native decoration value for this. | Compatibility or specialized interior headers under an agreed contract. |
+| Client Decorated | `Client` at creation, using `CLIENT_DECORATIONS` independently of the server style bits. | Integrated headers such as Rappid Rabbit's tab strip. |
+
+In client mode the entire window is the client surface. Display reserves
+no title or rim pixels. For floating application windows it clips the
+surface and pointer hits to the standard rounded outline and draws the
+ambient shadow and active focus glow. Maximized and fullscreen clients
+retain square corners. Display retains focus, stacking, work-area geometry,
+interactive movement and orderly close. The focused owner submits
+`CLIENT_WINDOW_ACTION` with its window ID and action in words 0 and 1;
+reply word 0 indicates acceptance. Drag requires a held, captured primary
+press. Applications using the standard loop return a `WindowAction` from
+`take_window_action`. The Linux runner uses the triggering Wayland button
+serial for move and the compositor's configured state for maximize/restore.
 
 **Compatibility today.** The [Helios desktop listener](../apps/helios-qt-production-wayland.md)
 shares [Wayland protocol code](../../services/helios-wayland-fixture/src/protocol.rs)
@@ -585,7 +598,7 @@ below use `Normal`. Check the current checkout before changing a surface.
 | [Melody Mina](../../melody-mina/src/main.rs) | Playlist, playback controls and seek state. |
 | [Sunlight Scene](../architecture/sunlight-media-audit.md#sunlight-scene) | **Design only** at this baseline. The media backend is not a shipped Scene window. |
 | [Sunlight Clipman](../../sunlight-clipman/src/main.rs) | `HiddenOverlay`, clipboard history, keyboard selection and dismissal. |
-| [Rappid Rabbit](../../rappid-rabbit/src/main.rs) | Navigation and address toolbar, page area and developer tools. |
+| [Rappid Rabbit](../../rappid-rabbit/src/main.rs) | Client decorations, integrated navigation and tabs, address toolbar, page area and developer tools. |
 | [Sunlight File Operations](../../sunlight-ui/transfer_window.rs) | Owned progress window with compact and detailed content; not a standalone app. |
 
 **Preferred direction.** “None” means no dedicated region by default.

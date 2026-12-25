@@ -135,7 +135,7 @@ static TRIM: [[u8; COUNT]; COUNT] = {
     rows
 };
 
-fn span(rect: Rect, radius: u32, y: i32, top_only: bool) -> (i32, i32) {
+pub(super) fn span(rect: Rect, radius: u32, y: i32, top_only: bool) -> (i32, i32) {
     let radius = radius.min(rect.w / 2).min(rect.h / 2) as usize;
     let mut row = y - rect.y;
     if !top_only {

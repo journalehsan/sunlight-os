@@ -474,6 +474,7 @@ struct WindowConfig {
     window_type: WindowType,
     state: WindowState,
     decoration: WindowDecoration,
+    client_decorated: bool,
     border: BorderStyle,
     z_index_type: ZIndexType,
     z_index_value: u8,
@@ -487,6 +488,14 @@ struct WindowConfig {
 }
 
 impl WindowConfig {
+    fn border_width(&self) -> u32 {
+        if self.client_decorated { 0 } else { BORDER_W }
+    }
+
+    fn titlebar_height(&self) -> u32 {
+        if self.client_decorated { 0 } else { self.decoration.titlebar_height() }
+    }
+
     #[allow(dead_code)]
     fn default_titled(fallback: &[u8]) -> Self {
         let mut title = [0u8; 64];
@@ -497,6 +506,7 @@ impl WindowConfig {
             window_type: WindowType::Normal,
             state: WindowState::Normal,
             decoration: WindowDecoration::Normal,
+            client_decorated: false,
             border: BorderStyle::Full,
             z_index_type: ZIndexType::Normal,
             z_index_value: 50,
@@ -569,6 +579,7 @@ impl WindowConfig {
             window_type,
             state,
             decoration,
+            client_decorated: flags & SgpMsg::config_flags::CLIENT_DECORATIONS != 0,
             border,
             z_index_type,
             z_index_value,
@@ -747,8 +758,8 @@ fn drag_snap_target(state: &CompositorState, x: u32, y: u32) -> Option<Rect> {
         top_panel_strip_height(state),
         SgpMsg::DESKTOP_DOCK_RESERVED_H,
     )?;
-    let w = rect.w.checked_sub(BORDER_W * 2)?;
-    let h = rect.h.checked_sub(win.titlebar_height() + BORDER_W)?;
+    let w = rect.w.checked_sub(win.config.border_width() * 2)?;
+    let h = rect.h.checked_sub(win.titlebar_height() + win.config.border_width())?;
     (w >= MIN_WIN_W && h >= MIN_WIN_H).then_some(rect)
 }
 
@@ -768,8 +779,8 @@ fn finish_snap(state: &mut CompositorState, x: u32, y: u32) -> bool {
         Rect::new(
             rect.x,
             rect.y,
-            rect.w - BORDER_W * 2,
-            rect.h - win.titlebar_height() - BORDER_W,
+            rect.w - win.config.border_width() * 2,
+            rect.h - win.titlebar_height() - win.config.border_width(),
         ),
     );
     true
@@ -925,6 +936,7 @@ fn basic_window(
             window_type,
             state,
             decoration: WindowDecoration::Normal,
+            client_decorated: false,
             border: BorderStyle::Full,
             z_index_type,
             z_index_value: 50,
@@ -968,11 +980,12 @@ impl Window {
     }
 
     fn titlebar_height(&self) -> u32 {
-        self.decoration().titlebar_height()
+        self.config.titlebar_height()
     }
 
     fn decorations_visible(&self) -> bool {
-        self.decoration() != WindowDecoration::HiddenOverlay || self.overlay_decorations_visible
+        !self.config.client_decorated
+            && (self.decoration() != WindowDecoration::HiddenOverlay || self.overlay_decorations_visible)
     }
 
     fn control_layout(&self) -> WindowControlLayout {
@@ -1004,7 +1017,7 @@ impl Window {
     }
 
     fn client_origin(&self) -> (u32, u32) {
-        (self.x + BORDER_W, self.y + self.titlebar_height())
+        (self.x + self.config.border_width(), self.y + self.titlebar_height())
     }
 
     /// Returns the chrome rectangle (x, y, w, h) accounting for state.
@@ -1025,8 +1038,8 @@ impl Window {
                 (
                     self.x,
                     self.y,
-                    self.width + BORDER_W * 2,
-                    self.titlebar_height() + client_h + BORDER_W,
+                    self.width + self.config.border_width() * 2,
+                    self.titlebar_height() + client_h + self.config.border_width(),
                 )
             }
         }
@@ -1050,19 +1063,19 @@ impl Window {
                     (fb_width, fb_height)
                 } else {
                     (
-                        fb_width.saturating_sub(BORDER_W * 2),
+                        fb_width.saturating_sub(self.config.border_width() * 2),
                         fb_height
                             .saturating_sub(self.titlebar_height())
-                            .saturating_sub(BORDER_W),
+                            .saturating_sub(self.config.border_width()),
                     )
                 }
             }
             WindowState::Maximized => (
-                fb_width.saturating_sub(BORDER_W * 2),
+                fb_width.saturating_sub(self.config.border_width() * 2),
                 fb_height
                     .saturating_sub(self.maximized_top_reserved_h())
                     .saturating_sub(self.titlebar_height())
-                    .saturating_sub(BORDER_W),
+                    .saturating_sub(self.config.border_width()),
             ),
             WindowState::Normal | WindowState::Minimized => (self.width, self.height),
         }
@@ -2329,7 +2342,7 @@ fn mark_all_control_transitions(
     for index in 0..state.windows.len() {
         let win = &state.windows[index];
         if !is_window_visible(state, win) || !win.decorations_visible()
-            || win.config.border == BorderStyle::None || win.config.state == WindowState::Fullscreen
+            || win.config.client_decorated || win.config.border == BorderStyle::None || win.config.state == WindowState::Fullscreen
         {
             continue;
         }
@@ -3318,6 +3331,66 @@ fn route_switcher_key(state: &mut CompositorState, packed: u64, was_down: bool, 
     if redraw {
         mark_dirty_full(state);
         redraw_scene(state);
+    }
+    true
+}
+
+fn change_window_state(state: &mut CompositorState, id: u64, minimize: bool) {
+    let Some(win) = state.windows.iter_mut().find(|win| win.id == id) else {
+        return;
+    };
+    if minimize {
+        win.config.state = WindowState::Minimized;
+    } else if let Some(restore) = win.snap_restore.take() {
+        set_client_geometry(win, restore);
+    } else if win.config.state == WindowState::Normal {
+        if win.rolled_up {
+            win.height = win.saved_unrolled_h;
+            win.rolled_up = false;
+        }
+        win.saved_x = win.x;
+        win.saved_y = win.y;
+        win.saved_w = win.width;
+        win.saved_h = win.height;
+        win.config.state = WindowState::Maximized;
+    } else if win.config.state == WindowState::Maximized {
+        win.x = win.saved_x;
+        win.y = win.saved_y;
+        win.width = win.saved_w;
+        win.height = win.saved_h;
+        win.config.state = WindowState::Normal;
+    }
+    state.active_drag = ActiveDrag::None;
+    state.pending_move_drag = None;
+}
+
+fn client_window_action(state: &mut CompositorState, owner: u64, id: u64, action: u64) -> bool {
+    use SgpMsg::window_action::*;
+    #[cfg(feature = "uac-gui")]
+    if state.authorization.visible() {
+        return false;
+    }
+    let Some(index) = focused_window_idx(state) else {
+        return false;
+    };
+    let win = &state.windows[index];
+    if !state.session_active || state.lock_generation != 0 || win.id != id
+        || win.owner_pid != owner || !win.config.client_decorated
+        || win.config.window_type != WindowType::Normal || !is_window_visible(state, win)
+    {
+        return false;
+    }
+    match action {
+        DRAG if state.client_pointer_capture == Some(id) && state.prev_buttons & 1 != 0
+            && win.config.state == WindowState::Normal
+            && matches!(state.active_drag, ActiveDrag::None) => {
+            state.pending_move_drag = Some((id, state.mouse_x as i32, state.mouse_y as i32));
+        }
+        MAXIMIZE_TOGGLE | MINIMIZE => change_window_state(state, id, action == MINIMIZE),
+        CLOSE => {
+            request_window_close(state, id);
+        }
+        _ => return false,
     }
     true
 }
@@ -4354,7 +4427,7 @@ fn hit_test_window(win: &Window, cx: u32, cy: u32, fb_w: u32, fb_h: u32) -> HitZ
             let (origin_x, origin_y) = if win.config.state == WindowState::Fullscreen {
                 (0, 0)
             } else {
-                (wx + BORDER_W, wy + win.titlebar_height())
+                (wx + win.config.border_width(), wy + win.titlebar_height())
             };
             let x = i64::from(cx) - i64::from(origin_x);
             let y = i64::from(cy) - i64::from(origin_y);
@@ -4372,7 +4445,7 @@ fn hit_test_chrome(win: &Window, cx: u32, cy: u32, fb_w: u32, fb_h: u32) -> HitZ
     let titlebar_h = win.titlebar_height();
 
     let fullscreen = win.config.state == WindowState::Fullscreen;
-    let no_border = win.config.border == BorderStyle::None || fullscreen;
+    let no_border = win.config.client_decorated || win.config.border == BorderStyle::None || fullscreen;
 
     // Completely outside this window?
     if cx < wx || cy < wy || cx >= wx + chrome_w || cy >= wy + chrome_h {
@@ -4381,6 +4454,14 @@ fn hit_test_chrome(win: &Window, cx: u32, cy: u32, fb_w: u32, fb_h: u32) -> HitZ
 
     let rel_x = cx - wx;
     let rel_y = cy - wy;
+
+    if win.config.client_decorated && floating_application_window(win) {
+        let outer = Rect::new(wx as i32, wy as i32, chrome_w, chrome_h);
+        let (left, right) = decoration::span(outer, CHROME_RADIUS, cy as i32, false);
+        if !(left..right).contains(&(cx as i32)) {
+            return HitZone::Miss;
+        }
+    }
 
     // Title bar zone (not present in Fullscreen or no-border Widget/Desktop).
     if !fullscreen && !no_border {
@@ -4782,7 +4863,7 @@ fn window_content_rect(state: &CompositorState, win: &Window) -> Rect {
     let (width, height) = win.desired_client_size(state.fb_width, state.fb_height);
     let (x, y) = match win.config.state {
         WindowState::Fullscreen => (0, 0),
-        WindowState::Maximized => (BORDER_W, win.maximized_top_reserved_h() + win.titlebar_height()),
+        WindowState::Maximized => (win.config.border_width(), win.maximized_top_reserved_h() + win.titlebar_height()),
         _ => win.client_origin(),
     };
     // The existing painter treats even decorated fullscreen windows as
@@ -4841,9 +4922,12 @@ fn window_title_bounds(win: &Window, outer: Rect) -> Option<Rect> {
 }
 
 fn window_scene_bounds(state: &CompositorState, win: &Window) -> Rect {
+    let mut bounds = window_decoration_damage_bounds(state, win);
+    if win.config.client_decorated {
+        return bounds;
+    }
     let (x, y, width, height) = win.chrome_rect(state.fb_width, state.fb_height);
     let outer = Rect::new(x as i32, y as i32, width, height);
-    let mut bounds = window_decoration_damage_bounds(state, win);
     if bounds.w == 0 || bounds.h == 0 {
         bounds = outer;
     }
@@ -4885,10 +4969,11 @@ fn composite_window_in(
         return;
     }
     let fullscreen = win.config.state == WindowState::Fullscreen;
-    let no_chrome = fullscreen || win.config.border == BorderStyle::None;
+    let borderless = fullscreen || win.config.border == BorderStyle::None;
+    let no_chrome = win.config.client_decorated || borderless;
     let content_rect = window_content_rect(state, win);
     let full = clip == screen_rect(state);
-    if !full && (if no_chrome { content_rect } else { window_scene_bounds(state, win) })
+    if !full && (if borderless { content_rect } else { window_scene_bounds(state, win) })
         .intersect(clip).is_none()
     {
         #[cfg(feature = "display-latency")]
@@ -4913,7 +4998,8 @@ fn composite_window_in(
     // foreground windows.
     #[cfg(feature = "display-latency")]
     let shadow = latency::now();
-    if !no_chrome && floating_application_window(win) {
+    let floating = floating_application_window(win);
+    if floating {
         let (wx, wy, chrome_w, chrome_h) = win.chrome_rect(state.fb_width, state.fb_height);
         let outer = Rect::new(wx as i32, wy as i32, chrome_w, chrome_h);
         let metrics = solar_decoration_metrics(state);
@@ -5167,6 +5253,7 @@ fn composite_window_in(
     let stride = fb_stride(state);
     let back_ptr = back_buffer.as_mut_ptr();
     let straight_alpha = win.config.surface_material.uses_straight_alpha();
+    let rounded_client = win.config.client_decorated && floating;
     // Inner content area used for anti-aliased rounded-corner clipping.
     let clip_rect = if !no_chrome && !maximized {
         Some(Rect::new(
@@ -5181,11 +5268,22 @@ fn composite_window_in(
     #[cfg(feature = "display-latency")]
     let alpha = straight_alpha.then(|| latency::stage(latency::Stage::Alpha));
     for row in 0..copy_h {
+        let (offset, row_width) = if rounded_client {
+            let (left, right) = decoration::span(content_rect, CHROME_RADIUS, draw.y + row as i32, false);
+            let start = left.max(draw.x);
+            let end = right.min(draw.x + copy_w as i32);
+            if start >= end {
+                continue;
+            }
+            ((start - draw.x) as usize, (end - start) as usize)
+        } else {
+            (0, copy_w)
+        };
         unsafe {
             let src_row = win
                 .buffer
-                .add((source.y as usize + row) * layout.stride_pixels + source.x as usize);
-            let dst_row = back_ptr.add((canvas_y as usize + row) * stride + canvas_x as usize);
+                .add((source.y as usize + row) * layout.stride_pixels + source.x as usize + offset);
+            let dst_row = back_ptr.add((canvas_y + row) * stride + canvas_x + offset);
             if let Some(rect) = clip_rect {
                 // Rect-local Y coordinate for this row.
                 let ly = canvas_y as i32 + row as i32 - rect.y;
@@ -5193,7 +5291,7 @@ fn composite_window_in(
                 let lx_base = canvas_x as i32 - rect.x;
                 let rw = rect.w as i32;
                 let rh = rect.h as i32;
-                for col in 0..copy_w {
+                for col in 0..row_width {
                     let lx = lx_base + col as i32;
                     let cov = state.inner_corner_mask.coverage(lx, ly, rw, rh);
                     if cov != 0 {
@@ -5208,7 +5306,7 @@ fn composite_window_in(
                     }
                 }
             } else if straight_alpha {
-                for col in 0..copy_w {
+                for col in 0..row_width {
                     let src_px = src_row.add(col).read();
                     let dst_px = dst_row.add(col).read();
                     dst_row
@@ -5216,7 +5314,7 @@ fn composite_window_in(
                         .write(composite_client_pixel(src_px, dst_px, 255, true));
                 }
             } else {
-                core::ptr::copy_nonoverlapping(src_row, dst_row, copy_w);
+                core::ptr::copy_nonoverlapping(src_row, dst_row, row_width);
             }
         }
     }
@@ -6354,11 +6452,11 @@ fn clamp_windows_after_mode_change(state: &mut CompositorState) {
             window.config.state = WindowState::Fullscreen;
             continue;
         }
-        let chrome_width = window.width.saturating_add(BORDER_W * 2);
+        let chrome_width = window.width.saturating_add(window.config.border_width() * 2);
         let chrome_height = window
             .height
             .saturating_add(window.titlebar_height())
-            .saturating_add(BORDER_W);
+            .saturating_add(window.config.border_width());
         window.x = window.x.min(
             state
                 .fb_width
@@ -8205,6 +8303,66 @@ mod tests {
     }
 
     #[test]
+    fn client_chrome_uses_the_entire_surface_and_respects_input_holes() {
+        let mut window = management_window(1, 1);
+        let mut words = [0; 8];
+        words[1] = SgpMsg::config_flags::CLIENT_DECORATIONS;
+        window.config = WindowConfig::from_ipc_words(&words);
+        assert!(!window.decorations_visible());
+        assert_eq!(window.client_origin(), (32, 64));
+        assert_eq!(window.chrome_rect(800, 600), (32, 64, 480, 270));
+        for (x, y) in [(32, 64), (511, 64), (32, 333), (511, 333)] {
+            assert_eq!(hit_test_window(&window, x, y, 800, 600), HitZone::Miss);
+        }
+        for (x, y) in [(32, 74), (42, 64), (511, 74), (501, 333)] {
+            assert_eq!(hit_test_window(&window, x, y, 800, 600), HitZone::ClientArea);
+        }
+        assert_eq!(hit_test_window(&window, 512, 65, 800, 600), HitZone::Miss);
+        window.input_region = Some(vec![[0, 0, 20, 20]]);
+        assert_eq!(hit_test_window(&window, 32, 74, 800, 600), HitZone::ClientArea);
+        assert_eq!(hit_test_window(&window, 52, 64, 800, 600), HitZone::Miss);
+        let mut state = test_state(vec![window]);
+        let window = &state.windows[0];
+        let bounds = window_scene_bounds(&state, window);
+        assert!(bounds.x < 32 && bounds.y < 64 && bounds.right() > 512 && bounds.bottom() > 334);
+        for mode in [WindowState::Maximized, WindowState::Fullscreen] {
+            state.windows[0].config.state = mode;
+            let window = &state.windows[0];
+            let content = window_content_rect(&state, window);
+            assert_eq!(content, window_scene_bounds(&state, window));
+            assert_eq!(hit_test_window(window, 0, content.y as u32, 800, 600), HitZone::ClientArea);
+        }
+    }
+
+    #[test]
+    fn client_controls_require_focused_owner_and_live_grab_for_move() {
+        use SgpMsg::window_action::*;
+        let mut state = test_state(vec![management_window(1, 1)]);
+        let owner = state.windows[0].owner_pid;
+        assert!(!client_window_action(&mut state, owner, 1, CLOSE));
+        state.windows[0].config.client_decorated = true;
+        state.windows[0].native_managed_close = true;
+        assert!(!client_window_action(&mut state, owner + 1, 1, CLOSE));
+        assert!(!client_window_action(&mut state, owner, 1, DRAG));
+        state.prev_buttons = 1;
+        assert!(!client_window_action(&mut state, owner, 1, DRAG));
+        state.client_pointer_capture = Some(1);
+        assert!(client_window_action(&mut state, owner, 1, DRAG));
+        assert_eq!(state.pending_move_drag.unwrap().0, 1);
+        state.prev_buttons = 0;
+        state.client_pointer_capture = None;
+        assert!(client_window_action(&mut state, owner, 1, MAXIMIZE_TOGGLE));
+        assert_eq!(state.windows[0].desired_client_size(800, 600), (800, 600 - INTEGRATED_PANEL_H));
+        assert!(client_window_action(&mut state, owner, 1, MAXIMIZE_TOGGLE));
+        assert_eq!(state.windows[0].chrome_rect(800, 600), (32, 64, 480, 270));
+        assert!(client_window_action(&mut state, owner, 1, CLOSE));
+        assert!(state.windows[0].close_requested);
+        assert!(client_window_action(&mut state, owner, 1, MINIMIZE));
+        assert_eq!(focused_window_id(&state), None);
+        assert!(!client_window_action(&mut state, owner, 1, CLOSE));
+    }
+
+    #[test]
     fn window_config_missing_decoration_defaults_to_normal() {
         let cfg = WindowConfig::from_ipc_words(&[0; 8]);
         assert_eq!(cfg.decoration, WindowDecoration::Normal);
@@ -9892,10 +10050,9 @@ pub extern "C" fn _start() -> ! {
                         let id = next_win_id;
                         next_win_id += 1;
 
-                        let titlebar_h =
-                            WindowDecoration::from_flags(msg.words[1]).titlebar_height();
-                        let chrome_w = w.saturating_add(BORDER_W * 2);
-                        let chrome_h = titlebar_h + h + BORDER_W;
+                        let titlebar_h = config.titlebar_height();
+                        let chrome_w = w.saturating_add(config.border_width() * 2);
+                        let chrome_h = titlebar_h + h + config.border_width();
                         let metrics = state.display_metrics();
                         let (win_x, win_y) = if is_desktop_window {
                             (0, 0)
@@ -10023,8 +10180,8 @@ pub extern "C" fn _start() -> ! {
                             Some(owner_pid),
                         );
 
-                        let client_x = win_x + BORDER_W;
-                        let client_y = win_y + config.decoration.titlebar_height();
+                        let client_x = win_x + config.border_width();
+                        let client_y = win_y + config.titlebar_height();
                         let mut reply = IpcMsg::with_label(SgpMsg::REPLY)
                             .word(0, id)
                             .word(1, size as u64)
@@ -10054,6 +10211,14 @@ pub extern "C" fn _start() -> ! {
             // surface metadata is intentionally not resized or replaced. The
             // compositor clips logical geometry to that validated allocation.
             // -------------------------------------------------------------------
+            SgpMsg::CLIENT_WINDOW_ACTION => {
+                let accepted = client_window_action(&mut state, msg.badge, msg.words[0], msg.words[1]);
+                if accepted && msg.words[1] != SgpMsg::window_action::DRAG {
+                    mark_dirty_full(&mut state);
+                    redraw_scene(&mut state);
+                }
+                let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, u64::from(accepted)));
+            }
             SgpMsg::MANAGE_WINDOW_CLOSE => {
                 let accepted = state.windows.iter_mut().any(|window| {
                     if window.id != msg.words[0] || window.owner_pid != msg.badge
@@ -10575,11 +10740,11 @@ pub extern "C" fn _start() -> ! {
                     {
                         dialog.parent_focus_window_id = parent_id;
                         if let Some((parent_x, parent_y, parent_w, parent_h)) = parent_geometry {
-                            let dialog_w = dialog.width.saturating_add(BORDER_W * 2);
+                            let dialog_w = dialog.width.saturating_add(dialog.config.border_width() * 2);
                             let dialog_h = dialog
                                 .height
                                 .saturating_add(dialog.titlebar_height())
-                                .saturating_add(BORDER_W);
+                                .saturating_add(dialog.config.border_width());
                             dialog.x = parent_x
                                 .saturating_add(parent_w.saturating_sub(dialog_w) / 2)
                                 .min(state.fb_width.saturating_sub(dialog_w.min(state.fb_width)));
@@ -11417,69 +11582,11 @@ pub extern "C" fn _start() -> ! {
                                 scene_changed |= removed;
                                 full_geometry_dirty |= removed;
                             }
-                            HitZone::MaximizeBtn => {
-                                let state_damage_before = state
-                                    .windows
-                                    .iter()
-                                    .find(|win| win.id == id)
-                                    .map(|win| window_decoration_damage_bounds(&state, win));
-                                let mut state_changed = false;
-                                if let Some(win) = state.windows.iter_mut().find(|w| w.id == id) {
-                                    if let Some(restore) = win.snap_restore.take() {
-                                        set_client_geometry(win, restore);
-                                        state_changed = true;
-                                    } else if win.config.state == WindowState::Normal {
-                                        // Unroll before maximizing so the client area is restored.
-                                        if win.rolled_up {
-                                            win.height = win.saved_unrolled_h;
-                                            win.rolled_up = false;
-                                        }
-                                        win.saved_x = win.x;
-                                        win.saved_y = win.y;
-                                        win.saved_w = win.width;
-                                        win.saved_h = win.height;
-                                        win.config.state = WindowState::Maximized;
-                                        state_changed = true;
-                                    } else if win.config.state == WindowState::Maximized {
-                                        win.x = win.saved_x;
-                                        win.y = win.saved_y;
-                                        win.width = win.saved_w;
-                                        win.height = win.saved_h;
-                                        win.config.state = WindowState::Normal;
-                                        state_changed = true;
-                                    }
-                                }
-                                if state_changed {
-                                    let state_damage_after =
-                                        state.windows.iter().find(|win| win.id == id).map(|win| {
-                                            window_decoration_damage_bounds(&state, win)
-                                        });
-                                    mark_decoration_transition_damage(
-                                        &mut state,
-                                        state_damage_before,
-                                        state_damage_after,
-                                    );
+                            HitZone::MaximizeBtn | HitZone::MinimizeBtn => {
+                                change_window_state(&mut state, id, hit_zone == HitZone::MinimizeBtn);
+                                if hit_zone == HitZone::MaximizeBtn {
                                     debug_log_window_state(&state, id);
                                 }
-                                state.active_drag = ActiveDrag::None;
-                                scene_changed = true;
-                                full_geometry_dirty = true;
-                            }
-                            HitZone::MinimizeBtn => {
-                                let state_damage_before = state
-                                    .windows
-                                    .iter()
-                                    .find(|win| win.id == id)
-                                    .map(|win| window_decoration_damage_bounds(&state, win));
-                                if let Some(win) = state.windows.iter_mut().find(|w| w.id == id) {
-                                    win.config.state = WindowState::Minimized;
-                                }
-                                mark_decoration_transition_damage(
-                                    &mut state,
-                                    state_damage_before,
-                                    None,
-                                );
-                                state.active_drag = ActiveDrag::None;
                                 scene_changed = true;
                                 full_geometry_dirty = true;
                             }
