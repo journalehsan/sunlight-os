@@ -1,52 +1,8 @@
 //! Vortex Shell — SunlightOS desktop surface.
 //!
-//! Renders the wallpaper fullscreen plus two shell panel strips:
-//!   • Top bar:    [☀ workspaces]  [App Title / SunlightOS]  [status cluster]
-//!   • Bottom bar: [overview|sidebar|settings]  [grid|term|tasks|calc]  [Search…]
-//!
-//! Top-right status cluster (implemented here):
-//!   [power] [network] [battery] HH:MM AM/PM
-//!
-//! Clock source: "tz" service via TzMsg::GET_LOCAL_TIME (civil fields plus weekday).
-//!   Same path used internally by sunlight-top (telemetry fill_local_time calls tz).
-//!   Compact 12h format (e.g. "5:29 AM").
-//!
-//! Network status source: "networkd" via NetworkdMsg::LIST_INTERFACES + unpack_iface_summary.
-//!   Any non-Loopback iface with link in {Up, Carrier} => connected glyph (green).
-//!   Only loopback or none => disabled glyph. Direct IPC, not shelling to networkctl.
-//!
-//! Battery: static placeholder icon. No ACPI queries.
-//!   TODO(battery): integrate real battery via powerd context or future battery service.
-//!
-//! Top-bar power button: icon only, click is a no-op. Session/power actions
-//!   (Sleep/Restart/Shut Down) live in the Start Menu footer instead — see
-//!   `start_menu.rs` and `docs/GUI/START_MENU.md`. Restart/Shut Down call
-//!   `sunlight_libc::power` directly (kernel `PowerCtl` syscall / ACPI);
-//!   Sleep has no kernel support yet and just shows a notification.
-//!
-//! Start Menu: dark, structured app launcher opened via the dock's grid icon.
-//!   Search, Pinned/All Apps/Recent sections, footer power actions. See
-//!   `start_menu.rs` for the view model/layout and `docs/GUI/START_MENU.md`
-//!   for the architecture writeup and known limitations.
-//!
-//! Update frequency: driven by Window::POLL_TIMEOUT_MS (~200 ms Event::Tick).
-//!   Redraw is requested only on visible change (minute rollover or net state flip)
-//!   to keep commits minimal. The shell uses double-buffered SHM; full view() on
-//!   dirty still yields no visible flicker for small status updates.
-//!
-//! Constraints observed:
-//!   - No battery driver logic.
-//!   - No networkd changes.
-//!   - sunlight-top left unchanged.
-//!   - Existing shell appearance and layout preserved.
-//!
-//! Deliverables (this file):
-//!   changed files: services/sunlight-vortex-shell/src/main.rs
-//!   clock source used: "tz" (TzMsg::GET_LOCAL_TIME)
-//!   network status source used: "networkd" (LIST_INTERFACES + IfaceSummary)
-//!   update frequency: ~200 ms Tick (POLL_TIMEOUT_MS), redraw only on content change
-//!   fake battery behavior: static icon (BAT_ROWS), no queries
-//!   TODOs: see TODO(battery) marker above.
+//! Paints the wallpaper, smart panel, and three dock islands. The panel presents
+//! the existing time, network, audio, power and shared telemetry snapshots.
+//! Display owns window chrome, placement, and focus.
 
 #![cfg_attr(all(not(test), not(feature = "native-svg")), no_std)]
 #![cfg_attr(all(not(test), not(feature = "native-svg")), no_main)]
@@ -95,6 +51,7 @@ use sunlight_shell_appstate::{
     APP_COUNT,
 };
 use sunlight_telemetry::{SystemSnapshot, Telemetry};
+use sunlight_icons::{Provider, Symbol};
 use sunlight_ui::{
     image::{
         decode_simg,
@@ -200,12 +157,6 @@ fn request_session_action(action: SessionAction) -> bool {
     )
     .is_ok_and(|reply| reply.label == SessionMsg::REPLY)
 }
-/// Monochrome dock trash (empty) — tinted at draw time.
-static ICON_TRASH_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/actions/scalable/xsi-user-trash-symbolic.svg");
-/// Monochrome dock trash (full) — tinted at draw time.
-static ICON_TRASH_FULL_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/places/symbolic/user-trash-full-symbolic.svg");
 static ICON_FOLDER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/places/16/folder.svg");
 static ICON_INODE_DIRECTORY_SVG: &[u8] =
@@ -277,7 +228,7 @@ static ICON_VOICE_RECORDER_SVG: &[u8] =
 static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/mupdf.svg");
 static ICON_MELODY_MINA_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/mimetypes/32/audio-x-generic.svg");
+    include_bytes!("../../../docs/icons/SunlightOS/apps/48/melody-mina.svg");
 static MENU_NEW_FOLDER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/actions/16/folder-new.svg");
 static MENU_NEW_TEXT_SVG: &[u8] =
@@ -303,7 +254,6 @@ static ICON_SYM_NOTIF_TGA: &[u8] =
     include_bytes!(concat!(env!("OUT_DIR"), "/icon_notifications.tga"));
 static ICON_SYM_LOGOUT_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_logout.tga"));
 // Reuse the bundled globe: the former "lan" asset was a rack-like glyph.
-static ICON_SYM_LAN_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_public.tga"));
 static ICON_SYM_MENU_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_menu.tga"));
 static ICON_SYM_SETTINGS_TGA: &[u8] =
     include_bytes!(concat!(env!("OUT_DIR"), "/icon_settings.tga"));
@@ -450,10 +400,8 @@ struct DockTheme {
     editor: Option<IconImage>,
     writer: Option<IconImage>,
     rabbit: Option<IconImage>,
-    /// Monochrome shelf trash (empty).
-    trash: Option<IconImage>,
-    /// Monochrome shelf trash (has items).
-    trash_full: Option<IconImage>,
+    tasks: Option<IconImage>,
+    melody_mina: Option<IconImage>,
 }
 
 impl DockTheme {
@@ -467,16 +415,8 @@ impl DockTheme {
             editor: IconImage::parse(ICON_TEXT_EDITOR_SVG).ok(),
             writer: IconImage::parse(ICON_WRITER_SVG).ok(),
             rabbit: IconImage::parse(ICON_RABBIT_SVG).ok(),
-            trash: IconImage::parse(ICON_TRASH_SVG).ok(),
-            trash_full: IconImage::parse(ICON_TRASH_FULL_SVG).ok(),
-        }
-    }
-
-    fn trash_icon(&self, full: bool) -> Option<IconImage> {
-        if full {
-            self.trash_full.or(self.trash)
-        } else {
-            self.trash.or(self.trash_full)
+            tasks: IconImage::parse(ICON_TASKS_SVG).ok(),
+            melody_mina: IconImage::parse(ICON_MELODY_MINA_SVG).ok(),
         }
     }
 
@@ -490,9 +430,10 @@ impl DockTheme {
             AppId::TextEditor => self.editor,
             AppId::Writer => self.writer,
             AppId::RappidRabbit => self.rabbit,
+            AppId::Tasks => self.tasks,
+            AppId::MelodyMina => self.melody_mina,
             // Start-Menu / running-strip only — no dedicated dock pin.
-            AppId::Tasks
-            | AppId::Bench
+            AppId::Bench
             | AppId::Devices
             | AppId::ApiLab
             | AppId::Mines
@@ -502,7 +443,6 @@ impl DockTheme {
             | AppId::SiliconEchoes
             | AppId::Welcome
             | AppId::WiseOwl
-            | AppId::MelodyMina
             | AppId::VoiceRecorder
             | AppId::Empires
             | AppId::Clock
@@ -523,7 +463,6 @@ struct SymbolTheme {
     calendar: Option<IconImage>,
     notifications: Option<IconImage>,
     logout: Option<IconImage>,
-    lan: Option<IconImage>,
     menu: Option<IconImage>,
     settings: Option<IconImage>,
     edit: Option<IconImage>,
@@ -552,7 +491,6 @@ impl SymbolTheme {
             calendar: IconImage::parse(ICON_SYM_CALENDAR_TGA).ok(),
             notifications: IconImage::parse(ICON_SYM_NOTIF_TGA).ok(),
             logout: IconImage::parse(ICON_SYM_LOGOUT_TGA).ok(),
-            lan: IconImage::parse(ICON_SYM_LAN_TGA).ok(),
             menu: IconImage::parse(ICON_SYM_MENU_TGA).ok(),
             settings: IconImage::parse(ICON_SYM_SETTINGS_TGA).ok(),
             edit: IconImage::parse(ICON_SYM_EDIT_TGA).ok(),
@@ -581,7 +519,6 @@ impl SymbolTheme {
             "calendar_month" => self.calendar,
             "notifications" => self.notifications,
             "logout" => self.logout,
-            "lan" => self.lan,
             "menu" => self.menu,
             "settings" => self.settings,
             "edit" => self.edit,
@@ -605,9 +542,7 @@ impl SymbolTheme {
 
 /// Identifies a launchable SunlightOS app.
 ///
-/// Pinned dock apps are listed in [`DOCK_PINNED`] (Files first, then Terminal,
-/// Calendar, Calculator, Edit, Writer, Rappid Rabbit). Everything else is
-/// Start-Menu / running-strip only but shares the same launch registry.
+/// Dock and Start Menu share the same application launch registry.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum AppId {
     Terminal,
@@ -637,15 +572,18 @@ pub(crate) enum AppId {
     Clock,
 }
 
-/// Pinned bottom-dock apps, left → right after the Start Menu grid button.
-const DOCK_PINNED: [AppId; 7] = [
+/// Pinned bottom-dock apps, in workflow order.
+const DOCK_PINNED: [AppId; 10] = [
     AppId::Files,
     AppId::Terminal,
+    AppId::RappidRabbit,
+    AppId::MelodyMina,
+    AppId::TextEditor,
+    AppId::Tasks,
+    AppId::Settings,
     AppId::Calendar,
     AppId::Calculator,
-    AppId::TextEditor,
     AppId::Writer,
-    AppId::RappidRabbit,
 ];
 const DOCK_PINNED_COUNT: usize = DOCK_PINNED.len();
 
@@ -1027,38 +965,28 @@ const DESKTOP_LAYER_FLAGS: u64 = 0x1E;
 
 const RADIUS: u32 = 7;
 pub(crate) const TOP_H: u32 = 36; // top bar height
-pub(crate) const TOP_Y: i32 = 6; // top bar Y offset from screen top
-pub(crate) const TOP_PAD: i32 = 8; // horizontal margin from screen edge
+pub(crate) const TOP_Y: i32 = 4; // top bar Y offset from screen top
+pub(crate) const TOP_PAD: i32 = 6; // horizontal margin from screen edge
 
 pub(crate) const BOT_H: u32 = 44; // bottom cluster height
 pub(crate) const BOT_Y_OFF: i32 = 8; // distance from screen bottom to bottom of cluster
-const ICON_BTN: u32 = 36; // square size for icon buttons in clusters
+const ICON_BTN: u32 = 32; // square size for icon buttons in clusters
 /// Pixel-art shell glyphs are authored on a 16×16 grid. Render them at 2× in
 /// the dock so their visual weight matches the TGA application icons.
 const DOCK_ICON_SCALE: u32 = 2;
-/// The workspace overview is the shell's main workspace discovery affordance.
-/// Give it a slightly roomier target than neighboring utility controls.
-const OVERVIEW_BTN: u32 = 40;
+const WORKSPACE_SLOT: u32 = 18;
+
 const CLUSTER_PAD: i32 = 6; // inner horizontal padding inside clusters
 const ICON_GAP: i32 = 4; // gap between icon buttons
-                         // Top-right status cluster spacing. Kept as constants so the balance of the
-                         // [lan][notif][logout] on the right; workspace indicator (semantic icons) on the
-                         // left after the SunlightOS brand. All tunable in one place.
 const TOP_ICON_BTN: u32 = 24; // compact shell hit target for top-panel icon items
-const TOP_ICON_SIZE: u32 = 16; // icon size inside a top-panel button
-const TOP_ICON_GAP: i32 = 6; // gap between top-bar status icons
+const TOP_ICON_GAP: i32 = 2; // gap between top-bar status icons
 const TOP_RIGHT_PAD: i32 = 6; // right margin of the top-right cluster
-const TOP_WS_LEFT_GAP: i32 = 14; // gap between brand and workspace indicator
-const WS_INDICATOR_COUNT: usize = 4; // workspaces 1..=4
-const WS_BTN_W: u32 = 22; // workspace indicator button width
-const WS_BTN_H: u32 = 22; // workspace indicator button height
-const WS_ICON_SIZE: u32 = 14; // glyph drawn inside a workspace button
-const WS_BTN_GAP: i32 = 6; // gap between workspace indicator buttons
 const TOP_BRAND_ICON_SIZE: u32 = 18;
 const TOP_BRAND_PAD_X: i32 = 8;
 const TOP_BRAND_GAP: i32 = 6;
 const TOP_ITEM_RADIUS: u32 = 6;
-const TOP_PANEL_ITEM_COUNT: usize = 1 + WS_INDICATOR_COUNT + 5;
+const WS_INDICATOR_COUNT: usize = 4;
+const TOP_PANEL_ITEM_COUNT: usize = 6 + WS_INDICATOR_COUNT;
 const TOP_ITEM_BRAND: usize = 0;
 const TOP_ITEM_WS_FIRST: usize = 1;
 const TOP_ITEM_DATETIME: usize = TOP_ITEM_WS_FIRST + WS_INDICATOR_COUNT;
@@ -1079,7 +1007,6 @@ const KEY_SPACE: u8 = 0x39;
 const RUNNING_ICON: u32 = 24; // icon size inside running-app cells
 const RUNNING_CELL_PAD: i32 = 6; // inner padding inside running-app cells
 const RUNNING_NAME_BUF: usize = 64;
-const RUNNING_MINIMIZED_DOT: u32 = 6;
 /// How long the pointer must rest on a running-app cell before its title
 /// tooltip appears (ms). Keeps the bar calm while sweeping across items.
 const RUNNING_TOOLTIP_DELAY_MS: u64 = 300;
@@ -1093,7 +1020,7 @@ const ENABLE_RUNNING_TASKBAR: bool = true;
 
 /// Search is an icon button that opens the centered palette; typing belongs
 /// exclusively to the palette's real input control.
-const SEARCH_BTN: u32 = 36;
+const SEARCH_BTN: u32 = 32;
 const MAX_RECENT_APPS: usize = 12; // Start Menu "Recent" section cap
 const STATUS_POLL_MS: u64 = 1000;
 const NETWORK_STATUS_POLL_MS: u64 = 5_000;
@@ -1146,26 +1073,6 @@ const SHELL_DIAGNOSTIC_INTERVAL_MS: u64 = 30_000;
 // Width is the number of significant bits; stored in the MSBs of each u16.
 // All icons are 16×16 pixel fields scaled to fit an ICON_BTN×ICON_BTN cell.
 // ---------------------------------------------------------------------------
-
-/// Sun icon — filled circle + 4 cardinal rays (N/S/E/W).
-const SUN_ROWS: [u16; 16] = [
-    0b0000000000000000,
-    0b0000000000000000,
-    0b0000000100000000, // N ray
-    0b0000000000000000,
-    0b0000011111000000, // circle top (cols 5-9)
-    0b0000111111100000, // circle (cols 4-10)
-    0b0000111111100000,
-    0b0100111111100100, // W ray + circle + E ray
-    0b0000111111100000,
-    0b0000111111100000,
-    0b0000011111000000, // circle bottom (cols 5-9)
-    0b0000000000000000,
-    0b0000000100000000, // S ray
-    0b0000000000000000,
-    0b0000000000000000,
-    0b0000000000000000,
-];
 
 /// Overview: overlapping window frames and title bars, distinct from Apps.
 const OVERVIEW_ROWS: [u16; 16] = [
@@ -1459,26 +1366,6 @@ const HOME_ROWS: [u16; 16] = [
     0b0000000000000000,
 ];
 
-/// Trash icon.
-const TRASH_ROWS: [u16; 16] = [
-    0b0000011111000000,
-    0b0001111111110000,
-    0b0000011111000000,
-    0b0000111111100000,
-    0b0000110001100000,
-    0b0000110001100000,
-    0b0000110001100000,
-    0b0000110001100000,
-    0b0000110001100000,
-    0b0000110001100000,
-    0b0000110001100000,
-    0b0000111111100000,
-    0b0000111111100000,
-    0b0000000000000000,
-    0b0000000000000000,
-    0b0000000000000000,
-];
-
 /// Drive icon.
 const DRIVE_ROWS: [u16; 16] = [
     0b0000000000000000,
@@ -1660,7 +1547,6 @@ struct VortexShell {
     /// Tracks whether mouse is hovering over a pinned dock icon (0..N).
     hover: Option<usize>,
     /// Tracks hover on the settings button in the left cluster.
-    settings_hover: bool,
     /// Tracks hover on the enlarged workspace overview control.
     overview_hover: bool,
     /// Tracks hover on the search-palette trigger button.
@@ -1690,11 +1576,9 @@ struct VortexShell {
     next_network_poll_ms: u64,
     next_audio_poll_ms: u64,
     /// Bounds of the power button for future click handling.
-    power_zone: Rect,
     /// Bounds of the brand cell on the top-left.
     brand_zone: Rect,
     /// Bounds of the settings button in the left cluster.
-    settings_zone: Rect,
     /// Bounds of the Sidebar button in the left cluster.
     sidebar_zone: Rect,
     /// Bounds of the Overview / Workspace Switcher button in the left cluster.
@@ -1741,14 +1625,13 @@ struct VortexShell {
     datetime_zone: Rect,
     net_zone: Rect,
     notif_zone: Rect,
-    logout_zone: Rect,
     /// Active workspace (1..=4), mirrored from the display server via snapshot
     /// refresh. Kept runtime-only — never persisted.
     current_workspace: u8,
+    occupied_workspaces: [bool; WS_INDICATOR_COUNT],
+
     /// Bounds of the whole [1][2][3][4] cluster, for hit-testing clicks.
-    workspace_zone: Rect,
     /// Per-button click targets inside the workspace indicator.
-    workspace_btn_zones: [Rect; WS_INDICATOR_COUNT],
     /// Top-panel focus/hover zones in left-to-right traversal order.
     top_panel_item_zones: [Rect; TOP_PANEL_ITEM_COUNT],
     /// Hovered top-panel item, if any.
@@ -1795,6 +1678,8 @@ struct VortexShell {
     logout_confirm_r: Rect,
     /// Optional telemetry snapshot source for process-name fallback.
     telemetry: Option<Telemetry>,
+    panel_usage: (Option<u8>, Option<u8>),
+    battery_percent: Option<u8>,
     /// System Sidebar overlay. It is rendered inside the desktop shell window,
     /// so it is never a normal application window or task-list entry.
     sidebar: sidebar::SidebarState,
@@ -1906,7 +1791,6 @@ impl VortexShell {
             selection_state: DesktopSelectState::Idle,
             suppress_next_click: false,
             hover: None,
-            settings_hover: false,
             overview_hover: false,
             search_hover: false,
             search_pressed: false,
@@ -1929,9 +1813,7 @@ impl VortexShell {
             next_status_poll_ms: 0,
             next_network_poll_ms: 0,
             next_audio_poll_ms: 0,
-            power_zone: Rect::new(0, 0, 0, 0),
             brand_zone: Rect::new(0, 0, 0, 0),
-            settings_zone: Rect::new(0, 0, 0, 0),
             sidebar_zone: Rect::new(0, 0, 0, 0),
             overview_zone: Rect::new(0, 0, 0, 0),
             launcher_zone: Rect::new(0, 0, 0, 0),
@@ -1944,10 +1826,8 @@ impl VortexShell {
             datetime_zone: Rect::new(0, 0, 0, 0),
             net_zone: Rect::new(0, 0, 0, 0),
             notif_zone: Rect::new(0, 0, 0, 0),
-            logout_zone: Rect::new(0, 0, 0, 0),
             current_workspace: 1,
-            workspace_zone: Rect::new(0, 0, 0, 0),
-            workspace_btn_zones: [Rect::new(0, 0, 0, 0); WS_INDICATOR_COUNT],
+            occupied_workspaces: [false; WS_INDICATOR_COUNT],
             top_panel_item_zones: [Rect::new(0, 0, 0, 0); TOP_PANEL_ITEM_COUNT],
             top_panel_hover: None,
             top_panel_focus: None,
@@ -2039,6 +1919,8 @@ impl VortexShell {
             running_hover: None,
             running_hover_since: None,
             telemetry,
+            panel_usage: (None, None),
+            battery_percent: None,
             sidebar: sidebar::SidebarState::new(),
             workspace_switcher: workspace_switcher::WorkspaceSwitcherState::new(),
             search_palette: search_palette::SearchPaletteState::new(),
@@ -2098,6 +1980,19 @@ impl VortexShell {
     fn refresh_status(&mut self) -> bool {
         let mut dirty = false;
         let mut clock_changed = false;
+        let usage = self.telemetry.as_ref().map(|telemetry| telemetry.snapshot())
+            .filter(|snapshot| snapshot.sequence != 0).map_or((None, None), |snapshot| {
+                let cpu = (snapshot.cpu_used_bp / 100).min(100) as u8;
+                let ram = snapshot.used_ram_kb.saturating_mul(100).checked_div(snapshot.total_ram_kb)
+                    .map(|percent| percent.min(100) as u8);
+                (Some(cpu), ram)
+            });
+        let battery = read_panel_battery();
+        if usage != self.panel_usage || battery != self.battery_percent {
+            self.panel_usage = usage;
+            self.battery_percent = battery;
+            dirty = true;
+        }
         let mut first_valid_snapshot = false;
 
         let mut tmp_tz = [0u8; 48];
@@ -2825,11 +2720,6 @@ impl VortexShell {
         core::str::from_utf8(&buf[..len]).unwrap_or("App")
     }
 
-    fn is_rtl_locale(&self) -> bool {
-        let locale = core::str::from_utf8(&self.locale[..self.locale_len]).unwrap_or("");
-        locale.starts_with("fa") || locale.starts_with("ar") || locale.starts_with("he")
-    }
-
     fn log_app_click(&self, app_id: AppId) {
         let app = self.app(app_id);
         debug_log("[VORTEX] dock_app_click(");
@@ -2862,18 +2752,19 @@ impl VortexShell {
     }
 
     fn top_panel_focus_step(&mut self, reverse: bool) -> bool {
-        let next = match self.top_panel_focus {
-            Some(idx) if reverse => {
-                if idx == 0 {
-                    TOP_PANEL_ITEM_COUNT - 1
-                } else {
-                    idx - 1
-                }
-            }
-            Some(idx) => (idx + 1) % TOP_PANEL_ITEM_COUNT,
-            None if reverse => TOP_PANEL_ITEM_COUNT - 1,
-            None => 0,
-        };
+        const ORDER: [usize; TOP_PANEL_ITEM_COUNT] = [
+            TOP_ITEM_BRAND, 1, 2, 3, 4, TOP_ITEM_NOTIFICATIONS, TOP_ITEM_NETWORK,
+            TOP_ITEM_SOUND, TOP_ITEM_DATETIME, TOP_ITEM_LOGOUT,
+        ];
+        let current = self.top_panel_focus.and_then(|item| ORDER.iter().position(|&entry| entry == item));
+        let next = (1..=ORDER.len()).map(|step| {
+            let index = if reverse {
+                (current.unwrap_or(0) + ORDER.len() - step) % ORDER.len()
+            } else {
+                (current.unwrap_or(ORDER.len() - 1) + step) % ORDER.len()
+            };
+            ORDER[index]
+        }).find(|&item| self.top_panel_item_zones[item].w != 0).unwrap_or(TOP_ITEM_BRAND);
         let changed = self.top_panel_focus != Some(next);
         self.top_panel_focus = Some(next);
         self.show_datetime_tooltip = false;
@@ -3040,7 +2931,7 @@ impl VortexShell {
         }
         match item {
             TOP_ITEM_BRAND => self.toggle_system_menu_from_panel(),
-            idx if (TOP_ITEM_WS_FIRST..TOP_ITEM_WS_FIRST + WS_INDICATOR_COUNT).contains(&idx) => {
+            idx if (TOP_ITEM_WS_FIRST..TOP_ITEM_DATETIME).contains(&idx) => {
                 self.show_calendar_popover = false;
                 self.show_network_popover = false;
                 self.network_settings_focused = false;
@@ -3383,8 +3274,12 @@ impl VortexShell {
         // A workspace switch (via Super+1..4 in the compositor) changes no app
         // state, so it wouldn't otherwise mark dirty — but the indicator + taskbar
         // filter must redraw to reflect the new active workspace.
+        let occupied = occupied_workspaces(&windows);
         let mut dirty = self.current_workspace != prev_ws
-            || self.top_panel_presentation != prev_top_panel_presentation;
+            || self.top_panel_presentation != prev_top_panel_presentation
+            || occupied != self.occupied_workspaces;
+        self.occupied_workspaces = occupied;
+
         if self.workspace_switcher.is_open() {
             dirty |= self.workspace_switcher.remove_closed(&windows);
             dirty |= self.workspace_switcher.observe_summaries(
@@ -4307,17 +4202,17 @@ fn top_bar_rect(screen_w: u32, presentation: PanelPresentation) -> Rect {
             TOP_PAD,
             TOP_Y,
             screen_w.saturating_sub((TOP_PAD * 2) as u32),
-            TOP_H,
+            28,
         )
     }
 }
 
 /// Dock / bottom cluster chrome using the reusable dock material.
 fn draw_dock_surface(canvas: &mut Canvas, theme: &Theme, rect: Rect, radius: u32) {
-    canvas.fill_material(
-        rect,
-        sunlight_ui::Material::for_role(sunlight_ui::SurfaceRole::Dock, theme).with_radius(radius),
-    );
+    let mut material =
+        sunlight_ui::Material::for_role(sunlight_ui::SurfaceRole::Dock, theme).with_radius(radius);
+    material.opacity = 212;
+    canvas.fill_material(rect, material);
 }
 
 fn draw_top_panel_container(
@@ -4345,11 +4240,14 @@ fn draw_top_panel_item_bg(
     focused: bool,
     selected: bool,
 ) {
+    if !(hovered || focused || selected) {
+        return;
+    }
     let mut fill = theme.panel;
     let mut border = theme.border;
 
     if selected {
-        fill = theme.accent.darken(34);
+        fill = theme.accent.darken(72);
         border = theme.accent;
     } else if hovered {
         fill = theme.panel_alt;
@@ -4358,7 +4256,7 @@ fn draw_top_panel_item_bg(
 
     if focused {
         fill = if selected {
-            theme.accent.darken(28)
+            theme.accent.darken(65)
         } else {
             theme.accent.darken(78)
         };
@@ -4407,7 +4305,7 @@ fn draw_app_button(
     let mut fill = theme.panel;
     let mut border = theme.border;
     let mut icon_color = theme.text_dim;
-    let mut bottom_marker = false;
+    let bottom_marker = matches!(app.state, AppLaunchState::Running | AppLaunchState::Minimized);
 
     match app.state {
         AppLaunchState::NotRunning => {
@@ -4431,18 +4329,15 @@ fn draw_app_button(
             };
         }
         AppLaunchState::Running => {
-            fill = theme.accent.darken(68);
-            border = theme.accent;
-            icon_color = theme.text;
             if hovered {
-                fill = theme.accent.darken(58);
+                fill = theme.panel_alt;
             }
+            icon_color = theme.text;
         }
         AppLaunchState::Minimized => {
             fill = theme.panel;
             border = theme.border;
             icon_color = theme.text;
-            bottom_marker = true;
             if hovered {
                 fill = theme.panel_alt;
             }
@@ -4473,16 +4368,19 @@ fn draw_app_button(
         icon_color = theme.text;
     }
 
-    canvas.fill_rounded_rect(cell, 5, fill);
-    canvas.stroke_rounded_rect(cell, 5, 1, border);
-    if bottom_marker {
-        draw_taskbar_dot(canvas, cell, theme.accent);
+    if hovered || pressed || matches!(app.state, AppLaunchState::Launching | AppLaunchState::Closing | AppLaunchState::Failed) {
+        canvas.fill_rounded_rect(cell, 5, fill);
+        canvas.stroke_rounded_rect(cell, 5, 1, border);
     }
-
+    let size = RUNNING_ICON.min(cell.w);
+    let icon = Rect::new(cell.x + ((cell.w - size) / 2) as i32, cell.y + 2, size, size);
     if let Some(tga) = dock.icon_for_app(app.icon) {
-        canvas.draw_icon(&tga, cell.inset(2));
+        canvas.draw_icon(&tga, icon);
     } else {
-        draw_icon16(canvas, cell, rows, icon_color);
+        draw_icon16(canvas, icon, rows, icon_color);
+    }
+    if bottom_marker {
+        draw_running_marker(canvas, cell, app.state == AppLaunchState::Minimized, theme.accent);
     }
 }
 
@@ -4515,12 +4413,12 @@ fn draw_generic_app_icon(canvas: &mut Canvas, rect: Rect, fill: Color, border: C
     }
 }
 
-fn draw_taskbar_dot(canvas: &mut Canvas, cell: Rect, color: Color) {
-    let dot_w = RUNNING_MINIMIZED_DOT;
-    let dot_x = cell.x + (cell.w as i32 - dot_w as i32) / 2;
-    let dot_y = cell.bottom() - dot_w as i32 - 2;
-    canvas.fill_rect(Rect::new(dot_x, dot_y, dot_w, dot_w), color);
+fn draw_running_marker(canvas: &mut Canvas, cell: Rect, minimized: bool, color: Color) {
+    let width = if minimized { 4 } else { 8 };
+    let left = cell.x + (cell.w as i32 - width as i32) / 2;
+    canvas.fill_rounded_rect(Rect::new(left, cell.bottom() - 2, width, 3), 1, color);
 }
+
 
 fn draw_running_app_button(
     canvas: &mut Canvas,
@@ -4531,47 +4429,16 @@ fn draw_running_app_button(
     now: u64,
 ) {
     let pressed = now.saturating_sub(entry.last_click_at) < APP_PRESS_MS;
-    let mut fill;
-    let mut border;
-    let mut icon_color = theme.text;
-
-    if entry.minimized {
-        fill = theme.panel;
-        border = theme.border;
-    } else {
-        fill = theme.accent.darken(68);
-        border = theme.accent;
+    if pressed || hovered {
+        let fill = if pressed { theme.accent.darken(72) } else { theme.panel_alt };
+        canvas.fill_rounded_rect(cell, 5, fill);
     }
 
-    if hovered {
-        fill = if entry.minimized {
-            theme.panel_alt
-        } else {
-            theme.accent.darken(58)
-        };
-    }
-    if pressed {
-        fill = theme.accent_hover.darken(35);
-        border = theme.accent_hover;
-        icon_color = theme.text;
-    }
-
-    canvas.fill_rounded_rect(cell, 5, fill);
-    canvas.stroke_rounded_rect(cell, 5, 1, border);
-    // Marker invariant: active (non-minimized) entries get a full-width accent
-    // bar along the bottom here; minimized entries instead get the accent dot,
-    // drawn after the icon near the end of this function.
-    if !entry.minimized {
-        canvas.fill_rect(
-            Rect::new(cell.x + 4, cell.bottom() - 3, cell.w.saturating_sub(8), 2),
-            theme.accent,
-        );
-    }
 
     // Cells are icon-only; the full title is shown via the hover tooltip.
     let icon_rect = Rect::new(
         cell.x + (cell.w as i32 - RUNNING_ICON as i32) / 2,
-        cell.y + (cell.h as i32 - RUNNING_ICON as i32) / 2,
+        cell.y + 2,
         RUNNING_ICON,
         RUNNING_ICON,
     );
@@ -4579,13 +4446,11 @@ fn draw_running_app_button(
         Some(RunningIcon::Static(img)) => canvas.draw_icon(img, icon_rect),
         Some(RunningIcon::Runtime(image)) => canvas.draw_rgba_image(image, icon_rect),
         Some(RunningIcon::Missing) | None => {
-            draw_generic_app_icon(canvas, icon_rect, icon_color.darken(72), border)
+            draw_generic_app_icon(canvas, icon_rect, theme.text.darken(72), theme.border)
         }
     }
 
-    if entry.minimized {
-        draw_taskbar_dot(canvas, cell, theme.accent);
-    }
+    draw_running_marker(canvas, cell, entry.minimized, theme.accent);
 }
 
 // ---------------------------------------------------------------------------
@@ -4796,25 +4661,37 @@ fn draw_status_cluster(
 // Top bar layout
 // ---------------------------------------------------------------------------
 
+fn read_panel_battery() -> Option<u8> {
+    use sunlight_ipc::PowerdMsg;
+    let cap = nameserver_lookup_timeout("powerd", TIME_IPC_TIMEOUT_MS)?;
+    let reply = ipc_call_timeout(cap, IpcMsg::with_label(PowerdMsg::GET_STATUS), TIME_IPC_TIMEOUT_MS).ok()?;
+    let context = reply.words[2];
+    (reply.label == PowerdMsg::REPLY && context & (1 << 2) != 0)
+        .then_some(((context >> 3) & 0xff).min(100) as u8)
+}
+
+fn draw_shell_symbol(canvas: &mut Canvas, symbol: Symbol, cell: Rect, size: u32, tint: Color) {
+    let rect = Rect::new(
+        cell.x + (cell.w as i32 - size as i32) / 2,
+        cell.y + (cell.h as i32 - size as i32) / 2,
+        size,
+        size,
+    );
+    symbol.draw(canvas, Provider::Tabler, rect, tint);
+}
+
 fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut VortexShell) {
     let presentation = shell.top_panel_presentation;
     let bar = top_bar_rect(screen_w, presentation);
     draw_top_panel_container(canvas, theme, bar, presentation);
 
-    let sym = shell.symbols;
-    let notif_dnd_on = notification_dnd_enabled();
-
-    let mut x = bar.x + 8;
-
-    // ── Left zone: Sunlight brand, now rendered in a square icon box so the
-    // logo keeps its aspect ratio instead of stretching vertically. ──────────
     let brand = "SunlightOS";
     let brand_w = measure_text(brand, FontRole::UiSmall).w as i32;
     let brand_h = TOP_ICON_BTN;
-    let brand_y = bar.y + (TOP_H as i32 - brand_h as i32) / 2;
+    let brand_y = bar.y + (bar.h as i32 - brand_h as i32) / 2;
     let brand_w_total =
         (TOP_BRAND_PAD_X * 2 + TOP_BRAND_ICON_SIZE as i32 + TOP_BRAND_GAP + brand_w) as u32;
-    let brand_zone = Rect::new(x, brand_y, brand_w_total, brand_h);
+    let brand_zone = Rect::new(bar.x + 4, brand_y, brand_w_total, brand_h);
     let brand_hover = shell.top_panel_hover == Some(TOP_ITEM_BRAND);
     let brand_focus = shell.top_panel_focus == Some(TOP_ITEM_BRAND);
     let brand_active = shell.show_system_menu;
@@ -4833,11 +4710,8 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
         TOP_BRAND_ICON_SIZE,
         TOP_BRAND_ICON_SIZE,
     );
-    if let Some(tga) = sym.sunny {
-        canvas.draw_icon_tinted(&tga, sun_cell, theme.accent);
-    } else {
-        draw_icon16(canvas, sun_cell, &SUN_ROWS, theme.accent);
-    }
+    draw_shell_symbol(canvas, Symbol::Sun, sun_cell, TOP_BRAND_ICON_SIZE, theme.accent);
+
     let brand_text_x = sun_cell.right() + TOP_BRAND_GAP;
     draw_text_vcenter(
         canvas,
@@ -4845,59 +4719,12 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
         brand_text_x,
         brand_zone.y,
         brand_zone.h,
-        &TextStyle::new(
-            FontRole::UiSmall,
-            if brand_active || brand_hover || brand_focus {
-                theme.text
-            } else {
-                theme.text_muted
-            },
-        ),
+        &TextStyle::new(FontRole::UiSmall, theme.text),
     );
+
     shell.brand_zone = brand_zone;
     shell.top_panel_item_zones[TOP_ITEM_BRAND] = brand_zone;
-    x = brand_zone.right() + TOP_WS_LEFT_GAP;
 
-    // Workspace indicator (semantic glyphs) — sits on the left right after the
-    // brand, replacing the old static shortcut icons. Each button maps to a
-    // workspace: home(1) · browser/public(2) · code(3) · office/article(4).
-    // Glyphs come from the build-time Material Symbols rasteriser (see build.rs).
-    let ws_glyphs = [sym.home, sym.public, sym.code, sym.article];
-    let ws_btn_y = bar.y + (TOP_H - WS_BTN_H) as i32 / 2;
-    let mut bx = x;
-    for i in 0..WS_INDICATOR_COUNT {
-        let cell = Rect::new(bx, ws_btn_y, WS_BTN_W, WS_BTN_H);
-        let active = (i as u8) + 1 == shell.current_workspace;
-        let item_idx = TOP_ITEM_WS_FIRST + i;
-        let hovered = shell.top_panel_hover == Some(item_idx);
-        let focused = shell.top_panel_focus == Some(item_idx);
-        draw_top_panel_item_bg(canvas, cell, theme, hovered, focused, active);
-        if let Some(tga) = ws_glyphs[i] {
-            let ic_cell = Rect::new(
-                bx + (WS_BTN_W as i32 - WS_ICON_SIZE as i32) / 2,
-                ws_btn_y + (WS_BTN_H as i32 - WS_ICON_SIZE as i32) / 2,
-                WS_ICON_SIZE,
-                WS_ICON_SIZE,
-            );
-            let tint = if active {
-                theme.text_on_accent
-            } else if hovered || focused {
-                theme.text
-            } else {
-                theme.text_dim
-            };
-            canvas.draw_icon_tinted(&tga, ic_cell, tint);
-        }
-        shell.workspace_btn_zones[i] = cell;
-        shell.top_panel_item_zones[item_idx] = cell;
-        bx += WS_BTN_W as i32 + WS_BTN_GAP;
-    }
-    let ws_cluster_w = (WS_INDICATOR_COUNT as i32) * (WS_BTN_W as i32)
-        + ((WS_INDICATOR_COUNT as i32) - 1) * WS_BTN_GAP;
-    shell.workspace_zone = Rect::new(x, ws_btn_y, ws_cluster_w as u32, WS_BTN_H);
-
-    // ── Center: localized date/time (clickable, hoverable) ───────────────────
-    // Use cached full time + locale. Format per spec. Updates on minute change only.
     let center_text = match shell.status_time {
         Some(time) => format_center_datetime(
             time.year,
@@ -4910,218 +4737,87 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
         ),
         None => String::from("Date/time unavailable"),
     };
-    let tw = measure_text(&center_text, FontRole::UiMedium).w as i32;
-    let cx = bar.x + (bar.w as i32 - tw) / 2;
-    let cy = bar.y;
-    let pad = 8;
-    let datetime_zone = Rect::new(cx - pad, cy + 3, (tw + pad * 2) as u32, TOP_H - 6);
-    let datetime_hover = shell.top_panel_hover == Some(TOP_ITEM_DATETIME);
-    let datetime_focus = shell.top_panel_focus == Some(TOP_ITEM_DATETIME);
+
+    let clock_width = measure_text(&center_text, FontRole::UiSmall).w + 12;
+    let item_y = bar.y + (bar.h - TOP_ICON_BTN) as i32 / 2;
+    let mut right = bar.right() - TOP_RIGHT_PAD;
+    let mut take_cell = |width: u32| {
+        right -= width as i32;
+        let cell = Rect::new(right, item_y, width, TOP_ICON_BTN);
+        right -= TOP_ICON_GAP;
+        cell
+    };
+
+    let datetime_zone = take_cell(clock_width);
     draw_top_panel_item_bg(
-        canvas,
-        datetime_zone,
-        theme,
-        datetime_hover,
-        datetime_focus,
-        false,
+        canvas, datetime_zone, theme,
+        shell.top_panel_hover == Some(TOP_ITEM_DATETIME),
+        shell.top_panel_focus == Some(TOP_ITEM_DATETIME),
+        shell.show_calendar_popover,
     );
-    draw_text_vcenter(
-        canvas,
-        &center_text,
-        cx,
-        datetime_zone.y,
-        datetime_zone.h,
-        &TextStyle::new(FontRole::UiMedium, theme.text),
-    );
+    draw_text_vcenter(canvas, &center_text, datetime_zone.x + 6, item_y, TOP_ICON_BTN,
+        &TextStyle::new(FontRole::UiSmall, theme.text));
     shell.datetime_zone = datetime_zone;
     shell.top_panel_item_zones[TOP_ITEM_DATETIME] = datetime_zone;
 
-    // ── Right: meaningful indicators (no duplicate time) ─────────────────────
-    // [lan] [notif] [logout]   (workspace indicator lives on the left now)
-    // Spacing is driven by small constants so the cluster stays balanced.
-    let mut rx = bar.right() - TOP_RIGHT_PAD;
-    let item_h = TOP_ICON_BTN;
-    let ic = TOP_ICON_SIZE;
-    let item_y = bar.y + (TOP_H as i32 - item_h as i32) / 2;
-
-    // Logout
-    rx -= item_h as i32;
-    let logout_cell = Rect::new(rx, item_y, item_h, item_h);
-    let logout_hover = shell.top_panel_hover == Some(TOP_ITEM_LOGOUT);
-    let logout_focus = shell.top_panel_focus == Some(TOP_ITEM_LOGOUT);
-    draw_top_panel_item_bg(
-        canvas,
-        logout_cell,
-        theme,
-        logout_hover,
-        logout_focus,
-        false,
-    );
-    if let Some(tga) = sym.logout {
-        let icon_rect = Rect::new(
-            logout_cell.x + (logout_cell.w as i32 - ic as i32) / 2,
-            logout_cell.y + (logout_cell.h as i32 - ic as i32) / 2,
-            ic,
-            ic,
-        );
-        canvas.draw_icon_tinted(
-            &tga,
-            icon_rect,
-            if logout_hover || logout_focus {
-                theme.text
-            } else {
-                theme.text_dim
-            },
-        );
-    }
-    shell.logout_zone = logout_cell;
-    shell.top_panel_item_zones[TOP_ITEM_LOGOUT] = logout_cell;
-    rx -= TOP_ICON_GAP;
-
-    // Notifications
-    rx -= item_h as i32;
-    let notif_cell = Rect::new(rx, item_y, item_h, item_h);
-    let notif_hover = shell.top_panel_hover == Some(TOP_ITEM_NOTIFICATIONS);
-    let notif_focus = shell.top_panel_focus == Some(TOP_ITEM_NOTIFICATIONS);
-    let notif_active = shell.show_notif_panel || notif_dnd_on;
-    draw_top_panel_item_bg(
-        canvas,
-        notif_cell,
-        theme,
-        notif_hover,
-        notif_focus,
-        notif_active,
-    );
-    if let Some(tga) = if notif_dnd_on {
-        sym.dnd_on.or(sym.notifications)
-    } else {
-        sym.notifications
-    } {
-        let icon_rect = Rect::new(
-            notif_cell.x + (notif_cell.w as i32 - ic as i32) / 2,
-            notif_cell.y + (notif_cell.h as i32 - ic as i32) / 2,
-            ic,
-            ic,
-        );
-        canvas.draw_icon_tinted(
-            &tga,
-            icon_rect,
-            if notif_dnd_on {
-                theme.warn
-            } else if notif_hover || notif_focus || shell.show_notif_panel {
-                theme.text
-            } else {
-                theme.text_dim
-            },
-        );
-    }
-    shell.notif_zone = notif_cell;
-    shell.top_panel_item_zones[TOP_ITEM_NOTIFICATIONS] = notif_cell;
-    rx -= TOP_ICON_GAP;
-
-    // Sound (volume)
-    rx -= item_h as i32;
-    let sound_cell = Rect::new(rx, item_y, item_h, item_h);
-    let sound_hover = shell.top_panel_hover == Some(TOP_ITEM_SOUND);
-    let sound_focus = shell.top_panel_focus == Some(TOP_ITEM_SOUND);
-    draw_top_panel_item_bg(
-        canvas,
-        sound_cell,
-        theme,
-        sound_hover,
-        sound_focus,
-        shell.show_sound_popover,
-    );
-    let sound_icon = match shell.audio.icon {
-        VolumeIconKind::High => sym.volume_up.or(sym.volume_down),
-        VolumeIconKind::Medium => sym.volume_down.or(sym.volume_up),
-        VolumeIconKind::Low => sym.volume_down.or(sym.volume_mute),
-        VolumeIconKind::Off => sym.volume_off.or(sym.volume_mute),
-        VolumeIconKind::Unavailable => sym.volume_off.or(sym.volume_mute),
-    };
-    let sound_color = match shell.audio.icon {
-        VolumeIconKind::Unavailable => theme.text_dim,
-        VolumeIconKind::Off => {
-            if sound_hover || sound_focus || shell.show_sound_popover {
-                theme.warn
-            } else {
-                theme.text_dim
-            }
+    let (cpu, ram) = shell.panel_usage;
+    let metric_width = 22 + measure_text("100%", FontRole::UiSmall).w;
+    let show_metrics = bar.w >= brand_zone.w + clock_width + 3 * metric_width + 120;
+    if show_metrics {
+        for (symbol, value) in [(Symbol::Memory, ram), (Symbol::Processor, cpu)] {
+            let cell = take_cell(metric_width);
+            draw_shell_symbol(canvas, symbol, Rect::new(cell.x, cell.y, 18, cell.h), 14, theme.text_muted);
+            let label = value.map_or_else(|| String::from("—"), |percent| alloc::format!("{}%", percent));
+            draw_text_vcenter(canvas, &label, cell.x + 20, cell.y, cell.h,
+                &TextStyle::new(FontRole::UiSmall, theme.text));
         }
-        _ => {
-            if sound_hover || sound_focus || shell.show_sound_popover {
-                theme.text
-            } else {
-                theme.text_dim
-            }
-        }
-    };
-    if let Some(tga) = sound_icon {
-        let icon_rect = Rect::new(
-            sound_cell.x + (sound_cell.w as i32 - ic as i32) / 2,
-            sound_cell.y + (sound_cell.h as i32 - ic as i32) / 2,
-            ic,
-            ic,
-        );
-        canvas.draw_icon_tinted(&tga, icon_rect, sound_color);
     }
-    shell.sound_zone = sound_cell;
-    shell.top_panel_item_zones[TOP_ITEM_SOUND] = sound_cell;
-    rx -= TOP_ICON_GAP;
+    if let Some(percent) = shell.battery_percent {
+        let cell = take_cell(if show_metrics { metric_width } else { TOP_ICON_BTN });
+        draw_shell_symbol(canvas, Symbol::Battery, Rect::new(cell.x, cell.y, 18, cell.h), 16,
+            if percent <= 15 { theme.warn } else { theme.text_muted });
+        if show_metrics {
+            draw_text_vcenter(canvas, &alloc::format!("{}%", percent), cell.x + 20, cell.y, cell.h,
+                &TextStyle::new(FontRole::UiSmall, theme.text));
+        }
+    }
 
-    // Network (lan)
-    rx -= item_h as i32;
-    let net_cell = Rect::new(rx, item_y, item_h, item_h);
-    let net_hover = shell.top_panel_hover == Some(TOP_ITEM_NETWORK);
-    let net_focus = shell.top_panel_focus == Some(TOP_ITEM_NETWORK);
-    draw_top_panel_item_bg(
-        canvas,
-        net_cell,
-        theme,
-        net_hover,
-        net_focus,
-        shell.show_network_popover,
-    );
-    let net_color = match shell.network.indicator {
-        NetworkIndicatorState::Connected => theme.ok,
+
+    let sound = take_cell(TOP_ICON_BTN);
+    let network = take_cell(TOP_ICON_BTN);
+    let notifications = take_cell(TOP_ICON_BTN);
+    let dnd = notification_dnd_enabled();
+    let states = [
+        (TOP_ITEM_SOUND, sound, shell.show_sound_popover),
+        (TOP_ITEM_NETWORK, network, shell.show_network_popover),
+        (TOP_ITEM_NOTIFICATIONS, notifications, shell.show_notif_panel || dnd),
+    ];
+    for (item, cell, selected) in states {
+        draw_top_panel_item_bg(canvas, cell, theme,
+            shell.top_panel_hover == Some(item), shell.top_panel_focus == Some(item), selected);
+        shell.top_panel_item_zones[item] = cell;
+    }
+    let muted = matches!(shell.audio.icon, VolumeIconKind::Off | VolumeIconKind::Unavailable);
+    draw_shell_symbol(canvas, if muted { Symbol::VolumeMuted } else { Symbol::Volume }, sound, 16, theme.text_muted);
+    draw_shell_symbol(canvas, Symbol::Ethernet, network, 16, match shell.network.indicator {
+        NetworkIndicatorState::Connected => theme.text,
         NetworkIndicatorState::Configuring => theme.accent,
-        NetworkIndicatorState::Disconnected => {
-            if net_hover || net_focus || shell.show_network_popover {
-                theme.text
-            } else {
-                theme.text_dim
-            }
-        }
+        NetworkIndicatorState::Disconnected => theme.text_dim,
         NetworkIndicatorState::Error => theme.warn,
-    };
-    if let Some(tga) = sym.lan {
-        let icon_rect = Rect::new(
-            net_cell.x + (net_cell.w as i32 - ic as i32) / 2,
-            net_cell.y + (net_cell.h as i32 - ic as i32) / 2,
-            ic,
-            ic,
-        );
-        canvas.draw_icon_tinted(&tga, icon_rect, net_color);
-    } else {
-        draw_icon16(canvas, net_cell, &NETWORK_SETTINGS_ROWS, net_color);
-    }
-    // Preserve status independently of the icon asset/fallback.
-    let dot = Rect::new(net_cell.right() - 6, net_cell.y + 4, 3, 3);
-    let dot_color = match shell.network.indicator {
-        NetworkIndicatorState::Connected => theme.ok,
-        NetworkIndicatorState::Configuring => theme.accent,
-        NetworkIndicatorState::Disconnected => theme.border.lighten(24),
-        NetworkIndicatorState::Error => theme.warn,
-    };
-    canvas.fill_rect(dot, dot_color);
-    shell.net_zone = net_cell;
-    shell.top_panel_item_zones[TOP_ITEM_NETWORK] = net_cell;
+    });
+    draw_shell_symbol(
+        canvas,
+        if dnd { Symbol::NotificationsOff } else { Symbol::Notifications },
+        notifications,
+        16,
+        if dnd { theme.warn } else { theme.text_muted },
+    );
+
+    shell.sound_zone = sound;
+    shell.net_zone = network;
+    shell.notif_zone = notifications;
 }
 
-/// Format the center date/time cluster per spec.
-/// en_US.UTF-8-ish: "Wed, Jul 8   12:39 AM"
-/// C / C.UTF-8:     "2026-07-08   00:39"
-/// Uses sunlight-locale helpers. 12h only for en style in this polish.
 fn format_center_datetime(
     y: u16,
     mon: u8,
@@ -6722,30 +6418,46 @@ pub(crate) fn bot_y(screen_h: u32) -> i32 {
     screen_h as i32 - SgpMsg::DESKTOP_DOCK_RESERVED_H as i32
 }
 
-fn dock_cluster_width(count: usize) -> u32 {
-    if count == 0 {
-        return CLUSTER_PAD as u32 * 2;
-    }
-    CLUSTER_PAD as u32 * 2
-        + count as u32 * ICON_BTN
-        + (count.saturating_sub(1) as u32) * ICON_GAP as u32
+fn pinned_metrics(screen_w: u32) -> (u32, u32, u32) {
+    let available = screen_w.saturating_sub(
+        bottom_left_cluster_width() + bot_right_cluster_width() + 2 * (TOP_PAD + 8 + CLUSTER_PAD) as u32,
+    );
+    let count = DOCK_PINNED_COUNT as u32;
+    let button = ICON_BTN.min(available / count);
+    let gap = (ICON_GAP as u32).min((available - button * count) / (count - 1));
+    (button, gap, 2 * CLUSTER_PAD as u32 + count * button + (count - 1) * gap)
 }
+
+fn occupied_workspaces(windows: &[WindowSnapshot]) -> [bool; WS_INDICATOR_COUNT] {
+    let mut occupied = [false; WS_INDICATOR_COUNT];
+    for window in windows {
+        if workspace_switcher::is_switcher_window(window)
+            && (1..=WS_INDICATOR_COUNT as u64).contains(&window.workspace_id)
+        {
+            occupied[window.workspace_id as usize - 1] = true;
+        }
+    }
+    occupied
+}
+
 
 /// Click zones for the independent controls in the bottom-left cluster.
 #[derive(Clone, Copy)]
 struct BottomLeftZones {
     overview: Rect,
     sidebar: Rect,
-    settings: Rect,
+    launcher: Rect,
 }
 
 fn bottom_left_cluster_width() -> u32 {
-    CLUSTER_PAD as u32 * 2 + OVERVIEW_BTN + ICON_BTN * 2 + ICON_GAP as u32 * 2
+    CLUSTER_PAD as u32 * 2 + ICON_BTN * 3 + ICON_GAP as u32 * 3
+        + WORKSPACE_SLOT * WS_INDICATOR_COUNT as u32
+
 }
 
 /// Bottom-right shelf: Trash + Search side by side.
 fn bot_right_cluster_width() -> u32 {
-    CLUSTER_PAD as u32 * 2 + SEARCH_BTN * 2 + ICON_GAP as u32
+    CLUSTER_PAD as u32 * 2 + SEARCH_BTN * 3 + ICON_GAP as u32 * 2
 }
 
 fn search_cluster_width() -> u32 {
@@ -6758,90 +6470,70 @@ fn search_cluster_width() -> u32 {
 struct BottomRightZones {
     trash: Rect,
     search: Rect,
+    session: Rect,
 }
 
-/// Draw the bottom-left cluster: overview | sidebar | settings.
-///
-/// Overview toggles the compact Workspace Switcher; Sidebar and Settings are
-/// independent controls with mutual-exclusion handled in the shell.
-fn draw_bot_left(
-    canvas: &mut Canvas,
-    theme: &Theme,
-    by: i32,
-    dock: &DockTheme,
-    settings_app: &DockAppState,
-    settings_hover: bool,
-    sidebar_open: bool,
-    overview_open: bool,
-    now: u64,
-) -> BottomLeftZones {
-    let cluster_w = bottom_left_cluster_width();
-    let cluster = Rect::new(TOP_PAD, by, cluster_w, BOT_H);
+fn bottom_left_zones(by: i32) -> (BottomLeftZones, [Rect; WS_INDICATOR_COUNT]) {
+    let row_y = by + (BOT_H - ICON_BTN) as i32 / 2;
+    let button = |x| Rect::new(x, row_y, ICON_BTN, ICON_BTN);
+    let launcher = button(TOP_PAD + CLUSTER_PAD);
+    let overview = button(launcher.right() + ICON_GAP);
+    let slots = core::array::from_fn(|index| {
+        let x = overview.right() + ICON_GAP + (index as u32 * WORKSPACE_SLOT) as i32;
+        Rect::new(x, row_y, WORKSPACE_SLOT, ICON_BTN)
+    });
+    let sidebar = button(slots[WS_INDICATOR_COUNT - 1].right() + ICON_GAP);
+    (BottomLeftZones { overview, sidebar, launcher }, slots)
+}
+
+fn draw_bot_left(canvas: &mut Canvas, theme: &Theme, by: i32, shell: &mut VortexShell) {
+    let cluster = Rect::new(TOP_PAD, by, bottom_left_cluster_width(), BOT_H);
     draw_dock_surface(canvas, theme, cluster, RADIUS);
+    let (zones, slots) = bottom_left_zones(by);
+    shell.launcher_zone = zones.launcher;
+    shell.overview_zone = zones.overview;
+    shell.sidebar_zone = zones.sidebar;
 
-    let mut cx = cluster.x + CLUSTER_PAD;
-    let overview_cell = Rect::new(
-        cx,
-        cluster.y + (BOT_H as i32 - OVERVIEW_BTN as i32) / 2,
-        OVERVIEW_BTN,
-        OVERVIEW_BTN,
-    );
-    // Match the Sidebar's icon-only treatment exactly. The 40×40 cell remains
-    // the generous workspace hit target; the shared dock glyph scale keeps the
-    // overview visually balanced with neighboring icons. Open is communicated
-    // solely by the established orange icon tint.
-    draw_icon_btn(
-        canvas,
-        overview_cell,
-        &OVERVIEW_ROWS,
-        theme,
-        overview_open,
-        false,
-    );
-    cx += OVERVIEW_BTN as i32 + ICON_GAP;
+    for (symbol, cell, open, hover) in [
+        (Symbol::Applications, zones.launcher, shell.start_menu.is_open(), shell.launcher_hover),
+        (Symbol::Overview, zones.overview, shell.workspace_switcher.is_open(), shell.overview_hover),
+        (Symbol::Sidebar, zones.sidebar, shell.sidebar.is_open(), false),
+    ] {
+        let tint = draw_shelf_icon_cell(canvas, theme, cell, open, hover, false);
+        draw_shell_symbol(canvas, symbol, cell, 20, tint);
+    }
 
-    let sidebar_cell = Rect::new(
-        cx,
-        cluster.y + (BOT_H as i32 - ICON_BTN as i32) / 2,
-        ICON_BTN,
-        ICON_BTN,
-    );
-    draw_icon_btn(
-        canvas,
-        sidebar_cell,
-        &SIDEBAR_ROWS,
-        theme,
-        sidebar_open,
-        false,
-    );
-    cx += ICON_BTN as i32 + ICON_GAP;
-
-    let settings_cell = Rect::new(
-        cx,
-        cluster.y + (BOT_H as i32 - ICON_BTN as i32) / 2,
-        ICON_BTN,
-        ICON_BTN,
-    );
-    draw_app_button(
-        canvas,
-        settings_cell,
-        theme,
-        dock,
-        &SETTINGS_ROWS,
-        settings_app,
-        settings_hover,
-        now,
-    );
-    BottomLeftZones {
-        overview: overview_cell,
-        sidebar: sidebar_cell,
-        settings: settings_cell,
+    for (index, cell) in slots.into_iter().enumerate() {
+        let item = TOP_ITEM_WS_FIRST + index;
+        shell.top_panel_item_zones[item] = cell;
+        let hover = shell.top_panel_hover == Some(item);
+        let focus = shell.top_panel_focus == Some(item);
+        let active = shell.current_workspace == index as u8 + 1;
+        let (width, color) = if active {
+            (16, theme.accent)
+        } else if hover || focus {
+            (8, theme.text)
+        } else if shell.occupied_workspaces[index] {
+            (8, theme.text_muted)
+        } else {
+            (6, theme.text_dim)
+        };
+        let left = cell.x + ((cell.w - width) / 2) as i32;
+        let top = cell.y + ((cell.h - 6) / 2) as i32;
+        if focus {
+            canvas.stroke_rounded_rect(cell, 6, 1, theme.accent);
+        }
+        for (row, inset) in [2, 1, 0, 0, 1, 2].into_iter().enumerate() {
+            canvas.hline(left + inset as i32, top + row as i32, width - 2 * inset, color);
+        }
     }
 }
+
 
 /// Pixel-art fallback glyphs for pinned dock apps (used only if TGA parse fails).
 fn dock_fallback_rows(app_id: AppId) -> &'static [u16; 16] {
     match app_id {
+        AppId::Settings => &SETTINGS_ROWS,
         AppId::Files => &FOLDER_ROWS,
         AppId::Terminal | AppId::Chronos => &TERMINAL_ROWS,
         AppId::Calendar => &CALENDAR_ROWS,
@@ -6852,9 +6544,7 @@ fn dock_fallback_rows(app_id: AppId) -> &'static [u16; 16] {
     }
 }
 
-/// Draw the bottom-center dock and return `(launcher_rect, pinned_cells)`.
-/// `launcher_rect` is the grid icon that toggles the Start Menu; `menu_open`
-/// draws it highlighted. Pinned apps are ordered by [`DOCK_PINNED`].
+/// Draw the pinned and running apps in the center island.
 fn draw_bot_center(
     canvas: &mut Canvas,
     theme: &Theme,
@@ -6863,29 +6553,25 @@ fn draw_bot_center(
     hover: Option<usize>,
     running_hover: Option<usize>,
     dock: DockTheme,
-    _sym: SymbolTheme,
     pinned_apps: &[&DockAppState; DOCK_PINNED_COUNT],
     running_apps: &[RunningAppEntry],
     running_zones: &mut Vec<(Rect, u64)>,
-    menu_open: bool,
-    launcher_hover: bool,
-    _rtl: bool,
     now: u64,
-) -> (Rect, [Rect; DOCK_PINNED_COUNT]) {
-    // 1 launcher + N pinned apps
-    let fixed_count = 1 + DOCK_PINNED_COUNT;
-    let fixed_w = dock_cluster_width(fixed_count);
-    let mut running_total_w = 0u32;
+) -> [Rect; DOCK_PINNED_COUNT] {
+    let (button, gap, fixed_w) = pinned_metrics(screen_w);
+    let side_insets = 2 * (TOP_PAD + 8) as u32 + bottom_left_cluster_width() + bot_right_cluster_width();
+    let running_budget = screen_w.saturating_sub(side_insets + fixed_w);
+    let mut running_total_w = 0;
+    let mut visible_running = 0;
     for entry in running_apps {
-        running_total_w = running_total_w.saturating_add(entry.cell_w);
+        let next = running_total_w + entry.cell_w + ICON_GAP as u32;
+        if next > running_budget {
+            break;
+        }
+        running_total_w = next;
+        visible_running += 1;
     }
-    if !running_apps.is_empty() {
-        running_total_w = running_total_w.saturating_add(
-            ICON_GAP as u32
-                + (running_apps.len().saturating_sub(1) as u32) * ICON_GAP as u32
-                + CLUSTER_PAD as u32,
-        );
-    }
+    let running_apps = &running_apps[..visible_running];
     let total_w = fixed_w.saturating_add(running_total_w);
     let min_x = TOP_PAD + bottom_left_cluster_width() as i32 + 8;
     let max_x = screen_w as i32 - TOP_PAD - search_cluster_width() as i32 - 8 - total_w as i32;
@@ -6895,53 +6581,9 @@ fn draw_bot_center(
 
     let mut x = cluster.x + CLUSTER_PAD;
     let mut clickable = [Rect::new(0, 0, 0, 0); DOCK_PINNED_COUNT];
-    let mut launcher_rect = Rect::new(0, 0, 0, 0);
-
-    // Slot 0: Start Menu grid
-    {
-        let cell = Rect::new(
-            x,
-            cluster.y + (BOT_H as i32 - ICON_BTN as i32) / 2,
-            ICON_BTN,
-            ICON_BTN,
-        );
-        launcher_rect = cell;
-        if menu_open || launcher_hover {
-            canvas.fill_rounded_rect(cell, 5, theme.panel_alt);
-            canvas.stroke_rounded_rect(cell, 5, 1, theme.accent);
-        }
-        // Four application tiles stay crisp at the actual panel size and do
-        // not depend on a theme's generic hamburger/menu raster asset.
-        let size = (cell.w * 5 / 16).max(2);
-        let gap = (cell.w / 12).max(2);
-        let extent = size * 2 + gap;
-        let left = cell.x + (cell.w - extent) as i32 / 2;
-        let top = cell.y + (cell.h - extent) as i32 / 2;
-        for row in 0..2 {
-            for column in 0..2 {
-                canvas.fill_rounded_rect(
-                    Rect::new(
-                        left + column * (size + gap) as i32,
-                        top + row * (size + gap) as i32,
-                        size,
-                        size,
-                    ),
-                    (size / 5).max(1),
-                    theme.text,
-                );
-            }
-        }
-        x += ICON_BTN as i32 + ICON_GAP;
-    }
-
-    // Slots 1..N: pinned apps in DOCK_PINNED order
     for (i, app) in pinned_apps.iter().enumerate() {
-        let cell = Rect::new(
-            x,
-            cluster.y + (BOT_H as i32 - ICON_BTN as i32) / 2,
-            ICON_BTN,
-            ICON_BTN,
-        );
+        let cell = Rect::new(x, cluster.y + (BOT_H - ICON_BTN) as i32 / 2, button, ICON_BTN);
+
         let is_hover = hover.map(|h| h == i).unwrap_or(false);
         draw_app_button(
             canvas,
@@ -6954,11 +6596,11 @@ fn draw_bot_center(
             now,
         );
         clickable[i] = cell;
+        x += button as i32;
         if i + 1 < DOCK_PINNED_COUNT {
-            x += ICON_BTN as i32 + ICON_GAP;
-        } else {
-            x += ICON_BTN as i32;
+            x += gap as i32;
         }
+
     }
     if !running_apps.is_empty() {
         x += ICON_GAP as i32;
@@ -6991,7 +6633,7 @@ fn draw_bot_center(
         }
     }
     running_zones.truncate(running_apps.len());
-    (launcher_rect, clickable)
+    clickable
 }
 
 impl VortexShell {
@@ -7049,7 +6691,7 @@ impl VortexShell {
         }
         w = w.saturating_add(16);
         let h = 18 * 4 + 10;
-        let x = (self.datetime_zone.x + self.datetime_zone.w as i32 / 2 - w as i32 / 2).max(8);
+        let x = (self.datetime_zone.right() - w as i32).max(8);
         let y = self.datetime_zone.bottom() + 4;
 
         let r = Rect::new(x, y, w, h as u32);
@@ -7496,9 +7138,7 @@ impl VortexShell {
             NetworkIndicatorState::Disconnected => theme.text_dim,
             NetworkIndicatorState::Error => theme.warn,
         };
-        if let Some(icon) = self.symbols.lan {
-            canvas.draw_icon_tinted(&icon, icon_rect, icon_tint);
-        }
+        draw_shell_symbol(canvas, Symbol::Ethernet, icon_rect, 16, icon_tint);
         draw_text_vcenter(
             canvas,
             "Network",
@@ -7997,7 +7637,7 @@ fn draw_shelf_icon_cell(
     } else if hover {
         (theme.panel_alt, theme.border.lighten(18), theme.text)
     } else {
-        (theme.panel, theme.border, theme.text_dim)
+        return theme.text_muted;
     };
     canvas.fill_rounded_rect(cell, 6, fill);
     canvas.stroke_rounded_rect(cell, 6, 1, border);
@@ -8010,8 +7650,9 @@ fn draw_bot_right(
     theme: &Theme,
     by: i32,
     screen_w: u32,
-    dock: DockTheme,
-    sym: SymbolTheme,
+    session_open: bool,
+    session_hover: bool,
+    session_focus: bool,
     trash_full: bool,
     trash_hover: bool,
     search_open: bool,
@@ -8036,21 +7677,14 @@ fn draw_bot_right(
         SEARCH_BTN,
     );
 
-    // Trash — monochrome symbolic glyph, empty vs full.
     let trash_tint = draw_shelf_icon_cell(canvas, theme, trash_rect, false, trash_hover, false);
-    let icon_size = 20u32;
-    let trash_icon = Rect::new(
-        trash_rect.x + (SEARCH_BTN as i32 - icon_size as i32) / 2,
-        trash_rect.y + (SEARCH_BTN as i32 - icon_size as i32) / 2,
-        icon_size,
-        icon_size,
+    draw_shell_symbol(
+        canvas,
+        if trash_full { Symbol::Trash } else { Symbol::Delete },
+        trash_rect,
+        20,
+        trash_tint,
     );
-    if let Some(tga) = dock.trash_icon(trash_full) {
-        // Prefer alpha-tint path so white symbolic art picks up shelf color.
-        canvas.draw_icon_tinted(&tga, trash_icon, trash_tint);
-    } else {
-        draw_icon16(canvas, trash_icon, &TRASH_ROWS, trash_tint);
-    }
 
     // Search
     let search_tint = draw_shelf_icon_cell(
@@ -8061,19 +7695,15 @@ fn draw_bot_right(
         search_hover,
         search_pressed,
     );
-    let search_icon = Rect::new(
-        search_rect.x + (SEARCH_BTN as i32 - icon_size as i32) / 2,
-        search_rect.y + (SEARCH_BTN as i32 - icon_size as i32) / 2,
-        icon_size,
-        icon_size,
-    );
-    if let Some(tga) = sym.search {
-        draw_icon_tinted_orange(canvas, &tga, search_icon, search_tint);
-    }
+    draw_shell_symbol(canvas, Symbol::Search, search_rect, 20, search_tint);
+    let session = Rect::new(search_rect.right() + ICON_GAP, cell_y, SEARCH_BTN, SEARCH_BTN);
+    let tint = draw_shelf_icon_cell(canvas, theme, session, session_open, session_hover || session_focus, false);
+    draw_shell_symbol(canvas, Symbol::Power, session, 20, tint);
 
     BottomRightZones {
         trash: trash_rect,
         search: search_rect,
+        session,
     }
 }
 
@@ -8110,8 +7740,7 @@ mod shelf_control_tests {
         assert_ne!(OVERVIEW_ROWS, SETTINGS_ROWS);
         assert_ne!(NETWORK_SETTINGS_ROWS, DRIVE_ROWS);
         assert!(IconImage::parse(ICON_NETWORK_SVG).is_ok());
-        assert!(IconImage::parse(ICON_SYM_LAN_TGA).is_ok());
-        assert_eq!(ICON_SYM_LAN_TGA, ICON_SYM_PUBLIC_TGA);
+        assert!(Symbol::Ethernet.mask(Provider::Tabler, 16).is_some());
         let theme = Theme::default();
         assert_eq!(
             desktop_icon_visual(DesktopIconKind::Network, &theme).0,
@@ -8163,18 +7792,20 @@ mod shelf_control_tests {
 
     #[test]
     fn shelf_controls_have_independent_targets_at_supported_widths() {
-        let overview_x = TOP_PAD + CLUSTER_PAD;
-        let sidebar_x = overview_x + OVERVIEW_BTN as i32 + ICON_GAP;
-        let settings_x = sidebar_x + ICON_BTN as i32 + ICON_GAP;
-        assert_eq!(OVERVIEW_BTN, 40);
-        assert_eq!(SEARCH_BTN, 36);
-        assert!(overview_x + OVERVIEW_BTN as i32 <= sidebar_x);
-        assert!(sidebar_x + ICON_BTN as i32 <= settings_x);
-
-        for screen_w in [1366u32, 1920] {
+        let (zones, slots) = bottom_left_zones(0);
+        assert!(zones.launcher.right() <= zones.overview.x);
+        assert!(zones.overview.right() <= slots[0].x);
+        assert!(slots.windows(2).all(|pair| pair[0].right() <= pair[1].x));
+        assert!(slots.last().unwrap().right() <= zones.sidebar.x);
+        assert_eq!(zones.sidebar.right() + CLUSTER_PAD, TOP_PAD + bottom_left_cluster_width() as i32);
+        for screen_w in [640u32, 800, 1024, 1280, 1366, 1876, 1920] {
             let left_end = TOP_PAD + bottom_left_cluster_width() as i32;
             let right_x = screen_w as i32 - TOP_PAD - bot_right_cluster_width() as i32;
-            assert!(left_end < right_x, "controls must fit at {screen_w}px");
+            let (button, _, width) = pinned_metrics(screen_w);
+            assert!(button >= RUNNING_ICON);
+            assert!(left_end + width as i32 + 16 <= right_x,
+                "all three islands must fit at {screen_w}px");
+
             // Trash sits left of Search inside the right shelf cluster.
             assert!(bot_right_cluster_width() > SEARCH_BTN + CLUSTER_PAD as u32 * 2);
         }
@@ -8182,6 +7813,7 @@ mod shelf_control_tests {
 
     #[test]
     fn melody_mina_dock_launch_uses_the_native_executable_path() {
+        assert!(IconImage::parse(ICON_MELODY_MINA_SVG).is_ok());
         assert_eq!(
             VortexShell::app_launch_command(AppId::MelodyMina),
             b"/bin/melody-mina"
@@ -8407,8 +8039,6 @@ impl App for VortexShell {
 
         // ── Top bar ──────────────────────────────────────────────────────────
         draw_top_bar(canvas, theme, cw, self);
-        // power_zone kept for compat (may be unused now that logout is primary)
-        self.power_zone = self.logout_zone; // conservative alias for old code paths
 
         // Date/time tooltip (hover, long info, safe fallbacks)
         if self.show_datetime_tooltip && !self.show_calendar_popover {
@@ -8452,34 +8082,20 @@ impl App for VortexShell {
         // ── Bottom panels ────────────────────────────────────────────────────
         let by = bot_y(ch);
         let dock_theme = self.dock_theme;
-        let settings_app = *self.app(AppId::Settings);
         // Snapshot pinned dock apps in DOCK_PINNED order (Files first, …).
         let pinned_snap: [DockAppState; DOCK_PINNED_COUNT] =
             core::array::from_fn(|i| *self.app(DOCK_PINNED[i]));
         let pinned_refs: [&DockAppState; DOCK_PINNED_COUNT] =
             core::array::from_fn(|i| &pinned_snap[i]);
-        let bottom_left = draw_bot_left(
-            canvas,
-            theme,
-            by,
-            &dock_theme,
-            &settings_app,
-            self.settings_hover,
-            self.sidebar.is_open(),
-            self.workspace_switcher.is_open(),
-            now,
-        );
-        self.overview_zone = bottom_left.overview;
-        self.sidebar_zone = bottom_left.sidebar;
-        self.settings_zone = bottom_left.settings;
+        draw_bot_left(canvas, theme, by, self);
+
         self.running_zones.clear();
         let running_apps: &[RunningAppEntry] = if ENABLE_RUNNING_TASKBAR {
             &self.running_apps
         } else {
             &[]
         };
-        let rtl = self.is_rtl_locale();
-        let (launcher_rect, dock_cells) = draw_bot_center(
+        let dock_cells = draw_bot_center(
             canvas,
             theme,
             by,
@@ -8487,23 +8103,19 @@ impl App for VortexShell {
             self.hover,
             self.running_hover,
             dock_theme,
-            self.symbols,
             &pinned_refs,
             running_apps,
             &mut self.running_zones,
-            self.start_menu.is_open(),
-            self.launcher_hover,
-            rtl,
             now,
         );
-        self.launcher_zone = launcher_rect;
         let bot_right = draw_bot_right(
             canvas,
             theme,
             by,
             cw,
-            dock_theme,
-            self.symbols,
+            self.show_logout_confirm,
+            self.top_panel_hover == Some(TOP_ITEM_LOGOUT),
+            self.top_panel_focus == Some(TOP_ITEM_LOGOUT),
             self.trash_full,
             self.trash_hover,
             self.search_palette.is_open(),
@@ -8512,11 +8124,14 @@ impl App for VortexShell {
         );
         self.trash_zone = bot_right.trash;
         self.search_zone = bot_right.search;
+        self.top_panel_item_zones[TOP_ITEM_LOGOUT] = bot_right.session;
 
         if self.launcher_hover {
             draw_shelf_tooltip(canvas, theme, self.launcher_zone, "Applications", cw);
         } else if self.overview_hover {
             draw_shelf_tooltip(canvas, theme, self.overview_zone, "Overview", cw);
+        } else if self.top_panel_hover == Some(TOP_ITEM_LOGOUT) {
+            draw_shelf_tooltip(canvas, theme, bot_right.session, "Log out", cw);
         } else if self.trash_hover {
             let tip = if self.trash_full {
                 "Trash (has items)"
@@ -9150,13 +8765,6 @@ impl App for VortexShell {
 
                 self.set_top_panel_focus(None);
 
-                // Power button click: no behavior yet. Session/power actions
-                // live in the Start Menu footer (see launcher_zone below).
-                if self.power_zone.contains(point) {
-                    debug_log("[VORTEX] power clicked (no-op; see Start Menu)\n");
-                    return false;
-                }
-
                 if self.show_logout_confirm {
                     if self.logout_cancel_r.contains(point) {
                         self.show_logout_confirm = false;
@@ -9204,13 +8812,6 @@ impl App for VortexShell {
                 }
                 if self.sidebar_zone.contains(point) {
                     return self.toggle_sidebar(monotonic_millis());
-                }
-                if self.settings_zone.contains(point) {
-                    return self.open_app_from_ui(
-                        AppId::Settings,
-                        monotonic_millis(),
-                        LaunchSource::Shortcut,
-                    );
                 }
                 if let Some(idx) = icon_at(&self.desktop_icons, point) {
                     return self.handle_desktop_icon_click(idx, monotonic_millis());
@@ -9283,17 +8884,6 @@ impl App for VortexShell {
                 if self.sidebar_zone.contains(point) {
                     return true;
                 }
-                self.settings_hover = self.settings_zone.contains(point);
-                if self.settings_zone.contains(point) {
-                    if let Some(app) = self
-                        .apps
-                        .iter_mut()
-                        .find(|app| app.app_id == AppId::Settings)
-                    {
-                        app.last_click_at = monotonic_millis();
-                    }
-                    return true;
-                }
                 for (rect, zone) in &self.dock_zones {
                     if rect.contains(point) {
                         if let DockZone::App(app_id) = zone {
@@ -9336,10 +8926,6 @@ impl App for VortexShell {
                     self.system_menu_hover = None;
                 }
                 self.set_top_panel_focus(None);
-                self.settings_hover = self.settings_zone.contains(point);
-                if self.settings_zone.contains(point) {
-                    return true;
-                }
                 for (rect, zone) in &self.dock_zones {
                     if rect.contains(point) {
                         if let DockZone::App(app_id) = zone {
@@ -9599,8 +9185,6 @@ impl App for VortexShell {
                 if self.running_hover != prev_running {
                     self.running_hover_since = self.running_hover.map(|_| monotonic_millis());
                 }
-                let prev_settings = self.settings_hover;
-                self.settings_hover = self.settings_zone.contains(point);
                 let prev_launcher = self.launcher_hover;
                 self.launcher_hover = self.launcher_zone.contains(point);
                 let prev_overview = self.overview_hover;
@@ -9615,8 +9199,7 @@ impl App for VortexShell {
                 if self.show_network_popover {
                     self.network_settings_focused = self.network_settings_btn.contains(point);
                 }
-                if self.settings_hover != prev_settings
-                    || self.launcher_hover != prev_launcher
+                if self.launcher_hover != prev_launcher
                     || self.overview_hover != prev_overview
                     || self.search_hover != prev_search
                     || self.trash_hover != prev_trash

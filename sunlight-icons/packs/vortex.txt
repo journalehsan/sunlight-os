@@ -1,0 +1,4 @@
+14 Memory Processor
+16 Battery Ethernet Volume VolumeMuted Notifications NotificationsOff
+18 Sun
+20 Applications Overview Sidebar Search Power Delete Trash

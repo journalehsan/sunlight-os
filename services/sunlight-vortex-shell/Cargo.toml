@@ -614,6 +614,7 @@ sunlight-networkd = { path = "../sunlight-networkd" }
 sunlight-audiod = { path = "../sunlight-audiod" }
 sunlight-audio = { path = "../../sunlight-audio" }
 sunlight-telemetry = { path = "../../sunlight-telemetry" }
+sunlight-icons = { path = "../../sunlight-icons", features = ["vortex"] }
 sunlight-ui = { path = "../../sunlight-ui", features = ["app"] }
 sun-font = { path = "../../sun-font" }
 sunlight-wallpaper = { path = "../../sunlight-wallpaper" }

@@ -5,6 +5,7 @@ edition = "2021"
 
 [features]
 files = []
+vortex = []
 gallery = []
 viewer = ["dep:sun-font", "dep:heapless", "sunlight-ui/app"]
 

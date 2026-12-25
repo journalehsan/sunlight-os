@@ -80,7 +80,13 @@ fn main() {
     } else {
         include_str!("packs/monitor.txt")
     };
-    for line in declaration.lines() {
+    println!("cargo:rerun-if-changed=packs/vortex.txt");
+    let vortex = if cfg!(feature = "vortex") {
+        include_str!("packs/vortex.txt")
+    } else {
+        ""
+    };
+    for line in declaration.lines().chain(vortex.lines()) {
         let mut fields = line.split_whitespace();
         let kind = fields.next().unwrap();
         for id in fields {
@@ -88,7 +94,8 @@ fn main() {
                 assert!(identities.insert((kind, id)));
             } else {
                 let size = kind.parse::<u32>().unwrap();
-                assert!(sizes.contains(&size) && required.insert((id, size)));
+                assert!(sizes.contains(&size));
+                required.insert((id, size));
             }
         }
     }

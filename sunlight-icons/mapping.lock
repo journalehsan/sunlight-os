@@ -56,6 +56,10 @@ Performance System speed e9e4 e9e4 activity
 Services System dns e875 e875 server
 Storage System storage e1db e1db database
 Network System lan eb2f eb2f network
+Ethernet System lan eb2f eb2f sitemap
+Notifications System notifications e7f4 e7f4 bell
+NotificationsOff System notifications_off e7f6 e7f6 bell-off
+Sun System wb_sunny e430 e430 sun
 Memory System memory e322 e322 cpu-2
 Processor System developer_board e30d e30d cpu
 Graphics System format_paint e243 e243 palette

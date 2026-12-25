@@ -54,8 +54,7 @@ static ICON_WELCOME_SVG: &[u8] = include_bytes!("../../../docs/icons/SunlightOS/
 static ICON_WISEOWL_TGA: &[u8] = include_bytes!("../../../WiseOwl.sunapp/Resources/icon.tga");
 static ICON_VOICE_RECORDER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/devices/16/audio-input-microphone.svg");
-static ICON_MELODY_MINA_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/mimetypes/32/audio-x-generic.svg");
+use super::ICON_MELODY_MINA_SVG;
 static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/mupdf.svg");
 

@@ -60,6 +60,10 @@ Performance speed activity
 Services dns server
 Storage storage database
 Network lan network
+Ethernet lan sitemap
+Notifications notifications bell
+NotificationsOff notifications_off bell-off
+Sun wb_sunny sun
 Memory memory cpu-2
 Processor developer_board cpu
 Graphics format_paint palette
