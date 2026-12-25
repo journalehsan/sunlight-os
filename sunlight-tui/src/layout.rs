@@ -4,18 +4,18 @@
 
 use crate::framebuffer::Framebuffer;
 
-pub const HEADER_HEIGHT: u32 = 48;
-pub const FOOTER_HEIGHT: u32 = 32;
+pub const HEADER_HEIGHT: u32 = 40;
+pub const FOOTER_HEIGHT: u32 = 38;
 pub const SEPARATOR_THICKNESS: u32 = 1;
 
 pub mod palette {
-    pub const BG: u32 = 0x000000; // true black
-    pub const SURFACE: u32 = 0x111111; // header/footer bg
-    pub const SEPARATOR: u32 = 0x2A2A2A; // zone dividers
-    pub const ACCENT: u32 = 0xE8820C; // SunlightOS orange
+    pub const BG: u32 = 0x0A0A0C; // matte black
+    pub const SURFACE: u32 = 0x141416; // header/footer bg
+    pub const SEPARATOR: u32 = 0x353436; // zone dividers
+    pub const ACCENT: u32 = 0xF59E0B; // SunlightOS orange
     pub const ACCENT_DIM: u32 = 0x7A4406; // dimmed orange
-    pub const TEXT: u32 = 0xEEEEEE; // primary text
-    pub const TEXT_DIM: u32 = 0x888888; // secondary/detail text
+    pub const TEXT: u32 = 0xF5EFE7; // primary text
+    pub const TEXT_DIM: u32 = 0xB9B3AD; // secondary/detail text
     pub const TEXT_DARK: u32 = 0x444444; // very dim (progress track)
     pub const SUCCESS: u32 = 0x44CC44; // ✓ green
     pub const ERROR: u32 = 0xFF4444; // ✗ red
@@ -24,14 +24,14 @@ pub mod palette {
 
 // Standard 16-color ANSI palette (matching luxOS)
 pub const ANSI_COLORS: [u32; 16] = [
-    0x000000, // 0: black (matches palette::BG for seamless background)
+    0x0A0A0C, // 0: black (matches palette::BG for seamless background)
     0x990000, // 1: red
     0x00A600, // 2: green
     0x999900, // 3: yellow
     0x0000B2, // 4: blue
     0xB200B2, // 5: magenta
     0x00A6B2, // 6: cyan
-    0xBFBFBF, // 7: white
+    0xDFDCD8, // 7: white
     0x666666, // 8: bright black (gray)
     0xE60000, // 9: bright red
     0x00D900, // 10: bright green

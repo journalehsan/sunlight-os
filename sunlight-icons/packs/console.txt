@@ -1,0 +1,22 @@
+Sun sun 22 28 112 160
+Processor cpu 16
+Memory cpu-2 16
+Clock clock 16
+Network wifi 16
+Account key 16
+Terminal terminal-2 16
+User user 26
+Guest briefcase 26
+Lock lock 18
+Preview eye 18
+Hide eye-off 18
+Expand chevron-down 16
+Restart refresh 20
+Power power 20
+Add plus 16
+Prompt prompt 18
+Up arrow-up 14
+Down arrow-down 14
+Success check 16
+Warning alert-triangle 16
+Failure circle-x 16

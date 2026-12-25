@@ -141,6 +141,47 @@ unsafe fn write_data(data: u8) -> bool {
     true
 }
 
+#[derive(Default)]
+pub struct BootKeys {
+    held: u8,
+    extended: bool,
+    pub initialized: bool,
+}
+
+impl BootKeys {
+    pub fn poll_toggle(&mut self) -> bool {
+        let mut toggle = false;
+        let mut status = Port::<u8>::new(STATUS_COMMAND_PORT);
+        let mut data = Port::<u8>::new(DATA_PORT);
+        for _ in 0..32 {
+            if unsafe { status.read() } & (STATUS_OUTPUT_FULL | STATUS_AUX_DATA)
+                != STATUS_OUTPUT_FULL
+            {
+                break;
+            }
+            let code = unsafe { data.read() };
+            let extended = core::mem::replace(&mut self.extended, code == 0xe0);
+            let key = match (extended, code & 0x7f) {
+                (false, 0x01) => 1,
+                (false, 0x0f) => 2,
+                _ => {
+                    if self.initialized {
+                        push_scancode(code);
+                    }
+                    continue;
+                }
+            };
+            if code & 0x80 != 0 {
+                self.held &= !key;
+            } else if self.held & key == 0 {
+                self.held |= key;
+                toggle = !toggle;
+            }
+        }
+        toggle
+    }
+}
+
 fn drain_output_buffer() {
     unsafe {
         let mut status: Port<u8> = Port::new(STATUS_COMMAND_PORT);

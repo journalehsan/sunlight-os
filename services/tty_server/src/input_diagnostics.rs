@@ -166,6 +166,8 @@ impl Viewer {
                 0,
                 sunlight_tui::TerminalPointerVisual::default(),
                 false,
+                "",
+                false,
             );
         }
         super::present_tty(width, height);

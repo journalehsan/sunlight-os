@@ -558,9 +558,17 @@ pub extern "C" fn _start() -> ! {
             fb.width as u32,
             fb.height as u32,
             fb.pitch as u32,
-            sunlight_tui::BootMode::Debug,
+            sunlight_tui::BootMode::Silent,
             0, // RAM unknown yet, updated after PMM
         )
+    };
+
+    let mut boot_keys = keyboard::BootKeys::default();
+    let paint_boot = |screen: &mut sunlight_tui::SplashScreen, keys: &mut keyboard::BootKeys| {
+        if keys.poll_toggle() {
+            screen.toggle_logs();
+        }
+        screen.redraw();
     };
 
     serial_println!("══════════════════════════════════════");
@@ -583,7 +591,7 @@ pub extern "C" fn _start() -> ! {
     splash.set_status("Initializing physical memory");
     splash.set_progress(0);
     splash.log("[PMM] Initializing...");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
     let memmap_response = MEMMAP_REQ.response().expect("no memmap from bootloader");
     let entries = memmap_response.entries();
     let hhdm_response = HHDM_REQ.response().expect("no hhdm from bootloader");
@@ -645,23 +653,23 @@ pub extern "C" fn _start() -> ! {
     serial_println!("[PMM] OK");
     splash.log("[PMM] OK");
     splash.set_progress(100); // 10%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // 2. VMM
     serial_println!("[VMM] Initializing...");
     splash.set_status("Setting up virtual memory");
     splash.log("[VMM] Initializing...");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
     let mut vmm = unsafe { VirtualMemoryManager::init(hhdm_offset) };
     serial_println!("[VMM] OK");
     splash.log("[VMM] OK");
     splash.set_progress(200); // 20%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // 2.5. ACPI
     splash.set_status("Discovering ACPI power management");
     splash.log("[ACPI] Initializing...");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
     let rsdp_phys = RSDP_REQ.response().map(|r| r.address as u64).unwrap_or(0);
     if let Err(e) = unsafe { acpi::init(rsdp_phys) } {
         serial_println!("[ACPI] Warning: initialization failed: {}", e);
@@ -671,7 +679,7 @@ pub extern "C" fn _start() -> ! {
         splash.log("[ACPI] OK");
     }
     splash.set_progress(250); // 25%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // 2.6. SMBIOS / DMI public identity (read-only; no serial/UUID in logs)
     splash.set_status("Reading firmware hardware identity");
@@ -698,14 +706,14 @@ pub extern "C" fn _start() -> ! {
     // 3. IDT + PIC + PIT
     splash.set_status("Loading interrupt handlers");
     splash.log("[IDT] Loading...");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
     interrupts::init();
     serial_println!("[IDT] OK");
     splash.log("[IDT] OK");
     arch::x86_64::rtc::init();
     splash.log("[RTC] OK");
     splash.set_progress(300); // 30%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // 4. Heap
     serial_println!(
@@ -715,7 +723,7 @@ pub extern "C" fn _start() -> ! {
     );
     splash.set_status("Initializing kernel heap");
     splash.log("[HEAP] Initializing...");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
     {
         let mut pmm = PMM.lock();
         heap::init_heap(&mut vmm, &mut pmm);
@@ -733,7 +741,7 @@ pub extern "C" fn _start() -> ! {
     serial_println!("[HEAP] OK");
     splash.log("[HEAP] OK");
     splash.set_progress(400); // 40%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // 4.25. Secure entropy must qualify before any user-space process can
     // receive AT_RANDOM material or start a cryptographic service.
@@ -766,7 +774,7 @@ pub extern "C" fn _start() -> ! {
     // management; MADT parsing needs Vec so it lives here.
     splash.set_status("Enumerating CPU topology");
     splash.log("[ACPI] Parsing MADT...");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
     let madt_cores = match unsafe { acpi::parse_madt() } {
         Ok(cores) => {
             let usable = cores.iter().filter(|c| c.is_usable()).count().max(1);
@@ -793,10 +801,12 @@ pub extern "C" fn _start() -> ! {
     // scancode mode consumed by sunlight-kbd. Initialize it while interrupts
     // are still disabled, then move IRQ1/IRQ12 to the MADT I/O APIC when the
     // platform exposes one. Either operation retains a logged legacy fallback.
+    paint_boot(&mut splash, &mut boot_keys);
     if !keyboard::init_ps2_keyboard() {
         serial_println!("[KBD] Warning: hardware initialization failed; using recovery state");
     }
     interrupts::configure_input_interrupt_routing();
+    boot_keys.initialized = true;
 
     if let Some(response) = EXECUTABLE_FILE_REQ.response() {
         let file = response.executable_file();
@@ -880,14 +890,14 @@ pub extern "C" fn _start() -> ! {
     serial_println!("[SYSCALL] Setting up MSRs...");
     splash.set_status("Setting up system calls");
     splash.log("[SYSCALL] Setting up MSRs...");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
     unsafe {
         syscall::setup_syscall_msrs(VirtAddr::new(syscall::syscall_entry as *const () as u64));
     }
     serial_println!("[SYSCALL] OK");
     splash.log("[SYSCALL] OK");
     splash.set_progress(500); // 50%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // 6.5. SMP bring-up (phase 0: enumerate APs, park in idle loop).
     // Must run after IDT (step 3) and SYSCALL MSRs (step 6) — APs call both
@@ -897,7 +907,7 @@ pub extern "C" fn _start() -> ! {
     #[cfg(feature = "kernel_heap_profile")]
     heap::checkpoint("pre-smp");
     splash.log("[SMP] Starting APs...");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
     crate::memory::tlb::register_kernel_root();
     match MP_REQ.response() {
         Some(mp_resp) => {
@@ -947,14 +957,14 @@ pub extern "C" fn _start() -> ! {
         crate::sched::ONLINE_CORES.load(core::sync::atomic::Ordering::Acquire)
     );
     splash.set_progress(550); // 55%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // 7. Capability broker
     splash.set_status("Initializing capability broker");
     serial_println!("[CAP]  Capability broker initialized");
     splash.log("[CAP] Capability broker initialized");
     splash.set_progress(600); // 60%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     #[cfg(all(debug_assertions, feature = "atomic_futex_test"))]
     crate::sched::t4a_fixture::run(hhdm_offset);
@@ -1019,7 +1029,7 @@ pub extern "C" fn _start() -> ! {
     splash.log("[ELF] Static ELF loader initialized");
     serial_println!("[KERN] spawn endpoint registered");
     splash.log("[KERN] spawn endpoint registered");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // 8. IPC bus
     splash.set_status("Initializing IPC bus");
@@ -1029,15 +1039,15 @@ pub extern "C" fn _start() -> ! {
     serial_println!("[IPC]  Fastpath check: enabled (stub)");
     splash.log("[IPC] IPC bus initialized");
     splash.set_progress(700); // 70%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // KBD — IRQ1 router ready (driver runs in user-space)
     serial_println!("[KBD]  IRQ1 router initialized (driver: sunlight-kbd)");
     splash.set_status("Keyboard driver ready");
     splash.log("[KBD] IRQ1 router ready");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
     splash.set_progress(750); // 75%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // Set up key injection for test automation (when feature is enabled)
     #[cfg(feature = "key_inject")]
@@ -1047,7 +1057,7 @@ pub extern "C" fn _start() -> ! {
     splash.set_status("Loading init process");
     serial_println!("[PROC] Spawning init (pid=1)...");
     splash.log("[PROC] Spawning init (pid=1)...");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
     {
         let mut pmm = PMM.lock();
         let mut init = unsafe { Process::new(1, 0, "init", &mut pmm, hhdm_offset) };
@@ -1142,13 +1152,13 @@ pub extern "C" fn _start() -> ! {
         sched::with_scheduler(|scheduler| scheduler.add_process(caller));
     }
     splash.set_progress(800); // 80%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // 10. Spawn vfs_server (pid=3)
     serial_println!("[PROC] Spawning vfs_server (pid=3)...");
     splash.set_status("Loading vfs_server");
     splash.log("[PROC] Spawning vfs_server (pid=3)...");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
     {
         let mut pmm = PMM.lock();
         // SAFETY: hhdm_offset was provided by Limine and initialized before user process creation.
@@ -1180,19 +1190,19 @@ pub extern "C" fn _start() -> ! {
     }
 
     splash.set_progress(900); // 90%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // NOTE: timer_server is no longer spawned by the kernel. It needs no
     // privileged memory setup, so init (pid=1) launches it via the spawn cap.
 
     splash.set_progress(950); // 95%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // 12. Spawn tty_server (pid=4)
     serial_println!("[PROC] Spawning tty_server (pid=4)...");
     splash.set_status("Loading tty_server");
     splash.log("[PROC] Spawning tty_server (pid=4)...");
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
     {
         let mut pmm = PMM.lock();
         // SAFETY: hhdm_offset was provided by Limine and initialized before user process creation.
@@ -1394,7 +1404,7 @@ pub extern "C" fn _start() -> ! {
     }
 
     splash.set_progress(975); // 97.5%
-    splash.redraw();
+    paint_boot(&mut splash, &mut boot_keys);
 
     // Ensure the kernel-owned virtio-net device is initialized for normal boots
     // (not only phase5* test gates), so net_server DNS upstream queries can
@@ -1896,9 +1906,7 @@ pub extern "C" fn _start() -> ! {
     // The boot gate (tools/test.sh) greps serial for this marker; splash.log
     // only writes to the framebuffer.
     serial_println!("[SunlightOS] Foundation Complete");
-    splash.redraw();
-    splash.clear_main();
-    splash.set_status("login...");
+    paint_boot(&mut splash, &mut boot_keys);
 
     // Helios compat layer status
     let test_phase = option_env!("SUNLIGHT_INJECT_PHASE").unwrap_or("phase3.8");
@@ -2153,6 +2161,10 @@ pub extern "C" fn _start() -> ! {
     // first process's RFLAGS (IF=1 from init_context), enabling them in user mode.
     // Do NOT call sti here — it creates a window where the timer interrupt fires
     // while enter_first_process holds the scheduler lock, causing a deadlock.
+    if boot_keys.poll_toggle() {
+        splash.toggle_logs();
+        splash.redraw();
+    }
     sched::enter_first_process()
 }
 

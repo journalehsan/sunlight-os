@@ -6,8 +6,8 @@
 #[cfg(test)]
 extern crate std;
 pub mod columns;
-pub mod formatting;
 pub mod file_style;
+pub mod formatting;
 pub mod glyphs;
 pub mod icons;
 pub mod output;
@@ -60,17 +60,21 @@ pub use modes::debug::LogBuffer;
 #[cfg(feature = "framebuffer")]
 pub use splash::{BootMode, SplashScreen};
 
-// Framebuffer login screen icons (32×32 TGA, transparent-background).
-// Now generated at build time from Material Icons TTF (see sunlight-tui/build.rs).
-// We use the tinted drawer so the icons take the current accent/dim color.
 #[cfg(feature = "framebuffer")]
-const ICON_USERS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_users.tga"));
+mod chrome;
+
 #[cfg(feature = "framebuffer")]
-const ICON_LUGGAGE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_luggage.tga"));
-#[cfg(feature = "framebuffer")]
-const ICON_REBOOT: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_reboot.tga"));
-#[cfg(feature = "framebuffer")]
-const ICON_SHUTDOWN: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_shutdown.tga"));
+pub unsafe fn refresh_login_header(
+    addr: *mut u32,
+    width: u32,
+    height: u32,
+    pitch: u32,
+    status: &[u8],
+) {
+    let mut fb = framebuffer::Framebuffer::from_limine(addr, width, height, pitch);
+    fb.fill_rect(0, 0, width, layout::HEADER_HEIGHT, layout::palette::SURFACE);
+    chrome::header(&mut fb, core::str::from_utf8(status).unwrap_or(""), None);
+}
 
 /// A terminal cell with character and pre-resolved RGB colors.
 #[derive(Clone, Copy, Debug)]
@@ -284,7 +288,7 @@ pub const TERMINAL_ADD_TAB_WIDGET: interaction::WidgetId = interaction::WidgetId
 #[cfg(feature = "framebuffer")]
 const MAX_TERMINAL_TABS: usize = 10;
 #[cfg(feature = "framebuffer")]
-const TERMINAL_TAB_H: u32 = 26;
+const TERMINAL_TAB_H: u32 = TERM_TAB_BAR_H;
 
 #[cfg(feature = "framebuffer")]
 pub const fn terminal_tab_widget(index: usize) -> interaction::WidgetId {
@@ -372,8 +376,10 @@ impl TerminalTabLayout {
             let mut caption = [b' '; 28];
             let caption_len = terminal_tab_caption(label, index == active_tab, &mut caption);
             let caption = core::str::from_utf8(&caption[..caption_len]).unwrap_or(" SHELL ");
-            let width = fontatlas::measure_text(caption, fontatlas::FontSize::Regular) + 2;
-            let bounds = interaction::Rect::new(tx, tab_y + 3, width, TERMINAL_TAB_H - 6);
+            let cap = fb_width.saturating_sub(48) / count.max(1) as u32;
+            let width = (fontatlas::measure_text(caption, fontatlas::FontSize::MonoBold) + 40)
+                .min(cap.saturating_sub(6));
+            let bounds = interaction::Rect::new(tx, tab_y, width, TERMINAL_TAB_H);
             tab_bounds[index] = bounds;
             widgets[index] = interaction::Widget::new(
                 terminal_tab_widget(index),
@@ -383,7 +389,7 @@ impl TerminalTabLayout {
             tx = tx.saturating_add(width + 6);
         }
 
-        let add_tab = interaction::Rect::new(tx, tab_y + 3, 24, TERMINAL_TAB_H - 6);
+        let add_tab = interaction::Rect::new(tx, tab_y + 4, 26, 26);
         let add_widget = interaction::Widget::new(
             TERMINAL_ADD_TAB_WIDGET,
             add_tab,
@@ -596,7 +602,7 @@ pub const TERM_CHAR_W: u32 = 8;
 #[cfg(feature = "framebuffer")]
 pub const TERM_CHAR_H: u32 = 18;
 #[cfg(feature = "framebuffer")]
-pub const TERM_TAB_BAR_H: u32 = 26;
+pub const TERM_TAB_BAR_H: u32 = 34;
 
 /// Authoritative terminal renderer cell metrics. Grid sizing and any frontend
 /// winsize publication must use this function rather than duplicating atlas
@@ -644,6 +650,8 @@ pub unsafe fn render_terminal_grid_interactive(
     input_cursor: usize,
     pointer: TerminalPointerVisual,
     add_enabled: bool,
+    user: &str,
+    menu: bool,
 ) {
     let mut fb = framebuffer::Framebuffer::from_limine(fb_addr, fb_width, fb_height, fb_pitch);
     let layout = layout::Layout::new(fb_width, fb_height);
@@ -653,135 +661,103 @@ pub unsafe fn render_terminal_grid_interactive(
     // Must match terminal_dims() exactly so rows aren't clipped.
     let (cell_w, cell_h) = terminal_cell_metrics();
 
-    // Vertically center UI text in header (48px)
-    let ui_lh = fontatlas::line_height(fontatlas::FontSize::Regular);
-    let hdr_text_y = layout::HEADER_HEIGHT.saturating_sub(ui_lh) / 2;
-
-    // Header: logo left, clock right, mode label left of the clock — UI atlas
-    font::draw_str(&mut fb, 16, hdr_text_y + 1, "*", layout::palette::ACCENT, 1);
-    fontatlas::draw_text(
+    use chrome::*;
+    use fontatlas::{draw_text, FontSize::*};
+    use layout::palette::*;
+    header(
         &mut fb,
-        "SunlightOS",
-        32,
-        hdr_text_y,
-        layout::palette::ACCENT,
-        fontatlas::FontSize::Regular,
+        core::str::from_utf8(clock).unwrap_or(""),
+        Some(user),
     );
-    let clock_str = core::str::from_utf8(clock).unwrap_or("");
-    let clock_w = fontatlas::measure_text(clock_str, fontatlas::FontSize::Regular);
-    let clock_x = fb_width.saturating_sub(clock_w + 16);
-    if !clock_str.is_empty() {
-        fontatlas::draw_text(
-            &mut fb,
-            clock_str,
-            clock_x,
-            hdr_text_y,
-            layout::palette::TEXT,
-            fontatlas::FontSize::Regular,
-        );
-    }
-    let mode_label = "TTY";
-    let mode_w = fontatlas::measure_text(mode_label, fontatlas::FontSize::Regular);
-    fontatlas::draw_text(
-        &mut fb,
-        mode_label,
-        clock_x.saturating_sub(mode_w + 24),
-        hdr_text_y,
-        layout::palette::ACCENT_DIM,
-        fontatlas::FontSize::Regular,
-    );
-
-    // Tab bar
     let tab_y = layout.main.y;
-    fb.fill_rect(0, tab_y, fb_width, TERMINAL_TAB_H, layout::palette::SURFACE);
-    fb.hline(
-        0,
-        tab_y + TERMINAL_TAB_H,
-        fb_width,
-        layout::palette::SEPARATOR,
-    );
-
-    let tab_layout =
-        TerminalTabLayout::new(fb_width, fb_height, tab_labels, active_tab, add_enabled);
-    let tab_text_y = tab_y + TERMINAL_TAB_H.saturating_sub(ui_lh) / 2;
-    for (i, label) in tab_labels.iter().take(MAX_TERMINAL_TABS).enumerate() {
-        let is_active = i == active_tab;
-        let id = terminal_tab_widget(i);
-        let hovered = pointer.hovered == Some(id);
-        let pressed = pointer.pressed == Some(id);
-        let fg = if is_active || hovered {
-            layout::palette::ACCENT
-        } else {
-            layout::palette::TEXT_DIM
-        };
-        let mut buf = [b' '; 28];
-        let n = terminal_tab_caption(label, is_active, &mut buf);
-        let tab_text = core::str::from_utf8(&buf[..n]).unwrap_or(" SHELL ");
-        let Some(bounds) = tab_layout.tab(i) else {
+    let mid = tab_y + TERMINAL_TAB_H / 2;
+    fb.fill_rect(0, tab_y, fb_width, TERMINAL_TAB_H, 0x1c1c1e);
+    fb.hline(0, tab_y + TERMINAL_TAB_H, fb_width, SEPARATOR);
+    let tabs = TerminalTabLayout::new(fb_width, fb_height, tab_labels, active_tab, add_enabled);
+    for (index, label) in tab_labels.iter().take(MAX_TERMINAL_TABS).enumerate() {
+        let Some(bounds) = tabs.tab(index) else {
             continue;
         };
-        fb.fill_rect(
-            bounds.x,
-            bounds.y,
-            bounds.w,
-            bounds.h,
-            if pressed {
-                0x241200
-            } else if hovered {
-                0x171008
-            } else {
-                layout::palette::BG
-            },
-        );
-        fontatlas::draw_text(
+        let id = terminal_tab_widget(index);
+        let active = index == active_tab;
+        let hover = pointer.hovered == Some(id);
+        let ink = if active {
+            0xffb254
+        } else if hover {
+            TEXT
+        } else {
+            TEXT_DIM
+        };
+        let color = if pointer.pressed == Some(id) {
+            0x533519
+        } else if active {
+            0x33261c
+        } else if hover {
+            0x302e2c
+        } else {
+            0x1c1c1e
+        };
+        fb.fill_rect(bounds.x, bounds.y, bounds.w, bounds.h, color);
+        let mut buffer = [0; 28];
+        let length = terminal_tab_caption(label, active, &mut buffer);
+        let caption = core::str::from_utf8(&buffer[..length])
+            .unwrap_or("SHELL")
+            .trim();
+        let pad = if bounds.w >= 78 {
+            TERMINAL_16.draw(&mut fb, bounds.x + 9, mid, ink);
+            31
+        } else {
+            4
+        };
+        let capacity = (bounds.w.saturating_sub(pad + 5) / cell_w) as usize;
+        let title = caption.get(..capacity.min(caption.len())).unwrap_or("");
+        draw_text(
             &mut fb,
-            tab_text,
-            bounds.x + 1,
-            tab_text_y,
-            fg,
-            fontatlas::FontSize::Regular,
+            title,
+            bounds.x + pad,
+            mid - cell_h / 2,
+            ink,
+            MonoBold,
         );
-        if is_active {
-            fb.hline(
-                bounds.x,
-                tab_y + TERMINAL_TAB_H - 2,
-                bounds.w,
-                layout::palette::ACCENT,
-            );
+        if active {
+            fb.fill_rect(bounds.x, tab_y + TERMINAL_TAB_H - 2, bounds.w, 2, ACCENT);
+            if bounds.w > pad + title.len() as u32 * cell_w + 18 {
+                rounded(
+                    &mut fb,
+                    interaction::Rect::new(bounds.x + bounds.w - 15, mid - 3, 6, 6),
+                    3,
+                    ACCENT,
+                    255,
+                );
+            }
         }
     }
-
-    let add_hovered = pointer.hovered == Some(TERMINAL_ADD_TAB_WIDGET);
-    let add_pressed = pointer.pressed == Some(TERMINAL_ADD_TAB_WIDGET);
-    let add = tab_layout.add_tab;
-    fb.fill_rect(
-        add.x,
-        add.y,
-        add.w,
-        add.h,
-        if add_pressed {
-            0x241200
-        } else if add_hovered {
-            0x171008
-        } else {
-            layout::palette::BG
-        },
-    );
-    fontatlas::draw_text(
+    let add = tabs.add_tab;
+    let hover = pointer.hovered == Some(TERMINAL_ADD_TAB_WIDGET);
+    rounded(
         &mut fb,
-        "+",
-        add.x + 7,
-        tab_text_y,
-        if add_enabled {
-            if add_hovered {
-                layout::palette::ACCENT
-            } else {
-                layout::palette::TEXT
-            }
+        add,
+        5,
+        if pointer.pressed == Some(TERMINAL_ADD_TAB_WIDGET) {
+            0x6b411d
+        } else if hover {
+            0x49321b
         } else {
-            layout::palette::TEXT_DIM
+            0x303032
         },
-        fontatlas::FontSize::Regular,
+        255,
+    );
+    ADD_16.draw(
+        &mut fb,
+        add.x + 5,
+        mid,
+        if !add_enabled {
+            TEXT_DARK
+        } else if hover {
+            ACCENT
+        } else {
+            TEXT
+        },
     );
 
     // Content area: render the grid using Fira Code mono atlas.
@@ -811,13 +787,28 @@ pub unsafe fn render_terminal_grid_interactive(
 
             // Fill cell background first, then alpha-blend the glyph on top
             fb.fill_rect(x, y, cell_w, cell_h, cell.bg);
-            draw_terminal_glyph(&mut fb, x, y, cell_w, cell_h, cell.ch, cell.fg);
+            let icon = match cell.ch {
+                '✓' => Some(SUCCESS_16),
+                '⚠' => Some(WARNING_16),
+                '✕' => Some(FAILURE_16),
+                _ => None,
+            };
+            if let Some(icon) = icon.filter(|_| col > 0 && cells[cell_idx - 1].ch == ' ') {
+                icon.draw(&mut fb, x - cell_w, y + cell_h / 2, cell.fg);
+            } else {
+                draw_terminal_glyph(&mut fb, x, y, cell_w, cell_h, cell.ch, cell.fg);
+            }
         }
     }
 
     // Draw the grid cursor only when the caller is not rendering a separate
     // prompt/input area. The TTY shell keeps the live prompt in the footer.
-    if prompt.is_empty() && input_line.is_empty() && cursor_row >= start_row && cursor_row < rows {
+    if cols > 0
+        && prompt.is_empty()
+        && input_line.is_empty()
+        && cursor_row >= start_row
+        && cursor_row < rows
+    {
         let screen_row = cursor_row - start_row;
         let y = content_y + (screen_row as u32) * cell_h;
         let x = MARGIN + (cursor_col as u32) * cell_w;
@@ -834,37 +825,60 @@ pub unsafe fn render_terminal_grid_interactive(
         }
     }
 
-    // Footer: prompt + input + command cursor (bitmap — keeps cursor math simple)
-    let footer_text_y = layout.footer.y + 8;
-    tty_draw_line(
-        &mut fb,
-        MARGIN,
-        footer_text_y,
-        prompt,
-        layout::palette::ACCENT,
-        1,
-    );
-    let prompt_w = prompt.len() as u32 * 8;
-    tty_draw_line(
-        &mut fb,
-        MARGIN + prompt_w,
-        footer_text_y,
-        input_line,
-        layout::palette::TEXT,
-        1,
-    );
-    // Edit cursor: drawn at `input_cursor` within the input line (defaults to
-    // end of line). When the cursor sits over an existing character (mid-line
-    // editing via Left/Right), draw an inverted block so the character stays
-    // visible; at end-of-line draw a solid block.
-    let cur = input_cursor.min(input_line.len());
-    let cursor_x = MARGIN + (prompt.len() + cur) as u32 * 8;
-    fb.fill_rect(cursor_x, footer_text_y, 8, 16, layout::palette::ACCENT);
-    if cur < input_line.len() {
-        let ch = input_line[cur];
-        if ch >= 0x20 && ch <= 0x7E {
-            font::draw_char(&mut fb, cursor_x, footer_text_y, ch, layout::palette::BG, 1);
+    if prompt.is_empty() && input_line.is_empty() {
+        return;
+    }
+    let center = layout.footer.y + layout::FOOTER_HEIGHT / 2;
+    let top = center.saturating_sub(cell_h / 2);
+    PROMPT_18.draw(&mut fb, 16, center, ACCENT);
+    let capacity = (fb_width.saturating_sub(58) / cell_w) as usize;
+    let cursor = prompt.len() + input_cursor.min(input_line.len());
+    let offset = (cursor + 1).saturating_sub(capacity);
+    let mut pen = 42;
+    for (index, &byte) in prompt
+        .iter()
+        .chain(input_line)
+        .chain(core::iter::once(&b' '))
+        .enumerate()
+        .skip(offset)
+        .take(capacity)
+    {
+        let (face, ink) = if index < prompt.len() {
+            (MonoBold, 0xffaf55)
+        } else {
+            (MonoRegular, TEXT)
+        };
+        if index == cursor {
+            fb.fill_rect(pen, top, cell_w, cell_h, ACCENT);
         }
+        fontatlas::draw_mono_char(
+            &mut fb,
+            pen,
+            top,
+            cell_h,
+            byte,
+            if index == cursor { BG } else { ink },
+            face,
+        );
+        pen += cell_w;
+    }
+    if menu {
+        shortcuts(
+            &mut fb,
+            &[
+                ("Ctrl+T", "New tab"),
+                ("Ctrl+W", "Close tab"),
+                ("Ctrl+1-9", "Switch"),
+                ("Esc", "Back"),
+            ],
+            Some(pen),
+        );
+    } else {
+        shortcuts(
+            &mut fb,
+            &[("Tab", "Autocomplete"), ("Up", "History"), ("Esc", "Menu")],
+            Some(pen),
+        );
     }
 }
 
@@ -906,6 +920,8 @@ pub unsafe fn render_terminal_grid(
         input_cursor,
         TerminalPointerVisual::default(),
         tab_labels.len() < MAX_TERMINAL_TABS,
+        "",
+        false,
     );
 }
 
@@ -940,7 +956,9 @@ pub const LOGIN_SHUTDOWN_WIDGET: interaction::WidgetId = interaction::WidgetId(0
 #[cfg(feature = "framebuffer")]
 const MAX_LOGIN_USER_WIDGETS: usize = 6;
 #[cfg(feature = "framebuffer")]
-const MAX_LOGIN_WIDGETS: usize = MAX_LOGIN_USER_WIDGETS + 4;
+const MAX_LOGIN_WIDGETS: usize = MAX_LOGIN_USER_WIDGETS + 5;
+#[cfg(feature = "framebuffer")]
+pub const LOGIN_EYE_WIDGET: interaction::WidgetId = interaction::WidgetId(0x0204);
 
 #[cfg(feature = "framebuffer")]
 pub const fn login_user_widget(index: usize) -> interaction::WidgetId {
@@ -972,6 +990,7 @@ pub struct LoginLayout {
     pub panel: interaction::Rect,
     user_slots: [interaction::Rect; MAX_LOGIN_USER_WIDGETS],
     pub password: interaction::Rect,
+    pub eye: interaction::Rect,
     pub dropdown: interaction::Rect,
     pub reboot: interaction::Rect,
     pub shutdown: interaction::Rect,
@@ -982,59 +1001,26 @@ pub struct LoginLayout {
 #[cfg(feature = "framebuffer")]
 impl LoginLayout {
     pub fn new(fb_width: u32, fb_height: u32, active_count: usize, enabled: bool) -> Self {
-        const SLOT_W: u32 = 96;
-        const USER_H: u32 = 64;
-        const BTN_H: u32 = 40;
-        const BTN_ICON: u32 = 32;
-        const BTN_GAP: u32 = 12;
-        const BTN_ICON_PAD: u32 = 4;
-        const BTN_TEXT_GAP: u32 = 6;
-        const BTN_RIGHT_PAD: u32 = 10;
-
-        let screen = layout::Layout::new(fb_width, fb_height);
-        let panel_w = 520u32.min(screen.main.w.saturating_sub(32));
-        let panel_h = 360u32;
-        let panel_x = screen.main.x + screen.main.w.saturating_sub(panel_w) / 2;
-        let panel_y = screen.main.y + screen.main.h.saturating_sub(panel_h) / 2;
-        let panel = interaction::Rect::new(panel_x, panel_y, panel_w, panel_h);
-
+        use interaction::Rect;
         let count = active_count.min(MAX_LOGIN_USER_WIDGETS);
-        let row_w = count as u32 * SLOT_W;
-        let row_x = panel_x + panel_w.saturating_sub(row_w) / 2;
-        let mut user_slots = [interaction::Rect::new(0, 0, 0, 0); MAX_LOGIN_USER_WIDGETS];
-        for (index, slot) in user_slots.iter_mut().enumerate().take(count) {
-            *slot =
-                interaction::Rect::new(row_x + index as u32 * SLOT_W, panel_y + 68, SLOT_W, USER_H);
+        let width = 548.min(fb_width.saturating_sub(24));
+        let left = (fb_width - width) / 2;
+        let top = fb_height.saturating_sub(366) / 2;
+        let panel = Rect::new(left, top, width, 366);
+        let slot_width = 102.min(width.saturating_sub(16) / count.max(1) as u32);
+        let row = left + (width - slot_width * count as u32) / 2;
+        let mut user_slots = [Rect::new(0, 0, 0, 0); MAX_LOGIN_USER_WIDGETS];
+        for (index, slot) in user_slots.iter_mut().take(count).enumerate() {
+            *slot = Rect::new(row + index as u32 * slot_width, top + 72, slot_width, 70);
         }
-
-        let field_x = panel_x + 40;
-        let field_right = panel_x + panel_w.saturating_sub(40);
-        let password_x =
-            field_x + fontatlas::measure_text("Password: ", fontatlas::FontSize::Regular);
-        let password = interaction::Rect::new(
-            password_x,
-            panel_y + 148,
-            field_right.saturating_sub(password_x),
-            26,
-        );
-        let dropdown_x =
-            field_x + fontatlas::measure_text("Session:  ", fontatlas::FontSize::Regular);
-        let dropdown = interaction::Rect::new(dropdown_x, panel_y + 192, 130, 26);
-
-        let reboot_w = BTN_ICON_PAD
-            + BTN_ICON
-            + BTN_TEXT_GAP
-            + fontatlas::measure_text("Reboot", fontatlas::FontSize::Regular)
-            + BTN_RIGHT_PAD;
-        let shutdown_w = BTN_ICON_PAD
-            + BTN_ICON
-            + BTN_TEXT_GAP
-            + fontatlas::measure_text("Shutdown", fontatlas::FontSize::Regular)
-            + BTN_RIGHT_PAD;
-        let shutdown_x = panel_x + panel_w.saturating_sub(shutdown_w + 14);
-        let reboot_x = shutdown_x.saturating_sub(reboot_w + BTN_GAP);
-        let reboot = interaction::Rect::new(reboot_x, panel_y + 286, reboot_w, BTN_H);
-        let shutdown = interaction::Rect::new(shutdown_x, panel_y + 286, shutdown_w, BTN_H);
+        let pad = if width >= 440 { 40 } else { 14 };
+        let field = left + pad + 96;
+        let field_width = width.saturating_sub(2 * pad + 96);
+        let password = Rect::new(field, top + 159, field_width, 34);
+        let eye = Rect::new(field + field_width.saturating_sub(34), password.y, 34, 34);
+        let dropdown = Rect::new(field, top + 205, 144.min(field_width), 34);
+        let shutdown = Rect::new(left + width.saturating_sub(158), top + 305, 132, 38);
+        let reboot = Rect::new(shutdown.x.saturating_sub(124), shutdown.y, 112, 38);
 
         let empty = interaction::Widget::new(
             interaction::WidgetId(0),
@@ -1063,6 +1049,7 @@ impl LoginLayout {
                 password,
                 interaction::WidgetKind::TextInput,
             ),
+            interaction::Widget::new(LOGIN_EYE_WIDGET, eye, interaction::WidgetKind::Button),
             interaction::Widget::new(
                 LOGIN_DROPDOWN_WIDGET,
                 dropdown,
@@ -1087,6 +1074,7 @@ impl LoginLayout {
             panel,
             user_slots,
             password,
+            eye,
             dropdown,
             reboot,
             shutdown,
@@ -1107,112 +1095,8 @@ impl LoginLayout {
     }
 }
 
-/// Draw a user avatar tile: 32×32 Material Icon (or TGA) inside a 40×40 slot box.
-///
-/// Falls back to a letter glyph when `icon` is `None` (icon failed to load).
-/// Orange border on focused/selected; subtle border otherwise.
 #[cfg(feature = "framebuffer")]
-fn draw_user_avatar(
-    fb: &mut framebuffer::Framebuffer,
-    cx: u32,       // horizontal center of the slot
-    icon_top: u32, // top of the 32×32 icon area
-    icon: Option<&tga::TgaImage<'_>>,
-    name: &[u8],
-    is_custom: bool,
-    selected: bool,
-    focused: bool,
-    hovered: bool,
-    pressed: bool,
-) {
-    const ICON_SZ: u32 = 32;
-    const PAD: u32 = 4;
-    const BOX_SZ: u32 = ICON_SZ + PAD * 2; // 40×40 slot box
-
-    let box_x = cx.saturating_sub(BOX_SZ / 2);
-    let box_y = icon_top.saturating_sub(PAD);
-
-    // Tile background: warm orange tint when selected, dark when inactive.
-    let fill = if pressed {
-        0x2A1100
-    } else if focused {
-        0x1C0C00
-    } else if hovered {
-        0x140A02
-    } else if selected {
-        0x160900
-    } else {
-        0x0A0A0A
-    };
-    fb.fill_rect(box_x, box_y, BOX_SZ, BOX_SZ, fill);
-
-    let border_color = if focused || hovered {
-        layout::palette::ACCENT
-    } else if selected {
-        layout::palette::ACCENT_DIM
-    } else {
-        layout::palette::SEPARATOR
-    };
-    draw::rect_outline(
-        fb,
-        box_x,
-        box_y,
-        BOX_SZ,
-        BOX_SZ,
-        if focused || pressed { 2 } else { 1 },
-        border_color,
-    );
-
-    // Fallback icon color: orange for focused, dimmed orange for selected,
-    // muted gray for inactive.
-    let icon_color = if focused || hovered {
-        layout::palette::ACCENT
-    } else if selected {
-        layout::palette::ACCENT_DIM
-    } else {
-        layout::palette::TEXT_DIM
-    };
-
-    let icon_x = cx.saturating_sub(ICON_SZ / 2);
-    if let Some(img) = icon {
-        tga::draw_tga_icon_tinted(
-            fb,
-            Some(img),
-            icon_x,
-            icon_top,
-            ICON_SZ,
-            ICON_SZ,
-            icon_color,
-        );
-    } else {
-        // Fallback: draw the first letter of the name
-        let ch = if name.is_empty() {
-            if is_custom {
-                b'+'
-            } else {
-                b'?'
-            }
-        } else {
-            let c = name[0];
-            if c >= b'a' && c <= b'z' {
-                c - 32
-            } else {
-                c
-            }
-        };
-        font::draw_char(fb, icon_x + 12, icon_top + 9, ch, icon_color, 1);
-    }
-}
-
-/// Render the grid-based login screen with user avatars, password, and session dropdown.
-///
-/// Background: TGA image with dark overlay (falls back to solid dark if decode fails).
-/// User avatars: 32×32 Material Icon (account_circle) with orange selection ring.
-/// Action buttons: 32×32 Material Icons (restart_alt / power_settings_new) with label.
-/// Password and session fields: outlined input boxes, orange border when focused.
-/// Icons: generated from Material-Icons TTF via sunlight-tui/build.rs (no more checked-in TGAs)
-///
-/// SAFETY: `fb_addr` must point to a valid writable framebuffer mapping.
-#[cfg(feature = "framebuffer")]
+#[allow(clippy::too_many_arguments)]
 pub unsafe fn render_login_grid_interactive(
     fb_addr: *mut u32,
     fb_width: u32,
@@ -1231,393 +1115,273 @@ pub unsafe fn render_login_grid_interactive(
     password_len: usize,
     message: &str,
     pointer: LoginPointerVisual,
+    status: &str,
+    revealed: Option<&[u8]>,
 ) {
-    // Parse login icons — cheap (header-only), no heap allocation.
-    let icon_users = tga::TgaImage::parse(ICON_USERS);
-    let icon_luggage = tga::TgaImage::parse(ICON_LUGGAGE);
-    let icon_reboot = tga::TgaImage::parse(ICON_REBOOT);
-    let icon_shutdown = tga::TgaImage::parse(ICON_SHUTDOWN);
-
+    use chrome::*;
+    use fontatlas::{draw_text, line_height, measure_text, FontSize::*};
+    use interaction::Rect;
+    use layout::palette::*;
     let mut fb = framebuffer::Framebuffer::from_limine(fb_addr, fb_width, fb_height, fb_pitch);
-    let layout = layout::Layout::new(fb_width, fb_height);
-
-    paint_login_background(&mut fb, &layout, bg, 110);
-
-    // ── Top bar ─────────────────────────────────────────────────────────────
-    font::draw_str(&mut fb, 16, 16, "*", layout::palette::ACCENT, 1);
-    font::draw_str(&mut fb, 32, 16, "SunlightOS", layout::palette::TEXT, 1);
-    let mode = "TTY Login";
-    let mode_w = fontatlas::measure_text(mode, fontatlas::FontSize::Regular);
-    fontatlas::draw_text(
+    let screen = layout::Layout::new(fb_width, fb_height);
+    paint_login_background(&mut fb, &screen, bg, 142);
+    let ui = LoginLayout::new(fb_width, fb_height, active_count, true);
+    let panel = ui.panel;
+    let center = fb_width / 2;
+    let middle = fb_height / 2;
+    let radius = (fb_height * 3 / 4).max(1);
+    for row in screen.main.y..screen.main.y + screen.main.h {
+        let distance_y = middle.abs_diff(row).pow(2);
+        for col in center.saturating_sub(radius)..fb_width.min(center + radius) {
+            let distance = distance_y + center.abs_diff(col).pow(2);
+            let fade = 160u32.saturating_sub(distance.saturating_mul(160) / (radius * radius));
+            if fade > 0 {
+                fb.put_pixel(
+                    col,
+                    row,
+                    fontatlas::alpha_blend(
+                        fb.get_pixel(col, row),
+                        0x9a410f,
+                        (fade * fade / 220) as u8,
+                    ),
+                );
+            }
+        }
+    }
+    header(&mut fb, status, None);
+    shortcuts(
         &mut fb,
-        mode,
-        fb_width.saturating_sub(mode_w + 16),
-        16,
-        layout::palette::TEXT_DIM,
-        fontatlas::FontSize::Regular,
+        &[
+            ("Tab", "Navigate"),
+            ("Enter", "Select"),
+            ("Space/UpDown", "Session"),
+            ("Ctrl+F1", "TTY"),
+            ("Ctrl+F2", "Desktop"),
+        ],
+        None,
     );
-
-    // ── Login card ──────────────────────────────────────────────────────────
-    let login_layout = LoginLayout::new(fb_width, fb_height, active_count, true);
-    let panel_x = login_layout.panel.x;
-    let panel_y = login_layout.panel.y;
-    let panel_w = login_layout.panel.w;
-    let panel_h = login_layout.panel.h;
-
-    // Card: solid dark fill + 2 px border for stronger separation
-    fb.fill_rect(panel_x, panel_y, panel_w, panel_h, layout::palette::BG);
-    draw::rect_outline(&mut fb, panel_x, panel_y, panel_w, panel_h, 2, 0x3A3A3A);
-
-    // ── Title ───────────────────────────────────────────────────────────────
+    rounded(&mut fb, panel, 16, 0xfce1cd, 60);
+    rounded(
+        &mut fb,
+        Rect::new(
+            panel.x + 1,
+            panel.y + 1,
+            panel.w.saturating_sub(2),
+            panel.h - 2,
+        ),
+        15,
+        0x161215,
+        199,
+    );
     let title = "Welcome to SunlightOS";
-    let title_w = fontatlas::measure_text(title, fontatlas::FontSize::Title);
-    fontatlas::draw_text(
+    let face = if panel.w >= 366 { Title } else { Regular };
+    let start = center.saturating_sub((measure_text(title, face) + 38) / 2);
+    SUN_28.draw(&mut fb, start, panel.y + 37, ACCENT);
+    draw_text(
         &mut fb,
         title,
-        panel_x + panel_w.saturating_sub(title_w) / 2,
-        panel_y + 20,
-        layout::palette::ACCENT,
-        fontatlas::FontSize::Title,
+        start + 38,
+        panel.y + 37 - line_height(face) / 2,
+        TEXT,
+        face,
     );
-
-    // ── User avatar row ─────────────────────────────────────────────────────
-    // Each slot: 96 px wide, 32×32 icon centred, name 8 px below the icon.
-    const ICON_SZ: u32 = 32;
-    let avatar_icon_top = panel_y + 72;
-
-    for i in 0..active_count
-        .min(user_bufs.len())
-        .min(user_lens.len())
-        .min(user_labels.len())
-        .min(user_icons.len())
-        .min(is_custom.len())
-    {
-        let Some(slot_bounds) = login_layout.user_slot(i) else {
+    let tile = |fb: &mut framebuffer::Framebuffer, bounds, id, focused| {
+        control(
+            fb,
+            bounds,
+            focused,
+            pointer.hovered == Some(id),
+            pointer.pressed == Some(id),
+        );
+    };
+    for index in 0..active_count.min(MAX_LOGIN_USER_WIDGETS) {
+        let Some(slot) = ui.user_slot(index) else {
             continue;
         };
-        let slot_cx = slot_bounds.x + slot_bounds.w / 2;
-        let name = &user_bufs[i][..user_lens[i]];
-        let focused = focus == LoginFocus::UserSlot(i);
-        let selected = i == selected_user_idx;
-        let icon = match user_icons[i] {
-            LoginUserIcon::User => icon_users.as_ref(),
-            LoginUserIcon::Luggage => icon_luggage.as_ref(),
+        let mid = slot.x + slot.w / 2;
+        let focused = focus == LoginFocus::UserSlot(index);
+        let selected = index == selected_user_idx;
+        let ink = if selected || focused {
+            0xffb154
+        } else {
+            TEXT_DIM
         };
-
-        draw_user_avatar(
+        let rect = Rect::new(mid.saturating_sub(23), slot.y, 46, 46);
+        tile(&mut fb, rect, login_user_widget(index), selected);
+        let custom = is_custom.get(index) == Some(&true);
+        let icon = match user_icons.get(index) {
+            Some(LoginUserIcon::Luggage) => GUEST_26,
+            _ if custom => ADD_16,
+            _ => USER_26,
+        };
+        icon.draw(
             &mut fb,
-            slot_cx,
-            avatar_icon_top,
-            icon,
+            mid.saturating_sub(
+                if custom && !matches!(user_icons.get(index), Some(LoginUserIcon::Luggage)) {
+                    8
+                } else {
+                    13
+                },
+            ),
+            slot.y + 23,
+            ink,
+        );
+        let name = user_labels.get(index).copied().unwrap_or("");
+        let name = if custom && focused {
+            let length = user_lens.get(index).copied().unwrap_or(0).min(64);
+            user_bufs
+                .get(index)
+                .and_then(|buf| core::str::from_utf8(&buf[..length]).ok())
+                .filter(|name| !name.is_empty())
+                .unwrap_or(name)
+        } else {
+            name
+        };
+        let capacity = (slot.w.saturating_sub(10) / measure_text("M", MonoRegular).max(1)) as usize;
+        let name = name
+            .get(name.len().saturating_sub(capacity)..)
+            .unwrap_or("");
+        let left = mid.saturating_sub(measure_text(name, MonoRegular) / 2);
+        draw_text(
+            &mut fb,
             name,
-            is_custom[i],
-            selected,
-            focused,
-            pointer.hovered == Some(login_user_widget(i)),
-            pointer.pressed == Some(login_user_widget(i)),
+            left,
+            slot.y + 51,
+            if selected || focused { TEXT } else { TEXT_DIM },
+            MonoRegular,
         );
-
-        let label = user_labels[i];
-        let label_w = fontatlas::measure_text(label, fontatlas::FontSize::Regular);
-        fontatlas::draw_text(
-            &mut fb,
-            label,
-            slot_cx.saturating_sub(label_w / 2),
-            avatar_icon_top + ICON_SZ + 8,
-            if selected {
-                layout::palette::TEXT
-            } else {
-                layout::palette::TEXT_DIM
-            },
-            fontatlas::FontSize::Regular,
-        );
+        if focused {
+            fb.hline(left, slot.y + 70, measure_text(name, MonoRegular), ACCENT);
+        }
     }
-
-    // ── Form fields ─────────────────────────────────────────────────────────
-    // Both password and session use the same outlined-box language.
-    let field_x = panel_x + 40;
-
-    // — Password —
-    let pass_y = panel_y + 152;
-    fontatlas::draw_text(
+    let password = ui.password;
+    let dropdown = ui.dropdown;
+    let field_top = |rect: Rect| rect.y + (rect.h - line_height(Regular)) / 2;
+    draw_text(
         &mut fb,
         "Password:",
-        field_x,
-        pass_y,
-        layout::palette::TEXT_DIM,
-        fontatlas::FontSize::Regular,
+        password.x - 96,
+        field_top(password),
+        TEXT_DIM,
+        Regular,
     );
-    let pw_box_x = login_layout.password.x;
-    let pw_box_w = login_layout.password.w;
-    let pw_box_h = login_layout.password.h;
-    let pw_focused = focus == LoginFocus::Password;
-    let pw_hovered = pointer.hovered == Some(LOGIN_PASSWORD_WIDGET);
-
-    // Box fill: slightly brighter when active to hint at focus
-    fb.fill_rect(
-        pw_box_x,
-        pass_y.saturating_sub(4),
-        pw_box_w,
-        pw_box_h,
-        if pointer.pressed == Some(LOGIN_PASSWORD_WIDGET) {
-            0x181000
-        } else if pw_focused {
-            0x0E0D00
-        } else if pw_hovered {
-            0x10100A
-        } else {
-            0x080808
-        },
-    );
-    draw::rect_outline(
-        &mut fb,
-        pw_box_x,
-        pass_y.saturating_sub(4),
-        pw_box_w,
-        pw_box_h,
-        if pw_focused { 2 } else { 1 },
-        if pw_focused || pw_hovered {
-            layout::palette::ACCENT
-        } else {
-            layout::palette::SEPARATOR
-        },
-    );
-    // Bullet dots
-    let dot_count = password_len.min(24) as u32;
-    for i in 0..dot_count {
-        font::draw_char(
-            &mut fb,
-            pw_box_x + 6 + i * 8,
-            pass_y,
-            b'*',
-            layout::palette::TEXT,
-            1,
-        );
-    }
-    // Caret
-    if pw_focused {
-        let cx = pw_box_x + 6 + dot_count * 8;
-        fb.fill_rect(cx, pass_y, 8, 14, layout::palette::ACCENT);
-    }
-
-    // — Session selector —
-    let drop_y = panel_y + 196;
-    fontatlas::draw_text(
+    draw_text(
         &mut fb,
         "Session:",
-        field_x,
-        drop_y,
-        layout::palette::TEXT_DIM,
-        fontatlas::FontSize::Regular,
+        dropdown.x - 96,
+        field_top(dropdown),
+        TEXT_DIM,
+        Regular,
     );
-    let drop_box_x = login_layout.dropdown.x;
-    let drop_box_w = login_layout.dropdown.w;
-    let drop_box_h = login_layout.dropdown.h;
-    let drop_focused = focus == LoginFocus::Dropdown;
-    let drop_hovered = pointer.hovered == Some(LOGIN_DROPDOWN_WIDGET);
-
-    fb.fill_rect(
-        drop_box_x,
-        drop_y.saturating_sub(4),
-        drop_box_w,
-        drop_box_h,
-        if pointer.pressed == Some(LOGIN_DROPDOWN_WIDGET) {
-            0x181000
-        } else if drop_focused {
-            0x0E0D00
-        } else if drop_hovered {
-            0x10100A
-        } else {
-            0x080808
-        },
-    );
-    draw::rect_outline(
+    tile(
         &mut fb,
-        drop_box_x,
-        drop_y.saturating_sub(4),
-        drop_box_w,
-        drop_box_h,
-        if drop_focused { 2 } else { 1 },
-        if drop_focused || drop_hovered {
-            layout::palette::ACCENT
+        password,
+        LOGIN_PASSWORD_WIDGET,
+        focus == LoginFocus::Password,
+    );
+    LOCK_18.draw(&mut fb, password.x + 10, password.y + 17, TEXT_DIM);
+    let eye = if revealed.is_some() {
+        HIDE_18
+    } else {
+        PREVIEW_18
+    };
+    eye.draw(
+        &mut fb,
+        ui.eye.x + 8,
+        password.y + 17,
+        if pointer.hovered == Some(LOGIN_EYE_WIDGET) || revealed.is_some() {
+            ACCENT
         } else {
-            layout::palette::SEPARATOR
+            TEXT_DIM
         },
     );
-    fontatlas::draw_text(
+    let advance = measure_text("M", Regular).max(1);
+    let capacity = password.w.saturating_sub(76) / advance;
+    let count = password_len.min(capacity as usize);
+    let mut pen = password.x + 37;
+    for index in password_len - count..password_len {
+        if let Some(byte) = revealed.and_then(|bytes| bytes.get(index)) {
+            fontatlas::draw_mono_char(
+                &mut fb,
+                pen,
+                field_top(password),
+                password.h,
+                *byte,
+                TEXT,
+                Regular,
+            );
+        } else {
+            rounded(
+                &mut fb,
+                Rect::new(pen + 1, password.y + 15, 5, 5),
+                2,
+                TEXT,
+                255,
+            );
+        }
+        pen += advance;
+    }
+    if focus == LoginFocus::Password {
+        fb.vline(pen, password.y + 8, 18, ACCENT);
+    }
+    tile(
+        &mut fb,
+        dropdown,
+        LOGIN_DROPDOWN_WIDGET,
+        focus == LoginFocus::Dropdown,
+    );
+    draw_text(
         &mut fb,
         session_label,
-        drop_box_x + 8,
-        drop_y,
-        layout::palette::TEXT,
-        fontatlas::FontSize::Regular,
+        dropdown.x + 12,
+        field_top(dropdown),
+        TEXT,
+        Regular,
     );
-    // Dropdown arrow indicator
-    font::draw_str(
+    EXPAND_16.draw(
         &mut fb,
-        drop_box_x + drop_box_w.saturating_sub(16),
-        drop_y,
-        "v",
-        layout::palette::TEXT_DIM,
-        1,
+        dropdown.x + dropdown.w.saturating_sub(26),
+        dropdown.y + 17,
+        TEXT_DIM,
     );
-
-    // ── Status message ───────────────────────────────────────────────────────
-    if !message.is_empty() {
-        let msg_y = panel_y + 248;
-        let msg_w = fontatlas::measure_text(message, fontatlas::FontSize::Regular);
-        fontatlas::draw_text(
-            &mut fb,
-            message,
-            panel_x + panel_w.saturating_sub(msg_w) / 2,
-            msg_y,
-            layout::palette::TEXT_DIM,
-            fontatlas::FontSize::Regular,
-        );
-    }
-
-    // ── Action buttons ───────────────────────────────────────────────────────
-    // Layout: icon (32×32) on the left, label centred vertically on the right.
-    // Button height = 40 px (4 px padding each side of the 32 px icon).
-    const BTN_H: u32 = 40;
-    const BTN_ICON: u32 = 32;
-    const BTN_ICON_PAD: u32 = 4; // padding left of icon
-    const BTN_TEXT_GAP: u32 = 6; // gap between icon right edge and label
-    const BTN_RIGHT_PAD: u32 = 10; // padding right of label
-
-    let btn_y = panel_y + 286;
-    let reboot_focused = focus == LoginFocus::Reboot;
-    let shutdown_focused = focus == LoginFocus::Shutdown;
-
-    let rb_label = "Reboot";
-    let rb_lw = fontatlas::measure_text(rb_label, fontatlas::FontSize::Regular);
-    let rb_btn_w = BTN_ICON_PAD + BTN_ICON + BTN_TEXT_GAP + rb_lw + BTN_RIGHT_PAD;
-
-    let sd_label = "Shutdown";
-    let sd_lw = fontatlas::measure_text(sd_label, fontatlas::FontSize::Regular);
-    let sd_btn_w = BTN_ICON_PAD + BTN_ICON + BTN_TEXT_GAP + sd_lw + BTN_RIGHT_PAD;
-
-    let shutdown_x = login_layout.shutdown.x;
-    let reboot_x = login_layout.reboot.x;
-
-    // Reboot button
-    {
-        let reboot_hovered = pointer.hovered == Some(LOGIN_REBOOT_WIDGET);
-        let bg = if pointer.pressed == Some(LOGIN_REBOOT_WIDGET) {
-            0x2A1100
-        } else if reboot_focused {
-            0x1C0C00
-        } else if reboot_hovered {
-            0x140A02
-        } else {
-            0x080808
-        };
-        fb.fill_rect(reboot_x, btn_y, rb_btn_w, BTN_H, bg);
-        draw::rect_outline(
-            &mut fb,
-            reboot_x,
-            btn_y,
-            rb_btn_w,
-            BTN_H,
-            if reboot_focused { 2 } else { 1 },
-            if reboot_focused || reboot_hovered {
-                layout::palette::ACCENT
-            } else {
-                layout::palette::SEPARATOR
-            },
-        );
-        tga::draw_tga_icon_tinted(
-            &mut fb,
-            icon_reboot.as_ref(),
-            reboot_x + BTN_ICON_PAD,
-            btn_y + (BTN_H.saturating_sub(BTN_ICON)) / 2,
-            BTN_ICON,
-            BTN_ICON,
-            if reboot_focused || reboot_hovered {
-                layout::palette::ACCENT
-            } else {
-                layout::palette::TEXT_DIM
-            },
-        );
-        fontatlas::draw_text(
-            &mut fb,
-            rb_label,
-            reboot_x + BTN_ICON_PAD + BTN_ICON + BTN_TEXT_GAP,
-            btn_y + (BTN_H.saturating_sub(14)) / 2,
-            if reboot_focused || reboot_hovered {
-                layout::palette::ACCENT
-            } else {
-                layout::palette::TEXT_DIM
-            },
-            fontatlas::FontSize::Regular,
-        );
-    }
-
-    // Shutdown button
-    {
-        let shutdown_hovered = pointer.hovered == Some(LOGIN_SHUTDOWN_WIDGET);
-        let bg = if pointer.pressed == Some(LOGIN_SHUTDOWN_WIDGET) {
-            0x2A1100
-        } else if shutdown_focused {
-            0x1C0C00
-        } else if shutdown_hovered {
-            0x140A02
-        } else {
-            0x080808
-        };
-        fb.fill_rect(shutdown_x, btn_y, sd_btn_w, BTN_H, bg);
-        draw::rect_outline(
-            &mut fb,
-            shutdown_x,
-            btn_y,
-            sd_btn_w,
-            BTN_H,
-            if shutdown_focused { 2 } else { 1 },
-            if shutdown_focused || shutdown_hovered {
-                layout::palette::ACCENT
-            } else {
-                layout::palette::SEPARATOR
-            },
-        );
-        tga::draw_tga_icon_tinted(
-            &mut fb,
-            icon_shutdown.as_ref(),
-            shutdown_x + BTN_ICON_PAD,
-            btn_y + (BTN_H.saturating_sub(BTN_ICON)) / 2,
-            BTN_ICON,
-            BTN_ICON,
-            if shutdown_focused || shutdown_hovered {
-                layout::palette::ACCENT
-            } else {
-                layout::palette::TEXT_DIM
-            },
-        );
-        fontatlas::draw_text(
-            &mut fb,
-            sd_label,
-            shutdown_x + BTN_ICON_PAD + BTN_ICON + BTN_TEXT_GAP,
-            btn_y + (BTN_H.saturating_sub(14)) / 2,
-            if shutdown_focused || shutdown_hovered {
-                layout::palette::ACCENT
-            } else {
-                layout::palette::TEXT_DIM
-            },
-            fontatlas::FontSize::Regular,
-        );
-    }
-
-    // ── Bottom hint bar ──────────────────────────────────────────────────────
-    let footer =
-        "Tab navigate   Enter select   Space/Up/Down session   Ctrl+F1 TTY   Ctrl+F2 Desktop";
-    let footer_w = fontatlas::measure_text(footer, fontatlas::FontSize::Regular);
-    fontatlas::draw_text(
+    let face = if measure_text(message, MonoRegular) + 16 > panel.w {
+        Caption
+    } else {
+        MonoRegular
+    };
+    draw_text(
         &mut fb,
-        footer,
-        fb_width.saturating_sub(footer_w) / 2,
-        fb_height.saturating_sub(22),
-        layout::palette::TEXT_DIM,
-        fontatlas::FontSize::Regular,
+        message,
+        center.saturating_sub(measure_text(message, face) / 2),
+        panel.y + 264,
+        TEXT_DIM,
+        face,
     );
+    for (rect, id, area, icon, label) in [
+        (
+            ui.reboot,
+            LOGIN_REBOOT_WIDGET,
+            LoginFocus::Reboot,
+            RESTART_20,
+            "Reboot",
+        ),
+        (
+            ui.shutdown,
+            LOGIN_SHUTDOWN_WIDGET,
+            LoginFocus::Shutdown,
+            POWER_20,
+            "Shutdown",
+        ),
+    ] {
+        tile(&mut fb, rect, id, focus == area);
+        let ink = if focus == area || pointer.hovered == Some(id) {
+            0xffaf51
+        } else {
+            TEXT
+        };
+        icon.draw(&mut fb, rect.x + 14, rect.y + 19, ink);
+        draw_text(&mut fb, label, rect.x + 42, field_top(rect), ink, Regular);
+    }
 }
 
 /// Compatibility renderer for callers that do not yet expose pointer state.
@@ -1660,6 +1424,8 @@ pub unsafe fn render_login_grid(
             password_len,
             message,
             LoginPointerVisual::default(),
+            "",
+            None,
         );
     }
 }
@@ -1893,6 +1659,57 @@ mod login_interaction_tests {
 
     use super::*;
     use crate::interaction::{hit_test, Point};
+
+    #[test]
+    fn log_toggle_keeps_hidden_updates_and_restores_overlay() {
+        let mut pixels = std::vec![0u32; 648 * 480];
+        let mut splash = unsafe {
+            SplashScreen::init(pixels.as_mut_ptr(), 640, 480, 648 * 4, BootMode::Silent, 0)
+        };
+        let original = pixels.clone();
+        splash.log("[PMM] OK");
+        splash.toggle_logs();
+        splash.redraw();
+        let first = pixels.clone();
+        assert_ne!(first, original);
+        splash.toggle_logs();
+        splash.log("[IPC] OK");
+        splash.redraw();
+        assert_eq!(pixels, original);
+        splash.toggle_logs();
+        splash.redraw();
+        assert_ne!(pixels, first);
+        assert!(pixels
+            .chunks(648)
+            .all(|row| row[640..].iter().all(|pixel| *pixel == 0)));
+    }
+
+    #[test]
+    fn compact_login_controls_do_not_overlap() {
+        let layout = LoginLayout::new(640, 480, 6, true);
+        assert!(layout.shutdown.y + layout.shutdown.h < 480 - layout::FOOTER_HEIGHT);
+        assert!(layout.user_slot(5).unwrap().x < layout.panel.x + layout.panel.w);
+        assert_eq!(
+            hit_test(
+                layout.widgets(),
+                Point {
+                    x: layout.eye.x + 10,
+                    y: layout.eye.y + 10
+                }
+            ),
+            Some(LOGIN_EYE_WIDGET)
+        );
+        assert_eq!(
+            hit_test(
+                LoginLayout::new(640, 480, 6, false).widgets(),
+                Point {
+                    x: layout.eye.x + 10,
+                    y: layout.eye.y + 10
+                }
+            ),
+            None
+        );
+    }
 
     #[test]
     fn login_hit_testing_uses_render_layout_bounds() {

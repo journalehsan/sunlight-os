@@ -3605,6 +3605,8 @@ version = "0.0.0"
 dependencies = [
  "fontdue",
  "ratatui-core",
+ "resvg",
+ "sha2",
  "sunlight-ipc",
  "sunlight-libc",
  "unicode-segmentation",

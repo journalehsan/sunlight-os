@@ -1301,6 +1301,7 @@ struct ShellTab {
     /// Full command line that launched the current foreground app.
     fg_cmd: [u8; INPUT_LINE_MAX],
     fg_cmd_len: usize,
+    shortcut_menu: bool,
     /// Bounded capture of the foreground app's user-visible output bytes.
     fg_capture: [u8; FG_CAPTURE_MAX],
     fg_capture_len: usize,
@@ -1418,6 +1419,22 @@ fn history_nav_down(tabs: &mut [ShellTab; MAX_TABS], active_tab: usize) -> bool 
 }
 
 impl ShellTab {
+    fn complete_history(&mut self) {
+        if self.input_cursor != self.input_line_len || self.input_cursor == 0 { return; }
+        let mut candidate = [0; INPUT_LINE_MAX];
+        for index in 1..=history_count() {
+            if let Some(length) = history_recent(index,&mut candidate) {
+                if length>self.input_cursor && candidate[..length].starts_with(&self.input_line[..self.input_cursor]) {
+                    self.input_line = candidate;
+                    self.input_line_len = length;
+                    self.input_cursor = length;
+                    self.hist_pos = 0;
+                    return;
+                }
+            }
+        }
+    }
+
     const fn empty() -> Self {
         Self {
             shell_id: 0,
@@ -1443,6 +1460,7 @@ impl ShellTab {
             fg_app_name_len: 0,
             fg_cmd: [0; INPUT_LINE_MAX],
             fg_cmd_len: 0,
+            shortcut_menu: false,
             fg_capture: [0; FG_CAPTURE_MAX],
             fg_capture_len: 0,
             fg_capture_truncated: false,
@@ -1560,7 +1578,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
         heap_probe::sample("login-idle", 0);
     };
     #[cfg(not(any(feature = "heap-probe", feature = "input-diagnostics")))]
-    let mut msg = sunlight_ipc::ipc_recv(ep);
+    let mut msg = sunlight_ipc::ipc_recv_timeout(ep, 1000).unwrap_or(IpcMsg::with_label(0));
     #[cfg(all(not(feature = "heap-probe"), feature = "input-diagnostics"))]
     let mut msg = if diagnostic_viewer.automatic() {
         IpcMsg::with_label(0)
@@ -1906,7 +1924,10 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             fb32_h,
                             layout.widgets(),
                         );
-                        if let Some(target) = outcome.clicked.and_then(login_focus_for_widget) {
+                        if outcome.clicked == Some(sunlight_tui::LOGIN_EYE_WIDGET) {
+                            login.toggle_visibility();
+                            needs_render = true;
+                        } else if let Some(target) = outcome.clicked.and_then(login_focus_for_widget) {
                             let result = login.handle_pointer_click(target);
                             if matches!(result, LoginResult::Reboot | LoginResult::Shutdown) {
                                 request_login_power(result);
@@ -2124,6 +2145,21 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             .map_or(false, |t| t.fg_pid.is_some());
                         let page = unsafe { TERMINAL_GEOMETRY[active_tab].rows as usize }.max(1);
 
+                        if pressed && !fg_active {
+                            if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
+                                if !ctrl && keycode == 0x01 {
+                                    tab.shortcut_menu = !tab.shortcut_menu;
+                                    needs_render = true;
+                                } else {
+                                    needs_render |= tab.shortcut_menu;
+                                    tab.shortcut_menu = false;
+                                    if !ctrl && keycode == 0x0f {
+                                        tab.complete_history();
+                                        needs_render = true;
+                                    }
+                                }
+                            }
+                        }
                         if pressed && ctrl {
                             // Ctrl+Up/Down keep the fine-grained line scroll.
                             match keycode {
@@ -2298,11 +2334,13 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     // Echo prompt + line + newline into scrollback.
                                     let mut prompt_buf = [0u8; 56];
                                     let prompt_len = build_prompt(tab, &mut prompt_buf);
+                                    append_term(&mut tab.output, &mut tab.output_len, b"\x1b[38;2;245;165;79m");
                                     append_term(
                                         &mut tab.output,
                                         &mut tab.output_len,
                                         &prompt_buf[..prompt_len],
                                     );
+                                    append_term(&mut tab.output, &mut tab.output_len, b"\x1b[0m");
                                     append_term(
                                         &mut tab.output,
                                         &mut tab.output_len,
@@ -2574,6 +2612,17 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                     &mut session_telemetry,
                 );
             }
+            if has_fb && matches!(state, TtyState::Login)
+                && active_vt == VirtualTerminal::Tty && unsafe {refresh_header(&mut session_telemetry)}
+            {
+                unsafe {
+                    let (status,length) = HEADER;
+                    mouse.erase_overlay(fb_addr as *mut u32,fb32_w,fb32_h,fb32_p);
+                    sunlight_tui::refresh_login_header(fb_addr as *mut u32,fb32_w,fb32_h,fb32_p,&status[..length]);
+                    mouse.draw_overlay(fb_addr as *mut u32,fb32_w,fb32_h,fb32_p);
+                }
+                present_tty(fb32_w,fb32_h);
+            }
             if has_fb
                 && matches!(state, TtyState::Shell)
                 && vt_is_active(active_vt, VirtualTerminal::Tty)
@@ -2619,6 +2668,11 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     let exit_code = reply.words[0];
                                     if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
                                         refresh_prompt(tab, cap);
+                                        if reply.label == FG_DONE_LABEL {
+                                            if let Some(console) = tab.output.get_mut().as_mut() {
+                                                console.finish_command(exit_code);
+                                            }
+                                        }
                                     }
                                     if let Some(tab) = active_shell_tab(&tabs, active_tab) {
                                         debug_log_foreground_command(
@@ -2778,6 +2832,7 @@ fn render_login_fb(
     };
 
     unsafe {
+        let (status, length) = HEADER;
         sunlight_tui::render_login_grid_interactive(
             fb_addr as *mut u32,
             fb_w,
@@ -2799,6 +2854,8 @@ fn render_login_fb(
                 hovered: mouse.hovered(),
                 pressed: mouse.pressed(),
             },
+            core::str::from_utf8(&status[..length]).unwrap_or(""),
+            login.password_visible.then_some(&login.password.buf[..login.password.len]),
         );
         mouse.draw_overlay(fb_addr as *mut u32, fb_w, fb_h, fb_p);
     }
@@ -2926,6 +2983,8 @@ fn render_active_shell_fb(
                 pressed: mouse.pressed(),
             },
             tab_count < MAX_TABS,
+            core::str::from_utf8(&tab.username[..tab.username_len]).unwrap_or(""),
+            tab.shortcut_menu,
         );
     }
     unsafe {

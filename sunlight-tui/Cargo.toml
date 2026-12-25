@@ -24,11 +24,13 @@ ratatui-core = { version = "=0.1.2", default-features = false, optional = true }
 sunlight-libc = { path = "../sunlight-libc", optional = true }
 
 [build-dependencies]
+resvg = { version = "=0.45.1", default-features = false, optional = true }
+sha2 = { version = "0.10", optional = true }
 fontdue = { version = "0.7", optional = true }
 
 [features]
 default = ["framebuffer"]
-framebuffer = ["dep:fontdue"]
+framebuffer = ["dep:fontdue", "dep:resvg", "dep:sha2"]
 ratatui = ["dep:ratatui-core"]
 native = ["dep:sunlight-libc"]
 demo = ["native", "dep:sunlight-ipc"]

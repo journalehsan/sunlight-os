@@ -47,6 +47,10 @@ for line in (root / "symbols.txt").read_text().splitlines():
         asset.write_bytes(package.extractfile("package/icons/outline/" + asset.name).read())
         files.add(asset)
     mapping.append(f"{identity} {category} {name} {code:x} {other:x} {tabler}")
+for line in (root / "packs/console.txt").read_text().splitlines():
+    asset = destination / (line.split()[1] + ".svg")
+    asset.write_bytes(package.extractfile("package/icons/outline/" + asset.name).read())
+    files.add(asset)
 registry = root / "mapping.lock"
 registry.write_text("\n".join(mapping) + "\n")
 files.add(registry)

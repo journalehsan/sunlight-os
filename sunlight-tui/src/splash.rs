@@ -9,9 +9,9 @@ use crate::modes::{debug, silent};
 
 #[derive(Clone, Copy)]
 pub enum BootMode {
-    /// Show only logo + progress + status (kernel cmdline: shutup-mode)
+    /// Default logo, progress and status
     Silent,
-    /// Show scrolling log panel + progress (default)  
+    /// Show scrolling log panel + progress
     Debug,
 }
 
@@ -25,7 +25,7 @@ pub struct SplashScreen {
     fb: Framebuffer,
     layout: Layout,
     mode: BootMode,
-    silent: silent::SilentModeState,
+    repaint: bool,
     debug: debug::DebugModeState,
     footer: FooterInfo,
     version: &'static str,
@@ -51,7 +51,7 @@ impl SplashScreen {
             fb,
             layout,
             mode,
-            silent: silent::SilentModeState::new(),
+            repaint: true,
             debug: debug::DebugModeState::new(),
             footer: FooterInfo {
                 kernel_status: "Initializing",
@@ -69,18 +69,15 @@ impl SplashScreen {
 
     /// Update progress bar (permille 0..=1000)
     pub fn set_progress(&mut self, permille: u32) {
-        self.silent.progress = permille.min(1000);
         self.debug.progress = permille.min(1000);
     }
 
     /// Update status line (shown below progress bar)
     pub fn set_status(&mut self, msg: &'static str) {
-        self.silent.status = msg;
         self.debug.status = msg;
     }
 
     /// Append a line to the debug log.
-    /// In silent mode: adds to the detail list.
     /// In debug mode: adds to the scrolling log.
     pub fn log(&mut self, msg: &'static str) {
         // Auto-detect line kind
@@ -95,11 +92,14 @@ impl SplashScreen {
         };
 
         self.debug.log.push(msg, kind);
+    }
 
-        // For silent mode, only add completed steps (lines ending with OK)
-        if matches!(kind, debug::LineKind::Ok) {
-            self.silent.add_detail(msg);
-        }
+    pub fn toggle_logs(&mut self) {
+        self.mode = match self.mode {
+            BootMode::Silent => BootMode::Debug,
+            BootMode::Debug => BootMode::Silent,
+        };
+        self.repaint = true;
     }
 
     /// Same as log() but detects LineKind from content
@@ -113,7 +113,6 @@ impl SplashScreen {
         self.tick += 1;
 
         // Update spinner (rotate 6 degrees per tick for smooth animation)
-        self.silent.spinner_step = (self.silent.spinner_step + 6) % 360;
         self.debug.spinner_step = (self.debug.spinner_step + 6) % 360;
 
         // Only redraw spinner area for performance (full redraw is expensive)
@@ -167,23 +166,14 @@ impl SplashScreen {
 
     /// Full redraw of all zones.
     pub fn redraw(&mut self) {
-        // Draw chrome
-        self.layout.draw_chrome(&mut self.fb);
-
-        // Draw header
-        self.draw_header();
-
-        // Draw mode-specific content
-        match self.mode {
-            BootMode::Silent => {
-                silent::render_silent(&mut self.fb, &self.layout, &self.silent);
-            }
-            BootMode::Debug => {
-                debug::render_debug(&mut self.fb, &self.layout, &self.debug);
-            }
+        if matches!(self.mode, BootMode::Silent) {
+            silent::render_silent(&mut self.fb, self.debug.progress, self.repaint);
+            self.repaint = false;
+            return;
         }
-
-        // Draw footer
+        self.layout.draw_chrome(&mut self.fb);
+        self.draw_header();
+        debug::render_debug(&mut self.fb, &self.layout, &self.debug);
         self.draw_footer();
     }
 

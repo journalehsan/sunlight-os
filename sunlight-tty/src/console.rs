@@ -33,6 +33,17 @@ impl Console {
         self.dirty |= !bytes.is_empty();
     }
 
+    pub fn finish_command(&mut self, code: u64) {
+        self.grid.finish_foreground_app();
+        let (label, mark, color) = match code {
+            0 => ("[OK]".into(), '✓', 0x86cc9a),
+            1 => (alloc::format!("[exit {code}]"), '⚠', 0xf6b85e),
+            _ => (alloc::format!("[exit {code}]"), '✕', 0xff907d),
+        };
+        self.grid.append_result(&label, mark, color);
+        self.dirty = true;
+    }
+
     pub fn resize(&mut self, cols: usize, rows: usize) -> bool {
         if self.dims() == (cols, rows) {
             return true;
@@ -110,6 +121,28 @@ mod tests {
     use super::*;
 
     const PALETTE: [u32; 16] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+
+    #[test]
+    fn exit_markers_preserve_output_and_survive_scrollback() {
+        let mut console = Console::new(32, 3);
+        console.feed(b"done\n");
+        console.finish_command(0);
+        console.feed(b"cancelled");
+        console.finish_command(1);
+        console.feed(b"failed\n");
+        console.finish_command(10);
+        let palette = sunlight_tui::ANSI_COLORS;
+        let cells = console.to_term_cells_with_offset(&palette, 1);
+        let row = |index: usize| {
+            cells[index * 32..(index + 1) * 32]
+                .iter()
+                .map(|cell| cell.ch)
+                .collect::<alloc::string::String>()
+        };
+        assert_eq!(row(0).trim_end(), "done [OK] ✓");
+        assert_eq!(row(1).trim_end(), "cancelled [exit 1] ⚠");
+        assert_eq!(row(2).trim_end(), "failed [exit 10] ✕");
+    }
 
     #[test]
     fn console_uses_shared_vt_semantics_across_chunk_boundaries() {

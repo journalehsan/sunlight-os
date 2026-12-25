@@ -82,7 +82,7 @@ impl SessionType {
 
     pub const fn label(self) -> &'static str {
         match self {
-            Self::Tty => "Terminal (TTY)",
+            Self::Tty => "TTY",
             Self::Desktop => "Desktop",
         }
     }
@@ -127,6 +127,7 @@ pub struct LoginScreen {
     pub selected_user_idx: usize, // The user locked in for the login attempt
     pub session: SessionType,
     pub password: InputField,
+    pub password_visible: bool,
     pub message: &'static str,
     pub attempts: u8,
     pub locked_ticks: u32,
@@ -158,6 +159,7 @@ impl LoginScreen {
             selected_user_idx: 0,
             session: SessionType::Desktop,
             password: InputField::new(),
+            password_visible: false,
             message: "Welcome. Please log in.",
             attempts: 0,
             locked_ticks: 0,
@@ -195,12 +197,36 @@ impl LoginScreen {
             return LoginResult::Pending;
         }
 
+        if keycode == 0x01 || ascii == Some(0x1b) {
+            self.password_visible = false;
+            self.password.clear();
+            self.focus = FocusArea::UserSlot(self.selected_user_idx);
+            return LoginResult::Pending;
+        }
+        if keycode == 0x42 && self.focus == FocusArea::Password {
+            return self.toggle_visibility();
+        }
+        if let FocusArea::UserSlot(index) = self.focus {
+            if matches!(keycode, 0x4b | 0x4d) && self.active_count > 0 {
+                let delta = if keycode == 0x4b {
+                    self.active_count - 1
+                } else {
+                    1
+                };
+                self.focus = FocusArea::UserSlot((index + delta) % self.active_count);
+                return LoginResult::Pending;
+            }
+        }
         match ascii {
             Some(b'\n') | Some(b'\r') => {
                 match self.focus {
                     FocusArea::UserSlot(idx) => {
                         // Enter on a user box commits the selection and moves to password
                         if self.users[idx].len > 0 {
+                            if self.selected_user_idx != idx {
+                                self.password.clear();
+                            }
+                            self.password_visible = false;
                             self.selected_user_idx = idx;
                             self.focus = FocusArea::Password;
                         }
@@ -219,6 +245,7 @@ impl LoginScreen {
                 }
             }
             Some(b'\t') => {
+                self.password_visible = false;
                 if shift {
                     self.cycle_focus_backward();
                 } else {
@@ -308,6 +335,7 @@ impl LoginScreen {
             return LoginResult::Locked;
         }
 
+        self.password_visible = false;
         match target {
             FocusArea::UserSlot(index) if index < self.active_count => {
                 if self.selected_user_idx != index {
@@ -342,6 +370,15 @@ impl LoginScreen {
         }
     }
 
+    pub fn toggle_visibility(&mut self) -> LoginResult {
+        if self.locked_ticks > 0 {
+            return LoginResult::Locked;
+        }
+        self.focus = FocusArea::Password;
+        self.password_visible = !self.password_visible;
+        LoginResult::Pending
+    }
+
     fn attempt_login(&mut self) -> LoginResult {
         self.attempt_login_with(verify_login)
     }
@@ -350,6 +387,7 @@ impl LoginScreen {
     where
         F: FnOnce(&[u8], &[u8]) -> Option<AuthSuccess>,
     {
+        self.password_visible = false;
         let u_idx = self.selected_user_idx;
         let user = &self.users[u_idx].buf[..self.users[u_idx].len];
         let pass = &self.password.buf[..self.password.len];
@@ -553,6 +591,25 @@ mod tests {
         login.handle_pointer_click(FocusArea::Password);
         login.handle_key_ascii(b'p');
         assert_eq!(login.password.as_str(), "p");
+    }
+
+    #[test]
+    fn password_reveal_respects_focus_lockout_and_cancel() {
+        let mut login = LoginScreen::new();
+        login.handle_pointer_click(FocusArea::Password);
+        login.handle_key_ascii(b'a');
+        login.handle_key_event(0x42, true, None);
+        assert!(login.password_visible);
+        login.handle_key_ascii(b'\t');
+        assert!(!login.password_visible);
+        assert_eq!(login.focus, FocusArea::Dropdown);
+        login.toggle_visibility();
+        login.handle_key_event(0x01, true, None);
+        assert!(!login.password_visible);
+        assert_eq!(login.password.len, 0);
+        login.locked_ticks = 2;
+        assert!(matches!(login.toggle_visibility(), LoginResult::Locked));
+        assert!(!login.password_visible);
     }
 
     #[test]
