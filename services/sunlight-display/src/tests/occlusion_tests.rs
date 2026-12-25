@@ -121,6 +121,40 @@ impl Differential {
 }
 
 #[test]
+fn floating_client_chrome_clips_all_corners_and_repaints_effects() {
+    let mut background = vec![0xff80_8080; 320 * 240];
+    let mut pixels = vec![0xff12_3456; 200 * 120];
+    let mut client = window(2, 40, 60, 200, 120, &mut pixels);
+    client.config.client_decorated = true;
+    let mut state = setup(320, 240, vec![desktop(320, 240, &mut background), client]);
+    let mut reference = Differential::new(&state);
+    mark_dirty_full(&mut state);
+    reference.compare(&mut state);
+    let stride = fb_stride(&state);
+    for (x, y) in [(40, 60), (239, 60), (40, 179), (239, 179)] {
+        assert_ne!(state.back_buffer[y * stride + x], pixels[0]);
+    }
+    for (x, y) in [(40, 80), (239, 80), (100, 60), (100, 179)] {
+        assert_eq!(state.back_buffer[y * stride + x], pixels[0]);
+    }
+    let mut inactive = vec![background[0]; state.back_buffer.len()];
+    composite_window(&state, &mut inactive, &state.windows[1], false);
+    let edge = 100 * stride + 39;
+    assert_ne!(inactive[edge], background[0]);
+    assert_ne!(inactive[edge], state.back_buffer[edge]);
+
+    mark_dirty_full(&mut state);
+    state.windows[1].config.surface_material = SurfaceMaterial::WindowGlassStraightArgb;
+    pixels.fill(0x8033_4455);
+    reference.compare(&mut state);
+    for rect in [Rect::new(33, 60, 7, 90), Rect::new(42, 60, 6, 6)] {
+        background[rect.y as usize * 320 + rect.x as usize] = 0xffee_ddcc;
+        mark_dirty_rect(&mut state, rect);
+        reference.compare(&mut state);
+    }
+}
+
+#[test]
 fn mixed_operations_match_full_and_qualified_damage_renderers() {
     let mut count = 0;
     for (width, height, mut seed) in [(319, 243, 3001), (463, 311, 4201), (527, 379, 5101)] {
