@@ -3730,7 +3730,8 @@ fn activate_window(state: &mut CompositorState, win_id: u64) -> bool {
 // ---------------------------------------------------------------------------
 
 const DESKTOP_COLOR: u32 = 0x00121214; // Deep dark gray/black
-const TITLEBAR_H: u32 = 32; // Balanced height; not oversized
+const TITLEBAR_H: u32 = 28;
+const TITLE_INSET: i32 = 10;
 const COMPACT_TITLEBAR_H: u32 = 24;
 /// The display service's canonical Sunlight accent.  Decoration glow and
 /// existing informational accents intentionally share this one color.
@@ -4263,9 +4264,19 @@ fn draw_title(canvas: &mut Canvas<'_>, title: &[u8; 64], rect: Rect, color: Colo
     if len == 0 {
         return;
     }
-    let s = core::str::from_utf8(&title[..len]).unwrap_or("");
+    let Some(visible) = rect.intersect(Rect::new(0, 0, canvas.width, canvas.height)) else {
+        return;
+    };
+    let text = core::str::from_utf8(&title[..len]).unwrap_or("");
     let style = sun_font::TextStyle::new(sun_font::FontRole::UiMedium, color);
-    sun_font::draw_text_vcenter(canvas, s, rect.x + 4, rect.y, rect.h, &style);
+    sun_font::draw_text_vcenter(
+        &mut canvas.sub_canvas(visible),
+        text,
+        rect.x - visible.x,
+        rect.y - visible.y,
+        rect.h,
+        &style,
+    );
 }
 
 fn horizon_palette() -> sunlight_ui::HorizonPalette {
@@ -4822,7 +4833,7 @@ fn window_controls_bounds(win: &Window, outer: Rect) -> Rect {
 fn window_title_bounds(win: &Window, outer: Rect) -> Option<Rect> {
     sun_font::vcenter_ink_bounds(
         core::str::from_utf8(&win.config.title[..title_len(&win.config.title)]).ok()?,
-        outer.x + 16,
+        outer.x + TITLE_INSET,
         outer.y + 1,
         win.titlebar_height().saturating_sub(2),
         sun_font::FontRole::UiMedium,
@@ -4991,9 +5002,9 @@ fn composite_window_in(
         let controls = win.control_buttons();
         let strip_left = control_strip_left(win, wx, wy, chrome_w);
         let title_rect = Rect::new(
-            wx as i32 + 12,
+            wx as i32 + TITLE_INSET,
             wy as i32 + 1,
-            (strip_left - (wx as i32 + 12)).max(0) as u32,
+            (strip_left - wx as i32 - TITLE_INSET - 4).max(0) as u32,
             titlebar_h.saturating_sub(2),
         );
         // Chrome is always opaque. The reserved WindowGlass material flag no
