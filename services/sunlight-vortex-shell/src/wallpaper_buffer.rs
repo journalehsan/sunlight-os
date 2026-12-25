@@ -80,13 +80,33 @@ impl Wallpaper {
 
     /// Preserve the existing nearest-neighbor cover/stretch and opaque alpha.
     /// A retired buffer is reusable only after the UI has transferred ownership.
+    #[cfg(test)]
     pub fn prepare(
+        source: &[u32],
+        sw: u32,
+        sh: u32,
+        width: u32,
+        height: u32,
+        spare: Option<Self>,
+    ) -> Option<Self> {
+        Self::prepare_mode(
+            source,
+            sw,
+            sh,
+            width,
+            height,
+            spare,
+            sunlight_wallpaper::WallpaperMode::Cover,
+        )
+    }
+    pub fn prepare_mode(
         source: &[u32],
         source_width: u32,
         source_height: u32,
         width: u32,
         height: u32,
         spare: Option<Self>,
+        mode: sunlight_wallpaper::WallpaperMode,
     ) -> Option<Self> {
         let source_len = (source_width as usize).checked_mul(source_height as usize)?;
         if source_width == 0 || source_height == 0 || source.len() < source_len {
@@ -100,14 +120,26 @@ impl Wallpaper {
                 Self::new(width, height)?
             }
         };
+        let (left, top, scaled_w, scaled_h) =
+            mode.placement(source_width, source_height, width, height);
         for (y, row) in output
             .pixels_mut()
             .chunks_exact_mut(width as usize)
             .enumerate()
         {
-            let sy = y * source_height as usize / height as usize;
+            let local_y = (y as i32 - top) as u32;
+            if local_y >= scaled_h {
+                row.fill(0xff101216);
+                continue;
+            }
+            let sy = local_y as usize * source_height as usize / scaled_h as usize;
             for (x, pixel) in row.iter_mut().enumerate() {
-                let sx = x * source_width as usize / width as usize;
+                let local_x = (x as i32 - left) as u32;
+                if local_x >= scaled_w {
+                    *pixel = 0xff101216;
+                    continue;
+                }
+                let sx = local_x as usize * source_width as usize / scaled_w as usize;
                 *pixel = source[sy * source_width as usize + sx] | 0xff00_0000;
             }
         }

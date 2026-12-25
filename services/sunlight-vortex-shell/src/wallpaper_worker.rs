@@ -177,13 +177,14 @@ extern "C" fn run(_: *mut u8) -> *mut u8 {
                 let width = (size >> 32) as u32;
                 let height = size as u32;
                 prepared.image = if let Some(source) = decoded {
-                    match Wallpaper::prepare(
+                    match Wallpaper::prepare_mode(
                         &source.pixels,
                         source.width,
                         source.height,
                         width,
                         height,
                         spare.take(),
+                        config.wallpaper_mode,
                     ) {
                         Some(image) => Some(Some(image)),
                         None => {

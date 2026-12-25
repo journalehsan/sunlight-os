@@ -20,12 +20,37 @@ pub const DEFAULT_WALLPAPER_PATH: &str = "/var/sunlightos/wallpapers/wallpaper.s
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WallpaperMode {
     Cover,
+    Fit,
+    Stretch,
 }
 
 impl WallpaperMode {
+    pub fn placement(self, sw: u32, sh: u32, width: u32, height: u32) -> (i32, i32, u32, u32) {
+        if self == Self::Stretch || sw == 0 || sh == 0 {
+            return (0, 0, width, height);
+        }
+        let by_width =
+            (width as u64 * sh as u64 >= height as u64 * sw as u64) == (self == Self::Cover);
+        let (scaled_w, scaled_h) = if by_width {
+            (width, (width as u64 * sh as u64 / sw as u64).max(1) as u32)
+        } else {
+            (
+                (height as u64 * sw as u64 / sh as u64).max(1) as u32,
+                height,
+            )
+        };
+        (
+            (width as i32 - scaled_w as i32) / 2,
+            (height as i32 - scaled_h as i32) / 2,
+            scaled_w,
+            scaled_h,
+        )
+    }
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Cover => "cover",
+            Self::Fit => "fit",
+            Self::Stretch => "stretch",
         }
     }
 }
@@ -107,9 +132,11 @@ pub fn parse_desktop_config(bytes: &[u8]) -> Result<DesktopConfig, WallpaperErro
             }
         } else if let Some(value) = line.strip_prefix("wallpaper_mode =") {
             if let Some(parsed) = parse_toml_string(value.trim()) {
-                if parsed == "cover" {
-                    cfg.wallpaper_mode = WallpaperMode::Cover;
-                }
+                cfg.wallpaper_mode = match parsed.as_str() {
+                    "fit" => WallpaperMode::Fit,
+                    "stretch" => WallpaperMode::Stretch,
+                    _ => WallpaperMode::Cover,
+                };
             }
         }
     }
@@ -139,9 +166,24 @@ pub fn save_desktop_config(cfg: &DesktopConfig) -> Result<(), WallpaperError> {
 
 pub fn scan_wallpapers(active_path: &str) -> Vec<WallpaperEntry> {
     let mut out = Vec::new();
-    // The local Wallpaper Settings MVP lists the bundled wallpapers from the
-    // wallpaper directory. Builtin/User directories can be re-enabled once
-    // additional render-ready assets are staged there.
+    scan_dir(
+        BUILTIN_WALLPAPER_DIR,
+        WallpaperSource::Builtin,
+        active_path,
+        &mut out,
+    );
+    scan_dir(
+        USER_WALLPAPER_DIR,
+        WallpaperSource::User,
+        active_path,
+        &mut out,
+    );
+    scan_dir(
+        "/root/Pictures",
+        WallpaperSource::User,
+        active_path,
+        &mut out,
+    );
     scan_dir(
         LEGACY_WALLPAPER_DIR,
         WallpaperSource::Legacy,
@@ -159,6 +201,9 @@ pub fn scan_wallpapers(active_path: &str) -> Vec<WallpaperEntry> {
 /// Preferred: **SIMG v2** (`SIMG` magic). Legacy TGA type-2 (and historical
 /// TGA-bytes `.simg`) remain accepted for compatibility.
 pub fn is_supported_wallpaper(bytes: &[u8]) -> bool {
+    if bytes.starts_with(&[0xff, 0xd8]) || bytes.starts_with(b"\x89PNG") {
+        return sun_img::inspect_dimensions(bytes).is_ok();
+    }
     if sun_img::is_simg_v2(bytes) {
         return sun_img::parse_simg_v2_header(bytes).is_ok();
     }
@@ -236,10 +281,7 @@ fn scan_dir(dir: &str, source: WallpaperSource, active_path: &str, out: &mut Vec
         if !is_wallpaper_candidate(&name) {
             continue;
         }
-        // Prefer SIMG v2 wallpapers; keep legacy TGA for older installs.
-        // Source-only formats (jpg/png) are candidates for conversion tools but
-        // are not listed until a render-ready `.simg`/`.tga` exists.
-        if !(has_ext(&name, "simg") || has_ext(&name, "tga")) {
+        if name.contains('"') || name.contains('\\') || name.chars().any(char::is_control) {
             continue;
         }
         let path = join_path(dir, &name);
@@ -361,6 +403,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn modes_center_and_crop() {
+        assert_eq!(
+            WallpaperMode::Fit.placement(4, 3, 160, 90),
+            (20, 0, 120, 90)
+        );
+        assert_eq!(
+            WallpaperMode::Cover.placement(4, 3, 160, 90),
+            (0, -15, 160, 120)
+        );
+        assert_eq!(
+            WallpaperMode::Stretch.placement(4, 3, 160, 90),
+            (0, 0, 160, 90)
+        );
+    }
+    #[test]
     fn missing_config_defaults() {
         assert_eq!(
             DesktopConfig::default().wallpaper,
@@ -396,7 +453,7 @@ mod tests {
     #[test]
     fn parse_config_ignores_unknown_mode_and_keeps_default() {
         let cfg = parse_desktop_config(
-            b"[desktop]\nwallpaper = \"/system/share/wallpapers/default.tga\"\nwallpaper_mode = \"stretch\"\n",
+            b"[desktop]\nwallpaper = \"/system/share/wallpapers/default.tga\"\nwallpaper_mode = \"unknown\"\n",
         )
         .unwrap();
         assert_eq!(cfg.wallpaper_mode, WallpaperMode::Cover);

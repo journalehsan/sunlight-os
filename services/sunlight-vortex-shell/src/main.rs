@@ -1850,13 +1850,14 @@ impl VortexShell {
             let (config, overrides) = wallpaper_worker::load_initial_config();
             let (decoded, _) = load_wallpaper_from_config(&config);
             let wallpaper = decoded.and_then(|image| {
-                Wallpaper::prepare(
+                Wallpaper::prepare_mode(
                     &image.pixels,
                     image.width,
                     image.height,
                     image.width,
                     image.height,
                     None,
+                    config.wallpaper_mode,
                 )
             });
             if wallpaper.is_some() {
