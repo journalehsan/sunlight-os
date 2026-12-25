@@ -222,7 +222,7 @@ fn begin_request_guarded(
                 );
             }
             addr = crate::cli::resolve_address(&next_url, proxy, overrides)?;
-            request = redirected_request(&request, &next_url);
+            request = redirected_request(request, &next_url, response.status_code);
             url = next_url;
             let _ = handle.close();
             continue;
@@ -244,14 +244,27 @@ fn begin_request_guarded(
     })
 }
 
-fn redirected_request(request: &HttpRequest, next_url: &ParsedUrl) -> HttpRequest {
-    HttpRequest {
-        method: request.method,
-        path: next_url.path.clone(),
-        host: next_url.host_header(),
-        headers: request.headers.clone(),
-        body: request.body.clone(),
+fn redirected_request(mut request: HttpRequest, next_url: &ParsedUrl, status: u16) -> HttpRequest {
+    if (matches!(status, 301 | 302) && request.method == "POST")
+        || (status == 303 && !matches!(request.method, "GET" | "HEAD"))
+    {
+        request.method = "GET";
+        request.body = None;
+        request.headers.retain(|(name, _)| {
+            !matches!(
+                name.to_ascii_lowercase().as_str(),
+                "content-type"
+                    | "content-length"
+                    | "content-encoding"
+                    | "content-language"
+                    | "content-location"
+                    | "transfer-encoding"
+            )
+        });
     }
+    request.path = next_url.path.clone();
+    request.host = next_url.host_header();
+    request
 }
 
 pub(crate) fn resolve_redirect_location(
