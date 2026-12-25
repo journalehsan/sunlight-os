@@ -3749,17 +3749,9 @@ fn process_yield() -> u64 {
         }
         #[cfg(all(debug_assertions, feature = "syscall_stack_auth_test"))]
         crate::capability::gate::t1_progress(s);
-        // Phase 1 + Phase 4: account + penalize extremely short voluntary yields
         s.account_and_apply_churn_penalty();
         if s.current_process().state == ProcessState::Running {
             s.current_process_mut().state = ProcessState::Ready;
-        }
-        // The timer path requeues the yielded task on its current core before
-        // picking another task, preserving queue ownership for both RR and BORE.
-        if crate::sched::SCHEDULER_MODE == crate::sched::SchedulerMode::Bore {
-            // current is still the index; enqueue_once is idempotent and state-checked.
-            // We don't have idx here easily, but enqueue via scheduler logic will happen on pick.
-            // To be safe we can request reschedule; timer path handles queue hygiene.
         }
     });
     // Native IPC wait loops call ProcessYield after WouldBlock. Merely setting
@@ -5932,7 +5924,7 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
             crate::serial_println!("[GRANT-F] pid-published parent={} pid={} incarnation={} vm={} roles={} cpu={} allocator=max-retained-plus-one", ppid, process.pid, process.foreground.incarnation, process.address_space.identity().generation, u8::from(process.trusted_auth_broker || process.trusted_vfs_service), current_cpu);
         }
         // add_process leaves queueing to the caller; without this the child sits
-        // Ready but is never picked by the BORE queues.
+        // Ready but is never picked by the ready queues.
         sched.enqueue_ready_on_cpu(idx, current_cpu);
 
         // [LAUNCH-TRACE] Point 7: enqueue_finished (child is runnable)
@@ -6989,6 +6981,23 @@ fn clamp_nice(raw: i64) -> i8 {
     raw.clamp(-10, 10) as i8
 }
 
+fn nice_request_uid(sched: &crate::sched::Scheduler, mode: u64) -> Option<u32> {
+    let current = sched.current_process();
+    if mode != ::sunlight_ipc::NICE_IPC_CALLER {
+        return Some(current.uid);
+    }
+    if current.uid != 0 {
+        return None;
+    }
+    let reply = current.ipc_reply_target?;
+    if !crate::ipc::reply_target_is_live(reply, sched) {
+        return None;
+    }
+    sched.processes.iter()
+        .find(|peer| peer.pid == reply.call.pid && !peer.is_exiting())
+        .map(|peer| peer.uid)
+}
+
 /// Syscall: GetNice (84)
 /// rdi = pid (0 means current process)
 /// Returns signed nice encoded in u64, or u64::MAX on failure.
@@ -6996,14 +7005,17 @@ fn sys_getnice(frame: &mut SyscallFrame) -> u64 {
     let sched = crate::sched::SCHEDULER.lock();
 
     let current_pid = sched.current_process().pid;
-    let current_uid = sched.current_process().uid;
+    frame.r8 = 0;
+    let Some(current_uid) = nice_request_uid(&sched, frame.rdx) else {
+        return u64::MAX;
+    };
     let target_pid = if frame.rdi == 0 {
         current_pid
     } else {
         frame.rdi as usize
     };
 
-    let Some(target) = sched.processes.iter().find(|p| p.pid == target_pid) else {
+    let Some(target) = sched.processes.iter().find(|p| p.pid == target_pid && !p.is_exiting()) else {
         crate::serial_println!("[SYSCALL] getnice: no such pid {}", target_pid);
         return u64::MAX;
     };
@@ -7018,6 +7030,7 @@ fn sys_getnice(frame: &mut SyscallFrame) -> u64 {
         return u64::MAX;
     }
 
+    frame.r8 = 1;
     (target.nice as i64) as u64
 }
 
@@ -7029,7 +7042,10 @@ fn sys_setnice(frame: &mut SyscallFrame) -> u64 {
     let mut sched = crate::sched::SCHEDULER.lock();
 
     let current_pid = sched.current_process().pid;
-    let current_uid = sched.current_process().uid;
+    frame.r8 = 0;
+    let Some(current_uid) = nice_request_uid(&sched, frame.rdx) else {
+        return u64::MAX;
+    };
     let target_pid = if frame.rdi == 0 {
         current_pid
     } else {
@@ -7037,7 +7053,7 @@ fn sys_setnice(frame: &mut SyscallFrame) -> u64 {
     };
     let new_nice = clamp_nice(frame.rsi as i64);
 
-    let Some(target_idx) = sched.processes.iter().position(|p| p.pid == target_pid) else {
+    let Some(target_idx) = sched.processes.iter().position(|p| p.pid == target_pid && !p.is_exiting()) else {
         crate::serial_println!("[SYSCALL] setnice: no such pid {}", target_pid);
         return u64::MAX;
     };
@@ -7068,6 +7084,7 @@ fn sys_setnice(frame: &mut SyscallFrame) -> u64 {
     }
 
     sched.processes[target_idx].nice = new_nice;
+    frame.r8 = 1;
     crate::serial_println!(
         "[SYSCALL] setnice: pid={} uid={} {}→{}",
         target_pid,

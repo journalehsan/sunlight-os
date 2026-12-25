@@ -6145,20 +6145,40 @@ pub fn end_task_if_current(pid: u32, generation: u32) -> bool {
 /// Set the nice value (-10..=10) for `pid` (0 = current process).
 /// Wraps syscall 83 (SetNice), kernel clamps to NICE_MIN..=NICE_MAX.
 pub fn set_nice(pid: u64, nice: i8) -> bool {
+    set_nice_mode(pid, nice, 0)
+}
+
+pub const NICE_IPC_CALLER: u64 = 0x4e49_4345_4950_4301;
+
+pub fn set_nice_for_caller(pid: u64, nice: i8) -> bool {
+    pid != 0 && set_nice_mode(pid, nice, NICE_IPC_CALLER)
+}
+
+fn set_nice_mode(pid: u64, nice: i8, mode: u64) -> bool {
     // SAFETY: SetNice takes pid and nice value as plain integers, no pointers.
-    let (ret, _) = unsafe {
+    let (ret, reply) = unsafe {
         raw_syscall(
             SunlightSyscall::SetNice,
             pid,
             nice as i64 as u64,
-            0,
+            mode,
             0,
             0,
             0,
             0,
         )
     };
-    ret != u64::MAX
+    reply.words[0] == 1 || (mode == 0 && ret != u64::MAX)
+}
+
+pub fn get_nice_for_caller(pid: u64) -> Option<i8> {
+    if pid == 0 {
+        return None;
+    }
+    let (nice, reply) = unsafe {
+        raw_syscall(SunlightSyscall::GetNice, pid, 0, NICE_IPC_CALLER, 0, 0, 0, 0)
+    };
+    (reply.words[0] == 1).then_some(nice as i8)
 }
 
 /// Get the current nice value for `pid` (0 = current process).
