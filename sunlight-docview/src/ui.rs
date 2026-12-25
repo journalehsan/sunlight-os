@@ -19,7 +19,7 @@ use std::{
     time::{Duration, Instant},
 };
 use sun_font::{FontRole, VecFont};
-use sunlight_docserv::client::{DocClient, NativeClient};
+use sunlight_docserv::client::{platform_client, DocClient};
 use sunlight_ui::{
     app::App,
     geom::{Rect, Size},
@@ -158,7 +158,7 @@ pub struct DocumentApp {
 impl DocumentApp {
     /// Start rendering in the background while the native window paints.
     pub fn new(path: PathBuf) -> Result<Self> {
-        Self::with_factory(path, NativeClient::connect)
+        Self::with_factory(path, platform_client)
     }
 
     /// Start with an injectable client, useful for deterministic UI validation.

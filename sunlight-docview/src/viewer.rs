@@ -1,7 +1,9 @@
 //! Viewer navigation, fit-aware zoom, and a memory-bounded render cache.
 use crate::zoom::{sanitize_scale, zoom_percent, ZoomMode};
 use alloc::{vec, vec::Vec};
-use anyhow::{bail, ensure, Context, Result};
+use anyhow::{bail, ensure, Result};
+#[cfg(test)]
+use anyhow::Context;
 use sunlight_docserv::{
     client::{DocClient, NativeClient},
     ipc::{DocRequest, DocResponse, DocumentPath},
@@ -56,31 +58,7 @@ impl DocViewer<NativeClient> {
 impl<C: DocClient> DocViewer<C> {
     /// Open with an injectable RPC transport.
     pub fn open_with_client(path: impl Into<DocumentPath>, mut client: C) -> Result<Self> {
-        let handle = match client.request(DocRequest::Open { path: path.into() })? {
-            DocResponse::Opened { handle } if handle != 0 => handle,
-            DocResponse::Err(error) => bail!("{error}"),
-            _ => bail!("unexpected Open response"),
-        };
-        let count = (|| -> Result<u32> {
-            match client.request(DocRequest::PageCount { handle })? {
-                DocResponse::PageCount { count } => {
-                    ensure!(
-                        count > 0 && count <= 100_000,
-                        "invalid or excessive page count"
-                    );
-                    Ok(count)
-                }
-                DocResponse::Err(error) => bail!("{error}"),
-                _ => bail!("unexpected PageCount response"),
-            }
-        })();
-        let total_pages = match count {
-            Ok(count) => count,
-            Err(error) => {
-                let _ = client.request(DocRequest::Close { handle });
-                return Err(error);
-            }
-        };
+        let (handle, total_pages) = sunlight_docserv::page::open(&mut client, path.into())?;
         Ok(Self {
             handle,
             current_page: 0,
@@ -102,26 +80,7 @@ impl<C: DocClient> DocViewer<C> {
         if let Some(dimensions) = self.page_pt[page as usize] {
             return Ok(dimensions);
         }
-        let dimensions = match self.client.request(DocRequest::PageInfo {
-            handle: self.handle,
-            page,
-        })? {
-            DocResponse::PageDimensions {
-                width_pt,
-                height_pt,
-            } => {
-                ensure!(
-                    width_pt.is_finite()
-                        && height_pt.is_finite()
-                        && width_pt > 0.0
-                        && height_pt > 0.0,
-                    "invalid page dimensions"
-                );
-                (width_pt, height_pt)
-            }
-            DocResponse::Err(error) => bail!("{error}"),
-            _ => bail!("unexpected PageInfo response"),
-        };
+        let dimensions = sunlight_docserv::page::dimensions(&mut self.client, self.handle, page)?;
         self.page_pt[page as usize] = Some(dimensions);
         Ok(dimensions)
     }
@@ -138,33 +97,11 @@ impl<C: DocClient> DocViewer<C> {
         if self.cache[page as usize].is_some() {
             return Ok(());
         }
-        match self.client.request(DocRequest::RenderPage {
-            handle: self.handle,
-            page,
-            scale: self.zoom,
-        })? {
-            DocResponse::RenderedPage {
-                width,
-                height,
-                stride,
-                data,
-            } => {
-                let minimum_stride = width.checked_mul(4).context("bitmap stride overflow")?;
-                let expected = (stride as usize)
-                    .checked_mul(height as usize)
-                    .context("bitmap size overflow")?;
-                ensure!(
-                    width > 0 && height > 0 && stride >= minimum_stride && data.len() == expected,
-                    "invalid BGRA8 bitmap"
-                );
-                self.dimensions[page as usize] = Some((width, height, stride));
-                self.cache[page as usize] = Some(data);
-                self.prune_cache(page);
-                Ok(())
-            }
-            DocResponse::Err(error) => bail!("{error}"),
-            _ => bail!("unexpected RenderPage response"),
-        }
+        let bitmap = sunlight_docserv::page::render(&mut self.client, self.handle, page, self.zoom)?;
+        self.dimensions[page as usize] = Some((bitmap.width, bitmap.height, bitmap.stride));
+        self.cache[page as usize] = Some(bitmap.data);
+        self.prune_cache(page);
+        Ok(())
     }
 
     /// Keep the current page and up to two pages on either side, subject to the

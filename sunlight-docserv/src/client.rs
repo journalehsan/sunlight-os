@@ -28,6 +28,23 @@ pub trait DocClient {
     fn request(&mut self, request: DocRequest) -> Result<DocResponse>;
 }
 
+#[cfg(feature = "hayro-host")]
+pub fn platform_client() -> Result<impl DocClient + Send> {
+    Ok(crate::service::DocService::default())
+}
+
+#[cfg(feature = "hayro-host")]
+impl DocClient for crate::service::DocService {
+    fn request(&mut self, request: DocRequest) -> Result<DocResponse> {
+        Ok(self.dispatch(1, request))
+    }
+}
+
+#[cfg(not(feature = "hayro-host"))]
+pub fn platform_client() -> Result<NativeClient> {
+    NativeClient::connect()
+}
+
 /// Connection to the native `docserv` endpoint.
 pub struct NativeClient {
     endpoint: CapabilityToken,

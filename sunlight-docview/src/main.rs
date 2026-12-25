@@ -7,6 +7,17 @@ extern crate sunlight_libc;
 
 fn main() -> anyhow::Result<()> {
     let document_path = document_argument(std::env::args_os().skip(1));
+    #[cfg(all(target_os = "linux", target_env = "gnu", not(feature = "native-ui-smoke")))]
+    if let Some(path) = document_path.as_ref() {
+        let mut app = sunlight_docview::ui::DocumentApp::new(path.into())?;
+        sunlight_ui::wayland::run(&mut app, WindowConfig {
+            title: "Document Viewer",
+            width: 800,
+            height: 700,
+            decoration: WindowDecoration::Normal,
+        }).map_err(|error| anyhow::anyhow!("{error}"))?;
+        return app.shutdown();
+    }
     #[cfg(feature = "native-ui-smoke")]
     let path = native_smoke::prepare()?;
     let mut window = Window::connect(WindowConfig {

@@ -13,6 +13,39 @@ use sunlight_docserv::{
 use sunlight_docview::ui::DocumentApp;
 use sunlight_ui::{app::App, paint::Canvas, Event, Theme, WindowEvent};
 
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+#[test]
+fn default_client_paints_pdf_pages() -> Result<()> {
+    let fixtures =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../sunlight-docserv/tests/fixtures");
+    let mut app = DocumentApp::new(fixtures.join("colors.pdf"))?;
+    for (page, color) in [(1, 0x0000ff), (2, 0xff0000)] {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while app.is_rendering() && Instant::now() < deadline {
+            app.update(Event::Tick);
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let mut pixels = vec![0; 800 * 700];
+        app.view(
+            &mut Canvas::new(&mut pixels, 800, 800, 700),
+            &Theme::sunlight_dark(),
+        );
+        assert!(
+            pixels
+                .iter()
+                .filter(|pixel| **pixel & 0xffffff == color)
+                .count()
+                > 1000,
+            "missing page {page}: {}",
+            app.title()
+        );
+        if page == 1 {
+            app.update(key(0x4d));
+        }
+    }
+    app.shutdown()
+}
+
 struct LocalClient(Arc<Mutex<DocService>>);
 impl DocClient for LocalClient {
     fn request(&mut self, request: DocRequest) -> Result<DocResponse> {
@@ -62,10 +95,6 @@ fn real_pdf_navigates_zooms_resizes_and_closes() -> Result<()> {
         initial_cache,
         "cache grew after navigating away and back"
     );
-    app.update(Event::Key('+'));
-    wait_for_page(&mut app, 1)?;
-    app.update(Event::Key('-'));
-    wait_for_page(&mut app, 1)?;
     app.window_event(WindowEvent::Resized {
         width: 640,
         height: 560,
@@ -91,6 +120,10 @@ fn real_pdf_navigates_zooms_resizes_and_closes() -> Result<()> {
     }
     std::fs::write(directory.join("docview-widget.ppm"), ppm)?;
     assert!(blue_painted, "PDF's blue square was not painted");
+    app.update(Event::Key('+'));
+    wait_for_page(&mut app, 1)?;
+    app.update(Event::Key('-'));
+    wait_for_page(&mut app, 1)?;
     app.shutdown()?;
     assert_eq!(
         service

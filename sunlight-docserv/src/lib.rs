@@ -20,6 +20,7 @@ pub mod backend;
 pub mod backends;
 pub mod client;
 pub mod ipc;
+pub mod page;
 #[cfg(feature = "renderer")]
 pub mod service;
 pub mod thumbnail;

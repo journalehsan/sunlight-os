@@ -178,5 +178,6 @@ name = "sunlight-docview"
 path = "src/main.rs"
 required-features = ["std"]
 
-[dev-dependencies]
+[target.'cfg(all(target_os = "linux", target_env = "gnu"))'.dependencies]
+sunlight-ui = { path = "../sunlight-ui", features = ["wayland-keyboard"] }
 sunlight-docserv = { path = "../sunlight-docserv", features = ["hayro-host"] }
