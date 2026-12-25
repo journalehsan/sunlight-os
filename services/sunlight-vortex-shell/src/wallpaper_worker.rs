@@ -115,8 +115,6 @@ extern "C" fn run(_: *mut u8) -> *mut u8 {
     // then restore the real config. Never writes the user's desktop settings.
     let regression = option_env!("SUNLIGHT_WALLPAPER_RELOAD_TEST").is_some();
     let mut regression_step = 0u8;
-    #[cfg(feature = "native-svg")]
-    let mut daily = daily::Daily::default();
     loop {
         let retired = RETIRED.swap(core::ptr::null_mut(), Ordering::AcqRel);
         if !retired.is_null() {
@@ -131,10 +129,6 @@ extern "C" fn run(_: *mut u8) -> *mut u8 {
         }
         let now = now_ns();
         if now >= scan_at {
-            #[cfg(feature = "native-svg")]
-            if !regression {
-                daily.poll();
-            }
             refresh_clock();
             if let Ok(config) = load_desktop_config() {
                 cached_config = config;

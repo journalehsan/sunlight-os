@@ -3723,8 +3723,6 @@ dependencies = [
  "sunlight-audio",
  "sunlight-audiod",
  "sunlight-calendar",
- "sunlight-cert",
- "sunlight-fetch",
  "sunlight-icons",
  "sunlight-ipc",
  "sunlight-libc",

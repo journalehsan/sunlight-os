@@ -607,8 +607,6 @@ stress = []
 fontdue = "0.7"
 
 [dependencies]
-sunlight-fetch = { path = "../../sunlight-fetch", default-features = false, features = ["sunlightos"] }
-sunlight-cert = { path = "../../sunlight-cert" }
 sunlight-ipc = { path = "../../ipc" }
 sunlight-libc = { path = "../../sunlight-libc", features = ["global-alloc", "file-ops"] }
 sunlight-networkd = { path = "../sunlight-networkd" }
