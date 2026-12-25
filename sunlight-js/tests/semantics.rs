@@ -17,6 +17,12 @@ fn error(s: &str, k: ErrorKind) {
     );
 }
 #[test]
+fn string_trim() {
+    yes(r#"' \t\uFEFFtask\u00a0\n'.trim() === 'task';"#);
+    yes(r#"' \u3000'.trim() === '';"#);
+    yes(r#"' \uD800 '.trim() === '\uD800';"#);
+}
+#[test]
 fn precedence() {
     number("2 + 3 * 4;", 14.0);
     number("(2 + 3) * 4;", 20.0);
@@ -50,6 +56,15 @@ fn lexical_scope() {
     error("const x = 1; x = 2;", ErrorKind::Type);
     number("const o = {x: 1}; o.x = 2; o.x;", 2.0);
     number("{ let undefined = 3; undefined; }", 3.0); // separate inner lexical scope checked below
+}
+#[test]
+fn object_property_shorthand() {
+    number("let x=7; const obj={x}; x=9; obj.x;", 7.0);
+    error("({missing});", ErrorKind::Reference);
+    error("({'x'});", ErrorKind::Syntax);
+    error("({true});", ErrorKind::Syntax);
+    error("({__proto__});", ErrorKind::Syntax);
+    yes("({true:1, 'x':2}).true === 1;");
 }
 #[test]
 fn functions() {
@@ -118,6 +133,25 @@ fn evaluation_order() {
         12.0,
     );
     number("let o={x:1};let old=o;o.x=(o={x:2});old.x.x;", 2.0);
+}
+#[test]
+fn array_map_callback_and_holes() {
+    yes(r#"
+        const source = Array(4);
+        source[1] = 7;
+        source[2] = undefined;
+        const receiver = {offset: 10};
+        let visits = '';
+        const result = source.map(function(value, index, array) {
+            if (this !== receiver || array !== source || value !== source[index]) throw 'callback';
+            visits = visits + index;
+            return value === undefined ? index : value + this.offset + index;
+        }, receiver);
+        visits === '12' && result !== source && result.length === 4 &&
+            !result.hasOwnProperty('0') && result[1] === 18 && result[2] === 2 &&
+            !result.hasOwnProperty('3') && source[1] === 7;
+    "#);
+    error("[].map(null)", ErrorKind::Type);
 }
 #[test]
 fn objects_arrays_strings() {

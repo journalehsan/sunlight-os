@@ -19,6 +19,7 @@ impl Context {
         self.running += 1;
         self.frames.push(Frame::default());
         let result = turn(self);
+        let result = self.checkpoint(result);
         self.frames.pop();
         self.running -= 1;
         result
@@ -26,6 +27,9 @@ impl Context {
 
     pub fn create_object(&mut self, prototype: Option<Handle>) -> JsResult<Handle> {
         self.alloc(ObjectKind::Ordinary, prototype)
+    }
+    pub fn create_array(&mut self) -> JsResult<Handle> {
+        self.alloc(ObjectKind::Array(0), Some(self.array_proto))
     }
     /// Installs a non-configurable, enumerable host data property.
     pub fn define_data(

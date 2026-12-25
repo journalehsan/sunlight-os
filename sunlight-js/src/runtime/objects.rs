@@ -51,6 +51,7 @@ impl Context {
         }
         let mut h = match base {
             Value::Object(h) => Some(h),
+            Value::String(_) => Some(self.string_proto),
             Value::Null | Value::Undefined => {
                 return Err(Error::new(
                     ErrorKind::Type,

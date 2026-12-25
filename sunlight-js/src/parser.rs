@@ -614,6 +614,11 @@ impl Parser<'_> {
             let mut props = Vec::new();
             if !self.eat("}") {
                 loop {
+                    let key_pos = self.t().pos;
+                    let shorthand = self
+                        .tokens
+                        .get(self.i + 1)
+                        .is_some_and(|next| next.is(",") || next.is("}"));
                     let key = match &self.t().kind {
                         Kind::Word(w) => w.clone(),
                         Kind::String(s) => String::from_utf16(s)
@@ -621,11 +626,18 @@ impl Parser<'_> {
                         Kind::Number(n) => Value::Number(*n).display(),
                         _ => return Err(self.error("unsupported object property")),
                     };
-                    self.i += 1;
                     if key == "__proto__" {
                         return Err(self.error("__proto__ literal operations unsupported"));
                     }
-                    let e = if self.eat(":") {
+                    if !shorthand {
+                        self.i += 1;
+                    }
+                    let e = if shorthand {
+                        Expr {
+                            pos: key_pos,
+                            kind: E::Id(self.ident()?),
+                        }
+                    } else if self.eat(":") {
                         self.expr(0)?
                     } else if self.t().is("(") {
                         let (ps, b) = self.function_tail()?;
@@ -634,9 +646,7 @@ impl Parser<'_> {
                             kind: E::Function(None, ps, b, FunctionKind::Method),
                         }
                     } else {
-                        return Err(self.error(
-                            "object shorthand/accessors unsupported; expected ':' or method",
-                        ));
+                        return Err(self.error("expected ':', method, or shorthand identifier"));
                     };
                     props.push((key, e));
                     if self.eat("}") {

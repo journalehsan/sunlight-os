@@ -67,6 +67,24 @@ impl Context {
             Ok(Value::string(&format!("[object {tag}]")))
         })?;
         self.method(self.object_proto, "valueOf", |_, this, _| Ok(this))?;
+        self.method(self.string_proto, "trim", |ctx, this, _| {
+            if matches!(this, Value::Undefined | Value::Null) {
+                return Err(Error::new(ErrorKind::Type, "trim requires a receiver"));
+            }
+            let units = ctx.key(this)?;
+            let mut start = 0;
+            let mut end = units.len();
+            let space = |unit| char::from_u32(u32::from(unit)).is_some_and(lexer::space);
+            while start < end && space(units[start]) {
+                ctx.charge()?;
+                start += 1;
+            }
+            while end > start && space(units[end - 1]) {
+                ctx.charge()?;
+                end -= 1;
+            }
+            Ok(Value::String(units[start..end].to_vec()))
+        })?;
         self.method(self.function_proto, "call", |c, this, args| {
             c.call(this, arg(args, 0), args.get(1..).unwrap_or(&[]))
         })?;
@@ -123,6 +141,30 @@ impl Context {
             c.objects[h.1].props.remove(&k);
             c.set_property(this, "length", Value::Number((len - 1) as f64))?;
             Ok(value)
+        })?;
+        self.method(self.array_proto, "map", |ctx, this, args| {
+            let source = handle(this.clone())?;
+            let len = ctx.array_like_length(this.clone())?;
+            let callback = arg(args, 0);
+            ctx.callable(&callback)?;
+            let receiver = arg(args, 1);
+            let len = u32::try_from(len)
+                .map_err(|_| Error::new(ErrorKind::Range, "invalid array length"))?;
+            let out = ctx.alloc(ObjectKind::Array(len), Some(ctx.array_proto))?;
+            for index in 0..len {
+                ctx.charge()?;
+                let key: Key = index.to_string().encode_utf16().collect();
+                if ctx.has_property(source, &key)? {
+                    let value = ctx.get(this.clone(), &key)?;
+                    let mapped = ctx.call(
+                        callback.clone(),
+                        receiver.clone(),
+                        &[value, Value::Number(index as f64), this.clone()],
+                    )?;
+                    ctx.literal_property(out, key, mapped)?;
+                }
+            }
+            Ok(Value::Object(out))
         })?;
         self.method(self.array_proto, "slice", |c, this, args| {
             let h = handle(this.clone())?;

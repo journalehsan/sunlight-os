@@ -2,6 +2,7 @@ mod descriptors;
 mod gc;
 mod host;
 mod intrinsics;
+mod promises;
 mod objects;
 mod operators;
 use crate::{ast::*, lexer, parser, Error, ErrorKind, Handle, JsResult, Value};
@@ -42,6 +43,7 @@ struct Function {
 }
 #[derive(Clone)]
 enum ObjectKind {
+    Promise(Box<promises::Promise>),
     Ordinary,
     Array(u32),
     Function(Function),
@@ -88,6 +90,7 @@ impl Default for Limits {
 }
 /// A tracing heap. Host-held handles must be pinned across collection points.
 pub struct Context {
+    jobs: std::collections::VecDeque<promises::Job>,
     id: u64,
     limits: Limits,
     fuel: u64,
@@ -107,6 +110,7 @@ pub struct Context {
     object_proto: Handle,
     array_proto: Handle,
     function_proto: Handle,
+    string_proto: Handle,
 }
 enum Completion {
     Normal(Option<Value>),
@@ -128,13 +132,14 @@ impl Context {
     pub fn new(limits: Limits) -> Self {
         let id = NEXT_CONTEXT.fetch_add(1, Ordering::Relaxed);
         let mut c = Self {
+            jobs: Default::default(),
             id,
             limits,
             fuel: limits.fuel,
             depth: 0,
             running: 0,
             closed: false,
-            entries: 13,
+            entries: 14,
             global: Handle(id, 3, 0),
             objects: Arena::new(CellType::Object),
             frames: Vec::new(),
@@ -153,9 +158,11 @@ impl Context {
             object_proto: Handle(id, 0, 0),
             array_proto: Handle(id, 1, 0),
             function_proto: Handle(id, 2, 0),
+            string_proto: Handle(id, 4, 0),
         };
         for proto in [
             None,
+            Some(c.object_proto),
             Some(c.object_proto),
             Some(c.object_proto),
             Some(c.object_proto),
@@ -187,6 +194,7 @@ impl Context {
         // Bootstrap is bounded and independent of the caller's execution limits.
         c.limits = Limits::default();
         c.install_intrinsics().expect("intrinsic bootstrap");
+        c.install_promises().expect("promise bootstrap");
         c.limits = limits;
         c.fuel = limits.fuel;
         c
@@ -206,6 +214,7 @@ impl Context {
             ));
         }
         self.roots.clear();
+        self.jobs.clear();
         self.objects.clear();
         self.envs.clear();
         self.source = Rc::new(Source::default());
@@ -312,7 +321,7 @@ impl Context {
                 )),
             }
         })();
-        let r = r.map_err(|e| self.locate(e, 0));
+        let r = self.checkpoint(r).map_err(|e| self.locate(e, 0));
         self.running -= 1;
         self.source = old;
         self.frames.pop();

@@ -69,12 +69,12 @@ lone surrogates for output only; runtime strings preserve them.
 | --- | --- | --- |
 | Bindings | `let`, `const`, multiple declarators, lexical blocks, shadowing, TDZ, immutable const binding | `var`, destructuring, dynamic scope, `with` |
 | Values | binary64 numbers, UTF-16 strings, booleans, null, undefined, object identities | BigInt, Symbol, boxed primitives |
-| Literals | decimal/exponent numbers, single/double quoted strings, `\uXXXX`, `\xXX`, basic escapes, arrays, data objects, concise methods | hex/binary/octal source numbers, legacy leading-zero numbers/escapes, templates, regex, array holes, spread, computed/shorthand properties, surrogate literal property names, JS getters/setters, `__proto__` literal |
+| Literals | decimal/exponent numbers, single/double quoted strings, `\uXXXX`, `\xXX`, basic escapes, arrays, data objects, identifier shorthand properties, concise methods | hex/binary/octal source numbers, legacy leading-zero numbers/escapes, templates, regex, array holes, spread, computed properties, surrogate literal property names, JS getters/setters, `__proto__` literal |
 | Operators | `+ - * / %`, unary `+ - !`, `< <= > >=`, `=== !==`, `=`, `&& || ??`, ternary, grouping, member/index access, calls | coercive equality, bitwise, exponentiation, update/compound assignment, comma operator, `typeof`, `delete`, `void`, `in`, `instanceof`, optional chaining |
 | Control | blocks, `if/else`, `while`, three-clause `for`, unlabelled break/continue, return, throw | do/while, for/in, for/of, switch, labels, try/catch/finally |
 | Functions | declarations, named/anonymous expressions, plain-parameter arrows, closures, recursion, strict ordinary `this`, lexical arrow `this`, `Function.prototype.call/apply` | defaults/rest/destructured parameters, arguments object, constructors/new, classes/super, generators, async/await |
 | Objects | intrinsic Object/Function/Array chains, `Object.create`, `getPrototypeOf`, `defineProperty`, `getOwnPropertyDescriptor`, data/accessor descriptors, inherited receiver binding and shadowing, native accessors, `hasOwnProperty`, `toString` | prototype mutation, deletion syntax, enumeration, Proxy, weak references |
-| Arrays | sparse indices, `push`, `pop`, `slice`, index/length descriptors, length growth/truncation/range checks | other Array methods (including array string conversion), iterators, species |
+| Arrays | sparse indices, `push`, `pop`, `slice`, `map(callback, thisArg)` with hole preservation, index/length descriptors, length growth/truncation/range checks | other Array methods (including array string conversion), iterators, species |
 | Strings | UTF-16 equality/ordering/concatenation, code-unit indexing and length | String standard methods, Unicode identifiers/identifier escapes, braced Unicode escapes, escaped source line continuations |
 | Runtime | isolated contexts, structured errors, callbacks, host objects, controlled fuel/depth/arena/source/string limits | modules/import loading, eval/Function constructors, standard library, event loop |
 
@@ -85,7 +85,11 @@ remain rejected; use internal prototype links through `Object.create` and
 prototypes. `Object()` creates an ordinary object or returns an existing object;
 `Array()` creates an array. Dynamic `Function()` compilation remains Unsupported,
 as do constructors with `new`. Uninstalled globals such as `Math`, `JSON`,
-`Promise`, and `eval` raise Reference errors. Missing properties are undefined.
+and `eval` raise Reference errors. Missing properties are undefined.
+SunJS supports `Promise.resolve`, `Promise.reject`, `then` and `catch`.
+Reactions run FIFO at the end of the outer evaluation or host turn, under
+its fuel limit. Chains adopt returned SunJS promises and propagate thrown
+values. Constructors, foreign thenables and async/await are outside this subset.
 Object-to-primitive coercion consults inherited `valueOf`/`toString` methods;
 ordinary objects default to `[object Object]`. Failure to obtain a primitive
 raises Type. Primitive arithmetic/string conversion is supported.
@@ -268,7 +272,7 @@ in the engine or CLI.
 
 `rappid-rabbit/src/dom_fixture.rs` is an internal crate bridge, available only
 with the **non-default** `js-dom-fixture` feature. `sunlight-js` is an optional
-Rabbit dependency, with no new third-party dependency. Browser navigation,
+Rabbit dependency. The feature also enables serde_json for Response bodies. Browser navigation,
 script resource discovery, loading and event handlers never invoke this bridge,
 even in a build with the fixture feature. Opening the fixture in Rabbit renders
 `Old`; only the explicit harness executes its script. No URL, file extension,

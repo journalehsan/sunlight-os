@@ -227,6 +227,7 @@ impl Context {
             self.object_proto,
             self.array_proto,
             self.function_proto,
+            self.string_proto,
         ] {
             gray.push(Edge::Object(h));
         }
@@ -249,6 +250,9 @@ impl Context {
                 gray.push(Edge::Object(*h));
             }
         }
+        for job in &self.jobs {
+            job.trace(|item| value(&mut gray, item));
+        }
         while let Some(edge) = gray.pop() {
             match edge {
                 Edge::Object(h) => {
@@ -259,6 +263,9 @@ impl Context {
                         continue;
                     }
                     let object = &self.objects[h.1];
+                    if let ObjectKind::Promise(state) = &object.kind {
+                        state.trace(|item| value(&mut gray, item));
+                    }
                     if let Some(p) = object.prototype {
                         gray.push(Edge::Object(p));
                     }
