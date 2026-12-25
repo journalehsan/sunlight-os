@@ -7,19 +7,40 @@ the live UAC to timed call. The call itself carries the single operation
 and value; no reusable grant is issued. The kernel owns peer provenance
 because userspace cannot inspect pending call generations or session rows.
 
-UAC chooses the review and verifies the credential. A registered session
-may change automatic synchronization. Manual UTC changes require an
-administrator credential, including reauthentication by an administrator.
-The console and SSH prompt use foreground byte input. Other callers fail
-closed pending support for clock requests in the protected Display queue.
+UAC chooses the review and verifies the credential. In Alpha, a qualifying
+active Account session can request `SET_AUTOMATIC`. UAC accepts only explicit
+`0` (off) or `1` (on) before prompting. Each request needs fresh approval
+from the same unique local UID:GID `0:0` account used for manual UTC (the
+shipped root account). A `0:0` requester must reauthenticate; an ordinary
+requester needs that account's approval and retains their own identity.
+UAC refuses missing, ambiguous or invalid approver records, failed credentials,
+and verification results other than `0:0`.
+
+UAC uses the existing trusted interactive path and forwards the original
+operation and exact approved value to timed in the live synchronous call.
+The console and supported SSH prompts use foreground byte input. Cancellation
+ends the request without dispatch. If a trusted prompt is unavailable, UAC
+returns `ERR_FRONTEND` without dispatch. There is no unattended override.
 Only timed persists the schedule and steps UTC. Timezone selection is
-independent. Explicit synchronization does not enable scheduling.
+independent. Status queries, Sync now, forced NTP, manual UTC and startup
+configuration loading keep their existing behavior. Explicit synchronization
+does not enable scheduling.
+
+Separate follow-up: the shared credential verifier uses the first matching
+parsed shadow entry. Review duplicate shadow-entry handling separately.
 
 The managed timed image is the only source of OPEN_TIMED. VFS checks
 the exact /state/timed.cfg path on the trusted state mount before opening
 and again during resolution. The one-byte value is written in place and
-synced before the running scheduler changes. This does not grant storage
+synced before the running scheduler changes. A write or sync failure leaves
+the running schedule unchanged. A failed sync does not establish that the
+old on-disk value survived the in-place write. This does not grant storage
 administration or access to another service's state.
+
+Native qualification for the Alpha schedule approval remains pending until
+the exact candidate payload can be safely deployed: direct `SET_AUTOMATIC`
+rejection, successful persistence and reboot readback, and Sync now with
+scheduling off.
 
 ## Installed QA
 
@@ -39,6 +60,8 @@ showed no input echo, Escape cancelled and incorrect credentials produced
 error 10. Approval stepped UTC to 1798186900. Explicit NTP restored
 1798186934, with automatic sync on, UTC zone and no RTC update.
 SSH refused interactive review. Direct forced NTP was denied.
+Direct native `SET_MANUAL_UTC` rejection and verification that UTC remains
+unchanged are still pending.
 
 ## Protected editor save
 

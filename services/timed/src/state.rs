@@ -60,6 +60,20 @@ impl SyncStatus {
         self.automatic && now >= self.next_attempt_mono_ms
     }
 
+    pub fn update_automatic<E>(
+        &mut self,
+        enabled: bool,
+        persist: impl FnOnce(bool) -> Result<(), E>,
+        now: impl FnOnce() -> u64,
+    ) -> Result<(), E> {
+        persist(enabled)?;
+        if enabled && !self.automatic {
+            self.next_attempt_mono_ms = now().saturating_add(2_000);
+        }
+        self.automatic = enabled;
+        Ok(())
+    }
+
     pub fn set_zone(&mut self, id: &str) {
         self.zone_id = [0; ZONE_ID_MAX];
         let b = id.as_bytes();
@@ -150,6 +164,15 @@ impl SyncStatus {
     }
 }
 
+pub fn write_automatic<E>(
+    enabled: bool,
+    write: impl FnOnce(&[u8]) -> Result<(), E>,
+    sync: impl FnOnce() -> Result<(), E>,
+) -> Result<(), E> {
+    write(if enabled { b"1" } else { b"0" })?;
+    sync()
+}
+
 /// Legacy TimeState (UTC + NTP flag) kept for GET_STATE back-compat.
 #[repr(C)]
 #[derive(Clone, Debug)]
@@ -204,6 +227,96 @@ impl SampleBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::cell::Cell;
+
+    #[test]
+    fn failed_automatic_write_or_sync_keeps_the_running_schedule() {
+        for enabled in [false, true] {
+            for write_fails in [false, true] {
+                let mut status = SyncStatus::new();
+                status.automatic = !enabled;
+                status.next_attempt_mono_ms = 100;
+                status.backoff_ms = 200;
+                let wrote = Cell::new(false);
+                let result = status.update_automatic(
+                    enabled,
+                    |value| {
+                        write_automatic(
+                            value,
+                            |bytes| {
+                                assert_eq!(bytes, if enabled { b"1" } else { b"0" });
+                                if write_fails {
+                                    return Err("write");
+                                }
+                                wrote.set(true);
+                                Ok(())
+                            },
+                            || {
+                                assert!(wrote.get(), "sync ran without a successful write");
+                                Err("sync")
+                            },
+                        )
+                    },
+                    || panic!("failed persistence rearmed the scheduler"),
+                );
+                assert_eq!(result, Err(if write_fails { "write" } else { "sync" }));
+                assert_eq!(status.automatic, !enabled);
+                assert_eq!(status.next_attempt_mono_ms, 100);
+                assert_eq!(status.backoff_ms, 200);
+                assert_eq!(status.scheduled(100), !enabled);
+            }
+        }
+    }
+
+    #[test]
+    fn successful_automatic_update_applies_the_persisted_value() {
+        let mut status = SyncStatus::new();
+        status.next_attempt_mono_ms = 100;
+        status
+            .update_automatic(
+                false,
+                |value| {
+                    write_automatic(
+                        value,
+                        |bytes| {
+                            assert_eq!(bytes, b"0");
+                            Ok::<_, ()>(())
+                        },
+                        || Ok(()),
+                    )
+                },
+                || panic!("disabling scheduling rearmed the scheduler"),
+            )
+            .unwrap();
+        assert!(!status.scheduled(100));
+        assert_eq!(status.next_attempt_mono_ms, 100);
+
+        let synced = Cell::new(false);
+        status
+            .update_automatic(
+                true,
+                |value| {
+                    write_automatic(
+                        value,
+                        |bytes| {
+                            assert_eq!(bytes, b"1");
+                            Ok::<_, ()>(())
+                        },
+                        || {
+                            synced.set(true);
+                            Ok(())
+                        },
+                    )
+                },
+                || {
+                    assert!(synced.get());
+                    100
+                },
+            )
+            .unwrap();
+        assert!(!status.scheduled(2099));
+        assert!(status.scheduled(2100));
+    }
 
     #[test]
     fn disabled_schedule_ignores_expired_deadlines_and_zone_changes() {

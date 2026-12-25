@@ -162,8 +162,11 @@ fn automatic_setting() -> Option<bool> {
 fn save_automatic(enabled: bool) -> Result<(), sunlight_libc::Errno> {
     use sunlight_libc as fs;
     let fd = fs::open_with_flags_mode(AUTOMATIC, fs::O_CREAT | fs::O_WRONLY, 0o600)?;
-    let write = fs::write_all(fd, if enabled { b"1" } else { b"0" })
-        .and_then(|_| fs::file_sync(fd));
+    let write = sunlight_timed::state::write_automatic(
+        enabled,
+        |value| fs::write_all(fd, value),
+        || fs::file_sync(fd),
+    );
     let close = fs::close(fd);
     write.and(close)
 }
@@ -195,13 +198,14 @@ fn handle_msg(msg: &IpcMsg, time_state: &mut TimeState, sync: &mut SyncStatus) -
             }
             if msg.label == TimeMsg::SET_AUTOMATIC {
                 let enabled = msg.words[0] == 1;
-                if msg.words[0] > 1 || save_automatic(enabled).is_err() {
+                if msg.word_count == 0
+                    || msg.words[0] > 1
+                    || sync
+                        .update_automatic(enabled, save_automatic, monotonic_millis)
+                        .is_err()
+                {
                     return IpcMsg::with_label(TimeMsg::ERROR).word(0, TimeMsg::ERR_FAILED);
                 }
-                if enabled && !sync.automatic {
-                    sync.next_attempt_mono_ms = monotonic_millis().saturating_add(2_000);
-                }
-                sync.automatic = enabled;
                 log_ntp(format_args!("[timed] automatic={} persisted\n", enabled));
             } else {
                 if set_time_utc(msg.words[0]) != 0 {

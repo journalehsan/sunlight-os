@@ -20,3 +20,7 @@ pub mod ssh_authorization;
 
 pub mod accounts;
 pub mod delegation;
+
+#[cfg(test)]
+#[path = "bin/clock_authorize/request.rs"]
+mod clock_authorize_request;
