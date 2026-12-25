@@ -79,8 +79,10 @@ SSH Development Mode (QEMU only, default on):
   --ssh                 Enable the development-only SSH desktop worker
   --no-ssh              Disable development SSH (ordinary desktop image)
   --ssh-port PORT       Host IPv4 loopback port for SSH (default: 2020)
+                        Alternate ports use target/ssh-dev-PORT and its own
+                        default disk, and omit the host HTTP forward on 8080.
   --ssh-config PATH     Dedicated local SSH config path (default:
-                        target/ssh-dev/ssh_config; never edits ~/.ssh/config)
+                        ssh_config in the SSH state dir; never edits ~/.ssh/config)
 
 Other:
   -h, --help            Show this help message
@@ -107,6 +109,7 @@ CPU_COUNT="12"
 CPU_MODEL=""
 ACCEL_MODE="auto"
 DISK_PATH="$HOME/vmware/sunlight.qcow2"
+DISK_PATH_EXPLICIT=false
 DISK_SIZE="10G"
 USE_DISK=true
 USE_NET=true
@@ -133,7 +136,8 @@ UEFI_MODE=false
 SSH_ENABLED=true
 SSH_PORT="2020"
 SSH_CONFIG_PATH=""
-SSH_DEV_DIR="${SUNLIGHT_SSH_DEV_DIR:-$PROJECT_ROOT/target/ssh-dev}"
+SSH_DEV_DIR="${SUNLIGHT_SSH_DEV_DIR:-}"
+HTTP_FORWARD=true
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -253,6 +257,7 @@ while [[ $# -gt 0 ]]; do
             ;;
         --disk)
             DISK_PATH="$2"
+            DISK_PATH_EXPLICIT=true
             shift 2
             ;;
         --no-disk)
@@ -349,6 +354,14 @@ if [[ "$SSH_ENABLED" == true ]]; then
 fi
 
 if [[ "$SSH_ENABLED" == true ]]; then
+    if [[ "$SSH_PORT" != 2020 ]]; then
+        SSH_DEV_DIR="${SSH_DEV_DIR:-$PROJECT_ROOT/target/ssh-dev-$SSH_PORT}"
+        if [[ "$DISK_PATH_EXPLICIT" == false ]]; then
+            DISK_PATH="$SSH_DEV_DIR/disk.qcow2"
+        fi
+        HTTP_FORWARD=false
+    fi
+    SSH_DEV_DIR="${SSH_DEV_DIR:-$PROJECT_ROOT/target/ssh-dev}"
     ISO_PATH="${SUNLIGHT_SSH_DEV_ISO:-$SSH_DEV_DIR/desktop.iso}"
     mkdir -p -m 700 "$SSH_DEV_DIR"
     exec 9>"$SSH_DEV_DIR/run.lock"
@@ -800,19 +813,21 @@ if [ "$USE_DISK" = true ]; then
 fi
 
 if [ "$USE_NET" = true ]; then
-    NETDEV_FWD="hostfwd=tcp:127.0.0.1:8080-10.0.2.15:80"
+    NETDEV="user,id=net0"
+    NETWORK_SUMMARY="NAT"
     if [ "$SSH_ENABLED" = true ]; then
-        NETDEV_FWD="hostfwd=tcp:127.0.0.1:${SSH_PORT}-10.0.2.15:22022,${NETDEV_FWD}"
+        NETDEV+=",hostfwd=tcp:127.0.0.1:${SSH_PORT}-10.0.2.15:22022"
+        NETWORK_SUMMARY+=", host 127.0.0.1:${SSH_PORT} -> guest 22022 SSH"
+    fi
+    if [ "$HTTP_FORWARD" = true ]; then
+        NETDEV+=",hostfwd=tcp:127.0.0.1:8080-10.0.2.15:80"
+        NETWORK_SUMMARY+=", host 127.0.0.1:8080 -> guest 80"
     fi
     QEMU_CMD+=(
-        -netdev "user,id=net0,${NETDEV_FWD}"
+        -netdev "$NETDEV"
         -device "virtio-net-pci,disable-modern=on,netdev=net0"
     )
-    if [ "$SSH_ENABLED" = true ]; then
-        echo -e "${BLUE}Network:${NC} NAT (host 127.0.0.1:${SSH_PORT} -> guest 22022 SSH, host 127.0.0.1:8080 -> guest 80)"
-    else
-        echo -e "${BLUE}Network:${NC} NAT (host 127.0.0.1:8080 -> guest 80)"
-    fi
+    echo -e "${BLUE}Network:${NC} $NETWORK_SUMMARY"
 fi
 
 if [ "$USE_AUDIO" = true ]; then
