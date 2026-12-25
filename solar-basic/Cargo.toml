@@ -7,13 +7,16 @@ description = "Standalone Solar BASIC expression interpreter"
 
 [features]
 gui-demo = ["dep:roxmltree", "dep:sunlight-libc", "dep:sunlight-ui"]
+form-designer = ["gui-demo", "sunlight-ui/wayland-keyboard", "dep:tempfile", "dep:sun-font"]
 
 [dependencies]
 roxmltree = { version = "0.20.0", optional = true }
 sunlight-ui = { path = "../sunlight-ui", features = ["app"], optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+sun-font = { path = "../sun-font", optional = true }
 sunlight-ui = { path = "../sunlight-ui", features = ["wayland"], optional = true }
+tempfile = { version = "3", optional = true }
 
 [target.'cfg(target_os = "sunlightos")'.dependencies]
 sunlight-libc = { path = "../sunlight-libc", features = ["native-std"], optional = true }
@@ -25,3 +28,8 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("sunligh
 name = "click-form"
 path = "examples/click-form/main.rs"
 required-features = ["gui-demo"]
+
+[[example]]
+name = "form-designer"
+path = "examples/form-designer/main.rs"
+required-features = ["form-designer"]

@@ -54,6 +54,44 @@ stream; the CLI supplies stdout and resolves diagnostic spans against the
 original source. The core has no dependency on the CLI or the Solar service.
 The AST evaluator is compiled into tests for comparison with the VM.
 
+## Form Designer (Linux / Wayland)
+
+From the repository root in a Wayland session with libxkbcommon installed:
+
+```sh
+cargo run --locked -p solar-basic --target x86_64-unknown-linux-gnu --features form-designer --example form-designer
+cargo test --locked -p solar-basic --target x86_64-unknown-linux-gnu --features form-designer --example form-designer
+```
+
+The designer starts with click-form. Append `-- path/to/form.xml` to the run
+command for another project. Click **File**'s path field to replace it, then
+choose **Open** or **Save**. Saving the bundled sample prompts for a copy.
+Use a separate directory per project: Save writes all three files there.
+Repeat Save to confirm replacement. Files are staged individually; an
+interruption during replacement can leave a mix of generations.
+
+Select a control, drag to move or drag its orange corner to resize. Toggle
+8 px snapping in the toolbar. Click an inspector field to replace its value;
+Enter commits, Tab advances and Esc cancels. **Preview** (F5) runs a copy
+through the existing BASIC handlers. Click Calculate to see 42. Stop preview
+to return to the design. New, Open and Quit ask before discarding edits.
+
+Adding a Button creates a Click binding and a SUB that sets the first label
+to 0, adding a label if needed. Set on_click to an existing SUB to reuse it,
+to a new name to append a stub, or clear it to unbind. TextBox uses Sunlight
+UI's TextInput; typing in Preview is temporary and has no BASIC binding.
+
+An untouched sample saves byte-for-byte. The demo embeds its three files
+at build time and accepts exactly one button followed by one label. It
+ignores designer geometry (`<?solar-layout x y w h?>` before a moved or
+resized widget) and uses its fixed column. Extra controls and multiple
+bindings run in the designer preview only.
+
+Wayland smoke: Hyprland, 1080 x 620, scale 1, dark theme. Local captures in
+`target/solar-designer/`: `loaded.png`, `edited.png`, `preview.png` and
+`reopened.png`. Use at least 800 x 520. Native designer, light theme and
+smaller window sizes were not qualified.
+
 ## Click form demo
 
 The optional `click-form` example uses Sunlight UI's `App`, `Column`,
@@ -124,14 +162,74 @@ command exited with status 0. Local evidence is in
 test at scale 1; keyboard, multiple themes, and other display scales were
 outside the live check.
 
-To build the native Sunlight example with the existing std overlay:
+### Native Sunlight desktop
+
+To link the example alone with the existing native std overlay:
 
 ```sh
-bash tools/build_native_std.sh build --locked -p solar-basic --features gui-demo --example click-form
+bash tools/build_native_std.sh build --locked --release -p solar-basic --features gui-demo --example click-form
 ```
 
-The example is not in the guest installation manifest or independent app
-deployment list. A guest smoke requires making the built ELF executable
-in a Sunlight desktop session, launching it there and checking the label,
-keyboard activation, resize and orderly close. Hosted tests and a native
-ELF build do not qualify that path.
+For an [installed development VM](../docs/architecture/sunlight-devvm-01.md),
+run these commands from the repository root. The first step also builds the
+example. Use the full guest update because `click-form` is outside the
+independent application list.
+
+```sh
+SUNLIGHT_CLICK_FORM=1 ./tools/vm/dev.sh build
+./tools/vm/dev.sh stop
+./tools/vm/dev.sh deploy
+./tools/vm/dev.sh start --headless
+./tools/vm/dev.sh verify
+./tools/vm/dev.sh version
+./tools/vm/dev.sh info
+```
+
+Sign in to the graphical desktop, press **Super+R**, enter
+`/usr/bin/click-form` and press **Enter**. Check for **Solar BASIC** and
+**Ready**, move the pointer onto **Calculate**, then left-click. Check for
+**42** and close the focused window with **Alt+F4**.
+
+The [release script](../tools/alpha-release.sh) opts the development build
+into the same mechanism as Widget Gallery: a root-owned executable
+[RAMFS marker](../sunlight-fs/src/ramfs.rs) and an exact
+[embedded ELF mapping](../kernel/src/process/spawn.rs). Desktop Run uses
+`sun_exec` to launch it. The [example](examples/click-form/main.rs) embeds the
+same three files with `include_str!` on both platforms. On Sunlight,
+`Window::connect` and `Window::run` enter the native `run_with` loop.
+An ordinary build omits both the marker and the ELF.
+
+**Guest smoke, December 25, 2026.** The existing KVM development VM booted
+the installed Alpha SSH build `0.3.11481-alpha.3` (revision `c12aa5c25`
+plus the local packaging changes), generation 33, VirtIO 1280×720.
+
+| Check | Result |
+| --- | --- |
+| Native link | PASS. The 152,224-byte static ELF matched the bytes in the staged kernel at offset 32,331,512. SHA-256: `9ca80d2b3bd0a441751ca5415563c852c32eb7d27dc6ed2d226a64efd4a28c66`. |
+| Installation | PASS. The SUNRES01 inventory contained `/usr/bin/click-form`. Expected, installed and running kernel and resource hashes matched for build `acf9688a2720bd3926e05c631d203966b8594958e8075dea62eb3785a115e7cd`. |
+| Live desktop | PASS. Run launched PID 49, window 3. **Ready** remained visible with the pointer over **Calculate**. One left press and release changed it to **42**. |
+| Close | PASS. Alt+F4 detached window 3 with zero remaining. PID 49 exited with code 0, was reaped, and Display removed the app instance. |
+| Linux regressions | PASS. Nine library, CLI and core tests, three headless demo tests, and the CLI example (printed `42`, exit 0). |
+
+Local evidence under `target/solar-basic-sunlight/`: `ready.png`,
+`before-click.png`, `after-click.png`, `closed.png`, `qmp-actions.jsonl`,
+`serial.log` (filtered), `build.log`, `verify.log`, `version.json` and
+`info.json`. Captures used the VirtIO device `scene`. The pointer started
+at the center of the desktop; check its position before clicking if replaying
+these relative movements. Keyboard activation and resize were not tested.
+
+```sh
+# From the signed-in desktop, with the demo closed:
+python3 -B tools/empires_m3_qmp.py vm/dev/qmp.sock key meta_l r
+# Wait for the Run input field.
+python3 -B tools/empires_m3_qmp.py vm/dev/qmp.sock type /usr/bin/click-form
+python3 -B tools/empires_m3_qmp.py vm/dev/qmp.sock key ret
+# Wait for Ready.
+python3 -B tools/empires_m3_qmp.py vm/dev/qmp.sock move 0 -80
+python3 -B tools/empires_m3_qmp.py vm/dev/qmp.sock move 0 -80 4
+python3 -B tools/voice_recorder_qmp.py vm/dev/qmp.sock shot "$PWD/before-click.png" scene
+python3 -B tools/empires_m3_qmp.py vm/dev/qmp.sock click left
+# Wait for 42.
+python3 -B tools/voice_recorder_qmp.py vm/dev/qmp.sock shot "$PWD/after-click.png" scene
+python3 -B tools/empires_m3_qmp.py vm/dev/qmp.sock key alt f4
+```
