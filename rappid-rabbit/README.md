@@ -43,6 +43,117 @@ new layout. Close via the compositor; expect exit 0. The log should show
 xdg configure, keyboard and pointer events, surface commits, reflow and
 xdg close/destruction. Stop the server with Ctrl+C.
 
+## Search regression on Wayland
+
+From the workspace root, run the host build and serve the unstyled fixture:
+
+```sh
+cargo build --locked -p rappid-rabbit --bin rappid-rabbit --target x86_64-unknown-linux-gnu
+python3 -m http.server 8765 --bind 127.0.0.1 --directory rappid-rabbit/tests/search
+```
+
+In a second terminal, close each window before starting the next:
+
+```sh
+rabbit=target/x86_64-unknown-linux-gnu/debug/rappid-rabbit
+env -u DISPLAY WAYLAND_DEBUG=1 "$rabbit" http://localhost:8765/ 2>target/rr-local.log
+env -u DISPLAY WAYLAND_DEBUG=1 "$rabbit" 'https://www.google.com/search?q=rust+wayland' 2>target/rr-direct.log
+env -u DISPLAY WAYLAND_DEBUG=1 "$rabbit" https://www.google.com/ 2>target/rr-home.log
+```
+
+On the fixture, check the text, blue link and controls against a white page
+below the dark toolbar. Focus the input, press End, append `rust` to the
+prefilled `café & ` and press Enter. After reload, repeat with Submit.
+Both server log entries must show `GET /?q=caf%C3%A9+%26+rust HTTP/1.1`
+and status 200. The fixture contains no script.
+
+On Google, compare direct navigation with typing `rust wayland` on the
+homepage and pressing Enter. Use the toolbar's developer tools button for
+HTTP status and scene counts. Only count success if several titles are
+readable and a result opens.
+
+On December 26, 2026, Hyprland reported native Wayland (xwayland=false).
+Initially both requests failed before parsing with “peer closed connection
+without sending TLS close_notify”. The full-body reader waited for EOF
+after complete chunk framing. With framing fixed, the homepage returned
+200 with an editable input. Direct search kept the supplied URL. The form
+navigated to the following URL (the per-request signature is redacted):
+
+```text
+https://www.google.com/search?ie=ISO-8859-1&hl=en-IR&source=hp&biw=&bih=&q=rust+wayland&iflsig=<redacted>&gbv=1
+```
+
+Both searches returned 200 and a 37-node document. Initially the scene
+contained no text or links: the inline formatter skipped a block inside
+the noscript wrapper. After layout correction, both showed “Please click
+here if you are not redirected within a few seconds.” The single link was
+a fallback, not a result. A separate HTTP check with the fetch user agent
+showed a noscript link to `/httpservice/retry/enablejs`. The ordinary
+browser build does not execute page scripts. No CAPTCHA or consent screen
+appeared.
+
+### Manual fallback and automatic refresh (December 26, 2026)
+
+Before the refresh change, direct search stayed on the fallback for over
+one minute. One click on **here** navigated to
+`https://www.google.com/httpservice/retry/enablejs?sei=<per-request value>`.
+The address bar settled on that destination (HTTP 200, “Turn on JavaScript
+to keep searching”). The fallback did not repeat. The links were browser
+help, not results. The homepage submission also stalled before the change.
+
+To inspect the response and final URL on native Wayland, run each command
+separately after the host build. On the homepage, enter `rust wayland` and
+press Enter. The traces include raw responses and request-specific values;
+keep them local.
+
+```sh
+rabbit=target/x86_64-unknown-linux-gnu/debug/rappid-rabbit
+env -u DISPLAY WAYLAND_DEBUG=1 "$rabbit" --trace-document 'https://www.google.com/search?q=rust+wayland' >target/rr-direct-after.log 2>&1
+env -u DISPLAY WAYLAND_DEBUG=1 "$rabbit" --trace-document https://www.google.com/ >target/rr-home-after.log 2>&1
+```
+
+The search response contained a zero-delay HTML refresh inside `noscript`
+with the same destination as the link. Rabbit now follows one immediate,
+same-origin refresh from a successful HTML document through normal navigation.
+The follow-up also checks the origin on HTTP redirects. Delayed refreshes,
+self-reloads, documents with a base URL override and further refreshes are
+unsupported. Both searches automatically reached JavaScript help on Wayland
+without a fallback click. Neither rendered result titles or a result to open.
+
+### Inline script control
+
+Stop the search fixture server, then serve the existing trusted fixture:
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1 --directory rappid-rabbit/tests/fixtures
+```
+
+In another terminal, close Rabbit before running the harness:
+
+```sh
+env -u DISPLAY WAYLAND_DEBUG=1 target/x86_64-unknown-linux-gnu/debug/rappid-rabbit http://localhost:8765/js_dom_smoke.html >target/rr-inline.log 2>&1
+cargo run --locked -p rappid-rabbit --features js-dom-fixture --example js_dom_smoke --target x86_64-unknown-linux-gnu
+cargo test --locked -p rappid-rabbit --features js-dom-fixture --test js_dom_fixture --target x86_64-unknown-linux-gnu
+```
+
+Ordinary navigation displayed `Old`. The explicit harness ran the compiled-in
+inline script and painted `New Text` (see `target/js-dom-smoke/`). The default
+build omits SunJS. Even with `js-dom-fixture`, navigation never schedules
+inline scripts or fetches discovered script sources. Only trusted callers
+install the fixture DOM bindings and invoke the engine. The first missing
+prerequisite for remote scripts is an isolated execution context with enforced
+origin and script admission policy for each document. The fixture's work
+limits do not provide that boundary. See the
+[DOM adapter contract](../docs/libc/javascript.md#controlled-golden-fish-dom-adapter).
+
+Run the shared regressions and build the SunlightOS release application:
+
+```sh
+cargo test --locked -p sunlight-fetch --features host-linux --lib --target x86_64-unknown-linux-gnu
+cargo test --locked -p rappid-rabbit -p sunlight-ui --target x86_64-unknown-linux-gnu
+bash tools/build_rappid_rabbit.sh
+```
+
 ## SunlightOS
 
 ```sh

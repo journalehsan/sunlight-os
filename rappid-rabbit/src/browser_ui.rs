@@ -334,10 +334,10 @@ impl RabbitApp {
         } else if self.view_button_rect().contains(point) {
             "Page source / Render"
         } else if self.layout.back.contains(point) {
-            "Back: no history available"
+            if self.history.back.is_empty() { "Back: no history available" } else { "Back" }
         } else if self.layout.forward.contains(point) {
-            "Forward: no history available"
-        } else if self.url_action_rect().contains(point) {
+            if self.history.forward.is_empty() { "Forward: no history available" } else { "Forward" }
+        } else if self.layout.reload.contains(point) || self.url_action_rect().contains(point) {
             if self.pending_fetch {
                 "Stop loading"
             } else if self.navigation_draining {
@@ -377,58 +377,19 @@ impl RabbitApp {
             1,
             theme.chrome.subtle_border,
         );
-        let tab = self.layout.tab;
-        canvas.fill_rounded_rect(tab, 6, theme.chrome.input_bg);
-        canvas.hbar(
-            tab.x + 8,
-            tab.bottom() - 1,
-            tab.w.saturating_sub(16),
-            2,
-            theme.accent,
-        );
-        canvas.fill_rounded_rect(Rect::new(tab.x + 9, tab.y + 8, 6, 6), 3, theme.accent);
-        let label = if self.pending_fetch {
-            "Loading…"
-        } else {
-            self.tab_title.as_str()
-        };
-        let label = fit_text(label, tab.w.saturating_sub(36), &F_SMALL);
-        Label::new(
-            Rect::new(tab.x + 23, tab.y, tab.w.saturating_sub(29), tab.h),
-            &label,
-        )
-        .with_font(&F_SMALL)
-        .draw(canvas, theme);
-        // No history exists in this browser yet. Disabled arrows deliberately
-        // have no event action, and are omitted at narrow widths.
-        for (rect, forward) in [(self.layout.back, false), (self.layout.forward, true)] {
-            if rect.w == 0 {
-                continue;
-            }
-            let cx = rect.x + rect.w as i32 / 2;
-            let cy = rect.y + rect.h as i32 / 2;
-            let color = theme.chrome.disabled_fg;
-            canvas.hbar(cx - 5, cy, 11, 1, color);
-            for dy in -4i32..=4 {
-                let dx = 5 - dy.abs();
-                canvas.fill_rect(
-                    Rect::new(cx + if forward { dx } else { -dx }, cy + dy, 1, 1),
-                    color,
-                );
-            }
-        }
+        use sunlight_icons::Symbol;
         self.draw_url_bar(canvas, theme);
         for (rect, label, active) in [
-            (self.layout.shield, "S", self.shield.settings.enabled
+            (self.layout.shield, Symbol::Security, self.shield.settings.enabled
                 && self.shield_site_active()),
             (
                 self.view_button_rect(),
-                "<>",
+                Symbol::Code,
                 self.document_view == DocumentView::Source,
             ),
             (
                 self.devtools_button_rect(),
-                "{}",
+                Symbol::Terminal,
                 self.developer_tools.panel.open,
             ),
         ] {
@@ -441,14 +402,7 @@ impl RabbitApp {
             } else {
                 theme.icon_muted
             };
-            F_SMALL.draw_vcenter(
-                canvas,
-                label,
-                rect.x + (rect.w as i32 - F_SMALL.measure_w(label) as i32) / 2,
-                rect.y,
-                rect.h,
-                color,
-            );
+            chrome::icon(canvas, rect, label, 16, color);
         }
     }
 }

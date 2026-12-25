@@ -1199,6 +1199,10 @@ pub fn layout_document<'a>(
             }
         }
     }
+    engine
+        .tree
+        .canvas_background
+        .get_or_insert((document.root(), Color::rgb(255, 255, 255)));
     let mut render_boxes = Vec::new();
     if let Some(root) = engine.tree.root {
         engine.flatten(root, &mut render_boxes);
@@ -1416,6 +1420,21 @@ impl<'a> LayoutEngine<'a> {
             if let Some(child_id) = self.build(child, Some(id), link.clone()) {
                 self.tree.boxes[id.0 as usize].children.push(child_id);
             }
+        }
+        let wrapper = &self.tree.boxes[id.0 as usize];
+        if matches!(wrapper.kind, BoxType::Inline)
+            && wrapper.style.display == Display::Inline
+            && !wrapper.children.is_empty()
+            && wrapper.children.iter().all(|child| {
+                let item = &self.tree.boxes[child.0 as usize];
+                item.is_block_container()
+                    && item.style.float == FloatSide::None
+                    && !self.out_of_flow(*child)
+            })
+        {
+            let wrapper = &mut self.tree.boxes[id.0 as usize];
+            wrapper.kind = BoxType::Block;
+            wrapper.style.display = Display::Block;
         }
         Some(id)
     }
@@ -3921,6 +3940,39 @@ mod tests {
                 .value(&Property::Height),
             Some(PropertyValue::LengthVh(25_000))
         ));
+    }
+
+    #[test]
+    fn inline_wrapper_preserves_block_fallback_link() {
+        let result = layout(
+            "<body><noscript><div>Open <a href='/help'>help</a></div></noscript></body>",
+            400,
+        );
+        let scene = into_document_scene(1, Size::new(400, 600), &result);
+        assert!(scene.objects.iter().any(|object| {
+            matches!(object.kind, RenderObjectKind::Link { .. })
+        }));
+    }
+
+    #[test]
+    fn document_canvas_defaults_to_white_and_respects_author_backgrounds() {
+        for (html, expected) in [
+            (
+                include_str!("../tests/search/index.html"),
+                Color::rgb(255, 255, 255),
+            ),
+            (
+                "<body style='background-color:#123456'>Text</body>",
+                Color::rgb(18, 52, 86),
+            ),
+        ] {
+            let result = layout(html, 400);
+            let scene = into_document_scene(1, Size::new(400, 600), &result);
+            assert!(scene.objects.iter().any(|object| {
+                object.bounds == IntRect::new(0, 0, 400, 600)
+                    && matches!(object.kind, RenderObjectKind::Rectangle { fill } if fill == expected)
+            }));
+        }
     }
 
     #[test]

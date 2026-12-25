@@ -108,7 +108,7 @@ pub(super) fn run(url: &str) -> Result<(), Box<dyn std::error::Error>> {
     app.runtime = Some(runtime.handle().clone());
     app.metrics.page_ready_us = Some(resources_ready_us);
     app.image_attempts = candidates.iter().map(|c| c.resolved_url.clone()).collect();
-    let mut window = Window::connect(WindowConfig {
+    let mut window = sunlight_ui::Window::connect(WindowConfig {
         width: WIN_W,
         height: WIN_H,
         title: "Content Shield fixture",

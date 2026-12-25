@@ -18,8 +18,12 @@ control cursor semantics, including SunJS disabled/type changes. Idle publicatio
 scrolling and resize refresh the cursor under a stationary pointer. No CSS cursor
 engine or independent document hit-test system was added.
 
-Chrome has one active title tab, disabled history arrows, a primary address field,
-Reload/Stop, Source (`<>`) and DevTools (`{}`). The outer toolbar frame, GET selector,
+Rabbit opts into client decorations on SunlightOS and draws the same header on
+Wayland. Back, Forward, Reload/Stop, tabs and window buttons share the first
+row. Drag empty space after the new-tab button to move the window. The second
+row contains the address field, Reload/Stop, Content Shield, Source and DevTools.
+Ctrl+T opens a tab, Ctrl+W closes one and Ctrl+Tab / Ctrl+Shift+Tab cycle tabs.
+Scroll over the tab strip to reach tabs hidden at narrow widths. The outer toolbar frame, GET selector,
 Fetch/Open button and permanent HTTP status label are removed. Loading appears in
 the tab and the reload button becomes Stop. Titles are bounded and refreshed by
 document/DOM revision, with the final URL as fallback. The connection icon is
@@ -41,7 +45,8 @@ Networking, authentication, Account Broker, KV and TLS are unchanged.
   responsive chrome layout, dispatch/focus ordering, keyboard shortcuts and
   progressive-image regression tests using actual wheel events.
 - `rappid-rabbit/src/browser_ui.rs`: scrollbar event adapter/painting, cursor
-  classification, single-tab chrome/title, hover labels and bounded Stop/Reload.
+  classification, address toolbar, title, hover labels and bounded Stop/Reload.
+- `rappid-rabbit/src/chrome.rs`: tab ownership, history, client controls and drag routing.
 - `rappid-rabbit/src/browser_ui_tests.rs`: deterministic browser interaction tests.
 - `rappid-rabbit/tests/fixtures/browser-interaction.html`: local long-page fixture.
 - `sunlight-ui/scroll.rs`: preserve wheel magnitude and partial large detents;
@@ -99,9 +104,9 @@ in the broader suites. Host tests do not establish live guest HTTPS behavior.
 
 - Scrolling is page-level. CSS overflow clipping does not provide independently
   scrollable nested regions; no horizontal scrolling or scroll animation was added.
-- There is no navigation history, tab manager or user zoom UI. The arrows are
-  disabled; there is exactly one document and one visual tab. Existing scaled
-  scene/presentation tests cover the layout boundary, not a new zoom interaction.
+- Up to eight retained tabs share the existing bounded worker pools. Only the
+  active tab processes UI ticks. Back and Forward reload URLs, with up to 64
+  previous entries per tab. There is no user zoom UI.
 - The input ABI mixes small HID counts and large 120-unit wheel deltas without
   unit metadata; arbitrary sub-detent touchpad input cannot be distinguished
   reliably. The browser follows the existing shared helper's convention.

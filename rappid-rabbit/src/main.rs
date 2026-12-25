@@ -3,6 +3,9 @@
 extern crate alloc;
 
 mod browser_ui;
+mod chrome;
+#[cfg(feature = "dom")]
+mod meta_refresh;
 #[cfg(feature = "dom")]
 mod shield_ui;
 #[cfg(all(test, feature = "dom"))]
@@ -143,8 +146,8 @@ static RABBIT_FONTS: RabbitFonts = RabbitFonts;
 
 const WIN_W: u32 = 1080;
 const WIN_H: u32 = 720;
-const TOP_BAR_H: u32 = 64;
-const TAB_H: u32 = 26;
+const TOP_BAR_H: u32 = 68;
+const TAB_H: u32 = 32;
 const NAV_W: u32 = 28;
 const GUTTER: i32 = 12;
 const URL_INPUT_CAP: usize = 512;
@@ -244,6 +247,7 @@ impl SourceContent {
 }
 
 struct NavigationOutput {
+    refresh_target: Option<String>,
     cert_info: Option<sunlight_cert::CertInfo>,
     connection_security: sunlight_cert::ConnectionSecurity,
     certificate_error: Option<String>,
@@ -334,6 +338,8 @@ struct RabbitApp {
     #[cfg(feature = "dom")]
     latest_viewport: Size,
     navigation_url: String,
+    history: chrome::History,
+    refresh_target: Option<String>,
     runtime: Option<Handle>,
     completion: Option<oneshot::Receiver<NavigationOutput>>,
     url_input: TextInput<'static, URL_INPUT_CAP>,
@@ -376,6 +382,7 @@ struct RabbitLayout {
     tab: Rect,
     back: Rect,
     forward: Rect,
+    reload: Rect,
     url_bar: Rect,
     view: Rect,
     devtools: Rect,
@@ -442,6 +449,8 @@ impl RabbitApp {
             #[cfg(feature = "dom")]
             latest_viewport: Size::new(0, 0),
             navigation_url: String::new(),
+            history: Default::default(),
+            refresh_target: None,
             runtime: None,
             completion: None,
             url_input,
@@ -484,9 +493,17 @@ impl RabbitApp {
     }
 
     fn queue_fetch(&mut self) {
+        self.start_fetch(true);
+    }
+
+    fn start_fetch(&mut self, record_history: bool) {
         if self.pending_fetch || self.navigation_draining {
             return;
         }
+        if record_history && self.navigation_url != self.url_input.value().trim() {
+            self.history.visit(&self.navigation_url);
+        }
+        self.refresh_target = None;
         self.cert_info = None;
         self.connection_security = sunlight_cert::ConnectionSecurity::Unknown;
         self.certificate_error = None;
@@ -546,8 +563,19 @@ impl RabbitApp {
                     }
                     let panel = self.developer_tools.panel.clone();
                     if self.url_input.value().trim() == self.navigation_url.as_str() {
+                        if let Some(target) = output.refresh_target.filter(|_| {
+                            self.refresh_target.is_none()
+                                && self.document_view == DocumentView::Render
+                                && !self.url_input.active
+                        }) {
+                            self.url_input.set_text(&target);
+                            self.queue_fetch();
+                            self.refresh_target = Some(target);
+                            return true;
+                        }
                         self.url_input.set_text(&output.final_url);
                     }
+                    self.navigation_url = output.final_url;
                     self.cert_info = output.cert_info;
                     self.connection_security = output.connection_security;
                     self.certificate_error = output.certificate_error;
@@ -589,7 +617,12 @@ impl RabbitApp {
             return true;
         };
         let runtime = runtime.clone();
-        let normalized = match normalize_url_input(self.url_input.value()) {
+        let refresh = self.refresh_target.is_some();
+        let address = self
+            .refresh_target
+            .as_deref()
+            .unwrap_or(self.url_input.value());
+        let normalized = match normalize_url_input(address) {
             Ok(url) => url,
             Err(error) => {
                 self.pending_fetch = false;
@@ -613,7 +646,9 @@ impl RabbitApp {
         let normalized = rappid_rabbit::startpage::resolve_custom_url(&normalized)
             .map(String::from)
             .unwrap_or(normalized);
-        self.url_input.set_text(&normalized);
+        if !refresh {
+            self.url_input.set_text(&normalized);
+        }
         self.navigation_url = normalized.clone();
         if let Some(parsed) = parsed.as_ref() {
             self.begin_navigation_session(&normalized, &build_get_request(parsed));
@@ -642,7 +677,7 @@ impl RabbitApp {
             worker.document_lifecycle = lifecycle;
             worker.developer_tools.panel = panel;
             worker.set_client_bounds(bounds.w, bounds.h);
-            worker.perform_fetch_sync_existing_session();
+            worker.perform_fetch_sync_existing_session(refresh);
             let output = worker.into_navigation_output();
             // A closed window drops the receiver and the completed document.
             let _ = sender.send(output);
@@ -652,6 +687,7 @@ impl RabbitApp {
 
     fn into_navigation_output(self) -> NavigationOutput {
         NavigationOutput {
+            refresh_target: self.refresh_target,
             cert_info: self.cert_info,
             connection_security: self.connection_security,
             certificate_error: self.certificate_error,
@@ -674,18 +710,18 @@ impl RabbitApp {
     }
 
     fn perform_fetch_sync(&mut self) {
-        self.perform_fetch_sync_inner(true);
+        self.perform_fetch_sync_inner(true, false);
     }
 
     // The UI thread has already opened the navigation session before handing
     // work to the blocking pool. Starting another session here would advance
     // the document generation and cause the completed output to be discarded
     // as stale.
-    fn perform_fetch_sync_existing_session(&mut self) {
-        self.perform_fetch_sync_inner(false);
+    fn perform_fetch_sync_existing_session(&mut self, refresh: bool) {
+        self.perform_fetch_sync_inner(false, refresh);
     }
 
-    fn perform_fetch_sync_inner(&mut self, begin_session: bool) {
+    fn perform_fetch_sync_inner(&mut self, begin_session: bool, refresh: bool) {
         self.pending_fetch = false;
         self.source_scroll = 0;
 
@@ -748,7 +784,27 @@ impl RabbitApp {
         if begin_session {
             self.begin_navigation_session(&normalized, &request);
         }
-        match perform_request(parsed, request) {
+        #[cfg(feature = "dom")]
+        let result = if refresh {
+            let origin = parsed.clone();
+            sunlight_fetch::backend::perform_request_filtered(
+                parsed,
+                request,
+                ParseLimits::default().max_total_text_bytes,
+                &mut |url| {
+                    if meta_refresh::same_origin(&origin, url) {
+                        Ok(())
+                    } else {
+                        Err(FetchError::BlockedByPolicy)
+                    }
+                },
+            )
+        } else {
+            perform_request(parsed, request)
+        };
+        #[cfg(not(feature = "dom"))]
+        let result = perform_request(parsed, request);
+        match result {
             Ok(result) => self.apply_result(&normalized, result),
             Err(err) => self.apply_fetch_error(err),
         }
@@ -821,6 +877,7 @@ impl RabbitApp {
     }
 
     fn apply_result(&mut self, requested_url: &str, result: RequestResult) {
+        self.refresh_target = None;
         self.cert_info = result.cert_info.clone();
         self.connection_security = result.connection_security;
         self.certificate_error = None;
@@ -919,6 +976,16 @@ impl RabbitApp {
                 };
                 match document_result {
                     Ok(document) => {
+                        if (200..300).contains(&status_code)
+                            && content_type
+                                .split(';')
+                                .next()
+                                .is_some_and(|mime| mime.trim().eq_ignore_ascii_case("text/html"))
+                        {
+                            self.refresh_target = final_url_parsed
+                                .as_ref()
+                                .and_then(|base| meta_refresh::target(&document, base));
+                        }
                         let stats = document.stats();
                         let embedded_stylesheets = collect_embedded_stylesheets(&document);
                         let mut linked_stylesheets = Vec::new();
@@ -1813,38 +1880,35 @@ impl RabbitApp {
             top_bar.w.saturating_sub(12),
             top_bar.h.saturating_sub(TAB_H + 6),
         );
-        // Below 420px omit unavailable history buttons; keep the address field
-        // and tools usable. Row clips fixed controls for even smaller surfaces.
         let history_w = if root.w >= 420 { NAV_W } else { 0 };
-        let fixed = |width| {
+        let tool = || {
+            let width = if root.w < 320 { 22 } else { NAV_W };
             LayoutBox::new(Rect::new(0, 0, width, 30))
                 .with_sizing(Sizing::new(AxisSizing::Fixed(width), AxisSizing::Fixed(30)))
         };
         let mut toolbar = [
-            fixed(history_w),
-            fixed(history_w),
             LayoutBox::new(Rect::new(0, 0, 0, 30))
                 .with_sizing(Sizing::new(AxisSizing::Fill, AxisSizing::Fixed(30))),
-            fixed(NAV_W),
-            fixed(NAV_W),
+            tool(), tool(), tool(),
         ];
-        let _ = Row::new(controls).with_gap(4).arrange(&mut toolbar);
+        let _ = Row::new(controls).with_gap(3).arrange(&mut toolbar);
+        let back = Rect::new(root.x + 32, root.y + 2, history_w, 28);
+        let forward = Rect::new(back.right(), back.y, history_w, 28);
+        let reload = Rect::new(forward.right(), back.y, NAV_W, 28);
+        let tab_start = reload.right() + 4;
+        let tab_end = chrome::controls(root).minimize.x;
         RabbitLayout {
             root,
             top_bar,
             content,
-            tab: Rect::new(
-                root.x + 6,
-                root.y + 3,
-                root.w.saturating_sub(46).min(240),
-                TAB_H.saturating_sub(3).min(top_bar.h),
-            ),
-            back: toolbar[0].bounds(),
-            forward: toolbar[1].bounds(),
-            url_bar: toolbar[2].bounds(),
-            view: toolbar[3].bounds(),
-            devtools: toolbar[4].bounds(),
-            shield: Rect::new(root.right()-34,root.y+3,28,TAB_H.saturating_sub(3).min(top_bar.h)),
+            tab: Rect::new(tab_start, root.y + 3, (tab_end - tab_start).max(0) as u32, TAB_H - 3),
+            back,
+            forward,
+            reload,
+            url_bar: toolbar[0].bounds(),
+            shield: toolbar[1].bounds(),
+            view: toolbar[2].bounds(),
+            devtools: toolbar[3].bounds(),
         }
     }
 
@@ -2500,20 +2564,8 @@ impl RabbitApp {
     }
 
     fn draw_reload_indicator(canvas: &mut Canvas, rect: Rect, color: Color, loading: bool) {
-        let cx = rect.x + rect.w as i32 / 2;
-        let cy = rect.y + rect.h as i32 / 2;
-        if loading {
-            canvas.fill_rounded_rect(Rect::new(cx - 4, cy - 4, 8, 8), 1, color);
-            return;
-        }
-        canvas.hbar(cx - 5, cy - 5, 7, 1, color);
-        canvas.vline(cx - 5, cy - 5, 6, color);
-        canvas.hbar(cx - 5, cy + 5, 7, 1, color);
-        canvas.vline(cx + 5, cy, 6, color);
-        canvas.hbar(cx + 2, cy - 7, 4, 1, color);
-        canvas.hbar(cx - 6, cy + 7, 4, 1, color);
-        canvas.vline(cx + 5, cy - 7, 3, color);
-        canvas.vline(cx - 5, cy + 5, 3, color);
+        use sunlight_icons::Symbol;
+        chrome::icon(canvas, rect, if loading { Symbol::Stop } else { Symbol::Refresh }, 16, color);
     }
 
     fn draw_resize_handle(
@@ -3970,11 +4022,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     {
         app.image_runtime = Some(image_runtime.handle().clone());
     }
+    let mut app = chrome::Browser::new(app);
     let config = WindowConfig {
         width: WIN_W,
         height: WIN_H,
         title: "Rappid Rabbit",
-        decoration: WindowDecoration::Normal,
+        decoration: WindowDecoration::Client,
     };
     #[cfg(target_os = "linux")]
     let result = sunlight_ui::wayland::run(&mut app, config);
@@ -4119,14 +4172,18 @@ mod navigation_tests {
     }
 
     fn document_output() -> NavigationOutput {
+        html_output(&format!(
+            "<html><body>{}</body></html>",
+            "<p>Rabbit worker document</p>".repeat(1000)
+        ))
+    }
+
+    fn html_output(html: &str) -> NavigationOutput {
         let mut worker = RabbitApp::new(None);
         let url = "http://example.com/";
         let parsed = ParsedUrl::parse(url).unwrap();
+        worker.url_input.set_text(url);
         worker.begin_navigation_session(url, &build_get_request(&parsed));
-        let body = format!(
-            "<html><body>{}</body></html>",
-            "<p>Rabbit worker document</p>".repeat(1000)
-        );
         worker.apply_result(
             url,
             RequestResult {
@@ -4138,12 +4195,67 @@ mod navigation_tests {
                     headers: vec![(String::from("content-type"), String::from("text/html"))],
                     header_len: 0,
                 },
-                body: body.into_bytes(),
+                body: html.as_bytes().to_vec(),
                 final_url: Some(parsed),
                 duration_ms: Some(1),
             },
         );
         worker.into_navigation_output()
+    }
+
+    #[test]
+    fn noscript_refresh_navigates_only_from_the_current_rendered_document() {
+        let html = r#"<body><noscript>
+            <meta content="0;url=/help?a=1&amp;b=2" http-equiv="refresh">
+            <div>Open <a href="/help">help</a></div></noscript></body>"#;
+        for (edited, source, stale) in [
+            (false, false, false),
+            (true, false, false),
+            (false, true, false),
+            (false, false, true),
+        ] {
+            let mut app = RabbitApp::new(Some("http://example.com/"));
+            app.navigation_url = app.url_input.value().into();
+            app.document_lifecycle.begin_navigation();
+            if stale {
+                app.document_lifecycle.begin_navigation();
+            }
+            if edited {
+                app.url_input.set_text("http://other.test/");
+            }
+            if source {
+                app.document_view = DocumentView::Source;
+            }
+            let (sender, receiver) = oneshot::channel();
+            assert!(sender.send(html_output(html)).is_ok());
+            app.completion = Some(receiver);
+            assert!(app.perform_pending_fetch());
+            if edited || source || stale {
+                assert!(!app.pending_fetch);
+                let expected = if edited {
+                    "http://other.test/"
+                } else {
+                    "http://example.com/"
+                };
+                assert_eq!(app.url_input.value(), expected);
+            } else {
+                assert_eq!(app.url_input.value(), "http://example.com/help?a=1&b=2");
+                assert!(app.pending_fetch);
+                let target = app.url_input.value().to_string();
+                app.navigation_url = target.clone();
+                let request = build_get_request(&ParsedUrl::parse(&target).unwrap());
+                app.begin_navigation_session(&target, &request);
+                let (sender, receiver) = oneshot::channel();
+                let mut next = html_output(r#"<meta http-equiv="refresh" content="0;url=/again">"#);
+                next.document_lifecycle = app.document_lifecycle.clone();
+                next.final_url = target;
+                assert!(sender.send(next).is_ok());
+                app.completion = Some(receiver);
+                assert!(app.perform_pending_fetch());
+                assert!(!app.pending_fetch);
+                assert!(app.render_state.is_some());
+            }
+        }
     }
 
     #[test]

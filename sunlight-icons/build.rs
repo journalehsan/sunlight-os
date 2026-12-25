@@ -86,7 +86,13 @@ fn main() {
     } else {
         ""
     };
-    for line in declaration.lines().chain(vortex.lines()) {
+    println!("cargo:rerun-if-changed=packs/rabbit.txt");
+    let rabbit = if cfg!(feature = "rabbit") {
+        include_str!("packs/rabbit.txt")
+    } else {
+        ""
+    };
+    for line in declaration.lines().chain(vortex.lines()).chain(rabbit.lines()) {
         let mut fields = line.split_whitespace();
         let kind = fields.next().unwrap();
         for id in fields {
