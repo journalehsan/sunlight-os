@@ -104,6 +104,8 @@ use sunlight_ui::{
     set_client_cursor, App, Canvas, Color, CursorShape, Event, EventPollCounters, Point, Rect,
     Theme, Window, WindowConfig, MAX_DESKTOP_OVERLAYS,
 };
+#[cfg(feature = "native-svg")]
+mod daily;
 mod wallpaper_buffer;
 mod wallpaper_worker;
 use wallpaper_buffer::Wallpaper;
