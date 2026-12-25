@@ -573,7 +573,7 @@ mod tests {
 
     #[cfg(feature = "host-linux")]
     #[test]
-    fn perform_request_decodes_chunked_body() {
+    fn perform_request_finishes_chunked_body_before_server_close() {
         let Some(listener) = bind_test_listener() else {
             return;
         };
@@ -587,6 +587,10 @@ mod tests {
                     b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nContent-Type: text/html\r\n\r\n4\r\nWiki\r\n6\r\npedia!\r\n0\r\nX-Test: done\r\n\r\n",
                 )
                 .unwrap();
+            stream
+                .set_read_timeout(Some(std::time::Duration::from_secs(2)))
+                .unwrap();
+            assert_eq!(std::io::Read::read(&mut stream, &mut [0]).unwrap(), 0);
         });
 
         let url = ParsedUrl::parse(&format!("http://127.0.0.1:{port}/chunked")).unwrap();

@@ -857,7 +857,8 @@ mod host {
         }
 
         if response.is_chunked() {
-            loop {
+            let mut chunk_offset = 0;
+            while !chunked_finished(&body, &mut chunk_offset)? {
                 let chunk = recv_impl(handle, 64 * 1024)?;
                 if chunk.is_empty() {
                     break;
@@ -1648,7 +1649,8 @@ mod sunlight {
         }
 
         if response.is_chunked() {
-            loop {
+            let mut chunk_offset = 0;
+            while !chunked_finished(&body, &mut chunk_offset)? {
                 let chunk = recv_impl(handle, SHM_PAGE)?;
                 if chunk.is_empty() {
                     break;
