@@ -5,11 +5,10 @@ use alloc::boxed::Box;
 use core::sync::atomic::{AtomicPtr, AtomicU64};
 use sunlight_ipc::{IpcMsg, IpcReceiveError};
 use sunlight_wallpaper::{
-    parse_desktop_config, CONFIG_CHANGED, CONFIG_CHANGED_ENDPOINT, CONFIG_PATH,
-    DESKTOP_CONFIG_LIMIT,
+    load_desktop_config, preference, CLOCK_FORMAT, CONFIG_CHANGED, CONFIG_CHANGED_ENDPOINT,
+    LEGACY_CONFIG,
 };
 
-const CONFIG_LIMIT: usize = 4096;
 const COMPAT_POLL_NS: u64 = 500_000_000;
 const HINT_MIN_INTERVAL_NS: u64 = 50_000_000;
 
@@ -22,31 +21,27 @@ pub(super) struct Prepared {
     pub overrides: Option<Vec<IconOverride>>,
 }
 
-fn read_config(buffer: &mut [u8; CONFIG_LIMIT]) -> Option<&[u8]> {
-    let fd = libc::open(CONFIG_PATH.as_bytes()).ok()?;
-    let result = (|| {
-        let mut used = 0;
-        while used < buffer.len() {
-            let count = libc::read(fd, &mut buffer[used..]).ok()?;
-            if count == 0 {
-                break;
-            }
-            used += count;
-        }
-        Some(used)
-    })();
-    let _ = libc::close(fd);
-    result.map(|used| &buffer[..used])
+static CLOCK: core::sync::atomic::AtomicU8 = core::sync::atomic::AtomicU8::new(0);
+
+pub(super) fn twelve_hour(default: bool) -> bool {
+    match CLOCK.load(Ordering::Relaxed) {
+        12 => true,
+        24 => false,
+        _ => default,
+    }
 }
 
-fn parse_config(bytes: Option<&[u8]>) -> (DesktopConfig, Vec<IconOverride>) {
-    let Some(bytes) = bytes else {
-        return (DesktopConfig::default(), Vec::new());
-    };
-    (
-        parse_desktop_config(&bytes[..bytes.len().min(DESKTOP_CONFIG_LIMIT)]).unwrap_or_default(),
-        parse_desktop_icon_overrides(bytes),
-    )
+fn refresh_clock() {
+    if let Ok(value) = preference(CLOCK_FORMAT) {
+        CLOCK.store(
+            match value.as_deref() {
+                Some(b"12") => 12,
+                Some(b"24") => 24,
+                _ => 0,
+            },
+            Ordering::Relaxed,
+        );
+    }
 }
 
 fn now_ns() -> u64 {
@@ -55,7 +50,15 @@ fn now_ns() -> u64 {
 }
 
 pub(super) fn load_initial_config() -> (DesktopConfig, Vec<IconOverride>) {
-    parse_config(read_config(&mut [0; CONFIG_LIMIT]))
+    refresh_clock();
+    (
+        load_desktop_config().unwrap_or_default(),
+        preference(LEGACY_CONFIG)
+            .ok()
+            .flatten()
+            .map(|data| parse_desktop_icon_overrides(&data))
+            .unwrap_or_default(),
+    )
 }
 
 pub(super) fn start() -> bool {
@@ -99,7 +102,6 @@ extern "C" fn run(_: *mut u8) -> *mut u8 {
     if listen {
         let _ = sunlight_ipc::nameserver_register(CONFIG_CHANGED_ENDPOINT, wait);
     }
-    let mut cached_bytes = None::<Vec<u8>>;
     let mut cached_config = DesktopConfig::default();
     let mut overrides = Vec::new();
     let mut previous_image = None;
@@ -133,11 +135,18 @@ extern "C" fn run(_: *mut u8) -> *mut u8 {
             if !regression {
                 daily.poll();
             }
-            let mut buffer = [0; CONFIG_LIMIT];
-            let bytes = read_config(&mut buffer);
-            if !initialized || cached_bytes.as_deref() != bytes {
-                (cached_config, overrides) = parse_config(bytes);
-                cached_bytes = bytes.map(<[u8]>::to_vec);
+            refresh_clock();
+            if let Ok(config) = load_desktop_config() {
+                cached_config = config;
+            } else if !initialized {
+                debug_log("[VORTEX] wallpaper preferences unavailable\n");
+            }
+            if !initialized {
+                overrides = preference(LEGACY_CONFIG)
+                    .ok()
+                    .flatten()
+                    .map(|data| parse_desktop_icon_overrides(&data))
+                    .unwrap_or_default();
                 initialized = true;
                 if option_env!("SUNLIGHT_WALLPAPER_ACTIVITY").is_some() {
                     debug_log("[WALLPAPER-ACTIVITY] parse\n");

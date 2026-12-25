@@ -434,16 +434,17 @@ impl ControlPanelApp {
         let mut accel_cb = Checkbox::new(Rect::default(), "Enable pointer acceleration")
             .with_font(&Typography::UI_REGULAR);
         accel_cb.checked = true;
-        let wallpaper_config = load_desktop_config();
-        let wallpaper_items = scan_wallpapers(&wallpaper_config.wallpaper);
-        let wallpaper_selected = wallpaper_items
-            .iter()
-            .position(|it| it.selected)
-            .unwrap_or(0);
+        let loaded = load_desktop_config();
+        let unavailable = loaded.is_err();
+        let wallpaper_config = loaded.unwrap_or_default();
+        let wallpaper_items = Vec::new();
+        let wallpaper_selected = 0;
+        let mut gallery = gallery::Gallery::default();
+        gallery.daily = wallpaper_config.bing;
         let mut app = Self {
             page: initial_page,
             nav: Default::default(),
-            gallery: gallery::Gallery::new(),
+            gallery,
             display_ep,
             screen_w,
             screen_h,
@@ -493,6 +494,9 @@ impl ControlPanelApp {
             layout_invalidation: LayoutInvalidation::new(),
             layout: ControlPanelLayout::default(),
         };
+        if unavailable {
+            app.set_wallpaper_status("Cannot read wallpaper settings");
+        }
         app.ensure_layout();
         app
     }
@@ -1072,7 +1076,7 @@ impl ControlPanelApp {
             }
             if cards[0].contains(pt) {
                 self.page = Page::Wallpaper;
-                self.refresh_wallpaper_preview();
+                self.refresh_wallpaper_list();
                 return true;
             }
             if cards[1].contains(pt) {
@@ -1835,6 +1839,12 @@ impl ControlPanelApp {
         self.wallpaper_config.wallpaper = self.wallpaper_items[self.wallpaper_selected]
             .apply_path
             .clone();
+        let Ok(current) = load_desktop_config() else {
+            self.set_wallpaper_status("Cannot read wallpaper settings");
+            return;
+        };
+        self.wallpaper_config.bing = current.bing;
+        self.gallery.daily = current.bing;
         match save_desktop_config(&self.wallpaper_config) {
             Ok(()) => {
                 self.saved_wallpaper = self.wallpaper_config.clone();
@@ -2465,7 +2475,7 @@ fn application_main(argc: u64, argv: *const *const u8, _envp: *const *const u8) 
     let app = ControlPanelApp::new(display_ep, screen_w, screen_h, initial_page);
     let mut app = app;
     if app.page == Page::Wallpaper {
-        app.refresh_wallpaper_preview();
+        app.refresh_wallpaper_list();
     }
     if matches!(app.page, Page::AboutComputer | Page::AboutOs) {
         app.refresh_sysinfo();

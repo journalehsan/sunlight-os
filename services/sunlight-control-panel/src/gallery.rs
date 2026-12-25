@@ -3,26 +3,15 @@ use std::thread::{Builder, JoinHandle};
 use sunlight_ipc::ThumbMsg;
 use sunlight_wallpaper::read_file_bytes;
 
-pub fn save(path: &str, data: &[u8]) -> bool {
-    use sunlight_libc as libc;
-    let tmp = format!("{path}.tmp");
-    let Ok(fd) = libc::open_with_flags(
-        tmp.as_bytes(),
-        libc::O_CREAT | libc::O_TRUNC | libc::O_WRONLY,
-    ) else {
-        return false;
-    };
-    let written = libc::write_all(fd, data).is_ok();
-    let closed = libc::close(fd).is_ok();
-    written && closed && libc::rename(tmp.as_bytes(), path.as_bytes()).is_ok()
-}
 fn thumbnail(path: String) -> Option<RgbaImage> {
     let bytes = path.as_bytes();
     let mut hash = 0xcbf29ce484222325u64;
     for byte in bytes.iter().chain(&[0; 4]) {
         hash = (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3);
     }
-    let cache = format!("/root/.cache/sunlightos/thumbs/normal/{hash:016x}.simg");
+    let cache =
+        sunlight_wallpaper::user_path(&format!(".cache/sunlightos/thumbs/normal/{hash:016x}.simg"))
+            .ok()?;
     let cached = || {
         decode_simg(&read_file_bytes(cache.as_bytes(), 128 * 1024)?)
             .ok()
@@ -71,7 +60,6 @@ fn thumbnail(path: String) -> Option<RgbaImage> {
     let image = decode_simg(&source).ok()?;
     Some(sunlight_ui::image::scale_fit(&image, 144, 90))
 }
-const DAILY: &str = "/root/.config/sunlight/bing-daily";
 #[derive(Default)]
 pub struct Gallery {
     pub tiles: Vec<Option<RgbaImage>>,
@@ -80,14 +68,6 @@ pub struct Gallery {
     pub daily: bool,
 }
 impl Gallery {
-    pub fn new() -> Self {
-        let record = read_file_bytes(DAILY.as_bytes(), 16);
-        let day = record.and_then(|data| Some(u64::from_le_bytes(data.try_into().ok()?)));
-        Self {
-            daily: day.is_some(),
-            ..Default::default()
-        }
-    }
     pub fn reset(&mut self) {
         self.tiles.clear();
         self.next = 0;
@@ -96,14 +76,18 @@ impl Gallery {
 }
 impl ControlPanelApp {
     pub fn toggle_daily(&mut self) {
-        let _ = sunlight_libc::mkdir_recursive(b"/root/.config/sunlight");
-        let ok = if self.gallery.daily {
-            sunlight_libc::unlink(DAILY.as_bytes()).is_ok()
-        } else {
-            save(DAILY, &0u64.to_le_bytes())
+        let mut config = match load_desktop_config() {
+            Ok(config) => config,
+            Err(_) => {
+                self.set_wallpaper_status("Cannot read wallpaper settings");
+                return;
+            }
         };
-        if ok {
-            self.gallery.daily = !self.gallery.daily;
+        config.bing = !self.gallery.daily;
+        if save_desktop_config(&config).is_ok() {
+            self.gallery.daily = config.bing;
+            self.saved_wallpaper.bing = config.bing;
+            self.wallpaper_config.bing = config.bing;
             self.set_wallpaper_status(if self.gallery.daily {
                 "Daily updates enabled and saved"
             } else {

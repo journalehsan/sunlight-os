@@ -481,6 +481,8 @@ description = "Minimal wallpaper config and scanning helpers for SunlightOS"
 license = "MIT"
 
 [dependencies]
-sunlight-libc = { path = "../sunlight-libc" }
+serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
+sunlight-libc = { path = "../sunlight-libc", features = ["file-ops"] }
 # SIMG v2 header validation (no_std + alloc).
 sun-img = { path = "../sun-img", default-features = false }

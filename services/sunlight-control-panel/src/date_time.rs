@@ -102,9 +102,11 @@ pub struct DateTimePageState {
 impl DateTimePageState {
     pub fn new() -> Self {
         Self {
-            twelve: sunlight_wallpaper::read_file_bytes(b"/root/.config/sunlight/clock-format", 8)
+            twelve: sunlight_wallpaper::preference(sunlight_wallpaper::CLOCK_FORMAT)
+                .ok()
+                .flatten()
                 .as_deref()
-                == Some(b"12"),
+                != Some(b"24"),
             applied_zone: FixedStr::empty(),
             local: None,
             last_snapshot: SolarClockSnapshot::new(0, 0, 0),
@@ -968,11 +970,12 @@ impl DateTimePageState {
                 let pt = Point::new(x, y);
                 for index in 0..2 {
                     if Self::format_rect(win_w, index).contains(pt) {
-                        let _ = sunlight_libc::mkdir_recursive(b"/root/.config/sunlight");
-                        if super::gallery::save(
-                            "/root/.config/sunlight/clock-format",
+                        if sunlight_wallpaper::save_preference(
+                            sunlight_wallpaper::CLOCK_FORMAT,
                             if index == 0 { b"12" } else { b"24" },
-                        ) {
+                        )
+                        .is_ok()
+                        {
                             self.twelve = index == 0;
                             self.apply_feedback.set("Clock format saved");
                         } else {

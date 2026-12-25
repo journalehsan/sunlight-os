@@ -7,9 +7,9 @@ use sunlight_libc as libc;
 
 pub const BUILTIN_WALLPAPER_DIR: &str = "/system/share/wallpapers";
 pub const LEGACY_WALLPAPER_DIR: &str = "/var/sunlightos/wallpapers";
-pub const USER_WALLPAPER_DIR: &str = "/root/.local/share/sunlight/wallpapers";
-pub const CONFIG_PATH: &str = "/root/.config/sunlight/desktop.toml";
-pub const CONFIG_TMP_PATH: &str = "/root/.config/sunlight/desktop.toml.tmp";
+pub const USER_WALLPAPER_DIR: &str = ".local/share/sunlight/wallpapers";
+pub const CONFIG_PATH: &str = ".config/vortex-shell/wallpaper.json";
+pub const LEGACY_CONFIG: &str = ".config/sunlight/desktop.toml";
 pub const CONFIG_CHANGED_ENDPOINT: &str = "vortex.desktop-config";
 pub const CONFIG_CHANGED: u64 = 1;
 pub const DESKTOP_CONFIG_LIMIT: usize = 1024;
@@ -17,7 +17,8 @@ pub const DESKTOP_CONFIG_LIMIT: usize = 1024;
 /// solid desktop color if the user clears the wallpaper in settings.
 pub const DEFAULT_WALLPAPER_PATH: &str = "/var/sunlightos/wallpapers/wallpaper.simg";
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum WallpaperMode {
     Cover,
     Fit,
@@ -55,8 +56,10 @@ impl WallpaperMode {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct DesktopConfig {
+    pub bing: bool,
     pub wallpaper: String,
     pub wallpaper_mode: WallpaperMode,
 }
@@ -64,6 +67,7 @@ pub struct DesktopConfig {
 impl Default for DesktopConfig {
     fn default() -> Self {
         Self {
+            bing: false,
             wallpaper: String::from(DEFAULT_WALLPAPER_PATH),
             wallpaper_mode: WallpaperMode::Cover,
         }
@@ -99,12 +103,62 @@ pub enum WallpaperError {
     CorruptImage,
 }
 
-pub fn load_desktop_config() -> DesktopConfig {
-    let Some(bytes) = read_file_bytes(CONFIG_PATH.as_bytes(), DESKTOP_CONFIG_LIMIT) else {
-        return DesktopConfig::default();
-    };
-    parse_desktop_config(&bytes).unwrap_or_default()
+pub fn user_path(relative: &str) -> Result<String, WallpaperError> {
+    let home = libc::file_ops::home().ok_or(WallpaperError::Io)?;
+    Ok(alloc::format!("{home}/{relative}"))
 }
+
+pub fn preference(relative: &str) -> Result<Option<Vec<u8>>, WallpaperError> {
+    let path = user_path(relative)?;
+    let fd = match libc::open(path.as_bytes()) {
+        Err(libc::Errno::NoEntry) => return Ok(None),
+        Err(_) => return Err(WallpaperError::Io),
+        Ok(fd) => fd,
+    };
+    let mut data = alloc::vec![0;DESKTOP_CONFIG_LIMIT+1];
+    let result = (|| {
+        let mut used = 0;
+        loop {
+            let count = libc::read(fd, &mut data[used..]).map_err(|_| WallpaperError::Io)?;
+            if count == 0 {
+                break;
+            }
+            used += count;
+            if used > DESKTOP_CONFIG_LIMIT {
+                return Err(WallpaperError::InvalidConfig);
+            }
+        }
+        data.truncate(used);
+        Ok(Some(data))
+    })();
+    libc::close(fd).map_err(|_| WallpaperError::Io)?;
+    result
+}
+
+fn decode_config(bytes: &[u8]) -> Result<DesktopConfig, WallpaperError> {
+    let cfg: DesktopConfig =
+        serde_json::from_slice(bytes).map_err(|_| WallpaperError::InvalidConfig)?;
+    if (!cfg.wallpaper.is_empty() && !cfg.wallpaper.starts_with('/'))
+        || cfg.wallpaper.contains('\0')
+    {
+        return Err(WallpaperError::InvalidConfig);
+    }
+    Ok(cfg)
+}
+
+pub fn load_desktop_config() -> Result<DesktopConfig, WallpaperError> {
+    if let Some(bytes) = preference(CONFIG_PATH)? {
+        return decode_config(&bytes);
+    }
+    let mut config = match preference(LEGACY_CONFIG)? {
+        Some(bytes) => parse_desktop_config(&bytes)?,
+        None => DesktopConfig::default(),
+    };
+    config.bing = preference(".config/sunlight/bing-daily")?.is_some_and(|data| data.len() == 8);
+    Ok(config)
+}
+
+pub const CLOCK_FORMAT: &str = ".config/sunlight/clock-format";
 
 pub fn parse_desktop_config(bytes: &[u8]) -> Result<DesktopConfig, WallpaperError> {
     let text = core::str::from_utf8(bytes).map_err(|_| WallpaperError::InvalidConfig)?;
@@ -144,23 +198,33 @@ pub fn parse_desktop_config(bytes: &[u8]) -> Result<DesktopConfig, WallpaperErro
 }
 
 pub fn save_desktop_config(cfg: &DesktopConfig) -> Result<(), WallpaperError> {
-    let mut out = String::from("[desktop]\nwallpaper = \"");
-    out.push_str(&cfg.wallpaper);
-    out.push_str("\"\nwallpaper_mode = \"");
-    out.push_str(cfg.wallpaper_mode.as_str());
-    out.push_str("\"\n");
+    load_desktop_config()?;
+    let bytes = serde_json::to_vec(cfg).map_err(|_| WallpaperError::InvalidConfig)?;
+    decode_config(&bytes)?;
+    save_preference(CONFIG_PATH, &bytes)
+}
 
-    libc::mkdir_recursive(b"/root/.config/sunlight").map_err(|_| WallpaperError::Io)?;
-    let fd = libc::open_with_flags(
-        CONFIG_TMP_PATH.as_bytes(),
-        libc::O_WRONLY | libc::O_CREAT | libc::O_TRUNC,
+pub fn save_preference(relative: &str, bytes: &[u8]) -> Result<(), WallpaperError> {
+    if bytes.len() > DESKTOP_CONFIG_LIMIT {
+        return Err(WallpaperError::InvalidConfig);
+    }
+    let path = user_path(relative)?;
+    let dir = path.rsplit_once('/').ok_or(WallpaperError::Io)?.0;
+    libc::mkdir_recursive(dir.as_bytes()).map_err(|_| WallpaperError::Io)?;
+    let tmp = alloc::format!("{path}.{}.tmp", libc::getpid());
+    let fd = libc::open_with_flags_mode(
+        tmp.as_bytes(),
+        libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL,
+        0o600,
     )
     .map_err(|_| WallpaperError::Io)?;
-    let write_res = libc::write_all(fd, out.as_bytes()).map_err(|_| WallpaperError::Io);
-    let _ = libc::close(fd);
-    write_res?;
-    libc::rename(CONFIG_TMP_PATH.as_bytes(), CONFIG_PATH.as_bytes())
-        .map_err(|_| WallpaperError::Io)?;
+    let written = libc::write_all(fd, bytes);
+    let closed = libc::close(fd);
+    if written.is_err() || closed.is_err() || libc::rename(tmp.as_bytes(), path.as_bytes()).is_err()
+    {
+        let _ = libc::unlink(tmp.as_bytes());
+        return Err(WallpaperError::Io);
+    }
     Ok(())
 }
 
@@ -172,18 +236,16 @@ pub fn scan_wallpapers(active_path: &str) -> Vec<WallpaperEntry> {
         active_path,
         &mut out,
     );
-    scan_dir(
-        USER_WALLPAPER_DIR,
-        WallpaperSource::User,
-        active_path,
-        &mut out,
-    );
-    scan_dir(
-        "/root/Pictures",
-        WallpaperSource::User,
-        active_path,
-        &mut out,
-    );
+    if let Some(home) = libc::file_ops::home() {
+        for relative in [USER_WALLPAPER_DIR, "Pictures"] {
+            scan_dir(
+                &alloc::format!("{home}/{relative}"),
+                WallpaperSource::User,
+                active_path,
+                &mut out,
+            );
+        }
+    }
     scan_dir(
         LEGACY_WALLPAPER_DIR,
         WallpaperSource::Legacy,
@@ -460,23 +522,23 @@ mod tests {
     }
 
     #[test]
-    fn save_config_renders_expected_toml() {
+    fn json_round_trip_and_rejection() {
         let cfg = DesktopConfig {
-            wallpaper: String::from("/system/share/wallpapers/dark.tga"),
-            wallpaper_mode: WallpaperMode::Cover,
+            wallpaper: String::from("/Pictures/a\"b.jpg"),
+            wallpaper_mode: WallpaperMode::Fit,
+            bing: true,
         };
-        let rendered = {
-            let mut out = String::from("[desktop]\nwallpaper = \"");
-            out.push_str(&cfg.wallpaper);
-            out.push_str("\"\nwallpaper_mode = \"");
-            out.push_str(cfg.wallpaper_mode.as_str());
-            out.push_str("\"\n");
-            out
-        };
-        assert_eq!(
-            rendered,
-            "[desktop]\nwallpaper = \"/system/share/wallpapers/dark.tga\"\nwallpaper_mode = \"cover\"\n"
-        );
+        assert_eq!(decode_config(&serde_json::to_vec(&cfg).unwrap()), Ok(cfg));
+        for bad in [
+            "{}",
+            r#"{"wallpaper":"relative","wallpaper_mode":"fit","bing":true}"#,
+            r#"{"wallpaper":"/a","wallpaper_mode":"fit","bing":1}"#,
+        ] {
+            assert_eq!(
+                decode_config(bad.as_bytes()),
+                Err(WallpaperError::InvalidConfig)
+            );
+        }
     }
 
     #[test]

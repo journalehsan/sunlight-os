@@ -5136,7 +5136,7 @@ fn format_center_datetime(
     }
     let is_en = loc.to_ascii_lowercase().starts_with("en_us")
         || loc.to_ascii_lowercase().starts_with("en-us");
-    if is_en {
+    if wallpaper_worker::twelve_hour(is_en) {
         let wd = sunlight_locale::weekday_name(weekday_iso, false, loc);
         let mon_s = sunlight_locale::month_name(mon, false, loc);
         let mut hh = h % 12;
