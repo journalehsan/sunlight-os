@@ -38,9 +38,10 @@ pub fn handle_message(table: &mut Table, msg: &IpcMsg, now: u64) -> IpcMsg {
                     // unresponsiveness-driven demotion (separate from the
                     // C.5 CPU-penalty machinery).
                     let shim = crate::shim::RealKernelOps;
-                    shim.set_nice(p.pid, p.unresp_original_nice);
-                    p.current_nice = p.unresp_original_nice;
-                    p.unresp_demotion_applied = false;
+                    if shim.set_nice(p.pid, p.unresp_original_nice) {
+                        p.current_nice = p.unresp_original_nice;
+                        p.unresp_demotion_applied = false;
+                    }
                 }
                 p.unresp_escalation = 0;
             }
@@ -70,9 +71,12 @@ pub fn handle_message(table: &mut Table, msg: &IpcMsg, now: u64) -> IpcMsg {
         }
         NicedOp::SET_NICE => {
             let pid = msg.words[0] as usize;
-            let nice = msg.words[1] as i64 as i8;
-            let shim = crate::shim::RealKernelOps;
-            if shim.set_nice(pid, nice) {
+            let value = msg.words[1] as i64;
+            if msg.word_count != 2 || !(-10..=10).contains(&value) {
+                return IpcMsg::with_label(NicedOp::ERROR);
+            }
+            let nice = value as i8;
+            if sunlight_ipc::set_nice_for_caller(pid as u64, nice) {
                 if let Some(p) = table.find_mut(pid) {
                     p.current_nice = nice;
                 }
@@ -83,11 +87,14 @@ pub fn handle_message(table: &mut Table, msg: &IpcMsg, now: u64) -> IpcMsg {
         }
         NicedOp::QUERY => {
             let pid = msg.words[0] as usize;
-            if let Some(p) = table.find(pid) {
+            if let Some(nice) = sunlight_ipc::get_nice_for_caller(pid as u64) {
                 IpcMsg::with_label(NicedOp::REPLY)
-                    .word(0, p.current_nice as i64 as u64)
+                    .word(0, nice as i64 as u64)
                     .word(1, 0)
-                    .word(2, p.not_responding as u64)
+                    .word(
+                        2,
+                        table.find(pid).is_some_and(|entry| entry.not_responding) as u64,
+                    )
             } else {
                 IpcMsg::with_label(NicedOp::ERROR)
             }
@@ -155,8 +162,7 @@ pub fn tick<K: KernelOps>(table: &mut Table, tel: &mut Telemetry, shim: &K, now:
                 // just escalate the unresponsiveness counter.
                 if !p.penalty_active && !p.unresp_demotion_applied {
                     let target = crate::monitor::demote(p.current_nice, 2);
-                    if target > p.current_nice {
-                        shim.set_nice(p.pid, target);
+                    if target > p.current_nice && shim.set_nice(p.pid, target) {
                         p.unresp_original_nice = p.current_nice;
                         p.current_nice = target;
                         p.unresp_demotion_applied = true;

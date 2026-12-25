@@ -1219,7 +1219,13 @@ fn main() {
             package: "sunlight-niced",
             output: "niced",
             rustflags: service_rustflags,
-            args: &["--release"],
+            args: &["--release", "--bin", "niced"],
+        },
+        EmbeddedBinary {
+            package: "sunlight-niced",
+            output: "nicectl",
+            rustflags: service_rustflags,
+            args: &["--release", "--bin", "nicectl"],
         },
         EmbeddedBinary {
             package: "sunlight-gcd",
@@ -1729,6 +1735,7 @@ fn main() {
             "sunlight-gpu-comp" | "sunlight-sm" | "block-probe" | "sunlight-display" | "mezzo" | "wayland"
                 | "sunlight-kbd" | "sunlight-runner" | "sunlight-mouse" | "sunlight-usb-mouse" | "sunlightctl" | "sunlight-tty-server" | "deviced"
                 | "sunlight-clock" | "powerd" | "runas" | "sunlight-sessionctl" | "sunlight-clipd"
+                | "niced" | "nicectl"
         ) {
             println!("cargo:rerun-if-changed=../services/{}/src", bin.package);
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);

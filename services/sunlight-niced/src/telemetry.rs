@@ -1,9 +1,5 @@
 //! TelemetryPage reader for niced.
 //!
-//! Mirrors the seqlock read pattern and per-process cpu_pct computation
-//! from `sunlight-top/src/telemetry.rs` (`Telemetry::poll`,
-//! `Telemetry::read_page`, `Telemetry::compute_cpu_pct`, `vread`).
-
 use sunlight_ipc::map_telemetry;
 
 pub const TELEMETRY_MAGIC: u64 = 0x5355_4E4C_5449_4D45;
@@ -19,7 +15,7 @@ pub struct ProcessStat {
     pub name: [u8; 32],
     pub cpu_ticks: u64,
     pub mem_pages: u32,
-    pub _pad2: u32,
+    pub generation: u32,
 }
 
 #[repr(C)]
@@ -48,6 +44,7 @@ pub struct TelemetryPage {
 #[derive(Clone, Copy, Default)]
 pub struct ProcSample {
     pub pid: usize,
+    pub generation: u32,
     pub name: [u8; 32],
     pub cpu_pct: u16,
     pub mem_kb: u32,
@@ -69,8 +66,7 @@ impl ProcSample {
 pub struct Telemetry {
     page_ptr: *const TelemetryPage,
     last_seq: u32,
-    last_pids: [u32; MAX_PROCS],
-    last_ticks: [u64; MAX_PROCS],
+    last_sample_ns: u64,
     /// Total ram/used ram from the most recent successful poll.
     pub total_ram_kb: u64,
     pub used_ram_kb: u64,
@@ -94,8 +90,7 @@ impl Telemetry {
         Ok(Self {
             page_ptr: ptr,
             last_seq: 0,
-            last_pids: [0; MAX_PROCS],
-            last_ticks: [0; MAX_PROCS],
+            last_sample_ns: 0,
             total_ram_kb: 0,
             used_ram_kb: 0,
             last_snapshot: [ProcSample::default(); MAX_PROCS],
@@ -119,6 +114,7 @@ impl Telemetry {
             }
 
             let mut samples = [ProcSample::default(); MAX_PROCS];
+            let sample_ns = unsafe { vread(core::ptr::addr_of!((*self.page_ptr).sample_time_ns)) };
             let count = self.read_page(&mut samples);
 
             // SAFETY: same mapping as above; second seqlock read validates consistency.
@@ -127,7 +123,18 @@ impl Telemetry {
                 continue;
             }
 
-            self.compute_cpu_pct(&mut samples, count);
+            let elapsed_ns = sample_ns.saturating_sub(self.last_sample_ns);
+            for sample in &mut samples[..count] {
+                if let Some(previous) = self.last_snapshot[..self.last_count]
+                    .iter()
+                    .find(|old| old.pid == sample.pid && old.generation == sample.generation)
+                {
+                    let runtime = sample.cpu_ticks.saturating_sub(previous.cpu_ticks);
+                    sample.cpu_pct =
+                        sunlight_ipc::cpu_accounting::usage_bp(runtime, elapsed_ns) / 100;
+                }
+            }
+            self.last_sample_ns = sample_ns;
 
             self.last_seq = seq2;
             self.last_snapshot = samples;
@@ -161,6 +168,7 @@ impl Telemetry {
             let raw = unsafe { vread(core::ptr::addr_of!(page.procs[i])) };
             samples[i] = ProcSample {
                 pid: raw.pid as usize,
+                generation: raw.generation,
                 name: raw.name,
                 cpu_pct: 0,
                 mem_kb: raw.mem_pages.saturating_mul(4),
@@ -170,44 +178,6 @@ impl Telemetry {
         }
 
         count
-    }
-
-    /// Compute per-process cpu_pct from cpu_ticks deltas over time, mirroring
-    /// `sunlight-top`'s `compute_cpu_pct` (total-delta-relative percentage).
-    fn compute_cpu_pct(&mut self, samples: &mut [ProcSample; MAX_PROCS], count: usize) {
-        let mut total_delta = 0u64;
-        let mut deltas = [0u64; MAX_PROCS];
-        let mut next_pids = [0u32; MAX_PROCS];
-        let mut next_ticks = [0u64; MAX_PROCS];
-
-        for i in 0..count {
-            let pid = samples[i].pid as u32;
-            let cur_tick = samples[i].cpu_ticks;
-            let mut prev_tick = 0u64;
-
-            for j in 0..MAX_PROCS {
-                if self.last_pids[j] == pid {
-                    prev_tick = self.last_ticks[j];
-                    break;
-                }
-            }
-
-            let delta = cur_tick.saturating_sub(prev_tick);
-            deltas[i] = delta;
-            total_delta = total_delta.saturating_add(delta);
-            next_pids[i] = pid;
-            next_ticks[i] = cur_tick;
-        }
-
-        if total_delta > 0 {
-            for i in 0..count {
-                let pct = ((deltas[i].saturating_mul(100)) / total_delta).min(100) as u16;
-                samples[i].cpu_pct = pct;
-            }
-        }
-
-        self.last_pids = next_pids;
-        self.last_ticks = next_ticks;
     }
 }
 

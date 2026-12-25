@@ -38,6 +38,7 @@ pub struct CpuSample {
 #[derive(Clone)]
 pub struct MonitoredProcess {
     pub pid: usize,
+    pub generation: u32,
     pub name: String<32>,
     pub config: ProcessConfig,
     pub samples: [CpuSample; WINDOW],
@@ -66,12 +67,13 @@ pub struct MonitoredProcess {
 }
 
 impl MonitoredProcess {
-    fn new(pid: usize, name: &str, config: ProcessConfig, now: u64) -> Self {
+    fn new(sample: &ProcSample, config: ProcessConfig, now: u64) -> Self {
         let mut n = String::new();
-        let _ = n.push_str(name);
+        let _ = n.push_str(sample.name_str());
         let nice = config.nice;
         Self {
-            pid,
+            pid: sample.pid,
+            generation: sample.generation,
             name: n,
             config,
             samples: [CpuSample::default(); WINDOW],
@@ -151,13 +153,13 @@ impl Table {
             .find(|p| p.pid == pid)
     }
 
-    pub fn insert(&mut self, pid: usize, name: &str, config: ProcessConfig, now: u64) {
-        if self.find(pid).is_some() {
+    pub fn insert(&mut self, sample: &ProcSample, config: ProcessConfig, now: u64) {
+        if self.find(sample.pid).is_some() {
             return;
         }
         for slot in self.slots.iter_mut() {
             if slot.is_none() {
-                *slot = Some(MonitoredProcess::new(pid, name, config, now));
+                *slot = Some(MonitoredProcess::new(sample, config, now));
                 return;
             }
         }
@@ -181,6 +183,18 @@ pub fn tick<K: KernelOps>(
 ) {
     let mut samples = [ProcSample::default(); TEL_MAX_PROCS];
     let count = tel.snapshot(&mut samples);
+    for slot in &mut table.slots {
+        if let Some(entry) = slot {
+            let visible = samples[..count]
+                .iter()
+                .find(|sample| sample.pid == entry.pid);
+            if visible.map_or(count < TEL_MAX_PROCS, |sample| {
+                sample.generation != entry.generation
+            }) {
+                *slot = None;
+            }
+        }
+    }
 
     // Lazily register telemetry-visible processes whose name matches a
     // configured process and that aren't monitored yet.
@@ -192,8 +206,9 @@ pub fn tick<K: KernelOps>(
         let pname = s.name_str();
         for c in configs.iter() {
             if c.name.as_str() == pname {
-                let _ = shim.set_nice(s.pid, c.nice);
-                table.insert(s.pid, pname, c.clone(), now);
+                if shim.set_nice(s.pid, c.nice) {
+                    table.insert(s, c.clone(), now);
+                }
                 break;
             }
         }
@@ -234,7 +249,9 @@ pub fn tick<K: KernelOps>(
                         // Already at NICE_MAX; nothing further to do.
                         continue;
                     }
-                    shim.set_nice(p.pid, target);
+                    if !shim.set_nice(p.pid, target) {
+                        break;
+                    }
                     let cooldown = (rule
                         .cooldown_secs
                         .checked_shl(p.repeat_count)
@@ -267,7 +284,9 @@ pub fn tick<K: KernelOps>(
                 if avg < recovery.cpu_threshold_pct {
                     let new_nice = promote(p.current_nice, recovery.nice_step, p.original_nice);
                     if new_nice != p.current_nice {
-                        shim.set_nice(p.pid, new_nice);
+                        if !shim.set_nice(p.pid, new_nice) {
+                            break;
+                        }
                         crate::serial_println!(
                             "[NICED] RECOVER pid={} '{}' cpu_avg={}% nice {}->{}",
                             p.pid,
