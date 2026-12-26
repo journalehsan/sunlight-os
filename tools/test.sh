@@ -630,6 +630,8 @@ RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-kvctl --features s
 RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-account-broker --features "${SUNLIGHT_ACCOUNT_BROKER_FEATURES:-native-service}" --release >>"$BUILD_LOG" 2>&1
 RUSTFLAGS="$TLS_RUSTFLAGS" cargo build --package sunlight-tls --features sunlightos --no-default-features --release >>"$BUILD_LOG" 2>&1
 RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package certificatectl --features sunlightos --no-default-features --release >>"$BUILD_LOG" 2>&1
+RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package certificatectl --bin certificate-manager --features sunlightos --no-default-features --release >>"$BUILD_LOG" 2>&1
+RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package certificatectl --bin certificatectrl --features sunlightos --no-default-features --release >>"$BUILD_LOG" 2>&1
 # sunshell (includes localectl builtin + pulls in support libs e.g. sunlight-locale, sunlight-tz)
 SHELL_FEATURES=sunlight
 if [[ "$PHASE" == shell-* ]]; then SHELL_FEATURES=sunlight,native-tests; fi

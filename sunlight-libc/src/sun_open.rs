@@ -47,7 +47,7 @@ pub fn app_for_mime(mime: &[u8]) -> Option<&'static [u8]> {
         b"image/x-sunlight-simg" | b"image/x-tga" | b"image/png" | b"image/jpeg" => {
             Some(b"/bin/light-lens")
         }
-        b"application/pkix-cert" => Some(b"/bin/certificatectl"),
+        b"application/pkix-cert" => Some(b"/bin/certificate-manager"),
         b"application/pdf"
         | b"application/postscript"
         | b"application/oxps"
@@ -284,5 +284,22 @@ mod tests {
         assert_eq!(mime_from_path(b"/root/Music/song.oga"), b"audio/ogg");
         assert_eq!(mime_from_path(b"/root/Music/song.WAV"), b"audio/wav");
         assert_eq!(mime_from_path(b"/root/Music/song.MP3"), b"audio/mpeg");
+    }
+
+    #[test]
+    fn certificate_files_open_in_the_gui_manager() {
+        for path in [
+            b"root.cer".as_slice(),
+            b"chain.CRT",
+            b"leaf.der",
+            b"bundle.pem",
+        ] {
+            let mime = mime_from_path(path);
+            assert_eq!(mime, b"application/pkix-cert");
+            assert_eq!(
+                super::app_for_mime(mime),
+                Some(b"/bin/certificate-manager".as_slice())
+            );
+        }
     }
 }

@@ -290,6 +290,10 @@ static SECRET_STORE_TEST_ELF_BYTES: &[u8] =
     include_bytes!(concat!(env!("OUT_DIR"), "/secret_store_test"));
 static CERTIFICATECTL_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/certificatectl");
+static CERTIFICATE_MANAGER_ELF_BYTES: &[u8] =
+    embedded_service_bytes!("../../target/x86_64-unknown-none/release/certificate-manager");
+static CERTIFICATECTRL_ELF_BYTES: &[u8] =
+    embedded_service_bytes!("../../target/x86_64-unknown-none/release/certificatectrl");
 // User Access Control: daemon spawned by sunlightd + its control client.
 static UAC_SERVICE_ELF_BYTES: &[u8] =
     embedded_service_bytes!(profile "uac_service");

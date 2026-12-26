@@ -2153,8 +2153,14 @@ pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> 
         "/sbin/secret_store_test" | "/usr/sbin/secret_store_test" => {
             Ok(crate::SECRET_STORE_TEST_ELF_BYTES)
         }
-        "/bin/certificatectl" | "/usr/bin/certificatectl" | "/usr/bin/certificate-manager" => {
+        "/bin/certificatectl" | "/usr/bin/certificatectl" => {
             Ok(crate::CERTIFICATECTL_ELF_BYTES)
+        }
+        "/bin/certificatectrl" | "/usr/bin/certificatectrl" => {
+            Ok(crate::CERTIFICATECTRL_ELF_BYTES)
+        }
+        "/bin/certificate-manager" | "/usr/bin/certificate-manager" => {
+            Ok(crate::CERTIFICATE_MANAGER_ELF_BYTES)
         }
         // User Access Control daemon (spawned by sunlightd) + control client.
         "/sbin/uac_service" | "/usr/sbin/uac_service" => Ok(crate::UAC_SERVICE_ELF_BYTES),

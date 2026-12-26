@@ -2459,7 +2459,7 @@ login_timeout_seconds = 30
         0,
         0,
         mode::FILE_755,
-        b"#!/sunlight/certificatectl\n",
+        b"#!/sunlight/certificate-manager\n",
     ),
     RamEntry::file(
         "/bin/certificatectl",
@@ -2467,6 +2467,27 @@ login_timeout_seconds = 30
         0,
         mode::FILE_755,
         b"#!/sunlight/certificatectl\n",
+    ),
+    RamEntry::file(
+        "/usr/bin/certificatectrl",
+        0,
+        0,
+        mode::FILE_755,
+        b"#!/sunlight/certificatectrl\n",
+    ),
+    RamEntry::file(
+        "/bin/certificatectrl",
+        0,
+        0,
+        mode::FILE_755,
+        b"#!/sunlight/certificatectrl\n",
+    ),
+    RamEntry::file(
+        "/bin/certificate-manager",
+        0,
+        0,
+        mode::FILE_755,
+        b"#!/sunlight/certificate-manager\n",
     ),
     RamEntry::file(
         "/bin/sunlight-clip",

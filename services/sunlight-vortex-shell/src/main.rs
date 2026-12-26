@@ -2324,7 +2324,7 @@ impl VortexShell {
             AppId::VoiceRecorder => "/bin/voice-recorder",
             AppId::DocumentViewer => "/bin/sunlight-docview",
             AppId::Scene => "/bin/sunlight-scene",
-            AppId::CertificateManager => "/usr/bin/certificate-manager",
+            AppId::CertificateManager => "/bin/certificate-manager",
         }
     }
 
@@ -2360,7 +2360,7 @@ impl VortexShell {
             AppId::VoiceRecorder => b"/bin/voice-recorder",
             AppId::DocumentViewer => b"/bin/sunlight-docview",
             AppId::Scene => b"/bin/sunlight-scene",
-            AppId::CertificateManager => b"/usr/bin/certificate-manager",
+            AppId::CertificateManager => b"/bin/certificate-manager",
         }
     }
 

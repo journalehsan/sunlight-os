@@ -3,8 +3,6 @@
 extern crate alloc;
 #[cfg(any(test, feature = "sunlightos"))]
 mod catalog;
-#[cfg(feature = "sunlightos")]
-mod manager;
 #[cfg(not(feature = "sunlightos"))]
 fn main() {}
 
@@ -15,17 +13,28 @@ pub unsafe extern "C" fn _start(argc: u64, argv: *const *const u8, _env: *const 
     let args: alloc::vec::Vec<_> = (1..argc as usize)
         .map(|index| core::ffi::CStr::from_ptr((*argv.add(index)).cast()).to_bytes())
         .collect();
-    match args.as_slice() {
-        [] | [b"gui"] => manager::run(None),
-        [b"gui", path] => manager::run(Some(path)),
-        [path] if !path.starts_with(b"-") && (path.starts_with(b"/") || path.contains(&b'.')) => {
-            manager::run(Some(path))
-        }
-        _ => {}
-    }
-    if let Err(message) = cli(&args, manager::load, |line| {
-        write_all(sunlight_libc::Fd(1), line.as_bytes()).map_err(|_| "Output failed")
-    }) {
+    if let Err(message) = cli(
+        &args,
+        |path| {
+            let fd = sunlight_libc::open(path).map_err(|_| "Cannot open certificate file")?;
+            let mut bytes = alloc::vec![0; catalog::LIMIT + 1];
+            let result = (|| {
+                let mut used = 0;
+                while used < bytes.len() {
+                    let count = sunlight_libc::read(fd, &mut bytes[used..])
+                        .map_err(|_| "Cannot read certificate file")?;
+                    if count == 0 {
+                        break;
+                    }
+                    used += count;
+                }
+                catalog::file(&bytes[..used])
+            })();
+            let _ = sunlight_libc::close(fd);
+            result
+        },
+        |line| write_all(sunlight_libc::Fd(1), line.as_bytes()).map_err(|_| "Output failed"),
+    ) {
         let _ = write_all(sunlight_libc::Fd(2), message.as_bytes());
         let _ = write_all(sunlight_libc::Fd(2), b"\n");
         exit(1)
@@ -43,13 +52,13 @@ fn cli(
     load: impl Fn(&[u8]) -> Result<alloc::vec::Vec<catalog::Entry>, &'static str>,
     mut emit: impl FnMut(&str) -> Result<(), &'static str>,
 ) -> Result<(), &'static str> {
-    const HELP:&str="certificatectl gui [FILE] | FILE\ncertificatectl list|show [--file FILE] [--filter TEXT] [--sort subject|issuer|expires|source|trust] [--reverse]\n";
+    const HELP:&str="certificatectrl list [--file FILE] [--filter TEXT] [--sort subject|issuer|expires|source|trust] [--reverse]\ncertificatectrl show [--file FILE] [--filter TEXT] [--sort subject|issuer|expires|source|trust] [--reverse]\ncertificatectrl --help\nCertificate Manager GUI: launch `certificate-manager` from the graphical session.\n";
     let (show, mut rest) = match args {
         [b"list", rest @ ..] => (false, rest),
         [b"show", rest @ ..] => (true, rest),
         [b"help" | b"-h" | b"--help"] => return emit(HELP),
-        [b"install" | b"add" | b"remove", ..] => {
-            return Err("Trust writes unavailable: no certificate authorization service.")
+        [b"install" | b"add" | b"remove" | b"update", ..] => {
+            return Err("Trust writes unavailable: the approved certificate authorization/update service is not installed; refusing to modify trust.")
         }
         _ => return Err(HELP),
     };
@@ -123,4 +132,20 @@ fn inspect_filtered_bundle() {
     )
     .unwrap();
     assert!(output.contains("SHA-256:") && output.contains("Exact match:"));
+}
+
+#[test]
+fn help_and_mutation_fail_closed() {
+    let mut output = String::new();
+    cli(
+        &[b"--help"],
+        |_| unreachable!(),
+        |line| {
+            output.push_str(line);
+            Ok(())
+        },
+    )
+    .unwrap();
+    assert!(output.contains("certificatectrl list"));
+    assert!(cli(&[b"install", b"root.der"], |_| unreachable!(), |_| Ok(())).is_err());
 }

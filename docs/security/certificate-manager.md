@@ -1,117 +1,72 @@
-# Certificate Manager and native TLS
+# SunlightOS TLS and Certificate Manager
 
-Run `/usr/bin/certificate-manager` through Run. This RAMFS launcher shares
-the read-only `/bin/certificatectl` executable used by Files.
-Use `certificatectl show --filter ISRG` for all three views in Terminal,
-`certificatectl show --file /tmp/bundle.pem` for file inspection, or
-`certificatectl list --sort expires --reverse` for sorted subjects.
-Both list and show accept the same options. For the original interface use
-`/bin/certificatectl gui` through Run or
-`certificatectl list` in Terminal. Type to filter the system roots, click
-a heading to sort, use arrows or wheel to select, and double-click or
-press Enter. Tab cycles General, Details and Certification Path. Escape
-returns to the list. Files uses sunlight-libc/src/sun_open.rs for .cer,
-.crt, .pem and .der. Open one DER certificate or up to 128 certificate
-PEM blocks (256 KiB total). Back shows the bundle. Mixed key files are
-rejected. Details identifies repeated DER within a PEM bundle by its
-first one-based position. Viewing uses read-only file access and no broker request.
-A match is by full DER. No hostname is inferred from the file. Non-anchor
-paths are unverified; file order is not chain validation. No personal or
-intermediate store is exposed. Loading is synchronous before the window opens.
+## Installed frontends
 
-## Trust and maintenance
+SunlightOS ships two native ELF frontends with separate launch identities:
 
-Previously successful seeding of GTS R4 and ISRG X1 suppressed the full
-fallback. The old TLS_INSTALL operation wrote caller-provided DER to KV.
-The daemon now rejects that operation. Legacy tls.ca.* keys are left in
-place but **no longer confer trust**. Private deployments relying on these
-keys should defer rollout. There is no authenticated migration of local
-trust decisions. No new filesystem store or package format is introduced.
+| Frontend | Installed paths | Launch surface | App ID / target |
+| --- | --- | --- | --- |
+| Certificate Manager | `/bin/certificate-manager`, `/usr/bin/certificate-manager` | Start Menu, Run, certificate file association | `CertificateManager` / `/bin/certificate-manager` |
+| `certificatectrl` | `/bin/certificatectrl`, `/usr/bin/certificatectrl` | Terminal | executable `certificatectrl` |
 
-Both webpki-roots (policy) and webpki-root-certs (display) are pinned to
-1.0.12, published 2026-11-10, Mozilla server roots via rustls, license
-CDLA-Permissive-2.0. Include the accompanying LICENSE when distributing
-the data. Cargo.lock records registry checksums. Import with
-`cargo fetch --locked` and build with the locked workspace. To refresh,
-review upstream changes, removals and constraints, change both exact
-pins in sunlight-tls and certificatectl, update the displayed version,
-resolve Cargo.lock and check both checksums against the registry. Run
-the identity and parser tests before shipping. Never regenerate the trust
-store from DER: the policy includes an additional name constraint.
+`/bin/certificatectl` remains as a compatibility CLI alias. It no longer owns the graphical launch path.
 
-sunlight-fetch/src/ipc.rs sends the hostname and network endpoint to
-sunlight-tls, which owns TCP via net_server, rustls-rustcrypto and UTC
-time. The safe default versions with tls12 enabled permit TLS 1.2 and
-1.3. Rustls handles SNI and identity verification. Only HTTP/1.1 is
-advertised because fetch has no HTTP/2 framing. No ALPN is also possible.
+The Start Menu catalog entry uses the existing Certificate Manager app ID and Sunlight certificate icon. The kernel embeds `certificate-manager` separately from the CLI ELF. The file resolver maps `application/pkix-cert` (`.cer`, `.crt`, `.der` and `.pem`) to `/bin/certificate-manager` and passes the selected path as a read-only argument.
 
-## Administrative blockers
+### Reproduced launch defect and fix
 
-No approved signed CA repository, freshness ledger, or offline CA package
-installer was identified. The existing UAC VFS actions in ipc/src/vfs_consent.rs
-do not bind a trust-store operation to a certificate digest. Do not use
-RunAs or a general write grant. Installing a CA authorizes it to issue
-HTTPS identities. There is no install wizard, update, reinstall, or hot
-reload in this build. No consent, replay, expiration, update signature,
-interruption, or recovery tests are claimed. A future writer needs broker
-support, approved metadata and durable transaction and snapshot ownership.
-Use a reviewed OS release to replace distribution roots. For a failed
-development deployment only, stop the VM and run `./tools/vm/dev.sh recover`.
-That restores a system generation, not a remote CA package. There is no
-authenticated stale-root network bootstrap here.
+Before this change, Start Menu, Run and file associations all resolved to `/bin/certificatectl`. That single binary mixed GUI startup and CLI parsing, and the same embedded ELF was also used for shell commands. The registration looked present, but it did not provide an independently launchable GUI target. After the split, the GUI also had to ignore the launcher's internal `--sunlight-launch=...` trace argument; treating that metadata as the document path produced the observed `Cannot open certificate file` window on a no-file launch. The fix adds a dedicated `certificate-manager` binary, embeds it, adds a separate RAMFS launcher, filters only launcher metadata, and changes the Start Menu and resolver targets. The CLI remains terminal-only.
+
+## CLI
+
+Run from any working directory:
+
+```text
+certificatectrl --help
+certificatectrl list
+certificatectrl list --sort expires --reverse
+certificatectrl show --filter ISRG
+certificatectrl show --file /tmp/bundle.pem
+```
+
+Listing, inspection and file viewing are read-only and do not request UAC. PEM and DER are detected from content; up to 128 PEM certificates and 256 KiB per file are accepted. Private-key blocks, malformed input and unsupported content are rejected. Inspection reports subject, issuer, serial, validity, SANs, key usage, SHA-256 fingerprint and whether the exact DER is a distribution anchor. Parsing a certificate never establishes trust.
+
+## GUI
+
+Launch Certificate Manager from the Start Menu or run `/bin/certificate-manager`. With no argument it opens the system distribution store view. Opening a certificate file selects a read-only viewer. The GUI uses the same parser and Mozilla distribution anchors as the CLI; a file is never installed merely by opening it.
+
+## TLS policy and CA provenance
+
+`sunlight-tls` owns TCP and rustls handshakes. It receives SNI from `sunlight-fetch`, performs hostname and chain validation, checks validity against the Sunlight UTC provider, and enables TLS 1.2 and 1.3 under the existing rustls policy. HTTP status is reported separately from handshake failure. ALPN remains HTTP/1.1 because the fetch client does not implement HTTP/2 framing.
+
+The distribution bundle is the exact `webpki-root-certs = 1.0.12` data set, paired with `webpki-roots = 1.0.12` for verification. Cargo.lock records the registry checksums. The upstream package identifies Mozilla server roots and the CDLA-Permissive-2.0 license. Refreshing the bundle requires reviewing upstream additions/removals and constraints, changing both exact pins, regenerating Cargo.lock with `cargo fetch --locked`, and rerunning the identity and parser tests. The policy bundle is not regenerated from DER so name constraints are preserved.
+
+## Protected operations
+
+The current image has no approved certificate authorization broker, signed CA repository, freshness ledger, transactional distribution update service, or TLS trust-snapshot reload API. Consequently `certificatectrl install`, `certificatectrl add`, `certificatectrl remove` and `certificatectrl update` fail closed with a non-zero status. No GUI install wizard or fake UAC flow is shipped. This preserves the existing capability model and prevents a terminal confirmation from being mistaken for authorization.
+
+When those platform components exist, the operation must bind a single-use capability to the caller/session, destination store, exact DER fingerprint or verified package digest, and revalidate the immutable staged bytes in the privileged service before committing. Distribution, local-machine and current-user stores must remain separate, with transactional replacement and rollback on reload failure.
 
 ## Verification
+
+Offline policy and parser tests:
 
 ```sh
 cargo test --locked -p sunlight-tls --target x86_64-unknown-linux-gnu --test policy
 cargo test --locked -p certificatectl --target x86_64-unknown-linux-gnu
-./tools/vm/dev.sh build
-./tools/vm/dev.sh deploy  # stopped installed VM
-./tools/vm/dev.sh start --headless --accel tcg
-./tools/vm/dev.sh version
-./tools/vm/dev.sh verify
-./tools/vm/dev.sh ssh
+cargo test --locked -p sunlight-libc --target x86_64-unknown-linux-gnu sun_open
 ```
 
-In the guest run each separately in a disposable directory; fetch saves
-the response locally and multiple hosts may use the same index.html name:
+Native build/package steps:
 
 ```sh
-fetch https://www.bing.com/
-fetch https://github.com/
-fetch https://api.github.com/
-fetch https://example.com/
-fetch https://www.mozilla.org/
+./tools/build.sh
+./tools/vm/dev.sh deploy
+./tools/vm/dev.sh start --headless
+./tools/vm/dev.sh version
+./tools/vm/dev.sh verify
 ```
 
-Check guest UTC and configured proxy, separate resolver and TCP errors
-from certificate rejection, and correlate each request with
-`[SUNLIGHT-TLS] negotiated` in vm/dev/serial.log. Record HTTP status
-separately; a 403 is not a certificate failure. Negotiation does not
-independently prove SNI on the wire. Offline tests exercise the same
-provider with fixed times and a synthetic public test chain, not IPC.
+The installed guest must be checked as an ordinary user. Required checks are the Start Menu GUI launch, certificate file association, `certificatectrl` help/list/show from an unrelated directory, and comparison of both frontends' read-only output. A host build or source-tree executable does not qualify an installed image.
 
-## Installed guest observation, 2026-12-26
-
-Generation 39, Alpha SSH 0.3.11523-alpha.3, build ID
-219840d0878def6d5344df403b71db8d99e74587bca260d961294d4f1188d240.
-Expected, installed and running identities agreed before the focused
-rebuild. The service reported 112 roots. Guest fetch resolved every
-name and the native daemon logged TLS 1.3 and HTTP/1.1 ALPN for each
-request between guest local 04:23:10 and 04:23:44.
-
-| Host | HTTP | Body observation |
-| --- | --- | --- |
-| www.bing.com | 200 | Progress observed, save unconfirmed |
-| github.com | 200 | fetch panicked after about 407 KiB |
-| api.github.com | 200 | 2396 bytes received, save unconfirmed |
-| example.com | 200 | Saved 577 bytes |
-| www.mozilla.org | 200 | 48532 bytes received, save unconfirmed |
-
-The GitHub panic is unresolved. These are handshake and header results,
-not download acceptance. Proxy routing, independent UTC accuracy, wire SNI
-and TLS 1.2 were not independently verified. The subsequent native builds
-with duplicate reporting and contextual expiration handling were not deployed.
-The old tools/network_tls_gate.py fixture assumes an unrestricted CA install
-and is incompatible with read-only policy. Do not restore that operation
-to make the fixture pass.
+The existing native interoperability observation recorded successful TLS 1.3 and HTTP/1.1 handshakes for `www.bing.com`, `github.com`, `api.github.com`, `example.com` and `www.mozilla.org`; it also recorded an unresolved GitHub download panic. Those results are handshake/header evidence, not proof of complete body download, wire-level SNI capture, TLS 1.2 coverage, or the new split frontend until the rebuilt image is deployed and rerun.

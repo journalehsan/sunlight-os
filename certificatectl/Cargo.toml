@@ -702,6 +702,14 @@ description = "CLI client for sunlight-tls (certificate management)"
 name = "certificatectl"
 path = "src/main.rs"
 
+[[bin]]
+name = "certificate-manager"
+path = "src/bin/certificate-manager.rs"
+
+[[bin]]
+name = "certificatectrl"
+path = "src/main.rs"
+
 [features]
 default = ["host"]
 host = []
