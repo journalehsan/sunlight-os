@@ -7,8 +7,9 @@
 
 Wise Owl now exposes an **Ask an external assistant (draft and copy)** card only
 after the real Brain chat returns `ChatOutcome::NoResult`. Greetings, grounded
-answers, supported follow-ups that need clarification, follow-up no-information
-answers, and retrieval failures keep their existing local behavior.
+answers, supported follow-ups, unresolved follow-ups that need clarification,
+follow-up no-information answers, and retrieval failures keep their existing
+local behavior.
 
 The card shows the destination state, the exact editable prompt, **Copy prompt**,
 and **Cancel**. Opening, editing, copying, or cancelling never sends a provider
@@ -68,7 +69,7 @@ Commands run:
 ```sh
 cargo check -p wiseowl-brain -p wiseowl-console --target x86_64-unknown-linux-gnu
 cargo test -p wiseowl-brain --target x86_64-unknown-linux-gnu chat::tests::external_prompt_is_only_for_standalone_questions -- --nocapture
-cargo test -p wiseowl-brain --target x86_64-unknown-linux-gnu protocol::tests -- --nocapture
+cargo test -p wiseowl-brain --target x86_64-unknown-linux-gnu protocol::console_ui_tests -- --nocapture
 cargo test -p wiseowl-brain --target x86_64-unknown-linux-gnu --test owl_chat -- --nocapture
 cargo test -p wiseowl-index --target x86_64-unknown-linux-gnu --test knowledge_evaluation
 cargo test -p wiseowl-console --target x86_64-unknown-linux-gnu -- --nocapture
@@ -77,6 +78,8 @@ cargo test -p wiseowl-console --target x86_64-unknown-linux-gnu -- --nocapture
 Observed host results:
 
 - Brain prompt eligibility and protocol tests pass.
+- Eligibility is covered separately for no-result, clarification, greeting, and
+  retrieval-failure paths; only the genuine no-result path opens the draft.
 - The real OWL-CHAT-01 Brain/Index regression passes, including the known
   `WOK-RUST-001` grounded question, fresh-session clarification, no-result
   preservation, and retrieval-failure preservation.

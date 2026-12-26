@@ -280,12 +280,9 @@ impl ConversationPage {
 
         if self.external_draft_active() {
             if let Some(prompt) = self.external_prompt.as_mut() {
-                let response = TextEditor::new(
-                    self.external_editor_rect,
-                    prompt,
-                    &mut self.external_editor,
-                )
-                .update(event);
+                let response =
+                    TextEditor::new(self.external_editor_rect, prompt, &mut self.external_editor)
+                        .update(event);
                 return response.consumed || response.changed || response.selection_changed;
             }
         }
@@ -543,7 +540,8 @@ impl ConversationPage {
                     .with_font(&FONT_UI_SMALL)
                     .with_state(ButtonState::Normal)
                     .draw(canvas, theme);
-                self.card_actions.push((copy, CardAction::CopyExternalPrompt));
+                self.card_actions
+                    .push((copy, CardAction::CopyExternalPrompt));
                 self.draw_external_cancel_button(canvas, theme, copy.right() + 6, y);
             }
         }
@@ -599,7 +597,10 @@ impl ConversationPage {
     }
 
     fn external_draft_active(&self) -> bool {
-        matches!(self.pending_card, Some(PendingInteractionView::ExternalDraft { .. }))
+        matches!(
+            self.pending_card,
+            Some(PendingInteractionView::ExternalDraft { .. })
+        )
     }
 
     fn copy_external_prompt(&mut self) -> bool {
@@ -839,18 +840,23 @@ impl ConversationPage {
             }
             WiseOwlConversationUiResponse::NoRelevantSource { request_id, text } => {
                 self.push_message(Message::Assistant(text));
-                let question = self.messages.iter().rev().find_map(|message| match message {
-                    Message::User {
-                        request_id: user_request_id,
-                        text,
-                    } if *user_request_id == request_id => Some(text.clone()),
-                    _ => None,
-                });
+                let question = self
+                    .messages
+                    .iter()
+                    .rev()
+                    .find_map(|message| match message {
+                        Message::User {
+                            request_id: user_request_id,
+                            text,
+                        } if *user_request_id == request_id => Some(text.clone()),
+                        _ => None,
+                    });
                 if let Some(question) = question {
                     if let Some(prompt) = wiseowl_brain::chat::external_help_prompt(&question) {
                         self.external_prompt = Some(TextBuffer::from_utf8(&prompt));
                         self.external_editor = TextEditorState::new();
-                        self.pending_card = Some(PendingInteractionView::ExternalDraft { request_id });
+                        self.pending_card =
+                            Some(PendingInteractionView::ExternalDraft { request_id });
                         self.status = Some(String::from(
                             "Review and edit the prompt. Copying is the only available external action.",
                         ));
@@ -1299,7 +1305,10 @@ mod tests {
         assert!(page.submit_input());
         page.update(Event::Tick);
 
-        assert_eq!(page.submission_state(), ChatSubmissionState::AwaitingExternalDraft);
+        assert_eq!(
+            page.submission_state(),
+            ChatSubmissionState::AwaitingExternalDraft
+        );
         assert!(page.has_pending_interaction());
         assert_eq!(
             page.external_prompt

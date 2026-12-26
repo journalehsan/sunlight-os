@@ -144,6 +144,9 @@ pub fn is_unresolved_follow_up(input: &str) -> bool {
             | "what about it"
             | "what does that mean"
             | "what does it mean"
+            | "what does this mean"
+            | "what is that"
+            | "what is it"
             | "can you explain this"
             | "can you clarify that"
             | "can you clarify it"
@@ -412,6 +415,7 @@ mod tests {
         assert!(external_help_prompt("hello").is_none());
         assert!(external_help_prompt("Can you say more about that?").is_none());
         assert!(external_help_prompt("What about that?").is_none());
+        assert!(external_help_prompt("What is that?").is_none());
         assert!(external_help_prompt(" ").is_none());
     }
 
