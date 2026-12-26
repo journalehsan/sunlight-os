@@ -3,11 +3,11 @@
 use crate::AppId;
 
 pub(crate) const RABBIT_REGULAR: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/internet-web-browser.svg");
+    include_bytes!("../../../docs/icons/SunlightOS/apps/scalable/rappid-rabbit.svg");
 pub(crate) const MELODY_MINA_REGULAR: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/melody-mina.svg");
 pub(crate) const WISE_OWL_REGULAR: &[u8] =
-    include_bytes!("../../../WiseOwl.sunapp/Resources/icon.tga");
+    include_bytes!("../../../docs/icons/SunlightOS/apps/scalable/wise-owl.svg");
 
 pub(crate) const RABBIT_SYMBOLIC: Option<&[u8]> = None;
 pub(crate) const MELODY_MINA_SYMBOLIC: Option<&[u8]> = None;

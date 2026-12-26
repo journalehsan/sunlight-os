@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<title>Rappid Rabbit</title>
+<defs>
+<linearGradient id="disk" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#23365C"/><stop offset="1" stop-color="#101729"/></linearGradient>
+<linearGradient id="fur" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#FFF5B5"/><stop offset=".47" stop-color="#FFD66A"/><stop offset="1" stop-color="#FF8B40"/></linearGradient>
+<linearGradient id="orbit" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#7093FE"/><stop offset="1" stop-color="#8DF0F5"/></linearGradient>
+</defs>
+<circle cx="64" cy="64" r="48" fill="url(#disk)"/>
+<path d="M89 23A46 46 0 1 1 25 91M22 58A46 46 0 0 1 26 46" fill="none" stroke="url(#orbit)" stroke-width="7" stroke-linecap="round"/>
+<path d="M40 60C43 53 49 49 56 47C46 41 34 29 32 20Q31 16 36 17C48 19 62 29 67 41C65 31 66 21 70 13Q72 9 76 13C84 22 84 37 79 48C85 51 90 56 92 62L101 67Q104 69 101 74C94 86 77 91 63 87L44 84L51 76H27Z" fill="url(#fur)"/>
+<path d="M42 24Q53 29 60 40Q48 35 42 24Z M74 20Q79 31 73 41Q70 30 74 20Z" fill="#CF613E"/>
+<path d="M77 59Q83 56 86 61Q81 66 77 62Z" fill="#25233A"/>
+<path d="M15 101C35 105 68 102 98 87" fill="none" stroke="url(#orbit)" stroke-width="5" stroke-linecap="round"/>
+</svg>

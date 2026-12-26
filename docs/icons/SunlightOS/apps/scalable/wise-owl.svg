@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Wise Owl — SunlightOS</title>
+  <defs>
+    <linearGradient id="sunlight" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#FFCE53"/>
+      <stop offset="1" stop-color="#FFA019"/>
+    </linearGradient>
+  </defs>
+  <path id="mask" fill="#28201C" d="M8 13 Q21 15 29 19 H99 Q107 15 120 13 L119 28 V82.5 L64 120.5 9 82.5 V28Z"/>
+  <path id="crown" fill="url(#sunlight)" d="M35 19 H93 L64 44Z"/>
+  <g id="plumage">
+    <path fill="#F59813" d="M6 13 Q5 9 9 10 Q20 12 28 18 L17 34 8 28Z"/>
+    <path fill="#FFAC18" d="M9 34 L19 40 C17 60 28 71 41 71 L9 79Z"/>
+    <path fill="#FFCA40" d="M28 48 Q36 47 46 54 A9 9 0 0 1 28 54Z"/>
+    <path fill="#F2890B" d="M11 84 L43 76 32 99Z"/>
+    <path fill="#FFA617" d="M36 102 L49 76 61.5 89 V119Z"/>
+  </g>
+  <use xlink:href="#plumage" transform="translate(128 0) scale(-1 1)"/>
+  <path id="brow" fill="url(#sunlight)" d="M20 36 L31 21 64 50 97 21 108 36 98 41 Q92 37 87 40 L74 47 72 66 64 83 56 66 54 47 41 40 Q36 37 30 41Z"/>
+  <path id="bill" fill="#F78B0C" d="M56 66 L64 60 72 66 64 83Z"/>
+  <path fill="#FFB220" d="M56 66 L64 60 V83Z"/>
+</svg>

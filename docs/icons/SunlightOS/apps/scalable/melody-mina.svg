@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<title>Melody Mina</title>
+<defs><linearGradient id="case" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#593656"/><stop offset="1" stop-color="#281C36"/></linearGradient>
+<linearGradient id="fur" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#FFF0D2"/><stop offset="1" stop-color="#FFD0AB"/></linearGradient>
+<linearGradient id="phones" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFB4AF"/><stop offset="1" stop-color="#F4749D"/></linearGradient></defs>
+<rect x="10" y="10" width="108" height="108" rx="34" fill="url(#case)"/>
+<path d="M22 83v-6a42 42 0 0 1 84 0v6" fill="none" stroke="url(#phones)" stroke-width="6"/>
+<path d="M35 64C29 48 28 30 36 16C39 11 46 12 50 18C56 27 56 43 55 53Q64 50 73 53C72 43 72 27 78 18C82 12 89 11 92 16C100 30 99 48 93 64C100 70 103 78 102 87C101 102 83 111 64 111C45 111 27 102 26 87C25 78 28 70 35 64Z" fill="url(#fur)"/>
+<path d="M39 24C34 37 38 53 44 57C48 52 47 33 44 25Q42 21 39 24Z M89 24C94 37 90 53 84 57C80 52 81 33 84 25Q86 21 89 24Z" fill="#E98B97"/>
+<path d="M42 81q6 7 12 0m20 0q6 7 12 0" fill="none" stroke="#4A2B48" stroke-width="3.8" stroke-linecap="round"/>
+<path d="M60 92q4-2 8 0q-1 4-4 4t-4-4Z" fill="#87405F"/>
+<g fill="url(#phones)"><rect x="15" y="73" width="16" height="25" rx="8"/><rect x="97" y="73" width="16" height="25" rx="8"/></g>
+</svg>

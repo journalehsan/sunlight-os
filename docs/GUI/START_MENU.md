@@ -146,7 +146,7 @@ Real, launchable apps (share `AppId` with the dock's existing registry):
 | Sunlight Writer | `Writer`   | `apps/48/libreoffice-writer.tga`   |
 | Text Editor   | `TextEditor` | `apps/48/kate.tga`                 |
 | Sunlight Calendar | `Calendar` | `apps/48/office-calendar.tga`    |
-| Rappid Rabbit | `RappidRabbit` | `apps/48/internet-web-browser.tga` |
+| Rappid Rabbit | `RappidRabbit` | `apps/scalable/rappid-rabbit.svg` |
 | Sunlight Mines | `Mines`     | `apps/48/bomber.tga` (or bundle icon) |
 
 Placeholder tiles (no backing binary yet; `CatalogId::Placeholder(slug)`,
