@@ -11,9 +11,7 @@
 //!   TLS_CERT_DER(sid, index; caller SHM)       (bounded certificate snapshot)
 //!   TLS_CLOSE(sid)                             (close_notify + socket close)
 //!
-//! Trust anchors (root CAs) live in sunlight-kv under compact `tls.ca.*` keys.
-//! On first boot the daemon self-seeds an embedded curated root (GTS Root R4)
-//! into kv, then builds its RootCertStore from kv.
+//! Distribution trust comes from the pinned Mozilla server anchors.
 //!
 //! Crypto provider is rustls-rustcrypto (pure Rust). RNG flows through
 //! rand_service via a custom getrandom handler; time comes from the RTC/tz via
@@ -36,7 +34,6 @@ fn main() {
 
 #[cfg(feature = "sunlightos")]
 mod sunlightos_impl {
-    use alloc::format;
     use alloc::string::String;
     use alloc::sync::Arc;
     use alloc::vec;
@@ -44,7 +41,7 @@ mod sunlightos_impl {
     use core::time::Duration;
 
     use rustls::client::UnbufferedClientConnection;
-    use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
+    use rustls::pki_types::{ServerName, UnixTime};
     use rustls::time_provider::TimeProvider;
     use rustls::unbuffered::{ConnectionState, UnbufferedStatus};
     use rustls::{ClientConfig, RootCertStore};
@@ -111,7 +108,10 @@ mod sunlightos_impl {
         if buffer.try_reserve_exact(1024 * 1024).is_ok() {
             heap_sample("growth", 0, 0);
             drop(buffer);
-            assert_eq!(sunlight_libc::alloc::heap_stats().heap_capacity, baseline.heap_capacity);
+            assert_eq!(
+                sunlight_libc::alloc::heap_stats().heap_capacity,
+                baseline.heap_capacity
+            );
             heap_sample("trimmed", 0, 0);
         }
     }
@@ -171,7 +171,7 @@ mod sunlightos_impl {
     const TLS_SEND: u64 = 0x5402;
     const TLS_RECV: u64 = 0x5403;
     const TLS_CLOSE: u64 = 0x5405;
-    const TLS_INSTALL: u64 = 0x5406; // certificatectl: install a CA into kv
+    const TLS_INSTALL: u64 = 0x5406; // certificatectl: legacy mutation, denied
     const TLS_LIST: u64 = 0x5407;
     // Four inline words: endpoint IP, target/proxy ports, hostname length,
     // proxy flag. caps[0] carries the full hostname in SHM.
@@ -184,12 +184,6 @@ mod sunlightos_impl {
     const ERR_SESSIONS_FULL: u64 = 3;
     const ERR_CERT_EXPIRED: u64 = 5;
     const ERR_SOCKET_ALLOC: u64 = 13;
-
-    // kv protocol (we are a *client* of sunlight-kv).
-    const KV_REPLY: u64 = 0x4BFF;
-    const KV_VALUE: u64 = 0x4B05;
-    const KV_PUT_SHM: u64 = 0x4B06;
-    const KV_GET_SHM: u64 = 0x4B07;
 
     // net_server protocol (NetOp).
     const NET_SOCKET: u64 = 1;
@@ -210,20 +204,7 @@ mod sunlightos_impl {
     const MAX_INCOMING: usize = 256 * 1024; // guard against runaway buffering
     const MAX_SESSIONS: usize = 4;
 
-    // Embedded curated trust anchors.
-    // GTS Root R4 (Google, valid to 2036): api.sampleapis.com chain.
-    // ISRG Root X1 (Let's Encrypt, valid to 2035): archlinux.org and most
-    //   Let's Encrypt-issued certificates.
-    static EMBEDDED_GTS_R4: &[u8] = include_bytes!("roots/gts_root_r4.der");
-    static EMBEDDED_ISRG_X1: &[u8] = include_bytes!("roots/isrg_root_x1.der");
-    const TLS_CA_INDEX_KEY: &str = "tls.ca.idx";
-    const TLS_CA_PREFIX: &str = "tls.ca.";
-    const SEED_NAME: &str = "gtsr4";
-    const SEED_ISRG_X1: &str = "isrgx1";
-
     static mut CLIENT_CONFIG: Option<Arc<ClientConfig>> = None;
-
-    static mut ROOT_DERS: Vec<Vec<u8>> = Vec::new();
 
     struct Session {
         root_der: Option<Vec<u8>>,
@@ -285,80 +266,10 @@ mod sunlightos_impl {
         String::from_utf8(v).unwrap_or_default()
     }
 
-    fn tls_ca_key(name: &str) -> Option<String> {
-        let key = format!("{}{}", TLS_CA_PREFIX, name);
-        if key.len() <= (IPC_REGISTER_WORDS - 2) * 8 {
-            Some(key)
-        } else {
-            None
-        }
-    }
-
     fn pack_ipv4(ip: [u8; 4]) -> u64 {
         (ip[0] as u64) | ((ip[1] as u64) << 8) | ((ip[2] as u64) << 16) | ((ip[3] as u64) << 24)
     }
 
-    // ── sunlight-kv client (shm transport) ─────────────────────────────────────
-    fn kv_get_shm(key: &str) -> Option<Vec<u8>> {
-        if key.len() > (IPC_REGISTER_WORDS - 2) * 8 {
-            serial_println!("[SUNLIGHT-TLS] kv key too long: {}", key);
-            return None;
-        }
-        let cap = nameserver_lookup("sunlight-kv")?;
-        let mut msg = IpcMsg::with_label(KV_GET_SHM);
-        if !pack_str_register_words(&mut msg, 2, key) {
-            return None;
-        }
-        let reply = ipc_call(cap, msg);
-        if reply.label != KV_VALUE {
-            return None;
-        }
-        let n = reply.words[0] as usize;
-        if n == 0 {
-            return Some(Vec::new());
-        }
-        let tok = reply.caps[0];
-        if tok == CapabilityToken::INVALID {
-            return None;
-        }
-        let ptr = shm_map(tok).ok()?;
-        let v = unsafe { core::slice::from_raw_parts(ptr, n.min(SHM_PAGE)) }.to_vec();
-        let _ = shm_free(tok);
-        Some(v)
-    }
-
-    fn kv_put_shm(key: &str, value: &[u8]) -> bool {
-        if key.len() > (IPC_REGISTER_WORDS - 2) * 8 {
-            serial_println!("[SUNLIGHT-TLS] kv key too long: {}", key);
-            return false;
-        }
-        if value.len() > SHM_PAGE {
-            return false;
-        }
-        let cap = match nameserver_lookup("sunlight-kv") {
-            Some(c) => c,
-            None => return false,
-        };
-        let (ptr, tok) = match shm_alloc() {
-            Ok(p) => p,
-            Err(_) => return false,
-        };
-        unsafe {
-            core::ptr::copy_nonoverlapping(value.as_ptr(), ptr, value.len());
-        }
-        let mut msg = IpcMsg::with_label(KV_PUT_SHM)
-            .word(0, value.len() as u64)
-            .with_cap(0, tok);
-        if !pack_str_register_words(&mut msg, 2, key) {
-            let _ = shm_free(tok);
-            return false;
-        }
-        let reply = ipc_call(cap, msg);
-        let _ = shm_free(tok);
-        reply.label == KV_REPLY && reply.words[0] == 0
-    }
-
-    // ── net_server client ──────────────────────────────────────────────────────
     fn net_cap() -> Option<CapabilityToken> {
         nameserver_lookup("net")
     }
@@ -585,94 +496,8 @@ mod sunlightos_impl {
     }
 
     // ── trust store ─────────────────────────────────────────────────────────────
-    fn seed_trust_if_empty() {
-        serial_println!("[SUNLIGHT-TLS] dbg: seed get index...");
-        if kv_get_shm(TLS_CA_INDEX_KEY).is_some() {
-            serial_println!("[SUNLIGHT-TLS] dbg: index present, skip seed");
-            return;
-        }
-
-        let roots: &[(&str, &[u8])] = &[
-            (SEED_NAME, EMBEDDED_GTS_R4),
-            (SEED_ISRG_X1, EMBEDDED_ISRG_X1),
-        ];
-
-        let mut seeded: Vec<&str> = Vec::new();
-        for (name, der) in roots {
-            let Some(key) = tls_ca_key(name) else {
-                serial_println!("[SUNLIGHT-TLS] WARN: seed key too long: {}", name);
-                continue;
-            };
-            serial_println!(
-                "[SUNLIGHT-TLS] dbg: seeding {} ({} bytes)...",
-                name,
-                der.len()
-            );
-            if kv_put_shm(&key, der) {
-                seeded.push(name);
-                serial_println!("[SUNLIGHT-TLS] seeded kv trust store with '{}'", name);
-            } else {
-                serial_println!("[SUNLIGHT-TLS] WARN: kv trust seed failed for '{}'", name);
-            }
-        }
-
-        if !seeded.is_empty() {
-            let mut index = String::new();
-            for (i, name) in seeded.iter().enumerate() {
-                if i > 0 {
-                    index.push(',');
-                }
-                index.push_str(name);
-            }
-            if !kv_put_shm(TLS_CA_INDEX_KEY, index.as_bytes()) {
-                serial_println!("[SUNLIGHT-TLS] WARN: failed to write CA index");
-            }
-        } else {
-            serial_println!("[SUNLIGHT-TLS] WARN: kv trust seed failed (kv down?)");
-        }
-    }
-
-    fn build_root_store() -> RootCertStore {
-        unsafe {
-            (&mut *core::ptr::addr_of_mut!(ROOT_DERS)).clear();
-        }
-        serial_println!("[SUNLIGHT-TLS] dbg: build_root_store start");
-        let mut roots = RootCertStore::empty();
-        seed_trust_if_empty();
-        serial_println!("[SUNLIGHT-TLS] dbg: seed done, loading index");
-        if let Some(index) = kv_get_shm(TLS_CA_INDEX_KEY) {
-            if let Ok(s) = String::from_utf8(index) {
-                for name in s.split(',').map(|n| n.trim()).filter(|n| !n.is_empty()) {
-                    let Some(key) = tls_ca_key(name) else {
-                        serial_println!("[SUNLIGHT-TLS] CA name too long {}", name);
-                        continue;
-                    };
-                    if let Some(der) = kv_get_shm(&key) {
-                        if !der.is_empty() {
-                            match roots.add(CertificateDer::from(der.clone())) {
-                                Ok(()) => {
-                                    unsafe {
-                                        (&mut *core::ptr::addr_of_mut!(ROOT_DERS)).push(der);
-                                    }
-                                    serial_println!("[SUNLIGHT-TLS] trust += {}", name);
-                                }
-                                Err(_) => serial_println!("[SUNLIGHT-TLS] bad cert {}", name),
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        if roots.is_empty() {
-            // KV remains authoritative whenever it supplies usable anchors.
-            roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-            serial_println!("[SUNLIGHT-TLS] using webpki-roots fallback");
-        }
-        roots
-    }
-
     fn rebuild_config() {
-        let roots = build_root_store();
+        let roots = RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
         let n = roots.len();
         serial_println!("[SUNLIGHT-TLS] dbg: roots loaded n={}, building config", n);
         let provider = Arc::new(rustls_rustcrypto::provider());
@@ -681,7 +506,8 @@ mod sunlightos_impl {
             .with_safe_default_protocol_versions()
         {
             Ok(b) => {
-                let config = b.with_root_certificates(roots).with_no_client_auth();
+                let mut config = b.with_root_certificates(roots).with_no_client_auth();
+                config.alpn_protocols = vec![b"http/1.1".to_vec()];
                 unsafe {
                     CLIENT_CONFIG = Some(Arc::new(config));
                 }
@@ -961,9 +787,9 @@ mod sunlightos_impl {
 
     fn map_rustls_err(e: &rustls::Error) -> u64 {
         match e {
-            rustls::Error::InvalidCertificate(rustls::CertificateError::Expired) => {
-                ERR_CERT_EXPIRED
-            }
+            rustls::Error::InvalidCertificate(
+                rustls::CertificateError::Expired | rustls::CertificateError::ExpiredContext { .. },
+            ) => ERR_CERT_EXPIRED,
             rustls::Error::InvalidCertificate(_) => 6,
             _ => 50,
         }
@@ -1068,7 +894,9 @@ mod sunlightos_impl {
             return Err(14);
         }
         if proxy.is_some() {
-            if let Err(error) = sunlight_net::socks5::connect(&mut SocksSocket(socket_id), host, port) {
+            if let Err(error) =
+                sunlight_net::socks5::connect(&mut SocksSocket(socket_id), host, port)
+            {
                 serial_println!("[SUNLIGHT-TLS] SOCKS CONNECT failed: {:?}", error);
                 net_close(socket_id);
                 return Err(15);
@@ -1079,33 +907,32 @@ mod sunlightos_impl {
             net_close(socket_id);
             return Err(code);
         }
-        // Find an actual verifying KV anchor, rather than guessing from issuer text.
+        serial_println!(
+            "[SUNLIGHT-TLS] negotiated {:?} http11={}",
+            conn.protocol_version(),
+            conn.alpn_protocol() == Some(b"http/1.1")
+        );
         let root_der = (|| {
-            use rustls::client::danger::ServerCertVerifier;
             let peers = conn.peer_certificates()?;
-            let leaf = peers.first()?;
-            let now = OsTimeProvider.current_time()?;
-            let name = ServerName::try_from(host).ok()?;
-            let candidates = unsafe { &*core::ptr::addr_of!(ROOT_DERS) };
-            for der in candidates.iter().take(128) {
-                let mut roots = RootCertStore::empty();
-                if roots.add(CertificateDer::from(der.clone())).is_err() {
-                    continue;
-                }
-                let verifier = rustls::client::WebPkiServerVerifier::builder_with_provider(
-                    Arc::new(roots),
-                    cfg.crypto_provider().clone(),
+            let leaf = webpki::EndEntityCert::try_from(peers.first()?).ok()?;
+            let anchors = webpki_roots::TLS_SERVER_ROOTS;
+            let path = leaf
+                .verify_for_usage(
+                    cfg.crypto_provider().signature_verification_algorithms.all,
+                    anchors,
+                    &peers[1..],
+                    OsTimeProvider.current_time()?,
+                    webpki::KeyUsage::server_auth(),
+                    None,
+                    None,
                 )
-                .build()
                 .ok()?;
-                if verifier
-                    .verify_server_cert(leaf, &peers[1..], &name, &[], now)
-                    .is_ok()
-                {
-                    return Some(der.clone());
-                }
-            }
-            None
+            let index = anchors.iter().position(|root| root == path.anchor())?;
+            let der = webpki_root_certs::TLS_SERVER_ROOT_CERTS.get(index)?;
+            let parsed = webpki::anchor_from_trusted_cert(der).ok()?;
+            (parsed.subject == path.anchor().subject
+                && parsed.subject_public_key_info == path.anchor().subject_public_key_info)
+                .then(|| der.to_vec())
         })();
         let session = Session {
             root_der,
@@ -1169,7 +996,7 @@ mod sunlightos_impl {
         nameserver_register("sunlight-tls", ep);
         serial_println!("[SUNLIGHT-TLS] Registered as 'sunlight-tls'");
 
-        // Build the client config (seeds + loads trust from sunlight-kv).
+        // Build the client config.
         rebuild_config();
         #[cfg(feature = "heap-probe")]
         {
@@ -1347,32 +1174,9 @@ mod sunlightos_impl {
                     }
                 }
                 TLS_INSTALL => {
-                    // certificatectl: install a CA DER (via shm) into kv under
-                    // compact tls.ca.* keys, then rebuild.
-                    let name = unpack_str(&msg.words, 2, (IPC_REGISTER_WORDS - 2) * 8);
-                    let len = (msg.words[0] as usize).min(SHM_PAGE);
-                    let tok = msg.caps[0];
-                    let mut ok = false;
-                    if !name.is_empty() && tok != CapabilityToken::INVALID && len > 0 {
-                        if let Ok(ptr) = shm_map(tok) {
-                            let der = unsafe { core::slice::from_raw_parts(ptr, len) }.to_vec();
-                            let _ = shm_free(tok);
-                            if tls_ca_key(&name)
-                                .as_deref()
-                                .is_some_and(|key| kv_put_shm(key, &der))
-                            {
-                                append_to_index(&name);
-                                rebuild_config();
-                                ok = true;
-                            }
-                        }
-                    }
-                    if ok {
-                        reply.words[0] = 0;
-                    } else {
-                        reply.label = TLS_ERROR;
-                        reply.words[0] = 4;
-                    }
+                    serial_println!("[SUNLIGHT-TLS] install denied: no authorized trust writer");
+                    reply.label = TLS_ERROR;
+                    reply.words[0] = 4;
                 }
                 // Caller-owned page; bounded DER query, leaf first. No daemon page leak.
                 TLS_CERT_DER => {
@@ -1383,10 +1187,9 @@ mod sunlightos_impl {
                         let index = msg.words[1] as usize;
                         if index == peers.len() {
                             reply.words[1] = 1;
-                            session
-                                .root_der
-                                .clone()
-                                .filter(|root| !peers.iter().any(|peer| peer.as_ref() == root.as_slice()))
+                            session.root_der.clone().filter(|root| {
+                                !peers.iter().any(|peer| peer.as_ref() == root.as_slice())
+                            })
                         } else {
                             peers.get(index).map(|der| der.as_ref().to_vec())
                         }
@@ -1413,11 +1216,8 @@ mod sunlightos_impl {
                 }
 
                 TLS_LIST => {
-                    let index = kv_get_shm(TLS_CA_INDEX_KEY).unwrap_or_default();
-                    let s = String::from_utf8(index).unwrap_or_default();
-                    let count = s.split(',').filter(|n| !n.trim().is_empty()).count();
-                    reply.words[0] = count as u64;
-                    let _ = pack_str_register_words(&mut reply, 1, &s);
+                    reply.words[0] = webpki_roots::TLS_SERVER_ROOTS.len() as u64;
+                    let _ = pack_str_register_words(&mut reply, 1, "Mozilla 1.0.12");
                 }
                 _ => {
                     reply.label = TLS_ERROR;
@@ -1441,23 +1241,13 @@ mod sunlightos_impl {
                 reply = IpcMsg::with_label(TLS_ERROR).word(0, 60);
             }
             #[cfg(feature = "heap-probe")]
-            heap_sample("reply", msg.label, monotonic_millis().saturating_sub(started));
+            heap_sample(
+                "reply",
+                msg.label,
+                monotonic_millis().saturating_sub(started),
+            );
             msg = ipc_reply_and_wait(ep, reply);
         }
-    }
-
-    fn append_to_index(name: &str) {
-        let mut s = kv_get_shm(TLS_CA_INDEX_KEY)
-            .and_then(|v| String::from_utf8(v).ok())
-            .unwrap_or_default();
-        if s.split(',').any(|n| n.trim() == name) {
-            return;
-        }
-        if !s.is_empty() {
-            s.push(',');
-        }
-        s.push_str(name);
-        let _ = kv_put_shm(TLS_CA_INDEX_KEY, s.as_bytes());
     }
 
     fn local_time_str() -> heapless::String<32> {
