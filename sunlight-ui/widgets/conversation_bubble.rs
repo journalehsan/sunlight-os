@@ -4,6 +4,8 @@ use crate::font::VecText;
 use crate::geom::Rect;
 use crate::paint::Canvas;
 use crate::theme::{Color, Theme};
+use alloc::string::String;
+use alloc::vec::Vec;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ConversationBubbleKind {
@@ -49,12 +51,15 @@ impl<'a> ConversationBubble<'a> {
         self
     }
 
-    pub const fn preferred_height(&self) -> u32 {
-        if self.detail.is_some() {
-            Self::DETAIL_HEIGHT
-        } else {
-            Self::HEIGHT
-        }
+    pub fn preferred_height(&self) -> u32 {
+        let line_height = self.font.map_or(9, |font| font.line_height());
+        let body_lines = self.wrap(self.text, self.rect.w.saturating_sub(16));
+        let detail_lines = self
+            .detail
+            .map(|detail| self.wrap(detail, self.rect.w.saturating_sub(16)).len())
+            .unwrap_or(0);
+        let lines = body_lines.len() + detail_lines;
+        (lines.max(1) as u32 * line_height + 12).max(Self::HEIGHT)
     }
 
     pub fn draw(&self, canvas: &mut Canvas, theme: &Theme) {
@@ -63,17 +68,17 @@ impl<'a> ConversationBubble<'a> {
         canvas.stroke_rounded_rect(self.rect, 7, 1, border);
 
         let text_rect = self.rect.inset(8);
+        let line_height = self.font.map_or(9, |font| font.line_height()) as i32;
+        let mut y = text_rect.y + 2;
+        for line in self.wrap(self.text, text_rect.w) {
+            self.draw_text(canvas, &line, text_rect.x, y, text_color);
+            y += line_height;
+        }
         if let Some(detail) = self.detail {
-            self.draw_text(canvas, self.text, text_rect.x, text_rect.y + 3, text_color);
-            self.draw_text(
-                canvas,
-                detail,
-                text_rect.x,
-                text_rect.y + 22,
-                theme.text_dim,
-            );
-        } else {
-            self.draw_text_vcenter(canvas, self.text, text_rect, text_color);
+            for line in self.wrap(detail, text_rect.w) {
+                self.draw_text(canvas, &line, text_rect.x, y, theme.text_dim);
+                y += line_height;
+            }
         }
     }
 
@@ -116,12 +121,32 @@ impl<'a> ConversationBubble<'a> {
         }
     }
 
-    fn draw_text_vcenter(&self, canvas: &mut Canvas, text: &str, rect: Rect, color: Color) {
-        if let Some(font) = self.font {
-            font.draw_vcenter(canvas, text, rect.x, rect.y, rect.h, color);
-        } else {
-            canvas.draw_text_centered(rect, text, color);
+    fn wrap(&self, text: &str, width: u32) -> Vec<String> {
+        let mut lines = Vec::new();
+        for paragraph in text.split('\n') {
+            let mut line = String::new();
+            for word in paragraph.split_whitespace() {
+                let candidate = if line.is_empty() {
+                    String::from(word)
+                } else {
+                    alloc::format!("{} {}", line, word)
+                };
+                let measured = self.font.map_or(candidate.len() as u32 * 5, |font| {
+                    font.measure_w(&candidate)
+                });
+                if !line.is_empty() && measured > width {
+                    lines.push(core::mem::take(&mut line));
+                    line.push_str(word);
+                } else {
+                    line = candidate;
+                }
+            }
+            lines.push(line);
         }
+        if lines.is_empty() {
+            lines.push(String::new());
+        }
+        lines
     }
 }
 

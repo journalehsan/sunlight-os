@@ -15,7 +15,7 @@ use sunlight_ui::{
 use crate::transport::{
     ActionFailureKind, ActionProgressStage, ClarificationChoice, ConfirmationPrompt,
     ConfirmationRequirement, ConversationId, ConversationRequestId, ConversationTransport,
-    NativeConversationTransport, SessionId, WiseOwlConversationUiRequest,
+    DefaultConversationTransport, SessionId, WiseOwlConversationUiRequest,
     WiseOwlConversationUiResponse, MAX_TRANSPORT_CHOICES, MAX_TRANSPORT_TEXT_BYTES,
 };
 use crate::ui::{FONT_UI_MEDIUM, FONT_UI_SMALL};
@@ -88,6 +88,10 @@ pub enum Message {
         text: String,
     },
     Assistant(String),
+    AssistantGrounded {
+        body: String,
+        citation: String,
+    },
     SystemStatus(String),
     ActionResult(String),
     Error(String),
@@ -148,7 +152,7 @@ pub struct ConversationPage {
 
 impl ConversationPage {
     pub fn new() -> Self {
-        Self::new_with_transport(Box::new(NativeConversationTransport::new()))
+        Self::new_with_transport(Box::new(DefaultConversationTransport::new()))
     }
 
     pub fn new_with_transport(transport: Box<dyn ConversationTransport>) -> Self {
@@ -349,15 +353,26 @@ impl ConversationPage {
         let mut y = rect.y;
 
         for message in self.messages.iter().skip(start) {
-            let (text, kind, user) = match message {
-                Message::User { text, .. } => (text.as_str(), ConversationBubbleKind::User, true),
-                Message::Assistant(text) => {
-                    (text.as_str(), ConversationBubbleKind::Assistant, false)
+            let (text, detail, kind, user) = match message {
+                Message::User { text, .. } => {
+                    (text.as_str(), None, ConversationBubbleKind::User, true)
                 }
+                Message::Assistant(text) => (
+                    text.as_str(),
+                    None,
+                    ConversationBubbleKind::Assistant,
+                    false,
+                ),
+                Message::AssistantGrounded { body, citation } => (
+                    body.as_str(),
+                    Some(citation.as_str()),
+                    ConversationBubbleKind::Assistant,
+                    false,
+                ),
                 Message::SystemStatus(text) | Message::ActionResult(text) => {
-                    (text.as_str(), ConversationBubbleKind::System, false)
+                    (text.as_str(), None, ConversationBubbleKind::System, false)
                 }
-                Message::Error(text) => (text.as_str(), ConversationBubbleKind::Error, false),
+                Message::Error(text) => (text.as_str(), None, ConversationBubbleKind::Error, false),
             };
             let rtl = direction_for_text(text) == TextDirection::Rtl;
             let x = if user || rtl {
@@ -365,8 +380,11 @@ impl ConversationPage {
             } else {
                 rect.x
             };
-            let bubble = ConversationBubble::new(Rect::new(x, y, bubble_width, 30), text, kind)
+            let mut bubble = ConversationBubble::new(Rect::new(x, y, bubble_width, 30), text, kind)
                 .with_font(&FONT_UI_SMALL);
+            if let Some(detail) = detail {
+                bubble = bubble.with_detail(detail);
+            }
             bubble.draw(canvas, theme);
             y += bubble.preferred_height() as i32 + 6;
             if y >= rect.bottom() {
@@ -709,6 +727,21 @@ impl ConversationPage {
                 self.status = None;
                 self.submission_state = ChatSubmissionState::Idle;
             }
+            WiseOwlConversationUiResponse::AssistantGrounded {
+                body,
+                document_id,
+                section,
+                ..
+            } => {
+                self.push_message(Message::AssistantGrounded {
+                    body,
+                    citation: format_message(&document_id, &alloc::format!("Section: {section}")),
+                });
+                self.pending_card = None;
+                self.current_action = None;
+                self.status = None;
+                self.submission_state = ChatSubmissionState::Idle;
+            }
             WiseOwlConversationUiResponse::ClarificationRequired {
                 request_id,
                 prompt,
@@ -920,7 +953,10 @@ pub fn direction_for_text(text: &str) -> TextDirection {
 
 fn response_key(response: &WiseOwlConversationUiResponse) -> Option<(ConversationRequestId, u8)> {
     match response {
-        WiseOwlConversationUiResponse::AssistantText { request_id, .. } => Some((*request_id, 1)),
+        WiseOwlConversationUiResponse::AssistantText { request_id, .. }
+        | WiseOwlConversationUiResponse::AssistantGrounded { request_id, .. } => {
+            Some((*request_id, 1))
+        }
         WiseOwlConversationUiResponse::ClarificationRequired { request_id, .. } => {
             Some((*request_id, 2))
         }

@@ -5,10 +5,13 @@
 //! responses.
 
 use alloc::string::String;
+#[cfg(target_os = "linux")]
+use alloc::vec;
 use alloc::vec::Vec;
 
-#[cfg(not(test))]
+#[cfg(all(not(test), not(target_os = "linux")))]
 use sunlight_ipc::monotonic_millis;
+#[cfg(all(not(test), not(target_os = "linux")))]
 use sunlight_ipc::{ipc_call_timeout, nameserver_lookup_timeout, shm_alloc, shm_free, IpcMsg};
 use wiseowl_brain::native_ipc::{
     BrainIpcHeader, BrainOp, BRAIN_ENDPOINT, BRAIN_IPC_HEADER_LEN, SHM_PAGE_SIZE,
@@ -29,9 +32,17 @@ fn now_millis() -> u64 {
     0
 }
 
-#[cfg(not(test))]
+#[cfg(all(not(test), not(target_os = "linux")))]
 fn now_millis() -> u64 {
     monotonic_millis()
+}
+
+#[cfg(all(not(test), target_os = "linux"))]
+fn now_millis() -> u64 {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -124,6 +135,12 @@ pub enum WiseOwlConversationUiResponse {
         request_id: ConversationRequestId,
         text: String,
     },
+    AssistantGrounded {
+        request_id: ConversationRequestId,
+        body: String,
+        document_id: String,
+        section: String,
+    },
     ClarificationRequired {
         request_id: ConversationRequestId,
         prompt: String,
@@ -170,10 +187,12 @@ pub trait ConversationTransport {
 /// Production transport boundary. The service endpoint is intentionally the
 /// only route the console probes; no planner, executor, launcher, or MemoryDB
 /// object is linked into this crate.
+#[cfg(not(target_os = "linux"))]
 pub struct NativeConversationTransport {
     pending: Vec<WiseOwlConversationUiResponse>,
 }
 
+#[cfg(not(target_os = "linux"))]
 impl NativeConversationTransport {
     pub fn new() -> Self {
         Self {
@@ -360,6 +379,22 @@ impl NativeConversationTransport {
                     request_id: ConversationRequestId(request_id),
                 }
             }
+            ConsoleUiResponseWire::AssistantGrounded {
+                request_id,
+                body,
+                document_id,
+                section,
+            } => {
+                self.queue(WiseOwlConversationUiResponse::AssistantGrounded {
+                    request_id: ConversationRequestId(request_id),
+                    body: String::from(body.as_str()),
+                    document_id: String::from(document_id.as_str()),
+                    section: String::from(section.as_str()),
+                });
+                WiseOwlConversationUiResponse::Accepted {
+                    request_id: ConversationRequestId(request_id),
+                }
+            }
             ConsoleUiResponseWire::Rejected {
                 request_id,
                 code,
@@ -383,6 +418,7 @@ impl NativeConversationTransport {
     }
 }
 
+#[cfg(not(target_os = "linux"))]
 impl ConversationTransport for NativeConversationTransport {
     fn submit(&mut self, request: WiseOwlConversationUiRequest) -> WiseOwlConversationUiResponse {
         let (request_id, request) = match Self::wire_request(request) {
@@ -396,6 +432,172 @@ impl ConversationTransport for NativeConversationTransport {
         (!self.pending.is_empty()).then(|| self.pending.remove(0))
     }
 }
+
+#[cfg(target_os = "linux")]
+pub struct HostConversationTransport {
+    pending: Vec<WiseOwlConversationUiResponse>,
+}
+
+#[cfg(target_os = "linux")]
+impl HostConversationTransport {
+    pub fn new() -> Self {
+        Self {
+            pending: Vec::new(),
+        }
+    }
+
+    fn send(
+        &mut self,
+        request_id: ConversationRequestId,
+        request: ConsoleUiRequestWire,
+    ) -> WiseOwlConversationUiResponse {
+        use std::io::{Read, Write};
+        use std::os::unix::net::UnixStream;
+        let runtime = std::env::var_os("XDG_RUNTIME_DIR")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|| std::path::PathBuf::from("/tmp"));
+        let socket = std::env::var_os("WISEOWL_BRAIN_SOCKET")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|| runtime.join("wiseowl/brain.sock"));
+        let mut stream = match UnixStream::connect(socket) {
+            Ok(stream) => stream,
+            Err(_) => return WiseOwlConversationUiResponse::Unavailable,
+        };
+        let body = request.encode();
+        let header = BrainIpcHeader {
+            protocol_version: wiseowl_brain::native_ipc::NATIVE_PROTOCOL_VERSION,
+            operation: BrainOp::ConsoleUi.as_u16(),
+            flags: 0,
+            request_id: request_id.0,
+            body_len: body.len() as u32,
+            reserved: 0,
+        };
+        if stream.write_all(&header.encode()).is_err() || stream.write_all(&body).is_err() {
+            return WiseOwlConversationUiResponse::Unavailable;
+        }
+        let mut header_bytes = [0u8; BRAIN_IPC_HEADER_LEN];
+        if stream.read_exact(&mut header_bytes).is_err() {
+            return WiseOwlConversationUiResponse::Unavailable;
+        }
+        let Ok(reply_header) = BrainIpcHeader::decode(&header_bytes) else {
+            return WiseOwlConversationUiResponse::Unavailable;
+        };
+        let mut response_body = vec![0u8; reply_header.body_len as usize];
+        if stream.read_exact(&mut response_body).is_err() {
+            return WiseOwlConversationUiResponse::Unavailable;
+        }
+        let Ok((response, _)) = ConsoleUiResponseWire::decode(&response_body) else {
+            return WiseOwlConversationUiResponse::Unavailable;
+        };
+        match response {
+            ConsoleUiResponseWire::AssistantText { request_id, text } => {
+                self.pending
+                    .push(WiseOwlConversationUiResponse::AssistantText {
+                        request_id: ConversationRequestId(request_id),
+                        text: String::from(text.as_str()),
+                    });
+                WiseOwlConversationUiResponse::Accepted {
+                    request_id: ConversationRequestId(request_id),
+                }
+            }
+            ConsoleUiResponseWire::AssistantGrounded {
+                request_id,
+                body,
+                document_id,
+                section,
+            } => {
+                self.pending
+                    .push(WiseOwlConversationUiResponse::AssistantGrounded {
+                        request_id: ConversationRequestId(request_id),
+                        body: String::from(body.as_str()),
+                        document_id: String::from(document_id.as_str()),
+                        section: String::from(section.as_str()),
+                    });
+                WiseOwlConversationUiResponse::Accepted {
+                    request_id: ConversationRequestId(request_id),
+                }
+            }
+            ConsoleUiResponseWire::Rejected {
+                request_id,
+                code,
+                message,
+            } => WiseOwlConversationUiResponse::Rejected {
+                request_id: ConversationRequestId(request_id),
+                code,
+                message: String::from(message.as_str()),
+            },
+            ConsoleUiResponseWire::Cancelled { request_id, label } => {
+                WiseOwlConversationUiResponse::Cancelled {
+                    request_id: ConversationRequestId(request_id),
+                    label: String::from(label.as_str()),
+                }
+            }
+            ConsoleUiResponseWire::Unavailable { .. } => WiseOwlConversationUiResponse::Unavailable,
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl ConversationTransport for HostConversationTransport {
+    fn submit(&mut self, request: WiseOwlConversationUiRequest) -> WiseOwlConversationUiResponse {
+        let (request_id, request) = match request {
+            WiseOwlConversationUiRequest::SubmitTurn {
+                conversation_id,
+                session_id,
+                request_id,
+                locale,
+                text,
+                runtime_snapshot_generation,
+            } => {
+                let Some(locale) = heapless_string(&locale, MAX_TRANSPORT_LOCALE_BYTES) else {
+                    return rejection(request_id, 400, "Invalid locale.");
+                };
+                let Some(text) = heapless_string(&text, MAX_TRANSPORT_TEXT_BYTES) else {
+                    return rejection(request_id, 400, "Message is too large.");
+                };
+                (
+                    request_id,
+                    ConsoleUiRequestWire {
+                        conversation_id: conversation_id.0,
+                        session_id: session_id.0,
+                        request_id: request_id.0,
+                        runtime_snapshot_generation,
+                        command: ConsoleUiCommandWire::SubmitTurn { locale, text },
+                    },
+                )
+            }
+            WiseOwlConversationUiRequest::QueryConversationState {
+                conversation_id,
+                session_id,
+            } => (
+                ConversationRequestId(0),
+                ConsoleUiRequestWire {
+                    conversation_id: conversation_id.0,
+                    session_id: session_id.0,
+                    request_id: 0,
+                    runtime_snapshot_generation: 0,
+                    command: ConsoleUiCommandWire::QueryConversationState,
+                },
+            ),
+            _ => {
+                return WiseOwlConversationUiResponse::Rejected {
+                    request_id: ConversationRequestId(0),
+                    code: 501,
+                    message: String::from("Conversational actions are not available yet."),
+                }
+            }
+        };
+        self.send(request_id, request)
+    }
+    fn poll(&mut self) -> Option<WiseOwlConversationUiResponse> {
+        (!self.pending.is_empty()).then(|| self.pending.remove(0))
+    }
+}
+
+#[cfg(target_os = "linux")]
+pub type DefaultConversationTransport = HostConversationTransport;
+#[cfg(not(target_os = "linux"))]
+pub type DefaultConversationTransport = NativeConversationTransport;
 
 fn heapless_string<const N: usize>(text: &str, max_len: usize) -> Option<heapless::String<N>> {
     if text.len() > max_len {
@@ -416,6 +618,7 @@ fn rejection(
     }
 }
 
+#[cfg(not(target_os = "linux"))]
 fn take_reply_body(
     reply: &IpcMsg,
     response_ptr: *mut u8,
@@ -437,7 +640,7 @@ fn take_reply_body(
     (body_end <= page.len()).then(|| page[BRAIN_IPC_HEADER_LEN..body_end].to_vec())
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_os = "linux")))]
 mod native_reply_tests {
     use super::*;
 

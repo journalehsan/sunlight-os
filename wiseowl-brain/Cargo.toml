@@ -331,6 +331,10 @@ wiseowl-memorydb = { path = "../wiseowl-memorydb", features = ["host"] }
 # links std startup; the legacy target retains its explicit allocator.
 [target.'cfg(target_os = "sunlightos")'.dependencies]
 sunlight-libc = { path = "../sunlight-libc", optional = true, features = ["native-std"] }
+wiseowl-index = { path = "../wiseowl-index", default-features = false, features = ["sunlightos"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+wiseowl-index = { path = "../wiseowl-index", default-features = false, features = ["host"] }
 
 [target.'cfg(target_os = "none")'.dependencies]
 sunlight-libc = { path = "../sunlight-libc", optional = true, features = ["global-alloc", "dynamic-heap"] }

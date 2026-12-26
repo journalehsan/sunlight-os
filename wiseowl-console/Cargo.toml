@@ -252,7 +252,7 @@ conversation-v1-test = []
 delegated-session-lifecycle-ipc-v1-test = []
 
 [dependencies]
-sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
+sunlight-ui = { path = "../sunlight-ui", features = ["app", "wayland-keyboard"] }
 sunlight-ipc = { path = "../ipc" }
 sunlight-libc = { path = "../sunlight-libc", features = ["global-alloc", "dynamic-heap"] }
 sun-font = { path = "../sun-font" }

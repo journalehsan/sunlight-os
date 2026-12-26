@@ -1,13 +1,20 @@
 #![no_std]
-#![cfg_attr(not(test), no_main)]
+#![cfg_attr(all(not(test), not(target_os = "linux")), no_main)]
 
 extern crate alloc;
 
-#[cfg(not(test))]
+#[cfg(target_os = "linux")]
+extern crate std;
+
+#[cfg(target_os = "linux")]
+use std::eprintln;
+#[cfg(all(not(test), not(target_os = "linux")))]
 use sunlight_ipc::{debug_log, process_yield, ProcessExit};
 use sunlight_ui::{request_close, App, Canvas, Event, Theme};
+#[cfg(all(not(test), not(target_os = "linux")))]
+use sunlight_ui::{Window, WindowMaterial};
 #[cfg(not(test))]
-use sunlight_ui::{Window, WindowConfig, WindowDecoration, WindowMaterial};
+use sunlight_ui::{WindowConfig, WindowDecoration};
 
 mod activity;
 mod conversation;
@@ -20,7 +27,7 @@ const WIN_W: u32 = 900;
 const WIN_H: u32 = 640;
 const KEY_ESC: u8 = 0x01;
 
-#[cfg(not(test))]
+#[cfg(all(not(test), not(target_os = "linux")))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
     debug_log("[WISEOWL-GUI] panic\n");
@@ -92,7 +99,7 @@ impl App for WiseOwlApp {
     }
 }
 
-#[cfg(not(test))]
+#[cfg(all(not(test), not(target_os = "linux")))]
 #[no_mangle]
 pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const u8) -> ! {
     sunlight_libc::launch_trace::init_from_argv(argc, argv);
@@ -123,4 +130,22 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
     window.run(&mut app);
     debug_log("[WISEOWL-GUI] exit\n");
     ProcessExit::exit(0);
+}
+
+#[cfg(all(not(test), target_os = "linux"))]
+fn main() {
+    let mut app = WiseOwlApp::new();
+    let result = sunlight_ui::wayland::run(
+        &mut app,
+        WindowConfig {
+            width: WIN_W,
+            height: WIN_H,
+            title: "Wise Owl",
+            decoration: WindowDecoration::CompactCloseMinimize,
+        },
+    );
+    if let Err(error) = result {
+        eprintln!("wiseowl Wayland failed: {error}");
+        std::process::exit(1);
+    }
 }
