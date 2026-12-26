@@ -6876,6 +6876,63 @@ pub fn map_telemetry() -> *const u8 {
     if addr == u64::MAX { core::ptr::null() } else { addr as *const u8 }
 }
 
+const TELEMETRY_MAGIC: u64 = 0x5355_4E4C_5449_4D45;
+
+#[repr(C)]
+struct SchedulerTelemetryPrefix {
+    magic: u64,
+    version: u32,
+    sequence: u32,
+    uptime_secs: u64,
+    total_ram_kb: u64,
+    used_ram_kb: u64,
+    zram_orig_kb: u64,
+    zram_comp_kb: u64,
+    net_rx_bytes: u64,
+    net_tx_bytes: u64,
+    tick_hz: u32,
+    cpu_count: u8,
+    gpu_count: u8,
+    scheduler_policy: u8,
+    _reserved: u8,
+}
+
+const _: () = assert!(core::mem::offset_of!(SchedulerTelemetryPrefix, scheduler_policy) == 78);
+
+fn scheduler_policy_label(policy: u8) -> Option<&'static str> {
+    match policy {
+        1 => Some("RR"),
+        2 => Some("EEVDF"),
+        _ => None,
+    }
+}
+
+/// Return the scheduler policy confirmed by the kernel telemetry page.
+pub fn scheduler_policy_name() -> Option<&'static str> {
+    let ptr = map_telemetry();
+    if ptr.is_null() {
+        return None;
+    }
+    let prefix = ptr as *const SchedulerTelemetryPrefix;
+    for _ in 0..3 {
+        let sequence = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*prefix).sequence)) };
+        if sequence & 1 != 0 {
+            continue;
+        }
+        core::sync::atomic::fence(core::sync::atomic::Ordering::Acquire);
+        let magic = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*prefix).magic)) };
+        let policy = unsafe {
+            core::ptr::read_volatile(core::ptr::addr_of!((*prefix).scheduler_policy))
+        };
+        core::sync::atomic::fence(core::sync::atomic::Ordering::Acquire);
+        let end_sequence = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*prefix).sequence)) };
+        if sequence == end_sequence && magic == TELEMETRY_MAGIC {
+            return scheduler_policy_label(policy);
+        }
+    }
+    None
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FramebufferInfo {
     pub width: u32,
