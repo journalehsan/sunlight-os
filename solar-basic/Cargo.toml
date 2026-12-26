@@ -1,6 +1,8 @@
 [package]
 name = "solar-basic"
-version = "0.3.11481-alpha.3"
+version = "0.3.11523-alpha.3"
+
+
 
 edition = "2021"
 description = "Standalone Solar BASIC expression interpreter"
