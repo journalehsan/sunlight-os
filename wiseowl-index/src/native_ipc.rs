@@ -150,6 +150,7 @@ pub enum IndexOp {
     GetPending = 0x4E12,
     Reconcile = 0x4E13,
     GetDigest = 0x4E14,
+    SearchTextDetailed = 0x4E15,
     /// Development/test build only: arm deterministic commit crash window.
     TestArmCommitCrash = 0x4EF0,
     TestNativeVerdict = 0x4EF1,
@@ -183,6 +184,7 @@ impl IndexOp {
             0x4E12 => Some(Self::GetPending),
             0x4E13 => Some(Self::Reconcile),
             0x4E14 => Some(Self::GetDigest),
+            0x4E15 => Some(Self::SearchTextDetailed),
             0x4EF0 => Some(Self::TestArmCommitCrash),
             0x4EF1 => Some(Self::TestNativeVerdict),
             0x4EF2 => Some(Self::TestArmShmCrash),

@@ -354,6 +354,58 @@ fn handle_msg(svc: &mut NativeSvc, caller: &IndexCaller, msg: &IpcMsg) -> IpcMsg
                 Err(_) => IpcMsg::with_label(IndexOp::Error as u64).word(0, 1),
             }
         }
+        Some(IndexOp::SearchTextDetailed) => {
+            let limit = msg.words[0].min(8) as u32;
+            let mut text_buf = Vec::new();
+            let token = msg.caps[0];
+            if token != CapabilityToken::INVALID {
+                let len = msg.words[1].min(4096) as usize;
+                if let Ok(ptr) = sunlight_ipc::shm_map(token) {
+                    unsafe {
+                        let slice = core::slice::from_raw_parts(ptr, len.min(SHM_PAGE));
+                        text_buf.extend_from_slice(slice);
+                    }
+                    let _ = shm_free(token);
+                }
+            }
+            let text = core::str::from_utf8(&text_buf).unwrap_or("");
+            match svc.search_lexical(caller, text, limit) {
+                Ok(hits) => {
+                    let mut body = Vec::new();
+                    body.extend_from_slice(&(hits.len() as u16).to_le_bytes());
+                    for hit in hits.iter().take(limit as usize) {
+                        let fields = [
+                            hit.document_id.as_str(),
+                            hit.source_path.as_str(),
+                            hit.section.as_str(),
+                            hit.preview.as_str(),
+                        ];
+                        let fixed = 8 + 8 + 4;
+                        let lengths = fields.iter().map(|value| 2 + value.len()).sum::<usize>();
+                        if body.len() + fixed + lengths > SHM_PAGE {
+                            break;
+                        }
+                        body.extend_from_slice(&hit.memory_id.to_le_bytes());
+                        body.extend_from_slice(&hit.source_id.unwrap_or(0).to_le_bytes());
+                        body.extend_from_slice(&hit.lexical_score.to_le_bytes());
+                        for value in fields {
+                            body.extend_from_slice(&(value.len() as u16).to_le_bytes());
+                            body.extend_from_slice(value.as_bytes());
+                        }
+                    }
+                    let Ok((ptr, reply_cap)) = shm_alloc() else {
+                        return IpcMsg::with_label(IndexOp::Error as u64).word(0, 1);
+                    };
+                    unsafe {
+                        core::ptr::copy_nonoverlapping(body.as_ptr(), ptr, body.len());
+                    }
+                    IpcMsg::with_label(IndexOp::Reply as u64)
+                        .word(0, body.len() as u64)
+                        .with_cap(0, reply_cap)
+                }
+                Err(_) => IpcMsg::with_label(IndexOp::Error as u64).word(0, 1),
+            }
+        }
         Some(IndexOp::RegisterRoot) => {
             let mut path_buf = Vec::new();
             let token = msg.caps[0];

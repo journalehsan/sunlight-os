@@ -26,6 +26,9 @@ use wiseowl_brain::protocol::{
     BrainRequestWire, ConsoleUiCommandWire, ConsoleUiRequestWire, ConsoleUiResponseWire,
 };
 use wiseowl_brain::provenance::BrainProviderKind;
+use wiseowl_brain::chat::{ChatRetrievalError, GroundedChat, KnowledgeRetriever};
+use wiseowl_index::native_ipc::IndexOp;
+use wiseowl_index::protocol::SearchHit;
 
 macro_rules! serial_println {
     ($($arg:tt)*) => {{
@@ -48,6 +51,7 @@ static mut IDENTITY_BINDING: wiseowl_brain::identity_binding::BrainIdentityBindi
         activation_suspended: false,
     };
 static mut LIFECYCLE_ADAPTERS: Option<wiseowl_brain::BraindTrustedLifecycleAdapters> = None;
+static mut CHAT_STATE: Option<(u64, u64, GroundedChat<NativeIndexRetriever>)> = None;
 #[cfg(feature = "delegated-session-lifecycle-ipc-v1-test")]
 static mut DELEGATION_GATE_EMITTED: bool = false;
 
@@ -1772,9 +1776,26 @@ fn handle_console_ui(msg: IpcMsg, caller_pid: u64) -> IpcMsg {
                 )
             } else {
                 serial_println!("[WISEOWL-BRAIN] CONSOLE_UI_CHAT PASS");
+                let chat = unsafe {
+                    let replace = CHAT_STATE
+                        .as_ref()
+                        .map(|(conversation_id, session_id, _)| {
+                            *conversation_id != request.conversation_id
+                                || *session_id != request.session_id
+                        })
+                        .unwrap_or(true);
+                    if replace {
+                        CHAT_STATE = Some((
+                            request.conversation_id,
+                            request.session_id,
+                            GroundedChat::new(NativeIndexRetriever),
+                        ));
+                    }
+                    &mut CHAT_STATE.as_mut().unwrap().2
+                };
                 ConsoleUiResponseWire::assistant_text(
                     request.request_id,
-                    local_console_reply(text.as_str()),
+                    chat.respond(text.as_str()).text.as_str(),
                 )
             }
         }
@@ -1791,6 +1812,90 @@ fn handle_console_ui(msg: IpcMsg, caller_pid: u64) -> IpcMsg {
         ),
     };
     make_console_ui_reply(msg, &response)
+}
+
+struct NativeIndexRetriever;
+
+impl KnowledgeRetriever for NativeIndexRetriever {
+    fn retrieve(
+        &mut self,
+        query: &str,
+        limit: u32,
+    ) -> Result<Vec<SearchHit>, ChatRetrievalError> {
+        let Some(endpoint) = nameserver_lookup_timeout("wiseowl.index.v1", 500) else {
+            return Err(ChatRetrievalError::Failed);
+        };
+        let Ok((ptr, request_cap)) = shm_alloc() else {
+            return Err(ChatRetrievalError::Failed);
+        };
+        if query.len() > wiseowl_index::native_ipc::SHM_PAGE_SIZE as usize {
+            let _ = shm_free(request_cap);
+            return Err(ChatRetrievalError::Failed);
+        }
+        unsafe { core::ptr::copy_nonoverlapping(query.as_ptr(), ptr, query.len()); }
+        let reply = ipc_call_timeout(
+            endpoint,
+            IpcMsg::with_label(IndexOp::SearchTextDetailed as u64)
+                .word(0, limit.min(8) as u64)
+                .word(1, query.len() as u64)
+                .with_cap(0, request_cap),
+            500,
+        )
+        .map_err(|_| ChatRetrievalError::Failed)?;
+        if reply.label != IndexOp::Reply as u64 || reply.cap_count == 0 {
+            return Err(ChatRetrievalError::Failed);
+        }
+        let len = reply.words[0].min(wiseowl_index::native_ipc::SHM_PAGE_SIZE as u64) as usize;
+        let response_cap = reply.caps[0];
+        let response_ptr = shm_map(response_cap).map_err(|_| ChatRetrievalError::Failed)?;
+        let bytes = unsafe { core::slice::from_raw_parts(response_ptr, len) };
+        let parsed = parse_detailed_hits(bytes);
+        let _ = shm_free(response_cap);
+        parsed
+    }
+}
+
+fn parse_detailed_hits(bytes: &[u8]) -> Result<Vec<SearchHit>, ChatRetrievalError> {
+    if bytes.len() < 2 {
+        return Err(ChatRetrievalError::Failed);
+    }
+    let count = u16::from_le_bytes([bytes[0], bytes[1]]) as usize;
+    let mut pos = 2;
+    let mut hits = Vec::new();
+    for _ in 0..count {
+        if pos + 20 > bytes.len() {
+            return Err(ChatRetrievalError::Failed);
+        }
+        let memory_id = u64::from_le_bytes(bytes[pos..pos + 8].try_into().unwrap());
+        let source_id = u64::from_le_bytes(bytes[pos + 8..pos + 16].try_into().unwrap());
+        let lexical_score = u32::from_le_bytes(bytes[pos + 16..pos + 20].try_into().unwrap());
+        pos += 20;
+        let mut fields = Vec::new();
+        for _ in 0..4 {
+            if pos + 2 > bytes.len() {
+                return Err(ChatRetrievalError::Failed);
+            }
+            let len = u16::from_le_bytes([bytes[pos], bytes[pos + 1]]) as usize;
+            pos += 2;
+            if pos + len > bytes.len() {
+                return Err(ChatRetrievalError::Failed);
+            }
+            fields.push(String::from_utf8_lossy(&bytes[pos..pos + len]).into_owned());
+            pos += len;
+        }
+        hits.push(SearchHit {
+            memory_id,
+            source_id: (source_id != 0).then_some(source_id),
+            lexical_score,
+            document_id: fields.remove(0),
+            source_path: fields.remove(0),
+            section: fields.remove(0),
+            preview: fields.remove(0),
+            title: String::new(),
+            original_source: String::new(),
+        });
+    }
+    Ok(hits)
 }
 
 #[cfg(feature = "delegated-session-lifecycle-ipc-v1-test")]
