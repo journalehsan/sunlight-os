@@ -551,11 +551,9 @@ pub extern "C" fn _start() -> ! {
     arch::x86_64::cpu_identity::initialize();
     cpu::init_cpu_features();
 
-    // Early firmware-neutral boot diagnostics (serial only; before FB/splash).
-    // Values come from Limine responses so BIOS and UEFI share one code path.
-    log_boot_firmware_diagnostics();
-
-    // Initialize TUI from framebuffer (before PMM, no heap needed)
+    // Initialize the existing native splash from Limine's framebuffer before
+    // any lengthy firmware, memory, or service initialization. This preserves
+    // Limine's framebuffer and does not create a second graphics path.
     let fb_resp = FB_REQ.response().expect("no framebuffer");
     let fb = fb_resp
         .framebuffers()
@@ -571,6 +569,10 @@ pub extern "C" fn _start() -> ! {
             0, // RAM unknown yet, updated after PMM
         )
     };
+
+    // Early firmware-neutral boot diagnostics remain serial-only. The splash
+    // is already visible if these diagnostics or a later boot stage stall.
+    log_boot_firmware_diagnostics();
 
     let mut boot_keys = keyboard::BootKeys::default();
     let paint_boot = |screen: &mut sunlight_tui::SplashScreen, keys: &mut keyboard::BootKeys| {
