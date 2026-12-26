@@ -1009,6 +1009,8 @@ mod sunlight {
     const TLS_ERR_CONNECT: u64 = 14;
     const TLS_ERR_SOCKS: u64 = 15;
     const TLS_ERR_SEND_HANDSHAKE: u64 = 31;
+    const TLS_ERR_RECV_HANDSHAKE: u64 = 32;
+    const TLS_ERR_TIMEOUT: u64 = 60;
 
     // One shared page per plaintext transfer to/from the daemon.
     const TLS_SHM_PAGE: usize = 4096;
@@ -1390,6 +1392,12 @@ mod sunlight {
                     port,
                     reason: String::from("network send failed during TLS handshake"),
                 },
+                TLS_ERR_RECV_HANDSHAKE => FetchError::TlsHandshakeFailed(String::from(
+                    "connection closed or receive failed during handshake",
+                )),
+                TLS_ERR_TIMEOUT => FetchError::TlsHandshakeFailed(String::from(
+                    "timed out waiting for the TLS server",
+                )),
                 _ => FetchError::TlsHandshakeFailed(format!("daemon error code {code}")),
             });
         }

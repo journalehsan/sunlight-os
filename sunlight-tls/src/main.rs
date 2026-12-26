@@ -458,18 +458,43 @@ mod sunlightos_impl {
     }
 
     fn net_recv_limited(socket_id: u64, limit: usize, timeout_ms: u64) -> Vec<u8> {
+        let deadline = monotonic_millis().saturating_add(remaining(timeout_ms));
+        recv_until(socket_id, limit, deadline).unwrap_or_default()
+    }
+
+    fn recv_until(socket_id: u64, limit: usize, deadline: u64) -> Result<Vec<u8>, u64> {
+        loop {
+            let chunk = try_recv(socket_id, limit)?;
+            if let Some(data) = chunk {
+                return Ok(data);
+            }
+            let left = deadline.saturating_sub(monotonic_millis());
+            if left == 0 {
+                return Err(60);
+            }
+            if !net_wait_ready(socket_id, left, NET_READY_READ) {
+                return match try_recv(socket_id, limit)? {
+                    Some(data) => Ok(data),
+                    None if monotonic_millis() >= deadline => Err(60),
+                    None => Err(32),
+                };
+            }
+        }
+    }
+
+    fn try_recv(socket_id: u64, limit: usize) -> Result<Option<Vec<u8>>, u64> {
         if expired() {
-            return Vec::new();
+            return Err(60);
         }
         let cap = match net_cap() {
             Some(c) => c,
-            None => return Vec::new(),
+            None => return Err(32),
         };
         let (ptr, tok) = match shm_alloc() {
             Ok(page) => page,
             Err(_) => {
                 serial_println!("[SUNLIGHT-TLS] recv aborted: no shared region for receive page");
-                return Vec::new();
+                return Err(32);
             }
         };
         let reply = ipc_call(
@@ -481,23 +506,20 @@ mod sunlightos_impl {
         );
         if reply.label != NET_RECV_SHM {
             let _ = shm_free(tok);
-            return Vec::new();
+            return Err(32);
         }
         if reply.words[1] == NET_STATUS_WOULD_BLOCK {
             let _ = shm_free(tok);
-            if net_wait_ready(socket_id, timeout_ms, NET_READY_READ) {
-                return net_recv_limited(socket_id, limit, timeout_ms);
-            }
-            return Vec::new();
+            return Ok(None);
         }
-        let len = (reply.words[0] as usize).min(limit).min(SHM_PAGE);
-        if len == 0 {
+        let len = reply.words[0] as usize;
+        if reply.words[1] != NET_STATUS_OK || len == 0 || len > limit.min(SHM_PAGE) {
             let _ = shm_free(tok);
-            return Vec::new();
+            return Err(32);
         }
         let out = unsafe { core::slice::from_raw_parts(ptr, len) }.to_vec();
         let _ = shm_free(tok);
-        out
+        Ok(Some(out))
     }
 
     fn net_close(socket_id: u64) {
@@ -722,11 +744,12 @@ mod sunlightos_impl {
         socket_id: u64,
         incoming: &mut Vec<u8>,
     ) -> Result<(), u64> {
+        let deadline = monotonic_millis().saturating_add(remaining(20_000));
         let mut scratch = vec![0u8; OUT_SCRATCH];
         let mut outgoing: Vec<u8> = Vec::new();
         loop {
-            if expired() {
-                return Err(32);
+            if monotonic_millis() >= deadline {
+                return Err(60);
             }
             let mut need_read = false;
             let discard;
@@ -772,10 +795,7 @@ mod sunlightos_impl {
                 incoming.drain(..discard.min(incoming.len()));
             }
             if need_read {
-                let chunk = net_recv_chunk(socket_id);
-                if chunk.is_empty() {
-                    return Err(32); // peer closed / timeout mid-handshake
-                }
+                let chunk = recv_until(socket_id, SHM_PAGE, deadline)?;
                 incoming.extend_from_slice(&chunk);
                 if incoming.len() > MAX_INCOMING {
                     return Err(33);
