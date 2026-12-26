@@ -1,0 +1,11 @@
+KDE Breeze cursor foundation
+
+Upstream repository: https://invent.kde.org/plasma/breeze.git
+Release tag: v6.8.4
+Resolved commit: 82a80257d6b756844bcd103827ba253652d172c5
+Source subtree: cursors/Breeze/src/svg/
+
+The files in source/ are unmodified upstream reference SVGs selected for the
+SunlightOS cursor family. Final SunlightOS assets are generated separately
+from docs/images/cursors/ and retain the Breeze geometry and hotspots unless
+the documentation identifies a Sunlight-specific addition.

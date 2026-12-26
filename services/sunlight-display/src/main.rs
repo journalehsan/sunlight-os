@@ -420,7 +420,7 @@ enum TitlebarDoubleClickAction {
 }
 
 /// Cursor shapes the compositor can render. Clients request via SGP_SET_CURSOR.
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 #[repr(u8)]
 enum CursorShape {
     Pointer = 0,
@@ -433,6 +433,9 @@ enum CursorShape {
     Waiting = 7,
     Question = 8,
     Text = 9,
+    NotAllowed = 10,
+    Crosshair = 11,
+    Progress = 12,
 }
 
 impl CursorShape {
@@ -447,6 +450,9 @@ impl CursorShape {
             7 => Self::Waiting,
             8 => Self::Question,
             9 => Self::Text,
+            10 => Self::NotAllowed,
+            11 => Self::Crosshair,
+            12 => Self::Progress,
             _ => Self::Pointer,
         }
     }
@@ -1396,7 +1402,10 @@ struct CompositorState {
     virtio_scanout_enabled: bool,
     /// Last cursor shape that was uploaded to the GPU (avoid redundant uploads).
     last_hw_cursor_shape: Option<CursorShape>,
+    last_hw_cursor_frame: u8,
     active_cursor: CursorShape,
+    cursor_frame: u8,
+    next_cursor_animation_ms: u64,
     /// Saved-under pixels for the software cursor fast path.
     software_cursor: SoftwareCursorState,
     // True when Desktop session owns the framebuffer; false when TTY/login is active.
@@ -4002,6 +4011,8 @@ fn surface_role_fallback(window_type: WindowType, decoration: WindowDecoration) 
 
 const CURSOR_W: usize = 32;
 const CURSOR_H: usize = 32;
+const CURSOR_ANIMATION_INTERVAL_MS: u64 = 120;
+const WAIT_FRAME_COUNT: u8 = 8;
 
 static CURSOR_TGA_POINTER: &[u8] = include_bytes!("../../../assets/cursors/pointer.tga");
 static CURSOR_TGA_HAND: &[u8] = include_bytes!("../../../assets/cursors/hand.tga");
@@ -4011,36 +4022,72 @@ static CURSOR_TGA_RESIZE_NWSE: &[u8] = include_bytes!("../../../assets/cursors/r
 static CURSOR_TGA_RESIZE_NESW: &[u8] = include_bytes!("../../../assets/cursors/resize-nesw.tga");
 static CURSOR_TGA_MOVE: &[u8] = include_bytes!("../../../assets/cursors/move.tga");
 static CURSOR_TGA_WAIT: &[u8] = include_bytes!("../../../assets/cursors/wait.tga");
+static CURSOR_TGA_WAIT_02: &[u8] = include_bytes!("../../../assets/cursors/wait-02.tga");
+static CURSOR_TGA_WAIT_03: &[u8] = include_bytes!("../../../assets/cursors/wait-03.tga");
+static CURSOR_TGA_WAIT_04: &[u8] = include_bytes!("../../../assets/cursors/wait-04.tga");
+static CURSOR_TGA_WAIT_05: &[u8] = include_bytes!("../../../assets/cursors/wait-05.tga");
+static CURSOR_TGA_WAIT_06: &[u8] = include_bytes!("../../../assets/cursors/wait-06.tga");
+static CURSOR_TGA_WAIT_07: &[u8] = include_bytes!("../../../assets/cursors/wait-07.tga");
+static CURSOR_TGA_WAIT_08: &[u8] = include_bytes!("../../../assets/cursors/wait-08.tga");
+static CURSOR_TGA_PROGRESS: &[u8] = include_bytes!("../../../assets/cursors/progress.tga");
 static CURSOR_TGA_QUESTION: &[u8] = include_bytes!("../../../assets/cursors/question.tga");
 static CURSOR_TGA_TEXT: &[u8] = include_bytes!("../../../assets/cursors/text.tga");
+static CURSOR_TGA_NOT_ALLOWED: &[u8] = include_bytes!("../../../assets/cursors/not-allowed.tga");
+static CURSOR_TGA_CROSSHAIR: &[u8] = include_bytes!("../../../assets/cursors/crosshair.tga");
 
 /// TGA bytes and hotspot (x, y) for a cursor shape.
-fn cursor_asset(shape: CursorShape) -> (&'static [u8], i32, i32) {
+fn cursor_asset(shape: CursorShape, frame: u8) -> (&'static [u8], i32, i32) {
     match shape {
-        CursorShape::Pointer => (CURSOR_TGA_POINTER, 3, 2),
-        CursorShape::Hand => (CURSOR_TGA_HAND, 14, 3),
-        CursorShape::ResizeH => (CURSOR_TGA_RESIZE_H, 16, 16),
-        CursorShape::ResizeV => (CURSOR_TGA_RESIZE_V, 16, 16),
-        CursorShape::ResizeCornerNW => (CURSOR_TGA_RESIZE_NWSE, 16, 16),
-        CursorShape::ResizeCornerNE => (CURSOR_TGA_RESIZE_NESW, 16, 16),
-        CursorShape::Moving => (CURSOR_TGA_MOVE, 16, 16),
-        CursorShape::Waiting => (CURSOR_TGA_WAIT, 16, 16),
-        CursorShape::Question => (CURSOR_TGA_QUESTION, 2, 2),
+        CursorShape::Pointer => (CURSOR_TGA_POINTER, 4, 4),
+        CursorShape::Hand => (CURSOR_TGA_HAND, 16, 4),
+        CursorShape::ResizeH => (CURSOR_TGA_RESIZE_H, 16, 15),
+        CursorShape::ResizeV => (CURSOR_TGA_RESIZE_V, 16, 15),
+        CursorShape::ResizeCornerNW => (CURSOR_TGA_RESIZE_NWSE, 16, 15),
+        CursorShape::ResizeCornerNE => (CURSOR_TGA_RESIZE_NESW, 16, 15),
+        CursorShape::Moving => (CURSOR_TGA_MOVE, 15, 15),
+        CursorShape::Waiting => match frame % WAIT_FRAME_COUNT {
+            0 => (CURSOR_TGA_WAIT, 4, 4),
+            1 => (CURSOR_TGA_WAIT_02, 4, 4),
+            2 => (CURSOR_TGA_WAIT_03, 4, 4),
+            3 => (CURSOR_TGA_WAIT_04, 4, 4),
+            4 => (CURSOR_TGA_WAIT_05, 4, 4),
+            5 => (CURSOR_TGA_WAIT_06, 4, 4),
+            6 => (CURSOR_TGA_WAIT_07, 4, 4),
+            _ => (CURSOR_TGA_WAIT_08, 4, 4),
+        },
+        CursorShape::Question => (CURSOR_TGA_QUESTION, 4, 4),
         CursorShape::Text => (CURSOR_TGA_TEXT, 16, 15),
+        CursorShape::NotAllowed => (CURSOR_TGA_NOT_ALLOWED, 16, 15),
+        CursorShape::Crosshair => (CURSOR_TGA_CROSSHAIR, 17, 17),
+        CursorShape::Progress => (CURSOR_TGA_PROGRESS, 4, 4),
     }
 }
 
 /// Parsed sprite + hotspot for a shape. TGA parsing only reads the 18-byte
 /// header (pixels decode on demand), so parsing per call is cheap.
-fn cursor_sprite(shape: CursorShape) -> Option<(TgaImage, i32, i32)> {
-    let (bytes, hx, hy) = cursor_asset(shape);
+fn cursor_sprite(shape: CursorShape, frame: u8) -> Option<(TgaImage, i32, i32)> {
+    let (bytes, hx, hy) = cursor_asset(shape, frame);
     TgaImage::parse(bytes).ok().map(|img| (img, hx, hy))
 }
 
 /// Top-left screen position of the sprite for a given mouse position.
 fn cursor_origin(shape: CursorShape, cx: u32, cy: u32) -> (i32, i32) {
-    let (_, hx, hy) = cursor_asset(shape);
+    let (_, hx, hy) = cursor_asset(shape, 0);
     (cx as i32 - hx, cy as i32 - hy)
+}
+
+fn advance_cursor_animation(state: &mut CompositorState, now: u64) -> bool {
+    if state.active_cursor != CursorShape::Waiting {
+        state.cursor_frame = 0;
+        state.next_cursor_animation_ms = now.saturating_add(CURSOR_ANIMATION_INTERVAL_MS);
+        return false;
+    }
+    if now < state.next_cursor_animation_ms {
+        return false;
+    }
+    state.cursor_frame = (state.cursor_frame + 1) % WAIT_FRAME_COUNT;
+    state.next_cursor_animation_ms = now.saturating_add(CURSOR_ANIMATION_INTERVAL_MS);
+    true
 }
 
 // ---------------------------------------------------------------------------
@@ -5338,7 +5385,7 @@ fn draw_cursor_sprite(
     mouse_x: u32,
     mouse_y: u32,
 ) {
-    let Some((img, hx, hy)) = cursor_sprite(shape) else {
+    let Some((img, hx, hy)) = cursor_sprite(shape, state.cursor_frame) else {
         return;
     };
     let base_x = mouse_x as i32 - hx;
@@ -5502,14 +5549,17 @@ fn upload_hw_cursor_if_needed(state: &mut CompositorState) -> bool {
     if !state.hw_cursor_active {
         return false;
     }
-    if state.last_hw_cursor_shape == Some(state.active_cursor) {
+    if state.last_hw_cursor_shape == Some(state.active_cursor)
+        && state.last_hw_cursor_frame == state.cursor_frame
+    {
         return true;
     }
 
-    let Some((img, hot_x, hot_y)) = cursor_sprite(state.active_cursor) else {
+    let Some((img, hot_x, hot_y)) = cursor_sprite(state.active_cursor, state.cursor_frame) else {
         debug_log("[DISPLAY] hardware cursor sprite parse failed, falling back to software\n");
         state.hw_cursor_active = false;
         state.last_hw_cursor_shape = None;
+        state.last_hw_cursor_frame = 0;
         return false;
     };
 
@@ -5535,6 +5585,7 @@ fn upload_hw_cursor_if_needed(state: &mut CompositorState) -> bool {
     );
     if ok {
         state.last_hw_cursor_shape = Some(state.active_cursor);
+        state.last_hw_cursor_frame = state.cursor_frame;
         true
     } else {
         debug_log(
@@ -5542,6 +5593,7 @@ fn upload_hw_cursor_if_needed(state: &mut CompositorState) -> bool {
         );
         state.hw_cursor_active = false;
         state.last_hw_cursor_shape = None;
+        state.last_hw_cursor_frame = 0;
         false
     }
 }
@@ -5565,6 +5617,7 @@ fn move_hw_cursor(state: &mut CompositorState, x: u32, y: u32) -> bool {
         );
         state.hw_cursor_active = false;
         state.last_hw_cursor_shape = None;
+        state.last_hw_cursor_frame = 0;
         false
     }
 }
@@ -6957,6 +7010,40 @@ mod tests {
     use alloc::vec;
 
     #[test]
+    fn sunlight_breeze_cursor_assets_parse_with_expected_hotspots() {
+        let cases = [
+            (CursorShape::Pointer, 4, 4),
+            (CursorShape::Hand, 16, 4),
+            (CursorShape::ResizeH, 16, 15),
+            (CursorShape::ResizeV, 16, 15),
+            (CursorShape::ResizeCornerNW, 16, 15),
+            (CursorShape::ResizeCornerNE, 16, 15),
+            (CursorShape::Moving, 15, 15),
+            (CursorShape::Waiting, 4, 4),
+            (CursorShape::Question, 4, 4),
+            (CursorShape::Text, 16, 15),
+            (CursorShape::NotAllowed, 16, 15),
+            (CursorShape::Crosshair, 17, 17),
+            (CursorShape::Progress, 4, 4),
+        ];
+        for (shape, hot_x, hot_y) in cases {
+            let (image, actual_x, actual_y) = cursor_sprite(shape, 0).expect("cursor TGA");
+            assert_eq!((image.width, image.height), (32, 32), "{shape:?}");
+            assert_eq!((actual_x, actual_y), (hot_x, hot_y), "{shape:?}");
+        }
+    }
+
+    #[test]
+    fn busy_frames_keep_the_same_hotspot_and_canvas() {
+        let first = cursor_sprite(CursorShape::Waiting, 0).expect("busy frame 0");
+        for frame in 1..WAIT_FRAME_COUNT {
+            let next = cursor_sprite(CursorShape::Waiting, frame).expect("busy frame");
+            assert_eq!((next.0.width, next.0.height), (first.0.width, first.0.height));
+            assert_eq!((next.1, next.2), (first.1, first.2));
+        }
+    }
+
+    #[test]
     fn framebuffer_layout_accepts_non_tight_pitch() {
         assert_eq!(
             validate_framebuffer_layout(1024, 768, 4352, 32, 4352 * 768, 1, 8, 16, 8, 8, 8, 0),
@@ -7169,7 +7256,10 @@ mod tests {
             hw_cursor_active: false,
             virtio_scanout_enabled: false,
             last_hw_cursor_shape: None,
+            last_hw_cursor_frame: 0,
             active_cursor: CursorShape::Pointer,
+            cursor_frame: 0,
+            next_cursor_animation_ms: 0,
             software_cursor: SoftwareCursorState::new(),
             session_active: true,
             shutdown_apps: None,
@@ -9795,7 +9885,10 @@ pub extern "C" fn _start() -> ! {
         hw_cursor_active: false,
         virtio_scanout_enabled: false,
         last_hw_cursor_shape: None,
+        last_hw_cursor_frame: 0,
         active_cursor: CursorShape::Pointer,
+        cursor_frame: 0,
+        next_cursor_animation_ms: 0,
         software_cursor: SoftwareCursorState::new(),
         // TTY session owns the framebuffer at boot; tty_server sends
         // SESSION_ACTIVATE to hand the framebuffer to the Desktop session.
@@ -9903,6 +9996,18 @@ pub extern "C" fn _start() -> ! {
         if lifecycle_now >= next_maintenance_ms {
             let now = monotonic_millis();
             let mut needs_redraw = false;
+            if advance_cursor_animation(&mut state, now) && state.session_active {
+                let cursor_damage = cursor_dirty_rect(state.mouse_x as u32, state.mouse_y as u32);
+                if state.hw_cursor_active {
+                    if !upload_hw_cursor_if_needed(&mut state) {
+                        mark_dirty_rect(&mut state, cursor_damage);
+                        needs_redraw = true;
+                    }
+                } else {
+                    mark_dirty_rect(&mut state, cursor_damage);
+                    needs_redraw = true;
+                }
+            }
             if prune_notifications(&mut state, now) {
                 mark_dirty_full(&mut state);
                 needs_redraw = true;

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Render the SunlightOS cursor SVGs (docs/images/cursors/*.svg) to 32x32
+# Render the Breeze-based SunlightOS cursor SVGs (docs/images/cursors/*.svg) to 32x32
 # TGA type-2 32bpp top-down assets in assets/cursors/, ready for
 # include_bytes! + TgaImage::parse in sunlight-display.
+# The ordinary shapes retain KDE Breeze geometry; wait-01..08 are the
+# Sunlight-specific rotating Horizon busy frames.
 #
 # Requires: rsvg-convert, python3 + Pillow.
 set -euo pipefail

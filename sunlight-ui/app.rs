@@ -194,6 +194,9 @@ pub enum CursorShape {
     Wait = 7,
     Help = 8,
     Text = 9,
+    NotAllowed = 10,
+    Crosshair = 11,
+    Progress = 12,
 }
 
 /// Request a cursor shape for the active window.  Call this from
@@ -234,6 +237,9 @@ impl CursorShape {
             7 => Some(Self::Wait),
             8 => Some(Self::Help),
             9 => Some(Self::Text),
+            10 => Some(Self::NotAllowed),
+            11 => Some(Self::Crosshair),
+            12 => Some(Self::Progress),
             _ => None,
         }
     }
