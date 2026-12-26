@@ -305,10 +305,10 @@ fn check_cancel(generation: &Generation) -> Result<(), SourceError> {
     }
 }
 
-#[cfg(target_os = "none")]
+#[cfg(any(target_os = "none", target_os = "sunlightos"))]
 pub use native::NativeFile;
 
-#[cfg(target_os = "none")]
+#[cfg(any(target_os = "none", target_os = "sunlightos"))]
 mod native {
     use super::*;
     use sunlight_libc::{self as fs, Fd};

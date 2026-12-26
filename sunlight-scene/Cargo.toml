@@ -1,0 +1,23 @@
+[package]
+name = "sunlight-scene"
+version = "0.3.11530-alpha.3"
+edition = "2021"
+description = "Native SunlightOS video player"
+license = "MIT"
+
+[dependencies]
+sunlight-ipc = { path = "../ipc" }
+sunlight-libc = { path = "../sunlight-libc", features = ["global-alloc", "dynamic-heap-16m", "file-ops"] }
+sunlight-media = { path = "../sunlight-media" }
+sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
+sunlight-dialogs = { path = "../sunlight-dialogs" }
+sun-font = { path = "../sun-font" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+sunlight-ui = { path = "../sunlight-ui", features = ["app", "wayland-keyboard"] }
+
+[[bin]]
+name = "sunlight-scene"
+path = "src/main.rs"
+test = false
+bench = false

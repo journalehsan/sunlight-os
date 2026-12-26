@@ -91,6 +91,7 @@ members = [
     "services/sunlight-thermald",
     "sunlight-audio",
     "sunlight-media",
+    "sunlight-scene",
     "services/sunlight-audiod",
     "services/solar",
     "sun-font",
