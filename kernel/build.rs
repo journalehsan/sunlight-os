@@ -1556,6 +1556,12 @@ fn main() {
             args: &["--release"],
         },
         EmbeddedBinary {
+            package: "sunlight-scene",
+            output: "sunlight-scene",
+            rustflags: service_rustflags,
+            args: &["--release"],
+        },
+        EmbeddedBinary {
             package: "mezzo",
             output: "mezzo",
             rustflags: service_rustflags,

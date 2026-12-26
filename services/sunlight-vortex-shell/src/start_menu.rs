@@ -57,6 +57,9 @@ static ICON_VOICE_RECORDER_SVG: &[u8] =
 use super::ICON_MELODY_MINA_SVG;
 static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/mupdf.svg");
+static ICON_SUNLIGHT_SCENE_SVG: &[u8] = include_bytes!(
+    "../../../docs/icons/SunlightOS/apps/symbolic/multimedia-video-player-symbolic.svg"
+);
 
 static ICON_SEARCH_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/actions/16/edit-find-symbolic.svg");
@@ -73,7 +76,7 @@ fn icon(bytes: &'static [u8]) -> Option<IconImage> {
     IconImage::parse(bytes).ok()
 }
 
-const APP_CATALOG_LEN: usize = 25;
+const APP_CATALOG_LEN: usize = 27;
 
 #[derive(Clone, Copy)]
 struct StartMenuIcons {
@@ -314,23 +317,40 @@ static APP_CATALOG: [AppCatalogEntry; APP_CATALOG_LEN] = [
         available: true,
     },
     AppCatalogEntry {
+        id: CatalogId::App(AppId::Scene),
+        name: "Sunlight Scene",
+        category: "Multimedia",
+        icon_bytes: Some(ICON_SUNLIGHT_SCENE_SVG),
+        available: true,
+    },
+    AppCatalogEntry {
         id: CatalogId::App(AppId::DocumentViewer),
         name: "Document Viewer",
         category: "Productivity",
         icon_bytes: Some(ICON_DOCUMENT_VIEWER_SVG),
         available: true,
     },
+    AppCatalogEntry {
+        id: CatalogId::App(AppId::CertificateManager),
+        name: "Certificate Manager",
+        category: "System",
+        icon_bytes: Some(include_bytes!(
+            "../../../docs/icons/SunlightOS/mimetypes/32/application-certificate.svg"
+        )),
+        available: true,
+    },
 ];
 
 /// Default pinned apps — only real/working apps. Trivial to extend once
 /// persistent user pinning exists (see docs/GUI/START_MENU.md).
-static DEFAULT_PINNED: [AppId; 6] = [
+static DEFAULT_PINNED: [AppId; 7] = [
     AppId::Terminal,
     AppId::Files,
     AppId::Calculator,
     AppId::Settings,
     AppId::Tasks,
     AppId::Mines,
+    AppId::Scene,
 ];
 
 /// A stable, varied discovery row. It deliberately does not change while the

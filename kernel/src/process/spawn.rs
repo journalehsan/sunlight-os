@@ -2153,7 +2153,9 @@ pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> 
         "/sbin/secret_store_test" | "/usr/sbin/secret_store_test" => {
             Ok(crate::SECRET_STORE_TEST_ELF_BYTES)
         }
-        "/bin/certificatectl" | "/usr/bin/certificatectl" => Ok(crate::CERTIFICATECTL_ELF_BYTES),
+        "/bin/certificatectl" | "/usr/bin/certificatectl" | "/usr/bin/certificate-manager" => {
+            Ok(crate::CERTIFICATECTL_ELF_BYTES)
+        }
         // User Access Control daemon (spawned by sunlightd) + control client.
         "/sbin/uac_service" | "/usr/sbin/uac_service" => Ok(crate::UAC_SERVICE_ELF_BYTES),
         "/sbin/sunlight-sessiond" | "/usr/sbin/sunlight-sessiond" => {
@@ -2288,6 +2290,10 @@ pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> 
         "/bin/voice-recorder" | "/usr/bin/voice-recorder" => Ok(crate::VOICE_RECORDER_ELF_BYTES),
         // melody-mina: UI-only native music-player frontend.
         "/bin/melody-mina" | "/usr/bin/melody-mina" => Ok(crate::MELODY_MINA_ELF_BYTES),
+        // sunlight-scene: native Sunlight Media video player.
+        "/bin/sunlight-scene" | "/usr/bin/sunlight-scene" => {
+            Ok(crate::SUNLIGHT_SCENE_ELF_BYTES)
+        }
         // sunlight-edit: native graphical text editor.
         "/bin/sunlight-edit"
         | "/usr/bin/sunlight-edit"

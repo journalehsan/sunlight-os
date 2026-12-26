@@ -27,6 +27,7 @@ use sunlight_audiod::{AudioClient, AudioClientError, AudioSnapshot};
 use sunlight_calendar::{
     build_selected_day_previews, SelectedDayReminderPreview, SelectedDayTaskPreview,
 };
+use sunlight_icons::{Provider, Symbol};
 use sunlight_ipc::{
     current_process_generation, debug_log, get_time_utc, ipc_call_timeout,
     launch_trace::{self, LaunchSource, LaunchTrace},
@@ -51,7 +52,6 @@ use sunlight_shell_appstate::{
     APP_COUNT,
 };
 use sunlight_telemetry::{SystemSnapshot, Telemetry};
-use sunlight_icons::{Provider, Symbol};
 use sunlight_ui::{
     image::{
         decode_simg,
@@ -227,6 +227,9 @@ static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/mupdf.svg");
 static ICON_MELODY_MINA_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/melody-mina.svg");
+static ICON_SUNLIGHT_SCENE_SVG: &[u8] = include_bytes!(
+    "../../../docs/icons/SunlightOS/apps/symbolic/multimedia-video-player-symbolic.svg"
+);
 static MENU_NEW_FOLDER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/actions/16/folder-new.svg");
 static MENU_NEW_TEXT_SVG: &[u8] =
@@ -444,7 +447,9 @@ impl DockTheme {
             | AppId::VoiceRecorder
             | AppId::Empires
             | AppId::Clock
-            | AppId::DocumentViewer => None,
+            | AppId::DocumentViewer
+            | AppId::Scene
+            | AppId::CertificateManager => None,
         }
     }
 }
@@ -568,10 +573,12 @@ pub(crate) enum AppId {
     Btop,
     Git,
     Clock,
+    CertificateManager,
+    Scene,
 }
 
 /// Pinned bottom-dock apps, in workflow order.
-const DOCK_PINNED: [AppId; 10] = [
+const DOCK_PINNED: [AppId; 11] = [
     AppId::Files,
     AppId::Terminal,
     AppId::RappidRabbit,
@@ -582,6 +589,7 @@ const DOCK_PINNED: [AppId; 10] = [
     AppId::Calendar,
     AppId::Calculator,
     AppId::Writer,
+    AppId::Scene,
 ];
 const DOCK_PINNED_COUNT: usize = DOCK_PINNED.len();
 
@@ -1461,10 +1469,22 @@ const SYSTEM_MENU_ITEMS: [(&str, SystemMenuAction); 5] = [
 ];
 
 const MENU_LABELS: [(&str, ContextMenuAction); 7] = [
-    (FileAction::Paste.label(), ContextMenuAction::File(FileAction::Paste)),
-    (FileAction::NewFolder.label(), ContextMenuAction::File(FileAction::NewFolder)),
-    (FileAction::NewTextFile.label(), ContextMenuAction::File(FileAction::NewTextFile)),
-    (FileAction::Refresh.label(), ContextMenuAction::File(FileAction::Refresh)),
+    (
+        FileAction::Paste.label(),
+        ContextMenuAction::File(FileAction::Paste),
+    ),
+    (
+        FileAction::NewFolder.label(),
+        ContextMenuAction::File(FileAction::NewFolder),
+    ),
+    (
+        FileAction::NewTextFile.label(),
+        ContextMenuAction::File(FileAction::NewTextFile),
+    ),
+    (
+        FileAction::Refresh.label(),
+        ContextMenuAction::File(FileAction::Refresh),
+    ),
     ("Sort By Name", ContextMenuAction::SortByName),
     ("Open Terminal", ContextMenuAction::OpenTerminalHere),
     ("Wallpaper Settings", ContextMenuAction::WallpaperSettings),
@@ -1899,6 +1919,12 @@ impl VortexShell {
                     "Document Viewer",
                     AppId::DocumentViewer,
                 ),
+                DockAppState::new(AppId::Scene, "Sunlight Scene", AppId::Scene),
+                DockAppState::new(
+                    AppId::CertificateManager,
+                    "Certificate Manager",
+                    AppId::CertificateManager,
+                ),
                 DockAppState::new(AppId::Empires, "Sunlight Empires", AppId::Empires),
                 DockAppState::new(
                     AppId::DosNavigator,
@@ -1978,10 +2004,17 @@ impl VortexShell {
     fn refresh_status(&mut self) -> bool {
         let mut dirty = false;
         let mut clock_changed = false;
-        let usage = self.telemetry.as_ref().map(|telemetry| telemetry.snapshot())
-            .filter(|snapshot| snapshot.sequence != 0).map_or((None, None), |snapshot| {
+        let usage = self
+            .telemetry
+            .as_ref()
+            .map(|telemetry| telemetry.snapshot())
+            .filter(|snapshot| snapshot.sequence != 0)
+            .map_or((None, None), |snapshot| {
                 let cpu = (snapshot.cpu_used_bp / 100).min(100) as u8;
-                let ram = snapshot.used_ram_kb.saturating_mul(100).checked_div(snapshot.total_ram_kb)
+                let ram = snapshot
+                    .used_ram_kb
+                    .saturating_mul(100)
+                    .checked_div(snapshot.total_ram_kb)
                     .map(|percent| percent.min(100) as u8);
                 (Some(cpu), ram)
             });
@@ -2243,6 +2276,8 @@ impl VortexShell {
             AppId::MelodyMina => AppStateAppId::MelodyMina,
             AppId::VoiceRecorder => AppStateAppId::VoiceRecorder,
             AppId::DocumentViewer => AppStateAppId::DocumentViewer,
+            AppId::Scene => AppStateAppId::Scene,
+            AppId::CertificateManager => AppStateAppId::CertificateManager,
         }
     }
 
@@ -2288,6 +2323,8 @@ impl VortexShell {
             AppId::MelodyMina => "/bin/melody-mina",
             AppId::VoiceRecorder => "/bin/voice-recorder",
             AppId::DocumentViewer => "/bin/sunlight-docview",
+            AppId::Scene => "/bin/sunlight-scene",
+            AppId::CertificateManager => "/usr/bin/certificate-manager",
         }
     }
 
@@ -2322,6 +2359,8 @@ impl VortexShell {
             AppId::MelodyMina => b"/bin/melody-mina",
             AppId::VoiceRecorder => b"/bin/voice-recorder",
             AppId::DocumentViewer => b"/bin/sunlight-docview",
+            AppId::Scene => b"/bin/sunlight-scene",
+            AppId::CertificateManager => b"/usr/bin/certificate-manager",
         }
     }
 
@@ -2352,6 +2391,8 @@ impl VortexShell {
             AppId::MelodyMina => "app=melody-mina",
             AppId::VoiceRecorder => "app=voice-recorder",
             AppId::DocumentViewer => "app=sunlight-docview",
+            AppId::Scene => "app=sunlight-scene",
+            AppId::CertificateManager => "app=certificate-manager",
         }
     }
 
@@ -2620,8 +2661,13 @@ impl VortexShell {
         }
         let trace = self.next_launch_trace(LaunchSource::Shortcut);
         let mut argument = [0; 64];
-        let length = sunlight_ipc::launch_trace::format_launch_arg(trace, &mut argument).unwrap_or(0);
-        match libc::spawn(b"/bin/sunlight-runner", &[b"sunlight-runner", &argument[..length]], None) {
+        let length =
+            sunlight_ipc::launch_trace::format_launch_arg(trace, &mut argument).unwrap_or(0);
+        match libc::spawn(
+            b"/bin/sunlight-runner",
+            &[b"sunlight-runner", &argument[..length]],
+            None,
+        ) {
             Ok(pid) => {
                 self.runner_pid = Some(pid);
                 let _ = ipc_call_timeout(
@@ -2751,18 +2797,31 @@ impl VortexShell {
 
     fn top_panel_focus_step(&mut self, reverse: bool) -> bool {
         const ORDER: [usize; TOP_PANEL_ITEM_COUNT] = [
-            TOP_ITEM_BRAND, 1, 2, 3, 4, TOP_ITEM_NOTIFICATIONS, TOP_ITEM_NETWORK,
-            TOP_ITEM_SOUND, TOP_ITEM_DATETIME, TOP_ITEM_LOGOUT,
+            TOP_ITEM_BRAND,
+            1,
+            2,
+            3,
+            4,
+            TOP_ITEM_NOTIFICATIONS,
+            TOP_ITEM_NETWORK,
+            TOP_ITEM_SOUND,
+            TOP_ITEM_DATETIME,
+            TOP_ITEM_LOGOUT,
         ];
-        let current = self.top_panel_focus.and_then(|item| ORDER.iter().position(|&entry| entry == item));
-        let next = (1..=ORDER.len()).map(|step| {
-            let index = if reverse {
-                (current.unwrap_or(0) + ORDER.len() - step) % ORDER.len()
-            } else {
-                (current.unwrap_or(ORDER.len() - 1) + step) % ORDER.len()
-            };
-            ORDER[index]
-        }).find(|&item| self.top_panel_item_zones[item].w != 0).unwrap_or(TOP_ITEM_BRAND);
+        let current = self
+            .top_panel_focus
+            .and_then(|item| ORDER.iter().position(|&entry| entry == item));
+        let next = (1..=ORDER.len())
+            .map(|step| {
+                let index = if reverse {
+                    (current.unwrap_or(0) + ORDER.len() - step) % ORDER.len()
+                } else {
+                    (current.unwrap_or(ORDER.len() - 1) + step) % ORDER.len()
+                };
+                ORDER[index]
+            })
+            .find(|&item| self.top_panel_item_zones[item].w != 0)
+            .unwrap_or(TOP_ITEM_BRAND);
         let changed = self.top_panel_focus != Some(next);
         self.top_panel_focus = Some(next);
         self.show_datetime_tooltip = false;
@@ -3993,6 +4052,10 @@ impl VortexShell {
             AppId::MelodyMina => Some(ICON_MELODY_MINA_SVG),
             AppId::VoiceRecorder => Some(ICON_VOICE_RECORDER_SVG),
             AppId::DocumentViewer => Some(ICON_DOCUMENT_VIEWER_SVG),
+            AppId::Scene => Some(ICON_SUNLIGHT_SCENE_SVG),
+            AppId::CertificateManager => Some(include_bytes!(
+                "../../../docs/icons/SunlightOS/mimetypes/32/application-certificate.svg"
+            )),
         };
         bytes.and_then(|b| IconImage::parse(b).ok())
     }
@@ -4303,7 +4366,10 @@ fn draw_app_button(
     let mut fill = theme.panel;
     let mut border = theme.border;
     let mut icon_color = theme.text_dim;
-    let bottom_marker = matches!(app.state, AppLaunchState::Running | AppLaunchState::Minimized);
+    let bottom_marker = matches!(
+        app.state,
+        AppLaunchState::Running | AppLaunchState::Minimized
+    );
 
     match app.state {
         AppLaunchState::NotRunning => {
@@ -4366,19 +4432,35 @@ fn draw_app_button(
         icon_color = theme.text;
     }
 
-    if hovered || pressed || matches!(app.state, AppLaunchState::Launching | AppLaunchState::Closing | AppLaunchState::Failed) {
+    if hovered
+        || pressed
+        || matches!(
+            app.state,
+            AppLaunchState::Launching | AppLaunchState::Closing | AppLaunchState::Failed
+        )
+    {
         canvas.fill_rounded_rect(cell, 5, fill);
         canvas.stroke_rounded_rect(cell, 5, 1, border);
     }
     let size = RUNNING_ICON.min(cell.w);
-    let icon = Rect::new(cell.x + ((cell.w - size) / 2) as i32, cell.y + 2, size, size);
+    let icon = Rect::new(
+        cell.x + ((cell.w - size) / 2) as i32,
+        cell.y + 2,
+        size,
+        size,
+    );
     if let Some(tga) = dock.icon_for_app(app.icon) {
         canvas.draw_icon(&tga, icon);
     } else {
         draw_icon16(canvas, icon, rows, icon_color);
     }
     if bottom_marker {
-        draw_running_marker(canvas, cell, app.state == AppLaunchState::Minimized, theme.accent);
+        draw_running_marker(
+            canvas,
+            cell,
+            app.state == AppLaunchState::Minimized,
+            theme.accent,
+        );
     }
 }
 
@@ -4417,7 +4499,6 @@ fn draw_running_marker(canvas: &mut Canvas, cell: Rect, minimized: bool, color: 
     canvas.fill_rounded_rect(Rect::new(left, cell.bottom() - 2, width, 3), 1, color);
 }
 
-
 fn draw_running_app_button(
     canvas: &mut Canvas,
     cell: Rect,
@@ -4428,10 +4509,13 @@ fn draw_running_app_button(
 ) {
     let pressed = now.saturating_sub(entry.last_click_at) < APP_PRESS_MS;
     if pressed || hovered {
-        let fill = if pressed { theme.accent.darken(72) } else { theme.panel_alt };
+        let fill = if pressed {
+            theme.accent.darken(72)
+        } else {
+            theme.panel_alt
+        };
         canvas.fill_rounded_rect(cell, 5, fill);
     }
-
 
     // Cells are icon-only; the full title is shown via the hover tooltip.
     let icon_rect = Rect::new(
@@ -4662,7 +4746,12 @@ fn draw_status_cluster(
 fn read_panel_battery() -> Option<u8> {
     use sunlight_ipc::PowerdMsg;
     let cap = nameserver_lookup_timeout("powerd", TIME_IPC_TIMEOUT_MS)?;
-    let reply = ipc_call_timeout(cap, IpcMsg::with_label(PowerdMsg::GET_STATUS), TIME_IPC_TIMEOUT_MS).ok()?;
+    let reply = ipc_call_timeout(
+        cap,
+        IpcMsg::with_label(PowerdMsg::GET_STATUS),
+        TIME_IPC_TIMEOUT_MS,
+    )
+    .ok()?;
     let context = reply.words[2];
     (reply.label == PowerdMsg::REPLY && context & (1 << 2) != 0)
         .then_some(((context >> 3) & 0xff).min(100) as u8)
@@ -4708,7 +4797,13 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
         TOP_BRAND_ICON_SIZE,
         TOP_BRAND_ICON_SIZE,
     );
-    draw_shell_symbol(canvas, Symbol::Sun, sun_cell, TOP_BRAND_ICON_SIZE, theme.accent);
+    draw_shell_symbol(
+        canvas,
+        Symbol::Sun,
+        sun_cell,
+        TOP_BRAND_ICON_SIZE,
+        theme.accent,
+    );
 
     let brand_text_x = sun_cell.right() + TOP_BRAND_GAP;
     draw_text_vcenter(
@@ -4748,13 +4843,21 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
 
     let datetime_zone = take_cell(clock_width);
     draw_top_panel_item_bg(
-        canvas, datetime_zone, theme,
+        canvas,
+        datetime_zone,
+        theme,
         shell.top_panel_hover == Some(TOP_ITEM_DATETIME),
         shell.top_panel_focus == Some(TOP_ITEM_DATETIME),
         shell.show_calendar_popover,
     );
-    draw_text_vcenter(canvas, &center_text, datetime_zone.x + 6, item_y, TOP_ICON_BTN,
-        &TextStyle::new(FontRole::UiSmall, theme.text));
+    draw_text_vcenter(
+        canvas,
+        &center_text,
+        datetime_zone.x + 6,
+        item_y,
+        TOP_ICON_BTN,
+        &TextStyle::new(FontRole::UiSmall, theme.text),
+    );
     shell.datetime_zone = datetime_zone;
     shell.top_panel_item_zones[TOP_ITEM_DATETIME] = datetime_zone;
 
@@ -4764,22 +4867,55 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
     if show_metrics {
         for (symbol, value) in [(Symbol::Memory, ram), (Symbol::Processor, cpu)] {
             let cell = take_cell(metric_width);
-            draw_shell_symbol(canvas, symbol, Rect::new(cell.x, cell.y, 18, cell.h), 14, theme.text_muted);
-            let label = value.map_or_else(|| String::from("—"), |percent| alloc::format!("{}%", percent));
-            draw_text_vcenter(canvas, &label, cell.x + 20, cell.y, cell.h,
-                &TextStyle::new(FontRole::UiSmall, theme.text));
+            draw_shell_symbol(
+                canvas,
+                symbol,
+                Rect::new(cell.x, cell.y, 18, cell.h),
+                14,
+                theme.text_muted,
+            );
+            let label = value.map_or_else(
+                || String::from("—"),
+                |percent| alloc::format!("{}%", percent),
+            );
+            draw_text_vcenter(
+                canvas,
+                &label,
+                cell.x + 20,
+                cell.y,
+                cell.h,
+                &TextStyle::new(FontRole::UiSmall, theme.text),
+            );
         }
     }
     if let Some(percent) = shell.battery_percent {
-        let cell = take_cell(if show_metrics { metric_width } else { TOP_ICON_BTN });
-        draw_shell_symbol(canvas, Symbol::Battery, Rect::new(cell.x, cell.y, 18, cell.h), 16,
-            if percent <= 15 { theme.warn } else { theme.text_muted });
+        let cell = take_cell(if show_metrics {
+            metric_width
+        } else {
+            TOP_ICON_BTN
+        });
+        draw_shell_symbol(
+            canvas,
+            Symbol::Battery,
+            Rect::new(cell.x, cell.y, 18, cell.h),
+            16,
+            if percent <= 15 {
+                theme.warn
+            } else {
+                theme.text_muted
+            },
+        );
         if show_metrics {
-            draw_text_vcenter(canvas, &alloc::format!("{}%", percent), cell.x + 20, cell.y, cell.h,
-                &TextStyle::new(FontRole::UiSmall, theme.text));
+            draw_text_vcenter(
+                canvas,
+                &alloc::format!("{}%", percent),
+                cell.x + 20,
+                cell.y,
+                cell.h,
+                &TextStyle::new(FontRole::UiSmall, theme.text),
+            );
         }
     }
-
 
     let sound = take_cell(TOP_ICON_BTN);
     let network = take_cell(TOP_ICON_BTN);
@@ -4788,24 +4924,57 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
     let states = [
         (TOP_ITEM_SOUND, sound, shell.show_sound_popover),
         (TOP_ITEM_NETWORK, network, shell.show_network_popover),
-        (TOP_ITEM_NOTIFICATIONS, notifications, shell.show_notif_panel || dnd),
+        (
+            TOP_ITEM_NOTIFICATIONS,
+            notifications,
+            shell.show_notif_panel || dnd,
+        ),
     ];
     for (item, cell, selected) in states {
-        draw_top_panel_item_bg(canvas, cell, theme,
-            shell.top_panel_hover == Some(item), shell.top_panel_focus == Some(item), selected);
+        draw_top_panel_item_bg(
+            canvas,
+            cell,
+            theme,
+            shell.top_panel_hover == Some(item),
+            shell.top_panel_focus == Some(item),
+            selected,
+        );
         shell.top_panel_item_zones[item] = cell;
     }
-    let muted = matches!(shell.audio.icon, VolumeIconKind::Off | VolumeIconKind::Unavailable);
-    draw_shell_symbol(canvas, if muted { Symbol::VolumeMuted } else { Symbol::Volume }, sound, 16, theme.text_muted);
-    draw_shell_symbol(canvas, Symbol::Ethernet, network, 16, match shell.network.indicator {
-        NetworkIndicatorState::Connected => theme.text,
-        NetworkIndicatorState::Configuring => theme.accent,
-        NetworkIndicatorState::Disconnected => theme.text_dim,
-        NetworkIndicatorState::Error => theme.warn,
-    });
+    let muted = matches!(
+        shell.audio.icon,
+        VolumeIconKind::Off | VolumeIconKind::Unavailable
+    );
     draw_shell_symbol(
         canvas,
-        if dnd { Symbol::NotificationsOff } else { Symbol::Notifications },
+        if muted {
+            Symbol::VolumeMuted
+        } else {
+            Symbol::Volume
+        },
+        sound,
+        16,
+        theme.text_muted,
+    );
+    draw_shell_symbol(
+        canvas,
+        Symbol::Ethernet,
+        network,
+        16,
+        match shell.network.indicator {
+            NetworkIndicatorState::Connected => theme.text,
+            NetworkIndicatorState::Configuring => theme.accent,
+            NetworkIndicatorState::Disconnected => theme.text_dim,
+            NetworkIndicatorState::Error => theme.warn,
+        },
+    );
+    draw_shell_symbol(
+        canvas,
+        if dnd {
+            Symbol::NotificationsOff
+        } else {
+            Symbol::Notifications
+        },
         notifications,
         16,
         if dnd { theme.warn } else { theme.text_muted },
@@ -5569,7 +5738,11 @@ fn resolve_desktop_paths() -> DesktopPaths {
 }
 
 fn provision_theme_directory(home: &str) {
-    for relative in [".theme", ".theme/sunlight-theme", ".theme/sunlight-theme/qt"] {
+    for relative in [
+        ".theme",
+        ".theme/sunlight-theme",
+        ".theme/sunlight-theme/qt",
+    ] {
         let path = join_path(home, relative);
         match libc::mkdir(path.as_bytes(), 0o700) {
             Ok(()) | Err(libc::Errno::Exists) => {}
@@ -5876,13 +6049,25 @@ fn make_context_menu(
 ) -> ContextMenuState {
     let mut labels = Vec::new();
     if selected {
-        labels.push((FileAction::Open.label(), ContextMenuAction::File(FileAction::Open)));
+        labels.push((
+            FileAction::Open.label(),
+            ContextMenuAction::File(FileAction::Open),
+        ));
     }
     if transferable {
         labels.extend_from_slice(&[
-            (FileAction::Copy.label(), ContextMenuAction::File(FileAction::Copy)),
-            (FileAction::Cut.label(), ContextMenuAction::File(FileAction::Cut)),
-            (FileAction::CopyPath.label(), ContextMenuAction::File(FileAction::CopyPath)),
+            (
+                FileAction::Copy.label(),
+                ContextMenuAction::File(FileAction::Copy),
+            ),
+            (
+                FileAction::Cut.label(),
+                ContextMenuAction::File(FileAction::Cut),
+            ),
+            (
+                FileAction::CopyPath.label(),
+                ContextMenuAction::File(FileAction::CopyPath),
+            ),
         ]);
     }
     labels.extend_from_slice(&MENU_LABELS);
@@ -5898,9 +6083,15 @@ fn make_context_menu(
         .enumerate()
         .map(|(i, (label, action))| {
             let icon = match action {
-                ContextMenuAction::File(FileAction::NewFolder) => IconImage::parse(MENU_NEW_FOLDER_SVG).ok(),
-                ContextMenuAction::File(FileAction::NewTextFile) => IconImage::parse(MENU_NEW_TEXT_SVG).ok(),
-                ContextMenuAction::File(FileAction::Refresh) => IconImage::parse(MENU_REFRESH_SVG).ok(),
+                ContextMenuAction::File(FileAction::NewFolder) => {
+                    IconImage::parse(MENU_NEW_FOLDER_SVG).ok()
+                }
+                ContextMenuAction::File(FileAction::NewTextFile) => {
+                    IconImage::parse(MENU_NEW_TEXT_SVG).ok()
+                }
+                ContextMenuAction::File(FileAction::Refresh) => {
+                    IconImage::parse(MENU_REFRESH_SVG).ok()
+                }
                 ContextMenuAction::SortByName => IconImage::parse(MENU_SORT_SVG).ok(),
                 ContextMenuAction::OpenTerminalHere => IconImage::parse(MENU_TERMINAL_SVG).ok(),
                 ContextMenuAction::WallpaperSettings => IconImage::parse(ICON_SETTINGS_SVG).ok(),
@@ -6418,12 +6609,18 @@ pub(crate) fn bot_y(screen_h: u32) -> i32 {
 
 fn pinned_metrics(screen_w: u32) -> (u32, u32, u32) {
     let available = screen_w.saturating_sub(
-        bottom_left_cluster_width() + bot_right_cluster_width() + 2 * (TOP_PAD + 8 + CLUSTER_PAD) as u32,
+        bottom_left_cluster_width()
+            + bot_right_cluster_width()
+            + 2 * (TOP_PAD + 8 + CLUSTER_PAD) as u32,
     );
     let count = DOCK_PINNED_COUNT as u32;
     let button = ICON_BTN.min(available / count);
     let gap = (ICON_GAP as u32).min((available - button * count) / (count - 1));
-    (button, gap, 2 * CLUSTER_PAD as u32 + count * button + (count - 1) * gap)
+    (
+        button,
+        gap,
+        2 * CLUSTER_PAD as u32 + count * button + (count - 1) * gap,
+    )
 }
 
 fn occupied_workspaces(windows: &[WindowSnapshot]) -> [bool; WS_INDICATOR_COUNT] {
@@ -6438,7 +6635,6 @@ fn occupied_workspaces(windows: &[WindowSnapshot]) -> [bool; WS_INDICATOR_COUNT]
     occupied
 }
 
-
 /// Click zones for the independent controls in the bottom-left cluster.
 #[derive(Clone, Copy)]
 struct BottomLeftZones {
@@ -6448,9 +6644,10 @@ struct BottomLeftZones {
 }
 
 fn bottom_left_cluster_width() -> u32 {
-    CLUSTER_PAD as u32 * 2 + ICON_BTN * 3 + ICON_GAP as u32 * 3
+    CLUSTER_PAD as u32 * 2
+        + ICON_BTN * 3
+        + ICON_GAP as u32 * 3
         + WORKSPACE_SLOT * WS_INDICATOR_COUNT as u32
-
 }
 
 /// Bottom-right shelf: Trash + Search side by side.
@@ -6481,7 +6678,14 @@ fn bottom_left_zones(by: i32) -> (BottomLeftZones, [Rect; WS_INDICATOR_COUNT]) {
         Rect::new(x, row_y, WORKSPACE_SLOT, ICON_BTN)
     });
     let sidebar = button(slots[WS_INDICATOR_COUNT - 1].right() + ICON_GAP);
-    (BottomLeftZones { overview, sidebar, launcher }, slots)
+    (
+        BottomLeftZones {
+            overview,
+            sidebar,
+            launcher,
+        },
+        slots,
+    )
 }
 
 fn draw_bot_left(canvas: &mut Canvas, theme: &Theme, by: i32, shell: &mut VortexShell) {
@@ -6493,9 +6697,24 @@ fn draw_bot_left(canvas: &mut Canvas, theme: &Theme, by: i32, shell: &mut Vortex
     shell.sidebar_zone = zones.sidebar;
 
     for (symbol, cell, open, hover) in [
-        (Symbol::Applications, zones.launcher, shell.start_menu.is_open(), shell.launcher_hover),
-        (Symbol::Overview, zones.overview, shell.workspace_switcher.is_open(), shell.overview_hover),
-        (Symbol::Sidebar, zones.sidebar, shell.sidebar.is_open(), false),
+        (
+            Symbol::Applications,
+            zones.launcher,
+            shell.start_menu.is_open(),
+            shell.launcher_hover,
+        ),
+        (
+            Symbol::Overview,
+            zones.overview,
+            shell.workspace_switcher.is_open(),
+            shell.overview_hover,
+        ),
+        (
+            Symbol::Sidebar,
+            zones.sidebar,
+            shell.sidebar.is_open(),
+            false,
+        ),
     ] {
         let tint = draw_shelf_icon_cell(canvas, theme, cell, open, hover, false);
         draw_shell_symbol(canvas, symbol, cell, 20, tint);
@@ -6522,11 +6741,15 @@ fn draw_bot_left(canvas: &mut Canvas, theme: &Theme, by: i32, shell: &mut Vortex
             canvas.stroke_rounded_rect(cell, 6, 1, theme.accent);
         }
         for (row, inset) in [2, 1, 0, 0, 1, 2].into_iter().enumerate() {
-            canvas.hline(left + inset as i32, top + row as i32, width - 2 * inset, color);
+            canvas.hline(
+                left + inset as i32,
+                top + row as i32,
+                width - 2 * inset,
+                color,
+            );
         }
     }
 }
-
 
 /// Pixel-art fallback glyphs for pinned dock apps (used only if TGA parse fails).
 fn dock_fallback_rows(app_id: AppId) -> &'static [u16; 16] {
@@ -6557,7 +6780,8 @@ fn draw_bot_center(
     now: u64,
 ) -> [Rect; DOCK_PINNED_COUNT] {
     let (button, gap, fixed_w) = pinned_metrics(screen_w);
-    let side_insets = 2 * (TOP_PAD + 8) as u32 + bottom_left_cluster_width() + bot_right_cluster_width();
+    let side_insets =
+        2 * (TOP_PAD + 8) as u32 + bottom_left_cluster_width() + bot_right_cluster_width();
     let running_budget = screen_w.saturating_sub(side_insets + fixed_w);
     let mut running_total_w = 0;
     let mut visible_running = 0;
@@ -6580,7 +6804,12 @@ fn draw_bot_center(
     let mut x = cluster.x + CLUSTER_PAD;
     let mut clickable = [Rect::new(0, 0, 0, 0); DOCK_PINNED_COUNT];
     for (i, app) in pinned_apps.iter().enumerate() {
-        let cell = Rect::new(x, cluster.y + (BOT_H - ICON_BTN) as i32 / 2, button, ICON_BTN);
+        let cell = Rect::new(
+            x,
+            cluster.y + (BOT_H - ICON_BTN) as i32 / 2,
+            button,
+            ICON_BTN,
+        );
 
         let is_hover = hover.map(|h| h == i).unwrap_or(false);
         draw_app_button(
@@ -6598,7 +6827,6 @@ fn draw_bot_center(
         if i + 1 < DOCK_PINNED_COUNT {
             x += gap as i32;
         }
-
     }
     if !running_apps.is_empty() {
         x += ICON_GAP as i32;
@@ -7678,7 +7906,11 @@ fn draw_bot_right(
     let trash_tint = draw_shelf_icon_cell(canvas, theme, trash_rect, false, trash_hover, false);
     draw_shell_symbol(
         canvas,
-        if trash_full { Symbol::Trash } else { Symbol::Delete },
+        if trash_full {
+            Symbol::Trash
+        } else {
+            Symbol::Delete
+        },
         trash_rect,
         20,
         trash_tint,
@@ -7694,8 +7926,20 @@ fn draw_bot_right(
         search_pressed,
     );
     draw_shell_symbol(canvas, Symbol::Search, search_rect, 20, search_tint);
-    let session = Rect::new(search_rect.right() + ICON_GAP, cell_y, SEARCH_BTN, SEARCH_BTN);
-    let tint = draw_shelf_icon_cell(canvas, theme, session, session_open, session_hover || session_focus, false);
+    let session = Rect::new(
+        search_rect.right() + ICON_GAP,
+        cell_y,
+        SEARCH_BTN,
+        SEARCH_BTN,
+    );
+    let tint = draw_shelf_icon_cell(
+        canvas,
+        theme,
+        session,
+        session_open,
+        session_hover || session_focus,
+        false,
+    );
     draw_shell_symbol(canvas, Symbol::Power, session, 20, tint);
 
     BottomRightZones {
@@ -7755,36 +7999,37 @@ mod shelf_control_tests {
     #[test]
     fn desktop_file_menus_offer_transfers_only_for_real_files() {
         let background = super::make_context_menu(790, 590, 800, 600, false, false);
-        assert!(background
-            .items
-            .iter()
-            .any(|item| matches!(item.action, super::ContextMenuAction::File(super::FileAction::Paste))));
-        assert!(!background
-            .items
-            .iter()
-            .any(|item| matches!(item.action, super::ContextMenuAction::File(super::FileAction::Cut))));
+        assert!(background.items.iter().any(|item| matches!(
+            item.action,
+            super::ContextMenuAction::File(super::FileAction::Paste)
+        )));
+        assert!(!background.items.iter().any(|item| matches!(
+            item.action,
+            super::ContextMenuAction::File(super::FileAction::Cut)
+        )));
         let files = super::make_context_menu(790, 590, 800, 600, true, true);
-        assert!(files
-            .items
-            .iter()
-            .any(|item| matches!(item.action, super::ContextMenuAction::File(super::FileAction::Copy))));
-        assert!(files
-            .items
-            .iter()
-            .any(|item| matches!(item.action, super::ContextMenuAction::File(super::FileAction::Cut))));
-        assert!(files
-            .items
-            .iter()
-            .any(|item| matches!(item.action, super::ContextMenuAction::File(super::FileAction::CopyPath))));
+        assert!(files.items.iter().any(|item| matches!(
+            item.action,
+            super::ContextMenuAction::File(super::FileAction::Copy)
+        )));
+        assert!(files.items.iter().any(|item| matches!(
+            item.action,
+            super::ContextMenuAction::File(super::FileAction::Cut)
+        )));
+        assert!(files.items.iter().any(|item| matches!(
+            item.action,
+            super::ContextMenuAction::File(super::FileAction::CopyPath)
+        )));
         assert!(files.rect.right() <= 800 && files.rect.bottom() <= 600);
         let shortcut = super::make_context_menu(10, 10, 800, 600, true, false);
-        assert!(shortcut
-            .items
-            .iter()
-            .any(|item| matches!(item.action, super::ContextMenuAction::File(super::FileAction::Open))));
+        assert!(shortcut.items.iter().any(|item| matches!(
+            item.action,
+            super::ContextMenuAction::File(super::FileAction::Open)
+        )));
         assert!(!shortcut.items.iter().any(|item| matches!(
             item.action,
-            super::ContextMenuAction::File(super::FileAction::Copy) | super::ContextMenuAction::File(super::FileAction::Cut)
+            super::ContextMenuAction::File(super::FileAction::Copy)
+                | super::ContextMenuAction::File(super::FileAction::Cut)
         )));
     }
 
@@ -7795,14 +8040,19 @@ mod shelf_control_tests {
         assert!(zones.overview.right() <= slots[0].x);
         assert!(slots.windows(2).all(|pair| pair[0].right() <= pair[1].x));
         assert!(slots.last().unwrap().right() <= zones.sidebar.x);
-        assert_eq!(zones.sidebar.right() + CLUSTER_PAD, TOP_PAD + bottom_left_cluster_width() as i32);
+        assert_eq!(
+            zones.sidebar.right() + CLUSTER_PAD,
+            TOP_PAD + bottom_left_cluster_width() as i32
+        );
         for screen_w in [640u32, 800, 1024, 1280, 1366, 1876, 1920] {
             let left_end = TOP_PAD + bottom_left_cluster_width() as i32;
             let right_x = screen_w as i32 - TOP_PAD - bot_right_cluster_width() as i32;
             let (button, _, width) = pinned_metrics(screen_w);
             assert!(button >= RUNNING_ICON);
-            assert!(left_end + width as i32 + 16 <= right_x,
-                "all three islands must fit at {screen_w}px");
+            assert!(
+                left_end + width as i32 + 16 <= right_x,
+                "all three islands must fit at {screen_w}px"
+            );
 
             // Trash sits left of Search inside the right shelf cluster.
             assert!(bot_right_cluster_width() > SEARCH_BTN + CLUSTER_PAD as u32 * 2);
@@ -8266,7 +8516,14 @@ impl App for VortexShell {
 
         if matches!(
             event,
-            Event::KeyPress { keycode: 0x13, pressed: true, ctrl: false, alt: false, super_key: true, .. }
+            Event::KeyPress {
+                keycode: 0x13,
+                pressed: true,
+                ctrl: false,
+                alt: false,
+                super_key: true,
+                ..
+            }
         ) {
             self.launch_runner();
             return false;
@@ -8579,12 +8836,14 @@ impl App for VortexShell {
                             ContextMenuAction::File(FileAction::NewTextFile) => {
                                 self.create_desktop_item(false);
                             }
-                            ContextMenuAction::File(FileAction::Refresh) | ContextMenuAction::SortByName => {
+                            ContextMenuAction::File(FileAction::Refresh)
+                            | ContextMenuAction::SortByName => {
                                 self.reload_desktop_icons();
                             }
                             ContextMenuAction::OpenTerminalHere => {
                                 let trace = self.next_launch_trace(LaunchSource::Shortcut);
-                                let cwd = alloc::format!("--cwd={}", self.desktop_paths.desktop_dir);
+                                let cwd =
+                                    alloc::format!("--cwd={}", self.desktop_paths.desktop_dir);
                                 let _ = sun_exec::launch(sun_exec::LaunchRequest {
                                     trace,
                                     source: LaunchSource::Shortcut,
@@ -9298,7 +9557,12 @@ impl App for VortexShell {
         if let Some(completion) = self.transfer.tick() {
             self.reload_desktop_icons();
             if completion.success {
-                let _ = show_notification(NotificationKind::Info, "Desktop files", &completion.message, 3000);
+                let _ = show_notification(
+                    NotificationKind::Info,
+                    "Desktop files",
+                    &completion.message,
+                    3000,
+                );
             } else {
                 Self::desktop_file_error(&completion.message);
             }

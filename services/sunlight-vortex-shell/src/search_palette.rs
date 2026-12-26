@@ -132,7 +132,13 @@ pub(crate) static SEARCH_REGISTRY: &[SearchEntry] = &[
     SearchEntry {
         app_id: AppId::Tasks,
         title: "System Monitor",
-        aliases: &["tasks", "processes", "monitor", "task manager", "tasks monitor"],
+        aliases: &[
+            "tasks",
+            "processes",
+            "monitor",
+            "task manager",
+            "tasks monitor",
+        ],
         keywords: &["cpu", "memory", "ram", "telemetry", "process"],
         action: SearchAction::LaunchApp(AppId::Tasks),
         category: "System",
@@ -271,6 +277,14 @@ pub(crate) static SEARCH_REGISTRY: &[SearchEntry] = &[
         aliases: &["music", "player", "melody"],
         keywords: &["audio", "playlist", "media"],
         action: SearchAction::LaunchApp(AppId::MelodyMina),
+        category: "Multimedia",
+    },
+    SearchEntry {
+        app_id: AppId::Scene,
+        title: "Sunlight Scene",
+        aliases: &["scene", "video", "video player", "sunlight-scene"],
+        keywords: &["multimedia", "avi", "mjpeg", "movie"],
+        action: SearchAction::LaunchApp(AppId::Scene),
         category: "Multimedia",
     },
 ];
@@ -428,6 +442,8 @@ fn app_id_token(id: AppId) -> &'static str {
         AppId::MelodyMina => "melodymina",
         AppId::VoiceRecorder => "voicerecorder",
         AppId::DocumentViewer => "documentviewer",
+        AppId::Scene => "sunlightscene",
+        AppId::CertificateManager => "certificatemanager",
     }
 }
 

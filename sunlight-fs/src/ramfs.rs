@@ -543,6 +543,13 @@ pub static INITRAMFS: &[RamEntry] = crate::public_utility_installations!(ramfs_w
         include_bytes!("../../assets/sounds/melody-mina-sample-48k-stereo.wav"),
     ),
     RamEntry::file(
+        "/usr/share/sunlightos/media/sunlight-scene-sample.avi",
+        0,
+        0,
+        mode::FILE_644,
+        include_bytes!("../../assets/video/sunlight-scene-sample.avi"),
+    ),
+    RamEntry::file(
         "/home/user/Music/Catch the Sunlight.ogg",
         1000,
         1000,
@@ -683,6 +690,24 @@ pub static INITRAMFS: &[RamEntry] = crate::public_utility_installations!(ramfs_w
 
     RamEntry::file("/bin/voice-recorder", 0, 0, mode::FILE_755, b"#!/sunlight/voice-recorder\n"),
     RamEntry::file("/usr/bin/voice-recorder", 0, 0, mode::FILE_755, b"#!/sunlight/voice-recorder\n"),
+    RamEntry::file("/bin/sunlight-scene", 0, 0, mode::FILE_755, b"#!/sunlight/sunlight-scene\n"),
+    RamEntry::file("/usr/bin/sunlight-scene", 0, 0, mode::FILE_755, b"#!/sunlight/sunlight-scene\n"),
+    RamEntry::dir("/Applications/SunlightScene.sunapp", 0, 0, mode::DIR_755),
+    RamEntry::dir("/Applications/SunlightScene.sunapp/Resources", 0, 0, mode::DIR_755),
+    RamEntry::file(
+        "/Applications/SunlightScene.sunapp/Manifest.toml",
+        0,
+        0,
+        mode::FILE_644,
+        include_bytes!("../../SunlightScene.sunapp/Manifest.toml"),
+    ),
+    RamEntry::file(
+        "/Applications/SunlightScene.sunapp/Resources/icon.svg",
+        0,
+        0,
+        mode::FILE_644,
+        include_bytes!("../../docs/icons/SunlightOS/apps/symbolic/multimedia-video-player-symbolic.svg"),
+    ),
     // Native Empires resource staging; executable resolution remains the existing registry.
     RamEntry::dir("/Applications/SunlightEmpires.sunapp", 0, 0, mode::DIR_755),
     RamEntry::dir("/Applications/SunlightEmpires.sunapp/Licenses", 0, 0, mode::DIR_755),
@@ -2428,6 +2453,13 @@ login_timeout_seconds = 30
         0,
         mode::FILE_755,
         b"#!/sunlight/sunlight-account-broker\n",
+    ),
+    RamEntry::file(
+        "/usr/bin/certificate-manager",
+        0,
+        0,
+        mode::FILE_755,
+        b"#!/sunlight/certificatectl\n",
     ),
     RamEntry::file(
         "/bin/certificatectl",

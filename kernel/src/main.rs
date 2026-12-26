@@ -449,6 +449,8 @@ static VOICE_RECORDER_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/voice-recorder");
 static MELODY_MINA_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/melody-mina");
+static SUNLIGHT_SCENE_ELF_BYTES: &[u8] =
+    embedded_service_bytes!("../../target/x86_64-unknown-none/release/sunlight-scene");
 // Sunlight Edit: native graphical text editor.
 static SUNLIGHT_EDIT_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/sunlight-edit");
