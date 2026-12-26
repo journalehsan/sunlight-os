@@ -1,6 +1,8 @@
 [package]
 name = "sunlight-ldap"
-version = "0.3.11539-alpha.3"
+version = "0.3.11595-alpha.3"
+
+
 edition = "2021"
 description = "SunlightOS host LDAP/LDAPS provider and ldapctl utility"
 
