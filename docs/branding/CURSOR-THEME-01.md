@@ -43,10 +43,12 @@ application-specific cursor assets were added.
 ## Sunlight-specific design
 
 The ordinary family stays neutral black/white for contrast on both light and
-dark surfaces. The only brand colors are the existing UI palette values:
+dark surfaces. The busy/progress badge uses the exact Horizon artwork stops:
 
-- Sunlight orange: `#FFA500` (`Theme::sunlight_dark().accent`)
-- Warm amber: `#FFBF40` (`accent_hover`)
+- Warm amber: `#FFDE6B`
+- Sunlight orange: `#FFAC27`
+- Horizon deep orange: `#FF712B` (reserved for the source artwork; not needed
+  in the small cursor badge)
 - White outline: `#FFFFFF`
 
 Busy and progress retain the Breeze pointer silhouette and add a small,
