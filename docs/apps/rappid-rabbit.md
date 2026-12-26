@@ -41,20 +41,12 @@ cleared before each navigation. Subresource responses cannot replace the main
 document's certificate. The panel renders backend values and performs no
 certificate lookup or verification.
 
-On native SunlightOS, `sunlight-tls` retains DER for the anchors loaded from
-`tls.ca.idx` / `tls.ca.*` in `sunlight-kv`. After a successful handshake it checks
-for a KV anchor that independently verifies the peer chain with the same
-crypto provider, hostname, and clock. That anchor can be included with a
-**Trusted anchor** indicator. Other entries say **TLS supplied**: servers can
-send extra certificates, so presence alone does not imply individual trust or
-membership in the selected validation path. The KV schema and existing policy
-that indexed certificates are trust anchors remain unchanged; do not install
-an intermediate there unless it should be trusted as an anchor.
-
-When no usable KV anchors exist, native TLS falls back to `webpki-roots`, as
-the host fetch implementation does. These anchors do not contain complete
-root DER, so the card explicitly reports unavailable root details. No root
-metadata is synthesized. Certificate rejection keeps the error message;
+On native SunlightOS, sunlight-tls verifies against the pinned Mozilla
+server anchors. After a successful handshake, webpki reconstructs the
+path with the same provider and clock. Only a matched distribution anchor
+can supply additional root DER. Peer-supplied entries are not individually
+trusted. See [Certificate Manager](../security/certificate-manager.md).
+Certificate rejection keeps the error message;
 rejected-session leaf metadata may be unavailable because the session is
 never admitted. No certificate bypass is added.
 
