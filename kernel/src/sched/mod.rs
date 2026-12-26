@@ -1019,11 +1019,19 @@ impl Scheduler {
         if EEVDF_ENABLED.load(Ordering::Relaxed) {
             let calibrated = crate::arch::x86_64::interrupts::tsc_hz() != 0;
             let carried = credit.as_ref().map_or(0, |credit| credit.consumed_ns(calibrated));
+            let queue_depth = CORE_STATES[cpu_id].lock().rr_queue.len();
             let task = &mut self.processes[idx];
-            let weight = eevdf::weight(task.nice);
+            let context = eevdf::DispatchContext::new(
+                task.nice,
+                task.pid,
+                cpu_id,
+                queue_depth,
+                task.address_space.identity().generation,
+            );
+            let weight = eevdf::weight_with_context(task.nice, context, "place");
             let request = u64::from(budget) * quantum::NS_PER_TICK;
             task.fair.place(cpu_id, &self.fair_floor, request, weight);
-            task.fair.start(weight, carried);
+            task.fair.start_with_context(weight, carried, context);
         }
         let mut core = CORE_STATES[cpu_id].lock();
         core.slice.resume(now, budget, credit);
@@ -1430,7 +1438,14 @@ impl Scheduler {
             if dispatchable {
                 first.get_or_insert(position);
                 let task = &mut self.processes[idx];
-                let weight = eevdf::weight(task.nice);
+                let context = eevdf::DispatchContext::new(
+                    task.nice,
+                    task.pid,
+                    cpu_id,
+                    core.rr_queue.len(),
+                    task.address_space.identity().generation,
+                );
+                let weight = eevdf::weight_with_context(task.nice, context, "place");
                 task.fair.place(cpu_id, &self.fair_floor, request, weight);
                 minimum = minimum.min(task.fair.vruntime);
                 clock.include(task.fair.vruntime, weight);
@@ -1454,8 +1469,16 @@ impl Scheduler {
                 }
                 let carried = task.slice_credit.as_ref()
                     .map_or(0, |credit| credit.consumed_ns(calibrated));
+                let context = eevdf::DispatchContext::new(
+                    task.nice,
+                    task.pid,
+                    cpu_id,
+                    core.rr_queue.len(),
+                    task.address_space.identity().generation,
+                );
                 let deadline = task.fair.deadline(
-                    request.saturating_sub(carried), eevdf::weight(task.nice),
+                    request.saturating_sub(carried),
+                    eevdf::weight_with_context(task.nice, context, "deadline"),
                 );
                 if earliest.is_none_or(|best| deadline < best) {
                     earliest = Some(deadline);

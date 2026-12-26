@@ -69,12 +69,20 @@ enum ProcessState {
     Reaped,
 }
 struct Dummy;
+struct Identity {
+    generation: u64,
+}
 impl Dummy {
+    fn identity(&self) -> Identity {
+        Identity { generation: 1 }
+    }
+
     unsafe fn activate(&self) {}
     unsafe fn restore(&self) {}
     unsafe fn save(&self) {}
 }
 struct Process {
+    pid: usize,
     state: ProcessState,
     owning_core: u8,
     queued_on_core: u8,
@@ -225,6 +233,7 @@ fn setup_policy(workers: usize, fair: bool) -> Scheduler {
     let mut s = Scheduler {
         processes: (0..workers)
             .map(|i| Process {
+                pid: i,
                 state: if i == 0 {
                     ProcessState::Running
                 } else {
