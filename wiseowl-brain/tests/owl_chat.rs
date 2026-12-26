@@ -86,8 +86,13 @@ fn grounded_multi_turn_chat_uses_real_qualified_retrieval() {
         first.text
     );
     assert_eq!(first.outcome, ChatOutcome::Grounded);
-    assert!(first.text.contains("WOK-RUST-001"), "{first:?}");
-    assert!(first.text.contains("Source: WOK-RUST-001 — "), "{first:?}");
+    assert_eq!(
+        first
+            .reference
+            .as_ref()
+            .map(|reference| reference.document_id.as_str()),
+        Some("WOK-RUST-001")
+    );
 
     let second = chat.respond("Can you say more about that?");
     println!(
@@ -96,7 +101,13 @@ fn grounded_multi_turn_chat_uses_real_qualified_retrieval() {
     );
     assert_eq!(second.outcome, ChatOutcome::FollowUpGrounded, "{second:?}");
     assert_ne!(first.text, second.text);
-    assert!(second.text.contains("WOK-RUST-001"), "{second:?}");
+    assert_eq!(
+        second
+            .reference
+            .as_ref()
+            .map(|reference| reference.document_id.as_str()),
+        Some("WOK-RUST-001")
+    );
 
     let (mut service, caller) = setup();
     let mut fresh = GroundedChat::new(IndexKnowledgeRetriever::new(&mut service, caller.clone()));
@@ -111,14 +122,26 @@ fn grounded_multi_turn_chat_uses_real_qualified_retrieval() {
 
     let first = fresh.respond("computer system layers abstraction");
     assert_eq!(first.outcome, ChatOutcome::Grounded, "{first:?}");
-    assert!(first.text.contains("WOK-GEN-001"), "{first:?}");
+    assert_eq!(
+        first
+            .reference
+            .as_ref()
+            .map(|reference| reference.document_id.as_str()),
+        Some("WOK-GEN-001")
+    );
     let follow_up = fresh.respond("Can you say more about that?");
     assert_eq!(
         follow_up.outcome,
         ChatOutcome::FollowUpGrounded,
         "{follow_up:?}"
     );
-    assert!(follow_up.text.contains("WOK-GEN-001"), "{follow_up:?}");
+    assert_eq!(
+        follow_up
+            .reference
+            .as_ref()
+            .map(|reference| reference.document_id.as_str()),
+        Some("WOK-GEN-001")
+    );
 }
 
 struct FailingRetriever;
@@ -144,4 +167,83 @@ fn retrieval_failure_is_distinct_and_does_not_overwrite_topic() {
         ChatOutcome::RetrievalFailure
     );
     assert!(chat.session().latest_grounded().is_none());
+}
+
+#[test]
+fn greeting_variants_bypass_unavailable_index() {
+    let mut chat = GroundedChat::new(FailingRetriever);
+    for input in ["hi", " HI! ", "hello.", "HeY?!"] {
+        let reply = chat.respond(input);
+        assert_eq!(reply.outcome, ChatOutcome::Greeting, "{input:?}");
+        assert_eq!(
+            reply.text, "Hi! I’m Wise Owl. What would you like to know?",
+            "{input:?}"
+        );
+    }
+    assert!(chat.session().latest_grounded().is_none());
+}
+
+struct RecordingRetriever {
+    queries: Vec<String>,
+}
+
+impl KnowledgeRetriever for RecordingRetriever {
+    fn retrieve(
+        &mut self,
+        query: &str,
+        _: u32,
+    ) -> Result<Vec<wiseowl_index::protocol::SearchHit>, ChatRetrievalError> {
+        self.queries.push(query.to_owned());
+        Ok(Vec::new())
+    }
+}
+
+#[test]
+fn mixed_greeting_and_non_greeting_use_retrieval() {
+    let mut chat = GroundedChat::new(RecordingRetriever {
+        queries: Vec::new(),
+    });
+    assert_eq!(
+        chat.respond("Hi, what is swap?").outcome,
+        ChatOutcome::NoResult
+    );
+    assert_eq!(chat.respond("history").outcome, ChatOutcome::NoResult);
+}
+
+#[test]
+fn greeting_between_grounded_turns_preserves_follow_up_topic() {
+    let (mut service, caller) = setup();
+    let mut chat = GroundedChat::new(IndexKnowledgeRetriever::new(&mut service, caller));
+    let first = chat.respond("Rust ownership borrowing lifetimes");
+    assert_eq!(first.outcome, ChatOutcome::Grounded, "{first:?}");
+    let greeting = chat.respond("hi");
+    assert_eq!(greeting.outcome, ChatOutcome::Greeting, "{greeting:?}");
+    let follow_up = chat.respond("Can you say more about that?");
+    assert_eq!(
+        follow_up.outcome,
+        ChatOutcome::FollowUpGrounded,
+        "{follow_up:?}"
+    );
+    assert_ne!(first.text, follow_up.text);
+    assert_eq!(
+        follow_up
+            .reference
+            .as_ref()
+            .map(|reference| reference.document_id.as_str()),
+        Some("WOK-RUST-001")
+    );
+}
+
+#[test]
+fn fresh_session_greeting_does_not_create_follow_up_topic() {
+    let (mut service, caller) = setup();
+    let mut chat = GroundedChat::new(IndexKnowledgeRetriever::new(&mut service, caller));
+    assert_eq!(chat.respond("hello").outcome, ChatOutcome::Greeting);
+    assert!(chat.session().latest_grounded().is_none());
+    let follow_up = chat.respond("Can you say more about that?");
+    assert_eq!(
+        follow_up.outcome,
+        ChatOutcome::ClarificationNeeded,
+        "{follow_up:?}"
+    );
 }

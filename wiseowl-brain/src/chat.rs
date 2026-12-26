@@ -9,6 +9,7 @@ use wiseowl_index::{IndexError, IndexMemoryDb};
 
 const SEARCH_LIMIT: u32 = 8;
 const MIN_RELEVANCE_SCORE: u32 = 2;
+const GREETING_REPLY: &str = "Hi! I’m Wise Owl. What would you like to know?";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChatRetrievalError {
@@ -72,6 +73,7 @@ impl ChatSession {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChatOutcome {
+    Greeting,
     Grounded,
     FollowUpGrounded,
     FollowUpNoNewInformation,
@@ -84,6 +86,19 @@ pub enum ChatOutcome {
 pub struct ChatReply {
     pub outcome: ChatOutcome,
     pub text: String,
+    pub reference: Option<GroundedReference>,
+}
+
+/// Returns true only for the supported standalone English greetings.
+pub fn is_standalone_greeting(input: &str) -> bool {
+    let normalized = input
+        .trim()
+        .trim_end_matches(|character: char| matches!(character, '.' | ',' | '!' | '?' | ';' | ':'))
+        .trim()
+        .chars()
+        .map(|character| character.to_ascii_lowercase())
+        .collect::<String>();
+    matches!(normalized.as_str(), "hi" | "hello" | "hey")
 }
 
 pub fn is_supported_follow_up(input: &str) -> bool {
@@ -131,6 +146,14 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
     }
 
     pub fn respond(&mut self, input: &str) -> ChatReply {
+        if is_standalone_greeting(input) {
+            return ChatReply {
+                outcome: ChatOutcome::Greeting,
+                text: String::from(GREETING_REPLY),
+                reference: None,
+            };
+        }
+
         if is_supported_follow_up(input) {
             return self.respond_to_follow_up();
         }
@@ -139,6 +162,7 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
             Err(_) => ChatReply {
                 outcome: ChatOutcome::RetrievalFailure,
                 text: String::from("I could not retrieve the knowledge source right now."),
+                reference: None,
             },
             Ok(hits) => {
                 let Some(hit) = hits.into_iter().find(is_usable_hit) else {
@@ -147,14 +171,16 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
                         text: String::from(
                             "I found no relevant qualified source for that question.",
                         ),
+                        reference: None,
                     };
                 };
                 let reference = reference_from(input, &hit);
                 let text = render_hit(&hit);
-                self.session.latest_grounded = Some(reference);
+                self.session.latest_grounded = Some(reference.clone());
                 ChatReply {
                     outcome: ChatOutcome::Grounded,
                     text,
+                    reference: Some(reference),
                 }
             }
         }
@@ -165,6 +191,7 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
             return ChatReply {
                 outcome: ChatOutcome::ClarificationNeeded,
                 text: String::from("What topic would you like me to explain?"),
+                reference: None,
             };
         };
 
@@ -174,6 +201,7 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
                 return ChatReply {
                     outcome: ChatOutcome::RetrievalFailure,
                     text: String::from("I could not retrieve the knowledge source right now."),
+                    reference: None,
                 }
             }
         };
@@ -187,15 +215,17 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
                 text: String::from(
                     "I do not have additional grounded information on that topic in the qualified source.",
                 ),
+                reference: None,
             };
         };
 
         let reference = reference_from(&previous.topic, &hit);
         let text = render_hit(&hit);
-        self.session.latest_grounded = Some(reference);
+        self.session.latest_grounded = Some(reference.clone());
         ChatReply {
             outcome: ChatOutcome::FollowUpGrounded,
             text,
+            reference: Some(reference),
         }
     }
 }
@@ -206,6 +236,7 @@ fn is_usable_hit(hit: &SearchHit) -> bool {
         && !hit.source_path.is_empty()
         && !hit.section.is_empty()
         && !hit.preview.is_empty()
+        && !hit.preview.starts_with("memory_id=")
 }
 
 fn reference_from(topic: &str, hit: &SearchHit) -> GroundedReference {
@@ -221,12 +252,7 @@ fn reference_from(topic: &str, hit: &SearchHit) -> GroundedReference {
 }
 
 fn render_hit(hit: &SearchHit) -> String {
-    alloc::format!(
-        "{}\nSource: {} — {}",
-        hit.preview,
-        hit.document_id,
-        hit.section
-    )
+    hit.preview.clone()
 }
 
 #[cfg(test)]
@@ -258,6 +284,29 @@ mod tests {
     fn follow_up_forms_are_explicit() {
         assert!(is_supported_follow_up("Can you say more about that?"));
         assert!(!is_supported_follow_up("What is that?"));
+    }
+
+    #[test]
+    fn standalone_greeting_matching_is_explicit() {
+        for input in ["hi", " HI! ", "hello.", "HeY?!"] {
+            assert!(is_standalone_greeting(input), "{input:?}");
+        }
+        for input in ["Hi, what is swap?", "history", "hey there"] {
+            assert!(!is_standalone_greeting(input), "{input:?}");
+        }
+    }
+
+    #[test]
+    fn greeting_does_not_retrieve_or_change_topic() {
+        let mut chat = GroundedChat::new(Fake(vec![vec![hit(7, 3, "grounded")]]));
+        let reply = chat.respond(" hello! ");
+        assert_eq!(reply.outcome, ChatOutcome::Greeting);
+        assert_eq!(reply.text, GREETING_REPLY);
+        assert!(chat.session().latest_grounded().is_none());
+        assert_eq!(
+            chat.respond("What is the topic?").outcome,
+            ChatOutcome::Grounded
+        );
     }
 
     #[test]

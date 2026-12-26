@@ -698,12 +698,7 @@ impl<B: IndexMemoryDb> IndexerService<B> {
                 },
             };
             let preview = if rec.payload.is_empty() {
-                alloc::format!(
-                    "memory_id={} kind={} conf={}",
-                    rec.id.get(),
-                    rec.kind.as_str(),
-                    rec.confidence
-                )
+                String::new()
             } else {
                 let s = core::str::from_utf8(&rec.payload).unwrap_or("");
                 let mut p: String = s.chars().take(80).collect();
@@ -714,7 +709,9 @@ impl<B: IndexMemoryDb> IndexerService<B> {
             };
             let text_attr = |key: &str| -> String {
                 match rec.attributes.get(key) {
-                    Some(wiseowl_memorydb::attributes::AttributeValue::Text(value)) => value.clone(),
+                    Some(wiseowl_memorydb::attributes::AttributeValue::Text(value)) => {
+                        value.clone()
+                    }
                     _ => String::new(),
                 }
             };
@@ -733,11 +730,7 @@ impl<B: IndexMemoryDb> IndexerService<B> {
                 lexical_score,
                 preview,
                 document_id: document_id.clone(),
-                title: section
-                    .split(" > ")
-                    .next()
-                    .unwrap_or("")
-                    .to_string(),
+                title: section.split(" > ").next().unwrap_or("").to_string(),
                 source_path: source_path.clone(),
                 section,
                 original_source: source_path,
@@ -778,10 +771,7 @@ impl<B: IndexMemoryDb> IndexerService<B> {
             &mut self.stats,
             self.now_ns,
         )?;
-        report.chunks_generated = self
-            .stats
-            .chunks_created
-            .saturating_sub(chunks_before) as u32;
+        report.chunks_generated = self.stats.chunks_created.saturating_sub(chunks_before) as u32;
         report.chunks_at_token_limit = self
             .stats
             .chunks_at_token_limit

@@ -1,8 +1,8 @@
 use alloc::vec::Vec;
 
 use sunlight_ipc::{
-    debug_log, endpoint_create, ipc_call_timeout, ipc_reply, monotonic_millis,
-    nameserver_lookup, nameserver_register, process_yield, shm_alloc, shm_free, shm_map,
+    debug_log, endpoint_create, ipc_call_timeout, ipc_reply, monotonic_millis, nameserver_lookup,
+    nameserver_register, process_yield, shm_alloc, shm_free, shm_map,
     wiseowl_delegate_authenticated_caller, wiseowl_validate_lifecycle_source, IpcMsg,
     SessionAuthorityProof, WiseOwlLifecycleMsg, SESSION_ENDPOINT,
     WISEOWL_CONTROL_PANEL_LIFECYCLE_ENDPOINT, WISEOWL_DELEGATION_LIFETIME_MS,
@@ -14,6 +14,7 @@ use wiseowl_brain::adapters::{
     FoundationContextSource, IndexContextSource, KvContextSource, RuntimeContextSource,
     SessionContextSource, WiseOwlStatusContextSource,
 };
+use wiseowl_brain::chat::{ChatRetrievalError, GroundedChat, KnowledgeRetriever};
 use wiseowl_brain::grounded::AuthIdentity;
 use wiseowl_brain::kv_client::{load_mtm, save_preferences, save_welcome_state};
 use wiseowl_brain::mtm::GreetingStyle;
@@ -26,7 +27,6 @@ use wiseowl_brain::protocol::{
     BrainRequestWire, ConsoleUiCommandWire, ConsoleUiRequestWire, ConsoleUiResponseWire,
 };
 use wiseowl_brain::provenance::BrainProviderKind;
-use wiseowl_brain::chat::{ChatRetrievalError, GroundedChat, KnowledgeRetriever};
 use wiseowl_index::native_ipc::IndexOp;
 use wiseowl_index::protocol::SearchHit;
 
@@ -162,7 +162,10 @@ fn run_daemon() -> ! {
             serial_println!("[WISEOWL-BRAIN] receive failed");
             libc::exit(1);
         };
-        if matches!(msg.label, WiseOwlLifecycleMsg::SOURCE_HELLO | WiseOwlLifecycleMsg::EVENT) {
+        if matches!(
+            msg.label,
+            WiseOwlLifecycleMsg::SOURCE_HELLO | WiseOwlLifecycleMsg::EVENT
+        ) {
             ipc_reply(handle_lifecycle_source(msg));
             continue;
         }
@@ -1793,9 +1796,17 @@ fn handle_console_ui(msg: IpcMsg, caller_pid: u64) -> IpcMsg {
                     }
                     &mut CHAT_STATE.as_mut().unwrap().2
                 };
-                ConsoleUiResponseWire::assistant_text(
-                    request.request_id,
-                    chat.respond(text.as_str()).text.as_str(),
+                let reply = chat.respond(text.as_str());
+                reply.reference.as_ref().map_or_else(
+                    || ConsoleUiResponseWire::assistant_text(request.request_id, &reply.text),
+                    |reference| {
+                        ConsoleUiResponseWire::assistant_grounded(
+                            request.request_id,
+                            &reply.text,
+                            &reference.document_id,
+                            &reference.section,
+                        )
+                    },
                 )
             }
         }
@@ -1817,11 +1828,7 @@ fn handle_console_ui(msg: IpcMsg, caller_pid: u64) -> IpcMsg {
 struct NativeIndexRetriever;
 
 impl KnowledgeRetriever for NativeIndexRetriever {
-    fn retrieve(
-        &mut self,
-        query: &str,
-        limit: u32,
-    ) -> Result<Vec<SearchHit>, ChatRetrievalError> {
+    fn retrieve(&mut self, query: &str, limit: u32) -> Result<Vec<SearchHit>, ChatRetrievalError> {
         let Some(endpoint) = nameserver_lookup_timeout("wiseowl.index.v1", 500) else {
             return Err(ChatRetrievalError::Failed);
         };
@@ -1832,7 +1839,9 @@ impl KnowledgeRetriever for NativeIndexRetriever {
             let _ = shm_free(request_cap);
             return Err(ChatRetrievalError::Failed);
         }
-        unsafe { core::ptr::copy_nonoverlapping(query.as_ptr(), ptr, query.len()); }
+        unsafe {
+            core::ptr::copy_nonoverlapping(query.as_ptr(), ptr, query.len());
+        }
         let reply = ipc_call_timeout(
             endpoint,
             IpcMsg::with_label(IndexOp::SearchTextDetailed as u64)

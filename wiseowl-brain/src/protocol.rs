@@ -588,7 +588,7 @@ pub struct BrainRequestWire {
 }
 
 impl BrainRequestWire {
-    pub fn encode(&self) -> heapless::Vec<u8, 768> {
+    pub fn encode(&self) -> heapless::Vec<u8, 1024> {
         let mut out = heapless::Vec::new();
         out.extend_from_slice(&self.request_id.to_le_bytes()).ok();
         out.extend_from_slice(&self.caller_uid.to_le_bytes()).ok();
@@ -933,6 +933,8 @@ mod tests {
 pub const CONSOLE_UI_MAX_TEXT_BYTES: usize = 4000;
 pub const CONSOLE_UI_MAX_LOCALE_BYTES: usize = 16;
 pub const CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES: usize = 512;
+pub const CONSOLE_UI_MAX_DOCUMENT_ID_BYTES: usize = 96;
+pub const CONSOLE_UI_MAX_SECTION_BYTES: usize = 160;
 pub const CONSOLE_UI_MAX_ERROR_BYTES: usize = 160;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1074,6 +1076,12 @@ pub enum ConsoleUiResponseWire {
         request_id: u64,
         text: heapless::String<CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES>,
     },
+    AssistantGrounded {
+        request_id: u64,
+        body: heapless::String<CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES>,
+        document_id: heapless::String<CONSOLE_UI_MAX_DOCUMENT_ID_BYTES>,
+        section: heapless::String<CONSOLE_UI_MAX_SECTION_BYTES>,
+    },
     Rejected {
         request_id: u64,
         code: u16,
@@ -1104,9 +1112,24 @@ impl ConsoleUiResponseWire {
         }
     }
 
+    pub fn assistant_grounded(
+        request_id: u64,
+        body: &str,
+        document_id: &str,
+        section: &str,
+    ) -> Self {
+        Self::AssistantGrounded {
+            request_id,
+            body: bounded_console_response(body),
+            document_id: bounded_console_document(document_id),
+            section: bounded_console_section(section),
+        }
+    }
+
     pub fn request_id(&self) -> u64 {
         match self {
             Self::AssistantText { request_id, .. }
+            | Self::AssistantGrounded { request_id, .. }
             | Self::Rejected { request_id, .. }
             | Self::Cancelled { request_id, .. }
             | Self::Unavailable { request_id } => *request_id,
@@ -1122,6 +1145,20 @@ impl ConsoleUiResponseWire {
                 out.extend_from_slice(&(text.len() as u16).to_le_bytes())
                     .ok();
                 out.extend_from_slice(text.as_bytes()).ok();
+            }
+            Self::AssistantGrounded {
+                request_id,
+                body,
+                document_id,
+                section,
+            } => {
+                let _ = out.push(5);
+                out.extend_from_slice(&request_id.to_le_bytes()).ok();
+                for value in [body.as_str(), document_id.as_str(), section.as_str()] {
+                    out.extend_from_slice(&(value.len() as u16).to_le_bytes())
+                        .ok();
+                    out.extend_from_slice(value.as_bytes()).ok();
+                }
             }
             Self::Rejected {
                 request_id,
@@ -1169,6 +1206,37 @@ impl ConsoleUiResponseWire {
                 let text = decode_console_response(&data[pos..pos + text_len])?;
                 pos += text_len;
                 Self::AssistantText { request_id, text }
+            }
+            5 => {
+                let mut values = [""; 3];
+                for value in &mut values {
+                    if pos + 2 > data.len() {
+                        return Err(BrainError::TruncatedBody);
+                    }
+                    let len = u16::from_le_bytes([data[pos], data[pos + 1]]) as usize;
+                    pos += 2;
+                    if pos + len > data.len() {
+                        return Err(BrainError::BadEncoding);
+                    }
+                    *value = core::str::from_utf8(&data[pos..pos + len])
+                        .map_err(|_| BrainError::BadEncoding)?;
+                    pos += len;
+                }
+                if values[0].len() > CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES
+                    || values[1].len() > CONSOLE_UI_MAX_DOCUMENT_ID_BYTES
+                    || values[2].len() > CONSOLE_UI_MAX_SECTION_BYTES
+                {
+                    return Err(BrainError::BadEncoding);
+                }
+                Self::AssistantGrounded {
+                    request_id,
+                    body: heapless::String::try_from(values[0])
+                        .map_err(|_| BrainError::BadEncoding)?,
+                    document_id: heapless::String::try_from(values[1])
+                        .map_err(|_| BrainError::BadEncoding)?,
+                    section: heapless::String::try_from(values[2])
+                        .map_err(|_| BrainError::BadEncoding)?,
+                }
             }
             2 => {
                 if pos + 3 > data.len() {
@@ -1243,6 +1311,26 @@ fn bounded_console_response(text: &str) -> heapless::String<CONSOLE_UI_MAX_RESPO
 }
 
 fn bounded_console_error(text: &str) -> heapless::String<CONSOLE_UI_MAX_ERROR_BYTES> {
+    let mut result = heapless::String::new();
+    for character in text.chars() {
+        if result.push(character).is_err() {
+            break;
+        }
+    }
+    result
+}
+
+fn bounded_console_document(text: &str) -> heapless::String<CONSOLE_UI_MAX_DOCUMENT_ID_BYTES> {
+    let mut result = heapless::String::new();
+    for character in text.chars() {
+        if result.push(character).is_err() {
+            break;
+        }
+    }
+    result
+}
+
+fn bounded_console_section(text: &str) -> heapless::String<CONSOLE_UI_MAX_SECTION_BYTES> {
     let mut result = heapless::String::new();
     for character in text.chars() {
         if result.push(character).is_err() {
