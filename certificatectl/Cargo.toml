@@ -703,10 +703,15 @@ host = []
 sunlightos = [
     "dep:sunlight-ipc",
     "dep:sunlight-libc",
-    "dep:heapless",
+    "sunlight-libc/global-alloc", "dep:sunlight-ui", "dep:sun-font",
 ]
 
 [dependencies]
+webpki-root-certs = "=1.0.12"
+x509-cert = { version = "0.2.5", default-features = false, features = ["pem"] }
+sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }
+sunlight-cert = { path = "../sunlight-cert" }
+sunlight-ui = { path = "../sunlight-ui", features = ["app"], optional = true }
 sunlight-ipc  = { path = "../ipc", optional = true }
 sunlight-libc = { path = "../sunlight-libc", optional = true }
-heapless      = { version = "0.8", optional = true }
+sun-font = { path = "../sun-font", optional = true }

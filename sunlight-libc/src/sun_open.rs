@@ -47,6 +47,7 @@ pub fn app_for_mime(mime: &[u8]) -> Option<&'static [u8]> {
         b"image/x-sunlight-simg" | b"image/x-tga" | b"image/png" | b"image/jpeg" => {
             Some(b"/bin/light-lens")
         }
+        b"application/pkix-cert" => Some(b"/bin/certificatectl"),
         b"application/pdf"
         | b"application/postscript"
         | b"application/oxps"
@@ -204,6 +205,7 @@ fn mime_from_extension(ext: &[u8]) -> &'static [u8] {
         b"toml" => b"text/toml",
         b"rs" => b"text/rust",
         b"json" => b"application/json",
+        b"cer" | b"crt" | b"der" | b"pem" => b"application/pkix-cert",
         b"pdf" => b"application/pdf",
         b"ps" | b"eps" => b"application/postscript",
         b"xps" => b"application/oxps",
