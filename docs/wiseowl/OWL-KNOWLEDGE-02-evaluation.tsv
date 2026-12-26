@@ -1,0 +1,51 @@
+# id<TAB>question<TAB>expected_document_ids<TAB>expects_result
+Q01	What are the layers of a computer system?	WOK-GEN-001	yes
+Q02	How are data and text represented and encoded?	WOK-GEN-002	yes
+Q03	What is the boundary between hardware and software?	WOK-GEN-003	yes
+Q04	What responsibilities does an operating system provide?	WOK-OS-001	yes
+Q05	How do privilege levels and system calls protect an operating system?	WOK-OS-002	yes
+Q06	How do boot services communicate using IPC?	WOK-OS-003	yes
+Q07	What is the difference between a process and a thread?	WOK-PROC-001	yes
+Q08	How does scheduling affect responsiveness?	WOK-PROC-002	yes
+Q09	How do synchronization, deadlocks and signals relate?	WOK-PROC-003	yes
+Q10	How does physical memory allocation work?	WOK-MEM-001	yes
+Q11	What are virtual memory pages and protection faults?	WOK-MEM-002	yes
+Q12	How do caches, reclaim and swap interact?	WOK-MEM-003	yes
+Q13	What are filesystem namespaces and paths?	WOK-FS-001	yes
+Q14	What do storage caches and flushes guarantee?	WOK-FS-002	yes
+Q15	How do permissions and crash consistency affect filesystems?	WOK-FS-003	yes
+Q16	How do network layers deliver IP packets?	WOK-NET-001	yes
+Q17	What are Ethernet routing NAT and DHCP?	WOK-NET-002	yes
+Q18	What socket I/O models are available?	WOK-NET-003	yes
+Q19	What are the differences between TCP and UDP?	WOK-PROT-001	yes
+Q20	How does DNS name resolution work?	WOK-PROT-002	yes
+Q21	How do HTTP and TLS work together?	WOK-PROT-003	yes
+Q22	What are Unix domain sockets?	WOK-PROT-004	yes
+Q23	What are types state and programming models?	WOK-PROG-001	yes
+Q24	How do data structures and algorithm complexity matter?	WOK-PROG-002	yes
+Q25	How should errors testing and debugging be handled?	WOK-PROG-003	yes
+Q26	How do Rust ownership borrowing and lifetimes work?	WOK-RUST-001	yes
+Q27	How do Rust traits errors and concurrency fit together?	WOK-RUST-002	yes
+Q28	What are unsafe Rust no_std and systems boundaries?	WOK-RUST-003	yes
+Q29	How do Unix processes and sessions work?	WOK-UNIX-001	yes
+Q30	What are file descriptors and shell behavior?	WOK-UNIX-002	yes
+Q31	What is the Linux ABI and compatibility environment?	WOK-UNIX-003	yes
+Q32	How should technical English express scope and precision?	WOK-ENG-001	yes
+Q33	How should commands and procedures be explained?	WOK-ENG-002	yes
+Q34	How should uncertainty versioning and source quality be represented?	WOK-ENG-003	yes
+Q35	What is the SunlightOS platform architecture?	WOK-SUN-001	yes
+Q36	How are kernel and user-space responsibilities divided in SunlightOS?	WOK-SUN-002	yes
+Q37	How do SunlightOS boot login and sessions work?	WOK-SUN-003	yes
+Q38	What are SunlightOS filesystem and storage limits?	WOK-SUN-004	yes
+Q39	How are SunlightOS networking and services owned?	WOK-SUN-005	yes
+Q40	What desktop applications and user controls exist in SunlightOS?	WOK-SUN-006	yes
+Q41	What memory layers does Wise Owl use?	WOK-OWL-001	yes
+Q42	How does Wise Owl document ingestion and lexical retrieval work?	WOK-OWL-002	yes
+Q43	How does MemoryDB preserve identity and provenance?	WOK-OWL-003	yes
+Q44	How does Wise Owl ground runtime context?	WOK-OWL-004	yes
+Q45	How do Wise Owl policy confirmation and actions work?	WOK-OWL-005	yes
+Q46	What are Wise Owl graphical console limits?	WOK-OWL-006	yes
+Q47	quasar chromodynamics		no
+Q48	tehran meteorological forecast		no
+Q49	zargle blorp racewinner		no
+Q50	xylophonic quasar		no

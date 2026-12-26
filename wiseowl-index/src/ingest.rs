@@ -108,6 +108,10 @@ fn document_attrs(
             "relative_path",
             AttributeValue::Text(truncate_attr(relative_path, 120)),
         ),
+        (
+            "document_id",
+            AttributeValue::Text(inferred_document_id(relative_path)),
+        ),
         ("content_digest_meta", AttributeValue::Unsigned(digest_meta)),
         ("content_digest", AttributeValue::Text(dig.to_hex())),
         (
@@ -139,10 +143,6 @@ fn document_attrs(
         (
             "import_key",
             AttributeValue::Text(String::from(import_key_hex)),
-        ),
-        (
-            "fast_fingerprint",
-            AttributeValue::Unsigned(manifest.fast_fingerprint.map(|v| v.get()).unwrap_or(0)),
         ),
         (
             "manifest_version",
@@ -290,6 +290,18 @@ pub fn ingest_source_atomic<B: IndexMemoryDb>(
                 "content_digest",
                 AttributeValue::Text(ch.content_digest.to_hex()),
             ),
+            (
+                "document_id",
+                AttributeValue::Text(inferred_document_id(relative_path)),
+            ),
+            (
+                "source_path",
+                AttributeValue::Text(truncate_attr(relative_path, 120)),
+            ),
+            (
+                "heading_path",
+                AttributeValue::Text(truncate_attr(&ch.heading_path, 240)),
+            ),
             ("source_revision", AttributeValue::Unsigned(revision as u64)),
             ("import_key", AttributeValue::Text(key_hex.clone())),
         ]);
@@ -398,6 +410,27 @@ fn truncate_attr(s: &str, max: usize) -> String {
     } else {
         s.chars().take(max).collect()
     }
+}
+
+fn inferred_document_id(relative_path: &str) -> String {
+    let lower = relative_path.to_ascii_lowercase();
+    if lower.ends_with("/readme.md") || lower == "readme.md" {
+        return String::from("WOK-CORPUS-001");
+    }
+    if lower.ends_with("/taxonomy.md") || lower == "taxonomy.md" {
+        return String::from("WOK-TAXONOMY-001");
+    }
+    let file = lower.rsplit('/').next().unwrap_or(&lower);
+    let stem = file.strip_suffix(".md").unwrap_or(file);
+    let parts: Vec<&str> = stem.split('-').collect();
+    if parts.len() >= 3 && parts[0] == "wok" {
+        return alloc::format!(
+            "WOK-{}-{}",
+            parts[1].to_ascii_uppercase(),
+            parts[2].to_ascii_uppercase()
+        );
+    }
+    String::from("WOK-UNKNOWN-000")
 }
 
 /// Tokenize all chunks with the given tokenizer.

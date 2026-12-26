@@ -15,6 +15,7 @@ use crate::error::IndexError;
 use crate::hash::fnv1a64;
 use crate::parse::ParsedBlock;
 use crate::quotas::IndexQuotaConfig;
+use crate::tokenize::normalize_for_retrieval;
 
 /// Chunking profile (versioned).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -99,7 +100,10 @@ pub fn chunk_blocks(
     let mut current_text = String::new();
     let mut current_start: Option<(u64, u32, String)> = None;
     let mut current_end: (u64, u32) = (0, 0);
+    let mut current_tokens = 0usize;
+    let mut active_heading = String::new();
     let max_bytes = profile.maximum_bytes.min(quotas.max_bytes_per_chunk) as usize;
+    let max_tokens = profile.maximum_tokens.min(quotas.max_tokens_per_chunk) as usize;
 
     let flush = |chunks: &mut Vec<DocumentChunk>,
                  text: &mut String,
@@ -148,17 +152,50 @@ pub fn chunk_blocks(
         if block.text.trim().is_empty() {
             continue;
         }
+        if matches!(block.block_kind, crate::parse::ParsedBlockKind::Heading) {
+            if !current_text.trim().is_empty() {
+                flush(
+                    &mut chunks,
+                    &mut current_text,
+                    &mut current_start,
+                    current_end,
+                )?;
+                current_tokens = 0;
+            }
+            active_heading = block.heading_path.clone();
+            continue;
+        }
+        if active_heading.is_empty() {
+            active_heading = block.heading_path.clone();
+        }
+        let heading_prefix = if current_text.is_empty() && !active_heading.is_empty() {
+            alloc::format!("{}\n", active_heading)
+        } else {
+            String::new()
+        };
+        let block_tokens = normalize_for_retrieval(&block.text)
+            .split_whitespace()
+            .count()
+            .max(1);
         let block_bytes = block.text.len();
-        if current_text.len().saturating_add(block_bytes) > max_bytes && !current_text.is_empty() {
+        if !current_text.is_empty()
+            && (current_text
+                .len()
+                .saturating_add(heading_prefix.len())
+                .saturating_add(block_bytes)
+                > max_bytes
+                || current_tokens.saturating_add(block_tokens) > max_tokens)
+        {
             flush(
                 &mut chunks,
                 &mut current_text,
                 &mut current_start,
                 current_end,
             )?;
+            current_tokens = 0;
         }
-        // Oversized single block: emit as its own chunk (truncated by max_bytes).
-        if block_bytes > max_bytes {
+        // Oversized single block: emit bounded pieces without splitting UTF-8.
+        if block_bytes.saturating_add(heading_prefix.len()) > max_bytes {
             flush(
                 &mut chunks,
                 &mut current_text,
@@ -169,7 +206,15 @@ pub fn chunk_blocks(
             let mut byte_cursor = block.byte_start;
             let mut line_cursor = block.line_start;
             while !remaining.is_empty() {
-                let take = max_bytes.min(remaining.len());
+                let prefix_bytes = if current_text.is_empty() && !active_heading.is_empty() {
+                    active_heading.len().saturating_add(1)
+                } else {
+                    0
+                };
+                let take = max_bytes
+                    .saturating_sub(prefix_bytes)
+                    .max(1)
+                    .min(remaining.len());
                 // Avoid splitting mid-char
                 let mut end = take;
                 while end > 0 && !remaining.is_char_boundary(end) {
@@ -179,8 +224,12 @@ pub fn chunk_blocks(
                     end = remaining.chars().next().map(|c| c.len_utf8()).unwrap_or(1);
                 }
                 let piece = &remaining[..end];
+                if current_text.is_empty() && !active_heading.is_empty() {
+                    current_text.push_str(&active_heading);
+                    current_text.push('\n');
+                }
                 current_text.push_str(piece);
-                current_start = Some((byte_cursor, line_cursor, block.heading_path.clone()));
+                current_start = Some((byte_cursor, line_cursor, active_heading.clone()));
                 current_end = (byte_cursor.saturating_add(end as u64), block.line_end);
                 flush(
                     &mut chunks,
@@ -188,6 +237,7 @@ pub fn chunk_blocks(
                     &mut current_start,
                     current_end,
                 )?;
+                current_tokens = 0;
                 remaining = &remaining[end..];
                 byte_cursor = byte_cursor.saturating_add(end as u64);
                 line_cursor = block.line_end;
@@ -198,13 +248,17 @@ pub fn chunk_blocks(
             current_start = Some((
                 block.byte_start,
                 block.line_start,
-                block.heading_path.clone(),
+                active_heading.clone(),
             ));
         } else if !current_text.is_empty() {
             current_text.push('\n');
         }
+        if current_text.is_empty() && !heading_prefix.is_empty() {
+            current_text.push_str(&heading_prefix);
+        }
         current_text.push_str(&block.text);
         current_end = (block.byte_end, block.line_end);
+        current_tokens = current_tokens.saturating_add(block_tokens);
     }
     flush(
         &mut chunks,

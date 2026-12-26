@@ -648,6 +648,12 @@ impl ScanEngine {
                 }
             };
             for pc in &prepared {
+                let token_count = pc.tokens.len() as u64;
+                IndexStats::sat_add(&mut stats.chunk_tokens_total, token_count);
+                stats.max_chunk_tokens = stats.max_chunk_tokens.max(token_count);
+                if pc.tokens.len() as u32 >= self.config.quotas.max_tokens_per_chunk {
+                    IndexStats::sat_add(&mut stats.chunks_at_token_limit, 1);
+                }
                 IndexStats::sat_add(
                     &mut stats.tokens_emitted,
                     pc.tokens.iter().map(|t| t.frequency as u64).sum(),

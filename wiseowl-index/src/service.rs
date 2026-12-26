@@ -18,6 +18,7 @@ use crate::health::{
     DegradedReason, HealthState, IndexHealth, MemoryDbConnectionState, MemoryDbDegradedReason,
 };
 use crate::ingest::delete_source_bounded;
+use crate::knowledge::{eligible_listing, KnowledgeIngestionReport, QualificationManifest};
 use crate::memorydb_backend::{HostMemoryDbBackend, IndexMemoryDb, MemoryDbHealth};
 use crate::protocol::{SearchHit, SourceListItem, TokenWire, TransportInfo};
 use crate::scan::ScanEngine;
@@ -677,9 +678,10 @@ impl<B: IndexMemoryDb> IndexerService<B> {
             token_match: Some(TokenQuery {
                 tokenizer_id: tid,
                 tokenizer_version: tver,
-                token_ids,
+                token_ids: token_ids.clone(),
                 mode: TokenMatchMode::Any,
             }),
+            order: wiseowl_memorydb::query::QueryOrder::TokenRelevanceDesc,
             limit,
             ..Default::default()
         };
@@ -710,14 +712,87 @@ impl<B: IndexMemoryDb> IndexerService<B> {
                 }
                 p
             };
+            let text_attr = |key: &str| -> String {
+                match rec.attributes.get(key) {
+                    Some(wiseowl_memorydb::attributes::AttributeValue::Text(value)) => value.clone(),
+                    _ => String::new(),
+                }
+            };
+            let section = text_attr("heading_path");
+            let document_id = text_attr("document_id");
+            let source_path = text_attr("source_path");
+            let lexical_score = rec
+                .token_entries
+                .iter()
+                .filter(|token| token_ids.iter().any(|id| *id == token.token_id))
+                .map(|token| u32::from(token.frequency))
+                .sum();
             hits.push(SearchHit {
                 memory_id: id.get(),
                 source_id: rec.provenance.source_id.map(|s| s.get()),
-                lexical_score: 1,
+                lexical_score,
                 preview,
+                document_id: document_id.clone(),
+                title: section
+                    .split(" > ")
+                    .next()
+                    .unwrap_or("")
+                    .to_string(),
+                source_path: source_path.clone(),
+                section,
+                original_source: source_path,
             });
         }
         Ok(hits)
+    }
+
+    /// Scan only documents explicitly approved by a qualification manifest.
+    pub fn scan_qualified_listing(
+        &mut self,
+        caller: &IndexCaller,
+        root_id: u64,
+        listing: &[(String, Vec<u8>, Option<u64>)],
+        manifest: &QualificationManifest,
+    ) -> Result<KnowledgeIngestionReport, IndexError> {
+        caller.caps.require(IndexCapability::ScanOwnRoots)?;
+        self.refresh_memorydb_health();
+        if !self.health.memorydb_ready() || !self.identity_ready || self.identity_suspended {
+            return Err(IndexError::DatabaseUnavailable);
+        }
+        let root = self
+            .state
+            .roots
+            .get(&root_id)
+            .ok_or(IndexError::RootNotFound)?;
+        if root.owner != caller.owner && !caller.is_system {
+            return Err(IndexError::Unauthorized("root owner"));
+        }
+        let (eligible, mut report) = eligible_listing(manifest, listing);
+        let chunks_before = self.stats.chunks_created;
+        let capped_before = self.stats.chunks_at_token_limit;
+        self.engine.scan_listing(
+            &mut self.state,
+            &mut self.backend,
+            root_id,
+            &eligible,
+            &mut self.stats,
+            self.now_ns,
+        )?;
+        report.chunks_generated = self
+            .stats
+            .chunks_created
+            .saturating_sub(chunks_before) as u32;
+        report.chunks_at_token_limit = self
+            .stats
+            .chunks_at_token_limit
+            .saturating_sub(capped_before) as u32;
+        report.documents_requiring_multiple_chunks = self
+            .state
+            .sources
+            .values()
+            .filter(|source| source.root_id == root_id && source.chunk_count > 1)
+            .count() as u32;
+        Ok(report)
     }
 
     pub fn health(&self) -> IndexHealth {
@@ -825,7 +900,7 @@ mod tests {
 
         let hits = svc.search_lexical(&caller, "thermal fan", 10).unwrap();
         assert!(!hits.is_empty(), "expected lexical hits");
-        assert_eq!(hits[0].lexical_score, 1);
+        assert!(hits[0].lexical_score >= 2);
 
         let record_count = svc.backend.inner().stats().record_count_active;
         svc.backend.set_identity_status_available(false);

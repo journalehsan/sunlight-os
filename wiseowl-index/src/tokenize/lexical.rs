@@ -144,15 +144,27 @@ fn flush_cur(cur: &mut String, out: &mut Vec<String>) {
 }
 
 fn bound_token(raw: String, quotas: &IndexQuotaConfig) -> String {
-    if raw.len() as u16 <= quotas.max_token_length {
+    let max = quotas.max_token_length as usize;
+    if raw.len() <= max {
         return raw;
     }
-    // Truncate + suffix hash for stability of long tokens.
-    let max = quotas.max_token_length as usize;
-    let keep = max.saturating_sub(12).max(1);
-    let prefix: String = raw.chars().take(keep).collect();
+    // Bound by bytes after UTF-8 encoding. The old character-based prefix
+    // could still exceed the byte quota for non-ASCII URLs or identifiers.
+    // Keep a stable digest suffix while retaining the original payload for
+    // source recovery.
+    let suffix = 17usize;
+    let keep = max.saturating_sub(suffix).max(1);
+    let mut end = keep.min(raw.len());
+    while end > 0 && !raw.is_char_boundary(end) {
+        end -= 1;
+    }
+    let prefix = &raw[..end];
     let h = fnv1a64(raw.as_bytes());
-    alloc::format!("{prefix}#{h:08x}")
+    let mut bounded = alloc::format!("{prefix}#{h:016x}");
+    while bounded.len() > max {
+        bounded.pop();
+    }
+    bounded
 }
 
 #[cfg(test)]
@@ -224,5 +236,46 @@ mod tests {
         assert!(canons.iter().any(|c| c == "192.168.1.1"));
         assert!(canons.iter().any(|c| c == "utf-8"));
         assert!(canons.iter().any(|c| c == "rust2024"));
+    }
+
+    #[test]
+    fn long_urls_are_bounded_without_rejection() {
+        let t = WiseOwlLexicalV1;
+        let mut dict = TokenDictionary::new();
+        let q = IndexQuotaConfig::default();
+        let mut norm = NormalizedTextBuffer::default();
+        let url = format!(
+            "https://example.test/{}?query={}#fragment",
+            "a".repeat(240),
+            "b".repeat(180)
+        );
+        t.normalize(&url, &mut norm).unwrap();
+        let mut sink = TokenSink::default();
+        t.tokenize(&norm.text, &mut dict, &q, &mut sink).unwrap();
+        assert!(!sink.tokens.is_empty());
+        assert!(sink
+            .tokens
+            .iter()
+            .all(|token| token.canonical.len() <= q.max_token_length as usize));
+    }
+
+    #[test]
+    fn url_variants_remain_searchable_alongside_text() {
+        let t = WiseOwlLexicalV1;
+        let mut dict = TokenDictionary::new();
+        let q = IndexQuotaConfig::default();
+        let mut norm = NormalizedTextBuffer::default();
+        t.normalize(
+            "before https://example.test/a?x=1&y=two%20words after https://r.test/b?q=%2F",
+            &mut norm,
+        )
+        .unwrap();
+        let mut sink = TokenSink::default();
+        t.tokenize(&norm.text, &mut dict, &q, &mut sink).unwrap();
+        let tokens: Vec<_> = sink.tokens.iter().map(|token| token.canonical.as_str()).collect();
+        assert!(tokens.iter().any(|token| *token == "before"));
+        assert!(tokens.iter().any(|token| *token == "after"));
+        assert!(tokens.iter().any(|token| token.starts_with("https://example.test/a")));
+        assert!(tokens.iter().any(|token| token.starts_with("https://r.test/b")));
     }
 }

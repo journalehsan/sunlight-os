@@ -43,6 +43,7 @@ pub mod health;
 pub mod ignore;
 pub mod import_key;
 pub mod ingest;
+pub mod knowledge;
 pub mod memorydb_backend;
 pub mod native_ipc;
 pub mod operational_state;
@@ -73,6 +74,8 @@ pub use health::{
     DegradedReason, HealthState, IndexHealth, MemoryDbConnectionState, MemoryDbDegradedReason,
 };
 pub use memorydb_backend::{HostMemoryDbBackend, IndexMemoryDb, MemoryDbHealth};
+#[cfg(feature = "host")]
+pub use memorydb_backend::TokioMemoryDbBackend;
 pub use protocol::{ENDPOINT_NAME, PROTOCOL_VERSION};
 pub use quotas::IndexQuotaConfig;
 pub use service::{IndexCaller, IndexerService};

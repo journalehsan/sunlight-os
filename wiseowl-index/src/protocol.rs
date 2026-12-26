@@ -165,6 +165,11 @@ pub struct SearchHit {
     pub source_id: Option<u64>,
     pub lexical_score: u32,
     pub preview: String,
+    pub document_id: String,
+    pub title: String,
+    pub source_path: String,
+    pub section: String,
+    pub original_source: String,
 }
 
 impl IndexResponse {
