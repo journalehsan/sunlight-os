@@ -295,6 +295,8 @@ host = [
     "wiseowl-memory/host",
     "wiseowl-identity/host",
     "dep:sha2",
+    "dep:wiseowl-platform",
+    "dep:wiseowl-runtime",
 ]
 # Native SunlightOS daemon + CLI (no_std + alloc + sunlight-ipc).
 sunlightos = [
@@ -324,6 +326,8 @@ sunlight-libc = { path = "../sunlight-libc", optional = true, features = ["globa
 heapless = { version = "0.8", optional = true }
 libc = { version = "0.2", optional = true }
 sha2 = { version = "0.10", default-features = false, optional = true }
+wiseowl-platform = { path = "../wiseowl-platform", optional = true }
+wiseowl-runtime = { path = "../wiseowl-runtime", optional = true }
 
 [dev-dependencies]
 tempfile = "3"

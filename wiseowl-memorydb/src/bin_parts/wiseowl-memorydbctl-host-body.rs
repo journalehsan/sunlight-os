@@ -232,8 +232,9 @@ fn print_response(resp: &DbResponse) {
             ready,
             state,
             reasons,
+            database_generation,
         } => {
-            println!("ready={ready} state={state}");
+            println!("ready={ready} state={state} database_generation={database_generation}");
             for r in reasons {
                 println!("  reason: {r}");
             }
@@ -256,6 +257,8 @@ fn print_response(resp: &DbResponse) {
                 status.identity_format_version, status.validation_status);
         }
         DbResponse::Verify { ok, bad } => println!("verify ok={ok} bad={bad}"),
+        DbResponse::GenerationCensus { sources, active, superseded, multi_active, duplicate_keys, orphans } => println!("sources={sources} active={active} superseded={superseded} multi_active={multi_active} duplicate_keys={duplicate_keys} orphans={orphans}"),
+        DbResponse::GenerationVerify { ok, multi_active, duplicate_keys, orphans, invalid_chains, active } => println!("ok={ok} multi_active={multi_active} duplicate_keys={duplicate_keys} orphans={orphans} invalid_chains={invalid_chains} active={active}"),
         DbResponse::Compacted { reclaimed } => println!("reclaimed_bytes={reclaimed}"),
         DbResponse::Error { code, message } => eprintln!("error {code}: {message}"),
     }

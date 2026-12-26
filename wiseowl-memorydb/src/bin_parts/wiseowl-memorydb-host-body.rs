@@ -1,12 +1,16 @@
-use std::io::{self, Read, Write};
-use std::os::unix::net::{UnixListener, UnixStream};
+use std::io;
+use std::io::Write;
+use std::os::fd::AsRawFd;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use std::thread;
-use std::time::{SystemTime, UNIX_EPOCH};
+use wiseowl_runtime::tokio;
+use tokio::net::{UnixListener, UnixStream};
+use wiseowl_platform::{admin_uid, monotonic_ms, peer_credentials_fd, prepare_socket, WiseOwlPaths};
 
 use wiseowl_identity::{ActivationId, ActivationState, InstallationId};
-use wiseowl_memorydb::activation::{begin_activation, finish_activation, reconcile_local, LocalActivationRecord};
+use wiseowl_memorydb::activation::{
+    begin_activation, finish_activation, reconcile_local, LocalActivationRecord,
+};
 use wiseowl_memorydb::database::{validate_store_read_only, Database, DbCaller, FsStore};
 use wiseowl_memorydb::health::HealthState;
 use wiseowl_memorydb::identity::{
@@ -23,34 +27,56 @@ fn host_boot_epoch() -> std::io::Result<[u8; 16]> {
     let mut count = 0usize;
     for byte in text.bytes() {
         if byte != b'-' && byte != b'\n' {
-            if count == digits.len() { return Err(std::io::ErrorKind::InvalidData.into()); }
+            if count == digits.len() {
+                return Err(std::io::ErrorKind::InvalidData.into());
+            }
             digits[count] = byte;
             count += 1;
         }
     }
-    if count != digits.len() { return Err(std::io::ErrorKind::InvalidData.into()); }
+    if count != digits.len() {
+        return Err(std::io::ErrorKind::InvalidData.into());
+    }
     let mut epoch = [0u8; 16];
     for (index, pair) in digits.chunks_exact(2).enumerate() {
-        let hex = |b: u8| match b { b'0'..=b'9' => Some(b - b'0'), b'a'..=b'f' => Some(b - b'a' + 10), b'A'..=b'F' => Some(b - b'A' + 10), _ => None };
+        let hex = |b: u8| match b {
+            b'0'..=b'9' => Some(b - b'0'),
+            b'a'..=b'f' => Some(b - b'a' + 10),
+            b'A'..=b'F' => Some(b - b'A' + 10),
+            _ => None,
+        };
         epoch[index] = (hex(pair[0]).ok_or(std::io::ErrorKind::InvalidData)? << 4)
             | hex(pair[1]).ok_or(std::io::ErrorKind::InvalidData)?;
     }
-    if epoch == [0; 16] { return Err(std::io::ErrorKind::InvalidData.into()); }
+    if epoch == [0; 16] {
+        return Err(std::io::ErrorKind::InvalidData.into());
+    }
     Ok(epoch)
 }
-
 fn sync_directory(path: &std::path::Path) -> std::io::Result<()> {
     std::fs::File::open(path)?.sync_all()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum LocalBoundary {
-    BeforeCreate, AfterCreate, AfterWrite, AfterFileSync, BeforeStageSync,
-    AfterStageSync, BeforeRename, AfterRename, BeforeParentSync, AfterParentSync,
+    BeforeCreate,
+    AfterCreate,
+    AfterWrite,
+    AfterFileSync,
+    BeforeStageSync,
+    AfterStageSync,
+    BeforeRename,
+    AfterRename,
+    BeforeParentSync,
+    AfterParentSync,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum LocalTransition { FirstInstallation, BeginActivation, FinishActivation }
+enum LocalTransition {
+    FirstInstallation,
+    BeginActivation,
+    FinishActivation,
+}
 
 fn publish_local_with_fault(
     path: &std::path::Path,
@@ -61,7 +87,10 @@ fn publish_local_with_fault(
     let parent = path.parent().ok_or(std::io::ErrorKind::InvalidInput)?;
     let temp = parent.join("LOCAL.tmp");
     fault(transition, LocalBoundary::BeforeCreate)?;
-    let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&temp)?;
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&temp)?;
     fault(transition, LocalBoundary::AfterCreate)?;
     file.write_all(&record.encode())?;
     fault(transition, LocalBoundary::AfterWrite)?;
@@ -79,7 +108,9 @@ fn publish_local_with_fault(
 }
 
 fn load_local(path: &std::path::Path) -> std::io::Result<Option<LocalActivationRecord>> {
-    if !path.exists() { return Ok(None); }
+    if !path.exists() {
+        return Ok(None);
+    }
     let bytes = std::fs::read(path)?;
     LocalActivationRecord::decode(&bytes)
         .map(Some)
@@ -110,7 +141,11 @@ fn start_local_activation_with_fault(
         }
     }
     let committed = load_local(&local)?;
-    let staged = if temp.exists() { load_local(&temp).ok().flatten() } else { None };
+    let staged = if temp.exists() {
+        load_local(&temp).ok().flatten()
+    } else {
+        None
+    };
     let (mut previous, had_stage) = reconcile_local(committed, staged, identity)
         .map_err(|_| std::io::ErrorKind::InvalidData)?;
     if temp.exists() {
@@ -142,8 +177,11 @@ fn start_local_activation_with_fault(
         boot_epoch,
         wiseowl_identity::fill_host_entropy,
         wiseowl_identity::fill_host_entropy,
-    ).map_err(|_| std::io::ErrorKind::InvalidData)?;
-    let activation = activating.activation_id.ok_or(std::io::ErrorKind::InvalidData)?;
+    )
+    .map_err(|_| std::io::ErrorKind::InvalidData)?;
+    let activation = activating
+        .activation_id
+        .ok_or(std::io::ErrorKind::InvalidData)?;
     publish_local_with_fault(&local, activating, LocalTransition::BeginActivation, fault)?;
     Ok(activation)
 }
@@ -162,48 +200,58 @@ fn finish_local_activation_with_fault(
 ) -> std::io::Result<ActivationId> {
     let local = identity_dir.join("LOCAL");
     let record = load_local(&local)?.ok_or(std::io::ErrorKind::NotFound)?;
-    record.validate_identity(identity).map_err(|_| std::io::ErrorKind::InvalidData)?;
-    let activation = record.activation_id.ok_or(std::io::ErrorKind::InvalidData)?;
+    record
+        .validate_identity(identity)
+        .map_err(|_| std::io::ErrorKind::InvalidData)?;
+    let activation = record
+        .activation_id
+        .ok_or(std::io::ErrorKind::InvalidData)?;
     let active = finish_activation(record).map_err(|_| std::io::ErrorKind::InvalidData)?;
     publish_local_with_fault(&local, active, LocalTransition::FinishActivation, fault)?;
     Ok(activation)
 }
 
 fn main() {
+    wiseowl_runtime::block_on(async_main()).expect("wiseowl-memorydb runtime");
+}
+
+async fn async_main() -> io::Result<()> {
+    let paths = WiseOwlPaths::from_env();
+    paths.ensure_private().expect("create Wise Owl XDG paths");
     let socket = std::env::var("WISEOWL_MEMORYDB_SOCKET")
-        .unwrap_or_else(|_| "/tmp/sunlight/wiseowl-memorydb.sock".to_string());
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| paths.socket("memorydb"));
     let data_dir = std::env::var("WISEOWL_MEMORYDB_DIR")
-        .unwrap_or_else(|_| "/tmp/sunlight/wiseowl-memorydb".to_string());
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| paths.service_state("memorydb"));
 
     if let Some(parent) = PathBuf::from(&socket).parent() {
         let _ = std::fs::create_dir_all(parent);
     }
     let _ = std::fs::create_dir_all(&data_dir);
-    let _writer_authority = match wiseowl_memorydb::host_authority::HostWriterAuthority::acquire(&PathBuf::from(&data_dir)) {
+    let _writer_authority = match wiseowl_memorydb::host_authority::HostWriterAuthority::acquire(
+        &PathBuf::from(&data_dir),
+    ) {
         Ok(guard) => guard,
         Err(error) => {
             eprintln!("Wise Owl local writer authority unavailable: {error}");
-            return;
+            return Ok(());
         }
     };
-    if PathBuf::from(&socket).exists() {
-        // The lock proves no current daemon owns the store; this can only be
-        // a leftover socket from a crashed previous process.
-        let _ = std::fs::remove_file(&socket);
-    }
+    prepare_socket(&socket).expect("prepare socket");
 
     let mut identity_storage = match HostIdentityStorage::open(&data_dir) {
         Ok(storage) => storage,
         Err(error) => {
             eprintln!("Wise Owl identity storage unavailable: {error:?}");
-            return;
+            return Ok(());
         }
     };
     let detected = match detect_store_state(&identity_storage) {
         Ok(state) => state,
         Err(error) => {
             eprintln!("Wise Owl identity state detection failed: {error:?}");
-            return;
+            return Ok(());
         }
     };
     let disposition = match detected {
@@ -214,7 +262,7 @@ fn main() {
                 Ok(store) => store,
                 Err(_) => {
                     eprintln!("Wise Owl pre-identity store could not be opened for validation");
-                    return;
+                    return Ok(());
                 }
             };
             if validate_store_read_only(&validation_store, DbQuotaConfig::default()).is_ok() {
@@ -235,7 +283,7 @@ fn main() {
         Ok(identity) => identity,
         Err(error) => {
             eprintln!("Wise Owl identity suspended: {error:?}");
-            return;
+            return Ok(());
         }
     };
     let fingerprint = identity.diagnostic_fingerprint();
@@ -245,21 +293,22 @@ fn main() {
     );
     if identity.lineage_sequence().get() != 1 || identity.continuity_generation().get() != 1 {
         eprintln!("Wise Owl Phase C continuity invariant failed; activation suspended");
-        return;
+        return Ok(());
     }
     let identity_dir = PathBuf::from(&data_dir).join("IDENTITY");
     let boot_epoch = match host_boot_epoch() {
         Ok(epoch) => epoch,
         Err(error) => {
             eprintln!("Wise Owl boot epoch unavailable: {error}");
-            return;
+            return Ok(());
         }
     };
-    let activation = match start_local_activation(identity.identity_id(), &identity_dir, boot_epoch) {
+    let activation = match start_local_activation(identity.identity_id(), &identity_dir, boot_epoch)
+    {
         Ok(activation) => activation,
         Err(error) => {
             eprintln!("Wise Owl local activation suspended: {error}");
-            return;
+            return Ok(());
         }
     };
     eprintln!(
@@ -274,37 +323,56 @@ fn main() {
     db.bind_activation(activation.fingerprint());
     if db.identity_context().is_none() {
         eprintln!("Wise Owl identity context unavailable; service startup suspended");
-        return;
+        return Ok(());
     }
     match finish_local_activation(identity.identity_id(), &identity_dir) {
         Ok(active) if active == activation => {}
         Ok(_) => {
             eprintln!("Wise Owl activation changed during startup; service suspended");
-            return;
+            return Ok(());
         }
         Err(error) => {
             eprintln!("Wise Owl activation commit failed: {error}");
-            return;
+            return Ok(());
         }
     }
     let db = Arc::new(Mutex::new(db));
 
-    let listener = UnixListener::bind(&socket).expect("bind socket");
-    eprintln!("wiseowl-memorydb listening on {socket} (data {data_dir})");
+    let listener = UnixListener::bind(&socket)?;
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600))
+        .expect("socket permissions");
+    eprintln!(
+        "wiseowl-memorydb listening on {} (data {})",
+        socket.display(),
+        data_dir.display()
+    );
 
-    for stream in listener.incoming() {
-        match stream {
-            Ok(stream) => {
+    let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
+    let mut tasks = Vec::new();
+    loop {
+        tokio::select! {
+            result = listener.accept() => {
+                let (stream, _) = result?;
                 let db = Arc::clone(&db);
-                thread::spawn(move || {
-                    if let Err(e) = handle_client(stream, db) {
-                        eprintln!("client error: {e}");
+                tasks.push(tokio::task::spawn_local(async move {
+                    if let Err(error) = handle_client(stream, db).await {
+                        eprintln!("client error: {error}");
                     }
-                });
+                }));
             }
-            Err(e) => eprintln!("accept error: {e}"),
+            _ = tokio::signal::ctrl_c() => {
+                eprintln!("wiseowl-memorydb shutting down");
+                break;
+            }
+            _ = terminate.recv() => {
+                eprintln!("wiseowl-memorydb shutting down");
+                break;
+            }
         }
     }
+    for task in tasks { task.abort(); }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -312,27 +380,39 @@ mod phase_c_host_tests {
     use super::*;
 
     const BOUNDARIES: [LocalBoundary; 10] = [
-        LocalBoundary::BeforeCreate, LocalBoundary::AfterCreate,
-        LocalBoundary::AfterWrite, LocalBoundary::AfterFileSync,
-        LocalBoundary::BeforeStageSync, LocalBoundary::AfterStageSync,
-        LocalBoundary::BeforeRename, LocalBoundary::AfterRename,
-        LocalBoundary::BeforeParentSync, LocalBoundary::AfterParentSync,
+        LocalBoundary::BeforeCreate,
+        LocalBoundary::AfterCreate,
+        LocalBoundary::AfterWrite,
+        LocalBoundary::AfterFileSync,
+        LocalBoundary::BeforeStageSync,
+        LocalBoundary::AfterStageSync,
+        LocalBoundary::BeforeRename,
+        LocalBoundary::AfterRename,
+        LocalBoundary::BeforeParentSync,
+        LocalBoundary::AfterParentSync,
     ];
 
-    fn fail_at(transition: LocalTransition, boundary: LocalBoundary)
-        -> impl FnMut(LocalTransition, LocalBoundary) -> std::io::Result<()> {
+    fn fail_at(
+        transition: LocalTransition,
+        boundary: LocalBoundary,
+    ) -> impl FnMut(LocalTransition, LocalBoundary) -> std::io::Result<()> {
         move |seen_transition, seen_boundary| {
             if seen_transition == transition && seen_boundary == boundary {
                 Err(std::io::ErrorKind::Interrupted.into())
-            } else { Ok(()) }
+            } else {
+                Ok(())
+            }
         }
     }
 
     #[test]
     fn every_local_publication_boundary_recovers_without_changing_identity_or_installation() {
         let identity = wiseowl_identity::IdentityId::from_bytes([0x31; 32]).unwrap();
-        for transition in [LocalTransition::FirstInstallation, LocalTransition::BeginActivation,
-            LocalTransition::FinishActivation] {
+        for transition in [
+            LocalTransition::FirstInstallation,
+            LocalTransition::BeginActivation,
+            LocalTransition::FinishActivation,
+        ] {
             for boundary in BOUNDARIES {
                 let root = tempfile::tempdir().unwrap();
                 let dir = root.path().join("IDENTITY");
@@ -341,23 +421,42 @@ mod phase_c_host_tests {
                 let mut original_install = None;
                 if transition == LocalTransition::FinishActivation {
                     start_local_activation(identity, &dir, boot).unwrap();
-                    original_install = load_local(&dir.join("LOCAL")).unwrap().map(|r| r.installation_id);
+                    original_install = load_local(&dir.join("LOCAL"))
+                        .unwrap()
+                        .map(|r| r.installation_id);
                 }
                 let result = if transition == LocalTransition::FinishActivation {
-                    finish_local_activation_with_fault(identity, &dir, &mut fail_at(transition, boundary)).map(|_| ())
+                    finish_local_activation_with_fault(
+                        identity,
+                        &dir,
+                        &mut fail_at(transition, boundary),
+                    )
+                    .map(|_| ())
                 } else {
-                    start_local_activation_with_fault(identity, &dir, boot, &mut fail_at(transition, boundary)).map(|_| ())
+                    start_local_activation_with_fault(
+                        identity,
+                        &dir,
+                        boot,
+                        &mut fail_at(transition, boundary),
+                    )
+                    .map(|_| ())
                 };
                 assert!(result.is_err(), "{transition:?} {boundary:?}");
-                let recoverable = load_local(&dir.join("LOCAL")).ok().flatten()
+                let recoverable = load_local(&dir.join("LOCAL"))
+                    .ok()
+                    .flatten()
                     .or_else(|| load_local(&dir.join("LOCAL.tmp")).ok().flatten());
                 let activation = start_local_activation(identity, &dir, boot).unwrap();
                 assert_eq!(finish_local_activation(identity, &dir).unwrap(), activation);
                 let recovered = load_local(&dir.join("LOCAL")).unwrap().unwrap();
                 assert_eq!(recovered.identity_id, identity);
                 assert_eq!(recovered.state, ActivationState::Active);
-                if let Some(expected) = original_install.or(recoverable.map(|r| r.installation_id)) {
-                    assert_eq!(recovered.installation_id, expected, "{transition:?} {boundary:?}");
+                if let Some(expected) = original_install.or(recoverable.map(|r| r.installation_id))
+                {
+                    assert_eq!(
+                        recovered.installation_id, expected,
+                        "{transition:?} {boundary:?}"
+                    );
                 }
                 assert_eq!(recovered.activation_sequence, 1);
                 assert_eq!(wiseowl_identity::ContinuityGeneration::INITIAL.get(), 1);
@@ -367,7 +466,8 @@ mod phase_c_host_tests {
     }
 
     #[test]
-    fn active_recovery_fault_matrix_preserves_same_boot_activation_and_rotates_new_boot_activation() {
+    fn active_recovery_fault_matrix_preserves_same_boot_activation_and_rotates_new_boot_activation()
+    {
         let identity = wiseowl_identity::IdentityId::from_bytes([0x61; 32]).unwrap();
         for new_boot in [false, true] {
             for boundary in BOUNDARIES {
@@ -378,15 +478,24 @@ mod phase_c_host_tests {
                 finish_local_activation(identity, &dir).unwrap();
                 let before = load_local(&dir.join("LOCAL")).unwrap().unwrap();
                 let boot = if new_boot { [0x72; 16] } else { [0x71; 16] };
-                assert!(start_local_activation_with_fault(identity, &dir, boot,
-                    &mut fail_at(LocalTransition::BeginActivation, boundary)).is_err());
+                assert!(start_local_activation_with_fault(
+                    identity,
+                    &dir,
+                    boot,
+                    &mut fail_at(LocalTransition::BeginActivation, boundary)
+                )
+                .is_err());
                 let next = start_local_activation(identity, &dir, boot).unwrap();
                 finish_local_activation(identity, &dir).unwrap();
                 let after = load_local(&dir.join("LOCAL")).unwrap().unwrap();
                 assert_eq!(after.identity_id, before.identity_id);
                 assert_eq!(after.installation_id, before.installation_id);
                 assert_eq!(after.activation_sequence, if new_boot { 2 } else { 1 });
-                if new_boot { assert_ne!(next, first); } else { assert_eq!(next, first); }
+                if new_boot {
+                    assert_ne!(next, first);
+                } else {
+                    assert_eq!(next, first);
+                }
             }
         }
     }
@@ -403,8 +512,13 @@ mod phase_c_host_tests {
             let active = load_local(&dir.join("LOCAL")).unwrap().unwrap();
             let dormant = wiseowl_memorydb::activation::deactivate(active).unwrap();
             std::fs::write(dir.join("LOCAL"), dormant.encode()).unwrap();
-            assert!(start_local_activation_with_fault(identity, &dir, [0x12; 16],
-                &mut fail_at(LocalTransition::BeginActivation, boundary)).is_err());
+            assert!(start_local_activation_with_fault(
+                identity,
+                &dir,
+                [0x12; 16],
+                &mut fail_at(LocalTransition::BeginActivation, boundary)
+            )
+            .is_err());
             let second = start_local_activation(identity, &dir, [0x12; 16]).unwrap();
             assert_ne!(first, second);
             assert_eq!(finish_local_activation(identity, &dir).unwrap(), second);
@@ -414,9 +528,16 @@ mod phase_c_host_tests {
 
             let recovering = start_local_activation(identity, &dir, [0x12; 16]).unwrap();
             assert_eq!(recovering, second);
-            assert!(finish_local_activation_with_fault(identity, &dir,
-                &mut fail_at(LocalTransition::FinishActivation, boundary)).is_err());
-            assert_eq!(start_local_activation(identity, &dir, [0x12; 16]).unwrap(), second);
+            assert!(finish_local_activation_with_fault(
+                identity,
+                &dir,
+                &mut fail_at(LocalTransition::FinishActivation, boundary)
+            )
+            .is_err());
+            assert_eq!(
+                start_local_activation(identity, &dir, [0x12; 16]).unwrap(),
+                second
+            );
             assert_eq!(finish_local_activation(identity, &dir).unwrap(), second);
             let final_record = load_local(&dir.join("LOCAL")).unwrap().unwrap();
             assert_eq!(final_record.installation_id, active.installation_id);
@@ -425,8 +546,11 @@ mod phase_c_host_tests {
     }
 
     fn resign(bytes: &mut [u8; 104]) {
-        let hash = bytes[..96].iter().fold(0xcbf29ce484222325u64,
-            |hash, byte| (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3));
+        let hash = bytes[..96]
+            .iter()
+            .fold(0xcbf29ce484222325u64, |hash, byte| {
+                (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3)
+            });
         bytes[96..104].copy_from_slice(&hash.to_le_bytes());
     }
 
@@ -445,21 +569,58 @@ mod phase_c_host_tests {
             let before = std::fs::read(dir.join("LOCAL")).unwrap();
             let mut bytes: [u8; 104] = before.as_slice().try_into().unwrap();
             match case {
-                0 => { bytes[8..40].fill(0x99); resign(&mut bytes); }
-                1 => { bytes[40..56].fill(0); resign(&mut bytes); }
-                2 => { bytes[56..72].fill(0); resign(&mut bytes); }
-                3 => { bytes[6] = ActivationState::Dormant as u8; bytes[7] = 1; resign(&mut bytes); }
-                4 => { bytes[56..72].fill(0); bytes[6] = ActivationState::Activating as u8; bytes[40..56].fill(0); resign(&mut bytes); }
-                5 => { bytes[56..72].fill(0); bytes[6] = ActivationState::Active as u8; resign(&mut bytes); }
+                0 => {
+                    bytes[8..40].fill(0x99);
+                    resign(&mut bytes);
+                }
+                1 => {
+                    bytes[40..56].fill(0);
+                    resign(&mut bytes);
+                }
+                2 => {
+                    bytes[56..72].fill(0);
+                    resign(&mut bytes);
+                }
+                3 => {
+                    bytes[6] = ActivationState::Dormant as u8;
+                    bytes[7] = 1;
+                    resign(&mut bytes);
+                }
+                4 => {
+                    bytes[56..72].fill(0);
+                    bytes[6] = ActivationState::Activating as u8;
+                    bytes[40..56].fill(0);
+                    resign(&mut bytes);
+                }
+                5 => {
+                    bytes[56..72].fill(0);
+                    bytes[6] = ActivationState::Active as u8;
+                    resign(&mut bytes);
+                }
                 6 => bytes[20] ^= 1,
-                7 => { bytes[4] = 2; resign(&mut bytes); }
-                8 => { bytes[56..72].fill(0); resign(&mut bytes); }
-                9 => { bytes[72..80].fill(0); resign(&mut bytes); }
-                _ => { bytes[80..96].fill(0); resign(&mut bytes); }
+                7 => {
+                    bytes[4] = 2;
+                    resign(&mut bytes);
+                }
+                8 => {
+                    bytes[56..72].fill(0);
+                    resign(&mut bytes);
+                }
+                9 => {
+                    bytes[72..80].fill(0);
+                    resign(&mut bytes);
+                }
+                _ => {
+                    bytes[80..96].fill(0);
+                    resign(&mut bytes);
+                }
             }
             let replacement: &[u8] = if case == 8 { &bytes[..103] } else { &bytes };
             std::fs::write(dir.join("LOCAL"), replacement).unwrap();
-            assert!(start_local_activation(identity, &dir, [0x41; 16]).is_err(), "case {case}");
+            assert!(
+                start_local_activation(identity, &dir, [0x41; 16]).is_err(),
+                "case {case}"
+            );
             assert_eq!(std::fs::read(dir.join("LOCAL")).unwrap(), replacement);
             for name in ["ROOT", "LINEAGE", "HEAD"] {
                 assert_eq!(std::fs::read(dir.join(name)).unwrap(), name.as_bytes());
@@ -475,11 +636,25 @@ mod phase_c_host_tests {
             let committed = std::fs::read(dir.join("LOCAL")).unwrap();
             let mut staged: [u8; 104] = committed.as_slice().try_into().unwrap();
             match case {
-                0 => { staged[40..56].fill(0x99); resign(&mut staged); std::fs::write(dir.join("LOCAL.tmp"), staged).unwrap(); }
-                1 => { staged[56..72].fill(0x99); resign(&mut staged); std::fs::write(dir.join("LOCAL.tmp"), staged).unwrap(); }
-                _ => { std::fs::write(dir.join("LOCAL.tmp"), staged).unwrap(); std::fs::write(dir.join("LOCAL.other"), staged).unwrap(); }
+                0 => {
+                    staged[40..56].fill(0x99);
+                    resign(&mut staged);
+                    std::fs::write(dir.join("LOCAL.tmp"), staged).unwrap();
+                }
+                1 => {
+                    staged[56..72].fill(0x99);
+                    resign(&mut staged);
+                    std::fs::write(dir.join("LOCAL.tmp"), staged).unwrap();
+                }
+                _ => {
+                    std::fs::write(dir.join("LOCAL.tmp"), staged).unwrap();
+                    std::fs::write(dir.join("LOCAL.other"), staged).unwrap();
+                }
             }
-            assert!(start_local_activation(identity, &dir, [0x41; 16]).is_err(), "stage case {case}");
+            assert!(
+                start_local_activation(identity, &dir, [0x41; 16]).is_err(),
+                "stage case {case}"
+            );
             assert_eq!(std::fs::read(dir.join("LOCAL")).unwrap(), committed);
         }
 
@@ -517,12 +692,23 @@ mod phase_c_host_tests {
     fn phase_ab_identity_without_local_is_upgraded_without_global_rewrite() {
         let root = tempfile::tempdir().unwrap();
         let mut storage = HostIdentityStorage::open(root.path()).unwrap();
-        let identity = ensure_identity(&mut storage, StoreDisposition::Fresh,
-            AdoptionPolicy::Disabled, |bytes| { bytes.fill(0x42); Ok(()) }, |_| Ok(())).unwrap();
+        let identity = ensure_identity(
+            &mut storage,
+            StoreDisposition::Fresh,
+            AdoptionPolicy::Disabled,
+            |bytes| {
+                bytes.fill(0x42);
+                Ok(())
+            },
+            |_| Ok(()),
+        )
+        .unwrap();
         let dir = root.path().join("IDENTITY");
         assert!(!dir.join("LOCAL").exists());
-        let globals: Vec<_> = ["ROOT", "LINEAGE", "HEAD"].iter()
-            .map(|name| std::fs::read(dir.join(name)).unwrap()).collect();
+        let globals: Vec<_> = ["ROOT", "LINEAGE", "HEAD"]
+            .iter()
+            .map(|name| std::fs::read(dir.join(name)).unwrap())
+            .collect();
         let first = start_local_activation(identity.identity_id(), &dir, [0x21; 16]).unwrap();
         finish_local_activation(identity.identity_id(), &dir).unwrap();
         let first_local = load_local(&dir.join("LOCAL")).unwrap().unwrap();
@@ -547,7 +733,10 @@ mod phase_c_host_tests {
         let identity = wiseowl_identity::IdentityId::from_bytes([0x31; 32]).unwrap();
         let boot_a = [0x41; 16];
         let first = start_local_activation(identity, &identity_dir, boot_a).unwrap();
-        assert_eq!(finish_local_activation(identity, &identity_dir).unwrap(), first);
+        assert_eq!(
+            finish_local_activation(identity, &identity_dir).unwrap(),
+            first
+        );
         let first_record = load_local(&identity_dir.join("LOCAL")).unwrap().unwrap();
 
         let process_restart = start_local_activation(identity, &identity_dir, boot_a).unwrap();
@@ -586,28 +775,35 @@ mod phase_c_host_tests {
     }
 }
 
-fn handle_client(mut stream: UnixStream, db: Arc<Mutex<Database<FsStore>>>) -> io::Result<()> {
-    let caller = DbCaller {
-        caps: DbCapabilitySet::admin(),
-        owner: 0,
-        is_system: true,
+async fn handle_client(mut stream: UnixStream, db: Arc<Mutex<Database<FsStore>>>) -> io::Result<()> {
+    let peer = peer_credentials_fd(stream.as_raw_fd())?;
+    if peer.uid != unsafe { libc::geteuid() } {
+        return Err(io::Error::new(io::ErrorKind::PermissionDenied, "unauthorized peer"));
+    }
+    let elevated = admin_uid() == Some(peer.uid);
+    let caller = if elevated {
+        DbCaller::admin()
+    } else {
+        DbCaller::user(peer.uid as u64)
     };
 
     loop {
-        let req: DbRequest = match recv_msg(&mut stream)? {
+        let frame = match wiseowl_runtime::read_frame(&mut stream).await? {
             Some(r) => r,
             None => return Ok(()),
         };
-        let response = {
-            let mut guard = db.lock().expect("db mutex");
-            let now = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .map(|d| d.as_nanos() as u64)
-                .unwrap_or(1);
-            guard.set_now_ns(now.max(1));
+        let req: DbRequest = bincode::deserialize(&frame)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        let db_ref = Arc::clone(&db);
+        let caller = caller.clone();
+        let response = tokio::task::spawn_blocking(move || {
+            let mut guard = db_ref.lock().expect("db mutex");
+            guard.set_now_ns(monotonic_ms().saturating_mul(1_000_000).max(1));
             dispatch(&mut guard, &caller, req)
-        };
-        send_msg(&mut stream, &response)?;
+        }).await.map_err(|e| io::Error::new(io::ErrorKind::Interrupted, e))?;
+        let bytes = bincode::serialize(&response)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        wiseowl_runtime::write_frame(&mut stream, &bytes).await?;
     }
 }
 
@@ -709,6 +905,7 @@ fn dispatch(db: &mut Database<FsStore>, caller: &DbCaller, req: DbRequest) -> Db
                     HealthState::Failed => "failed".into(),
                 },
                 reasons: h.reasons.clone(),
+                database_generation: db.stats().database_generation,
             }
         }
         DbRequest::GetIdentityStatus => db
@@ -727,34 +924,27 @@ fn dispatch(db: &mut Database<FsStore>, caller: &DbCaller, req: DbRequest) -> Db
             Ok((ok, bad)) => DbResponse::Verify { ok, bad },
             Err(e) => DbResponse::from_error(e),
         },
+        DbRequest::GenerationCensus { source_id, max_sources } => {
+            let (census, _) = db.generation_census(source_id, max_sources.max(1));
+            DbResponse::GenerationCensus {
+                sources: census.sources as u64,
+                active: census.active_document_generations,
+                superseded: census.superseded_document_generations,
+                multi_active: census.sources_with_multiple_active_generations as u64,
+                duplicate_keys: census.duplicate_import_keys as u64,
+                orphans: census.orphan_chunks as u64,
+            }
+        }
+        DbRequest::VerifyGenerations => {
+            let verify = db.verify_generations();
+            DbResponse::GenerationVerify {
+                ok: verify.ok,
+                multi_active: verify.multi_active_sources as u64,
+                duplicate_keys: verify.duplicate_import_keys as u64,
+                orphans: verify.orphan_chunks as u64,
+                invalid_chains: verify.invalid_supersession_chains as u64,
+                active: verify.census.active_document_generations,
+            }
+        }
     }
-}
-
-fn recv_msg<T: serde::de::DeserializeOwned>(stream: &mut UnixStream) -> io::Result<Option<T>> {
-    let mut len_buf = [0u8; 4];
-    match stream.read_exact(&mut len_buf) {
-        Ok(()) => {}
-        Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => return Ok(None),
-        Err(e) => return Err(e),
-    }
-    let len = u32::from_le_bytes(len_buf) as usize;
-    if len > 4 * 1024 * 1024 {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "frame too large",
-        ));
-    }
-    let mut buf = vec![0u8; len];
-    stream.read_exact(&mut buf)?;
-    let msg =
-        bincode::deserialize(&buf).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
-    Ok(Some(msg))
-}
-
-fn send_msg<T: serde::Serialize>(stream: &mut UnixStream, msg: &T) -> io::Result<()> {
-    let bytes =
-        bincode::serialize(msg).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
-    stream.write_all(&(bytes.len() as u32).to_le_bytes())?;
-    stream.write_all(&bytes)?;
-    Ok(())
 }
