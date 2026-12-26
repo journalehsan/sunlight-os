@@ -3536,5 +3536,8 @@ mod tests {
         assert_eq!(CursorShape::ResizeNwse as u8, 4);
         assert_eq!(CursorShape::ResizeNesw as u8, 5);
         assert_eq!(CursorShape::Help as u8, 8);
+        assert_eq!(CursorShape::NotAllowed as u8, 10);
+        assert_eq!(CursorShape::Crosshair as u8, 11);
+        assert_eq!(CursorShape::Progress as u8, 12);
     }
 }

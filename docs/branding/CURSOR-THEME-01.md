@@ -15,6 +15,10 @@ only to determinate progress and busy cursors.
 - Attribution and license files: `COPYING`, `COPYING-ICONS`, and `AUTHORS` in
   `assets/cursors/breeze-upstream/v6.8.4/`
 
+The cursor source is distributed with KDE Breeze's GNU GPL v2 notice. The
+related Breeze artwork notice is retained as `COPYING-ICONS`; no attribution or
+license text was removed.
+
 The selected source files preserve the Breeze pointer, hand/link, text,
 resize, move, help, not-allowed, and crosshair geometry. Final assets are
 rendered from `docs/images/cursors/*.svg` by `tools/gen_cursors.sh` into the
