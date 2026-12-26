@@ -107,6 +107,53 @@ pub fn file(input: &[u8]) -> Result<Vec<Entry>, &'static str> {
     }
     Ok(result)
 }
+pub const HEADERS: [&str; 5] = ["Subject", "Issuer", "Expires", "Source", "Trust"];
+pub fn details(entry: &Entry, tab: usize) -> Vec<String> {
+    match tab {
+        0 => HEADERS
+            .iter()
+            .zip(&entry.fields)
+            .map(|(label, value)| format!("{label}: {value}"))
+            .chain(
+                entry
+                    .details
+                    .iter()
+                    .filter(|line| line.starts_with("Valid from"))
+                    .cloned(),
+            )
+            .collect(),
+        1 => entry.details.clone(),
+        _ if entry.installed => vec![
+            entry.fields[0].clone(),
+            "Exact match: system HTTPS trust anchor (Mozilla 1.0.12).".into(),
+            "Website identity and validity are checked at connection time.".into(),
+        ],
+        _ => vec![
+            entry.fields[0].clone(),
+            format!("Issuer: {}", entry.fields[1]),
+            "Unverified: no validated path. File order does not prove a chain.".into(),
+        ],
+    }
+}
+pub fn rows(entries: &[Entry], query: &str, sort: Option<usize>, reverse: bool) -> Vec<usize> {
+    let query = query.to_lowercase();
+    let mut rows: Vec<usize> = (0..entries.len())
+        .filter(|index| {
+            entries[*index]
+                .fields
+                .iter()
+                .any(|field| field.to_lowercase().contains(&query))
+        })
+        .collect();
+    if let Some(column) = sort {
+        rows.sort_by_key(|index| &entries[*index].fields[column]);
+        if reverse {
+            rows.reverse()
+        }
+    }
+
+    rows
+}
 #[cfg(test)]
 mod tests {
     use super::*;

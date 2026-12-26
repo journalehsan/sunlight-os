@@ -6,7 +6,7 @@ use sunlight_ui::{
     paint::Canvas, theme::Theme, App, Event, Rect, Window, WindowConfig, WindowDecoration,
 };
 
-fn load(path: &[u8]) -> Result<Vec<Entry>, &'static str> {
+pub fn load(path: &[u8]) -> Result<Vec<Entry>, &'static str> {
     let fd = open(path).map_err(|_| "Cannot open certificate file")?;
     let mut bytes = vec![0; catalog::LIMIT + 1];
     let result = (|| {
@@ -40,27 +40,12 @@ struct Manager {
     sort: Option<usize>,
     reverse: bool,
 }
-const HEADERS: [&str; 5] = ["Subject", "Issuer", "Expires", "Source", "Trust"];
+use catalog::HEADERS;
 const TABS: [&str; 4] = ["General", "Details", "Certification Path", "Back"];
 const ROW: i32 = 30;
 impl Manager {
     fn filter(&mut self) {
-        let query = self.query.to_lowercase();
-        self.rows = (0..self.entries.len())
-            .filter(|index| {
-                self.entries[*index]
-                    .fields
-                    .iter()
-                    .any(|field| field.to_lowercase().contains(&query))
-            })
-            .collect();
-        if let Some(column) = self.sort {
-            self.rows
-                .sort_by_key(|index| &self.entries[*index].fields[column]);
-            if self.reverse {
-                self.rows.reverse()
-            }
-        }
+        self.rows = catalog::rows(&self.entries, &self.query, self.sort, self.reverse);
         self.selected = 0;
         self.last = None;
     }
@@ -86,33 +71,6 @@ impl Manager {
     }
     fn first(&self) -> usize {
         self.selected / self.page.max(1) * self.page.max(1)
-    }
-    fn details(&self, entry: &Entry, tab: usize) -> Vec<String> {
-        match tab {
-            0 => HEADERS
-                .iter()
-                .zip(&entry.fields)
-                .map(|(label, value)| format!("{label}: {value}"))
-                .chain(
-                    entry
-                        .details
-                        .iter()
-                        .filter(|line| line.starts_with("Valid from"))
-                        .cloned(),
-                )
-                .collect(),
-            1 => entry.details.clone(),
-            _ if entry.installed => vec![
-                entry.fields[0].clone(),
-                "Exact match: system HTTPS trust anchor (Mozilla 1.0.12).".into(),
-                "Website identity and validity are checked at connection time.".into(),
-            ],
-            _ => vec![
-                entry.fields[0].clone(),
-                format!("Issuer: {}", entry.fields[1]),
-                "Unverified: no validated path. File order does not prove a chain.".into(),
-            ],
-        }
     }
 }
 fn cell(canvas: &mut Canvas, theme: &Theme, x: i32, y: i32, width: i32, label: &str, active: bool) {
@@ -168,7 +126,7 @@ impl App for Manager {
             }
             if let Some(index) = self.rows.get(self.selected) {
                 let mut lines = Vec::new();
-                for line in self.details(&self.entries[*index], tab) {
+                for line in catalog::details(&self.entries[*index], tab) {
                     let chars: Vec<_> = line.chars().collect();
                     for chunk in chars.chunks(((width - 12) / 10).max(1) as usize) {
                         lines.push(chunk.iter().collect::<String>())

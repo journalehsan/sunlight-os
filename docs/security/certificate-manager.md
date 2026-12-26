@@ -1,6 +1,12 @@
 # Certificate Manager and native TLS
 
-Read-only implementation. Run `/bin/certificatectl gui` through Run or
+Run `/usr/bin/certificate-manager` through Run. This RAMFS launcher shares
+the read-only `/bin/certificatectl` executable used by Files.
+Use `certificatectl show --filter ISRG` for all three views in Terminal,
+`certificatectl show --file /tmp/bundle.pem` for file inspection, or
+`certificatectl list --sort expires --reverse` for sorted subjects.
+Both list and show accept the same options. For the original interface use
+`/bin/certificatectl gui` through Run or
 `certificatectl list` in Terminal. Type to filter the system roots, click
 a heading to sort, use arrows or wheel to select, and double-click or
 press Enter. Tab cycles General, Details and Certification Path. Escape
