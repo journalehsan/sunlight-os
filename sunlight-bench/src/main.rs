@@ -7,7 +7,9 @@ extern crate alloc;
 
 mod bench;
 mod bench_mode;
+mod comparison;
 mod cpu;
+mod dashboard;
 mod matrix;
 mod multi;
 mod pi;
@@ -36,12 +38,7 @@ use sun_font::{FontRole, VecFont};
 use sunlight_ipc::{debug_log, monotonic_millis, process_yield, ProcessExit};
 use sunlight_telemetry::{TelemetryPage, MAX_CORES as TELEMETRY_MAX_CORES, TELEMETRY_MAGIC};
 use sunlight_ui::{
-    request_close,
-    widgets::{
-        BadgeKind, Button, ButtonState, Column, Label, Panel, ProgressBar, StatusBadge, StatusBar,
-        Table,
-    },
-    App, Event, HBox, Point, Rect, Window, WindowConfig,
+    request_close, widgets::ButtonState, App, Event, Point, Rect, Window, WindowConfig,
 };
 
 static F_UI: VecFont = VecFont(FontRole::UiRegular);
@@ -50,56 +47,15 @@ static F_SMALL: VecFont = VecFont(FontRole::UiSmall);
 
 const HEAP_SIZE: usize = 32 * 1024 * 1024;
 
-const WIN_W: u32 = 880;
-const WIN_H: u32 = 670;
-const HEADER_H: u32 = 36;
-const SUMMARY_H: u32 = 100;
-const STAGE_H: u32 = 100;
-const STATUS_H: u32 = 18;
-const MARGIN: i32 = 14;
-
+const WIN_W: u32 = 964;
+const WIN_H: u32 = 612;
 const BUTTON_COUNT: usize = 3;
-const BUTTON_WIDTHS: [u32; BUTTON_COUNT] = [90, 90, 90];
-
-const KEY_ENTER: u8 = 0x1C;
-const KEY_PGUP: u8 = 0x49;
-const KEY_PGDN: u8 = 0x51;
-const KEY_UP: u8 = 0x48;
-const KEY_DOWN: u8 = 0x50;
-
-const TABLE_COLS: usize = 4;
-const CELL_BUF: usize = 64;
 const DEFAULT_RUNS: usize = 3;
 const WARMUP_ENABLED: bool = true;
 const RUN_COOLDOWN_MS: u64 = 50;
 const RUN_COOLDOWN_YIELDS: u32 = 32;
 const SPREAD_WARNING: &str =
     "Warning: benchmark run variance is high; results may not be reliable.";
-
-const TABLE_COLUMNS: [Column<'static>; TABLE_COLS] = [
-    Column {
-        header: "Benchmark",
-        width: 360,
-        right_align: false,
-    },
-    Column {
-        header: "State",
-        width: 110,
-        right_align: false,
-    },
-    Column {
-        header: "Cycles",
-        width: 220,
-        right_align: true,
-    },
-    Column {
-        header: "Score",
-        width: 120,
-        right_align: true,
-    },
-];
-
-const EMPTY_ROW: [&str; TABLE_COLS] = ["", "", "", ""];
 
 // ── Heap allocator ─────────────────────────────────────────────────────────
 
@@ -264,26 +220,15 @@ struct BenchApp {
     status_len: usize,
     detail: [u8; 256],
     detail_len: usize,
-    single_text: [u8; 48],
-    single_len: usize,
-    multi_text: [u8; 48],
-    multi_len: usize,
-    final_text: [u8; 32],
-    final_len: usize,
-    legacy_text: [u8; 36],
-    legacy_len: usize,
-    core_text: [u8; 24],
-    core_len: usize,
-    profile_text: [u8; 48],
-    profile_len: usize,
-    run_text: [u8; 72],
-    run_len: usize,
-    phase_text: [u8; 128],
-    phase_len: usize,
+    gui: bool,
+    rr_cycles: [u64; BENCH_COUNT],
+    latency: Option<(u64, u64)>,
+    buttons: [Rect; BUTTON_COUNT],
+    focus: usize,
+    closing: bool,
+    last_paint_ms: u64,
     results: [Option<Entry>; BENCH_COUNT],
     run_summaries: [RunSnapshot; DEFAULT_RUNS],
-    row_bufs: [[[u8; CELL_BUF]; TABLE_COLS]; BENCH_COUNT],
-    row_lens: [[usize; TABLE_COLS]; BENCH_COUNT],
     pi: PiRunner,
     prime: PrimeRunner,
     sieve: SieveRunner,
@@ -302,7 +247,6 @@ struct BenchApp {
     cooldown_target: CooldownTarget,
     cooldown_until_ms: u64,
     cooldown_yields_left: u32,
-    table_scroll_offset: usize,
 }
 
 impl BenchApp {
@@ -320,26 +264,15 @@ impl BenchApp {
             status_len: 0,
             detail: [0; 256],
             detail_len: 0,
-            single_text: [0; 48],
-            single_len: 0,
-            multi_text: [0; 48],
-            multi_len: 0,
-            final_text: [0; 32],
-            final_len: 0,
-            legacy_text: [0; 36],
-            legacy_len: 0,
-            core_text: [0; 24],
-            core_len: 0,
-            profile_text: [0; 48],
-            profile_len: 0,
-            run_text: [0; 72],
-            run_len: 0,
-            phase_text: [0; 128],
-            phase_len: 0,
+            gui: true,
+            rr_cycles: [0; BENCH_COUNT],
+            latency: None,
+            buttons: [Rect::default(); BUTTON_COUNT],
+            focus: 0,
+            closing: false,
+            last_paint_ms: 0,
             results: [None; BENCH_COUNT],
             run_summaries: [RunSnapshot::default(); DEFAULT_RUNS],
-            row_bufs: [[[0; CELL_BUF]; TABLE_COLS]; BENCH_COUNT],
-            row_lens: [[0; TABLE_COLS]; BENCH_COUNT],
             pi: PiRunner::new(),
             prime: PrimeRunner::new(),
             sieve: SieveRunner::new(),
@@ -358,14 +291,9 @@ impl BenchApp {
             cooldown_target: CooldownTarget::None,
             cooldown_until_ms: 0,
             cooldown_yields_left: 0,
-            table_scroll_offset: 0,
         };
         app.set_status("Ready to benchmark");
-        app.set_detail(
-            "Run starts chunked single-core stages, then three parallel multi-core workloads.",
-        );
-        app.rebuild_summary();
-        app.rebuild_rows();
+        app.set_detail("Run starts four single-core workloads and a parallel integer mix.");
         app
     }
 
@@ -384,38 +312,6 @@ impl BenchApp {
     #[allow(dead_code)]
     fn detail_str(&self) -> &str {
         as_str(&self.detail[..self.detail_len])
-    }
-
-    fn single_str(&self) -> &str {
-        as_str(&self.single_text[..self.single_len])
-    }
-
-    fn multi_str(&self) -> &str {
-        as_str(&self.multi_text[..self.multi_len])
-    }
-
-    fn final_str(&self) -> &str {
-        as_str(&self.final_text[..self.final_len])
-    }
-
-    fn legacy_str(&self) -> &str {
-        as_str(&self.legacy_text[..self.legacy_len])
-    }
-
-    fn core_str(&self) -> &str {
-        as_str(&self.core_text[..self.core_len])
-    }
-
-    fn profile_str(&self) -> &str {
-        as_str(&self.profile_text[..self.profile_len])
-    }
-
-    fn run_str(&self) -> &str {
-        as_str(&self.run_text[..self.run_len])
-    }
-
-    fn phase_str(&self) -> &str {
-        as_str(&self.phase_text[..self.phase_len])
     }
 
     fn elapsed_ms(entry: Entry) -> u64 {
@@ -445,71 +341,6 @@ impl BenchApp {
         } else {
             Some(single_ms.saturating_mul(100) / (multi_ms.saturating_mul(cores)))
         }
-    }
-
-    fn content_rect(&self) -> Rect {
-        Rect::new(
-            MARGIN,
-            MARGIN,
-            WIN_W.saturating_sub((MARGIN as u32) * 2),
-            WIN_H.saturating_sub((MARGIN as u32) * 2),
-        )
-    }
-
-    fn header_rect(&self) -> Rect {
-        let content = self.content_rect();
-        Rect::new(content.x, content.y, content.w, HEADER_H)
-    }
-
-    fn summary_rect(&self) -> Rect {
-        let header = self.header_rect();
-        Rect::new(header.x, header.bottom() + 4, header.w, SUMMARY_H)
-    }
-
-    fn stage_rect(&self) -> Rect {
-        let summary = self.summary_rect();
-        if self.stage == Stage::Finished {
-            Rect::new(summary.x, summary.bottom(), summary.w, 0)
-        } else {
-            Rect::new(summary.x, summary.bottom() + 4, summary.w, STAGE_H)
-        }
-    }
-
-    fn results_rect(&self) -> Rect {
-        let stage = self.stage_rect();
-        let content = self.content_rect();
-        let stage_end = if stage.h == 0 {
-            stage.y
-        } else {
-            stage.bottom() + 4
-        };
-        let status_y = content.bottom() - STATUS_H as i32;
-        let available = (status_y - 4).saturating_sub(stage_end);
-        Rect::new(stage.x, stage_end, stage.w, available.max(0) as u32)
-    }
-
-    fn status_rect(&self) -> Rect {
-        let content = self.content_rect();
-        Rect::new(
-            content.x,
-            content.bottom() - STATUS_H as i32,
-            content.w,
-            STATUS_H,
-        )
-    }
-
-    fn button_rects(&self) -> [Rect; BUTTON_COUNT] {
-        let header = self.header_rect();
-        let mut rects = [Rect::default(); BUTTON_COUNT];
-        let btn_area = Rect::new(header.right() - 300, header.y + 4, 290, HEADER_H - 8);
-        for (idx, rect) in HBox::new(btn_area)
-            .with_spacing(6)
-            .layout(&BUTTON_WIDTHS)
-            .enumerate()
-        {
-            rects[idx] = rect;
-        }
-        rects
     }
 
     fn begin_stage_timing(&mut self) {
@@ -603,11 +434,17 @@ impl BenchApp {
         snapshot.speedup = self.multi_speedup_ratio();
         snapshot.efficiency = self.multi_efficiency_pct();
         snapshot.completed_stages = completed_count(&self.results);
-        snapshot.skipped_stages = 0;
-        snapshot.failed_stages = BENCH_COUNT.saturating_sub(snapshot.completed_stages);
+        snapshot.skipped_stages = if self.gui {
+            BENCH_COUNT - comparison::STAGES.len()
+        } else {
+            0
+        };
+        snapshot.failed_stages = BENCH_COUNT - snapshot.completed_stages - snapshot.skipped_stages;
         for idx in 0..BENCH_COUNT {
             snapshot.stage_states[idx] = if snapshot.entries[idx].is_some() {
                 StageOutcome::Completed
+            } else if self.gui && !comparison::STAGES.contains(&idx) {
+                StageOutcome::Skipped
             } else {
                 StageOutcome::Failed
             };
@@ -648,204 +485,19 @@ impl BenchApp {
         self.current_run_score()
     }
 
-    fn rebuild_summary(&mut self) {
-        let report = self.scores();
-        let current_score = self.current_run_score();
-        let workers = self.worker_count();
-        let (completed, skipped, failed) = self.current_stage_counts();
-        let headline = if self.stage == Stage::Finished && self.completed_runs >= 2 {
-            self.headline_score()
-        } else {
-            current_score
-        };
-
-        self.final_len = if self.warming_up
-            || (self.completed_runs == 0
-                && self.cooldown_target == CooldownTarget::FirstMeasuredRun)
-        {
-            copy_bytes(b"Warmup (excluded): ", &mut self.final_text)
-        } else if self.stage == Stage::Finished && self.completed_runs >= 2 {
-            copy_bytes(b"Median v2 Score: ", &mut self.final_text)
-        } else if self.started {
-            copy_bytes(b"Current v2 Score: ", &mut self.final_text)
-        } else {
-            copy_bytes(b"Final v2 Score: ", &mut self.final_text)
-        };
-        self.final_len += write_u64_into(headline, &mut self.final_text[self.final_len..]);
-
-        self.single_len = copy_bytes(b"Single normalized/raw: ", &mut self.single_text);
-        self.single_len += write_u64_into(
-            report.single_normalized,
-            &mut self.single_text[self.single_len..],
-        );
-        self.single_len += copy_bytes(b" / ", &mut self.single_text[self.single_len..]);
-        self.single_len +=
-            write_u64_into(report.single_raw, &mut self.single_text[self.single_len..]);
-
-        self.multi_len = copy_bytes(b"Multi normalized/raw: ", &mut self.multi_text);
-        self.multi_len += write_u64_into(
-            report.multi_normalized,
-            &mut self.multi_text[self.multi_len..],
-        );
-        self.multi_len += copy_bytes(b" / ", &mut self.multi_text[self.multi_len..]);
-        self.multi_len += write_u64_into(report.multi_raw, &mut self.multi_text[self.multi_len..]);
-
-        self.legacy_len = copy_bytes(b"Legacy Raw Total: ", &mut self.legacy_text);
-        self.legacy_len += write_u64_into(
-            report.legacy_raw_total,
-            &mut self.legacy_text[self.legacy_len..],
-        );
-
-        self.profile_len = copy_bytes(b"Profile: ", &mut self.profile_text);
-        self.profile_len += copy_str(
-            profile::detect_profile(),
-            &mut self.profile_text[self.profile_len..],
-        );
-
-        self.core_len = copy_bytes(b"Cores: ", &mut self.core_text);
-        self.core_len += write_num_into(
-            workers.min(u32::MAX as usize) as u32,
-            &mut self.core_text[self.core_len..],
-        );
-
-        self.run_len = copy_bytes(b"Runs: ", &mut self.run_text);
-        self.run_len += write_num_into(
-            self.completed_runs.min(u32::MAX as usize) as u32,
-            &mut self.run_text[self.run_len..],
-        );
-        self.run_len += copy_bytes(b"/", &mut self.run_text[self.run_len..]);
-        self.run_len += write_num_into(
-            self.run_target.min(u32::MAX as usize) as u32,
-            &mut self.run_text[self.run_len..],
-        );
-        if self.warming_up {
-            self.run_len += copy_bytes(b"  Warmup", &mut self.run_text[self.run_len..]);
-        } else if self.running && self.completed_runs < self.run_target {
-            self.run_len += copy_bytes(b"  Current: ", &mut self.run_text[self.run_len..]);
-            self.run_len += write_num_into(
-                self.current_run_number().min(u32::MAX as usize) as u32,
-                &mut self.run_text[self.run_len..],
-            );
-        }
-        self.run_len += copy_bytes(b"  Stages: ", &mut self.run_text[self.run_len..]);
-        self.run_len += write_num_into(
-            completed.min(u32::MAX as usize) as u32,
-            &mut self.run_text[self.run_len..],
-        );
-        self.run_len += copy_bytes(b"/", &mut self.run_text[self.run_len..]);
-        self.run_len += write_num_into(
-            BENCH_COUNT.min(u32::MAX as usize) as u32,
-            &mut self.run_text[self.run_len..],
-        );
-        self.run_len += copy_bytes(b"  Skipped: ", &mut self.run_text[self.run_len..]);
-        self.run_len += write_num_into(
-            skipped.min(u32::MAX as usize) as u32,
-            &mut self.run_text[self.run_len..],
-        );
-        self.run_len += copy_bytes(b"  Failed: ", &mut self.run_text[self.run_len..]);
-        self.run_len += write_num_into(
-            failed.min(u32::MAX as usize) as u32,
-            &mut self.run_text[self.run_len..],
-        );
-
-        let speedup = self.multi_speedup_ratio();
-        let efficiency = self.multi_efficiency_pct();
-        self.phase_len = if self.stage == Stage::Finished {
-            if let Some(summary) = self.aggregate_summary() {
-                let stability = spread_stability_class(summary.spread_pct);
-                let mut len = copy_bytes(b"Current: ", &mut self.phase_text);
-                len += write_u64_into(current_score, &mut self.phase_text[len..]);
-                len += copy_bytes(b"  Median: ", &mut self.phase_text[len..]);
-                len += write_u64_into(summary.median, &mut self.phase_text[len..]);
-                len += copy_bytes(b"  Best: ", &mut self.phase_text[len..]);
-                len += write_u64_into(summary.best, &mut self.phase_text[len..]);
-                len += copy_bytes(b"  Avg: ", &mut self.phase_text[len..]);
-                len += write_u64_into(summary.average, &mut self.phase_text[len..]);
-                len += copy_bytes(b"  Spread: ", &mut self.phase_text[len..]);
-                len += write_u64_into(summary.spread_pct, &mut self.phase_text[len..]);
-                if len < self.phase_text.len() {
-                    self.phase_text[len] = b'%';
-                    len += 1;
-                }
-                len += copy_bytes(b"  ", &mut self.phase_text[len..]);
-                len += copy_bytes(stability.as_bytes(), &mut self.phase_text[len..]);
-                len
-            } else {
-                copy_bytes(b"Speedup: n/a", &mut self.phase_text)
-            }
-        } else {
-            let mut len = copy_bytes(b"Speedup: ", &mut self.phase_text);
-            len += write_optional_ratio_into(speedup, &mut self.phase_text[len..]);
-            len += copy_bytes(b"  Eff: ", &mut self.phase_text[len..]);
-            len += write_optional_pct_into(efficiency, &mut self.phase_text[len..]);
-            len
-        };
-    }
-
-    fn aggregate_summary_text(
-        summary: AggregateSummary,
-        runs: usize,
-        current_score: u64,
-    ) -> alloc::string::String {
-        let stability = spread_stability_class(summary.spread_pct);
-        let mut text = alloc::format!(
-            "Aggregate over {runs} runs: current={current_score} median={median} best={best} average={average} min={min} max={max} spread={spread_pct}% ({stability})",
-            runs = runs,
-            current_score = current_score,
-            median = summary.median,
-            best = summary.best,
-            average = summary.average,
-            min = summary.min,
-            max = summary.max,
-            spread_pct = summary.spread_pct,
-            stability = stability,
-        );
-        if spread_is_unstable(summary.spread_pct) {
-            text.push_str("  ");
-            text.push_str(SPREAD_WARNING);
-        }
-        text
+    fn aggregate_summary_text(summary: AggregateSummary) -> alloc::string::String {
+        alloc::format!(
+            "Median {}  ·  Best {}  ·  Average {}  ·  Spread {}% ({})",
+            summary.median,
+            summary.best,
+            summary.average,
+            summary.spread_pct,
+            spread_stability_class(summary.spread_pct),
+        )
     }
 
     fn profile_label(workers: usize) -> alloc::string::String {
         alloc::format!("{}-core", workers)
-    }
-
-    fn rebuild_rows(&mut self) {
-        let names = [
-            pi::NAME,
-            prime_scan::NAME,
-            sieve::NAME,
-            matrix::NAME,
-            cpu::NAME,
-            multi::NAME_INTEGER,
-            multi::NAME_MATRIX,
-            multi::NAME_SHA256,
-        ];
-        for (idx, name) in names.iter().enumerate() {
-            copy_cell(name, &mut self.row_bufs[idx][0], &mut self.row_lens[idx][0]);
-            copy_cell(
-                self.row_state(idx),
-                &mut self.row_bufs[idx][1],
-                &mut self.row_lens[idx][1],
-            );
-
-            if let Some(entry) = self.results[idx] {
-                write_u64_cell(
-                    entry.cycles,
-                    &mut self.row_bufs[idx][2],
-                    &mut self.row_lens[idx][2],
-                );
-                write_u64_cell(
-                    entry.score,
-                    &mut self.row_bufs[idx][3],
-                    &mut self.row_lens[idx][3],
-                );
-            } else {
-                self.row_lens[idx][2] = 0;
-                self.row_lens[idx][3] = 0;
-            }
-        }
     }
 
     fn row_state(&self, idx: usize) -> &'static str {
@@ -872,12 +524,6 @@ impl BenchApp {
             Stage::MultiSha => Some(7),
             _ => None,
         }
-    }
-
-    fn global_progress(&self) -> f32 {
-        let completed = completed_count(&self.results) as f32;
-        let current = self.stage_progress_bp() as f32 / 10_000.0;
-        ((completed + current) / BENCH_COUNT as f32).clamp(0.0, 1.0)
     }
 
     fn stage_progress_bp(&self) -> u16 {
@@ -931,16 +577,7 @@ impl BenchApp {
             Stage::MultiSha => {
                 "Work-per-core: each worker hashes 16 MiB so throughput scaling stays visible."
             }
-            Stage::Finished => "Use Serial to mirror the repeat-run report into debug_log.",
-        }
-    }
-
-    fn status_badge(&self) -> BadgeKind {
-        match self.stage {
-            Stage::Ready => BadgeKind::Dim,
-            Stage::Finished => BadgeKind::Ok,
-            Stage::MultiInt | Stage::MultiMatrix | Stage::MultiSha => BadgeKind::Warn,
-            _ => BadgeKind::Accent,
+            Stage::Finished => "Select Serial to print all measured passes and scores.",
         }
     }
 
@@ -949,6 +586,11 @@ impl BenchApp {
             return;
         }
         self.started = true;
+        self.focus = 1;
+        self.load_reference();
+        if self.gui {
+            self.latency = comparison::display_round_trip();
+        }
         if WARMUP_ENABLED {
             self.begin_warmup_run();
         } else {
@@ -977,7 +619,6 @@ impl BenchApp {
         self.cooldown_target = CooldownTarget::None;
         self.cooldown_until_ms = 0;
         self.cooldown_yields_left = 0;
-        self.table_scroll_offset = 0;
         self.pi = PiRunner::new();
         self.prime = PrimeRunner::new();
         self.sieve = SieveRunner::new();
@@ -985,8 +626,6 @@ impl BenchApp {
         self.cpu = CpuRunner::new();
         multi::reset_async();
         self.begin_stage_timing();
-        self.rebuild_summary();
-        self.rebuild_rows();
     }
 
     fn begin_warmup_run(&mut self) {
@@ -1016,8 +655,6 @@ impl BenchApp {
         self.cooldown_yields_left = RUN_COOLDOWN_YIELDS;
         self.set_status("Cooldown between runs");
         self.set_detail("Yielding briefly so QEMU and the OS can settle.");
-        self.rebuild_summary();
-        self.rebuild_rows();
     }
 
     fn tick_cooldown(&mut self) -> bool {
@@ -1080,16 +717,13 @@ impl BenchApp {
         self.running = false;
         sunlight_ipc::set_nice(self.pid, 0);
         self.report_multi_core_activity();
+        self.save_reference();
         let detail = self
             .aggregate_summary()
-            .map(|summary| {
-                Self::aggregate_summary_text(summary, self.completed_runs, self.current_run_score())
-            })
+            .map(Self::aggregate_summary_text)
             .unwrap_or_else(|| alloc::string::String::from("Aggregate: n/a"));
         self.set_detail(&detail);
-        self.set_status("Benchmark complete");
-        self.rebuild_summary();
-        self.rebuild_rows();
+        self.set_status("Three measured passes complete");
         self.emit_serial_report();
     }
 
@@ -1125,6 +759,10 @@ impl BenchApp {
 
         debug_log("[BENCH] ============================================");
         debug_log("[BENCH] SunLight Bench v2 Stable Report");
+        debug_log(&alloc::format!(
+            "[BENCH] Scheduler: {}",
+            self.policy().label()
+        ));
         debug_log("[BENCH] Environment/Profile:");
         debug_log(&alloc::format!(
             "[BENCH]   Hypervisor: {}",
@@ -1140,7 +778,11 @@ impl BenchApp {
         debug_log(&alloc::format!(
             "[BENCH]   Stages: {}/{}",
             stages_completed,
-            BENCH_COUNT
+            if self.gui {
+                comparison::STAGES.len()
+            } else {
+                BENCH_COUNT
+            }
         ));
         debug_log(&alloc::format!("[BENCH]   Skipped: {}", skipped_stages));
         debug_log(&alloc::format!("[BENCH]   Failed: {}", failed_stages));
@@ -1230,8 +872,12 @@ impl BenchApp {
             debug_log(&alloc::format!(
                 "[BENCH]   Stages: {}/{} skipped={} failed={}",
                 snapshot.completed_stages,
-                BENCH_COUNT,
-                snapshot.skipped_stages,
+                if self.gui {
+                    comparison::STAGES.len()
+                } else {
+                    BENCH_COUNT
+                },
+                if self.gui { 0 } else { snapshot.skipped_stages },
                 snapshot.failed_stages
             ));
             debug_log(&alloc::format!("[BENCH]   Cores: {}", workers));
@@ -1246,6 +892,9 @@ impl BenchApp {
             let snapshot = self.run_summaries[run_idx];
             debug_log(&alloc::format!("[BENCH]   run={}", run_idx + 1));
             for (idx, entry) in snapshot.entries.iter().enumerate() {
+                if self.gui && !comparison::STAGES.contains(&idx) {
+                    continue;
+                }
                 let entry = *entry;
                 let name = entry.map(|entry| entry.name).unwrap_or(match idx {
                     0 => pi::NAME,
@@ -1264,13 +913,13 @@ impl BenchApp {
                 let workers = entry.map(|entry| entry.workers).unwrap_or(0);
                 let wall_ms = entry.map(Self::elapsed_ms).unwrap_or(0);
                 debug_log(&alloc::format!(
-                    "[BENCH]     stage={} state={} workers={} wall_ms={} cycles={} raw_score={}",
+                    "[BENCH]     stage={} state={} workers={} wall_ms={} cycles={} raw_score={} delta_vs_rr_tenths_pct={:?}",
                     name,
                     state,
                     workers,
                     wall_ms,
                     cycles,
-                    raw_score
+                    raw_score, self.delta_tenths(idx, cycles)
                 ));
             }
         }
@@ -1281,11 +930,13 @@ impl BenchApp {
         let entry = make_entry(idx, name, metrics);
         self.results[idx] = Some(entry);
         log_entry(entry);
-        self.rebuild_summary();
-        self.rebuild_rows();
     }
 
     fn advance_to_next_multi_workload(&mut self) {
+        if self.gui {
+            self.complete_current_pass();
+            return;
+        }
         self.multi_workload += 1;
         self.multi_started = false;
         self.multi_handle = None;
@@ -1449,6 +1100,14 @@ impl BenchApp {
                         WorkloadClass::SingleCore,
                     );
                     self.record_result(3, matrix::NAME, metrics);
+                    if self.gui {
+                        self.release_memory();
+                        self.stage = Stage::MultiInt;
+                        self.begin_stage_timing();
+                        self.set_status("Matrix stage complete");
+                        self.set_detail("Dispatching parallel integer workers.");
+                        return true;
+                    }
                     self.stage = Stage::Cpu;
                     self.begin_stage_timing();
                     self.set_status("Matrix stage complete");
@@ -1500,8 +1159,6 @@ impl BenchApp {
             Stage::Finished | Stage::Ready => false,
         };
 
-        self.rebuild_summary();
-        self.rebuild_rows();
         changed
     }
 
@@ -1540,276 +1197,109 @@ impl BenchApp {
         }
     }
 
-    fn handle_click(&mut self, x: i32, y: i32) -> bool {
-        let buttons = self.button_rects();
-        for (idx, rect) in buttons.iter().enumerate() {
-            if rect.contains(Point::new(x, y)) {
-                match idx {
-                    0 => self.start(),
-                    1 => self.emit_serial_report(),
-                    2 => {
-                        self.release_memory();
-                        request_close();
-                    }
-                    _ => {}
-                }
-                return true;
+    fn activate(&mut self, index: usize) -> bool {
+        match index {
+            0 if !self.started => self.start(),
+            1 if self.started => self.emit_serial_report(),
+            2 => {
+                self.close_requested();
             }
+            _ => return false,
         }
-        false
-    }
-
-    fn row_refs<'a>(
-        &'a self,
-        rows: &'a mut [[&'a str; TABLE_COLS]; BENCH_COUNT],
-    ) -> [&'a [&'a str]; BENCH_COUNT] {
-        for row in 0..BENCH_COUNT {
-            for col in 0..TABLE_COLS {
-                rows[row][col] = as_str(&self.row_bufs[row][col][..self.row_lens[row][col]]);
-            }
-        }
-        let mut refs: [&[&str]; BENCH_COUNT] = [&[]; BENCH_COUNT];
-        for row in 0..BENCH_COUNT {
-            refs[row] = &rows[row];
-        }
-        refs
+        true
     }
 }
 
 impl App for BenchApp {
+    fn on_ready(&mut self) -> bool {
+        self.latency = comparison::display_round_trip();
+        true
+    }
+
     fn close_requested(&mut self) -> bool {
-        self.release_memory();
+        if self.multi_started && self.running {
+            self.closing = true;
+            self.set_status("Finishing parallel workers before closing");
+            return true;
+        }
         request_close();
         false
     }
 
+    fn poll_timeout_ms(&self) -> u64 {
+        if self.running && !self.multi_started {
+            0
+        } else if self.running || self.cooldown_target != CooldownTarget::None {
+            16
+        } else {
+            200
+        }
+    }
+
     fn view(&mut self, canvas: &mut sunlight_ui::Canvas, theme: &sunlight_ui::Theme) {
-        canvas.fill_rect(Rect::new(0, 0, WIN_W, WIN_H), theme.bg);
-
-        // ── Combined header + toolbar ────────────────────────────────────────
-        let header = self.header_rect();
-        canvas.fill_rect(header, theme.panel_alt);
-        canvas.hbar(header.x, header.bottom() - 1, header.w, 1, theme.accent);
-        Label::new(
-            Rect::new(header.x + 12, header.y + 3, 120, HEADER_H - 6),
-            "SunLight Bench",
-        )
-        .with_font(&F_MED)
-        .draw(canvas, theme);
-        Label::new(
-            Rect::new(header.x + 116, header.y + 4, 280, HEADER_H - 8),
-            self.profile_str(),
-        )
-        .dim()
-        .with_font(&F_SMALL)
-        .draw(canvas, theme);
-
-        let buttons = self.button_rects();
-        let labels = ["Run", "Serial", "Close"];
-        for (idx, rect) in buttons.iter().enumerate() {
-            let mut button = if idx == 0 {
-                Button::new(*rect, labels[idx]).with_font(&F_SMALL)
-            } else {
-                Button::secondary(*rect, labels[idx]).with_font(&F_SMALL)
-            };
-            button.state = self.button_state(idx);
-            button.draw(canvas, theme);
-        }
-
-        // ── Overview (compact) ──────────────────────────────────────────────
-        let summary = self.summary_rect();
-        Panel::with_title(summary, "Overview").draw(canvas, theme);
-
-        let ov = summary.y + 22;
-        StatusBadge::new(summary.x + 14, ov, self.status_badge())
-            .with_label(self.stage.label())
-            .draw(canvas, theme);
-        Label::new(
-            Rect::new(summary.x + 120, ov - 2, 260, 16),
-            self.final_str(),
-        )
-        .with_font(&F_MED)
-        .draw(canvas, theme);
-        Label::new(Rect::new(summary.x + 370, ov + 1, 140, 14), self.core_str())
-            .with_font(&F_UI)
-            .draw(canvas, theme);
-        Label::new(
-            Rect::new(summary.x + 460, ov + 1, summary.w.saturating_sub(474), 14),
-            self.run_str(),
-        )
-        .with_font(&F_UI)
-        .draw(canvas, theme);
-
-        let ov2 = ov + 18;
-        Label::new(Rect::new(summary.x + 14, ov2, 390, 14), self.single_str())
-            .with_font(&F_UI)
-            .draw(canvas, theme);
-        Label::new(Rect::new(summary.x + 400, ov2, 260, 14), self.multi_str())
-            .with_font(&F_UI)
-            .draw(canvas, theme);
-        Label::new(Rect::new(summary.x + 660, ov2, 180, 14), self.legacy_str())
-            .dim()
-            .with_font(&F_SMALL)
-            .draw(canvas, theme);
-
-        let ov3 = ov2 + 16;
-        Label::new(
-            Rect::new(summary.x + 14, ov3, summary.w.saturating_sub(28), 14),
-            self.phase_str(),
-        )
-        .with_font(&F_UI)
-        .draw(canvas, theme);
-
-        ProgressBar::new(
-            Rect::new(
-                summary.x + 14,
-                summary.bottom() - 20,
-                summary.w.saturating_sub(28),
-                12,
-            ),
-            self.global_progress(),
-        )
-        .with_pct()
-        .draw(canvas, theme);
-
-        // ── Current Stage (collapsed when finished) ──────────────────────────
-        let stage = self.stage_rect();
-        if stage.h > 0 {
-            Panel::with_title(stage, "Current Stage").draw(canvas, theme);
-            Label::new(
-                Rect::new(stage.x + 14, stage.y + 22, stage.w.saturating_sub(28), 16),
-                self.stage_name(),
-            )
-            .with_font(&F_UI)
-            .draw(canvas, theme);
-            Label::new(
-                Rect::new(stage.x + 14, stage.y + 40, stage.w.saturating_sub(28), 14),
-                self.stage_note(),
-            )
-            .dim()
-            .with_font(&F_SMALL)
-            .draw(canvas, theme);
-            ProgressBar::new(
-                Rect::new(
-                    stage.x + 14,
-                    stage.bottom() - 28,
-                    stage.w.saturating_sub(28),
-                    14,
-                ),
-                self.stage_progress_bp() as f32 / 10_000.0,
-            )
-            .with_pct()
-            .draw(canvas, theme);
-        }
-
-        // ── Results ─────────────────────────────────────────────────────────
-        let results = self.results_rect();
-        Panel::with_title(results, "Results").draw(canvas, theme);
-        let mut rows = [EMPTY_ROW; BENCH_COUNT];
-        let row_refs = self.row_refs(&mut rows);
-        Table::new(
-            Rect::new(
-                results.x + 10,
-                results.y + 24,
-                results.w.saturating_sub(20),
-                results.h.saturating_sub(34),
-            ),
-            &TABLE_COLUMNS,
-            &row_refs,
-        )
-        .with_selected(self.current_index())
-        .with_scroll_offset(self.table_scroll_offset)
-        .with_font(&F_UI)
-        .draw(canvas, theme);
-
-        StatusBar::new(
-            self.status_rect(),
-            self.status_str(),
-            self.stage.label(),
-            self.profile_str(),
-        )
-        .draw(canvas, theme);
+        self.dashboard(canvas, theme);
     }
 
     fn update(&mut self, event: Event) -> bool {
         match event {
-            Event::Tick => {
-                if self.running {
-                    self.tick_benchmark()
-                } else if self.cooldown_target != CooldownTarget::None {
-                    self.tick_cooldown()
-                } else {
-                    false
+            Event::Tick if self.running => {
+                let stage = self.stage;
+                let changed = self.tick_benchmark();
+                if self.closing && !self.running {
+                    request_close();
+                    return false;
                 }
-            }
-            Event::MouseMove { x, y } => {
-                let next = self
-                    .button_rects()
-                    .iter()
-                    .enumerate()
-                    .find(|(_, rect)| rect.contains(Point::new(x, y)))
-                    .map(|(idx, _)| idx);
-                if self.hovered_button != next {
-                    self.hovered_button = next;
-                    true
-                } else {
-                    false
-                }
-            }
-            Event::Click { x, y } => self.handle_click(x, y),
-            Event::KeyPress {
-                keycode,
-                pressed: true,
-                ..
-            } => {
-                if keycode == KEY_ENTER && !self.started {
-                    self.start();
+                let now = monotonic_millis();
+                if changed
+                    && (stage != self.stage
+                        || !self.running
+                        || now.saturating_sub(self.last_paint_ms) >= 50)
+                {
+                    self.last_paint_ms = now;
                     return true;
-                }
-                // Table scrolling with arrow keys / page keys
-                if self.completed_runs > 0 || self.results.iter().any(|e| e.is_some()) {
-                    let results = self.results_rect();
-                    let table_h = results.h.saturating_sub(34);
-                    let row_h = (sun_font::line_height(FontRole::UiRegular) + 5).max(16);
-                    let visible = (table_h.saturating_sub(24) / row_h) as usize;
-                    let max_offset = BENCH_COUNT.saturating_sub(visible);
-                    match keycode {
-                        KEY_DOWN => {
-                            if self.table_scroll_offset < max_offset {
-                                self.table_scroll_offset += 1;
-                                return true;
-                            }
-                        }
-                        KEY_UP => {
-                            if self.table_scroll_offset > 0 {
-                                self.table_scroll_offset -= 1;
-                                return true;
-                            }
-                        }
-                        KEY_PGDN => {
-                            let step = visible.saturating_sub(1).max(1);
-                            let new_offset = self
-                                .table_scroll_offset
-                                .saturating_add(step)
-                                .min(max_offset);
-                            if new_offset != self.table_scroll_offset {
-                                self.table_scroll_offset = new_offset;
-                                return true;
-                            }
-                        }
-                        KEY_PGUP => {
-                            let step = visible.saturating_sub(1).max(1);
-                            let new_offset = self.table_scroll_offset.saturating_sub(step);
-                            if new_offset != self.table_scroll_offset {
-                                self.table_scroll_offset = new_offset;
-                                return true;
-                            }
-                        }
-                        _ => {}
-                    }
                 }
                 false
             }
+            Event::Tick if self.cooldown_target != CooldownTarget::None => self.tick_cooldown(),
+            Event::MouseMove { x, y } => {
+                let next = self
+                    .buttons
+                    .iter()
+                    .position(|rect| rect.contains(Point::new(x, y)));
+                let changed = next != self.hovered_button;
+                self.hovered_button = next;
+                changed
+            }
+            Event::Click { x, y } => {
+                let Some(index) = self
+                    .buttons
+                    .iter()
+                    .position(|rect| rect.contains(Point::new(x, y)))
+                else {
+                    return false;
+                };
+                self.focus = index;
+                self.activate(index)
+            }
+            Event::KeyPress {
+                keycode: 0x0f,
+                pressed: true,
+                shift,
+                ctrl: false,
+                ..
+            } => {
+                self.focus = (self.focus + if shift { 2 } else { 1 }) % BUTTON_COUNT;
+                true
+            }
+            Event::Key('\n' | ' ')
+            | Event::KeyPress {
+                keycode: 0x1c,
+                pressed: true,
+                ctrl: false,
+                alt: false,
+                super_key: false,
+                ..
+            } => self.activate(self.focus),
             _ => false,
         }
     }
@@ -1820,12 +1310,18 @@ impl App for BenchApp {
 pub extern "C" fn _start() -> ! {
     let pid = sunlight_ipc::getpid();
     let ncores = cpu_count();
+    let screen = sunlight_ipc::nameserver_lookup_timeout("display_server", 100)
+        .and_then(sunlight_ipc::query_display_metrics);
 
     let mut app = BenchApp::new(pid, ncores);
     let mut window = match Window::connect(WindowConfig {
-        width: WIN_W,
-        height: WIN_H,
-        title: "SunLight Bench",
+        width: screen.map_or(WIN_W, |screen| {
+            WIN_W.min(screen.width_px.saturating_sub(32))
+        }),
+        height: screen.map_or(WIN_H, |screen| {
+            WIN_H.min(screen.height_px.saturating_sub(126))
+        }),
+        title: "SunLight Bench — System Performance Suite",
         decoration: sunlight_ui::WindowDecoration::Normal,
     }) {
         Some(window) => window,
@@ -1841,6 +1337,7 @@ pub extern "C" fn _start() -> ! {
 fn run_headless(pid: u64, ncores: usize) -> ! {
     debug_log("[BENCH] display unavailable, running headless");
     let mut app = BenchApp::new(pid, ncores);
+    app.gui = false;
     app.start();
     while app.stage != Stage::Finished {
         if app.running {
@@ -1991,35 +1488,6 @@ fn copy_bytes(src: &[u8], dst: &mut [u8]) -> usize {
     let len = src.len().min(dst.len());
     dst[..len].copy_from_slice(&src[..len]);
     len
-}
-
-fn copy_cell(src: &str, dst: &mut [u8; CELL_BUF], len: &mut usize) {
-    *len = copy_str(src, dst);
-}
-
-fn write_u64_cell(value: u64, dst: &mut [u8; CELL_BUF], len: &mut usize) {
-    *len = write_u64_into(value, dst);
-}
-
-fn write_num_into(mut value: u32, dst: &mut [u8]) -> usize {
-    if dst.is_empty() {
-        return 0;
-    }
-    if value == 0 {
-        dst[0] = b'0';
-        return 1;
-    }
-    let mut tmp = [0u8; 10];
-    let mut digits = 0usize;
-    while value > 0 && digits < tmp.len() {
-        tmp[digits] = b'0' + (value % 10) as u8;
-        value /= 10;
-        digits += 1;
-    }
-    for idx in 0..digits.min(dst.len()) {
-        dst[idx] = tmp[digits - idx - 1];
-    }
-    digits.min(dst.len())
 }
 
 fn write_u64_into(mut value: u64, dst: &mut [u8]) -> usize {

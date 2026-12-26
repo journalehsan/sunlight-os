@@ -9,7 +9,6 @@
 //!   RIP = trampoline, RSP = user_stack_top, RDI = func, RSI = arg
 
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use sunlight_ipc::ProcessExit;
 
 pub const THREAD_STACK_BYTES: usize = 32 * 1024; // 32 KiB per thread stack
 pub const MAX_THREAD_STACKS: usize = 320;
@@ -23,9 +22,7 @@ static NEXT_STACK_SLOT: AtomicU64 = AtomicU64::new(0);
 unsafe extern "C" fn thread_trampoline(func: u64, arg: u64) -> ! {
     let f: unsafe extern "C" fn(u64) = core::mem::transmute(func as *const ());
     f(arg);
-    // MM-0 makes ProcessExit ownership-aware: this borrower becomes Finished
-    // and Reaped without reclaiming the owner's shared user address space.
-    ProcessExit::exit(0);
+    core::arch::asm!("syscall", "ud2", in("rax") 20u64, in("rdi") 0u64, options(noreturn, nostack));
 }
 
 /// Spawn a thread running `func(arg)`. Returns the new thread ID, or 0 on error.
