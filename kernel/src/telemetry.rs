@@ -652,6 +652,7 @@ pub unsafe fn commit_telemetry_snapshot(snap: &TelemetrySnapshot) {
 
     TELEMETRY.cpu_count = snap.cpu_count.max(1);
     TELEMETRY.gpu_count = snap.gpu_count;
+    TELEMETRY._pad[0] = crate::sched::policy_id();
 
     crate::linux_procfs::publish_rss(snap.global_timekeeper_ticks, snap.procs.iter()
         .filter_map(|p| Some((p.proc_identity, p.memory?.mapped))));

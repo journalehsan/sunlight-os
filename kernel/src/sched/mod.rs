@@ -85,6 +85,14 @@ use core::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 pub(crate) mod eevdf;
 static EEVDF_ENABLED: AtomicBool = AtomicBool::new(true);
 
+pub(crate) fn policy_id() -> u8 {
+    if EEVDF_ENABLED.load(Ordering::Acquire) {
+        2
+    } else {
+        1
+    }
+}
+
 pub(crate) fn configure_policy(cmdline: &str) {
     let enabled = eevdf::selected(cmdline);
     EEVDF_ENABLED.store(enabled, Ordering::Release);
