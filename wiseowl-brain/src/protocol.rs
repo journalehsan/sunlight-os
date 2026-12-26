@@ -1082,6 +1082,10 @@ pub enum ConsoleUiResponseWire {
         document_id: heapless::String<CONSOLE_UI_MAX_DOCUMENT_ID_BYTES>,
         section: heapless::String<CONSOLE_UI_MAX_SECTION_BYTES>,
     },
+    NoRelevantSource {
+        request_id: u64,
+        text: heapless::String<CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES>,
+    },
     Rejected {
         request_id: u64,
         code: u16,
@@ -1099,6 +1103,13 @@ pub enum ConsoleUiResponseWire {
 impl ConsoleUiResponseWire {
     pub fn assistant_text(request_id: u64, text: &str) -> Self {
         Self::AssistantText {
+            request_id,
+            text: bounded_console_response(text),
+        }
+    }
+
+    pub fn no_relevant_source(request_id: u64, text: &str) -> Self {
+        Self::NoRelevantSource {
             request_id,
             text: bounded_console_response(text),
         }
@@ -1130,6 +1141,7 @@ impl ConsoleUiResponseWire {
         match self {
             Self::AssistantText { request_id, .. }
             | Self::AssistantGrounded { request_id, .. }
+            | Self::NoRelevantSource { request_id, .. }
             | Self::Rejected { request_id, .. }
             | Self::Cancelled { request_id, .. }
             | Self::Unavailable { request_id } => *request_id,
@@ -1159,6 +1171,13 @@ impl ConsoleUiResponseWire {
                         .ok();
                     out.extend_from_slice(value.as_bytes()).ok();
                 }
+            }
+            Self::NoRelevantSource { request_id, text } => {
+                let _ = out.push(6);
+                out.extend_from_slice(&request_id.to_le_bytes()).ok();
+                out.extend_from_slice(&(text.len() as u16).to_le_bytes())
+                    .ok();
+                out.extend_from_slice(text.as_bytes()).ok();
             }
             Self::Rejected {
                 request_id,
@@ -1237,6 +1256,19 @@ impl ConsoleUiResponseWire {
                     section: heapless::String::try_from(values[2])
                         .map_err(|_| BrainError::BadEncoding)?,
                 }
+            }
+            6 => {
+                if pos + 2 > data.len() {
+                    return Err(BrainError::TruncatedBody);
+                }
+                let text_len = u16::from_le_bytes([data[pos], data[pos + 1]]) as usize;
+                pos += 2;
+                if text_len > CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES || pos + text_len > data.len() {
+                    return Err(BrainError::BadEncoding);
+                }
+                let text = decode_console_response(&data[pos..pos + text_len])?;
+                pos += text_len;
+                Self::NoRelevantSource { request_id, text }
             }
             2 => {
                 if pos + 3 > data.len() {
@@ -1369,6 +1401,19 @@ mod console_ui_tests {
         let (decoded, consumed) = ConsoleUiResponseWire::decode(&encoded).unwrap();
         assert_eq!(consumed, encoded.len());
         assert_eq!(decoded, response);
+    }
+
+    #[test]
+    fn no_relevant_source_response_roundtrips_as_distinct_outcome() {
+        let response = ConsoleUiResponseWire::no_relevant_source(
+            7,
+            "I found no relevant qualified source for that question.",
+        );
+        let encoded = response.encode();
+        let (decoded, consumed) = ConsoleUiResponseWire::decode(&encoded).unwrap();
+        assert_eq!(consumed, encoded.len());
+        assert_eq!(decoded, response);
+        assert_eq!(decoded.request_id(), 7);
     }
 
     #[test]

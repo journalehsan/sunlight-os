@@ -10,6 +10,8 @@ use wiseowl_index::{IndexError, IndexMemoryDb};
 const SEARCH_LIMIT: u32 = 8;
 const MIN_RELEVANCE_SCORE: u32 = 2;
 const GREETING_REPLY: &str = "Hi! I’m Wise Owl. What would you like to know?";
+const EXTERNAL_PROMPT_INSTRUCTION: &str =
+    "Answer the question directly and state uncertainty when you are unsure.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChatRetrievalError {
@@ -89,6 +91,25 @@ pub struct ChatReply {
     pub reference: Option<GroundedReference>,
 }
 
+/// Builds the user-visible external-help draft for a standalone no-result
+/// question. The draft intentionally contains only the question and a short
+/// instruction; session, profile, memory, paths, and diagnostics stay local.
+pub fn external_help_prompt(question: &str) -> Option<String> {
+    let question = question.trim();
+    if question.is_empty()
+        || is_standalone_greeting(question)
+        || is_supported_follow_up(question)
+        || is_unresolved_follow_up(question)
+    {
+        return None;
+    }
+    let mut prompt = String::from("Question: ");
+    prompt.push_str(question);
+    prompt.push_str("\n\n");
+    prompt.push_str(EXTERNAL_PROMPT_INSTRUCTION);
+    Some(prompt)
+}
+
 /// Returns true only for the supported standalone English greetings.
 pub fn is_standalone_greeting(input: &str) -> bool {
     let normalized = input
@@ -112,6 +133,22 @@ pub fn is_supported_follow_up(input: &str) -> bool {
             | "could you explain that"
             | "please explain that"
             | "what else can you tell me about that"
+    )
+}
+
+pub fn is_unresolved_follow_up(input: &str) -> bool {
+    let normalized = normalize_follow_up(input);
+    matches!(
+        normalized.as_str(),
+        "what about that"
+            | "what about it"
+            | "what does that mean"
+            | "what does it mean"
+            | "can you explain this"
+            | "can you clarify that"
+            | "can you clarify it"
+            | "tell me more"
+            | "more about that"
     )
 }
 
@@ -156,6 +193,14 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
 
         if is_supported_follow_up(input) {
             return self.respond_to_follow_up();
+        }
+
+        if is_unresolved_follow_up(input) {
+            return ChatReply {
+                outcome: ChatOutcome::ClarificationNeeded,
+                text: String::from("What topic would you like me to explain?"),
+                reference: None,
+            };
         }
 
         match self.retriever.retrieve(input, SEARCH_LIMIT) {
@@ -356,5 +401,26 @@ mod tests {
             ChatOutcome::RetrievalFailure
         );
         assert_eq!(chat.session().latest_grounded().unwrap().memory_id, 7);
+    }
+
+    #[test]
+    fn external_prompt_is_only_for_standalone_questions() {
+        assert_eq!(
+            external_help_prompt("What is the capital of Mars?").as_deref(),
+            Some("Question: What is the capital of Mars?\n\nAnswer the question directly and state uncertainty when you are unsure.")
+        );
+        assert!(external_help_prompt("hello").is_none());
+        assert!(external_help_prompt("Can you say more about that?").is_none());
+        assert!(external_help_prompt("What about that?").is_none());
+        assert!(external_help_prompt(" ").is_none());
+    }
+
+    #[test]
+    fn unresolved_follow_up_requests_clarification_without_retrieval() {
+        let mut chat = GroundedChat::new(Fake(vec![vec![hit(7, 3, "grounded")]]));
+        let reply = chat.respond("What about that?");
+        assert_eq!(reply.outcome, ChatOutcome::ClarificationNeeded);
+        assert_eq!(reply.text, "What topic would you like me to explain?");
+        assert!(chat.session().latest_grounded().is_none());
     }
 }

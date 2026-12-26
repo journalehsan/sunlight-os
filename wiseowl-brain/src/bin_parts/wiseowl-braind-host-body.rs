@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{UnixListener, UnixStream};
-use wiseowl_brain::chat::{ChatRetrievalError, GroundedChat, KnowledgeRetriever};
+use wiseowl_brain::chat::{ChatOutcome, ChatRetrievalError, GroundedChat, KnowledgeRetriever};
 use wiseowl_brain::kv_client::SqliteMtmStore;
 use wiseowl_brain::native_ipc::{
     BrainIpcHeader, BrainOp, BRAIN_IPC_HEADER_LEN, NATIVE_PROTOCOL_VERSION,
@@ -174,22 +174,24 @@ async fn handle_client(
                                     GroundedChat::new(HostIndexRetriever::new(index_socket))
                                 });
                             let reply = chat.respond(text.as_str());
-                            reply.reference.as_ref().map_or_else(
-                                || {
-                                    ConsoleUiResponseWire::assistant_text(
-                                        request.request_id,
-                                        &reply.text,
-                                    )
-                                },
-                                |reference| {
-                                    ConsoleUiResponseWire::assistant_grounded(
-                                        request.request_id,
-                                        &reply.text,
-                                        &reference.document_id,
-                                        &reference.section,
-                                    )
-                                },
-                            )
+                            if reply.outcome == ChatOutcome::NoResult {
+                                ConsoleUiResponseWire::no_relevant_source(
+                                    request.request_id,
+                                    &reply.text,
+                                )
+                            } else if let Some(reference) = reply.reference.as_ref() {
+                                ConsoleUiResponseWire::assistant_grounded(
+                                    request.request_id,
+                                    &reply.text,
+                                    &reference.document_id,
+                                    &reference.section,
+                                )
+                            } else {
+                                ConsoleUiResponseWire::assistant_text(
+                                    request.request_id,
+                                    &reply.text,
+                                )
+                            }
                         }
                     }
                     ConsoleUiCommandWire::QueryConversationState => {

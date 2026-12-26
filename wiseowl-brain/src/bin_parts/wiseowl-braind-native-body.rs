@@ -14,7 +14,7 @@ use wiseowl_brain::adapters::{
     FoundationContextSource, IndexContextSource, KvContextSource, RuntimeContextSource,
     SessionContextSource, WiseOwlStatusContextSource,
 };
-use wiseowl_brain::chat::{ChatRetrievalError, GroundedChat, KnowledgeRetriever};
+use wiseowl_brain::chat::{ChatOutcome, ChatRetrievalError, GroundedChat, KnowledgeRetriever};
 use wiseowl_brain::grounded::AuthIdentity;
 use wiseowl_brain::kv_client::{load_mtm, save_preferences, save_welcome_state};
 use wiseowl_brain::mtm::GreetingStyle;
@@ -1797,17 +1797,18 @@ fn handle_console_ui(msg: IpcMsg, caller_pid: u64) -> IpcMsg {
                     &mut CHAT_STATE.as_mut().unwrap().2
                 };
                 let reply = chat.respond(text.as_str());
-                reply.reference.as_ref().map_or_else(
-                    || ConsoleUiResponseWire::assistant_text(request.request_id, &reply.text),
-                    |reference| {
-                        ConsoleUiResponseWire::assistant_grounded(
-                            request.request_id,
-                            &reply.text,
-                            &reference.document_id,
-                            &reference.section,
-                        )
-                    },
-                )
+                if reply.outcome == ChatOutcome::NoResult {
+                    ConsoleUiResponseWire::no_relevant_source(request.request_id, &reply.text)
+                } else if let Some(reference) = reply.reference.as_ref() {
+                    ConsoleUiResponseWire::assistant_grounded(
+                        request.request_id,
+                        &reply.text,
+                        &reference.document_id,
+                        &reference.section,
+                    )
+                } else {
+                    ConsoleUiResponseWire::assistant_text(request.request_id, &reply.text)
+                }
             }
         }
         ConsoleUiCommandWire::QueryConversationState => ConsoleUiResponseWire::assistant_text(

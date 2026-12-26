@@ -7,7 +7,7 @@ use sunlight_ipc::monotonic_millis;
 use sunlight_ui::{
     widgets::{
         Button, ButtonState, ConversationBubble, ConversationBubbleKind, OwlAvatar, OwlAvatarState,
-        Panel, TextInput,
+        Panel, TextBuffer, TextEditor, TextEditorState, TextInput,
     },
     Canvas, Event, Point, Rect, Theme, VecText,
 };
@@ -48,6 +48,7 @@ pub enum ChatSubmissionState {
     AwaitingResponse,
     AwaitingClarification,
     AwaitingConfirmation,
+    AwaitingExternalDraft,
     AwaitingOutcome,
     Failed,
 }
@@ -65,6 +66,8 @@ pub enum UiAuditKind {
     SubmissionAccepted,
     SubmissionRejected,
     ClarificationSelected,
+    ExternalDraftCopied,
+    ExternalDraftCancelled,
     ConfirmationSubmitted,
     CancellationSubmitted,
     TypedEventReceived,
@@ -118,6 +121,9 @@ enum PendingInteractionView {
         prompt: ConfirmationPrompt,
         submitting: bool,
     },
+    ExternalDraft {
+        request_id: ConversationRequestId,
+    },
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -125,6 +131,8 @@ enum CardAction {
     Clarification(u64),
     Confirm,
     Cancel,
+    CopyExternalPrompt,
+    CancelExternalDraft,
 }
 
 pub struct ConversationPage {
@@ -138,6 +146,9 @@ pub struct ConversationPage {
     submission_sequence: u32,
     submission_state: ChatSubmissionState,
     pending_card: Option<PendingInteractionView>,
+    external_prompt: Option<TextBuffer>,
+    external_editor: TextEditorState,
+    external_editor_rect: Rect,
     current_action: Option<ActionProgressData>,
     send_rect: Rect,
     card_actions: Vec<(Rect, CardAction)>,
@@ -170,6 +181,9 @@ impl ConversationPage {
             submission_sequence: 0,
             submission_state: ChatSubmissionState::Idle,
             pending_card: None,
+            external_prompt: None,
+            external_editor: TextEditorState::new(),
+            external_editor_rect: Rect::new(0, 0, 0, 0),
             current_action: None,
             send_rect: Rect::new(0, 0, 0, 0),
             card_actions: Vec::new(),
@@ -264,6 +278,18 @@ impl ConversationPage {
             }
         }
 
+        if self.external_draft_active() {
+            if let Some(prompt) = self.external_prompt.as_mut() {
+                let response = TextEditor::new(
+                    self.external_editor_rect,
+                    prompt,
+                    &mut self.external_editor,
+                )
+                .update(event);
+                return response.consumed || response.changed || response.selection_changed;
+            }
+        }
+
         if let Event::KeyPress {
             keycode,
             pressed: true,
@@ -308,6 +334,8 @@ impl ConversationPage {
     pub fn invalidate_session(&mut self) {
         self.session_id = None;
         self.pending_card = None;
+        self.external_prompt = None;
+        self.external_editor = TextEditorState::new();
         self.current_action = None;
         self.input.set_text("");
         self.submission_state = ChatSubmissionState::Failed;
@@ -484,7 +512,51 @@ impl ConversationPage {
                 }
                 self.draw_cancel_button(canvas, theme, confirm.right() + 6, y, *submitting);
             }
+            PendingInteractionView::ExternalDraft { .. } => {
+                ConversationBubble::new(
+                    Rect::new(rect.x, y, width, 30),
+                    "Ask an external assistant (draft and copy)",
+                    ConversationBubbleKind::Clarification,
+                )
+                .with_font(&FONT_UI_SMALL)
+                .draw(canvas, theme);
+                y += 34;
+                FONT_UI_SMALL.draw(
+                    canvas,
+                    "Destination: no text-only provider is configured",
+                    rect.x,
+                    y,
+                    theme.text_dim,
+                );
+                y += 18;
+                let editor_rect = Rect::new(rect.x, y, width, 112);
+                self.external_editor_rect = editor_rect;
+                if let Some(prompt) = self.external_prompt.as_mut() {
+                    TextEditor::new(editor_rect, prompt, &mut self.external_editor)
+                        .with_font(&FONT_UI_SMALL)
+                        .with_clipboard_source(b"wiseowl-external-draft")
+                        .draw(canvas, theme);
+                }
+                y += editor_rect.h as i32 + 6;
+                let copy = Rect::new(rect.x + 8, y, 104, 26);
+                Button::new(copy, "Copy prompt")
+                    .with_font(&FONT_UI_SMALL)
+                    .with_state(ButtonState::Normal)
+                    .draw(canvas, theme);
+                self.card_actions.push((copy, CardAction::CopyExternalPrompt));
+                self.draw_external_cancel_button(canvas, theme, copy.right() + 6, y);
+            }
         }
+    }
+
+    fn draw_external_cancel_button(&mut self, canvas: &mut Canvas, theme: &Theme, x: i32, y: i32) {
+        let cancel = Rect::new(x, y, 76, 26);
+        Button::secondary(cancel, "Cancel")
+            .with_font(&FONT_UI_SMALL)
+            .with_state(ButtonState::Normal)
+            .draw(canvas, theme);
+        self.card_actions
+            .push((cancel, CardAction::CancelExternalDraft));
     }
 
     fn draw_cancel_button(
@@ -520,8 +592,45 @@ impl ConversationPage {
             }
             Some(CardAction::Confirm) => self.submit_confirmation(true),
             Some(CardAction::Cancel) => self.cancel_pending(),
+            Some(CardAction::CopyExternalPrompt) => self.copy_external_prompt(),
+            Some(CardAction::CancelExternalDraft) => self.cancel_external_draft(),
             None => false,
         }
+    }
+
+    fn external_draft_active(&self) -> bool {
+        matches!(self.pending_card, Some(PendingInteractionView::ExternalDraft { .. }))
+    }
+
+    fn copy_external_prompt(&mut self) -> bool {
+        let Some(prompt) = self.external_prompt.as_ref() else {
+            return false;
+        };
+        let text = prompt.to_utf8_string();
+        match sunlight_ui::clipboard::set_text_from(b"wiseowl-external-draft", &text) {
+            Ok(()) => {
+                self.status = Some(String::from("Prompt copied. Nothing was sent."));
+                self.record_audit(UiAuditKind::ExternalDraftCopied, None, text.len());
+            }
+            Err(_) => {
+                self.status = Some(String::from("Could not copy the prompt."));
+            }
+        }
+        true
+    }
+
+    fn cancel_external_draft(&mut self) -> bool {
+        if !self.external_draft_active() {
+            return false;
+        }
+        self.pending_card = None;
+        self.external_prompt = None;
+        self.external_editor = TextEditorState::new();
+        self.external_editor_rect = Rect::new(0, 0, 0, 0);
+        self.status = Some(String::from("External draft cancelled. Nothing was sent."));
+        self.submission_state = ChatSubmissionState::Idle;
+        self.record_audit(UiAuditKind::ExternalDraftCancelled, None, 0);
+        true
     }
 
     fn submit_input(&mut self) -> bool {
@@ -695,6 +804,7 @@ impl ConversationPage {
             Some(PendingInteractionView::Confirmation { prompt, .. }) => {
                 now_millis() >= prompt.expires_at_ms
             }
+            Some(PendingInteractionView::ExternalDraft { .. }) => false,
             None => false,
         };
         if expired {
@@ -726,6 +836,33 @@ impl ConversationPage {
                 self.current_action = None;
                 self.status = None;
                 self.submission_state = ChatSubmissionState::Idle;
+            }
+            WiseOwlConversationUiResponse::NoRelevantSource { request_id, text } => {
+                self.push_message(Message::Assistant(text));
+                let question = self.messages.iter().rev().find_map(|message| match message {
+                    Message::User {
+                        request_id: user_request_id,
+                        text,
+                    } if *user_request_id == request_id => Some(text.clone()),
+                    _ => None,
+                });
+                if let Some(question) = question {
+                    if let Some(prompt) = wiseowl_brain::chat::external_help_prompt(&question) {
+                        self.external_prompt = Some(TextBuffer::from_utf8(&prompt));
+                        self.external_editor = TextEditorState::new();
+                        self.pending_card = Some(PendingInteractionView::ExternalDraft { request_id });
+                        self.status = Some(String::from(
+                            "Review and edit the prompt. Copying is the only available external action.",
+                        ));
+                        self.submission_state = ChatSubmissionState::AwaitingExternalDraft;
+                    } else {
+                        self.status = None;
+                        self.submission_state = ChatSubmissionState::Idle;
+                    }
+                } else {
+                    self.status = None;
+                    self.submission_state = ChatSubmissionState::Idle;
+                }
             }
             WiseOwlConversationUiResponse::AssistantGrounded {
                 body,
@@ -894,6 +1031,7 @@ impl ConversationPage {
                 ChatSubmissionState::AwaitingResponse => OwlAvatarState::Thinking,
                 ChatSubmissionState::AwaitingClarification => OwlAvatarState::Clarification,
                 ChatSubmissionState::AwaitingConfirmation => OwlAvatarState::Confirmation,
+                ChatSubmissionState::AwaitingExternalDraft => OwlAvatarState::Clarification,
                 ChatSubmissionState::AwaitingOutcome => {
                     match self.current_action.as_ref().map(|p| p.stage) {
                         Some(ActionProgressStage::LaunchAccepted) => OwlAvatarState::Acting,
@@ -956,6 +1094,9 @@ fn response_key(response: &WiseOwlConversationUiResponse) -> Option<(Conversatio
         WiseOwlConversationUiResponse::AssistantText { request_id, .. }
         | WiseOwlConversationUiResponse::AssistantGrounded { request_id, .. } => {
             Some((*request_id, 1))
+        }
+        WiseOwlConversationUiResponse::NoRelevantSource { request_id, .. } => {
+            Some((*request_id, 6))
         }
         WiseOwlConversationUiResponse::ClarificationRequired { request_id, .. } => {
             Some((*request_id, 2))
@@ -1149,6 +1290,34 @@ mod tests {
         assert_eq!(page.message_count(), 2);
         page.update(Event::Tick);
         assert_eq!(page.message_count(), 2);
+    }
+
+    #[test]
+    fn no_result_opens_editable_copy_only_draft_and_cancel_sends_nothing() {
+        let mut page = page();
+        page.input.set_text("unsupported question");
+        assert!(page.submit_input());
+        page.update(Event::Tick);
+
+        assert_eq!(page.submission_state(), ChatSubmissionState::AwaitingExternalDraft);
+        assert!(page.has_pending_interaction());
+        assert_eq!(
+            page.external_prompt
+                .as_ref()
+                .map(TextBuffer::to_utf8_string)
+                .as_deref(),
+            Some(
+                "Question: unsupported question\n\nAnswer the question directly and state uncertainty when you are unsure."
+            )
+        );
+
+        let prompt = page.external_prompt.as_mut().unwrap();
+        prompt.set_cursor(prompt.document_end());
+        assert!(prompt.insert_text(" Edited."));
+        assert!(page.cancel_external_draft());
+        assert!(!page.has_pending_interaction());
+        assert!(page.external_prompt.is_none());
+        assert_eq!(page.submission_state(), ChatSubmissionState::Idle);
     }
 
     #[test]

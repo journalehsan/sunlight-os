@@ -141,6 +141,10 @@ pub enum WiseOwlConversationUiResponse {
         document_id: String,
         section: String,
     },
+    NoRelevantSource {
+        request_id: ConversationRequestId,
+        text: String,
+    },
     ClarificationRequired {
         request_id: ConversationRequestId,
         prompt: String,
@@ -395,6 +399,15 @@ impl NativeConversationTransport {
                     request_id: ConversationRequestId(request_id),
                 }
             }
+            ConsoleUiResponseWire::NoRelevantSource { request_id, text } => {
+                self.queue(WiseOwlConversationUiResponse::NoRelevantSource {
+                    request_id: ConversationRequestId(request_id),
+                    text: String::from(text.as_str()),
+                });
+                WiseOwlConversationUiResponse::Accepted {
+                    request_id: ConversationRequestId(request_id),
+                }
+            }
             ConsoleUiResponseWire::Rejected {
                 request_id,
                 code,
@@ -512,6 +525,16 @@ impl HostConversationTransport {
                         body: String::from(body.as_str()),
                         document_id: String::from(document_id.as_str()),
                         section: String::from(section.as_str()),
+                    });
+                WiseOwlConversationUiResponse::Accepted {
+                    request_id: ConversationRequestId(request_id),
+                }
+            }
+            ConsoleUiResponseWire::NoRelevantSource { request_id, text } => {
+                self.pending
+                    .push(WiseOwlConversationUiResponse::NoRelevantSource {
+                        request_id: ConversationRequestId(request_id),
+                        text: String::from(text.as_str()),
                     });
                 WiseOwlConversationUiResponse::Accepted {
                     request_id: ConversationRequestId(request_id),
@@ -725,6 +748,13 @@ impl ConversationTransport for FakeConversationTransport {
                 if normalized.contains("offline") {
                     self.available = false;
                     self.queue(WiseOwlConversationUiResponse::Unavailable);
+                } else if normalized.contains("unsupported") {
+                    self.queue(WiseOwlConversationUiResponse::NoRelevantSource {
+                        request_id,
+                        text: Self::response_text(
+                            "I found no relevant qualified source for that question.",
+                        ),
+                    });
                 } else if normalized.contains("settings") || text.contains("تنظیمات") {
                     self.queue(WiseOwlConversationUiResponse::ClarificationRequired {
                         request_id,
