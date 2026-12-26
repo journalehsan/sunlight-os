@@ -2085,6 +2085,7 @@ mod sunlight {
                 let _ = write!(kernel, "{KERNEL_NAME} {KERNEL_VERSION}");
                 snapshot.os = os.as_str();
                 snapshot.kernel = kernel.as_str();
+                snapshot.scheduler = sunlight_ipc::scheduler_policy_name();
                 snapshot.arch = machine_name();
                 snapshot.uptime = info.uptime_secs;
                 snapshot.threads = sunlight_ipc::swap_online_cpu_count();

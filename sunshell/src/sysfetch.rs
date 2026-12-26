@@ -11,6 +11,7 @@ use logo::Logo;
 
 #[cfg(test)]
 mod tests {
+    use alloc::string::String;
     use super::*;
 
     fn sample(columns: u16, depth: Depth, args: &[&str], terminal: bool) -> String {
@@ -87,6 +88,39 @@ mod tests {
             sample(80, Depth::Rgb, &["--plain"], true)
         );
         assert!(Options::parse(&["--unsupported"]).is_none());
+    }
+
+    #[test]
+    fn reports_scheduler_policy() {
+        let mut data = Snapshot {
+            os: "SunlightOS",
+            kernel: "SunlightX 0.1",
+            scheduler: Some("EEVDF"),
+            arch: "x86_64",
+            ..Default::default()
+        };
+        let opts = Options::parse(&["--plain"]).unwrap();
+        let mut buf = String::new();
+        render(
+            &mut buf,
+            opts,
+            Output::resolve(opts.color, false, 80, Depth::Plain, false),
+            false,
+            &data,
+        )
+        .unwrap();
+        assert!(buf.contains("Scheduler: EEVDF"));
+        data.scheduler = Some("RR");
+        buf.clear();
+        render(
+            &mut buf,
+            opts,
+            Output::resolve(opts.color, false, 80, Depth::Plain, false),
+            false,
+            &data,
+        )
+        .unwrap();
+        assert!(buf.contains("Scheduler: RR"));
     }
 }
 pub const HELP: &str = "sysfetch [options]  Show local system information
@@ -166,6 +200,7 @@ pub struct Snapshot<'a> {
     pub arch: &'a str,
     pub os: &'a str,
     pub kernel: &'a str,
+    pub scheduler: Option<&'a str>,
     pub source: Option<&'a str>,
     pub uptime: u64,
     pub cpu: &'a str,
@@ -436,6 +471,11 @@ pub fn render(
     panel.section("SYSTEM", Role::Info)?;
     panel.field(Icon::Sunlight, "OS", data.os)?;
     panel.field(Icon::Computer, "Kernel", data.kernel)?;
+    panel.field(
+        Icon::Settings,
+        "Scheduler",
+        data.scheduler.unwrap_or("unknown"),
+    )?;
     panel.field(Icon::Clock, "Uptime", Duration(Some(data.uptime)))?;
     if opts.full && !opts.privacy {
         if let Some(source) = data.source {

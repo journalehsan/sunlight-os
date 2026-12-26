@@ -13,7 +13,8 @@ use libc::{Errno, Fd, FT_DIR, STDOUT};
 use sunlight_ipc::swap_policy::FillError;
 use sunlight_ipc::{
     get_time_utc, ipc_call_timeout, nameserver_lookup, query_display_metrics,
-    swap_aggregate_diagnostics, swap_pool_diagnostics, DisplayMetrics, IpcMsg, TzMsg,
+    scheduler_policy_name, swap_aggregate_diagnostics, swap_pool_diagnostics, DisplayMetrics,
+    IpcMsg, TzMsg,
 };
 use sunlight_libc as libc;
 
@@ -2207,6 +2208,8 @@ fn cmd_uname(args: &[&str]) -> i32 {
         write_uname_field(&mut first, operating_system().as_bytes());
     }
     if show_all {
+        let _ = write_all(b" scheduler=");
+        let _ = write_all(scheduler_policy_name().unwrap_or("unknown").as_bytes());
         if let Some(page) = telemetry_page() {
             let used_mb = page.used_ram_kb / 1024;
             let total_mb = page.total_ram_kb / 1024;
