@@ -21,6 +21,13 @@ use crate::error::IndexError;
 use crate::import_key::{ImportKey, ImportReconcileResult, ImportState};
 use crate::source::SourceManifest;
 
+#[cfg(feature = "host")]
+use std::path::PathBuf;
+#[cfg(feature = "host")]
+use std::time::Duration;
+#[cfg(feature = "host")]
+use wiseowl_memorydb::protocol::{DbRequest, DbResponse, InsertRequestWire};
+
 /// Lightweight health view from MemoryDB.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MemoryDbHealth {
@@ -336,6 +343,169 @@ impl<S: DurableStore> IndexMemoryDb for HostMemoryDbBackend<S> {
             v.invalid_supersession_chains as u64,
             v.census.active_document_generations,
         ))
+    }
+}
+
+/// Linux host backend backed by the independent MemoryDB daemon.
+///
+/// The indexer engine remains synchronous, so each bounded protocol exchange
+/// is driven from the Tokio runtime on a blocking worker. The stream itself is
+/// Tokio UDS and remains open across transaction calls.
+#[cfg(feature = "host")]
+pub struct TokioMemoryDbBackend {
+    socket: PathBuf,
+    stream: Option<wiseowl_runtime::tokio::net::UnixStream>,
+    endpoint_generation: u64,
+}
+
+#[cfg(feature = "host")]
+impl TokioMemoryDbBackend {
+    pub fn new(socket: PathBuf) -> Self {
+        Self { socket, stream: None, endpoint_generation: 0 }
+    }
+
+    fn run<F, T>(&self, future: F) -> Result<T, IndexError>
+    where
+        F: std::future::Future<Output = Result<T, std::io::Error>>,
+    {
+        wiseowl_runtime::tokio::runtime::Handle::try_current()
+            .map_err(|_| IndexError::DatabaseUnavailable)?
+            .block_on(future)
+            .map_err(|_| IndexError::DatabaseUnavailable)
+    }
+
+    fn connect(&mut self) -> Result<(), IndexError> {
+        if self.stream.is_some() { return Ok(()); }
+        let socket = self.socket.clone();
+        let stream = self.run(async move { wiseowl_runtime::tokio::net::UnixStream::connect(socket).await })?;
+        self.stream = Some(stream);
+        self.endpoint_generation = self.endpoint_generation.saturating_add(1).max(1);
+        Ok(())
+    }
+
+    fn call(&mut self, request: DbRequest) -> Result<DbResponse, IndexError> {
+        self.connect()?;
+        let bytes = bincode::serialize(&request).map_err(|_| IndexError::Internal("encode memorydb request"))?;
+        let handle = wiseowl_runtime::tokio::runtime::Handle::try_current()
+            .map_err(|_| IndexError::DatabaseUnavailable)?;
+        let result = {
+            let stream = self.stream.as_mut().expect("connected stream");
+            handle.block_on(async {
+                wiseowl_runtime::tokio::time::timeout(Duration::from_secs(5), async {
+                    wiseowl_runtime::write_frame(stream, &bytes).await?;
+                    let frame = wiseowl_runtime::read_frame(stream).await?.ok_or_else(|| std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "memorydb closed"))?;
+                    bincode::deserialize(&frame).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
+                }).await.map_err(|_| std::io::Error::new(std::io::ErrorKind::TimedOut, "memorydb request timeout"))?
+            }).map_err(|_| IndexError::DatabaseUnavailable)
+        };
+        match result {
+            Ok(DbResponse::Error { code, message }) => Err(IndexError::TransactionRejected(format!("{code}: {message}"))),
+            Ok(response) => Ok(response),
+            Err(error) => { self.stream = None; Err(error) }
+        }
+    }
+
+    fn wire(req: InsertRequest) -> InsertRequestWire {
+        InsertRequestWire {
+            kind: req.kind.as_u8(), scope: req.scope.as_u8(), owner: req.owner,
+            payload: req.payload, provenance: req.provenance, confidence: req.confidence,
+            importance: req.importance, trust: req.trust.as_u8(), valid_from_ns: req.valid_from_ns,
+            valid_until_ns: req.valid_until_ns, tokens: req.tokens, attributes: req.attributes,
+            supersedes: req.supersedes, relationships: req.relationships, dedup: req.dedup,
+            id: req.id, revision: req.revision,
+        }
+    }
+}
+
+#[cfg(feature = "host")]
+impl IndexMemoryDb for TokioMemoryDbBackend {
+    fn endpoint_generation(&self) -> u64 { self.endpoint_generation }
+
+    fn identity_status(&mut self) -> Result<wiseowl_memorydb::identity_status::IdentityStatus, IndexError> {
+        match self.call(DbRequest::GetIdentityStatus)? {
+            DbResponse::IdentityStatus(status) => wiseowl_memorydb::identity_status::IdentityStatus::decode(&status.as_bytes()).ok_or(IndexError::DatabaseUnavailable),
+            _ => Err(IndexError::DatabaseUnavailable),
+        }
+    }
+
+    fn health(&mut self) -> Result<MemoryDbHealth, IndexError> {
+        match self.call(DbRequest::Health)? {
+            DbResponse::Health { ready, state, database_generation, .. } => Ok(MemoryDbHealth { ready, state, database_generation }),
+            _ => Err(IndexError::DatabaseUnavailable),
+        }
+    }
+
+    fn begin_transaction(&mut self) -> Result<u64, IndexError> {
+        match self.call(DbRequest::BeginTransaction)? { DbResponse::TxId(id) => Ok(id), _ => Err(IndexError::DatabaseUnavailable) }
+    }
+
+    fn insert_record(&mut self, tx: u64, req: InsertRequest) -> Result<MemoryId, IndexError> {
+        match self.call(DbRequest::InsertRecord { tx_id: tx, req: Self::wire(req) })? { DbResponse::MemoryId(id) => Ok(id), _ => Err(IndexError::DatabaseUnavailable) }
+    }
+
+    fn commit_transaction(&mut self, tx: u64) -> Result<u64, IndexError> {
+        match self.call(DbRequest::Commit { tx_id: tx })? { DbResponse::Sequence(sequence) => Ok(sequence), _ => Err(IndexError::DatabaseUnavailable) }
+    }
+
+    fn abort_transaction(&mut self, tx: u64) -> Result<(), IndexError> {
+        match self.call(DbRequest::Abort { tx_id: tx })? { DbResponse::Ok => Ok(()), _ => Err(IndexError::DatabaseUnavailable) }
+    }
+
+    fn delete_source(&mut self, source_id: SourceId, batch: u32) -> Result<(u32, bool), IndexError> {
+        match self.call(DbRequest::DeleteSource { source_id, batch })? { DbResponse::SourceDelete { deleted, more } => Ok((deleted, more)), _ => Err(IndexError::DatabaseUnavailable) }
+    }
+
+    fn delete_source_dry_run(&mut self, source_id: SourceId) -> Result<u32, IndexError> {
+        match self.call(DbRequest::DeleteSourceDryRun { source_id })? { DbResponse::SourceCount(count) => Ok(count), _ => Err(IndexError::DatabaseUnavailable) }
+    }
+
+    fn get_record(&mut self, id: MemoryId, payload: bool) -> Result<LongTermMemoryRecord, IndexError> {
+        match self.call(DbRequest::Get { id, payload })? { DbResponse::Record(record) => Ok(record), _ => Err(IndexError::DatabaseUnavailable) }
+    }
+
+    fn source_lookup(&mut self, source_id: SourceId, offset: u32, limit: u32) -> Result<(Vec<MemoryId>, bool), IndexError> {
+        match self.call(DbRequest::Source { source_id, offset, limit })? { DbResponse::SourcePage { ids, more } => Ok((ids, more)), _ => Err(IndexError::DatabaseUnavailable) }
+    }
+
+    fn query(&mut self, query: MemoryQuery) -> Result<QueryResult, IndexError> {
+        match self.call(DbRequest::Query { query })? { DbResponse::Query(result) => Ok(result), _ => Err(IndexError::DatabaseUnavailable) }
+    }
+
+    fn reconcile_import(&mut self, key: &ImportKey) -> Result<ImportReconcileResult, IndexError> {
+        let (ids, _) = self.source_lookup(key.source_id, 0, 64)?;
+        let want = key.key_hex();
+        for id in ids {
+            let record = self.get_record(id, false)?;
+            let mut role = None;
+            let mut import_key = None;
+            let mut revision = None;
+            for attribute in &record.attributes.entries {
+                match attribute.key.as_str() {
+                    "record_role" => if let AttributeValue::Text(value) = &attribute.value { role = Some(value.as_str()); },
+                    "import_key" => if let AttributeValue::Text(value) = &attribute.value { import_key = Some(value.as_str()); },
+                    "source_revision" => if let AttributeValue::Unsigned(value) = &attribute.value { revision = Some(*value as u32); },
+                    _ => {}
+                }
+            }
+            if role == Some("document") && (import_key == Some(want.as_str()) || (import_key.is_none() && revision == Some(key.source_revision))) {
+                return Ok(ImportReconcileResult { state: ImportState::AlreadyCommitted, document_memory_id: Some(record.id.get()), source_revision: revision.or(Some(key.source_revision)) });
+            }
+        }
+        Ok(ImportReconcileResult { state: ImportState::NotFound, document_memory_id: None, source_revision: None })
+    }
+
+    fn generation_census(&mut self, source_id: Option<SourceId>, max_sources: u32) -> Result<(u64, u64, u64, u64, u64, u64), IndexError> {
+        match self.call(DbRequest::GenerationCensus { source_id, max_sources })? {
+            DbResponse::GenerationCensus { sources, active, superseded, multi_active, duplicate_keys, orphans } => Ok((sources, active, superseded, multi_active, duplicate_keys, orphans)),
+            _ => Err(IndexError::DatabaseUnavailable),
+        }
+    }
+
+    fn verify_generations(&mut self) -> Result<(bool, u64, u64, u64, u64, u64), IndexError> {
+        match self.call(DbRequest::VerifyGenerations)? {
+            DbResponse::GenerationVerify { ok, multi_active, duplicate_keys, orphans, invalid_chains, active } => Ok((ok, multi_active, duplicate_keys, orphans, invalid_chains, active)),
+            _ => Err(IndexError::DatabaseUnavailable),
+        }
     }
 }
 

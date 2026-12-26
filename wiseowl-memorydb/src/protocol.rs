@@ -80,6 +80,11 @@ pub enum DbRequest {
     Verify {
         max_segments: u32,
     },
+    GenerationCensus {
+        source_id: Option<SourceId>,
+        max_sources: u32,
+    },
+    VerifyGenerations,
 }
 
 /// Wire form of insert request (payload as bytes).
@@ -159,11 +164,28 @@ pub enum DbResponse {
         ready: bool,
         state: String,
         reasons: Vec<String>,
+        database_generation: u64,
     },
     IdentityStatus(crate::identity_status::IdentityStatusWire),
     Verify {
         ok: u32,
         bad: u32,
+    },
+    GenerationCensus {
+        sources: u64,
+        active: u64,
+        superseded: u64,
+        multi_active: u64,
+        duplicate_keys: u64,
+        orphans: u64,
+    },
+    GenerationVerify {
+        ok: bool,
+        multi_active: u64,
+        duplicate_keys: u64,
+        orphans: u64,
+        invalid_chains: u64,
+        active: u64,
     },
     Compacted {
         reclaimed: u64,

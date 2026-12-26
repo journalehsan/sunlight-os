@@ -1,0 +1,21 @@
+[package]
+name = "wiseowl-runtime"
+version = "0.3.11539-alpha.3"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+tokio = { version = "=1.55.0", default-features = false, features = ["io-util", "macros", "net", "rt", "rt-multi-thread", "signal", "sync", "time"] }
+
+[[bin]]
+name = "wiseowl-runtime-probe"
+path = "src/bin/probe.rs"
+
+[target.'cfg(target_os = "sunlightos")'.dependencies]
+sunlight-libc = { path = "../sunlight-libc", features = ["native-std"] }
+
+[dev-dependencies]
+tokio = { version = "=1.55.0", default-features = false, features = ["io-util", "macros", "net", "rt", "rt-multi-thread", "signal", "sync", "time"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("sunlightos"))'] }

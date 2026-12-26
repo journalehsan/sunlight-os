@@ -136,11 +136,18 @@ members = [
     "wiseowl-index",
     "wiseowl-brain",
     "wiseowl-console",
+    "wiseowl-platform",
+    "wiseowl-runtime",
 ]
 exclude = ["sunlight-ldap"]
 
 [workspace.dependencies]
 # shared versions across all crates
+
+[patch.crates-io]
+tokio = { path = "tools/vendor/tokio-1.55.0" }
+mio = { path = "tools/vendor/mio-1.2.6" }
+socket2 = { path = "tools/vendor/socket2-0.6.7" }
 
 [profile.dev]
 panic = "abort"

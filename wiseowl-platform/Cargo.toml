@@ -1,0 +1,8 @@
+[package]
+name = "wiseowl-platform"
+version = "0.3.11539-alpha.3"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+libc = "0.2"

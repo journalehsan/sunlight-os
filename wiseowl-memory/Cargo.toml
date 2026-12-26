@@ -285,7 +285,7 @@ path = "src/bin/wiseowl-memoryctl.rs"
 [features]
 default = ["host"]
 # Host / development: std, filesystem spill, Unix socket daemon, full tests.
-host = ["dep:serde", "dep:bincode", "dep:thiserror", "dep:log", "dep:lz4_flex"]
+host = ["dep:serde", "dep:bincode", "dep:thiserror", "dep:log", "dep:lz4_flex", "dep:wiseowl-platform", "dep:wiseowl-runtime", "dep:libc"]
 # Native SunlightOS daemon + CLI (no_std + alloc + sunlight-ipc).
 sunlightos = ["dep:sunlight-ipc", "dep:sunlight-libc", "dep:lz4_flex", "dep:heapless"]
 identity-phase-b-test = []
@@ -299,6 +299,9 @@ log = { version = "0.4", optional = true }
 # std feature of lz4_flex is fine on host; on no_std sunlightos we still enable it
 # for block API (uses alloc). If that fails, drop std feature for sunlightos-only builds.
 lz4_flex = { version = "0.11", default-features = false, optional = true }
+wiseowl-platform = { path = "../wiseowl-platform", optional = true }
+wiseowl-runtime = { path = "../wiseowl-runtime", optional = true }
+libc = { version = "0.2", optional = true }
 sunlight-ipc = { path = "../ipc", optional = true }
 sunlight-libc = { path = "../sunlight-libc", optional = true, features = ["global-alloc", "dynamic-heap"] }
 heapless = { version = "0.8", optional = true }

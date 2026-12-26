@@ -1,29 +1,33 @@
-
-use std::io::{self, Read, Write};
-use std::os::unix::net::{UnixListener, UnixStream};
+use std::io;
+use std::os::fd::AsRawFd;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use std::thread;
-use std::time::{SystemTime, UNIX_EPOCH};
+use wiseowl_runtime::tokio;
+use tokio::net::{UnixListener, UnixStream};
 
 use wiseowl_memory::protocol::ProtocolRequest;
-use wiseowl_memory::{
-    CallerIdentity, CapabilitySet, MemoryService, ServiceConfig,
-};
+use wiseowl_memory::{CallerIdentity, CapabilitySet, MemoryService, ServiceConfig};
+use wiseowl_platform::{admin_uid, monotonic_ms, peer_credentials_fd, prepare_socket, WiseOwlPaths};
 
 fn main() {
+    wiseowl_runtime::block_on(async_main()).expect("wiseowl-memoryd runtime");
+}
+
+async fn async_main() -> io::Result<()> {
+    let paths = WiseOwlPaths::from_env();
+    paths.ensure_private().expect("create Wise Owl XDG paths");
     let socket = std::env::var("WISEOWL_MEMORY_SOCKET")
-        .unwrap_or_else(|_| "/tmp/sunlight/wiseowl-memory.sock".to_string());
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|_| paths.socket("memory"));
     let spill = std::env::var("WISEOWL_MEMORY_SPILL")
-        .unwrap_or_else(|_| "/tmp/sunlight/wiseowl-memory-spill".to_string());
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|_| paths.service_state("memory"));
 
     if let Some(parent) = PathBuf::from(&socket).parent() {
         let _ = std::fs::create_dir_all(parent);
     }
     let _ = std::fs::create_dir_all(&spill);
-    if PathBuf::from(&socket).exists() {
-        let _ = std::fs::remove_file(&socket);
-    }
+    prepare_socket(&socket).expect("prepare socket");
 
     let mut cfg = ServiceConfig::default();
     cfg.spill_dir = Some(PathBuf::from(spill));
@@ -31,80 +35,71 @@ fn main() {
     let service = MemoryService::new(cfg).expect("init wiseowl-memoryd");
     let service = Arc::new(Mutex::new(service));
 
-    let listener = UnixListener::bind(&socket).expect("bind socket");
-    eprintln!("wiseowl-memoryd listening on {socket}");
+    let listener = UnixListener::bind(&socket)?;
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600))
+        .expect("socket permissions");
+    eprintln!("wiseowl-memoryd listening on {}", socket.display());
 
-    for stream in listener.incoming() {
-        match stream {
-            Ok(stream) => {
+    let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
+    let mut tasks = Vec::new();
+    loop {
+        tokio::select! {
+            result = listener.accept() => {
+                let (stream, _) = result?;
                 let svc = Arc::clone(&service);
-                thread::spawn(move || {
-                    if let Err(e) = handle_client(stream, svc) {
-                        eprintln!("client error: {e}");
+                tasks.push(tokio::task::spawn_local(async move {
+                    if let Err(error) = handle_client(stream, svc).await {
+                        eprintln!("client error: {error}");
                     }
-                });
+                }));
             }
-            Err(e) => eprintln!("accept error: {e}"),
+            _ = tokio::signal::ctrl_c() => {
+                eprintln!("wiseowl-memoryd shutting down");
+                break;
+            }
+            _ = terminate.recv() => {
+                eprintln!("wiseowl-memoryd shutting down");
+                break;
+            }
         }
     }
+    for task in tasks { task.abort(); }
+    Ok(())
 }
 
-fn handle_client(
-    mut stream: UnixStream,
-    service: Arc<Mutex<MemoryService>>,
-) -> io::Result<()> {
-    // Default diagnostic capability for host socket clients.
-    let caller = CallerIdentity {
-        client_id: None,
-        caps: CapabilitySet::admin(),
-        owned_sessions: Vec::new(),
-    };
+async fn handle_client(mut stream: UnixStream, service: Arc<Mutex<MemoryService>>) -> io::Result<()> {
+    let peer = peer_credentials_fd(stream.as_raw_fd())?;
+    if peer.uid != unsafe { libc::geteuid() } {
+        return Err(io::Error::new(io::ErrorKind::PermissionDenied, "unauthorized peer"));
+    }
+    let elevated = admin_uid() == Some(peer.uid);
+    let client_id = wiseowl_memory::ClientId::from_raw_unchecked(peer.uid.max(1) as u64);
+    let caller = CallerIdentity::client(
+        client_id,
+        if elevated {
+            CapabilitySet::admin()
+        } else {
+            CapabilitySet::default_client()
+        },
+    );
 
     loop {
-        let req: ProtocolRequest = match recv_msg(&mut stream)? {
+        let frame = match wiseowl_runtime::read_frame(&mut stream).await? {
             Some(r) => r,
             None => return Ok(()),
         };
-        let response = {
-            let mut guard = service.lock().expect("service mutex");
-            // Advance monotonic clock from wall for host demos.
-            let now = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .map(|d| d.as_nanos() as u64)
-                .unwrap_or(1);
-            guard.set_now_ns(now.max(1));
+        let req: ProtocolRequest = bincode::deserialize(&frame)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        let svc = Arc::clone(&service);
+        let caller = caller.clone();
+        let response = tokio::task::spawn_blocking(move || {
+            let mut guard = svc.lock().expect("service mutex");
+            guard.set_now_ns(monotonic_ms().saturating_mul(1_000_000).max(1));
             guard.handle(&caller, req)
-        };
-        send_msg(&mut stream, &response)?;
+        }).await.map_err(|e| io::Error::new(io::ErrorKind::Interrupted, e))?;
+        let bytes = bincode::serialize(&response)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        wiseowl_runtime::write_frame(&mut stream, &bytes).await?;
     }
-}
-
-fn recv_msg<T: serde::de::DeserializeOwned>(stream: &mut UnixStream) -> io::Result<Option<T>> {
-    let mut len_buf = [0u8; 4];
-    match stream.read_exact(&mut len_buf) {
-        Ok(()) => {}
-        Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => return Ok(None),
-        Err(e) => return Err(e),
-    }
-    let len = u32::from_le_bytes(len_buf) as usize;
-    // Hard cap malformed lengths (1 MiB).
-    if len > 1024 * 1024 {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "frame too large",
-        ));
-    }
-    let mut buf = vec![0u8; len];
-    stream.read_exact(&mut buf)?;
-    let msg = bincode::deserialize(&buf)
-        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
-    Ok(Some(msg))
-}
-
-fn send_msg<T: serde::Serialize>(stream: &mut UnixStream, msg: &T) -> io::Result<()> {
-    let bytes = bincode::serialize(msg).map_err(|e| io::Error::new(io::ErrorKind::Other, e))?;
-    let len = (bytes.len() as u32).to_le_bytes();
-    stream.write_all(&len)?;
-    stream.write_all(&bytes)?;
-    Ok(())
 }

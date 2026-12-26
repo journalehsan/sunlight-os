@@ -4,46 +4,47 @@
 // deterministic tests and local development. Native production uses
 // `NativeMemoryDbClient` only — see wiseowl-indexd-native-body.rs.
 
-use std::io::{self, Read, Write};
-use std::os::unix::net::{UnixListener, UnixStream};
+use std::io;
+use std::os::fd::AsRawFd;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use std::thread;
-use std::time::{SystemTime, UNIX_EPOCH};
+use wiseowl_runtime::tokio;
+use tokio::net::{UnixListener, UnixStream};
+use wiseowl_platform::{admin_uid, monotonic_ms, peer_credentials_fd, prepare_socket, WiseOwlPaths};
 
-use wiseowl_index::memorydb_backend::HostMemoryDbBackend;
+use wiseowl_index::memorydb_backend::TokioMemoryDbBackend;
 use wiseowl_index::protocol::{IndexRequest, IndexResponse};
 use wiseowl_index::service::{IndexCaller, IndexerService};
 use wiseowl_index::{IndexHealth, IndexerConfig};
-use wiseowl_memorydb::database::{Database, DbCaller, FsStore, MemoryStore};
-use wiseowl_memorydb::DbQuotaConfig;
-
-type HostSvc = IndexerService<HostMemoryDbBackend<FsStore>>;
+type HostSvc = IndexerService<TokioMemoryDbBackend>;
 
 fn main() {
+    wiseowl_runtime::block_on(async_main()).expect("wiseowl-indexd runtime");
+}
+
+async fn async_main() -> io::Result<()> {
+    let paths = WiseOwlPaths::from_env();
+    paths.ensure_private().expect("create Wise Owl XDG paths");
     let socket = std::env::var("WISEOWL_INDEX_SOCKET")
-        .unwrap_or_else(|_| "/tmp/sunlight/wiseowl-index.sock".to_string());
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| paths.socket("index"));
     let state_dir = std::env::var("WISEOWL_INDEX_DIR")
-        .unwrap_or_else(|_| "/tmp/sunlight/wiseowl-index".to_string());
-    // Host-only test backend: in-process MemoryDB (explicit HostMemoryDbBackend).
-    // Native production never embeds MemoryDB — see native body.
-    let memdb_dir = std::env::var("WISEOWL_INDEX_MEMDB_DIR")
-        .unwrap_or_else(|_| format!("{state_dir}/memorydb"));
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| paths.service_state("index"));
+    let memorydb_socket = std::env::var("WISEOWL_MEMORYDB_SOCKET")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| paths.socket("memorydb"));
 
     if let Some(parent) = PathBuf::from(&socket).parent() {
         let _ = std::fs::create_dir_all(parent);
     }
     let _ = std::fs::create_dir_all(&state_dir);
-    let _ = std::fs::create_dir_all(&memdb_dir);
-    if PathBuf::from(&socket).exists() {
-        let _ = std::fs::remove_file(&socket);
-    }
+    prepare_socket(&socket).expect("prepare socket");
 
-    let db = Database::<FsStore>::open_fs(&memdb_dir, DbQuotaConfig::default())
-        .expect("open host test memorydb backend");
-    let mut svc = IndexerService::new_host(db, IndexerConfig::default());
-    svc.backend.caller = DbCaller::admin();
-    svc.refresh_memorydb_health();
+    let mut svc = IndexerService::with_backend(
+        TokioMemoryDbBackend::new(memorydb_socket.clone()),
+        IndexerConfig::default(),
+    );
 
     if let Ok(home) = std::env::var("HOME") {
         let caller = IndexCaller::user(1);
@@ -51,43 +52,72 @@ fn main() {
     }
 
     let svc = Arc::new(Mutex::new(svc));
-    let listener = UnixListener::bind(&socket).expect("bind socket");
-    eprintln!("wiseowl-indexd listening on {socket} (state {state_dir})");
-    eprintln!("endpoint wiseowl.index.v1 — Phase 3.5 (host backend: explicit HostMemoryDbBackend)");
+    let listener = UnixListener::bind(&socket)?;
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600))
+        .expect("socket permissions");
+    eprintln!(
+        "wiseowl-indexd listening on {} (state {})",
+        socket.display(),
+        state_dir.display()
+    );
+    eprintln!("endpoint wiseowl.index.v1 — Phase 3.5 (Tokio UDS MemoryDB backend {})", memorydb_socket.display());
     eprintln!("content digest: SHA-256 v1 | manifest: v2");
 
-    for stream in listener.incoming() {
-        match stream {
-            Ok(stream) => {
+    let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
+    let mut tasks = Vec::new();
+    loop {
+        tokio::select! {
+            result = listener.accept() => {
+                let (stream, _) = result?;
                 let svc = Arc::clone(&svc);
-                thread::spawn(move || {
-                    if let Err(e) = handle_client(stream, svc) {
-                        eprintln!("client error: {e}");
+                tasks.push(tokio::task::spawn_local(async move {
+                    if let Err(error) = handle_client(stream, svc).await {
+                        eprintln!("client error: {error}");
                     }
-                });
+                }));
             }
-            Err(e) => eprintln!("accept error: {e}"),
+            _ = tokio::signal::ctrl_c() => {
+                eprintln!("wiseowl-indexd shutting down");
+                break;
+            }
+            _ = terminate.recv() => {
+                eprintln!("wiseowl-indexd shutting down");
+                break;
+            }
         }
     }
+    for task in tasks { task.abort(); }
+    Ok(())
 }
 
-fn handle_client(mut stream: UnixStream, svc: Arc<Mutex<HostSvc>>) -> io::Result<()> {
-    let caller = IndexCaller::admin();
+async fn handle_client(mut stream: UnixStream, svc: Arc<Mutex<HostSvc>>) -> io::Result<()> {
+    let peer = peer_credentials_fd(stream.as_raw_fd())?;
+    if peer.uid != unsafe { libc::geteuid() } {
+        return Err(io::Error::new(io::ErrorKind::PermissionDenied, "unauthorized peer"));
+    }
+    let caller = if admin_uid() == Some(peer.uid) {
+        IndexCaller::admin()
+    } else {
+        IndexCaller::user(peer.uid as u64)
+    };
     loop {
-        let req: IndexRequest = match recv_msg(&mut stream)? {
+        let frame = match wiseowl_runtime::read_frame(&mut stream).await? {
             Some(r) => r,
             None => return Ok(()),
         };
-        let response = {
-            let mut guard = svc.lock().expect("svc mutex");
-            let now = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .map(|d| d.as_nanos() as u64)
-                .unwrap_or(1);
-            guard.set_now_ns(now.max(1));
+        let req: IndexRequest = bincode::deserialize(&frame)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        let svc_ref = Arc::clone(&svc);
+        let caller = caller.clone();
+        let response = tokio::task::spawn_blocking(move || {
+            let mut guard = svc_ref.lock().expect("svc mutex");
+            guard.set_now_ns(monotonic_ms().saturating_mul(1_000_000).max(1));
             dispatch(&mut guard, &caller, req)
-        };
-        send_msg(&mut stream, &response)?;
+        }).await.map_err(|e| io::Error::new(io::ErrorKind::Interrupted, e))?;
+        let bytes = bincode::serialize(&response)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        wiseowl_runtime::write_frame(&mut stream, &bytes).await?;
     }
 }
 
@@ -118,11 +148,12 @@ fn dispatch(svc: &mut HostSvc, caller: &IndexCaller, req: IndexRequest) -> Index
             scanning: svc.engine.scanning,
             last_scan_ns: svc.state.last_successful_scan_ns,
         },
-        IndexRequest::ListSources { offset, limit } => match svc.list_sources(caller, offset, limit)
-        {
-            Ok((items, more)) => IndexResponse::Sources { items, more },
-            Err(e) => IndexResponse::from_error(e),
-        },
+        IndexRequest::ListSources { offset, limit } => {
+            match svc.list_sources(caller, offset, limit) {
+                Ok((items, more)) => IndexResponse::Sources { items, more },
+                Err(e) => IndexResponse::from_error(e),
+            }
+        }
         IndexRequest::InspectSource { source_id } => match svc.inspect_source(caller, source_id) {
             Ok(s) => IndexResponse::Source(s),
             Err(e) => IndexResponse::from_error(e),
@@ -147,14 +178,15 @@ fn dispatch(svc: &mut HostSvc, caller: &IndexCaller, req: IndexRequest) -> Index
             },
             Err(e) => IndexResponse::from_error(e),
         },
-        IndexRequest::SearchText { text, limit } => match svc.search_lexical(caller, &text, limit)
-        {
-            Ok(hits) => IndexResponse::Search {
-                label: "lexical relevance (not intelligence or confidence)".into(),
-                hits,
-            },
-            Err(e) => IndexResponse::from_error(e),
-        },
+        IndexRequest::SearchText { text, limit } => {
+            match svc.search_lexical(caller, &text, limit) {
+                Ok(hits) => IndexResponse::Search {
+                    label: "lexical relevance (not intelligence or confidence)".into(),
+                    hits,
+                },
+                Err(e) => IndexResponse::from_error(e),
+            }
+        }
         IndexRequest::GetStats => IndexResponse::Stats(svc.stats()),
         IndexRequest::GetHealth => {
             svc.refresh_memorydb_health();
@@ -189,34 +221,5 @@ fn dispatch(svc: &mut HostSvc, caller: &IndexCaller, req: IndexRequest) -> Index
     }
 }
 
-fn recv_msg<T: serde::de::DeserializeOwned>(stream: &mut UnixStream) -> io::Result<Option<T>> {
-    let mut len_buf = [0u8; 4];
-    match stream.read_exact(&mut len_buf) {
-        Ok(()) => {}
-        Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => return Ok(None),
-        Err(e) => return Err(e),
-    }
-    let len = u32::from_le_bytes(len_buf) as usize;
-    if len > 16 * 1024 * 1024 {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "message too large"));
-    }
-    let mut buf = vec![0u8; len];
-    stream.read_exact(&mut buf)?;
-    let msg = bincode::deserialize(&buf)
-        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
-    Ok(Some(msg))
-}
-
-fn send_msg<T: serde::Serialize>(stream: &mut UnixStream, msg: &T) -> io::Result<()> {
-    let buf = bincode::serialize(msg).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
-    let len = (buf.len() as u32).to_le_bytes();
-    stream.write_all(&len)?;
-    stream.write_all(&buf)?;
-    Ok(())
-}
-
 #[allow(dead_code)]
-fn _types() {
-    let _: Option<MemoryStore> = None;
-    let _: Option<IndexHealth> = None;
-}
+fn _types() { let _: Option<IndexHealth> = None; }
