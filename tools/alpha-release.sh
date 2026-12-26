@@ -90,8 +90,21 @@ if [[ ${SUNLIGHT_MODULE:-$enabled} == 1 ]]; then
     cargo run --release -p sunlight-fs --example pack_boot_resources --features "$resource_features" \
         --target x86_64-unknown-linux-gnu -- "$SUNLIGHT_BOOT_RESOURCE_MODULE"
 fi
+
+document_features=()
+if [[ "${SUNLIGHT_DOCUMENT_VIEWER:-1}" != 0 ]]; then
+    bash tools/build_docserv.sh
+    case "${DOCSERV_BACKEND:-hayro}" in
+        hayro) document_features+=(--features native_document_viewer) ;;
+        mupdf-legacy) document_features+=(--features document_viewer) ;;
+        *) echo "unknown DOCSERV_BACKEND: ${DOCSERV_BACKEND}" >&2; exit 1 ;;
+    esac
+fi
+
 printf 'Release features: %s\n' "${features[*]}"
-cargo rustc --release -p sunlight-kernel --bin sunlight-kernel "${features[@]}" -- "${kernel_flags[@]}"
+printf 'Document features: %s\n' "${document_features[*]}"
+cargo rustc --release -p sunlight-kernel --bin sunlight-kernel \
+    "${features[@]}" "${document_features[@]}" -- "${kernel_flags[@]}"
 if [[ ${SUNLIGHT_ARTIFACTS_ONLY:-0} == 1 ]]; then
     strip -o "$out.elf" target/x86_64-unknown-none/release/sunlight-kernel
     sha256sum "$out.elf" "$out.resources"

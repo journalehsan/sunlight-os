@@ -173,6 +173,11 @@ impl DocumentApp {
         path: PathBuf,
         factory: impl FnOnce() -> Result<C> + Send + 'static,
     ) -> Result<Self> {
+        let path = if path.is_absolute() {
+            path
+        } else {
+            std::env::current_dir()?.join(path)
+        };
         let filename = path
             .file_name()
             .map(|s| s.to_string_lossy().into_owned())
