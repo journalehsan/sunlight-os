@@ -15,7 +15,16 @@ pub const REVOKE_UNCLEAN_ATTACHMENT: u64 = 0xb10a;
 
 pub fn attachment_live(lease: u64, connection: u64, committed: bool) -> bool {
     let (result, _) = unsafe {
-        raw_syscall(SunlightSyscall::BlockPeer, if committed { 6 } else { 5 }, lease, connection, 0, 0, 0, 0)
+        raw_syscall(
+            SunlightSyscall::BlockPeer,
+            if committed { 6 } else { 5 },
+            lease,
+            connection,
+            0,
+            0,
+            0,
+            0,
+        )
     };
     result == 1
 }
@@ -26,10 +35,11 @@ pub const VFS_READ_PROFILE: bool = matches!(option_env!("SUNLIGHT_USB_VFS_READ")
 pub fn boot_record() -> Option<[u64; 15]> {
     let mut record = [0; 15];
     for (index, word) in record.iter_mut().enumerate() {
-        let (ok, msg) = unsafe {
-            raw_syscall(SunlightSyscall::BlockPeer, 4, index as u64, 0, 0, 0, 0, 0)
-        };
-        if ok != 1 { return None; }
+        let (ok, msg) =
+            unsafe { raw_syscall(SunlightSyscall::BlockPeer, 4, index as u64, 0, 0, 0, 0, 0) };
+        if ok != 1 {
+            return None;
+        }
         *word = msg.words[0];
     }
     Some(record)
@@ -85,7 +95,8 @@ impl Scope {
     };
 
     pub fn permits(self, right: u64, lba: u64, count: u64, size: u64) -> bool {
-        if !matches!(right, INFORMATION | READ | WRITE | FLUSH | ADMIN) || self.rights & right == 0 {
+        if !matches!(right, INFORMATION | READ | WRITE | FLUSH | ADMIN) || self.rights & right == 0
+        {
             return false;
         }
         if matches!(right, INFORMATION | FLUSH | ADMIN) {

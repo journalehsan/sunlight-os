@@ -223,9 +223,10 @@ impl<const N: usize> Ownership<N> {
     }
 
     pub fn holds(&self, receipt: Receipt) -> bool {
-        self.entries.iter().flatten().any(|entry| {
-            matches!(entry, Lease::Held(held) if *held == receipt)
-        })
+        self.entries
+            .iter()
+            .flatten()
+            .any(|entry| matches!(entry, Lease::Held(held) if *held == receipt))
     }
 
     /// The transport may discard a request only while it still owns the

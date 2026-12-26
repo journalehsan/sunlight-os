@@ -13,16 +13,32 @@ pub const OWNER_TERMINAL_FENCE: u64 = u64::MAX - 3;
 
 pub fn terminal_pci_fence(verify_only: bool) -> bool {
     let (result, _) = unsafe {
-        raw_syscall(SunlightSyscall::UsbStorageClient, OWNER_TERMINAL_FENCE,
-            u64::from(verify_only), 0, 0, 0, 0, 0)
+        raw_syscall(
+            SunlightSyscall::UsbStorageClient,
+            OWNER_TERMINAL_FENCE,
+            u64::from(verify_only),
+            0,
+            0,
+            0,
+            0,
+            0,
+        )
     };
     result == 1
 }
 
 pub fn inventory_change(connection: u64, blocks: u64) -> Option<u64> {
     let (id, _) = unsafe {
-        raw_syscall(SunlightSyscall::UsbStorageClient, OWNER_INVENTORY, connection,
-            blocks, 0, 0, 0, 0)
+        raw_syscall(
+            SunlightSyscall::UsbStorageClient,
+            OWNER_INVENTORY,
+            connection,
+            blocks,
+            0,
+            0,
+            0,
+            0,
+        )
     };
     (id != 0 && id != u64::MAX).then_some(id)
 }

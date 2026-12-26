@@ -68,8 +68,9 @@ pub fn copy_length(operation: u64, epoch: u64, length: u64, reserved: [u64; 3]) 
         super::super::chdir_transport::FINISH if epoch != 0 => {
             super::super::chdir_transport::FINISH_BYTES
         }
-        crate::vfs_rpc::file_transport::NEXT | crate::vfs_rpc::file_transport::REPLY
-            | crate::vfs_rpc::file_transport::VALIDATE_OPEN
+        crate::vfs_rpc::file_transport::NEXT
+        | crate::vfs_rpc::file_transport::REPLY
+        | crate::vfs_rpc::file_transport::VALIDATE_OPEN
             if epoch != 0 =>
         {
             crate::vfs_rpc::file_transport::FRAME_BYTES

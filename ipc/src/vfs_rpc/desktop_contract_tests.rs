@@ -136,13 +136,25 @@ fn observation_never_advertises_or_accepts_any_effect() {
         };
         let status = Status::observation(1, publication, state);
         assert_eq!(Status::parse(&status.reply(1), 1), Some(status));
-        assert_eq!((status.supported, status.requestable, status.effective), (0, 0, 0));
+        assert_eq!(
+            (status.supported, status.requestable, status.effective),
+            (0, 0, 0)
+        );
         for bit in 0..64 {
             let mask = 1u64 << bit;
             for forged in [
-                Status { supported: mask, ..status },
-                Status { requestable: mask, ..status },
-                Status { effective: mask, ..status },
+                Status {
+                    supported: mask,
+                    ..status
+                },
+                Status {
+                    requestable: mask,
+                    ..status
+                },
+                Status {
+                    effective: mask,
+                    ..status
+                },
                 Status {
                     supported: mask,
                     requestable: mask,
@@ -196,15 +208,31 @@ fn observing_after_retirement_cannot_restore_approval() {
     let pending = slot.request(&mut ids, LIVE).unwrap();
     slot.revoke();
     for current in [
-        Binding { session: (11, 13), ..LIVE },
-        Binding { interactive_epoch: 33, ..LIVE },
-        Binding { caller: Caller { address_space_generation: 11, ..LIVE.caller }, ..LIVE },
+        Binding {
+            session: (11, 13),
+            ..LIVE
+        },
+        Binding {
+            interactive_epoch: 33,
+            ..LIVE
+        },
+        Binding {
+            caller: Caller {
+                address_space_generation: 11,
+                ..LIVE.caller
+            },
+            ..LIVE
+        },
         LIVE,
     ] {
         let id = ids.allocate().unwrap();
-        let observation = Status::observation(current.owner.mount_epoch, current.mount, State::Restricted);
+        let observation =
+            Status::observation(current.owner.mount_epoch, current.mount, State::Restricted);
         let status = Status::parse(&observation.reply(id), id).unwrap();
-        assert_eq!((status.mode, status.effective, status.requestable), (2, 0, 0));
+        assert_eq!(
+            (status.mode, status.effective, status.requestable),
+            (2, 0, 0)
+        );
         assert!(!slot.approve(pending, current.broker, current));
         assert!(matches!(slot, Slot::Empty));
     }

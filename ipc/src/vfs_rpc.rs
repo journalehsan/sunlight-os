@@ -13,28 +13,28 @@ pub const NEGOTIATE_REPLY: u64 = 0x5646_5301;
 pub const REQUEST: u64 = 0x5646_5302;
 pub const REPLY: u64 = 0x5646_5303;
 
+pub mod chdir_transport;
 #[path = "vfs_rpc/codec.rs"]
 pub mod codec;
 #[path = "vfs_rpc/context.rs"]
 pub mod context;
-#[path = "vfs_rpc/lifecycle.rs"]
-pub mod lifecycle;
 #[cfg(test)]
 #[path = "vfs_rpc/desktop_contract_tests.rs"]
 mod desktop_contract_tests;
+#[path = "vfs_rpc/file_transport.rs"]
+pub mod file_transport;
+#[path = "vfs_rpc/lifecycle.rs"]
+pub mod lifecycle;
 #[path = "vfs_rpc/pending_table.rs"]
 pub mod pending_table;
 #[path = "vfs_rpc/registration.rs"]
 pub mod registration;
-#[path = "vfs_rpc/stat_transport.rs"]
-pub mod stat_transport;
-pub mod chdir_transport;
-#[path = "vfs_rpc/file_transport.rs"]
-pub mod file_transport;
 #[path = "vfs_rpc/response.rs"]
 pub mod response;
 #[path = "vfs_rpc/retention.rs"]
 pub mod retention;
+#[path = "vfs_rpc/stat_transport.rs"]
+pub mod stat_transport;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProtocolError {

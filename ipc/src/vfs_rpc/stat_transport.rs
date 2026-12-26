@@ -242,7 +242,10 @@ mod tests {
     #[test]
     fn envelopes_and_packets_are_exact() {
         let bytes = METADATA_BYTES as u64;
-        assert_eq!(copy_length(ROOT_METADATA, 0, bytes, [0; 3]), Some(METADATA_BYTES));
+        assert_eq!(
+            copy_length(ROOT_METADATA, 0, bytes, [0; 3]),
+            Some(METADATA_BYTES)
+        );
         for (op, epoch, len) in [
             (ROOT_METADATA, 0, bytes),
             (NEXT, 1, PACKET_BYTES as u64),

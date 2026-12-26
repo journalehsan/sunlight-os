@@ -82,7 +82,10 @@ pub fn directory_v1_record_len(name: &[u8]) -> Option<usize> {
     {
         return None;
     }
-    DIRECTORY_V1_HEADER.checked_add(name.len())?.checked_add(7).map(|len| len & !7)
+    DIRECTORY_V1_HEADER
+        .checked_add(name.len())?
+        .checked_add(7)
+        .map(|len| len & !7)
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -104,7 +107,10 @@ pub fn directory_v1_records(mut bytes: &[u8]) -> impl Iterator<Item = Option<Dir
             let len = directory_v1_record_len(name)?;
             if header[8..10] != (len as u16).to_le_bytes()
                 || !matches!(header[10], 1 | 2)
-                || header[12..].iter().chain(bytes.get(end..len)?).any(|&byte| byte != 0)
+                || header[12..]
+                    .iter()
+                    .chain(bytes.get(end..len)?)
+                    .any(|&byte| byte != 0)
             {
                 return None;
             }
@@ -140,9 +146,11 @@ pub fn directory_records(payload: &[u8]) -> impl Iterator<Item = Option<&[u8]>> 
             (length != 0
                 && matches!(row[18], 1 | 2)
                 && row[16..18] == (size as u16).to_le_bytes()
-                && !row[20..20 + length].iter().any(|byte| matches!(*byte, 0 | b'/'))
+                && !row[20..20 + length]
+                    .iter()
+                    .any(|byte| matches!(*byte, 0 | b'/'))
                 && row[20 + length..].iter().all(|byte| *byte == 0))
-                .then_some(row)
+            .then_some(row)
         });
         remaining = row.map_or(&[], |row| &remaining[row.len()..]);
         Some(row)
@@ -153,24 +161,32 @@ pub const PRIVATE_DIRECTORY: &str = "/etc/sunlight";
 pub const PRIVATE_MODE: u16 = 0o600;
 
 pub fn private_child(path: &str) -> bool {
-    path.strip_prefix("/etc/sunlight/").is_some_and(|name| {
-        !matches!(name, "" | "." | "..") && !name.contains('/')
-    })
+    path.strip_prefix("/etc/sunlight/")
+        .is_some_and(|name| !matches!(name, "" | "." | "..") && !name.contains('/'))
 }
 
 pub fn private_temp(path: &str) -> bool {
-    private_child(path) && path[PRIVATE_DIRECTORY.len() + 1..].starts_with('.')
+    private_child(path)
+        && path[PRIVATE_DIRECTORY.len() + 1..].starts_with('.')
         && path[PRIVATE_DIRECTORY.len() + 1..].contains(".tmp.")
 }
 /// The rename argument names a second directory token instead of flags.
 pub const RENAME_DISTINCT_DIRS: u64 = 2;
 
 pub fn namespace_mutation(op: u64) -> bool {
-    matches!(op, MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC | GUARDED_MUTATION)
+    matches!(
+        op,
+        MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC | GUARDED_MUTATION
+    )
 }
 
 pub fn retained_path(op: u64) -> bool {
-    mount_observation(op) || namespace_mutation(op) || matches!(op, STAT_AT | READ_DIRECTORY | READ_DIRECTORY_V1 | RESOLVE_PATH)
+    mount_observation(op)
+        || namespace_mutation(op)
+        || matches!(
+            op,
+            STAT_AT | READ_DIRECTORY | READ_DIRECTORY_V1 | RESOLVE_PATH
+        )
 }
 
 pub fn mount_observation(op: u64) -> bool {
@@ -187,7 +203,10 @@ pub fn valid_volume_info(payload: &[u8]) -> bool {
         && payload[16] <= 1
         && payload[17..21] == [0; 4]
         && (payload[21..] == [0; 11]
-            || (kind == STATFS_VFAT && payload[21..].iter().all(|byte| (0x20..=0x7e).contains(byte))))
+            || (kind == STATFS_VFAT
+                && payload[21..]
+                    .iter()
+                    .all(|byte| (0x20..=0x7e).contains(byte))))
 }
 
 fn valid_statfs(payload: &[u8]) -> bool {
@@ -216,8 +235,24 @@ pub const EMPTY: u64 = 1;
 /// the range alone.
 fn is_file_op(op: u64) -> bool {
     (OPEN..=TRANSFER).contains(&op)
-        || matches!(op, PREAD | SYNC | READ_DIRECTORY_FD | PUBLISH_PRIVATE | PUBLISH_RUNTIME | RETIRE_RUNTIME | PREPARE_STORAGE | ABORT_STORAGE | PUBLISH_STORAGE
-            | ACCESS_STATUS | INVENTORY_STORAGE | UNMOUNT_STORAGE | SETTLE_SHUTDOWN | ACQUIRE_BACKING | RELEASE_BACKING)
+        || matches!(
+            op,
+            PREAD
+                | SYNC
+                | READ_DIRECTORY_FD
+                | PUBLISH_PRIVATE
+                | PUBLISH_RUNTIME
+                | RETIRE_RUNTIME
+                | PREPARE_STORAGE
+                | ABORT_STORAGE
+                | PUBLISH_STORAGE
+                | ACCESS_STATUS
+                | INVENTORY_STORAGE
+                | UNMOUNT_STORAGE
+                | SETTLE_SHUTDOWN
+                | ACQUIRE_BACKING
+                | RELEASE_BACKING
+        )
         || retained_path(op)
 }
 
@@ -242,10 +277,14 @@ pub const SSH_AUTHORIZATION: &str = "/state/SSHAUTH.BIN";
 pub const OPEN_TRUSTED_KV: u64 = 512;
 pub const OPEN_SHARED_TABLE: u64 = 1024;
 
-pub const KV_STATE_LOGS: [&str; 2] =
-    ["/state/sunlight-kv/kv.store", "/state/sunlight-kv/broker.store"];
-pub const KV_SESSION_LOGS: [&str; 2] =
-    ["/var/lib/sunlight/kv.store", "/var/lib/sunlight-kv/broker.store"];
+pub const KV_STATE_LOGS: [&str; 2] = [
+    "/state/sunlight-kv/kv.store",
+    "/state/sunlight-kv/broker.store",
+];
+pub const KV_SESSION_LOGS: [&str; 2] = [
+    "/var/lib/sunlight/kv.store",
+    "/var/lib/sunlight-kv/broker.store",
+];
 pub const KV_SESSION_DIRS: [&str; 2] = ["/var/lib/sunlight", "/var/lib/sunlight-kv"];
 
 pub fn kv_session_path(path: &str) -> bool {
@@ -382,27 +421,33 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
     if request.request_id == 0 || request.length > IO_BYTES {
         return Err(ProtocolError::Bounds);
     }
-    if request.directory_generation != 0
-        && request.op != OPEN && !retained_path(request.op)
-    {
+    if request.directory_generation != 0 && request.op != OPEN && !retained_path(request.op) {
         return Err(ProtocolError::Encoding);
     }
     match request.op {
         ACCESS_STATUS => {
             if request.arg1 != super::access::VERSION
                 || !super::access::valid(request.token, request.arg0, request.payload)
-                || request.namespace_id != 0 || request.namespace_generation != 0
-                || request.receipt_id != 0 || request.receipt_generation != 0
+                || request.namespace_id != 0
+                || request.namespace_generation != 0
+                || request.receipt_id != 0
+                || request.receipt_generation != 0
             {
                 return Err(ProtocolError::Encoding);
             }
         }
         ACQUIRE_BACKING | RELEASE_BACKING => {
-            if request.length != 0 || request.namespace_id != 0
-                || request.namespace_generation != 0 || request.receipt_id != 0
-                || request.receipt_generation != 0 || request.uid != 0 || request.gid != 0
-                || (request.op == ACQUIRE_BACKING && (request.token == 0 || request.arg1 == 0
-                    || backing_page_count(request.arg0, request.arg1).is_none()))
+            if request.length != 0
+                || request.namespace_id != 0
+                || request.namespace_generation != 0
+                || request.receipt_id != 0
+                || request.receipt_generation != 0
+                || request.uid != 0
+                || request.gid != 0
+                || (request.op == ACQUIRE_BACKING
+                    && (request.token == 0
+                        || request.arg1 == 0
+                        || backing_page_count(request.arg0, request.arg1).is_none()))
                 || (request.op == RELEASE_BACKING
                     && (request.token != 0 || request.arg0 != 0 || request.arg1 != 0))
             {
@@ -410,18 +455,28 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
             }
         }
         PUBLISH_RUNTIME | RETIRE_RUNTIME => {
-            if request.token == 0 || request.arg0 == 0 || request.arg1 != 0
-                || request.length != 0 || request.namespace_id != 0
-                || request.namespace_generation != 0 || request.receipt_id != 0
-                || request.receipt_generation != 0 || request.uid != 0 || request.gid != 0
+            if request.token == 0
+                || request.arg0 == 0
+                || request.arg1 != 0
+                || request.length != 0
+                || request.namespace_id != 0
+                || request.namespace_generation != 0
+                || request.receipt_id != 0
+                || request.receipt_generation != 0
+                || request.uid != 0
+                || request.gid != 0
             {
                 return Err(ProtocolError::Encoding);
             }
         }
         UNMOUNT_STORAGE | INVENTORY_STORAGE | SETTLE_SHUTDOWN => {
-            if request.arg0 != 0 || request.arg1 != 0 || request.length != 0
-                || request.namespace_id != 0 || request.namespace_generation != 0
-                || request.receipt_id != 0 || request.receipt_generation != 0
+            if request.arg0 != 0
+                || request.arg1 != 0
+                || request.length != 0
+                || request.namespace_id != 0
+                || request.namespace_generation != 0
+                || request.receipt_id != 0
+                || request.receipt_generation != 0
                 || (request.op == UNMOUNT_STORAGE
                     && request.token & crate::storage::SERVICE_MOUNT_BIT == 0)
                 || (request.op == SETTLE_SHUTDOWN && request.token != 0)
@@ -430,10 +485,16 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
             }
         }
         ABORT_STORAGE | PUBLISH_STORAGE => {
-            if request.token == 0 || request.arg0 != 0 || request.arg1 != 0
-                || request.length != 0 || request.namespace_id != 0
-                || request.namespace_generation != 0 || request.receipt_id != 0
-                || request.receipt_generation != 0 || request.uid != 0 || request.gid != 0
+            if request.token == 0
+                || request.arg0 != 0
+                || request.arg1 != 0
+                || request.length != 0
+                || request.namespace_id != 0
+                || request.namespace_generation != 0
+                || request.receipt_id != 0
+                || request.receipt_generation != 0
+                || request.uid != 0
+                || request.gid != 0
             {
                 return Err(ProtocolError::Encoding);
             }
@@ -442,34 +503,52 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
             let valid_policy = match request.arg1 {
                 0 => request.arg0 == 0,
-                crate::storage::PROTECTED_BOOT_ATTACHMENT => request.arg0 == 0
-                    && matches!(path, "/boot" | "/state" | "/mnt"),
-                crate::storage::PRIVATE_USER_DATA_ATTACHMENT => request.arg0 <= u32::MAX as u64
-                    && (path.strip_prefix("/mnt/").is_some_and(|child| !child.is_empty())
-                        || (path == "/home/user" && request.arg0 == 1000)),
+                crate::storage::PROTECTED_BOOT_ATTACHMENT => {
+                    request.arg0 == 0 && matches!(path, "/boot" | "/state" | "/mnt")
+                }
+                crate::storage::PRIVATE_USER_DATA_ATTACHMENT => {
+                    request.arg0 <= u32::MAX as u64
+                        && (path
+                            .strip_prefix("/mnt/")
+                            .is_some_and(|child| !child.is_empty())
+                            || (path == "/home/user" && request.arg0 == 1000))
+                }
                 _ => false,
             };
-            if request.token == 0 || !valid_policy
-                || path.len() != request.length || path.len() >= crate::storage::TARGET_MAX
-                || !path.starts_with('/') || path.as_bytes().contains(&0)
-                || request.namespace_id != 0 || request.namespace_generation != 0
-                || request.receipt_id != 0 || request.receipt_generation != 0
-                || request.uid != 0 || request.gid != 0
+            if request.token == 0
+                || !valid_policy
+                || path.len() != request.length
+                || path.len() >= crate::storage::TARGET_MAX
+                || !path.starts_with('/')
+                || path.as_bytes().contains(&0)
+                || request.namespace_id != 0
+                || request.namespace_generation != 0
+                || request.receipt_id != 0
+                || request.receipt_generation != 0
+                || request.uid != 0
+                || request.gid != 0
             {
                 return Err(ProtocolError::Encoding);
             }
         }
         GUARDED_MUTATION => {
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
-            let absolute = |value: &str| value.starts_with('/') && !value.contains('\0')
-                && value.len() <= super::MAX_PATH_BYTES;
+            let absolute = |value: &str| {
+                value.starts_with('/')
+                    && !value.contains('\0')
+                    && value.len() <= super::MAX_PATH_BYTES
+            };
             let valid = match path.split_once('\0') {
                 Some((old, new)) => request.arg0 != 0 && absolute(old) && absolute(new),
                 None => request.arg0 == 0 && absolute(path),
             };
-            if !valid || request.token == 0 || request.arg1 > 1
-                || request.namespace_id == 0 || request.namespace_generation == 0
-                || request.receipt_id == 0 || request.receipt_generation == 0
+            if !valid
+                || request.token == 0
+                || request.arg1 > 1
+                || request.namespace_id == 0
+                || request.namespace_generation == 0
+                || request.receipt_id == 0
+                || request.receipt_generation == 0
             {
                 return Err(ProtocolError::Encoding);
             }
@@ -483,53 +562,94 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
                 MKDIR => request.arg0 <= 0o777 && valid_path(path),
                 CHMOD => request.token == 0 && request.arg0 <= 0o7777 && valid_path(path),
                 UNLINK | RMDIR => request.arg0 == 0 && valid_path(path),
-                _ => (if distinct { request.token != 0 && request.arg0 != 0 } else { request.arg0 <= 1 }) && path.split_once('\0')
-                    .is_some_and(|(old, new)| valid_path(old) && valid_path(new)),
+                _ => {
+                    (if distinct {
+                        request.token != 0 && request.arg0 != 0
+                    } else {
+                        request.arg0 <= 1
+                    }) && path
+                        .split_once('\0')
+                        .is_some_and(|(old, new)| valid_path(old) && valid_path(new))
+                }
             };
-            if !valid || (request.token != 0 && path.split('\0').any(|part| part.starts_with('/'))) || (request.arg1 & !MEMORYDB_MUTATION) > (if request.op == RENAME { 1 | RENAME_DISTINCT_DIRS } else { 1 })
-                || request.namespace_id == 0 || request.namespace_generation == 0
-                || request.receipt_id == 0 || request.receipt_generation == 0
+            if !valid
+                || (request.token != 0 && path.split('\0').any(|part| part.starts_with('/')))
+                || (request.arg1 & !MEMORYDB_MUTATION)
+                    > (if request.op == RENAME {
+                        1 | RENAME_DISTINCT_DIRS
+                    } else {
+                        1
+                    })
+                || request.namespace_id == 0
+                || request.namespace_generation == 0
+                || request.receipt_id == 0
+                || request.receipt_generation == 0
             {
                 return Err(ProtocolError::Encoding);
             }
         }
         READ_DIRECTORY | READ_DIRECTORY_V1 => {
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
-            let max = if request.op == READ_DIRECTORY_V1 { IO_BYTES } else { IO_BYTES / DIRECTORY_ENTRY_BYTES };
-            if request.token != 0 || request.arg1 == 0
+            let max = if request.op == READ_DIRECTORY_V1 {
+                IO_BYTES
+            } else {
+                IO_BYTES / DIRECTORY_ENTRY_BYTES
+            };
+            if request.token != 0
+                || request.arg1 == 0
                 || request.arg1 > max as u64
-                || request.namespace_id == 0 || request.namespace_generation == 0
-                || request.receipt_id == 0 || request.receipt_generation == 0
-                || path.is_empty() || path.len() > super::MAX_PATH_BYTES || path.as_bytes().contains(&0)
+                || request.namespace_id == 0
+                || request.namespace_generation == 0
+                || request.receipt_id == 0
+                || request.receipt_generation == 0
+                || path.is_empty()
+                || path.len() > super::MAX_PATH_BYTES
+                || path.as_bytes().contains(&0)
             {
                 return Err(ProtocolError::Encoding);
             }
         }
         RESOLVE_PATH => {
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
-            if request.token != 0 || request.arg0 > 1 || request.arg1 & !5 != 0
-                || request.namespace_id == 0 || request.namespace_generation == 0
-                || request.receipt_id == 0 || request.receipt_generation == 0
-                || path.is_empty() || path.len() > super::MAX_PATH_BYTES || path.as_bytes().contains(&0)
+            if request.token != 0
+                || request.arg0 > 1
+                || request.arg1 & !5 != 0
+                || request.namespace_id == 0
+                || request.namespace_generation == 0
+                || request.receipt_id == 0
+                || request.receipt_generation == 0
+                || path.is_empty()
+                || path.len() > super::MAX_PATH_BYTES
+                || path.as_bytes().contains(&0)
             {
                 return Err(ProtocolError::Encoding);
             }
         }
         STAT_AT => {
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
-            if request.token == 0 || request.arg0 != 0 || request.arg1 != 0
-                || path.is_empty() || path.starts_with('/') || path.as_bytes().contains(&0)
-                || request.namespace_id == 0 || request.namespace_generation == 0
-                || request.receipt_id == 0 || request.receipt_generation == 0
+            if request.token == 0
+                || request.arg0 != 0
+                || request.arg1 != 0
+                || path.is_empty()
+                || path.starts_with('/')
+                || path.as_bytes().contains(&0)
+                || request.namespace_id == 0
+                || request.namespace_generation == 0
+                || request.receipt_id == 0
+                || request.receipt_generation == 0
             {
                 return Err(ProtocolError::Encoding);
             }
         }
         MOUNTINFO | STATFS | VOLUME_INFO => {
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
-            if request.token != 0 || request.arg0 != 0 || request.arg1 != 0
-                || request.namespace_id == 0 || request.namespace_generation == 0
-                || request.receipt_id == 0 || request.receipt_generation == 0
+            if request.token != 0
+                || request.arg0 != 0
+                || request.arg1 != 0
+                || request.namespace_id == 0
+                || request.namespace_generation == 0
+                || request.receipt_id == 0
+                || request.receipt_generation == 0
                 || path.as_bytes().contains(&0)
                 || (request.op == MOUNTINFO) != path.is_empty()
             {
@@ -539,26 +659,53 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
         PUBLISH_PRIVATE => {
             let paths = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
             let (source, destination) = paths.split_once('\0').ok_or(ProtocolError::Path)?;
-            if request.token == 0 || request.arg0 > 1 || request.arg1 != 0
-                || request.namespace_id != 0 || request.namespace_generation != 0
-                || request.receipt_id != 0 || request.receipt_generation != 0
-                || !private_temp(source) || source.len() > super::MAX_PATH_BYTES
-                || !private_child(destination) || private_temp(destination)
-                || destination.len() > super::MAX_PATH_BYTES || destination.as_bytes().contains(&0)
+            if request.token == 0
+                || request.arg0 > 1
+                || request.arg1 != 0
+                || request.namespace_id != 0
+                || request.namespace_generation != 0
+                || request.receipt_id != 0
+                || request.receipt_generation != 0
+                || !private_temp(source)
+                || source.len() > super::MAX_PATH_BYTES
+                || !private_child(destination)
+                || private_temp(destination)
+                || destination.len() > super::MAX_PATH_BYTES
+                || destination.as_bytes().contains(&0)
             {
                 return Err(ProtocolError::Encoding);
             }
         }
         OPEN => {
             let transfer = request.arg0 & OPEN_TRANSFER != 0;
-            if request.arg0 & !(OPEN_ACCESS | OPEN_CREATE | OPEN_EXCLUSIVE | OPEN_TRUNCATE | OPEN_STORAGE_ADMIN | OPEN_DIRECTORY | OPEN_EXECUTABLE | OPEN_PRIVATE | OPEN_TRUSTED_KV | OPEN_MEMORYDB | OPEN_SHARED_TABLE | OPEN_TRANSFER | OPEN_TIMED) != 0
+            if request.arg0
+                & !(OPEN_ACCESS
+                    | OPEN_CREATE
+                    | OPEN_EXCLUSIVE
+                    | OPEN_TRUNCATE
+                    | OPEN_STORAGE_ADMIN
+                    | OPEN_DIRECTORY
+                    | OPEN_EXECUTABLE
+                    | OPEN_PRIVATE
+                    | OPEN_TRUSTED_KV
+                    | OPEN_MEMORYDB
+                    | OPEN_SHARED_TABLE
+                    | OPEN_TRANSFER
+                    | OPEN_TIMED)
+                != 0
                 || (request.arg0 & OPEN_TRUSTED_KV != 0
-                    && (request.uid != 0 || request.token != 0
+                    && (request.uid != 0
+                        || request.token != 0
                         || request.arg0 & !(OPEN_ACCESS | OPEN_CREATE | OPEN_TRUSTED_KV) != 0
                         || (request.arg0 & OPEN_CREATE != 0 && request.arg1 != 0o600)))
-                || (request.arg0 & OPEN_EXECUTABLE != 0 && (request.arg0 != ACCESS_READ | OPEN_EXECUTABLE || request.token != 0))
-                || (!transfer && request.arg0 & OPEN_DIRECTORY != 0 && request.arg0 & !OPEN_SHARED_TABLE != ACCESS_READ | OPEN_DIRECTORY)
-                || (!transfer && request.token != 0 && (request.payload.is_empty() || request.payload.starts_with(b"/")))
+                || (request.arg0 & OPEN_EXECUTABLE != 0
+                    && (request.arg0 != ACCESS_READ | OPEN_EXECUTABLE || request.token != 0))
+                || (!transfer
+                    && request.arg0 & OPEN_DIRECTORY != 0
+                    && request.arg0 & !OPEN_SHARED_TABLE != ACCESS_READ | OPEN_DIRECTORY)
+                || (!transfer
+                    && request.token != 0
+                    && (request.payload.is_empty() || request.payload.starts_with(b"/")))
                 || request.arg0 & OPEN_ACCESS == 0
                 || (request.arg0 & OPEN_EXCLUSIVE != 0 && request.arg0 & OPEN_CREATE == 0)
                 || (request.arg0 & OPEN_TRUNCATE != 0 && request.arg0 & ACCESS_WRITE == 0)
@@ -575,7 +722,8 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
             if transfer {
                 let flags = request.arg0 & !(OPEN_SHARED_TABLE | OPEN_STORAGE_ADMIN);
                 let create = OPEN_TRANSFER | OPEN_CREATE | OPEN_EXCLUSIVE;
-                if request.token == 0 || !path.starts_with('/')
+                if request.token == 0
+                    || !path.starts_with('/')
                     || (flags != create | ACCESS_WRITE
                         && flags != create | ACCESS_READ | OPEN_DIRECTORY)
                 {
@@ -585,14 +733,16 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
             if request.arg0 & OPEN_PRIVATE != 0 {
                 let flags = request.arg0 & !OPEN_PRIVATE;
                 let valid = if path == HOST_IDENTITY {
-                    request.uid == 0 && (flags == ACCESS_READ || flags == ACCESS_READ | ACCESS_WRITE)
+                    request.uid == 0
+                        && (flags == ACCESS_READ || flags == ACCESS_READ | ACCESS_WRITE)
                 } else if path == SSH_AUTHORIZATION {
                     request.uid == 0 && flags == ACCESS_READ
                 } else if flags == ACCESS_READ {
                     private_child(path) && !private_temp(path)
                 } else {
                     flags == ACCESS_WRITE | OPEN_CREATE | OPEN_EXCLUSIVE
-                        && request.arg1 == u64::from(PRIVATE_MODE) && private_temp(path)
+                        && request.arg1 == u64::from(PRIVATE_MODE)
+                        && private_temp(path)
                 };
                 if request.token != 0 || !valid {
                     return Err(ProtocolError::Encoding);
@@ -834,9 +984,13 @@ fn validate_reply(reply: &Reply<'_>) -> Result<(), ProtocolError> {
         return Ok(());
     }
     match reply.op {
-        RESOLVE_PATH if reply.result1 == 0 && reply.result0 == reply.length as u64
-            && reply.length <= super::MAX_PATH_BYTES && reply.payload.starts_with(b"/")
-            && !reply.payload.contains(&0) && core::str::from_utf8(reply.payload).is_ok() => {}
+        RESOLVE_PATH
+            if reply.result1 == 0
+                && reply.result0 == reply.length as u64
+                && reply.length <= super::MAX_PATH_BYTES
+                && reply.payload.starts_with(b"/")
+                && !reply.payload.contains(&0)
+                && core::str::from_utf8(reply.payload).is_ok() => {}
         RESOLVE_PATH => return Err(ProtocolError::Encoding),
         READ_DIRECTORY_V1 => {
             let count = directory_v1_records(reply.payload)
@@ -846,22 +1000,36 @@ fn validate_reply(reply: &Reply<'_>) -> Result<(), ProtocolError> {
             }
         }
         READ_DIRECTORY => {
-            if reply.result1 != 0 || reply.length % DIRECTORY_ENTRY_BYTES != 0
+            if reply.result1 != 0
+                || reply.length % DIRECTORY_ENTRY_BYTES != 0
                 || reply.result0 != (reply.length / DIRECTORY_ENTRY_BYTES) as u64
-                || reply.payload.chunks_exact(DIRECTORY_ENTRY_BYTES).any(|row| {
-                    !(1..=64).contains(&row[64]) || !matches!(row[65], 1 | 2)
-                        || row[66..72].iter().any(|byte| *byte != 0)
-                })
+                || reply
+                    .payload
+                    .chunks_exact(DIRECTORY_ENTRY_BYTES)
+                    .any(|row| {
+                        !(1..=64).contains(&row[64])
+                            || !matches!(row[65], 1 | 2)
+                            || row[66..72].iter().any(|byte| *byte != 0)
+                    })
             {
                 return Err(ProtocolError::Encoding);
             }
         }
-        MOUNTINFO if reply.result0 != 0 && reply.result1 == 0
-            && reply.length != 0 && core::str::from_utf8(reply.payload).is_ok() => {}
-        STATFS if reply.result0 != 0 && valid_statfs(reply.payload)
-            && crate::storage::local_mount_id(reply.registration.epoch, reply.result1).is_some() => {}
-        VOLUME_INFO if reply.result0 != 0 && valid_volume_info(reply.payload)
-            && crate::storage::local_mount_id(reply.registration.epoch, reply.result1).is_some() => {}
+        MOUNTINFO
+            if reply.result0 != 0
+                && reply.result1 == 0
+                && reply.length != 0
+                && core::str::from_utf8(reply.payload).is_ok() => {}
+        STATFS
+            if reply.result0 != 0
+                && valid_statfs(reply.payload)
+                && crate::storage::local_mount_id(reply.registration.epoch, reply.result1)
+                    .is_some() => {}
+        VOLUME_INFO
+            if reply.result0 != 0
+                && valid_volume_info(reply.payload)
+                && crate::storage::local_mount_id(reply.registration.epoch, reply.result1)
+                    .is_some() => {}
         MOUNTINFO | STATFS | VOLUME_INFO => return Err(ProtocolError::Encoding),
         MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC | GUARDED_MUTATION => {
             if reply.result0 != 0 || reply.result1 != 0 || reply.length != 0 {
@@ -870,26 +1038,26 @@ fn validate_reply(reply: &Reply<'_>) -> Result<(), ProtocolError> {
         }
         PUBLISH_STORAGE => {
             if crate::storage::local_mount_id(reply.registration.epoch, reply.result0).is_none()
-                || reply.result1 == 0 || reply.length != 0
+                || reply.result1 == 0
+                || reply.length != 0
             {
                 return Err(ProtocolError::Encoding);
             }
         }
         ACCESS_STATUS => {
-            if reply.result0 != ACCESS_REPLY || reply.result1 == 0
+            if reply.result0 != ACCESS_REPLY
+                || reply.result1 == 0
                 || super::access::Status::parse(reply.payload, reply.result1)
                     .is_none_or(|status| status.epoch != reply.registration.epoch)
             {
                 return Err(ProtocolError::Encoding);
             }
         }
-        INVENTORY_STORAGE => {
-            match (reply.result0, reply.length) {
-                (0, 0) if reply.result1 <= 8 => {}
-                (1, crate::storage::MOUNT_RECORD_SIZE) if reply.result1 == 0 => {}
-                _ => return Err(ProtocolError::Encoding),
-            }
-        }
+        INVENTORY_STORAGE => match (reply.result0, reply.length) {
+            (0, 0) if reply.result1 <= 8 => {}
+            (1, crate::storage::MOUNT_RECORD_SIZE) if reply.result1 == 0 => {}
+            _ => return Err(ProtocolError::Encoding),
+        },
         ABORT_STORAGE | UNMOUNT_STORAGE | SETTLE_SHUTDOWN => {
             if reply.result0 != 0 || reply.result1 != 0 || reply.length != 0 {
                 return Err(ProtocolError::Encoding);
@@ -901,7 +1069,10 @@ fn validate_reply(reply: &Reply<'_>) -> Result<(), ProtocolError> {
             }
         }
         OPEN => {
-            if reply.result0 == 0 || reply.result1 > MAX_EXECUTABLE_BYTES as u64 || reply.length != 0 {
+            if reply.result0 == 0
+                || reply.result1 > MAX_EXECUTABLE_BYTES as u64
+                || reply.length != 0
+            {
                 return Err(ProtocolError::Encoding);
             }
         }
@@ -940,10 +1111,14 @@ fn validate_reply(reply: &Reply<'_>) -> Result<(), ProtocolError> {
                 return Err(ProtocolError::Encoding);
             }
         }
-        PUBLISH_RUNTIME | RETIRE_RUNTIME if reply.result0 != 0 && reply.result1 != 0 && reply.length == 0 => {}
-        ACQUIRE_BACKING if reply.result0 == reply.request_id && reply.result1 == 0
-            && (8..=BACKING_PAGES * 8).contains(&reply.length)
-            && reply.length % 8 == 0 && reply.length == reply.payload.len() => {}
+        PUBLISH_RUNTIME | RETIRE_RUNTIME
+            if reply.result0 != 0 && reply.result1 != 0 && reply.length == 0 => {}
+        ACQUIRE_BACKING
+            if reply.result0 == reply.request_id
+                && reply.result1 == 0
+                && (8..=BACKING_PAGES * 8).contains(&reply.length)
+                && reply.length % 8 == 0
+                && reply.length == reply.payload.len() => {}
         _ => return Err(ProtocolError::Operation),
     }
     Ok(())
@@ -1081,22 +1256,44 @@ mod tests {
         assert!(ACCESS_STATUS > RELEASE_BACKING && ACCESS_REPLY > ACCESS_STATUS);
         assert!(!is_file_op(ACCESS_REPLY));
         let request = Request {
-            op: ACCESS_STATUS, token: 77, arg0: 1, arg1: 1,
-            namespace_id: 0, namespace_generation: 0, receipt_id: 0, receipt_generation: 0,
-            uid: 1001, gid: 1002, ..open_request()
+            op: ACCESS_STATUS,
+            token: 77,
+            arg0: 1,
+            arg1: 1,
+            namespace_id: 0,
+            namespace_generation: 0,
+            receipt_id: 0,
+            receipt_generation: 0,
+            uid: 1001,
+            gid: 1002,
+            ..open_request()
         };
         assert_eq!(Request::decode(&request.encode().unwrap()), Ok(request));
         assert!(Request { arg1: 2, ..request }.encode().is_err());
         let payload = crate::vfs_rpc::access::Status::observation(
-            request.registration.epoch, 7, crate::vfs_rpc::access::State::ReadOnly,
-        ).reply(request.token);
+            request.registration.epoch,
+            7,
+            crate::vfs_rpc::access::State::ReadOnly,
+        )
+        .reply(request.token);
         let reply = Reply {
-            registration: request.registration, caller: request.caller, request_id: request.request_id,
-            op: ACCESS_STATUS, errno: 0, result0: ACCESS_REPLY, result1: request.token,
-            length: payload.len(), payload: &payload,
+            registration: request.registration,
+            caller: request.caller,
+            request_id: request.request_id,
+            op: ACCESS_STATUS,
+            errno: 0,
+            result0: ACCESS_REPLY,
+            result1: request.token,
+            length: payload.len(),
+            payload: &payload,
         };
         assert_eq!(Reply::decode(&reply.encode().unwrap()), Ok(reply));
-        assert!(Reply { result1: 78, ..reply }.encode().is_err());
+        assert!(Reply {
+            result1: 78,
+            ..reply
+        }
+        .encode()
+        .is_err());
     }
 
     #[test]
@@ -1119,9 +1316,22 @@ mod tests {
         let mut request = open_request();
         request.op = READ_DIRECTORY_V1;
         request.arg1 = IO_BYTES as u64;
-        assert_eq!(Request::decode(&request.encode().unwrap()).unwrap(), request);
-        assert!(Request { arg1: IO_BYTES as u64 + 1, ..request }.encode().is_err());
-        assert!(Request { receipt_id: 0, ..request }.encode().is_err());
+        assert_eq!(
+            Request::decode(&request.encode().unwrap()).unwrap(),
+            request
+        );
+        assert!(Request {
+            arg1: IO_BYTES as u64 + 1,
+            ..request
+        }
+        .encode()
+        .is_err());
+        assert!(Request {
+            receipt_id: 0,
+            ..request
+        }
+        .encode()
+        .is_err());
 
         let mut row = [0; 272];
         let name = &mut row[16..271];
@@ -1133,7 +1343,10 @@ mod tests {
         row[11] = 255;
         row[..8].copy_from_slice(&17u64.to_le_bytes());
         let parsed = directory_v1_records(&row).next().unwrap().unwrap();
-        assert_eq!((parsed.name, parsed.kind, parsed.size), (&row[16..271], 1, 17));
+        assert_eq!(
+            (parsed.name, parsed.kind, parsed.size),
+            (&row[16..271], 1, 17)
+        );
         assert!(directory_v1_records(&row[..271]).next().unwrap().is_none());
         for index in [8, 10, 11, 12, 16, 271] {
             let mut malformed = row;
@@ -1180,8 +1393,18 @@ mod tests {
             ..open_request()
         };
         assert_eq!(Request::decode(&request.encode().unwrap()), Ok(request));
-        assert!(Request { token: 0, ..request }.encode().is_err());
-        assert!(Request { payload: b"mnt/", ..request }.encode().is_err());
+        assert!(Request {
+            token: 0,
+            ..request
+        }
+        .encode()
+        .is_err());
+        assert!(Request {
+            payload: b"mnt/",
+            ..request
+        }
+        .encode()
+        .is_err());
         for target in [b"/boot".as_slice(), b"/state", b"/mnt"] {
             let protected = Request {
                 arg1: crate::storage::PROTECTED_BOOT_ATTACHMENT,
@@ -1190,15 +1413,27 @@ mod tests {
                 ..request
             };
             assert_eq!(Request::decode(&protected.encode().unwrap()), Ok(protected));
-            assert!(Request { token: 0, ..protected }.encode().is_err());
-            assert!(Request { arg1: 2, ..protected }.encode().is_err());
+            assert!(Request {
+                token: 0,
+                ..protected
+            }
+            .encode()
+            .is_err());
+            assert!(Request {
+                arg1: 2,
+                ..protected
+            }
+            .encode()
+            .is_err());
         }
         assert!(Request {
             arg1: crate::storage::PROTECTED_BOOT_ATTACHMENT,
             payload: b"/mnt/other",
             length: b"/mnt/other".len(),
             ..request
-        }.encode().is_err());
+        }
+        .encode()
+        .is_err());
         let private = Request {
             arg1: crate::storage::PRIVATE_USER_DATA_ATTACHMENT,
             arg0: 1001,
@@ -1207,8 +1442,18 @@ mod tests {
             ..request
         };
         assert_eq!(Request::decode(&private.encode().unwrap()), Ok(private));
-        assert!(Request { arg0: u64::from(u32::MAX) + 1, ..private }.encode().is_err());
-        assert!(Request { uid: 1001, ..private }.encode().is_err());
+        assert!(Request {
+            arg0: u64::from(u32::MAX) + 1,
+            ..private
+        }
+        .encode()
+        .is_err());
+        assert!(Request {
+            uid: 1001,
+            ..private
+        }
+        .encode()
+        .is_err());
         assert!(Request { arg1: 0, ..private }.encode().is_err());
         let reply = Reply {
             registration: request.registration,
@@ -1222,8 +1467,18 @@ mod tests {
             payload: &[],
         };
         assert_eq!(Reply::decode(&reply.encode().unwrap()), Ok(reply));
-        assert!(Reply { result1: request.request_id + 1, ..reply }.encode().is_err());
-        assert!(Reply { result0: 0, ..reply }.encode().is_err());
+        assert!(Reply {
+            result1: request.request_id + 1,
+            ..reply
+        }
+        .encode()
+        .is_err());
+        assert!(Reply {
+            result0: 0,
+            ..reply
+        }
+        .encode()
+        .is_err());
         assert!(Reply { errno: 5, ..reply }.encode().is_err());
     }
 
@@ -1243,11 +1498,29 @@ mod tests {
             ..open_request()
         };
         assert_eq!(Request::decode(&request.encode().unwrap()), Ok(request));
-        assert!(Request { token: 0, ..request }.encode().is_err());
-        assert!(Request { namespace_id: 1, ..request }.encode().is_err());
-        let publish = Request { op: PUBLISH_STORAGE, ..request };
+        assert!(Request {
+            token: 0,
+            ..request
+        }
+        .encode()
+        .is_err());
+        assert!(Request {
+            namespace_id: 1,
+            ..request
+        }
+        .encode()
+        .is_err());
+        let publish = Request {
+            op: PUBLISH_STORAGE,
+            ..request
+        };
         assert_eq!(Request::decode(&publish.encode().unwrap()), Ok(publish));
-        assert!(Request { token: 0, ..publish }.encode().is_err());
+        assert!(Request {
+            token: 0,
+            ..publish
+        }
+        .encode()
+        .is_err());
         assert!(Request { arg1: 1, ..publish }.encode().is_err());
         let refusal = Reply {
             registration: publish.registration,
@@ -1261,7 +1534,12 @@ mod tests {
             payload: &[],
         };
         assert_eq!(Reply::decode(&refusal.encode().unwrap()), Ok(refusal));
-        assert!(Reply { errno: 0, ..refusal }.encode().is_err());
+        assert!(Reply {
+            errno: 0,
+            ..refusal
+        }
+        .encode()
+        .is_err());
         let committed = Reply {
             errno: 0,
             result0: crate::storage::service_mount_id(publish.registration.epoch, 2).unwrap(),
@@ -1269,8 +1547,18 @@ mod tests {
             ..refusal
         };
         assert_eq!(Reply::decode(&committed.encode().unwrap()), Ok(committed));
-        assert!(Reply { result1: 0, ..committed }.encode().is_err());
-        assert!(Reply { result0: 2, ..committed }.encode().is_err());
+        assert!(Reply {
+            result1: 0,
+            ..committed
+        }
+        .encode()
+        .is_err());
+        assert!(Reply {
+            result0: 2,
+            ..committed
+        }
+        .encode()
+        .is_err());
     }
 
     #[test]
@@ -1285,7 +1573,13 @@ mod tests {
         }
         let mut altered = bytes;
         altered[15 * 8] = 1;
-        assert_eq!(Request::decode(&altered), Ok(Request { directory_generation: 1, ..request }));
+        assert_eq!(
+            Request::decode(&altered),
+            Ok(Request {
+                directory_generation: 1,
+                ..request
+            })
+        );
         assert!(Request::decode(&bytes[..FRAME_BYTES - 1]).is_err());
     }
 
@@ -1500,10 +1794,7 @@ mod tests {
                 arg1: IO_BYTES as u64 + 1,
                 ..read
             },
-            Request {
-                token: 0,
-                ..read
-            },
+            Request { token: 0, ..read },
             Request {
                 namespace_id: 1,
                 ..read

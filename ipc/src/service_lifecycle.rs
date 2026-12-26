@@ -20,8 +20,12 @@ pub const INIT_SERVICES: [&str; 16] = [
 ];
 
 pub fn bootstrap_owned(binary: &str) -> bool {
-    matches!(binary, "sunlight-init" | "init" | "vfs_server" | "tty_server" | "storagectl")
-        || INIT_SERVICES.iter().any(|path| path.rsplit('/').next() == Some(binary))
+    matches!(
+        binary,
+        "sunlight-init" | "init" | "vfs_server" | "tty_server" | "storagectl"
+    ) || INIT_SERVICES
+        .iter()
+        .any(|path| path.rsplit('/').next() == Some(binary))
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -121,8 +125,9 @@ impl RecoveryReason {
 pub const fn inspection_allowed(restrictions: Option<u64>, operation: u64) -> bool {
     use crate::ServiceCapability;
     match restrictions {
-        Some(mask) if mask & ServiceCapability::ServiceInspect.bit() != 0
-            && mask & ServiceCapability::ServiceLifecycle.bit() == 0 =>
+        Some(mask)
+            if mask & ServiceCapability::ServiceInspect.bit() != 0
+                && mask & ServiceCapability::ServiceLifecycle.bit() == 0 =>
         {
             matches!(operation, STATUS | DEPENDENCIES | LIST | RECOVERY)
         }
@@ -152,7 +157,17 @@ mod tests {
         for operation in [STATUS, DEPENDENCIES, LIST, RECOVERY] {
             assert!(inspection_allowed(Some(inspection), operation));
         }
-        for operation in [1, 2, 3, 5, 6, 7, 8, crate::demand::ACTIVATE, crate::supervision::RPC_RECORD] {
+        for operation in [
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            8,
+            crate::demand::ACTIVATE,
+            crate::supervision::RPC_RECORD,
+        ] {
             assert!(!inspection_allowed(Some(inspection), operation));
         }
     }
