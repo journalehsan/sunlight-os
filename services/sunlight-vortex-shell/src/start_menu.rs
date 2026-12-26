@@ -57,9 +57,8 @@ static ICON_VOICE_RECORDER_SVG: &[u8] =
 use super::ICON_MELODY_MINA_SVG;
 static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/mupdf.svg");
-static ICON_SUNLIGHT_SCENE_SVG: &[u8] = include_bytes!(
-    "../../../docs/icons/SunlightOS/apps/symbolic/multimedia-video-player-symbolic.svg"
-);
+static ICON_SUNLIGHT_SCENE_SVG: &[u8] =
+    include_bytes!("../../../SunlightScene.sunapp/Resources/icon.svg");
 
 static ICON_SEARCH_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/actions/16/edit-find-symbolic.svg");

@@ -228,7 +228,7 @@ static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
 static ICON_MELODY_MINA_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/melody-mina.svg");
 static ICON_SUNLIGHT_SCENE_SVG: &[u8] = include_bytes!(
-    "../../../docs/icons/SunlightOS/apps/symbolic/multimedia-video-player-symbolic.svg"
+    "../../../SunlightScene.sunapp/Resources/icon.svg"
 );
 static MENU_NEW_FOLDER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/actions/16/folder-new.svg");

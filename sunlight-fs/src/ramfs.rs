@@ -706,7 +706,7 @@ pub static INITRAMFS: &[RamEntry] = crate::public_utility_installations!(ramfs_w
         0,
         0,
         mode::FILE_644,
-        include_bytes!("../../docs/icons/SunlightOS/apps/symbolic/multimedia-video-player-symbolic.svg"),
+        include_bytes!("../../SunlightScene.sunapp/Resources/icon.svg"),
     ),
     // Native Empires resource staging; executable resolution remains the existing registry.
     RamEntry::dir("/Applications/SunlightEmpires.sunapp", 0, 0, mode::DIR_755),
