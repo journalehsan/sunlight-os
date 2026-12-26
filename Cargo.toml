@@ -137,6 +137,7 @@ members = [
     "wiseowl-brain",
     "wiseowl-console",
 ]
+exclude = ["sunlight-ldap"]
 
 [workspace.dependencies]
 # shared versions across all crates
