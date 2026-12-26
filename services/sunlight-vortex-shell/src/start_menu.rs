@@ -11,9 +11,11 @@
 //! search scope, and documented limitations.
 
 use sun_font::{draw_text_centered, draw_text_vcenter, measure_text, FontRole, TextStyle};
-use sunlight_ui::{image::IconImage, Canvas, Event, Point, Rect, Theme};
+use sunlight_ui::{brand, image::IconImage, Canvas, Event, Point, Rect, Theme};
 
-use crate::{AppId, AppLaunchState, DockAppState, BOT_H, BOT_Y_OFF, TOP_H, TOP_PAD, TOP_Y};
+use crate::{
+    app_icons, AppId, AppLaunchState, DockAppState, BOT_H, BOT_Y_OFF, TOP_H, TOP_PAD, TOP_Y,
+};
 
 // ---------------------------------------------------------------------------
 // Icons — additive only. Terminal/Settings/Calculator/Files already have
@@ -41,8 +43,6 @@ static ICON_CALENDAR_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/org.kde.merkuro.calendar.svg");
 static ICON_DEVICES_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/hwinfo.svg");
-static ICON_RABBIT_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/internet-web-browser.svg");
 static ICON_API_LAB_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/apifox.svg");
 static ICON_MINES_SVG: &[u8] = include_bytes!("../../../docs/icons/SunlightOS/apps/48/bomber.svg");
@@ -51,10 +51,8 @@ static ICON_EMPIRES_SVG: &[u8] =
 static ICON_SILICON_ECHOES_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/symbolic/clock-app-symbolic.svg");
 static ICON_WELCOME_SVG: &[u8] = include_bytes!("../../../docs/icons/SunlightOS/apps/48/about.svg");
-static ICON_WISEOWL_TGA: &[u8] = include_bytes!("../../../WiseOwl.sunapp/Resources/icon.tga");
 static ICON_VOICE_RECORDER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/devices/16/audio-input-microphone.svg");
-use super::ICON_MELODY_MINA_SVG;
 static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/mupdf.svg");
 static ICON_SUNLIGHT_SCENE_SVG: &[u8] =
@@ -240,7 +238,7 @@ static APP_CATALOG: [AppCatalogEntry; APP_CATALOG_LEN] = [
         id: CatalogId::App(AppId::RappidRabbit),
         name: "Rappid Rabbit",
         category: "Network",
-        icon_bytes: Some(ICON_RABBIT_SVG),
+        icon_bytes: Some(app_icons::RABBIT_REGULAR),
         available: true,
     },
     AppCatalogEntry {
@@ -305,14 +303,14 @@ static APP_CATALOG: [AppCatalogEntry; APP_CATALOG_LEN] = [
         id: CatalogId::App(AppId::WiseOwl),
         name: "Wise Owl",
         category: "System",
-        icon_bytes: Some(ICON_WISEOWL_TGA),
+        icon_bytes: Some(app_icons::WISE_OWL_REGULAR),
         available: true,
     },
     AppCatalogEntry {
         id: CatalogId::App(AppId::MelodyMina),
         name: "Melody Mina",
         category: "Multimedia",
-        icon_bytes: Some(ICON_MELODY_MINA_SVG),
+        icon_bytes: Some(app_icons::MELODY_MINA_REGULAR),
         available: true,
     },
     AppCatalogEntry {
@@ -1479,6 +1477,11 @@ impl StartMenuState {
             &TextStyle::new(FontRole::UiRegular, theme.text_dim),
         );
         let title_x = layout.header.x;
+        let title_icon = IconImage::parse(brand::horizon(theme)).ok();
+        let title_icon_rect = Rect::new(title_x, layout.header.y + 4, 24, 24);
+        if let Some(icon) = title_icon {
+            canvas.draw_icon(&icon, title_icon_rect);
+        }
         draw_text_vcenter(
             canvas,
             if layout.page == StartMenuPage::AllApps && !layout.searching {
@@ -1487,9 +1490,9 @@ impl StartMenuState {
                 "SunlightOS"
             },
             if layout.back_btn.is_some() {
-                title_x + CLOSE_BTN as i32 + 10
+                title_x + CLOSE_BTN as i32 + 10 + 30
             } else {
-                title_x
+                title_x + 30
             },
             layout.header.y,
             layout.header.h,

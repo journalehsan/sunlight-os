@@ -52,6 +52,7 @@ use sunlight_ipc::{
 };
 use sunlight_libc::{crt0, sun_exec::ControlPanelPage};
 use sunlight_ui::{
+    brand,
     image::{decode_simg, draw_mono_icon, IconImage, MonoIcon, RgbaImage},
     request_close,
     widgets::{Button, ButtonState, Checkbox, Label, Slider},
@@ -95,8 +96,7 @@ static ICON_SYM_DND_OFF_TGA: &[u8] =
     include_bytes!(concat!(env!("OUT_DIR"), "/icons/do_not_disturb_off.tga"));
 static ICON_SYM_NOTIFICATIONS_TGA: &[u8] =
     include_bytes!(concat!(env!("OUT_DIR"), "/icons/notifications.tga"));
-static ICON_SUNLIGHT_LOGO_TGA: &[u8] =
-    include_bytes!(concat!(env!("OUT_DIR"), "/icons/sunlightos-logo.tga"));
+static ICON_SUNLIGHT_LOGO_SVG: &[u8] = brand::HORIZON_REGULAR;
 static ICON_NETWORK_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/devices/64/network-card.svg");
 static ICON_POWER_SVG: &[u8] =
@@ -461,7 +461,7 @@ impl ControlPanelApp {
             icon_dnd: IconImage::parse(ICON_SYM_DND_OFF_TGA).ok(),
             icon_computer: IconImage::parse(ICON_COMPUTER_SVG).ok(),
             icon_about_os: IconImage::parse(ICON_ABOUT_OS_SVG).ok(),
-            icon_logo: IconImage::parse(ICON_SUNLIGHT_LOGO_TGA).ok(),
+            icon_logo: IconImage::parse(ICON_SUNLIGHT_LOGO_SVG).ok(),
             icon_network: IconImage::parse(ICON_NETWORK_SVG).ok(),
             icon_power: IconImage::parse(ICON_POWER_SVG).ok(),
             icon_datetime: IconImage::parse(ICON_DATETIME_SVG).ok(),
@@ -1020,7 +1020,10 @@ impl ControlPanelApp {
             theme.accent,
             "About SunlightOS",
             "OS, kernel, and build",
-            self.icon_about_os.or(self.icon_logo),
+            IconImage::parse(brand::horizon(theme))
+                .ok()
+                .or(self.icon_about_os)
+                .or(self.icon_logo),
         );
     }
 
@@ -1924,7 +1927,10 @@ impl App for ControlPanelApp {
                     win_h,
                     &self.sysinfo,
                     &self.about,
-                    self.icon_logo.or(self.icon_about_os),
+                    IconImage::parse(brand::horizon(theme))
+                        .ok()
+                        .or(self.icon_logo)
+                        .or(self.icon_about_os),
                 ),
                 Page::Network => self.network.draw(canvas, theme, win_w, win_h),
                 Page::PowerThermal => self.power_thermal.draw(canvas, theme, win_w, win_h),

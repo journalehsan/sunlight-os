@@ -260,6 +260,11 @@ impl ChromeRoles {
 }
 
 impl Theme {
+    pub const fn is_light(&self) -> bool {
+        let luma = self.bg.r() as u16 + self.bg.g() as u16 + self.bg.b() as u16;
+        luma >= 384
+    }
+
     /// SunlightOS default dark theme with orange accent.
     pub const fn sunlight_dark() -> Self {
         let panel = Color::rgb(0x1C, 0x1C, 0x1F);

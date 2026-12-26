@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-labelledby="title">
+  <title id="title">SunlightOS — Horizon</title>
+  <defs>
+    <linearGradient id="sunlight" gradientUnits="userSpaceOnUse" x1="64" y1="2" x2="64" y2="123">
+      <stop stop-color="#FFDE6B"/>
+      <stop offset=".48" stop-color="#FFAC27"/>
+      <stop offset="1" stop-color="#FF712B"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#sunlight)">
+    <path id="rays" fill="none" stroke="url(#sunlight)" stroke-width="11" stroke-linecap="round" d="M64 8V19 M29.52 19.87 36.29 28.54 M98.48 19.87 91.71 28.54 M8.55 56.21 19.44 57.74 M119.45 56.21 108.56 57.74"/>
+    <path id="sun" d="M31 74a34.48 34.48 0 1 1 66 0H83a21.47 21.47 0 1 0-38 0Z"/>
+    <rect id="horizon" x="5" y="81" width="118" height="10" rx="5"/>
+    <path id="reflection" fill="none" stroke="url(#sunlight)" stroke-linecap="round" stroke-width="9" d="M25 102.5H36 M53 102.5H103 M47 119H81"/>
+  </g>
+</svg>

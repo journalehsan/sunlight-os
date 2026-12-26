@@ -12,6 +12,7 @@ extern crate alloc;
 #[path = "../../../sunlight-ui/transfer_window.rs"]
 mod transfer_window;
 
+mod app_icons;
 mod calendar_math;
 mod lock_presenter;
 mod search_palette;
@@ -53,6 +54,7 @@ use sunlight_shell_appstate::{
 };
 use sunlight_telemetry::{SystemSnapshot, Telemetry};
 use sunlight_ui::{
+    brand,
     image::{
         decode_simg,
         icon_theme::{self, category as icon_category, name as icon_name},
@@ -215,8 +217,6 @@ static ICON_TEXT_EDITOR_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/kate.svg");
 static ICON_WRITER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/libreoffice-writer.svg");
-static ICON_RABBIT_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/internet-web-browser.svg");
 static ICON_EMPIRES_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/symbolic/empires-symbolic.svg");
 static ICON_SILICON_ECHOES_SVG: &[u8] =
@@ -225,11 +225,8 @@ static ICON_VOICE_RECORDER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/devices/16/audio-input-microphone.svg");
 static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/mupdf.svg");
-static ICON_MELODY_MINA_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/melody-mina.svg");
-static ICON_SUNLIGHT_SCENE_SVG: &[u8] = include_bytes!(
-    "../../../SunlightScene.sunapp/Resources/icon.svg"
-);
+static ICON_SUNLIGHT_SCENE_SVG: &[u8] =
+    include_bytes!("../../../SunlightScene.sunapp/Resources/icon.svg");
 static MENU_NEW_FOLDER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/actions/16/folder-new.svg");
 static MENU_NEW_TEXT_SVG: &[u8] =
@@ -415,9 +412,9 @@ impl DockTheme {
             settings: IconImage::parse(ICON_SETTINGS_SVG).ok(),
             editor: IconImage::parse(ICON_TEXT_EDITOR_SVG).ok(),
             writer: IconImage::parse(ICON_WRITER_SVG).ok(),
-            rabbit: IconImage::parse(ICON_RABBIT_SVG).ok(),
+            rabbit: IconImage::parse(app_icons::RABBIT_REGULAR).ok(),
             tasks: IconImage::parse(ICON_TASKS_SVG).ok(),
-            melody_mina: IconImage::parse(ICON_MELODY_MINA_SVG).ok(),
+            melody_mina: IconImage::parse(app_icons::MELODY_MINA_REGULAR).ok(),
         }
     }
 
@@ -4037,7 +4034,7 @@ impl VortexShell {
             AppId::Calendar => Some(ICON_CALENDAR_SVG),
             AppId::Clock => Some(ICON_CLOCK_SVG),
             AppId::Devices => Some(ICON_DEVICES_SVG),
-            AppId::RappidRabbit => Some(ICON_RABBIT_SVG),
+            AppId::RappidRabbit => app_icons::regular(app_id),
             AppId::ApiLab => Some(ICON_API_LAB_SVG),
             AppId::Mines => Some(ICON_GENERIC_APP_SVG),
             AppId::DosNavigator => Some(include_bytes!(
@@ -4048,8 +4045,8 @@ impl VortexShell {
             AppId::SiliconEchoes => Some(ICON_SILICON_ECHOES_SVG),
             AppId::Empires => Some(ICON_EMPIRES_SVG),
             AppId::Welcome => Some(ICON_GENERIC_APP_SVG),
-            AppId::WiseOwl => Some(ICON_GENERIC_APP_SVG),
-            AppId::MelodyMina => Some(ICON_MELODY_MINA_SVG),
+            AppId::WiseOwl => app_icons::regular(app_id),
+            AppId::MelodyMina => app_icons::regular(app_id),
             AppId::VoiceRecorder => Some(ICON_VOICE_RECORDER_SVG),
             AppId::DocumentViewer => Some(ICON_DOCUMENT_VIEWER_SVG),
             AppId::Scene => Some(ICON_SUNLIGHT_SCENE_SVG),
@@ -4797,13 +4794,17 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
         TOP_BRAND_ICON_SIZE,
         TOP_BRAND_ICON_SIZE,
     );
-    draw_shell_symbol(
-        canvas,
-        Symbol::Sun,
-        sun_cell,
-        TOP_BRAND_ICON_SIZE,
-        theme.accent,
-    );
+    if let Ok(icon) = IconImage::parse(brand::horizon(theme)) {
+        canvas.draw_icon(&icon, sun_cell);
+    } else {
+        draw_shell_symbol(
+            canvas,
+            Symbol::Sun,
+            sun_cell,
+            TOP_BRAND_ICON_SIZE,
+            theme.accent,
+        );
+    }
 
     let brand_text_x = sun_cell.right() + TOP_BRAND_GAP;
     draw_text_vcenter(
@@ -6501,11 +6502,11 @@ fn resolve_icon_bytes(name: &str) -> Option<&'static [u8]> {
         "calendar" | "sunlight-calendar" => Some(ICON_CALENDAR_SVG),
         "clock" | "sunlight-clock" => Some(ICON_CLOCK_SVG),
         "sunlight-docview" | "docview" | "document-viewer" => Some(ICON_DOCUMENT_VIEWER_SVG),
-        "melody-mina" | "melody" | "music-player" => Some(ICON_MELODY_MINA_SVG),
+        "melody-mina" | "melody" | "music-player" => Some(app_icons::MELODY_MINA_REGULAR),
         "sunlight-empires" | "empires" => Some(ICON_EMPIRES_SVG),
         "silicon-echoes" | "silicon" => Some(ICON_SILICON_ECHOES_SVG),
         "rappid-rabbit" | "rabbit" | "internet-web-browser" | "web-browser" => {
-            Some(ICON_GENERIC_APP_SVG)
+            Some(app_icons::RABBIT_REGULAR)
         }
         "sunlight-api-lab" | "api-lab" | "apifox" => Some(ICON_API_LAB_SVG),
         "runner" | "run" | "system-run" => Some(ICON_RUNNER_SVG),
@@ -8061,7 +8062,7 @@ mod shelf_control_tests {
 
     #[test]
     fn melody_mina_dock_launch_uses_the_native_executable_path() {
-        assert!(IconImage::parse(ICON_MELODY_MINA_SVG).is_ok());
+        assert!(IconImage::parse(app_icons::MELODY_MINA_REGULAR).is_ok());
         assert_eq!(
             VortexShell::app_launch_command(AppId::MelodyMina),
             b"/bin/melody-mina"

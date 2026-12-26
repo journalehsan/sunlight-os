@@ -16,7 +16,7 @@ for DOS programs.
 [Project metrics](#project-metrics) · [Documentation](docs/README.md)
 
 <p align="center">
-  <img src="docs/images/SunlightOS-Logo.png" alt="Sunlight OS logo" width="900">
+  <img src="docs/icons/SunlightOS/sunlightos-horizon/sunlightos.svg" alt="SunlightOS Horizon logo" width="256">
 </p>
 
 <table>

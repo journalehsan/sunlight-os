@@ -51,6 +51,7 @@ pub mod widgets;
 pub mod app;
 #[cfg(feature = "app")]
 pub mod clipboard;
+pub mod brand;
 #[cfg(all(feature = "wayland", target_os = "linux"))]
 pub mod wayland;
 
