@@ -25,6 +25,69 @@ pub trait MtmStore {
     fn put(&self, key: &str, value: &[u8]) -> Result<(), ()>;
 }
 
+#[cfg(feature = "host")]
+pub struct SqliteMtmStore {
+    connection: std::sync::Mutex<rusqlite::Connection>,
+}
+
+#[cfg(feature = "host")]
+use rusqlite::OptionalExtension;
+
+#[cfg(feature = "host")]
+impl SqliteMtmStore {
+    pub fn open(path: &std::path::Path) -> Result<Self, rusqlite::Error> {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|_| rusqlite::Error::InvalidPath(path.to_path_buf()))?;
+        }
+        let connection = rusqlite::Connection::open(path)?;
+        connection.execute_batch(
+            "CREATE TABLE IF NOT EXISTS mtm (uid INTEGER NOT NULL, key_code TEXT NOT NULL, value BLOB NOT NULL, schema_version INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY(uid,key_code));",
+        )?;
+        Ok(Self {
+            connection: std::sync::Mutex::new(connection),
+        })
+    }
+}
+
+#[cfg(feature = "host")]
+impl MtmStore for SqliteMtmStore {
+    fn get(&self, key: &str) -> Result<Option<heapless::Vec<u8, 64>>, ()> {
+        let uid_key = key.strip_prefix("wb1:").ok_or(())?;
+        let (uid, code) = uid_key.split_once(':').ok_or(())?;
+        let conn = self.connection.lock().map_err(|_| ())?;
+        let mut stmt = conn
+            .prepare("SELECT value FROM mtm WHERE uid=?1 AND key_code=?2 AND schema_version=1")
+            .map_err(|_| ())?;
+        let bytes: Option<std::vec::Vec<u8>> = stmt
+            .query_row(
+                rusqlite::params![u64::from_str_radix(uid, 16).map_err(|_| ())?, code],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(|_| ())?;
+        let Some(bytes) = bytes else {
+            return Ok(None);
+        };
+        let mut out = heapless::Vec::new();
+        for byte in bytes.into_iter().take(64) {
+            let _ = out.push(byte);
+        }
+        Ok(Some(out))
+    }
+
+    fn put(&self, key: &str, value: &[u8]) -> Result<(), ()> {
+        let uid_key = key.strip_prefix("wb1:").ok_or(())?;
+        let (uid, code) = uid_key.split_once(':').ok_or(())?;
+        if value.len() > 64 {
+            return Err(());
+        }
+        let conn = self.connection.lock().map_err(|_| ())?;
+        conn.execute("INSERT INTO mtm(uid,key_code,value,schema_version,updated_at) VALUES(?1,?2,?3,1,unixepoch()) ON CONFLICT(uid,key_code) DO UPDATE SET value=excluded.value,schema_version=excluded.schema_version,updated_at=excluded.updated_at", rusqlite::params![u64::from_str_radix(uid, 16).map_err(|_| ())?, code, value]).map_err(|_| ())?;
+        Ok(())
+    }
+}
+
 /// In-memory store for host unit tests.
 #[derive(Debug, Default)]
 pub struct MemoryMtmStore {
@@ -431,6 +494,28 @@ pub mod native {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "host")]
+    #[test]
+    fn sqlite_store_persists_and_recovers() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("state/wiseowl.sqlite3");
+        {
+            let store = SqliteMtmStore::open(&path).unwrap();
+            let prefs = BrainPreferences {
+                show_machine_summary: false,
+                show_index_status: true,
+                greeting_style: GreetingStyle::Technical,
+            };
+            save_preferences(&store, 42, &prefs).unwrap();
+            assert_eq!(load_mtm(&store, 42).preferences, prefs);
+        }
+        let store = SqliteMtmStore::open(&path).unwrap();
+        assert_eq!(
+            load_mtm(&store, 42).preferences.greeting_style,
+            GreetingStyle::Technical
+        );
+    }
 
     #[test]
     fn load_defaults_when_empty() {

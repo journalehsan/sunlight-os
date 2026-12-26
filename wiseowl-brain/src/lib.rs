@@ -7,6 +7,7 @@ pub mod action_intent;
 pub mod action_receipt;
 pub mod adapters;
 pub mod caps;
+pub mod chat;
 pub mod confirmation;
 pub mod context;
 pub mod coordinator;

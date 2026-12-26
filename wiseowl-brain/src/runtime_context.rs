@@ -552,7 +552,14 @@ fn monotonic_ms() -> u64 {
 
 #[cfg(not(sunlight_native))]
 fn monotonic_ms() -> u64 {
-    0
+    #[cfg(feature = "host")]
+    {
+        wiseowl_platform::monotonic_ms()
+    }
+    #[cfg(not(feature = "host"))]
+    {
+        0
+    }
 }
 
 #[cfg(sunlight_native)]

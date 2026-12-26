@@ -1,0 +1,311 @@
+//! Minimal, source-grounded English conversation over the qualified index.
+
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+
+use wiseowl_index::protocol::SearchHit;
+use wiseowl_index::service::{IndexCaller, IndexerService};
+use wiseowl_index::{IndexError, IndexMemoryDb};
+
+const SEARCH_LIMIT: u32 = 8;
+const MIN_RELEVANCE_SCORE: u32 = 2;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChatRetrievalError {
+    Failed,
+}
+
+impl From<IndexError> for ChatRetrievalError {
+    fn from(_: IndexError) -> Self {
+        Self::Failed
+    }
+}
+
+pub trait KnowledgeRetriever {
+    fn retrieve(&mut self, query: &str, limit: u32) -> Result<Vec<SearchHit>, ChatRetrievalError>;
+}
+
+pub struct IndexKnowledgeRetriever<'a, B: IndexMemoryDb> {
+    service: &'a mut IndexerService<B>,
+    caller: IndexCaller,
+}
+
+impl<'a, B: IndexMemoryDb> IndexKnowledgeRetriever<'a, B> {
+    pub fn new(service: &'a mut IndexerService<B>, caller: IndexCaller) -> Self {
+        Self { service, caller }
+    }
+}
+
+impl<B: IndexMemoryDb> KnowledgeRetriever for IndexKnowledgeRetriever<'_, B> {
+    fn retrieve(&mut self, query: &str, limit: u32) -> Result<Vec<SearchHit>, ChatRetrievalError> {
+        self.service
+            .search_lexical(&self.caller, query, limit)
+            .map_err(ChatRetrievalError::from)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GroundedReference {
+    pub topic: String,
+    pub memory_id: u64,
+    pub source_id: Option<u64>,
+    pub document_id: String,
+    pub source_path: String,
+    pub section: String,
+    pub preview: String,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct ChatSession {
+    latest_grounded: Option<GroundedReference>,
+}
+
+impl ChatSession {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn latest_grounded(&self) -> Option<&GroundedReference> {
+        self.latest_grounded.as_ref()
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChatOutcome {
+    Grounded,
+    FollowUpGrounded,
+    FollowUpNoNewInformation,
+    NoResult,
+    ClarificationNeeded,
+    RetrievalFailure,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChatReply {
+    pub outcome: ChatOutcome,
+    pub text: String,
+}
+
+pub fn is_supported_follow_up(input: &str) -> bool {
+    let normalized = normalize_follow_up(input);
+    matches!(
+        normalized.as_str(),
+        "can you say more about that"
+            | "could you say more about that"
+            | "tell me more about that"
+            | "can you explain that"
+            | "could you explain that"
+            | "please explain that"
+            | "what else can you tell me about that"
+    )
+}
+
+fn normalize_follow_up(input: &str) -> String {
+    input
+        .trim()
+        .trim_end_matches(['?', '!', '.'])
+        .chars()
+        .map(|c| c.to_ascii_lowercase())
+        .collect()
+}
+
+pub struct GroundedChat<R> {
+    retriever: R,
+    session: ChatSession,
+}
+
+impl<R: KnowledgeRetriever> GroundedChat<R> {
+    pub fn new(retriever: R) -> Self {
+        Self {
+            retriever,
+            session: ChatSession::new(),
+        }
+    }
+
+    pub fn session(&self) -> &ChatSession {
+        &self.session
+    }
+
+    pub fn session_mut(&mut self) -> &mut ChatSession {
+        &mut self.session
+    }
+
+    pub fn respond(&mut self, input: &str) -> ChatReply {
+        if is_supported_follow_up(input) {
+            return self.respond_to_follow_up();
+        }
+
+        match self.retriever.retrieve(input, SEARCH_LIMIT) {
+            Err(_) => ChatReply {
+                outcome: ChatOutcome::RetrievalFailure,
+                text: String::from("I could not retrieve the knowledge source right now."),
+            },
+            Ok(hits) => {
+                let Some(hit) = hits.into_iter().find(is_usable_hit) else {
+                    return ChatReply {
+                        outcome: ChatOutcome::NoResult,
+                        text: String::from(
+                            "I found no relevant qualified source for that question.",
+                        ),
+                    };
+                };
+                let reference = reference_from(input, &hit);
+                let text = render_hit(&hit);
+                self.session.latest_grounded = Some(reference);
+                ChatReply {
+                    outcome: ChatOutcome::Grounded,
+                    text,
+                }
+            }
+        }
+    }
+
+    fn respond_to_follow_up(&mut self) -> ChatReply {
+        let Some(previous) = self.session.latest_grounded.clone() else {
+            return ChatReply {
+                outcome: ChatOutcome::ClarificationNeeded,
+                text: String::from("What topic would you like me to explain?"),
+            };
+        };
+
+        let hits = match self.retriever.retrieve(&previous.topic, SEARCH_LIMIT) {
+            Ok(hits) => hits,
+            Err(_) => {
+                return ChatReply {
+                    outcome: ChatOutcome::RetrievalFailure,
+                    text: String::from("I could not retrieve the knowledge source right now."),
+                }
+            }
+        };
+        let Some(hit) = hits.into_iter().find(|hit| {
+            is_usable_hit(hit)
+                && hit.memory_id != previous.memory_id
+                && hit.preview != previous.preview
+        }) else {
+            return ChatReply {
+                outcome: ChatOutcome::FollowUpNoNewInformation,
+                text: String::from(
+                    "I do not have additional grounded information on that topic in the qualified source.",
+                ),
+            };
+        };
+
+        let reference = reference_from(&previous.topic, &hit);
+        let text = render_hit(&hit);
+        self.session.latest_grounded = Some(reference);
+        ChatReply {
+            outcome: ChatOutcome::FollowUpGrounded,
+            text,
+        }
+    }
+}
+
+fn is_usable_hit(hit: &SearchHit) -> bool {
+    hit.lexical_score >= MIN_RELEVANCE_SCORE
+        && !hit.document_id.is_empty()
+        && !hit.source_path.is_empty()
+        && !hit.section.is_empty()
+        && !hit.preview.is_empty()
+}
+
+fn reference_from(topic: &str, hit: &SearchHit) -> GroundedReference {
+    GroundedReference {
+        topic: topic.to_string(),
+        memory_id: hit.memory_id,
+        source_id: hit.source_id,
+        document_id: hit.document_id.clone(),
+        source_path: hit.source_path.clone(),
+        section: hit.section.clone(),
+        preview: hit.preview.clone(),
+    }
+}
+
+fn render_hit(hit: &SearchHit) -> String {
+    alloc::format!(
+        "{}\nSource: {} — {}",
+        hit.preview,
+        hit.document_id,
+        hit.section
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn hit(id: u64, score: u32, preview: &str) -> SearchHit {
+        SearchHit {
+            memory_id: id,
+            source_id: Some(4),
+            lexical_score: score,
+            preview: preview.into(),
+            document_id: "WOK-TEST".into(),
+            title: "Topic".into(),
+            source_path: "topic.md".into(),
+            section: "Topic > Details".into(),
+            original_source: "topic.md".into(),
+        }
+    }
+
+    struct Fake(Vec<Vec<SearchHit>>);
+    impl KnowledgeRetriever for Fake {
+        fn retrieve(&mut self, _: &str, _: u32) -> Result<Vec<SearchHit>, ChatRetrievalError> {
+            Ok(self.0.pop().unwrap_or_default())
+        }
+    }
+
+    #[test]
+    fn follow_up_forms_are_explicit() {
+        assert!(is_supported_follow_up("Can you say more about that?"));
+        assert!(!is_supported_follow_up("What is that?"));
+    }
+
+    #[test]
+    fn session_follow_up_uses_distinct_grounded_hit() {
+        let mut chat = GroundedChat::new(Fake(vec![
+            vec![hit(2, 3, "second excerpt"), hit(1, 3, "first excerpt")],
+            vec![hit(1, 3, "first excerpt")],
+        ]));
+        assert_eq!(
+            chat.respond("What is the topic?").outcome,
+            ChatOutcome::Grounded
+        );
+        let reply = chat.respond("Can you say more about that?");
+        assert_eq!(reply.outcome, ChatOutcome::FollowUpGrounded);
+        assert!(reply.text.contains("second excerpt"));
+    }
+
+    #[test]
+    fn no_result_and_failure_preserve_topic() {
+        let mut chat = GroundedChat::new(Fake(vec![vec![], vec![hit(1, 3, "first excerpt")]]));
+        assert_eq!(chat.respond("topic").outcome, ChatOutcome::Grounded);
+        assert_eq!(chat.respond("unsupported").outcome, ChatOutcome::NoResult);
+        assert_eq!(chat.session().latest_grounded().unwrap().memory_id, 1);
+    }
+
+    struct ThenFail {
+        first: bool,
+    }
+
+    impl KnowledgeRetriever for ThenFail {
+        fn retrieve(&mut self, _: &str, _: u32) -> Result<Vec<SearchHit>, ChatRetrievalError> {
+            if self.first {
+                self.first = false;
+                Ok(vec![hit(7, 3, "grounded")])
+            } else {
+                Err(ChatRetrievalError::Failed)
+            }
+        }
+    }
+
+    #[test]
+    fn retrieval_failure_does_not_overwrite_grounded_topic() {
+        let mut chat = GroundedChat::new(ThenFail { first: true });
+        assert_eq!(chat.respond("topic").outcome, ChatOutcome::Grounded);
+        assert_eq!(
+            chat.respond("new topic").outcome,
+            ChatOutcome::RetrievalFailure
+        );
+        assert_eq!(chat.session().latest_grounded().unwrap().memory_id, 7);
+    }
+}

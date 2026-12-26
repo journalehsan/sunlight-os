@@ -1,0 +1,147 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use wiseowl_brain::chat::{
+    ChatOutcome, ChatRetrievalError, GroundedChat, IndexKnowledgeRetriever, KnowledgeRetriever,
+};
+use wiseowl_index::config::IndexerConfig;
+use wiseowl_index::knowledge::QualificationManifest;
+use wiseowl_index::service::{IndexCaller, IndexerService};
+use wiseowl_memorydb::database::{Database, DbCaller, MemoryStore};
+use wiseowl_memorydb::identity::{self, AdoptionPolicy, StoreDisposition};
+use wiseowl_memorydb::{DbCapability, DbQuotaConfig};
+
+fn collect_markdown(root: &Path, current: &Path, out: &mut Vec<(String, Vec<u8>, Option<u64>)>) {
+    for entry in fs::read_dir(current).unwrap() {
+        let path = entry.unwrap().path();
+        if path.file_name().and_then(|v| v.to_str()) == Some("qualification.tsv") {
+            continue;
+        }
+        if path.is_dir() {
+            collect_markdown(root, &path, out);
+        } else if path.extension().and_then(|v| v.to_str()) == Some("md") {
+            let relative = path
+                .strip_prefix(root)
+                .unwrap()
+                .to_string_lossy()
+                .replace('\\', "/");
+            out.push((relative, fs::read(path).unwrap(), None));
+        }
+    }
+}
+
+fn setup() -> (
+    IndexerService<wiseowl_index::HostMemoryDbBackend<MemoryStore>>,
+    IndexCaller,
+) {
+    let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .to_path_buf();
+    let corpus = repo.join("docs/wiseowl/informations");
+    let manifest = QualificationManifest::parse(
+        &fs::read_to_string(corpus.join("qualification.tsv")).unwrap(),
+    )
+    .unwrap();
+    let mut listing = Vec::new();
+    collect_markdown(&corpus, &corpus, &mut listing);
+
+    let mut db = Database::<MemoryStore>::open_memory(DbQuotaConfig::default()).unwrap();
+    let identity_dir = tempfile::tempdir().unwrap();
+    let mut storage = identity::host::HostIdentityStorage::open(identity_dir.path()).unwrap();
+    let identity = identity::ensure_identity(
+        &mut storage,
+        StoreDisposition::Fresh,
+        AdoptionPolicy::Disabled,
+        |bytes| {
+            bytes.fill(23);
+            Ok(())
+        },
+        |_| Ok(()),
+    )
+    .unwrap();
+    db.bind_identity_context(identity);
+    let mut service = IndexerService::new(db, IndexerConfig::default());
+    let caller = IndexCaller::user(1);
+    let mut db_caller = DbCaller::user(1);
+    db_caller.caps = db_caller.caps.grant(DbCapability::ReadPayload);
+    service.backend.caller = db_caller;
+    let root_id = service
+        .register_root(&caller, corpus.to_string_lossy().into_owned(), true, 16)
+        .unwrap();
+    service
+        .scan_qualified_listing(&caller, root_id, &listing, &manifest)
+        .unwrap();
+    (service, caller)
+}
+
+#[test]
+fn grounded_multi_turn_chat_uses_real_qualified_retrieval() {
+    let (mut service, caller) = setup();
+    let mut chat = GroundedChat::new(IndexKnowledgeRetriever::new(&mut service, caller.clone()));
+
+    let first = chat.respond("Rust ownership borrowing lifetimes");
+    println!(
+        "User: Rust ownership borrowing lifetimes\nWise Owl: {}",
+        first.text
+    );
+    assert_eq!(first.outcome, ChatOutcome::Grounded);
+    assert!(first.text.contains("WOK-RUST-001"), "{first:?}");
+    assert!(first.text.contains("Source: WOK-RUST-001 — "), "{first:?}");
+
+    let second = chat.respond("Can you say more about that?");
+    println!(
+        "User: Can you say more about that?\nWise Owl: {}",
+        second.text
+    );
+    assert_eq!(second.outcome, ChatOutcome::FollowUpGrounded, "{second:?}");
+    assert_ne!(first.text, second.text);
+    assert!(second.text.contains("WOK-RUST-001"), "{second:?}");
+
+    let (mut service, caller) = setup();
+    let mut fresh = GroundedChat::new(IndexKnowledgeRetriever::new(&mut service, caller.clone()));
+    assert_eq!(
+        fresh.respond("Can you say more about that?").outcome,
+        ChatOutcome::ClarificationNeeded
+    );
+
+    let off_topic = fresh.respond("quasar chromodynamics");
+    assert_eq!(off_topic.outcome, ChatOutcome::NoResult, "{off_topic:?}");
+    assert!(fresh.session().latest_grounded().is_none());
+
+    let first = fresh.respond("computer system layers abstraction");
+    assert_eq!(first.outcome, ChatOutcome::Grounded, "{first:?}");
+    assert!(first.text.contains("WOK-GEN-001"), "{first:?}");
+    let follow_up = fresh.respond("Can you say more about that?");
+    assert_eq!(
+        follow_up.outcome,
+        ChatOutcome::FollowUpGrounded,
+        "{follow_up:?}"
+    );
+    assert!(follow_up.text.contains("WOK-GEN-001"), "{follow_up:?}");
+}
+
+struct FailingRetriever;
+impl KnowledgeRetriever for FailingRetriever {
+    fn retrieve(
+        &mut self,
+        _: &str,
+        _: u32,
+    ) -> Result<Vec<wiseowl_index::protocol::SearchHit>, ChatRetrievalError> {
+        Err(ChatRetrievalError::Failed)
+    }
+}
+
+#[test]
+fn retrieval_failure_is_distinct_and_does_not_overwrite_topic() {
+    let mut chat = GroundedChat::new(FailingRetriever);
+    assert_eq!(
+        chat.respond("Can you say more about that?").outcome,
+        ChatOutcome::ClarificationNeeded
+    );
+    assert_eq!(
+        chat.respond("Any topic").outcome,
+        ChatOutcome::RetrievalFailure
+    );
+    assert!(chat.session().latest_grounded().is_none());
+}
