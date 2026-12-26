@@ -1,0 +1,26 @@
+[ldap]
+enabled = true
+provider = "active_directory"
+
+[server]
+host = "twldap.mtnirancell.ir"
+port = 636
+timeout = 10
+base_dn = "OU=Users,OU=MTN Irancell Accounts,DC=mtnirancell,DC=ir"
+domain = "mtnirancell.ir"
+
+[bind]
+username = "svc-201110@mtnirancell.ir"
+credential_ref = "secret://ldap/service-account"
+
+[user]
+search_base = "OU=Users,OU=MTN Irancell Accounts,DC=mtnirancell,DC=ir"
+username_attribute = "sAMAccountName"
+
+[tls]
+mode = "ldaps"
+verify_server = true
+ca_certificates = [
+  "/home/ehsantor/Documents/ICI/selfcare-admin/New cert/5Years_Private_Cert/MTNIrancell CA.cer",
+  "/home/ehsantor/Documents/ICI/selfcare-admin/New cert/5Years_Private_Cert/MTNISubCA01.cer",
+]
