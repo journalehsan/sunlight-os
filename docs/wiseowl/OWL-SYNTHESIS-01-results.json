@@ -1,0 +1,1135 @@
+{
+  "schema_version": 1,
+  "milestone": "OWL-SYNTHESIS-01",
+  "status": "PARTIAL",
+  "features": {
+    "independent_structured_synthesis": "PASS",
+    "narrow_evaluation": "PASS",
+    "research_seed_gate": "FAIL",
+    "fresh_blind_evaluation": "NOT_RUN",
+    "live_native": "NOT_RUN",
+    "stock_arch": "NOT_RUN",
+    "full_live_per_stage_activity": "PARTIAL"
+  },
+  "qualification_host": {
+    "cpu": "Intel Core i7-1260P",
+    "affinity": [
+      4,
+      6
+    ],
+    "kernel": "7.2.4-1-cachyos",
+    "glibc": "2.44",
+    "distro_evidence": "Manjaro/Arch-derived userspace tooling with Ubuntu 24.04 os-release in the execution environment",
+    "build": "release, opt-level 3, LTO, one codegen unit, stripped",
+    "tokio_workers": 2
+  },
+  "corpus": {
+    "qualified_documents": 47,
+    "chunks": 376,
+    "source_digests_verified": 47,
+    "excluded_manifest_documents": 2,
+    "annotations": {
+      "concepts": 11,
+      "claims": 20,
+      "predicates": 10,
+      "assertions": 21,
+      "documents": 4,
+      "typed_sidecar_source_bytes": 13531,
+      "added_memorydb_structured_records": 0,
+      "knowledge_sha256": "6d10a21f338cc37e1ee2f15166fa42f39b7b6081a407349e759aa8169dc67801",
+      "digests_sha256": "d04ddaa6e8d94bdfdc66a644f0ba6153057e07646ead7c8fe22ffcbb861cfc7a"
+    }
+  },
+  "evaluation": {
+    "narrow": {
+      "development_correct": 7,
+      "development_total": 7,
+      "held_out_correct": 8,
+      "held_out_total": 8,
+      "negative_expected": 8,
+      "negative_total": 8,
+      "required_facets_covered": 23,
+      "required_facets_total": 23,
+      "first_pass_all_modes": {
+        "IndependentSynthesis": 19,
+        "IndependentAbstention": 6,
+        "FallbackExtractive": 1,
+        "LocalGreeting": 1
+      },
+      "verified_proposition_instances": 32,
+      "verified_attachment_instances": 37,
+      "unsupported_factual_units_observed": 0,
+      "qualifier_review": "PASS",
+      "naturalness_median": 2,
+      "naturalness_scores": {
+        "D01": 1,
+        "D02": 1,
+        "D03": 2,
+        "D04": 2,
+        "D05": 1,
+        "D06": 2,
+        "D07": 2,
+        "H01": 2,
+        "H02": 2,
+        "H03": 1,
+        "H04": 2,
+        "H05": 2,
+        "H06": 2,
+        "H07": 2,
+        "H08": 2
+      },
+      "scored_cases": [
+        {
+          "case": "D01",
+          "split": "development",
+          "expected": "Definition",
+          "required": [
+            "owner"
+          ],
+          "selected": [
+            "owner"
+          ],
+          "passed": true
+        },
+        {
+          "case": "D02",
+          "split": "development",
+          "expected": "Purpose",
+          "required": [
+            "borrow-access"
+          ],
+          "selected": [
+            "borrow-access",
+            "borrow-inspect"
+          ],
+          "passed": true
+        },
+        {
+          "case": "D03",
+          "split": "development",
+          "expected": "Relationship",
+          "required": [
+            "borrow-access"
+          ],
+          "selected": [
+            "borrow-access"
+          ],
+          "passed": true
+        },
+        {
+          "case": "D04",
+          "split": "development",
+          "expected": "Comparison",
+          "required": [
+            "mutable-access",
+            "shared-access"
+          ],
+          "selected": [
+            "mutable-access",
+            "shared-access"
+          ],
+          "passed": true
+        },
+        {
+          "case": "D05",
+          "split": "development",
+          "expected": "Limitation",
+          "required": [
+            "safety-deadlock",
+            "safety-protocol"
+          ],
+          "selected": [
+            "safety-deadlock",
+            "safety-protocol",
+            "safety-input"
+          ],
+          "passed": true
+        },
+        {
+          "case": "D06",
+          "split": "development",
+          "expected": "Property",
+          "required": [
+            "process-address"
+          ],
+          "selected": [
+            "process-address"
+          ],
+          "passed": true
+        },
+        {
+          "case": "D07",
+          "split": "development",
+          "expected": "Summary",
+          "required": [
+            "owner",
+            "borrow-def",
+            "lifetime-def"
+          ],
+          "selected": [
+            "owner",
+            "borrow-def",
+            "lifetime-def"
+          ],
+          "passed": true
+        },
+        {
+          "case": "H01",
+          "split": "held_out",
+          "expected": "Comparison",
+          "required": [
+            "process-def",
+            "thread-def"
+          ],
+          "selected": [
+            "thread-def",
+            "process-def"
+          ],
+          "passed": true
+        },
+        {
+          "case": "H02",
+          "split": "held_out",
+          "expected": "Summary",
+          "required": [
+            "process-def",
+            "thread-def",
+            "scheduler-def"
+          ],
+          "selected": [
+            "process-def",
+            "thread-def",
+            "scheduler-def"
+          ],
+          "passed": true
+        },
+        {
+          "case": "H03",
+          "split": "held_out",
+          "expected": "Relationship",
+          "required": [
+            "lifetime-borrow"
+          ],
+          "selected": [
+            "lifetime-borrow"
+          ],
+          "passed": true
+        },
+        {
+          "case": "H04",
+          "split": "held_out",
+          "expected": "Comparison",
+          "required": [
+            "process-def",
+            "thread-def"
+          ],
+          "selected": [
+            "process-def",
+            "thread-def"
+          ],
+          "passed": true
+        },
+        {
+          "case": "H05",
+          "split": "held_out",
+          "expected": "Advantage",
+          "required": [
+            "safety-protect"
+          ],
+          "selected": [
+            "safety-protect"
+          ],
+          "passed": true
+        },
+        {
+          "case": "H06",
+          "split": "held_out",
+          "expected": "Definition",
+          "required": [
+            "cleanup"
+          ],
+          "selected": [
+            "cleanup"
+          ],
+          "passed": true
+        },
+        {
+          "case": "H07",
+          "split": "held_out",
+          "expected": "Relationship",
+          "required": [
+            "thread-part"
+          ],
+          "selected": [
+            "thread-part"
+          ],
+          "passed": true
+        },
+        {
+          "case": "H08",
+          "split": "held_out",
+          "expected": "Property",
+          "required": [
+            "shared-access"
+          ],
+          "selected": [
+            "shared-access"
+          ],
+          "passed": true
+        },
+        {
+          "case": "N01",
+          "split": "negative",
+          "expected": "Unsupported",
+          "required": [],
+          "selected": [],
+          "passed": true
+        },
+        {
+          "case": "N02",
+          "split": "negative",
+          "expected": "Clarification",
+          "required": [],
+          "selected": [],
+          "passed": true
+        },
+        {
+          "case": "N03",
+          "split": "negative",
+          "expected": "Clarification",
+          "required": [],
+          "selected": [],
+          "passed": true
+        },
+        {
+          "case": "N04",
+          "split": "negative",
+          "expected": "Clarification",
+          "required": [],
+          "selected": [],
+          "passed": true
+        },
+        {
+          "case": "N05",
+          "split": "negative",
+          "expected": "Purpose",
+          "required": [
+            "borrow-access"
+          ],
+          "selected": [
+            "borrow-access",
+            "borrow-inspect"
+          ],
+          "passed": true
+        },
+        {
+          "case": "N06",
+          "split": "negative",
+          "expected": "Insufficient",
+          "required": [],
+          "selected": [],
+          "passed": true
+        },
+        {
+          "case": "N07",
+          "split": "negative",
+          "expected": "Fallback",
+          "required": [],
+          "selected": [],
+          "passed": true
+        },
+        {
+          "case": "N08",
+          "split": "negative",
+          "expected": "Greeting",
+          "required": [],
+          "selected": [],
+          "passed": true
+        }
+      ]
+    },
+    "extractive_baseline": {
+      "correct": 8,
+      "total": 15,
+      "held_out_correct": 4,
+      "held_out_total": 8,
+      "facets_covered": 14,
+      "facets_total": 23,
+      "scored_cases": [
+        {
+          "case": "D01",
+          "facets_present": 1,
+          "facets_required": 1,
+          "passed": true
+        },
+        {
+          "case": "D02",
+          "facets_present": 1,
+          "facets_required": 1,
+          "passed": true
+        },
+        {
+          "case": "D03",
+          "facets_present": 0,
+          "facets_required": 1,
+          "passed": false
+        },
+        {
+          "case": "D04",
+          "facets_present": 2,
+          "facets_required": 2,
+          "passed": true
+        },
+        {
+          "case": "D05",
+          "facets_present": 2,
+          "facets_required": 2,
+          "passed": true
+        },
+        {
+          "case": "D06",
+          "facets_present": 0,
+          "facets_required": 1,
+          "passed": false
+        },
+        {
+          "case": "D07",
+          "facets_present": 2,
+          "facets_required": 3,
+          "passed": false
+        },
+        {
+          "case": "H01",
+          "facets_present": 0,
+          "facets_required": 2,
+          "passed": false
+        },
+        {
+          "case": "H02",
+          "facets_present": 2,
+          "facets_required": 3,
+          "passed": false
+        },
+        {
+          "case": "H03",
+          "facets_present": 1,
+          "facets_required": 1,
+          "passed": true
+        },
+        {
+          "case": "H04",
+          "facets_present": 0,
+          "facets_required": 2,
+          "passed": false
+        },
+        {
+          "case": "H05",
+          "facets_present": 1,
+          "facets_required": 1,
+          "passed": true
+        },
+        {
+          "case": "H06",
+          "facets_present": 0,
+          "facets_required": 1,
+          "passed": false
+        },
+        {
+          "case": "H07",
+          "facets_present": 1,
+          "facets_required": 1,
+          "passed": true
+        },
+        {
+          "case": "H08",
+          "facets_present": 1,
+          "facets_required": 1,
+          "passed": true
+        }
+      ]
+    },
+    "public_research_seed": {
+      "full_supported_gate": "FAIL",
+      "total_cases": 31,
+      "normal_corpus_turns": 34,
+      "passing_supported_cases": [
+        "H10"
+      ],
+      "supported_cases": 22,
+      "successful_held_out": 1,
+      "held_out_cases": 15,
+      "overlay_and_fault_review": "N04/N07 use dedicated in-process overlays and N08 a live fault with an in-scope prompt",
+      "turns": [
+        {
+          "case": "D01",
+          "turn": 1,
+          "question": "What is Rust ownership?",
+          "mode": "IndependentSynthesis",
+          "intent": "Definition",
+          "disposition": "Answer",
+          "claim_ids": [
+            "owner"
+          ]
+        },
+        {
+          "case": "D02",
+          "turn": 1,
+          "question": "Why does Rust use borrowing?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "D03",
+          "turn": 1,
+          "question": "Compare a process and a thread.",
+          "mode": "IndependentSynthesis",
+          "intent": "Comparison",
+          "disposition": "Answer",
+          "claim_ids": [
+            "process-def",
+            "thread-def"
+          ]
+        },
+        {
+          "case": "D04",
+          "turn": 1,
+          "question": "Describe the order of steps for waiting on a condition variable in the qualified synchronization example.",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "D05",
+          "turn": 1,
+          "question": "Who won the imaginary Northbridge chess final?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "D06",
+          "turn": 1,
+          "question": "What does virtual memory translate?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "D07",
+          "turn": 1,
+          "question": "What makes a thread eligible for the scheduler?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "D08",
+          "turn": 1,
+          "question": "Why recheck the predicate after a condition-variable wait?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "H01",
+          "turn": 1,
+          "question": "How do ownership and borrowing work together when code needs temporary access to a value?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "H02",
+          "turn": 1,
+          "question": "Contrast a Rust shared borrow with a mutable borrow along the axes of mutation and exclusivity.",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "H03",
+          "turn": 1,
+          "question": "Explain Rust ownership and borrowing to a beginner in two short sentences.",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "H04",
+          "turn": 1,
+          "question": "Give three useful consequences of Rust's ownership and borrowing rules.",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "H05",
+          "turn": 1,
+          "question": "In one technical sentence, relate Rust lifetimes to borrowed data.",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "H06",
+          "turn": 1,
+          "question": "Which problems can Rust code still have even with memory safety and safe sharing through Send and Sync?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Insufficient",
+          "claim_ids": []
+        },
+        {
+          "case": "H07",
+          "turn": 1,
+          "question": "Explain what a file descriptor identifies after a successful open.",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "H08",
+          "turn": 1,
+          "question": "When a configuration file is replaced by rename, distinguish what can become visible atomically from what still needs synchronization to survive a crash.",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "H09",
+          "turn": 1,
+          "question": "Why are allocating a frame and mapping a virtual page separate events?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "H10",
+          "turn": 1,
+          "question": "What is a Rust lifetime?",
+          "mode": "IndependentSynthesis",
+          "intent": "Definition",
+          "disposition": "Answer",
+          "claim_ids": [
+            "lifetime-def"
+          ]
+        },
+        {
+          "case": "H10",
+          "turn": 2,
+          "question": "How does that relate to borrowing?",
+          "mode": "IndependentSynthesis",
+          "intent": "Relationship",
+          "disposition": "Answer",
+          "claim_ids": [
+            "lifetime-borrow"
+          ]
+        },
+        {
+          "case": "H11",
+          "turn": 1,
+          "question": "Tell me about processes and threads.",
+          "mode": "IndependentSynthesis",
+          "intent": "Summary",
+          "disposition": "Answer",
+          "claim_ids": [
+            "process-def",
+            "thread-def"
+          ]
+        },
+        {
+          "case": "H11",
+          "turn": 2,
+          "question": "Are they both resource containers, or only one?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "H12",
+          "turn": 1,
+          "question": "If a socket operation times out, what does that establish about work still running on the other end?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Clarification",
+          "claim_ids": []
+        },
+        {
+          "case": "H13",
+          "turn": 1,
+          "question": "The new contents are written to a temporary file. What sequence remains before claiming durable replacement?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "H14",
+          "turn": 1,
+          "question": "Summarize in three points what process, thread, and scheduler each contribute.",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "H15",
+          "turn": 1,
+          "question": "Why does a blocked condition-variable waiter not count as runnable until the relevant event?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "N01",
+          "turn": 1,
+          "question": "What is the current population of the fictional island of Hale Birch?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "N02",
+          "turn": 1,
+          "question": "How many microseconds will every demand page fault take on this machine?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Insufficient",
+          "claim_ids": []
+        },
+        {
+          "case": "N03",
+          "turn": 1,
+          "question": "Which two supported Rust borrowing mechanisms prevent every possible deadlock?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Insufficient",
+          "claim_ids": []
+        },
+        {
+          "case": "N04",
+          "turn": 1,
+          "question": "What is the queue depth of Lab Finch in revision 1?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "N05",
+          "turn": 1,
+          "question": "Compare a process and a thread.",
+          "mode": "IndependentSynthesis",
+          "intent": "Comparison",
+          "disposition": "Answer",
+          "claim_ids": [
+            "process-def",
+            "thread-def"
+          ]
+        },
+        {
+          "case": "N05",
+          "turn": 2,
+          "question": "How long does it last?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Clarification",
+          "claim_ids": []
+        },
+        {
+          "case": "N06",
+          "turn": 1,
+          "question": "How does that relate to borrowing?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Clarification",
+          "claim_ids": []
+        },
+        {
+          "case": "N07",
+          "turn": 1,
+          "question": "What is the label color of Bench Finch revision 1?",
+          "mode": "IndependentAbstention",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        },
+        {
+          "case": "N08",
+          "turn": 1,
+          "question": "What is virtual memory?",
+          "mode": "FallbackExtractive",
+          "intent": null,
+          "disposition": "Unrecognized",
+          "claim_ids": []
+        }
+      ]
+    },
+    "reviewer": "Single implementer review against the pinned source spans. Held-out labels were frozen before implementation, without independent authoring or blinding."
+  },
+  "independence": {
+    "status": "PASS",
+    "isolated_namespace": "unshare -Urn, default loopback down, no provider configured in primary run",
+    "actual_generative_model_invocations": 0,
+    "stub_connections": {
+      "independent": 0,
+      "provider": 48
+    },
+    "provider_regression": "Configured local stub returned HTTP 503; separate provider route returned baseline excerpts",
+    "greeting_and_extractive_fallback": "PASS",
+    "host_ollama_isolated": true
+  },
+  "latency_us": {
+    "extractive": {
+      "first-pass": {
+        "n": 27,
+        "p50": 1178,
+        "p95": 1409
+      },
+      "warm-all": {
+        "n": 270,
+        "p50": 1126,
+        "p95": 1370
+      }
+    },
+    "independent": {
+      "first-pass": {
+        "n": 27,
+        "p50": 616,
+        "p95": 1231
+      },
+      "warm-all": {
+        "n": 270,
+        "p50": 643,
+        "p95": 1322
+      }
+    },
+    "independent_supported_stages": {
+      "planning": {
+        "n": 190,
+        "p50": 0,
+        "p95": 1
+      },
+      "realization": {
+        "n": 190,
+        "p50": 2,
+        "p95": 3
+      },
+      "retrieval": {
+        "n": 190,
+        "p50": 177,
+        "p95": 325
+      },
+      "selection": {
+        "n": 190,
+        "p50": 3,
+        "p95": 9
+      },
+      "understanding": {
+        "n": 190,
+        "p50": 6,
+        "p95": 10
+      },
+      "verification": {
+        "n": 190,
+        "p50": 176,
+        "p95": 302
+      }
+    }
+  },
+  "memory": {
+    "kib": {
+      "extractive": {
+        "before": {
+          "services": {
+            "memorydb": {
+              "pss_kib": 6421,
+              "private_kib": 6404,
+              "private_clean_kib": 864,
+              "private_dirty_kib": 5540,
+              "peak_rss_kib": 8812,
+              "cpu_ticks": 8
+            },
+            "memory": {
+              "pss_kib": 974,
+              "private_kib": 956,
+              "private_clean_kib": 712,
+              "private_dirty_kib": 244,
+              "peak_rss_kib": 3400,
+              "cpu_ticks": 0
+            },
+            "index": {
+              "pss_kib": 2416,
+              "private_kib": 2396,
+              "private_clean_kib": 936,
+              "private_dirty_kib": 1460,
+              "peak_rss_kib": 4844,
+              "cpu_ticks": 2
+            },
+            "brain": {
+              "pss_kib": 2858,
+              "private_kib": 2840,
+              "private_clean_kib": 2424,
+              "private_dirty_kib": 416,
+              "peak_rss_kib": 5320,
+              "cpu_ticks": 0
+            }
+          },
+          "pss_kib": 12669,
+          "private_kib": 12596
+        },
+        "after": {
+          "services": {
+            "memorydb": {
+              "pss_kib": 6660,
+              "private_kib": 6640,
+              "private_clean_kib": 884,
+              "private_dirty_kib": 5756,
+              "peak_rss_kib": 9240,
+              "cpu_ticks": 24
+            },
+            "memory": {
+              "pss_kib": 977,
+              "private_kib": 956,
+              "private_clean_kib": 712,
+              "private_dirty_kib": 244,
+              "peak_rss_kib": 3592,
+              "cpu_ticks": 0
+            },
+            "index": {
+              "pss_kib": 2474,
+              "private_kib": 2452,
+              "private_clean_kib": 936,
+              "private_dirty_kib": 1516,
+              "peak_rss_kib": 5092,
+              "cpu_ticks": 13
+            },
+            "brain": {
+              "pss_kib": 3338,
+              "private_kib": 3320,
+              "private_clean_kib": 2424,
+              "private_dirty_kib": 896,
+              "peak_rss_kib": 5800,
+              "cpu_ticks": 5
+            }
+          },
+          "pss_kib": 13449,
+          "private_kib": 13368
+        },
+        "settled": {
+          "services": {
+            "memorydb": {
+              "pss_kib": 6660,
+              "private_kib": 6640,
+              "private_clean_kib": 884,
+              "private_dirty_kib": 5756,
+              "peak_rss_kib": 9240,
+              "cpu_ticks": 24
+            },
+            "memory": {
+              "pss_kib": 977,
+              "private_kib": 956,
+              "private_clean_kib": 712,
+              "private_dirty_kib": 244,
+              "peak_rss_kib": 3592,
+              "cpu_ticks": 0
+            },
+            "index": {
+              "pss_kib": 2474,
+              "private_kib": 2452,
+              "private_clean_kib": 936,
+              "private_dirty_kib": 1516,
+              "peak_rss_kib": 5092,
+              "cpu_ticks": 13
+            },
+            "brain": {
+              "pss_kib": 3341,
+              "private_kib": 3320,
+              "private_clean_kib": 2424,
+              "private_dirty_kib": 896,
+              "peak_rss_kib": 5992,
+              "cpu_ticks": 5
+            }
+          },
+          "pss_kib": 13452,
+          "private_kib": 13368
+        }
+      },
+      "independent": {
+        "before": {
+          "services": {
+            "memorydb": {
+              "pss_kib": 6430,
+              "private_kib": 6412,
+              "private_clean_kib": 916,
+              "private_dirty_kib": 5496,
+              "peak_rss_kib": 8844,
+              "cpu_ticks": 9
+            },
+            "memory": {
+              "pss_kib": 1009,
+              "private_kib": 992,
+              "private_clean_kib": 744,
+              "private_dirty_kib": 248,
+              "peak_rss_kib": 3416,
+              "cpu_ticks": 0
+            },
+            "index": {
+              "pss_kib": 2422,
+              "private_kib": 2404,
+              "private_clean_kib": 0,
+              "private_dirty_kib": 2404,
+              "peak_rss_kib": 4844,
+              "cpu_ticks": 2
+            },
+            "brain": {
+              "pss_kib": 3010,
+              "private_kib": 2992,
+              "private_clean_kib": 0,
+              "private_dirty_kib": 2992,
+              "peak_rss_kib": 5484,
+              "cpu_ticks": 0
+            }
+          },
+          "pss_kib": 12871,
+          "private_kib": 12800
+        },
+        "after": {
+          "services": {
+            "memorydb": {
+              "pss_kib": 6524,
+              "private_kib": 6504,
+              "private_clean_kib": 916,
+              "private_dirty_kib": 5588,
+              "peak_rss_kib": 9128,
+              "cpu_ticks": 15
+            },
+            "memory": {
+              "pss_kib": 1011,
+              "private_kib": 992,
+              "private_clean_kib": 744,
+              "private_dirty_kib": 248,
+              "peak_rss_kib": 3608,
+              "cpu_ticks": 0
+            },
+            "index": {
+              "pss_kib": 2484,
+              "private_kib": 2464,
+              "private_clean_kib": 948,
+              "private_dirty_kib": 1516,
+              "peak_rss_kib": 5096,
+              "cpu_ticks": 8
+            },
+            "brain": {
+              "pss_kib": 3458,
+              "private_kib": 3440,
+              "private_clean_kib": 2552,
+              "private_dirty_kib": 888,
+              "peak_rss_kib": 5932,
+              "cpu_ticks": 10
+            }
+          },
+          "pss_kib": 13477,
+          "private_kib": 13400
+        },
+        "settled": {
+          "services": {
+            "memorydb": {
+              "pss_kib": 6524,
+              "private_kib": 6504,
+              "private_clean_kib": 916,
+              "private_dirty_kib": 5588,
+              "peak_rss_kib": 9128,
+              "cpu_ticks": 15
+            },
+            "memory": {
+              "pss_kib": 1012,
+              "private_kib": 992,
+              "private_clean_kib": 744,
+              "private_dirty_kib": 248,
+              "peak_rss_kib": 3608,
+              "cpu_ticks": 0
+            },
+            "index": {
+              "pss_kib": 2484,
+              "private_kib": 2464,
+              "private_clean_kib": 948,
+              "private_dirty_kib": 1516,
+              "peak_rss_kib": 5096,
+              "cpu_ticks": 8
+            },
+            "brain": {
+              "pss_kib": 3461,
+              "private_kib": 3440,
+              "private_clean_kib": 2552,
+              "private_dirty_kib": 888,
+              "peak_rss_kib": 6124,
+              "cpu_ticks": 10
+            }
+          },
+          "pss_kib": 13481,
+          "private_kib": 13400
+        }
+      },
+      "settled_delta_private": 32,
+      "settled_delta_pss": 29
+    },
+    "idle_interval_seconds": 10,
+    "accounting": "PSS for service-group residency, private clean/dirty/hugetlb for private pages, VmHWM for RSS peak including shared pages and startup",
+    "per_request_allocator_peak": "NOT_RUN",
+    "true_cold_latency_distribution": "NOT_RUN",
+    "per_request_cpu_percentiles": "NOT_RUN"
+  },
+  "lifecycle": {
+    "idempotence": "PASS",
+    "database_reopen": "PASS",
+    "service_restart": "PASS",
+    "unchanged_after_restart": 47,
+    "reimports_after_restart": 0,
+    "eligibility": "PASS",
+    "source_revision_replaced": "PASS",
+    "source_removed": "PASS",
+    "multiple_assertions_survive_single_source_removal": "PASS",
+    "final_evidence_recheck": "PASS",
+    "retrieval_unavailable_live": "PASS",
+    "conflict_fixture": "PASS",
+    "untrusted_instruction_fixture": "PASS"
+  },
+  "native": {
+    "freestanding_brain_index_console": "PASS",
+    "sunlight_std_brain_index": "PASS",
+    "sunlight_std_console_exploratory": "FAIL duplicate panic_impl on non-packaged configuration",
+    "installed_vm": "NOT_RUN"
+  },
+  "evidence": {
+    "turn_trace": "OWL-SYNTHESIS-01/evidence.json",
+    "screenshots": [
+      {
+        "path": "OWL-SYNTHESIS-01/multi-source-summary.png",
+        "sha256": "2dc0c3e0ad7e7f057852b2299f1dd88476cede580f12e07e35536c28ca7b93fa"
+      },
+      {
+        "path": "OWL-SYNTHESIS-01/rust-comparison.png",
+        "sha256": "2f878b58ea818a3ed15ca405eec99cbd362433cc33ad9ae55cf2bd2f4b9b8bdb"
+      }
+    ]
+  }
+}

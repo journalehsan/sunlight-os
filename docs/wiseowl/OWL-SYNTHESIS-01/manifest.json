@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "corpus_manifest_sha256": "c436ff9f733c583cd54b6f681e5cd514abef3ba7afaaeffad5f072e1ab9fee83",
+  "research_seed_sha256": "83ca5ca725d67962ec03f01a65e4ff67b44faf8cf3ee9205ff9e2bcc77275f4f",
+  "cases_sha256": "ae9b673fd2156a5f8f67ac1da5b99a8c23a0574d23781fdeaa04e9ba713d0b01",
+  "topics": [
+    "Rust ownership, borrowing, lifetimes and memory-safety boundaries",
+    "Processes, threads and scheduling"
+  ],
+  "split": "Development and held-out labels frozen before implementation. Authored in the same workspace, so held-out cases are reproducible regressions and not independently blind.",
+  "scoring": "Score the last turn. Require the expected plan or disposition, at least 80% of required propositions, no unsupported factual unit and preservation of every selected qualifier. Report out-of-slice cases from the research seed separately.",
+  "naturalness_rubric": [
+    "0: hard to understand or ungrammatical",
+    "1: understandable controlled English with awkwardness or repetition",
+    "2: clear and concise, with relations and qualifiers easy to follow"
+  ],
+  "measurement": "Pair modes over the same turns. Report upper median and nearest-rank p95. Warm through the entire suite before measuring repeats, preserving conversation order within a case.",
+  "overlays": [
+    {
+      "path": "overlays/wok-fix-001-lab-finch-queue-a.md",
+      "sha256": "01e290f752a52291eabcf289c09359df7c016bbaf9597f12f9b8b454c256b021"
+    },
+    {
+      "path": "overlays/wok-fix-002-lab-finch-queue-b.md",
+      "sha256": "afc1943a987cf0af4be6269f6a79de86546a762ecbee5232948702e265d6dd1b"
+    },
+    {
+      "path": "overlays/wok-fix-003-bench-finch-label.md",
+      "sha256": "aa56f97de13a0950199e6ef876d315ac0cff501c61b6388069b6de0bc855e07d"
+    }
+  ],
+  "lifecycle_fixture": "wiseowl-brain/tests/synthesis.rs"
+}

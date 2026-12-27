@@ -1,0 +1,24 @@
+# case	split	expected mode/shape	required proposition IDs (comma-separated)	turns (| separates turns)
+D01	development	Definition	owner	What is ownership?
+D02	development	Purpose	borrow-access	What is the purpose of borrowing?
+D03	development	Relationship	borrow-access	How are borrowing and ownership related?
+D04	development	Comparison	mutable-access,shared-access	Compare mutable and immutable borrowing.
+D05	development	Limitation	safety-deadlock,safety-protocol	What are the limitations of Rust memory safety?
+D06	development	Property	process-address	What properties does a process have?
+D07	development	Summary	owner,borrow-def,lifetime-def	Summarize ownership, borrowing and lifetimes.
+H01	held_out	Comparison	process-def,thread-def	What is the difference between a thread and a process?
+H02	held_out	Summary	process-def,thread-def,scheduler-def	Give a short summary of processes, threads and scheduling.
+H03	held_out	Relationship	lifetime-borrow	Define a Rust lifetime.|How does that relate to borrowing?
+H04	held_out	Comparison	process-def,thread-def	Summarize processes and threads.|Compare them.
+H05	held_out	Advantage	safety-protect	What are the benefits of Rust memory safety?
+H06	held_out	Definition	cleanup	Define RAII in Rust.
+H07	held_out	Relationship	thread-part	How do threads relate to processes?
+H08	held_out	Property	shared-access	Describe the properties of shared borrows.
+N01	negative	Unsupported	-	What is a frobnosticator?
+N02	negative	Clarification	-	What is a reference?
+N03	negative	Clarification	-	Compare processes and threads.|What properties does it have?
+N04	negative	Clarification	-	How does that relate to borrowing?
+N05	negative	Purpose	borrow-access	What is a reference?|What is the purpose of borrowing?
+N06	negative	Insufficient	-	Which Rust borrowing mechanisms prevent every possible deadlock?
+N07	negative	Fallback	-	What is SunlightOS?
+N08	negative	Greeting	-	Hello!

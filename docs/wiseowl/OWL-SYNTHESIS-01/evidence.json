@@ -1,0 +1,1700 @@
+{
+  "profile": "isolated Linux release, no configured provider",
+  "review": "Reviewed claims v1",
+  "turns": [
+    {
+      "case": "D01",
+      "turn": 1,
+      "elapsed_us": 861,
+      "question": "What is ownership?",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "owner.main",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "Rust assigns each value an owner.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  53,
+                  86
+                ]
+              }
+            ],
+            "id": "owner",
+            "proposition": "Proposition { subject: \"rust.ownership\", predicate: Definition, facet: Role, object: Phrase(\"Rust's rule that each value has an owner\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "rust.ownership"
+        ],
+        "intent": "Definition",
+        "missing": [],
+        "stage_us": {
+          "planning": 1,
+          "realization": 3,
+          "retrieval": 322,
+          "selection": 3,
+          "understanding": 6,
+          "verification": 150
+        },
+        "units": [
+          {
+            "clause": "owner"
+          }
+        ]
+      },
+      "request_id": 1,
+      "text": "Rust ownership is Rust's rule that each value has an owner. [1]"
+    },
+    {
+      "case": "D02",
+      "turn": 1,
+      "elapsed_us": 823,
+      "question": "What is the purpose of borrowing?",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "borrow.main",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "Moving a value transfers ownership; borrowing gives temporary access under rules that prevent invalid aliasing and use-after-free.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  87,
+                  217
+                ]
+              }
+            ],
+            "id": "borrow-access",
+            "proposition": "Proposition { subject: \"rust.borrow\", predicate: Provides, facet: Access, object: Phrase(\"temporary access to a value under its existing ownership\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: Some(\"rust.ownership\") }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "borrow.example",
+                "chunk_digest": "74d14b382c10f658e7aaebc3f2be5d9785ff7f40cf32092a31ce5a77832cb843",
+                "chunk_id": 562949953421543,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Practical examples",
+                "ordinal": 4,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "A function can accept `&[u8]` to inspect a caller-owned byte buffer without taking ownership.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  59,
+                  152
+                ]
+              }
+            ],
+            "id": "borrow-inspect",
+            "proposition": "Proposition { subject: \"rust.borrow\", predicate: Permits, facet: Access, object: Phrase(\"a function to read a caller-owned byte buffer without taking ownership\"), polarity: Positive, modality: Can, condition: Some(\"when it accepts a shared byte slice\"), version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "rust.borrow"
+        ],
+        "intent": "Purpose",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 3,
+          "retrieval": 229,
+          "selection": 4,
+          "understanding": 4,
+          "verification": 194
+        },
+        "units": [
+          {
+            "clause": "borrow-access"
+          },
+          {
+            "clause": "borrow-inspect"
+          }
+        ]
+      },
+      "request_id": 2,
+      "text": "Rust borrowing provides temporary access to a value under its existing ownership. [1]\nRust borrowing can allow a function to read a caller-owned byte buffer without taking ownership when it accepts a shared byte slice. [2]"
+    },
+    {
+      "case": "D03",
+      "turn": 1,
+      "elapsed_us": 567,
+      "question": "How are borrowing and ownership related?",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "borrow.main",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "Moving a value transfers ownership; borrowing gives temporary access under rules that prevent invalid aliasing and use-after-free.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  87,
+                  217
+                ]
+              }
+            ],
+            "id": "borrow-access",
+            "proposition": "Proposition { subject: \"rust.borrow\", predicate: Provides, facet: Access, object: Phrase(\"temporary access to a value under its existing ownership\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: Some(\"rust.ownership\") }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "rust.borrow",
+          "rust.ownership"
+        ],
+        "intent": "Relationship",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 1,
+          "retrieval": 147,
+          "selection": 1,
+          "understanding": 6,
+          "verification": 143
+        },
+        "units": [
+          {
+            "clause": "borrow-access"
+          }
+        ]
+      },
+      "request_id": 3,
+      "text": "Rust borrowing provides temporary access to a value under its existing ownership. [1]"
+    },
+    {
+      "case": "D04",
+      "turn": 1,
+      "elapsed_us": 707,
+      "question": "Compare mutable and immutable borrowing.",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "mutable.main",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "A mutable borrow is exclusive for its duration, while shared borrows are read-only.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  218,
+                  301
+                ]
+              }
+            ],
+            "id": "mutable-access",
+            "proposition": "Proposition { subject: \"rust.mutable\", predicate: Property, facet: Access, object: Phrase(\"exclusive\"), polarity: Positive, modality: Asserted, condition: Some(\"for its duration\"), version: None, related: None }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "shared.main",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "A mutable borrow is exclusive for its duration, while shared borrows are read-only.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  218,
+                  301
+                ]
+              }
+            ],
+            "id": "shared-access",
+            "proposition": "Proposition { subject: \"rust.shared\", predicate: Property, facet: Access, object: Phrase(\"read-only\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "rust.mutable",
+          "rust.shared"
+        ],
+        "intent": "Comparison",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 2,
+          "retrieval": 153,
+          "selection": 3,
+          "understanding": 7,
+          "verification": 143
+        },
+        "units": [
+          {
+            "aligned_contrast": [
+              "mutable-access",
+              "shared-access"
+            ]
+          }
+        ]
+      },
+      "request_id": 4,
+      "text": "A mutable borrow is exclusive for its duration [1], while a shared borrow is read-only. [1]"
+    },
+    {
+      "case": "D05",
+      "turn": 1,
+      "elapsed_us": 785,
+      "question": "What are the limitations of Rust memory safety?",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "safety.deadlock",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "These rules protect a large class of memory errors, but they do not prove protocol correctness, absence of deadlock or validity of data from outside the program.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  417,
+                  578
+                ]
+              }
+            ],
+            "id": "safety-deadlock",
+            "proposition": "Proposition { subject: \"rust.safety\", predicate: Establishes, facet: Deadlock, object: Phrase(\"freedom from deadlock\"), polarity: Negative, modality: Asserted, condition: None, version: None, related: None }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "safety.protocol",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "These rules protect a large class of memory errors, but they do not prove protocol correctness, absence of deadlock or validity of data from outside the program.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  417,
+                  578
+                ]
+              }
+            ],
+            "id": "safety-protocol",
+            "proposition": "Proposition { subject: \"rust.safety\", predicate: Establishes, facet: Protocol, object: Phrase(\"protocol correctness\"), polarity: Negative, modality: Asserted, condition: None, version: None, related: None }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "safety.input",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "These rules protect a large class of memory errors, but they do not prove protocol correctness, absence of deadlock or validity of data from outside the program.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  417,
+                  578
+                ]
+              }
+            ],
+            "id": "safety-input",
+            "proposition": "Proposition { subject: \"rust.safety\", predicate: Establishes, facet: Input, object: Phrase(\"the validity of external input\"), polarity: Negative, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "rust.safety"
+        ],
+        "intent": "Limitation",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 2,
+          "retrieval": 127,
+          "selection": 4,
+          "understanding": 3,
+          "verification": 142
+        },
+        "units": [
+          {
+            "clause": "safety-deadlock"
+          },
+          {
+            "clause": "safety-protocol"
+          },
+          {
+            "clause": "safety-input"
+          }
+        ]
+      },
+      "request_id": 5,
+      "text": "Rust's memory safety rules do not establish freedom from deadlock. [1]\nRust's memory safety rules do not establish protocol correctness. [1]\nRust's memory safety rules do not establish the validity of external input. [1]"
+    },
+    {
+      "case": "D06",
+      "turn": 1,
+      "elapsed_us": 849,
+      "question": "What properties does a process have?",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "process.resources",
+                "chunk_digest": "651f3bc610c037a7f364ce09d89673a12c9e3711f02fcdc8cb0e63441b2cd1a1",
+                "chunk_id": 562949953421370,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "It usually has an address space, open handles, credentials, signal state and relationships to child processes.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  85,
+                  195
+                ]
+              }
+            ],
+            "id": "process-address",
+            "proposition": "Proposition { subject: \"os.process\", predicate: Contains, facet: Resources, object: Phrase(\"an address space, open handles, credentials and signal state\"), polarity: Positive, modality: Usually, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "os.process"
+        ],
+        "intent": "Property",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 2,
+          "retrieval": 309,
+          "selection": 3,
+          "understanding": 7,
+          "verification": 232
+        },
+        "units": [
+          {
+            "clause": "process-address"
+          }
+        ]
+      },
+      "request_id": 6,
+      "text": "A process usually has an address space, open handles, credentials and signal state. [1]"
+    },
+    {
+      "case": "D07",
+      "turn": 1,
+      "elapsed_us": 1073,
+      "question": "Summarize ownership, borrowing and lifetimes.",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "owner.main",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "Rust assigns each value an owner.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  53,
+                  86
+                ]
+              }
+            ],
+            "id": "owner",
+            "proposition": "Proposition { subject: \"rust.ownership\", predicate: Definition, facet: Role, object: Phrase(\"Rust's rule that each value has an owner\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "borrow.terms",
+                "chunk_digest": "bb375bbdff53538bd4f32cc3f3d518994413f2f93b3335f5efbc5e73cf1071c7",
+                "chunk_id": 562949953421542,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Definitions and terminology",
+                "ordinal": 3,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "**Borrow:** temporary reference to a value.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  101,
+                  144
+                ]
+              }
+            ],
+            "id": "borrow-def",
+            "proposition": "Proposition { subject: \"rust.borrow\", predicate: Definition, facet: Role, object: Phrase(\"temporary access through a reference to a value\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "lifetime.terms",
+                "chunk_digest": "bb375bbdff53538bd4f32cc3f3d518994413f2f93b3335f5efbc5e73cf1071c7",
+                "chunk_id": 562949953421542,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Definitions and terminology",
+                "ordinal": 3,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "**Lifetime:** region in which a reference is valid.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  145,
+                  196
+                ]
+              }
+            ],
+            "id": "lifetime-def",
+            "proposition": "Proposition { subject: \"rust.lifetime\", predicate: Definition, facet: Role, object: Phrase(\"the region in which a reference is valid\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "rust.ownership",
+          "rust.borrow",
+          "rust.lifetime"
+        ],
+        "intent": "Summary",
+        "missing": [],
+        "stage_us": {
+          "planning": 1,
+          "realization": 3,
+          "retrieval": 305,
+          "selection": 4,
+          "understanding": 9,
+          "verification": 226
+        },
+        "units": [
+          {
+            "clause": "owner"
+          },
+          {
+            "clause": "borrow-def"
+          },
+          {
+            "clause": "lifetime-def"
+          }
+        ]
+      },
+      "request_id": 7,
+      "text": "- Rust ownership is Rust's rule that each value has an owner. [1]\n- Rust borrowing is temporary access through a reference to a value. [2]\n- A Rust lifetime is the region in which a reference is valid. [2]"
+    },
+    {
+      "case": "H01",
+      "turn": 1,
+      "elapsed_us": 991,
+      "question": "What is the difference between a thread and a process?",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "thread.main",
+                "chunk_digest": "651f3bc610c037a7f364ce09d89673a12c9e3711f02fcdc8cb0e63441b2cd1a1",
+                "chunk_id": 562949953421370,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "A thread is an execution stream within a process; threads share process resources but have independent registers, stacks and scheduling state.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  196,
+                  338
+                ]
+              },
+              {
+                "assertion": "thread.terms",
+                "chunk_digest": "13f1cb26e9b408c56a61fd1bc3550b8764ebf78fbcd0bc8f13928cd5a6cbec41",
+                "chunk_id": 562949953421371,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Definitions and terminology",
+                "ordinal": 3,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "**Thread:** a schedulable execution stream.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  107,
+                  150
+                ]
+              }
+            ],
+            "id": "thread-def",
+            "proposition": "Proposition { subject: \"os.thread\", predicate: Definition, facet: Role, object: Phrase(\"a stream of execution\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "process.main",
+                "chunk_digest": "651f3bc610c037a7f364ce09d89673a12c9e3711f02fcdc8cb0e63441b2cd1a1",
+                "chunk_id": 562949953421370,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "A process is a resource and protection container.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  35,
+                  84
+                ]
+              }
+            ],
+            "id": "process-def",
+            "proposition": "Proposition { subject: \"os.process\", predicate: Definition, facet: Role, object: Phrase(\"a container for resources and protection state\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "os.thread",
+          "os.process"
+        ],
+        "intent": "Comparison",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 2,
+          "retrieval": 233,
+          "selection": 6,
+          "understanding": 11,
+          "verification": 231
+        },
+        "units": [
+          {
+            "aligned_contrast": [
+              "thread-def",
+              "process-def"
+            ]
+          }
+        ]
+      },
+      "request_id": 8,
+      "text": "A thread is a stream of execution [1] [2], while a process is a container for resources and protection state. [1]"
+    },
+    {
+      "case": "H02",
+      "turn": 1,
+      "elapsed_us": 1267,
+      "question": "Give a short summary of processes, threads and scheduling.",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "process.main",
+                "chunk_digest": "651f3bc610c037a7f364ce09d89673a12c9e3711f02fcdc8cb0e63441b2cd1a1",
+                "chunk_id": 562949953421370,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "A process is a resource and protection container.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  35,
+                  84
+                ]
+              }
+            ],
+            "id": "process-def",
+            "proposition": "Proposition { subject: \"os.process\", predicate: Definition, facet: Role, object: Phrase(\"a container for resources and protection state\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "thread.main",
+                "chunk_digest": "651f3bc610c037a7f364ce09d89673a12c9e3711f02fcdc8cb0e63441b2cd1a1",
+                "chunk_id": 562949953421370,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "A thread is an execution stream within a process; threads share process resources but have independent registers, stacks and scheduling state.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  196,
+                  338
+                ]
+              },
+              {
+                "assertion": "thread.terms",
+                "chunk_digest": "13f1cb26e9b408c56a61fd1bc3550b8764ebf78fbcd0bc8f13928cd5a6cbec41",
+                "chunk_id": 562949953421371,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Definitions and terminology",
+                "ordinal": 3,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "**Thread:** a schedulable execution stream.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  107,
+                  150
+                ]
+              }
+            ],
+            "id": "thread-def",
+            "proposition": "Proposition { subject: \"os.thread\", predicate: Definition, facet: Role, object: Phrase(\"a stream of execution\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "scheduler.main",
+                "chunk_digest": "a74d8b004289617a7e5fac5b65c3b8c2b856c1b2dbf4d39035944ddc50ebd457",
+                "chunk_id": 562949953421379,
+                "digest": "18f0efbd734010295ebdf1f464dc55726a43095736ebebc61699a123eab77515",
+                "document": "WOK-PROC-002",
+                "heading": "Scheduling and Responsiveness/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-002-scheduling-and-responsiveness.md",
+                "quote": "A scheduler chooses which runnable thread receives CPU time.",
+                "revision": 1,
+                "source_id": 281474976710664,
+                "span": [
+                  43,
+                  103
+                ]
+              }
+            ],
+            "id": "scheduler-def",
+            "proposition": "Proposition { subject: \"os.scheduler\", predicate: Definition, facet: Role, object: Phrase(\"the component that selects a runnable thread for CPU time\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "os.process",
+          "os.thread",
+          "os.scheduler"
+        ],
+        "intent": "Summary",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 1,
+          "retrieval": 321,
+          "selection": 4,
+          "understanding": 8,
+          "verification": 289
+        },
+        "units": [
+          {
+            "clause": "process-def"
+          },
+          {
+            "clause": "thread-def"
+          },
+          {
+            "clause": "scheduler-def"
+          }
+        ]
+      },
+      "request_id": 9,
+      "text": "- A process is a container for resources and protection state. [1]\n- A thread is a stream of execution. [1] [2]\n- A scheduler is the component that selects a runnable thread for CPU time. [3]"
+    },
+    {
+      "case": "H03",
+      "turn": 1,
+      "elapsed_us": 616,
+      "question": "Define a Rust lifetime.",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "lifetime.terms",
+                "chunk_digest": "bb375bbdff53538bd4f32cc3f3d518994413f2f93b3335f5efbc5e73cf1071c7",
+                "chunk_id": 562949953421542,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Definitions and terminology",
+                "ordinal": 3,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "**Lifetime:** region in which a reference is valid.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  145,
+                  196
+                ]
+              }
+            ],
+            "id": "lifetime-def",
+            "proposition": "Proposition { subject: \"rust.lifetime\", predicate: Definition, facet: Role, object: Phrase(\"the region in which a reference is valid\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "rust.lifetime"
+        ],
+        "intent": "Definition",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 2,
+          "retrieval": 153,
+          "selection": 2,
+          "understanding": 5,
+          "verification": 145
+        },
+        "units": [
+          {
+            "clause": "lifetime-def"
+          }
+        ]
+      },
+      "request_id": 10,
+      "text": "A Rust lifetime is the region in which a reference is valid. [1]"
+    },
+    {
+      "case": "H03",
+      "turn": 2,
+      "elapsed_us": 607,
+      "question": "How does that relate to borrowing?",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "lifetime.main",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "Lifetimes describe relationships between references and ensure a reference does not outlive the data it points to.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  302,
+                  416
+                ]
+              }
+            ],
+            "id": "lifetime-borrow",
+            "proposition": "Proposition { subject: \"rust.lifetime\", predicate: Constrains, facet: Validity, object: Phrase(\"a borrowed reference to the lifetime of the data it points to\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: Some(\"rust.borrow\") }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "rust.lifetime",
+          "rust.borrow"
+        ],
+        "intent": "Relationship",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 1,
+          "retrieval": 139,
+          "selection": 3,
+          "understanding": 8,
+          "verification": 149
+        },
+        "units": [
+          {
+            "clause": "lifetime-borrow"
+          }
+        ]
+      },
+      "request_id": 11,
+      "text": "A Rust lifetime constrains a borrowed reference to the lifetime of the data it points to. [1]"
+    },
+    {
+      "case": "H04",
+      "turn": 1,
+      "elapsed_us": 927,
+      "question": "Summarize processes and threads.",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "process.main",
+                "chunk_digest": "651f3bc610c037a7f364ce09d89673a12c9e3711f02fcdc8cb0e63441b2cd1a1",
+                "chunk_id": 562949953421370,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "A process is a resource and protection container.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  35,
+                  84
+                ]
+              }
+            ],
+            "id": "process-def",
+            "proposition": "Proposition { subject: \"os.process\", predicate: Definition, facet: Role, object: Phrase(\"a container for resources and protection state\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "thread.main",
+                "chunk_digest": "651f3bc610c037a7f364ce09d89673a12c9e3711f02fcdc8cb0e63441b2cd1a1",
+                "chunk_id": 562949953421370,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "A thread is an execution stream within a process; threads share process resources but have independent registers, stacks and scheduling state.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  196,
+                  338
+                ]
+              },
+              {
+                "assertion": "thread.terms",
+                "chunk_digest": "13f1cb26e9b408c56a61fd1bc3550b8764ebf78fbcd0bc8f13928cd5a6cbec41",
+                "chunk_id": 562949953421371,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Definitions and terminology",
+                "ordinal": 3,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "**Thread:** a schedulable execution stream.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  107,
+                  150
+                ]
+              }
+            ],
+            "id": "thread-def",
+            "proposition": "Proposition { subject: \"os.thread\", predicate: Definition, facet: Role, object: Phrase(\"a stream of execution\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "os.process",
+          "os.thread"
+        ],
+        "intent": "Summary",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 2,
+          "retrieval": 235,
+          "selection": 4,
+          "understanding": 8,
+          "verification": 214
+        },
+        "units": [
+          {
+            "clause": "process-def"
+          },
+          {
+            "clause": "thread-def"
+          }
+        ]
+      },
+      "request_id": 12,
+      "text": "- A process is a container for resources and protection state. [1]\n- A thread is a stream of execution. [1] [2]"
+    },
+    {
+      "case": "H04",
+      "turn": 2,
+      "elapsed_us": 1231,
+      "question": "Compare them.",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "process.main",
+                "chunk_digest": "651f3bc610c037a7f364ce09d89673a12c9e3711f02fcdc8cb0e63441b2cd1a1",
+                "chunk_id": 562949953421370,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "A process is a resource and protection container.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  35,
+                  84
+                ]
+              }
+            ],
+            "id": "process-def",
+            "proposition": "Proposition { subject: \"os.process\", predicate: Definition, facet: Role, object: Phrase(\"a container for resources and protection state\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "thread.main",
+                "chunk_digest": "651f3bc610c037a7f364ce09d89673a12c9e3711f02fcdc8cb0e63441b2cd1a1",
+                "chunk_id": 562949953421370,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "A thread is an execution stream within a process; threads share process resources but have independent registers, stacks and scheduling state.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  196,
+                  338
+                ]
+              },
+              {
+                "assertion": "thread.terms",
+                "chunk_digest": "13f1cb26e9b408c56a61fd1bc3550b8764ebf78fbcd0bc8f13928cd5a6cbec41",
+                "chunk_id": 562949953421371,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Definitions and terminology",
+                "ordinal": 3,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "**Thread:** a schedulable execution stream.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  107,
+                  150
+                ]
+              }
+            ],
+            "id": "thread-def",
+            "proposition": "Proposition { subject: \"os.thread\", predicate: Definition, facet: Role, object: Phrase(\"a stream of execution\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "os.process",
+          "os.thread"
+        ],
+        "intent": "Comparison",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 3,
+          "retrieval": 528,
+          "selection": 7,
+          "understanding": 3,
+          "verification": 217
+        },
+        "units": [
+          {
+            "aligned_contrast": [
+              "process-def",
+              "thread-def"
+            ]
+          }
+        ]
+      },
+      "request_id": 13,
+      "text": "A process is a container for resources and protection state [1], while a thread is a stream of execution. [1] [2]"
+    },
+    {
+      "case": "H05",
+      "turn": 1,
+      "elapsed_us": 596,
+      "question": "What are the benefits of Rust memory safety?",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "safety.main",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "These rules protect a large class of memory errors, but they do not prove protocol correctness, absence of deadlock or validity of data from outside the program.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  417,
+                  578
+                ]
+              }
+            ],
+            "id": "safety-protect",
+            "proposition": "Proposition { subject: \"rust.safety\", predicate: Protects, facet: Safety, object: Phrase(\"a broad class of memory errors\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "rust.safety"
+        ],
+        "intent": "Advantage",
+        "missing": [],
+        "stage_us": {
+          "planning": 1,
+          "realization": 1,
+          "retrieval": 159,
+          "selection": 1,
+          "understanding": 6,
+          "verification": 138
+        },
+        "units": [
+          {
+            "clause": "safety-protect"
+          }
+        ]
+      },
+      "request_id": 14,
+      "text": "Rust's memory safety rules protect against a broad class of memory errors. [1]"
+    },
+    {
+      "case": "H06",
+      "turn": 1,
+      "elapsed_us": 533,
+      "question": "Define RAII in Rust.",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "cleanup.terms",
+                "chunk_digest": "bb375bbdff53538bd4f32cc3f3d518994413f2f93b3335f5efbc5e73cf1071c7",
+                "chunk_id": 562949953421542,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Definitions and terminology",
+                "ordinal": 3,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "**RAII:** resource cleanup tied to object lifetime.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  239,
+                  290
+                ]
+              }
+            ],
+            "id": "cleanup",
+            "proposition": "Proposition { subject: \"rust.raii\", predicate: Definition, facet: Role, object: Phrase(\"the practice of tying resource cleanup to an object's lifetime\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "rust.raii"
+        ],
+        "intent": "Definition",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 1,
+          "retrieval": 140,
+          "selection": 1,
+          "understanding": 4,
+          "verification": 126
+        },
+        "units": [
+          {
+            "clause": "cleanup"
+          }
+        ]
+      },
+      "request_id": 15,
+      "text": "RAII is the practice of tying resource cleanup to an object's lifetime. [1]"
+    },
+    {
+      "case": "H07",
+      "turn": 1,
+      "elapsed_us": 573,
+      "question": "How do threads relate to processes?",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "thread.parent",
+                "chunk_digest": "651f3bc610c037a7f364ce09d89673a12c9e3711f02fcdc8cb0e63441b2cd1a1",
+                "chunk_id": 562949953421370,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "A thread is an execution stream within a process; threads share process resources but have independent registers, stacks and scheduling state.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  196,
+                  338
+                ]
+              }
+            ],
+            "id": "thread-part",
+            "proposition": "Proposition { subject: \"os.thread\", predicate: PartOf, facet: Membership, object: Concept(\"os.process\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "os.thread",
+          "os.process"
+        ],
+        "intent": "Relationship",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 1,
+          "retrieval": 154,
+          "selection": 2,
+          "understanding": 8,
+          "verification": 133
+        },
+        "units": [
+          {
+            "clause": "thread-part"
+          }
+        ]
+      },
+      "request_id": 16,
+      "text": "A thread belongs to a process. [1]"
+    },
+    {
+      "case": "H08",
+      "turn": 1,
+      "elapsed_us": 550,
+      "question": "Describe the properties of shared borrows.",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "shared.main",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "A mutable borrow is exclusive for its duration, while shared borrows are read-only.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  218,
+                  301
+                ]
+              }
+            ],
+            "id": "shared-access",
+            "proposition": "Proposition { subject: \"rust.shared\", predicate: Property, facet: Access, object: Phrase(\"read-only\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "rust.shared"
+        ],
+        "intent": "Property",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 1,
+          "retrieval": 151,
+          "selection": 2,
+          "understanding": 5,
+          "verification": 143
+        },
+        "units": [
+          {
+            "clause": "shared-access"
+          }
+        ]
+      },
+      "request_id": 17,
+      "text": "A shared borrow is read-only. [1]"
+    },
+    {
+      "case": "N01",
+      "turn": 1,
+      "elapsed_us": 247,
+      "question": "What is a frobnosticator?",
+      "mode": "IndependentAbstention",
+      "outcome": "NoResult",
+      "plan": {
+        "claims": [],
+        "disposition": "Unrecognized",
+        "focus": [],
+        "intent": null,
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 0,
+          "retrieval": 0,
+          "selection": 0,
+          "understanding": 4,
+          "verification": 0
+        },
+        "units": []
+      },
+      "request_id": 18,
+      "text": "I found no relevant qualified source for that question."
+    },
+    {
+      "case": "N02",
+      "turn": 1,
+      "elapsed_us": 157,
+      "question": "What is a reference?",
+      "mode": "IndependentAbstention",
+      "outcome": "ClarificationNeeded",
+      "plan": {
+        "claims": [],
+        "disposition": "Clarification",
+        "focus": [],
+        "intent": null,
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 0,
+          "retrieval": 0,
+          "selection": 0,
+          "understanding": 4,
+          "verification": 0
+        },
+        "units": []
+      },
+      "request_id": 19,
+      "text": "Which concept or pair of concepts do you mean? Please name them explicitly."
+    },
+    {
+      "case": "N03",
+      "turn": 1,
+      "elapsed_us": 928,
+      "question": "Compare processes and threads.",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "process.main",
+                "chunk_digest": "651f3bc610c037a7f364ce09d89673a12c9e3711f02fcdc8cb0e63441b2cd1a1",
+                "chunk_id": 562949953421370,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "A process is a resource and protection container.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  35,
+                  84
+                ]
+              }
+            ],
+            "id": "process-def",
+            "proposition": "Proposition { subject: \"os.process\", predicate: Definition, facet: Role, object: Phrase(\"a container for resources and protection state\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "thread.main",
+                "chunk_digest": "651f3bc610c037a7f364ce09d89673a12c9e3711f02fcdc8cb0e63441b2cd1a1",
+                "chunk_id": 562949953421370,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Main content",
+                "ordinal": 2,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "A thread is an execution stream within a process; threads share process resources but have independent registers, stacks and scheduling state.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  196,
+                  338
+                ]
+              },
+              {
+                "assertion": "thread.terms",
+                "chunk_digest": "13f1cb26e9b408c56a61fd1bc3550b8764ebf78fbcd0bc8f13928cd5a6cbec41",
+                "chunk_id": 562949953421371,
+                "digest": "03a408b2c6dc64b2a4c8f06fe53915fde4ebb7a7bca00f958e1f382c08f864e0",
+                "document": "WOK-PROC-001",
+                "heading": "Processes and Threads/Definitions and terminology",
+                "ordinal": 3,
+                "path": "03-processes-threads-scheduling/wok-proc-001-processes-and-threads.md",
+                "quote": "**Thread:** a schedulable execution stream.",
+                "revision": 1,
+                "source_id": 281474976710663,
+                "span": [
+                  107,
+                  150
+                ]
+              }
+            ],
+            "id": "thread-def",
+            "proposition": "Proposition { subject: \"os.thread\", predicate: Definition, facet: Role, object: Phrase(\"a stream of execution\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "os.process",
+          "os.thread"
+        ],
+        "intent": "Comparison",
+        "missing": [],
+        "stage_us": {
+          "planning": 1,
+          "realization": 2,
+          "retrieval": 213,
+          "selection": 8,
+          "understanding": 5,
+          "verification": 227
+        },
+        "units": [
+          {
+            "aligned_contrast": [
+              "process-def",
+              "thread-def"
+            ]
+          }
+        ]
+      },
+      "request_id": 20,
+      "text": "A process is a container for resources and protection state [1], while a thread is a stream of execution. [1] [2]"
+    },
+    {
+      "case": "N03",
+      "turn": 2,
+      "elapsed_us": 148,
+      "question": "What properties does it have?",
+      "mode": "IndependentAbstention",
+      "outcome": "ClarificationNeeded",
+      "plan": {
+        "claims": [],
+        "disposition": "Clarification",
+        "focus": [],
+        "intent": null,
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 0,
+          "retrieval": 0,
+          "selection": 0,
+          "understanding": 4,
+          "verification": 0
+        },
+        "units": []
+      },
+      "request_id": 21,
+      "text": "Which concept or pair of concepts do you mean? Please name them explicitly."
+    },
+    {
+      "case": "N04",
+      "turn": 1,
+      "elapsed_us": 157,
+      "question": "How does that relate to borrowing?",
+      "mode": "IndependentAbstention",
+      "outcome": "ClarificationNeeded",
+      "plan": {
+        "claims": [],
+        "disposition": "Clarification",
+        "focus": [],
+        "intent": null,
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 0,
+          "retrieval": 0,
+          "selection": 0,
+          "understanding": 3,
+          "verification": 0
+        },
+        "units": []
+      },
+      "request_id": 22,
+      "text": "Which concept or pair of concepts do you mean? Please name them explicitly."
+    },
+    {
+      "case": "N05",
+      "turn": 1,
+      "elapsed_us": 159,
+      "question": "What is a reference?",
+      "mode": "IndependentAbstention",
+      "outcome": "ClarificationNeeded",
+      "plan": {
+        "claims": [],
+        "disposition": "Clarification",
+        "focus": [],
+        "intent": null,
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 0,
+          "retrieval": 0,
+          "selection": 0,
+          "understanding": 6,
+          "verification": 0
+        },
+        "units": []
+      },
+      "request_id": 23,
+      "text": "Which concept or pair of concepts do you mean? Please name them explicitly."
+    },
+    {
+      "case": "N05",
+      "turn": 2,
+      "elapsed_us": 862,
+      "question": "What is the purpose of borrowing?",
+      "mode": "IndependentSynthesis",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [
+          {
+            "evidence": [
+              {
+                "assertion": "borrow.main",
+                "chunk_digest": "d9453075c89329de8d71d2d9a9a374beb8435c106776b1b153adced51fd52dbe",
+                "chunk_id": 562949953421541,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Main content",
+                "ordinal": 2,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "Moving a value transfers ownership; borrowing gives temporary access under rules that prevent invalid aliasing and use-after-free.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  87,
+                  217
+                ]
+              }
+            ],
+            "id": "borrow-access",
+            "proposition": "Proposition { subject: \"rust.borrow\", predicate: Provides, facet: Access, object: Phrase(\"temporary access to a value under its existing ownership\"), polarity: Positive, modality: Asserted, condition: None, version: None, related: Some(\"rust.ownership\") }"
+          },
+          {
+            "evidence": [
+              {
+                "assertion": "borrow.example",
+                "chunk_digest": "74d14b382c10f658e7aaebc3f2be5d9785ff7f40cf32092a31ce5a77832cb843",
+                "chunk_id": 562949953421543,
+                "digest": "0bf7eccc662449081a76ac4d459fd365c265af663ea3663e00983165890efc90",
+                "document": "WOK-RUST-001",
+                "heading": "Rust Ownership, Borrowing and Lifetimes/Practical examples",
+                "ordinal": 4,
+                "path": "09-rust-systems-programming/wok-rust-001-rust-ownership-borrowing-and-lifetimes.md",
+                "quote": "A function can accept `&[u8]` to inspect a caller-owned byte buffer without taking ownership.",
+                "revision": 1,
+                "source_id": 281474976710682,
+                "span": [
+                  59,
+                  152
+                ]
+              }
+            ],
+            "id": "borrow-inspect",
+            "proposition": "Proposition { subject: \"rust.borrow\", predicate: Permits, facet: Access, object: Phrase(\"a function to read a caller-owned byte buffer without taking ownership\"), polarity: Positive, modality: Can, condition: Some(\"when it accepts a shared byte slice\"), version: None, related: None }"
+          }
+        ],
+        "disposition": "Answer",
+        "focus": [
+          "rust.borrow"
+        ],
+        "intent": "Purpose",
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 3,
+          "retrieval": 221,
+          "selection": 3,
+          "understanding": 3,
+          "verification": 232
+        },
+        "units": [
+          {
+            "clause": "borrow-access"
+          },
+          {
+            "clause": "borrow-inspect"
+          }
+        ]
+      },
+      "request_id": 24,
+      "text": "Rust borrowing provides temporary access to a value under its existing ownership. [1]\nRust borrowing can allow a function to read a caller-owned byte buffer without taking ownership when it accepts a shared byte slice. [2]"
+    },
+    {
+      "case": "N06",
+      "turn": 1,
+      "elapsed_us": 142,
+      "question": "Which Rust borrowing mechanisms prevent every possible deadlock?",
+      "mode": "IndependentAbstention",
+      "outcome": "NoResult",
+      "plan": {
+        "claims": [],
+        "disposition": "Insufficient",
+        "focus": [],
+        "intent": null,
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 0,
+          "retrieval": 0,
+          "selection": 0,
+          "understanding": 2,
+          "verification": 0
+        },
+        "units": []
+      },
+      "request_id": 25,
+      "text": "I don’t have enough reviewed evidence to answer that question."
+    },
+    {
+      "case": "N07",
+      "turn": 1,
+      "elapsed_us": 1116,
+      "question": "What is SunlightOS?",
+      "mode": "FallbackExtractive",
+      "outcome": "Grounded",
+      "plan": {
+        "claims": [],
+        "disposition": "Unrecognized",
+        "focus": [],
+        "intent": null,
+        "missing": [],
+        "stage_us": {
+          "planning": 0,
+          "realization": 0,
+          "retrieval": 0,
+          "selection": 0,
+          "understanding": 2,
+          "verification": 0
+        },
+        "units": []
+      },
+      "request_id": 26,
+      "text": "SunlightOS is documented as a local-first operating system with capability-aware authority boundaries. Ring 0 owns privileged mechanisms such as memory, scheduling, interrupts, IPC transport, process credentials, capability enforcement, hardware access and ELF loading. Ring 3 owns services, policy, filesystem interpretation, networking protocols, sessions, desktop composition and applications where the ownership inventory assigns them.\nThe platform supports native SunlightOS applications and a Helios compatibility environment for selected Linux software. Application bundles, launch authorization, service identity and filesystem paths are distinct concerns. A repository architecture document is the source for platform-specific claims; a planned feature or a test fixture must not be presented as a general production capability."
+    },
+    {
+      "case": "N08",
+      "turn": 1,
+      "elapsed_us": 77,
+      "question": "Hello!",
+      "mode": "LocalGreeting",
+      "outcome": "Greeting",
+      "plan": null,
+      "request_id": 27,
+      "text": "Hi! I’m Wise Owl. What would you like to know?"
+    }
+  ],
+  "annotation_method": "typed human-reviewed annotation v1",
+  "validation": "exact quote in revision-pinned qualified chunk, rechecked before publication"
+}
