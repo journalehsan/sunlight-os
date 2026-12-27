@@ -4,18 +4,19 @@ use crate::{
     Error, ErrorKind, JsResult, Value,
 };
 use std::collections::BTreeSet;
-pub fn parse(source: &str, name: &str) -> JsResult<Vec<Stmt>> {
+pub fn parse(tokens: Vec<Token>, source: &str, name: &str) -> JsResult<Code> {
     let mut p = Parser {
-        tokens: lexer::lex(source, name)?,
+        tokens,
         i: 0,
         source,
         name,
         depth: 0,
         functions: 0,
         loops: 0,
+        vars: Vec::new(),
     };
-    let body = p.list(false)?;
-    Ok(body)
+    let body = p.list(false, false)?;
+    Ok(Code { body, vars: p.vars })
 }
 struct Parser<'a> {
     tokens: Vec<Token>,
@@ -25,12 +26,16 @@ struct Parser<'a> {
     depth: usize,
     functions: usize,
     loops: usize,
+    vars: Vec<(String, usize)>,
 }
 impl Parser<'_> {
     fn t(&self) -> &Token {
         &self.tokens[self.i]
     }
     fn error(&self, msg: &str) -> Error {
+        self.error_at(msg, self.t().pos)
+    }
+    fn error_at(&self, msg: &str, pos: usize) -> Error {
         lexer::located(
             Error::new(
                 if msg.contains("limit") {
@@ -42,7 +47,7 @@ impl Parser<'_> {
             ),
             self.source,
             self.name,
-            self.t().pos,
+            pos,
         )
     }
     fn eat(&mut self, s: &str) -> bool {
@@ -133,27 +138,53 @@ impl Parser<'_> {
             Err(self.error("expected semicolon"))
         }
     }
-    fn list(&mut self, block: bool) -> JsResult<Vec<Stmt>> {
+    fn list(&mut self, braced: bool, lexical_functions: bool) -> JsResult<Vec<Stmt>> {
         let mut body = Vec::new();
         let mut names = BTreeSet::new();
-        while !matches!(self.t().kind, Kind::End) && !(block && self.t().is("}")) {
+        let mut functions = BTreeSet::new();
+        let first_var = self.vars.len();
+        while !matches!(self.t().kind, Kind::End) && !(braced && self.t().is("}")) {
             let s = self.stmt(true)?;
             let bindings = match &s.kind {
                 S::Decl(_, ds) => ds.iter().map(|(n, _)| n.clone()).collect(),
-                S::Function(n, _) => vec![n.clone()],
+                S::Function(n, _) if lexical_functions => vec![n.clone()],
+                S::Function(n, _) => {
+                    if !functions.insert(n.clone()) {
+                        return Err(
+                            self.error_at("duplicate function declaration is unsupported", s.pos)
+                        );
+                    }
+                    Vec::new()
+                }
                 _ => Vec::new(),
             };
             for name in bindings {
                 if !names.insert(name) {
-                    return Err(self.error("duplicate lexical declaration"));
+                    return Err(self.error_at("duplicate lexical declaration", s.pos));
                 }
             }
             body.push(s);
         }
-        if block {
+        if braced {
             self.expect("}")?;
         }
+        for s in &body {
+            if let S::Function(n, _) = &s.kind {
+                if !lexical_functions && names.contains(n) {
+                    return Err(self.error_at("function conflicts with lexical declaration", s.pos));
+                }
+            }
+        }
+        self.check_var_conflicts(first_var, &names)?;
         Ok(body)
+    }
+    fn check_var_conflicts(&self, first: usize, names: &BTreeSet<String>) -> JsResult<()> {
+        if !names.is_empty() {
+            if let Some((_, pos)) = self.vars[first..].iter().find(|(n, _)| names.contains(n)) {
+                return Err(self.error_at("var conflicts with lexical declaration", *pos));
+            }
+        }
+        Ok(())
     }
     fn stmt(&mut self, lexical: bool) -> JsResult<Stmt> {
         self.depth += 1;
@@ -169,7 +200,11 @@ impl Parser<'_> {
         let kind = if self.eat(";") {
             S::Empty
         } else if self.eat("{") {
-            S::Block(self.list(true)?)
+            S::Block(self.list(true, true)?)
+        } else if self.eat("var") {
+            let ds = self.declarations(false, true)?;
+            self.semi()?;
+            S::Var(ds)
         } else if self.t().is("let") || self.t().is("const") {
             if !lexical {
                 return Err(self.error("lexical declaration requires a block"));
@@ -178,7 +213,7 @@ impl Parser<'_> {
             if !constant {
                 self.expect("let")?;
             }
-            let ds = self.declarations(constant)?;
+            let ds = self.declarations(constant, false)?;
             self.semi()?;
             S::Decl(constant, ds)
         } else if self.eat("function") {
@@ -226,7 +261,9 @@ impl Parser<'_> {
                     if !constant {
                         self.expect("let")?;
                     }
-                    S::Decl(constant, self.declarations(constant)?)
+                    S::Decl(constant, self.declarations(constant, false)?)
+                } else if self.eat("var") {
+                    S::Var(self.declarations(false, true)?)
                 } else {
                     S::Expr(self.expr(0)?)
                 };
@@ -248,8 +285,16 @@ impl Parser<'_> {
                 Some(e)
             };
             self.loops += 1;
+            let first_var = self.vars.len();
             let b = self.stmt(false)?;
             self.loops -= 1;
+            if let Some(Stmt {
+                kind: S::Decl(_, ds),
+                ..
+            }) = init.as_deref()
+            {
+                self.check_var_conflicts(first_var, &ds.iter().map(|(n, _)| n.clone()).collect())?;
+            }
             S::For(init, test, step, Box::new(b))
         } else if self.eat("return") {
             if self.functions == 0 {
@@ -294,12 +339,15 @@ impl Parser<'_> {
         };
         Ok(Stmt { kind, pos })
     }
-    fn declarations(&mut self, constant: bool) -> JsResult<Vec<(String, Option<Expr>)>> {
+    fn declarations(&mut self, constant: bool, var: bool) -> JsResult<Declarations> {
         let mut ds = Vec::new();
         let mut names = BTreeSet::new();
         loop {
+            let pos = self.t().pos;
             let n = self.ident()?;
-            if !names.insert(n.clone()) {
+            if var {
+                self.vars.push((n.clone(), pos));
+            } else if !names.insert(n.clone()) {
                 return Err(self.error("duplicate binding"));
             }
             let e = if self.eat("=") {
@@ -335,27 +383,28 @@ impl Parser<'_> {
         }
         Ok(ps)
     }
-    fn function_body(&mut self, ps: &[String]) -> JsResult<Vec<Stmt>> {
+    fn function_body(&mut self, ps: &[String]) -> JsResult<Code> {
         self.expect("{")?;
         let loops = self.loops;
         self.loops = 0;
         self.functions += 1;
-        let body = self.list(true)?;
+        let outer_vars = std::mem::take(&mut self.vars);
+        let body = self.list(true, false)?;
+        let vars = std::mem::replace(&mut self.vars, outer_vars);
         self.functions -= 1;
         self.loops = loops;
         for s in &body {
             let names = match &s.kind {
                 S::Decl(_, ds) => ds.iter().map(|(n, _)| n).collect(),
-                S::Function(n, _) => vec![n],
                 _ => Vec::new(),
             };
             if names.iter().any(|n| ps.contains(n)) {
-                return Err(self.error("parameter conflicts with lexical declaration"));
+                return Err(self.error_at("parameter conflicts with lexical declaration", s.pos));
             }
         }
-        Ok(body)
+        Ok(Code { body, vars })
     }
-    fn function_tail(&mut self) -> JsResult<(Vec<String>, Vec<Stmt>)> {
+    fn function_tail(&mut self) -> JsResult<(Vec<String>, Code)> {
         let ps = self.params()?;
         let b = self.function_body(&ps)?;
         Ok((ps, b))
@@ -559,10 +608,13 @@ impl Parser<'_> {
             let body = if self.t().is("{") {
                 self.function_body(&ps)?
             } else {
-                vec![Stmt {
-                    pos,
-                    kind: S::Return(Some(self.expr(1)?)),
-                }]
+                Code {
+                    body: vec![Stmt {
+                        pos,
+                        kind: S::Return(Some(self.expr(1)?)),
+                    }],
+                    vars: Vec::new(),
+                }
             };
             E::Function(None, ps, body, FunctionKind::Arrow)
         } else if let Some(v) = self.t().literal() {

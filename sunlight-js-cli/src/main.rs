@@ -28,7 +28,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let file = args
         .next()
-        .ok_or("usage: sunjs FILE | -e SOURCE | --smoke")?;
+        .ok_or("usage: sunjs FILE | -e SOURCE | --check FILE | --smoke")?;
+    if file == "--check" {
+        let path = args.next().ok_or("--check requires FILE")?;
+        ctx.check_syntax(&std::fs::read_to_string(&path)?, &path)?;
+        return Ok(());
+    }
     let (source, name) = if file == "-e" {
         (
             args.next().ok_or("-e requires source")?,

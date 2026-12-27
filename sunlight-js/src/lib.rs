@@ -5,5 +5,5 @@ mod lexer;
 mod parser;
 mod runtime;
 mod value;
-pub use runtime::{Context, GcStats, HostRoot, Limits, PropertyDescriptor};
+pub use runtime::{Context, EvalTimings, GcStats, HostRoot, Limits, PropertyDescriptor};
 pub use value::{Error, ErrorKind, Handle, JsResult, Value};

@@ -1,0 +1,16 @@
+{
+  "id": "sunjs-computation",
+  "document": {"inline": "<style>body{margin:8px}#result{color:#314674}</style><p id='result'>pending</p>"},
+  "viewport": {"width": 320, "height": 120},
+  "requires": ["sunjs", "dom_mutation"],
+  "steps": [
+    {"op": "eval", "source": "function increment(n){return n+1;} var sum=0; for(var i=0;i<500;i=i+1){sum=sum+increment(i);} sum", "expected": {"kind": "number", "value": 125250}},
+    {"op": "eval", "source": "const records=[]; for(var i=0;i<100;i=i+1){records.push({value:i});} const square=records.map(function(record){return record.value*record.value;}); square.length===100 && square[0]===0 && square[99]===9801 && records[99].value===99", "expected": {"kind": "boolean", "value": true}},
+    {"op": "eval", "source": "const result=document.getElementById('result'); result.textContent='Sum '+sum+' and final square '+square[99];"}
+  ],
+  "assertions": [
+    {"type": "text", "selector": "#result", "expected": "Sum 125250 and final square 9801"},
+    {"type": "style", "selector": "#result", "property": "color", "expected": "#314674"}
+  ],
+  "render": {}
+}

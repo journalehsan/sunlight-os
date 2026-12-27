@@ -276,7 +276,6 @@ fn teardown() {
 #[test]
 fn unsupported_is_rejected_before_side_effects() {
     for s in [
-        "var x=1;",
         "with({}) {}",
         "010;",
         "'\\1';",
@@ -311,6 +310,101 @@ fn unsupported_is_rejected_before_side_effects() {
         );
         assert!(!*seen.borrow(), "{s}");
     }
+}
+
+#[test]
+fn variable_declarations_hoist_to_the_enclosing_call() {
+    yes("(function(){ const before = targetElement; var targetElement = 'event'; return before === undefined && targetElement === 'event'; })()");
+    yes("(function(x){ var x, x; if(false) var never = 1; { var value = x; } return x === 7 && value === 7 && never === undefined; })(7)");
+    yes("(function(){ var f; return f() === 4; function f(){ return 4; } })()");
+    yes("(function(f){ function f(){ return 4; } return f() === 4; })(0)");
+    yes("(function(){ const fs=[]; for(var i=0;i<3;i=i+1){fs.push(()=>i);} return fs[0]() === 3 && fs[2]() === 3; })()");
+    yes("(function(){ let value=3; function inner(){var value=4;return value;} return inner()===4 && value===3; })()");
+}
+
+#[test]
+fn variable_declaration_conflicts_are_early_errors() {
+    let mut context = Context::default();
+    for (source, column) in [
+        ("let x; if(false){var x;}", 22),
+        ("{var x; const x=1;}", 6),
+        ("for(let i=0;false;) {var i;}", 26),
+        ("{function x(){} var x;}", 21),
+    ] {
+        let error = context.check_syntax(source, "var-conflict.js").unwrap_err();
+        assert_eq!(error.kind, ErrorKind::Syntax);
+        assert_eq!((error.line, error.column), (1, column), "{source}");
+    }
+    let error = context
+        .eval(
+            "globalThis.touched=true; {var y; let y;}",
+            "before-effects.js",
+        )
+        .unwrap_err();
+    assert_eq!(error.kind, ErrorKind::Syntax);
+    assert_eq!(
+        context.eval("globalThis.touched", "probe").unwrap(),
+        Value::Undefined
+    );
+}
+
+#[test]
+fn global_var_uses_the_document_local_global_object() {
+    let mut context = Context::default();
+    context.set_gc_threshold(0);
+    context
+        .eval("var x=2; var x; {var y=3;}", "first.js")
+        .unwrap();
+    assert_eq!(
+        context
+            .eval("globalThis.x=7; var x; x+y", "second.js")
+            .unwrap(),
+        Value::Number(10.0)
+    );
+    assert_eq!(
+        context.eval("let x", "collision.js").unwrap_err().kind,
+        ErrorKind::Syntax
+    );
+    assert_eq!(
+        context
+            .eval("var undefined=1", "protected.js")
+            .unwrap_err()
+            .kind,
+        ErrorKind::Type
+    );
+    assert_eq!(
+        context
+            .eval("let untouched=3; var untouched", "collision.js")
+            .unwrap_err()
+            .kind,
+        ErrorKind::Syntax
+    );
+    context.eval("let prior=3", "lexical.js").unwrap();
+    let collision = context
+        .eval("var other=3; var prior", "collision.js")
+        .unwrap_err();
+    assert_eq!((collision.kind, collision.column), (ErrorKind::Syntax, 18));
+    assert_eq!(
+        context.eval("other", "probe").unwrap_err().kind,
+        ErrorKind::Reference
+    );
+    assert_eq!(
+        context.eval("const d=Object.getOwnPropertyDescriptor(globalThis,'x'); d.writable && d.enumerable && !d.configurable", "descriptor").unwrap(),
+        Value::Boolean(true)
+    );
+    assert_eq!(
+        Context::default()
+            .eval("x", "isolated.js")
+            .unwrap_err()
+            .kind,
+        ErrorKind::Reference
+    );
+    assert_eq!(
+        context
+            .eval("function y(){return x;} var y; y()", "third.js")
+            .unwrap(),
+        Value::Number(7.0)
+    );
 }
 
 #[test]

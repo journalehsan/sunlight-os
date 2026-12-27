@@ -323,7 +323,8 @@ impl Context {
                 .iter()
                 .filter_map(|c| c.value.as_ref())
                 .map(|e| 1 + e.bindings.len())
-                .sum::<usize>();
+                .sum::<usize>()
+            + self.global_vars.len();
         self.gc_allocations = 0;
         self.collections += 1;
         Ok(GcStats {

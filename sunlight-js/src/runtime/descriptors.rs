@@ -1,7 +1,7 @@
 use super::*;
 
 impl Property {
-    fn flags(&self) -> (bool, bool) {
+    pub(super) fn flags(&self) -> (bool, bool) {
         match self {
             Self::Data(_, _, e, c) | Self::Accessor(_, _, e, c) => (*e, *c),
             Self::GlobalBinding(_) => (true, false),

@@ -94,7 +94,7 @@ impl Context {
     pub fn set_global(&mut self, name: &str, value: Value) -> JsResult<()> {
         self.check()?;
         self.validate(&value)?;
-        if self.envs[0].bindings.contains_key(name) {
+        if self.envs[0].bindings.contains_key(name) || self.global_vars.contains(name) {
             return Err(Error::new(ErrorKind::Type, "global binding already exists"));
         }
         self.capacity()?;

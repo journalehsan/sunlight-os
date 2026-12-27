@@ -16,7 +16,7 @@ pub enum E {
     Conditional(Box<Expr>, Box<Expr>, Box<Expr>),
     Member(Box<Expr>, Box<Expr>),
     Call(Box<Expr>, Vec<Expr>),
-    Function(Option<String>, Vec<String>, Vec<Stmt>, FunctionKind),
+    Function(Option<String>, Vec<String>, Code, FunctionKind),
     Object(Vec<(String, Expr)>),
     Array(Vec<Expr>),
 }
@@ -26,11 +26,20 @@ pub struct Stmt {
     pub pos: usize,
 }
 #[derive(Clone, Debug)]
+pub struct Code {
+    pub body: Vec<Stmt>,
+    pub vars: Vec<(String, usize)>,
+}
+
+pub type Declarations = Vec<(String, Option<Expr>)>;
+
+#[derive(Clone, Debug)]
 pub enum S {
     Empty,
     Expr(Expr),
     Block(Vec<Stmt>),
-    Decl(bool, Vec<(String, Option<Expr>)>),
+    Decl(bool, Declarations),
+    Var(Declarations),
     Function(String, Expr),
     If(Expr, Box<Stmt>, Option<Box<Stmt>>),
     While(Expr, Box<Stmt>),

@@ -9,9 +9,10 @@ use crate::{ast::*, lexer, parser, Error, ErrorKind, Handle, JsResult, Value};
 use gc::{Arena, CellType, Frame};
 pub use gc::{GcStats, HostRoot};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     rc::Rc,
     sync::atomic::{AtomicU64, Ordering},
+    time::{Duration, Instant},
 };
 static NEXT_CONTEXT: AtomicU64 = AtomicU64::new(1);
 type Native = Rc<dyn Fn(&mut Context, Value, &[Value]) -> JsResult<Value>>;
@@ -36,7 +37,7 @@ enum Property {
 #[derive(Clone)]
 struct Function {
     params: Vec<String>,
-    body: Rc<Vec<Stmt>>,
+    code: Rc<Code>,
     env: usize,
     lexical_this: Option<Value>,
     source: Rc<Source>,
@@ -77,6 +78,14 @@ pub struct Limits {
     pub source_bytes: usize,
     pub string_units: usize,
 }
+/// Host-side timings for one evaluation. A stage is absent when it was never entered.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct EvalTimings {
+    pub lex: Option<Duration>,
+    pub parse: Option<Duration>,
+    pub execute: Option<Duration>,
+}
+
 impl Default for Limits {
     fn default() -> Self {
         Self {
@@ -99,6 +108,7 @@ pub struct Context {
     closed: bool,
     entries: usize,
     global: Handle,
+    global_vars: BTreeSet<String>,
     objects: Arena<Object>,
     envs: Arena<Env>,
     frames: Vec<Frame>,
@@ -141,6 +151,7 @@ impl Context {
             closed: false,
             entries: 14,
             global: Handle(id, 3, 0),
+            global_vars: BTreeSet::new(),
             objects: Arena::new(CellType::Object),
             frames: Vec::new(),
             roots: Vec::new(),
@@ -205,6 +216,9 @@ impl Context {
     pub fn arena_usage(&self) -> (usize, usize) {
         (self.objects.live(), self.envs.live())
     }
+    pub fn pending_jobs(&self) -> usize {
+        self.jobs.len()
+    }
     /// Invalidates all handles. A closed context cannot be reused.
     pub fn close(&mut self) -> JsResult<()> {
         if self.running != 0 || self.depth != 0 {
@@ -217,6 +231,7 @@ impl Context {
         self.jobs.clear();
         self.objects.clear();
         self.envs.clear();
+        self.global_vars.clear();
         self.source = Rc::new(Source::default());
         self.closed = true;
         Ok(())
@@ -292,14 +307,53 @@ impl Context {
         Ok(h)
     }
     pub fn eval(&mut self, source: &str, name: &str) -> JsResult<Value> {
+        self.eval_inner(source, name, None)
+    }
+
+    pub fn eval_measured(&mut self, source: &str, name: &str) -> (JsResult<Value>, EvalTimings) {
+        let mut timings = EvalTimings::default();
+        let result = self.eval_inner(source, name, Some(&mut timings));
+        (result, timings)
+    }
+
+    /// Validate the supported Script grammar without creating bindings or executing code.
+    pub fn check_syntax(&self, source: &str, name: &str) -> JsResult<()> {
         self.check()?;
+        self.check_source_size(source)?;
+        parser::parse(lexer::lex(source, name)?, source, name).map(|_| ())
+    }
+
+    fn check_source_size(&self, source: &str) -> JsResult<()> {
         if source.len() > self.limits.source_bytes {
             return Err(Error::new(ErrorKind::Limit, "source size limit"));
         }
+        Ok(())
+    }
+
+    fn eval_inner(
+        &mut self,
+        source: &str,
+        name: &str,
+        mut timings: Option<&mut EvalTimings>,
+    ) -> JsResult<Value> {
+        self.check()?;
+        self.check_source_size(source)?;
         if self.running >= self.limits.call_depth {
             return Err(Error::new(ErrorKind::Limit, "evaluation reentry limit"));
         }
-        let body = parser::parse(source, name)?;
+        let started = timings.as_ref().map(|_| Instant::now());
+        let tokens = lexer::lex(source, name);
+        if let Some(timings) = timings.as_deref_mut() {
+            timings.lex = started.map(|start| start.elapsed());
+        }
+        let tokens = tokens?;
+        let started = timings.as_ref().map(|_| Instant::now());
+        let code = parser::parse(tokens, source, name);
+        if let Some(timings) = timings.as_deref_mut() {
+            timings.parse = started.map(|start| start.elapsed());
+        }
+        let code = code?;
+        let started = timings.as_ref().map(|_| Instant::now());
         if self.running == 0 {
             self.fuel = self.limits.fuel;
         }
@@ -312,8 +366,8 @@ impl Context {
         self.keep_env(0);
         self.running += 1;
         let r = (|| {
-            self.prepare(0, &body)?;
-            match self.list(&body, 0, Value::Object(self.global))? {
+            self.prepare_code(0, 0, &code)?;
+            match self.list(&code.body, 0, Value::Object(self.global))? {
                 Completion::Normal(v) => Ok(v.unwrap_or(Value::Undefined)),
                 _ => Err(Error::new(
                     ErrorKind::Syntax,
@@ -326,6 +380,9 @@ impl Context {
         self.source = old;
         self.frames.pop();
         self.keep_result(&r);
+        if let Some(timings) = timings {
+            timings.execute = started.map(|start| start.elapsed());
+        }
         r
     }
     fn locate(&self, e: Error, pos: usize) -> Error {
@@ -370,22 +427,103 @@ impl Context {
             )
         })
     }
-    fn prepare(&mut self, e: usize, body: &[Stmt]) -> JsResult<()> {
-        for s in body {
-            let names: Vec<&String> = match &s.kind {
-                S::Decl(_, ds) => ds.iter().map(|(n, _)| n).collect(),
-                S::Function(n, _) => vec![n],
-                _ => Vec::new(),
-            };
-            for n in names {
-                if self.envs[e].bindings.contains_key(n) {
-                    return Err(Error::new(
-                        ErrorKind::Syntax,
-                        format!("duplicate binding {n}"),
-                    ));
+    fn prepare_code(&mut self, lexical: usize, variable: usize, code: &Code) -> JsResult<()> {
+        let mut names = BTreeSet::new();
+        let mut declarations = Vec::new();
+        for (name, pos) in &code.vars {
+            if names.insert(name) {
+                declarations.push((name, *pos, false));
+            }
+        }
+        for s in &code.body {
+            if let S::Function(name, _) = &s.kind {
+                declarations.push((name, s.pos, true));
+            }
+        }
+
+        if variable == 0 {
+            self.check_global_declarations(code, &declarations)?;
+        }
+        for (n, pos, _) in declarations {
+            self.declare_var(variable, n)
+                .map_err(|error| self.locate(error, pos))?;
+        }
+        self.prepare_lexical(lexical, variable, &code.body)
+    }
+
+    fn check_global_declarations(
+        &self,
+        code: &Code,
+        declarations: &[(&String, usize, bool)],
+    ) -> JsResult<()> {
+        let props = &self.objects[self.global.1].props;
+        for s in &code.body {
+            if let S::Decl(_, ds) = &s.kind {
+                for (n, _) in ds {
+                    let property = props.get(&Self::global_key(n));
+                    if self.envs[0].bindings.contains_key(n)
+                        || self.global_vars.contains(n)
+                        || property.is_some_and(|p| !p.flags().1)
+                    {
+                        return Err(self.locate(Self::duplicate_binding(n), s.pos));
+                    }
                 }
             }
         }
+        for &(n, pos, function) in declarations {
+            let property = props.get(&Self::global_key(n));
+            if n == "__proto__" {
+                return Err(self.locate(
+                    Error::new(ErrorKind::Unsupported, "legacy global property unsupported"),
+                    pos,
+                ));
+            }
+            if self.envs[0].bindings.contains_key(n)
+                && (function || !matches!(property, Some(Property::GlobalBinding(_))))
+            {
+                return Err(self.locate(Self::duplicate_binding(n), pos));
+            }
+            if function
+                && property.is_some_and(|p| {
+                    !p.flags().1 && !matches!(p, Property::Data(_, true, true, false))
+                })
+            {
+                return Err(self.locate(Self::duplicate_binding(n), pos));
+            }
+        }
+        Ok(())
+    }
+
+    fn global_key(n: &str) -> Key {
+        n.encode_utf16().collect()
+    }
+
+    fn declare_var(&mut self, e: usize, n: &str) -> JsResult<()> {
+        if e == 0 {
+            let key = Self::global_key(n);
+            let new_property = !self.objects[self.global.1].props.contains_key(&key);
+            let new_name = !self.global_vars.contains(n);
+            let entries = usize::from(new_property) + usize::from(new_name);
+            if self.entries.saturating_add(entries) > self.limits.arena_entries {
+                return Err(Error::new(ErrorKind::Limit, "context arena limit"));
+            }
+            if new_property {
+                self.objects[self.global.1]
+                    .props
+                    .insert(key, Property::Data(Value::Undefined, true, true, false));
+            }
+            if new_name {
+                self.global_vars.insert(n.into());
+            }
+            self.entries += entries;
+        } else if !self.envs[e].bindings.contains_key(n) {
+            self.declare(e, n, false)?;
+            self.envs[e].bindings.get_mut(n).unwrap().value = Some(Value::Undefined);
+        }
+        Ok(())
+    }
+
+    fn prepare_lexical(&mut self, e: usize, functions: usize, body: &[Stmt]) -> JsResult<()> {
         for s in body {
             match &s.kind {
                 S::Decl(constant, ds) => {
@@ -393,27 +531,27 @@ impl Context {
                         self.declare(e, n, *constant)?;
                     }
                 }
-                S::Function(n, _) => self.declare(e, n, false)?,
+                S::Function(n, _) if functions == e && e != 0 => self.declare(e, n, false)?,
                 _ => {}
             }
         }
         for s in body {
             if let S::Function(n, f) = &s.kind {
                 let v = self.expression(f, e, Value::Undefined)?;
-                self.envs[e].bindings.get_mut(n).unwrap().value = Some(v);
-                if e == 0 {
-                    let key: Key = n.encode_utf16().collect();
-                    if !self.objects[self.global.1].props.contains_key(&key) {
-                        self.capacity()?;
-                        self.entries += 1;
-                    }
+                if functions == 0 {
                     self.objects[self.global.1]
                         .props
-                        .insert(key, Property::GlobalBinding(n.clone()));
+                        .insert(Self::global_key(n), Property::Data(v, true, true, false));
+                } else {
+                    self.envs[functions].bindings.get_mut(n).unwrap().value = Some(v);
                 }
             }
         }
         Ok(())
+    }
+
+    fn duplicate_binding(n: &str) -> Error {
+        Error::new(ErrorKind::Syntax, format!("duplicate binding {n}"))
     }
     fn declare(&mut self, e: usize, n: &str, constant: bool) -> JsResult<()> {
         if self.envs[e].bindings.contains_key(n) {
@@ -485,9 +623,19 @@ impl Context {
                     }
                     Completion::Normal(None)
                 }
+                S::Var(ds) => {
+                    for (n, initializer) in ds {
+                        if let Some(initializer) = initializer {
+                            let reference = self.reference_name(e, n)?;
+                            let value = self.expression(initializer, e, this.clone())?;
+                            self.put_reference(reference, value)?;
+                        }
+                    }
+                    Completion::Normal(None)
+                }
                 S::Block(body) => {
                     let b = self.env(e)?;
-                    self.prepare(b, body)?;
+                    self.prepare_lexical(b, b, body)?;
                     self.list(body, b, this)?
                 }
                 S::If(c, y, n) => {
@@ -623,12 +771,23 @@ impl Context {
         self.gc_allocations += 1;
         Ok(n)
     }
+    fn reference_name(&mut self, e: usize, n: &str) -> JsResult<Reference> {
+        if let Ok(e) = self.binding(e, n) {
+            return Ok(Reference::Binding(e, n.into()));
+        }
+        let key = Self::global_key(n);
+        if self.has_property(self.global, &key)? {
+            return Ok(Reference::Property(
+                Value::Object(self.global),
+                Value::String(key),
+            ));
+        }
+        Ok(Reference::Unresolved(n.into()))
+    }
+
     fn reference(&mut self, x: &Expr, e: usize, this: Value) -> JsResult<Reference> {
         match &x.kind {
-            E::Id(n) => Ok(match self.binding(e, n) {
-                Ok(e) => Reference::Binding(e, n.clone()),
-                Err(_) => Reference::Unresolved(n.clone()),
-            }),
+            E::Id(n) => self.reference_name(e, n),
             E::Group(x) => self.reference(x, e, this),
             E::Member(base, key) => {
                 let b = self.expression(base, e, this.clone())?;
@@ -654,6 +813,39 @@ impl Context {
             }
         }
     }
+    fn put_reference(&mut self, r: Reference, v: Value) -> JsResult<()> {
+        match r {
+            Reference::Unresolved(n) => Err(Error::new(
+                ErrorKind::Reference,
+                format!("{n} is not defined"),
+            )),
+            Reference::Binding(env, n) => {
+                let binding = self.envs[env].bindings.get_mut(&n).unwrap();
+                if binding.value.is_none() {
+                    return Err(Error::new(
+                        ErrorKind::Reference,
+                        "assignment in temporal dead zone",
+                    ));
+                }
+                if binding.constant {
+                    return Err(Error::new(ErrorKind::Type, "assignment to const"));
+                }
+                binding.value = Some(v);
+                Ok(())
+            }
+            Reference::Property(base, key) => {
+                if matches!(base, Value::Null | Value::Undefined) {
+                    return Err(Error::new(
+                        ErrorKind::Type,
+                        "cannot assign property of null/undefined",
+                    ));
+                }
+                let key = self.key(key)?;
+                self.put(base, key, v)
+            }
+        }
+    }
+
     fn expression(&mut self, x: &Expr, e: usize, this: Value) -> JsResult<Value> {
         self.frames.push(Frame::default());
         self.keep_env(e);
@@ -671,7 +863,10 @@ impl Context {
                 Ok(v.clone())
             }
             E::This => Ok(this),
-            E::Id(n) => self.read(self.binding(e, n)?, n),
+            E::Id(n) => {
+                let reference = self.reference_name(e, n)?;
+                self.deref(&reference)
+            }
             E::Group(x) => self.expression(x, e, this),
             E::Unary(op, x) => {
                 let v = self.expression(x, e, this)?;
@@ -698,37 +893,7 @@ impl Context {
             E::Assign(a, b) => {
                 let r = self.reference(a, e, this.clone())?;
                 let v = self.expression(b, e, this)?;
-                match r {
-                    Reference::Unresolved(n) => {
-                        return Err(Error::new(
-                            ErrorKind::Reference,
-                            format!("{n} is not defined"),
-                        ))
-                    }
-                    Reference::Binding(env, n) => {
-                        let binding = self.envs[env].bindings.get_mut(&n).unwrap();
-                        if binding.value.is_none() {
-                            return Err(Error::new(
-                                ErrorKind::Reference,
-                                "assignment in temporal dead zone",
-                            ));
-                        }
-                        if binding.constant {
-                            return Err(Error::new(ErrorKind::Type, "assignment to const"));
-                        }
-                        binding.value = Some(v.clone());
-                    }
-                    Reference::Property(base, key) => {
-                        if matches!(base, Value::Null | Value::Undefined) {
-                            return Err(Error::new(
-                                ErrorKind::Type,
-                                "cannot assign property of null/undefined",
-                            ));
-                        }
-                        let key = self.key(key)?;
-                        self.put(base, key, v.clone())?;
-                    }
-                }
+                self.put_reference(r, v.clone())?;
                 Ok(v)
             }
             E::Conditional(c, y, n) => {
@@ -760,11 +925,11 @@ impl Context {
                 }
                 self.call(fun, receiver, &vs)
             }
-            E::Function(name, params, body, kind) => {
+            E::Function(name, params, code, kind) => {
                 let env = if name.is_some() { self.env(e)? } else { e };
                 let f = Function {
                     params: params.clone(),
-                    body: Rc::new(body.clone()),
+                    code: Rc::new(code.clone()),
                     env,
                     lexical_this: if *kind == FunctionKind::Arrow {
                         Some(this)
@@ -908,8 +1073,8 @@ impl Context {
                             );
                         }
                         let body_env = self.env(env)?;
-                        self.prepare(body_env, &f.body)?;
-                        match self.list(&f.body, body_env, f.lexical_this.unwrap_or(this))? {
+                        self.prepare_code(body_env, env, &f.code)?;
+                        match self.list(&f.code.body, body_env, f.lexical_this.unwrap_or(this))? {
                             Completion::Return(v) => Ok(v),
                             _ => Ok(Value::Undefined),
                         }

@@ -1,0 +1,28 @@
+{
+  "id": "sunjs-task-filters",
+  "document": "task-filters.html",
+  "viewport": {"width": 480, "height": 200},
+  "requires": ["sunjs", "dom_mutation", "click", "keyboard", "form_events"],
+  "steps": [
+    {"op": "run_scripts"},
+    {"op": "click", "selector": "#entry"},
+    {"op": "text", "text": "Keep"},
+    {"op": "key", "key": "enter"},
+    {"op": "click", "selector": "#entry"},
+    {"op": "text", "text": "Complete"},
+    {"op": "click", "selector": "#add"},
+    {"op": "check", "assertion": {"type": "count", "selector": "#tasks li", "expected": 2}},
+    {"op": "click", "selector": "#complete"},
+    {"op": "check", "assertion": {"type": "style", "selector": "#tasks .done", "property": "color", "expected": "#34734a"}},
+    {"op": "click", "selector": "#active"},
+    {"op": "check", "assertion": {"type": "style", "selector": "#tasks .done", "property": "display", "expected": "none"}},
+    {"op": "click", "selector": "#all"},
+    {"op": "check", "assertion": {"type": "count", "selector": "#tasks .hidden", "expected": 0}},
+    {"op": "click", "selector": "#remove"}
+  ],
+  "assertions": [
+    {"type": "count", "selector": "#tasks li", "expected": 1},
+    {"type": "text", "selector": "#tasks li", "expected": "Keep"}
+  ],
+  "render": {}
+}

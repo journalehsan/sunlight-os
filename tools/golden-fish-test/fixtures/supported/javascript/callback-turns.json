@@ -1,0 +1,24 @@
+{
+  "id": "sunjs-counter-callback-turns",
+  "document": "callback-turns.html",
+  "viewport": {"width": 320, "height": 140},
+  "requires": ["sunjs", "sunjs_jobs", "dom_mutation", "click"],
+  "steps": [
+    {"op": "run_scripts"},
+    {"op": "check", "assertion": {"type": "text", "selector": "#value", "expected": "Count 0"}},
+    {"op": "click", "selector": "#increment"},
+    {"op": "eval", "source": "order==='LBPQ' && lastEvent.currentTarget===null && lastEvent.target===increment", "expected": {"kind": "boolean", "value": true}},
+    {"op": "eval", "source": "let returned=increment.dispatchEvent(Event('probe',{bubbles:true})); order=order+'R';", "error": "exception"},
+    {"op": "eval", "source": "returned && order==='LBPQSTR'", "expected": {"kind": "boolean", "value": true}},
+    {"op": "eval", "source": "fetch", "error": "reference"},
+    {"op": "eval", "source": "localStorage", "error": "reference"},
+    {"op": "click", "selector": "#increment"},
+    {"op": "eval", "source": "order", "expected": {"kind": "string", "value": "LBPQSTRLBPQ"}},
+    {"op": "settle"}
+  ],
+  "assertions": [
+    {"type": "text", "selector": "#value", "expected": "Count 2 settled"},
+    {"type": "style", "selector": "#value", "property": "color", "expected": "#206448"}
+  ],
+  "render": {}
+}

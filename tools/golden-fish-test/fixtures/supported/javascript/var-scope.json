@@ -1,0 +1,15 @@
+{
+  "id": "sunjs-var-scope",
+  "document": {"inline": "<p id='result'>before</p>"},
+  "requires": ["sunjs"],
+  "steps": [
+    {"op": "eval", "source": "(function(){ const before = targetElement; var targetElement = 'event'; return before === undefined && targetElement === 'event'; })()", "expected": {"kind": "boolean", "value": true}},
+    {"op": "eval", "source": "(function(x){ var x, x; if(false) var never = 1; { var value = x; } return x === 7 && value === 7 && never === undefined; })(7)", "expected": {"kind": "boolean", "value": true}},
+    {"op": "eval", "source": "const getters=[];for(var i=0;i<3;i=i+1){getters.push(()=>i);}getters[0]()*10+getters[2]()", "expected": {"kind": "number", "value": 33}},
+    {"op": "eval", "source": "globalThis.i=8;var i;i", "expected": {"kind": "number", "value": 8}},
+    {"op": "eval", "source": "document.getElementById('result').textContent='unexpected'; { let x; var x; }", "error": "syntax"},
+    {"op": "eval", "source": "let i", "error": "syntax"},
+    {"op": "eval", "source": "i", "expected": {"kind": "number", "value": 8}}
+  ],
+  "assertions": [{"type": "text", "selector": "#result", "expected": "before"}]
+}
