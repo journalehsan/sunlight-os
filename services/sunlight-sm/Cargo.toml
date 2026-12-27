@@ -689,7 +689,55 @@ version = "0.3.11600-alpha.3"
 edition = "2021"
 description = "SunlightOS Storage Manager (sm): controlled writes to whitelisted protected paths for trusted services (e.g. sunlight-kv)"
 
+[features]
+default = []
+host = [
+    "dep:argon2",
+    "dep:bincode",
+    "dep:chacha20poly1305",
+    "dep:getrandom",
+    "dep:libc",
+    "dep:serde",
+    "dep:sha2",
+    "dep:sunlight-state-storage",
+    "dep:zeroize",
+]
+
 [dependencies]
 sunlight-ipc = { path = "../../ipc" }
 sunlight-libc = { path = "../../sunlight-libc" }
 heapless = "0.8"
+argon2 = { version = "0.5.3", default-features = false, features = ["alloc", "password-hash"], optional = true }
+bincode = { version = "1.3", optional = true }
+chacha20poly1305 = { version = "0.10.1", optional = true }
+getrandom = { version = "0.2.17", optional = true }
+libc = { version = "0.2", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+sha2 = { version = "0.10", optional = true }
+sunlight-state-storage = { path = "../../sunlight-state-storage", optional = true }
+zeroize = { version = "1", features = ["alloc"], optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+
+[[bin]]
+name = "sunlight-sm"
+path = "src/main.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "block-probe"
+path = "src/bin/block-probe.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "sunlight-sm-host"
+path = "src/bin/sunlight-sm-host.rs"
+required-features = ["host"]
+
+[[bin]]
+name = "sm-client"
+path = "src/bin/sm-client.rs"
+required-features = ["host"]

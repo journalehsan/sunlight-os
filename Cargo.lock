@@ -574,6 +574,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a"
 dependencies = [
  "generic-array",
+ "rand_core",
  "typenum",
 ]
 
@@ -3573,9 +3574,19 @@ dependencies = [
 name = "sunlight-sm"
 version = "0.3.11600-alpha.3"
 dependencies = [
+ "argon2",
+ "bincode",
+ "chacha20poly1305",
+ "getrandom 0.2.17",
  "heapless",
+ "libc",
+ "serde",
+ "sha2",
  "sunlight-ipc",
  "sunlight-libc",
+ "sunlight-state-storage",
+ "tempfile",
+ "zeroize",
 ]
 
 [[package]]
@@ -3599,6 +3610,21 @@ version = "0.3.11600-alpha.3"
 dependencies = [
  "sunlight-ipc",
  "sunlight-libc",
+]
+
+[[package]]
+name = "sunlight-state-storage"
+version = "0.1.0"
+dependencies = [
+ "bincode",
+ "env_logger",
+ "libc",
+ "log",
+ "serde",
+ "sunlight-ipc",
+ "sunlight-libc",
+ "tempfile",
+ "thiserror 1.0.69",
 ]
 
 [[package]]
@@ -4761,6 +4787,7 @@ dependencies = [
  "wiseowl-logic",
  "wiseowl-memory",
  "wiseowl-memorydb",
+ "wiseowl-muscle",
  "wiseowl-platform",
  "wiseowl-runtime",
 ]
@@ -4848,6 +4875,15 @@ dependencies = [
  "wiseowl-memory",
  "wiseowl-platform",
  "wiseowl-runtime",
+]
+
+[[package]]
+name = "wiseowl-muscle"
+version = "0.1.0"
+dependencies = [
+ "wiseowl-logic",
+ "wiseowl-memory",
+ "wiseowl-memorydb",
 ]
 
 [[package]]

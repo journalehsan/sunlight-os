@@ -10,8 +10,8 @@
 //!   - shm page contains path bytes [0..path_len] followed by content
 //!   - reply.label = REPLY_OK / REPLY_ERR ; on ERR, words[0] = error code
 
-#![no_std]
-#![no_main]
+#![cfg_attr(target_os = "none", no_std)]
+#![cfg_attr(target_os = "none", no_main)]
 
 extern crate alloc;
 
@@ -54,12 +54,14 @@ use sunlight_ipc::{
 use sunlight_libc as libc;
 mod block;
 
+#[cfg(target_os = "none")]
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {
     serial_println!("[SM] PANIC: {}", info);
     loop {}
 }
 
+#[cfg(target_os = "none")]
 #[no_mangle]
 pub extern "C" fn _start() -> ! {
     serial_println!("[SM] Starting sunlight-sm");
@@ -75,6 +77,9 @@ pub extern "C" fn _start() -> ! {
         msg = ipc_reply_and_wait(ep, reply);
     }
 }
+
+#[cfg(not(target_os = "none"))]
+fn main() {}
 
 fn handle(msg: &IpcMsg) -> IpcMsg {
     match msg.label {

@@ -1,9 +1,10 @@
-#![no_main]
-#![no_std]
+#![cfg_attr(target_os = "none", no_main)]
+#![cfg_attr(target_os = "none", no_std)]
 use sunlight_ipc::{
     debug_log, ipc_call_timeout, nameserver_lookup_timeout, usb_storage::*, IpcMsg, ProcessExit,
 };
 
+#[cfg(target_os = "none")]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
     ProcessExit::exit(2)
@@ -62,8 +63,8 @@ fn probe() -> Option<()> {
         || call(op(READ).word(1, 8).word(2, 1))?.label != INVALID
         || call(op(WRITE).word(1, 0).word(2, 1))?.label != DENIED
         || call(op(FLUSH))?.label != DENIED
-        || (option_env!("SUNLIGHT_USB_PROVISION") == Some("1") &&
-            call(IpcMsg::with_label(REQUEST_WRITE).word(0, 3))?.label == OK)
+        || (option_env!("SUNLIGHT_USB_PROVISION") == Some("1")
+            && call(IpcMsg::with_label(REQUEST_WRITE).word(0, 3))?.label == OK)
         || call(op(REVOKE_GRANT))?.label != OK
         || call(op(READ).word(1, 0).word(2, 1))?.label != DENIED
     {
@@ -73,6 +74,7 @@ fn probe() -> Option<()> {
     Some(())
 }
 
+#[cfg(target_os = "none")]
 #[no_mangle]
 pub extern "C" fn _start() -> ! {
     debug_log("[BLOCK-PROBE] start\n");
@@ -82,3 +84,6 @@ pub extern "C" fn _start() -> ! {
     debug_log("[BLOCK-PROBE] FAIL\n");
     ProcessExit::exit(1)
 }
+
+#[cfg(not(target_os = "none"))]
+fn main() {}

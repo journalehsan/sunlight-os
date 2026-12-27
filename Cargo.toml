@@ -49,6 +49,7 @@ members = [
     "services/sunlight-niced",
     "services/sunlight-gcd",
     "sunlight-kv",
+    "sunlight-state-storage",
     "sunlight-kvctl",
     "sunlight-tls",
     "certificatectl",
@@ -139,6 +140,7 @@ members = [
     "wiseowl-platform",
     "wiseowl-runtime",
     "wiseowl-logic",
+    "wiseowl-muscle",
     "sun-llm",
 ]
 exclude = ["sunlight-ldap"]
