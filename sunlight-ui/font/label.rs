@@ -14,19 +14,38 @@ pub struct LabelLayout {
 }
 
 fn fitting_end(text: &str, width: u32, font: &dyn VecText) -> usize {
-    let mut end = 0;
-    for (offset, grapheme) in text.grapheme_indices(true) {
-        let next = offset + grapheme.len();
-        if font.measure_w(&text[..next]) > width {
-            break;
+    // Measure bounded groups of graphemes, then check individual boundaries
+    // within the first group that goes past the available width.
+    let mut fitted = 0;
+    let mut graphemes = text.grapheme_indices(true);
+    loop {
+        let mut ends = [0; 8];
+        let mut count = 0;
+        for (slot, (offset, grapheme)) in ends.iter_mut().zip(graphemes.by_ref()) {
+            *slot = offset + grapheme.len();
+            count += 1;
         }
-        end = next;
+        if count == 0 {
+            return fitted;
+        }
+        let end = ends[count - 1];
+        if font.measure_w(&text[..end]) > width {
+            for end in ends[..count - 1].iter().copied() {
+                if font.measure_w(&text[..end]) > width {
+                    break;
+                }
+                fitted = end;
+            }
+            return fitted;
+        }
+        fitted = end;
+        if count < ends.len() {
+            return fitted;
+        }
     }
-    end
 }
 
-fn line_end(text: &str, width: u32, font: &dyn VecText) -> usize {
-    let end = fitting_end(text, width, font);
+fn wrap_boundary(text: &str, end: usize) -> usize {
     text[..end]
         .grapheme_indices(true)
         .rev()
@@ -42,15 +61,13 @@ fn line_end(text: &str, width: u32, font: &dyn VecText) -> usize {
 pub fn wrap_label(mut text: &str, width: u32, font: &dyn VecText) -> Vec<String> {
     let mut lines = Vec::new();
     while !text.is_empty() {
-        let end = if font.measure_w(text) <= width {
-            text.len()
+        let fitting = fitting_end(text, width, font);
+        let end = if fitting == text.len() {
+            fitting
+        } else if fitting == 0 {
+            text.graphemes(true).next().unwrap().len()
         } else {
-            let end = line_end(text, width, font);
-            if end == 0 {
-                text.graphemes(true).next().unwrap().len()
-            } else {
-                end
-            }
+            wrap_boundary(text, fitting)
         };
         lines.push(String::from(&text[..end]));
         text = &text[end..];
@@ -89,7 +106,7 @@ impl LabelLayout {
         if max_lines < 2 || font.measure_w(text) <= width {
             lines[0] = ellipsize(text, width, font);
         } else {
-            let end = line_end(text, width, font);
+            let end = wrap_boundary(text, fitting_end(text, width, font));
             if end == 0 {
                 lines[0] = ellipsize(text, width, font);
             } else {
