@@ -1,5 +1,10 @@
 # Wise Owl Brain Foundation — Phase 4A
 
+The Brain foundation is one implementation slice of the canonical hybrid
+cognitive architecture in [`COGNITIVE-ARCHITECTURE.md`](COGNITIVE-ARCHITECTURE.md).
+Brain coordinates bounded cognition; it is not required to contain every
+algorithm or to depend on a language model.
+
 ## Scope
 
 Phase 4A implements the first native bounded cognitive service for SunlightOS. It consumes

@@ -1,5 +1,10 @@
 # Wise Owl Memory Foundation (Phase 0 + Phase 1 + Phase 1.1)
 
+Memory is one layer of the canonical hybrid architecture in
+[`COGNITIVE-ARCHITECTURE.md`](COGNITIVE-ARCHITECTURE.md). Its lifecycle and
+retention contracts remain authoritative; Knowledge and Memory are distinct
+owners and are not merged by the cognitive roadmap.
+
 Bounded short-term cognitive memory contracts and service for SunlightOS.
 
 **Status:** Phase 0 contracts, Phase 1 short-term engine, and Phase 1.1 native SunlightOS landing implemented.  

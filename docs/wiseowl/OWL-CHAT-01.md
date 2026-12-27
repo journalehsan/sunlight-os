@@ -1,5 +1,10 @@
 # OWL-CHAT-01: Minimal Grounded English Conversation
 
+This bounded GroundedChat path is the current Route B baseline in the
+[canonical cognitive architecture](COGNITIVE-ARCHITECTURE.md). Its lexical
+limits do not define Wise Owl's future language, logic, or thinking
+capabilities.
+
 **Date:** 2026-12-26
 **Status:** host integration implemented; native runtime not run
 

@@ -14,6 +14,14 @@ services live in `wiseowl-memory/`, `wiseowl-memorydb/`, `wiseowl-index/`, and
 `wiseowl-brain/`. Build and boot helper scripts are in `tools/`, and bootloader
 configuration is in `limine.cfg`.
 
+Wise Owl's canonical hybrid cognitive architecture is documented in
+`docs/wiseowl/COGNITIVE-ARCHITECTURE.md`, with milestone ordering and
+`OWL-LOGIC-01` criteria in `docs/wiseowl/COGNITIVE-ROADMAP.md`. Treat language
+as one capability, preserve deterministic computation and structured reasoning
+as first-class paths, keep SunLLM optional, and reuse existing Guidance,
+Muscle Memory, Brain, Knowledge, and Memory boundaries. A logical capability
+does not automatically require a new service process.
+
 ## Kernel and User-Space Ownership
 
 Read the [ownership boundaries](docs/architecture/ownership-boundaries.md)

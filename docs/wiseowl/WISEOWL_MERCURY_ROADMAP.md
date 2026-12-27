@@ -1,5 +1,11 @@
 # WiseOwl Mercury Roadmap
 
+The product roadmap follows the canonical hybrid cognitive architecture in
+[`COGNITIVE-ARCHITECTURE.md`](COGNITIVE-ARCHITECTURE.md) and milestone ordering
+in [`COGNITIVE-ROADMAP.md`](COGNITIVE-ROADMAP.md). Mercury prioritizes useful,
+reliable independent capabilities; optional models remain capability-specific
+and are not mandatory release blockers.
+
 Status: planning document, based on a source audit of `HEAD` on 2026-12-23.
 The month ranges are approximate sequencing windows measured from the start of
 this roadmap; they are not delivery commitments.
