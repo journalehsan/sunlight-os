@@ -1,0 +1,320 @@
+{
+  "command": "suite",
+  "input": "tools/golden-fish-test/fixtures/loopback",
+  "outcome": "PASS",
+  "results": [
+    {
+      "budget": {
+        "address_space_mib": 384,
+        "document_bytes": 524288,
+        "resource_bytes": 4194304,
+        "resource_count": 32,
+        "timeout_ms": 5000
+      },
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "b51d52d68738b8e84ecab11530526614eefeb85a414549c9fd89528f2c93f5d5",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "4facd9ac623cf92e6addfe384a4a78cfcdfc09e7",
+        "scene_format": 1
+      },
+      "checks": [
+        {
+          "detail": null,
+          "expected": "denied",
+          "observed": [
+            "denied"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "denied",
+            "type": "resource",
+            "url": "//localhost:8765/no.css"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "denied",
+          "observed": [
+            "denied"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "denied",
+            "type": "resource",
+            "url": "https://example.invalid/no.png"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "denied",
+          "observed": [
+            "denied"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "denied",
+            "type": "resource",
+            "url": "http://127.0.0.2:8765/no.png"
+          }
+        }
+      ],
+      "diagnostics": [],
+      "document": "http://127.0.0.1:8766/loopback/deny.html",
+      "fixture_path": "tools/golden-fish-test/fixtures/loopback/denial.json",
+      "id": "loopback-origin-denial",
+      "initial_viewport": {
+        "height": 600,
+        "width": 800
+      },
+      "inspection": null,
+      "measurements": {
+        "connected_dom_nodes": 14,
+        "cpu_system_us": 806,
+        "cpu_user_us": 795,
+        "decoded_image_objects": 0,
+        "document_bytes": 189,
+        "dom_arena_nodes": 14,
+        "dom_revision": 0,
+        "image_placeholders": 2,
+        "layout_boxes": 7,
+        "layout_runs": 1,
+        "peak_process_rss_bytes": 6115328,
+        "pending_fixture_callbacks": 0,
+        "resource_bytes": 0,
+        "retained_scene_objects": 6,
+        "scene_generation": 1,
+        "styled_elements": 7
+      },
+      "outcome": "PASS",
+      "platform": {
+        "arch": "x86_64",
+        "compositor_required": false,
+        "os": "linux",
+        "rendering_backend": "Sunlight UI DocumentCanvas / CPU buffer"
+      },
+      "required_capabilities": [
+        "loopback_http"
+      ],
+      "resources": [
+        {
+          "bytes": 0,
+          "detail": "resource URL leaves the selected loopback origin",
+          "kind": "stylesheet",
+          "status": "denied",
+          "url": "//localhost:8765/no.css"
+        },
+        {
+          "bytes": 0,
+          "detail": "resource URL leaves the selected loopback origin",
+          "kind": "image",
+          "status": "denied",
+          "url": "https://example.invalid/no.png"
+        },
+        {
+          "bytes": 0,
+          "detail": "resource URL leaves the selected loopback origin",
+          "kind": "image",
+          "status": "denied",
+          "url": "http://127.0.0.2:8765/no.png"
+        }
+      ],
+      "schema_version": 1,
+      "timeout_ms": 5000,
+      "timings_us": {
+        "document_load": 4556,
+        "engine_fixture_total": 5161,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": 46,
+        "image_decode": 0,
+        "initial_layout": 49,
+        "initial_retained_scene_build": 9,
+        "initial_style_resolution": 415,
+        "loopback_http": 4531,
+        "resource_read": 0,
+        "stylesheet_parsing": 6,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": 6877
+      },
+      "unsupported": [
+        "Rabbit render diagnostic: box-shadow",
+        "Rabbit render diagnostic: text-shadow"
+      ],
+      "viewport": {
+        "height": 600,
+        "width": 800
+      },
+      "visual": null
+    },
+    {
+      "budget": {
+        "address_space_mib": 384,
+        "document_bytes": 524288,
+        "resource_bytes": 4194304,
+        "resource_count": 32,
+        "timeout_ms": 5000
+      },
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "b51d52d68738b8e84ecab11530526614eefeb85a414549c9fd89528f2c93f5d5",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "4facd9ac623cf92e6addfe384a4a78cfcdfc09e7",
+        "scene_format": 1
+      },
+      "checks": [
+        {
+          "detail": null,
+          "expected": true,
+          "observed": true,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": true,
+            "selector": "#card",
+            "type": "exists"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "loaded",
+          "observed": [
+            "loaded"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "loaded",
+            "type": "resource",
+            "url": "mark.svg"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 246.0,
+          "observed": 246.0,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 246.0,
+            "field": "width",
+            "rect": "border",
+            "selector": "#card",
+            "tolerance": 0.0,
+            "type": "geometry"
+          }
+        }
+      ],
+      "diagnostics": [],
+      "document": "http://127.0.0.1:8766/supported/rendering/scene.html",
+      "fixture_path": "tools/golden-fish-test/fixtures/loopback/document.json",
+      "id": "loopback-document-and-svg",
+      "initial_viewport": {
+        "height": 160,
+        "width": 300
+      },
+      "inspection": null,
+      "measurements": {
+        "connected_dom_nodes": 22,
+        "cpu_system_us": 2394,
+        "cpu_user_us": 0,
+        "decoded_image_objects": 1,
+        "document_bytes": 755,
+        "dom_arena_nodes": 22,
+        "dom_revision": 0,
+        "image_placeholders": 0,
+        "layout_boxes": 16,
+        "layout_runs": 1,
+        "peak_process_rss_bytes": 7360512,
+        "pending_fixture_callbacks": 0,
+        "resource_bytes": 211,
+        "retained_scene_objects": 18,
+        "scene_generation": 1,
+        "styled_elements": 11
+      },
+      "outcome": "PASS",
+      "platform": {
+        "arch": "x86_64",
+        "compositor_required": false,
+        "os": "linux",
+        "rendering_backend": "Sunlight UI DocumentCanvas / CPU buffer"
+      },
+      "required_capabilities": [
+        "loopback_http",
+        "png"
+      ],
+      "resources": [
+        {
+          "bytes": 211,
+          "detail": null,
+          "kind": "image",
+          "status": "loaded",
+          "url": "mark.svg"
+        }
+      ],
+      "schema_version": 1,
+      "timeout_ms": 5000,
+      "timings_us": {
+        "actual_png_encode_and_write": 93,
+        "cpu_paint": 290,
+        "document_load": 552,
+        "engine_fixture_total": 2453,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": 38,
+        "image_decode": 80,
+        "initial_layout": 86,
+        "initial_retained_scene_build": 21,
+        "initial_style_resolution": 534,
+        "loopback_http": 894,
+        "pixel_conversion": 135,
+        "resource_read": 0,
+        "stylesheet_parsing": 52,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": 4562
+      },
+      "unsupported": [
+        "Rabbit render diagnostic: box-shadow",
+        "Rabbit render diagnostic: text-shadow",
+        "one or more layout boxes use Rabbit's fallback display mode"
+      ],
+      "viewport": {
+        "height": 160,
+        "width": 300
+      },
+      "visual": {
+        "actual": "original-run/loopback-final/001/actual.png",
+        "background": "white",
+        "canvas_format": "ARGB8888, straight alpha",
+        "device_scale": 1,
+        "diff": null,
+        "fonts": "Rabbit bundled VecFont roles UiRegular, UiSmall, UiLarge, SerifRegular, MonoRegular",
+        "image_presentation": "settled retained scene",
+        "pixel_format": "RGBA8, straight alpha",
+        "reference": null,
+        "scroll_y": 0,
+        "theme": "Sunlight light",
+        "viewport": {
+          "height": 160,
+          "width": 300
+        }
+      }
+    }
+  ],
+  "schema_version": 1,
+  "summary": {
+    "BLOCKED": 0,
+    "FAIL": 0,
+    "NOT_RUN": 0,
+    "PASS": 2,
+    "TIMEOUT": 0,
+    "UNSUPPORTED": 0
+  }
+}

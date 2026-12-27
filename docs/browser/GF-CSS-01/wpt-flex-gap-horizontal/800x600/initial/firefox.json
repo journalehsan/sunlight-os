@@ -1,0 +1,218 @@
+{
+  "url": "http://127.0.0.1:8765/wpt/gap-001-ltr.html",
+  "viewport": [
+    800,
+    600
+  ],
+  "layout_viewport": [
+    800,
+    600
+  ],
+  "compat_mode": "CSS1Compat",
+  "scale": 1,
+  "scroll": [
+    0,
+    0
+  ],
+  "dark": false,
+  "reduced_motion": true,
+  "locale": "en-US",
+  "ready_state": "complete",
+  "elements": {
+    "section": [
+      {
+        "tag": "section",
+        "parent": null,
+        "text": "",
+        "attributes": {},
+        "rect": {
+          "x": 8,
+          "y": 54,
+          "width": 784,
+          "height": 100
+        },
+        "style": {
+          "display": "flex",
+          "position": "static",
+          "float": "none",
+          "width": "784px",
+          "height": "100px",
+          "flex-direction": "row",
+          "gap": "20px",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgb(0, 128, 0)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "section > div": [
+      {
+        "tag": "div",
+        "parent": null,
+        "text": "",
+        "attributes": {},
+        "rect": {
+          "x": 8,
+          "y": 54,
+          "width": 248,
+          "height": 100
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "248px",
+          "height": "100px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgb(128, 128, 128)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "div",
+        "parent": null,
+        "text": "",
+        "attributes": {},
+        "rect": {
+          "x": 276,
+          "y": 54,
+          "width": 248,
+          "height": 100
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "248px",
+          "height": "100px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgb(128, 128, 128)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "div",
+        "parent": null,
+        "text": "",
+        "attributes": {},
+        "rect": {
+          "x": 544,
+          "y": 54,
+          "width": 248,
+          "height": 100
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "248px",
+          "height": "100px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgb(128, 128, 128)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "p": [
+      {
+        "tag": "p",
+        "parent": null,
+        "text": "Test passes if there is a green vertical line between boxes.",
+        "attributes": {},
+        "rect": {
+          "x": 8,
+          "y": 16,
+          "width": 784,
+          "height": 22
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "784px",
+          "height": "22px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ]
+  },
+  "node_count": 18,
+  "scroll_size": [
+    800,
+    600
+  ],
+  "resources": [],
+  "navigation_timing_ms": {
+    "name": "http://127.0.0.1:8765/wpt/gap-001-ltr.html",
+    "entryType": "navigation",
+    "startTime": 0,
+    "duration": 40,
+    "initiatorType": "navigation",
+    "deliveryType": "",
+    "nextHopProtocol": "http/1.0",
+    "workerStart": 0,
+    "redirectStart": 0,
+    "redirectEnd": 0,
+    "fetchStart": 0,
+    "domainLookupStart": 5,
+    "domainLookupEnd": 5,
+    "connectStart": 5,
+    "connectEnd": 5,
+    "secureConnectionStart": 0,
+    "requestStart": 6,
+    "finalResponseHeadersStart": 6,
+    "firstInterimResponseStart": 0,
+    "responseStart": 6,
+    "responseEnd": 6,
+    "transferSize": 1182,
+    "encodedBodySize": 882,
+    "decodedBodySize": 882,
+    "responseStatus": 200,
+    "contentType": "text/html",
+    "serverTiming": [],
+    "renderBlockingStatus": "non-blocking",
+    "unloadEventStart": 0,
+    "unloadEventEnd": 0,
+    "domInteractive": 31,
+    "domContentLoadedEventStart": 31,
+    "domContentLoadedEventEnd": 33,
+    "domComplete": 40,
+    "loadEventStart": 40,
+    "loadEventEnd": 40,
+    "type": "navigate",
+    "redirectCount": 0
+  },
+  "finite_animations_waited": 0,
+  "settlement_and_inspection_us": 47741,
+  "outcome": "PASS"
+}

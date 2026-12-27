@@ -1,0 +1,402 @@
+{
+  "command": "suite",
+  "input": "tools/golden-fish-test/fixtures/limits",
+  "outcome": "TIMEOUT",
+  "results": [
+    {
+      "budget": {
+        "address_space_mib": 384,
+        "document_bytes": 524288,
+        "resource_bytes": 4194304,
+        "resource_count": 32,
+        "timeout_ms": 5000
+      },
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "b51d52d68738b8e84ecab11530526614eefeb85a414549c9fd89528f2c93f5d5",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "4facd9ac623cf92e6addfe384a4a78cfcdfc09e7",
+        "scene_format": 1
+      },
+      "checks": [
+        {
+          "detail": null,
+          "expected": "grid",
+          "observed": "grid",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "grid",
+            "property": "display",
+            "selector": "#grid",
+            "type": "style"
+          }
+        },
+        {
+          "detail": "no computed property grid-template-columns",
+          "expected": "1fr 1fr",
+          "observed": null,
+          "outcome": "UNSUPPORTED",
+          "phase": "assertion",
+          "request": {
+            "expected": "1fr 1fr",
+            "property": "grid-template-columns",
+            "selector": "#grid",
+            "type": "style"
+          }
+        }
+      ],
+      "diagnostics": [],
+      "document": "http://gf-fixture.invalid/inline.html",
+      "fixture_path": "tools/golden-fish-test/fixtures/limits/css-unsupported.json",
+      "id": "css-grid-unsupported",
+      "initial_viewport": {
+        "height": 600,
+        "width": 800
+      },
+      "inspection": null,
+      "measurements": {
+        "connected_dom_nodes": 11,
+        "cpu_system_us": 0,
+        "cpu_user_us": 1183,
+        "decoded_image_objects": 0,
+        "document_bytes": 115,
+        "dom_arena_nodes": 11,
+        "dom_revision": 0,
+        "image_placeholders": 0,
+        "layout_boxes": 8,
+        "layout_runs": 1,
+        "peak_process_rss_bytes": 5947392,
+        "pending_fixture_callbacks": 0,
+        "resource_bytes": 0,
+        "retained_scene_objects": 9,
+        "scene_generation": 1,
+        "styled_elements": 7
+      },
+      "outcome": "UNSUPPORTED",
+      "platform": {
+        "arch": "x86_64",
+        "compositor_required": false,
+        "os": "linux",
+        "rendering_backend": "Sunlight UI DocumentCanvas / CPU buffer"
+      },
+      "required_capabilities": [],
+      "resources": [],
+      "schema_version": 1,
+      "timeout_ms": 5000,
+      "timings_us": {
+        "document_load": 11,
+        "engine_fixture_total": 507,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": 24,
+        "image_decode": 0,
+        "initial_layout": 45,
+        "initial_retained_scene_build": 8,
+        "initial_style_resolution": 328,
+        "loopback_http": 0,
+        "resource_read": 0,
+        "stylesheet_parsing": 29,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": 1563
+      },
+      "unsupported": [
+        "no computed property grid-template-columns",
+        "Rabbit render diagnostic: box-shadow",
+        "Rabbit render diagnostic: text-shadow",
+        "one or more layout boxes use Rabbit's fallback display mode"
+      ],
+      "viewport": {
+        "height": 600,
+        "width": 800
+      },
+      "visual": null
+    },
+    {
+      "budget": {
+        "address_space_mib": 384,
+        "document_bytes": 524288,
+        "resource_bytes": 4194304,
+        "resource_count": 32,
+        "timeout_ms": 5000
+      },
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "b51d52d68738b8e84ecab11530526614eefeb85a414549c9fd89528f2c93f5d5",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "4facd9ac623cf92e6addfe384a4a78cfcdfc09e7",
+        "scene_format": 1
+      },
+      "checks": [
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "kind": "number",
+            "value": 1.0
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "error": null,
+            "expected": null,
+            "op": "eval",
+            "source": "fixtureAuthorize(function (ok) {});"
+          }
+        },
+        {
+          "detail": "1 explicit fixture callbacks remain pending",
+          "expected": null,
+          "observed": null,
+          "outcome": "BLOCKED",
+          "phase": "step",
+          "request": {
+            "op": "settle"
+          }
+        },
+        {
+          "detail": "a dependent operation stopped before this check",
+          "expected": true,
+          "observed": null,
+          "outcome": "NOT_RUN",
+          "phase": "assertion",
+          "request": {
+            "expected": true,
+            "selector": "p",
+            "type": "exists"
+          }
+        }
+      ],
+      "diagnostics": [
+        "1 fixture callback(s) await explicit completion"
+      ],
+      "document": "http://gf-fixture.invalid/inline.html",
+      "fixture_path": "tools/golden-fish-test/fixtures/limits/pending.json",
+      "id": "completion-must-be-explicit",
+      "initial_viewport": {
+        "height": 600,
+        "width": 800
+      },
+      "inspection": null,
+      "measurements": {
+        "connected_dom_nodes": 6,
+        "cpu_system_us": 1199,
+        "cpu_user_us": 0,
+        "decoded_image_objects": 0,
+        "document_bytes": 14,
+        "dom_arena_nodes": 6,
+        "dom_revision": 0,
+        "image_placeholders": 0,
+        "layout_boxes": 5,
+        "layout_runs": 1,
+        "peak_process_rss_bytes": 5939200,
+        "pending_fixture_callbacks": 1,
+        "resource_bytes": 0,
+        "retained_scene_objects": 6,
+        "scene_generation": 1,
+        "styled_elements": 4
+      },
+      "outcome": "BLOCKED",
+      "platform": {
+        "arch": "x86_64",
+        "compositor_required": false,
+        "os": "linux",
+        "rendering_backend": "Sunlight UI DocumentCanvas / CPU buffer"
+      },
+      "required_capabilities": [],
+      "resources": [],
+      "schema_version": 1,
+      "timeout_ms": 5000,
+      "timings_us": {
+        "document_load": 10,
+        "engine_fixture_total": 575,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": 19,
+        "image_decode": 0,
+        "initial_layout": 41,
+        "initial_retained_scene_build": 7,
+        "initial_style_resolution": 326,
+        "loopback_http": 0,
+        "resource_read": 0,
+        "stylesheet_parsing": 3,
+        "sunjs_evaluate": 5,
+        "viewport_update": 0,
+        "worker_wall": 2315
+      },
+      "unsupported": [
+        "Rabbit render diagnostic: box-shadow",
+        "Rabbit render diagnostic: text-shadow"
+      ],
+      "viewport": {
+        "height": 600,
+        "width": 800
+      },
+      "visual": null
+    },
+    {
+      "budget": {
+        "address_space_mib": 384,
+        "document_bytes": 524288,
+        "resource_bytes": 4194304,
+        "resource_count": 32,
+        "timeout_ms": 1
+      },
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "b51d52d68738b8e84ecab11530526614eefeb85a414549c9fd89528f2c93f5d5",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "4facd9ac623cf92e6addfe384a4a78cfcdfc09e7",
+        "scene_format": 1
+      },
+      "checks": [
+        {
+          "detail": "a dependent operation stopped before this check",
+          "expected": "render completed",
+          "observed": null,
+          "outcome": "NOT_RUN",
+          "phase": "visual",
+          "request": {
+            "background": "white",
+            "capture_on_step_failure": false,
+            "channel_tolerance": 0,
+            "max_differing_fraction": 0.0,
+            "reference": null,
+            "scroll_y": 0
+          }
+        }
+      ],
+      "diagnostics": [
+        "worker exceeded 1 ms execution budget"
+      ],
+      "document": null,
+      "fixture_path": "tools/golden-fish-test/fixtures/limits/timeout.json",
+      "id": "fixture-worker-wall-timeout",
+      "initial_viewport": {
+        "height": 2048,
+        "width": 2048
+      },
+      "inspection": null,
+      "measurements": null,
+      "outcome": "TIMEOUT",
+      "platform": {
+        "arch": "x86_64",
+        "compositor_required": false,
+        "os": "linux",
+        "rendering_backend": "Sunlight UI DocumentCanvas / CPU buffer"
+      },
+      "required_capabilities": [],
+      "resources": [],
+      "schema_version": 1,
+      "timeout_ms": 1,
+      "timings_us": {
+        "worker_wall": 1389
+      },
+      "unsupported": [],
+      "viewport": {
+        "height": 2048,
+        "width": 2048
+      },
+      "visual": null
+    },
+    {
+      "budget": {
+        "address_space_mib": 384,
+        "document_bytes": 524288,
+        "resource_bytes": 4194304,
+        "resource_count": 32,
+        "timeout_ms": 5000
+      },
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "b51d52d68738b8e84ecab11530526614eefeb85a414549c9fd89528f2c93f5d5",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "4facd9ac623cf92e6addfe384a4a78cfcdfc09e7",
+        "scene_format": 1
+      },
+      "checks": [
+        {
+          "detail": "a dependent operation stopped before this check",
+          "expected": null,
+          "observed": null,
+          "outcome": "NOT_RUN",
+          "phase": "step",
+          "request": {
+            "ms": 10,
+            "op": "advance_time"
+          }
+        },
+        {
+          "detail": "a dependent operation stopped before this check",
+          "expected": "Timed",
+          "observed": null,
+          "outcome": "NOT_RUN",
+          "phase": "assertion",
+          "request": {
+            "expected": "Timed",
+            "selector": "#target",
+            "type": "text"
+          }
+        }
+      ],
+      "diagnostics": [
+        "fixture needs unavailable capabilities"
+      ],
+      "document": null,
+      "fixture_path": "tools/golden-fish-test/fixtures/limits/timers.json",
+      "id": "browser-timers-unavailable",
+      "initial_viewport": {
+        "height": 600,
+        "width": 800
+      },
+      "inspection": null,
+      "measurements": {
+        "cpu_system_us": 0,
+        "cpu_user_us": 749,
+        "peak_process_rss_bytes": 4538368
+      },
+      "outcome": "UNSUPPORTED",
+      "platform": {
+        "arch": "x86_64",
+        "compositor_required": false,
+        "os": "linux",
+        "rendering_backend": "Sunlight UI DocumentCanvas / CPU buffer"
+      },
+      "required_capabilities": [
+        "browser_timers"
+      ],
+      "resources": [],
+      "schema_version": 1,
+      "timeout_ms": 5000,
+      "timings_us": {
+        "engine_fixture_total": 12,
+        "worker_wall": 1235
+      },
+      "unsupported": [
+        "required capability \"browser_timers\" is unavailable",
+        "fixture needs unavailable capabilities"
+      ],
+      "viewport": {
+        "height": 600,
+        "width": 800
+      },
+      "visual": null
+    }
+  ],
+  "schema_version": 1,
+  "summary": {
+    "BLOCKED": 1,
+    "FAIL": 0,
+    "NOT_RUN": 0,
+    "PASS": 0,
+    "TIMEOUT": 1,
+    "UNSUPPORTED": 2
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "initial",
+  "document": {
+    "loopback": "/wpt/flexbox-gap-position-absolute.html"
+  },
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "steps": [],
+  "assertions": [],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

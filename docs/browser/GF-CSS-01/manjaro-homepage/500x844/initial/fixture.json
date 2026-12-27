@@ -1,0 +1,52 @@
+{
+  "id": "initial",
+  "document": {
+    "loopback": "/manjaro/index.html"
+  },
+  "viewport": {
+    "width": 500,
+    "height": 844
+  },
+  "steps": [],
+  "assertions": [
+    {
+      "type": "text",
+      "selector": "#download",
+      "expected": "Download"
+    },
+    {
+      "type": "contains",
+      "outer": "#hero",
+      "inner": "#hero-copy"
+    },
+    {
+      "type": "contains",
+      "outer": "#hero",
+      "inner": "#desktop-image"
+    },
+    {
+      "type": "resource",
+      "url": "homepage.css",
+      "expected": "loaded"
+    },
+    {
+      "type": "resource",
+      "url": "desktops.webp",
+      "expected": "loaded"
+    },
+    {
+      "type": "resource",
+      "url": "branch.webp",
+      "expected": "loaded"
+    },
+    {
+      "type": "position",
+      "selector": "#desktop-image",
+      "relative_to": "#hero-copy",
+      "relation": "below"
+    }
+  ],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "url": "http://127.0.0.1:8765/wpt/flexbox-gap-position-absolute.html",
+  "viewport": [
+    800,
+    600
+  ],
+  "layout_viewport": [
+    800,
+    600
+  ],
+  "compat_mode": "CSS1Compat",
+  "scale": 1,
+  "scroll": [
+    0,
+    0
+  ],
+  "dark": false,
+  "reduced_motion": true,
+  "locale": "en-US",
+  "ready_state": "complete",
+  "elements": {
+    "body": [
+      {
+        "tag": "body",
+        "parent": null,
+        "text": "B\n    C",
+        "attributes": {},
+        "rect": {
+          "x": 8,
+          "y": 8,
+          "width": 784,
+          "height": 22
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "784px",
+          "height": "22px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "div": [
+      {
+        "tag": "div",
+        "parent": null,
+        "text": "B\n    C",
+        "attributes": {},
+        "rect": {
+          "x": 8,
+          "y": 8,
+          "width": 120.28334045410156,
+          "height": 22
+        },
+        "style": {
+          "display": "inline-flex",
+          "position": "static",
+          "float": "none",
+          "width": "120.283px",
+          "height": "22px",
+          "flex-direction": "row",
+          "gap": "100px",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgb(255, 0, 255)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "span": [
+      {
+        "tag": "span",
+        "parent": null,
+        "text": "",
+        "attributes": {
+          "style": "position: absolute;"
+        },
+        "rect": {
+          "x": 8,
+          "y": 8,
+          "width": 0,
+          "height": 0
+        },
+        "style": {
+          "display": "block",
+          "position": "absolute",
+          "float": "none",
+          "width": "0px",
+          "height": "0px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "span",
+        "parent": null,
+        "text": "",
+        "attributes": {
+          "style": "position: fixed;"
+        },
+        "rect": {
+          "x": 8,
+          "y": 8,
+          "width": 0,
+          "height": 0
+        },
+        "style": {
+          "display": "block",
+          "position": "fixed",
+          "float": "none",
+          "width": "0px",
+          "height": "0px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "span",
+        "parent": null,
+        "text": "B",
+        "attributes": {},
+        "rect": {
+          "x": 8,
+          "y": 8,
+          "width": 10.466659545898438,
+          "height": 22
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "10.4667px",
+          "height": "22px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "span",
+        "parent": null,
+        "text": "C",
+        "attributes": {},
+        "rect": {
+          "x": 118.46665954589844,
+          "y": 8,
+          "width": 9.816680908203125,
+          "height": 22
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "9.81667px",
+          "height": "22px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ]
+  },
+  "node_count": 17,
+  "scroll_size": [
+    800,
+    600
+  ],
+  "resources": [],
+  "navigation_timing_ms": {
+    "name": "http://127.0.0.1:8765/wpt/flexbox-gap-position-absolute.html",
+    "entryType": "navigation",
+    "startTime": 0,
+    "duration": 26,
+    "initiatorType": "navigation",
+    "deliveryType": "",
+    "nextHopProtocol": "http/1.0",
+    "workerStart": 0,
+    "redirectStart": 0,
+    "redirectEnd": 0,
+    "fetchStart": 0,
+    "domainLookupStart": 3,
+    "domainLookupEnd": 3,
+    "connectStart": 3,
+    "connectEnd": 4,
+    "secureConnectionStart": 0,
+    "requestStart": 4,
+    "finalResponseHeadersStart": 4,
+    "firstInterimResponseStart": 0,
+    "responseStart": 4,
+    "responseEnd": 4,
+    "transferSize": 1241,
+    "encodedBodySize": 941,
+    "decodedBodySize": 941,
+    "responseStatus": 200,
+    "contentType": "text/html",
+    "serverTiming": [],
+    "renderBlockingStatus": "non-blocking",
+    "unloadEventStart": 0,
+    "unloadEventEnd": 0,
+    "domInteractive": 23,
+    "domContentLoadedEventStart": 23,
+    "domContentLoadedEventEnd": 25,
+    "domComplete": 26,
+    "loadEventStart": 26,
+    "loadEventEnd": 26,
+    "type": "navigate",
+    "redirectCount": 0
+  },
+  "finite_animations_waited": 0,
+  "settlement_and_inspection_us": 47415,
+  "outcome": "PASS"
+}

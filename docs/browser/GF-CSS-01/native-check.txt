@@ -1,0 +1,3 @@
+    Checking golden-fish v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/target/gf-css-01-source/golden-fish)
+    Checking rappid-rabbit v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/target/gf-css-01-source/rappid-rabbit)
+    Finished `release` profile [optimized] target(s) in 30.24s

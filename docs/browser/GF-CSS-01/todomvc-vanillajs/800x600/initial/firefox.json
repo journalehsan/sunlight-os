@@ -1,0 +1,391 @@
+{
+  "url": "http://127.0.0.1:8765/todo/index.html?static=1",
+  "viewport": [
+    800,
+    600
+  ],
+  "layout_viewport": [
+    800,
+    600
+  ],
+  "compat_mode": "CSS1Compat",
+  "scale": 1,
+  "scroll": [
+    0,
+    0
+  ],
+  "dark": false,
+  "reduced_motion": true,
+  "locale": "en-US",
+  "ready_state": "complete",
+  "elements": {
+    ".todoapp": [
+      {
+        "tag": "section",
+        "parent": null,
+        "text": "todos\n\t\t\t\t\n\t\t\t\n\t\t\t\n\t\t\t\t\n\t\t\t\tMark all as complete\n\t\t\t\t\n\t\t\t\n\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\t\n\t\t\t\t\t\tAll\n\t\t\t\t\t\n\t\t\t\t\t\n\t\t\t\t\t\tActive\n\t\t\t\t\t\n\t\t\t\t\t\n\t\t\t\t\t\tCompleted\n\t\t\t\t\t\n\t\t\t\t\n\t\t\t\tClear completed",
+        "attributes": {
+          "class": "todoapp"
+        },
+        "rect": {
+          "x": 125,
+          "y": 130,
+          "width": 550,
+          "height": 107.60000610351562
+        },
+        "style": {
+          "display": "block",
+          "position": "relative",
+          "float": "none",
+          "width": "550px",
+          "height": "107.6px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(77, 77, 77)",
+          "background-color": "rgb(255, 255, 255)",
+          "border-top-color": "rgb(77, 77, 77)",
+          "font-family": "Helvetica Neue, Helvetica, Arial, sans-serif",
+          "line-height": "19.6px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    ".new-todo": [
+      {
+        "tag": "input",
+        "parent": null,
+        "text": "",
+        "attributes": {
+          "class": "new-todo",
+          "placeholder": "What needs to be done?",
+          "autofocus": ""
+        },
+        "rect": {
+          "x": 125,
+          "y": 130,
+          "width": 550,
+          "height": 65.60000610351562
+        },
+        "style": {
+          "display": "inline-block",
+          "position": "relative",
+          "float": "none",
+          "width": "550px",
+          "height": "65.6px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(77, 77, 77)",
+          "background-color": "rgba(0, 0, 0, 0.003)",
+          "border-top-color": "rgb(77, 77, 77)",
+          "font-family": "Helvetica Neue, Helvetica, Arial, sans-serif",
+          "line-height": "33.6px",
+          "overflow-x": "clip"
+        },
+        "image": null
+      }
+    ],
+    ".todo-list": [
+      {
+        "tag": "ul",
+        "parent": null,
+        "text": "",
+        "attributes": {
+          "class": "todo-list"
+        },
+        "rect": {
+          "x": 125,
+          "y": 196.60000610351562,
+          "width": 550,
+          "height": 0
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "550px",
+          "height": "0px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(77, 77, 77)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(77, 77, 77)",
+          "font-family": "Helvetica Neue, Helvetica, Arial, sans-serif",
+          "line-height": "19.6px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    ".todo-list li": [],
+    ".todo-list li label": [],
+    ".todo-list li.completed": [],
+    ".todo-count": [
+      {
+        "tag": "span",
+        "parent": null,
+        "text": "",
+        "attributes": {
+          "class": "todo-count"
+        },
+        "rect": {
+          "x": 140,
+          "y": 207.60000610351562,
+          "width": 0,
+          "height": 0
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "left",
+          "width": "0px",
+          "height": "0px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(119, 119, 119)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(119, 119, 119)",
+          "font-family": "Helvetica Neue, Helvetica, Arial, sans-serif",
+          "line-height": "19.6px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    ".filters a": [
+      {
+        "tag": "a",
+        "parent": null,
+        "text": "All",
+        "attributes": {
+          "href": "#/",
+          "class": "selected"
+        },
+        "rect": {
+          "x": 305.7833251953125,
+          "y": 203.89999389648438,
+          "width": 31.5333251953125,
+          "height": 27
+        },
+        "style": {
+          "display": "inline",
+          "position": "static",
+          "float": "none",
+          "width": "auto",
+          "height": "auto",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(119, 119, 119)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgba(175, 47, 47, 0.2)",
+          "font-family": "Helvetica Neue, Helvetica, Arial, sans-serif",
+          "line-height": "19.6px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "a",
+        "parent": null,
+        "text": "Active",
+        "attributes": {
+          "href": "#/active"
+        },
+        "rect": {
+          "x": 347.2166748046875,
+          "y": 203.89999389648438,
+          "width": 53.73333740234375,
+          "height": 27
+        },
+        "style": {
+          "display": "inline",
+          "position": "static",
+          "float": "none",
+          "width": "auto",
+          "height": "auto",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(119, 119, 119)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgba(0, 0, 0, 0)",
+          "font-family": "Helvetica Neue, Helvetica, Arial, sans-serif",
+          "line-height": "19.6px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "a",
+        "parent": null,
+        "text": "Completed",
+        "attributes": {
+          "href": "#/completed"
+        },
+        "rect": {
+          "x": 410.8500061035156,
+          "y": 203.89999389648438,
+          "width": 83.34999084472656,
+          "height": 27
+        },
+        "style": {
+          "display": "inline",
+          "position": "static",
+          "float": "none",
+          "width": "auto",
+          "height": "auto",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(119, 119, 119)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgba(0, 0, 0, 0)",
+          "font-family": "Helvetica Neue, Helvetica, Arial, sans-serif",
+          "line-height": "19.6px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    ".clear-completed": [
+      {
+        "tag": "button",
+        "parent": null,
+        "text": "Clear completed",
+        "attributes": {
+          "class": "clear-completed"
+        },
+        "rect": {
+          "x": 558.38330078125,
+          "y": 207.60000610351562,
+          "width": 101.61666870117188,
+          "height": 20
+        },
+        "style": {
+          "display": "block",
+          "position": "relative",
+          "float": "right",
+          "width": "101.617px",
+          "height": "20px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(119, 119, 119)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(119, 119, 119)",
+          "font-family": "Helvetica Neue, Helvetica, Arial, sans-serif",
+          "line-height": "20px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ]
+  },
+  "node_count": 40,
+  "scroll_size": [
+    800,
+    600
+  ],
+  "resources": [
+    {
+      "name": "http://127.0.0.1:8765/todo/vendor/common.css",
+      "entryType": "resource",
+      "startTime": 24,
+      "duration": 24,
+      "initiatorType": "link",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.0",
+      "workerStart": 0,
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 24,
+      "domainLookupStart": 46,
+      "domainLookupEnd": 46,
+      "connectStart": 46,
+      "connectEnd": 46,
+      "secureConnectionStart": 0,
+      "requestStart": 47,
+      "finalResponseHeadersStart": 48,
+      "firstInterimResponseStart": 0,
+      "responseStart": 48,
+      "responseEnd": 48,
+      "transferSize": 2118,
+      "encodedBodySize": 1818,
+      "decodedBodySize": 1818,
+      "responseStatus": 200,
+      "contentType": "text/css",
+      "serverTiming": [],
+      "renderBlockingStatus": "non-blocking"
+    },
+    {
+      "name": "http://127.0.0.1:8765/todo/vendor/app.css",
+      "entryType": "resource",
+      "startTime": 24,
+      "duration": 24,
+      "initiatorType": "link",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.0",
+      "workerStart": 0,
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 24,
+      "domainLookupStart": 46,
+      "domainLookupEnd": 46,
+      "connectStart": 46,
+      "connectEnd": 46,
+      "secureConnectionStart": 0,
+      "requestStart": 47,
+      "finalResponseHeadersStart": 48,
+      "firstInterimResponseStart": 0,
+      "responseStart": 48,
+      "responseEnd": 48,
+      "transferSize": 6834,
+      "encodedBodySize": 6534,
+      "decodedBodySize": 6534,
+      "responseStatus": 200,
+      "contentType": "text/css",
+      "serverTiming": [],
+      "renderBlockingStatus": "non-blocking"
+    }
+  ],
+  "navigation_timing_ms": {
+    "name": "http://127.0.0.1:8765/todo/index.html?static=1",
+    "entryType": "navigation",
+    "startTime": 0,
+    "duration": 84,
+    "initiatorType": "navigation",
+    "deliveryType": "",
+    "nextHopProtocol": "http/1.0",
+    "workerStart": 0,
+    "redirectStart": 0,
+    "redirectEnd": 0,
+    "fetchStart": 0,
+    "domainLookupStart": 5,
+    "domainLookupEnd": 5,
+    "connectStart": 5,
+    "connectEnd": 5,
+    "secureConnectionStart": 0,
+    "requestStart": 5,
+    "finalResponseHeadersStart": 6,
+    "firstInterimResponseStart": 0,
+    "responseStart": 6,
+    "responseEnd": 6,
+    "transferSize": 1861,
+    "encodedBodySize": 1561,
+    "decodedBodySize": 1561,
+    "responseStatus": 200,
+    "contentType": "text/html",
+    "serverTiming": [],
+    "renderBlockingStatus": "non-blocking",
+    "unloadEventStart": 0,
+    "unloadEventEnd": 0,
+    "domInteractive": 28,
+    "domContentLoadedEventStart": 28,
+    "domContentLoadedEventEnd": 30,
+    "domComplete": 84,
+    "loadEventStart": 84,
+    "loadEventEnd": 84,
+    "type": "navigate",
+    "redirectCount": 0
+  },
+  "finite_animations_waited": 0,
+  "settlement_and_inspection_us": 78640,
+  "outcome": "PASS"
+}

@@ -167,10 +167,11 @@ capabilities. Continue to verify browser integration separately.
    stable identity, parent/child updates, selector consistency, stale handles,
    style/layout/paint invalidation and event targeting. Qualification requires
    deterministic DOM and screenshot deltas. Risk: medium; scope: medium.
-3. **GF-CSS-01** — Expand cascade/computed-style coverage after DOM invalidation
-   is reliable, prioritizing ordinary typography, box model, flex and media
-   queries. Add measured geometry fixtures; do not claim Grid until its layout
-   algorithm is independently qualified. Risk: medium; scope: large.
+3. **[GF-CSS-01](GF-CSS-01.md)** — Qualified the selected single-line flex
+   geometry, reversed layout, linked-sheet cascade, and bounded Linux
+   stylesheet acquisition. Use the fixed Manjaro derivative to qualify
+   a future Grid subset and WebP. Complete percentage block sizing, broader
+   flex coverage and text metrics as independent fixture-backed work.
 4. **RR-NETWORK-01** — Qualify loopback HTTP/HTTPS, redirects, headers, POST,
    decoding, timeout/cancel, cookies and cache using controlled certificates and
    the existing transport/services. Risk: medium; scope: medium.

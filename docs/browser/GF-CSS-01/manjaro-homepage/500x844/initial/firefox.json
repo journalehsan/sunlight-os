@@ -1,0 +1,497 @@
+{
+  "url": "http://127.0.0.1:8765/manjaro/index.html",
+  "viewport": [
+    500,
+    844
+  ],
+  "layout_viewport": [
+    500,
+    844
+  ],
+  "compat_mode": "CSS1Compat",
+  "scale": 1,
+  "scroll": [
+    0,
+    0
+  ],
+  "dark": false,
+  "reduced_motion": true,
+  "locale": "en-US",
+  "ready_state": "complete",
+  "elements": {
+    "#navigation": [
+      {
+        "tag": "nav",
+        "parent": "#site-header",
+        "text": "Manjaro\n    Products\n    Enterprise\n    Help\n    News",
+        "attributes": {
+          "id": "navigation",
+          "aria-label": "Main navigation"
+        },
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 500,
+          "height": 48
+        },
+        "style": {
+          "display": "flex",
+          "position": "static",
+          "float": "none",
+          "width": "500px",
+          "height": "48px",
+          "flex-direction": "row",
+          "gap": "10px",
+          "color": "rgb(23, 38, 32)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(23, 38, 32)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#hero": [
+      {
+        "tag": "section",
+        "parent": null,
+        "text": "Manjaro Linux Empowering People and Organizations\n        Taking the raw power and flexibility of Arch Linux and making it more accessible for a greater audience.\n        Download",
+        "attributes": {
+          "id": "hero"
+        },
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 500,
+          "height": 525.9500122070312
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "500px",
+          "height": "525.95px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(255, 255, 255)",
+          "background-color": "rgb(21, 101, 80)",
+          "border-top-color": "rgb(255, 255, 255)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#hero-layout": [
+      {
+        "tag": "div",
+        "parent": "#hero",
+        "text": "Manjaro Linux Empowering People and Organizations\n        Taking the raw power and flexibility of Arch Linux and making it more accessible for a greater audience.\n        Download",
+        "attributes": {
+          "id": "hero-layout",
+          "class": "columns"
+        },
+        "rect": {
+          "x": 20,
+          "y": 76,
+          "width": 460,
+          "height": 469.95001220703125
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "460px",
+          "height": "469.95px",
+          "flex-direction": "row",
+          "gap": "40px",
+          "color": "rgb(255, 255, 255)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(255, 255, 255)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#hero-copy": [
+      {
+        "tag": "div",
+        "parent": "#hero-layout",
+        "text": "Manjaro Linux Empowering People and Organizations\n        Taking the raw power and flexibility of Arch Linux and making it more accessible for a greater audience.\n        Download",
+        "attributes": {
+          "id": "hero-copy"
+        },
+        "rect": {
+          "x": 20,
+          "y": 76,
+          "width": 460,
+          "height": 191.1999969482422
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "460px",
+          "height": "191.2px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(255, 255, 255)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(255, 255, 255)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#desktop-image": [
+      {
+        "tag": "img",
+        "parent": "#hero-layout",
+        "text": "",
+        "attributes": {
+          "id": "desktop-image",
+          "src": "desktops.webp",
+          "alt": "Gnome, KDE desktops"
+        },
+        "rect": {
+          "x": 20,
+          "y": 287.20001220703125,
+          "width": 460,
+          "height": 258.75
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "460px",
+          "height": "258.75px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(255, 255, 255)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(255, 255, 255)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "clip"
+        },
+        "image": {
+          "complete": true,
+          "naturalWidth": 1920
+        }
+      }
+    ],
+    "#rolling": [
+      {
+        "tag": "section",
+        "parent": null,
+        "text": "Robust with Rolling Releases\n      Experience a combination of the latest software for your enjoyment, your development, your creation needs, and well-tested updates.\n      We follow an approach of cascading stability to let you pick the version of M",
+        "attributes": {
+          "id": "rolling",
+          "class": "columns"
+        },
+        "rect": {
+          "x": 0,
+          "y": 573.9500122070312,
+          "width": 500,
+          "height": 609.4833374023438
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "500px",
+          "height": "609.483px",
+          "flex-direction": "row",
+          "gap": "40px",
+          "color": "rgb(23, 38, 32)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(23, 38, 32)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#rolling-copy": [
+      {
+        "tag": "div",
+        "parent": "#rolling",
+        "text": "Robust with Rolling Releases\n      Experience a combination of the latest software for your enjoyment, your development, your creation needs, and well-tested updates.\n      We follow an approach of cascading stability to let you pick the version of M",
+        "attributes": {
+          "id": "rolling-copy"
+        },
+        "rect": {
+          "x": 24,
+          "y": 637.183349609375,
+          "width": 452,
+          "height": 201.23333740234375
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "452px",
+          "height": "201.233px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(23, 38, 32)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(23, 38, 32)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#branch-image": [
+      {
+        "tag": "img",
+        "parent": "#rolling",
+        "text": "",
+        "attributes": {
+          "id": "branch-image",
+          "src": "branch.webp",
+          "alt": "Manjaro branches"
+        },
+        "rect": {
+          "x": 24,
+          "y": 858.4166870117188,
+          "width": 452,
+          "height": 285.01666259765625
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "452px",
+          "height": "285.017px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(23, 38, 32)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(23, 38, 32)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "clip"
+        },
+        "image": {
+          "complete": true,
+          "naturalWidth": 1080
+        }
+      }
+    ],
+    "#download": [
+      {
+        "tag": "a",
+        "parent": "#hero-copy",
+        "text": "Download",
+        "attributes": {
+          "id": "download",
+          "href": "#rolling"
+        },
+        "rect": {
+          "x": 20,
+          "y": 223.1999969482422,
+          "width": 119.21665954589844,
+          "height": 44
+        },
+        "style": {
+          "display": "inline-block",
+          "position": "static",
+          "float": "none",
+          "width": "119.217px",
+          "height": "44px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(21, 54, 47)",
+          "background-color": "rgb(255, 255, 255)",
+          "border-top-color": "rgb(21, 54, 47)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#enterprise": [
+      {
+        "tag": "section",
+        "parent": null,
+        "text": "Enterprise Grade\n    Manjaro comes in different versions suitable for home but also business use.",
+        "attributes": {
+          "id": "enterprise"
+        },
+        "rect": {
+          "x": 0,
+          "y": 1183.433349609375,
+          "width": 500,
+          "height": 232.46665954589844
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "500px",
+          "height": "232.467px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(23, 38, 32)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(23, 38, 32)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ]
+  },
+  "node_count": 32,
+  "scroll_size": [
+    500,
+    1416
+  ],
+  "resources": [
+    {
+      "name": "http://127.0.0.1:8765/manjaro/homepage.css",
+      "entryType": "resource",
+      "startTime": 15,
+      "duration": 19,
+      "initiatorType": "link",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.0",
+      "workerStart": 0,
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 15,
+      "domainLookupStart": 32,
+      "domainLookupEnd": 32,
+      "connectStart": 32,
+      "connectEnd": 32,
+      "secureConnectionStart": 0,
+      "requestStart": 33,
+      "finalResponseHeadersStart": 34,
+      "firstInterimResponseStart": 0,
+      "responseStart": 34,
+      "responseEnd": 34,
+      "transferSize": 1450,
+      "encodedBodySize": 1150,
+      "decodedBodySize": 1150,
+      "responseStatus": 200,
+      "contentType": "text/css",
+      "serverTiming": [],
+      "renderBlockingStatus": "non-blocking"
+    },
+    {
+      "name": "http://127.0.0.1:8765/manjaro/desktops.webp",
+      "entryType": "resource",
+      "startTime": 15,
+      "duration": 20,
+      "initiatorType": "img",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.0",
+      "workerStart": 0,
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 15,
+      "domainLookupStart": 33,
+      "domainLookupEnd": 33,
+      "connectStart": 34,
+      "connectEnd": 34,
+      "secureConnectionStart": 0,
+      "requestStart": 34,
+      "finalResponseHeadersStart": 34,
+      "firstInterimResponseStart": 0,
+      "responseStart": 34,
+      "responseEnd": 35,
+      "transferSize": 109660,
+      "encodedBodySize": 109360,
+      "decodedBodySize": 109360,
+      "responseStatus": 200,
+      "contentType": "image/webp",
+      "serverTiming": [],
+      "renderBlockingStatus": "non-blocking"
+    },
+    {
+      "name": "http://127.0.0.1:8765/manjaro/branch.webp",
+      "entryType": "resource",
+      "startTime": 15,
+      "duration": 20,
+      "initiatorType": "img",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.0",
+      "workerStart": 0,
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 15,
+      "domainLookupStart": 33,
+      "domainLookupEnd": 33,
+      "connectStart": 34,
+      "connectEnd": 34,
+      "secureConnectionStart": 0,
+      "requestStart": 34,
+      "finalResponseHeadersStart": 35,
+      "firstInterimResponseStart": 0,
+      "responseStart": 35,
+      "responseEnd": 35,
+      "transferSize": 22656,
+      "encodedBodySize": 22356,
+      "decodedBodySize": 22356,
+      "responseStatus": 200,
+      "contentType": "image/webp",
+      "serverTiming": [],
+      "renderBlockingStatus": "non-blocking"
+    }
+  ],
+  "navigation_timing_ms": {
+    "name": "http://127.0.0.1:8765/manjaro/index.html",
+    "entryType": "navigation",
+    "startTime": 0,
+    "duration": 47,
+    "initiatorType": "navigation",
+    "deliveryType": "",
+    "nextHopProtocol": "http/1.0",
+    "workerStart": 0,
+    "redirectStart": 0,
+    "redirectEnd": 0,
+    "fetchStart": 0,
+    "domainLookupStart": 4,
+    "domainLookupEnd": 4,
+    "connectStart": 4,
+    "connectEnd": 4,
+    "secureConnectionStart": 0,
+    "requestStart": 4,
+    "finalResponseHeadersStart": 5,
+    "firstInterimResponseStart": 0,
+    "responseStart": 5,
+    "responseEnd": 5,
+    "transferSize": 1940,
+    "encodedBodySize": 1640,
+    "decodedBodySize": 1640,
+    "responseStatus": 200,
+    "contentType": "text/html",
+    "serverTiming": [],
+    "renderBlockingStatus": "non-blocking",
+    "unloadEventStart": 0,
+    "unloadEventEnd": 0,
+    "domInteractive": 15,
+    "domContentLoadedEventStart": 15,
+    "domContentLoadedEventEnd": 17,
+    "domComplete": 47,
+    "loadEventStart": 47,
+    "loadEventEnd": 47,
+    "type": "navigate",
+    "redirectCount": 0
+  },
+  "finite_animations_waited": 0,
+  "settlement_and_inspection_us": 75266,
+  "outcome": "PASS"
+}

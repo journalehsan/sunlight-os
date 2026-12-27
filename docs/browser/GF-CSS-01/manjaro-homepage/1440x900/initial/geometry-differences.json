@@ -1,0 +1,342 @@
+{
+  "#navigation": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 0.0,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "1152px"
+          ],
+          "height": [
+            "auto",
+            "56px"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "line-height",
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  "#hero": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 957.55,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "1440px"
+          ],
+          "height": [
+            "auto",
+            "411.25px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "line-height",
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  "#hero-layout": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 957.55,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "1104px"
+          ],
+          "height": [
+            "auto",
+            "299.25px"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "line-height",
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  "#hero-copy": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": -62.4,
+          "width": 572.0,
+          "x": 0.0,
+          "y": -42.017
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "532px"
+          ],
+          "height": [
+            "auto",
+            "215.2px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "line-height",
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  "#desktop-image": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 804.75,
+          "width": 572.0,
+          "x": -572.0,
+          "y": 152.8
+        },
+        "style_differences": {
+          "width": [
+            "100%",
+            "532px"
+          ],
+          "height": [
+            "auto",
+            "299.25px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "line-height",
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  "#rolling": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 903.683,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 957.55
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "1104px"
+          ],
+          "height": [
+            "auto",
+            "400.317px"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "line-height",
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  "#rolling-copy": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": -48.467,
+          "width": 548.0,
+          "x": 0.0,
+          "y": 905.633
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "508px"
+          ],
+          "height": [
+            "auto",
+            "216.467px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "line-height",
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  "#branch-image": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 735.683,
+          "width": 548.0,
+          "x": -548.0,
+          "y": 1125.55
+        },
+        "style_differences": {
+          "width": [
+            "100%",
+            "508px"
+          ],
+          "height": [
+            "auto",
+            "320.317px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "line-height",
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  "#download": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 0.0,
+          "width": -6.217,
+          "x": 0.0,
+          "y": -127.617
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "119.217px"
+          ],
+          "height": [
+            "auto",
+            "44px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "line-height",
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  "#enterprise": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": -0.467,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 1861.233
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "1104px"
+          ],
+          "height": [
+            "auto",
+            "208.467px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "line-height",
+          "overflow-x"
+        ]
+      }
+    ]
+  }
+}

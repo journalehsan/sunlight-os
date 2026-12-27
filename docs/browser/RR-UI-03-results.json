@@ -1,0 +1,16 @@
+{
+  "milestone": "RR-UI-03",
+  "date": "2026-12-27",
+  "status": "PARTIAL",
+  "source_changes": "PASS",
+  "host_compile": "PASS",
+  "focused_browser_ui_tests": "PASS",
+  "menu": {"status": "PASS", "actions": ["new_tab", "find_in_page", "zoom_out", "zoom_in", "reset_zoom", "close_window"], "disabled_actions": ["downloads", "settings", "about"]},
+  "find_in_page": {"status": "PASS", "visible_scene_text": true, "highlight_overlay": true, "active_match_scrolling": true, "navigation_invalidation": true, "cross_node_matching": "DEFERRED"},
+  "navigation_progress": {"status": "PASS", "source": "pending_fetch/navigation_draining", "mode": "indeterminate_when_totals_unknown"},
+  "zoom": {"status": "PARTIAL", "controls": ["ctrl_plus", "ctrl_minus", "ctrl_zero"], "layout_aware_page_scale": "BLOCKED_ON_GOLDEN_FISH_SCALE_CONTRACT"},
+  "downloads": "NOT_EXPOSED_UNTIL_SHARED_COMMAND_EXISTS",
+  "wayland_screenshots": "NOT_RUN",
+  "native_runtime": "NOT_RUN",
+  "protected_generation_58_vm": "NOT_TOUCHED"
+}

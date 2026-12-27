@@ -1,0 +1,11 @@
+[rabbit] launching target/x86_64-unknown-linux-gnu/release/rappid-rabbit
+[RABBIT][LAYOUT] initial gen=1 viewport=948x960 style_ms=4 layout_ms=0 worker=yes
+[RABBIT][PRESENT] gen=1 milestone=initial-document initial_us=Some(409925) first_image_us=None visible_complete_us=None page_ready_us=None layout_runs=1 layout_passes=2 repaints=4 cache_hits=0 cache_misses=0
+[RABBIT][PRESENT] gen=1 milestone=visible-images-complete initial_us=Some(409925) first_image_us=None visible_complete_us=Some(409937) page_ready_us=None layout_runs=1 layout_passes=2 repaints=4 cache_hits=0 cache_misses=0
+[RABBIT][PRESENT] gen=1 milestone=page-ready initial_us=Some(409925) first_image_us=None visible_complete_us=Some(409937) page_ready_us=Some(604804) layout_runs=1 layout_passes=2 repaints=4 cache_hits=0 cache_misses=0
+[RABBIT][PRESENT] gen=1 milestone=visible-images-complete initial_us=Some(409925) first_image_us=None visible_complete_us=Some(719994) page_ready_us=Some(604804) layout_runs=1 layout_passes=2 repaints=5 cache_hits=0 cache_misses=0
+[RABBIT][PRESENT] gen=1 milestone=visible-images-complete initial_us=Some(409925) first_image_us=None visible_complete_us=Some(724155) page_ready_us=Some(604804) layout_runs=1 layout_passes=2 repaints=6 cache_hits=0 cache_misses=0
+[RABBIT][LAYOUT] submit gen=1 version=5 viewport=500x844 ui_us=2
+[RABBIT][LAYOUT] reflow gen=1 version=5 viewport=500x844 elapsed_ms=1 worker=yes
+[RABBIT][LAYOUT] commit gen=1 version=5 viewport=500x844 ui_us=75 ui_thread=yes
+[RABBIT][PRESENT] gen=1 milestone=visible-images-complete initial_us=Some(409925) first_image_us=None visible_complete_us=Some(1007628) page_ready_us=Some(604804) layout_runs=2 layout_passes=4 repaints=7 cache_hits=0 cache_misses=0

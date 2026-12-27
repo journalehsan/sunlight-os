@@ -1,0 +1,42 @@
+{
+  "id": "add",
+  "document": {
+    "loopback": "/controls/tasks.html"
+  },
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "steps": [
+    {
+      "op": "run_scripts"
+    },
+    {
+      "op": "click",
+      "selector": "#entry"
+    },
+    {
+      "op": "text",
+      "text": "Measure rendering"
+    },
+    {
+      "op": "click",
+      "selector": "#add"
+    }
+  ],
+  "assertions": [
+    {
+      "type": "text",
+      "selector": "#task",
+      "expected": "Measure rendering"
+    },
+    {
+      "type": "parent",
+      "selector": "#task",
+      "parent": "#tasks"
+    }
+  ],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "section": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 0.0,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 5.2
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "784px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "color": [
+            "#222222",
+            "rgb(0, 0, 0)"
+          ],
+          "border-top-color": [
+            "#222222",
+            "rgb(0, 0, 0)"
+          ],
+          "font-family": [
+            "sans-serif",
+            "serif"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  "section > div": {
+    "golden_fish_count": 3,
+    "firefox_count": 3,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 0.0,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 5.2
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "248px"
+          ],
+          "height": [
+            "auto",
+            "100px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "color": [
+            "#222222",
+            "rgb(0, 0, 0)"
+          ],
+          "border-top-color": [
+            "#222222",
+            "rgb(0, 0, 0)"
+          ],
+          "font-family": [
+            "sans-serif",
+            "serif"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      },
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 0.0,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 5.2
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "248px"
+          ],
+          "height": [
+            "auto",
+            "100px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "color": [
+            "#222222",
+            "rgb(0, 0, 0)"
+          ],
+          "border-top-color": [
+            "#222222",
+            "rgb(0, 0, 0)"
+          ],
+          "font-family": [
+            "sans-serif",
+            "serif"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      },
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 0.0,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 5.2
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "248px"
+          ],
+          "height": [
+            "auto",
+            "100px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "color": [
+            "#222222",
+            "rgb(0, 0, 0)"
+          ],
+          "border-top-color": [
+            "#222222",
+            "rgb(0, 0, 0)"
+          ],
+          "font-family": [
+            "sans-serif",
+            "serif"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  "p": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": -2.8,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 8.0
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "784px"
+          ],
+          "height": [
+            "auto",
+            "22px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "color": [
+            "#222222",
+            "rgb(0, 0, 0)"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "border-top-color": [
+            "#222222",
+            "rgb(0, 0, 0)"
+          ],
+          "font-family": [
+            "sans-serif",
+            "serif"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      }
+    ]
+  }
+}

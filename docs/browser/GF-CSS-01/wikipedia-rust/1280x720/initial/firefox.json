@@ -1,0 +1,3257 @@
+{
+  "url": "http://127.0.0.1:8765/wikipedia/index.html",
+  "viewport": [
+    1280,
+    720
+  ],
+  "layout_viewport": [
+    1280,
+    720
+  ],
+  "compat_mode": "CSS1Compat",
+  "scale": 1,
+  "scroll": [
+    0,
+    0
+  ],
+  "dark": false,
+  "reduced_motion": true,
+  "locale": "en-US",
+  "ready_state": "complete",
+  "elements": {
+    "#article-title": [
+      {
+        "tag": "h1",
+        "parent": null,
+        "text": "Rust (programming language)",
+        "attributes": {
+          "id": "article-title"
+        },
+        "rect": {
+          "x": 115,
+          "y": 24,
+          "width": 1050,
+          "height": 49
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "48px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "serif",
+          "line-height": "48px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#contents": [
+      {
+        "tag": "nav",
+        "parent": null,
+        "text": "History ·\n  Syntax and features ·\n  Hello World program",
+        "attributes": {
+          "id": "contents",
+          "aria-label": "Contents"
+        },
+        "rect": {
+          "x": 115,
+          "y": 94.43333435058594,
+          "width": 1050,
+          "height": 46
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1020px",
+          "height": "24px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgb(248, 249, 250)",
+          "border-top-color": "rgb(162, 169, 177)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#article": [
+      {
+        "tag": "main",
+        "parent": null,
+        "text": "General-purpose programming language\n\n\n\n\n\nRustParadigmsMulti-paradigm:\n  concurrentfunctionalgenericimperativestructuredFirst appearedJanuary 20, 2012; 14 years ago (2012-01-20)[1]Stable release1.101.0[2] \n   / December 24, 2026; 1 day ago (December ",
+        "attributes": {
+          "id": "article"
+        },
+        "rect": {
+          "x": 115,
+          "y": 140.43333435058594,
+          "width": 1050,
+          "height": 3497.033203125
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "3497.03px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#History": [
+      {
+        "tag": "h2",
+        "parent": null,
+        "text": "History",
+        "attributes": {
+          "id": "History"
+        },
+        "rect": {
+          "x": 115,
+          "y": 528.3499755859375,
+          "width": 1050,
+          "height": 37
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "36px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "serif",
+          "line-height": "36px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#Syntax_and_features": [
+      {
+        "tag": "h2",
+        "parent": null,
+        "text": "Syntax and features",
+        "attributes": {
+          "id": "Syntax_and_features"
+        },
+        "rect": {
+          "x": 115,
+          "y": 3194.7333984375,
+          "width": 1050,
+          "height": 37
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "36px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "serif",
+          "line-height": "36px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#history-link": [
+      {
+        "tag": "a",
+        "parent": "#contents",
+        "text": "History",
+        "attributes": {
+          "id": "history-link",
+          "href": "#History"
+        },
+        "rect": {
+          "x": 130,
+          "y": 104.93333435058594,
+          "width": 50.899993896484375,
+          "height": 25
+        },
+        "style": {
+          "display": "inline",
+          "position": "static",
+          "float": "none",
+          "width": "auto",
+          "height": "auto",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(51, 102, 204)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(51, 102, 204)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#infobox": [
+      {
+        "tag": "table",
+        "parent": "#mwAQ",
+        "text": "RustParadigmsMulti-paradigm:\n  concurrentfunctionalgenericimperativestructuredFirst appearedJanuary 20, 2012; 14 years ago (2012-01-20)[1]Stable release1.101.0[2] \n   / December 24, 2026; 1 day ago (December 24, 2026)\nTyping disciplineAffineinferredn",
+        "attributes": {
+          "id": "infobox",
+          "class": "infobox"
+        },
+        "rect": {
+          "x": 885,
+          "y": 192.43333435058594,
+          "width": 280,
+          "height": 1853.2666015625
+        },
+        "style": {
+          "display": "table",
+          "position": "static",
+          "float": "right",
+          "width": "280px",
+          "height": "1853.27px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgb(248, 249, 250)",
+          "border-top-color": "rgb(162, 169, 177)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#rust-logo": [
+      {
+        "tag": "img",
+        "parent": null,
+        "text": "",
+        "attributes": {
+          "id": "rust-logo",
+          "src": "rust-logo.svg",
+          "width": "128",
+          "height": "128",
+          "alt": "Rust logo"
+        },
+        "rect": {
+          "x": 892,
+          "y": 230.43333435058594,
+          "width": 128,
+          "height": 128
+        },
+        "style": {
+          "display": "inline",
+          "position": "static",
+          "float": "none",
+          "width": "128px",
+          "height": "128px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(51, 102, 204)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(51, 102, 204)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "clip"
+        },
+        "image": {
+          "complete": true,
+          "naturalWidth": 106
+        }
+      }
+    ],
+    "#infobox tr": [
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "Rust",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 195.43333435058594,
+          "width": 274,
+          "height": 29
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "29px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 226.43333435058594,
+          "width": 274,
+          "height": 143.5
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "143.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "ParadigmsMulti-paradigm:\n  concurrentfunctionalgenericimperativestructured",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 371.933349609375,
+          "width": 274,
+          "height": 174.5
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "174.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "First appearedJanuary 20, 2012; 14 years ago (2012-01-20)[1]",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 548.433349609375,
+          "width": 274,
+          "height": 74.01666259765625
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "74.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 624.4500122070312,
+          "width": 274,
+          "height": 8
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "8px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "Stable release1.101.0[2] \n   / December 24, 2026; 1 day ago (December 24, 2026)",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 634.4500122070312,
+          "width": 274,
+          "height": 95.01666259765625
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "95.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 731.4666748046875,
+          "width": 274,
+          "height": 8
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "8px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "Typing disciplineAffineinferrednominalstaticstrong",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 741.4666748046875,
+          "width": 274,
+          "height": 153.5
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "153.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "Implementation languageOCaml (2006–2011)Rust (2012–present)",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 896.9666748046875,
+          "width": 274,
+          "height": 50
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "50px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "PlatformCross-platform[note 1]",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 948.9666748046875,
+          "width": 274,
+          "height": 32.01667785644531
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "32.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "OSCross-platform[note 2]",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 982.9833374023438,
+          "width": 274,
+          "height": 32.01666259765625
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "32.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "LicenseMIT, Apache 2.0[note 3]",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 1017,
+          "width": 274,
+          "height": 32.01666259765625
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "32.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "Filename extensions.rs, .rlib",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 1051.0166015625,
+          "width": 274,
+          "height": 50
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "50px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "Websiterust-lang.org",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 1103.0166015625,
+          "width": 274,
+          "height": 29
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "29px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "Major implementations",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 1134.0166015625,
+          "width": 274,
+          "height": 29
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "29px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "Rust compiler, GCC",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 1165.0166015625,
+          "width": 274,
+          "height": 29
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "29px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "Influenced by",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 1196.0166015625,
+          "width": 274,
+          "height": 29
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "29px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "AlefBETACLUC#C++CycloneElmErlangHaskellHermesLimboMesaNapierNewsqueakNIL[note 4]OCamlRubySatherSchemeStandard MLSwift[8][9]",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 1227.0166015625,
+          "width": 274,
+          "height": 530.5333251953125
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "530.533px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "Influenced",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 1759.550048828125,
+          "width": 274,
+          "height": 29
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "29px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "tr",
+        "parent": null,
+        "text": "Idris[10]PHP[11][12][13][14]Project Verona[15]SPARK[16]Swift[17]V[18]Zig[19]Gleam[20]Rattle[21]",
+        "attributes": {},
+        "rect": {
+          "x": 888,
+          "y": 1790.550048828125,
+          "width": 274,
+          "height": 252.14999389648438
+        },
+        "style": {
+          "display": "table-row",
+          "position": "static",
+          "float": "none",
+          "width": "274px",
+          "height": "252.15px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#infobox th": [
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "Rust",
+        "attributes": {
+          "colspan": "2"
+        },
+        "rect": {
+          "x": 888,
+          "y": 195.43333435058594,
+          "width": 274,
+          "height": 29
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "266px",
+          "height": "21px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "Paradigms",
+        "attributes": {
+          "scope": "row"
+        },
+        "rect": {
+          "x": 888,
+          "y": 371.933349609375,
+          "width": 115.08332824707031,
+          "height": 174.5
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "107.083px",
+          "height": "166.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "First appeared",
+        "attributes": {
+          "scope": "row"
+        },
+        "rect": {
+          "x": 888,
+          "y": 548.433349609375,
+          "width": 115.08332824707031,
+          "height": 74.01666259765625
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "107.083px",
+          "height": "66.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "Stable release",
+        "attributes": {
+          "scope": "row"
+        },
+        "rect": {
+          "x": 888,
+          "y": 634.4500122070312,
+          "width": 115.08332824707031,
+          "height": 95.01666259765625
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "107.083px",
+          "height": "87.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "Typing discipline",
+        "attributes": {
+          "scope": "row"
+        },
+        "rect": {
+          "x": 888,
+          "y": 741.4666748046875,
+          "width": 115.08332824707031,
+          "height": 153.5
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "107.083px",
+          "height": "145.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "Implementation language",
+        "attributes": {
+          "scope": "row"
+        },
+        "rect": {
+          "x": 888,
+          "y": 896.9666748046875,
+          "width": 115.08332824707031,
+          "height": 50
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "107.083px",
+          "height": "42px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "Platform",
+        "attributes": {
+          "scope": "row"
+        },
+        "rect": {
+          "x": 888,
+          "y": 948.9666748046875,
+          "width": 115.08332824707031,
+          "height": 32.01667785644531
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "107.083px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "OS",
+        "attributes": {
+          "scope": "row"
+        },
+        "rect": {
+          "x": 888,
+          "y": 982.9833374023438,
+          "width": 115.08332824707031,
+          "height": 32.01666259765625
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "107.083px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "License",
+        "attributes": {
+          "scope": "row"
+        },
+        "rect": {
+          "x": 888,
+          "y": 1017,
+          "width": 115.08332824707031,
+          "height": 32.01666259765625
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "107.083px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "Filename extensions",
+        "attributes": {
+          "scope": "row"
+        },
+        "rect": {
+          "x": 888,
+          "y": 1051.0166015625,
+          "width": 115.08332824707031,
+          "height": 50
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "107.083px",
+          "height": "42px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "Website",
+        "attributes": {
+          "scope": "row"
+        },
+        "rect": {
+          "x": 888,
+          "y": 1103.0166015625,
+          "width": 115.08332824707031,
+          "height": 29
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "107.083px",
+          "height": "21px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "Major implementations",
+        "attributes": {
+          "colspan": "2"
+        },
+        "rect": {
+          "x": 888,
+          "y": 1134.0166015625,
+          "width": 274,
+          "height": 29
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "266px",
+          "height": "21px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "Influenced by",
+        "attributes": {
+          "colspan": "2"
+        },
+        "rect": {
+          "x": 888,
+          "y": 1196.0166015625,
+          "width": 274,
+          "height": 29
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "266px",
+          "height": "21px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "th",
+        "parent": null,
+        "text": "Influenced",
+        "attributes": {
+          "colspan": "2"
+        },
+        "rect": {
+          "x": 888,
+          "y": 1759.550048828125,
+          "width": 274,
+          "height": 29
+        },
+        "style": {
+          "display": "table-cell",
+          "position": "static",
+          "float": "none",
+          "width": "266px",
+          "height": "21px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#article p": [
+      {
+        "tag": "p",
+        "parent": "#mwAQ",
+        "text": "",
+        "attributes": {
+          "id": "mwAw"
+        },
+        "rect": {
+          "x": 115,
+          "y": 180.43333435058594,
+          "width": 1050,
+          "height": 0
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "0px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAQ",
+        "text": "",
+        "attributes": {
+          "id": "mwBw"
+        },
+        "rect": {
+          "x": 115,
+          "y": 180.43333435058594,
+          "width": 1050,
+          "height": 0
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "0px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAQ",
+        "text": "Rust is a general-purpose programming language that emphasizes performance, type safety, concurrency, and memory safety. Rust supports multiple programming paradigms. It was influenced by ideas from functional programming, including immutability, hig",
+        "attributes": {
+          "id": "mwXg"
+        },
+        "rect": {
+          "x": 115,
+          "y": 180.43333435058594,
+          "width": 1050,
+          "height": 192
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "192px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAQ",
+        "text": "Software developer Graydon Hoare created Rust in 2006 while working at Mozilla, which officially sponsored the project in 2009. The first stable release, Rust 1.0, was published in May 2015. The project has been sponsored by the Rust Foundation since",
+        "attributes": {
+          "id": "mwcw"
+        },
+        "rect": {
+          "x": 115,
+          "y": 388.433349609375,
+          "width": 1050,
+          "height": 120
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "120px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mweg",
+        "text": "In 2006, Rust began as a personal project by Mozilla employee Graydon Hoare. According to MIT Technology Review, he started the project due to his frustration with a broken elevator in his apartment building whose software had crashed,[22] and named ",
+        "attributes": {
+          "id": "mwgA"
+        },
+        "rect": {
+          "x": 115,
+          "y": 738.7833251953125,
+          "width": 1050,
+          "height": 157.7333221435547
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "157.733px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mweg",
+        "text": "Early contributors have agreed that the language was based primarily on existing ideas. Hoare cited languages from the 1970s, 1980s, and 1990s as influences — including CLU, BETA, Mesa, NIL,[note 4] Erlang, Newsqueak, Napier, Hermes, Sather, Alef, an",
+        "attributes": {
+          "id": "mwlg"
+        },
+        "rect": {
+          "x": 115,
+          "y": 912.5166625976562,
+          "width": 1050,
+          "height": 133.73333740234375
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "133.733px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mweg",
+        "text": "The first compiler was written in about 38,000 lines of OCaml.[23]: 15:34 [25] It supported a number of features no longer present today, including explicit object-oriented programming via an obj keyword[23]: 10:08  and a typestate analysis system tr",
+        "attributes": {
+          "id": "mwtg"
+        },
+        "rect": {
+          "x": 115,
+          "y": 1062.25,
+          "width": 1050,
+          "height": 109.73333740234375
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "109.733px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwzw",
+        "text": "In 2009, Mozilla officially sponsored the project.[22] Brendan Eich and other executives, intrigued by the possibility of using Rust for a safe web browser engine, placed engineers on the project including, Patrick Walton, Niko Matsakis, Felix Klock,",
+        "attributes": {
+          "id": "mw0A"
+        },
+        "rect": {
+          "x": 115,
+          "y": 1277.5,
+          "width": 1050,
+          "height": 106.30000305175781
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "106.3px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwzw",
+        "text": "Work shifted from the OCaml compiler to a self-hosting compiler (i.e., written in Rust) targeting LLVM.[26][note 5] The ownership system was in place by 2010.[22] The Rust logo was developed in 2011 based on a bicycle chainring.[28] The early 2010s w",
+        "attributes": {
+          "id": "mw3w"
+        },
+        "rect": {
+          "x": 115,
+          "y": 1399.800048828125,
+          "width": 1050,
+          "height": 109.73333740234375
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "109.733px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwzw",
+        "text": "On January 20, 2012, Rust 0.1 became the first public release[1] for Windows, Linux, and macOS.[29]",
+        "attributes": {
+          "id": "mw-A"
+        },
+        "rect": {
+          "x": 115,
+          "y": 1525.5333251953125,
+          "width": 1050,
+          "height": 27.433319091796875
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "27.4333px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAQY",
+        "text": "The following years were marked by substantial changes to the Rust type system.[23]: 18:36 [22] Memory management through the ownership system was gradually consolidated and expanded; by 2013, the garbage collector was rarely used and was removed.[22",
+        "attributes": {
+          "id": "mwAQc"
+        },
+        "rect": {
+          "x": 115,
+          "y": 1658.4833984375,
+          "width": 1050,
+          "height": 106.30000305175781
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "106.3px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAQY",
+        "text": "According to Steve Klabnik, the language was influenced during this period by developers coming from C++ (e.g., low-level performance of features), scripting languages (e.g., Cargo and package management), and functional programming (e.g., the type s",
+        "attributes": {
+          "id": "mwASI"
+        },
+        "rect": {
+          "x": 115,
+          "y": 1780.7833251953125,
+          "width": 1050,
+          "height": 75.43331909179688
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "75.4333px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAQY",
+        "text": "In 2013, Graydon Hoare stepped down from Rust.[22] After Hoare's departure, Rust evolved organically under a federated governance structure, with a \"core team\" of initially six people,[23]: 21:45  and around 30–40 developers total across various othe",
+        "attributes": {
+          "id": "mwASs"
+        },
+        "rect": {
+          "x": 115,
+          "y": 1872.2166748046875,
+          "width": 1050,
+          "height": 137.1666717529297
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "137.167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAQY",
+        "text": "Development focused on finalizing features for version 1.0 (which would begin providing backward compatibility).[23]: 41:26  According to Andrew Binstock writing for Dr. Dobb's Journal in January 2014, while Rust was \"widely viewed as a remarkably el",
+        "attributes": {
+          "id": "mwAUs"
+        },
+        "rect": {
+          "x": 115,
+          "y": 2025.38330078125,
+          "width": 1050,
+          "height": 78.86666870117188
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "78.8667px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAQY",
+        "text": "On May 15, 2015, Rust 1.0 became the first stable release.[22] One year later, the compiler had accumulated at least 1,400 contributors, and there were at least 5,000 third-party libraries published on the package-management website Crates.io.[23]: 4",
+        "attributes": {
+          "id": "mwAVg"
+        },
+        "rect": {
+          "x": 115,
+          "y": 2120.25,
+          "width": 1050,
+          "height": 54.866668701171875
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "54.8667px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAWM",
+        "text": "The development of the Servo browser engine continued in parallel with Rust, funded by Mozilla and Samsung.[32] New features in Rust were tested out by the Servo team, and new features in Servo were used to give feedback to the Rust team.[23]: 5:41  ",
+        "attributes": {
+          "id": "mwAWk"
+        },
+        "rect": {
+          "x": 115,
+          "y": 2304.63330078125,
+          "width": 1050,
+          "height": 109.73333740234375
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "109.733px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAWM",
+        "text": "In the years following 1.0, improvements were made to the toolchain ecosystem including Rustfmt, integrated development environment (IDE) support,[23]: 44:56  and a regular compiler testing and release cycle.[23]: 46:48  Rust's community gained a cod",
+        "attributes": {
+          "id": "mwAYk"
+        },
+        "rect": {
+          "x": 115,
+          "y": 2430.36669921875,
+          "width": 1050,
+          "height": 78.86666870117188
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "78.8667px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAWM",
+        "text": "The earliest known adoption outside of Mozilla was by individual projects at Samsung, Facebook (now Meta Platforms), Dropbox, and Tilde, Inc., the company behind Ember.js.[23]: 55:44 [22] Amazon Web Services followed in 2020.[22] Engineers cited perf",
+        "attributes": {
+          "id": "mwAZ0"
+        },
+        "rect": {
+          "x": 115,
+          "y": 2525.2333984375,
+          "width": 1050,
+          "height": 102.86666870117188
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "102.867px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAbo",
+        "text": "In August 2020, Mozilla laid off 250 of its 1,000 employees as part of a corporate restructuring during the COVID-19 pandemic.[36][37] The Servo team was disbanded. The event raised concerns about the future of Rust.[38] The Rust Core Team acknowledg",
+        "attributes": {
+          "id": "mwAbs"
+        },
+        "rect": {
+          "x": 115,
+          "y": 2733.61669921875,
+          "width": 1050,
+          "height": 106.30000305175781
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "106.3px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAbo",
+        "text": "On February 8, 2021, the Rust Foundation was formed by founding companies Amazon Web Services, Google, Huawei, Microsoft, and Mozilla.[40][41] The foundation would support developers financially through grants and server funding.[22] In an April 6, 2",
+        "attributes": {
+          "id": "mwAc8"
+        },
+        "rect": {
+          "x": 115,
+          "y": 2855.916748046875,
+          "width": 1050,
+          "height": 109.73332214355469
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "109.733px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAbo",
+        "text": "On November 22, 2021, the Moderation Team, responsible for enforcing the community code of conduct, resigned \"in protest of the Core Team placing themselves unaccountable to anyone but themselves\".[45] In May 2022, members of the Rust leadership coun",
+        "attributes": {
+          "id": "mwAfE"
+        },
+        "rect": {
+          "x": 115,
+          "y": 2981.64990234375,
+          "width": 1050,
+          "height": 78.86666870117188
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "78.8667px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAbo",
+        "text": "On April 6, 2023, the Rust Foundation posted a draft for a new trademark policy that resulted in widespread negative reactions.[47] The trademark policy included rules for how the Rust logo and name could be used.[47]",
+        "attributes": {
+          "id": "mwAfo"
+        },
+        "rect": {
+          "x": 115,
+          "y": 3076.5166015625,
+          "width": 1050,
+          "height": 54.866668701171875
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "54.8667px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAbo",
+        "text": "In June 2026, OpenAI joined the Rust Foundation.[48]",
+        "attributes": {
+          "id": "mwAgM"
+        },
+        "rect": {
+          "x": 115,
+          "y": 3147.38330078125,
+          "width": 1050,
+          "height": 27.433334350585938
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "27.4333px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAgk",
+        "text": "Rust's syntax is similar to that of C and C++,[49][50] although many of its features were influenced by functional programming languages such as OCaml.[51] Hoare has described Rust as targeted at frustrated C++ developers.[24]",
+        "attributes": {
+          "id": "mwAgw"
+        },
+        "rect": {
+          "x": 115,
+          "y": 3315.64990234375,
+          "width": 1050,
+          "height": 54.866668701171875
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "54.8667px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "p",
+        "parent": "#mwAiI",
+        "text": "Below is a \"Hello, World!\" program in Rust. The fn keyword denotes a function, and the println! macro (see § Macros) prints the message to standard output.[52] Statements in Rust are separated by semicolons.",
+        "attributes": {
+          "id": "mwAiM"
+        },
+        "rect": {
+          "x": 115,
+          "y": 3476.033447265625,
+          "width": 1050,
+          "height": 53.433319091796875
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1050px",
+          "height": "53.4333px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "24px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#article li": [
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Multi-paradigm:\n  concurrent",
+        "attributes": {},
+        "rect": {
+          "x": 1049.0833740234375,
+          "y": 389.933349609375,
+          "width": 108.91667175292969,
+          "height": 44.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "108.917px",
+          "height": "44.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "functional",
+        "attributes": {},
+        "rect": {
+          "x": 1049.0833740234375,
+          "y": 434.433349609375,
+          "width": 108.91667175292969,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "108.917px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "generic",
+        "attributes": {},
+        "rect": {
+          "x": 1049.0833740234375,
+          "y": 457.933349609375,
+          "width": 108.91667175292969,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "108.917px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "imperative",
+        "attributes": {},
+        "rect": {
+          "x": 1049.0833740234375,
+          "y": 481.433349609375,
+          "width": 108.91667175292969,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "108.917px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "structured",
+        "attributes": {},
+        "rect": {
+          "x": 1049.0833740234375,
+          "y": 504.933349609375,
+          "width": 108.91667175292969,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "108.917px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Affine",
+        "attributes": {},
+        "rect": {
+          "x": 1049.0833740234375,
+          "y": 759.4666748046875,
+          "width": 108.91667175292969,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "108.917px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "inferred",
+        "attributes": {},
+        "rect": {
+          "x": 1049.0833740234375,
+          "y": 782.9666748046875,
+          "width": 108.91667175292969,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "108.917px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "nominal",
+        "attributes": {},
+        "rect": {
+          "x": 1049.0833740234375,
+          "y": 806.4666748046875,
+          "width": 108.91667175292969,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "108.917px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "static",
+        "attributes": {},
+        "rect": {
+          "x": 1049.0833740234375,
+          "y": 829.9666748046875,
+          "width": 108.91667175292969,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "108.917px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "strong",
+        "attributes": {},
+        "rect": {
+          "x": 1049.0833740234375,
+          "y": 853.4666748046875,
+          "width": 108.91667175292969,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "108.917px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Alef",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1245.0166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "BETA",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1268.5166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "CLU",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1292.0166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "C#",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1315.5166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "C++",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1339.0166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Cyclone",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1362.5166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Elm",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1386.0166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Erlang",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1409.5166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Haskell",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1433.0166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Hermes",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1456.5166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Limbo",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1480.0166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Mesa",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1503.5166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Napier",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1527.0166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Newsqueak",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1550.5166015625,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "NIL[note 4]",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1574.0166015625,
+          "width": 226,
+          "height": 24.016677856445312
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "OCaml",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1598.0333251953125,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Ruby",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1621.5333251953125,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Sather",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1645.0333251953125,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Scheme",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1668.5333251953125,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Standard ML",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1692.0333251953125,
+          "width": 226,
+          "height": 23.5
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "23.5px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Swift[8][9]",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1715.5333251953125,
+          "width": 226,
+          "height": 24.01666259765625
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Idris[10]",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1808.550048828125,
+          "width": 226,
+          "height": 24.01666259765625
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "PHP[11][12][13][14]",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1832.566650390625,
+          "width": 226,
+          "height": 24.01666259765625
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Project Verona[15]",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1856.5833740234375,
+          "width": 226,
+          "height": 24.016677856445312
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "SPARK[16]",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1880.5999755859375,
+          "width": 226,
+          "height": 24.01666259765625
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Swift[17]",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1904.61669921875,
+          "width": 226,
+          "height": 24.01666259765625
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "V[18]",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1928.63330078125,
+          "width": 226,
+          "height": 24.01666259765625
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Zig[19]",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1952.6500244140625,
+          "width": 226,
+          "height": 24.016677856445312
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Gleam[20]",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 1976.6666259765625,
+          "width": 226,
+          "height": 24.01666259765625
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      },
+      {
+        "tag": "li",
+        "parent": null,
+        "text": "Rattle[21]",
+        "attributes": {},
+        "rect": {
+          "x": 932,
+          "y": 2000.683349609375,
+          "width": 226,
+          "height": 24.01666259765625
+        },
+        "style": {
+          "display": "list-item",
+          "position": "static",
+          "float": "none",
+          "width": "226px",
+          "height": "24.0167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(32, 33, 34)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(32, 33, 34)",
+          "font-family": "sans-serif",
+          "line-height": "21px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ]
+  },
+  "node_count": 996,
+  "scroll_size": [
+    1280,
+    3725
+  ],
+  "resources": [
+    {
+      "name": "http://127.0.0.1:8765/wikipedia/article.css",
+      "entryType": "resource",
+      "startTime": 17,
+      "duration": 14,
+      "initiatorType": "link",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.0",
+      "workerStart": 0,
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 17,
+      "domainLookupStart": 29,
+      "domainLookupEnd": 30,
+      "connectStart": 30,
+      "connectEnd": 30,
+      "secureConnectionStart": 0,
+      "requestStart": 31,
+      "finalResponseHeadersStart": 31,
+      "firstInterimResponseStart": 0,
+      "responseStart": 31,
+      "responseEnd": 31,
+      "transferSize": 1028,
+      "encodedBodySize": 728,
+      "decodedBodySize": 728,
+      "responseStatus": 200,
+      "contentType": "text/css",
+      "serverTiming": [],
+      "renderBlockingStatus": "non-blocking"
+    },
+    {
+      "name": "http://127.0.0.1:8765/wikipedia/rust-logo.svg",
+      "entryType": "resource",
+      "startTime": 17,
+      "duration": 15,
+      "initiatorType": "img",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.0",
+      "workerStart": 0,
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 17,
+      "domainLookupStart": 31,
+      "domainLookupEnd": 31,
+      "connectStart": 32,
+      "connectEnd": 32,
+      "secureConnectionStart": 0,
+      "requestStart": 32,
+      "finalResponseHeadersStart": 32,
+      "firstInterimResponseStart": 0,
+      "responseStart": 32,
+      "responseEnd": 32,
+      "transferSize": 3552,
+      "encodedBodySize": 3252,
+      "decodedBodySize": 3252,
+      "responseStatus": 200,
+      "contentType": "image/svg+xml",
+      "serverTiming": [],
+      "renderBlockingStatus": "non-blocking"
+    }
+  ],
+  "navigation_timing_ms": {
+    "name": "http://127.0.0.1:8765/wikipedia/index.html",
+    "entryType": "navigation",
+    "startTime": 0,
+    "duration": 61,
+    "initiatorType": "navigation",
+    "deliveryType": "",
+    "nextHopProtocol": "http/1.0",
+    "workerStart": 0,
+    "redirectStart": 0,
+    "redirectEnd": 0,
+    "fetchStart": 0,
+    "domainLookupStart": 3,
+    "domainLookupEnd": 3,
+    "connectStart": 3,
+    "connectEnd": 3,
+    "secureConnectionStart": 0,
+    "requestStart": 3,
+    "finalResponseHeadersStart": 4,
+    "firstInterimResponseStart": 0,
+    "responseStart": 4,
+    "responseEnd": 5,
+    "transferSize": 54292,
+    "encodedBodySize": 53992,
+    "decodedBodySize": 53992,
+    "responseStatus": 200,
+    "contentType": "text/html",
+    "serverTiming": [],
+    "renderBlockingStatus": "non-blocking",
+    "unloadEventStart": 0,
+    "unloadEventEnd": 0,
+    "domInteractive": 18,
+    "domContentLoadedEventStart": 18,
+    "domContentLoadedEventEnd": 19,
+    "domComplete": 61,
+    "loadEventStart": 61,
+    "loadEventEnd": 61,
+    "type": "navigate",
+    "redirectCount": 0
+  },
+  "finite_animations_waited": 0,
+  "settlement_and_inspection_us": 98994,
+  "outcome": "PASS"
+}

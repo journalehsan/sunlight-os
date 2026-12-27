@@ -1,0 +1,49 @@
+{
+  "id": "initial",
+  "document": {
+    "loopback": "/zen/paper.html"
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "steps": [],
+  "assertions": [
+    {
+      "type": "count",
+      "selector": "#content",
+      "expected": 1
+    },
+    {
+      "type": "contains",
+      "outer": "#composition",
+      "inner": "#sidebar"
+    },
+    {
+      "type": "style",
+      "selector": "#banner",
+      "property": "background-color",
+      "expected": "#ead9b9"
+    },
+    {
+      "type": "style",
+      "selector": "#feature",
+      "property": "border-top-color",
+      "expected": "#815731"
+    },
+    {
+      "type": "resource",
+      "url": "paper.css",
+      "expected": "loaded"
+    },
+    {
+      "type": "position",
+      "selector": "#sidebar",
+      "relative_to": "#content",
+      "relation": "right_of"
+    }
+  ],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

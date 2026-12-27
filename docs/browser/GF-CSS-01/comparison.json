@@ -1,0 +1,686 @@
+{
+  "schema_version": 1,
+  "baseline": "2026-12-27-manjaro-firefox162-initial",
+  "current": "final-fixed",
+  "reference_changed": false,
+  "environment_changed": false,
+  "rows": [
+    {
+      "key": "wikipedia-rust/1280x720",
+      "status": "COMPARED",
+      "baseline": {
+        "capture": "PASS",
+        "structure": "FAIL",
+        "reference_structure": "PASS",
+        "interaction": "PASS",
+        "reference_interaction": "PASS",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 21.818033854166668,
+        "unsupported_count": 4,
+        "structural_checks": {
+          "PASS": 13,
+          "FAIL": 1
+        },
+        "interaction_checks": {
+          "PASS": 2
+        }
+      },
+      "current": {
+        "capture": "PASS",
+        "structure": "FAIL",
+        "reference_structure": "PASS",
+        "interaction": "PASS",
+        "reference_interaction": "PASS",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 21.818033854166668,
+        "unsupported_count": 4,
+        "structural_checks": {
+          "PASS": 13,
+          "FAIL": 1
+        },
+        "interaction_checks": {
+          "PASS": 2
+        }
+      },
+      "initial_differing_percentage_point_delta": 0.0,
+      "median_golden_fish_timing_delta_us": {
+        "actual_png_encode_and_write": -2899,
+        "cpu_paint": -13023,
+        "document_load": -1965,
+        "engine_fixture_total": -132503,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": -2337,
+        "image_decode": -82,
+        "initial_layout": -45105,
+        "initial_retained_scene_build": -11717,
+        "initial_style_resolution": -41591,
+        "loopback_http": -5411,
+        "pixel_conversion": -4946,
+        "resource_read": 0,
+        "stylesheet_parsing": -237,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": -136691
+      }
+    },
+    {
+      "key": "wikipedia-rust/500x844",
+      "status": "COMPARED",
+      "baseline": {
+        "capture": "PASS",
+        "structure": "FAIL",
+        "reference_structure": "PASS",
+        "interaction": "PASS",
+        "reference_interaction": "PASS",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 18.622037914691944,
+        "unsupported_count": 4,
+        "structural_checks": {
+          "PASS": 13,
+          "FAIL": 1
+        },
+        "interaction_checks": {
+          "PASS": 2
+        }
+      },
+      "current": {
+        "capture": "PASS",
+        "structure": "FAIL",
+        "reference_structure": "PASS",
+        "interaction": "PASS",
+        "reference_interaction": "PASS",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 18.622037914691944,
+        "unsupported_count": 4,
+        "structural_checks": {
+          "PASS": 13,
+          "FAIL": 1
+        },
+        "interaction_checks": {
+          "PASS": 2
+        }
+      },
+      "initial_differing_percentage_point_delta": 0.0,
+      "median_golden_fish_timing_delta_us": {
+        "actual_png_encode_and_write": -407,
+        "cpu_paint": -2751,
+        "document_load": -571,
+        "engine_fixture_total": -42791,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": -795,
+        "image_decode": -31,
+        "initial_layout": -15443,
+        "initial_retained_scene_build": -4015,
+        "initial_style_resolution": -16084,
+        "loopback_http": -1370,
+        "pixel_conversion": -659,
+        "resource_read": 0,
+        "stylesheet_parsing": -112,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": -44148
+      }
+    },
+    {
+      "key": "zen-paper/1440x900",
+      "status": "COMPARED",
+      "baseline": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 19.71898148148148,
+        "unsupported_count": 3,
+        "structural_checks": {
+          "PASS": 6
+        },
+        "interaction_checks": {}
+      },
+      "current": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 4.907561728395062,
+        "unsupported_count": 3,
+        "structural_checks": {
+          "PASS": 6
+        },
+        "interaction_checks": {}
+      },
+      "initial_differing_percentage_point_delta": -14.811419753086419,
+      "median_golden_fish_timing_delta_us": {
+        "actual_png_encode_and_write": -2652,
+        "cpu_paint": -14065,
+        "document_load": -778,
+        "engine_fixture_total": -30777,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": -98,
+        "image_decode": 0,
+        "initial_layout": -1636,
+        "initial_retained_scene_build": -302,
+        "initial_style_resolution": -2074,
+        "loopback_http": -2020,
+        "pixel_conversion": -6793,
+        "resource_read": 0,
+        "stylesheet_parsing": -176,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": -32479
+      }
+    },
+    {
+      "key": "zen-paper/500x844",
+      "status": "COMPARED",
+      "baseline": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 21.508056872037915,
+        "unsupported_count": 3,
+        "structural_checks": {
+          "PASS": 6
+        },
+        "interaction_checks": {}
+      },
+      "current": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 21.508056872037915,
+        "unsupported_count": 3,
+        "structural_checks": {
+          "PASS": 6
+        },
+        "interaction_checks": {}
+      },
+      "initial_differing_percentage_point_delta": 0.0,
+      "median_golden_fish_timing_delta_us": {
+        "actual_png_encode_and_write": -208,
+        "cpu_paint": -839,
+        "document_load": -98,
+        "engine_fixture_total": -2121,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": -5,
+        "image_decode": 0,
+        "initial_layout": -109,
+        "initial_retained_scene_build": -33,
+        "initial_style_resolution": 81,
+        "loopback_http": -227,
+        "pixel_conversion": -264,
+        "resource_read": 0,
+        "stylesheet_parsing": -7,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": -1521
+      }
+    },
+    {
+      "key": "zen-night/1440x900",
+      "status": "COMPARED",
+      "baseline": {
+        "capture": "PASS",
+        "structure": "FAIL",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 27.003626543209876,
+        "unsupported_count": 3,
+        "structural_checks": {
+          "PASS": 5,
+          "FAIL": 1
+        },
+        "interaction_checks": {}
+      },
+      "current": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 4.898765432098766,
+        "unsupported_count": 3,
+        "structural_checks": {
+          "PASS": 6
+        },
+        "interaction_checks": {}
+      },
+      "initial_differing_percentage_point_delta": -22.10486111111111,
+      "median_golden_fish_timing_delta_us": {
+        "actual_png_encode_and_write": -2560,
+        "cpu_paint": -22565,
+        "document_load": -1172,
+        "engine_fixture_total": -55536,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": -102,
+        "image_decode": 0,
+        "initial_layout": -3130,
+        "initial_retained_scene_build": -552,
+        "initial_style_resolution": -5214,
+        "loopback_http": -5615,
+        "pixel_conversion": -6451,
+        "resource_read": 0,
+        "stylesheet_parsing": -203,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": -61250
+      }
+    },
+    {
+      "key": "zen-night/500x844",
+      "status": "COMPARED",
+      "baseline": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 21.4781990521327,
+        "unsupported_count": 3,
+        "structural_checks": {
+          "PASS": 6
+        },
+        "interaction_checks": {}
+      },
+      "current": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 21.4781990521327,
+        "unsupported_count": 3,
+        "structural_checks": {
+          "PASS": 6
+        },
+        "interaction_checks": {}
+      },
+      "initial_differing_percentage_point_delta": 0.0,
+      "median_golden_fish_timing_delta_us": {
+        "actual_png_encode_and_write": -1366,
+        "cpu_paint": -14301,
+        "document_load": -2104,
+        "engine_fixture_total": -42151,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": -99,
+        "image_decode": 0,
+        "initial_layout": -2942,
+        "initial_retained_scene_build": -253,
+        "initial_style_resolution": -5211,
+        "loopback_http": -6222,
+        "pixel_conversion": -3465,
+        "resource_read": 0,
+        "stylesheet_parsing": -142,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": -43956
+      }
+    },
+    {
+      "key": "todomvc-vanillajs/800x600",
+      "status": "COMPARED",
+      "baseline": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "FAIL",
+        "reference_interaction": "PASS",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 29.04104166666667,
+        "unsupported_count": 5,
+        "structural_checks": {
+          "PASS": 3
+        },
+        "interaction_checks": {
+          "FAIL": 7,
+          "NOT_RUN": 41
+        }
+      },
+      "current": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "FAIL",
+        "reference_interaction": "PASS",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 29.04104166666667,
+        "unsupported_count": 5,
+        "structural_checks": {
+          "PASS": 3
+        },
+        "interaction_checks": {
+          "FAIL": 7,
+          "NOT_RUN": 41
+        }
+      },
+      "initial_differing_percentage_point_delta": 0.0,
+      "median_golden_fish_timing_delta_us": {
+        "actual_png_encode_and_write": -1796,
+        "cpu_paint": -1947,
+        "document_load": -1040,
+        "engine_fixture_total": -29278,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": -81,
+        "image_decode": 0,
+        "initial_layout": -1954,
+        "initial_retained_scene_build": -104,
+        "initial_style_resolution": -7320,
+        "loopback_http": -5408,
+        "pixel_conversion": -5339,
+        "resource_read": 0,
+        "stylesheet_parsing": -722,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": -35674
+      }
+    },
+    {
+      "key": "todo-event-control/800x600",
+      "status": "COMPARED",
+      "baseline": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "PASS",
+        "reference_interaction": "PASS",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 2.8720833333333333,
+        "unsupported_count": 3,
+        "structural_checks": {
+          "PASS": 2
+        },
+        "interaction_checks": {
+          "PASS": 20
+        }
+      },
+      "current": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "PASS",
+        "reference_interaction": "PASS",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 2.8720833333333333,
+        "unsupported_count": 3,
+        "structural_checks": {
+          "PASS": 2
+        },
+        "interaction_checks": {
+          "PASS": 20
+        }
+      },
+      "initial_differing_percentage_point_delta": 0.0,
+      "median_golden_fish_timing_delta_us": {
+        "actual_png_encode_and_write": -668,
+        "cpu_paint": -2380,
+        "document_load": -2290,
+        "engine_fixture_total": -13597,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": -87,
+        "image_decode": 0,
+        "initial_layout": -327,
+        "initial_retained_scene_build": -40,
+        "initial_style_resolution": -2840,
+        "loopback_http": -3067,
+        "pixel_conversion": -2495,
+        "resource_read": 0,
+        "stylesheet_parsing": -89,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": -15226
+      }
+    },
+    {
+      "key": "wpt-flex-gap-position/800x600",
+      "status": "COMPARED",
+      "baseline": {
+        "capture": "PASS",
+        "structure": "FAIL",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "PASS",
+        "initial_differing_percent": 0.5870833333333333,
+        "unsupported_count": 3,
+        "structural_checks": {
+          "FAIL": 1
+        },
+        "interaction_checks": {}
+      },
+      "current": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "PASS",
+        "initial_differing_percent": 0.09458333333333334,
+        "unsupported_count": 2,
+        "structural_checks": {
+          "PASS": 1
+        },
+        "interaction_checks": {}
+      },
+      "initial_differing_percentage_point_delta": -0.49249999999999994,
+      "median_golden_fish_timing_delta_us": {
+        "actual_png_encode_and_write": -268,
+        "cpu_paint": -98,
+        "document_load": -469,
+        "engine_fixture_total": -2772,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": -12,
+        "image_decode": 0,
+        "initial_layout": -65,
+        "initial_retained_scene_build": -3,
+        "initial_style_resolution": -82,
+        "loopback_http": -464,
+        "pixel_conversion": -1235,
+        "resource_read": 0,
+        "stylesheet_parsing": -16,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": -2514
+      }
+    },
+    {
+      "key": "wpt-flex-gap-horizontal/800x600",
+      "status": "COMPARED",
+      "baseline": {
+        "capture": "PASS",
+        "structure": "FAIL",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "PASS",
+        "initial_differing_percent": 17.229375,
+        "unsupported_count": 3,
+        "structural_checks": {
+          "FAIL": 2
+        },
+        "interaction_checks": {}
+      },
+      "current": {
+        "capture": "PASS",
+        "structure": "PASS",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "PASS",
+        "initial_differing_percent": 2.701041666666667,
+        "unsupported_count": 2,
+        "structural_checks": {
+          "PASS": 2
+        },
+        "interaction_checks": {}
+      },
+      "initial_differing_percentage_point_delta": -14.528333333333334,
+      "median_golden_fish_timing_delta_us": {
+        "actual_png_encode_and_write": -176,
+        "cpu_paint": -44,
+        "document_load": -108,
+        "engine_fixture_total": -1977,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": -60,
+        "image_decode": 0,
+        "initial_layout": -102,
+        "initial_retained_scene_build": -14,
+        "initial_style_resolution": -270,
+        "loopback_http": -93,
+        "pixel_conversion": -661,
+        "resource_read": 0,
+        "stylesheet_parsing": -32,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": -2172
+      }
+    },
+    {
+      "key": "wpt-mismatch-control/800x600",
+      "status": "COMPARED",
+      "baseline": {
+        "capture": "PASS",
+        "structure": "NOT_RUN",
+        "reference_structure": "NOT_RUN",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "FAIL",
+        "initial_differing_percent": 100.0,
+        "unsupported_count": 3,
+        "structural_checks": {},
+        "interaction_checks": {}
+      },
+      "current": {
+        "capture": "PASS",
+        "structure": "NOT_RUN",
+        "reference_structure": "NOT_RUN",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "PASS",
+        "initial_differing_percent": 0.0,
+        "unsupported_count": 2,
+        "structural_checks": {},
+        "interaction_checks": {}
+      },
+      "initial_differing_percentage_point_delta": -100.0,
+      "median_golden_fish_timing_delta_us": {
+        "actual_png_encode_and_write": -422,
+        "cpu_paint": -81,
+        "document_load": -155,
+        "engine_fixture_total": -2802,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": -31,
+        "image_decode": 0,
+        "initial_layout": -23,
+        "initial_retained_scene_build": -1,
+        "initial_style_resolution": -219,
+        "loopback_http": -129,
+        "pixel_conversion": -1223,
+        "resource_read": 0,
+        "stylesheet_parsing": -25,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": -3426
+      }
+    },
+    {
+      "key": "reftest-mismatch-control/800x600",
+      "status": "COMPARED",
+      "baseline": {
+        "capture": "PASS",
+        "structure": "NOT_RUN",
+        "reference_structure": "NOT_RUN",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "PASS",
+        "initial_differing_percent": 0.64,
+        "unsupported_count": 3,
+        "structural_checks": {},
+        "interaction_checks": {}
+      },
+      "current": {
+        "capture": "PASS",
+        "structure": "NOT_RUN",
+        "reference_structure": "NOT_RUN",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "PASS",
+        "initial_differing_percent": 0.0,
+        "unsupported_count": 2,
+        "structural_checks": {},
+        "interaction_checks": {}
+      },
+      "initial_differing_percentage_point_delta": -0.64,
+      "median_golden_fish_timing_delta_us": {
+        "actual_png_encode_and_write": -366,
+        "cpu_paint": -60,
+        "document_load": -87,
+        "engine_fixture_total": -2263,
+        "fixture_eval_dom_and_controls_flush": 0,
+        "html_parse_and_dom_build": -15,
+        "image_decode": 0,
+        "initial_layout": -13,
+        "initial_retained_scene_build": 0,
+        "initial_style_resolution": -131,
+        "loopback_http": -71,
+        "pixel_conversion": -1069,
+        "resource_read": 0,
+        "stylesheet_parsing": -1,
+        "sunjs_evaluate": 0,
+        "viewport_update": 0,
+        "worker_wall": -3548
+      }
+    },
+    {
+      "key": "manjaro-homepage/1440x900",
+      "status": "ADDED_COVERAGE",
+      "current": {
+        "capture": "PASS",
+        "structure": "FAIL",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 73.35671296296296,
+        "unsupported_count": 6,
+        "structural_checks": {
+          "PASS": 9,
+          "FAIL": 3
+        },
+        "interaction_checks": {}
+      }
+    },
+    {
+      "key": "manjaro-homepage/500x844",
+      "status": "ADDED_COVERAGE",
+      "current": {
+        "capture": "PASS",
+        "structure": "FAIL",
+        "reference_structure": "PASS",
+        "interaction": "NOT_RUN",
+        "reference_interaction": "NOT_RUN",
+        "reftest": "NOT_RUN",
+        "initial_differing_percent": 62.7781990521327,
+        "unsupported_count": 6,
+        "structural_checks": {
+          "PASS": 10,
+          "FAIL": 2
+        },
+        "interaction_checks": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "remove",
+  "document": {
+    "loopback": "/controls/tasks.html"
+  },
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "steps": [
+    {
+      "op": "run_scripts"
+    },
+    {
+      "op": "click",
+      "selector": "#entry"
+    },
+    {
+      "op": "text",
+      "text": "Measure rendering"
+    },
+    {
+      "op": "click",
+      "selector": "#add"
+    },
+    {
+      "op": "click",
+      "selector": "#toggle"
+    },
+    {
+      "op": "click",
+      "selector": "#remove"
+    }
+  ],
+  "assertions": [
+    {
+      "type": "count",
+      "selector": "#task",
+      "expected": 0
+    }
+  ],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

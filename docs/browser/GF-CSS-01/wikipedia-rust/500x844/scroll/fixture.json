@@ -1,0 +1,20 @@
+{
+  "id": "scroll",
+  "document": {
+    "loopback": "/wikipedia/index.html"
+  },
+  "viewport": {
+    "width": 500,
+    "height": 844
+  },
+  "steps": [
+    {
+      "op": "scroll",
+      "y": 500
+    }
+  ],
+  "assertions": [],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

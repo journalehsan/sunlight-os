@@ -1,0 +1,37 @@
+{
+  "#square": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 0.0,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "style_differences": {
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "color": [
+            "#222222",
+            "rgb(0, 0, 0)"
+          ],
+          "border-top-color": [
+            "#222222",
+            "rgb(0, 0, 0)"
+          ],
+          "font-family": [
+            "sans-serif",
+            "serif"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      }
+    ]
+  }
+}

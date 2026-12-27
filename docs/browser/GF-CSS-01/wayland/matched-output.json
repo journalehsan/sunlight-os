@@ -1,0 +1,97 @@
+{
+  "wikipedia": {
+    "screenshot": "GF-CSS-01/wayland/wikipedia.png",
+    "sha256": "7e901a4fa549a2910ef6a2a6b555b4cbef08f689d9fddedcd07f3fb5dc89f629",
+    "crop": [
+      0,
+      68,
+      1280,
+      720
+    ],
+    "headless_case": "wikipedia-rust/1280x720",
+    "difference_bounds_in_crop": null,
+    "pixels": 921600,
+    "differing_pixels": 0,
+    "differing_percent": 0.0,
+    "mean_absolute_rgb_channel_difference": 0.0,
+    "maximum_channel_difference": 0
+  },
+  "zen-night-wide": {
+    "screenshot": "GF-CSS-01/wayland/zen-night-wide.png",
+    "sha256": "22a711d29eb824705c65d122908611d864d50f4a59689e6a4d9eb04bd0fbfd7c",
+    "crop": [
+      0,
+      68,
+      1440,
+      900
+    ],
+    "headless_case": "zen-night/1440x900",
+    "difference_bounds_in_crop": [
+      1318,
+      385,
+      1338,
+      409
+    ],
+    "pixels": 1296000,
+    "differing_pixels": 246,
+    "differing_percent": 0.01898148148148148,
+    "mean_absolute_rgb_channel_difference": 0.01693338477366255,
+    "maximum_channel_difference": 226
+  },
+  "zen-night-narrow": {
+    "screenshot": "GF-CSS-01/wayland/zen-night-narrow.png",
+    "sha256": "4aa560765f59f95dbfee034abb21f7756b690607ac88069842500dec30a55a93",
+    "crop": [
+      0,
+      68,
+      500,
+      844
+    ],
+    "headless_case": "zen-night/500x844",
+    "difference_bounds_in_crop": null,
+    "pixels": 422000,
+    "differing_pixels": 0,
+    "differing_percent": 0.0,
+    "mean_absolute_rgb_channel_difference": 0.0,
+    "maximum_channel_difference": 0
+  },
+  "manjaro-wide": {
+    "screenshot": "GF-CSS-01/wayland/manjaro-wide.png",
+    "sha256": "ec3b0e69cc19a33cf808d94bd8b12d544738b632cf3e39b6f73aef0723b663dd",
+    "crop": [
+      0,
+      68,
+      1440,
+      900
+    ],
+    "headless_case": "manjaro-homepage/1440x900",
+    "difference_bounds_in_crop": [
+      1318,
+      385,
+      1338,
+      409
+    ],
+    "pixels": 1296000,
+    "differing_pixels": 249,
+    "differing_percent": 0.019212962962962963,
+    "mean_absolute_rgb_channel_difference": 0.01546090534979424,
+    "maximum_channel_difference": 234
+  },
+  "manjaro-narrow": {
+    "screenshot": "GF-CSS-01/wayland/manjaro-narrow.png",
+    "sha256": "0a96ffee1332803fbb45eac3ac76a89be08ad278aec8fb455c37e304e9a1a743",
+    "crop": [
+      0,
+      68,
+      500,
+      844
+    ],
+    "headless_case": "manjaro-homepage/500x844",
+    "difference_bounds_in_crop": null,
+    "pixels": 422000,
+    "differing_pixels": 0,
+    "differing_percent": 0.0,
+    "mean_absolute_rgb_channel_difference": 0.0,
+    "maximum_channel_difference": 0
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "add",
+  "document": {
+    "loopback": "/todo/index.html"
+  },
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "steps": [
+    {
+      "op": "run_scripts"
+    },
+    {
+      "op": "click",
+      "selector": ".new-todo"
+    },
+    {
+      "op": "text",
+      "text": "Measure rendering"
+    },
+    {
+      "op": "key",
+      "key": "enter"
+    }
+  ],
+  "assertions": [
+    {
+      "type": "text",
+      "selector": ".todo-list li label",
+      "expected": "Measure rendering"
+    }
+  ],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

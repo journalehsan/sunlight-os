@@ -1,0 +1,1061 @@
+{
+  "sha256": "7f5a466d2fdf41c5c4f83407fa05a65cb6e34d86a35ee0a8a10aac31288b123c",
+  "sample_count": 10,
+  "cache": "cold process per sample, HTTP no-store, repeated sheet URL within document",
+  "summary": {
+    "document_ms": {
+      "median": 30.255951001890935,
+      "p95": 30.37315999972634
+    },
+    "image_ms": {
+      "median": 100.43621899967548,
+      "p95": 100.89645500556799
+    },
+    "stylesheet_window_ms": {
+      "median": 572.9072805006581,
+      "p95": 573.4629220023635
+    },
+    "first_document_ms": {
+      "median": 1005.9780000000001,
+      "p95": 1009.814
+    },
+    "visible_images_complete_ms": {
+      "median": 1607.0235,
+      "p95": 1610.558
+    },
+    "ready_ms": {
+      "median": 1404.9165,
+      "p95": 1408.224
+    },
+    "peak_rss_bytes": {
+      "median": 26734592.0,
+      "p95": 28061696
+    },
+    "settled_rss_bytes": {
+      "median": 26734592.0,
+      "p95": 28061696
+    },
+    "cpu_ms_at_presentation": {
+      "median": 70.0,
+      "p95": 80.0
+    },
+    "cpu_ms_settlement_delta": {
+      "median": 0.0,
+      "p95": 0.0
+    },
+    "max_in_flight": {
+      "median": 1.0,
+      "p95": 1
+    },
+    "style_ms": {
+      "median": 6.5,
+      "p95": 11
+    },
+    "layout_ms": {
+      "median": 0.0,
+      "p95": 0
+    }
+  },
+  "samples": [
+    {
+      "style_ms": 9,
+      "layout_ms": 0,
+      "requests": [
+        {
+          "path": "/",
+          "start_ms": 262.3381149969646,
+          "end_ms": 292.5901310009067
+        },
+        {
+          "path": "/a.css",
+          "start_ms": 293.13528900092933,
+          "end_ms": 513.3667979971506
+        },
+        {
+          "path": "/b.css",
+          "start_ms": 513.8743659990723,
+          "end_ms": 594.0737589990022
+        },
+        {
+          "path": "/c.css",
+          "start_ms": 594.6687649993692,
+          "end_ms": 795.0802949999343
+        },
+        {
+          "path": "/d.css",
+          "start_ms": 796.229259998654,
+          "end_ms": 866.5982110032928
+        },
+        {
+          "path": "/image.svg",
+          "start_ms": 1263.3857170003466,
+          "end_ms": 1363.7238739975146
+        }
+      ],
+      "resource_ms": {
+        "/": 30.252016003942117,
+        "/a.css": 220.23150899622124,
+        "/b.css": 80.19939299992984,
+        "/c.css": 200.4115300005651,
+        "/d.css": 70.3689510046388,
+        "/image.svg": 100.33815699716797
+      },
+      "max_in_flight": 1,
+      "presentation": {
+        "initial-document": {
+          "initial_us": 1009814,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 0
+        },
+        "page-ready": {
+          "initial_us": 1009814,
+          "page_ready_us": 1408224,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "first-visible-image": {
+          "initial_us": 1009814,
+          "first_image_us": 1610546,
+          "page_ready_us": 1408224,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "visible-images-complete": {
+          "initial_us": 1009814,
+          "first_image_us": 1610546,
+          "visible_complete_us": 1610558,
+          "page_ready_us": 1408224,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        }
+      },
+      "stylesheet_window_ms": 573.4629220023635,
+      "at_presentation": {
+        "VmHWM": 26763264,
+        "VmRSS": 26763264,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      },
+      "settled": {
+        "VmHWM": 26763264,
+        "VmRSS": 26763264,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      }
+    },
+    {
+      "style_ms": 5,
+      "layout_ms": 0,
+      "requests": [
+        {
+          "path": "/",
+          "start_ms": 263.4735940009705,
+          "end_ms": 293.75750700273784
+        },
+        {
+          "path": "/a.css",
+          "start_ms": 294.4798259995878,
+          "end_ms": 514.7031640008208
+        },
+        {
+          "path": "/b.css",
+          "start_ms": 515.265628004272,
+          "end_ms": 595.5631460019504
+        },
+        {
+          "path": "/c.css",
+          "start_ms": 596.2971890039626,
+          "end_ms": 796.544630000426
+        },
+        {
+          "path": "/d.css",
+          "start_ms": 797.1444440045161,
+          "end_ms": 867.4215900027775
+        },
+        {
+          "path": "/image.svg",
+          "start_ms": 1265.5233670011512,
+          "end_ms": 1365.9738610003842
+        }
+      ],
+      "resource_ms": {
+        "/": 30.28391300176736,
+        "/a.css": 220.22333800123306,
+        "/b.css": 80.29751799767837,
+        "/c.css": 200.2474409964634,
+        "/d.css": 70.2771459982614,
+        "/image.svg": 100.450493999233
+      },
+      "max_in_flight": 1,
+      "presentation": {
+        "initial-document": {
+          "initial_us": 1006738,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 0
+        },
+        "page-ready": {
+          "initial_us": 1006738,
+          "page_ready_us": 1405552,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "first-visible-image": {
+          "initial_us": 1006738,
+          "first_image_us": 1607454,
+          "page_ready_us": 1405552,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "visible-images-complete": {
+          "initial_us": 1006738,
+          "first_image_us": 1607454,
+          "visible_complete_us": 1607465,
+          "page_ready_us": 1405552,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        }
+      },
+      "stylesheet_window_ms": 572.9417640031897,
+      "at_presentation": {
+        "VmHWM": 27869184,
+        "VmRSS": 27869184,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      },
+      "settled": {
+        "VmHWM": 27869184,
+        "VmRSS": 27869184,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      }
+    },
+    {
+      "style_ms": 9,
+      "layout_ms": 0,
+      "requests": [
+        {
+          "path": "/",
+          "start_ms": 257.4076739983866,
+          "end_ms": 287.64939199754735
+        },
+        {
+          "path": "/a.css",
+          "start_ms": 288.30873200058704,
+          "end_ms": 508.4766049985774
+        },
+        {
+          "path": "/b.css",
+          "start_ms": 508.96568299503997,
+          "end_ms": 589.223128001322
+        },
+        {
+          "path": "/c.css",
+          "start_ms": 589.6907239948632,
+          "end_ms": 789.9273189977976
+        },
+        {
+          "path": "/d.css",
+          "start_ms": 790.3469340017182,
+          "end_ms": 860.80843200034
+        },
+        {
+          "path": "/image.svg",
+          "start_ms": 1260.311746998923,
+          "end_ms": 1360.7336909990408
+        }
+      ],
+      "resource_ms": {
+        "/": 30.241717999160755,
+        "/a.css": 220.16787299799034,
+        "/b.css": 80.25744500628207,
+        "/c.css": 200.23659500293434,
+        "/d.css": 70.46149799862178,
+        "/image.svg": 100.42194400011795
+      },
+      "max_in_flight": 1,
+      "presentation": {
+        "initial-document": {
+          "initial_us": 1005395,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 0
+        },
+        "page-ready": {
+          "initial_us": 1005395,
+          "page_ready_us": 1404593,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "first-visible-image": {
+          "initial_us": 1005395,
+          "first_image_us": 1606980,
+          "page_ready_us": 1404593,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "visible-images-complete": {
+          "initial_us": 1005395,
+          "first_image_us": 1606980,
+          "visible_complete_us": 1606993,
+          "page_ready_us": 1404593,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        }
+      },
+      "stylesheet_window_ms": 572.4996999997529,
+      "at_presentation": {
+        "VmHWM": 28061696,
+        "VmRSS": 28061696,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      },
+      "settled": {
+        "VmHWM": 28061696,
+        "VmRSS": 28061696,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      }
+    },
+    {
+      "style_ms": 11,
+      "layout_ms": 0,
+      "requests": [
+        {
+          "path": "/",
+          "start_ms": 261.9510069998796,
+          "end_ms": 292.1329129967489
+        },
+        {
+          "path": "/a.css",
+          "start_ms": 292.74212299787905,
+          "end_ms": 513.1571719975909
+        },
+        {
+          "path": "/b.css",
+          "start_ms": 513.869832000637,
+          "end_ms": 594.0886609969311
+        },
+        {
+          "path": "/c.css",
+          "start_ms": 594.5783450006275,
+          "end_ms": 794.7990329994354
+        },
+        {
+          "path": "/d.css",
+          "start_ms": 795.295771000383,
+          "end_ms": 865.6651830024202
+        },
+        {
+          "path": "/image.svg",
+          "start_ms": 1263.7687179958448,
+          "end_ms": 1364.6651730014128
+        }
+      ],
+      "resource_ms": {
+        "/": 30.181905996869318,
+        "/a.css": 220.41504899971187,
+        "/b.css": 80.21882899629418,
+        "/c.css": 200.220687998808,
+        "/d.css": 70.36941200203728,
+        "/image.svg": 100.89645500556799
+      },
+      "max_in_flight": 1,
+      "presentation": {
+        "initial-document": {
+          "initial_us": 1005842,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 0
+        },
+        "page-ready": {
+          "initial_us": 1005842,
+          "page_ready_us": 1404825,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "first-visible-image": {
+          "initial_us": 1005842,
+          "first_image_us": 1606647,
+          "page_ready_us": 1404825,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "visible-images-complete": {
+          "initial_us": 1005842,
+          "first_image_us": 1606647,
+          "visible_complete_us": 1606668,
+          "page_ready_us": 1404825,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        }
+      },
+      "stylesheet_window_ms": 572.9230600045412,
+      "at_presentation": {
+        "VmHWM": 26689536,
+        "VmRSS": 26689536,
+        "cpu_ms": 80.0,
+        "threads": 3,
+        "open_fds": 5
+      },
+      "settled": {
+        "VmHWM": 26689536,
+        "VmRSS": 26689536,
+        "cpu_ms": 80.0,
+        "threads": 3,
+        "open_fds": 5
+      }
+    },
+    {
+      "style_ms": 3,
+      "layout_ms": 0,
+      "requests": [
+        {
+          "path": "/",
+          "start_ms": 258.5984149991418,
+          "end_ms": 288.8119380004355
+        },
+        {
+          "path": "/a.css",
+          "start_ms": 289.34761499840533,
+          "end_ms": 509.7767979968921
+        },
+        {
+          "path": "/b.css",
+          "start_ms": 510.31058999797096,
+          "end_ms": 590.6752189985127
+        },
+        {
+          "path": "/c.css",
+          "start_ms": 591.3734519999707,
+          "end_ms": 791.5605369998957
+        },
+        {
+          "path": "/d.css",
+          "start_ms": 792.1355180005776,
+          "end_ms": 862.3892350005917
+        },
+        {
+          "path": "/image.svg",
+          "start_ms": 1261.0223800002132,
+          "end_ms": 1361.5080329982447
+        }
+      ],
+      "resource_ms": {
+        "/": 30.21352300129365,
+        "/a.css": 220.4291829984868,
+        "/b.css": 80.36462900054175,
+        "/c.css": 200.187084999925,
+        "/d.css": 70.25371700001415,
+        "/image.svg": 100.48565299803158
+      },
+      "max_in_flight": 1,
+      "presentation": {
+        "initial-document": {
+          "initial_us": 1005272,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 0
+        },
+        "page-ready": {
+          "initial_us": 1005272,
+          "page_ready_us": 1404566,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "first-visible-image": {
+          "initial_us": 1005272,
+          "first_image_us": 1605799,
+          "page_ready_us": 1404566,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "visible-images-complete": {
+          "initial_us": 1005272,
+          "first_image_us": 1605799,
+          "visible_complete_us": 1605809,
+          "page_ready_us": 1404566,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        }
+      },
+      "stylesheet_window_ms": 573.0416200021864,
+      "at_presentation": {
+        "VmHWM": 26722304,
+        "VmRSS": 26722304,
+        "cpu_ms": 60.0,
+        "threads": 3,
+        "open_fds": 5
+      },
+      "settled": {
+        "VmHWM": 26722304,
+        "VmRSS": 26722304,
+        "cpu_ms": 60.0,
+        "threads": 3,
+        "open_fds": 5
+      }
+    },
+    {
+      "style_ms": 7,
+      "layout_ms": 0,
+      "requests": [
+        {
+          "path": "/",
+          "start_ms": 262.60600100067677,
+          "end_ms": 292.87989599833963
+        },
+        {
+          "path": "/a.css",
+          "start_ms": 293.68620899913367,
+          "end_ms": 514.0220289977151
+        },
+        {
+          "path": "/b.css",
+          "start_ms": 514.7923929980607,
+          "end_ms": 595.0398249988211
+        },
+        {
+          "path": "/c.css",
+          "start_ms": 595.582113994169,
+          "end_ms": 795.906109000498
+        },
+        {
+          "path": "/d.css",
+          "start_ms": 796.4114930000505,
+          "end_ms": 866.9072689954191
+        },
+        {
+          "path": "/image.svg",
+          "start_ms": 1264.9283520004246,
+          "end_ms": 1365.2844659955008
+        }
+      ],
+      "resource_ms": {
+        "/": 30.273894997662865,
+        "/a.css": 220.33581999858143,
+        "/b.css": 80.24743200076045,
+        "/c.css": 200.32399500632891,
+        "/d.css": 70.4957759953686,
+        "/image.svg": 100.35611399507616
+      },
+      "max_in_flight": 1,
+      "presentation": {
+        "initial-document": {
+          "initial_us": 1006118,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 0
+        },
+        "page-ready": {
+          "initial_us": 1006118,
+          "page_ready_us": 1404675,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "first-visible-image": {
+          "initial_us": 1006118,
+          "first_image_us": 1606121,
+          "page_ready_us": 1404675,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "visible-images-complete": {
+          "initial_us": 1006118,
+          "first_image_us": 1606121,
+          "visible_complete_us": 1606132,
+          "page_ready_us": 1404675,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        }
+      },
+      "stylesheet_window_ms": 573.2210599962855,
+      "at_presentation": {
+        "VmHWM": 26521600,
+        "VmRSS": 26521600,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      },
+      "settled": {
+        "VmHWM": 26521600,
+        "VmRSS": 26521600,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      }
+    },
+    {
+      "style_ms": 9,
+      "layout_ms": 0,
+      "requests": [
+        {
+          "path": "/",
+          "start_ms": 257.24838500173064,
+          "end_ms": 287.5082710015704
+        },
+        {
+          "path": "/a.css",
+          "start_ms": 288.0456979983137,
+          "end_ms": 508.34446400403976
+        },
+        {
+          "path": "/b.css",
+          "start_ms": 508.9063810009975,
+          "end_ms": 589.1365630013752
+        },
+        {
+          "path": "/c.css",
+          "start_ms": 589.626610999403,
+          "end_ms": 789.8803420030163
+        },
+        {
+          "path": "/d.css",
+          "start_ms": 790.3882410028018,
+          "end_ms": 860.7637029999751
+        },
+        {
+          "path": "/image.svg",
+          "start_ms": 1258.799237999483,
+          "end_ms": 1359.1300359985325
+        }
+      ],
+      "resource_ms": {
+        "/": 30.259885999839753,
+        "/a.css": 220.29876600572607,
+        "/b.css": 80.23018200037768,
+        "/c.css": 200.2537310036132,
+        "/d.css": 70.37546199717326,
+        "/image.svg": 100.33079799904954
+      },
+      "max_in_flight": 1,
+      "presentation": {
+        "initial-document": {
+          "initial_us": 1006729,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 0
+        },
+        "page-ready": {
+          "initial_us": 1006729,
+          "page_ready_us": 1405259,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "first-visible-image": {
+          "initial_us": 1006729,
+          "first_image_us": 1607395,
+          "page_ready_us": 1405259,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "visible-images-complete": {
+          "initial_us": 1006729,
+          "first_image_us": 1607395,
+          "visible_complete_us": 1607406,
+          "page_ready_us": 1405259,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        }
+      },
+      "stylesheet_window_ms": 572.7180050016614,
+      "at_presentation": {
+        "VmHWM": 26722304,
+        "VmRSS": 26722304,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      },
+      "settled": {
+        "VmHWM": 26722304,
+        "VmRSS": 26722304,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      }
+    },
+    {
+      "style_ms": 4,
+      "layout_ms": 0,
+      "requests": [
+        {
+          "path": "/",
+          "start_ms": 263.4741540023242,
+          "end_ms": 293.6762079989421
+        },
+        {
+          "path": "/a.css",
+          "start_ms": 294.2990390001796,
+          "end_ms": 514.486501000647
+        },
+        {
+          "path": "/b.css",
+          "start_ms": 515.0692989991512,
+          "end_ms": 595.48407800321
+        },
+        {
+          "path": "/c.css",
+          "start_ms": 595.9098220046144,
+          "end_ms": 796.236731002864
+        },
+        {
+          "path": "/d.css",
+          "start_ms": 796.8216139997821,
+          "end_ms": 867.0687730045756
+        },
+        {
+          "path": "/image.svg",
+          "start_ms": 1264.5857009993051,
+          "end_ms": 1365.1719219997176
+        }
+      ],
+      "resource_ms": {
+        "/": 30.202053996617906,
+        "/a.css": 220.18746200046735,
+        "/b.css": 80.4147790040588,
+        "/c.css": 200.32690899824956,
+        "/d.css": 70.2471590047935,
+        "/image.svg": 100.58622100041248
+      },
+      "max_in_flight": 1,
+      "presentation": {
+        "initial-document": {
+          "initial_us": 1005666,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 0
+        },
+        "page-ready": {
+          "initial_us": 1005666,
+          "page_ready_us": 1404372,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "first-visible-image": {
+          "initial_us": 1005666,
+          "first_image_us": 1607260,
+          "page_ready_us": 1404372,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "visible-images-complete": {
+          "initial_us": 1005666,
+          "first_image_us": 1607260,
+          "visible_complete_us": 1607275,
+          "page_ready_us": 1404372,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        }
+      },
+      "stylesheet_window_ms": 572.769734004396,
+      "at_presentation": {
+        "VmHWM": 26619904,
+        "VmRSS": 26619904,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      },
+      "settled": {
+        "VmHWM": 26619904,
+        "VmRSS": 26619904,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      }
+    },
+    {
+      "style_ms": 4,
+      "layout_ms": 0,
+      "requests": [
+        {
+          "path": "/",
+          "start_ms": 266.22735900309635,
+          "end_ms": 296.500531003403
+        },
+        {
+          "path": "/a.css",
+          "start_ms": 297.0548309967853,
+          "end_ms": 517.2366069964482
+        },
+        {
+          "path": "/b.css",
+          "start_ms": 517.9339199967217,
+          "end_ms": 598.2142310022027
+        },
+        {
+          "path": "/c.css",
+          "start_ms": 598.8215999968816,
+          "end_ms": 799.1544420001446
+        },
+        {
+          "path": "/d.css",
+          "start_ms": 799.6826149974368,
+          "end_ms": 869.9293710014899
+        },
+        {
+          "path": "/image.svg",
+          "start_ms": 1268.6042860004818,
+          "end_ms": 1369.1817930011894
+        }
+      ],
+      "resource_ms": {
+        "/": 30.27317200030666,
+        "/a.css": 220.18177599966293,
+        "/b.css": 80.28031100548105,
+        "/c.css": 200.33284200326307,
+        "/d.css": 70.24675600405317,
+        "/image.svg": 100.57750700070756
+      },
+      "max_in_flight": 1,
+      "presentation": {
+        "initial-document": {
+          "initial_us": 1006114,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 0
+        },
+        "page-ready": {
+          "initial_us": 1006114,
+          "page_ready_us": 1405270,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "first-visible-image": {
+          "initial_us": 1006114,
+          "first_image_us": 1607044,
+          "page_ready_us": 1405270,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "visible-images-complete": {
+          "initial_us": 1006114,
+          "first_image_us": 1607044,
+          "visible_complete_us": 1607054,
+          "page_ready_us": 1405270,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        }
+      },
+      "stylesheet_window_ms": 572.8745400047046,
+      "at_presentation": {
+        "VmHWM": 26746880,
+        "VmRSS": 26746880,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      },
+      "settled": {
+        "VmHWM": 26746880,
+        "VmRSS": 26746880,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      }
+    },
+    {
+      "style_ms": 6,
+      "layout_ms": 0,
+      "requests": [
+        {
+          "path": "/",
+          "start_ms": 263.42317899980117,
+          "end_ms": 293.7963389995275
+        },
+        {
+          "path": "/a.css",
+          "start_ms": 294.52082000352675,
+          "end_ms": 514.7350510014803
+        },
+        {
+          "path": "/b.css",
+          "start_ms": 515.2721400008886,
+          "end_ms": 595.5264130025171
+        },
+        {
+          "path": "/c.css",
+          "start_ms": 596.0302000021329,
+          "end_ms": 796.296781001729
+        },
+        {
+          "path": "/d.css",
+          "start_ms": 797.0028330018977,
+          "end_ms": 867.4123210003017
+        },
+        {
+          "path": "/image.svg",
+          "start_ms": 1264.228145002562,
+          "end_ms": 1364.4702460005647
+        }
+      ],
+      "resource_ms": {
+        "/": 30.37315999972634,
+        "/a.css": 220.21423099795356,
+        "/b.css": 80.25427300162846,
+        "/c.css": 200.26658099959604,
+        "/d.css": 70.40948799840407,
+        "/image.svg": 100.24210099800257
+      },
+      "max_in_flight": 1,
+      "presentation": {
+        "initial-document": {
+          "initial_us": 1005443,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 0
+        },
+        "page-ready": {
+          "initial_us": 1005443,
+          "page_ready_us": 1405008,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 4,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "first-visible-image": {
+          "initial_us": 1005443,
+          "first_image_us": 1606412,
+          "page_ready_us": 1405008,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        },
+        "visible-images-complete": {
+          "initial_us": 1005443,
+          "first_image_us": 1606412,
+          "visible_complete_us": 1606420,
+          "page_ready_us": 1405008,
+          "layout_runs": 1,
+          "layout_passes": 2,
+          "repaints": 5,
+          "cache_hits": 0,
+          "cache_misses": 1
+        }
+      },
+      "stylesheet_window_ms": 572.891500996775,
+      "at_presentation": {
+        "VmHWM": 27836416,
+        "VmRSS": 27836416,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      },
+      "settled": {
+        "VmHWM": 27836416,
+        "VmRSS": 27836416,
+        "cpu_ms": 70.0,
+        "threads": 3,
+        "open_fds": 5
+      }
+    }
+  ]
+}

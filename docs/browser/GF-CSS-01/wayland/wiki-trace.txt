@@ -1,0 +1,17 @@
+[rabbit] launching target/x86_64-unknown-linux-gnu/release/rappid-rabbit
+[RABBIT][LAYOUT] initial gen=1 viewport=948x960 style_ms=30 layout_ms=17 worker=yes
+[RABBIT][PRESENT] gen=1 milestone=initial-document initial_us=Some(409150) first_image_us=None visible_complete_us=None page_ready_us=None layout_runs=1 layout_passes=2 repaints=4 cache_hits=0 cache_misses=0
+[RABBIT][PRESENT] gen=1 milestone=page-ready initial_us=Some(409150) first_image_us=None visible_complete_us=None page_ready_us=Some(803484) layout_runs=1 layout_passes=2 repaints=4 cache_hits=0 cache_misses=1
+[RABBIT][LAYOUT] submit gen=1 version=3 viewport=948x960 ui_us=16
+[RABBIT][LAYOUT] reflow gen=1 version=3 viewport=948x960 elapsed_ms=2 worker=yes
+[RABBIT][LAYOUT] commit gen=1 version=3 viewport=948x960 ui_us=18 ui_thread=yes
+[RABBIT][PRESENT] gen=1 milestone=visible-images-complete initial_us=Some(409150) first_image_us=None visible_complete_us=Some(29237702) page_ready_us=Some(803484) layout_runs=1 layout_passes=2 repaints=5 cache_hits=0 cache_misses=1
+[RABBIT][LAYOUT] submit gen=1 version=4 viewport=960x972 ui_us=2
+[RABBIT][PRESENT] gen=1 milestone=visible-images-complete initial_us=Some(409150) first_image_us=None visible_complete_us=Some(29249248) page_ready_us=Some(803484) layout_runs=2 layout_passes=4 repaints=6 cache_hits=0 cache_misses=1
+[RABBIT][LAYOUT] reflow gen=1 version=4 viewport=960x972 elapsed_ms=25 worker=yes
+[RABBIT][LAYOUT] discard gen=1 version=4 latest=5
+[RABBIT][LAYOUT] submit gen=1 version=5 viewport=1280x720 ui_us=305
+[RABBIT][LAYOUT] reflow gen=1 version=5 viewport=1280x720 elapsed_ms=15 worker=yes
+[RABBIT][LAYOUT] commit gen=1 version=5 viewport=1280x720 ui_us=203 ui_thread=yes
+[RABBIT][PRESENT] gen=1 milestone=visible-images-complete initial_us=Some(409150) first_image_us=None visible_complete_us=Some(29645631) page_ready_us=Some(803484) layout_runs=3 layout_passes=6 repaints=7 cache_hits=0 cache_misses=1
+[RABBIT][PRESENT] gen=1 milestone=visible-images-complete initial_us=Some(409150) first_image_us=None visible_complete_us=Some(39167712) page_ready_us=Some(803484) layout_runs=3 layout_passes=6 repaints=8 cache_hits=0 cache_misses=1

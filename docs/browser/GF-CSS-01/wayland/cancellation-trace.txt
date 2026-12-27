@@ -1,0 +1,6 @@
+[RABBIT] Superseded or closed navigation result discarded
+[RABBIT][LAYOUT] initial gen=1 viewport=800x600 style_ms=2 layout_ms=1 worker=yes
+[RABBIT][TREE] begin url=rappid:startpage viewport=800x600
+[RABBIT][PRESENT] gen=1 milestone=initial-document initial_us=Some(3252539) first_image_us=None visible_complete_us=None page_ready_us=None layout_runs=1 layout_passes=2 repaints=4 cache_hits=0 cache_misses=0
+[RABBIT][PRESENT] gen=1 milestone=visible-images-complete initial_us=Some(3252539) first_image_us=None visible_complete_us=Some(3252554) page_ready_us=None layout_runs=1 layout_passes=2 repaints=4 cache_hits=0 cache_misses=0
+[RABBIT][PRESENT] gen=1 milestone=page-ready initial_us=Some(3252539) first_image_us=None visible_complete_us=Some(3252554) page_ready_us=Some(3450755) layout_runs=1 layout_passes=2 repaints=4 cache_hits=0 cache_misses=0

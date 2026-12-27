@@ -1,0 +1,57 @@
+{
+  "id": "remove",
+  "document": {
+    "loopback": "/todo/index.html"
+  },
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "steps": [
+    {
+      "op": "run_scripts"
+    },
+    {
+      "op": "click",
+      "selector": ".new-todo"
+    },
+    {
+      "op": "text",
+      "text": "Measure rendering"
+    },
+    {
+      "op": "key",
+      "key": "enter"
+    },
+    {
+      "op": "click",
+      "selector": ".todo-list .toggle"
+    },
+    {
+      "op": "click",
+      "selector": ".filters a[href='#/active']"
+    },
+    {
+      "op": "click",
+      "selector": ".filters a[href='#/completed']"
+    },
+    {
+      "op": "navigate",
+      "url": "reload requires a browser navigation lifecycle"
+    },
+    {
+      "op": "click",
+      "selector": ".clear-completed"
+    }
+  ],
+  "assertions": [
+    {
+      "type": "count",
+      "selector": ".todo-list li",
+      "expected": 0
+    }
+  ],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}
