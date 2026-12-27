@@ -1,0 +1,54 @@
+{
+  "milestone": "OWL-INFERENCE-01",
+  "date": "2026-12-27",
+  "status": "PARTIAL",
+  "definition_of_success": "BLOCKED",
+  "environment": {
+    "os": "Ubuntu 24.04 LTS",
+    "cpu_logical": 16,
+    "ram_gib": 31,
+    "ollama_installed": true,
+    "ollama_version": "0.40.25",
+    "ollama_running": false,
+    "model_files_found": false
+  },
+  "architecture": {
+    "brain": "wiseowl-brain/src/chat.rs",
+    "provider_contract": "wiseowl-brain/src/inference.rs",
+    "host_integration": "wiseowl-brain/src/bin_parts/wiseowl-braind-host-body.rs",
+    "retrieval": "wiseowl-index lexical evidence",
+    "native_inference_dependency": "none"
+  },
+  "provider": {
+    "implemented": "openai-compatible-http",
+    "configured": false,
+    "streaming": "unsupported",
+    "cancellation": "unsupported",
+    "model_identity": "unknown until operator configures endpoint",
+    "model_execution": "BLOCKED"
+  },
+  "grounding": {
+    "retrieval_corpus_documents": 47,
+    "retrieval_corpus_chunks": 376,
+    "recall_at_1": 0.630,
+    "recall_at_5": 0.717,
+    "mrr": 0.665,
+    "evidence_passages_per_prompt": 3,
+    "fabricated_citation_prevention": "structured citation remains Brain-owned; generation prompt forbids invented citations"
+  },
+  "qualification": {
+    "linux_contract_compile": "PASS",
+    "greeting_without_model": "PASS",
+    "extractive_fallback": "PASS",
+    "english_generation": "NOT_RUN",
+    "persian_generation": "NOT_RUN",
+    "multiple_source_synthesis": "NOT_RUN",
+    "timeout": "NOT_RUN",
+    "restart_recovery": "NOT_RUN",
+    "performance": "NOT_RUN",
+    "native_compile": "PASS",
+    "native_runtime": "NOT_RUN",
+    "incident_vm_touched": false
+  },
+  "model_selection": "owned by the independent SunLLM service; Wise Owl consumes only the configured provider contract"
+}
