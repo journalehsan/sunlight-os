@@ -79,8 +79,8 @@ cases += [
 ]
 
 for source in cases:
-    # Compare Script completion values with strict execution in an isolated realm.
-    js = "const vm=require('node:vm');const r=vm.runInNewContext(" + json.dumps('"use strict";'+source) + ");if(r!==undefined)console.log(String(r));"
+    # Each child uses its own Script global. Contextified globals change var descriptors.
+    js = "const r=require('node:vm').runInThisContext(" + json.dumps('"use strict";'+source) + ");if(r!==undefined)console.log(String(r));"
     expected = subprocess.check_output(["node", "-e", js], text=True)
     actual = subprocess.check_output([str(runner), "-e", source], text=True)
     if actual != expected:
