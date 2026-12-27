@@ -323,6 +323,7 @@ sunlight-tz = { path = "../sunlight-tz", optional = true }
 sunlight-locale = { path = "../sunlight-locale", optional = true }
 wiseowl-index = { path = "../wiseowl-index", default-features = false }
 wiseowl-memorydb = { path = "../wiseowl-memorydb", default-features = false }
+wiseowl-logic = { path = "../wiseowl-logic" }
 
 [build-dependencies]
 wiseowl-index = { path = "../wiseowl-index", default-features = false }

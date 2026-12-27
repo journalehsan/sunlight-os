@@ -25,6 +25,7 @@ pub mod gui_bridge;
 pub mod gui_live_action_activation;
 pub mod identity_binding;
 pub mod kv_client;
+pub mod logic;
 pub mod memory_layers;
 pub mod mtm;
 pub mod observable;

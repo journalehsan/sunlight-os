@@ -138,6 +138,7 @@ members = [
     "wiseowl-console",
     "wiseowl-platform",
     "wiseowl-runtime",
+    "wiseowl-logic",
     "sun-llm",
 ]
 exclude = ["sunlight-ldap"]

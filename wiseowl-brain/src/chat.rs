@@ -9,6 +9,8 @@ use crate::synthesis::{ConceptId, Disposition, Knowledge, Trace};
 
 use wiseowl_index::service::{IndexCaller, IndexerService};
 use wiseowl_index::{IndexError, IndexMemoryDb};
+use wiseowl_logic::{ComputationResult, Error as LogicError, Rational, Value};
+use crate::logic;
 
 #[cfg(feature = "host")]
 use crate::inference::{GenerationRequest, GroundedEvidence, InferenceProvider};
@@ -76,6 +78,7 @@ pub struct GroundedReference {
 pub struct ChatSession {
     latest_grounded: Option<GroundedReference>,
     synthesis_focus: Vec<ConceptId>,
+    latest_computation: Option<Value>,
 }
 
 impl ChatSession {
@@ -97,6 +100,8 @@ pub enum ChatOutcome {
     NoResult,
     ClarificationNeeded,
     RetrievalFailure,
+    Computed,
+    ComputationError,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -108,6 +113,7 @@ pub enum ResponseMode {
     IndependentSynthesis,
     IndependentAbstention,
     IndependentConflict,
+    DeterministicComputation,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -223,6 +229,26 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
                 reference: None,
                 mode: ResponseMode::LocalGreeting,
             };
+        }
+
+        if let Some(request) = logic::recognize_request(input) {
+            return match request.and_then(|request| wiseowl_logic::evaluate(&request)) {
+                Ok(result) => {
+                    self.session.latest_computation = Some(result.value);
+                    let rendered = logic::render(&result);
+                    ChatReply { outcome: ChatOutcome::Computed, text: rendered, reference: None, mode: ResponseMode::DeterministicComputation }
+                }
+                Err(error) => ChatReply { outcome: ChatOutcome::ComputationError, text: computation_error(error), reference: None, mode: ResponseMode::DeterministicComputation },
+            };
+        }
+
+        if let Some(operand) = parse_add_to_that(input) {
+            if let Some(previous) = self.session.latest_computation {
+                return match logic::add_to_previous(previous, operand) {
+                    Ok(value) => { self.session.latest_computation = Some(value); ChatReply { outcome: ChatOutcome::Computed, text: logic::format_value(value), reference: None, mode: ResponseMode::DeterministicComputation } }
+                    Err(error) => ChatReply { outcome: ChatOutcome::ComputationError, text: computation_error(error), reference: None, mode: ResponseMode::DeterministicComputation },
+                };
+            }
         }
 
         if is_supported_follow_up(input) {
@@ -491,6 +517,17 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
                 }
             }
         }
+    }
+}
+
+fn computation_error(error: LogicError) -> String { alloc::format!("I could not compute that: {}.", error) }
+
+fn parse_add_to_that(input: &str) -> Option<Rational> {
+    let normalized = input.trim().to_ascii_lowercase();
+    let tail = normalized.strip_prefix("add ")?.strip_suffix(" to that")?;
+    match wiseowl_logic::evaluate(&wiseowl_logic::ComputationRequest::expression(tail)) {
+        Ok(result) => match result.value { Value::Number(value) => Some(value), _ => None },
+        Err(_) => None,
     }
 }
 

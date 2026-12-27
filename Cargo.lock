@@ -4758,6 +4758,7 @@ dependencies = [
  "tempfile",
  "thiserror 1.0.69",
  "wiseowl-index",
+ "wiseowl-logic",
  "wiseowl-memory",
  "wiseowl-memorydb",
  "wiseowl-platform",
@@ -4805,6 +4806,10 @@ dependencies = [
  "wiseowl-platform",
  "wiseowl-runtime",
 ]
+
+[[package]]
+name = "wiseowl-logic"
+version = "0.1.0"
 
 [[package]]
 name = "wiseowl-memory"

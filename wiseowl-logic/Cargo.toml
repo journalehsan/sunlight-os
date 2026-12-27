@@ -1,0 +1,16 @@
+[package]
+name = "wiseowl-logic"
+version = "0.1.0"
+edition = "2021"
+description = "Bounded deterministic mathematical and propositional logic engine for Wise Owl"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "wiseowl_logic"
+path = "src/lib.rs"
+
+[features]
+default = []
+
+[dependencies]
+
