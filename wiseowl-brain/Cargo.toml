@@ -275,6 +275,7 @@ path = "src/bin/wiseowl-brainctl.rs"
 default = ["host"]
 host = [
     "dep:serde",
+    "dep:serde_json",
     "dep:bincode",
     "dep:thiserror",
     "dep:log",
@@ -307,6 +308,7 @@ identity-phase-c-test = []
 heapless = "0.8"
 sha2 = { version = "0.10", default-features = false }
 serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
 bincode = { version = "1.3", optional = true }
 thiserror = { version = "1", optional = true }
 log = { version = "0.4", optional = true }

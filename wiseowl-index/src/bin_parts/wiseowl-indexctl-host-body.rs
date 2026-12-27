@@ -309,6 +309,7 @@ fn print_response(resp: &IndexResponse) {
                 "algorithm={algorithm} version={version} digest={hex_abbrev}… revision={source_revision} manifest_v={manifest_version}"
             );
         }
+        IndexResponse::QualifiedEvidence(chunks) => println!("qualified chunks={}", chunks.len()),
         IndexResponse::Error { code, message } => {
             eprintln!("error {code}: {message}");
         }

@@ -1,0 +1,17 @@
+[package]
+name = "sun-llm"
+version = "0.1.0"
+edition = "2021"
+description = "SunLLM localhost inference supervisor and OpenAI-compatible adapter"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+serde_json = "1"
+
+[[bin]]
+name = "sun-llmd"
+path = "src/bin/sun-llmd.rs"
+
+[[bin]]
+name = "sun-llmctl"
+path = "src/bin/sun-llmctl.rs"

@@ -14,8 +14,13 @@ async fn turn(socket: PathBuf, conversation_id: u64, id: u64, text: &str) -> Rep
             text: text.try_into().unwrap(),
         },
     };
+    let timeout_seconds = std::env::var("WISEOWL_LIVE_TURN_TIMEOUT_SECS")
+        .ok()
+        .and_then(|value| value.parse::<u64>().ok())
+        .unwrap_or(8)
+        .clamp(1, 120);
     tokio::time::timeout(
-        std::time::Duration::from_secs(8),
+        std::time::Duration::from_secs(timeout_seconds),
         HostConversationTransport::send(socket, ConversationRequestId(id), request),
     )
     .await
@@ -136,6 +141,7 @@ fn live_linux_chat() {
             "Can you say more about that?",
             "quasar chromodynamics",
             "Compare SunlightOS IPC and networking services using multiple sources",
+            "لطفاً امنیت حافظه Rust را به فارسی توضیح بده",
         ];
         for (i, q) in questions.iter().enumerate() {
             let reply = turn(path.clone(), 1, i as u64 + 1, q).await;
@@ -170,8 +176,12 @@ fn live_linux_chat() {
                         )
                         .unwrap();
                         assert!(source.contains(section.split('/').next().unwrap()));
-                        for line in excerpt.lines().filter(|line| !line.is_empty()) {
-                            assert!(source.contains(line), "unmatched {id}: {line}");
+                        if std::env::var_os("WISEOWL_INFERENCE_URL").is_none() {
+                            for line in excerpt.lines().filter(|line| !line.is_empty()) {
+                                assert!(source.contains(line), "unmatched {id}: {line}");
+                            }
+                        } else {
+                            assert!(!excerpt.trim().is_empty(), "empty generated answer for {id}");
                         }
                     };
                     if body.starts_with("### ") {
@@ -187,7 +197,9 @@ fn live_linux_chat() {
                         assert_eq!(document_id, "WOK-RUST-001");
                     }
                     if i == 7 || i == 10 {
-                        assert!(body.matches("### WOK-").count() >= 2);
+                        if std::env::var_os("WISEOWL_INFERENCE_URL").is_none() {
+                            assert!(body.matches("### WOK-").count() >= 2);
+                        }
                     }
                 }
                 _ => panic!("unexpected reply for {q}"),
@@ -207,9 +219,14 @@ fn live_linux_chat() {
         assert!(
             matches!(follow_up,Reply::AssistantGrounded{document_id,..} if document_id.starts_with("WOK-SUN"))
         );
+        let repeat_count = std::env::var("WISEOWL_LIVE_REPEAT_COUNT")
+            .ok()
+            .and_then(|value| value.parse::<u64>().ok())
+            .unwrap_or(100)
+            .clamp(1, 100);
         for q in ["hi", questions[2]] {
             let mut times = Vec::new();
-            for id in 21..=120 {
+            for id in 21..(21 + repeat_count) {
                 let start = Instant::now();
                 let response = turn(path.clone(), 2, id, q).await;
                 times.push(start.elapsed().as_micros());
@@ -220,5 +237,89 @@ fn live_linux_chat() {
             }
             report(q, &mut times);
         }
+    });
+}
+
+#[test]
+#[ignore = "requires isolated OWL-SYNTHESIS-01 daemons"]
+fn live_synthesis_workload() {
+    let path = PathBuf::from(std::env::var_os("WISEOWL_BRAIN_SOCKET").unwrap());
+    let fixture = include_str!("../../../docs/wiseowl/OWL-SYNTHESIS-01/cases.tsv");
+    let external = std::env::var_os("WISEOWL_SYNTHESIS_CASES").map(|path| std::fs::read_to_string(path).unwrap());
+    let fixture = external.as_deref().unwrap_or(fixture);
+    let cases: Vec<_> = fixture
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .collect();
+    wiseowl_runtime::block_on(async {
+        let stub = if std::env::var("WISEOWL_SYNTHESIS_STUB").as_deref() == Ok("1") {
+            use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:19087").await.unwrap();
+            let count = Arc::new(AtomicUsize::new(0));
+            let called = Arc::clone(&count);
+            let task = tokio::spawn(async move {
+                while let Ok((mut stream, _)) = listener.accept().await {
+                    called.fetch_add(1, Ordering::Relaxed);
+                    // An unavailable provider exercises the existing extractive fallback.
+                    let _ = stream.write_all(b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await;
+                }
+            });
+            Some((count, task))
+        } else {
+            None
+        };
+        let mut times = Vec::new();
+        let mut first_pass = Vec::new();
+        let mut id = 0;
+        let repeats = std::env::var("WISEOWL_SYNTHESIS_REPEATS")
+            .ok().and_then(|v| v.parse::<usize>().ok()).unwrap_or(10).clamp(1, 100);
+        for pass in 0..=repeats {
+            for (slot, fields) in cases.iter().enumerate() {
+                let case = &cases[(slot + pass * 7) % cases.len()];
+                for (n, question) in case[4].split('|').enumerate() {
+                    id += 1;
+                    let start = Instant::now();
+                    let reply = turn(path.clone(), id - n as u64, id, question).await;
+                    let elapsed = start.elapsed().as_micros();
+                    if pass == 0 {
+                        first_pass.push(elapsed);
+                        println!("{} {} {elapsed}us {question:?} => {reply:?}", case[0], n + 1);
+                    } else {
+                        times.push(elapsed);
+                    }
+                }
+            }
+        }
+        report("first-pass", &mut first_pass);
+        report("warm-all", &mut times);
+        if let Some((count, task)) = stub {
+            let count = count.load(std::sync::atomic::Ordering::Relaxed);
+            println!("stub_inference_connections={count}");
+            if std::env::var("WISEOWL_INDEPENDENT_SYNTHESIS").as_deref() == Ok("1") {
+                assert_eq!(count, 0);
+            } else {
+                assert!(count > 0);
+            }
+            task.abort();
+        }
+    });
+}
+
+#[test]
+#[ignore = "requires an isolated synthesis stack with Index stopped"]
+fn live_synthesis_missing_index() {
+    let path = PathBuf::from(std::env::var_os("WISEOWL_BRAIN_SOCKET").unwrap());
+    wiseowl_runtime::block_on(async {
+        let reply = turn(path, 1, 1, "What is ownership?").await;
+        assert!(matches!(
+            reply,
+            Reply::AssistantWithEvidence {
+                mode: wiseowl_brain::protocol::ConsoleEvidenceMode::IndependentAbstention,
+                ref body,
+                ref citations,
+                ..
+            } if body.contains("could not verify") && citations.is_empty()
+        ), "{reply:?}");
     });
 }

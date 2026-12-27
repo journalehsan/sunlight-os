@@ -3,12 +3,21 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 target=x86_64-unknown-linux-gnu
-bin="${CARGO_TARGET_DIR:-$PWD/target}/$target/debug"
+target_dir=${CARGO_TARGET_DIR:-$PWD/target}
+[[ $target_dir = /* ]] || target_dir="$PWD/$target_dir"
+bin="$target_dir/$target/debug"
 mode=${1:-run}
+cargo_profile=()
+if [[ $mode == synthesis-* ]]; then
+    cargo_profile=(--release --offline)
+    bin="$target_dir/$target/release"
+fi
+build() {
+    cargo build "${cargo_profile[@]}" --target "$target" -p wiseowl-memory -p wiseowl-memorydb -p wiseowl-index -p wiseowl-brain -p wiseowl-console
+}
 case "$mode" in
     build)
-        cargo build --target "$target" -p wiseowl-memory -p wiseowl-memorydb -p wiseowl-index -p wiseowl-brain
-        cargo build --target "$target" -p wiseowl-console
+        build
         exit ;;
     desktop)
         mkdir -p target/wiseowl-host-01
@@ -22,11 +31,31 @@ Categories=Utility;
 Terminal=false
 ENTRY
         exit ;;
-    run|check) ;;
-    *) echo "usage: $0 [build|run|check|desktop]" >&2; exit 2 ;;
+    run|check|synthesis-check|synthesis-ui) ;;
+    *) echo "usage: $0 [build|run|check|synthesis-check|synthesis-ui|desktop]" >&2; exit 2 ;;
 esac
+if [[ $mode == run || $mode == synthesis-ui ]]; then
+    : "${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is required; run from your Wayland session}"
+    : "${WAYLAND_DISPLAY:?WAYLAND_DISPLAY is required; run from your Wayland session}"
+fi
+build
 umask 077
 profile=$PWD/target/wiseowl-host-01
+if [[ $mode == synthesis-* ]]; then
+    mkdir -p "$target_dir"
+    profile=$(mktemp -d "$target_dir/wiseowl-synthesis.XXXXXXXX")
+    if [[ $mode == synthesis-ui && $WAYLAND_DISPLAY != /* ]]; then
+        export WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+    fi
+    export XDG_RUNTIME_DIR=$(mktemp -d /tmp/owl.XXXXXXXX)
+    unset WISEOWL_INFERENCE_URL
+    if [[ $mode == synthesis-ui ]]; then
+        export WISEOWL_INDEPENDENT_SYNTHESIS=1
+    elif [[ ${WISEOWL_SYNTHESIS_STUB:-0} == 1 ]]; then
+        export WISEOWL_INFERENCE_URL=http://127.0.0.1:19087/v1/chat/completions
+    fi
+    echo "Synthesis qualification profile $profile"
+fi
 mkdir -p "$profile"
 exec 9>"$profile/lock"
 flock -n 9 || { echo "Development profile already running" >&2; exit 1; }
@@ -34,15 +63,22 @@ runtime=$(mktemp -d "${XDG_RUNTIME_DIR:?Wayland runtime required}/owl-dev.XXXXXX
 export XDG_STATE_HOME="$profile/state" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
 export WISEOWL_MEMORYDB_SOCKET="$runtime/memorydb.sock" WISEOWL_INDEX_SOCKET="$runtime/index.sock"
 export WISEOWL_MEMORY_SOCKET="$runtime/memory.sock" WISEOWL_BRAIN_SOCKET="$runtime/brain.sock"
-export WISEOWL_QUALIFIED_ROOT="$PWD/docs/wiseowl/informations" WISEOWL_TOKIO_WORKERS=2
+export WISEOWL_QUALIFIED_ROOT="${WISEOWL_QUALIFICATION_CORPUS:-$PWD/docs/wiseowl/informations}" WISEOWL_TOKIO_WORKERS=2
 unset WISEOWL_MEMORY_SPILL WISEOWL_MEMORYDB_DIR WISEOWL_INDEX_DIR WISEOWL_ADMIN_UID
 children=()
-cleanup() {
-    for ((i=${#children[@]}-1;i>=0;i--)); do
-        kill -TERM "${children[i]}" 2>/dev/null || true
-        wait "${children[i]}" || true
+stop_services() {
+    local i
+    local -a running=("${children[@]}")
+    for ((i=${#running[@]}-1;i>=0;i--)); do
+        kill -TERM "${running[i]}" 2>/dev/null || true
+        wait "${running[i]}" || true
     done
-    rmdir "$runtime/wiseowl" "$runtime"
+    children=()
+}
+cleanup() {
+    stop_services
+    rmdir "$runtime/wiseowl" "$runtime" 2>/dev/null || true
+    if [[ $mode == synthesis-* ]]; then rmdir "$XDG_RUNTIME_DIR" 2>/dev/null || true; fi
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
@@ -57,7 +93,10 @@ start_service() {
     local pid=$!
     children+=("$pid")
     for ((i=0;i<300;i++)); do
-        kill -0 "$pid" || return 1
+        if ! kill -0 "$pid" 2>/dev/null; then
+            echo "$service exited before becoming ready" >&2
+            return 1
+        fi
         if [[ -S $socket ]] && timeout 3 "$bin/wiseowl-$ctl" "$cmd" | grep -F "$expected"; then
             awk -v t="$start" -v end="$EPOCHREALTIME" -v name="$service" 'BEGIN {printf "%s ready in %.2f ms\n",name,(end-t)*1000}'
             return
@@ -67,11 +106,41 @@ start_service() {
     echo "$service did not become ready" >&2
     return 1
 }
-start_service memorydb "$WISEOWL_MEMORYDB_SOCKET" memorydbctl health ready=true
-start_service memoryd "$WISEOWL_MEMORY_SOCKET" memoryctl status 'status: ok'
-start_service indexd "$WISEOWL_INDEX_SOCKET" indexctl health 'ready=true state=ready memorydb=Ready'
-start_service braind "$WISEOWL_BRAIN_SOCKET" brainctl health 'message: Health'
-if [[ $mode == check ]]; then
+start_stack() {
+    start_service memorydb "$WISEOWL_MEMORYDB_SOCKET" memorydbctl health ready=true
+    start_service memoryd "$WISEOWL_MEMORY_SOCKET" memoryctl status 'status: ok'
+    start_service indexd "$WISEOWL_INDEX_SOCKET" indexctl health 'ready=true state=ready memorydb=Ready'
+    start_service braind "$WISEOWL_BRAIN_SOCKET" brainctl health 'message: Health'
+}
+start_stack
+if [[ $mode == synthesis-check ]]; then
+    snapshot() {
+        local phase=$1 i pid
+        echo "resource sample $phase"
+        for i in "${!children[@]}"; do
+            pid=${children[i]}
+            awk -v pid="$pid" '/^Pss:|^Private_Clean:|^Private_Dirty:|^Private_Hugetlb:/ {print pid, $0}' "/proc/$pid/smaps_rollup"
+            awk '{print $1, $2, "user_ticks=" $14, "system_ticks=" $15}' "/proc/$pid/stat"
+            awk '/^VmHWM:/ {print $0}' "/proc/$pid/status"
+        done
+    }
+    snapshot before
+    cargo test "${cargo_profile[@]}" --target "$target" -p wiseowl-console live_synthesis_workload -- --ignored --nocapture
+    snapshot after
+    sleep 10
+    snapshot settled
+    if [[ ${WISEOWL_SYNTHESIS_REOPEN:-0} == 1 ]]; then
+        stop_services
+        start_stack
+        WISEOWL_SYNTHESIS_REPEATS=1 cargo test "${cargo_profile[@]}" --target "$target" -p wiseowl-console live_synthesis_workload -- --ignored --nocapture
+    fi
+    if [[ ${WISEOWL_SYNTHESIS_FAULT:-0} == 1 ]]; then
+        kill -TERM "${children[2]}"
+        wait "${children[2]}"
+        unset 'children[2]'
+        cargo test "${cargo_profile[@]}" --target "$target" -p wiseowl-console live_synthesis_missing_index -- --ignored --nocapture
+    fi
+elif [[ $mode == check ]]; then
     cargo test --target "$target" -p wiseowl-index --test knowledge_evaluation live_linux_index -- --ignored --nocapture
     cargo test --target "$target" -p wiseowl-console live_linux_chat -- --ignored --nocapture
 else

@@ -50,6 +50,7 @@ pub mod operational_state;
 pub mod parse;
 pub mod path_security;
 pub mod protocol;
+pub mod qualified_evidence;
 pub mod quotas;
 pub mod scan;
 pub mod service;

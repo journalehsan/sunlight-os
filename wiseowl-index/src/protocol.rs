@@ -66,6 +66,7 @@ pub enum IndexRequest {
         source_id: u64,
     },
     SearchEvidence { text: String, limit: u32 },
+    QualifiedEvidence(Vec<crate::qualified_evidence::EvidenceLocator>),
 }
 
 #[derive(Debug, Clone)]
@@ -122,6 +123,7 @@ pub enum IndexResponse {
         code: String,
         message: String,
     },
+    QualifiedEvidence(Vec<crate::qualified_evidence::QualifiedChunk>),
 }
 
 #[derive(Debug, Clone)]

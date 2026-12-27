@@ -1,5 +1,6 @@
 //! Indexer service orchestration (roots, scan, search, capabilities).
 
+use alloc::collections::BTreeMap;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
@@ -12,7 +13,7 @@ use crate::caps::{IndexCapability, IndexCapabilitySet};
 use crate::config::{
     documents_path_under_home, BoundedExtensionSet, IndexRootConfig, IndexerConfig,
 };
-use crate::digest::{ContentDigest, CONTENT_DIGEST_FORMAT_VERSION};
+use crate::digest::{digest_bytes, ContentDigest, CONTENT_DIGEST_FORMAT_VERSION};
 use crate::error::IndexError;
 use crate::health::{
     DegradedReason, HealthState, IndexHealth, MemoryDbConnectionState, MemoryDbDegradedReason,
@@ -78,11 +79,18 @@ impl Default for ReconnectPolicy {
     }
 }
 
+pub(crate) struct QualifiedSource {
+    pub document_id: String,
+    pub source_id: u64,
+    pub digest: ContentDigest,
+}
+
 /// In-process indexer service (host tests and daemon core).
 ///
 /// Generic over [`IndexMemoryDb`] so host and native share one engine.
 pub struct IndexerService<B: IndexMemoryDb> {
     pub state: IndexerState,
+    pub(crate) qualified_roots: BTreeMap<u64, Vec<QualifiedSource>>,
     pub engine: ScanEngine,
     pub backend: B,
     pub stats: IndexStats,
@@ -123,6 +131,7 @@ impl<B: IndexMemoryDb> IndexerService<B> {
         health.manifest_format = 2;
         Self {
             state,
+            qualified_roots: BTreeMap::new(),
             engine: ScanEngine::new(config),
             backend,
             stats,
@@ -345,6 +354,7 @@ impl<B: IndexMemoryDb> IndexerService<B> {
             return Err(IndexError::Unauthorized("root owner"));
         }
         self.state.roots.remove(&root_id);
+        self.qualified_roots.remove(&root_id);
         self.stats.configured_roots = self.state.roots.len() as u64;
         Ok(())
     }
@@ -785,6 +795,8 @@ impl<B: IndexMemoryDb> IndexerService<B> {
         if root.owner != caller.owner && !caller.is_system {
             return Err(IndexError::Unauthorized("root owner"));
         }
+        // Revoke prior eligibility before a qualified rescan can fail.
+        self.qualified_roots.remove(&root_id);
         let (eligible, mut report) = eligible_listing(manifest, listing);
         let chunks_before = self.stats.chunks_created;
         let capped_before = self.stats.chunks_at_token_limit;
@@ -807,7 +819,32 @@ impl<B: IndexMemoryDb> IndexerService<B> {
             .values()
             .filter(|source| source.root_id == root_id && source.chunk_count > 1)
             .count() as u32;
+        let sources = eligible.iter().filter_map(|(path, bytes, _)| {
+            let source = self.state.get_by_path(root_id, path)?;
+            let digest = digest_bytes(bytes);
+            if source.state != SourceState::Indexed || source.pending_import.is_some()
+                || source.content_digest != digest
+            {
+                return None;
+            }
+            Some(QualifiedSource {
+                document_id: manifest.entry_for(path)?.document_id.clone(),
+                source_id: source.source_id.get(), digest,
+            })
+        }).collect();
+        self.qualified_roots.insert(root_id, sources);
         Ok(report)
+    }
+
+    pub fn is_active_qualified_source(&self, caller: &IndexCaller, source_id: u64, path: &str) -> bool {
+        self.state.sources.get(&source_id).is_some_and(|source| {
+            source.relative_path == path && source.owner == caller.owner
+                && source.state == SourceState::Indexed && source.pending_import.is_none()
+                && self.qualified_roots.get(&source.root_id)
+                    .is_some_and(|sources| sources.iter().any(|entry| {
+                        entry.source_id == source_id && entry.digest == source.content_digest
+                    }))
+        })
     }
 
     pub fn health(&self) -> IndexHealth {

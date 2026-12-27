@@ -7,6 +7,7 @@ pub enum Stage {
     Submitted,
     Accepted,
     Grounded,
+    Synthesized,
     NoSource,
     Completed,
     Action,
@@ -19,6 +20,7 @@ impl Stage {
         match self {
             Self::Submitted => "Waiting for Brain…",
             Self::Accepted => "Request accepted",
+            Self::Synthesized => "Structured response · Evidence verified",
             Self::Grounded => "Response complete · Source attached",
             Self::NoSource => "No relevant source",
             Self::Completed => "Response complete",
@@ -45,6 +47,11 @@ impl Activity {
         let stage = match r {
             Reply::Accepted { .. } => Stage::Accepted,
             Reply::AssistantGrounded { .. } => Stage::Grounded,
+            Reply::AssistantWithEvidence { mode, citations, .. } => match mode {
+                wiseowl_brain::protocol::ConsoleEvidenceMode::IndependentSynthesis => Stage::Synthesized,
+                _ if !citations.is_empty() => Stage::Grounded,
+                _ => Stage::Completed,
+            },
             Reply::NoRelevantSource { .. } => Stage::NoSource,
             Reply::AssistantText { .. } | Reply::ActionReady { .. } => Stage::Completed,
             Reply::ActionProgress { .. } => Stage::Action,

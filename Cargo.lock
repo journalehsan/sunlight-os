@@ -2880,6 +2880,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "sun-llm"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "sun-open"
 version = "0.3.11600-alpha.3"
 dependencies = [
@@ -4741,6 +4748,7 @@ dependencies = [
  "log",
  "rusqlite",
  "serde",
+ "serde_json",
  "sha2",
  "sunlight-ipc",
  "sunlight-libc",

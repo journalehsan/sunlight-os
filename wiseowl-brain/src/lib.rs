@@ -8,6 +8,7 @@ pub mod action_receipt;
 pub mod adapters;
 pub mod caps;
 pub mod chat;
+pub mod synthesis;
 pub mod confirmation;
 pub mod context;
 pub mod coordinator;
@@ -18,6 +19,8 @@ pub mod executor;
 pub mod foundation;
 pub mod greeting;
 pub mod grounded;
+#[cfg(feature = "host")]
+pub mod inference;
 pub mod gui_bridge;
 pub mod gui_live_action_activation;
 pub mod identity_binding;

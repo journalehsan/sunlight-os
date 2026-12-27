@@ -976,6 +976,17 @@ impl ConversationPage {
                     self.submission_state = ChatSubmissionState::Idle;
                 }
             }
+            WiseOwlConversationUiResponse::AssistantWithEvidence { body, mode, citations, .. } => {
+                let mut citation = String::from(mode.label());
+                for (index, source) in citations.iter().enumerate() {
+                    citation.push_str(&alloc::format!("\n[{}] {} · {}", index + 1, source.document_id, source.section));
+                }
+                self.push_message(Message::AssistantGrounded { body, citation });
+                self.pending_card = None;
+                self.current_action = None;
+                self.status = None;
+                self.submission_state = ChatSubmissionState::Idle;
+            }
             WiseOwlConversationUiResponse::AssistantGrounded {
                 body,
                 document_id,
@@ -1180,6 +1191,7 @@ pub fn direction_for_text(text: &str) -> TextDirection {
 fn response_key(response: &WiseOwlConversationUiResponse) -> Option<(ConversationRequestId, u8)> {
     match response {
         WiseOwlConversationUiResponse::AssistantText { request_id, .. }
+        | WiseOwlConversationUiResponse::AssistantWithEvidence { request_id, .. }
         | WiseOwlConversationUiResponse::AssistantGrounded { request_id, .. } => {
             Some((*request_id, 1))
         }

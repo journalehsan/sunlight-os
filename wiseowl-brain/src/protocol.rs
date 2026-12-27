@@ -1076,8 +1076,54 @@ impl ConsoleUiRequestWire {
     }
 }
 
+/// Optional Brain header flag advertising support for the versioned citation set.
+pub const CONSOLE_UI_CITATION_SET_V1: u32 = 1;
+const MAX_CONSOLE_CITATIONS: usize = 8;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum ConsoleEvidenceMode {
+    IndependentSynthesis = 1,
+    FallbackExtractive = 2,
+    IndependentAbstention = 3,
+    IndependentConflict = 4,
+}
+
+impl ConsoleEvidenceMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::IndependentSynthesis => "Independent synthesis",
+            Self::FallbackExtractive => "Extractive fallback",
+            Self::IndependentAbstention => "Independent synthesis · No answer",
+            Self::IndependentConflict => "Independent synthesis · Source conflict",
+        }
+    }
+
+    fn decode(tag: u8) -> BrainResult<Self> {
+        match tag {
+            1 => Ok(Self::IndependentSynthesis),
+            2 => Ok(Self::FallbackExtractive),
+            3 => Ok(Self::IndependentAbstention),
+            4 => Ok(Self::IndependentConflict),
+            _ => Err(BrainError::BadEncoding),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConsoleCitation {
+    pub document_id: String,
+    pub section: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ConsoleUiResponseWire {
+    AssistantWithEvidence {
+        request_id: u64,
+        body: String,
+        mode: ConsoleEvidenceMode,
+        citations: Vec<ConsoleCitation>,
+    },
     AssistantText {
         request_id: u64,
         text: String,
@@ -1160,6 +1206,7 @@ impl ConsoleUiResponseWire {
     pub fn request_id(&self) -> u64 {
         match self {
             Self::AssistantText { request_id, .. }
+            | Self::AssistantWithEvidence { request_id, .. }
             | Self::AssistantGrounded { request_id, .. }
             | Self::NoRelevantSource { request_id, .. }
             | Self::Rejected { request_id, .. }
@@ -1169,6 +1216,26 @@ impl ConsoleUiResponseWire {
     }
 
     pub fn encode(&self) -> Vec<u8> {
+        if let Self::AssistantWithEvidence { request_id, body, mode, citations } = self {
+            if body.len() > CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES
+                || citations.len() > MAX_CONSOLE_CITATIONS
+                || citations.iter().any(|c| c.document_id.len() > CONSOLE_UI_MAX_DOCUMENT_ID_BYTES
+                    || c.section.len() > CONSOLE_UI_MAX_SECTION_BYTES)
+            {
+                return Self::oversized(*request_id).encode();
+            }
+            let mut out = alloc::vec![CONSOLE_UI_RESPONSE_VERSION, 7];
+            out.extend_from_slice(&request_id.to_le_bytes());
+            out.extend_from_slice(&[*mode as u8, citations.len() as u8]);
+            for field in core::iter::once(body).chain(citations.iter().flat_map(|c| [&c.document_id, &c.section])) {
+                out.extend_from_slice(&(field.len() as u32).to_le_bytes());
+                out.extend_from_slice(field.as_bytes());
+            }
+            if out.len() > CONSOLE_UI_MAX_ENCODED_RESPONSE {
+                return Self::oversized(*request_id).encode();
+            }
+            return out;
+        }
         let (tag, fields): (u8, &[&str]) = match self {
             Self::AssistantText { text, .. } => (1, &[text]),
             Self::Rejected { message, .. } => (2, &[message.as_str()]),
@@ -1177,6 +1244,7 @@ impl ConsoleUiResponseWire {
             Self::AssistantGrounded { body, document_id, section, .. } =>
                 (5, &[body, document_id.as_str(), section.as_str()]),
             Self::NoRelevantSource { text, .. } => (6, &[text]),
+            Self::AssistantWithEvidence { .. } => unreachable!(),
         };
         if fields.first().is_some_and(|field| field.len() > CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES) {
             return Self::oversized(self.request_id()).encode();
@@ -1237,6 +1305,24 @@ impl ConsoleUiResponseWire {
                 request_id,
                 text: String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES)?),
             },
+            7 => {
+                let (metadata, fields) = rest.split_at_checked(2).ok_or(BrainError::TruncatedBody)?;
+                rest = fields;
+                let mode = ConsoleEvidenceMode::decode(metadata[0])?;
+                let count = usize::from(metadata[1]);
+                if count > MAX_CONSOLE_CITATIONS {
+                    return Err(BrainError::BadEncoding);
+                }
+                let body = String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES)?);
+                let mut citations = Vec::with_capacity(count);
+                for _ in 0..count {
+                    citations.push(ConsoleCitation {
+                        document_id: String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_DOCUMENT_ID_BYTES)?),
+                        section: String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_SECTION_BYTES)?),
+                    });
+                }
+                Self::AssistantWithEvidence { request_id, body, mode, citations }
+            }
             _ => return Err(BrainError::BadEncoding),
         };
         if !rest.is_empty() {
@@ -1308,6 +1394,24 @@ mod console_ui_tests {
         let (decoded, consumed) = ConsoleUiResponseWire::decode(&encoded).unwrap();
         assert_eq!(consumed, encoded.len());
         assert_eq!(decoded, response);
+    }
+
+    #[test]
+    fn citation_set_roundtrips_and_rejects_bad_metadata() {
+        let response = ConsoleUiResponseWire::AssistantWithEvidence {
+            request_id: 7,
+            body: String::from("Two supported clauses. [1] [2]"),
+            mode: ConsoleEvidenceMode::IndependentSynthesis,
+            citations: alloc::vec![
+                ConsoleCitation { document_id: "WOK-PROC-001".into(), section: "Main content".into() },
+                ConsoleCitation { document_id: "WOK-PROC-002".into(), section: "Main content".into() },
+            ],
+        };
+        let encoded = response.encode();
+        assert_eq!(ConsoleUiResponseWire::decode(&encoded).unwrap(), (response, encoded.len()));
+        let mut malformed = encoded;
+        malformed[11] = 9;
+        assert!(ConsoleUiResponseWire::decode(&malformed).is_err());
     }
 
     #[test]

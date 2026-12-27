@@ -144,12 +144,9 @@ async fn handle_client(mut stream: UnixStream, svc: Arc<Mutex<HostSvc>>) -> io::
             if qualified {
                 if let IndexResponse::Search { hits, .. } = &mut response {
                     hits.retain(|hit| {
-                        hit.source_id
-                            .and_then(|id| guard.state.sources.get(&id))
-                            .is_some_and(|source| {
-                                source.relative_path == hit.source_path
-                                    && source.owner == caller.owner
-                            })
+                        hit.source_id.is_some_and(|id| {
+                            guard.is_active_qualified_source(&caller, id, &hit.source_path)
+                        })
                     });
                 }
             }
@@ -219,6 +216,10 @@ fn dispatch(svc: &mut HostSvc, caller: &IndexCaller, req: IndexRequest) -> Index
                 tokens,
             },
             Err(e) => IndexResponse::from_error(e),
+        },
+        IndexRequest::QualifiedEvidence(locators) => match svc.qualified_evidence(caller, &locators) {
+            Ok(chunks) => IndexResponse::QualifiedEvidence(chunks),
+            Err(error) => IndexResponse::from_error(error),
         },
         IndexRequest::SearchEvidence { text, limit } => {
             match svc.search_lexical_evidence(caller, &text, limit.min(32)) {
@@ -293,7 +294,11 @@ fn provision(mut svc: HostSvc, root: PathBuf, snapshot: PathBuf) -> io::Result<H
             .map_err(invalid)?;
     let mut listing = Vec::new();
     for entry in manifest.entries().iter().filter(|e| e.status.eligible()) {
-        let path = root.join(&entry.relative_path).canonicalize()?;
+        let path = match root.join(&entry.relative_path).canonicalize() {
+            Ok(path) => path,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+            Err(error) => return Err(error),
+        };
         if !path.starts_with(&root)
             || !path.is_file()
             || path.metadata()?.len() > quotas.max_file_size_bytes
@@ -304,7 +309,7 @@ fn provision(mut svc: HostSvc, root: PathBuf, snapshot: PathBuf) -> io::Result<H
         listing.push((entry.relative_path.clone(), fs::read(path)?, None));
     }
     listing.sort_by(|a, b| a.0.cmp(&b.0));
-    if listing.is_empty() {
+    if !manifest.entries().iter().any(|entry| entry.status.eligible()) {
         return Err(io::Error::other("empty qualification manifest"));
     }
     if snapshot.try_exists()? {
@@ -316,17 +321,16 @@ fn provision(mut svc: HostSvc, root: PathBuf, snapshot: PathBuf) -> io::Result<H
     let caller = IndexCaller::user(wiseowl_platform::effective_uid() as u64);
     if svc.state.sources.values().any(|source| {
         source.owner != caller.owner
-            || !manifest
-                .entry_for(&source.relative_path)
-                .is_some_and(|e| e.status.eligible())
     }) {
         return Err(io::Error::other(
-            "source eligibility or owner changed; use a fresh isolated profile",
+            "source owner changed; use a fresh isolated profile",
         ));
     }
-    let id = svc
-        .register_root(&caller, root.display().to_string(), true, 16)
-        .map_err(invalid)?;
+    let root_path = root.display().to_string();
+    let id = match svc.list_roots(&caller).map_err(invalid)?.iter().rev().find(|r| r.path == root_path) {
+        Some(registered) => registered.root_id,
+        None => svc.register_root(&caller, root_path, true, 16).map_err(invalid)?,
+    };
     svc.scan_qualified_listing(&caller, id, &listing, &manifest)
         .map_err(invalid)?;
     let mut chunks = 0;

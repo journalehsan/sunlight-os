@@ -139,6 +139,12 @@ pub enum WiseOwlConversationUiResponse {
         request_id: ConversationRequestId,
         text: String,
     },
+    AssistantWithEvidence {
+        request_id: ConversationRequestId,
+        body: String,
+        mode: wiseowl_brain::protocol::ConsoleEvidenceMode,
+        citations: Vec<wiseowl_brain::protocol::ConsoleCitation>,
+    },
     AssistantGrounded {
         request_id: ConversationRequestId,
         body: String,
@@ -397,6 +403,12 @@ impl NativeConversationTransport {
                     request_id: ConversationRequestId(request_id),
                 }
             }
+            ConsoleUiResponseWire::AssistantWithEvidence { request_id, body, mode, citations } => {
+                self.queue(WiseOwlConversationUiResponse::AssistantWithEvidence {
+                    request_id: ConversationRequestId(request_id), body, mode, citations,
+                });
+                WiseOwlConversationUiResponse::Accepted { request_id: ConversationRequestId(request_id) }
+            }
             ConsoleUiResponseWire::AssistantGrounded {
                 request_id,
                 body,
@@ -494,7 +506,7 @@ impl HostConversationTransport {
         let header = BrainIpcHeader {
             protocol_version: wiseowl_brain::native_ipc::NATIVE_PROTOCOL_VERSION,
             operation: BrainOp::ConsoleUi.as_u16(),
-            flags: 0,
+            flags: wiseowl_brain::protocol::CONSOLE_UI_CITATION_SET_V1,
             request_id: request_id.0,
             body_len: body.len() as u32,
             reserved: 0,
@@ -532,6 +544,10 @@ impl HostConversationTransport {
                         text: String::from(text.as_str()),
                     }
             }
+            ConsoleUiResponseWire::AssistantWithEvidence { request_id, body, mode, citations } =>
+                WiseOwlConversationUiResponse::AssistantWithEvidence {
+                    request_id: ConversationRequestId(request_id), body, mode, citations,
+                },
             ConsoleUiResponseWire::AssistantGrounded {
                 request_id,
                 body,
