@@ -467,11 +467,23 @@ impl App for Browser {
             | Event::FocusChanged { focused: false } => self.pressed = None,
             _ => {}
         }
-        let tab = &mut self.tabs[self.active];
-        let revision = tab.shield.revision;
-        let changed = tab.update(event);
-        if tab.shield.revision != revision {
-            let policy = tab.shield.clone();
+        let (changed, menu_command, policy) = {
+            let tab = &mut self.tabs[self.active];
+            let revision = tab.shield.revision;
+            let changed = tab.update(event);
+            let menu_command = tab.menu_command.take();
+            let policy = (tab.shield.revision != revision).then(|| tab.shield.clone());
+            (changed, menu_command, policy)
+        };
+        if let Some(command) = menu_command {
+            match command {
+                0 => self.activate(Target::NewTab),
+                1 => self.action = Some(WindowAction::Close),
+                _ => {}
+            }
+            return true;
+        }
+        if let Some(policy) = policy {
             for (index, other) in self.tabs.iter_mut().enumerate() {
                 if index != self.active {
                     other.shield.settings = policy.settings.clone();
@@ -536,5 +548,15 @@ mod tests {
                 Some(WindowAction::MaximizeToggle)
             );
         }
+    }
+
+    #[test]
+    fn application_menu_close_command_requests_window_close() {
+        let mut browser = Browser::new(RabbitApp::new(None));
+        let menu = browser.tabs[0].menu_button_rect();
+        browser.update(Event::mouse_down(menu.x + 2, menu.y + 2, 0));
+        browser.tabs[0].menu_focus = 8;
+        browser.update(Event::key_press(0x1c, true, false, false, false, false));
+        assert_eq!(browser.take_window_action(), Some(WindowAction::Close));
     }
 }

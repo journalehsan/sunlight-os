@@ -2,6 +2,219 @@
 use super::*;
 
 impl RabbitApp {
+    pub(super) fn find_bar_rect(&self) -> Rect {
+        Rect::new(
+            self.content_rect().x,
+            self.top_bar_rect().bottom(),
+            self.content_rect().w,
+            FIND_BAR_H,
+        )
+    }
+
+    pub(super) fn menu_rect(&self) -> Rect {
+        let w = 250u32.min(self.client_bounds.w.saturating_sub(12));
+        let h = 9 * 30 + 16;
+        Rect::new(
+            (self.menu_button_rect().right() - w as i32).max(6),
+            self.menu_button_rect().bottom() + 4,
+            w,
+            h.min(
+                self.client_bounds
+                    .h
+                    .saturating_sub(self.menu_button_rect().bottom() as u32 + 8),
+            ),
+        )
+    }
+
+    #[cfg(feature = "dom")]
+    pub(super) fn recompute_find(&mut self) {
+        let query = self.find_field.value().trim().to_ascii_lowercase();
+        self.find_total = 0;
+        if query.is_empty() {
+            self.find_current = 0;
+            return;
+        }
+        let Some(state) = self.render_state.as_ref() else {
+            return;
+        };
+        for object in &state.current_scene.objects {
+            if let RenderObjectKind::Text { text, .. } = &object.kind {
+                let hay = text.to_ascii_lowercase();
+                let mut from = 0;
+                while let Some(pos) = hay[from..].find(&query) {
+                    self.find_total = self.find_total.saturating_add(1);
+                    from = from.saturating_add(pos + query.len());
+                    if from >= hay.len() {
+                        break;
+                    }
+                }
+            }
+        }
+        if self.find_total == 0 {
+            self.find_current = 0;
+        } else {
+            self.find_current = self.find_current.min(self.find_total - 1);
+        }
+    }
+
+    #[cfg(not(feature = "dom"))]
+    fn recompute_find(&mut self) {
+        self.find_total = 0;
+        self.find_current = 0;
+    }
+
+    pub(super) fn open_find(&mut self) {
+        self.menu_open = false;
+        self.find_return_focus = self.focus;
+        self.find_open = true;
+        self.find_field.active = true;
+        self.focus = FocusPane::Render;
+        self.recompute_find();
+    }
+
+    pub(super) fn close_find(&mut self) {
+        self.find_open = false;
+        self.find_field.active = false;
+        self.find_field.clear();
+        self.find_total = 0;
+        self.find_current = 0;
+        self.focus = self.find_return_focus;
+    }
+
+    pub(super) fn find_step(&mut self, delta: isize) {
+        self.recompute_find();
+        if self.find_total == 0 {
+            return;
+        }
+        let n = self.find_total as isize;
+        self.find_current = ((self.find_current as isize + delta).rem_euclid(n)) as usize;
+        #[cfg(feature = "dom")]
+        if let Some(bounds) = self.find_match_bounds(self.find_current) {
+            self.document_scroll.ensure_visible(bounds.y, bounds.h);
+        }
+    }
+
+    #[cfg(feature = "dom")]
+    fn find_match_bounds(&self, target: usize) -> Option<Rect> {
+        let query = self.find_field.value().trim().to_ascii_lowercase();
+        if query.is_empty() {
+            return None;
+        }
+        let state = self.render_state.as_ref()?;
+        let mut index = 0;
+        for object in &state.current_scene.objects {
+            let RenderObjectKind::Text { text, .. } = &object.kind else {
+                continue;
+            };
+            let hay = text.to_ascii_lowercase();
+            let mut from = 0;
+            while let Some(pos) = hay[from..].find(&query) {
+                if index == target {
+                    return Some(object.bounds);
+                }
+                index = index.saturating_add(1);
+                from = from.saturating_add(pos + query.len());
+                if from >= hay.len() {
+                    break;
+                }
+            }
+        }
+        None
+    }
+
+    pub(super) fn draw_find_bar(&mut self, canvas: &mut Canvas, theme: &Theme) {
+        if !self.find_open {
+            return;
+        }
+        let rect = self.find_bar_rect();
+        canvas.fill_rect(rect, theme.panel);
+        canvas.hbar(rect.x, rect.bottom() - 1, rect.w, 1, theme.border);
+        let field = Rect::new(
+            rect.x + 8,
+            rect.y + 6,
+            rect.w.min(360).saturating_sub(16),
+            30,
+        );
+        self.find_field
+            .draw(canvas, theme, field, "Find in page", Some(&F_UI));
+        let status = if self.find_total == 0 {
+            "No matches".into()
+        } else {
+            format!("{} of {}", self.find_current + 1, self.find_total)
+        };
+        Label::new(Rect::new(field.right() + 8, field.y, 100, field.h), &status)
+            .with_font(&F_SMALL)
+            .draw(canvas, theme);
+        for (idx, label) in [(0, "↑"), (1, "↓"), (2, "×")] {
+            let r = Rect::new(rect.right() - 96 + idx * 30, rect.y + 6, 26, 30);
+            Label::new(r, label).with_font(&F_UI).draw(canvas, theme);
+        }
+    }
+
+    pub(super) fn draw_find_highlights(&mut self, canvas: &mut Canvas, theme: &Theme) {
+        #[cfg(feature = "dom")]
+        if self.find_open && !self.find_field.value().trim().is_empty() {
+            let query = self.find_field.value().trim().to_ascii_lowercase();
+            let scroll = self.document_scroll.offset_y;
+            let document_rect = self.document_rect();
+            if let Some(state) = self.render_state.as_ref() {
+                for object in &state.current_scene.objects {
+                    if let RenderObjectKind::Text { text, .. } = &object.kind {
+                        if text.to_ascii_lowercase().contains(&query) {
+                            let r = Rect::new(
+                                document_rect.x + object.bounds.x,
+                                document_rect.y + object.bounds.y - scroll,
+                                object.bounds.w.max(3),
+                                object.bounds.h.max(3),
+                            );
+                            if r.bottom() > document_rect.y && r.y < document_rect.bottom() {
+                                canvas.fill_rect(r, Color::rgba(255, 191, 0, 72));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let _ = theme;
+    }
+
+    pub(super) fn draw_menu(&mut self, canvas: &mut Canvas, theme: &Theme) {
+        if !self.menu_open {
+            return;
+        }
+        let rect = self.menu_rect();
+        canvas.fill_rounded_rect(rect, 8, theme.panel);
+        canvas.stroke_rounded_rect(rect, 8, 1, theme.border);
+        let items = [
+            String::from("New tab"),
+            String::from("Find in page"),
+            String::from("Zoom out"),
+            String::from("Zoom in"),
+            format!("Reset zoom ({}%)", self.zoom_percent),
+            String::from("Downloads (unavailable)"),
+            String::from("Settings (unavailable)"),
+            String::from("About Rapid Rabbit (unavailable)"),
+            String::from("Close window"),
+        ];
+        for (i, label) in items.iter().enumerate() {
+            let y = rect.y + 8 + i as i32 * 30;
+            let row = Rect::new(rect.x + 8, y, rect.w.saturating_sub(16), 26);
+            if i == self.menu_focus {
+                canvas.fill_rounded_rect(row, 4, theme.chrome.control_hover);
+            }
+            let label = Label::new(
+                Rect::new(row.x + 10, row.y, row.w.saturating_sub(20), row.h),
+                label,
+            )
+            .with_font(&F_UI);
+            if i >= 5 && i < 8 {
+                label.dim().draw(canvas, theme);
+            } else {
+                label.draw(canvas, theme);
+            }
+        }
+    }
+
     pub(super) fn document_rect(&mut self) -> Rect {
         let panel = self.source_panel_rect();
         // Reserve a stable gutter even while the page fits. Late image layout
@@ -423,6 +636,11 @@ impl RabbitApp {
             };
             chrome::icon(canvas, rect, label, 16, color);
         }
+        let menu = self.menu_button_rect();
+        if self.menu_open || self.pointer.is_some_and(|point| menu.contains(point)) {
+            canvas.fill_rounded_rect(menu, 5, theme.chrome.control_hover);
+        }
+        chrome::icon(canvas, menu, Symbol::Menu, 18, theme.icon_foreground);
     }
 }
 

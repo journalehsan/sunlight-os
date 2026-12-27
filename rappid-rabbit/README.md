@@ -224,6 +224,19 @@ and lists the browser behaviors that still need integrated testing.
 
 ## Security foundation
 
+## RR-UI-03 browser controls
+
+The toolbar hamburger opens the trusted Rapid Rabbit application menu. Ctrl+F
+opens the native find bar; Enter and Shift+Enter move between visible retained
+text matches and Escape closes it. Ctrl+Plus, Ctrl+Minus, and Ctrl+0 update the
+tab-local zoom setting exposed by the menu. Genuine Golden Fish page scaling is
+deferred until the engine publishes a layout-aware scale contract. A pending
+navigation paints a restrained amber indeterminate segment inside the address
+field and removes it when the existing navigation settles, fails, or stops.
+
+See [RR-UI-03](../docs/browser/RR-UI-03.md) and its machine-readable results
+ledger for qualification boundaries.
+
 `RR-SECURITY-01` is the required boundary before expanding ordinary page
 JavaScript, DOM integration, networking or persistent storage. The policy
 contracts, conservative unsupported behavior, fixtures and maturity matrix are

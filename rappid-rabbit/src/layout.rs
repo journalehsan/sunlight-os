@@ -145,6 +145,7 @@ pub enum Display {
     TableCell,
     Inline,
     InlineBlock,
+    InlineFlex,
     None,
     #[default]
     Other,
@@ -154,7 +155,25 @@ pub enum Display {
 pub enum FlexDirection {
     #[default]
     Row,
+    RowReverse,
     Column,
+    ColumnReverse,
+}
+
+impl FlexDirection {
+    fn is_row(self) -> bool {
+        matches!(self, Self::Row | Self::RowReverse)
+    }
+
+    fn is_reverse(self) -> bool {
+        matches!(self, Self::RowReverse | Self::ColumnReverse)
+    }
+}
+
+impl Display {
+    fn is_flex(self) -> bool {
+        matches!(self, Self::Flex | Self::InlineFlex)
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -561,7 +580,7 @@ impl<'a> StyleTree<'a> {
             min_width: dimension(computed, Property::MinWidth),
             max_width: optional_dimension(computed, Property::MaxWidth),
             min_height: dimension(computed, Property::MinHeight),
-            max_height: None,
+            max_height: optional_dimension(computed, Property::MaxHeight),
             margin: Edges::new(
                 dimension(computed, Property::MarginTop),
                 dimension(computed, Property::MarginRight),
@@ -602,10 +621,11 @@ impl<'a> StyleTree<'a> {
                     css_color(computed, Property::Color, Color::rgb(0, 0, 0)),
                 ),
             ),
-            flex_direction: if keyword(computed, Property::FlexDirection) == "column" {
-                FlexDirection::Column
-            } else {
-                FlexDirection::Row
+            flex_direction: match keyword(computed, Property::FlexDirection).as_str() {
+                "row-reverse" => FlexDirection::RowReverse,
+                "column" => FlexDirection::Column,
+                "column-reverse" => FlexDirection::ColumnReverse,
+                _ => FlexDirection::Row,
             },
             justify_content: main_axis_alignment(computed),
             align_items: cross_axis_alignment(computed),
@@ -702,7 +722,10 @@ impl<'a> LayoutBox<'a> {
         // treating them as non-block would leave the box unarranged and drop
         // the element and its whole subtree.
         !matches!(self.kind, BoxType::TextRun(_))
-            && !matches!(self.style.display, Display::Inline | Display::InlineBlock)
+            && !matches!(
+                self.style.display,
+                Display::Inline | Display::InlineBlock | Display::InlineFlex
+            )
     }
 }
 
@@ -1316,7 +1339,7 @@ impl<'a> LayoutEngine<'a> {
             _ => inherited_link.clone(),
         };
         let flex_item =
-            parent.is_some_and(|p| self.tree.boxes[p.0 as usize].style.display == Display::Flex);
+            parent.is_some_and(|p| self.tree.boxes[p.0 as usize].style.display.is_flex());
         if flex_item {
             // Floats do not apply to flex items. Whitespace-only text does not
             // generate an anonymous flex item.
@@ -1325,10 +1348,12 @@ impl<'a> LayoutEngine<'a> {
                 return None;
             }
         }
-        if (flex_item || style.float != FloatSide::None)
-            && matches!(style.display, Display::Inline | Display::InlineBlock)
-        {
-            style.display = Display::Block;
+        if flex_item || style.float != FloatSide::None {
+            style.display = match style.display {
+                Display::InlineFlex => Display::Flex,
+                Display::Inline | Display::InlineBlock => Display::Block,
+                display => display,
+            };
         }
         let kind = match node {
             Node::Document { .. } => BoxType::Block,
@@ -1375,13 +1400,15 @@ impl<'a> LayoutEngine<'a> {
                 match form_widget(document, tag_name, attributes, children) {
                     Some(widget) => BoxType::Form(widget),
                     None => match style.display {
-                        Display::Inline | Display::InlineBlock => BoxType::Inline,
+                        Display::Inline | Display::InlineBlock | Display::InlineFlex => {
+                            BoxType::Inline
+                        }
                         _ => BoxType::Block,
                     },
                 }
             }
             Node::Element { .. } => match style.display {
-                Display::Inline | Display::InlineBlock => BoxType::Inline,
+                Display::Inline | Display::InlineBlock | Display::InlineFlex => BoxType::Inline,
                 _ => BoxType::Block,
             },
             Node::Text { content } => BoxType::TextRun(content),
@@ -1497,6 +1524,7 @@ impl<'a> LayoutEngine<'a> {
                     natural_height: size.height,
                 }
             }
+            BoxType::Inline if style.display == Display::InlineFlex => self.measure_flex(id),
             BoxType::Inline if style.display == Display::InlineBlock => self.measure_block(id),
             BoxType::Inline => self.measure_inline_container(id),
             BoxType::Block => match style.display {
@@ -1646,7 +1674,7 @@ impl<'a> LayoutEngine<'a> {
             .iter()
             .copied()
             .filter(|&c| !self.out_of_flow(c));
-        if layout_box.style.flex_direction == FlexDirection::Row {
+        if layout_box.style.flex_direction.is_row() {
             let mut min = 0.0;
             let mut max_width = 0.0;
             let mut height: f32 = 0.0;
@@ -1707,14 +1735,18 @@ impl<'a> LayoutEngine<'a> {
             || b.style.float != FloatSide::None
             || matches!(
                 b.style.display,
-                Display::InlineBlock | Display::Flex | Display::Table | Display::TableCell
+                Display::InlineBlock
+                    | Display::InlineFlex
+                    | Display::Flex
+                    | Display::Table
+                    | Display::TableCell
             )
             || b.parent
-                .is_some_and(|p| self.tree.boxes[p.0 as usize].style.display == Display::Flex)
+                .is_some_and(|p| self.tree.boxes[p.0 as usize].style.display.is_flex())
     }
 
     fn arrange(&mut self, id: LayoutId, available_width: f32, available_height: f32) -> f32 {
-        self.arrange_in_flow(id, available_width, available_height, &[])
+        self.arrange_in_flow(id, available_width, available_height, &[], (None, None))
             .0
     }
 
@@ -1724,6 +1756,7 @@ impl<'a> LayoutEngine<'a> {
         available_width: f32,
         available_height: f32,
         inherited: &[(Rect, FloatSide)],
+        flex_size: (Option<f32>, Option<f32>),
     ) -> (f32, Vec<(Rect, FloatSide)>) {
         let index = id.0 as usize;
         let style = self.tree.boxes[index].style.clone();
@@ -1763,42 +1796,47 @@ impl<'a> LayoutEngine<'a> {
                     .dimension(value, style.font_size, available_width),
             ),
         };
-        let mut border_width = match (specified_width, style.box_sizing) {
-            (Some(width), BoxSizing::BorderBox) => max(width, outer_horizontal),
-            (Some(width), BoxSizing::ContentBox) => width + outer_horizontal,
-            (None, _)
-                if matches!(
-                    self.tree.boxes[index].kind,
-                    BoxType::Image(_) | BoxType::Form(_)
-                ) =>
-            {
-                replaced_content_size(
-                    &self.context,
-                    &self.tree.boxes[index],
-                    available_width,
-                    available_height,
-                )
-                .width
-                    + outer_horizontal
-            }
-            (None, _)
-                if matches!(style.display, Display::InlineBlock | Display::Table)
-                    || style.float != FloatSide::None =>
-            {
-                let intrinsic = self.tree.boxes[index].intrinsic;
-                max(
-                    intrinsic.min_content_width,
-                    min(
-                        intrinsic.max_content_width,
+        let mut border_width =
+            flex_size
+                .0
+                .unwrap_or_else(|| match (specified_width, style.box_sizing) {
+                    (Some(width), BoxSizing::BorderBox) => max(width, outer_horizontal),
+                    (Some(width), BoxSizing::ContentBox) => width + outer_horizontal,
+                    (None, _)
+                        if matches!(
+                            self.tree.boxes[index].kind,
+                            BoxType::Image(_) | BoxType::Form(_)
+                        ) =>
+                    {
+                        replaced_content_size(
+                            &self.context,
+                            &self.tree.boxes[index],
+                            available_width,
+                            available_height,
+                        )
+                        .width
+                            + outer_horizontal
+                    }
+                    (None, _)
+                        if matches!(
+                            style.display,
+                            Display::InlineBlock | Display::InlineFlex | Display::Table
+                        ) || style.float != FloatSide::None =>
+                    {
+                        let intrinsic = self.tree.boxes[index].intrinsic;
                         max(
-                            0.0,
-                            available_width - margins.horizontal() - outer_horizontal,
-                        ),
-                    ),
-                ) + outer_horizontal
-            }
-            (None, _) => max(outer_horizontal, available_width - margins.horizontal()),
-        };
+                            intrinsic.min_content_width,
+                            min(
+                                intrinsic.max_content_width,
+                                max(
+                                    0.0,
+                                    available_width - margins.horizontal() - outer_horizontal,
+                                ),
+                            ),
+                        ) + outer_horizontal
+                    }
+                    (None, _) => max(outer_horizontal, available_width - margins.horizontal()),
+                });
         border_width = constrain_border_width(
             &self.context,
             &style,
@@ -1854,17 +1892,33 @@ impl<'a> LayoutEngine<'a> {
                     .dimension(value, style.font_size, available_height),
             ),
         };
-        let definite_content_height = specified_height.map(|value| {
-            max(
-                0.0,
-                value
-                    - if style.box_sizing == BoxSizing::BorderBox {
-                        padding.vertical() + border.vertical()
-                    } else {
-                        0.0
-                    },
+        let outer_vertical = padding.vertical() + border.vertical();
+        let to_border_height = |height| match style.box_sizing {
+            BoxSizing::BorderBox => height,
+            BoxSizing::ContentBox => height + outer_vertical,
+        };
+        let min_height = if style.min_height == Dimension::Auto {
+            outer_vertical
+        } else {
+            to_border_height(self.context.dimension(
+                style.min_height,
+                style.font_size,
+                available_height,
+            ))
+            .max(outer_vertical)
+        };
+        let max_height = style.max_height.map_or(f32::INFINITY, |limit| {
+            to_border_height(
+                self.context
+                    .dimension(limit, style.font_size, available_height),
             )
         });
+        let constrain_height = |value: f32| value.min(max_height).max(min_height);
+        let definite_border_height = flex_size
+            .1
+            .or_else(|| specified_height.map(to_border_height))
+            .map(constrain_height);
+        let definite_content_height = definite_border_height.map(|height| height - outer_vertical);
         let content_height = match &self.tree.boxes[index].kind {
             BoxType::Image(_) | BoxType::Form(_) => {
                 let mut size = replaced_content_size(
@@ -1882,7 +1936,7 @@ impl<'a> LayoutEngine<'a> {
                 size.height
             }
             _ => match self.tree.boxes[index].style.display {
-                Display::Flex => self.arrange_flex_children(
+                Display::Flex | Display::InlineFlex => self.arrange_flex_children(
                     id,
                     content_width,
                     available_height,
@@ -1905,34 +1959,9 @@ impl<'a> LayoutEngine<'a> {
                 }
             },
         };
-        let mut border_height = specified_height
-            .map(|height| {
-                if style.box_sizing == BoxSizing::BorderBox {
-                    height
-                } else {
-                    height + padding.vertical() + border.top + border.bottom
-                }
-            })
-            .unwrap_or(content_height + padding.vertical() + border.top + border.bottom);
-        border_height = max(border_height, padding.vertical() + border.vertical());
-        let min_height = match style.min_height {
-            Dimension::Auto => 0.0,
-            value => {
-                let minimum = self
-                    .context
-                    .dimension(value, style.font_size, available_height);
-                if style.box_sizing == BoxSizing::BorderBox {
-                    minimum
-                } else {
-                    minimum + padding.vertical() + border.top + border.bottom
-                }
-            }
-        };
-        border_height = max(border_height, min_height);
-        let content_height = max(
-            0.0,
-            border_height - padding.vertical() - border.top - border.bottom,
-        );
+        let border_height = definite_border_height
+            .unwrap_or_else(|| constrain_height(content_height + outer_vertical));
+        let content_height = border_height - outer_vertical;
         self.set_box_heights(index, content_height, padding, border);
         (
             border_height + margins.top + margins.bottom,
@@ -2166,19 +2195,13 @@ impl<'a> LayoutEngine<'a> {
                 )
             })
             .collect();
-        let (_, outgoing) = self.arrange_in_flow(child, width, height, &exclusions);
+        let (_, outgoing) = self.arrange_in_flow(child, width, height, &exclusions, (None, None));
         let dy = y - self.tree.boxes[child.0 as usize].border_box.y;
         translate_subtree(&mut self.tree.boxes, child, parent_x, dy);
         outgoing
             .into_iter()
             .map(|(r, side)| (Rect::new(r.x + parent_x, r.y + dy, r.width, r.height), side))
             .collect()
-    }
-
-    fn arrange_child(&mut self, child: LayoutId, parent_x: f32, y: f32, width: f32, height: f32) {
-        self.arrange(child, width, height);
-        let local_y = self.tree.boxes[child.0 as usize].border_box.y;
-        translate_subtree(&mut self.tree.boxes, child, parent_x, y - local_y);
     }
 
     // Intrinsic widths are content widths; add each item's own border,
@@ -2211,6 +2234,145 @@ impl<'a> LayoutEngine<'a> {
         ) + margins.horizontal()
     }
 
+    fn flex_row_sizes(&self, children: &[LayoutId], width: f32, gaps: f32) -> Vec<f32> {
+        struct Item {
+            base: f32,
+            outer: f32,
+            min: f32,
+            max: f32,
+            grow: f32,
+            shrink: f32,
+            target: f32,
+            frozen: bool,
+        }
+
+        let mut items: Vec<_> = children
+            .iter()
+            .map(|&child| {
+                let item = &self.tree.boxes[child.0 as usize];
+                let style = &item.style;
+                let computed = self.context.styles.computed(item.dom_node);
+                let edges = resolve_edges(&self.context, style.padding, style, width).horizontal()
+                    + style.border.horizontal();
+                let margins =
+                    resolve_margins(&self.context, style.margin, style, width).horizontal();
+                let to_content = |value: Dimension| {
+                    let size = self.context.dimension(value, style.font_size, width);
+                    if style.box_sizing == BoxSizing::BorderBox {
+                        (size - edges).max(0.0)
+                    } else {
+                        size
+                    }
+                };
+                let intrinsic = if matches!(item.kind, BoxType::Image(_) | BoxType::Form(_)) {
+                    replaced_content_size(&self.context, item, width, self.context.viewport_height)
+                        .width
+                } else {
+                    item.intrinsic.max_content_width
+                };
+                let basis = dimension(computed, Property::FlexBasis);
+                let base = match (basis, style.width) {
+                    (Dimension::Auto, Dimension::Auto) => intrinsic,
+                    (Dimension::Auto, explicit) => to_content(explicit),
+                    (basis, _) => to_content(basis),
+                };
+                let maximum = style.max_width.map_or(f32::INFINITY, to_content);
+                let minimum = if style.min_width != Dimension::Auto {
+                    to_content(style.min_width)
+                } else if matches!(
+                    keyword(computed, Property::Overflow).as_str(),
+                    "auto" | "scroll" | "hidden"
+                ) {
+                    0.0
+                } else {
+                    let intrinsic_min = item.intrinsic.min_content_width.min(maximum);
+                    if style.width == Dimension::Auto {
+                        intrinsic_min
+                    } else {
+                        intrinsic_min.min(to_content(style.width))
+                    }
+                };
+                let factor = |property| keyword(computed, property).parse::<f32>().unwrap_or(0.0);
+                Item {
+                    base,
+                    outer: edges + margins,
+                    min: minimum,
+                    max: maximum,
+                    grow: factor(Property::FlexGrow),
+                    shrink: factor(Property::FlexShrink),
+                    target: base.min(maximum).max(minimum),
+                    frozen: false,
+                }
+            })
+            .collect();
+
+        let available = width - gaps - items.iter().map(|item| item.outer).sum::<f32>();
+        let grow = items.iter().map(|item| item.target).sum::<f32>() < available;
+        let factor = |item: &Item| if grow { item.grow } else { item.shrink };
+        let weight = |item: &Item| {
+            if grow {
+                item.grow
+            } else {
+                item.shrink * item.base
+            }
+        };
+        for item in &mut items {
+            item.frozen = factor(item) == 0.0
+                || (grow && item.base > item.target)
+                || (!grow && item.base < item.target);
+            if !item.frozen {
+                item.target = item.base;
+            }
+        }
+        let initial_free = available - items.iter().map(|item| item.target).sum::<f32>();
+        while items.iter().any(|item| !item.frozen) {
+            let remaining = available
+                - items
+                    .iter()
+                    .map(|item| if item.frozen { item.target } else { item.base })
+                    .sum::<f32>();
+            let factors = items
+                .iter()
+                .filter(|item| !item.frozen)
+                .map(factor)
+                .sum::<f32>();
+            let weights = items
+                .iter()
+                .filter(|item| !item.frozen)
+                .map(weight)
+                .sum::<f32>();
+            let scaled = initial_free * factors;
+            let free = if factors < 1.0 && scaled.abs() < remaining.abs() {
+                scaled
+            } else {
+                remaining
+            };
+            let proposed = |item: &Item| {
+                if weights > 0.0 {
+                    item.base + free * (weight(item) / weights)
+                } else {
+                    item.base
+                }
+            };
+            let mut violation = 0.0;
+            for item in items.iter_mut().filter(|item| !item.frozen) {
+                let size = proposed(item);
+                item.target = size.min(item.max).max(item.min);
+                violation += item.target - size;
+            }
+            if violation.abs() < EPSILON {
+                break;
+            }
+            for item in items.iter_mut().filter(|item| !item.frozen) {
+                item.frozen = (item.target - proposed(item)) * violation > 0.0;
+            }
+        }
+        items
+            .into_iter()
+            .map(|item| item.target + item.outer)
+            .collect()
+    }
+
     fn arrange_flex_children(
         &mut self,
         parent: LayoutId,
@@ -2228,108 +2390,104 @@ impl<'a> LayoutEngine<'a> {
             .copied()
             .filter(|&c| !self.out_of_flow(c))
             .collect();
-        let row = style.flex_direction == FlexDirection::Row;
+        let row = style.flex_direction.is_row();
+        let reverse = style.flex_direction.is_reverse();
         let gap = if row { style.column_gap } else { style.row_gap };
-        let mut sizes: Vec<f32> = children
-            .iter()
-            .map(|&c| {
-                if row {
-                    self.flex_outer_width(c, width, false)
-                } else {
-                    self.arrange(c, width, height);
-                    self.tree.boxes[c.0 as usize].margin_box.height
-                }
-            })
-            .collect();
         let gaps = gap * children.len().saturating_sub(1) as f32;
+        let sizes = if row {
+            self.flex_row_sizes(&children, width, gaps)
+        } else {
+            children
+                .iter()
+                .map(|&child| {
+                    self.arrange(child, width, height);
+                    self.tree.boxes[child.0 as usize].margin_box.height
+                })
+                .collect()
+        };
+        let occupied = sizes.iter().sum::<f32>() + gaps;
         let extent = if row {
             width
         } else {
-            definite_height.unwrap_or(sizes.iter().sum::<f32>() + gaps)
+            definite_height.unwrap_or(occupied)
         };
-        if row {
-            let grows: Vec<_> = children
-                .iter()
-                .map(|&id| {
-                    keyword(
-                        self.context
-                            .styles
-                            .computed(self.tree.boxes[id.0 as usize].dom_node),
-                        Property::FlexGrow,
-                    )
-                    .parse::<f32>()
-                    .ok()
-                    .filter(|v| v.is_finite())
-                    .unwrap_or(0.0)
-                    .max(0.0)
-                })
-                .collect();
-            let total: f32 = grows.iter().sum();
-            if total > 0.0 {
-                let extra = (extent - sizes.iter().sum::<f32>() - gaps).max(0.0);
-                for (size, grow) in sizes.iter_mut().zip(grows) {
-                    *size += extra * grow / total;
-                }
-            }
-        }
-        let free = max(0.0, extent - sizes.iter().sum::<f32>() - gaps);
+        let free = extent - occupied;
         let (mut cursor, distributed_gap) =
             distribute_main_axis(style.justify_content, free, children.len());
         let mut cross: f32 = 0.0;
-        for (i, &child) in children.iter().enumerate() {
-            let m = self.tree.boxes[child.0 as usize].style.margin;
-            self.arrange_child(
-                child,
-                origin.x + if row { cursor } else { 0.0 },
-                origin.y
-                    + if row {
-                        self.context.signed_dimension(m.top, width)
-                    } else {
-                        cursor + self.context.signed_dimension(m.top, width)
-                    },
-                if row { sizes[i] } else { width },
-                height,
-            );
-            let b = &self.tree.boxes[child.0 as usize];
-            cross = max(
-                cross,
-                if row {
-                    b.margin_box.height
-                } else {
-                    b.margin_box.width
-                },
-            );
-            cursor += sizes[i] + gap + distributed_gap;
+        if row {
+            for (&child, &size) in children.iter().zip(&sizes) {
+                let margins = resolve_margins(
+                    &self.context,
+                    self.tree.boxes[child.0 as usize].style.margin,
+                    &self.tree.boxes[child.0 as usize].style,
+                    width,
+                );
+                let used_height = definite_height
+                    .filter(|_| {
+                        style.align_items == CrossAxisAlignment::Stretch
+                            && self.tree.boxes[child.0 as usize].style.height == Dimension::Auto
+                    })
+                    .map(|height| height - margins.vertical());
+                self.arrange_in_flow(
+                    child,
+                    width,
+                    height,
+                    &[],
+                    (Some(size - margins.horizontal()), used_height),
+                );
+                cross = max(cross, self.tree.boxes[child.0 as usize].margin_box.height);
+            }
         }
         let cross_extent = if row {
             definite_height.unwrap_or(cross)
         } else {
             width
         };
-        for child in children {
-            let b = &self.tree.boxes[child.0 as usize];
-            let child_extent = if row {
-                b.margin_box.height
-            } else {
-                b.margin_box.width
-            };
-            let free = cross_extent - child_extent;
-            let delta = match style.align_items {
-                CrossAxisAlignment::End => free,
-                CrossAxisAlignment::Center => free * 0.5,
+        for (&child, &size) in children.iter().zip(&sizes) {
+            let index = child.0 as usize;
+            if row
+                && definite_height.is_none()
+                && style.align_items == CrossAxisAlignment::Stretch
+                && self.tree.boxes[index].style.height == Dimension::Auto
+                && self.tree.boxes[index].margin_box.height + EPSILON < cross_extent
+            {
+                let item = &self.tree.boxes[index];
+                self.arrange_in_flow(
+                    child,
+                    width,
+                    height,
+                    &[],
+                    (
+                        Some(item.border_box.width),
+                        Some(cross_extent - item.used_margin.vertical()),
+                    ),
+                );
+            }
+            let bounds = self.tree.boxes[index].margin_box;
+            let free_cross = cross_extent - if row { bounds.height } else { bounds.width };
+            let cross_offset = match style.align_items {
+                CrossAxisAlignment::End => free_cross,
+                CrossAxisAlignment::Center => free_cross * 0.5,
                 _ => 0.0,
+            };
+            let along = if reverse {
+                extent - cursor - size
+            } else {
+                cursor
             };
             translate_subtree(
                 &mut self.tree.boxes,
                 child,
-                if row { 0.0 } else { delta },
-                if row { delta } else { 0.0 },
+                origin.x - bounds.x + if row { along } else { cross_offset },
+                origin.y - bounds.y + if row { cross_offset } else { along },
             );
+            cursor += size + gap + distributed_gap;
         }
         if row {
             cross
         } else {
-            max(0.0, cursor - gap - distributed_gap)
+            occupied.max(0.0)
         }
     }
 
@@ -2344,7 +2502,7 @@ impl<'a> LayoutEngine<'a> {
             let children = self.tree.boxes[parent.0 as usize].children.clone();
             let parent_index = parent.0 as usize;
             if self.tree.boxes[parent_index].kind == BoxType::Inline
-                && self.tree.boxes[parent_index].style.display != Display::InlineBlock
+                && self.tree.boxes[parent_index].style.display == Display::Inline
             {
                 let mut union = Rect::default();
                 for child in children {
@@ -2591,7 +2749,10 @@ fn collect_inline_tokens<'a>(
             }),
             BoxType::Image(_) | BoxType::Form(_) | BoxType::Inline
                 if !matches!(item.kind, BoxType::Inline)
-                    || item.style.display == Display::InlineBlock =>
+                    || matches!(
+                        item.style.display,
+                        Display::InlineBlock | Display::InlineFlex
+                    ) =>
             {
                 let padding = resolve_edges(context, item.style.padding, &item.style, available);
                 let margins = resolve_margins(context, item.style.margin, &item.style, available);
@@ -3576,12 +3737,14 @@ fn distribute_main_axis(alignment: MainAxisAlignment, free: f32, count: usize) -
         MainAxisAlignment::Start => (0.0, 0.0),
         MainAxisAlignment::End => (free, 0.0),
         MainAxisAlignment::Center => (free * 0.5, 0.0),
-        MainAxisAlignment::SpaceBetween if count > 1 => (0.0, free / (count - 1) as f32),
-        MainAxisAlignment::SpaceAround if count > 0 => {
+        MainAxisAlignment::SpaceBetween if count > 1 && free > 0.0 => {
+            (0.0, free / (count - 1) as f32)
+        }
+        MainAxisAlignment::SpaceAround if count > 0 && free > 0.0 => {
             let gap = free / count as f32;
             (gap * 0.5, gap)
         }
-        MainAxisAlignment::SpaceEvenly if count > 0 && count < usize::MAX => {
+        MainAxisAlignment::SpaceEvenly if count > 0 && count < usize::MAX && free > 0.0 => {
             let gap = free / (count + 1) as f32;
             (gap, gap)
         }
@@ -3729,7 +3892,8 @@ fn display(style: Option<&ComputedStyle>) -> Display {
         "table-cell" => Display::TableCell,
         "flex" => Display::Flex,
         "inline" => Display::Inline,
-        "inline-block" | "inline-flex" => Display::InlineBlock,
+        "inline-block" => Display::InlineBlock,
+        "inline-flex" => Display::InlineFlex,
         "none" => Display::None,
         _ => Display::Other,
     }

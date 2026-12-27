@@ -194,6 +194,9 @@ pub enum Property {
     TableLayout,
     ColumnCount,
     FlexGrow,
+    FlexShrink,
+    FlexBasis,
+    MaxHeight,
 
     BorderBottom,
     Custom(String),
@@ -236,17 +239,18 @@ impl Property {
             "list-style" => Self::ListStyle,
             "list-style-position" => Self::ListStylePosition,
             "line-height" => Self::LineHeight,
-            "width" => Self::Width,
-            "height" => Self::Height,
-            "min-width" => Self::MinWidth,
-            "max-width" => Self::MaxWidth,
-            "min-height" => Self::MinHeight,
+            "width" | "inline-size" => Self::Width,
+            "height" | "block-size" => Self::Height,
+            "min-width" | "min-inline-size" => Self::MinWidth,
+            "max-width" | "max-inline-size" => Self::MaxWidth,
+            "min-height" | "min-block-size" => Self::MinHeight,
+            "max-height" | "max-block-size" => Self::MaxHeight,
             "box-sizing" => Self::BoxSizing,
             "letter-spacing" => Self::LetterSpacing,
             "margin-top" => Self::MarginTop,
-            "margin-right" => Self::MarginRight,
+            "margin-right" | "margin-inline-end" => Self::MarginRight,
             "margin-bottom" => Self::MarginBottom,
-            "margin-left" => Self::MarginLeft,
+            "margin-left" | "margin-inline-start" => Self::MarginLeft,
             "padding-top" => Self::PaddingTop,
             "padding-right" => Self::PaddingRight,
             "padding-bottom" => Self::PaddingBottom,
@@ -291,6 +295,8 @@ impl Property {
             "table-layout" => Self::TableLayout,
             "column-count" => Self::ColumnCount,
             "flex-grow" => Self::FlexGrow,
+            "flex-shrink" => Self::FlexShrink,
+            "flex-basis" => Self::FlexBasis,
 
             "border-bottom" => Self::BorderBottom,
             other => Self::Unknown(String::from(other)),
@@ -383,6 +389,9 @@ impl Property {
             Self::TableLayout => "table-layout",
             Self::ColumnCount => "column-count",
             Self::FlexGrow => "flex-grow",
+            Self::FlexShrink => "flex-shrink",
+            Self::FlexBasis => "flex-basis",
+            Self::MaxHeight => "max-height",
 
             Self::BorderBottom => "border-bottom",
             Self::Custom(name) => name,
@@ -666,6 +675,9 @@ const PROPERTY_ORDER: &[Property] = &[
     Property::TableLayout,
     Property::ColumnCount,
     Property::FlexGrow,
+    Property::FlexShrink,
+    Property::FlexBasis,
+    Property::MaxHeight,
     Property::BorderBottom,
 ];
 
@@ -1197,7 +1209,7 @@ fn bounded_css(css: &str) -> &str {
 }
 
 pub fn parse_inline_style(css: &str) -> Vec<Declaration> {
-    parse_declarations(css)
+    parse_declarations(&strip_comments(css))
 }
 
 fn strip_comments(css: &str) -> String {
@@ -1595,7 +1607,7 @@ fn nth_matches(index: i32, a: i32, b: i32) -> bool {
 fn parse_declarations(body: &str) -> Vec<Declaration> {
     let mut out = Vec::new();
     let mut order = 0usize;
-    for segment in body.split(';') {
+    for segment in declaration_segments(body) {
         if out.len() >= MAX_DECLARATIONS_PER_RULE {
             break;
         }
@@ -1603,7 +1615,32 @@ fn parse_declarations(body: &str) -> Vec<Declaration> {
             continue;
         };
         let name = name.trim();
+        let name = if name.starts_with("--") {
+            String::from(name)
+        } else {
+            name.to_ascii_lowercase()
+        };
         let (raw_value, important) = strip_important(raw_value.trim());
+        if name == "flex" {
+            if let Some(values) = flex_shorthand(raw_value) {
+                for (property, value) in [
+                    Property::FlexGrow,
+                    Property::FlexShrink,
+                    Property::FlexBasis,
+                ]
+                .into_iter()
+                .zip(values)
+                {
+                    out.extend(
+                        expand_declaration(property, value, order, important)
+                            .into_iter()
+                            .take(MAX_DECLARATIONS_PER_RULE - out.len()),
+                    );
+                }
+                order += 1;
+            }
+            continue;
+        }
         if name == "font" {
             let tokens = css_value_tokens(raw_value);
             let size = tokens
@@ -1838,15 +1875,66 @@ fn css_value_tokens(input: &str) -> Vec<&str> {
 }
 
 fn strip_important(value: &str) -> (&str, bool) {
-    let trimmed = value.trim();
-    let lower = trimmed.to_ascii_lowercase();
-    if lower.ends_with("!important") {
-        (
-            &trimmed[..trimmed.len().saturating_sub("!important".len())].trim_end(),
-            true,
-        )
-    } else {
-        (trimmed, false)
+    if let Some((before, after)) = value.rsplit_once('!') {
+        if after.trim().eq_ignore_ascii_case("important") {
+            return (before.trim_end(), true);
+        }
+    }
+    (value.trim(), false)
+}
+
+fn declaration_segments(input: &str) -> impl Iterator<Item = &str> {
+    let mut quote = None;
+    let mut escaped = false;
+    let mut depth = 0usize;
+    input.split(move |ch| {
+        if escaped {
+            escaped = false;
+            return false;
+        }
+        if ch == '\\' {
+            escaped = true;
+        } else if let Some(mark) = quote {
+            if ch == mark {
+                quote = None;
+            }
+        } else {
+            match ch {
+                '\'' | '"' => quote = Some(ch),
+                '(' | '[' | '{' => depth += 1,
+                ')' | ']' | '}' => depth = depth.saturating_sub(1),
+                ';' if depth == 0 => return true,
+                _ => {}
+            }
+        }
+        false
+    })
+}
+
+fn flex_factor(value: &str) -> bool {
+    value
+        .parse::<f32>()
+        .is_ok_and(|value| value.is_finite() && value >= 0.0)
+}
+
+fn flex_shorthand(raw: &str) -> Option<[&str; 3]> {
+    if raw.eq_ignore_ascii_case("none") {
+        return Some(["0", "0", "auto"]);
+    }
+    if raw.eq_ignore_ascii_case("auto") {
+        return Some(["1", "1", "auto"]);
+    }
+    let tokens = css_value_tokens(raw);
+    let basis = |value: &str| value.eq_ignore_ascii_case("auto") || parse_length(value).is_some();
+    match tokens.as_slice() {
+        [grow] if flex_factor(grow) => Some([grow, "1", "0%"]),
+        [size] if basis(size) => Some(["1", "1", size]),
+        [grow, shrink] if flex_factor(grow) && flex_factor(shrink) => Some([grow, shrink, "0%"]),
+        [grow, size] if flex_factor(grow) && basis(size) => Some([grow, "1", size]),
+        [grow, shrink, size] if flex_factor(grow) && flex_factor(shrink) && basis(size) => {
+            Some([grow, shrink, size])
+        }
+        _ => None,
     }
 }
 
@@ -1904,6 +1992,18 @@ fn expand_declaration(
         important,
     };
     match property {
+        Property::FlexGrow | Property::FlexShrink if !flex_factor(raw) => Vec::new(),
+        Property::Width
+        | Property::Height
+        | Property::MinWidth
+        | Property::MinHeight
+        | Property::MaxWidth
+        | Property::MaxHeight
+        | Property::FlexBasis
+            if !valid_size_value(&property, raw) =>
+        {
+            Vec::new()
+        }
         Property::Unknown(_) => Vec::new(),
         Property::Gap => {
             let values = raw.split_ascii_whitespace().collect::<Vec<_>>();
@@ -2065,6 +2165,33 @@ fn expand_declaration(
     }
 }
 
+fn valid_size_value(property: &Property, raw: &str) -> bool {
+    let keyword = raw.to_ascii_lowercase();
+    if matches!(keyword.as_str(), "inherit" | "initial" | "unset") || keyword.contains("var(") {
+        return true;
+    }
+    if keyword == "auto" {
+        return !matches!(property, Property::MaxWidth | Property::MaxHeight);
+    }
+    if keyword == "none" {
+        return matches!(property, Property::MaxWidth | Property::MaxHeight);
+    }
+    if matches!(keyword.as_str(), "thin" | "medium" | "thick") {
+        return false;
+    }
+    matches!(
+        parse_length(raw),
+        Some(
+            PropertyValue::LengthPx(0..)
+                | PropertyValue::LengthEm(0..)
+                | PropertyValue::LengthRem(0..)
+                | PropertyValue::LengthVw(0..)
+                | PropertyValue::LengthVh(0..)
+                | PropertyValue::Percentage(0..)
+        )
+    )
+}
+
 fn parse_value(property: &Property, raw: &str) -> PropertyValue {
     let value = raw.trim();
     if matches!(
@@ -2109,6 +2236,8 @@ fn parse_value(property: &Property, raw: &str) -> PropertyValue {
             | Property::MinWidth
             | Property::MaxWidth
             | Property::MinHeight
+            | Property::MaxHeight
+            | Property::FlexBasis
             | Property::FontSize
             | Property::LineHeight
             | Property::BorderWidth
@@ -2161,7 +2290,7 @@ fn parse_length(value: &str) -> Option<PropertyValue> {
         ("vw", 1000, 3u8),
         ("vh", 1000, 4u8),
     ] {
-        if let Some(number) = normalized.strip_suffix(suffix).map(str::trim) {
+        if let Some(number) = normalized.strip_suffix(suffix) {
             let scaled = parse_fixed(number, scale)?;
             return Some(match ctor {
                 0 => PropertyValue::LengthPx(scaled),
@@ -3308,15 +3437,18 @@ fn compute_element_style(
                     location: None,
                 };
                 all_candidates.push(matched.clone());
-                winners[property_index] = Some((
-                    CascadeKey {
-                        important: declaration.important,
-                        origin: 2,
-                        specificity: matched.specificity,
-                        order: declaration.order,
-                    },
-                    matched,
-                ));
+                let key = CascadeKey {
+                    important: declaration.important,
+                    origin: 2,
+                    specificity: matched.specificity,
+                    order: declaration.order,
+                };
+                if winners[property_index]
+                    .as_ref()
+                    .is_none_or(|(previous, _)| key >= *previous)
+                {
+                    winners[property_index] = Some((key, matched));
+                }
             }
         }
     }
@@ -3663,8 +3795,9 @@ fn initial_value(property: &Property) -> PropertyValue {
         Property::ListStyleType => PropertyValue::Keyword(String::from("disc")),
         Property::ListStyle => PropertyValue::Keyword(String::from("disc")),
         Property::ListStylePosition => PropertyValue::Keyword(String::from("outside")),
-        Property::Width | Property::Height => PropertyValue::Auto,
-        Property::MaxWidth => PropertyValue::Keyword(String::from("none")),
+        Property::Width | Property::Height | Property::MinWidth => PropertyValue::Auto,
+        Property::MaxWidth | Property::MaxHeight => PropertyValue::Keyword(String::from("none")),
+        Property::FlexBasis => PropertyValue::Auto,
         Property::MarginTop
         | Property::MarginRight
         | Property::MarginBottom
@@ -3673,7 +3806,6 @@ fn initial_value(property: &Property) -> PropertyValue {
         | Property::PaddingRight
         | Property::PaddingBottom
         | Property::PaddingLeft
-        | Property::MinWidth
         | Property::BorderWidth
         | Property::BorderTopWidth
         | Property::BorderRightWidth
@@ -3716,6 +3848,7 @@ fn initial_value(property: &Property) -> PropertyValue {
         Property::TextOverflow => PropertyValue::Keyword(String::from("clip")),
         Property::TextIndent => PropertyValue::LengthPx(0),
         Property::FlexGrow => PropertyValue::Keyword(String::from("0")),
+        Property::FlexShrink => PropertyValue::Keyword(String::from("1")),
         Property::MinHeight | Property::LetterSpacing => PropertyValue::LengthPx(0),
         Property::Border | Property::BorderBottom | Property::Unknown(_) | Property::Custom(_) => {
             PropertyValue::Raw(String::new())

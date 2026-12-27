@@ -82,8 +82,7 @@ impl FixtureSession {
             };
             js.settle_promise(&promise.value(), outcome)
         });
-        self.flush(render, measure);
-        done.map(|_| true)
+        self.finish_turn(render, measure, done).map(|_| true)
     }
 }
 

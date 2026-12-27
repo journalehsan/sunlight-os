@@ -6,10 +6,10 @@ mod browser_ui;
 #[cfg(all(test, feature = "dom"))]
 mod browser_ui_tests;
 mod chrome;
-#[cfg(feature = "dom")]
-mod meta_refresh;
 #[cfg(all(feature = "dom", target_os = "linux"))]
 mod download_review;
+#[cfg(feature = "dom")]
+mod meta_refresh;
 mod pdf;
 #[cfg(feature = "js-dom-fixture")]
 mod shield_probe;
@@ -47,7 +47,7 @@ use rappid_rabbit::{
 };
 
 #[cfg(feature = "dom")]
-use golden_fish::{parse_html_with_limits, ParseLimits};
+use golden_fish::{parse_html_document, ParseLimits};
 #[cfg(feature = "dom")]
 use rappid_rabbit::css::{
     collect_embedded_stylesheets, import_media_active, order_document_stylesheets,
@@ -68,8 +68,8 @@ use sunlight_http::{HttpRequest, ParsedUrl};
 use sunlight_ipc::launch_trace::{self, LaunchSource, LaunchTrace};
 use sunlight_ui::scroll::{draw_scrollbar, ScrollPolicy, ScrollState, SCROLLBAR_WIDTH};
 use sunlight_ui::widgets::{
-    Button, ButtonState, Column as TableColumn, DocumentCanvas, Label, Panel, TabBar, Table,
-    TextInput, TextView, TreeHitTarget, TreeView,
+    BoundedSearchField, Button, ButtonState, Column as TableColumn, DocumentCanvas, Label, Panel,
+    TabBar, Table, TextInput, TextView, TreeHitTarget, TreeView,
 };
 #[cfg(feature = "dom")]
 use sunlight_ui::widgets::{DocumentNodeId, RenderInteraction, RenderObjectKind};
@@ -95,9 +95,35 @@ struct CachedStylesheetResponse {
 #[derive(Default)]
 struct StylesheetLoadState {
     cache: BTreeMap<String, CachedStylesheetResponse>,
+    #[cfg(target_os = "linux")]
+    prefetched: Option<(String, oneshot::Receiver<Result<RequestResult, FetchError>>)>,
     stylesheet_count: usize,
     total_bytes: usize,
     total_rules: usize,
+}
+
+#[cfg(feature = "dom")]
+fn fetch_stylesheet_response(
+    url: ParsedUrl,
+    request: HttpRequest,
+    shield: &rappid_rabbit::content_shield::FilterListManager,
+    stats: &rappid_rabbit::content_shield::ShieldStats,
+    document: &str,
+) -> Result<RequestResult, FetchError> {
+    sunlight_fetch::backend::perform_request_filtered(
+        url,
+        request,
+        MAX_STYLESHEET_BYTES,
+        &mut |url| {
+            rappid_rabbit::content_shield::check_request(
+                shield,
+                stats,
+                url,
+                document,
+                golden_fish::shield::ResourceType::Stylesheet,
+            )
+        },
+    )
 }
 
 const WIN_W: u32 = 1080;
@@ -110,6 +136,8 @@ const URL_INPUT_CAP: usize = 512;
 const URL_BAR_RADIUS: u32 = 8;
 const URL_SITE_W: u32 = 26;
 const URL_ACTION_W: u32 = 26;
+const MENU_W: u32 = 30;
+const FIND_BAR_H: u32 = 42;
 
 const KEY_L: u8 = 0x26;
 const KEY_F6: u8 = 0x40;
@@ -332,6 +360,15 @@ struct RabbitApp {
     client_bounds: Rect,
     layout_invalidation: LayoutInvalidation,
     layout: RabbitLayout,
+    menu_open: bool,
+    menu_focus: usize,
+    find_open: bool,
+    find_field: BoundedSearchField<128>,
+    find_current: usize,
+    find_total: usize,
+    find_return_focus: FocusPane,
+    zoom_percent: u16,
+    menu_command: Option<usize>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -347,6 +384,7 @@ struct RabbitLayout {
     view: Rect,
     devtools: Rect,
     shield: Rect,
+    menu: Rect,
 }
 
 impl RabbitApp {
@@ -447,6 +485,15 @@ impl RabbitApp {
             client_bounds: Rect::new(0, 0, WIN_W, WIN_H),
             layout_invalidation: LayoutInvalidation::new(),
             layout: RabbitLayout::default(),
+            menu_open: false,
+            menu_focus: 0,
+            find_open: false,
+            find_field: BoundedSearchField::new(),
+            find_current: 0,
+            find_total: 0,
+            find_return_focus: FocusPane::Render,
+            zoom_percent: 100,
+            menu_command: None,
         };
         let _ = app.ensure_layout();
         if let Some(url) = initial_url {
@@ -473,6 +520,7 @@ impl RabbitApp {
             return;
         }
         self.pdf = None;
+        self.close_find();
         self.pending_post = post;
         if record_history && self.navigation_url != self.url_input.value().trim() {
             self.history.visit(&self.navigation_url);
@@ -672,6 +720,8 @@ impl RabbitApp {
         let shield_stats = self.shield_stats.clone();
         let (sender, receiver) = oneshot::channel();
         self.completion = Some(receiver);
+        #[cfg(all(feature = "dom", target_os = "linux"))]
+        let stylesheet_runtime = permit.as_ref().map(|_| runtime.clone());
         runtime.spawn_blocking(move || {
             let _permit = permit;
             if _permit.is_some() && sender.is_closed() {
@@ -680,6 +730,10 @@ impl RabbitApp {
             let mut worker = RabbitApp::new(None);
             worker.shield = shield;
             worker.shield_stats = shield_stats;
+            #[cfg(all(feature = "dom", target_os = "linux"))]
+            {
+                worker.runtime = stylesheet_runtime;
+            }
             worker.navigation_url = normalized.clone();
             worker.url_input.set_text(&normalized);
             worker.document_lifecycle = lifecycle;
@@ -981,7 +1035,7 @@ impl RabbitApp {
                     if rappid_rabbit::startpage::resolve_custom_url(&final_url).is_some() {
                         Ok(rappid_rabbit::startpage::document())
                     } else {
-                        parse_html_with_limits(source_text, ParseLimits::default())
+                        parse_html_document(source_text, ParseLimits::default())
                     };
                 match document_result {
                     Ok(document) => {
@@ -1004,6 +1058,13 @@ impl RabbitApp {
                                     &document, base_url,
                                 );
                             linked_stylesheets = self.fetch_external_stylesheets(&candidates);
+                            if self
+                                .shield_stats
+                                .cancelled
+                                .load(core::sync::atomic::Ordering::Acquire)
+                            {
+                                return;
+                            }
                             self.discovered_resources = candidates;
                         }
                         let stylesheets = order_document_stylesheets(
@@ -1125,9 +1186,30 @@ impl RabbitApp {
     ) -> Vec<Option<Vec<Stylesheet>>> {
         let mut stylesheets = Vec::new();
         let mut state = StylesheetLoadState::default();
-        for candidate in candidates {
-            if candidate.resource_type != ResourceType::Stylesheet {
-                continue;
+        let mut linked = candidates
+            .iter()
+            .filter(|candidate| candidate.resource_type == ResourceType::Stylesheet)
+            .peekable();
+        while let Some(candidate) = linked.next() {
+            if self
+                .shield_stats
+                .cancelled
+                .load(core::sync::atomic::Ordering::Acquire)
+            {
+                break;
+            }
+            #[cfg(target_os = "linux")]
+            if state.prefetched.is_none()
+                && state.stylesheet_count + 1 < MAX_IMPORTED_STYLESHEETS
+                && state.total_bytes + MAX_STYLESHEET_BYTES < MAX_TOTAL_STYLESHEET_BYTES
+                && state.total_rules < MAX_TOTAL_CSS_RULES
+            {
+                if let Some(next) = linked.peek() {
+                    let url = &next.resolved_url;
+                    if url != &candidate.resolved_url && !state.cache.contains_key(url) {
+                        state.prefetched = self.prefetch_stylesheet(url);
+                    }
+                }
             }
             let mut stack = Vec::new();
             stylesheets.push(self.fetch_stylesheet_tree(
@@ -1141,6 +1223,29 @@ impl RabbitApp {
         stylesheets
     }
 
+    #[cfg(all(feature = "dom", target_os = "linux"))]
+    fn prefetch_stylesheet(
+        &self,
+        url: &str,
+    ) -> Option<(String, oneshot::Receiver<Result<RequestResult, FetchError>>)> {
+        let runtime = self.runtime.as_ref()?;
+        let parsed = ParsedUrl::parse(url).ok()?;
+        let request = build_get_request(&parsed);
+        let document = self.navigation_url.clone();
+        let shield = self.shield.clone();
+        let stats = self.shield_stats.clone();
+        let (sender, receiver) = oneshot::channel();
+        // One lookahead per admitted navigation. The Linux pool reserves a
+        // blocking thread for each lookahead, so joining one cannot deadlock.
+        runtime.spawn_blocking(move || {
+            if !sender.is_closed() {
+                let result = fetch_stylesheet_response(parsed, request, &shield, &stats, &document);
+                let _ = sender.send(result);
+            }
+        });
+        Some((String::from(url), receiver))
+    }
+
     #[cfg(feature = "dom")]
     fn fetch_stylesheet_tree(
         &mut self,
@@ -1150,6 +1255,13 @@ impl RabbitApp {
         stack: &mut Vec<String>,
         state: &mut StylesheetLoadState,
     ) -> Option<Vec<Stylesheet>> {
+        if self
+            .shield_stats
+            .cancelled
+            .load(core::sync::atomic::Ordering::Acquire)
+        {
+            return None;
+        }
         if depth > MAX_IMPORT_DEPTH
             || state.stylesheet_count >= MAX_IMPORTED_STYLESHEETS
             || state.total_bytes >= MAX_TOTAL_STYLESHEET_BYTES
@@ -1209,22 +1321,30 @@ impl RabbitApp {
             self.developer_tools
                 .network
                 .set_request_state(request_id, RequestState::Connecting);
-            let document = self.navigation_url.clone();
-            let mut policy = |url: &ParsedUrl| {
-                rappid_rabbit::content_shield::check_request(
+            #[cfg(target_os = "linux")]
+            let prefetched = state
+                .prefetched
+                .as_ref()
+                .is_some_and(|(url, _)| url == request_url)
+                .then(|| state.prefetched.take().expect("matched lookahead").1);
+            #[cfg(not(target_os = "linux"))]
+            let prefetched: Option<
+                oneshot::Receiver<Result<RequestResult, FetchError>>,
+            > = None;
+            let response = if let Some(receiver) = prefetched {
+                receiver
+                    .blocking_recv()
+                    .unwrap_or(Err(FetchError::Interrupted))
+            } else {
+                fetch_stylesheet_response(
+                    parsed_url,
+                    request,
                     &self.shield,
                     &self.shield_stats,
-                    url,
-                    &document,
-                    golden_fish::shield::ResourceType::Stylesheet,
+                    &self.navigation_url,
                 )
             };
-            let result = match sunlight_fetch::backend::perform_request_filtered(
-                parsed_url,
-                request,
-                MAX_STYLESHEET_BYTES,
-                &mut policy,
-            ) {
+            let result = match response {
                 Ok(result) => result,
                 Err(error) => {
                     self.developer_tools.network.fail_request(
@@ -1932,12 +2052,24 @@ impl RabbitApp {
             LayoutBox::new(Rect::new(0, 0, width, 30))
                 .with_sizing(Sizing::new(AxisSizing::Fixed(width), AxisSizing::Fixed(30)))
         };
+        let menu_tool = || {
+            let width = if root.w < 420 {
+                0
+            } else if root.w < 560 {
+                22
+            } else {
+                MENU_W
+            };
+            LayoutBox::new(Rect::new(0, 0, width, 30))
+                .with_sizing(Sizing::new(AxisSizing::Fixed(width), AxisSizing::Fixed(30)))
+        };
         let mut toolbar = [
             LayoutBox::new(Rect::new(0, 0, 0, 30))
                 .with_sizing(Sizing::new(AxisSizing::Fill, AxisSizing::Fixed(30))),
             tool(),
             tool(),
             tool(),
+            menu_tool(),
         ];
         let _ = Row::new(controls).with_gap(3).arrange(&mut toolbar);
         let back = Rect::new(root.x + 32, root.y + 2, history_w, 28);
@@ -1962,6 +2094,7 @@ impl RabbitApp {
             shield: toolbar[1].bounds(),
             view: toolbar[2].bounds(),
             devtools: toolbar[3].bounds(),
+            menu: toolbar[4].bounds(),
         }
     }
 
@@ -1995,6 +2128,10 @@ impl RabbitApp {
 
     fn devtools_button_rect(&self) -> Rect {
         self.layout.devtools
+    }
+
+    fn menu_button_rect(&self) -> Rect {
+        self.layout.menu
     }
 
     fn view_button_rect(&self) -> Rect {
@@ -2604,6 +2741,13 @@ impl RabbitApp {
         };
         canvas.fill_rounded_rect(rect, URL_BAR_RADIUS, fill);
         canvas.stroke_rounded_rect(rect, URL_BAR_RADIUS, 1, border);
+        if self.pending_fetch {
+            let segment = rect.w.min(120);
+            canvas.fill_rect(
+                Rect::new(rect.x + 1, rect.y + 1, segment, rect.h.saturating_sub(2)),
+                Color::rgba(224, 161, 46, 46),
+            );
+        }
         let site = self.url_site_rect();
         let cx = site.x + site.w as i32 / 2;
         let cy = site.y + site.h as i32 / 2;
@@ -3450,7 +3594,10 @@ impl App for RabbitApp {
         if self.document_view == DocumentView::Render {
             self.draw_document_scrollbar(canvas, theme);
         }
+        self.draw_find_highlights(canvas, theme);
+        self.draw_find_bar(canvas, theme);
         self.draw_developer_tools(canvas, theme);
+        self.draw_menu(canvas, theme);
         // TextInput's menu is a window-local overlay.  It must paint after
         // document and developer-tool surfaces rather than as part of the
         // top-bar child draw, or those surfaces conceal its lower rows.
@@ -3470,8 +3617,189 @@ impl App for RabbitApp {
     }
 
     fn update(&mut self, event: Event) -> bool {
+        if self.find_open {
+            match event {
+                Event::Key('\u{1b}') => {
+                    self.close_find();
+                    return true;
+                }
+                Event::Key(ch) => {
+                    let changed = self.find_field.handle_char(ch);
+                    if changed {
+                        self.recompute_find();
+                    }
+                    return changed;
+                }
+                Event::KeyPress {
+                    keycode,
+                    pressed: true,
+                    shift,
+                    ..
+                } => match keycode {
+                    0x1c => {
+                        self.find_step(if shift { -1 } else { 1 });
+                        return true;
+                    }
+                    0x01 => {
+                        self.close_find();
+                        return true;
+                    }
+                    KEY_LEFT => {
+                        self.find_field.move_left();
+                        return true;
+                    }
+                    KEY_RIGHT => {
+                        self.find_field.move_right();
+                        return true;
+                    }
+                    KEY_HOME => {
+                        self.find_field.move_home();
+                        return true;
+                    }
+                    KEY_END => {
+                        self.find_field.move_end();
+                        return true;
+                    }
+                    0x53 => {
+                        self.find_field.delete_forward();
+                        self.recompute_find();
+                        return true;
+                    }
+                    _ => {}
+                },
+                Event::Click { x, y } => {
+                    let p = Point::new(x, y);
+                    let bar = self.find_bar_rect();
+                    if !bar.contains(p) {
+                        self.close_find();
+                        return true;
+                    }
+                    let base = bar.right() - 96;
+                    if y >= bar.y + 6 && y < bar.y + 36 {
+                        if x >= base && x < base + 30 {
+                            self.find_step(-1);
+                            return true;
+                        }
+                        if x >= base + 30 && x < base + 60 {
+                            self.find_step(1);
+                            return true;
+                        }
+                        if x >= base + 60 {
+                            self.close_find();
+                            return true;
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        if self.menu_open {
+            match event {
+                Event::KeyPress {
+                    keycode,
+                    pressed: true,
+                    ..
+                } => match keycode {
+                    KEY_UP => {
+                        self.menu_focus = self.menu_focus.saturating_sub(1);
+                        return true;
+                    }
+                    KEY_DOWN => {
+                        self.menu_focus = (self.menu_focus + 1).min(8);
+                        return true;
+                    }
+                    0x1c => {
+                        let item = self.menu_focus;
+                        self.menu_open = false;
+                        match item {
+                            0 => {
+                                self.menu_command = Some(0);
+                            }
+                            1 => self.open_find(),
+                            2 => {
+                                self.zoom_percent = self.zoom_percent.saturating_sub(10).max(50);
+                            }
+                            3 => {
+                                self.zoom_percent = (self.zoom_percent + 10).min(200);
+                            }
+                            4 => {
+                                self.zoom_percent = 100;
+                            }
+                            8 => {
+                                self.menu_command = Some(1);
+                            }
+                            _ => {}
+                        }
+                        return true;
+                    }
+                    0x01 => {
+                        self.menu_open = false;
+                        return true;
+                    }
+                    _ => {}
+                },
+                Event::Click { x, y } => {
+                    let p = Point::new(x, y);
+                    if self.menu_button_rect().contains(p) {
+                        return true;
+                    }
+                    if !self.menu_rect().contains(p) {
+                        self.menu_open = false;
+                        return true;
+                    }
+                    let row = ((y - self.menu_rect().y - 8) / 30).max(0) as usize;
+                    if row < 9 {
+                        self.menu_focus = row;
+                        self.menu_open = false;
+                        match row {
+                            0 => self.menu_command = Some(0),
+                            1 => self.open_find(),
+                            2 => self.zoom_percent = self.zoom_percent.saturating_sub(10).max(50),
+                            3 => self.zoom_percent = (self.zoom_percent + 10).min(200),
+                            4 => self.zoom_percent = 100,
+                            8 => self.menu_command = Some(1),
+                            _ => {}
+                        }
+                        return true;
+                    }
+                }
+                _ => {}
+            }
+        }
+        if let Event::KeyPress {
+            keycode,
+            pressed: true,
+            ctrl: true,
+            shift: false,
+            alt: false,
+            super_key: false,
+            ..
+        } = event
+        {
+            if keycode == 0x21 {
+                self.open_find();
+                return true;
+            }
+            if keycode == 0x0d {
+                self.zoom_percent = (self.zoom_percent + 10).min(200);
+                return true;
+            }
+            if keycode == 0x0c {
+                self.zoom_percent = self.zoom_percent.saturating_sub(10).max(50);
+                return true;
+            }
+            if keycode == 0x0b {
+                self.zoom_percent = 100;
+                return true;
+            }
+        }
         if let Event::MouseDown { x, y, button: 0 } = event {
             let point = Point::new(x, y);
+            if self.menu_button_rect().contains(point) {
+                self.menu_open = !self.menu_open;
+                self.menu_focus = 0;
+                return true;
+            }
             if self.url_site_rect().contains(point) {
                 self.certificate_panel.open = !self.certificate_panel.open;
                 self.certificate_panel.scroll = 0;
@@ -4051,7 +4379,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Native std supplies threads, parking, TLS and monotonic time to Tokio.
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_time()
-        .max_blocking_threads(if shared_fetch { 4 } else { 1 })
+        .max_blocking_threads(if shared_fetch {
+            4
+        } else if cfg!(all(feature = "dom", target_os = "linux")) {
+            2
+        } else {
+            1
+        })
         .thread_stack_size(4 * 1024 * 1024)
         .build()?;
     #[cfg(feature = "dom")]
@@ -4072,8 +4406,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         app.shield_persistence_status = "Preferences restored".into();
     }
     app.runtime = Some(runtime.handle().clone());
+    if shared_fetch || cfg!(all(feature = "dom", target_os = "linux")) {
+        let navigation_slots = if shared_fetch && !cfg!(target_os = "linux") {
+            2
+        } else {
+            1
+        };
+        app.fetch_slots = Some(alloc::sync::Arc::new(tokio::sync::Semaphore::new(
+            navigation_slots,
+        )));
+    }
     if shared_fetch {
-        app.fetch_slots = Some(alloc::sync::Arc::new(tokio::sync::Semaphore::new(2)));
         debug_log("[RABBIT] Shared Tokio fetch enabled");
     }
     if initial_url.is_none() {
@@ -4143,6 +4486,131 @@ fn adjust_scroll(
         *scroll = scroll.saturating_sub(step);
     } else if delta > 0 {
         *scroll = (*scroll + step).min(max_scroll);
+    }
+}
+
+#[cfg(all(test, feature = "dom", target_os = "linux"))]
+mod stylesheet_worker_tests {
+    use super::*;
+    use std::io::{BufRead, BufReader, Write as _};
+    use std::net::{TcpListener, TcpStream};
+    use std::sync::mpsc;
+    use std::time::{Duration, Instant};
+
+    fn serve(stream: &mut TcpStream, mime: &str, body: &str) {
+        write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: {mime}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
+    }
+
+    #[test]
+    fn stylesheet_lookahead_overlaps_but_commits_in_document_order() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        listener.set_nonblocking(true).unwrap();
+        let (second_sent, release_first) = mpsc::channel();
+        let server = std::thread::spawn(move || {
+            let mut first = None;
+            let mut release_first = Some(release_first);
+            let mut second = false;
+            let deadline = Instant::now() + Duration::from_secs(8);
+            while Instant::now() < deadline {
+                match listener.accept() {
+                    Ok((mut stream, _)) => {
+                        stream
+                            .set_read_timeout(Some(Duration::from_secs(3)))
+                            .unwrap();
+                        let mut reader = BufReader::new(&mut stream);
+                        let mut request = String::new();
+                        reader.read_line(&mut request).unwrap();
+                        loop {
+                            let mut header = String::new();
+                            if reader.read_line(&mut header).unwrap() == 0 || header == "\r\n" {
+                                break;
+                            }
+                        }
+                        match request.split_ascii_whitespace().nth(1).unwrap() {
+                            "/" => serve(&mut stream, "text/html",
+                                "<!doctype html><link rel=stylesheet href=/a.css><link rel=stylesheet href=/b.css><p id=subject>test</p>"),
+                            "/a.css" => {
+                                assert!(first.is_none());
+                                let release_first = release_first.take().unwrap();
+                                first = Some(std::thread::spawn(move || {
+                                    release_first.recv_timeout(Duration::from_secs(5)).unwrap();
+                                    serve(&mut stream, "text/css", "#subject { width: 90px }");
+                                }));
+                            }
+                            "/b.css" => {
+                                serve(&mut stream, "text/css", "#subject { width: 140px }");
+                                let _ = second_sent.send(());
+                                second = true;
+                            }
+                            path => panic!("unexpected resource {path}"),
+                        }
+                        if first.is_some() && second {
+                            first.take().unwrap().join().unwrap();
+                            return;
+                        }
+                    }
+                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                        std::thread::sleep(Duration::from_millis(2));
+                    }
+                    Err(error) => panic!("fixture accept: {error}"),
+                }
+            }
+            panic!("stylesheet requests did not overlap");
+        });
+
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .max_blocking_threads(2)
+            .build()
+            .unwrap();
+        let mut app = RabbitApp::new(Some(&format!("{base}/")));
+        app.runtime = Some(runtime.handle().clone());
+        app.fetch_slots = Some(alloc::sync::Arc::new(tokio::sync::Semaphore::new(1)));
+        let deadline = Instant::now() + Duration::from_secs(8);
+        while app.render_state.is_none() && Instant::now() < deadline {
+            app.perform_pending_fetch();
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        let state = app.render_state.as_ref().expect("document did not commit");
+        let subject = state.dom.get_element_by_id("subject").unwrap();
+        let style = state.styles.style_for(subject).unwrap();
+        assert_eq!(
+            style
+                .value(&rappid_rabbit::css::Property::Width)
+                .unwrap()
+                .display(),
+            "140px"
+        );
+        server.join().unwrap();
+    }
+
+    #[test]
+    fn cancelled_stylesheet_owner_rejects_a_request_before_io() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let url = ParsedUrl::parse(&format!(
+            "http://{}/late.css",
+            listener.local_addr().unwrap()
+        ))
+        .unwrap();
+        let mut app = RabbitApp::new(None);
+        app.pending_fetch = true;
+        app.stop_navigation();
+        let request = build_get_request(&url);
+        assert!(matches!(
+            fetch_stylesheet_response(
+                url,
+                request,
+                &app.shield,
+                &app.shield_stats,
+                &app.navigation_url
+            ),
+            Err(FetchError::Interrupted)
+        ));
+        assert_eq!(
+            listener.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
     }
 }
 

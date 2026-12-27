@@ -50,6 +50,7 @@ pub fn run_fixture_script(
     let mut js = Context::new(Limits::default());
     let evaluation = install(&mut js, &host)
         .and_then(|()| js.eval(source, source_name).map(|_| ()))
+        .and_then(|()| host.borrow_mut().listener_error.take().map_or(Ok(()), Err))
         .map_err(|mut error| {
             // An object thrown by JS belongs to the context being discarded.
             // Preserve diagnostics and primitive payloads, never stale handles.
@@ -94,6 +95,7 @@ struct DomHost {
     next_listener: usize,
     next_task: usize,
     dispatch_depth: usize,
+    listener_error: Option<Error>,
     tasks: std::collections::VecDeque<HostRoot>,
     focus_value: Option<String>,
     forms: crate::form::FormState,
@@ -135,6 +137,7 @@ impl DomHost {
             next_listener: 0,
             next_task: 0,
             dispatch_depth: 0,
+            listener_error: None,
             tasks: std::collections::VecDeque::new(),
             focus_value: None,
             forms,
@@ -1001,11 +1004,22 @@ fn dispatch(
                 .collect();
             for (id, callback) in listeners {
                 if host.borrow().listeners.iter().any(|l| l.id == id) {
-                    js.call(
+                    let result = js.call(
                         callback.value(),
                         receiver.clone(),
                         std::slice::from_ref(&event),
-                    )?;
+                    );
+                    if let Err(mut error) = result {
+                        if error.kind == ErrorKind::Limit {
+                            return Err(error);
+                        }
+                        // Report the failure after the turn while letting the
+                        // rest of dispatch continue, including bubbling.
+                        if matches!(error.thrown, Some(Value::Object(_))) {
+                            error.thrown = None;
+                        }
+                        host.borrow_mut().listener_error.get_or_insert(error);
+                    }
                 }
             }
             if js.get_property(event.clone(), "_stop")? == Value::Boolean(true) {
@@ -1162,7 +1176,7 @@ fn activate(js: &mut Context, host: &Rc<RefCell<DomHost>>, node: NodeId) -> JsRe
 /// No Debug implementation: control values and pending callbacks are private.
 pub struct FixtureSession {
     #[cfg(feature = "engine-diagnostics")]
-    last_evaluation: (std::time::Duration, std::time::Duration),
+    last_evaluation: (sunlight_js::EvalTimings, std::time::Duration),
     pending_fetch: Rc<RefCell<Option<fetch::Pending>>>,
     js: Context,
     host: Rc<RefCell<DomHost>>,
@@ -1231,24 +1245,53 @@ impl FixtureSession {
         }
         self.begin(render)?;
         #[cfg(feature = "engine-diagnostics")]
-        let started = std::time::Instant::now();
+        let (result, stages) = self.js.eval_measured(source, source_name);
+        #[cfg(not(feature = "engine-diagnostics"))]
         let result = self.js.eval(source, source_name);
         #[cfg(feature = "engine-diagnostics")]
-        let eval_time = started.elapsed();
-        #[cfg(feature = "engine-diagnostics")]
         let flush_started = std::time::Instant::now();
-        self.flush(render, measure);
+        let result = self.finish_turn(render, measure, result);
         #[cfg(feature = "engine-diagnostics")]
         {
-            self.last_evaluation = (eval_time, flush_started.elapsed());
+            self.last_evaluation = (stages, flush_started.elapsed());
         }
         result
     }
 
     /// The last SunJS evaluation and its DOM/control publication timings.
     #[cfg(feature = "engine-diagnostics")]
-    pub fn last_evaluation_timings(&self) -> (std::time::Duration, std::time::Duration) {
+    pub fn last_evaluation_timings(&self) -> (sunlight_js::EvalTimings, std::time::Duration) {
         self.last_evaluation
+    }
+
+    fn finish_turn<T>(
+        &mut self,
+        render: &mut DocumentRenderState,
+        measure: &dyn TextMeasurer,
+        result: JsResult<T>,
+    ) -> JsResult<T> {
+        self.flush(render, measure);
+        let listener_error = self.host.borrow_mut().listener_error.take();
+        result.and_then(|value| listener_error.map_or(Ok(value), Err))
+    }
+
+    #[cfg(feature = "engine-diagnostics")]
+    pub fn diagnostic_counts(&self) -> [usize; 6] {
+        let (objects, environments) = self.js.arena_usage();
+        let host = self.host.borrow();
+        [
+            objects,
+            environments,
+            host.wrappers.len(),
+            host.listeners.len(),
+            host.tasks.len(),
+            self.js.pending_jobs(),
+        ]
+    }
+
+    #[cfg(feature = "engine-diagnostics")]
+    pub fn close_for_diagnostics(&mut self) -> JsResult<()> {
+        self.close()
     }
 
     /// Number of callbacks awaiting an explicit fixture completion turn.
@@ -1264,8 +1307,7 @@ impl FixtureSession {
     ) -> JsResult<()> {
         self.begin(render)?;
         let result = self.js.host_turn(|js| activate(js, &self.host, node));
-        self.flush(render, measure);
-        result
+        self.finish_turn(render, measure, result)
     }
     /// Deliver at most one queued completion per explicit UI turn. No network or wait.
     pub fn complete(
@@ -1282,8 +1324,7 @@ impl FixtureSession {
         let result = self
             .js
             .host_turn(|js| js.call(task.value(), Value::Undefined, &[Value::Boolean(success)]));
-        self.flush(render, measure);
-        result.map(|_| true)
+        self.finish_turn(render, measure, result).map(|_| true)
     }
     /// Cancel outstanding test authorization requests without invoking callbacks.
     pub fn cancel_pending(&mut self) {
@@ -1313,15 +1354,19 @@ impl FixtureSession {
         }
         h.tasks.clear();
         h.listeners.clear();
+        h.listener_error = None;
         h.wrappers.clear();
         h.nodes.clear();
         h.element = None;
     }
+    fn close(&mut self) -> JsResult<()> {
+        self.clear();
+        self.js.close()
+    }
 }
 impl Drop for FixtureSession {
     fn drop(&mut self) {
-        self.clear();
-        let _ = self.js.close();
+        let _ = self.close();
     }
 }
 
@@ -1497,8 +1542,7 @@ impl FixtureSession {
             }
             Ok(())
         });
-        self.flush(render, measure);
-        result
+        self.finish_turn(render, measure, result)
     }
 }
 

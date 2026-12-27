@@ -5,6 +5,76 @@ fn app() -> RabbitApp {
     fixture(include_str!("../tests/fixtures/browser-interaction.html"))
 }
 
+#[test]
+fn app_menu_is_trusted_and_dispatches_find_zoom_and_new_tab() {
+    let mut app = app();
+    let menu = app.menu_button_rect();
+    app.update(Event::mouse_down(menu.x + 2, menu.y + 2, 0));
+    assert!(app.menu_open);
+    app.update(Event::key_press(0x1c, true, false, false, false, false));
+    assert_eq!(app.menu_command, Some(0));
+    app.menu_open = true;
+    app.menu_focus = 3;
+    app.update(Event::key_press(0x1c, true, false, false, false, false));
+    assert_eq!(app.zoom_percent, 110);
+    app.update(Event::key_press(0x21, true, false, true, false, false));
+    assert!(app.find_open);
+}
+
+#[test]
+fn menu_release_does_not_dismiss_and_close_window_dispatches() {
+    let mut app = app();
+    let menu = app.menu_button_rect();
+    app.update(Event::mouse_down(menu.x + 2, menu.y + 2, 0));
+    app.update(Event::Click {
+        x: menu.x + 2,
+        y: menu.y + 2,
+    });
+    assert!(app.menu_open);
+    app.menu_focus = 8;
+    app.update(Event::key_press(0x1c, true, false, false, false, false));
+    assert_eq!(app.menu_command, Some(1));
+}
+
+#[test]
+fn find_counts_visible_scene_text_and_escape_clears_lifecycle() {
+    let mut app = fixture("<h1>Rabbit Rabbit</h1><p>Rabbit page</p><script>Rabbit hidden</script>");
+    app.open_find();
+    for ch in "rabbit".chars() {
+        app.update(Event::Key(ch));
+    }
+    assert_eq!(app.find_total, 3);
+    app.update(Event::key_press(0x1c, true, false, false, false, false));
+    assert_eq!(app.find_current, 1);
+    app.update(Event::key_press(0x01, true, false, false, false, false));
+    assert!(!app.find_open);
+    assert_eq!(app.find_total, 0);
+}
+
+#[test]
+fn find_next_match_reveals_the_active_scene_object() {
+    let mut app = fixture("<div style='height:900px'>Rabbit</div><p>Rabbit</p>");
+    app.open_find();
+    for ch in "rabbit".chars() {
+        app.update(Event::Key(ch));
+    }
+    assert_eq!(app.find_total, 2);
+    assert_eq!(app.document_scroll.offset_y, 0);
+    app.find_step(1);
+    assert!(app.document_scroll.offset_y > 0);
+}
+
+#[test]
+fn loading_progress_is_only_present_while_navigation_is_pending() {
+    let mut app = RabbitApp::new(None);
+    assert!(!app.pending_fetch);
+    app.url_input.set_text("http://fixture/");
+    app.start_navigation(false, None);
+    assert!(app.pending_fetch);
+    app.stop_navigation();
+    assert!(!app.pending_fetch);
+}
+
 fn fixture(html: &str) -> RabbitApp {
     let mut app = RabbitApp::new(None);
     app.set_client_bounds(640, 480);
