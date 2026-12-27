@@ -1,0 +1,23 @@
+{
+  "id": "sunjs-live-task-list-control",
+  "document": "tasks.html",
+  "viewport": {"width": 640, "height": 700},
+  "requires": ["sunjs", "dom_mutation", "click", "keyboard", "form_events"],
+  "steps": [
+    {"op": "run_scripts"},
+    {"op": "check", "assertion": {"type": "text", "selector": "#remaining", "expected": "0 remaining"}},
+    {"op": "click", "selector": "#task-title"},
+    {"op": "text", "text": "verify tasks"},
+    {"op": "key", "key": "enter"},
+    {"op": "check", "assertion": {"type": "text", "selector": "#tasks label", "expected": "verify tasks"}},
+    {"op": "check", "assertion": {"type": "text", "selector": "#remaining", "expected": "1 remaining"}},
+    {"op": "click", "selector": "#task-1"},
+    {"op": "check", "assertion": {"type": "text", "selector": "#remaining", "expected": "0 remaining"}},
+    {"op": "click", "selector": "#tasks button"}
+  ],
+  "assertions": [
+    {"type": "count", "selector": "#tasks li", "expected": 0},
+    {"type": "text", "selector": "#remaining", "expected": "0 remaining"}
+  ],
+  "render": {}
+}

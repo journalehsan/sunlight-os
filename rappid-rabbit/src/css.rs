@@ -1364,7 +1364,7 @@ fn parse_simple_selector(input: &str) -> Option<SimpleSelector> {
     parse_simple_selector_at(input, 0)
 }
 
-fn selector_list(input: &str) -> Vec<&str> {
+pub(crate) fn selector_list(input: &str) -> Vec<&str> {
     let mut parts = Vec::new();
     let mut start = 0;
     let mut depth = 0usize;

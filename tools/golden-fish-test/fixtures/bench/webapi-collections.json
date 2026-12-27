@@ -1,0 +1,9 @@
+{
+  "id": "webapi-query-and-indexing-workload",
+  "document": {"inline": "<main id='root'><p class='row'>1</p><p class='row'>2</p><p class='row'>3</p><p class='row'>4</p></main>"},
+  "viewport": {"width": 320, "height": 160},
+  "requires": ["sunjs", "dom_mutation"],
+  "steps": [
+    {"op": "eval", "source": "const root = document.getElementById('root'); const live = root.childNodes; let matches = 0; for (let i=0; i<128; i++) { const list = root.querySelectorAll('main > .row'); if (list.length === 4 && list.item(2) === live[2] && Array.prototype.indexOf.call(list, live[3]) === 3) matches++; } matches", "expected": {"kind": "number", "value": 128}}
+  ]
+}

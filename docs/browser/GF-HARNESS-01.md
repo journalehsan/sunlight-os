@@ -202,6 +202,12 @@ the corresponding production capability lands.
 
 ## Fixed rendering targets
 
+[GF-WEBAPI-01](GF-WEBAPI-01.md) adds focused collection, delegation and
+authority fixtures to the supported suite. Session diagnostics report retained
+collection bytes and cached child collections alongside the existing teardown
+counts. The query and indexed lookup workload runs through the normal `bench`
+command.
+
 [GF-RENDERING-TARGETS-01](GF-RENDERING-TARGETS-01.md) runs reviewed fixed
 documents through this CLI and the installed Firefox in a private loopback
 namespace. Use it after the focused harness fixture for a rendering change.

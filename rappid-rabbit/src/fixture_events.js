@@ -7,6 +7,8 @@ function Event(type, options) {
     event.defaultPrevented = false;
     event.target = null;
     event.currentTarget = null;
+    event.eventPhase = 0;
+    Object.defineProperty(event, 'isTrusted', {value: false});
     event._stop = false;
     event._dispatching = false;
     return event;

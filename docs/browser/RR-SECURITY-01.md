@@ -103,3 +103,9 @@ navigation, preserve origin-keyed storage, expose only mediated capabilities,
 and add a negative security regression. No feature may turn browser authority
 into document authority or use a global CORS/TLS exception.
 
+[GF-WEBAPI-01 storage authorization](GF-WEBAPI-01.md#storage-authorization)
+records the current browser profile and service boundaries. The fixture
+authority tests cover denied script access and document-owned collection
+handles. Persistent storage isolation still requires an authorized backend
+and its own integration tests.
+

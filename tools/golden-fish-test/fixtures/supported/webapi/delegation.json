@@ -1,0 +1,20 @@
+{
+  "id": "webapi-capture-and-delegation",
+  "document": {"inline": "<main id='root'><input id='toggle' type='checkbox'><input id='edit'><p id='status'>waiting</p></main>"},
+  "viewport": {"width": 320, "height": 180},
+  "requires": ["sunjs", "dom_mutation", "click", "keyboard", "form_events"],
+  "steps": [
+    {"op": "eval", "source": "const root = document.getElementById('root'); const toggle = document.getElementById('toggle'); const edit = document.getElementById('edit'); const status = document.getElementById('status'); let log = ''; let seen; function onClick(e) { if (this === root && e.currentTarget === root && e.target === toggle) log = log + e.eventPhase; seen = e; } function noBubble(e) { log = log + 'unexpected'; } root.addEventListener('focus', noBubble); root.addEventListener('focus', function(e) { if (e.target === edit && e.eventPhase === 1) log = log + 'f'; }, true); root.addEventListener('blur', function(e) { if (e.target === edit) log = log + 'b'; }, true); root.addEventListener('click', onClick); root.addEventListener('click', onClick, true); root.addEventListener('click', onClick, true); toggle.addEventListener('click', function(e) { if (e.eventPhase === 2) log = log + 't'; }); root.addEventListener('input', function(e) { if (e.target === edit) status.textContent = edit.value; }); root.addEventListener('keydown', function(e) { if (e.target === edit && e.key === 'Enter' && e.keyCode === 13) log = log + 'k'; }); root.addEventListener('change', function(e) { if (e.target === toggle && toggle.checked) log = log + 'c'; }); true", "expected": {"kind": "boolean", "value": true}},
+    {"op": "eval", "source": "toggle.dispatchEvent(Event('click',{bubbles:true})); log === '1t3' && !toggle.checked && !seen.isTrusted && seen.currentTarget === null && seen.eventPhase === 0 && seen.target === toggle", "expected": {"kind": "boolean", "value": true}},
+    {"op": "eval", "source": "seen.isTrusted = true", "error": "type"},
+    {"op": "eval", "source": "root.removeEventListener('click', onClick, true); true", "expected": {"kind": "boolean", "value": true}},
+    {"op": "click", "selector": "#edit"},
+    {"op": "text", "text": "edited"},
+    {"op": "key", "key": "enter"},
+    {"op": "click", "selector": "#toggle"},
+    {"op": "eval", "source": "log === '1t3fkbt3c' && toggle.checked && !toggle.hasAttribute('checked') && edit.value === 'edited' && !edit.hasAttribute('value')", "expected": {"kind": "boolean", "value": true}},
+    {"op": "eval", "source": "root.querySelector('main > input[type=checkbox], strong') === toggle && toggle.matches('main > input[type=checkbox]') && toggle.closest('main') === root && toggle.closest('input') === toggle && toggle.closest('aside') === null && toggle.tagName === 'INPUT'", "expected": {"kind": "boolean", "value": true}},
+    {"op": "eval", "source": "document.querySelectorAll('input,')", "error": "syntax"}
+  ],
+  "assertions": [{"type": "text", "selector": "#status", "expected": "edited"}]
+}

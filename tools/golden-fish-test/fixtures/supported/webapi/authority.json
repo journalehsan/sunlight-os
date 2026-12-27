@@ -1,0 +1,19 @@
+{
+  "id": "webapi-controlled-session-authority",
+  "document": {"inline": "<section><p id='sample'>local</p></section>"},
+  "viewport": {"width": 320, "height": 160},
+  "requires": ["sunjs", "dom_mutation"],
+  "steps": [
+    {"op": "eval", "source": "const nodes = document.querySelectorAll('p'); let fake = Object.create(NodeList.prototype); nodes[0].textContent === 'local' && window === globalThis && window.document === document", "expected": {"kind": "boolean", "value": true}},
+    {"op": "eval", "source": "new NodeList()", "error": "type"},
+    {"op": "eval", "source": "HTMLCollection()", "error": "type"},
+    {"op": "eval", "source": "fake.item(0)", "error": "type"},
+    {"op": "eval", "source": "nodes.length = 99", "error": "type"},
+    {"op": "eval", "source": "nodes[0] = document.createElement('p')", "error": "type"},
+    {"op": "eval", "source": "Object.defineProperty(nodes,'0',{value:null})", "error": "type"},
+    {"op": "eval", "source": "location.href = 'file:///state'", "error": "reference"},
+    {"op": "eval", "source": "localStorage.setItem('/state', 'denied')", "error": "reference"},
+    {"op": "eval", "source": "typeof history === 'undefined' && typeof fetch === 'undefined' && typeof require === 'undefined' && typeof process === 'undefined' && typeof setTimeout === 'undefined' && nodes.length === 1 && nodes[0] === document.getElementById('sample')", "expected": {"kind": "boolean", "value": true}}
+  ],
+  "assertions": [{"type": "text", "selector": "#sample", "expected": "local"}]
+}

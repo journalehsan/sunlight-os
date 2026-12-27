@@ -1,0 +1,1057 @@
+{
+  "schema_version": 1,
+  "milestone": "GF-WEBAPI-01",
+  "status": "PARTIAL",
+  "build": {
+    "golden_fish_test_sha256": "fecc5f15e6c18da23a3f7ee3d022527fe902840d590685b384265380906663c4",
+    "rappid_rabbit_sha256": "a4f2b5d6658ae29fb84106f90588ceec18adc42b214d00d517db12bf581d35c0",
+    "rustc": "rustc 1.98.0-nightly (8954863c8 2026-06-05)",
+    "source_commit": "41425df99c4d8e0e143abefd506bc331ba0bc01d",
+    "source_dirty": true,
+    "target_manifest_sha256": "ab5a61cc7e255bda6e770e29ffe23de9f1c60c3c3e856815f41e14f16aac3645",
+    "target_runner_sha256": "5e24ee4311c5ffd1ce32460e7920b8805b830882f5ff25cb1e5399b3d44debde",
+    "changed_inputs_sha256": {
+      "rappid-rabbit/src/css.rs": "20753be54e96675ee0704b00a3d4df8ef7a8255470dac1a4d31f509c14b9e2b5",
+      "rappid-rabbit/src/dom_fixture.rs": "d8ca005b44ec17459a78e42a5cd5b563401d30f9e82083d6ed9d7e22bc7f1306",
+      "rappid-rabbit/src/dom_fixture/collections.rs": "bc185b5a21779fb1052a4fedd9d9d664e8a87a6da310f6201ba68078b2625422",
+      "rappid-rabbit/src/fixture_events.js": "e975eb7cceb4d7114619418fd61a1c4e201e484d6b705a71bc065ea22b4b1b32",
+      "rappid-rabbit/tests/account_fixture.rs": "3fa3b4af529a95609f3a8f9c322d56f21a130a2ab4d09fca3efd5d72c524672d",
+      "sunlight-js/src/ast.rs": "2910ea6243c279772d463de8abfe86698f6bbb887f049625592b6d451ec9bde6",
+      "sunlight-js/src/lib.rs": "01a49b58967ba488e826a1e55073e504cf8debabd90e35b4dc29982675a77f5c",
+      "sunlight-js/src/parser.rs": "e9c49d502bc99dbc5395f7910dd0aed11f3d16495fc03dcd88d67119cbb84950",
+      "sunlight-js/src/runtime.rs": "3a8f219d419c6583331f86541b0a15958226da5da9d31d7a309e8e61da4c0142",
+      "sunlight-js/src/runtime/descriptors.rs": "ff4afbcab920d511f97de3902eb8289790689ee578a02ff83f278b13051b65e6",
+      "sunlight-js/src/runtime/gc.rs": "85e64b7eb0eb06f30f4269a1bce1ef9bf0625f26aeda1d448fbca20e2f09f207",
+      "sunlight-js/src/runtime/host.rs": "f9310f713e2b869f25f970b61155d780bf48a0ca0791fffe8157c74e217e5214",
+      "sunlight-js/src/runtime/intrinsics.rs": "0b56afd31897596610a4e25ea2d59103bd6ebe93178bb41a65e764990306c7cc",
+      "sunlight-js/src/runtime/objects.rs": "531f0e626e32d2d53661757a4d3eb961426f15e1113388d76e00cef31667afd7",
+      "sunlight-js/src/runtime/operators.rs": "bed2673e1f70f36be2dacafea6a8dedfa88b3eea74a2630ff329a5918ee57381",
+      "sunlight-js/tests/semantics.rs": "af516dfea50dfd62627a8e46c3ed652363df6945e97a9f30d994a3dbe244a67b",
+      "tools/golden-fish-test/fixtures/bench/webapi-collections.json": "ddda879187ea4ab09add1a8d7ff2d77a39a0da72350004d7c7347758a24745aa",
+      "tools/golden-fish-test/fixtures/limits/regexp-literal.json": "b8c49c5602d3b5d6909b2595d1a0fb4ef889c61edc09279ea96f4f17e04a6ca7",
+      "tools/golden-fish-test/fixtures/supported/webapi/authority.json": "9d0ce31461968a1909d499de17c9c3abe9c803238806b8c26441881aed7371fe",
+      "tools/golden-fish-test/fixtures/supported/webapi/collections.json": "6903a47b45c6f4caecab73baa4011b82476202a754b8aab823202ce920ed21ab",
+      "tools/golden-fish-test/fixtures/supported/webapi/delegation.json": "b7fb43d88c2cd605708f3ee64047d19ac4f97c416a7fc230b54a141e874bd3ab",
+      "tools/golden-fish-test/src/engine.rs": "e59e33c73e4da1625595e14df71dcbc93b2364d09d40be94459669b0e3fbd9af",
+      "tools/test_sunjs_compare.py": "8050a74f0da4894c42b24b87ad5312101289bb85447a5fd26eecab5da72fccd7"
+    }
+  },
+  "host": {
+    "platform": "Manjaro 27.2",
+    "kernel": "7.2.4-1-cachyos",
+    "arch": "x86_64",
+    "compositor": "Hyprland 0.57.2",
+    "alternate_os_release_metadata": "Ubuntu 24.04 LTS"
+  },
+  "target_collection": {
+    "revision": "2026-12-27.2",
+    "verified_files": 37,
+    "upstream_todomvc_revision": "d69828232d2ab3881d33d41d3a4df4ed7947c7d7"
+  },
+  "acceptance": {
+    "node_list_failure_reproduction": "PASS",
+    "node_list_supported_subset": "PASS",
+    "static_and_live_collection_behavior": "PASS",
+    "html_collection": "PARTIAL",
+    "existing_dom_regressions": "PASS",
+    "dom_selector_subset": "PASS",
+    "capture_delegation_and_host_input": "PASS",
+    "event_and_input_api_coverage": "PARTIAL",
+    "fragment_navigation": "NOT_RUN",
+    "origin_aware_web_storage": "NOT_RUN",
+    "reload_persistence": "NOT_RUN",
+    "browser_restart_persistence": "NOT_RUN",
+    "crash_durability": "NOT_RUN",
+    "browser_timers": "NOT_RUN",
+    "collection_document_isolation_and_fixture_authority": "PASS",
+    "cross_origin_and_cross_profile_storage_isolation": "NOT_RUN",
+    "fixed_target_regressions": "PASS",
+    "original_todomvc_load": "PASS",
+    "original_todomvc_script_parsing": "PARTIAL",
+    "original_todomvc_initialization": "BLOCKED",
+    "original_todomvc_interactions": "NOT_RUN",
+    "original_todomvc_persistence": "NOT_RUN",
+    "linux_graphical_todomvc_static": "PASS",
+    "linux_graphical_todomvc_scripts": "NOT_RUN",
+    "linux_graphical_separate_task_control": "PASS",
+    "native_compile_default": "PASS",
+    "native_compile_js_dom_fixture": "PASS",
+    "native_runtime": "NOT_RUN"
+  },
+  "blocker_history": [
+    {
+      "stage": "pre-GF-WEBAPI-01",
+      "classification": "DOM interface",
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "d3f4b0c5455a642137c49a3b9f3003a1b31372fbffca8ea482fa2d033bca7d62",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "39a1c9d30a36d7fb171e4604922007905f462225",
+        "scene_format": 1
+      },
+      "scripts": [
+        {
+          "error": {
+            "column": 2,
+            "error": "reference",
+            "line": 51,
+            "message": "NodeList is not defined",
+            "offset": 1534,
+            "source": "http://127.0.0.1:8765/todo/js/helpers.js",
+            "stage": "execute",
+            "thrown": null
+          },
+          "node": 89,
+          "source": "http://127.0.0.1:8765/todo/js/helpers.js"
+        }
+      ],
+      "outcome": "FAIL"
+    },
+    {
+      "stage": "collections",
+      "classification": "SunJS grammar",
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "0f7a11efc66d92d079364be879d81a45c9a9c2770bfe9a702c4f7420eb7fd85b",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "41425df99c4d8e0e143abefd506bc331ba0bc01d",
+        "scene_format": 1
+      },
+      "scripts": [
+        {
+          "error": null,
+          "node": 89,
+          "source": "http://127.0.0.1:8765/todo/js/helpers.js"
+        },
+        {
+          "error": {
+            "column": 15,
+            "error": "syntax",
+            "line": 48,
+            "message": "expected ';'; unsupported syntax is not executed",
+            "offset": 1296,
+            "source": "http://127.0.0.1:8765/todo/js/store.js",
+            "stage": "parse",
+            "thrown": null
+          },
+          "node": 91,
+          "source": "http://127.0.0.1:8765/todo/js/store.js"
+        }
+      ],
+      "outcome": "FAIL"
+    },
+    {
+      "stage": "for-in and update expressions",
+      "classification": "SunJS grammar",
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "48d43222c8e8e2f66fa9a06cfebb0475704b9638aab71ded0c1e16bc1399b744",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "debug",
+        "repository_revision": "41425df99c4d8e0e143abefd506bc331ba0bc01d",
+        "scene_format": 1
+      },
+      "scripts": [
+        {
+          "error": null,
+          "node": 89,
+          "source": "http://127.0.0.1:8765/todo/js/helpers.js"
+        },
+        {
+          "error": {
+            "column": 20,
+            "error": "syntax",
+            "line": 95,
+            "message": "expected supported binding identifier (reserved/unsupported keyword)",
+            "offset": 2642,
+            "source": "http://127.0.0.1:8765/todo/js/store.js",
+            "stage": "parse",
+            "thrown": null
+          },
+          "node": 91,
+          "source": "http://127.0.0.1:8765/todo/js/store.js"
+        }
+      ],
+      "outcome": "FAIL"
+    },
+    {
+      "stage": "final",
+      "classification": "SunJS grammar, regular-expression literal",
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "fecc5f15e6c18da23a3f7ee3d022527fe902840d590685b384265380906663c4",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "41425df99c4d8e0e143abefd506bc331ba0bc01d",
+        "scene_format": 1
+      },
+      "scripts": [
+        {
+          "error": null,
+          "node": 89,
+          "source": "http://127.0.0.1:8765/todo/js/helpers.js"
+        },
+        {
+          "error": null,
+          "node": 91,
+          "source": "http://127.0.0.1:8765/todo/js/store.js"
+        },
+        {
+          "error": null,
+          "node": 93,
+          "source": "http://127.0.0.1:8765/todo/js/model.js"
+        },
+        {
+          "error": {
+            "column": 26,
+            "error": "syntax",
+            "line": 18,
+            "message": "unsupported token",
+            "offset": 282,
+            "source": "http://127.0.0.1:8765/todo/js/template.js",
+            "stage": "lex",
+            "thrown": null
+          },
+          "node": 95,
+          "source": "http://127.0.0.1:8765/todo/js/template.js"
+        }
+      ],
+      "outcome": "FAIL"
+    }
+  ],
+  "original_todomvc": {
+    "viewport": [
+      800,
+      600
+    ],
+    "successful_script_count": 3,
+    "observed_script_error_count_per_attempt": 1,
+    "firefox_script_error_count": "NOT_RUN",
+    "remaining_scripts_after_template": [
+      "view.js",
+      "controller.js",
+      "app.js"
+    ],
+    "ready_dom_styles_layout_identical": true,
+    "fixed_checkpoints": [
+      {
+        "checkpoint": "initial",
+        "golden_fish_run": "PASS",
+        "golden_fish_checks": {
+          "PASS": 3
+        },
+        "firefox_capture": "PASS",
+        "firefox_checks": {
+          "PASS": 3
+        },
+        "cross_engine_differing_pixels_percent": 29.04104166666667
+      },
+      {
+        "checkpoint": "ready",
+        "golden_fish_run": "FAIL",
+        "golden_fish_checks": {
+          "FAIL": 1,
+          "NOT_RUN": 1
+        },
+        "firefox_capture": "PASS",
+        "firefox_checks": {
+          "PASS": 1
+        },
+        "cross_engine_differing_pixels_percent": 27.390625
+      },
+      {
+        "checkpoint": "add",
+        "golden_fish_run": "FAIL",
+        "golden_fish_checks": {
+          "FAIL": 1,
+          "NOT_RUN": 4
+        },
+        "firefox_capture": "PASS",
+        "firefox_checks": {
+          "PASS": 1
+        },
+        "cross_engine_differing_pixels_percent": 36.563541666666666
+      },
+      {
+        "checkpoint": "toggle",
+        "golden_fish_run": "FAIL",
+        "golden_fish_checks": {
+          "FAIL": 1,
+          "NOT_RUN": 5
+        },
+        "firefox_capture": "PASS",
+        "firefox_checks": {
+          "PASS": 1
+        },
+        "cross_engine_differing_pixels_percent": 36.58770833333333
+      },
+      {
+        "checkpoint": "filter-active",
+        "golden_fish_run": "FAIL",
+        "golden_fish_checks": {
+          "FAIL": 1,
+          "NOT_RUN": 6
+        },
+        "firefox_capture": "PASS",
+        "firefox_checks": {
+          "PASS": 1
+        },
+        "cross_engine_differing_pixels_percent": 29.129791666666666
+      },
+      {
+        "checkpoint": "filter-completed",
+        "golden_fish_run": "FAIL",
+        "golden_fish_checks": {
+          "FAIL": 1,
+          "NOT_RUN": 7
+        },
+        "firefox_capture": "PASS",
+        "firefox_checks": {
+          "PASS": 1
+        },
+        "cross_engine_differing_pixels_percent": 36.58770833333333
+      },
+      {
+        "checkpoint": "reload",
+        "golden_fish_run": "FAIL",
+        "golden_fish_checks": {
+          "FAIL": 1,
+          "NOT_RUN": 9
+        },
+        "firefox_capture": "PASS",
+        "firefox_checks": {
+          "PASS": 2
+        },
+        "cross_engine_differing_pixels_percent": 36.58770833333333
+      },
+      {
+        "checkpoint": "remove",
+        "golden_fish_run": "FAIL",
+        "golden_fish_checks": {
+          "FAIL": 1,
+          "NOT_RUN": 9
+        },
+        "firefox_capture": "PASS",
+        "firefox_checks": {
+          "PASS": 1
+        },
+        "cross_engine_differing_pixels_percent": 27.390625
+      }
+    ],
+    "additional_user_checkpoints": {
+      "multiple_tasks": {
+        "golden_fish": "NOT_RUN",
+        "firefox": "NOT_RUN"
+      },
+      "edit_task": {
+        "golden_fish": "NOT_RUN",
+        "firefox": "NOT_RUN"
+      },
+      "return_to_all_filter": {
+        "golden_fish": "NOT_RUN",
+        "firefox": "NOT_RUN"
+      },
+      "clear_completed": {
+        "golden_fish": "NOT_RUN",
+        "firefox": "NOT_RUN"
+      }
+    }
+  },
+  "fixed_targets": {
+    "case_count": 14,
+    "checkpoint_count": 30,
+    "golden_fish_unchanged_png_count": 30,
+    "firefox_unchanged_png_count": 30,
+    "reference": {
+      "name": "Firefox",
+      "version": "Mozilla Firefox 162.0.2",
+      "gecko_version": "162.0.2",
+      "gecko_build": "20261221130345",
+      "gecko_revision": "b9752a64d66f3a56ba7c6ae2811da23650f41a50",
+      "automation": "headless Marionette protocol 3",
+      "profile_preferences": {
+        "browser.shell.checkDefaultBrowser": false,
+        "browser.chrome.site_icons": false,
+        "browser.startup.page": 0,
+        "browser.zoom.siteSpecific": false,
+        "browser.display.use_system_colors": false,
+        "layout.css.devPixelsPerPx": "1.0",
+        "intl.accept_languages": "en-US",
+        "intl.locale.requested": "en-US",
+        "ui.systemUsesDarkTheme": 0,
+        "ui.prefersReducedMotion": 1,
+        "ui.useOverlayScrollbars": 1,
+        "network.proxy.type": 0,
+        "network.captive-portal-service.enabled": false,
+        "network.connectivity-service.enabled": false,
+        "network.prefetch-next": false,
+        "media.autoplay.default": 5
+      },
+      "session_build_id": "20261221130345"
+    },
+    "reference_baseline_sha256": "c466bdf24465848e859df6d842c970d9222e2852be1df9cd354bc288e1fb6102",
+    "isolation_checks": [
+      {
+        "path": "/etc/passwd",
+        "http_status": 404,
+        "outcome": "PASS"
+      },
+      {
+        "path": "/%2e%2e/manifest.json",
+        "http_status": 404,
+        "outcome": "PASS"
+      },
+      {
+        "path": "/wpt/",
+        "http_status": 404,
+        "outcome": "PASS"
+      },
+      {
+        "path": "/wpt/LICENSE.md",
+        "http_status": 404,
+        "outcome": "PASS"
+      },
+      {
+        "path": "/zen/paper.html?unexpected=1",
+        "http_status": 404,
+        "outcome": "PASS"
+      }
+    ],
+    "checkpoints": [
+      {
+        "target": "wikipedia-rust/1280x720",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "817a04509f69fcc0a5147d6bdcf6162f5695a9e62274b64366a259046311a2e2",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "32de6f8adaed8c58218750b30d4531a79d28276f5999d12f92d9d43c502e3fba",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "wikipedia-rust/1280x720",
+        "checkpoint": "scroll",
+        "golden_fish_png_sha256": "e7aa45c7c86d02885fed604211c269dcb316063d074de1b1929c58a4e8a4fbe5",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "f6ac54d9e4e7246e4262d652c61b05b1c20574c255a42e2c5fa5d6bd17f0f35f",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "wikipedia-rust/500x844",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "5b0a52fcb376473999d24bfa2f1c5a317a741a830586e2618eafb010f0152a66",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "d2db6fefa2417ef3a498d6945bd9361db28938099735b3704d1a0b48ae04504c",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "wikipedia-rust/500x844",
+        "checkpoint": "scroll",
+        "golden_fish_png_sha256": "87ef86a3b4813d732112cf539743e8daac3b95e23ac35584b9e09666b234aa3d",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "8eeba5447b16072ca719cc91293211798912e34adf9d0d3487dc93877102237c",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "zen-paper/1440x900",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "4e6f77e888e2cf87b8afd2d17d74d9a1bbfd78d9cdd1dbdf451420183dbca97c",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "2a48c38ca29d432e7f60cd85b11a257e2e1ecaac3d53eb915b680fa724e24740",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "zen-paper/500x844",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "bf5767fef4a917b34f49454b530408aceb10c56b14c21a61a6c3a6fb302b7966",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "2289323b3a0086e38fcb359f3d56dd5725f196c4ff42d82bd5cd002e710f2b53",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "zen-night/1440x900",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "d4692bfe1b28198cba0e00cc686fd566aeb007d32d69e466fe4b36e522473956",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "c48f3527030c9fba419dddcee59777496e1a94bde0add60cab987bf5550f5eb3",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "zen-night/500x844",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "49fd4561f4a1f6fdb8c666d95cf1e38665e011848cf5362b6a4803f64de76beb",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "2c95554a70e8176a4f24a383ae5628f472a847075cb8240e65cfc1fbab604d84",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "todomvc-vanillajs/800x600",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "f3e85efacf5227e88481aa92e425f19481c96b23b6a1f52868d862c7112ffba7",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "9512eaf2709c77507ce8afc7986f14b050029ea808ee656d15ad5b1e954b6b83",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "todomvc-vanillajs/800x600",
+        "checkpoint": "ready",
+        "golden_fish_png_sha256": "f3e85efacf5227e88481aa92e425f19481c96b23b6a1f52868d862c7112ffba7",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "18c664c6adc79324eb490cab28567582a137c392465f72bf5c798198a769ff22",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "todomvc-vanillajs/800x600",
+        "checkpoint": "add",
+        "golden_fish_png_sha256": "f3e85efacf5227e88481aa92e425f19481c96b23b6a1f52868d862c7112ffba7",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "626a36294984e42e9c6701f7346e99db6d051dbde86718b24ff3e840e36f22ee",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "todomvc-vanillajs/800x600",
+        "checkpoint": "toggle",
+        "golden_fish_png_sha256": "f3e85efacf5227e88481aa92e425f19481c96b23b6a1f52868d862c7112ffba7",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "6d85b9c754eec3e977eb201e8e710e9a4580339a6e4749652e5a4354f2ea4042",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "todomvc-vanillajs/800x600",
+        "checkpoint": "filter-active",
+        "golden_fish_png_sha256": "f3e85efacf5227e88481aa92e425f19481c96b23b6a1f52868d862c7112ffba7",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "101784a088a2dfe6303a5e888371ae1df6c38444b61cd4046a691d882bd0e500",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "todomvc-vanillajs/800x600",
+        "checkpoint": "filter-completed",
+        "golden_fish_png_sha256": "f3e85efacf5227e88481aa92e425f19481c96b23b6a1f52868d862c7112ffba7",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "2c17054325d17940a262a0f453f753a9efd24eb58650b54224a23d1563c8de0d",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "todomvc-vanillajs/800x600",
+        "checkpoint": "reload",
+        "golden_fish_png_sha256": "f3e85efacf5227e88481aa92e425f19481c96b23b6a1f52868d862c7112ffba7",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "2c17054325d17940a262a0f453f753a9efd24eb58650b54224a23d1563c8de0d",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "todomvc-vanillajs/800x600",
+        "checkpoint": "remove",
+        "golden_fish_png_sha256": "f3e85efacf5227e88481aa92e425f19481c96b23b6a1f52868d862c7112ffba7",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "18c664c6adc79324eb490cab28567582a137c392465f72bf5c798198a769ff22",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "todo-event-control/800x600",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "1a64ea955f0c51e27c5ae711ff3526fa7c32e1a5583fb5ced2c178cecda26145",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "54572d113fe92b982ad2d7fdef541b70b2b4df5626a3730d5175034bb7229c11",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "todo-event-control/800x600",
+        "checkpoint": "add",
+        "golden_fish_png_sha256": "3365c7d83cffc0eae0f6b86f10d309b23e0e9e1d1ae337897f829f8ba979eb54",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "2a63e593473d9c78b97a3d0d7fd61f17fdcec786ba2f2f8844bfe8dc1780c12e",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "todo-event-control/800x600",
+        "checkpoint": "toggle",
+        "golden_fish_png_sha256": "466b4430e3de71b9127dbd8640b7fe953f43f00ab36109b34326bcaccf626310",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "ae3146fdb038952b31ad46f988ba698c174884a4975466d9eb525d38b3fdf511",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "todo-event-control/800x600",
+        "checkpoint": "remove",
+        "golden_fish_png_sha256": "45cd9b66af02fae216ba358db4d134678621840ac9b946b4c67cf92b6de7b2d4",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "c5582514b9f30cc7cf3d17d01a78c50437cbf4b47c688d9b5b96b67048f6c339",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "wpt-flex-gap-position/800x600",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "6ab49e14d3fe3b218d9d4045fad047b0c24b71fb4b5261443f50c186157f7580",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "c2da145b2c3a5d3b39d31abfd90bedbb52290504ba509a55ce481c575670a45a",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "wpt-flex-gap-position/800x600",
+        "checkpoint": "reftest-reference",
+        "golden_fish_png_sha256": "6ab49e14d3fe3b218d9d4045fad047b0c24b71fb4b5261443f50c186157f7580",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "c2da145b2c3a5d3b39d31abfd90bedbb52290504ba509a55ce481c575670a45a",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "wpt-flex-gap-horizontal/800x600",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "4334dc2c7d5acd5de93a38ae111b5f02bf971b7edaf5044f86056305f62871da",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "3871c506ed793c3d16d7d67ab894070eae7f2183175799c6abe3f6a7ac2ee634",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "wpt-flex-gap-horizontal/800x600",
+        "checkpoint": "reftest-reference",
+        "golden_fish_png_sha256": "4334dc2c7d5acd5de93a38ae111b5f02bf971b7edaf5044f86056305f62871da",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "3871c506ed793c3d16d7d67ab894070eae7f2183175799c6abe3f6a7ac2ee634",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "wpt-mismatch-control/800x600",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "5abc5dba2f4cbdfc48287d462b83d39383f81f70a14e481d4b3cb6d3aa54ed41",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "709d62e40ab9491c9fde69ab057a37fe286b5412819dabc5080a8c70d05539a6",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "wpt-mismatch-control/800x600",
+        "checkpoint": "reftest-reference",
+        "golden_fish_png_sha256": "5e237eadf5200f32bf16984afb3ae46ef202388c75678abbd2ee4f0f6dfbba0c",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "842588861f0d59241ddf8959c37ff0a32307c6f67e36d43265f81b59c5f59ccc",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "reftest-mismatch-control/800x600",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "742bbe107af35f133f042f28d3b65acb20ac043edf33c99fa482b70d2657ddc5",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "451ab74f38a02677930c9d8c5de8fcd3a859e78644e6e3763090b014213b25b7",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "reftest-mismatch-control/800x600",
+        "checkpoint": "reftest-reference",
+        "golden_fish_png_sha256": "e570e0e3460a0ee407f1aa81f5985a5e6c6d38f5aba56aee897068d73de37f57",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "8824eb78d1f6e9d8062741eb6bed035f23516d4be7123e73a56ee287913abe75",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "manjaro-homepage/1440x900",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "ae69c478c8d46153e4e5bea50a6ccd1c4fca83cc0901131fce8dfea36bc6dfe9",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "7d0ab3d23327c9135c072b412063e93c1c7c927be9779051b9c88191670aaef1",
+        "firefox_png_identical": true
+      },
+      {
+        "target": "manjaro-homepage/500x844",
+        "checkpoint": "initial",
+        "golden_fish_png_sha256": "5906ce098391f09dc331572e1efe77527c8d1f8742f35f6677e3e3d3086b8e0f",
+        "golden_fish_png_identical": true,
+        "firefox_png_sha256": "9f9aab61471e46e94907004ad962af218c0b3230942c013414b0ae5393566688",
+        "firefox_png_identical": true
+      }
+    ],
+    "performance_us_across_per_case_medians": {
+      "historical": {
+        "worker_wall": {
+          "samples": 14,
+          "median": 8908.0,
+          "p95": 40882,
+          "min": 4712,
+          "max": 40882
+        },
+        "initial_layout": {
+          "samples": 14,
+          "median": 458.5,
+          "p95": 12429,
+          "min": 18,
+          "max": 12429
+        },
+        "cpu_paint": {
+          "samples": 14,
+          "median": 575.5,
+          "p95": 5286,
+          "min": 63,
+          "max": 5286
+        }
+      },
+      "current": {
+        "worker_wall": {
+          "samples": 14,
+          "median": 8956.0,
+          "p95": 43526,
+          "min": 4805,
+          "max": 43526
+        },
+        "initial_layout": {
+          "samples": 14,
+          "median": 453.5,
+          "p95": 13180,
+          "min": 22,
+          "max": 13180
+        },
+        "cpu_paint": {
+          "samples": 14,
+          "median": 630.0,
+          "p95": 4478,
+          "min": 68,
+          "max": 4478
+        }
+      }
+    }
+  },
+  "tests": {
+    "hosted_rust_passed": 434,
+    "node_v8_passed": 96,
+    "node_v8_examples": 6,
+    "harness_supported": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 0,
+      "PASS": 17,
+      "TIMEOUT": 0,
+      "UNSUPPORTED": 0
+    },
+    "harness_limits": {
+      "BLOCKED": 1,
+      "FAIL": 0,
+      "NOT_RUN": 0,
+      "PASS": 1,
+      "TIMEOUT": 1,
+      "UNSUPPORTED": 2
+    },
+    "harness_loopback": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 0,
+      "PASS": 2,
+      "TIMEOUT": 0,
+      "UNSUPPORTED": 0
+    },
+    "native_compile_only": [
+      "rappid-rabbit default",
+      "rappid-rabbit/js-dom-fixture"
+    ],
+    "engine_only_compile": "PASS",
+    "separate_task_list_harness": "PASS",
+    "protected_generation_58_vm": "NOT_RUN"
+  },
+  "performance": {
+    "128_static_queries_and_indexed_access": {
+      "outcomes": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "PASS": 12,
+        "TIMEOUT": 0,
+        "UNSUPPORTED": 0
+      },
+      "timings_us": {
+        "sunjs_evaluate": {
+          "samples": 12,
+          "median": 1556.0,
+          "p95": 5048,
+          "min": 993,
+          "max": 5048
+        },
+        "sunjs_execute_and_checkpoint": {
+          "samples": 12,
+          "median": 1517.5,
+          "p95": 5008,
+          "min": 956,
+          "max": 5008
+        },
+        "fixture_input_turn": {
+          "samples": 12,
+          "median": 0.0,
+          "p95": 0,
+          "min": 0,
+          "max": 0
+        },
+        "worker_wall": {
+          "samples": 12,
+          "median": 4926.0,
+          "p95": 11373,
+          "min": 3438,
+          "max": 11373
+        }
+      },
+      "peak_worker_rss_bytes": {
+        "samples": 12,
+        "median": 6320128.0,
+        "p95": 6443008,
+        "min": 6152192,
+        "max": 6443008
+      },
+      "rss_before_session_close_bytes": {
+        "samples": 12,
+        "median": 6436864.0,
+        "p95": 6541312,
+        "min": 6320128,
+        "max": 6541312
+      },
+      "rss_after_session_drop_bytes": {
+        "samples": 12,
+        "median": 6436864.0,
+        "p95": 6541312,
+        "min": 6320128,
+        "max": 6541312
+      },
+      "max_counts_before_close": {
+        "child_collections": 1,
+        "environments": 166,
+        "listeners": 0,
+        "objects": 201,
+        "pending_completions": 0,
+        "pending_promise_jobs": 0,
+        "retained_collection_bytes": 2624,
+        "wrappers": 6
+      },
+      "max_counts_after_close": {
+        "child_collections": 0,
+        "environments": 0,
+        "listeners": 0,
+        "objects": 0,
+        "pending_completions": 0,
+        "pending_promise_jobs": 0,
+        "retained_collection_bytes": 0,
+        "wrappers": 0
+      }
+    },
+    "delegation_focus_form_input": {
+      "outcomes": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "PASS": 12,
+        "TIMEOUT": 0,
+        "UNSUPPORTED": 0
+      },
+      "timings_us": {
+        "sunjs_evaluate": {
+          "samples": 12,
+          "median": 356.0,
+          "p95": 516,
+          "min": 263,
+          "max": 516
+        },
+        "sunjs_execute_and_checkpoint": {
+          "samples": 12,
+          "median": 174.5,
+          "p95": 284,
+          "min": 131,
+          "max": 284
+        },
+        "fixture_input_turn": {
+          "samples": 12,
+          "median": 3953.0,
+          "p95": 5317,
+          "min": 2823,
+          "max": 5317
+        },
+        "worker_wall": {
+          "samples": 12,
+          "median": 7883.5,
+          "p95": 9704,
+          "min": 5634,
+          "max": 9704
+        }
+      },
+      "peak_worker_rss_bytes": {
+        "samples": 12,
+        "median": 6850560.0,
+        "p95": 7106560,
+        "min": 6643712,
+        "max": 7106560
+      },
+      "rss_before_session_close_bytes": {
+        "samples": 12,
+        "median": 7053312.0,
+        "p95": 7225344,
+        "min": 6832128,
+        "max": 7225344
+      },
+      "rss_after_session_drop_bytes": {
+        "samples": 12,
+        "median": 7053312.0,
+        "p95": 7225344,
+        "min": 6832128,
+        "max": 7225344
+      },
+      "max_counts_before_close": {
+        "child_collections": 0,
+        "environments": 23,
+        "listeners": 8,
+        "objects": 150,
+        "pending_completions": 0,
+        "pending_promise_jobs": 0,
+        "retained_collection_bytes": 0,
+        "wrappers": 5
+      },
+      "max_counts_after_close": {
+        "child_collections": 0,
+        "environments": 0,
+        "listeners": 0,
+        "objects": 0,
+        "pending_completions": 0,
+        "pending_promise_jobs": 0,
+        "retained_collection_bytes": 0,
+        "wrappers": 0
+      }
+    },
+    "original_todomvc_startup_to_first_failure": {
+      "outcomes": {
+        "BLOCKED": 0,
+        "FAIL": 12,
+        "NOT_RUN": 0,
+        "PASS": 0,
+        "TIMEOUT": 0,
+        "UNSUPPORTED": 0
+      },
+      "timings_us": {
+        "sunjs_evaluate": {
+          "samples": 12,
+          "median": 540.0,
+          "p95": 937,
+          "min": 429,
+          "max": 937
+        },
+        "sunjs_execute_and_checkpoint": {
+          "samples": 12,
+          "median": 168.0,
+          "p95": 312,
+          "min": 134,
+          "max": 312
+        },
+        "fixture_input_turn": {
+          "samples": 12,
+          "median": 0.0,
+          "p95": 0,
+          "min": 0,
+          "max": 0
+        },
+        "worker_wall": {
+          "samples": 12,
+          "median": 11983.0,
+          "p95": 16471,
+          "min": 9935,
+          "max": 16471
+        }
+      },
+      "peak_worker_rss_bytes": {
+        "samples": 12,
+        "median": 11558912.0,
+        "p95": 11771904,
+        "min": 11288576,
+        "max": 11771904
+      },
+      "rss_before_session_close_bytes": {
+        "samples": 12,
+        "median": 8093696.0,
+        "p95": 8196096,
+        "min": 7962624,
+        "max": 8196096
+      },
+      "rss_after_session_drop_bytes": {
+        "samples": 12,
+        "median": 8093696.0,
+        "p95": 8196096,
+        "min": 7962624,
+        "max": 8196096
+      },
+      "max_counts_before_close": {
+        "child_collections": 0,
+        "environments": 7,
+        "listeners": 0,
+        "objects": 156,
+        "pending_completions": 0,
+        "pending_promise_jobs": 0,
+        "retained_collection_bytes": 0,
+        "wrappers": 1
+      },
+      "max_counts_after_close": {
+        "child_collections": 0,
+        "environments": 0,
+        "listeners": 0,
+        "objects": 0,
+        "pending_completions": 0,
+        "pending_promise_jobs": 0,
+        "retained_collection_bytes": 0,
+        "wrappers": 0
+      }
+    }
+  },
+  "wayland": {
+    "browser_window": {
+      "pid": 881358,
+      "title": "Rappid Rabbit",
+      "at": [
+        705,
+        155
+      ],
+      "size": [
+        1000,
+        720
+      ],
+      "xwayland": false
+    },
+    "terminal_window": {
+      "pid": 889343,
+      "title": "GF-WEBAPI-01 qualification",
+      "at": [
+        645,
+        215
+      ],
+      "size": [
+        1120,
+        450
+      ],
+      "xwayland": false
+    },
+    "task_control_window": {
+      "pid": 888189,
+      "title": "Rappid Rabbit — Task List",
+      "at": [
+        770,
+        195
+      ],
+      "size": [
+        640,
+        420
+      ],
+      "xwayland": false
+    },
+    "todo_binary_exited": true,
+    "task_control_binary_exited": true,
+    "ordinary_todo_page_requests": [
+      "index.html",
+      "vendor/common.css",
+      "vendor/app.css"
+    ],
+    "opened_tab_then_restored_original": true,
+    "screenshots": {
+      "linux-console.png": "58726ad3fa226981c7a017096d0a503859702790cacf4443c128a7c03c9b49a0",
+      "todo-ready-comparison.png": "85d4ffccdea326d9c4c73a216e59fe5518566b2397fc983d4839cd2641461e62",
+      "todo-ready-golden-fish.png": "f3e85efacf5227e88481aa92e425f19481c96b23b6a1f52868d862c7112ffba7",
+      "wayland-new-tab.png": "b831ecc1c553ecd5bbef26595702a1e407bc382824f9e563adaed3cf95b45b21",
+      "wayland-task-added.png": "7a8d3adade5592d8b486e3f70fcf809beb71e4facd21fcaf64057bb932fac7df",
+      "wayland-task-completed.png": "cd660b9ca88ea8d0c5a5dba5bf1a7b645727d9d1ac3d318f7c9b4b3a14948a87",
+      "wayland-task-removed.png": "61f5d1530272ffa58d1525819a8b3515aed334d0dc8a14fe7be5bca55f6ae37f",
+      "wayland-todo.png": "c2d1dfd18d6b4ac3440f0b1c42da45fd2ede3513b0758624599aff2138a8cc83"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "sunjs-regexp-literal-unsupported",
+  "document": {"inline": "<p id='result'>unchanged</p>"},
+  "viewport": {"width": 320, "height": 160},
+  "requires": ["sunjs"],
+  "steps": [
+    {"op": "eval", "source": "document.getElementById('result').textContent = 'executed'; const letters = /[ab]/g;", "error": "syntax"}
+  ],
+  "assertions": [{"type": "text", "selector": "#result", "expected": "unchanged"}]
+}

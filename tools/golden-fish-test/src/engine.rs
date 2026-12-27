@@ -340,11 +340,12 @@ struct Page {
 }
 
 fn session_counts(session: &FixtureSession) -> Value {
-    let [objects, environments, wrappers, listeners, completions, jobs] =
+    let [objects, environments, wrappers, listeners, completions, jobs, collection_bytes, child_collections] =
         session.diagnostic_counts();
     json!({
         "objects": objects, "environments": environments, "wrappers": wrappers,
-        "listeners": listeners, "pending_completions": completions, "pending_promise_jobs": jobs
+        "listeners": listeners, "pending_completions": completions, "pending_promise_jobs": jobs,
+        "retained_collection_bytes": collection_bytes, "child_collections": child_collections
     })
 }
 

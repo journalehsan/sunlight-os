@@ -179,12 +179,11 @@ fn closure_roots_tasks_cancel_on_generation_change_and_mutations_coalesce() {
     session.collect().unwrap();
 }
 #[test]
-fn capture_and_unsupported_selectors_are_rejected() {
+fn unsupported_listener_options_and_selector_are_rejected() {
     let mut app = AccountFixture::new().unwrap();
     for script in [
-        "email.addEventListener('x',function(){},true)",
         "email.addEventListener('x',function(){},{once:true})",
-        "document.querySelector('form input')",
+        "document.querySelector('form,')",
     ] {
         assert!(app
             .session

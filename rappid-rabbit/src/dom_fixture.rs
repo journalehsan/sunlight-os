@@ -12,6 +12,7 @@ use golden_fish::{Document, Node, NodeId};
 use sunlight_js::{Context, Error, ErrorKind, Handle, HostRoot, JsResult, Limits, Value};
 
 use crate::render::{DocumentRenderState, TextMeasurer};
+mod collections;
 mod fetch;
 
 const MAX_DOM_NODES: usize = 4096;
@@ -83,6 +84,7 @@ struct Listener {
     id: usize,
     node: NodeId,
     kind: String,
+    capture: bool,
     callback: HostRoot,
 }
 
@@ -91,6 +93,7 @@ struct DomHost {
     wrappers: BTreeMap<NodeId, HostRoot>,
     nodes: BTreeMap<Handle, NodeId>,
     element: Option<HostRoot>,
+    collections: collections::Collections,
     listeners: Vec<Listener>,
     next_listener: usize,
     next_task: usize,
@@ -133,6 +136,7 @@ impl DomHost {
             wrappers: BTreeMap::new(),
             nodes: BTreeMap::new(),
             element: None,
+            collections: collections::Collections::default(),
             listeners: Vec::new(),
             next_listener: 0,
             next_task: 0,
@@ -268,23 +272,22 @@ fn install(js: &mut Context, host: &Rc<RefCell<DomHost>>) -> JsResult<()> {
     )?;
     js.define_data(document, "getElementById", lookup, false)?;
     let query_host = host.clone();
-    let query =
+    let query_selector =
         js.native_function_with_roots(vec![Value::Object(document)], move |js, receiver, args| {
             if receiver != Value::Object(document) {
                 return Err(type_error("invalid document receiver"));
             }
             let node = {
                 let mut h = query_host.borrow_mut();
-                h.charge()?;
-                let selector = string_argument(args.first(), &mut h)?;
-                h.dom.query_selector(&selector).map_err(type_error)?
+                let root = h.dom.root();
+                query(&mut h, root, args.first(), true)?.into_iter().next()
             };
             match node {
                 Some(node) => wrapper(js, &query_host, node),
                 None => Ok(Value::Null),
             }
         })?;
-    js.define_data(document, "querySelector", query, false)?;
+    js.define_data(document, "querySelector", query_selector, false)?;
     let query_all_host = host.clone();
     let query_all =
         js.native_function_with_roots(vec![Value::Object(document)], move |js, receiver, args| {
@@ -293,18 +296,10 @@ fn install(js: &mut Context, host: &Rc<RefCell<DomHost>>) -> JsResult<()> {
             }
             let nodes = {
                 let mut h = query_all_host.borrow_mut();
-                h.charge()?;
-                let selector = string_argument(args.first(), &mut h)?;
-                h.dom
-                    .query_selector_all(h.dom.root(), &selector)
-                    .map_err(type_error)?
+                let root = h.dom.root();
+                query(&mut h, root, args.first(), false)?
             };
-            let array = js.create_array()?;
-            for (index, node) in nodes.into_iter().enumerate() {
-                let value = wrapper(js, &query_all_host, node)?;
-                js.set_property(Value::Object(array), &index.to_string(), value)?;
-            }
-            Ok(Value::Object(array))
+            collections::snapshot(js, &query_all_host, nodes)
         })?;
     js.define_data(document, "querySelectorAll", query_all, false)?;
     let create_host = host.clone();
@@ -385,7 +380,16 @@ fn install(js: &mut Context, host: &Rc<RefCell<DomHost>>) -> JsResult<()> {
         }
     })?;
     js.define_accessor(document, "activeElement", Some(active), None)?;
+    js.define_data(document, "ownerDocument", Value::Null, false)?;
     js.set_global("document", Value::Object(document))?;
+    let root = js.register_root(Value::Object(document))?;
+    {
+        let mut host = host.borrow_mut();
+        let node = host.dom.root();
+        host.wrappers.insert(node, root);
+        host.nodes.insert(document, node);
+    }
+    collections::install(js, host, element, document)?;
     js.eval(include_str!("fixture_events.js"), "<fixture-events>")?;
     let window = js.eval("globalThis", "<fixture-host>")?;
     js.set_global("window", window)
@@ -411,7 +415,11 @@ mod gc_tests {
         assert_eq!(js.eval("let child=document.getElementById('child');gc();child===document.getElementById('child')", "identity").unwrap(), Value::Boolean(true));
         // Remove the script root; the identity map alone must keep the wrapper.
         js.eval("child=null", "release").unwrap();
-        let original = host.borrow().wrappers.values().next().unwrap().value();
+        let original = {
+            let host = host.borrow();
+            let child = host.dom.get_element_by_id("child").unwrap();
+            host.wrappers[&child].value()
+        };
         for _ in 0..4 {
             js.collect_garbage().unwrap();
         }
@@ -432,10 +440,115 @@ mod gc_tests {
         js.close().unwrap();
         assert!(js.get_property(original, "textContent").is_err());
     }
+
+    #[test]
+    fn collections_are_realm_owned_and_release_snapshot_storage() {
+        let make_realm = || {
+            let dom = golden_fish::parse_html("<main><i></i><i></i></main>").unwrap();
+            let host = Rc::new(RefCell::new(DomHost::new(Arc::new(dom)).unwrap()));
+            let mut js = Context::default();
+            install(&mut js, &host).unwrap();
+            js.set_gc_threshold(0);
+            (js, host)
+        };
+        let (mut original, host) = make_realm();
+        let (mut other, _) = make_realm();
+        let snapshot = original
+            .eval(
+                "let snapshot = document.querySelectorAll('i'); snapshot",
+                "owner",
+            )
+            .unwrap();
+        let iterator = original
+            .eval(
+                "let iter = snapshot.values(); snapshot = null; iter",
+                "iterator",
+            )
+            .unwrap();
+        assert!(host.borrow().collections.retained_bytes() > 0);
+        assert_eq!(
+            other.get_property(snapshot, "0").unwrap_err().kind,
+            ErrorKind::Reference
+        );
+        assert_eq!(
+            other.get_property(iterator.clone(), "next").unwrap_err().kind,
+            ErrorKind::Reference
+        );
+        original.collect_garbage().unwrap();
+        assert_eq!(
+            original
+                .eval("iter.next().value.tagName", "iterator")
+                .unwrap(),
+            Value::string("I")
+        );
+        original.eval("iter = null;", "release").unwrap();
+        original.collect_garbage().unwrap();
+        assert_eq!(host.borrow().collections.retained_bytes(), 0);
+        original.close().unwrap();
+        assert!(original.get_property(iterator, "next").is_err());
+    }
 }
 
 fn type_error(message: &str) -> Error {
     Error::new(ErrorKind::Type, message)
+}
+fn selectors(host: &mut DomHost, argument: Option<&Value>) -> JsResult<Vec<crate::css::Selector>> {
+    let text = string_argument(argument, host)?;
+    if text.len() > 1024 {
+        return Err(limit("fixture selector list limit"));
+    }
+    crate::css::selector_list(&text)
+        .into_iter()
+        .map(|part| {
+            crate::css::parse_selector(part)
+                .ok_or_else(|| Error::new(ErrorKind::Syntax, "invalid or unsupported DOM selector"))
+        })
+        .collect()
+}
+
+fn matches_selector(
+    host: &mut DomHost,
+    node: NodeId,
+    selectors: &[crate::css::Selector],
+) -> JsResult<bool> {
+    for selector in selectors {
+        host.charge_work(selector.text.len().max(1))?;
+        if selector.parts.len() > 1 {
+            let mut parent = host.dom.parent(node);
+            while let Some(ancestor) = parent {
+                host.charge_work(selector.text.len())?;
+                parent = host.dom.parent(ancestor);
+            }
+        }
+        if crate::css::selector_matches(&host.dom, node, selector) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn query(
+    host: &mut DomHost,
+    root: NodeId,
+    selector: Option<&Value>,
+    first_only: bool,
+) -> JsResult<Vec<NodeId>> {
+    let selectors = selectors(host, selector)?;
+    let mut stack: Vec<_> = host.dom.children(root).iter().rev().copied().collect();
+    let mut result = Vec::new();
+    while let Some(node) = stack.pop() {
+        host.charge_work(1)?;
+        if host.dom.get(node).is_some_and(Node::is_element)
+            && matches_selector(host, node, &selectors)?
+        {
+            result.push(node);
+            if first_only {
+                break;
+            }
+        }
+        stack.extend(host.dom.children(node).iter().rev().copied());
+    }
+    Ok(result)
 }
 fn control_id(node: NodeId) -> sunlight_ui::widgets::DocumentNodeId {
     sunlight_ui::widgets::DocumentNodeId(node as u64)
@@ -689,74 +802,68 @@ fn install_controls(
     for property in [
         "nodeType",
         "nodeName",
+        "tagName",
+        "ownerDocument",
         "parentNode",
         "firstChild",
         "lastChild",
         "nextSibling",
         "previousSibling",
-        "childNodes",
-        "children",
     ] {
         let host = host.clone();
         let getter = js.native_function(move |js, receiver, _| {
             let h = host.borrow();
             let node = h.receiver(&receiver)?;
-            match property {
-                "nodeType" => Ok(Value::Number(match h.dom.get(node) {
-                    Some(Node::Document { .. }) => 9.0,
-                    Some(Node::Element { .. }) => 1.0,
-                    Some(Node::Text { .. }) => 3.0,
-                    Some(Node::Comment { .. }) => 8.0,
-                    None => 0.0,
-                })),
-                "nodeName" => Ok(Value::string(match h.dom.get(node) {
-                    Some(Node::Document { .. }) => "#document",
-                    Some(Node::Element { tag_name, .. }) => tag_name,
-                    Some(Node::Text { .. }) => "#text",
-                    Some(Node::Comment { .. }) => "#comment",
-                    None => "",
-                })),
-                "parentNode" => h
-                    .dom
-                    .parent(node)
-                    .map_or(Ok(Value::Null), |parent| wrapper(js, &host, parent)),
+            let related = match property {
+                "nodeType" => {
+                    return Ok(Value::Number(match h.dom.get(node) {
+                        Some(Node::Document { .. }) => 9.0,
+                        Some(Node::Element { .. }) => 1.0,
+                        Some(Node::Text { .. }) => 3.0,
+                        Some(Node::Comment { .. }) => 8.0,
+                        None => 0.0,
+                    }))
+                }
+                "nodeName" => {
+                    return Ok(Value::string(match h.dom.get(node) {
+                        Some(Node::Document { .. }) => "#document",
+                        Some(Node::Element { tag_name, .. }) => tag_name,
+                        Some(Node::Text { .. }) => "#text",
+                        Some(Node::Comment { .. }) => "#comment",
+                        None => "",
+                    }))
+                }
+                "tagName" => {
+                    return Ok(h
+                        .dom
+                        .tag_name(node)
+                        .map(|name| Value::string(&name.to_ascii_uppercase()))
+                        .unwrap_or(Value::Undefined))
+                }
+                "ownerDocument" => Some(h.dom.root()),
+                "parentNode" => h.dom.parent(node),
                 "firstChild" | "lastChild" => {
                     let children = h.dom.children(node);
-                    let child = if property == "firstChild" {
+                    if property == "firstChild" {
                         children.first()
                     } else {
                         children.last()
-                    };
-                    child
-                        .copied()
-                        .map_or(Ok(Value::Null), |child| wrapper(js, &host, child))
-                }
-                "nextSibling" | "previousSibling" => {
-                    let sibling = h.dom.parent(node).and_then(|parent| {
-                        let children = h.dom.children(parent);
-                        let index = children.iter().position(|id| *id == node)?;
-                        if property == "nextSibling" {
-                            children.get(index + 1).copied()
-                        } else {
-                            index.checked_sub(1).and_then(|i| children.get(i).copied())
-                        }
-                    });
-                    sibling.map_or(Ok(Value::Null), |sibling| wrapper(js, &host, sibling))
-                }
-                "childNodes" | "children" => {
-                    let array = js.create_array()?;
-                    for (index, child) in h.dom.children(node).iter().copied().enumerate() {
-                        if property == "children" && !h.dom.get(child).is_some_and(Node::is_element)
-                        {
-                            continue;
-                        }
-                        let value = wrapper(js, &host, child)?;
-                        js.set_property(Value::Object(array), &index.to_string(), value)?;
                     }
-                    Ok(Value::Object(array))
+                    .copied()
                 }
-                _ => Ok(Value::Undefined),
-            }
+                "nextSibling" | "previousSibling" => h.dom.parent(node).and_then(|parent| {
+                    let children = h.dom.children(parent);
+                    let index = children.iter().position(|id| *id == node)?;
+                    if property == "nextSibling" {
+                        children.get(index + 1).copied()
+                    } else {
+                        index.checked_sub(1).and_then(|i| children.get(i).copied())
+                    }
+                }),
+                _ => unreachable!(),
+            };
+            drop(h);
+            related.map_or(Ok(Value::Null), |related| wrapper(js, &host, related))
         })?;
         js.define_accessor(element, property, Some(getter), None)?;
     }
@@ -770,6 +877,8 @@ fn install_controls(
         "requestSubmit",
         "querySelector",
         "querySelectorAll",
+        "matches",
+        "closest",
         "appendChild",
         "insertBefore",
         "replaceChild",
@@ -783,14 +892,7 @@ fn install_controls(
                 "querySelector" | "querySelectorAll" => {
                     let nodes = {
                         let mut h = host.borrow_mut();
-                        h.charge()?;
-                        let selector = string_argument(args.first(), &mut h)?;
-                        h.dom
-                            .query_selector_all(node, &selector)
-                            .map_err(type_error)?
-                            .into_iter()
-                            .filter(|id| *id != node)
-                            .collect::<Vec<_>>()
+                        query(&mut h, node, args.first(), method == "querySelector")?
                     };
                     if method == "querySelector" {
                         nodes
@@ -798,13 +900,29 @@ fn install_controls(
                             .copied()
                             .map_or(Ok(Value::Null), |child| wrapper(js, &host, child))
                     } else {
-                        let array = js.create_array()?;
-                        for (index, child) in nodes.into_iter().enumerate() {
-                            let value = wrapper(js, &host, child)?;
-                            js.set_property(Value::Object(array), &index.to_string(), value)?;
-                        }
-                        Ok(Value::Object(array))
+                        collections::snapshot(js, &host, nodes)
                     }
+                }
+                "matches" | "closest" => {
+                    let mut h = host.borrow_mut();
+                    if !h.dom.get(node).is_some_and(Node::is_element) {
+                        return Err(type_error("selector matching requires an element"));
+                    }
+                    let selectors = selectors(&mut h, args.first())?;
+                    if method == "matches" {
+                        return Ok(Value::Boolean(matches_selector(&mut h, node, &selectors)?));
+                    }
+                    let mut current = Some(node);
+                    while let Some(id) =
+                        current.filter(|id| h.dom.get(*id).is_some_and(Node::is_element))
+                    {
+                        if matches_selector(&mut h, id, &selectors)? {
+                            drop(h);
+                            return wrapper(js, &host, id);
+                        }
+                        current = h.dom.parent(id);
+                    }
+                    Ok(Value::Null)
                 }
                 "appendChild" | "insertBefore" | "replaceChild" | "cloneNode" | "remove" => {
                     let mut dom_host = host.borrow_mut();
@@ -844,6 +962,7 @@ fn install_controls(
                             .replace_child(node, new_child, old_child)
                             .ok_or_else(|| type_error("invalid DOM replacement"))?;
                         refresh_controls(&mut dom_host, None);
+                        drop(dom_host);
                         wrapper(js, &host, old_child)
                     } else if method == "cloneNode" {
                         let deep = matches!(args.first(), Some(Value::Boolean(true)));
@@ -851,6 +970,7 @@ fn install_controls(
                             .clone_node(node, deep)
                             .ok_or_else(|| type_error("invalid DOM clone"))?;
                         dom_host.dirty = true;
+                        drop(dom_host);
                         wrapper(js, &host, cloned)
                     } else {
                         if let Some(parent) = dom_host.dom.parent(node) {
@@ -866,12 +986,11 @@ fn install_controls(
                 "addEventListener" | "removeEventListener" => {
                     let mut h = host.borrow_mut();
                     let kind = string_argument(args.first(), &mut h)?;
-                    if !matches!(
-                        args.get(2),
-                        None | Some(Value::Undefined | Value::Boolean(false))
-                    ) {
-                        return Err(type_error("capture/options unsupported"));
-                    }
+                    let capture = match args.get(2) {
+                        None | Some(Value::Undefined | Value::Boolean(false)) => false,
+                        Some(Value::Boolean(true)) => true,
+                        _ => return Err(type_error("listener options objects are unsupported")),
+                    };
                     let callback = args
                         .get(1)
                         .cloned()
@@ -880,7 +999,10 @@ fn install_controls(
                         return Err(type_error("listener must be a function"));
                     }
                     let found = h.listeners.iter().position(|l| {
-                        l.node == node && l.kind == kind && l.callback.value() == callback
+                        l.node == node
+                            && l.kind == kind
+                            && l.capture == capture
+                            && l.callback.value() == callback
                     });
                     if method == "removeEventListener" {
                         if let Some(i) = found {
@@ -896,6 +1018,7 @@ fn install_controls(
                             id,
                             node,
                             kind,
+                            capture,
                             callback: js.register_root(callback)?,
                         });
                     }
@@ -976,14 +1099,12 @@ fn dispatch(
         if h.dispatch_depth >= 16 {
             return Err(limit("event dispatch depth limit"));
         }
-        if bubbles {
-            let mut next = h.dom.parent(node);
-            while let Some(id) = next {
-                if h.dom.get(id).is_some_and(Node::is_element) {
-                    path.push(id);
-                }
-                next = h.dom.parent(id);
+        let mut next = h.dom.parent(node);
+        while let Some(id) = next {
+            if h.dom.get(id).is_some_and(Node::is_element) {
+                path.push(id);
             }
+            next = h.dom.parent(id);
         }
         h.dispatch_depth += 1;
     }
@@ -992,16 +1113,30 @@ fn dispatch(
         js.set_property(event.clone(), "target", target)?;
         js.set_property(event.clone(), "_dispatching", Value::Boolean(true))?;
         js.set_property(event.clone(), "_stop", Value::Boolean(false))?;
-        for current in path {
-            let receiver = wrapper(js, host, current)?;
-            js.set_property(event.clone(), "currentTarget", receiver.clone())?;
+        let ancestors = &path[1..];
+        let capture = ancestors.iter().rev().map(|&id| (id, true, 1));
+        let target = [(node, true, 2), (node, false, 2)];
+        let bubble = ancestors
+            .iter()
+            .filter(|_| bubbles)
+            .map(|&id| (id, false, 3));
+        for (current, capture, phase) in capture.chain(target).chain(bubble) {
+            if js.get_property(event.clone(), "_stop")? == Value::Boolean(true) {
+                break;
+            }
             let listeners: Vec<_> = host
                 .borrow()
                 .listeners
                 .iter()
-                .filter(|l| l.node == current && l.kind == kind)
+                .filter(|l| l.node == current && l.kind == kind && l.capture == capture)
                 .map(|l| (l.id, l.callback.clone()))
                 .collect();
+            if listeners.is_empty() {
+                continue;
+            }
+            let receiver = wrapper(js, host, current)?;
+            js.set_property(event.clone(), "currentTarget", receiver.clone())?;
+            js.set_property(event.clone(), "eventPhase", Value::Number(phase as f64))?;
             for (id, callback) in listeners {
                 if host.borrow().listeners.iter().any(|l| l.id == id) {
                     let result = js.call(
@@ -1022,9 +1157,6 @@ fn dispatch(
                     }
                 }
             }
-            if js.get_property(event.clone(), "_stop")? == Value::Boolean(true) {
-                break;
-            }
         }
         Ok(Value::Boolean(
             js.get_property(event.clone(), "defaultPrevented")? != Value::Boolean(true),
@@ -1033,6 +1165,7 @@ fn dispatch(
     host.borrow_mut().dispatch_depth -= 1;
     let cleanup = js
         .set_property(event.clone(), "currentTarget", Value::Null)
+        .and_then(|()| js.set_property(event.clone(), "eventPhase", Value::Number(0.0)))
         .and_then(|()| js.set_property(event, "_dispatching", Value::Boolean(false)));
     result.and_then(|value| cleanup.map(|()| value))
 }
@@ -1203,7 +1336,7 @@ impl FixtureSession {
             || self.generation != render.document_id
             || !Arc::ptr_eq(&self.host.borrow().dom, &render.dom)
         {
-            self.clear();
+            self.close()?;
             return Err(type_error("stale fixture generation"));
         }
         let mut h = self.host.borrow_mut();
@@ -1276,7 +1409,7 @@ impl FixtureSession {
     }
 
     #[cfg(feature = "engine-diagnostics")]
-    pub fn diagnostic_counts(&self) -> [usize; 6] {
+    pub fn diagnostic_counts(&self) -> [usize; 8] {
         let (objects, environments) = self.js.arena_usage();
         let host = self.host.borrow();
         [
@@ -1286,6 +1419,8 @@ impl FixtureSession {
             host.listeners.len(),
             host.tasks.len(),
             self.js.pending_jobs(),
+            host.collections.retained_bytes(),
+            host.collections.child_collection_count(),
         ]
     }
 
@@ -1358,6 +1493,7 @@ impl FixtureSession {
         h.wrappers.clear();
         h.nodes.clear();
         h.element = None;
+        h.collections = Default::default();
     }
     fn close(&mut self) -> JsResult<()> {
         self.clear();
@@ -1430,22 +1566,23 @@ impl FixtureSession {
                     "Event('keydown',{bubbles:true,cancelable:true})",
                     "<keyboard>",
                 )?;
-                let name = match key {
-                    FixtureKey::Text(c) => c.to_string(),
-                    FixtureKey::Backspace => "Backspace".into(),
-                    FixtureKey::Delete => "Delete".into(),
-                    FixtureKey::Left => "ArrowLeft".into(),
-                    FixtureKey::Right => "ArrowRight".into(),
-                    FixtureKey::Home => "Home".into(),
-                    FixtureKey::End => "End".into(),
-                    FixtureKey::Tab(_) => "Tab".into(),
-                    FixtureKey::Enter => "Enter".into(),
-                    FixtureKey::Space => " ".into(),
-                    FixtureKey::Escape => "Escape".into(),
-                    FixtureKey::Up => "ArrowUp".into(),
-                    FixtureKey::Down => "ArrowDown".into(),
+                let (name, code) = match key {
+                    FixtureKey::Text(c) => (c.to_string(), 0),
+                    FixtureKey::Backspace => ("Backspace".into(), 8),
+                    FixtureKey::Delete => ("Delete".into(), 46),
+                    FixtureKey::Left => ("ArrowLeft".into(), 37),
+                    FixtureKey::Right => ("ArrowRight".into(), 39),
+                    FixtureKey::Home => ("Home".into(), 36),
+                    FixtureKey::End => ("End".into(), 35),
+                    FixtureKey::Tab(_) => ("Tab".into(), 9),
+                    FixtureKey::Enter => ("Enter".into(), 13),
+                    FixtureKey::Space => (" ".into(), 32),
+                    FixtureKey::Escape => ("Escape".into(), 27),
+                    FixtureKey::Up => ("ArrowUp".into(), 38),
+                    FixtureKey::Down => ("ArrowDown".into(), 40),
                 };
                 js.set_property(event.clone(), "key", Value::string(&name))?;
+                js.set_property(event.clone(), "keyCode", Value::Number(code as f64))?;
                 js.set_property(
                     event.clone(),
                     "shiftKey",

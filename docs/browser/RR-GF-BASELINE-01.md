@@ -177,9 +177,13 @@ capabilities. Continue to verify browser integration separately.
    reaches the missing `NodeList` binding. Its later scripts also need
    additional grammar and built-ins. Preserve the fixed fixture as the
    compatibility target.
-5. **GF-WEBAPI-01** — Extend reviewed DOM collections and browser scheduling.
-   Qualify document-owned timers, cancellation, navigation events and
-   origin-scoped storage on their own integration paths.
+5. **[GF-WEBAPI-01](GF-WEBAPI-01.md)** — Qualify static and live DOM
+   collections, selector-backed lookup and capture-phase delegation in
+   controlled fixtures. The original TodoMVC helper, store and model now
+   execute. Next, qualify SunJS regular expressions and replacement, then
+   continue with the first observed blocker in the unchanged scripts.
+   Qualify window events, same-document navigation, authorized profile
+   storage and timers on their respective lifecycle paths.
 6. **RR-NETWORK-01** — Qualify loopback HTTP/HTTPS, redirects, headers, POST,
    decoding, timeout/cancel, cookies and cache using controlled certificates and
    the existing transport/services. Risk: medium; scope: medium.
