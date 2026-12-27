@@ -289,9 +289,9 @@ fn unsupported_is_rejected_before_side_effects() {
         "async function f(){}",
         "function* f(){}",
         "try {} catch(e) {}",
-        "new Object();",
-        "a == b;",
-        "a++;",
+        "new.target;",
+        "let = ;",
+        "1++;",
         "let x=1; x+=1;",
         "if(true) function f(){}",
         "true ?? false || true;",
@@ -310,6 +310,19 @@ fn unsupported_is_rejected_before_side_effects() {
         );
         assert!(!*seen.borrow(), "{s}");
     }
+}
+
+#[test]
+fn enumeration_and_constructor_subset() {
+    yes("const p={hidden:1,c:1};const o=Object.create(p);o.b=1;o[10]=0;o[2]=0;o.a=1;Object.defineProperty(o,'hidden',{value:0});let s='';for(var k in o)s=s+k+',';s==='2,10,b,a,c,'");
+    yes("const f=[];for(const k in {a:1,b:2})f.push(()=>k);f[0]()+f[1]()==='ab'");
+    error("let k={}; for(let k in k){}", ErrorKind::Reference);
+    error("for(let k in {}){var k;}", ErrorKind::Syntax);
+    yes("function F(x){this.x=x;}const f=new F(4);f.x===4 && Object.getPrototypeOf(f)===F.prototype");
+    yes("const o={F:function(){return {x:9};}};new o.F().x===9 && new Array(2).length===2");
+    error("new (()=>0)()", ErrorKind::Type);
+    error("new ({m(){}}).m()", ErrorKind::Type);
+    yes("const o={valueOf(){return 7;}};o=='7' && o!=null && 0==false && null==undefined");
 }
 
 #[test]

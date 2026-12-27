@@ -39,6 +39,13 @@ cases = [
     "var x=2;var x;globalThis.x=7;const d=Object.getOwnPropertyDescriptor(globalThis,'x');x===7 && d.writable && d.enumerable && !d.configurable",
     "globalThis.x=5;var x;{let x=7;}x",
     r"'\é\😀\q' === 'é😀q'",
+    "const p={z:1,x:1};const o=Object.create(p);o.b=1;o[10]=1;o[2]=1;o.a=1;Object.defineProperty(o,'x',{value:0});let s='';for(var k in o)s=s+k+',';s",
+    "const f=[];for(const k in {a:1,b:2})f.push(()=>k);f[0]()+f[1]()",
+    "let s='';for(const k in 'ab') s=s+k;for(const k in null) s=s+k;s",
+    "let s='';const o={};for(o.key in {b:1,c:2,a:3}){if(o.key==='b')continue;if(o.key==='a')break;s=s+o.key;}s+o.key",
+    "let n=2;const a=n++;const b=--n;typeof(noSuchBinding)+','+typeof(null)+','+typeof(()=>n)+','+(a+b+n)",
+    "let s='';const key={toString(){s=s+'k';return 'x';}};const o={x:1};o[key]++;s+o.x",
+    "const o={1:5,length:3};let s='';Array.prototype.forEach.call(o,(v,i)=>{s=s+i+v;});s+Array.prototype.indexOf.call(o,5)",
 ]
 # Intrinsic object/descriptor regressions shared with the Rust test suite.
 cases += [

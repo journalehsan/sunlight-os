@@ -24,6 +24,9 @@ impl Context {
         mut d: PropertyDescriptor,
     ) -> JsResult<()> {
         self.object(h)?;
+        if self.indexed_property(h, &k)?.is_some() {
+            return Err(Error::new(ErrorKind::Type, "indexed property is read-only"));
+        }
         let accessor = d.get.is_some() || d.set.is_some();
         let data = d.value.is_some() || d.writable.is_some();
         if accessor && data {
@@ -135,7 +138,7 @@ impl Context {
                     self.charge()?;
                     if !self.objects[h.1].props[&key].flags().1 {
                         self.objects[h.1].kind = ObjectKind::Array(i + 1);
-                        self.objects[h.1].props.insert(
+                        self.objects[h.1].insert_property(
                             length_key,
                             Property::Data(Value::Number((i + 1) as f64), *writable, false, false),
                         );
@@ -147,7 +150,7 @@ impl Context {
                     self.objects[h.1].props.remove(&key);
                 }
                 self.objects[h.1].kind = ObjectKind::Array(n);
-                self.objects[h.1].props.insert(
+                self.objects[h.1].insert_property(
                     k,
                     Property::Data(Value::Number(n as f64), *writable, false, false),
                 );
@@ -165,7 +168,7 @@ impl Context {
                         self.capacity()?;
                     }
                     self.objects[h.1].kind = ObjectKind::Array(i + 1);
-                    self.objects[h.1].props.insert(
+                    self.objects[h.1].insert_property(
                         length_key,
                         Property::Data(Value::Number((i + 1) as f64), true, false, false),
                     );
@@ -176,12 +179,20 @@ impl Context {
             self.capacity()?;
             self.entries += 1;
         }
-        self.objects[h.1].props.insert(k, p);
+        self.objects[h.1].insert_property(k, p);
         Ok(())
     }
     pub(super) fn descriptor_object(&mut self, h: Handle, k: &Key) -> JsResult<Value> {
-        let Some(p) = self.object(h)?.props.get(k).cloned() else {
-            return Ok(Value::Undefined);
+        let indexed = match self.indexed_property(h, k)? {
+            Some((provider, index)) => provider.get(self, index)?,
+            None => None,
+        };
+        let p = match indexed {
+            Some(value) => Property::Data(value, false, true, true),
+            None => match self.object(h)?.props.get(k).cloned() {
+                Some(property) => property,
+                None => return Ok(Value::Undefined),
+            },
         };
         let out = self.create_object(Some(self.object_proto))?;
         let (e, c) = p.flags();
@@ -210,11 +221,10 @@ impl Context {
     pub(super) fn has_property(&mut self, mut h: Handle, k: &Key) -> JsResult<bool> {
         loop {
             self.charge()?;
-            let o = self.object(h)?;
-            if o.props.contains_key(k) {
+            if self.has_own_key(h, k)? {
                 return Ok(true);
             }
-            match o.prototype {
+            match self.object(h)?.prototype {
                 Some(p) => h = p,
                 None => return Ok(false),
             }

@@ -29,20 +29,20 @@ impl Context {
     }
     pub(super) fn install_intrinsics(&mut self) -> JsResult<()> {
         self.objects[self.array_proto.1].kind = ObjectKind::Array(0);
-        self.objects[self.array_proto.1].props.insert(
+        self.objects[self.array_proto.1].insert_property(
             "length".encode_utf16().collect(),
             Property::Data(Value::Number(0.0), true, false, false),
         );
         self.entries += 1;
         self.objects[self.function_proto.1].kind =
-            ObjectKind::Native(Rc::new(|_, _, _| Ok(Value::Undefined)), Vec::new());
+            ObjectKind::Native(Rc::new(|_, _, _| Ok(Value::Undefined)), Vec::new(), false);
         self.method(self.object_proto, "hasOwnProperty", |c, this, args| {
             if matches!(this, Value::Null | Value::Undefined) {
                 return Err(Error::new(ErrorKind::Type, "null receiver"));
             }
             let k = c.key(arg(args, 0))?;
             let yes = match this {
-                Value::Object(h) => c.object(h)?.props.contains_key(&k),
+                Value::Object(h) => c.has_own_key(h, &k)?,
                 Value::String(s) => {
                     k == "length".encode_utf16().collect::<Key>()
                         || Self::index(&k).is_some_and(|i| (i as usize) < s.len())
@@ -166,6 +166,43 @@ impl Context {
             }
             Ok(Value::Object(out))
         })?;
+        self.method(self.array_proto, "forEach", |ctx, this, args| {
+            let source = handle(this.clone())?;
+            let len = ctx.array_like_length(this.clone())?;
+            let callback = arg(args, 0);
+            ctx.callable(&callback)?;
+            let receiver = arg(args, 1);
+            for index in 0..len {
+                ctx.charge()?;
+                let key: Key = index.to_string().encode_utf16().collect();
+                if ctx.has_property(source, &key)? {
+                    let value = ctx.get(this.clone(), &key)?;
+                    ctx.call(
+                        callback.clone(),
+                        receiver.clone(),
+                        &[value, Value::Number(index as f64), this.clone()],
+                    )?;
+                }
+            }
+            Ok(Value::Undefined)
+        })?;
+        self.method(self.array_proto, "indexOf", |ctx, this, args| {
+            let source = handle(this.clone())?;
+            let len = ctx.array_like_length(this.clone())?;
+            if len == 0 {
+                return Ok(Value::Number(-1.0));
+            }
+            let start = ctx.relative_index(arg(args, 1), len)?;
+            let needle = arg(args, 0);
+            for index in start..len {
+                ctx.charge()?;
+                let key: Key = index.to_string().encode_utf16().collect();
+                if ctx.has_property(source, &key)? && ctx.get(this.clone(), &key)? == needle {
+                    return Ok(Value::Number(index as f64));
+                }
+            }
+            Ok(Value::Number(-1.0))
+        })?;
         self.method(self.array_proto, "slice", |c, this, args| {
             let h = handle(this.clone())?;
             let len = c.array_like_length(this.clone())?;
@@ -223,6 +260,11 @@ impl Context {
             ("Array", array, self.array_proto),
             ("Function", function, self.function_proto),
         ] {
+            if matches!(name, "Object" | "Array") {
+                if let ObjectKind::Native(_, _, constructible) = &mut self.objects[ctor.1].kind {
+                    *constructible = true;
+                }
+            }
             self.define_property(
                 ctor,
                 "prototype",

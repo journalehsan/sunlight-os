@@ -8,6 +8,7 @@ mod promises;
 use crate::{ast::*, lexer, parser, Error, ErrorKind, Handle, JsResult, Value};
 use gc::{Arena, CellType, Frame};
 pub use gc::{GcStats, HostRoot};
+pub use host::IndexedProperties;
 use std::{
     collections::{BTreeMap, BTreeSet},
     rc::Rc,
@@ -41,19 +42,30 @@ struct Function {
     env: usize,
     lexical_this: Option<Value>,
     source: Rc<Source>,
+    constructible: bool,
 }
 #[derive(Clone)]
 enum ObjectKind {
     Promise(Box<promises::Promise>),
     Ordinary,
+    Indexed(Rc<dyn IndexedProperties>),
     Array(u32),
     Function(Function),
-    Native(Native, Vec<Value>),
+    Native(Native, Vec<Value>, bool),
 }
 struct Object {
     prototype: Option<Handle>,
     props: BTreeMap<Key, Property>,
+    string_keys: Vec<Key>,
     kind: ObjectKind,
+}
+impl Object {
+    fn insert_property(&mut self, key: Key, property: Property) {
+        if Context::index(&key).is_none() && !self.props.contains_key(&key) {
+            self.string_keys.push(key.clone());
+        }
+        self.props.insert(key, property);
+    }
 }
 #[derive(Clone)]
 struct Binding {
@@ -181,6 +193,7 @@ impl Context {
             c.objects.push(Object {
                 prototype: proto,
                 props: BTreeMap::new(),
+                string_keys: Vec::new(),
                 kind: ObjectKind::Ordinary,
             });
         }
@@ -197,7 +210,7 @@ impl Context {
                     constant: n != "globalThis",
                 },
             );
-            c.objects[c.global.1].props.insert(
+            c.objects[c.global.1].insert_property(
                 n.encode_utf16().collect(),
                 Property::GlobalBinding(n.into()),
             );
@@ -291,6 +304,7 @@ impl Context {
             kind,
             prototype,
             props: BTreeMap::new(),
+            string_keys: Vec::new(),
         });
         let h = Handle(self.id, index, self.objects.generation(index));
         self.keep(Value::Object(h));
@@ -299,7 +313,7 @@ impl Context {
         if let ObjectKind::Array(len) = self.objects[h.1].kind {
             self.capacity()?;
             self.entries += 1;
-            self.objects[h.1].props.insert(
+            self.objects[h.1].insert_property(
                 "length".encode_utf16().collect(),
                 Property::Data(Value::Number(len as f64), true, false, false),
             );
@@ -509,8 +523,7 @@ impl Context {
             }
             if new_property {
                 self.objects[self.global.1]
-                    .props
-                    .insert(key, Property::Data(Value::Undefined, true, true, false));
+                    .insert_property(key, Property::Data(Value::Undefined, true, true, false));
             }
             if new_name {
                 self.global_vars.insert(n.into());
@@ -540,8 +553,7 @@ impl Context {
                 let v = self.expression(f, e, Value::Undefined)?;
                 if functions == 0 {
                     self.objects[self.global.1]
-                        .props
-                        .insert(Self::global_key(n), Property::Data(v, true, true, false));
+                        .insert_property(Self::global_key(n), Property::Data(v, true, true, false));
                 } else {
                     self.envs[functions].bindings.get_mut(n).unwrap().value = Some(v);
                 }
@@ -742,6 +754,52 @@ impl Context {
                     }
                     Completion::Normal(last)
                 }
+                S::ForIn(binding, source, body) => {
+                    let source_env = if let ForBinding::Lexical(name, constant) = binding {
+                        let env = self.env(e)?;
+                        self.declare(env, name, *constant)?;
+                        env
+                    } else {
+                        e
+                    };
+                    let value = self.expression(source, source_env, this.clone())?;
+                    let keys = self.enumerable_keys(&value)?;
+                    let mut last = Some(Value::Undefined);
+                    for (owner, key) in keys {
+                        self.reset_frame(e, &this, last.as_ref());
+                        self.keep_ref(&value);
+                        self.charge()?;
+                        if let Some(owner) = owner {
+                            if !self.enumerable_own(owner, &key)? {
+                                continue;
+                            }
+                        }
+                        let env = match binding {
+                            ForBinding::Assignment(target) => {
+                                let reference = self.reference(target, e, this.clone())?;
+                                self.put_reference(reference, Value::String(key))?;
+                                e
+                            }
+                            ForBinding::Lexical(name, constant) => {
+                                let env = self.env(e)?;
+                                self.declare(env, name, *constant)?;
+                                self.envs[env].bindings.get_mut(name).unwrap().value =
+                                    Some(Value::String(key));
+                                env
+                            }
+                        };
+                        let (completion, stop) = match self.statement(body, env, this.clone())? {
+                            Completion::Normal(v) | Completion::Continue(v) => (v, false),
+                            Completion::Break(v) => (v, true),
+                            result => return Ok(result),
+                        };
+                        last = completion.or(last);
+                        if stop {
+                            break;
+                        }
+                    }
+                    Completion::Normal(last)
+                }
                 S::Return(x) => Completion::Return(if let Some(x) = x {
                     self.expression(x, e, this)?
                 } else {
@@ -868,6 +926,30 @@ impl Context {
                 self.deref(&reference)
             }
             E::Group(x) => self.expression(x, e, this),
+            E::Unary(op, target) if op == "typeof" => {
+                let mut expression = target.as_ref();
+                while let E::Group(inner) = &expression.kind {
+                    expression = inner;
+                }
+                let value = if let E::Id(name) = &expression.kind {
+                    let reference = self.reference_name(e, name)?;
+                    if matches!(reference, Reference::Unresolved(_)) {
+                        Value::Undefined
+                    } else {
+                        self.deref(&reference)?
+                    }
+                } else {
+                    self.expression(target, e, this)?
+                };
+                Ok(Value::string(match value {
+                    Value::Undefined => "undefined",
+                    Value::Boolean(_) => "boolean",
+                    Value::Number(_) => "number",
+                    Value::String(_) => "string",
+                    Value::Object(_) if self.is_callable(&value) => "function",
+                    _ => "object",
+                }))
+            }
             E::Unary(op, x) => {
                 let v = self.expression(x, e, this)?;
                 Ok(match op.as_str() {
@@ -875,6 +957,18 @@ impl Context {
                     "-" => Value::Number(-self.number(v)?),
                     _ => Value::Number(self.number(v)?),
                 })
+            }
+            E::Update(target, increment, prefix) => {
+                let reference = self.reference(target, e, this)?;
+                let previous = self.deref(&reference)?;
+                let previous = self.number(previous)?;
+                let updated = if *increment {
+                    previous + 1.0
+                } else {
+                    previous - 1.0
+                };
+                self.put_reference(reference, Value::Number(updated))?;
+                Ok(Value::Number(if *prefix { updated } else { previous }))
             }
             E::Binary(op, a, b) => {
                 let a = self.expression(a, e, this.clone())?;
@@ -925,6 +1019,14 @@ impl Context {
                 }
                 self.call(fun, receiver, &vs)
             }
+            E::New(callee, args) => {
+                let function = self.expression(callee, e, this.clone())?;
+                let mut values = Vec::new();
+                for arg in args {
+                    values.push(self.expression(arg, e, this.clone())?);
+                }
+                self.construct(function, &values)
+            }
             E::Function(name, params, code, kind) => {
                 let env = if name.is_some() { self.env(e)? } else { e };
                 let f = Function {
@@ -937,6 +1039,7 @@ impl Context {
                         None
                     },
                     source: self.source.clone(),
+                    constructible: *kind == FunctionKind::Ordinary,
                 };
                 let h = self.alloc(ObjectKind::Function(f), Some(self.function_proto))?;
                 if *kind == FunctionKind::Ordinary {
@@ -1005,12 +1108,12 @@ impl Context {
             }
         }
         if let ObjectKind::Array(len) = o.kind {
-            o.props.insert(
+            o.insert_property(
                 "length".encode_utf16().collect(),
                 Property::Data(Value::Number(len as f64), true, false, false),
             );
         }
-        o.props.insert(k, Property::Data(v, true, true, true));
+        o.insert_property(k, Property::Data(v, true, true, true));
         Ok(())
     }
     fn member(x: &Expr) -> bool {
@@ -1028,6 +1131,23 @@ impl Context {
             }
         }
         Err(Error::new(ErrorKind::Type, "value is not callable"))
+    }
+    fn construct(&mut self, function: Value, args: &[Value]) -> JsResult<Value> {
+        match self.callable(&function)? {
+            ObjectKind::Native(_, _, true) => self.call(function, Value::Undefined, args),
+            ObjectKind::Function(f) if f.constructible => {
+                let prototype = match self.get_property(function.clone(), "prototype")? {
+                    Value::Object(handle) => handle,
+                    _ => self.object_proto,
+                };
+                let receiver = Value::Object(self.create_object(Some(prototype))?);
+                match self.call(function, receiver.clone(), args)? {
+                    value @ Value::Object(_) => Ok(value),
+                    _ => Ok(receiver),
+                }
+            }
+            _ => Err(Error::new(ErrorKind::Type, "value is not a constructor")),
+        }
     }
     pub fn call(&mut self, function: Value, this: Value, args: &[Value]) -> JsResult<Value> {
         self.frames.push(Frame::default());
@@ -1055,7 +1175,7 @@ impl Context {
         let r = (|| {
             self.charge()?;
             match kind {
-                ObjectKind::Native(f, _) => f(self, this, args),
+                ObjectKind::Native(f, _, _) => f(self, this, args),
                 ObjectKind::Function(f) => {
                     let old = self.source.clone();
                     self.source = f.source.clone();

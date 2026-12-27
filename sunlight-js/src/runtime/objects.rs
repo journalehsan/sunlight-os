@@ -1,6 +1,65 @@
 use super::*;
 
 impl Context {
+    pub(super) fn enumerable_own(&self, h: Handle, key: &Key) -> JsResult<bool> {
+        if let Some((provider, index)) = self.indexed_property(h, key)? {
+            if provider.contains(index)? {
+                return Ok(true);
+            }
+        }
+        Ok(self.object(h)?.props.get(key).is_some_and(|p| p.flags().0))
+    }
+
+    pub(super) fn enumerable_keys(
+        &mut self,
+        value: &Value,
+    ) -> JsResult<Vec<(Option<Handle>, Key)>> {
+        let mut keys = Vec::new();
+        let mut seen = BTreeSet::new();
+        let mut owner = match value {
+            Value::Null | Value::Undefined => return Ok(keys),
+            Value::Object(handle) => Some(*handle),
+            Value::String(units) => {
+                seen.insert("length".encode_utf16().collect());
+                for index in 0..units.len() {
+                    self.charge()?;
+                    let key: Key = index.to_string().encode_utf16().collect();
+                    seen.insert(key.clone());
+                    keys.push((None, key));
+                }
+                Some(self.string_proto)
+            }
+            _ => Some(self.object_proto),
+        };
+        while let Some(handle) = owner {
+            let object = self.object(handle)?;
+            owner = object.prototype;
+            let mut indices: Vec<_> = object.props.keys().filter_map(Self::index).collect();
+            let virtual_len = if let ObjectKind::Indexed(provider) = &object.kind {
+                provider.indexed_len()?
+            } else {
+                0
+            };
+            indices.sort_unstable();
+            let candidates: Vec<Key> = (0..virtual_len)
+                .map(|index| index.to_string().encode_utf16().collect())
+                .chain(
+                    indices
+                        .into_iter()
+                        .map(|index| index.to_string().encode_utf16().collect()),
+                )
+                .chain(object.string_keys.iter().cloned())
+                .collect();
+            for key in candidates {
+                self.charge()?;
+                if seen.insert(key.clone()) && self.enumerable_own(handle, &key)? {
+                    keys.push((Some(handle), key));
+                }
+            }
+        }
+        Ok(keys)
+    }
+
     pub fn get_property(&mut self, base: Value, name: &str) -> JsResult<Value> {
         self.get(base, &name.encode_utf16().collect())
     }
@@ -9,12 +68,16 @@ impl Context {
     }
     /// Missing is distinct from an own property whose value is undefined.
     pub fn has_own(&self, h: Handle, name: &str) -> JsResult<bool> {
+        self.has_own_key(h, &name.encode_utf16().collect())
+    }
+    pub(super) fn has_own_key(&self, h: Handle, k: &Key) -> JsResult<bool> {
         let o = self.object(h)?;
-        let k: Key = name.encode_utf16().collect();
-        Ok(
-            o.props.contains_key(&k)
-                || (matches!(o.kind, ObjectKind::Array(_)) && name == "length"),
-        )
+        if let (ObjectKind::Indexed(provider), Some(index)) = (&o.kind, Self::index(k)) {
+            if provider.contains(index)? {
+                return Ok(true);
+            }
+        }
+        Ok(o.props.contains_key(k))
     }
     pub(super) fn index(k: &Key) -> Option<u32> {
         let s = String::from_utf16(k).ok()?;
@@ -62,6 +125,12 @@ impl Context {
         };
         while let Some(id) = h {
             self.charge()?;
+            if let Some((provider, index)) = self.indexed_property(id, k)? {
+                if let Some(value) = provider.get(self, index)? {
+                    self.validate(&value)?;
+                    return Ok(value);
+                }
+            }
             let o = self.object(id)?;
             if let Some(p) = o.props.get(k).cloned() {
                 return match p {
@@ -105,6 +174,9 @@ impl Context {
         while let Some(id) = cursor {
             self.charge()?;
             let o = self.object(id)?;
+            if self.indexed_property(id, &k)?.is_some() {
+                return Err(Error::new(ErrorKind::Type, "indexed property is read-only"));
+            }
             let p = o.props.get(&k).cloned();
             cursor = o.prototype;
             if let Some(p) = p {
@@ -143,5 +215,16 @@ impl Context {
                 ..PropertyDescriptor::default()
             },
         )
+    }
+
+    pub(super) fn indexed_property(
+        &self,
+        h: Handle,
+        key: &Key,
+    ) -> JsResult<Option<(Rc<dyn IndexedProperties>, u32)>> {
+        let ObjectKind::Indexed(provider) = &self.object(h)?.kind else {
+            return Ok(None);
+        };
+        Ok(Self::index(key).map(|index| (provider.clone(), index)))
     }
 }

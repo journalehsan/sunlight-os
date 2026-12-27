@@ -275,7 +275,7 @@ impl Context {
                             value(&mut gray, v);
                         }
                     }
-                    if let ObjectKind::Native(_, captures) = &object.kind {
+                    if let ObjectKind::Native(_, captures, _) = &object.kind {
                         for v in captures {
                             value(&mut gray, v);
                         }

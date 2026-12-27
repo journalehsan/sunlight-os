@@ -90,6 +90,11 @@ impl Context {
         if op == "===" || op == "!==" {
             return Ok(Value::Boolean(if op == "===" { a == b } else { a != b }));
         }
+        if matches!(op, "==" | "!=") {
+            return self
+                .loose_equal(a, b)
+                .map(|equal| Value::Boolean(equal == (op == "==")));
+        }
         let a = self.primitive(a, false)?;
         let b = self.primitive(b, false)?;
         if op == "+" && (matches!(a, Value::String(_)) || matches!(b, Value::String(_))) {
@@ -130,6 +135,32 @@ impl Context {
             "<=" => Value::Boolean(a <= b),
             ">=" => Value::Boolean(a >= b),
             _ => unreachable!(),
+        })
+    }
+
+    fn loose_equal(&mut self, left: Value, right: Value) -> JsResult<bool> {
+        use Value::*;
+        Ok(match (&left, &right) {
+            (Null | Undefined, Null | Undefined) => true,
+            (Null | Undefined, _) | (_, Null | Undefined) => false,
+            (Number(_), String(_)) | (String(_), Number(_)) => {
+                self.number(left)? == self.number(right)?
+            }
+            (Boolean(value), _) if !matches!(right, Boolean(_)) => {
+                self.loose_equal(Number(u8::from(*value) as f64), right)?
+            }
+            (_, Boolean(value)) if !matches!(left, Boolean(_)) => {
+                self.loose_equal(left, Number(u8::from(*value) as f64))?
+            }
+            (Object(_), Number(_) | String(_)) => {
+                let primitive = self.primitive(left, false)?;
+                self.loose_equal(primitive, right)?
+            }
+            (Number(_) | String(_), Object(_)) => {
+                let primitive = self.primitive(right, false)?;
+                self.loose_equal(left, primitive)?
+            }
+            _ => left == right,
         })
     }
 }

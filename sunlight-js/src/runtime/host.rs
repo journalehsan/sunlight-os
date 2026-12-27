@@ -1,4 +1,13 @@
 use super::*;
+use std::any::Any;
+
+/// Read-only indexed own properties backed by host data. Providers must not
+/// retain unrooted JS handles or invoke script while looking up an index.
+pub trait IndexedProperties: Any {
+    fn indexed_len(&self) -> JsResult<usize>;
+    fn contains(&self, index: u32) -> JsResult<bool>;
+    fn get(&self, js: &mut Context, index: u32) -> JsResult<Option<Value>>;
+}
 
 impl Context {
     /// Validate a listener/task callback without invoking user code.
@@ -27,6 +36,30 @@ impl Context {
 
     pub fn create_object(&mut self, prototype: Option<Handle>) -> JsResult<Handle> {
         self.alloc(ObjectKind::Ordinary, prototype)
+    }
+    pub fn create_indexed_object(
+        &mut self,
+        prototype: Handle,
+        properties: Rc<dyn IndexedProperties>,
+    ) -> JsResult<Handle> {
+        self.alloc(ObjectKind::Indexed(properties), Some(prototype))
+    }
+    pub fn indexed_data<T: IndexedProperties>(&self, value: &Value) -> JsResult<Rc<T>> {
+        if let Value::Object(handle) = value {
+            if let ObjectKind::Indexed(provider) = &self.object(*handle)?.kind {
+                let data: Rc<dyn Any> = provider.clone();
+                if let Ok(data) = data.downcast::<T>() {
+                    return Ok(data);
+                }
+            }
+        }
+        Err(Error::new(
+            ErrorKind::Type,
+            "invalid indexed object receiver",
+        ))
+    }
+    pub fn to_number(&mut self, value: Value) -> JsResult<f64> {
+        self.number(value)
     }
     pub fn create_array(&mut self) -> JsResult<Handle> {
         self.alloc(ObjectKind::Array(0), Some(self.array_proto))
@@ -108,7 +141,7 @@ impl Context {
         );
         self.capacity()?;
         self.entries += 1;
-        self.objects[self.global.1].props.insert(
+        self.objects[self.global.1].insert_property(
             name.encode_utf16().collect(),
             Property::GlobalBinding(name.into()),
         );
@@ -119,7 +152,7 @@ impl Context {
         F: Fn(&mut Context, Value, &[Value]) -> JsResult<Value> + 'static,
     {
         Ok(Value::Object(self.alloc(
-            ObjectKind::Native(Rc::new(f), Vec::new()),
+            ObjectKind::Native(Rc::new(f), Vec::new(), false),
             Some(self.function_proto),
         )?))
     }
@@ -133,7 +166,7 @@ impl Context {
             self.validate(value)?;
         }
         Ok(Value::Object(self.alloc(
-            ObjectKind::Native(Rc::new(f), captures),
+            ObjectKind::Native(Rc::new(f), captures, false),
             Some(self.function_proto),
         )?))
     }

@@ -252,6 +252,27 @@ impl Parser<'_> {
             S::While(c, Box::new(b))
         } else if self.eat("for") {
             self.expect("(")?;
+            let declaration = ["var", "let", "const"].iter().any(|name| self.t().is(name));
+            if declaration && self.tokens.get(self.i + 2).is_some_and(|t| t.is("in")) {
+                let var = self.eat("var");
+                let constant = !var && self.eat("const");
+                if !var && !constant {
+                    self.expect("let")?;
+                }
+                let pos = self.t().pos;
+                let name = self.ident()?;
+                self.expect("in")?;
+                let binding = if var {
+                    self.vars.push((name.clone(), pos));
+                    ForBinding::Assignment(Expr {
+                        pos,
+                        kind: E::Id(name),
+                    })
+                } else {
+                    ForBinding::Lexical(name, constant)
+                };
+                return self.for_in(pos, binding);
+            }
             let init = if self.eat(";") {
                 None
             } else {
@@ -265,7 +286,14 @@ impl Parser<'_> {
                 } else if self.eat("var") {
                     S::Var(self.declarations(false, true)?)
                 } else {
-                    S::Expr(self.expr(0)?)
+                    let target = self.expr(0)?;
+                    if self.eat("in") {
+                        if !Self::target(&target) {
+                            return Err(self.error("invalid for-in target"));
+                        }
+                        return self.for_in(pos, ForBinding::Assignment(target));
+                    }
+                    S::Expr(target)
                 };
                 self.expect(";")?;
                 Some(Box::new(Stmt { kind: k, pos: p }))
@@ -338,6 +366,21 @@ impl Parser<'_> {
             S::Expr(e)
         };
         Ok(Stmt { kind, pos })
+    }
+    fn for_in(&mut self, pos: usize, binding: ForBinding) -> JsResult<Stmt> {
+        let source = self.expr(0)?;
+        self.expect(")")?;
+        self.loops += 1;
+        let first_var = self.vars.len();
+        let body = self.stmt(false)?;
+        self.loops -= 1;
+        if let ForBinding::Lexical(name, _) = &binding {
+            self.check_var_conflicts(first_var, &BTreeSet::from([name.clone()]))?;
+        }
+        Ok(Stmt {
+            pos,
+            kind: S::ForIn(binding, source, Box::new(body)),
+        })
     }
     fn declarations(&mut self, constant: bool, var: bool) -> JsResult<Declarations> {
         let mut ds = Vec::new();
@@ -428,7 +471,8 @@ impl Parser<'_> {
             if chain > 64 {
                 return Err(self.error("expression chain limit"));
             }
-            if min <= 15 && self.eat(".") {
+            let member = min <= 16 && !matches!(left.kind, E::Update(..));
+            if member && self.eat(".") {
                 let key = if let Kind::Word(w) = &self.t().kind {
                     let w = w.clone();
                     self.i += 1;
@@ -448,7 +492,7 @@ impl Parser<'_> {
                 };
                 continue;
             }
-            if min <= 15 && self.eat("[") {
+            if member && self.eat("[") {
                 let key = self.expr(0)?;
                 self.expect("]")?;
                 left = Expr {
@@ -457,20 +501,28 @@ impl Parser<'_> {
                 };
                 continue;
             }
-            if min <= 15 && self.eat("(") {
-                let mut args = Vec::new();
-                if !self.eat(")") {
-                    loop {
-                        args.push(self.expr(0)?);
-                        if self.eat(")") {
-                            break;
-                        }
-                        self.expect(",")?;
-                    }
-                }
+            if member && min <= 15 && self.eat("(") {
+                let args = self.arguments()?;
                 left = Expr {
                     pos,
                     kind: E::Call(Box::new(left), args),
+                };
+                continue;
+            }
+            if min <= 14
+                && (self.t().is("++") || self.t().is("--"))
+                && self.t().line == self.tokens[self.i - 1].line
+            {
+                if !Self::target(&left) {
+                    return Err(self.error("invalid update target"));
+                }
+                let increment = self.eat("++");
+                if !increment {
+                    self.expect("--")?;
+                }
+                left = Expr {
+                    pos,
+                    kind: E::Update(Box::new(left), increment, false),
                 };
                 continue;
             }
@@ -491,7 +543,7 @@ impl Parser<'_> {
                         "=" => 1,
                         "??" | "||" => 3,
                         "&&" => 4,
-                        "===" | "!==" => 8,
+                        "===" | "!==" | "==" | "!=" => 8,
                         "<" | ">" | "<=" | ">=" => 9,
                         "+" | "-" => 11,
                         "*" | "/" | "%" => 12,
@@ -541,7 +593,7 @@ impl Parser<'_> {
             }
             let mut add = |x| pending.push((x, d + 1));
             match &e.kind {
-                E::Group(x) | E::Unary(_, x) => add(x.as_ref()),
+                E::Group(x) | E::Unary(_, x) | E::Update(x, _, _) => add(x.as_ref()),
                 E::Binary(_, a, b) | E::Assign(a, b) | E::Member(a, b) => {
                     add(a.as_ref());
                     add(b.as_ref());
@@ -551,7 +603,7 @@ impl Parser<'_> {
                     add(b.as_ref());
                     add(c.as_ref());
                 }
-                E::Call(f, args) => {
+                E::Call(f, args) | E::New(f, args) => {
                     add(f.as_ref());
                     for a in args {
                         add(a);
@@ -578,6 +630,20 @@ impl Parser<'_> {
             E::Group(e) => Self::target(e),
             _ => false,
         }
+    }
+    fn arguments(&mut self) -> JsResult<Vec<Expr>> {
+        let mut args = Vec::new();
+        while !self.eat(")") {
+            args.push(self.expr(0)?);
+            if self.eat(")") {
+                break;
+            }
+            self.expect(",")?;
+            if self.t().is(")") {
+                return Err(self.error("trailing argument comma unsupported"));
+            }
+        }
+        Ok(args)
     }
     fn prefix(&mut self) -> JsResult<Expr> {
         let pos = self.t().pos;
@@ -628,6 +694,32 @@ impl Parser<'_> {
             E::Literal(Value::Null)
         } else if self.eat("this") {
             E::This
+        } else if self.eat("new") {
+            let callee = self.expr(16)?;
+            if matches!(
+                callee.kind,
+                E::Unary(..) | E::Update(..) | E::Function(_, _, _, FunctionKind::Arrow)
+            ) {
+                return Err(self.error("invalid constructor expression"));
+            }
+            let args = if self.eat("(") {
+                self.arguments()?
+            } else {
+                Vec::new()
+            };
+            E::New(Box::new(callee), args)
+        } else if self.t().is("++") || self.t().is("--") {
+            let increment = self.eat("++");
+            if !increment {
+                self.expect("--")?;
+            }
+            let target = self.expr(15)?;
+            if !Self::target(&target) {
+                return Err(self.error("invalid update target"));
+            }
+            E::Update(Box::new(target), increment, true)
+        } else if self.eat("typeof") {
+            E::Unary("typeof".into(), Box::new(self.expr(13)?))
         } else if self.t().is("!") || self.t().is("-") || self.t().is("+") {
             let op = match &self.t().kind {
                 Kind::Punct(s) => s.clone(),
