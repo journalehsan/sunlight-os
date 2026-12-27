@@ -172,10 +172,18 @@ capabilities. Continue to verify browser integration separately.
    stylesheet acquisition. Use the fixed Manjaro derivative to qualify
    a future Grid subset and WebP. Complete percentage block sizing, broader
    flex coverage and text metrics as independent fixture-backed work.
-4. **RR-NETWORK-01** — Qualify loopback HTTP/HTTPS, redirects, headers, POST,
+4. **[GF-JS-01](GF-JS-01.md)** — Qualify SunJS language and callback behavior
+   through the existing harness and controlled Linux fixtures. TodoMVC now
+   reaches the missing `NodeList` binding. Its later scripts also need
+   additional grammar and built-ins. Preserve the fixed fixture as the
+   compatibility target.
+5. **GF-WEBAPI-01** — Extend reviewed DOM collections and browser scheduling.
+   Qualify document-owned timers, cancellation, navigation events and
+   origin-scoped storage on their own integration paths.
+6. **RR-NETWORK-01** — Qualify loopback HTTP/HTTPS, redirects, headers, POST,
    decoding, timeout/cancel, cookies and cache using controlled certificates and
    the existing transport/services. Risk: medium; scope: medium.
-5. **RR-PROCESS-01 / RR-MEMORY-01** — Only after the above, measure tab/task
+7. **RR-PROCESS-01 / RR-MEMORY-01** — Only after the above, measure tab/task
    isolation, cancellation, crash containment and incremental memory cost.
    Risk: high; scope: large.
 

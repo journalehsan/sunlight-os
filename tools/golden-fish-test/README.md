@@ -104,6 +104,16 @@ pending fixture callbacks. Pending callbacks at end of execution produce `BLOCKE
 SunJS is a language subset, and the fixture DOM API has its own narrower
 selector grammar.
 
+An `eval` error includes its stage, kind and source location. A failed
+`run_scripts` includes the scripts attempted before the stop and the
+structured diagnostic for the failing script. Array and object workloads can
+assert a primitive predicate over their values, including identity and holes.
+Reports measure SunJS lexing, parsing, execution with the Promise checkpoint,
+DOM publication, input turns and explicit completions. Script-session counts
+cover live heap objects and environments, DOM wrapper roots, listeners,
+completions and Promise jobs before and after close. Worker RSS is
+process-wide and includes memory owned by the document and renderer.
+
 ## Resources and limits
 
 A local fixture's resource root is the directory containing its JSON.

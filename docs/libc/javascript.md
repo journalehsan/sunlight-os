@@ -67,9 +67,9 @@ lone surrogates for output only; runtime strings preserve them.
 
 | Area | Implemented | Explicitly outside this milestone |
 | --- | --- | --- |
-| Bindings | `let`, `const`, multiple declarators, lexical blocks, shadowing, TDZ, immutable const binding | `var`, destructuring, dynamic scope, `with` |
+| Bindings | `let`, `const`, function- and script-scoped `var`, multiple declarators, lexical blocks, shadowing, TDZ, immutable const binding | destructuring, dynamic scope, `with` |
 | Values | binary64 numbers, UTF-16 strings, booleans, null, undefined, object identities | BigInt, Symbol, boxed primitives |
-| Literals | decimal/exponent numbers, single/double quoted strings, `\uXXXX`, `\xXX`, basic escapes, arrays, data objects, identifier shorthand properties, concise methods | hex/binary/octal source numbers, legacy leading-zero numbers/escapes, templates, regex, array holes, spread, computed properties, surrogate literal property names, JS getters/setters, `__proto__` literal |
+| Literals | decimal/exponent numbers, single/double quoted strings, `\uXXXX`, `\xXX`, basic escapes and NonEscapeCharacter escapes, arrays, data objects, identifier shorthand properties, concise methods | hex/binary/octal source numbers, legacy leading-zero numbers/escapes, templates, regex, array holes, spread, computed properties, surrogate literal property names, JS getters/setters, `__proto__` literal |
 | Operators | `+ - * / %`, unary `+ - !`, `< <= > >=`, `=== !==`, `=`, `&& || ??`, ternary, grouping, member/index access, calls | coercive equality, bitwise, exponentiation, update/compound assignment, comma operator, `typeof`, `delete`, `void`, `in`, `instanceof`, optional chaining |
 | Control | blocks, `if/else`, `while`, three-clause `for`, unlabelled break/continue, return, throw | do/while, for/in, for/of, switch, labels, try/catch/finally |
 | Functions | declarations, named/anonymous expressions, plain-parameter arrows, closures, recursion, strict ordinary `this`, lexical arrow `this`, `Function.prototype.call/apply` | defaults/rest/destructured parameters, arguments object, constructors/new, classes/super, generators, async/await |
@@ -102,12 +102,16 @@ Bare ordinary calls receive undefined `this`; methods receive their base,
 including parenthesized method references. Arrows capture creation-time `this`.
 Top-level `this` is the context's global object (`globalThis`). Top-level lexical
 bindings are retained between evaluations and are not properties on that object.
-Top-level function declarations are also available through the global object;
-reads and assignments through either path access the same binding.
-Repeated declarations in the same lexical environment, including function
-declarations, are rejected. Function declarations in blocks are initialized at
-block entry; declarations directly under if/loops require braces (no Annex B).
-Parameters cannot duplicate one another or direct lexical body bindings.
+Top-level `var` and function declarations use the context's global object.
+Function-local `var` shares the parameter environment. Nested blocks and the
+three-clause `for` keep the same variable environment. A new `var` binding is
+initialized to undefined before the body runs. Initializers execute in source
+order, and redeclaration without an initializer preserves the existing value.
+Conflicting lexical declarations are rejected before execution. Duplicate
+function declarations within one statement list remain outside the subset.
+Block functions are initialized at block entry, and function declarations
+directly under if/loops require braces. Parameters cannot duplicate one another
+or direct lexical body bindings.
 Automatic semicolon insertion handles line boundaries, block/end boundaries,
 and the restricted return/throw line terminators; unsupported continuation
 syntax is diagnosed rather than silently split. Mixing `??` and `&&`/`||`
@@ -121,8 +125,9 @@ coercion until after the RHS (and after rejecting a null/undefined base), as in
 
 ## Architecture and memory ownership
 
-`lexer.rs` owns tokens and locations; `parser.rs` constructs owned statements and
-expressions from `ast.rs`. Pratt expression parsing is separate from statement
+`lexer.rs` owns tokens and locations. `parser.rs` constructs owned statements,
+expressions and variable declarations for each script or function in `ast.rs`.
+Pratt expression parsing is separate from statement
 parsing. A future module entry point can add a distinct goal and module AST
 without adding I/O to parsing. `runtime.rs` implements lexical environments,
 statement execution, expression evaluation, function calls, and explicit

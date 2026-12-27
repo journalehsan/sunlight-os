@@ -1550,6 +1550,85 @@ impl FixtureSession {
 mod session_lifecycle_tests {
     use super::*;
     use crate::account_fixture::{document, Measure};
+
+    #[test]
+    fn listener_errors_allow_local_dispatch_but_never_native_activation_or_stale_delivery() {
+        let mut render = document(1);
+        let mut session = FixtureSession::new(&render).unwrap();
+        let source = "
+            const button = document.getElementById('submit');
+            const status = document.getElementById('status');
+            let calls = 0;
+            button.addEventListener('click', function(){throw 'listener failed';});
+            button.addEventListener('click', function(){calls = calls + 1;});
+            document.getElementById('connect').addEventListener('submit', function(){
+                Promise.resolve().then(function(){status.textContent = 'Activated';});
+            });
+        ";
+        session.evaluate(&mut render, source, &Measure).unwrap();
+        let error = session
+            .evaluate(
+                &mut render,
+                "button.dispatchEvent(Event('click',{bubbles:true,cancelable:true}));",
+                &Measure,
+            )
+            .unwrap_err();
+        assert_eq!(error.kind, ErrorKind::Exception);
+        assert_eq!(
+            session
+                .evaluate_named(
+                    &mut render,
+                    "calls===1 && status.textContent!=='Activated'",
+                    "probe",
+                    &Measure
+                )
+                .unwrap(),
+            Value::Boolean(true)
+        );
+
+        let button = render.dom.get_element_by_id("submit").unwrap();
+        assert_eq!(
+            session
+                .click(&mut render, button, &Measure)
+                .unwrap_err()
+                .kind,
+            ErrorKind::Exception
+        );
+        assert_eq!(
+            session
+                .evaluate_named(
+                    &mut render,
+                    "calls===2 && status.textContent==='Activated'",
+                    "probe",
+                    &Measure
+                )
+                .unwrap(),
+            Value::Boolean(true)
+        );
+        session
+            .evaluate(
+                &mut render,
+                "fixtureAuthorize(function(){status.textContent='Late';});",
+                &Measure,
+            )
+            .unwrap();
+        let mut next = document(2);
+        assert!(session.complete(&mut next, true, &Measure).is_err());
+        assert_eq!(session.pending_completions(), 0);
+        let mut next_session = FixtureSession::new(&next).unwrap();
+        assert_eq!(
+            next_session
+                .evaluate_named(
+                    &mut next,
+                    "document.getElementById('status').textContent",
+                    "probe",
+                    &Measure
+                )
+                .unwrap(),
+            Value::string("Ready for a local test.")
+        );
+    }
+
     #[test]
     fn listener_cycles_and_pending_closures_release_on_teardown() {
         let mut render = document(1);
