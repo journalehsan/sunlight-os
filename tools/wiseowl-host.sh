@@ -8,7 +8,7 @@ target_dir=${CARGO_TARGET_DIR:-$PWD/target}
 bin="$target_dir/$target/debug"
 mode=${1:-run}
 cargo_profile=()
-if [[ $mode == synthesis-* ]]; then
+if [[ $mode == synthesis-* || $mode == refinement-check || $mode == guidance-check || $mode == thinking-check ]]; then
     cargo_profile=(--release --offline)
     bin="$target_dir/$target/release"
 fi
@@ -31,28 +31,39 @@ Categories=Utility;
 Terminal=false
 ENTRY
         exit ;;
-    run|check|synthesis-check|synthesis-ui) ;;
-    *) echo "usage: $0 [build|run|check|synthesis-check|synthesis-ui|desktop]" >&2; exit 2 ;;
+    run|check|synthesis-check|synthesis-ui|refinement-check|guidance-check|thinking-check) ;;
+    *) echo "usage: $0 [build|run|check|synthesis-check|synthesis-ui|refinement-check|guidance-check|thinking-check|desktop]" >&2; exit 2 ;;
 esac
 if [[ $mode == run || $mode == synthesis-ui ]]; then
     : "${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is required; run from your Wayland session}"
     : "${WAYLAND_DISPLAY:?WAYLAND_DISPLAY is required; run from your Wayland session}"
 fi
-build
+if [[ -n ${WISEOWL_HOST_PREBUILT_BIN:-} ]]; then
+    bin=${WISEOWL_HOST_PREBUILT_BIN:?}
+else
+    build
+fi
 umask 077
 profile=$PWD/target/wiseowl-host-01
-if [[ $mode == synthesis-* ]]; then
+if [[ $mode == synthesis-* || $mode == refinement-check || $mode == guidance-check || $mode == thinking-check ]]; then
     mkdir -p "$target_dir"
     profile=$(mktemp -d "$target_dir/wiseowl-synthesis.XXXXXXXX")
     if [[ $mode == synthesis-ui && $WAYLAND_DISPLAY != /* ]]; then
         export WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
     fi
     export XDG_RUNTIME_DIR=$(mktemp -d /tmp/owl.XXXXXXXX)
-    unset WISEOWL_INFERENCE_URL
-    if [[ $mode == synthesis-ui ]]; then
+    unset WISEOWL_INFERENCE_API_KEY
+    if [[ $mode != guidance-check || ${WISEOWL_GUIDANCE_REAL_PROVIDER:-0} != 1 ]]; then
+        unset WISEOWL_INFERENCE_URL
+    fi
+    if [[ $mode == synthesis-ui || $mode == thinking-check ]]; then
         export WISEOWL_INDEPENDENT_SYNTHESIS=1
     elif [[ ${WISEOWL_SYNTHESIS_STUB:-0} == 1 ]]; then
         export WISEOWL_INFERENCE_URL=http://127.0.0.1:19087/v1/chat/completions
+        if [[ $mode == guidance-check ]]; then
+            unset WISEOWL_INFERENCE_CONTEXT_TOKENS WISEOWL_INFERENCE_MAX_OUTPUT_TOKENS WISEOWL_INFERENCE_MODE
+            export WISEOWL_INFERENCE_MODEL=guidance-fixture WISEOWL_INFERENCE_TIMEOUT_MS=250
+        fi
     fi
     echo "Synthesis qualification profile $profile"
 fi
@@ -70,6 +81,9 @@ stop_services() {
     local i
     local -a running=("${children[@]}")
     for ((i=${#running[@]}-1;i>=0;i--)); do
+        if [[ $mode == guidance-check && ${WISEOWL_GUIDANCE_LIFECYCLE:-0} == 1 ]]; then
+            kill -CONT "${running[i]}" 2>/dev/null || true
+        fi
         kill -TERM "${running[i]}" 2>/dev/null || true
         wait "${running[i]}" || true
     done
@@ -78,7 +92,7 @@ stop_services() {
 cleanup() {
     stop_services
     rmdir "$runtime/wiseowl" "$runtime" 2>/dev/null || true
-    if [[ $mode == synthesis-* ]]; then rmdir "$XDG_RUNTIME_DIR" 2>/dev/null || true; fi
+    if [[ $mode == synthesis-* || $mode == refinement-check || $mode == guidance-check || $mode == thinking-check ]]; then rmdir "$XDG_RUNTIME_DIR" 2>/dev/null || true; fi
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
@@ -112,8 +126,16 @@ start_stack() {
     start_service indexd "$WISEOWL_INDEX_SOCKET" indexctl health 'ready=true state=ready memorydb=Ready'
     start_service braind "$WISEOWL_BRAIN_SOCKET" brainctl health 'message: Health'
 }
+if [[ $mode == thinking-check ]]; then
+    start_service memorydb "$WISEOWL_MEMORYDB_SOCKET" memorydbctl health ready=true
+    start_service memoryd "$WISEOWL_MEMORY_SOCKET" memoryctl status 'status: ok'
+    start_service indexd "$WISEOWL_INDEX_SOCKET" indexctl health 'ready=true state=ready memorydb=Ready'
+    WISEOWL_THINKING_INDEX_PID="${children[2]}" cargo test "${cargo_profile[@]}" --target "$target" \
+        -p wiseowl-brain --test owl_thinking live_linux -- --ignored --nocapture
+    exit
+fi
 start_stack
-if [[ $mode == synthesis-check ]]; then
+if [[ $mode == synthesis-check || $mode == refinement-check || $mode == guidance-check ]]; then
     snapshot() {
         local phase=$1 i pid
         echo "resource sample $phase"
@@ -125,10 +147,31 @@ if [[ $mode == synthesis-check ]]; then
         done
     }
     snapshot before
-    cargo test "${cargo_profile[@]}" --target "$target" -p wiseowl-console live_synthesis_workload -- --ignored --nocapture
+    if [[ $mode == refinement-check ]]; then
+        sleep 10
+        snapshot idle
+        cargo test "${cargo_profile[@]}" --target "$target" -p wiseowl-index --test knowledge_evaluation live_ -- --ignored --nocapture
+        cargo test "${cargo_profile[@]}" --target "$target" -p wiseowl-console live_refinement_conversation -- --ignored --nocapture
+    fi
+    if [[ $mode == guidance-check ]]; then
+        sleep 10
+        snapshot idle
+        if [[ ${WISEOWL_GUIDANCE_REAL_PROVIDER:-0} == 1 ]]; then
+            cargo test "${cargo_profile[@]}" --target "$target" -p wiseowl-console live_guidance_real_provider -- --ignored --nocapture
+        elif [[ ${WISEOWL_GUIDANCE_PROVIDER_ONLY:-0} == 1 ]]; then
+            cargo test "${cargo_profile[@]}" --target "$target" -p wiseowl-console live_guidance_provider -- --ignored --nocapture
+        else
+            cargo test "${cargo_profile[@]}" --target "$target" -p wiseowl-console live_guidance_held_out -- --ignored --nocapture
+        fi
+    else
+        cargo test "${cargo_profile[@]}" --target "$target" -p wiseowl-console live_synthesis_workload -- --ignored --nocapture
+    fi
     snapshot after
     sleep 10
     snapshot settled
+    if [[ $mode == guidance-check && ${WISEOWL_GUIDANCE_LIFECYCLE:-0} == 1 ]]; then
+        WISEOWL_GUIDANCE_INDEX_PID="${children[2]}" cargo test "${cargo_profile[@]}" --target "$target" -p wiseowl-console live_guidance_lifecycle -- --ignored --nocapture
+    fi
     if [[ ${WISEOWL_SYNTHESIS_REOPEN:-0} == 1 ]]; then
         stop_services
         start_stack

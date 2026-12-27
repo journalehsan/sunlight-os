@@ -15,7 +15,7 @@ use wiseowl_brain::adapters::{
     FoundationContextSource, IndexContextSource, KvContextSource, RuntimeContextSource,
     SessionContextSource, WiseOwlStatusContextSource,
 };
-use wiseowl_brain::chat::{ChatOutcome, ChatRetrievalError, GroundedChat, KnowledgeRetriever};
+use wiseowl_brain::chat::{ChatRetrievalError, GroundedChat, KnowledgeRetriever};
 use wiseowl_brain::grounded::AuthIdentity;
 use wiseowl_brain::kv_client::{load_mtm, save_preferences, save_welcome_state};
 use wiseowl_brain::mtm::GreetingStyle;
@@ -1734,7 +1734,7 @@ fn handle_native_greeting(msg: IpcMsg, _caller_uid_from_badge: u64, caller_pid: 
     make_reply(msg, &response)
 }
 
-fn read_console_request(msg: IpcMsg) -> Option<ConsoleUiRequestWire> {
+fn read_console_request(msg: IpcMsg) -> Option<(ConsoleUiRequestWire, u32)> {
     if msg.cap_count != 2 || msg.word_count != 1 || msg.caps[0] == msg.caps[1] {
         return None;
     }
@@ -1748,14 +1748,14 @@ fn read_console_request(msg: IpcMsg) -> Option<ConsoleUiRequestWire> {
         let end = BRAIN_IPC_HEADER_LEN + header.body_len as usize;
         let bytes = page.get(BRAIN_IPC_HEADER_LEN..end)?.to_vec();
         let (request, consumed) = ConsoleUiRequestWire::decode(&bytes).ok()?;
-        (consumed == bytes.len() && request.request_id == header.request_id).then_some(request)
+        (consumed == bytes.len() && request.request_id == header.request_id).then_some((request, header.flags))
     })();
     let _ = shm_free(msg.caps[0]);
     request
 }
 
 fn handle_console_ui(msg: IpcMsg, caller_pid: u64, payloads: &mut ConsolePayloads) -> IpcMsg {
-    let Some(request) = read_console_request(msg) else {
+    let Some((request, flags)) = read_console_request(msg) else {
         return IpcMsg::with_label(BrainOp::Error.label()).word(0, 400);
     };
     let verified_session = attest_console_request(caller_pid);
@@ -1823,19 +1823,23 @@ fn handle_console_ui(msg: IpcMsg, caller_pid: u64, payloads: &mut ConsolePayload
                     }
                     &mut CHAT_STATE.as_mut().unwrap().3
                 };
-                let reply = chat.respond(text.as_str());
-                if reply.outcome == ChatOutcome::NoResult {
-                    ConsoleUiResponseWire::no_relevant_source(request.request_id, &reply.text)
-                } else if let Some(reference) = reply.reference.as_ref() {
-                    ConsoleUiResponseWire::assistant_grounded(
-                        request.request_id,
-                        &reply.text,
-                        &reference.document_id,
-                        &reference.section,
-                    )
-                } else {
-                    ConsoleUiResponseWire::assistant_text(request.request_id, &reply.text)
-                }
+                use wiseowl_brain::guidance::{Budget, Profile, Request, RequestIdentity};
+                let start = monotonic_millis();
+                let result = chat.coordinate(
+                    Request {
+                        identity: RequestIdentity {
+                            request: request.request_id,
+                            session: request.session_id,
+                            conversation: request.conversation_id,
+                            principal: caller_pid.into(),
+                        },
+                        original: text.as_str(),
+                    },
+                    Profile::default(),
+                    Budget::CONVERSATION,
+                    || monotonic_millis().saturating_sub(start) * 1000,
+                );
+                result.console_response(flags)
             }
         }
         ConsoleUiCommandWire::QueryConversationState => ConsoleUiResponseWire::assistant_text(

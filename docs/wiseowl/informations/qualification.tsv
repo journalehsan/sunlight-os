@@ -48,3 +48,4 @@ WOK-OWL-006	13-wise-owl/wok-owl-006-wise-owl-graphical-console-and-current-limit
 WOK-CORPUS-001	README.md	needs_revision
 WOK-TAXONOMY-001	TAXONOMY.md	qualified_with_warnings
 WOK-<DOMAIN>-<NNN>	TEMPLATE.md	rejected
+WOK-OWL-007	13-wise-owl/wok-owl-007-wise-owl-identity.md	qualified

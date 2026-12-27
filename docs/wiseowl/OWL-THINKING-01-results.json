@@ -1,0 +1,628 @@
+{
+  "capability_counts": {
+    "lexical_index": 0,
+    "logic": 1636,
+    "model": 0,
+    "procedure": 92,
+    "qualified_evidence": 3,
+    "thinking": 101,
+    "traced_turns": 229,
+    "verification": 558
+  },
+  "direct_arithmetic_uds_us": {
+    "count": 30,
+    "median": 55,
+    "p95": 352
+  },
+  "fixtures": {
+    "development": {
+      "cases": 5,
+      "passed": 5,
+      "path": "OWL-THINKING-01/development.tsv"
+    },
+    "held_out": {
+      "cases": 19,
+      "passed": 19,
+      "path": "OWL-THINKING-01/held-out.tsv"
+    },
+    "method": "Typed outcomes, exact intermediate values, output units and values, lifecycle and evidence. Non-blind single-implementer evaluation."
+  },
+  "known_limits": [
+    "Controlled English, three numeric goal shapes, and up to three explicit implication hops.",
+    "Qualified factual summaries use Synthesis independently of Thinking.",
+    "Candidate extraction is automatic for one safe reviewed family in the opt-in profile. Validation and activation are explicit.",
+    "Activity is returned with the completed response. Native persistence, deployment, and execution were not run.",
+    "The measurements do not isolate heap allocation peaks, individual sub-microsecond Logic calls, or the causal effect of procedure reuse on transport latency."
+  ],
+  "learning": {
+    "candidate": "thinking-sequential-percentage-v1 v1 Candidate\nOWL-THINKING-01 verified plan; reviewed role schema v1; pure local computation",
+    "disabled": "thinking-sequential-percentage-v1 Enabled → Validated; restart Brain to reload active procedures",
+    "duplicate_registration_did_not_change_revision": true,
+    "enabled": "thinking-sequential-percentage-v1 Validated → Enabled; restart Brain to reload active procedures",
+    "enabled_revision": "thinking-sequential-percentage-v1 v3 Enabled\nOWL-THINKING-01 verified plan; reviewed role schema v1; pure local computation",
+    "held_out_first_seen_after_activation": true,
+    "held_out_reused_without_thinking": true,
+    "reopen_identical": true,
+    "retired": "thinking-sequential-percentage-v1 Validated → Deprecated; restart Brain to reload active procedures",
+    "retired_revision": "thinking-sequential-percentage-v1 v5 Deprecated\nOWL-THINKING-01 verified plan; reviewed role schema v1; pure local computation",
+    "validated": "thinking-sequential-percentage-v1 Candidate → Validated; restart Brain to reload active procedures",
+    "validation_cli_us": 1066
+  },
+  "lifecycle": {
+    "concurrent_conversations": 2,
+    "index_service_stopped": "Knowledge abstains and Thinking remains available",
+    "index_wait_disconnect": "Cancelled",
+    "recovered_turn": 404
+  },
+  "matched": {
+    "after_guidance": {
+      "duration_us": {
+        "count": 90,
+        "median": 14,
+        "p95": 38
+      },
+      "logic_calls": {
+        "count": 90,
+        "median": 7,
+        "p95": 7
+      },
+      "procedure_lookup_bind_us": {
+        "count": 90,
+        "median": 8,
+        "p95": 19
+      },
+      "selection_us": {
+        "count": 90,
+        "median": 10,
+        "p95": 25
+      },
+      "verification_calls": {
+        "count": 90,
+        "median": 5,
+        "p95": 5
+      }
+    },
+    "after_thinking_invocations": 0,
+    "after_uds_us": {
+      "count": 90,
+      "median": 74,
+      "p95": 245
+    },
+    "before_guidance": {
+      "duration_us": {
+        "count": 90,
+        "median": 41,
+        "p95": 96
+      },
+      "logic_calls": {
+        "count": 90,
+        "median": 10,
+        "p95": 10
+      },
+      "procedure_lookup_bind_us": {
+        "count": 90,
+        "median": 18,
+        "p95": 34
+      },
+      "selection_us": {
+        "count": 90,
+        "median": 27,
+        "p95": 56
+      },
+      "verification_calls": {
+        "count": 90,
+        "median": 1,
+        "p95": 1
+      }
+    },
+    "before_thinking": {
+      "abstraction_us": {
+        "count": 90,
+        "median": 4,
+        "p95": 10
+      },
+      "candidates": {
+        "count": 90,
+        "median": 1,
+        "p95": 1
+      },
+      "completed_steps": {
+        "count": 90,
+        "median": 6,
+        "p95": 6
+      },
+      "execution_us": {
+        "count": 90,
+        "median": 2,
+        "p95": 4
+      },
+      "planning_us": {
+        "count": 90,
+        "median": 1,
+        "p95": 2
+      },
+      "relation_visits": {
+        "count": 90,
+        "median": 7,
+        "p95": 7
+      },
+      "value_peak": {
+        "count": 90,
+        "median": 6,
+        "p95": 6
+      },
+      "value_storage_bytes": {
+        "count": 90,
+        "median": 688,
+        "p95": 688
+      },
+      "verification_us": {
+        "count": 90,
+        "median": 0,
+        "p95": 1
+      }
+    },
+    "before_uds_us": {
+      "count": 90,
+      "median": 219,
+      "p95": 656
+    }
+  },
+  "milestone": "OWL-THINKING-01",
+  "network": "Linux net namespace with only loopback present and down",
+  "qualification": {
+    "bounded_reasoning": "PASS",
+    "cancellation_and_index_fault": "PASS",
+    "factual_premises_inside_thinking": "BLOCKED",
+    "generation_58_incident_vm_and_sunstate": "NOT_RUN",
+    "genuine_linux_screenshots": "PASS",
+    "held_out_exact_values_and_intermediates": "PASS",
+    "independent_linux_routing": "PASS",
+    "learned_procedure_reuse": "PASS",
+    "native_brain_index_freestanding": "PASS",
+    "native_brain_index_std": "PASS",
+    "native_console_freestanding": "PASS",
+    "native_runtime_and_deployment": "NOT_RUN",
+    "performance_and_memory": "PARTIAL",
+    "private_memorydb_lifecycle": "PASS"
+  },
+  "qualification_host": "Linux 7.2.4-1-cachyos, Intel Core i7-1260P, release, offline Cargo",
+  "qualified_synthesis_retrieval_us_single_sample": 992,
+  "regression": {
+    "ignored": 11,
+    "passed": 265,
+    "separate_live_gate": "PASS",
+    "status": "PASS"
+  },
+  "resources": {
+    "after_index_wait_disconnect": {
+      "cpu_ticks": 0,
+      "private_kib": 3548,
+      "rss_hwm_kib": 6016
+    },
+    "after_reuse": {
+      "cpu_ticks": 0,
+      "private_kib": 3496,
+      "rss_hwm_kib": 5964
+    },
+    "after_reuse_settled_2s": {
+      "cpu_ticks": 0,
+      "private_kib": 3496,
+      "rss_hwm_kib": 5964
+    },
+    "before_idle": {
+      "cpu_ticks": 0,
+      "private_kib": 3584,
+      "rss_hwm_kib": 6068
+    },
+    "before_restart": {
+      "cpu_ticks": 2,
+      "private_kib": 3684,
+      "rss_hwm_kib": 6168
+    },
+    "idle_after_2s": {
+      "cpu_ticks": 0,
+      "private_kib": 3584,
+      "rss_hwm_kib": 6068
+    }
+  },
+  "sample_turns": [
+    {
+      "body": "Hi! I’m Wise Owl. What would you like to know?",
+      "evidence": [],
+      "mode": "Deterministic conversation",
+      "request_id": 1,
+      "stages": []
+    },
+    {
+      "body": "9",
+      "evidence": [],
+      "mode": "Direct computation",
+      "request_id": 2,
+      "stages": []
+    },
+    {
+      "body": "15% of 240 is 36.",
+      "evidence": [],
+      "mode": "Procedural execution",
+      "request_id": 3,
+      "stages": []
+    },
+    {
+      "body": "- A process is a container for resources and protection state. [1]\n- A thread is a stream of execution. [1] [2]\n- A scheduler is the component that selects a runnable thread for CPU time. [3]",
+      "evidence": [
+        "WOK-PROC-001",
+        "WOK-PROC-001",
+        "WOK-PROC-002"
+      ],
+      "mode": "Independent synthesis",
+      "request_id": 4,
+      "stages": []
+    },
+    {
+      "body": "Remaining capacity · 112 MiB\n\nVerified calculations\n- Rate · 25% ÷ 100 = 0.25\n- Percentage amount · 320 MiB × 0.25 = 80 MiB\n- Increased amount · 320 MiB + 80 MiB = 400 MiB\n- Difference · 512 MiB - 400 MiB = 112 MiB",
+      "evidence": [],
+      "mode": "Independent Thinking",
+      "request_id": 5,
+      "stages": [
+        [
+          "Problem understood",
+          0
+        ],
+        [
+          "Solution plan prepared",
+          1
+        ],
+        [
+          "Input constraints checked",
+          1
+        ],
+        [
+          "Plan steps executed",
+          2
+        ],
+        [
+          "Requested result verified",
+          3
+        ],
+        [
+          "Verified answer ready",
+          3
+        ],
+        [
+          "Independent Thinking complete",
+          3
+        ]
+      ]
+    },
+    {
+      "body": "I cannot divide by zero.",
+      "evidence": [],
+      "mode": "Independent Thinking",
+      "request_id": 6,
+      "stages": [
+        [
+          "Problem understood",
+          0
+        ],
+        [
+          "Solution plan prepared",
+          1
+        ],
+        [
+          "Input constraints checked",
+          1
+        ],
+        [
+          "Independent Thinking stopped",
+          2
+        ]
+      ]
+    },
+    {
+      "body": "This problem is outside my supported independent reasoning forms.",
+      "evidence": [],
+      "mode": "Independent Thinking",
+      "request_id": 7,
+      "stages": [
+        [
+          "Independent Thinking stopped",
+          0
+        ]
+      ]
+    },
+    {
+      "body": "Remaining capacity · 0.625 GiB\n\nVerified calculations\n- Rate · 50% ÷ 100 = 0.5\n- Percentage amount · 256 MiB × 0.5 = 128 MiB\n- Increased amount · 256 MiB + 128 MiB = 384 MiB\n- Binary unit conversion · 384 MiB ÷ 1024 = 0.375 GiB\n- Difference · 1 GiB - 0.375 GiB = 0.625 GiB",
+      "evidence": [],
+      "mode": "Independent Thinking",
+      "request_id": 8,
+      "stages": [
+        [
+          "Problem understood",
+          0
+        ],
+        [
+          "Plan revised for compatible units",
+          2
+        ],
+        [
+          "Solution plan prepared",
+          2
+        ],
+        [
+          "Input constraints checked",
+          2
+        ],
+        [
+          "Plan steps executed",
+          3
+        ],
+        [
+          "Requested result verified",
+          3
+        ],
+        [
+          "Verified answer ready",
+          4
+        ],
+        [
+          "Independent Thinking complete",
+          4
+        ]
+      ]
+    },
+    {
+      "body": "I need all the quantities or premises for this goal.",
+      "evidence": [],
+      "mode": "Independent Thinking",
+      "request_id": 9,
+      "stages": [
+        [
+          "Independent Thinking stopped",
+          0
+        ]
+      ]
+    },
+    {
+      "body": "Final amount · 96\n\nVerified calculations\n- Rate · 20% ÷ 100 = 0.2\n- Percentage amount · 100 × 0.2 = 20\n- Increased amount · 100 + 20 = 120\n- Rate · 20% ÷ 100 = 0.2\n- Percentage amount · 120 × 0.2 = 24\n- Difference · 120 - 24 = 96",
+      "evidence": [],
+      "mode": "Independent Thinking",
+      "request_id": 10,
+      "stages": [
+        [
+          "Problem understood",
+          1
+        ],
+        [
+          "Solution plan prepared",
+          5
+        ],
+        [
+          "Input constraints checked",
+          7
+        ],
+        [
+          "Plan steps executed",
+          10
+        ],
+        [
+          "Requested result verified",
+          12
+        ],
+        [
+          "Verified answer ready",
+          25
+        ],
+        [
+          "Independent Thinking complete",
+          25
+        ]
+      ]
+    },
+    {
+      "body": "Final amount · 85.5",
+      "evidence": [],
+      "mode": "Procedural execution",
+      "request_id": 200,
+      "stages": []
+    }
+  ],
+  "schema_version": 1,
+  "screenshots": [
+    {
+      "path": "OWL-THINKING-01/memory-budget.png",
+      "request_id": 6289649910417457153,
+      "result": "112 MiB"
+    },
+    {
+      "path": "OWL-THINKING-01/unit-conversion.png",
+      "request_id": 6289649910417457154,
+      "result": "0.625 GiB"
+    }
+  ],
+  "screenshots_capture": "Genuine Wise Owl Console on nested Hyprland 0.57.2 Wayland output, 1120 × 1000, grim",
+  "screenshots_runtime_records": [
+    {
+      "abstraction_us": 1,
+      "candidate_proposed": false,
+      "candidates": 1,
+      "completed_steps": 4,
+      "execution_us": 3,
+      "plan_accepted": "direct typed dependencies",
+      "plan_rejected": null,
+      "planning_us": 2,
+      "relation_visits": 7,
+      "request_id": 6289649910417457153,
+      "stages": [
+        "Understood",
+        "Planned",
+        "CheckedConstraints",
+        "Calculated",
+        "Verified",
+        "Ready",
+        "Completed"
+      ],
+      "value_peak": 4,
+      "value_storage_bytes": 688,
+      "verification_us": 1
+    },
+    {
+      "abstraction_us": 0,
+      "candidate_proposed": false,
+      "candidates": 2,
+      "completed_steps": 5,
+      "execution_us": 2,
+      "plan_accepted": "convert compatible binary units",
+      "plan_rejected": "Units",
+      "planning_us": 2,
+      "relation_visits": 14,
+      "request_id": 6289649910417457154,
+      "stages": [
+        "Understood",
+        "Revised",
+        "Planned",
+        "CheckedConstraints",
+        "Calculated",
+        "Verified",
+        "Ready",
+        "Completed"
+      ],
+      "value_peak": 5,
+      "value_storage_bytes": 688,
+      "verification_us": 1
+    }
+  ],
+  "status": "PARTIAL",
+  "thinking_records": [
+    {
+      "abstraction_us": 0,
+      "candidate_proposed": false,
+      "candidates": 1,
+      "completed_steps": 4,
+      "execution_us": 1,
+      "plan_accepted": "direct typed dependencies",
+      "plan_rejected": null,
+      "planning_us": 1,
+      "relation_visits": 7,
+      "request_id": 5,
+      "stages": [
+        "Understood",
+        "Planned",
+        "CheckedConstraints",
+        "Calculated",
+        "Verified",
+        "Ready",
+        "Completed"
+      ],
+      "value_peak": 4,
+      "value_storage_bytes": 688,
+      "verification_us": 1
+    },
+    {
+      "abstraction_us": 0,
+      "candidate_proposed": false,
+      "candidates": 1,
+      "completed_steps": 1,
+      "execution_us": 0,
+      "plan_accepted": "direct typed dependencies",
+      "plan_rejected": null,
+      "planning_us": 1,
+      "relation_visits": 5,
+      "request_id": 6,
+      "stages": [
+        "Understood",
+        "Planned",
+        "CheckedConstraints",
+        "Failed"
+      ],
+      "value_peak": 1,
+      "value_storage_bytes": 688,
+      "verification_us": 0
+    },
+    {
+      "abstraction_us": 0,
+      "candidate_proposed": false,
+      "candidates": 0,
+      "completed_steps": 0,
+      "execution_us": 0,
+      "plan_accepted": null,
+      "plan_rejected": null,
+      "planning_us": 0,
+      "relation_visits": 0,
+      "request_id": 7,
+      "stages": [
+        "Failed"
+      ],
+      "value_peak": 0,
+      "value_storage_bytes": 0,
+      "verification_us": 0
+    },
+    {
+      "abstraction_us": 0,
+      "candidate_proposed": false,
+      "candidates": 2,
+      "completed_steps": 5,
+      "execution_us": 1,
+      "plan_accepted": "convert compatible binary units",
+      "plan_rejected": "Units",
+      "planning_us": 2,
+      "relation_visits": 14,
+      "request_id": 8,
+      "stages": [
+        "Understood",
+        "Revised",
+        "Planned",
+        "CheckedConstraints",
+        "Calculated",
+        "Verified",
+        "Ready",
+        "Completed"
+      ],
+      "value_peak": 5,
+      "value_storage_bytes": 688,
+      "verification_us": 0
+    },
+    {
+      "abstraction_us": 0,
+      "candidate_proposed": false,
+      "candidates": 0,
+      "completed_steps": 0,
+      "execution_us": 0,
+      "plan_accepted": null,
+      "plan_rejected": null,
+      "planning_us": 0,
+      "relation_visits": 0,
+      "request_id": 9,
+      "stages": [
+        "Failed"
+      ],
+      "value_peak": 0,
+      "value_storage_bytes": 0,
+      "verification_us": 0
+    },
+    {
+      "abstraction_us": 12,
+      "candidate_proposed": true,
+      "candidates": 1,
+      "completed_steps": 6,
+      "execution_us": 5,
+      "plan_accepted": "direct typed dependencies",
+      "plan_rejected": null,
+      "planning_us": 2,
+      "relation_visits": 7,
+      "request_id": 10,
+      "stages": [
+        "Understood",
+        "Planned",
+        "CheckedConstraints",
+        "Calculated",
+        "Verified",
+        "Ready",
+        "Completed"
+      ],
+      "value_peak": 6,
+      "value_storage_bytes": 688,
+      "verification_us": 1
+    }
+  ]
+}

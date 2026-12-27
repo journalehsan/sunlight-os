@@ -70,7 +70,7 @@ fn setup() -> (IndexerService<wiseowl_index::HostMemoryDbBackend<MemoryStore>>, 
         service.stats().max_chunk_tokens,
         ingest_start.elapsed().as_millis()
     );
-    assert_eq!(report.documents_accepted, 47);
+    assert_eq!(report.documents_accepted, 48);
     assert_eq!(report.documents_rejected, 2);
     (service, caller, root_id, listing, manifest)
 }
@@ -182,4 +182,24 @@ fn live_linux_index() {
     println!("live recall@1={first}/46 recall@5={relevant}/46 mrr={:.3} no_result={absent}/4 median_us={} p95_us={}",rr/46.0,times[25],times[47]);
     assert_eq!(times.len(),50);
     assert!(first>=29 && relevant>=33 && absent==4);
+}
+
+#[test]
+#[ignore = "requires isolated OWL-HOST-01 daemons"]
+fn live_alias_evaluation() {
+    use wiseowl_index::protocol::{IndexRequest, IndexResponse};
+    let path = std::env::var_os("WISEOWL_INDEX_SOCKET").unwrap();
+    wiseowl_runtime::block_on(async {
+        let mut stream = wiseowl_runtime::tokio::net::UnixStream::connect(path).await.unwrap();
+        for line in include_str!("../../docs/wiseowl/OWL-REFINEMENT-01-aliases.tsv").lines().filter(|s| !s.starts_with('#')) {
+            let fields: Vec<_> = line.split('\t').collect();
+            let request = IndexRequest::SearchText { text: fields[2].into(), limit: 5 };
+            let start = Instant::now();
+            wiseowl_runtime::write_frame(&mut stream, &bincode::serialize(&request).unwrap()).await.unwrap();
+            let frame = wiseowl_runtime::read_frame(&mut stream).await.unwrap().unwrap();
+            let IndexResponse::Search { hits, .. } = bincode::deserialize(&frame).unwrap() else { panic!("index error") };
+            let rank = hits.iter().position(|hit| hit.document_id == fields[3]).map_or(0, |index| index + 1);
+            println!("alias\t{}\t{}\t{}\t{}\t{}\t{}\t{}", fields[0], fields[1], fields[2], fields[3], rank, hits.len(), start.elapsed().as_micros());
+        }
+    });
 }

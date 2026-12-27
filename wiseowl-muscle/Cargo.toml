@@ -1,0 +1,18 @@
+[package]
+name = "wiseowl-muscle"
+version = "0.1.0"
+edition = "2021"
+description = "Bounded, typed, persistent procedural memory for Wise Owl"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "wiseowl_muscle"
+path = "src/lib.rs"
+
+[features]
+default = []
+
+[dependencies]
+wiseowl-logic = { path = "../wiseowl-logic" }
+wiseowl-memory = { path = "../wiseowl-memory", default-features = false }
+wiseowl-memorydb = { path = "../wiseowl-memorydb", default-features = false }

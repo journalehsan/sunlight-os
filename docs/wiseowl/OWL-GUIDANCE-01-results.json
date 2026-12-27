@@ -1,0 +1,294 @@
+{
+  "milestone": "OWL-GUIDANCE-01",
+  "date": "2026-12-27",
+  "status": "PARTIAL",
+  "qualification": {
+    "linux_routes_and_completion": "PASS",
+    "linux_regression_tests": "PASS",
+    "linux_mixed_wayland_conversation": "PASS",
+    "independent_no_network": "PASS",
+    "provider_adapter_success_and_fallbacks": "PASS",
+    "local_only_provider_policy": "PASS",
+    "real_model_generation": "PASS",
+    "linux_concurrency_and_recovery": "PASS",
+    "performance_and_resources": "PARTIAL",
+    "temporary_heap_peak": "NOT_RUN",
+    "real_model_cancellation_and_settlement": "PARTIAL",
+    "native_brain_index_freestanding_compile": "PASS",
+    "native_brain_index_native_std_compile": "PASS",
+    "native_console_freestanding_compile": "PASS",
+    "native_runtime": "NOT_RUN",
+    "native_deployment": "NOT_RUN",
+    "native_protected_storage_runtime": "NOT_RUN",
+    "thinking_runtime": "NOT_RUN"
+  },
+  "evaluation": {
+    "fixture": "OWL-GUIDANCE-01/held-out.tsv",
+    "fixture_sha256": "5302f6fdc84da30b4213be370c61287c9062e0ed60647c3f709fff26bf57848e",
+    "turns": 28,
+    "conversation_groups": 2,
+    "warm_repetitions": 8,
+    "baseline_response_modes_matched": 19,
+    "baseline_tasks_completed": 18,
+    "current_response_modes_matched": 28,
+    "current_tasks_completed": 28,
+    "method": "Linux Console UDS reply mode, request correlation, expected answer or limitation, and citation checks",
+    "baseline_retrieval_and_model_counters": null
+  },
+  "independence": {
+    "workload_turns": 252,
+    "network": "isolated Linux network namespace without loopback enabled",
+    "lexical_index_calls": 45,
+    "qualified_evidence_reads": 54,
+    "model_invocations": 0,
+    "logic_and_procedure_turns": 117,
+    "logic_and_procedure_lexical_calls": 0,
+    "logic_and_procedure_evidence_reads": 0,
+    "logic_and_procedure_model_calls": 0,
+    "configured_stub_independent_connections": 0,
+    "counter_scope": "Brain capability adapter boundaries. Index-internal alias queries are excluded."
+  },
+  "model_adapter_fixture": {
+    "eligible_calls": 3,
+    "generated_replies": 1,
+    "unavailable_extractive_fallbacks": 1,
+    "timeout_extractive_fallbacks": 1,
+    "deterministic_and_ordinary_knowledge_provider_calls": 0,
+    "models_or_datasets_downloaded": false
+  },
+  "lifecycle": {
+    "concurrent_independent_contexts": 2,
+    "client_disconnects_cancelled": 1,
+    "concurrent_worker_limit": 4,
+    "overload_rejections": 1,
+    "index_timeouts_reported": 4,
+    "recovered_turns_after_timeout": 2,
+    "stale_results_delivered": 0,
+    "separate_index_disconnection_gate": "PASS",
+    "isolated_stack_shutdown": "PASS",
+    "host_turn_deadline_ms": 6500,
+    "host_index_lexical_deadline_ms": 5000,
+    "host_index_locator_deadline_ms": 500
+  },
+  "performance": {
+    "host_cpu": "Intel Core i7-1260P",
+    "profile": "Linux release, isolated hosted daemons",
+    "round_trip_units": "microseconds, median and p95",
+    "untraced_uds_round_trip": {
+      "deterministic_conversation": {
+        "n": 32,
+        "baseline": [
+          228,
+          345
+        ],
+        "guidance": [
+          181,
+          266
+        ]
+      },
+      "direct_or_bound_computation": {
+        "n": 72,
+        "baseline": [
+          64,
+          99
+        ],
+        "guidance": [
+          49,
+          96
+        ]
+      },
+      "procedure": {
+        "n": 32,
+        "baseline": [
+          65,
+          85
+        ],
+        "guidance": [
+          56,
+          66
+        ]
+      },
+      "independent_synthesis": {
+        "n": 16,
+        "baseline": [
+          828,
+          1006
+        ],
+        "guidance": [
+          695,
+          1201
+        ]
+      },
+      "fallback_extractive": {
+        "n": 16,
+        "baseline": [
+          1678,
+          2127
+        ],
+        "guidance": [
+          1472,
+          1733
+        ]
+      },
+      "clarification": {
+        "n": 32,
+        "baseline": [
+          64,
+          81
+        ],
+        "guidance": [
+          53,
+          106
+        ]
+      },
+      "no_source": {
+        "n": 24,
+        "baseline": [
+          708,
+          1607
+        ],
+        "guidance": [
+          654,
+          1551
+        ]
+      }
+    },
+    "traced_brain_stage_us": {
+      "logic": {
+        "n": 72,
+        "input_trim": [
+          0,
+          1
+        ],
+        "selection": [
+          2,
+          5
+        ],
+        "worker_duration": [
+          5,
+          9
+        ]
+      },
+      "procedure": {
+        "n": 36,
+        "input_trim": [
+          0,
+          1
+        ],
+        "selection": [
+          10,
+          19
+        ],
+        "worker_duration": [
+          15,
+          30
+        ]
+      },
+      "bound_addition": {
+        "n": 9,
+        "input_trim": [
+          0,
+          0
+        ],
+        "selection": [
+          12,
+          15
+        ],
+        "worker_duration": [
+          13,
+          16
+        ]
+      },
+      "synthesis_strategy_including_fallback": {
+        "n": 63,
+        "input_trim": [
+          0,
+          1
+        ],
+        "selection": [
+          14,
+          20
+        ],
+        "worker_duration": [
+          1143,
+          2567
+        ]
+      }
+    },
+    "combined_private_kib_untraced": {
+      "before": {
+        "baseline": 12788,
+        "guidance": 10432
+      },
+      "settled": {
+        "baseline": 13612,
+        "guidance": 10960
+      }
+    },
+    "brain_settled_rss_high_water_kib": {
+      "baseline": 6336,
+      "guidance": 6124
+    },
+    "summed_daemon_rss_high_water_kib": {
+      "baseline": 24032,
+      "guidance": 24016
+    },
+    "additional_idle_ticks_10s": {
+      "baseline": 0,
+      "guidance": 0
+    },
+    "additional_settlement_ticks_10s": {
+      "baseline": 0,
+      "guidance": 0
+    },
+    "temporary_heap_peak_kib": null,
+    "comparison_limits": [
+      "Response classes group intended routes. Several baseline requests used a different capability.",
+      "Baseline has no comparable general selection timing or capability invocation instrumentation.",
+      "Private clean residency varies and per-process RSS peaks are not necessarily simultaneous.",
+      "One workstation and one warm sample run per comparison profile."
+    ]
+  },
+  "ui": {
+    "actual_linux_daemons": true,
+    "connection": "Linux Console over Unix-domain socket",
+    "compositor": "Hyprland 0.57.2, nested headless 1120 x 1000 Wayland output",
+    "continuous_turns": 13,
+    "screenshots": [
+      "OWL-GUIDANCE-01/deterministic-and-context.png",
+      "OWL-GUIDANCE-01/knowledge-and-clarification.png",
+      "OWL-GUIDANCE-01/multi-source.png",
+      "OWL-GUIDANCE-01/abstention-and-recovery.png"
+    ]
+  },
+  "boundaries": {
+    "generation_58_incident_vm_touched": false,
+    "sunstate_touched": false,
+    "protected_storage_implementation_changed": false,
+    "committed_or_pushed": false,
+    "worktree_baseline": "Pre-change working tree with Logic, Muscle Memory, and Refinement changes already present",
+    "independent_synthesis_environment": "WISEOWL_INDEPENDENT_SYNTHESIS=1",
+    "local_only_environment": "WISEOWL_LOCAL_ONLY=1",
+    "thinking_extension": "OWL-GUIDANCE-01.md#proposed-owl-thinking-01-contract-and-acceptance",
+    "reviewed_synthesis_with_explicit_inference_environment": "WISEOWL_REVIEWED_SYNTHESIS=1"
+  },
+  "real_local_provider": {
+    "status": "PASS",
+    "runtime": "Ollama OpenAI-compatible loopback HTTP",
+    "model": "qwen3-4b-q4km-local:latest",
+    "quantized_model_disk_gb": 2.5,
+    "reported_loaded_size_gb": 3.9,
+    "reported_processor": "100% CPU",
+    "reported_context_tokens": 8192,
+    "mixed_independent_turns": 13,
+    "model_calls_on_mixed_independent_turns": 0,
+    "explicit_model_calls": 2,
+    "first_attempt_timeout_fallback_ms": 6418,
+    "attributed_generation_ms": 4584,
+    "verified_citations_on_generated_reply": 0,
+    "model_calls_on_following_computation": 0,
+    "earlier_4_second_limit_timeout_fallbacks": 3,
+    "model_unloaded_after_qualification": true,
+    "automatic_unload_and_mid_generation_abort": "NOT_RUN"
+  }
+}

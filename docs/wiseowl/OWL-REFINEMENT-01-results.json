@@ -1,0 +1,922 @@
+{
+  "milestone": "OWL-REFINEMENT-01",
+  "status": "PARTIAL",
+  "host": {
+    "os": "Linux 7.2.4-1-cachyos",
+    "cpu": "Intel Core i7-1260P",
+    "toolchain": "repository nightly toolchain",
+    "release_profile": true,
+    "network_isolation": "private user and network namespaces",
+    "model_provider_disabled": true,
+    "host_profile": "fresh private daemon state",
+    "native_deployment": "NOT_RUN"
+  },
+  "audit": "PASS",
+  "identity": {
+    "status": "PASS",
+    "document": "WOK-OWL-007",
+    "prompts_passed": 7,
+    "prompts_total": 7,
+    "host_source": "active digest-pinned qualified evidence",
+    "native_source": "digest-checked packaged prose with explicit build-time attribution"
+  },
+  "corpus": {
+    "before": {
+      "documents": 47,
+      "chunks": 376,
+      "rejected": 2
+    },
+    "after": {
+      "documents": 48,
+      "chunks": 382,
+      "rejected": 2
+    },
+    "identity_source_bytes": 1564
+  },
+  "retrieval": {
+    "status": "PARTIAL",
+    "legacy": {
+      "status": "PASS",
+      "before": {
+        "expected_positive": 46,
+        "right_first": 29,
+        "right_by_fifth": 33,
+        "mrr": 0.665,
+        "negative_correct": 4,
+        "negative_total": 4,
+        "median_us": 1177,
+        "p95_us": 2356
+      },
+      "after": {
+        "expected_positive": 46,
+        "right_first": 29,
+        "right_by_fifth": 33,
+        "mrr": 0.665,
+        "negative_correct": 4,
+        "negative_total": 4,
+        "median_us": 1355,
+        "p95_us": 3377
+      }
+    },
+    "alias": {
+      "status": "PASS",
+      "fixture": "OWL-REFINEMENT-01-aliases.tsv",
+      "before": {
+        "all": {
+          "positive": 9,
+          "recall_at_1": 0.4444444444444444,
+          "recall_at_5": 0.5555555555555556,
+          "mrr": 0.5,
+          "expected_empty": 4,
+          "empty_correct": 1,
+          "false_positive_queries": 3
+        },
+        "development": {
+          "positive": 3,
+          "recall_at_1": 0.3333333333333333,
+          "recall_at_5": 0.3333333333333333,
+          "mrr": 0.3333333333333333,
+          "expected_empty": 1,
+          "empty_correct": 0,
+          "false_positive_queries": 1
+        },
+        "held-out": {
+          "positive": 6,
+          "recall_at_1": 0.5,
+          "recall_at_5": 0.6666666666666666,
+          "mrr": 0.5833333333333334,
+          "expected_empty": 3,
+          "empty_correct": 1,
+          "false_positive_queries": 2
+        },
+        "acronym": {
+          "positive": 4,
+          "recall_at_1": 0.0,
+          "recall_at_5": 0.25,
+          "mrr": 0.125,
+          "expected_empty": 0,
+          "empty_correct": 0,
+          "false_positive_queries": 0
+        },
+        "spelling": {
+          "positive": 2,
+          "recall_at_1": 0.5,
+          "recall_at_5": 0.5,
+          "mrr": 0.5,
+          "expected_empty": 0,
+          "empty_correct": 0,
+          "false_positive_queries": 0
+        },
+        "exact": {
+          "positive": 3,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 1.0,
+          "expected_empty": 0,
+          "empty_correct": 0,
+          "false_positive_queries": 0
+        },
+        "ambiguous": {
+          "positive": 0,
+          "recall_at_1": null,
+          "recall_at_5": null,
+          "mrr": null,
+          "expected_empty": 2,
+          "empty_correct": 0,
+          "false_positive_queries": 2
+        },
+        "negative": {
+          "positive": 0,
+          "recall_at_1": null,
+          "recall_at_5": null,
+          "mrr": null,
+          "expected_empty": 2,
+          "empty_correct": 1,
+          "false_positive_queries": 1
+        }
+      },
+      "after": {
+        "all": {
+          "positive": 9,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 1.0,
+          "expected_empty": 4,
+          "empty_correct": 1,
+          "false_positive_queries": 3
+        },
+        "development": {
+          "positive": 3,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 1.0,
+          "expected_empty": 1,
+          "empty_correct": 0,
+          "false_positive_queries": 1
+        },
+        "held-out": {
+          "positive": 6,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 1.0,
+          "expected_empty": 3,
+          "empty_correct": 1,
+          "false_positive_queries": 2
+        },
+        "acronym": {
+          "positive": 4,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 1.0,
+          "expected_empty": 0,
+          "empty_correct": 0,
+          "false_positive_queries": 0
+        },
+        "spelling": {
+          "positive": 2,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 1.0,
+          "expected_empty": 0,
+          "empty_correct": 0,
+          "false_positive_queries": 0
+        },
+        "exact": {
+          "positive": 3,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 1.0,
+          "expected_empty": 0,
+          "empty_correct": 0,
+          "false_positive_queries": 0
+        },
+        "ambiguous": {
+          "positive": 0,
+          "recall_at_1": null,
+          "recall_at_5": null,
+          "mrr": null,
+          "expected_empty": 2,
+          "empty_correct": 0,
+          "false_positive_queries": 2
+        },
+        "negative": {
+          "positive": 0,
+          "recall_at_1": null,
+          "recall_at_5": null,
+          "mrr": null,
+          "expected_empty": 2,
+          "empty_correct": 1,
+          "false_positive_queries": 1
+        }
+      },
+      "cases": [
+        {
+          "query": "What is an OS?",
+          "before": {
+            "split": "development",
+            "category": "acronym",
+            "document": "WOK-OS-001",
+            "rank": null,
+            "hits": 5,
+            "elapsed_us": 2739
+          },
+          "after": {
+            "split": "development",
+            "category": "acronym",
+            "document": "WOK-OS-001",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 1704
+          }
+        },
+        {
+          "query": "IPC endpoints",
+          "before": {
+            "split": "development",
+            "category": "acronym",
+            "document": "WOK-OS-003",
+            "rank": null,
+            "hits": 5,
+            "elapsed_us": 2541
+          },
+          "after": {
+            "split": "development",
+            "category": "acronym",
+            "document": "WOK-OS-003",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 2122
+          }
+        },
+        {
+          "query": "Operating system responsibilities",
+          "before": {
+            "split": "development",
+            "category": "exact",
+            "document": "WOK-OS-001",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 1647
+          },
+          "after": {
+            "split": "development",
+            "category": "exact",
+            "document": "WOK-OS-001",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 3325
+          }
+        },
+        {
+          "query": "sys",
+          "before": {
+            "split": "development",
+            "category": "ambiguous",
+            "document": null,
+            "rank": null,
+            "hits": 1,
+            "elapsed_us": 928
+          },
+          "after": {
+            "split": "development",
+            "category": "ambiguous",
+            "document": null,
+            "rank": null,
+            "hits": 1,
+            "elapsed_us": 242
+          }
+        },
+        {
+          "query": "Describe the role of an OS",
+          "before": {
+            "split": "held-out",
+            "category": "acronym",
+            "document": "WOK-OS-001",
+            "rank": null,
+            "hits": 5,
+            "elapsed_us": 2073
+          },
+          "after": {
+            "split": "held-out",
+            "category": "acronym",
+            "document": "WOK-OS-001",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 2317
+          }
+        },
+        {
+          "query": "How is IPC used for boot services?",
+          "before": {
+            "split": "held-out",
+            "category": "acronym",
+            "document": "WOK-OS-003",
+            "rank": 2,
+            "hits": 5,
+            "elapsed_us": 1477
+          },
+          "after": {
+            "split": "held-out",
+            "category": "acronym",
+            "document": "WOK-OS-003",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 2833
+          }
+        },
+        {
+          "query": "Inter-process communication and service readiness",
+          "before": {
+            "split": "held-out",
+            "category": "spelling",
+            "document": "WOK-OS-003",
+            "rank": null,
+            "hits": 5,
+            "elapsed_us": 2432
+          },
+          "after": {
+            "split": "held-out",
+            "category": "spelling",
+            "document": "WOK-OS-003",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 4830
+          }
+        },
+        {
+          "query": "Inter process communication over Unix domain sockets",
+          "before": {
+            "split": "held-out",
+            "category": "spelling",
+            "document": "WOK-PROT-004",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 1490
+          },
+          "after": {
+            "split": "held-out",
+            "category": "spelling",
+            "document": "WOK-PROT-004",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 2025
+          }
+        },
+        {
+          "query": "Unix domain sockets",
+          "before": {
+            "split": "held-out",
+            "category": "exact",
+            "document": "WOK-PROT-004",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 1896
+          },
+          "after": {
+            "split": "held-out",
+            "category": "exact",
+            "document": "WOK-PROT-004",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 1999
+          }
+        },
+        {
+          "query": "Kernel mechanism and policy",
+          "before": {
+            "split": "held-out",
+            "category": "exact",
+            "document": "WOK-OS-001",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 1660
+          },
+          "after": {
+            "split": "held-out",
+            "category": "exact",
+            "document": "WOK-OS-001",
+            "rank": 1,
+            "hits": 5,
+            "elapsed_us": 1927
+          }
+        },
+        {
+          "query": "vm",
+          "before": {
+            "split": "held-out",
+            "category": "ambiguous",
+            "document": null,
+            "rank": null,
+            "hits": 2,
+            "elapsed_us": 1213
+          },
+          "after": {
+            "split": "held-out",
+            "category": "ambiguous",
+            "document": null,
+            "rank": null,
+            "hits": 2,
+            "elapsed_us": 2325
+          }
+        },
+        {
+          "query": "qzvark neutronology",
+          "before": {
+            "split": "held-out",
+            "category": "negative",
+            "document": null,
+            "rank": null,
+            "hits": 0,
+            "elapsed_us": 1113
+          },
+          "after": {
+            "split": "held-out",
+            "category": "negative",
+            "document": null,
+            "rank": null,
+            "hits": 0,
+            "elapsed_us": 1105
+          }
+        },
+        {
+          "query": "The gromphic zitharium",
+          "before": {
+            "split": "held-out",
+            "category": "negative",
+            "document": null,
+            "rank": null,
+            "hits": 5,
+            "elapsed_us": 1472
+          },
+          "after": {
+            "split": "held-out",
+            "category": "negative",
+            "document": null,
+            "rank": null,
+            "hits": 5,
+            "elapsed_us": 2522
+          }
+        }
+      ],
+      "raw_ambiguous_and_negative": "PARTIAL"
+    }
+  },
+  "mathematics": {
+    "status": "PASS",
+    "development_expressions": 8,
+    "held_out_expressions": 6,
+    "incidental_or_explanatory_negatives": 8,
+    "malformed_cases": 6,
+    "regression": {
+      "prompt": "2 divided by one",
+      "answer": "2",
+      "mode": "DirectComputation",
+      "retrieval_calls": 0,
+      "inference_calls": 0,
+      "citations": 0,
+      "baseline_extractive": {
+        "outcome": "unrelated qualified excerpt",
+        "document": "WOK-GEN-002",
+        "section": "Data Representation and Encoding/Main content",
+        "elapsed_us": 2168
+      },
+      "baseline_independent": {
+        "outcome": "abstention after retrieval",
+        "elapsed_us": 2181
+      }
+    }
+  },
+  "realization": {
+    "status": "PASS",
+    "variants": [
+      "stable prose",
+      "separate contrast",
+      "comparison table"
+    ],
+    "same_claims_and_citations": true,
+    "baseline": {
+      "samples": 76,
+      "median_us": 2.0,
+      "p95_us": 4
+    },
+    "refined": {
+      "samples": 78,
+      "median_us": 2.0,
+      "p95_us": 4
+    }
+  },
+  "mixed_conversation": {
+    "status": "PASS",
+    "turns": [
+      {
+        "request_id": 1,
+        "elapsed_us": 738,
+        "prompt": "hi",
+        "mode": "DeterministicConversation",
+        "documents": []
+      },
+      {
+        "request_id": 2,
+        "elapsed_us": 1175,
+        "prompt": "Who are you?",
+        "mode": "DeterministicConversation",
+        "documents": [
+          "WOK-OWL-007"
+        ]
+      },
+      {
+        "request_id": 3,
+        "elapsed_us": 2062,
+        "prompt": "What is an OS?",
+        "mode": "FallbackExtractive",
+        "documents": [
+          "WOK-OS-001"
+        ]
+      },
+      {
+        "request_id": 4,
+        "elapsed_us": 1577,
+        "prompt": "What is an operating system?",
+        "mode": "FallbackExtractive",
+        "documents": [
+          "WOK-OS-001"
+        ]
+      },
+      {
+        "request_id": 5,
+        "elapsed_us": 123,
+        "prompt": "4 + 4",
+        "mode": "DirectComputation",
+        "documents": []
+      },
+      {
+        "request_id": 6,
+        "elapsed_us": 97,
+        "prompt": "2000 + 30000",
+        "mode": "DirectComputation",
+        "documents": []
+      },
+      {
+        "request_id": 7,
+        "elapsed_us": 103,
+        "prompt": "2 divided by one",
+        "mode": "DirectComputation",
+        "documents": []
+      },
+      {
+        "request_id": 8,
+        "elapsed_us": 100,
+        "prompt": "six times eight",
+        "mode": "DirectComputation",
+        "documents": []
+      },
+      {
+        "request_id": 9,
+        "elapsed_us": 2007,
+        "prompt": "Why is division by zero undefined?",
+        "mode": "IndependentAbstention",
+        "documents": []
+      },
+      {
+        "request_id": 10,
+        "elapsed_us": 163,
+        "prompt": "Calculate the area of a triangle with base twelve and height eight",
+        "mode": "Procedure",
+        "documents": []
+      },
+      {
+        "request_id": 11,
+        "elapsed_us": 978,
+        "prompt": "What is ownership?",
+        "mode": "IndependentSynthesis",
+        "documents": [
+          "WOK-RUST-001"
+        ]
+      },
+      {
+        "request_id": 12,
+        "elapsed_us": 1306,
+        "prompt": "Compare ownership and borrowing in a table",
+        "mode": "IndependentSynthesis",
+        "documents": [
+          "WOK-RUST-001",
+          "WOK-RUST-001"
+        ]
+      },
+      {
+        "request_id": 13,
+        "elapsed_us": 240,
+        "prompt": "How many threads are possible?",
+        "mode": "IndependentAbstention",
+        "documents": []
+      }
+    ]
+  },
+  "independence": {
+    "status": "PASS",
+    "disabled_provider": true,
+    "stub_listening_loopback_only": true,
+    "stub_connections": 0
+  },
+  "table": {
+    "status": "PASS",
+    "console": "Wayland Hyprland",
+    "light_and_dark": true,
+    "largest_response_bytes": 65536,
+    "performance": "PARTIAL",
+    "maximum_payload_layout": [
+      {
+        "width_px": 240,
+        "response_bytes": 65536,
+        "layout_us": 125775,
+        "mean_paint_us": 130
+      },
+      {
+        "width_px": 680,
+        "response_bytes": 65536,
+        "layout_us": 315475,
+        "mean_paint_us": 464
+      }
+    ],
+    "screenshots": [
+      "OWL-REFINEMENT-01/identity-and-computation.png",
+      "OWL-REFINEMENT-01/comparison-table.png",
+      "OWL-REFINEMENT-01/comparison-table-light.png"
+    ]
+  },
+  "resources": {
+    "status": "PARTIAL",
+    "service_clock_ticks_per_second": 100,
+    "daemon_samples": {
+      "baseline_mixed_trace_off": {
+        "before": {
+          "memorydb": {
+            "private_kib": 6308,
+            "cpu_ticks": 23
+          },
+          "memory": {
+            "private_kib": 960,
+            "cpu_ticks": 0
+          },
+          "index": {
+            "private_kib": 2364,
+            "cpu_ticks": 6
+          },
+          "brain": {
+            "private_kib": 3008,
+            "cpu_ticks": 0
+          }
+        },
+        "idle": {
+          "memorydb": {
+            "private_kib": 6308,
+            "cpu_ticks": 23
+          },
+          "memory": {
+            "private_kib": 960,
+            "cpu_ticks": 0
+          },
+          "index": {
+            "private_kib": 2364,
+            "cpu_ticks": 6
+          },
+          "brain": {
+            "private_kib": 3008,
+            "cpu_ticks": 0
+          }
+        },
+        "after": {
+          "memorydb": {
+            "private_kib": 5592,
+            "cpu_ticks": 31
+          },
+          "memory": {
+            "private_kib": 272,
+            "cpu_ticks": 0
+          },
+          "index": {
+            "private_kib": 1636,
+            "cpu_ticks": 11
+          },
+          "brain": {
+            "private_kib": 2100,
+            "cpu_ticks": 2
+          }
+        },
+        "settled": {
+          "memorydb": {
+            "private_kib": 5592,
+            "cpu_ticks": 31
+          },
+          "memory": {
+            "private_kib": 272,
+            "cpu_ticks": 0
+          },
+          "index": {
+            "private_kib": 1636,
+            "cpu_ticks": 11
+          },
+          "brain": {
+            "private_kib": 2100,
+            "cpu_ticks": 2
+          }
+        }
+      },
+      "baseline_synthesis_trace_on": {
+        "before": {
+          "memorydb": {
+            "private_kib": 6240,
+            "cpu_ticks": 28
+          },
+          "memory": {
+            "private_kib": 960,
+            "cpu_ticks": 0
+          },
+          "index": {
+            "private_kib": 2412,
+            "cpu_ticks": 6
+          },
+          "brain": {
+            "private_kib": 3112,
+            "cpu_ticks": 0
+          }
+        },
+        "after": {
+          "memorydb": {
+            "private_kib": 6300,
+            "cpu_ticks": 31
+          },
+          "memory": {
+            "private_kib": 960,
+            "cpu_ticks": 0
+          },
+          "index": {
+            "private_kib": 2464,
+            "cpu_ticks": 10
+          },
+          "brain": {
+            "private_kib": 4716,
+            "cpu_ticks": 5
+          }
+        },
+        "settled": {
+          "memorydb": {
+            "private_kib": 6300,
+            "cpu_ticks": 31
+          },
+          "memory": {
+            "private_kib": 960,
+            "cpu_ticks": 0
+          },
+          "index": {
+            "private_kib": 2464,
+            "cpu_ticks": 10
+          },
+          "brain": {
+            "private_kib": 4716,
+            "cpu_ticks": 5
+          }
+        }
+      },
+      "refined_mixed_trace_on": {
+        "before": {
+          "memorydb": {
+            "private_kib": 5540,
+            "cpu_ticks": 27
+          },
+          "memory": {
+            "private_kib": 284,
+            "cpu_ticks": 0
+          },
+          "index": {
+            "private_kib": 2412,
+            "cpu_ticks": 8
+          },
+          "brain": {
+            "private_kib": 3124,
+            "cpu_ticks": 0
+          }
+        },
+        "idle": {
+          "memorydb": {
+            "private_kib": 5540,
+            "cpu_ticks": 27
+          },
+          "memory": {
+            "private_kib": 284,
+            "cpu_ticks": 0
+          },
+          "index": {
+            "private_kib": 2412,
+            "cpu_ticks": 8
+          },
+          "brain": {
+            "private_kib": 3124,
+            "cpu_ticks": 0
+          }
+        },
+        "after": {
+          "memorydb": {
+            "private_kib": 5664,
+            "cpu_ticks": 37
+          },
+          "memory": {
+            "private_kib": 284,
+            "cpu_ticks": 0
+          },
+          "index": {
+            "private_kib": 2656,
+            "cpu_ticks": 14
+          },
+          "brain": {
+            "private_kib": 4792,
+            "cpu_ticks": 7
+          }
+        },
+        "settled": {
+          "memorydb": {
+            "private_kib": 5664,
+            "cpu_ticks": 37
+          },
+          "memory": {
+            "private_kib": 284,
+            "cpu_ticks": 0
+          },
+          "index": {
+            "private_kib": 2656,
+            "cpu_ticks": 14
+          },
+          "brain": {
+            "private_kib": 4792,
+            "cpu_ticks": 7
+          }
+        }
+      }
+    },
+    "synthesis_workload_warm": {
+      "baseline_trace_off": {
+        "turns": 81,
+        "median_us": 629,
+        "p95_us": 1371
+      },
+      "baseline_trace_on": {
+        "turns": 81,
+        "median_us": 1031,
+        "p95_us": 1733
+      },
+      "refined_trace_on": {
+        "turns": 81,
+        "median_us": 1166,
+        "p95_us": 1986
+      }
+    },
+    "ui_private_kib": {
+      "baseline_idle": 7048,
+      "baseline_after_turns": 7072,
+      "refined_idle": 6620,
+      "refined_after_turns": 6628,
+      "refined_settled": 6628
+    },
+    "microbenchmarks": {
+      "alias_normalization_mean_ns": 2699,
+      "english_recognition_mean_ns": 306,
+      "equivalence_table_bytes": 750,
+      "extra_alias_postings_bytes": 0,
+      "samples_per_measurement": 150000
+    },
+    "limitations": [
+      "Isolated profiles shared the host with other desktop tasks.",
+      "Clean private mappings and traced output varied across runs.",
+      "UI samples used different response bodies and are observations rather than a controlled memory delta.",
+      "Table painting had no pre-change grid baseline. Maximum payload reflow is a visible latency limit."
+    ]
+  },
+  "native": {
+    "status": "PASS",
+    "brain_and_index_freestanding": "PASS",
+    "console_freestanding": "PASS",
+    "brain_and_index_native_std": "PASS",
+    "native_runtime": "NOT_RUN",
+    "incident_vm_touched": false,
+    "sunstate_touched": false
+  },
+  "guidance_readiness": {
+    "status": "PASS",
+    "scope": "coordination of qualified paths, context and fallback contracts, runtime availability, request budgets and cancellation"
+  },
+  "host_tests": {
+    "wise_owl": "PASS",
+    "wise_owl_passed": 361,
+    "toolkit_with_svg": "PASS",
+    "toolkit_passed": 285,
+    "toolkit_without_svg": "FAIL",
+    "toolkit_without_svg_reason": "Bundled Horizon SVG test requires the existing svg feature. Renderer and wrapping tests passed in that run."
+  },
+  "final_release_recheck": {
+    "status": "PASS",
+    "mixed_turns": 13,
+    "frozen_retrieval_unchanged": true,
+    "fresh_private_profile": true,
+    "normalized_math_answer": "2"
+  }
+}

@@ -5,12 +5,13 @@ use wiseowl_index::qualified_evidence::{
     EvidenceLocator, QualifiedChunk, MAX_EVIDENCE_BYTES, MAX_EVIDENCE_CHUNKS,
 };
 
-use crate::chat::{ChatRetrievalError, KnowledgeRetriever};
+use crate::chat::KnowledgeRetriever;
 
 mod digests;
 mod knowledge;
 mod question;
 mod realize;
+pub(crate) use realize::render_thinking;
 
 pub type ConceptId = &'static str;
 pub type ClaimId = &'static str;
@@ -287,6 +288,8 @@ pub struct Trace {
     pub plan: ResponsePlan,
     pub text: String,
     pub times: StageTimes,
+    pub verification_failed: bool,
+    pub unsupported_request: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -311,6 +314,17 @@ impl Knowledge {
         clock_us: impl Fn() -> u64,
     ) -> Trace {
         use question::Understanding;
+        let requested = input.trim().trim_end_matches(['?', '.']);
+        let lower = requested.to_ascii_lowercase();
+        let (input, style) = if let Some(topic) = lower.strip_suffix(" in a table").filter(|topic| {
+            topic.starts_with("compare ") || topic.starts_with("contrast ")
+        }) {
+            (&requested[..topic.len()], realize::Style::ComparisonTable)
+        } else if lower.starts_with("contrast ") {
+            (input, realize::Style::SeparateContrast)
+        } else {
+            (input, realize::Style::Stable)
+        };
         let start = clock_us();
         let understanding = question::understand(input, prior, self.concepts);
         let mut times = StageTimes {
@@ -326,6 +340,7 @@ impl Knowledge {
             output_budget: MAX_OUTPUT_BYTES,
         };
 
+        let unsupported_request = matches!(understanding, Understanding::Unsupported);
         match understanding {
             Understanding::Ambiguous => plan.disposition = Disposition::Clarification,
             Understanding::Unsupported => plan.disposition = Disposition::Insufficient,
@@ -363,7 +378,7 @@ impl Knowledge {
                             plan_content(&mut plan, active, question.intent);
                             times.planning_us = clock_us() - started;
                         }
-                        Err(ChatRetrievalError::Failed) => {
+                        Err(_) => {
                             plan.disposition = Disposition::Unavailable
                         }
                     }
@@ -372,9 +387,10 @@ impl Knowledge {
         }
 
         let started = clock_us();
-        let mut text = realize::render(&plan, self.concepts);
+        let mut text = realize::render(&plan, self.concepts, style);
         times.realization_us = clock_us() - started;
 
+        let mut verification_failed = false;
         // Verify all relevant locators again, including missing/conflicting candidates.
         // A newly available opposing assertion must prevent publication of the old plan.
         if matches!(
@@ -413,13 +429,14 @@ impl Knowledge {
                 })
                 .unwrap_or(false);
             if !verified || text.is_none() {
+                verification_failed = true;
                 plan.units.clear();
                 plan.disposition = if verified {
                     Disposition::Insufficient
                 } else {
                     Disposition::Unavailable
                 };
-                text = realize::render(&plan, self.concepts);
+                text = realize::render(&plan, self.concepts, style);
             }
             times.verification_us = clock_us() - started;
         }
@@ -427,6 +444,8 @@ impl Knowledge {
             plan,
             text: text.unwrap_or_default(),
             times,
+            verification_failed,
+            unsupported_request,
         }
     }
 }

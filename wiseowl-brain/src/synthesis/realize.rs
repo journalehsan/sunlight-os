@@ -6,7 +6,14 @@ use super::{
     SupportedClaim, Unit,
 };
 
-pub(super) fn render(plan: &ResponsePlan, concepts: &[Concept]) -> Option<String> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Style {
+    Stable,
+    SeparateContrast,
+    ComparisonTable,
+}
+
+pub(super) fn render(plan: &ResponsePlan, concepts: &[Concept], style: Style) -> Option<String> {
     let mut text = String::new();
     match plan.disposition {
         Disposition::Answer => {}
@@ -24,6 +31,16 @@ pub(super) fn render(plan: &ResponsePlan, concepts: &[Concept]) -> Option<String
             return Some("I could not verify the active knowledge sources right now.".into())
         }
         Disposition::Unrecognized => return Some(String::new()),
+    }
+    let table = style == Style::ComparisonTable
+        && plan.disposition == Disposition::Answer
+        && !plan.units.is_empty()
+        && plan
+            .units
+            .iter()
+            .all(|unit| matches!(unit, Unit::AlignedContrast { .. }));
+    if table {
+        text.push_str("| First concept | Second concept |\n| :--- | :--- |\n");
     }
     let mut citations = Vec::new();
     for unit in &plan.units {
@@ -43,12 +60,32 @@ pub(super) fn render(plan: &ResponsePlan, concepts: &[Concept]) -> Option<String
             Unit::AlignedContrast { first, second } => {
                 let first_text = clause(&first.claim.proposition, concepts)?;
                 let second_text = clause(&second.claim.proposition, concepts)?;
-                text.push_str(&capitalized(&first_text));
-                append_markers(&mut text, first, &mut citations);
-                text.push_str(", while ");
-                text.push_str(&second_text);
-                text.push('.');
-                append_markers(&mut text, second, &mut citations);
+                if table {
+                    text.push_str("| ");
+                    text.push_str(&capitalized(&first_text).replace('|', "\\|"));
+                    text.push('.');
+                    append_markers(&mut text, first, &mut citations);
+                    text.push_str(" | ");
+                    text.push_str(&capitalized(&second_text).replace('|', "\\|"));
+                    text.push('.');
+                    append_markers(&mut text, second, &mut citations);
+                    text.push_str(" |\n");
+                } else if style == Style::SeparateContrast {
+                    text.push_str(&capitalized(&first_text));
+                    text.push('.');
+                    append_markers(&mut text, first, &mut citations);
+                    text.push_str(" By contrast, ");
+                    text.push_str(&second_text);
+                    text.push('.');
+                    append_markers(&mut text, second, &mut citations);
+                } else {
+                    text.push_str(&capitalized(&first_text));
+                    append_markers(&mut text, first, &mut citations);
+                    text.push_str(", while ");
+                    text.push_str(&second_text);
+                    text.push('.');
+                    append_markers(&mut text, second, &mut citations);
+                }
             }
         }
         if text.len() > plan.output_budget {
@@ -140,4 +177,56 @@ fn clause(p: &Proposition, concepts: &[Concept]) -> Option<String> {
         let _ = write!(text, " in revision {version}");
     }
     Some(text)
+}
+
+pub(crate) fn render_thinking(
+    conclusion: &crate::thinking::Conclusion,
+    steps: &[crate::thinking::Evidence],
+) -> String {
+    use crate::thinking::Goal;
+    use wiseowl_logic::BinaryOp;
+
+    if let Some(proposition) = &conclusion.proposition {
+        let mut answer = format!("{proposition} follows from the stated premises.");
+        for rule in &conclusion.implications {
+            let _ = write!(
+                answer, "\n- {} implies {} (premise {}).",
+                rule.from, rule.to, rule.premise as usize + 1,
+            );
+        }
+        return answer;
+    }
+
+    let label = match conclusion.goal {
+        Goal::Remaining => "Remaining capacity",
+        Goal::FinalAmount => "Final amount",
+        Goal::EqualShare => "Amount per recipient",
+        Goal::Conclusion => "Conclusion",
+    };
+    let mut answer = format!(
+        "{label} · {}{}",
+        crate::logic::format_value(conclusion.value), conclusion.unit.label(),
+    );
+    answer.push_str("\n\nVerified calculations");
+    for step in steps {
+        let operator = match step.operation {
+            BinaryOp::Add => "+",
+            BinaryOp::Subtract => "-",
+            BinaryOp::Multiply => "×",
+            BinaryOp::Divide => "÷",
+            _ => continue,
+        };
+        let _ = write!(
+            answer,
+            "\n- {} · {}{} {operator} {}{} = {}{}",
+            step.role,
+            crate::logic::format_value(step.left),
+            step.left_unit.label(),
+            crate::logic::format_value(step.right),
+            step.right_unit.label(),
+            crate::logic::format_value(step.result),
+            step.unit.label(),
+        );
+    }
+    answer
 }

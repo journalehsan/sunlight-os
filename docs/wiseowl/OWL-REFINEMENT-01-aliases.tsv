@@ -1,0 +1,14 @@
+# split	category	query	expected document (- = no source)
+development	acronym	What is an OS?	WOK-OS-001
+development	acronym	IPC endpoints	WOK-OS-003
+development	exact	Operating system responsibilities	WOK-OS-001
+development	ambiguous	sys	-
+held-out	acronym	Describe the role of an OS	WOK-OS-001
+held-out	acronym	How is IPC used for boot services?	WOK-OS-003
+held-out	spelling	Inter-process communication and service readiness	WOK-OS-003
+held-out	spelling	Inter process communication over Unix domain sockets	WOK-PROT-004
+held-out	exact	Unix domain sockets	WOK-PROT-004
+held-out	exact	Kernel mechanism and policy	WOK-OS-001
+held-out	ambiguous	vm	-
+held-out	negative	qzvark neutronology	-
+held-out	negative	The gromphic zitharium	-

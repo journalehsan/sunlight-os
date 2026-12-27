@@ -2,7 +2,7 @@
 
 **Status:** canonical logical architecture, OWL-COGNITIVE-00  
 **Date:** 2026-12-27  
-**Scope:** documentation and planning; no runtime implementation is implied
+**Scope:** logical architecture with runtime qualifications recorded by milestone
 
 This is the single reference for Wise Owl's cognitive boundaries. Milestone
 records and implementation notes may add evidence, but must not define a
@@ -30,18 +30,18 @@ verified results and presentation choices.
 | --- | --- | --- |
 | Brain coordination | `wiseowl-brain` `CognitivePipeline`, context builders, runtime context, diagnostics, native and host IPC | Implemented foundation; request coverage remains bounded |
 | Natural language | `GroundedChat` greeting/follow-up predicates, lexical query shaping, bounded response assembly | Implemented narrow English path; broader parsing planned |
-| Guidance | Provider registry, bounded action planner, policy and runtime gates provide selection precedents | Partial; unified routing is `OWL-GUIDANCE-01` |
-| Muscle Memory | Recognized greetings, deterministic local provider, explicit action grammar and reusable planner rules | Partial and distributed; qualification is `OWL-MUSCLE-01` |
+| Guidance | Typed Brain conversation selection, capability requirements, budgets, and execution outcomes | Integrated into host and native conversation entry points. Linux runtime and native compile qualification in [OWL-GUIDANCE-01](OWL-GUIDANCE-01.md) |
+| Muscle Memory | Reviewed versioned procedures with exact bindings, preconditions, and verification | Integrated reviewed registry. Persistent procedures retain their existing MemoryDB contract |
 | Knowledge | `wiseowl-index` qualified ingestion, lexical indexing, MemoryDB provenance and revision handling | Implemented retrieval foundation; typed claims and contradiction handling planned |
 | Memory | `wiseowl-memory` working/hot/cold memory; `wiseowl-memorydb` durable records, relationships, WAL and identity | Implemented layers; semantic/episodic/procedural projections remain scoped work |
-| Grounded chat | `GroundedChat` retrieves qualified evidence and preserves source identity | Implemented bounded path; compositional synthesis is OWL-SYNTHESIS-01 |
+| Grounded chat | `GroundedChat` invokes selected capabilities and presents qualified evidence, exact results, or failures | Linux extractive and reviewed synthesis paths. Native extraction and deterministic routes compile |
 | Inference | Typed `InferenceProvider` and explicit OpenAI-compatible adapter | Optional host adapter; no mandatory model path |
 | SunLLM | External inference runtime roadmap and provider seam | Optional infrastructure; it owns inference only |
 | Action interaction | Planner, policy, confirmation, trusted executor, outcome observer and session lifecycle | Implemented safety boundary; not general cognition |
 | Shared runtime | `wiseowl-runtime` shared Tokio policy | Implemented infrastructure |
 | Perception | No general vision/audio capability verified in this checkout | Future `OWL-PERCEPTION-*` milestones |
-| Math and logic | No dedicated safe expression engine verified | Next implementation milestone: `OWL-LOGIC-01` |
-| Independent thinking | Synthesis plan types and bounded action planning are precedents, not a general engine | Future `OWL-THINKING-01` |
+| Math and logic | `wiseowl-logic` bounded exact arithmetic/Boolean module; Brain fast path integrated | Implemented partial foundation; deduction, units, and qualification remain `OWL-LOGIC-01` work |
+| Independent thinking | Typed dependency plans over exact quantities and explicit implication chains, with a reviewed procedural-learning path | [OWL-THINKING-01](OWL-THINKING-01.md) |
 
 `OWL-SYNTHESIS-00`, `independent-synthesis-architecture.md`, and the
 `OWL-SYNTHESIS-01` working tree remain the source of truth for the active
@@ -51,28 +51,25 @@ structured English experiment. This milestone does not modify that work.
 
 ```mermaid
 flowchart LR
-  I[Input modalities and events] --> P[Perception]
-  P --> L[Natural Language]
-  L --> B[Brain]
-  B --> G[Guidance]
-  G --> M[Muscle Memory]
-  G --> T[Thinking]
-  G --> K[Knowledge]
-  G --> R[Memory]
-  M --> ML[Math and Logic]
-  T --> ML
-  T --> K
-  T --> R
-  T --> X[Authorized tools and SunBus]
-  K --> V[Evaluation and verification]
-  R --> V
-  ML --> V
-  X --> V
-  V --> S[Synthesis]
-  S --> O[Natural language or structured output]
-  E[Optional SunLLM or specialized model] -. candidate assistance .-> L
-  E -. candidate plan/classification .-> T
-  E -. optional realization .-> S
+  I[Console or authenticated client] --> B[Brain lifecycle and session]
+  B --> G[Guidance selection and budgets]
+  G --> C[GroundedChat execution]
+  C --> L[Logic]
+  C --> M[Muscle Memory]
+  M --> L
+  C --> K[Qualified Index and MemoryDB]
+  C --> S[Reviewed synthesis and realization]
+  S --> K
+  C -. Explicit eligible request .-> E[Optional inference service]
+  L --> V[Typed results and verification]
+  M --> V
+  K --> V
+  S --> V
+  E --> V
+  V --> O[Attributed conversation reply]
+  G -- Structured goals --> T[Thinking]
+  T -. Reuse current capabilities .-> C
+  B --> X[Separate authorized action pipeline]
 ```
 
 These are responsibility groups, not mandatory processes. Brain coordinates a
@@ -105,20 +102,20 @@ unsupported facts.
 
 ```mermaid
 sequenceDiagram
-  participant C as Client or event source
-  participant B as Brain
+  participant C as Console or client
+  participant B as Brain transport and context
   participant G as Guidance
-  participant Q as Capability
-  participant V as Verification
-  participant S as Synthesis
-  C->>B: bounded request + identity/session
-  B->>G: typed observation and context
-  G->>Q: selected route + budget + authorization context
-  Q-->>B: typed intermediate result + provenance
-  B->>V: result, constraints, current context
-  V-->>B: verified / unsupported / conflict / failure
-  B->>S: approved results and presentation request
-  S-->>C: response, result, action outcome, or clarification
+  participant X as GroundedChat and capability
+  C->>B: Session, conversation, request identity, original text
+  B->>G: Scoped context, active profile, budget
+  G-->>B: Selected operation with typed bindings
+  B->>X: Execute within budget
+  X-->>B: Verified value, attributed result, or scoped failure
+  opt Eligible bounded fallback
+    B->>X: Extract from qualified evidence or return a limitation
+    X-->>B: Reply with actual attribution
+  end
+  B-->>C: Publish matching response and commit staged context
 ```
 
 The canonical internal vocabulary is `Goal`, `Problem`, `Premise`,
@@ -149,12 +146,12 @@ independent capability.
 
 ## Guidance and Muscle Memory
 
-Existing Guidance precedents are the provider registry, bounded action planner,
-policy engine, runtime context gates, and fallback behavior. `OWL-GUIDANCE-01`
-should unify them into a capability registry with declared input/output types,
-budgets, authorization requirements, resource profile, failure states, and
-evidence obligations. Selection must be deterministic and auditable for simple
-routes.
+Brain's Guidance uses a logical registry with declared inputs, outputs, access
+requirements, resource classes, cancellation, and verification obligations.
+The closed operation plan binds current data and selects bounded fallback.
+Hosted Brain applies shared runtime admission and publishes only the matching
+request. The existing action policy retains authorization for side effects.
+[Execution contracts and decision matrix](OWL-GUIDANCE-01.md)
 
 Muscle Memory includes cached answers, reusable procedures, recognized intent
 patterns, and validated solution strategies. A procedure is re-evaluated
@@ -163,6 +160,8 @@ identity. It may call Math and Logic directly, but never bypasses policy or
 invokes Thinking for a recognized deterministic request.
 
 ## Thinking contract
+
+[Implemented independent Thinking architecture](independent-thinking-architecture.md)
 
 Thinking is a bounded executor over structured state. Planning, execution,
 observation, evaluation, revision, and termination are separate stages. A plan

@@ -7,7 +7,8 @@ pub enum Stage {
     Submitted,
     Accepted,
     Grounded,
-    Synthesized,
+    Mode(wiseowl_brain::protocol::ConsoleEvidenceMode, bool),
+    Thinking(wiseowl_brain::thinking::Stage),
     NoSource,
     Completed,
     Action,
@@ -20,7 +21,8 @@ impl Stage {
         match self {
             Self::Submitted => "Waiting for Brain…",
             Self::Accepted => "Request accepted",
-            Self::Synthesized => "Structured response · Evidence verified",
+            Self::Mode(mode, _) => mode.label(),
+            Self::Thinking(stage) => stage.label(),
             Self::Grounded => "Response complete · Source attached",
             Self::NoSource => "No relevant source",
             Self::Completed => "Response complete",
@@ -44,14 +46,25 @@ impl Activity {
         self.events.push((Stage::Submitted, 0));
     }
     pub fn observe(&mut self, r: &Reply, now: u64) {
+        if let Reply::AssistantWithEvidence { activity, .. } = r {
+            if !activity.is_empty() {
+                use wiseowl_brain::thinking::Stage as Thinking;
+                self.events.clear();
+                self.events.extend(
+                    activity
+                        .iter()
+                        .filter(|event| event.stage != Thinking::Ready)
+                        .map(|event| (Stage::Thinking(event.stage), u64::from(event.elapsed_us))),
+                );
+                return;
+            }
+        }
         let stage = match r {
             Reply::Accepted { .. } => Stage::Accepted,
             Reply::AssistantGrounded { .. } => Stage::Grounded,
-            Reply::AssistantWithEvidence { mode, citations, .. } => match mode {
-                wiseowl_brain::protocol::ConsoleEvidenceMode::IndependentSynthesis => Stage::Synthesized,
-                _ if !citations.is_empty() => Stage::Grounded,
-                _ => Stage::Completed,
-            },
+            Reply::AssistantWithEvidence {
+                mode, citations, ..
+            } => Stage::Mode(*mode, !citations.is_empty()),
             Reply::NoRelevantSource { .. } => Stage::NoSource,
             Reply::AssistantText { .. } | Reply::ActionReady { .. } => Stage::Completed,
             Reply::ActionProgress { .. } => Stage::Action,
@@ -67,11 +80,17 @@ impl Activity {
         if self.events.len() == 16 {
             self.events.remove(0);
         }
-        self.events.push((stage, now.saturating_sub(self.start)));
+        self.events
+            .push((stage, now.saturating_sub(self.start).saturating_mul(1000)));
     }
     pub fn height(&self) -> u32 {
         if self.expanded {
-            self.events.len().clamp(1, 5) as u32 * 26
+            let limit = if matches!(self.events.last(), Some((Stage::Thinking(_), _))) {
+                8
+            } else {
+                5
+            };
+            self.events.len().clamp(1, limit) as u32 * 26
         } else {
             26
         }
@@ -86,20 +105,32 @@ impl Activity {
             FONT_UI_SMALL.draw(c, "No activity yet", r.x + 8, r.y + 4, t.text_dim);
             return;
         }
-        for (i, (stage, ms)) in self.events[self.events.len().saturating_sub(count)..]
+        for (i, (stage, elapsed_us)) in self.events[self.events.len().saturating_sub(count)..]
             .iter()
             .enumerate()
         {
             let y = r.y + 26 * i as i32;
-            let ink = if *stage == Stage::Failed {
+            let ink = if matches!(
+                stage,
+                Stage::Failed | Stage::Thinking(wiseowl_brain::thinking::Stage::Failed)
+            ) {
                 t.danger
             } else {
                 t.accent
             };
             c.fill_rounded_rect(Rect::new(r.x + 6, y + 10, 6, 6), 3, ink);
-            FONT_UI_SMALL.draw_vcenter(c, stage.label(), r.x + 20, y, 26, t.text_dim);
+            let label = if let Stage::Mode(mode, true) = stage {
+                alloc::format!("{} · Source attached", mode.label())
+            } else {
+                stage.label().into()
+            };
+            FONT_UI_SMALL.draw_vcenter(c, &label, r.x + 20, y, 26, t.text_dim);
             if r.w > 370 {
-                let time = alloc::format!("{} ms", ms);
+                let time = if matches!(stage, Stage::Thinking(_)) && *elapsed_us < 1000 {
+                    alloc::format!("{elapsed_us} µs")
+                } else {
+                    alloc::format!("{} ms", elapsed_us / 1000)
+                };
                 FONT_UI_SMALL.draw_vcenter(c, &time, r.right() - 96, y, 26, t.text_dim);
             }
         }

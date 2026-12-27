@@ -25,16 +25,17 @@ flowchart LR
 ```
 
 Milestones can proceed in parallel where ownership and dependencies permit.
-The immediate implementation milestone after OWL-SYNTHESIS-01 qualification is
-**OWL-LOGIC-01**. Existing completed identifiers are retained.
+The implemented Logic, Muscle Memory, and Guidance contracts now provide the
+execution foundation for **OWL-THINKING-01**. Each milestone retains its
+qualification limits.
 
 | Milestone | Purpose | Depends on | Status |
 | --- | --- | --- | --- |
 | OWL-SYNTHESIS-01 | Independent structured knowledge and compositional English response synthesis | OWL-SYNTHESIS-00, Index, MemoryDB, Brain | In progress; preserve current work |
-| OWL-LOGIC-01 | Safe deterministic arithmetic and Boolean foundation | Synthesis result/provenance conventions | Planned next implementation |
-| OWL-MUSCLE-01 | Qualify and extend recognized patterns, procedures, and validation | Logic and current Brain routes | Planned |
-| OWL-GUIDANCE-01 | Unified routing, capability selection, budgets, escalation, termination | Logic and Muscle contracts | Planned |
-| OWL-THINKING-01 | Bounded structured planning, execution, observation, and revision | Guidance, Logic, Knowledge, Memory | Planned |
+| OWL-LOGIC-01 | Safe deterministic arithmetic and Boolean foundation | Synthesis result/provenance conventions | Partial implementation; Linux-focused qualification |
+| OWL-MUSCLE-01 | Qualify and extend recognized patterns, procedures, and validation | Logic and current Brain routes | Partial implementation; Linux qualification |
+| OWL-GUIDANCE-01 | Unified routing, capability selection, budgets, escalation, termination | Logic, Muscle, Synthesis, and Refinement | [Partial qualification](OWL-GUIDANCE-01.md) with Linux runtime and native compile evidence |
+| OWL-THINKING-01 | Bounded structured planning, execution, observation, and revision | Guidance, Logic, Knowledge, Memory | PARTIAL. Linux reasoning and reviewed learned-procedure reuse are qualified. [Implementation and evidence](OWL-THINKING-01.md) |
 | OWL-LANGUAGE-01 | Better English intent/entity/relation parsing and realization | Synthesis and Guidance contracts | Planned; may overlap Guidance |
 | OWL-LEARNING-01 | Controlled acquisition of validated claims, procedures, and experience | Knowledge, Memory, verification, identity | Research/planned |
 | OWL-MICROMODEL-01 | Qualify optional task-specific neural components | Measured capability gaps | Research/planned |

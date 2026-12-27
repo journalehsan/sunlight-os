@@ -1,0 +1,19 @@
+{
+  "milestone": "OWL-LOGIC-01",
+  "date": "2026-12-27",
+  "status": "PARTIAL",
+  "engine": {"crate": "wiseowl-logic", "version": "owl-logic-01.v1", "model_independent": true},
+  "qualification": {
+    "logic_unit_tests": "PASS",
+    "brain_linux_compile": "PASS",
+    "routing_regressions": "PASS",
+    "native_compile": "NOT_RUN",
+    "installed_guest": "NOT_RUN",
+    "screenshots": "NOT_RUN",
+    "provider_counter": "NOT_RUN",
+    "performance_memory": "PARTIAL"
+  },
+  "supported": ["integer arithmetic", "exact rational division", "decimal literals", "boolean operators", "numeric comparisons", "percent-of wrapper", "local previous-result addition"],
+  "limits": {"input_bytes": 512, "nodes": 128, "depth": 32, "literal_digits": 38, "exponent": 32},
+  "known_limitations": ["no unknown proposition value", "no deduction rule store", "no units", "no broad natural-language parsing", "no native or UI evidence yet"]
+}

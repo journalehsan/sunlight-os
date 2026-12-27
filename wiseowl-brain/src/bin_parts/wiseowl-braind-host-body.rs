@@ -3,203 +3,170 @@ use std::io;
 use std::os::fd::AsRawFd;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{UnixListener, UnixStream};
 use wiseowl_brain::chat::{
-    ChatOutcome, ChatReply, ChatRetrievalError, GroundedChat, KnowledgeRetriever, ResponseMode,
+    ChatRetrievalError, ChatSession, CoordinatedReply, GroundedChat, KnowledgeRetriever,
 };
+use wiseowl_brain::guidance::{Availability, Budget, Outcome, Profile, Request, RequestIdentity};
 use wiseowl_brain::inference::{InferenceProvider, OpenAiCompatibleProvider};
 use wiseowl_brain::kv_client::SqliteMtmStore;
 use wiseowl_brain::native_ipc::{
     BrainIpcHeader, BrainOp, BRAIN_IPC_HEADER_LEN, NATIVE_PROTOCOL_VERSION,
 };
 use wiseowl_brain::pipeline::CognitivePipeline;
-use wiseowl_brain::protocol::{
-    BrainRequestWire, ConsoleCitation, ConsoleEvidenceMode, ConsoleUiCommandWire,
-    ConsoleUiRequestWire, ConsoleUiResponseWire, CONSOLE_UI_CITATION_SET_V1,
+use wiseowl_brain::personal_memory::{
+    parse_personal_memory_command, HostPersonalMemory, PersonalMemoryError, PersonalMemoryOutcome,
 };
-use wiseowl_brain::synthesis::{Trace, REVIEWED_V1};
+use wiseowl_brain::protocol::{
+    BrainRequestWire, ConsoleUiCommandWire, ConsoleUiRequestWire, ConsoleUiResponseWire,
+};
+use wiseowl_brain::synthesis::REVIEWED_V1;
 use wiseowl_index::protocol::{IndexRequest, IndexResponse, SearchHit};
 use wiseowl_index::qualified_evidence::{EvidenceLocator, QualifiedChunk};
 use wiseowl_platform::{peer_credentials_fd, prepare_socket, WiseOwlPaths};
 use wiseowl_runtime::tokio;
 
-struct HostChat {
-    chat: GroundedChat<HostIndexRetriever>,
+type HostChat = GroundedChat<HostIndexRetriever>;
+type Chats = HashMap<(u32, u64, u64), Arc<tokio::sync::Mutex<HostChat>>>;
+
+struct HostGuidance {
     provider: Option<OpenAiCompatibleProvider>,
-}
-
-impl HostChat {
-    fn respond(&mut self, text: &str) -> wiseowl_brain::chat::ChatReply {
-        match self.provider.as_ref() {
-            Some(provider) => self.chat.respond_with_inference(text, provider),
-            None => self.chat.respond(text),
-        }
-    }
-}
-
-struct IndependentMode {
-    admitted: tokio::sync::Semaphore,
-    worker: tokio::sync::Semaphore,
+    independent: bool,
+    reviewed_synthesis: bool,
+    local_only: bool,
+    admitted: Arc<tokio::sync::Semaphore>,
+    procedures: Arc<wiseowl_brain::muscle::ProcedureRegistry>,
+    procedure_dir: Option<PathBuf>,
+    candidate_retained: AtomicBool,
     trace: bool,
+    synthesis_trace: bool,
 }
 
-impl IndependentMode {
-    async fn respond(
-        &self,
-        chat: Arc<Mutex<HostChat>>,
-        text: &str,
-        request_id: u64,
-    ) -> io::Result<Option<(ChatReply, Option<Trace>)>> {
-        let Ok(_slot) = self.admitted.try_acquire() else {
-            return Ok(None);
-        };
-        let Ok(Ok(_worker)) =
-            tokio::time::timeout(std::time::Duration::from_secs(3), self.worker.acquire()).await
-        else {
-            return Ok(None);
-        };
-        let text = text.to_owned();
-        let result = tokio::task::spawn_blocking(move || {
-            let start = std::time::Instant::now();
-            let clock = || start.elapsed().as_micros() as u64;
-            chat.lock()
-                .unwrap()
-                .chat
-                .respond_independently(&text, REVIEWED_V1, clock)
+impl HostGuidance {
+    fn profile(&self) -> Profile<'_> {
+        Profile {
+            synthesis: self.reviewed_synthesis.then_some(REVIEWED_V1),
+            independent_only: self.independent,
+            local_only: self.local_only,
+            provider: self
+                .provider
+                .as_ref()
+                .map(|provider| provider as &dyn InferenceProvider),
+        }
+    }
+
+    fn active_provider(&self) -> Option<&OpenAiCompatibleProvider> {
+        use wiseowl_brain::guidance::Capability;
+        self.provider.as_ref().filter(|_| {
+            self.profile()
+                .availability(Capability::Inference, Availability::Unavailable)
+                == Availability::Configured
         })
-        .await?;
+    }
+
+    fn trace_outcome(&self, id: u64, outcome: Outcome) {
         if self.trace {
-            log_synthesis_turn(request_id, &result.0, result.1.as_ref());
+            eprintln!(
+                "guidance_turn {}",
+                serde_json::json!({
+                    "request_id": id, "outcome": format!("{outcome:?}"),
+                })
+            );
         }
-        Ok(Some(result))
+    }
+
+    fn trace_reply(&self, result: &CoordinatedReply) {
+        use serde_json::json;
+        let report = &result.report;
+        if self.trace {
+            let rejected = matches!(
+                report.outcome,
+                Outcome::Timeout | Outcome::Cancelled | Outcome::AuthorizationDenied
+            ) || report.outcome == Outcome::Unavailable
+                && report.strategy == wiseowl_brain::guidance::Strategy::Reject;
+            eprintln!(
+                "guidance_turn {}",
+                json!({
+                    "request_id": report.identity.request,
+                    "conversation_id": report.identity.conversation,
+                    "strategy": format!("{:?}", report.strategy),
+                    "outcome": format!("{:?}", report.outcome),
+                    "fallback": report.fallback.map(|reason| format!("{reason:?}")),
+                    "mode": (!rejected).then(|| format!("{:?}", report.mode)),
+                    "lexical_calls": report.usage.lexical_calls,
+                    "evidence_calls": report.usage.evidence_calls,
+                    "model_calls": report.usage.model_calls,
+                    "thinking_calls": report.usage.thinking_calls,
+                    "logic_calls": report.usage.logic_calls,
+                    "procedure_calls": report.usage.procedure_calls,
+                    "verification_calls": report.usage.verification_calls,
+                    "normalization_us": report.normalization_us,
+                    "selection_us": report.selection_us,
+                    "procedure_lookup_bind_us": report.procedure_lookup_bind_us,
+                    "verification": report.verification.map(|kind| format!("{kind:?}")),
+                    "duration_us": report.duration_us,
+                    "budget_ms": report.budget.wall_ms,
+                    "retrieval_budget": report.budget.retrieval_calls,
+                })
+            );
+        }
+        if self.trace {
+            if let wiseowl_brain::guidance::Output::Thinking(execution) = &result.output {
+                let m = &execution.metrics;
+                eprintln!("thinking_turn {}", json!({
+                    "request_id": report.identity.request,
+                    "stages": execution.events.iter().map(|event| format!("{:?}", event.stage)).collect::<Vec<_>>(),
+                    "candidates": m.candidates, "relation_visits": m.relation_visits,
+                    "completed_steps": execution.steps.len(), "value_peak": m.value_peak,
+                    "value_storage_bytes": m.value_storage_bytes,
+                    "planning_us": m.planning_us, "execution_us": m.execution_us,
+                    "verification_us": m.verification_us, "abstraction_us": m.abstraction_us,
+                    "candidate_proposed": execution.candidate.is_some(),
+                    "plan_accepted": execution.accepted_candidate,
+                    "plan_rejected": execution.rejected_candidate.map(|failure| format!("{failure:?}")),
+                }));
+            }
+        }
+        if self.synthesis_trace {
+            if let Some(trace) = result.synthesis_trace() {
+                let t = &trace.times;
+                eprintln!(
+                    "synthesis_trace {}",
+                    json!({
+                        "request_id": report.identity.request,
+                        "mode": format!("{:?}", report.mode),
+                        "outcome": format!("{:?}", report.outcome),
+                        "plan": {
+                            "intent": trace.plan.intent.map(|intent| format!("{intent:?}")),
+                            "focus": trace.plan.focus,
+                            "disposition": format!("{:?}", trace.plan.disposition),
+                            "claims": trace.plan.claims().map(|claim| claim.claim.id).collect::<Vec<_>>(),
+                            "missing": trace.plan.missing,
+                            "stage_us": {
+                                "understanding": t.understanding_us, "retrieval": t.retrieval_us,
+                                "selection": t.selection_us, "planning": t.planning_us,
+                                "realization": t.realization_us, "verification": t.verification_us,
+                            },
+                        },
+                    })
+                );
+            }
+        }
     }
 }
 
-fn log_synthesis_turn(request_id: u64, reply: &ChatReply, trace: Option<&Trace>) {
-    use serde_json::json;
-    let trace = trace.map(|trace| {
-        let claims: Vec<_> = trace.plan.claims().map(|claim| {
-            let evidence: Vec<_> = claim.evidence.iter().map(|e| json!({
-                "assertion": e.assertion, "document": e.document, "path": e.source_path,
-                "digest": e.source_digest, "heading": e.heading, "source_id": e.source_id,
-                "revision": e.revision, "chunk_id": e.memory_id, "ordinal": e.ordinal,
-                "chunk_digest": e.chunk_digest, "span": [e.byte_start, e.byte_end], "quote": e.quote,
-            })).collect();
-            json!({"id": claim.claim.id, "proposition": format!("{:?}", claim.claim.proposition), "evidence": evidence})
-        }).collect();
-        let units: Vec<_> = trace.plan.units.iter().map(|unit| match unit {
-            wiseowl_brain::synthesis::Unit::Clause(claim) => json!({"clause": claim.claim.id}),
-            wiseowl_brain::synthesis::Unit::AlignedContrast { first, second } =>
-                json!({"aligned_contrast": [first.claim.id, second.claim.id]}),
-        }).collect();
-        let t = &trace.times;
-        json!({
-            "intent": trace.plan.intent.map(|intent| format!("{intent:?}")),
-            "focus": trace.plan.focus,
-            "disposition": format!("{:?}", trace.plan.disposition),
-            "units": units, "claims": claims, "missing": trace.plan.missing,
-            "stage_us": {
-                "understanding": t.understanding_us, "retrieval": t.retrieval_us,
-                "selection": t.selection_us, "planning": t.planning_us,
-                "realization": t.realization_us, "verification": t.verification_us,
-            }
-        })
-    });
-    eprintln!(
-        "synthesis_trace {}",
-        json!({
-            "request_id": request_id, "mode": format!("{:?}", reply.mode),
-            "outcome": format!("{:?}", reply.outcome), "text": reply.text, "plan": trace,
-        })
-    );
-}
+struct CancelOnDrop(tokio::sync::watch::Sender<bool>);
 
-fn conversation_reply(
-    request_id: u64,
-    reply: ChatReply,
-    trace: Option<&Trace>,
-    rich: bool,
-) -> ConsoleUiResponseWire {
-    let mode = match reply.mode {
-        ResponseMode::IndependentSynthesis => Some(ConsoleEvidenceMode::IndependentSynthesis),
-        ResponseMode::IndependentAbstention => Some(ConsoleEvidenceMode::IndependentAbstention),
-        ResponseMode::IndependentConflict => Some(ConsoleEvidenceMode::IndependentConflict),
-        ResponseMode::FallbackExtractive if trace.is_some() => {
-            Some(ConsoleEvidenceMode::FallbackExtractive)
-        }
-        _ => None,
-    };
-    if let Some(mode) = mode {
-        let mut citations = Vec::new();
-        if let Some(trace) = trace {
-            for claim in trace.plan.claims() {
-                for evidence in &claim.evidence {
-                    let citation = ConsoleCitation {
-                        document_id: evidence.document.into(),
-                        section: evidence.heading.into(),
-                    };
-                    if !citations.contains(&citation) {
-                        citations.push(citation);
-                    }
-                }
-            }
-        }
-        if citations.is_empty() {
-            if let Some(reference) = reply.reference.as_ref() {
-                citations.push(ConsoleCitation {
-                    document_id: reference.document_id.clone(),
-                    section: reference.section.clone(),
-                });
-            }
-        }
-        if rich {
-            return ConsoleUiResponseWire::AssistantWithEvidence {
-                request_id,
-                body: reply.text,
-                mode,
-                citations,
-            };
-        }
-
-        // Older clients can still display the primary reference and the numbered sources.
-        let mut body = format!("{}\n\n{}", mode.label(), reply.text);
-        for (index, source) in citations.iter().enumerate() {
-            body.push_str(&format!(
-                "\n[{}] {} · {}",
-                index + 1,
-                source.document_id,
-                source.section
-            ));
-        }
-        return if let Some(primary) = citations.first() {
-            ConsoleUiResponseWire::assistant_grounded(
-                request_id,
-                &body,
-                &primary.document_id,
-                &primary.section,
-            )
-        } else {
-            ConsoleUiResponseWire::assistant_text(request_id, &body)
-        };
-    }
-
-    if reply.outcome == ChatOutcome::NoResult {
-        ConsoleUiResponseWire::no_relevant_source(request_id, &reply.text)
-    } else if let Some(reference) = reply.reference {
-        ConsoleUiResponseWire::assistant_grounded(
-            request_id,
-            &reply.text,
-            &reference.document_id,
-            &reference.section,
-        )
-    } else {
-        ConsoleUiResponseWire::assistant_text(request_id, &reply.text)
+impl Drop for CancelOnDrop {
+    fn drop(&mut self) {
+        self.0.send_replace(true);
     }
 }
 
-type Chats = HashMap<(u32, u64, u64), Arc<Mutex<HostChat>>>;
 const IO_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
 fn main() {
@@ -245,17 +212,32 @@ async fn async_main() -> io::Result<()> {
             "wiseowl-braind generative provider: unconfigured; extractive mode remains active"
         );
     }
-    let independent =
-        (std::env::var("WISEOWL_INDEPENDENT_SYNTHESIS").as_deref() == Ok("1")).then(|| {
-            Arc::new(IndependentMode {
-                admitted: tokio::sync::Semaphore::new(2),
-                worker: tokio::sync::Semaphore::new(1),
-                trace: std::env::var("WISEOWL_SYNTHESIS_TRACE").as_deref() == Ok("1"),
-            })
-        });
+    let independent = std::env::var("WISEOWL_INDEPENDENT_SYNTHESIS").as_deref() == Ok("1");
+    let reviewed_synthesis =
+        independent || std::env::var("WISEOWL_REVIEWED_SYNTHESIS").as_deref() == Ok("1");
+    let procedure_dir = std::env::var_os(wiseowl_brain::muscle::hosted::DIRECTORY_ENV).map(PathBuf::from);
+    let procedures = match &procedure_dir {
+        Some(path) => wiseowl_brain::muscle::hosted::load(path)?,
+        None => wiseowl_brain::muscle::reviewed_registry(),
+    };
+    let guidance = Arc::new(HostGuidance {
+        provider: inference_provider,
+        independent,
+        reviewed_synthesis,
+        local_only: std::env::var("WISEOWL_LOCAL_ONLY").as_deref() == Ok("1"),
+        admitted: Arc::new(tokio::sync::Semaphore::new(4)),
+        procedures: Arc::new(procedures),
+        procedure_dir,
+        candidate_retained: AtomicBool::new(false),
+        trace: std::env::var("WISEOWL_GUIDANCE_TRACE").as_deref() == Ok("1"),
+        synthesis_trace: std::env::var("WISEOWL_SYNTHESIS_TRACE").as_deref() == Ok("1"),
+    });
     let index_socket = std::env::var("WISEOWL_INDEX_SOCKET")
         .map(PathBuf::from)
         .unwrap_or_else(|_| paths.socket("index"));
+    let memorydb_socket = std::env::var("WISEOWL_MEMORYDB_SOCKET")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| paths.socket("memorydb"));
     let listener = UnixListener::bind(&socket)?;
     use std::os::unix::fs::PermissionsExt;
     std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600))
@@ -272,16 +254,16 @@ async fn async_main() -> io::Result<()> {
                 let pipeline = Arc::clone(&pipeline);
                 let chats = Arc::clone(&chats);
                 let index_socket = index_socket.clone();
-                let inference_provider = inference_provider.clone();
-                let independent = independent.clone();
+                let memorydb_socket = memorydb_socket.clone();
+                let guidance = Arc::clone(&guidance);
                 tasks.spawn_local(async move {
                     if let Err(e) = handle_client(
                         stream,
                         &pipeline,
                         &chats,
                         &index_socket,
-                        inference_provider.as_ref(),
-                        independent.as_deref(),
+                        &memorydb_socket,
+                        &guidance,
                     )
                     .await
                     {
@@ -310,8 +292,8 @@ async fn handle_client(
     pipeline: &Mutex<CognitivePipeline>,
     chats: &Mutex<Chats>,
     index_socket: &std::path::Path,
-    inference_provider: Option<&OpenAiCompatibleProvider>,
-    independent: Option<&IndependentMode>,
+    memorydb_socket: &std::path::Path,
+    guidance: &Arc<HostGuidance>,
 ) -> io::Result<()> {
     let peer = peer_credentials_fd(stream.as_raw_fd())?;
     let uid = unsafe { libc::geteuid() };
@@ -321,9 +303,16 @@ async fn handle_client(
             "unauthorized peer",
         ));
     }
+    let mut prefetched = None;
     loop {
         let mut header_buf = [0u8; BRAIN_IPC_HEADER_LEN];
-        if tokio::time::timeout(IO_TIMEOUT, stream.read_exact(&mut header_buf))
+        let offset = if let Some(byte) = prefetched.take() {
+            header_buf[0] = byte;
+            1
+        } else {
+            0
+        };
+        if tokio::time::timeout(IO_TIMEOUT, stream.read_exact(&mut header_buf[offset..]))
             .await?
             .is_err()
         {
@@ -361,10 +350,10 @@ async fn handle_client(
                     snap.provider_local_available as u8,
                     snap.provider_future_available as u8,
                 );
-                if independent.is_some() {
+                if guidance.reviewed_synthesis {
                     body_str.push_str("conversation_mode=independent-synthesis\n");
                 }
-                if let Some(provider) = inference_provider {
+                if let Some(provider) = guidance.active_provider() {
                     let descriptor = provider.descriptor();
                     body_str.push_str("inference_configured=1\n");
                     body_str.push_str(&format!("inference_provider={}\n", descriptor.provider_id));
@@ -409,91 +398,84 @@ async fn handle_client(
                 if used != body.len() || request.request_id != header.request_id {
                     return Err(io::Error::other("invalid console frame"));
                 }
+                let mut commit = None;
                 let response = match request.command {
                     ConsoleUiCommandWire::SubmitTurn { text, .. } => {
-                        if text.trim().is_empty() {
-                            ConsoleUiResponseWire::rejected(
-                                request.request_id,
-                                400,
-                                "Conversation text must not be empty.",
-                            )
+                        let identity = RequestIdentity {
+                            request: request.request_id,
+                            session: request.session_id,
+                            conversation: request.conversation_id,
+                            principal: u64::from(peer.uid),
+                        };
+                        if let Some(command) = parse_personal_memory_command(text.as_str()) {
+                            let socket = memorydb_socket.to_path_buf();
+                            let owner = u64::from(peer.uid);
+                            let result = tokio::task::spawn_blocking(move || {
+                                HostPersonalMemory::new(socket).execute(owner, command)
+                            })
+                            .await
+                            .map_err(|_| io::Error::other("personal memory worker failed"))?;
+                            personal_memory_response(identity.request, result)
                         } else {
-                            let key = (peer.pid, request.session_id, request.conversation_id);
-                            let chat = {
-                                let mut chats = chats.lock().unwrap();
-                                if chats.len() >= 128 && !chats.contains_key(&key) {
-                                    if let Some(old) = chats
-                                        .iter()
-                                        .find(|(_, v)| Arc::strong_count(v) == 1)
-                                        .map(|(k, _)| *k)
-                                    {
-                                        chats.remove(&old);
-                                    } else {
-                                        return Err(io::Error::other(
-                                            "all conversation slots busy",
-                                        ));
-                                    }
+                            match conversation_slot(
+                                chats,
+                                index_socket,
+                                &guidance.procedures,
+                                (peer.pid, request.session_id, request.conversation_id),
+                            ) {
+                                Some(chat) if !text.trim().is_empty() => {
+                                    let (response, staged) = coordinate_host_turn(
+                                        &mut stream,
+                                        &mut prefetched,
+                                        guidance,
+                                        chat,
+                                        identity,
+                                        text.as_str().to_owned(),
+                                        header.flags,
+                                    )
+                                    .await?;
+                                    commit = staged;
+                                    response
                                 }
-                                chats
-                                    .entry(key)
-                                    .or_insert_with(|| {
-                                        Arc::new(Mutex::new(HostChat {
-                                            chat: GroundedChat::new(HostIndexRetriever::new(
-                                                index_socket,
-                                            )),
-                                            provider: inference_provider.cloned(),
-                                        }))
-                                    })
-                                    .clone()
-                            };
-                            let result = if let Some(mode) = independent {
-                                mode.respond(chat, text.as_str(), request.request_id)
-                                    .await?
-                            } else {
-                                let reply = tokio::task::spawn_blocking(move || {
-                                    chat.lock().unwrap().respond(text.as_str())
-                                })
-                                .await?;
-                                Some((reply, None))
-                            };
-                            if let Some((reply, trace)) = result {
-                                conversation_reply(
-                                    request.request_id,
-                                    reply,
-                                    trace.as_ref(),
-                                    header.flags & CONSOLE_UI_CITATION_SET_V1 != 0,
-                                )
-                            } else {
-                                ConsoleUiResponseWire::rejected(
-                                    request.request_id,
-                                    429,
-                                    "Independent synthesis is busy. Please retry.",
-                                )
+                                Some(_) => ConsoleUiResponseWire::rejected(
+                                    identity.request,
+                                    400,
+                                    "Conversation text must not be empty.",
+                                ),
+                                None => {
+                                    guidance.trace_outcome(identity.request, Outcome::ResourceLimit);
+                                    ConsoleUiResponseWire::rejected(
+                                        identity.request,
+                                        429,
+                                        "Conversation slots are busy. Please retry.",
+                                    )
+                                }
                             }
                         }
                     }
                     ConsoleUiCommandWire::QueryConversationState => {
-                        let status = if independent.is_some() {
-                            String::from("Wise Owl local conversation is online.\nmode=independent-synthesis+extractive-fallback\nactive_provider=none")
+                        let local_mode = if guidance.reviewed_synthesis {
+                            "independent-synthesis+extractive-fallback"
                         } else {
-                            match inference_provider {
-                            Some(provider) => {
-                                let descriptor = provider.descriptor();
-                                format!(
-                                    "Wise Owl local conversation is online.\nmode=generative+extractive-fallback\nprovider={}\nmodel={}\ninference_mode={}\navailability=configured-not-probed",
-                                    descriptor.provider_id,
-                                    descriptor
-                                        .identity
-                                        .identifier
-                                        .as_deref()
-                                        .unwrap_or("unknown"),
-                                    provider.mode()
-                                )
-                            }
-                            None => String::from(
-                                "Wise Owl local conversation is online.\nmode=extractive\nprovider=none\navailability=unconfigured",
-                            ),
-                        }
+                            "extractive"
+                        };
+                        let status = if guidance.independent {
+                            format!("Wise Owl local conversation is online.\nmode={local_mode}\nactive_provider=none")
+                        } else if let Some(provider) = guidance.active_provider() {
+                            let descriptor = provider.descriptor();
+                            format!(
+                                "Wise Owl local conversation is online.\nmode={local_mode}+explicit-model\nprovider={}\nmodel={}\ninference_mode={}\navailability=configured-not-probed",
+                                descriptor.provider_id,
+                                descriptor.identity.identifier.as_deref().unwrap_or("unknown"),
+                                provider.mode()
+                            )
+                        } else {
+                            let availability = if guidance.provider.is_some() {
+                                "disabled-by-local-only"
+                            } else {
+                                "unconfigured"
+                            };
+                            format!("Wise Owl local conversation is online.\nmode={local_mode}\nprovider=none\navailability={availability}")
                         };
                         ConsoleUiResponseWire::assistant_text(request.request_id, &status)
                     }
@@ -517,6 +499,26 @@ async fn handle_client(
                     stream.write_all(&bytes).await
                 })
                 .await??;
+                if let Some((mut chat, session, candidate)) = commit {
+                    *chat.session_mut() = session;
+                    drop(chat);
+                    if let Some((path, candidate)) = guidance.procedure_dir.clone().zip(candidate)
+                        .filter(|_| !guidance.candidate_retained.load(Ordering::Relaxed))
+                    {
+                        let outcome = tokio::task::spawn_blocking(move || {
+                            wiseowl_brain::muscle::hosted::retain(&path, candidate)
+                        }).await?;
+                        match outcome {
+                            Ok(reason) => {
+                                guidance.candidate_retained.store(true, Ordering::Relaxed);
+                                if guidance.trace {
+                                    eprintln!("thinking_learning request_id={} {reason}", header.request_id);
+                                }
+                            }
+                            Err(error) => eprintln!("thinking_learning request_id={} {error}", header.request_id),
+                        }
+                    }
+                }
                 continue;
             }
             _ => wiseowl_brain::protocol::BrainResponseWire::error(3, header.request_id),
@@ -540,14 +542,252 @@ async fn handle_client(
     }
 }
 
+fn personal_memory_response(
+    request_id: u64,
+    result: Result<PersonalMemoryOutcome, PersonalMemoryError>,
+) -> ConsoleUiResponseWire {
+    match result {
+        Ok(PersonalMemoryOutcome::Saved { .. }) => ConsoleUiResponseWire::assistant_text(
+            request_id,
+            "Personal memory saved after MemoryDB reported a successful commit.",
+        ),
+        Ok(PersonalMemoryOutcome::Recalled(values)) if values.is_empty() => {
+            ConsoleUiResponseWire::assistant_text(
+                request_id,
+                "Personal memory: no matching remembered user data.",
+            )
+        }
+        Ok(PersonalMemoryOutcome::Recalled(values)) => {
+            let mut body = String::from("Personal memory (remembered user data):");
+            for value in values {
+                body.push_str("\n- ");
+                body.push_str(&value);
+            }
+            ConsoleUiResponseWire::assistant_text(request_id, &body)
+        }
+        Ok(PersonalMemoryOutcome::Corrected) => ConsoleUiResponseWire::assistant_text(
+            request_id,
+            "Personal memory corrected after MemoryDB reported a successful commit.",
+        ),
+        Ok(PersonalMemoryOutcome::Forgotten { count }) => ConsoleUiResponseWire::assistant_text(
+            request_id,
+            &format!(
+                "Personal memory forgotten ({count} record{} tombstoned).",
+                if count == 1 { "" } else { "s" }
+            ),
+        ),
+        Err(PersonalMemoryError::Unavailable) => ConsoleUiResponseWire::rejected(
+            request_id,
+            503,
+            "Personal memory storage is unavailable; nothing was reported as saved.",
+        ),
+        Err(PersonalMemoryError::Ambiguous) => ConsoleUiResponseWire::rejected(
+            request_id,
+            409,
+            "Personal memory storage returned an ambiguous mutation outcome; no success was reported.",
+        ),
+        Err(PersonalMemoryError::NotFound) => ConsoleUiResponseWire::assistant_text(
+            request_id,
+            "Personal memory: no matching remembered user data.",
+        ),
+        Err(PersonalMemoryError::AmbiguousMatch) => ConsoleUiResponseWire::rejected(
+            request_id,
+            409,
+            "Multiple personal memories matched; specify the exact remembered fact.",
+        ),
+        Err(PersonalMemoryError::Invalid | PersonalMemoryError::Failed) => {
+            ConsoleUiResponseWire::rejected(
+                request_id,
+                500,
+                "Personal memory operation failed; no success was reported.",
+            )
+        }
+    }
+}
+
+fn conversation_slot(
+    chats: &Mutex<Chats>,
+    index_socket: &std::path::Path,
+    procedures: &Arc<wiseowl_brain::muscle::ProcedureRegistry>,
+    key: (u32, u64, u64),
+) -> Option<Arc<tokio::sync::Mutex<HostChat>>> {
+    let mut chats = chats.lock().unwrap();
+    if let Some(existing) = chats.get(&key) {
+        return Some(existing.clone());
+    }
+    if chats.len() >= 128 {
+        let old = chats
+            .iter()
+            .find(|(_, chat)| Arc::strong_count(chat) == 1 && chat.try_lock().is_ok())
+            .map(|(key, _)| *key)?;
+        chats.remove(&old);
+    }
+    let chat = Arc::new(tokio::sync::Mutex::new(GroundedChat::with_procedures(
+        HostIndexRetriever::new(index_socket),
+        procedures.clone(),
+    )));
+    chats.insert(key, chat.clone());
+    Some(chat)
+}
+
+type SessionCommit = (
+    tokio::sync::OwnedMutexGuard<HostChat>,
+    ChatSession,
+    Option<wiseowl_brain::thinking::ProcedureCandidate>,
+);
+
+async fn coordinate_host_turn(
+    stream: &mut UnixStream,
+    prefetched: &mut Option<u8>,
+    guidance: &Arc<HostGuidance>,
+    chat: Arc<tokio::sync::Mutex<HostChat>>,
+    identity: RequestIdentity,
+    input: String,
+    flags: u32,
+) -> io::Result<(ConsoleUiResponseWire, Option<SessionCommit>)> {
+    let reject = || {
+        guidance.trace_outcome(identity.request, Outcome::ResourceLimit);
+        (
+            ConsoleUiResponseWire::rejected(
+                identity.request,
+                429,
+                "Conversation processing is busy. Please retry.",
+            ),
+            None,
+        )
+    };
+    let Ok(slot) = guidance.admitted.clone().try_acquire_owned() else {
+        return Ok(reject());
+    };
+    let Ok(mut chat) = chat.try_lock_owned() else {
+        return Ok(reject());
+    };
+
+    let start = Instant::now();
+    let budget = Budget::CONVERSATION;
+    let deadline = tokio::time::Instant::from_std(start + Duration::from_millis(budget.wall_ms));
+    let (cancel, worker_cancelled) = tokio::sync::watch::channel(false);
+    let _cancellation = CancelOnDrop(cancel);
+    let worker_guidance = guidance.clone();
+    let mut task = tokio::task::spawn_blocking(move || {
+        let _slot = slot;
+        let previous = chat.session().clone();
+        chat.retriever_mut().cancellation = Some(worker_cancelled.clone());
+        let result = chat.coordinate_cancellable(
+            Request {
+                identity,
+                original: &input,
+            },
+            worker_guidance.profile(),
+            budget,
+            || start.elapsed().as_micros() as u64,
+            || *worker_cancelled.borrow(),
+        );
+        chat.retriever_mut().cancellation = None;
+        let staged = std::mem::replace(chat.session_mut(), previous);
+        (result, chat, staged)
+    });
+
+    // The usual client sends one frame per connection. Preserve a pipelined
+    // client's next byte and finish the current frame before reading the rest.
+    let mut next = [0];
+    let completed = tokio::select! {
+        biased;
+        read = stream.read(&mut next) => {
+            if read? == 0 {
+                let mut descriptor = libc::pollfd { fd: stream.as_raw_fd(), events: 0, revents: 0 };
+                // A write-half close still allows the client to read its reply.
+                let ready = unsafe { libc::poll(&mut descriptor, 1, 0) };
+                if ready > 0 && descriptor.revents & (libc::POLLHUP | libc::POLLERR) != 0 {
+                    guidance.trace_outcome(identity.request, Outcome::Cancelled);
+                    return Err(io::Error::new(io::ErrorKind::ConnectionAborted, "conversation client disconnected"));
+                }
+            } else {
+                *prefetched = Some(next[0]);
+            }
+            tokio::time::timeout_at(deadline, &mut task).await
+        }
+        _ = tokio::time::sleep_until(deadline) => tokio::time::timeout_at(deadline, &mut task).await,
+        result = &mut task => Ok(result),
+    };
+    match completed {
+        Ok(result) if tokio::time::Instant::now() < deadline => {
+            let (mut result, chat, staged) = result?;
+            guidance.trace_reply(&result);
+            let mode = result.report.mode;
+            let outcome = result.report.outcome;
+            let candidate = match &mut result.output {
+                wiseowl_brain::guidance::Output::Thinking(execution) if outcome == Outcome::Success => execution.candidate.take(),
+                _ => None,
+            };
+            let response = match outcome {
+                Outcome::Timeout => ConsoleUiResponseWire::rejected(
+                    identity.request,
+                    504,
+                    "Conversation capability timed out.",
+                ),
+                Outcome::Cancelled => ConsoleUiResponseWire::rejected(
+                    identity.request,
+                    499,
+                    "Conversation request was cancelled.",
+                ),
+                Outcome::AuthorizationDenied => {
+                    ConsoleUiResponseWire::rejected(identity.request, 403, &result.reply.text)
+                }
+                Outcome::Unavailable
+                    if result.report.strategy == wiseowl_brain::guidance::Strategy::Reject =>
+                {
+                    ConsoleUiResponseWire::rejected(identity.request, 503, &result.reply.text)
+                }
+                _ => {
+                    if mode == wiseowl_brain::chat::ResponseMode::Generative {
+                        if let wiseowl_brain::guidance::Output::Generation(generated) =
+                            &result.output
+                        {
+                            let model = generated
+                                .model_id
+                                .as_deref()
+                                .unwrap_or(&generated.provider_id);
+                            result
+                                .reply
+                                .text
+                                .push_str(&format!("\n\nGenerated by {model}."));
+                        }
+                    }
+                    result.console_response(flags)
+                }
+            };
+            let commit = (!matches!(
+                outcome,
+                Outcome::Timeout | Outcome::Cancelled | Outcome::AuthorizationDenied
+            ))
+            .then_some((chat, staged, candidate));
+            Ok((response, commit))
+        }
+        _ => {
+            guidance.trace_outcome(identity.request, Outcome::Timeout);
+            Ok((
+                ConsoleUiResponseWire::rejected(
+                    identity.request,
+                    504,
+                    "Conversation request exceeded its time budget.",
+                ),
+                None,
+            ))
+        }
+    }
+}
+
 struct HostIndexRetriever {
     socket: PathBuf,
+    cancellation: Option<tokio::sync::watch::Receiver<bool>>,
 }
 
 impl HostIndexRetriever {
     fn new(socket: &std::path::Path) -> Self {
         Self {
             socket: socket.to_path_buf(),
+            cancellation: None,
         }
     }
 }
@@ -558,28 +798,41 @@ impl HostIndexRetriever {
         request: IndexRequest,
         deadline: std::time::Duration,
     ) -> Result<IndexResponse, ChatRetrievalError> {
-        tokio::runtime::Handle::current()
-            .block_on(async {
-                tokio::time::timeout(deadline, async {
-                    let mut stream = UnixStream::connect(&self.socket).await?;
-                    if stream.peer_cred()?.uid() != unsafe { libc::geteuid() } {
-                        return Err(io::Error::other("unauthorized index"));
-                    }
-                    let request = bincode::serialize(&request).map_err(io::Error::other)?;
-                    wiseowl_runtime::write_frame(&mut stream, &request).await?;
-                    let bytes = wiseowl_runtime::read_frame(&mut stream)
-                        .await?
-                        .ok_or_else(|| io::Error::other("index disconnected"))?;
-                    bincode::deserialize(&bytes).map_err(io::Error::other)
-                })
-                .await
-            })
-            .map_err(|_| ChatRetrievalError::Failed)?
-            .map_err(|_| ChatRetrievalError::Failed)
+        tokio::runtime::Handle::current().block_on(async {
+            let exchange = tokio::time::timeout(deadline, async {
+                let mut stream = UnixStream::connect(&self.socket).await?;
+                if stream.peer_cred()?.uid() != unsafe { libc::geteuid() } {
+                    return Err(io::Error::other("unauthorized index"));
+                }
+                let request = bincode::serialize(&request).map_err(io::Error::other)?;
+                wiseowl_runtime::write_frame(&mut stream, &request).await?;
+                let bytes = wiseowl_runtime::read_frame(&mut stream).await?
+                    .ok_or_else(|| io::Error::other("index disconnected"))?;
+                bincode::deserialize(&bytes).map_err(io::Error::other)
+            });
+            let result = if let Some(mut cancellation) = self.cancellation.clone() {
+                tokio::select! {
+                    biased;
+                    _ = cancellation.wait_for(|cancelled| *cancelled) => return Err(ChatRetrievalError::Cancelled),
+                    result = exchange => result,
+                }
+            } else {
+                exchange.await
+            };
+            result.map_err(|_| ChatRetrievalError::Timeout)?.map_err(|_| ChatRetrievalError::Failed)
+        })
     }
 }
 
 impl KnowledgeRetriever for HostIndexRetriever {
+    fn availability(&self) -> Availability {
+        if self.socket.exists() {
+            Availability::Configured
+        } else {
+            Availability::Unavailable
+        }
+    }
+
     fn retrieve(&mut self, query: &str, limit: u32) -> Result<Vec<SearchHit>, ChatRetrievalError> {
         match self.request(
             IndexRequest::SearchEvidence {

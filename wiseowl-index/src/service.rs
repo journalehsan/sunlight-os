@@ -691,6 +691,57 @@ impl<B: IndexMemoryDb> IndexerService<B> {
         limit: u32,
         full_chunk: bool,
     ) -> Result<Vec<SearchHit>, IndexError> {
+        let mut hits = self.search_lexical_literal(caller, text, limit, full_chunk)?;
+        if let Some((concept, alternate)) = crate::tokenize::aliases::alternate(text) {
+            use crate::tokenize::{aliases::contains_phrase, normalize_for_retrieval};
+            let normalized = normalize_for_retrieval(text);
+            let literal = contains_phrase(&normalized, concept.canonical);
+            let in_title = |hit: &SearchHit| concept.matches(&normalize_for_retrieval(
+                hit.section.split('/').next().unwrap_or(""),
+            ));
+            // Preserve a direct hit on a spelled-out concept or on a specific
+            // multiword topic already present in the query.
+            let keep_first = hits.first().is_some_and(|hit| {
+                let title = normalize_for_retrieval(hit.section.split('/').next().unwrap_or(""));
+                literal || in_title(hit) || (title.split_whitespace().count() > 1
+                    && contains_phrase(&normalized, &title))
+            });
+            if !keep_first {
+                let mut candidates = self.search_lexical_literal(caller, &alternate, limit, full_chunk)?;
+                if let Some(index) = candidates.iter().position(|hit| {
+                    in_title(hit) && hit.section.ends_with("/Main content")
+                }).or_else(|| candidates.iter().position(in_title)) {
+                    let best = candidates.swap_remove(index);
+                    // Carry the matching passages of the promoted document so
+                    // downstream readers can select evidence beyond front matter.
+                    let mut promoted = alloc::vec![best];
+                    if full_chunk {
+                        let document = &promoted[0].document_id;
+                        let additional = candidates.into_iter().filter(|hit| &hit.document_id == document)
+                            .collect::<Vec<_>>();
+                        promoted.extend(additional);
+                    }
+                    hits.retain(|hit| !promoted.iter().any(|other| other.memory_id == hit.memory_id));
+                    promoted.append(&mut hits);
+                    promoted.truncate(limit.min(self.engine.config.quotas.max_source_list_results).max(1) as usize);
+                    hits = promoted;
+                } else if hits.is_empty() {
+                    hits.extend(candidates.into_iter().filter(|hit| {
+                        concept.matches(&normalize_for_retrieval(&hit.preview))
+                    }));
+                }
+            }
+        }
+        Ok(hits)
+    }
+
+    fn search_lexical_literal(
+        &mut self,
+        caller: &IndexCaller,
+        text: &str,
+        limit: u32,
+        full_chunk: bool,
+    ) -> Result<Vec<SearchHit>, IndexError> {
         caller.caps.require(IndexCapability::SearchLexical)?;
         self.refresh_memorydb_health();
         if !self.health.memorydb_ready() {

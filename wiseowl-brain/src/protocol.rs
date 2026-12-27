@@ -1078,6 +1078,8 @@ impl ConsoleUiRequestWire {
 
 /// Optional Brain header flag advertising support for the versioned citation set.
 pub const CONSOLE_UI_CITATION_SET_V1: u32 = 1;
+pub const CONSOLE_UI_RESPONSE_MODES: u32 = 1 << 1;
+pub const CONSOLE_UI_THINKING_ACTIVITY: u32 = 1 << 2;
 const MAX_CONSOLE_CITATIONS: usize = 8;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1087,6 +1089,13 @@ pub enum ConsoleEvidenceMode {
     FallbackExtractive = 2,
     IndependentAbstention = 3,
     IndependentConflict = 4,
+    DeterministicConversation = 5,
+    DirectComputation = 6,
+    Procedure = 7,
+    Extractive = 8,
+    Generative = 9,
+    IndependentThinking = 10,
+
 }
 
 impl ConsoleEvidenceMode {
@@ -1096,6 +1105,13 @@ impl ConsoleEvidenceMode {
             Self::FallbackExtractive => "Extractive fallback",
             Self::IndependentAbstention => "Independent synthesis · No answer",
             Self::IndependentConflict => "Independent synthesis · Source conflict",
+            Self::DeterministicConversation => "Deterministic conversation",
+            Self::DirectComputation => "Direct computation",
+            Self::Procedure => "Procedural execution",
+            Self::Extractive => "Extractive retrieval",
+            Self::Generative => "Generative inference",
+            Self::IndependentThinking => "Independent Thinking",
+
         }
     }
 
@@ -1105,6 +1121,13 @@ impl ConsoleEvidenceMode {
             2 => Ok(Self::FallbackExtractive),
             3 => Ok(Self::IndependentAbstention),
             4 => Ok(Self::IndependentConflict),
+            5 => Ok(Self::DeterministicConversation),
+            6 => Ok(Self::DirectComputation),
+            7 => Ok(Self::Procedure),
+            8 => Ok(Self::Extractive),
+            9 => Ok(Self::Generative),
+            10 => Ok(Self::IndependentThinking),
+
             _ => Err(BrainError::BadEncoding),
         }
     }
@@ -1123,6 +1146,7 @@ pub enum ConsoleUiResponseWire {
         body: String,
         mode: ConsoleEvidenceMode,
         citations: Vec<ConsoleCitation>,
+        activity: Vec<crate::thinking::Event>,
     },
     AssistantText {
         request_id: u64,
@@ -1216,20 +1240,31 @@ impl ConsoleUiResponseWire {
     }
 
     pub fn encode(&self) -> Vec<u8> {
-        if let Self::AssistantWithEvidence { request_id, body, mode, citations } = self {
+        if let Self::AssistantWithEvidence { request_id, body, mode, citations, activity } = self {
+            let thinking = *mode == ConsoleEvidenceMode::IndependentThinking;
             if body.len() > CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES
+                || thinking == activity.is_empty()
+                || activity.len() > crate::thinking::MAX_EVENTS
+                || (thinking && !citations.is_empty())
                 || citations.len() > MAX_CONSOLE_CITATIONS
                 || citations.iter().any(|c| c.document_id.len() > CONSOLE_UI_MAX_DOCUMENT_ID_BYTES
                     || c.section.len() > CONSOLE_UI_MAX_SECTION_BYTES)
             {
                 return Self::oversized(*request_id).encode();
             }
-            let mut out = alloc::vec![CONSOLE_UI_RESPONSE_VERSION, 7];
+            let mut out = alloc::vec![CONSOLE_UI_RESPONSE_VERSION, if thinking { 8 } else { 7 }];
             out.extend_from_slice(&request_id.to_le_bytes());
             out.extend_from_slice(&[*mode as u8, citations.len() as u8]);
             for field in core::iter::once(body).chain(citations.iter().flat_map(|c| [&c.document_id, &c.section])) {
                 out.extend_from_slice(&(field.len() as u32).to_le_bytes());
                 out.extend_from_slice(field.as_bytes());
+            }
+            if thinking {
+                out.push(activity.len() as u8);
+                for event in activity {
+                    out.push(event.stage as u8);
+                    out.extend_from_slice(&event.elapsed_us.to_le_bytes());
+                }
             }
             if out.len() > CONSOLE_UI_MAX_ENCODED_RESPONSE {
                 return Self::oversized(*request_id).encode();
@@ -1305,12 +1340,16 @@ impl ConsoleUiResponseWire {
                 request_id,
                 text: String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES)?),
             },
-            7 => {
+            7 | 8 => {
                 let (metadata, fields) = rest.split_at_checked(2).ok_or(BrainError::TruncatedBody)?;
                 rest = fields;
                 let mode = ConsoleEvidenceMode::decode(metadata[0])?;
                 let count = usize::from(metadata[1]);
-                if count > MAX_CONSOLE_CITATIONS {
+                let thinking = data[1] == 8;
+                if count > MAX_CONSOLE_CITATIONS
+                    || thinking != (mode == ConsoleEvidenceMode::IndependentThinking)
+                    || (thinking && count != 0)
+                {
                     return Err(BrainError::BadEncoding);
                 }
                 let body = String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES)?);
@@ -1321,7 +1360,23 @@ impl ConsoleUiResponseWire {
                         section: String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_SECTION_BYTES)?),
                     });
                 }
-                Self::AssistantWithEvidence { request_id, body, mode, citations }
+                let mut activity = Vec::new();
+                if thinking {
+                    let (&count, events) = rest.split_first().ok_or(BrainError::TruncatedBody)?;
+                    if count == 0 || count as usize > crate::thinking::MAX_EVENTS
+                        || events.len() != count as usize * 5
+                    {
+                        return Err(BrainError::BadEncoding);
+                    }
+                    for event in events.chunks_exact(5) {
+                        activity.push(crate::thinking::Event {
+                            stage: crate::thinking::Stage::decode(event[0]).ok_or(BrainError::BadEncoding)?,
+                            elapsed_us: u32::from_le_bytes(event[1..].try_into().unwrap()),
+                        });
+                    }
+                    rest = &[];
+                }
+                Self::AssistantWithEvidence { request_id, body, mode, citations, activity }
             }
             _ => return Err(BrainError::BadEncoding),
         };
@@ -1402,6 +1457,7 @@ mod console_ui_tests {
             request_id: 7,
             body: String::from("Two supported clauses. [1] [2]"),
             mode: ConsoleEvidenceMode::IndependentSynthesis,
+            activity: Vec::new(),
             citations: alloc::vec![
                 ConsoleCitation { document_id: "WOK-PROC-001".into(), section: "Main content".into() },
                 ConsoleCitation { document_id: "WOK-PROC-002".into(), section: "Main content".into() },

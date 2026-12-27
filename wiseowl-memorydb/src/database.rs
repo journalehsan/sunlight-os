@@ -406,6 +406,12 @@ impl Database<FsStore> {
 }
 
 impl<S: DurableStore> Database<S> {
+    /// Return the durable backend for a controlled service hand-off or a
+    /// restart test. The database itself remains the owner while in use.
+    pub fn into_store(self) -> S {
+        self.store
+    }
+
     pub fn open_with_store(mut store: S, quotas: DbQuotaConfig) -> Result<Self, DbError> {
         store.ensure_layout()?;
         let mut db = Self {
@@ -1234,7 +1240,11 @@ impl<S: DurableStore> Database<S> {
             return Err(DbError::Tombstoned);
         }
         if include_payload {
-            caller.caps.require(DbCapability::ReadPayload)?;
+            if rec.scope == MemoryScope::User && rec.owner == caller.owner {
+                caller.caps.require(DbCapability::ReadOwnPayload)?;
+            } else {
+                caller.caps.require(DbCapability::ReadPayload)?;
+            }
             Ok(rec.clone())
         } else {
             Ok(rec.metadata_only())
@@ -1942,7 +1952,8 @@ mod tests {
     #[test]
     fn atomic_commit_and_restart() {
         let mut db = Database::open_memory(DbQuotaConfig::default()).unwrap();
-        let caller = DbCaller::user(1);
+        let mut caller = DbCaller::user(1);
+        caller.caps = caller.caps.grant(DbCapability::ReadPayload);
         let id = db.insert_one(&caller, req(b"hello", Some(7))).unwrap();
         db.create_checkpoint(&DbCaller::admin()).unwrap();
 
@@ -1952,6 +1963,27 @@ mod tests {
         let got = db2.get_record(&caller, id, false).unwrap();
         assert_eq!(got.id, id);
         assert_eq!(got.payload_ref.length, 5);
+    }
+
+    #[cfg(feature = "host")]
+    #[test]
+    fn host_fs_commit_close_reopen_reads_committed_record() {
+        let root = tempfile::tempdir().unwrap();
+        let mut caller = DbCaller::user(1);
+        caller.caps = caller.caps.grant(DbCapability::ReadPayload);
+        let id = {
+            let mut db = Database::open_fs(root.path(), DbQuotaConfig::default()).unwrap();
+            db.set_now_ns(42);
+            let id = db.insert_one(&caller, req(b"host restart fact", Some(71))).unwrap();
+            assert_eq!(db.get_record(&caller, id, true).unwrap().payload, b"host restart fact");
+            id
+        };
+
+        let db = Database::open_fs(root.path(), DbQuotaConfig::default()).unwrap();
+        let record = db.get_record(&caller, id, true).unwrap();
+        assert_eq!(record.payload, b"host restart fact");
+        assert_eq!(record.owner, 1);
+        assert_eq!(record.state, LongTermRecordState::Active);
     }
 
     #[test]

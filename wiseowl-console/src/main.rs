@@ -22,6 +22,7 @@ mod composer;
 mod host_font;
 mod conversation;
 mod transcript;
+mod markdown_table;
 mod transport;
 mod ui;
 #[cfg(not(target_os = "linux"))]

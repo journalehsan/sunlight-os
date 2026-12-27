@@ -1,8 +1,10 @@
 use crate::{
     conversation::{direction_for_text, Message, TextDirection},
+    markdown_table::{self, Align},
     ui::{self, FONT_UI_MEDIUM as BODY, FONT_UI_SMALL as SMALL, FONT_UI_TITLE as TITLE},
 };
-use alloc::{string::String, vec::Vec};
+use alloc::{string::String, vec, vec::Vec};
+use core::ops::Range;
 use sunlight_ui::{font::label::wrap_label, Canvas, Point, Rect, Theme, VecText};
 const LINE: u32 = 26;
 #[derive(Clone, Copy, PartialEq)]
@@ -15,13 +17,27 @@ enum Style {
     Code,
     Error,
     Block,
+    TableHeader,
+    TableBody,
+    TableScroll,
 }
 struct Row {
     style: Style,
     text: String,
     copy: Option<String>,
     newline: bool,
+    cells: Vec<Cell>,
+    table_width: u32,
+    table_bottom: bool,
 }
+struct Cell {
+    range: Range<usize>,
+    left: i32,
+    width: u32,
+    inset: u32,
+    code: Vec<Range<usize>>,
+}
+
 impl Row {
     fn font(&self) -> &'static dyn VecText {
         match self.style {
@@ -66,6 +82,7 @@ pub struct Transcript {
     pub max: usize,
     selection: Option<(Cursor, Cursor)>,
     dragging: bool,
+    table_offset: u32,
 }
 impl Transcript {
     pub fn evict(&mut self) -> usize {
@@ -97,8 +114,14 @@ impl Transcript {
             text: name.into(),
             copy: Some(body.clone()),
             newline: true,
+            cells: Vec::new(),
+            table_width: 0,
+            table_bottom: false,
         });
-        let mut lines = body.split('\n').map(|s| s.trim_end_matches('\r'));
+        let mut lines = body
+            .split('\n')
+            .map(|s| s.trim_end_matches('\r'))
+            .peekable();
         while let Some(line) = lines.next() {
             if style == Style::Body {
                 if let Some(lang) = line.strip_prefix("```") {
@@ -111,6 +134,9 @@ impl Transcript {
                         text: alloc::format!("Code  {}", lang.chars().take(12).collect::<String>()),
                         copy: Some(code.join("\n")),
                         newline: true,
+                        cells: Vec::new(),
+                        table_width: 0,
+                        table_bottom: false,
                     });
                     for s in code {
                         self.wrap(s, Style::Code)
@@ -125,9 +151,25 @@ impl Transcript {
                     self.wrap(&alloc::format!("• {s}"), style);
                     continue;
                 }
-                if line.starts_with('|') {
-                    self.wrap(line, Style::Code);
-                    continue;
+                if let Some(headers) = markdown_table::cells(line) {
+                    if let Some(align) = lines
+                        .peek()
+                        .and_then(|line| markdown_table::alignment(line))
+                        .filter(|align| align.len() == headers.len())
+                    {
+                        lines.next();
+                        let mut grid = vec![headers];
+                        while let Some(row) = lines
+                            .peek()
+                            .and_then(|line| markdown_table::cells(line))
+                            .filter(|row| row.len() == align.len())
+                        {
+                            lines.next();
+                            grid.push(row);
+                        }
+                        self.append_table(grid, &align);
+                        continue;
+                    }
                 }
             }
             self.wrap(line, style);
@@ -140,6 +182,136 @@ impl Transcript {
         self.wrap("", Style::Body);
         self.built += 1;
     }
+    fn append_table(&mut self, grid: Vec<Vec<String>>, align: &[Align]) {
+        const PAD: u32 = 8;
+        let viewport = self.width.saturating_sub(28);
+        let columns = align.len();
+        // Keep narrow cells compact and let long cells wrap. At minimum column
+        // width, expose a scrollbar instead of reducing text to single glyphs.
+        let mut widths = vec![90_u32; columns];
+        for row in &grid {
+            for (width, value) in widths.iter_mut().zip(row) {
+                let sample = value
+                    .char_indices()
+                    .nth(80)
+                    .map_or(value.as_str(), |(end, _)| &value[..end]);
+                *width = (*width).max((BODY.measure_w(sample) + 2 * PAD).min(360));
+            }
+        }
+        let mut total: u32 = widths.iter().sum();
+        while total > viewport && widths.iter().any(|width| *width > 90) {
+            let widest = widths.iter_mut().max().unwrap();
+            let reduce = (*widest - 90).min(total - viewport).min(16);
+            *widest -= reduce;
+            total -= reduce;
+        }
+        for (row_index, row) in grid.into_iter().enumerate() {
+            let style = if row_index == 0 {
+                Style::TableHeader
+            } else {
+                Style::TableBody
+            };
+            let mut laid_out = Vec::with_capacity(columns);
+            let mut height = 1;
+            for (cell, width) in row.into_iter().zip(&widths) {
+                let mut plain = String::new();
+                let mut ranges = Vec::new();
+                let mut rest = cell.as_str();
+                while let Some((before, after)) = rest.split_once('`') {
+                    let Some((code, tail)) = after.split_once('`') else {
+                        break;
+                    };
+                    plain.push_str(before);
+                    let start = plain.len();
+                    plain.push_str(code);
+                    ranges.push(start..plain.len());
+                    rest = tail;
+                }
+                plain.push_str(rest);
+                let lines = wrap_label(&plain, width - 2 * PAD, &BODY);
+                height = height.max(lines.len());
+                laid_out.push((lines.into_iter(), ranges.into_iter().peekable(), 0));
+            }
+            for line_index in 0..height {
+                let mut text = String::new();
+                let mut cells = Vec::with_capacity(columns);
+                let mut left = 0;
+                for (column, (lines, ranges, consumed)) in laid_out.iter_mut().enumerate() {
+                    if column > 0 {
+                        text.push('\t');
+                    }
+                    let start = text.len();
+                    let line = lines.next().unwrap_or_default();
+                    let end = *consumed + line.len();
+                    let mut code = Vec::new();
+                    while let Some(range) = ranges.peek().filter(|range| range.start < end) {
+                        let from = range.start.max(*consumed);
+                        let to = range.end.min(end);
+                        if from < to {
+                            code.push((start + from - *consumed)..(start + to - *consumed));
+                        }
+                        if range.end > end {
+                            break;
+                        }
+                        ranges.next();
+                    }
+                    *consumed = end;
+                    text.push_str(&line);
+                    let space = widths[column].saturating_sub(2 * PAD + BODY.measure_w(&line));
+                    let inset = PAD
+                        + match align[column] {
+                            Align::Left => 0,
+                            Align::Center => space / 2,
+                            Align::Right => space,
+                        };
+                    cells.push(Cell {
+                        range: start..text.len(),
+                        left,
+                        width: widths[column],
+                        inset,
+                        code,
+                    });
+                    left += widths[column] as i32;
+                }
+                self.rows.push(Row {
+                    style,
+                    text,
+                    copy: None,
+                    newline: true,
+                    cells,
+                    table_width: total,
+                    table_bottom: line_index + 1 == height,
+                });
+            }
+        }
+        if total > viewport {
+            self.rows.push(Row {
+                style: Style::TableScroll,
+                text: String::new(),
+                copy: None,
+                newline: false,
+                cells: Vec::new(),
+                table_width: total,
+                table_bottom: false,
+            });
+        }
+    }
+
+    pub fn scroll_table(&mut self, top: usize, delta: i32) -> bool {
+        let viewport = self.width.saturating_sub(28);
+        let max = self
+            .rows
+            .iter()
+            .skip(top)
+            .take(self.visible)
+            .map(|row| row.table_width.saturating_sub(viewport))
+            .max()
+            .unwrap_or(0);
+        let previous = self.table_offset;
+        self.table_offset = self.table_offset.saturating_add_signed(delta).min(max);
+        previous != self.table_offset
+    }
+
     fn wrap(&mut self, s: &str, style: Style) {
         let f: &dyn VecText = if style == Style::Heading {
             &TITLE
@@ -156,6 +328,9 @@ impl Transcript {
                 text,
                 copy: None,
                 newline: i == 0,
+                cells: Vec::new(),
+                table_width: 0,
+                table_bottom: false,
             })
         }
     }
@@ -183,7 +358,39 @@ impl Transcript {
     pub fn press(&mut self, p: Point, r: Rect, offset: usize, drag: bool) -> Option<String> {
         let i = offset + (p.y - r.y).max(0) as usize / LINE as usize;
         let row = self.rows.get(i)?;
-        let end = (i, row.hit(r, p.x));
+        let viewport = r.w.saturating_sub(28);
+        let max_x = row.table_width.saturating_sub(viewport);
+        if row.style == Style::TableScroll {
+            if !drag && viewport > 0 {
+                let x = (p.x - r.x - 14).clamp(0, viewport as i32) as u32;
+                self.table_offset = x * max_x / viewport;
+            }
+            return None;
+        }
+        let hit = if row.cells.is_empty() {
+            row.hit(r, p.x)
+        } else {
+            let x = p.x - r.x - 14 + self.table_offset.min(max_x) as i32;
+            let cell = row
+                .cells
+                .iter()
+                .find(|cell| x < cell.left + cell.width as i32)
+                .unwrap_or_else(|| row.cells.last().unwrap());
+            let text = &row.text[cell.range.clone()];
+            let dx = (x - cell.left - cell.inset as i32).max(0) as u32;
+            let d = if direction_for_text(text) == TextDirection::Rtl {
+                BODY.measure_w(text).saturating_sub(dx)
+            } else {
+                dx
+            };
+            cell.range.start
+                + text
+                    .char_indices()
+                    .map(|(i, _)| i)
+                    .find(|i| BODY.measure_w(&text[..*i]) >= d)
+                    .unwrap_or(text.len())
+        };
+        let end = (i, hit);
         if !drag {
             if p.x >= r.right() - 104 && row.copy.is_some() {
                 self.dragging = false;
@@ -254,6 +461,19 @@ impl Transcript {
         {
             let i = j + *offset;
             let y = r.y + j as i32 * LINE as i32;
+            if row.table_width > 0 {
+                let viewport = r.w.saturating_sub(28);
+                if viewport > 0 {
+                    self.draw_table_line(
+                        c,
+                        t,
+                        Rect::new(r.x + 14, y, viewport.min(row.table_width), LINE),
+                        i,
+                        row,
+                    );
+                }
+                continue;
+            }
             let x = row.x(r);
             let f = row.font();
             if row.style == Style::Author && row.text == "Wise Owl" {
@@ -326,11 +546,178 @@ impl Transcript {
             c.fill_rounded_rect(Rect::new(r.right() - 4, y, 4, h), 2, t.border);
         }
     }
+    fn draw_table_line(&self, c: &mut Canvas, t: &Theme, rect: Rect, i: usize, row: &Row) {
+        let max_x = row.table_width.saturating_sub(rect.w);
+        let offset = self.table_offset.min(max_x);
+        let mut view = c.sub_canvas(rect);
+        if row.style == Style::TableScroll {
+            let thumb = (rect.w * rect.w / row.table_width).max(8).min(rect.w);
+            let left = offset * (rect.w - thumb) / max_x.max(1);
+            view.fill_rect(Rect::new(0, 7, rect.w, 6), t.panel_alt);
+            view.fill_rounded_rect(Rect::new(left as i32, 7, thumb, 6), 3, t.border);
+            return;
+        }
+        view.fill_rect(
+            Rect::new(0, 0, rect.w, LINE),
+            if row.style == Style::TableHeader {
+                t.panel_alt
+            } else {
+                t.panel
+            },
+        );
+        let selection = self.range().filter(|(a, b)| a.0 <= i && i <= b.0);
+        for cell in &row.cells {
+            let left = cell.left - offset as i32;
+            if left >= rect.w as i32 || left + cell.width as i32 <= 0 {
+                continue;
+            }
+            let x = left + cell.inset as i32;
+            let text = &row.text[cell.range.clone()];
+            if let Some((a, b)) = selection {
+                let start = if i == a.0 {
+                    a.1.max(cell.range.start)
+                } else {
+                    cell.range.start
+                };
+                let end = if i == b.0 {
+                    b.1.min(cell.range.end)
+                } else {
+                    cell.range.end
+                };
+                if start < end {
+                    let before = if direction_for_text(text) == TextDirection::Rtl {
+                        &row.text[end..cell.range.end]
+                    } else {
+                        &row.text[cell.range.start..start]
+                    };
+                    view.fill_rect(
+                        Rect::new(
+                            x + BODY.measure_w(before) as i32,
+                            0,
+                            BODY.measure_w(&row.text[start..end]),
+                            LINE,
+                        ),
+                        t.chrome.selection,
+                    );
+                }
+            }
+            let ink = if row.style == Style::TableHeader {
+                t.accent
+            } else {
+                t.text
+            };
+            if cell.code.is_empty() || direction_for_text(text) == TextDirection::Rtl {
+                BODY.draw_vcenter(&mut view, text, x, 0, LINE, ink);
+            } else {
+                let mut start = cell.range.start;
+                let mut x = x;
+                for span in &cell.code {
+                    let before = &row.text[start..span.start];
+                    BODY.draw_vcenter(&mut view, before, x, 0, LINE, ink);
+                    x += BODY.measure_w(before) as i32;
+                    let code = &row.text[span.clone()];
+                    let width = BODY.measure_w(code);
+                    view.fill_rounded_rect(Rect::new(x, 3, width, LINE - 6), 3, t.panel_alt);
+                    BODY.draw_vcenter(&mut view, code, x, 0, LINE, t.accent);
+                    x += width as i32;
+                    start = span.end;
+                }
+                BODY.draw_vcenter(&mut view, &row.text[start..cell.range.end], x, 0, LINE, ink);
+            }
+            view.fill_rect(
+                Rect::new(left + cell.width as i32 - 1, 0, 1, LINE),
+                t.border,
+            );
+        }
+        if row.table_bottom {
+            view.fill_rect(Rect::new(0, LINE as i32 - 1, rect.w, 1), t.border);
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn tables_keep_structure_selection_and_literal_pipes() {
+        let text = concat!(
+            "Use A | B.\n\n",
+            "| Name | Meaning | Count |\n",
+            "| :--- | :---: | ---: |\n",
+            "| `a|b` | سلام \\| café | 42 |\n",
+            "A | B\n",
+            "| A | B |\n| bad | --- |\n",
+            "```text\n| Code | stays |\n```",
+        );
+        let mut view = Transcript {
+            width: 440,
+            ..Default::default()
+        };
+        view.append(&Message::Assistant(text.into()));
+        let body = view
+            .rows
+            .iter()
+            .position(|row| row.style == Style::TableBody)
+            .unwrap();
+        let row = &view.rows[body];
+        assert_eq!(row.text, "a|b\tسلام | café\t42");
+        assert_eq!(row.cells[0].code[0], 0..3);
+        assert!(row.cells[2].inset > row.cells[1].inset);
+        view.selection = Some(((body, 0), (body, row.text.len())));
+        assert_eq!(view.selected().as_deref(), Some("a|b\tسلام | café\t42"));
+        assert!(view
+            .rows
+            .iter()
+            .any(|row| row.style == Style::Body && row.text == "Use A | B."));
+        assert!(view
+            .rows
+            .iter()
+            .any(|row| row.style == Style::Body && row.text == "| bad | --- |"));
+        assert!(view
+            .rows
+            .iter()
+            .any(|row| row.style == Style::Code && row.text == "| Code | stays |"));
+    }
+
+    #[test]
+    fn table_resize_and_maximum_response_render() {
+        use std::{println, time::Instant};
+        let prefix = "| Français | RHS | Note |\n| :--- | ---: | :---: |\n| ";
+        let limit = wiseowl_brain::protocol::CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES;
+        let end = " | `code` | 長いセル |";
+        let message = alloc::format!(
+            "{prefix}{}{end}",
+            "x".repeat(limit - prefix.len() - end.len())
+        );
+        assert_eq!(message.len(), limit);
+        let mut view = Transcript::default();
+        let mut pixels = vec![0; 680 * 480];
+        let messages = [Message::Assistant(message)];
+        for (width, theme) in [
+            (240, Theme::sunlight_dark()),
+            (680, Theme::sunlight_light()),
+        ] {
+            let rect = Rect::new(0, 0, width, 480);
+            let mut canvas = Canvas::new(&mut pixels, 680, 680, 480);
+            let mut offset = 0;
+            let start = Instant::now();
+            view.draw(&mut canvas, &theme, rect, &messages, &mut offset, false);
+            let layout = start.elapsed();
+            assert!(view.max > 0);
+            let scrolls = view.scroll_table(0, 64);
+            assert_eq!(scrolls, width == 240);
+            let start = Instant::now();
+            for _ in 0..30 {
+                view.draw(&mut canvas, &theme, rect, &messages, &mut offset, false);
+            }
+            println!(
+                "table width={width} bytes={limit} layout_us={} mean_paint_us={}",
+                layout.as_micros(),
+                start.elapsed().as_micros() / 30
+            );
+        }
+    }
+
     #[test]
     fn fenced_copy_preserves_whitespace_and_unicode() {
         let mut view = Transcript {

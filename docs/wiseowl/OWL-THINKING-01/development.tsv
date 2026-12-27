@@ -1,0 +1,6 @@
+# id	outcome	goal	unit	result	intermediate values in execution order	revised	request
+memory-example	Success	Remaining	MiB	112	0.25,80,400,112	no	A process uses 320 MiB of memory. Its usage increases by 25 percent. How much remains from a 512 MiB budget?
+initial-learning	Success	FinalAmount	Scalar	96	0.2,20,120,0.2,24,96	no	Increase 100 by 20 percent then decrease by 20 percent
+share	Success	EqualShare	Scalar	25	100,25	no	Share 120 equally among 4 recipients after reserving 20
+proof	Success	Conclusion	Truth	TRUE	TRUE,TRUE	no	Given ready is true; ready implies admitted; admitted implies assigned; does assigned follow?
+division	ExecutionFailure	-	-	-	7	no	Share 9 equally among 0 recipients after reserving 2

@@ -1,0 +1,71 @@
+{
+  "milestone": "OWL-MUSCLE-01",
+  "date": "2026-12-27",
+  "status": "PARTIAL",
+  "implementation": {
+    "crate": "wiseowl-muscle",
+    "schema_version": 1,
+    "model_independent": true,
+    "logic_engine": "wiseowl-logic::compute_binary",
+    "procedure_count": 7,
+    "registry_wire_bytes": 3275
+  },
+  "qualification": {
+    "held_out_procedures": "PASS",
+    "held_out_cases": 8,
+    "routing_negative_cases": "PASS",
+    "brain_integration": "PASS",
+    "qualified_provider_call_guard": "PASS",
+    "memorydb_persistence_reload": "PASS",
+    "candidate_non_executable": "PASS",
+    "unknown_operation_rejection": "PASS",
+    "resource_limits": "PASS",
+    "warm_match_bind_execute_p95_ns": 6722,
+    "warm_performance": "PARTIAL",
+    "native_muscle_compile": "PASS",
+    "native_brain_compile": "NOT_RUN",
+    "provider_counter": "NOT_RUN",
+    "network_isolation": "NOT_RUN",
+    "linux_screenshots": "NOT_RUN",
+    "installed_guest": "NOT_RUN",
+    "incident_vm": "NOT_RUN_UNTOUCHED"
+  },
+  "supported": [
+    "percentage of a value",
+    "percentage increase",
+    "percentage decrease",
+    "ratio",
+    "rectangle area",
+    "triangle area",
+    "greater-than Boolean comparison"
+  ],
+  "bounded_steps": ["read_input", "arithmetic", "assert", "compare", "produce"],
+  "limits": {
+    "max_procedures": 64,
+    "max_inputs": 8,
+    "max_steps": 32,
+    "max_intermediates": 32,
+    "max_trace": 64,
+    "max_template_bytes": 256
+  },
+  "zero_provider_evidence": {
+    "muscle_dependencies": ["wiseowl-logic", "wiseowl-memory", "wiseowl-memorydb"],
+    "provider_imports_in_execution_crate": false,
+    "retrieval_in_brain_test": false,
+    "qualified_provider_call_guard": "PASS",
+    "dedicated_runtime_counter": "NOT_RUN"
+  },
+  "known_limitations": [
+    "Brain uses reviewed static definitions; service-level persistent registry loading is prepared but not wired through IPC",
+    "no units or external current-state procedures",
+    "no average/list procedure until a list-value contract is qualified",
+    "native Brain and installed guest were not compiled or run",
+    "no genuine Linux UI screenshot was captured",
+    "no autonomous Thinking acquisition or promotion"
+  ],
+  "recommendations": {
+    "next_milestone": "OWL-MUSCLE-02",
+    "guidance_milestone": "OWL-GUIDANCE-01",
+    "lightweight": ["WOK-OWL-001", "WOK-OWL-002", "WOK-OWL-003", "WOK-OWL-004"]
+  }
+}

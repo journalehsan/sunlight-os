@@ -1,0 +1,20 @@
+{
+  "milestone": "OWL-MUSCLE-01",
+  "purpose": "held-out deterministic procedure qualification; expected values are independently calculated",
+  "cases": [
+    {"input": "What is 15% of 240?", "expected": "36", "procedure": "percentage-of"},
+    {"input": "What is 7.5% of 800?", "expected": "60", "procedure": "percentage-of"},
+    {"input": "Increase 80 by 12.5%", "expected": "90", "procedure": "percentage-increase"},
+    {"input": "Decrease 80 by 12.5%", "expected": "70", "procedure": "percentage-decrease"},
+    {"input": "What is the ratio of 7 to 2?", "expected": "3.5", "procedure": "ratio"},
+    {"input": "Calculate the area of a rectangle with length 9 and width 4", "expected": "36", "procedure": "rectangle-area"},
+    {"input": "Calculate the area of a triangle with base 19 and height 7", "expected": "66.5", "procedure": "triangle-area"},
+    {"input": "Is 2 greater than 9?", "expected": "FALSE", "procedure": "greater-than"}
+  ],
+  "negative_cases": [
+    "What is the formula for triangle area?",
+    "Explain why percentage increase differs from decrease",
+    "Calculate the area of a triangle with base 12",
+    "What is the ratio of 8 to 0?"
+  ]
+}

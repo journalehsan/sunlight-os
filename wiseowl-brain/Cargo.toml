@@ -282,7 +282,9 @@ host = [
     "dep:rusqlite",
     "dep:wiseowl-platform",
     "dep:wiseowl-runtime",
+    "wiseowl-memory/host",
     "dep:libc",
+    "wiseowl-memorydb/host",
 ]
 sunlightos = [
     "dep:sunlight-ipc",
@@ -323,7 +325,9 @@ sunlight-tz = { path = "../sunlight-tz", optional = true }
 sunlight-locale = { path = "../sunlight-locale", optional = true }
 wiseowl-index = { path = "../wiseowl-index", default-features = false }
 wiseowl-memorydb = { path = "../wiseowl-memorydb", default-features = false }
+wiseowl-memory = { path = "../wiseowl-memory", default-features = false }
 wiseowl-logic = { path = "../wiseowl-logic" }
+wiseowl-muscle = { path = "../wiseowl-muscle", default-features = false }
 
 [build-dependencies]
 wiseowl-index = { path = "../wiseowl-index", default-features = false }

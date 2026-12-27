@@ -149,6 +149,11 @@ pub enum InferenceError {
 
 pub trait InferenceProvider {
     fn descriptor(&self) -> ProviderDescriptor;
+
+    /// A positive result requires a transport that cannot leave the host.
+    fn is_loopback(&self) -> bool {
+        false
+    }
     fn generate(&self, request: &GenerationRequest) -> Result<GenerationResult, InferenceError>;
 }
 
@@ -158,6 +163,7 @@ mod host {
     use serde_json::{json, Value};
     use std::io::{Read, Write};
     use std::net::{TcpStream, ToSocketAddrs};
+    use std::time::Instant;
 
     #[derive(Debug, Clone)]
     pub struct OpenAiCompatibleConfig {
@@ -255,25 +261,27 @@ mod host {
             } else {
                 format!("{}{}", base_path.trim_end_matches('/'), path)
             };
+            let start = Instant::now();
+            let remaining = || {
+                timeout
+                    .checked_sub(start.elapsed())
+                    .filter(|duration| !duration.is_zero())
+                    .ok_or(InferenceError::Timeout)
+            };
             let address = format!("{host}:{port}");
             let socket = address
                 .to_socket_addrs()
                 .map_err(|error| InferenceError::Transport(error.to_string()))?
                 .next()
                 .ok_or_else(|| InferenceError::Unavailable("endpoint has no address".into()))?;
-            let mut stream = TcpStream::connect_timeout(&socket, timeout).map_err(|error| {
-                if error.kind() == std::io::ErrorKind::TimedOut {
-                    InferenceError::Timeout
-                } else {
-                    InferenceError::Unavailable(error.to_string())
-                }
-            })?;
-            stream
-                .set_read_timeout(Some(timeout))
-                .map_err(|error| InferenceError::Transport(error.to_string()))?;
-            stream
-                .set_write_timeout(Some(timeout))
-                .map_err(|error| InferenceError::Transport(error.to_string()))?;
+            let mut stream =
+                TcpStream::connect_timeout(&socket, remaining()?).map_err(|error| {
+                    if error.kind() == std::io::ErrorKind::TimedOut {
+                        InferenceError::Timeout
+                    } else {
+                        InferenceError::Unavailable(error.to_string())
+                    }
+                })?;
             let body = serde_json::to_vec(payload)
                 .map_err(|error| InferenceError::InvalidResponse(error.to_string()))?;
             if body.len() > 1_048_576 {
@@ -289,22 +297,43 @@ mod host {
                 request.push_str("\r\n");
             }
             request.push_str("\r\n");
-            stream
-                .write_all(request.as_bytes())
-                .and_then(|_| stream.write_all(&body))
-                .map_err(|error| InferenceError::Transport(error.to_string()))?;
-            let mut response = Vec::new();
-            stream.read_to_end(&mut response).map_err(|error| {
-                if error.kind() == std::io::ErrorKind::TimedOut {
+            let transport_error = |error: std::io::Error| match error.kind() {
+                std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock => {
                     InferenceError::Timeout
-                } else {
-                    InferenceError::Transport(error.to_string())
                 }
-            })?;
-            if response.len() > 4 * 1024 * 1024 {
-                return Err(InferenceError::InvalidResponse(
-                    "response exceeds 4 MiB".into(),
-                ));
+                _ => InferenceError::Transport(error.to_string()),
+            };
+            for mut bytes in [request.as_bytes(), &body] {
+                while !bytes.is_empty() {
+                    stream
+                        .set_write_timeout(Some(remaining()?))
+                        .map_err(transport_error)?;
+                    let written = stream.write(bytes).map_err(transport_error)?;
+                    if written == 0 {
+                        return Err(InferenceError::Transport(
+                            "provider closed the request stream".into(),
+                        ));
+                    }
+                    bytes = &bytes[written..];
+                }
+            }
+            const MAX_RESPONSE_BYTES: usize = 4 * 1024 * 1024;
+            let mut response = Vec::new();
+            let mut chunk = [0; 8192];
+            loop {
+                stream
+                    .set_read_timeout(Some(remaining()?))
+                    .map_err(transport_error)?;
+                let read = stream.read(&mut chunk).map_err(transport_error)?;
+                if read == 0 {
+                    break;
+                }
+                if response.len() + read > MAX_RESPONSE_BYTES {
+                    return Err(InferenceError::InvalidResponse(
+                        "response exceeds 4 MiB".into(),
+                    ));
+                }
+                response.extend_from_slice(&chunk[..read]);
             }
             let response = String::from_utf8(response)
                 .map_err(|_| InferenceError::InvalidResponse("response is not UTF-8".into()))?;
@@ -317,16 +346,20 @@ mod host {
                 .and_then(|line| line.split_whitespace().nth(1))
                 .and_then(|value| value.parse::<u16>().ok())
                 .ok_or_else(|| InferenceError::InvalidResponse("missing HTTP status".into()))?;
-            let value: Value = serde_json::from_str(body)
-                .map_err(|error| InferenceError::InvalidResponse(error.to_string()))?;
             if !(200..300).contains(&status) {
-                let message = value
-                    .pointer("/error/message")
-                    .and_then(Value::as_str)
-                    .unwrap_or("provider returned an error");
-                return Err(InferenceError::Unavailable(message.to_string()));
+                let message = serde_json::from_str::<Value>(body)
+                    .ok()
+                    .and_then(|value| {
+                        value
+                            .pointer("/error/message")
+                            .and_then(Value::as_str)
+                            .map(str::to_owned)
+                    })
+                    .unwrap_or_else(|| format!("provider returned HTTP {status}"));
+                return Err(InferenceError::Unavailable(message));
             }
-            Ok(value)
+            serde_json::from_str(body)
+                .map_err(|error| InferenceError::InvalidResponse(error.to_string()))
         }
 
         fn model_name(&self) -> &str {
@@ -335,6 +368,17 @@ mod host {
     }
 
     impl InferenceProvider for OpenAiCompatibleProvider {
+        fn is_loopback(&self) -> bool {
+            parse_endpoint(&self.config.endpoint)
+                .ok()
+                .and_then(|(host, port, _)| {
+                    format!("{host}:{port}")
+                        .parse::<std::net::SocketAddr>()
+                        .ok()
+                })
+                .is_some_and(|address| address.ip().is_loopback())
+        }
+
         fn descriptor(&self) -> ProviderDescriptor {
             ProviderDescriptor {
                 provider_id: "openai-compatible".into(),

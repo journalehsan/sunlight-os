@@ -1,0 +1,29 @@
+# group	id	expected mode or wire kind	check	value	citation or -
+mixed	greeting	DeterministicConversation	contains	Hi!	-	hi
+mixed	identity	DeterministicConversation	contains	SunlightOS	WOK-OWL-007	who are you?
+mixed	written	DirectComputation	exact	2	-	2 divided by one
+mixed	procedure	Procedure	contains	36	-	Calculate 15 percent of 240
+mixed	binding	DirectComputation	exact	44	-	Add 8 to that
+mixed	boolean	DirectComputation	exact	false	-	TRUE AND FALSE
+mixed	non-numeric	Clarification	contains	numeric	-	Add seven to that!
+mixed	knowledge	IndependentSynthesis	contains	ownership	WOK-RUST-001	What is Rust ownership?
+mixed	acronym	FallbackExtractive	contains	operating system	WOK-OS-001	What does OS mean?
+mixed	multi-source	IndependentSynthesis	contains	schedul	WOK-PROC-002	Give a short summary of processes, threads and scheduling.
+mixed	ambiguous	Clarification	contains	topic	-	What about that?
+mixed	unsupported	NoRelevantSource	contains	qualified source	-	Infer a complete maintenance schedule for an unidentified observatory.
+mixed	recovery	DirectComputation	exact	9	-	3 * 3
+held	greeting	DeterministicConversation	contains	Hi!	-	  Good Evening!!!
+held	identity	DeterministicConversation	contains	SunlightOS	WOK-OWL-007	Which operating system are you part of?
+held	exact	DirectComputation	exact	2/7	-	1 / 7 + 1 / 7
+held	written	DirectComputation	exact	57	-	nineteen multiplied by three
+held	boolean	DirectComputation	exact	true	-	FALSE OR NOT FALSE
+held	procedure	Procedure	contains	54	-	Calculate the area of a triangle with base twelve and height nine
+held	rebound	Procedure	contains	39	-	Calculate the area of a triangle with base thirteen and height six
+held	missing	Procedure	contains	height	-	Calculate the area of a triangle with base 12
+held	stale	Clarification	contains	numeric	-	Add 2 to that
+held	alias	FallbackExtractive	contains	operating system	WOK-OS-001	What is an operating system?
+held	explanation	NoRelevantSource	contains	qualified source	-	Explain division in Rust
+held	invalid	DirectComputation	contains	zero	-	7 / 0
+held	orphan	Clarification	contains	numeric	-	Add 5 to that
+held	unsupported	NoRelevantSource	contains	qualified source	-	Schedule interplanetary deliveries with the colors of prime numbers.
+held	recovery	DirectComputation	exact	66	-	6 * 11

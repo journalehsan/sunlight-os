@@ -10,6 +10,8 @@ pub enum DbCapability {
     ReadOwnScope = 1,
     ReadSharedScope = 2,
     ReadPayload = 3,
+    /// Read payload bytes from the caller's own user-scoped records.
+    ReadOwnPayload = 13,
     QueryMetadata = 4,
     CreateRelationship = 5,
     Tombstone = 6,
@@ -33,6 +35,7 @@ impl DbCapability {
             Self::ReadOwnScope => "read-own-scope",
             Self::ReadSharedScope => "read-shared-scope",
             Self::ReadPayload => "read-payload",
+            Self::ReadOwnPayload => "read-own-payload",
             Self::QueryMetadata => "query-metadata",
             Self::CreateRelationship => "create-relationship",
             Self::Tombstone => "tombstone",
@@ -80,6 +83,7 @@ impl DbCapabilitySet {
         Self::empty()
             .grant(DbCapability::InsertRecord)
             .grant(DbCapability::ReadOwnScope)
+            .grant(DbCapability::ReadOwnPayload)
             .grant(DbCapability::QueryMetadata)
             .grant(DbCapability::CreateRelationship)
     }

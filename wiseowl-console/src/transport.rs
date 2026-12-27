@@ -144,6 +144,7 @@ pub enum WiseOwlConversationUiResponse {
         body: String,
         mode: wiseowl_brain::protocol::ConsoleEvidenceMode,
         citations: Vec<wiseowl_brain::protocol::ConsoleCitation>,
+        activity: Vec<wiseowl_brain::thinking::Event>,
     },
     AssistantGrounded {
         request_id: ConversationRequestId,
@@ -342,7 +343,7 @@ impl NativeConversationTransport {
         let header = BrainIpcHeader {
             protocol_version: wiseowl_brain::native_ipc::NATIVE_PROTOCOL_VERSION,
             operation: BrainOp::ConsoleUi.as_u16(),
-            flags: 0,
+            flags: wiseowl_brain::protocol::CONSOLE_UI_CITATION_SET_V1 | wiseowl_brain::protocol::CONSOLE_UI_RESPONSE_MODES | wiseowl_brain::protocol::CONSOLE_UI_THINKING_ACTIVITY,
             request_id: request_id.0,
             body_len: body.len() as u32,
             reserved: 0,
@@ -403,9 +404,9 @@ impl NativeConversationTransport {
                     request_id: ConversationRequestId(request_id),
                 }
             }
-            ConsoleUiResponseWire::AssistantWithEvidence { request_id, body, mode, citations } => {
+            ConsoleUiResponseWire::AssistantWithEvidence { request_id, body, mode, citations, activity } => {
                 self.queue(WiseOwlConversationUiResponse::AssistantWithEvidence {
-                    request_id: ConversationRequestId(request_id), body, mode, citations,
+                    request_id: ConversationRequestId(request_id), body, mode, citations, activity,
                 });
                 WiseOwlConversationUiResponse::Accepted { request_id: ConversationRequestId(request_id) }
             }
@@ -494,6 +495,7 @@ impl HostConversationTransport {
         socket: std::path::PathBuf,
         request_id: ConversationRequestId,
         request: ConsoleUiRequestWire,
+        flags: u32,
     ) -> WiseOwlConversationUiResponse {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
         let Ok(mut stream) = tokio::net::UnixStream::connect(socket).await else {
@@ -506,7 +508,7 @@ impl HostConversationTransport {
         let header = BrainIpcHeader {
             protocol_version: wiseowl_brain::native_ipc::NATIVE_PROTOCOL_VERSION,
             operation: BrainOp::ConsoleUi.as_u16(),
-            flags: wiseowl_brain::protocol::CONSOLE_UI_CITATION_SET_V1,
+            flags,
             request_id: request_id.0,
             body_len: body.len() as u32,
             reserved: 0,
@@ -544,9 +546,9 @@ impl HostConversationTransport {
                         text: String::from(text.as_str()),
                     }
             }
-            ConsoleUiResponseWire::AssistantWithEvidence { request_id, body, mode, citations } =>
+            ConsoleUiResponseWire::AssistantWithEvidence { request_id, body, mode, citations, activity } =>
                 WiseOwlConversationUiResponse::AssistantWithEvidence {
-                    request_id: ConversationRequestId(request_id), body, mode, citations,
+                    request_id: ConversationRequestId(request_id), body, mode, citations, activity,
                 },
             ConsoleUiResponseWire::AssistantGrounded {
                 request_id,
@@ -652,7 +654,10 @@ impl ConversationTransport for HostConversationTransport {
         self.pending = Some(rx);
         self.runtime.spawn(async move {
             let response = tokio::time::timeout(std::time::Duration::from_secs(8),
-                Self::send(socket, request_id, request)).await
+                Self::send(socket, request_id, request,
+                    wiseowl_brain::protocol::CONSOLE_UI_CITATION_SET_V1
+                        | wiseowl_brain::protocol::CONSOLE_UI_RESPONSE_MODES
+                        | wiseowl_brain::protocol::CONSOLE_UI_THINKING_ACTIVITY)).await
                 .unwrap_or(WiseOwlConversationUiResponse::Unavailable);
             let _ = tx.send(response);
         });

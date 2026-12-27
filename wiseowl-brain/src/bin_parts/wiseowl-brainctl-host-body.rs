@@ -15,11 +15,25 @@ fn main() {
 
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        eprintln!("usage: wiseowl-brainctl <health|stats|greet> [options]");
+        eprintln!("usage: wiseowl-brainctl <health|stats|greet|procedure> [options]");
         std::process::exit(1);
     }
 
     match args[1].as_str() {
+        "procedure" => {
+            use wiseowl_brain::muscle::hosted;
+            let result = env::var_os(hosted::DIRECTORY_ENV)
+                .zip(args.get(2).filter(|_| args.len() == 3))
+                .ok_or_else(|| io::Error::other("set WISEOWL_PROCEDURE_DIR and use procedure status|validate|enable|disable|retire|reject"))
+                .and_then(|(path, action)| hosted::review(std::path::Path::new(&path), action));
+            match result {
+                Ok(summary) => println!("{summary}"),
+                Err(error) => {
+                    eprintln!("{error}");
+                    std::process::exit(1);
+                }
+            }
+        }
         "health" => cmd_health(&socket),
         "stats" => cmd_stats(&socket),
         "greet" => cmd_greet(&socket, &args),

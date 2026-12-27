@@ -27,6 +27,8 @@ pub const MAX_INPUT_SCALARS: usize = 2048;
 pub const MAX_VISIBLE_MESSAGES: usize = 128;
 const MAX_UI_AUDIT_EVENTS: usize = 96;
 const KEY_ENTER: u8 = 0x1C;
+const KEY_LEFT: u8 = 0x4B;
+const KEY_RIGHT: u8 = 0x4D;
 const KEY_PAGE_UP: u8 = 0x49;
 const KEY_PAGE_DOWN: u8 = 0x51;
 
@@ -398,6 +400,12 @@ impl ConversationPage {
                     return self.copy(&s);
                 }
             }
+            Event::KeyPress {
+                keycode: key @ (KEY_LEFT | KEY_RIGHT),
+                alt: true,
+                pressed: true,
+                ..
+            } => return self.transcript.scroll_table(self.scroll_offset, if key == KEY_LEFT { -48 } else { 48 }),
             Event::KeyPress {
                 keycode: KEY_PAGE_UP,
                 pressed: true,

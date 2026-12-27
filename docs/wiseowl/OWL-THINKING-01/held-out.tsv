@@ -1,0 +1,20 @@
+# id	outcome	goal	unit	result	intermediate values in execution order	revised	request
+budget-reversed-units	Success	Remaining	GiB	0.625	0.5,128,384,0.375,0.625	yes	Remaining budget: 1 GiB total, 256 MiB used, increase by 50 percent
+budget-gib-usage	Success	Remaining	MiB	280	0.125,0.078125,0.703125,720,280	yes	Remaining budget: 1000 MiB total, 0.625 GiB used, increase by 12.5 percent
+budget-exact-fit	Success	Remaining	MiB	0	0.25,64,320,0	no	Remaining budget: 320 MiB total, 256 MiB used, increase by 25 percent
+learned-held-out	Success	FinalAmount	Scalar	84	0.5,40,120,0.3,36,84	no	Increase 80 by 50 percent then decrease by 30 percent
+learned-fraction	Success	FinalAmount	Scalar	2.71875	0.25,0.625,3.125,0.13,0.40625,2.71875	no	Increase 2.5 by 25 percent then decrease by 13 percent
+share-exact-ratio	Success	EqualShare	Scalar	41/6	41,41/6	no	Share 50 equally among 6 recipients after reserving 9
+proof-shuffled	Success	Conclusion	Truth	TRUE	TRUE,TRUE,TRUE	no	Given powered implies reachable; audited implies powered; reachable implies ready; audited is true; does ready follow?
+unknown-premise	InsufficientEvidence	-	-	-	-	no	Given a implies b; b implies c; does c follow?
+opposite-premises	ConflictingPremises	-	-	-	-	no	Given a is true; a is false; a implies b; does b follow?
+denied-derivation	ConflictingPremises	-	-	-	-	no	Given a is true; a implies b; b is false; does b follow?
+ambiguous-proof	Ambiguous	-	-	-	-	no	Given a is true; c is true; a implies b; c implies b; does b follow?
+cycle	InvalidPlan	-	-	-	-	no	Given a implies b; b implies a; does b follow?
+too-many-hops	ResourceLimit	-	-	-	-	no	Given a is true; a implies b; b implies c; c implies d; d implies e; does e follow?
+incompatible-units	InvalidInput	-	-	-	-	no	Remaining budget: 2 GiB total, 3 seconds used, increase by 25 percent
+does-not-fit	PartialSuccess	-	-	-	0.5,50,150,-30	no	Remaining budget: 120 MiB total, 100 MiB used, increase by 50 percent
+constraint-negative	InvalidInput	-	-	-	-	no	Share 50 equally among -3 recipients after reserving 9
+missing-amount	MissingParameters	-	-	-	-	no	Remaining budget: 1 GiB total, 250 MiB used
+unsupported	Unsupported	-	-	-	-	no	Reason: Prove an arbitrary theorem about triangles
+activation-unseen	Success	FinalAmount	Scalar	85.5	0.5,38,114,0.25,28.5,85.5	no	Increase 76 by 50 percent then decrease by 25 percent

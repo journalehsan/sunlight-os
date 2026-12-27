@@ -57,10 +57,14 @@ impl Rational {
         let mut fives = 0; while denominator % 5 == 0 { denominator /= 5; fives += 1; }
         if denominator == 1 {
             let places = core::cmp::max(twos, fives);
-            let scale = 10i128.pow(places);
-            let scaled = self.numerator * scale / self.denominator;
+            let Some(scale) = 10i128.checked_pow(places) else {
+                return format!("{}/{}", self.numerator, self.denominator);
+            };
+            let Some(scaled) = self.numerator.checked_mul(scale / self.denominator) else {
+                return format!("{}/{}", self.numerator, self.denominator);
+            };
             let negative = scaled < 0;
-            let digits = scaled.abs().to_string();
+            let digits = format!("{:0width$}", scaled.unsigned_abs(), width = places as usize + 1);
             let split = digits.len().saturating_sub(places as usize);
             let whole = if split == 0 { "0" } else { &digits[..split] };
             let frac = if split == digits.len() { "" } else { &digits[split..] };
@@ -172,15 +176,62 @@ impl Parser { fn new(tokens: Vec<Token>) -> Self { Self { tokens, position: 0 } 
  fn parse_unary(&mut self)->Result<Expr,Error>{match self.peek(){Some(Token::Plus)=>{self.take();Ok(Expr::Unary(UnaryOp::Plus,Box::new(self.parse_unary()?)))},Some(Token::Minus)=>{self.take();Ok(Expr::Unary(UnaryOp::Minus,Box::new(self.parse_unary()?)))},Some(Token::Bang)=>{self.take();Ok(Expr::Unary(UnaryOp::Not,Box::new(self.parse_unary()?)))},_=>self.parse_atom()}}
  fn parse_atom(&mut self)->Result<Expr,Error>{match self.take(){Some(Token::Number(n))=>Ok(Expr::Value(Value::Number(n))),Some(Token::Boolean(v))=>Ok(Expr::Value(Value::Boolean(v))),Some(Token::LParen)=>{let e=self.parse_or()?;if !matches!(self.take(),Some(Token::RParen)){Err(Error::InvalidExpression)}else{Ok(e)}},_=>Err(Error::InvalidExpression)}} }
 
+mod english;
+pub use english::number_word;
+
 pub fn recognize_request(input: &str) -> Option<Result<ComputationRequest, Error>> {
-    let trimmed=input.trim(); if trimmed.is_empty() || trimmed.len()>MAX_INPUT_BYTES { return None; }
-    let lower=trimmed.to_ascii_lowercase();
-    if ["what does", "explain", "why ", "compare ", " in rust", "uses ", "how does"].iter().any(|p| lower.contains(p)) { return None; }
-    if let Some((left,right))=lower.strip_prefix("is ").and_then(|s| s.strip_suffix('?')).and_then(|s| s.rsplit_once(" greater than ")) { return Some(Ok(ComputationRequest::expression(&format!("{} > {}",left,right)))); }
-    if let Some((pct,base))=lower.strip_prefix("calculate ").and_then(|s| s.split_once("% of ")) { return Some(Ok(ComputationRequest::expression(&format!("({}) * ({}) / 100",pct,base)))); }
-    if let Some((pct,base))=lower.strip_prefix("what is ").and_then(|s| s.split_once("% of ")) { return Some(Ok(ComputationRequest::expression(&format!("({}) * ({}) / 100",pct,base)))); }
-    if trimmed.chars().all(|c| c.is_ascii_digit() || c.is_ascii_whitespace() || "+-*/%^().<>=!×÷−".contains(c)) || lower.contains("true") || lower.contains("false") || lower.contains(" and ") || lower.contains(" or ") || lower.contains(" xor ") || lower.contains(" not ") { return Some(Ok(ComputationRequest::expression(trimmed))); }
+    let trimmed = input.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    if trimmed.len() > MAX_INPUT_BYTES {
+        return trimmed.split_whitespace().next()
+            .is_some_and(|word| word.eq_ignore_ascii_case("calculate"))
+            .then_some(Err(Error::LimitExceeded("input")));
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    if let Some(request) = english::recognize(&lower) {
+        return Some(request);
+    }
+    let symbolic = lower.trim_end_matches('?').trim_end();
+    let expression = symbolic.strip_prefix("calculate ")
+        .or_else(|| symbolic.strip_prefix("what is "))
+        .unwrap_or(symbolic);
+    if let Some((pct, base)) = expression.split_once("% of ") {
+        if expression != symbolic && Lexer::new(pct).lex().is_ok() && Lexer::new(base).lex().is_ok() {
+            return Some(Ok(ComputationRequest::expression(&format!("({pct}) * ({base}) / 100"))));
+        }
+    }
+    if let Some((left, right)) = symbolic.strip_prefix("is ").and_then(|s| s.split_once(" greater than ")) {
+        if Lexer::new(left).lex().is_ok() && Lexer::new(right).lex().is_ok() {
+            return Some(Ok(ComputationRequest::expression(&format!("({left}) > ({right})"))));
+        }
+    }
+    if expression.chars().all(|c| c.is_ascii_digit() || c.is_ascii_whitespace() || "+-*/%^().<>=!×÷−".contains(c))
+        || is_boolean_candidate(expression)
+    {
+        return Some(Ok(ComputationRequest::expression(expression)));
+    }
+    if lower == "calculate" || lower.starts_with("calculate ") {
+        return Some(Err(Error::InvalidExpression));
+    }
     None
+}
+
+fn is_boolean_candidate(input: &str) -> bool {
+    let mut saw_boolean = false;
+    let chars: Vec<char> = input.chars().collect();
+    let mut index = 0;
+    while index < chars.len() {
+        if chars[index].is_ascii_alphabetic() {
+            let start = index;
+            while index < chars.len() && chars[index].is_ascii_alphabetic() { index += 1; }
+            let word: String = chars[start..index].iter().collect();
+            if !matches!(word.to_ascii_lowercase().as_str(), "true" | "false" | "and" | "or" | "xor" | "not") { return false; }
+            saw_boolean = true;
+        } else { index += 1; }
+    }
+    saw_boolean
 }
 
 #[cfg(test)]

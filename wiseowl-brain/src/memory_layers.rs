@@ -273,3 +273,27 @@ mod tests {
         assert!(facts.is_empty() || facts.iter().all(|f| !f.value.is_empty()));
     }
 }
+
+/// Typed request-local slots in Brain's short-term memory layer. They carry
+/// exact values rather than formatted facts and are dropped with their request.
+pub(crate) struct WorkingValues<T, const N: usize>(heapless::Vec<T, N>);
+
+impl<T, const N: usize> Default for WorkingValues<T, N> {
+    fn default() -> Self {
+        Self(heapless::Vec::new())
+    }
+}
+
+impl<T, const N: usize> WorkingValues<T, N> {
+    pub fn push(&mut self, value: T) -> Result<(), T> {
+        self.0.push(value)
+    }
+
+    pub fn get(&self, index: usize) -> Option<&T> {
+        self.0.get(index)
+    }
+
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+}
