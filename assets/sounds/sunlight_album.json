@@ -1,0 +1,99 @@
+{
+  "schema": "sunlightos.music-album.v1",
+  "os_version": "0.3.11776-alpha.3",
+  "album": {
+    "title": "The Light We Leave",
+    "title_alternatives": [
+      "A Dawn of Our Own",
+      "Where Morning Begins"
+    ],
+    "artist": "SunlightOS Audio",
+    "album_artist": "SunlightOS Audio",
+    "year": 2026,
+    "genre": "Sunlight Pop",
+    "subgenre": "ambient pop",
+    "cover_art_prompt": "Square album cover for an official SunlightOS audio release, a warm orange and gold sunrise cresting over a deep blue horizon, subtle glass and circuit-line motifs suggesting a calm custom operating system, clean cinematic composition, soft bloom, hopeful and human, no text, no logos, 3000x3000"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "track_total": 5,
+      "source_file": "melody-mina-sample-48k-stereo.wav",
+      "title": "Sunlight Audio Sample",
+      "artist": "SunlightOS Audio",
+      "album": "The Light We Leave",
+      "album_artist": "SunlightOS Audio",
+      "year": 2026,
+      "genre": "Sunlight Pop",
+      "mood": "welcoming, bright, introductory",
+      "bpm": 96,
+      "description": "A six-second tone that opens the first official SunlightOS album and introduces its warm morning palette.",
+      "comment": "SunlightOS Audio — Album opener / sample",
+      "cover_art_prompt": "Square companion art: a small golden sun rising behind a deep blue horizon, with one fine amber waveform line, warm orange and gold with restrained blue, clean and minimal, no text, no logos"
+    },
+    {
+      "track_number": 2,
+      "track_total": 5,
+      "source_file": "catch-the-sunlight-48k.ogg",
+      "title": "Catch the Sunlight",
+      "artist": "SunlightOS Audio",
+      "album": "The Light We Leave",
+      "album_artist": "SunlightOS Audio",
+      "year": 2026,
+      "genre": "Sunlight Pop",
+      "mood": "uplifting, kinetic, optimistic",
+      "bpm": 118,
+      "description": "The album's forward-moving invitation to meet the day with energy, color, and open windows.",
+      "comment": "SunlightOS Audio — Track 2 of 5",
+      "cover_art_prompt": "Square companion art: radiant orange sunlight breaking through cobalt blue morning clouds, a subtle motion arc suggesting movement and pursuit, polished cinematic digital illustration, no text, no logos"
+    },
+    {
+      "track_number": 3,
+      "track_total": 5,
+      "source_file": "Leave a Little Sunlight On.mp3",
+      "title": "Leave a Little Sunlight On",
+      "artist": "SunlightOS Audio",
+      "album": "The Light We Leave",
+      "album_artist": "SunlightOS Audio",
+      "year": 2026,
+      "genre": "Sunlight Pop",
+      "mood": "tender, warm, reassuring",
+      "bpm": 84,
+      "description": "A gentle song about keeping a small, dependable light on through distance and the longest night.",
+      "comment": "SunlightOS Audio — Track 3 of 5",
+      "cover_art_prompt": "Square companion art: a warm amber lamp glowing in a quiet room beside a blue night window, a thin band of sunrise gold at the horizon, intimate and comforting, no text, no logos"
+    },
+    {
+      "track_number": 4,
+      "track_total": 5,
+      "source_file": "The Dawn We Made.mp3",
+      "title": "The Dawn We Made",
+      "artist": "SunlightOS Audio",
+      "album": "The Light We Leave",
+      "album_artist": "SunlightOS Audio",
+      "year": 2026,
+      "genre": "Sunlight Pop",
+      "mood": "reflective, expansive, hopeful",
+      "bpm": 76,
+      "description": "A reflective centerpiece about building something together and trusting it to brighten another person's morning.",
+      "comment": "SunlightOS Audio — Track 4 of 5",
+      "cover_art_prompt": "Square companion art: a handmade golden sunrise emerging over a deep blue city or shoreline, delicate pencil marks and a small sun motif implying a shared creation, cinematic and hopeful, no text, no logos"
+    },
+    {
+      "track_number": 5,
+      "track_total": 5,
+      "source_file": "the-living-sunlight-48k.wav",
+      "title": "The Living Sunlight",
+      "artist": "SunlightOS Audio",
+      "album": "The Light We Leave",
+      "album_artist": "SunlightOS Audio",
+      "year": 2026,
+      "genre": "Sunlight Pop",
+      "mood": "quiet, luminous, resolved",
+      "bpm": 64,
+      "description": "A brief glowing afterimage that closes the album and lets its morning atmosphere continue beyond the final note.",
+      "comment": "SunlightOS Audio — Album closer / interlude",
+      "cover_art_prompt": "Square companion art: a small living golden sun suspended in a deep blue twilight field, soft orange halo and faint particles, quiet resolution, minimal, no text, no logos"
+    }
+  ]
+}
