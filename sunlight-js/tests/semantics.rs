@@ -349,6 +349,16 @@ fn variable_declaration_conflicts_are_early_errors() {
 }
 
 #[test]
+fn non_escape_characters_and_hex_escape_diagnostics() {
+    yes(r#"'\é\😀\q' === 'é😀q'"#);
+    let c = Context::default();
+    for (source, offset) in [(r#"'é\8'"#, 4), (r#"'é\u+123'"#, 5), (r#"'\xé'"#, 3)] {
+        let error = c.check_syntax(source, "escape.js").unwrap_err();
+        assert_eq!((error.kind, error.offset), (ErrorKind::Syntax, offset));
+    }
+}
+
+#[test]
 fn global_var_uses_the_document_local_global_object() {
     let mut context = Context::default();
     context.set_gc_threshold(0);

@@ -131,6 +131,7 @@ pub fn lex(s: &str, name: &str) -> JsResult<Vec<Token>> {
                     return Err(err("newline in string", pos));
                 }
                 if ch == '\\' {
+                    let escape_pos = i;
                     let esc = s[i..]
                         .chars()
                         .next()
@@ -147,7 +148,10 @@ pub fn lex(s: &str, name: &str) -> JsResult<Vec<Token>> {
                         'u' | 'x' => {
                             let n = if esc == 'u' { 4 } else { 2 };
                             let end = i + n;
-                            let hex = s.get(i..end).ok_or_else(|| err("invalid hex escape", i))?;
+                            let hex = s
+                                .get(i..end)
+                                .filter(|hex| hex.bytes().all(|byte| byte.is_ascii_hexdigit()))
+                                .ok_or_else(|| err("invalid hex escape", i))?;
                             units.push(
                                 u16::from_str_radix(hex, 16)
                                     .map_err(|_| err("invalid hex escape", i))?,
@@ -157,12 +161,16 @@ pub fn lex(s: &str, name: &str) -> JsResult<Vec<Token>> {
                         '0' if !s.as_bytes().get(i).is_some_and(u8::is_ascii_digit) => {
                             units.push(0)
                         }
-                        _ => {
+                        '0'..='9' => {
                             return Err(err(
                                 "unsupported string escape (legacy octal escapes forbidden)",
-                                i - 1,
+                                escape_pos,
                             ))
                         }
+                        '\n' | '\r' | '\u{2028}' | '\u{2029}' => {
+                            return Err(err("string line continuation unsupported", escape_pos))
+                        }
+                        _ => units.extend(esc.encode_utf16(&mut [0; 2]).iter().copied()),
                     }
                 } else {
                     units.extend(ch.encode_utf16(&mut [0; 2]).iter().copied());

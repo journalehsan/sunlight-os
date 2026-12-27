@@ -38,6 +38,7 @@ cases = [
     "(function(){const fs=[];for(var i=0;i<3;i=i+1){fs.push(()=>i);}return fs[0]()*10+fs[2]();})()",
     "var x=2;var x;globalThis.x=7;const d=Object.getOwnPropertyDescriptor(globalThis,'x');x===7 && d.writable && d.enumerable && !d.configurable",
     "globalThis.x=5;var x;{let x=7;}x",
+    r"'\é\😀\q' === 'é😀q'",
 ]
 # Intrinsic object/descriptor regressions shared with the Rust test suite.
 cases += [
