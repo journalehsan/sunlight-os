@@ -32,6 +32,12 @@ cases = [
     "let n=0;const a={};function base(){n=n*10+1;return a;}function key(){n=n*10+2;return 'x';}function rhs(){n=n*10+3;return 8;}base()[key()]=rhs();n",
     "let init;function seed(f){init=f;return 0;}for(let i=seed(()=>i);i<1;i=i+1){}init()",
     "let x=0;while(true){x=3;break;}x",
+    "(function(){const before=targetElement;var targetElement=9;return before===undefined && targetElement===9;})()",
+    "(function(x){var x,x;if(false)var z=9;{var y=x;}return y===7 && z===undefined;})(7)",
+    "(function(f){var f;function f(){return 4;}return f();})(1)",
+    "(function(){const fs=[];for(var i=0;i<3;i=i+1){fs.push(()=>i);}return fs[0]()*10+fs[2]();})()",
+    "var x=2;var x;globalThis.x=7;const d=Object.getOwnPropertyDescriptor(globalThis,'x');x===7 && d.writable && d.enumerable && !d.configurable",
+    "globalThis.x=5;var x;{let x=7;}x",
 ]
 # Intrinsic object/descriptor regressions shared with the Rust test suite.
 cases += [

@@ -78,7 +78,8 @@ fn run_document(job: &Job, report: &mut Report) -> Result<(), Problem> {
     let text = std::str::from_utf8(&html)
         .map_err(|error| Problem::fail(format!("HTML is not UTF-8: {error}")))?;
     let started = Instant::now();
-    let dom = golden_fish::parse_html(text).map_err(|error| Problem::fail(error.to_string()))?;
+    let dom = golden_fish::parse_html_document(text, golden_fish::ParseLimits::default())
+        .map_err(|error| Problem::fail(error.to_string()))?;
     report
         .timings_us
         .insert("html_parse_and_dom_build", started.elapsed().as_micros());
@@ -116,6 +117,12 @@ fn run_document(job: &Job, report: &mut Report) -> Result<(), Problem> {
         local,
         session: None,
         script_eval: Duration::ZERO,
+        script_lex: Duration::ZERO,
+        script_parse: Duration::ZERO,
+        script_execute: Duration::ZERO,
+        script_attempts: Vec::new(),
+        event_turn: Duration::ZERO,
+        completion_turn: Duration::ZERO,
         mutation_flush: Duration::ZERO,
         viewport_update: Duration::ZERO,
         scroll_y: fixture.render.as_ref().map_or(0, |v| v.scroll_y),
@@ -148,7 +155,12 @@ fn run_document(job: &Job, report: &mut Report) -> Result<(), Problem> {
                 Ok(observed) => check_step(step, Outcome::Pass, observed, None),
                 Err(Problem(outcome, detail)) => {
                     stop = true;
-                    check_step(step, outcome, Value::Null, Some(detail))
+                    let observed = if matches!(step, Step::RunScripts) {
+                        json!({"scripts": &page.script_attempts})
+                    } else {
+                        Value::Null
+                    };
+                    check_step(step, outcome, observed, Some(detail))
                 }
             };
             report.record(check);
@@ -267,6 +279,14 @@ fn run_document(job: &Job, report: &mut Report) -> Result<(), Problem> {
         ("loopback_http", page.local.http_time.as_micros()),
         ("image_decode", page.local.decode_time.as_micros()),
         ("sunjs_evaluate", page.script_eval.as_micros()),
+        ("sunjs_lex", page.script_lex.as_micros()),
+        ("sunjs_parse", page.script_parse.as_micros()),
+        (
+            "sunjs_execute_and_checkpoint",
+            page.script_execute.as_micros(),
+        ),
+        ("fixture_input_turn", page.event_turn.as_micros()),
+        ("fixture_completion_turn", page.completion_turn.as_micros()),
         (
             "fixture_eval_dom_and_controls_flush",
             page.mutation_flush.as_micros(),
@@ -282,6 +302,21 @@ fn run_document(job: &Job, report: &mut Report) -> Result<(), Problem> {
         "dom_revision": page.state.dom_revision, "layout_runs": page.state.executed_layout_runs(),
         "scene_generation": page.state.scene_generation, "pending_fixture_callbacks": pending,
     });
+    if let Some(mut session) = page.session.take() {
+        let before = session_counts(&session);
+        let active_rss = crate::process::resident_bytes();
+        session
+            .close_for_diagnostics()
+            .map_err(|error| js_problem(&error))?;
+        let after = session_counts(&session);
+        drop(session);
+        report.measurements["script_session"] = json!({
+            "before_close": before,
+            "after_close": after,
+            "resident_worker_bytes_before_close": active_rss,
+            "resident_worker_bytes_after_drop": crate::process::resident_bytes(),
+        });
+    }
     report.resources = page.local.resources;
     Ok(())
 }
@@ -292,10 +327,25 @@ struct Page {
     local: Local,
     session: Option<FixtureSession>,
     script_eval: Duration,
+    script_lex: Duration,
+    script_parse: Duration,
+    script_execute: Duration,
+    script_attempts: Vec<Value>,
+    event_turn: Duration,
+    completion_turn: Duration,
     mutation_flush: Duration,
     viewport_update: Duration,
     scroll_y: u32,
     script_load_used: bool,
+}
+
+fn session_counts(session: &FixtureSession) -> Value {
+    let [objects, environments, wrappers, listeners, completions, jobs] =
+        session.diagnostic_counts();
+    json!({
+        "objects": objects, "environments": environments, "wrappers": wrappers,
+        "listeners": listeners, "pending_completions": completions, "pending_promise_jobs": jobs
+    })
 }
 
 impl Page {
@@ -314,13 +364,24 @@ impl Page {
         &mut self,
         source: &str,
         name: &str,
-    ) -> Result<sunlight_js::JsResult<sunlight_js::Value>, Problem> {
+    ) -> Result<
+        (
+            sunlight_js::JsResult<sunlight_js::Value>,
+            sunlight_js::EvalTimings,
+        ),
+        Problem,
+    > {
         let (session, state) = self.session()?;
+        let started = Instant::now();
         let result = session.evaluate_named(state, source, name, &RABBIT_FONTS);
-        let (evaluation, flush) = session.last_evaluation_timings();
-        self.script_eval += evaluation;
+        let total = started.elapsed();
+        let (stages, flush) = session.last_evaluation_timings();
+        self.script_eval += total.saturating_sub(flush);
+        self.script_lex += stages.lex.unwrap_or_default();
+        self.script_parse += stages.parse.unwrap_or_default();
+        self.script_execute += stages.execute.unwrap_or_default();
         self.mutation_flush += flush;
-        Ok(result)
+        Ok((result, stages))
     }
 
     fn eval_check(
@@ -338,7 +399,7 @@ impl Page {
             self.evaluate(source, "<fixture expression>")
         };
         let (outcome, observed, detail) = match evaluation {
-            Ok(Ok(value)) => {
+            Ok((Ok(value), _)) => {
                 let observed = primitive(value);
                 let matches = error.is_none()
                     && expected.is_none_or(|expected| observed.as_ref() == Some(expected));
@@ -351,14 +412,14 @@ impl Page {
                     observed.map_or_else(|| json!({"kind": "object"}), |value| json!(value));
                 (outcome, observed, None)
             }
-            Ok(Err(observed)) => {
+            Ok((Err(observed), stages)) => {
                 let outcome = if error == Some(js_kind(observed.kind)) {
                     Outcome::Pass
                 } else {
                     js_problem(&observed).0
                 };
                 let detail = (outcome == Outcome::Unsupported).then(|| observed.to_string());
-                (outcome, js_error(&observed), detail)
+                (outcome, js_error(&observed, stages), detail)
             }
             Err(Problem(outcome, detail)) => (outcome, Value::Null, Some(detail)),
         };
@@ -428,11 +489,14 @@ impl Page {
                     format!("<inline script node {id}>"),
                 )
             };
-            self.evaluate(&source, &name)?
-                .map_err(|error| js_problem(&error))?;
+            let (result, stages) = self.evaluate(&source, &name)?;
+            let error = result.as_ref().err().map(|error| js_error(error, stages));
+            self.script_attempts
+                .push(json!({"node": id, "source": name, "error": error}));
+            result.map_err(|error| js_problem(&error))?;
             executed.push(json!({"node": id, "source": name}));
         }
-        Ok(json!({"executed": executed}))
+        Ok(json!({"executed": executed, "scripts": &self.script_attempts}))
     }
 
     fn step(&mut self, step: &Step) -> Result<Value, Problem> {
@@ -466,13 +530,14 @@ impl Page {
             }
             Step::Complete { success } => {
                 let (session, state) = self.session()?;
-                if !session
-                    .complete(state, *success, &RABBIT_FONTS)
-                    .map_err(|error| js_problem(&error))?
-                {
+                let started = Instant::now();
+                let result = session.complete(state, *success, &RABBIT_FONTS);
+                let pending = session.pending_completions();
+                self.completion_turn += started.elapsed();
+                if !result.map_err(|error| js_problem(&error))? {
                     return Err(Problem::fail("no fixture callback was queued"));
                 }
-                Ok(json!({"pending_callbacks": session.pending_completions()}))
+                Ok(json!({"pending_callbacks": pending}))
             }
             Step::Resize { width, height } => {
                 let viewport = Viewport {
@@ -524,18 +589,22 @@ impl Page {
 
     fn click(&mut self, node: usize) -> Result<Value, Problem> {
         let (session, state) = self.session()?;
-        session
-            .click(state, node, &RABBIT_FONTS)
-            .map_err(|error| js_problem(&error))?;
-        Ok(json!({"target_node": node, "dom_revision": state.dom_revision}))
+        let started = Instant::now();
+        let result = session.click(state, node, &RABBIT_FONTS);
+        let revision = state.dom_revision;
+        self.event_turn += started.elapsed();
+        result.map_err(|error| js_problem(&error))?;
+        Ok(json!({"target_node": node, "dom_revision": revision}))
     }
 
     fn key(&mut self, key: FixtureKey) -> Result<Value, Problem> {
         let (session, state) = self.session()?;
-        session
-            .key(state, key, &RABBIT_FONTS)
-            .map_err(|error| js_problem(&error))?;
-        Ok(json!({"dom_revision": state.dom_revision}))
+        let started = Instant::now();
+        let result = session.key(state, key, &RABBIT_FONTS);
+        let revision = state.dom_revision;
+        self.event_turn += started.elapsed();
+        result.map_err(|error| js_problem(&error))?;
+        Ok(json!({"dom_revision": revision}))
     }
 }
 
@@ -587,9 +656,19 @@ fn js_kind(kind: ErrorKind) -> &'static str {
     }
 }
 
-fn js_error(error: &Error) -> Value {
+fn js_error(error: &Error, stages: sunlight_js::EvalTimings) -> Value {
+    let stage = if stages.execute.is_some() {
+        "execute"
+    } else if stages.parse.is_some() {
+        "parse"
+    } else if stages.lex.is_some() {
+        "lex"
+    } else {
+        "admission"
+    };
     json!({
         "error": js_kind(error.kind), "message": error.message,
+        "stage": stage,
         "source": error.source, "line": error.line, "column": error.column, "offset": error.offset,
         "thrown": error.thrown.clone().and_then(primitive)
     })

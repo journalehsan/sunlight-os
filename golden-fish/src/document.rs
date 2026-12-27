@@ -79,6 +79,83 @@ impl Document {
         }
     }
 
+    pub(crate) fn ensure_document_elements(&mut self) {
+        let root = self.root;
+        let direct = |doc: &Self, parent, tag| {
+            doc.children(parent)
+                .iter()
+                .copied()
+                .find(|&id| doc.tag_name(id) == Some(tag))
+        };
+        let existing_html = direct(self, root, "html");
+        let html = existing_html.unwrap_or_else(|| self.create_element("html"));
+        let head = direct(self, html, "head").or_else(|| direct(self, root, "head"));
+        let body = direct(self, html, "body").or_else(|| direct(self, root, "body"));
+        if existing_html.is_some()
+            && direct(self, html, "head").is_some()
+            && direct(self, html, "body").is_some()
+        {
+            return;
+        }
+
+        let root_children = self.take_children(root);
+        let mut contents = Vec::new();
+        for child in root_children {
+            if child == html {
+                contents.extend(self.take_children(html));
+            } else if matches!(self.get(child), Some(Node::Comment { .. })) {
+                self.append_child_unchecked(root, child);
+            } else {
+                contents.push(child);
+            }
+        }
+        let head = head.unwrap_or_else(|| self.create_element("head"));
+        let body = body.unwrap_or_else(|| self.create_element("body"));
+        for (parent, child) in [(root, html), (html, head), (html, body)] {
+            self.set_parent(child, parent);
+            self.append_child_unchecked(parent, child);
+        }
+        let mut in_body = false;
+        for child in contents {
+            if child == head {
+                continue;
+            }
+            if child == body {
+                in_body = true;
+                continue;
+            }
+            let metadata = matches!(
+                self.tag_name(child),
+                Some(
+                    "base"
+                        | "link"
+                        | "meta"
+                        | "title"
+                        | "style"
+                        | "script"
+                        | "noscript"
+                        | "template"
+                )
+            );
+            let whitespace = matches!(self.get(child), Some(Node::Text { content })
+                if content.bytes().all(|byte| matches!(byte, b' ' | b'\t' | b'\r' | b'\n' | 0x0c)));
+            let comment = matches!(self.get(child), Some(Node::Comment { .. }));
+            in_body |= !(metadata || whitespace || comment);
+            let parent = if in_body { body } else { head };
+            self.set_parent(child, parent);
+            self.append_child_unchecked(parent, child);
+        }
+    }
+
+    fn take_children(&mut self, node: NodeId) -> Vec<NodeId> {
+        match &mut self.nodes[node] {
+            Node::Document { children } | Node::Element { children, .. } => {
+                core::mem::take(children)
+            }
+            _ => Vec::new(),
+        }
+    }
+
     /// The root node id. This is always a `Node::Document`.
     pub fn root(&self) -> NodeId {
         self.root

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "2026-12-27.1",
+  "revision": "2026-12-27.2",
   "port": 8765,
   "viewports": {
     "800x600": [800, 600],
@@ -117,6 +117,9 @@
       "selectors": ["body", "div", "span"],
       "reftest": {"relation":"match","path":"/wpt/flexbox-gap-position-absolute-ref.html"},
       "checks": [{"type":"min_box_width","selector":"div","expected":100}],
+      "semantic_geometry": [
+        {"type": "outer_horizontal_gap", "selector": "span", "expected": [100], "tolerance": 0.1}
+      ],
       "categories": ["upstream reftest", "inline flex", "positioning", "gap", "intrinsic size"]
     },
     {
@@ -127,6 +130,11 @@
       "reftest": {"relation":"match","path":"/wpt/gap-001-ltr-ref.html"},
       "assertions": [{"type":"geometry","selector":"section","field":"height","expected":100,"tolerance":1}],
       "checks": [{"type":"min_box_width","selector":"section > div","expected":200}],
+      "semantic_geometry": [
+        {"type": "box_widths", "selector": "section > div", "expected": [248, 248, 248], "tolerance": 0.1},
+        {"type": "box_heights", "selector": "section > div", "expected": [100, 100, 100], "tolerance": 0.1},
+        {"type": "horizontal_gaps", "selector": "section > div", "expected": [20, 20], "tolerance": 0.1}
+      ],
       "categories": ["upstream reftest", "flexbox", "gap", "logical sizing"]
     },
     {
@@ -144,9 +152,123 @@
       "selectors": ["#square"],
       "reftest": {"relation":"mismatch","path":"/controls/mismatch-ref.html"},
       "categories": ["original mismatch control", "block sizing", "painting"]
+    },
+    {
+      "id": "manjaro-homepage",
+      "path": "/manjaro/index.html",
+      "assets": [
+        "/manjaro/homepage.css",
+        "/manjaro/desktops.webp",
+        "/manjaro/branch.webp"
+      ],
+      "viewports": [
+        "1440x900",
+        "500x844"
+      ],
+      "selectors": [
+        "#navigation",
+        "#hero",
+        "#hero-layout",
+        "#hero-copy",
+        "#desktop-image",
+        "#rolling",
+        "#rolling-copy",
+        "#branch-image",
+        "#download",
+        "#enterprise"
+      ],
+      "assertions": [
+        {
+          "type": "text",
+          "selector": "#download",
+          "expected": "Download"
+        },
+        {
+          "type": "contains",
+          "outer": "#hero",
+          "inner": "#hero-copy"
+        },
+        {
+          "type": "contains",
+          "outer": "#hero",
+          "inner": "#desktop-image"
+        },
+        {
+          "type": "resource",
+          "url": "homepage.css",
+          "expected": "loaded"
+        },
+        {
+          "type": "resource",
+          "url": "desktops.webp",
+          "expected": "loaded"
+        },
+        {
+          "type": "resource",
+          "url": "branch.webp",
+          "expected": "loaded"
+        }
+      ],
+      "layout_by_viewport": {
+        "1440x900": {
+          "type": "position",
+          "selector": "#desktop-image",
+          "relative_to": "#hero-copy",
+          "relation": "right_of"
+        },
+        "500x844": {
+          "type": "position",
+          "selector": "#desktop-image",
+          "relative_to": "#hero-copy",
+          "relation": "below"
+        }
+      },
+      "checks": [
+        {
+          "type": "horizontal_fit",
+          "selector": "#navigation",
+          "expected": true
+        },
+        {
+          "type": "horizontal_fit",
+          "selector": "#hero",
+          "expected": true
+        },
+        {
+          "type": "horizontal_fit",
+          "selector": "#desktop-image",
+          "expected": true
+        },
+        {
+          "type": "horizontal_fit",
+          "selector": "#rolling",
+          "expected": true
+        },
+        {
+          "type": "horizontal_fit",
+          "selector": "#enterprise",
+          "expected": true
+        }
+      ],
+      "categories": [
+        "licensed homepage derivative",
+        "responsive layout",
+        "Grid",
+        "local WebP assets"
+      ],
+      "unsupported": [
+        "Grid track layout",
+        "upstream Nuxt navigation and search",
+        "whole-page upstream parity"
+      ]
     }
   ],
   "files": {
+    "/manjaro/LICENSE.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "/manjaro/branch.webp": "1b4e0cb52f55573bf984d2bc2d5dcac1f9bccecfef1d5870f35ec6a1c535e636",
+    "/manjaro/desktops.webp": "74209a0f73e6238d77e50db44c3154ecadc4faba4af324ba566a5eb9732917e4",
+    "/manjaro/homepage.css": "fa6e2854348c5dd6350c0cddc8fd550668c764756477cd4db8ae26fb088e7ab1",
+    "/manjaro/index.html": "a7f6e2ee2a66f7cb4603afa790777d251daaaf66479119fc7f165a1834266acd",
     "/controls/mismatch-ref.html": "5da1a61785a134957cbdfe4b87f6667d65fd51eef80e39b76929cb344b66d502",
     "/controls/mismatch.html": "ccc4c43f8c89d1e713a51dce665a6078c70211e57114ccd2037560649eb46d37",
     "/controls/tasks.css": "84b019fd706035aa791eac97eb5a831e250a9dbfd0ac7ec2a3389cc10f307341",

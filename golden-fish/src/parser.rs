@@ -70,6 +70,22 @@ pub fn parse_html_with_limits(source: &str, limits: ParseLimits) -> Result<Docum
     }
 }
 
+/// Parse a browser page with document elements for omitted HTML tags.
+///
+/// This normalization handles the document envelope. The underlying parsers
+/// continue to own tokenization and element nesting inside the envelope.
+pub fn parse_html_document(source: &str, limits: ParseLimits) -> Result<Document, ParseError> {
+    let mut document = parse_html_with_limits(source, limits)?;
+    document.ensure_document_elements();
+    let stats = document.stats();
+    if stats.node_count > limits.max_nodes || stats.max_depth > limits.max_depth {
+        return Err(ParseError::new(
+            "DOM limit exceeded after document normalization",
+        ));
+    }
+    Ok(document)
+}
+
 #[cfg(not(target_os = "none"))]
 fn validate_document(document: &Document, limits: ParseLimits) -> Result<(), ParseError> {
     let stats = document.stats();

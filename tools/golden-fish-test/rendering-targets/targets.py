@@ -259,6 +259,14 @@ def stage_capture(root, parent, stage_id, options, target, size, origin, browser
     golden = gf_run(options.gf, target["port"], directory, path, size, prefix, assertions)
     firefox = firefox_stage(browser, directory, origin + path, target, actions, size, navigate)
     write_json(directory / "firefox.json", firefox)
+    capture = directory / "firefox.png"
+    preserved = options.references.get((parent.relative_to(root).as_posix(), stage_id))
+    if preserved:
+        filename, expected = preserved
+        reference_bytes = filename.read_bytes()
+        if digest(reference_bytes) != expected or not capture.is_file() or digest(capture.read_bytes()) != expected:
+            raise RuntimeError(f"Firefox capture differs from the preserved baseline: {filename}")
+        capture.write_bytes(reference_bytes)
     comparison = visual(directory / "actual.png", directory / "firefox.png", directory, size,
                         target.get("regions", {"upper": [0, 0, 1, 0.5], "lower": [0, 0.5, 1, 1]}))
     golden_checks = [entry for entry in golden.get("checks", []) if entry["phase"] != "visual"]
@@ -273,6 +281,12 @@ def stage_capture(root, parent, stage_id, options, target, size, origin, browser
         reference += additional_checks(extra, firefox["elements"],
                                        firefox["scroll_size"][1] > size[1], size[0])
         write_json(directory / "geometry-differences.json", differences(gf_geometry, firefox["elements"]))
+    semantic = target.get("semantic_geometry", []) if stage_id in ("initial", "reftest-reference") else []
+    semantic_checks = {}
+    if semantic and golden.get("inspection"):
+        semantic_checks["golden_fish"] = additional_checks(semantic, gf_geometry, False, size[0])
+    if semantic and firefox.get("elements") is not None:
+        semantic_checks["firefox"] = additional_checks(semantic, firefox["elements"], False, size[0])
     if firefox["outcome"] != "PASS":
         notes.append(f"Firefox capture {firefox['outcome']}. {firefox.get('error', 'Rendering conditions differ.')}")
     notes.extend(golden.get("diagnostics", []))
@@ -306,6 +320,7 @@ def stage_capture(root, parent, stage_id, options, target, size, origin, browser
         "golden_fish_peak_rss_bytes": (golden.get("measurements") or {}).get("peak_process_rss_bytes"),
         "golden_outcome": golden["outcome"], "reference_capture": firefox["outcome"],
         "golden_checks": golden_checks, "reference_checks": reference,
+        "semantic_geometry": semantic_checks,
         "unsupported": golden.get("unsupported", []),
         "resource_status": check_counts([{"outcome": r["status"]} for r in golden.get("resources", [])]),
         "notes": notes,
@@ -400,7 +415,7 @@ def run_case(root, options, target, viewport, origin, browser, hashes):
         case_paths.append(target["reftest"]["path"])
     per_case = {path: hashes[path] for path in case_paths}
     contract = {k: v for k, v in target["spec"].items()
-                if k not in {"viewports", "layout_by_viewport", "categories", "unsupported"}}
+                if k not in {"viewports", "layout_by_viewport", "categories", "unsupported", "semantic_geometry"}}
     contract["layout_assertion"] = target.get("layout_by_viewport", {}).get(viewport)
     interaction = [check for stage in stages[1:] if stage["id"] != "reftest-reference"
                    for check in stage["golden_checks"]]
@@ -474,6 +489,16 @@ def run(options):
     options.gf = shutil.which(str(options.gf))
     options.firefox = shutil.which(options.firefox)
     identity = reference_identity(options.firefox)
+    options.references = {}
+    if options.reference_baseline:
+        baseline = options.reference_baseline.resolve()
+        for case in read_json(baseline)["cases"]:
+            for stage in case["stages"]:
+                label = "Firefox PNG"
+                if label in stage["artifacts"]:
+                    options.references[(case["key"], stage["id"])] = (
+                        baseline.parent / stage["artifacts"][label], stage["artifact_sha256"][label],
+                    )
     cases = []
     with (root / "http.log").open("w") as log, serve(files, manifest["port"], log) as origin:
         isolation = isolation_checks(origin)
@@ -524,6 +549,8 @@ def main():
     capture.add_argument("--run-id")
     capture.add_argument("--gf", type=Path, default=DEFAULT_GF)
     capture.add_argument("--firefox", default="firefox")
+    capture.add_argument("--reference-baseline", type=Path,
+                         help="require archived Firefox screenshot hashes for existing checkpoints")
     capture.add_argument("--samples", type=int, choices=range(1, 11), default=3)
     report = sub.add_parser("report", help="generate a Markdown report from an existing result")
     report.add_argument("results", type=Path)

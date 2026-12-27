@@ -15,3 +15,15 @@ artifacts use the identical served bytes on both engines.
 | `todo-event-control`, `reftest-mismatch-control` | Repository-authored local controls | The former covers the production fixture event path using a small task list. The latter exercises mismatch evaluation with independent colored blocks. |
 
 Example.com, Hacker News and an RTL Wikipedia article are deferred.
+
+## Manjaro homepage derivative
+
+The Manjaro project's [website source at 8dfb4ea](https://github.com/manjaro/website/tree/8dfb4ea496e3477d5dcf3eb50f0f69e9727782c0)
+is distributed under [Apache License 2.0](site/manjaro/LICENSE.txt).
+The static fixture adapts the navigation and the hero, rolling release
+and enterprise text from the official homepage. It includes the upstream
+`desktops.webp` and `branch.webp` unchanged. The HTML and CSS are adapted
+for standalone, local rendering. The wide hero and rolling sections retain
+two Grid tracks. The fixture uses local fragment links and omits the upstream
+search, script bundles, logo, icon, company photo, full footer, web fonts
+and secondary routes. The Manjaro name identifies the source.

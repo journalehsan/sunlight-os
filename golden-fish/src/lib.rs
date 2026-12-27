@@ -53,7 +53,7 @@ pub use attributes::Attribute;
 pub use document::{Document, DocumentStats};
 pub use error::ParseError;
 pub use node::{Node, NodeId};
-pub use parser::{parse_html, parse_html_with_limits, ParseLimits};
+pub use parser::{parse_html, parse_html_document, parse_html_with_limits, ParseLimits};
 
 /// Build version for engineering diagnostics.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

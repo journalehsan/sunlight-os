@@ -1,0 +1,27 @@
+{
+  "id": "css-flex-axes-and-sizing",
+  "document": "flex-axes.html",
+  "viewport": {"width": 400, "height": 200},
+  "requires": ["css", "flex", "layout", "resize", "media_width"],
+  "steps": [
+    {"op": "check", "assertion": {"type": "geometry", "selector": "#primary", "field": "x", "expected": 75}},
+    {"op": "check", "assertion": {"type": "geometry", "selector": "#primary", "field": "width", "expected": 225}},
+    {"op": "check", "assertion": {"type": "geometry", "selector": "#side", "field": "height", "expected": 80}},
+    {"op": "check", "assertion": {"type": "geometry", "selector": "#limits", "field": "width", "expected": 160}},
+    {"op": "resize", "width": 280, "height": 200},
+    {"op": "settle"}
+  ],
+  "assertions": [
+    {"type": "parent", "selector": "title", "parent": "head"},
+    {"type": "parent", "selector": "#strip", "parent": "body"},
+    {"type": "style", "selector": "html", "property": "background-color", "expected": "#ecf4ed"},
+    {"type": "style", "selector": "#strip", "property": "display", "expected": "block"},
+    {"type": "geometry", "selector": "#limits", "field": "width", "expected": 140},
+    {"type": "geometry", "selector": "#limits", "field": "height", "expected": 40},
+    {"type": "geometry", "selector": "#limits", "rect": "content", "field": "width", "expected": 126},
+    {"type": "geometry", "selector": "#atom", "field": "width", "expected": 62},
+    {"type": "geometry", "selector": "#two", "field": "x", "expected": 42},
+    {"type": "geometry", "selector": "#out", "field": "x", "expected": 3},
+    {"type": "geometry", "selector": "#out", "field": "width", "expected": 36}
+  ]
+}

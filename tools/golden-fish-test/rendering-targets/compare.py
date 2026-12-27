@@ -183,6 +183,23 @@ def additional_checks(checks, elements, scrollable, width):
             observed = [entry["rect"]["width"] if entry["rect"] else None for entry in hits]
             passed = bool(observed) and all(value is not None and value >= request["expected"]
                                             for value in observed)
+        elif kind in ("box_widths", "box_heights", "horizontal_gaps", "outer_horizontal_gap"):
+            boxes = [entry["rect"] for entry in elements[request["selector"]] if entry["rect"]]
+            if kind == "box_widths":
+                observed = [box["width"] for box in boxes]
+            elif kind == "box_heights":
+                observed = [box["height"] for box in boxes]
+            else:
+                visible = sorted((box for box in boxes if box["width"] > 0), key=lambda box: box["x"])
+                if kind == "outer_horizontal_gap" and len(visible) >= 2:
+                    visible = [visible[0], visible[-1]]
+                observed = [right["x"] - left["x"] - left["width"]
+                            for left, right in zip(visible, visible[1:])]
+            expected = request["expected"]
+            passed = len(observed) == len(expected) and all(
+                abs(actual - target) <= request.get("tolerance", 0)
+                for actual, target in zip(observed, expected)
+            )
         elif kind == "horizontal_fit":
             hits = elements[request["selector"]]
             rect = hits[0]["rect"] if len(hits) == 1 else None

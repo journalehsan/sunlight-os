@@ -1,0 +1,17 @@
+<title>Flex geometry and cascade</title>
+<style>
+:root { background-color: #ecf4ed; }
+body { margin: 0; }
+#strip { display: flex; flex-direction: row-reverse; gap: 20px; width: 300px; block-size: 80px; }
+#primary { flex: 1 1 auto; min-width: 0; background: #d7dbc5; }
+#side { flex: 0 0 45px; padding: 0 5px; background: #aeccbf; }
+#atom { position: relative; display: inline-flex; gap: 22px; background: #c4d2ec; }
+#atom span { width: 20px; height: 15px; }
+#out { position: absolute; left: 3px; top: 4px; width: 36px ! important; }
+#limits { box-sizing: border-box; width: 50%; min-width: 130px; max-width: 160px;
+          width: 12 px; height: 80px; max-height: 40px; padding: 5px; border: 2px solid; }
+@media (max-width: 350px) { #strip { display: block; } }
+</style>
+<main id="strip"><section id="primary"></section><aside id="side"></aside></main>
+<div id="atom"><div id="out" style="width: 50px"></div><span id="one"></span><span id="two"></span></div>
+<div id="limits"></div>

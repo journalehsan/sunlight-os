@@ -208,6 +208,18 @@ fn set_limits(budget: &Budget) -> io::Result<()> {
     Ok(())
 }
 
+pub fn resident_bytes() -> Option<u64> {
+    let status = std::fs::read_to_string("/proc/self/status").ok()?;
+    let rss = status
+        .lines()
+        .find_map(|line| line.strip_prefix("VmRSS:"))?;
+    rss.split_whitespace()
+        .next()?
+        .parse::<u64>()
+        .ok()?
+        .checked_mul(1024)
+}
+
 pub fn usage() -> Option<(u64, u64, u64)> {
     let mut usage = std::mem::MaybeUninit::uninit();
     // SAFETY: libc initializes the rusage struct on success.
