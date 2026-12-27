@@ -1,0 +1,70 @@
+116:[DEV-BUILD] 0.3.11600-alpha.3 a5a436a0560e6399414b8961cad110d94815834bc1853ad1100d03633bfada97 profile=alpha-ssh
+118:[DEV-RESOURCES] 6e8c57e6fb8d029d89925f7562f10f13d67cf9885085ae5fe060e8c7c6af5763
+411:[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 0, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+412:[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 0, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+1348:[WISEOWL-INDEX] operational state restored
+1481:[SUNLIGHT-KV] State storage startup failed: BadFd
+1482:[WISEOWL-INDEX] qualified provisioning incomplete: Io("create state temp")
+1507:[SUNLIGHT-KV] mount inventory failed: errno=-5
+1532:[SUNLIGHT-KV] mount inventory failed: errno=-5
+1557:[SUNLIGHT-KV] mount inventory failed: errno=-5
+1582:[SUNLIGHT-KV] mount inventory failed: errno=-5
+1607:[SUNLIGHT-KV] mount inventory failed: errno=-5
+1638:[SSH2B-UAC] authorization store unavailable
+2254:[WISEOWL-INDEX] qualified provisioning incomplete: Io("create state temp")
+2901:[SHUTDOWN] acpi_button at_ms=73780
+2902:[SHUTDOWN] host_received at_ms=73780
+2904:[SHUTDOWN] session_drain_begin at_ms=73780
+2906:[SHUTDOWN] application_close at_ms=73780 owners=[]
+2908:[SHUTDOWN] applications_settled at_ms=73780
+2920:[SHUTDOWN] session_logout_requested at_ms=73790
+2939:[SHUTDOWN] session_settled at_ms=73920
+2942:[SHUTDOWN] kernel_entry at_ms=73920
+2943:[VFS-SHUTDOWN] before descriptions=0 refs=0
+2944:[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+2945:[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+2946:[SHUTDOWN] storage_dispatch at_ms=73950
+2947:[VFS-SHUTDOWN] synchronization failed; recovery required lease=1
+2948:[VFS-SHUTDOWN] synchronized lease=2
+2949:[VFS-N1O] settled lease=2 pending=0 mapping_users=0 queue=0x116d000 bounce=0x1171000 retained_bytes=20480
+2950:[VFS-N1O] released lease=2
+2951:[VFS-SHUTDOWN] released lease=2
+2952:[VFS-SHUTDOWN] settlement refused errno=5
+2953:[SHUTDOWN] kernel_entry at_ms=73960
+2954:[SHUTDOWN] storage_reply at_ms=73960 errno=5
+2955:[SHUTDOWN] kernel_settlement_refused at_ms=73960
+2995:[TTY]  Shutdown requested from login screen
+2996:[SHUTDOWN] kernel_entry at_ms=101080
+2997:[SHUTDOWN] storage_dispatch at_ms=101080
+2998:[VFS-SHUTDOWN] synchronization failed; recovery required lease=1
+2999:[VFS-SHUTDOWN] settlement refused errno=5
+3000:[SHUTDOWN] kernel_entry at_ms=101080
+3001:[SHUTDOWN] storage_reply at_ms=101080 errno=5
+Previous serial
+116:[DEV-BUILD] 0.3.11600-alpha.3 a9f310b89c492bb58e79b35803f77724c3b8a6cc7af9f1ee1b3fa792ef66ac78 profile=alpha-ssh
+1719:[VFS-SHUTDOWN] before descriptions=0 refs=0
+1720:[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+1721:[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+1724:[VFS-SHUTDOWN] synchronized lease=1
+1727:[VFS-SHUTDOWN] released lease=1
+1728:[VFS-SHUTDOWN] synchronized lease=2
+1731:[VFS-SHUTDOWN] released lease=2
+1732:[VFS-SHUTDOWN] service settlement complete
+1734:[SHUTDOWN] storage_reply at_ms=164740 errno=0
+1735:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+1736:[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+1737:[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+1738:[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+Hosted candidate
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_fat-56e44b82350eaf85)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_fs-5db9d3af1080c9fb)
+test vfs::storage_tests::protected_append_publication_and_metadata_failure_at_shutdown ... ok
+test result: ok. 155 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-8d4f0687d01a6045)
+test device_lease::tests::cancellation_before_flush_keeps_accepted_work_and_invalidates_ticket ... ok
+test device_lease::tests::cancellation_during_flush_waits_for_definite_completion ... ok
+test device_lease::tests::transport_loss_keeps_pending_data_or_flush_accounted_until_settlement ... ok
+test result: ok. 117 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Hosted default
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

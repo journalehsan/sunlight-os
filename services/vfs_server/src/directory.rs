@@ -245,8 +245,8 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
         let caller = Credential { uid: request.uid, gid: request.gid };
         let memorydb = request.arg1 & api::MEMORYDB_MUTATION != 0 && caller.uid == 0;
         let authorize = |fs: &mut Vfs<Device>, path: &str, op| {
-            if memorydb_path(path) {
-                return memorydb_access(fs, path, memorydb);
+            if wiseowl_state_path(path) {
+                return wiseowl_state_access(fs, path, memorydb);
             }
             if path.eq_ignore_ascii_case(api::SSH_AUTHORIZATION) {
                 return Err(FsError::PermissionDenied);
@@ -281,7 +281,7 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                 )
             }
             api::DIR_SYNC => {
-                memorydb_access(&fs, paths, memorydb)?;
+                wiseowl_state_access(&fs, paths, memorydb)?;
                 fs.sync_dir(paths)
             }
             api::CHMOD => fs.chmod_beneath(self.root, cwd, paths, caller, request.arg0 as u16,
@@ -495,8 +495,8 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                 let session_log = |candidate: &str| {
                     cfg!(feature = "vfs-persistent-kv") && api::KV_SESSION_LOGS.contains(&candidate)
                 };
-                if memorydb_path(path) {
-                    memorydb_access(&namespace, path, memorydb && caller.uid == 0)?;
+                if wiseowl_state_path(path) {
+                    wiseowl_state_access(&namespace, path, memorydb && caller.uid == 0)?;
                 }
                 if trusted_kv {
                     if session_log(path) {
@@ -588,7 +588,7 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                                 Err(FsError::PermissionDenied)
                             };
                         }
-                        if memorydb_path(path) && (!memorydb || caller.uid != 0 || path != requested_path) {
+                        if wiseowl_state_path(path) && (!memorydb || caller.uid != 0 || path != requested_path) {
                             return Err(FsError::PermissionDenied);
                         }
                         if protected || path.eq_ignore_ascii_case(api::HOST_IDENTITY)
@@ -628,8 +628,8 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                         if timed && path == api::TIMED_CONFIG && fs.is_trusted_state_path(path) {
                             return Ok(());
                         }
-                        if memorydb_path(path) {
-                            return memorydb_access(fs, path, memorydb && caller.uid == 0);
+                        if wiseowl_state_path(path) {
+                            return wiseowl_state_access(fs, path, memorydb && caller.uid == 0);
                         }
                         if protected && fs.is_trusted_state_path(path) {
                             return Ok(());
@@ -687,13 +687,12 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
     }
 }
 
-fn memorydb_path(path: &str) -> bool {
-    path.strip_prefix("/state/").and_then(|rest| rest.split('/').next())
-        .is_some_and(|name| name.eq_ignore_ascii_case("wiseowl-memorydb"))
+fn wiseowl_state_path(path: &str) -> bool {
+    sunlight_ipc::vfs_rpc::file_transport::wiseowl_state_owner(path).is_some()
 }
 
-fn memorydb_access<D: BlockDevice>(fs: &Vfs<D>, path: &str, authenticated: bool) -> Result<(), FsError> {
-    if authenticated && memorydb_path(path) && fs.is_trusted_state_path(path)
+fn wiseowl_state_access<D: BlockDevice>(fs: &Vfs<D>, path: &str, authenticated: bool) -> Result<(), FsError> {
+    if authenticated && wiseowl_state_path(path) && fs.is_trusted_state_path(path)
         && path.split('/').skip(1).all(|part| !matches!(part, "" | "." | ".."))
     {
         Ok(())
@@ -708,7 +707,7 @@ fn authorize_transfer<D: BlockDevice>(
     op: sunlight_fs::FsOperation, storage_admin: bool,
 ) -> Result<(), FsError> {
     use sunlight_ipc::vfs_rpc::file_transport as api;
-    if api::private_child(path) || api::kv_session_path(path) || memorydb_path(path)
+    if api::private_child(path) || api::kv_session_path(path) || wiseowl_state_path(path)
         || fs.is_trusted_state_path(path)
         || path.eq_ignore_ascii_case(api::SSH_AUTHORIZATION)
     {

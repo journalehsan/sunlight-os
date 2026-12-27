@@ -48,6 +48,7 @@ pub struct NativeMemoryDbClient {
     pub connection_successes: u64,
     pub disconnects: u64,
     pub protocol_failures: u64,
+    logged_rejections: u8,
     pub shm: crate::native_ipc::ShmCounters,
 }
 
@@ -65,6 +66,7 @@ impl NativeMemoryDbClient {
             connection_successes: 0,
             disconnects: 0,
             protocol_failures: 0,
+            logged_rejections: 0,
             shm: crate::native_ipc::ShmCounters::default(),
         }
     }
@@ -143,9 +145,12 @@ impl NativeMemoryDbClient {
             if reply.words[0] == 0xFF {
                 self.invalidate();
             }
-            return Err(IndexError::TransactionRejected(String::from(
-                "memorydb error",
-            )));
+            let detail = alloc::format!("memorydb op {:#06x} error {}", msg.label, reply.words[0]);
+            if self.logged_rejections < 4 {
+                sunlight_ipc::debug_log(&detail);
+                self.logged_rejections += 1;
+            }
+            return Err(IndexError::TransactionRejected(detail));
         }
         if reply.label as u16 != MemoryDbOp::Reply as u16 {
             self.invalidate();
@@ -236,6 +241,11 @@ impl IndexMemoryDb for NativeMemoryDbClient {
         state.insert_manifest(manifest.clone());
         let bytes = crate::operational_state::encode_state(&state)?;
         write_atomic_native(PREPARED_STATE_TMP, PREPARED_STATE_PATH, &bytes)
+    }
+
+    fn persist_scan_state(&mut self, state: &crate::state::IndexerState) -> Result<(), IndexError> {
+        let bytes = crate::operational_state::encode_state(state)?;
+        write_atomic_native(b"/state/wiseowl-indexd/state.tmp", b"/state/wiseowl-indexd/state.bin", &bytes)
     }
 
     fn clear_prepared_import(&mut self, _source_id: SourceId) -> Result<(), IndexError> {
@@ -337,69 +347,29 @@ impl IndexMemoryDb for NativeMemoryDbClient {
         id: MemoryId,
         payload: bool,
     ) -> Result<LongTermMemoryRecord, IndexError> {
-        let msg = IpcMsg::with_label(MemoryDbOp::GetRecord as u64)
+        use wiseowl_memorydb::native_ipc::MAX_ENCODED_INDEX_RECORD;
+        let capacity = MAX_ENCODED_INDEX_RECORD;
+        let (ptr, cap) = sunlight_ipc::shm_create(capacity, 0)
+            .map_err(|_| IndexError::Io("record reply shm"))?;
+        let msg = IpcMsg::with_label(MemoryDbOp::GetRecordEncoded as u64)
             .word(0, id.get())
-            .word(1, if payload { 1 } else { 0 });
-        let reply = self.call(msg)?;
-        // Minimal reconstruction for search previews (native body returns words).
-        // Full record decode would use SHM body; Phase 3.5 uses bounded fields.
-        use wiseowl_memory::{SourceKind, TrustLevel};
-        use wiseowl_memorydb::provenance::{DerivationKind, LongTermProvenance};
-        use wiseowl_memorydb::record::{
-            LongTermMemoryKind, LongTermRecordState, MemoryScope, PayloadRef,
-        };
-        let mut rec = LongTermMemoryRecord {
-            format_version: 1,
-            id,
-            revision: reply.words[1] as u32,
-            kind: LongTermMemoryKind::ImportedRecord,
-            scope: MemoryScope::User,
-            owner: 0,
-            created_at_ns: 0,
-            updated_at_ns: 0,
-            valid_from_ns: None,
-            valid_until_ns: None,
-            importance: 0,
-            confidence: reply.words[3] as u16,
-            trust: TrustLevel::Untrusted,
-            provenance: LongTermProvenance {
-                source_kind: SourceKind::UserInput,
-                source_id: None,
-                producer_service: String::from("remote"),
-                original_memory_ids: Vec::new(),
-                parent_lt_ids: Vec::new(),
-                insertion_time_ns: 0,
-                trust: TrustLevel::Untrusted,
-                source_content_hash: None,
-                external_ref: None,
-                derivation: DerivationKind::DirectImport,
-            },
-            payload_ref: PayloadRef {
-                content_hash: 0,
-                length: reply.words[2] as u32,
-            },
-            tokens: None,
-            attributes: Default::default(),
-            state: LongTermRecordState::Active,
-            supersedes: None,
-            payload: Vec::new(),
-            token_entries: Vec::new(),
-        };
-        if payload && reply.caps[0] != CapabilityToken::INVALID {
-            let len = reply.words[4].min(SHM_PAGE as u64) as usize;
-            if let Ok(ptr) = shm_map(reply.caps[0]) {
-                unsafe {
-                    let slice = core::slice::from_raw_parts(ptr, len);
-                    rec.payload.extend_from_slice(slice);
-                }
-                self.shm_bytes_received = self.shm_bytes_received.saturating_add(len as u64);
-                let release =
-                    IpcMsg::with_label(MemoryDbOp::ReleaseLease as u64).with_cap(0, reply.caps[0]);
-                let _ = self.call(release);
-                let _ = shm_free(reply.caps[0]);
+            .word(1, u64::from(payload))
+            .with_cap(0, cap);
+        let result = self.call(msg).and_then(|reply| {
+            let len = reply.words[0] as usize;
+            if reply.cap_count != 0 || reply.word_count != 1 || len > capacity {
+                return Err(IndexError::InvalidRequest("record reply"));
             }
-        }
-        Ok(rec)
+            let bytes = unsafe { core::slice::from_raw_parts(ptr, len) };
+            let record = LongTermMemoryRecord::decode(bytes, &self.quotas)
+                .map_err(|_| IndexError::InvalidRequest("record reply encoding"))?;
+            if record.id != id {
+                return Err(IndexError::InvalidRequest("record reply identity"));
+            }
+            Ok(record)
+        });
+        let _ = shm_free(cap);
+        result
     }
 
     fn source_lookup(
@@ -578,17 +548,22 @@ fn _touch_wire() {
 }
 
 fn write_atomic_native(tmp: &[u8], destination: &[u8], bytes: &[u8]) -> Result<(), IndexError> {
-    let fd = sunlight_libc::create(tmp).map_err(|_| IndexError::Io("create state temp"))?;
-    let mut remaining = bytes;
-    while !remaining.is_empty() {
-        let n =
-            sunlight_libc::write(fd, remaining).map_err(|_| IndexError::Io("write state temp"))?;
-        if n == 0 {
-            let _ = sunlight_libc::close(fd);
-            return Err(IndexError::Io("short state write"));
+    use sunlight_libc as libc;
+
+    let fd = libc::open_with_flags_mode(tmp, libc::O_WRONLY | libc::O_CREAT | libc::O_TRUNC, 0o600)
+        .map_err(|_| IndexError::Io("create state temp"))?;
+    let result = (|| {
+        let mut remaining = bytes;
+        while !remaining.is_empty() {
+            let n = libc::write(fd, remaining).map_err(|_| IndexError::Io("write state temp"))?;
+            if n == 0 {
+                return Err(IndexError::Io("short state write"));
+            }
+            remaining = &remaining[n..];
         }
-        remaining = &remaining[n..];
-    }
-    sunlight_libc::close(fd).map_err(|_| IndexError::Io("close state temp"))?;
-    sunlight_libc::rename(tmp, destination).map_err(|_| IndexError::Io("publish state"))
+        Ok(())
+    })();
+    let closed = libc::close(fd).map_err(|_| IndexError::Io("close state temp"));
+    result.and(closed)?;
+    libc::rename(tmp, destination).map_err(|_| IndexError::Io("publish state"))
 }

@@ -11,6 +11,7 @@ fn main() {
         ("tasks", "apps/48/ksysguard"),
         ("files", "places/16/system-file-manager"),
         ("melody-mina", "mimetypes/32/audio-x-generic"),
+        ("wiseowl", "apps/scalable/wise-owl"),
         ("settings", "apps/48/preferences-system"),
         ("calculator", "apps/48/accessories-calculator"),
         ("sunlight-edit", "apps/48/accessories-text-editor"),

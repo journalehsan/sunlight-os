@@ -76,6 +76,7 @@ pub fn set_text(text: &str) -> Result<(), ClipboardError> {
     set_text_from(DEFAULT_SOURCE, text)
 }
 
+#[cfg(not(all(target_os = "linux", feature = "wayland")))]
 pub fn set_text_from(source_app: &[u8], text: &str) -> Result<(), ClipboardError> {
     set_item(source_app, KIND_TEXT, MIME_TEXT, text.as_bytes(), 0)
 }
@@ -135,6 +136,7 @@ fn set_item(
     Ok(())
 }
 
+#[cfg(not(all(target_os = "linux", feature = "wayland")))]
 pub fn get_text() -> Result<String, ClipboardError> {
     let page = get_item()?;
     let payload = parse_text_item(&page)?;
@@ -148,6 +150,7 @@ pub fn get_text() -> Result<String, ClipboardError> {
 /// deliberately non-allocating global allocator. This entry point keeps the
 /// paste path allocation-free while preserving the same wire decoding and
 /// correlation as [`get_text`].
+#[cfg(not(all(target_os = "linux", feature = "wayland")))]
 pub fn get_text_into<'a>(buf: &'a mut [u8]) -> Result<&'a str, ClipboardError> {
     let len = get_item_into(buf)?;
     let payload = parse_text_item(&buf[..len])?;
@@ -546,5 +549,58 @@ mod tests {
         bytes[4..6].copy_from_slice(&WIRE_VERSION.to_le_bytes());
         bytes[6] = 2;
         assert_eq!(parse_text_item(&bytes), Err(ClipboardError::Unsupported));
+    }
+}
+
+#[cfg(all(target_os = "linux", feature = "wayland"))]
+pub use wayland_text::{get_text, get_text_into, set_text_from};
+
+#[cfg(all(target_os = "linux", feature = "wayland"))]
+mod wayland_text {
+    use super::{ClipboardError, String, Vec};
+    use std::io::{Read, Write};
+    use std::process::{Command, Stdio};
+
+    const LIMIT: usize = 64 * 1024;
+
+    pub fn set_text_from(_: &[u8], text: &str) -> Result<(), ClipboardError> {
+        if text.len() > LIMIT {
+            return Err(ClipboardError::TooLarge);
+        }
+        let mut child = Command::new("timeout")
+            .args(["2", "wl-copy", "--type", "text/plain;charset=utf-8"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .spawn().map_err(|_| ClipboardError::Unavailable)?;
+        let written = child.stdin.take().unwrap().write_all(text.as_bytes());
+        if child.wait().is_ok_and(|s| s.success()) && written.is_ok() {
+            Ok(())
+        } else {
+            Err(ClipboardError::Unavailable)
+        }
+    }
+
+    pub fn get_text() -> Result<String, ClipboardError> {
+        let mut child = Command::new("timeout")
+            .args(["2", "wl-paste", "--no-newline", "--type", "text"])
+            .stdout(Stdio::piped())
+            .spawn().map_err(|_| ClipboardError::Unavailable)?;
+        let mut bytes = Vec::new();
+        let read = child.stdout.take().unwrap().take(LIMIT as u64 + 1).read_to_end(&mut bytes);
+        let status = child.wait();
+        if bytes.len() > LIMIT {
+            return Err(ClipboardError::TooLarge);
+        }
+        if read.is_err() || !status.is_ok_and(|s| s.success()) {
+            return Err(ClipboardError::Unavailable);
+        }
+        String::from_utf8(bytes).map_err(|_| ClipboardError::Invalid)
+    }
+
+    pub fn get_text_into(buf: &mut [u8]) -> Result<&str, ClipboardError> {
+        let text = get_text()?;
+        let dst = buf.get_mut(..text.len()).ok_or(ClipboardError::TooLarge)?;
+        dst.copy_from_slice(text.as_bytes());
+        core::str::from_utf8(dst).map_err(|_| ClipboardError::Invalid)
     }
 }

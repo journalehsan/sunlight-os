@@ -1,5 +1,6 @@
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use wiseowl_brain::chat::{
     ChatOutcome, ChatRetrievalError, GroundedChat, IndexKnowledgeRetriever, KnowledgeRetriever,
@@ -144,6 +145,25 @@ fn grounded_multi_turn_chat_uses_real_qualified_retrieval() {
     );
 }
 
+#[test]
+fn greeting_idle_then_grounded_turn_uses_real_qualified_retrieval() {
+    let (mut service, caller) = setup();
+    let mut chat = GroundedChat::new(IndexKnowledgeRetriever::new(&mut service, caller));
+
+    assert_eq!(chat.respond("hi").outcome, ChatOutcome::Greeting);
+    std::thread::sleep(Duration::from_millis(6_000));
+
+    let reply = chat.respond("rust ownership");
+    assert_eq!(reply.outcome, ChatOutcome::Grounded, "{reply:?}");
+    assert_eq!(
+        reply
+            .reference
+            .as_ref()
+            .map(|reference| reference.document_id.as_str()),
+        Some("WOK-RUST-001")
+    );
+}
+
 struct FailingRetriever;
 impl KnowledgeRetriever for FailingRetriever {
     fn retrieve(
@@ -246,4 +266,34 @@ fn fresh_session_greeting_does_not_create_follow_up_topic() {
         ChatOutcome::ClarificationNeeded,
         "{follow_up:?}"
     );
+}
+
+#[test]
+fn greeting_knowledge_short_query_and_follow_up_share_one_pipeline() {
+    let (mut service, caller) = setup();
+    let mut chat = GroundedChat::new(IndexKnowledgeRetriever::new(&mut service, caller));
+
+    assert_eq!(chat.respond("hello").outcome, ChatOutcome::Greeting);
+
+    let question = chat.respond("What is Rust memory safety?");
+    assert_eq!(question.outcome, ChatOutcome::Grounded, "{question:?}");
+    assert!(question.reference.is_some());
+    assert!(!question.text.contains("received your message"));
+
+    let short_query = chat.respond("Rust memory safety");
+    assert_eq!(
+        short_query.outcome,
+        ChatOutcome::Grounded,
+        "{short_query:?}"
+    );
+    assert!(short_query.reference.is_some());
+    assert!(!short_query.text.contains("received your message"));
+
+    let follow_up = chat.respond("Can you say more about that?");
+    assert_eq!(
+        follow_up.outcome,
+        ChatOutcome::FollowUpGrounded,
+        "{follow_up:?}"
+    );
+    assert!(follow_up.reference.is_some());
 }

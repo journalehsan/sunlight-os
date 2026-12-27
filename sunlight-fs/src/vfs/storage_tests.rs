@@ -1024,3 +1024,100 @@ fn denied_attachment_effects_never_reach_fat_or_change_device_mode() {
         assert_eq!(*disk.bytes.borrow(), before);
     }
 }
+
+#[test]
+fn protected_append_publication_and_metadata_failure_at_shutdown() {
+    for invalid_chain in [false, true] {
+        let (mut vfs, disk) = fixture();
+        // Keep enough room for the observed 59,138-byte WAL and two manifests.
+        let mut image = FatImageBuilder::new(4);
+        image.add_file(image.root(), "OTHER.BIN", &[0; 2048]);
+        let mut bytes = image.build();
+        if invalid_chain {
+            // One reserved sector, one FAT sector. A bad first cluster makes
+            // extension fail during FAT validation, before any device write.
+            bytes[2 * BLOCK_SIZE + 26..2 * BLOCK_SIZE + 28]
+                .copy_from_slice(&u16::MAX.to_le_bytes());
+        }
+        *disk.bytes.borrow_mut() = bytes;
+        let backend = || FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());
+        let id = vfs
+            .publish_retained_device("/mnt", 42, true, backend)
+            .unwrap();
+        let other = vfs.open("/mnt/OTHER.BIN").unwrap();
+        let wal = "/mnt/wal-000001";
+        let reader = vfs.create_file_exclusive(wal, 0, 0, 0o600).unwrap();
+        let mut expected = Vec::new();
+        for tx in 0..4 {
+            for frame in 0..11 {
+                let writer = vfs.open(wal).unwrap();
+                let offset = expected.len();
+                let end = (tx * 11 + frame + 1) * 59138 / 44;
+                expected.resize(end, (tx * 11 + frame) as u8);
+                for part in expected[offset..].chunks(257) {
+                    let pos = vfs.fstat_handle(writer).unwrap().size;
+                    assert_eq!(vfs.write(writer, pos, part), Ok(part.len()));
+                }
+                if frame == 10 {
+                    vfs.sync_file(writer).unwrap();
+                }
+                vfs.close(writer).unwrap();
+                let mut byte = [0];
+                assert_eq!(vfs.read(reader, end - 1, &mut byte), Ok(1));
+                assert_eq!(byte[0], expected[end - 1]);
+            }
+            let tmp = "/mnt/state.tmp";
+            let file = vfs.create_file_exclusive(tmp, 0, 0, 0o600).unwrap();
+            assert_eq!(vfs.write(file, 0, &[tx as u8; 11587]), Ok(11587));
+            vfs.close(file).unwrap();
+            vfs.rename(tmp, "/mnt/state.bin").unwrap();
+        }
+        if invalid_chain {
+            let before = disk.mutations.get();
+            assert_eq!(vfs.write(other, 2048, b"x"), Err(FsError::Io));
+            assert_eq!(vfs.read(reader, 0, &mut [0]), Err(FsError::BadHandle));
+            assert_eq!(
+                vfs.create_file("/mnt/state.tmp", 0, 0, 0o600),
+                Err(FsError::Io)
+            );
+            assert_eq!(disk.mutations.get(), before);
+        }
+        if !invalid_chain {
+            assert_eq!(vfs.write(other, 0, b"dirty"), Ok(5));
+        }
+        assert_eq!(
+            vfs.prepare_shutdown_withdrawal(id).err(),
+            Some(FsError::Busy)
+        );
+        vfs.close(other).unwrap();
+        vfs.close(reader).unwrap();
+        assert_eq!(vfs.open_handle_count(), 0);
+        for _ in 0..2 {
+            let mut work = vfs.prepare_shutdown_with_unclean_withdrawal(id).unwrap();
+            assert!(!work.is_unclean());
+            if invalid_chain {
+                let before = disk.mutations.get();
+                assert_eq!(work.synchronize(), Err(FsError::Io));
+                assert_eq!(disk.mutations.get(), before);
+                assert_eq!(vfs.finish_device_withdrawal(&work), Err(FsError::Busy));
+                vfs.retry_device_withdrawal(work).unwrap();
+            } else {
+                work.synchronize().unwrap();
+                vfs.finish_device_withdrawal(&work).unwrap();
+                drop(work);
+                let mut fs = backend();
+                let other = fs.open("/OTHER.BIN").unwrap();
+                let mut bytes = [0; 5];
+                assert_eq!(fs.read(other, 0, &mut bytes), Ok(5));
+                assert_eq!(&bytes, b"dirty");
+                fs.close(other).unwrap();
+                let handle = fs.open("/wal-000001").unwrap();
+                let mut actual = alloc::vec![0; expected.len()];
+                assert_eq!(fs.read(handle, 0, &mut actual), Ok(expected.len()));
+                assert_eq!(actual, expected);
+                fs.close(handle).unwrap();
+                break;
+            }
+        }
+    }
+}

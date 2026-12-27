@@ -310,6 +310,7 @@ pub mod service_identity {
     pub const AUTH_BROKER: u64 = super::name_to_u64("sunlight-uac");
     /// Key for the key-value daemon itself (`sunlight-kv`).
     pub const KV: u64 = super::name_to_u64("sunlight-kv");
+    pub const WISEOWL_INDEX: u64 = super::name_to_u64("wiseowl-indexd");
     pub const MEMORYDB: u64 = super::name_to_u64("wiseowl-memorydb");
     /// Key for the storage manager (`sunlight-sm`).
     pub const STORAGE_MANAGER: u64 = super::name_to_u64("sunlight-sm");

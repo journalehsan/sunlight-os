@@ -82,6 +82,7 @@ fn qualified_corpus_evaluation_runs_against_real_index() {
     let eval = fs::read_to_string(repo.join("docs/wiseowl/OWL-KNOWLEDGE-02-evaluation.tsv")).unwrap();
     let query_start = Instant::now();
     let mut relevant = 0u32;
+    let mut first = 0u32;
     let mut no_result_correct = 0u32;
     let mut no_result_total = 0u32;
     let mut duplicate_hits = 0u32;
@@ -102,6 +103,7 @@ fn qualified_corpus_evaluation_runs_against_real_index() {
         if wants_result {
             if let Some(rank) = hits.iter().position(|hit| hit.document_id == expected) {
                 relevant += 1;
+                first += u32::from(rank == 0);
                 reciprocal_rank_sum += 1.0 / (rank as f64 + 1.0);
             }
         } else {
@@ -113,7 +115,7 @@ fn qualified_corpus_evaluation_runs_against_real_index() {
     }
     println!(
         "OWL-KNOWLEDGE-02 evaluation: recall@1={:.3} recall@5={:.3} mrr={:.3} no_result_accuracy={:.3} duplicate_rate={:.3} query_ms={}",
-        relevant as f64 / 46.0,
+        first as f64 / 46.0,
         relevant as f64 / 46.0,
         reciprocal_rank_sum / 46.0,
         no_result_correct as f64 / no_result_total as f64,
@@ -146,4 +148,38 @@ fn qualified_ingestion_is_idempotent_and_updates_changed_sources() {
     let hits = service.search_lexical(&caller, "qualified_change_marker", 5).unwrap();
     assert!(!hits.is_empty());
     assert_eq!(hits[0].document_id, "WOK-RUST-001");
+    service.scan_qualified_listing(&caller, root_id, &listing, &manifest).unwrap();
+    assert!(service.search_lexical(&caller, "qualified_change_marker", 5).unwrap().is_empty());
+}
+
+#[test]
+#[ignore = "requires isolated OWL-HOST-01 daemons"]
+fn live_linux_index() {
+    use wiseowl_index::protocol::{IndexRequest,IndexResponse};
+    let path=std::env::var_os("WISEOWL_INDEX_SOCKET").unwrap();
+    let mut times=Vec::new();
+    let (mut first,mut relevant,mut rr,mut absent)=(0,0,0.0,0);
+    wiseowl_runtime::block_on(async {
+        let mut stream=wiseowl_runtime::tokio::net::UnixStream::connect(path).await.unwrap();
+        for line in include_str!("../../docs/wiseowl/OWL-KNOWLEDGE-02-evaluation.tsv").lines().filter(|s| !s.starts_with('#') && !s.is_empty()){
+            let fields:Vec<_>=line.split('\t').collect();
+            let req=IndexRequest::SearchText{text:fields[1].into(),limit:5};
+            let start=Instant::now();
+            wiseowl_runtime::write_frame(&mut stream,&bincode::serialize(&req).unwrap()).await.unwrap();
+            let frame=wiseowl_runtime::read_frame(&mut stream).await.unwrap().unwrap();
+            let IndexResponse::Search{hits,..}=bincode::deserialize(&frame).unwrap() else {panic!("index error")};
+            times.push(start.elapsed().as_micros());
+            if fields[3]=="no" {
+                absent+=usize::from(hits.is_empty());
+            }else if let Some(rank)=hits.iter().position(|h|h.document_id==fields[2]){
+                first+=usize::from(rank==0);
+                relevant+=1;
+                rr+=1.0/(rank+1) as f64;
+            }
+        }
+    });
+    times.sort_unstable();
+    println!("live recall@1={first}/46 recall@5={relevant}/46 mrr={:.3} no_result={absent}/4 median_us={} p95_us={}",rr/46.0,times[25],times[47]);
+    assert_eq!(times.len(),50);
+    assert!(first>=29 && relevant>=33 && absent==4);
 }

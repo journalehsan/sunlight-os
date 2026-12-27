@@ -17,15 +17,18 @@ use sunlight_ui::{Window, WindowMaterial};
 use sunlight_ui::{WindowConfig, WindowDecoration};
 
 mod activity;
+mod composer;
+#[cfg(target_os = "linux")]
+mod host_font;
 mod conversation;
-mod health;
-mod privacy;
+mod transcript;
 mod transport;
 mod ui;
+#[cfg(not(target_os = "linux"))]
+mod worker;
 
-const WIN_W: u32 = 900;
-const WIN_H: u32 = 640;
-const KEY_ESC: u8 = 0x01;
+const WIN_W: u32 = 1024;
+const WIN_H: u32 = 610;
 
 #[cfg(all(not(test), not(target_os = "linux")))]
 #[panic_handler]
@@ -73,6 +76,25 @@ fn run_delegated_session_lifecycle_gate() {
 }
 
 impl App for WiseOwlApp {
+    fn take_window_action(&mut self) -> Option<sunlight_ui::WindowAction> {
+        self.ui.action.take()
+    }
+    fn poll_timeout_ms(&self) -> u64 {
+        if self.ui.conversation_page.busy() {
+            16
+        } else {
+            1000
+        }
+    }
+    fn desktop_shortcut(&mut self, shortcut: sunlight_ui::DesktopShortcut) -> Option<bool> {
+        match shortcut {
+            sunlight_ui::DesktopShortcut::Quit => {
+                request_close();
+                Some(false)
+            }
+            _ => None,
+        }
+    }
     fn window_event(&mut self, event: sunlight_ui::WindowEvent) -> bool {
         let sunlight_ui::WindowEvent::Resized { width, height } = event;
         self.ui.width = width;
@@ -85,17 +107,7 @@ impl App for WiseOwlApp {
     }
 
     fn update(&mut self, event: Event) -> bool {
-        match event {
-            Event::KeyPress {
-                keycode,
-                pressed: true,
-                ..
-            } if keycode == KEY_ESC => {
-                request_close();
-                false
-            }
-            _ => self.ui.update(event),
-        }
+        self.ui.update(event)
     }
 }
 
@@ -103,7 +115,7 @@ impl App for WiseOwlApp {
 #[no_mangle]
 pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const u8) -> ! {
     sunlight_libc::launch_trace::init_from_argv(argc, argv);
-    debug_log("[WISEOWL-GUI] Starting Wise Owl Console\n");
+    debug_log("[WISEOWL-GUI] OWL-UI-02 workspace\n");
     #[cfg(feature = "conversation-v1-test")]
     run_conversation_v1_gate();
     #[cfg(feature = "delegated-session-lifecycle-ipc-v1-test")]
@@ -115,7 +127,7 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
             width: WIN_W,
             height: WIN_H,
             title: "Wise Owl",
-            decoration: WindowDecoration::CompactCloseMinimize,
+            decoration: WindowDecoration::Client,
         },
         WindowMaterial::Opaque,
     ) {
@@ -127,7 +139,9 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
     };
 
     debug_log("[WISEOWL-GUI] WINDOW_CREATED PASS\n");
+    window.use_physical_keyboard_controls();
     window.run(&mut app);
+    drop(app);
     debug_log("[WISEOWL-GUI] exit\n");
     ProcessExit::exit(0);
 }
@@ -135,14 +149,15 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
 #[cfg(all(not(test), target_os = "linux"))]
 fn main() {
     let mut app = WiseOwlApp::new();
-    let result = sunlight_ui::wayland::run(
+    let result = sunlight_ui::wayland::run_with_app_id(
         &mut app,
         WindowConfig {
             width: WIN_W,
             height: WIN_H,
             title: "Wise Owl",
-            decoration: WindowDecoration::CompactCloseMinimize,
+            decoration: WindowDecoration::Client,
         },
+        "org.sunlightos.WiseOwl",
     );
     if let Err(error) = result {
         eprintln!("wiseowl Wayland failed: {error}");

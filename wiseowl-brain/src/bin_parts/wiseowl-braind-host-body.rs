@@ -1,8 +1,6 @@
 use std::collections::HashMap;
 use std::io;
-use std::io::{Read, Write};
 use std::os::fd::AsRawFd;
-use std::os::unix::net::UnixStream as StdUnixStream;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
@@ -20,6 +18,9 @@ use wiseowl_brain::protocol::{
 use wiseowl_index::protocol::{IndexRequest, IndexResponse, SearchHit};
 use wiseowl_platform::{peer_credentials_fd, prepare_socket, WiseOwlPaths};
 use wiseowl_runtime::tokio;
+
+type Chats = HashMap<(u32, u64, u64), Arc<Mutex<GroundedChat<HostIndexRetriever>>>>;
+const IO_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
 fn main() {
     wiseowl_runtime::block_on(async_main()).expect("wiseowl-braind runtime");
@@ -40,10 +41,7 @@ async fn async_main() -> io::Result<()> {
     prepare_socket(&socket).expect("prepare socket");
 
     let pipeline = Arc::new(Mutex::new(CognitivePipeline::new()));
-    let chats = Arc::new(Mutex::new(HashMap::<
-        (u64, u64),
-        GroundedChat<HostIndexRetriever>,
-    >::new()));
+    let chats = Arc::new(Mutex::new(Chats::new()));
     let index_socket = std::env::var("WISEOWL_INDEX_SOCKET")
         .map(PathBuf::from)
         .unwrap_or_else(|_| paths.socket("index"));
@@ -54,19 +52,20 @@ async fn async_main() -> io::Result<()> {
     eprintln!("wiseowl-braind listening on {}", socket.display());
 
     let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
-    let mut tasks = Vec::new();
+    let mut tasks = tokio::task::JoinSet::new();
     loop {
         tokio::select! {
-            result = listener.accept() => {
+            _ = tasks.join_next(), if !tasks.is_empty() => {}
+            result = listener.accept(), if tasks.len() < 32 => {
                 let (stream, _) = result?;
                 let pipeline = Arc::clone(&pipeline);
                 let chats = Arc::clone(&chats);
                 let index_socket = index_socket.clone();
-                tasks.push(tokio::task::spawn_local(async move {
+                tasks.spawn_local(async move {
                     if let Err(e) = handle_client(stream, &pipeline, &chats, &index_socket).await {
                         eprintln!("client error: {e}");
                     }
-                }));
+                });
             }
             _ = tokio::signal::ctrl_c() => {
                 eprintln!("wiseowl-braind shutting down");
@@ -78,16 +77,16 @@ async fn async_main() -> io::Result<()> {
             }
         }
     }
-    for task in tasks {
-        task.abort();
-    }
+    tasks.shutdown().await;
+    drop(listener);
+    std::fs::remove_file(&socket)?;
     Ok(())
 }
 
 async fn handle_client(
     mut stream: UnixStream,
     pipeline: &Mutex<CognitivePipeline>,
-    chats: &Mutex<HashMap<(u64, u64), GroundedChat<HostIndexRetriever>>>,
+    chats: &Mutex<Chats>,
     index_socket: &std::path::Path,
 ) -> io::Result<()> {
     let peer = peer_credentials_fd(stream.as_raw_fd())?;
@@ -100,7 +99,10 @@ async fn handle_client(
     }
     loop {
         let mut header_buf = [0u8; BRAIN_IPC_HEADER_LEN];
-        if stream.read_exact(&mut header_buf).await.is_err() {
+        if tokio::time::timeout(IO_TIMEOUT, stream.read_exact(&mut header_buf))
+            .await?
+            .is_err()
+        {
             return Ok(());
         }
 
@@ -110,7 +112,7 @@ async fn handle_client(
 
         let mut body = vec![0u8; header.body_len as usize];
         if header.body_len > 0 {
-            stream.read_exact(&mut body).await?;
+            tokio::time::timeout(IO_TIMEOUT, stream.read_exact(&mut body)).await??;
         }
 
         let op = BrainOp::from_u16(header.operation)
@@ -155,9 +157,12 @@ async fn handle_client(
                 wiseowl_brain::protocol::BrainResponseWire::greeting(greeting, header.request_id)
             }
             BrainOp::ConsoleUi => {
-                let (request, _) = ConsoleUiRequestWire::decode(&body).map_err(|_| {
+                let (request, used) = ConsoleUiRequestWire::decode(&body).map_err(|_| {
                     io::Error::new(io::ErrorKind::InvalidData, "bad console request")
                 })?;
+                if used != body.len() || request.request_id != header.request_id {
+                    return Err(io::Error::other("invalid console frame"));
+                }
                 let response = match request.command {
                     ConsoleUiCommandWire::SubmitTurn { text, .. } => {
                         if text.trim().is_empty() {
@@ -167,13 +172,35 @@ async fn handle_client(
                                 "Conversation text must not be empty.",
                             )
                         } else {
-                            let mut chats = chats.lock().unwrap();
-                            let chat = chats
-                                .entry((request.conversation_id, request.session_id))
-                                .or_insert_with(|| {
-                                    GroundedChat::new(HostIndexRetriever::new(index_socket))
-                                });
-                            let reply = chat.respond(text.as_str());
+                            let key = (peer.pid, request.session_id, request.conversation_id);
+                            let chat = {
+                                let mut chats = chats.lock().unwrap();
+                                if chats.len() >= 128 && !chats.contains_key(&key) {
+                                    if let Some(old) = chats
+                                        .iter()
+                                        .find(|(_, v)| Arc::strong_count(v) == 1)
+                                        .map(|(k, _)| *k)
+                                    {
+                                        chats.remove(&old);
+                                    } else {
+                                        return Err(io::Error::other(
+                                            "all conversation slots busy",
+                                        ));
+                                    }
+                                }
+                                chats
+                                    .entry(key)
+                                    .or_insert_with(|| {
+                                        Arc::new(Mutex::new(GroundedChat::new(
+                                            HostIndexRetriever::new(index_socket),
+                                        )))
+                                    })
+                                    .clone()
+                            };
+                            let reply = tokio::task::spawn_blocking(move || {
+                                chat.lock().unwrap().respond(text.as_str())
+                            })
+                            .await?;
                             if reply.outcome == ChatOutcome::NoResult {
                                 ConsoleUiResponseWire::no_relevant_source(
                                     request.request_id,
@@ -215,9 +242,11 @@ async fn handle_client(
                     body_len: bytes.len() as u32,
                     reserved: 0,
                 };
-                stream.write_all(&resp_header.encode()).await?;
-                stream.write_all(&bytes).await?;
-                stream.flush().await?;
+                tokio::time::timeout(IO_TIMEOUT, async {
+                    stream.write_all(&resp_header.encode()).await?;
+                    stream.write_all(&bytes).await
+                })
+                .await??;
                 continue;
             }
             _ => wiseowl_brain::protocol::BrainResponseWire::error(3, header.request_id),
@@ -233,9 +262,11 @@ async fn handle_client(
             reserved: 0,
         };
 
-        stream.write_all(&resp_header.encode()).await?;
-        stream.write_all(&resp_bytes).await?;
-        stream.flush().await?;
+        tokio::time::timeout(IO_TIMEOUT, async {
+            stream.write_all(&resp_header.encode()).await?;
+            stream.write_all(&resp_bytes).await
+        })
+        .await??;
     }
 }
 
@@ -253,32 +284,30 @@ impl HostIndexRetriever {
 
 impl KnowledgeRetriever for HostIndexRetriever {
     fn retrieve(&mut self, query: &str, limit: u32) -> Result<Vec<SearchHit>, ChatRetrievalError> {
-        let mut stream =
-            StdUnixStream::connect(&self.socket).map_err(|_| ChatRetrievalError::Failed)?;
-        let request = bincode::serialize(&IndexRequest::SearchText {
-            text: query.to_owned(),
-            limit: limit.min(8),
-        })
-        .map_err(|_| ChatRetrievalError::Failed)?;
-        stream
-            .write_all(&(request.len() as u32).to_le_bytes())
-            .map_err(|_| ChatRetrievalError::Failed)?;
-        stream
-            .write_all(&request)
-            .map_err(|_| ChatRetrievalError::Failed)?;
-        let mut len = [0u8; 4];
-        stream
-            .read_exact(&mut len)
-            .map_err(|_| ChatRetrievalError::Failed)?;
-        let mut body = vec![0u8; u32::from_le_bytes(len) as usize];
-        stream
-            .read_exact(&mut body)
-            .map_err(|_| ChatRetrievalError::Failed)?;
-        match bincode::deserialize::<IndexResponse>(&body)
+        tokio::runtime::Handle::current()
+            .block_on(async {
+                tokio::time::timeout(std::time::Duration::from_secs(5), async {
+                    let mut stream = UnixStream::connect(&self.socket).await?;
+                    if stream.peer_cred()?.uid() != unsafe { libc::geteuid() } {
+                        return Err(io::Error::other("unauthorized index"));
+                    }
+                    let request = bincode::serialize(&IndexRequest::SearchEvidence {
+                        text: query.to_owned(),
+                        limit: limit.min(32),
+                    })
+                    .map_err(io::Error::other)?;
+                    wiseowl_runtime::write_frame(&mut stream, &request).await?;
+                    let bytes = wiseowl_runtime::read_frame(&mut stream)
+                        .await?
+                        .ok_or_else(|| io::Error::other("index disconnected"))?;
+                    match bincode::deserialize(&bytes).map_err(io::Error::other)? {
+                        IndexResponse::Search { hits, .. } => Ok(hits),
+                        _ => Err(io::Error::other("index search failed")),
+                    }
+                })
+                .await
+            })
             .map_err(|_| ChatRetrievalError::Failed)?
-        {
-            IndexResponse::Search { hits, .. } => Ok(hits),
-            _ => Err(ChatRetrievalError::Failed),
-        }
+            .map_err(|_| ChatRetrievalError::Failed)
     }
 }

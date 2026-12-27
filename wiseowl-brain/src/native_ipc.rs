@@ -4,7 +4,7 @@ use crate::error::BrainError;
 
 pub const NATIVE_PROTOCOL_VERSION: u16 = 1;
 pub const MAX_REQUEST_BODY: u32 = 64 * 1024;
-pub const MAX_REPLY_BODY: u32 = 64 * 1024;
+pub const MAX_REPLY_BODY: u32 = crate::protocol::CONSOLE_UI_MAX_ENCODED_RESPONSE as u32;
 /// Max payload that may be packed into a single SHM page after the BrainIpcHeader.
 pub const INLINE_PAYLOAD_THRESHOLD: u32 = 3072;
 /// Register IPC ABI only carries `words[0..4]` (see sunlight_ipc). With
@@ -72,10 +72,11 @@ impl BrainIpcHeader {
         if self.flags & REQUIRED_FLAGS_MASK != 0 {
             return Err(BrainError::InvalidRequest("unknown required flags"));
         }
-        if self.body_len > MAX_REQUEST_BODY {
+        let max = if self.operation == BrainOp::Reply.as_u16() { MAX_REPLY_BODY } else { MAX_REQUEST_BODY };
+        if self.body_len > max {
             return Err(BrainError::PayloadTooLarge {
                 size: self.body_len,
-                max: MAX_REQUEST_BODY,
+                max,
             });
         }
         Ok(())
@@ -101,6 +102,8 @@ pub enum BrainOp {
     Health = 0xB00E,
     Stats = 0xB00F,
     ConsoleUi = 0xB020,
+    ConsoleUiFetch = 0xB021,
+    ConsoleUiPayloadReady = 0xBF81,
     Reply = 0xBF80,
     Error = 0xBFFF,
 }
@@ -118,6 +121,8 @@ impl BrainOp {
             0xB00E => Some(Self::Health),
             0xB00F => Some(Self::Stats),
             0xB020 => Some(Self::ConsoleUi),
+            0xB021 => Some(Self::ConsoleUiFetch),
+            0xBF81 => Some(Self::ConsoleUiPayloadReady),
             0xBF80 => Some(Self::Reply),
             0xBFFF => Some(Self::Error),
             _ => None,

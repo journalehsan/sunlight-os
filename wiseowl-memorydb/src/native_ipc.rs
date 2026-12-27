@@ -118,6 +118,7 @@ pub enum MemoryDbOp {
     VerifyGenerations = 0x4D17,
     /// Phase B: sanitized read-only identity status.
     GetIdentityStatus = 0x4D18,
+    GetRecordEncoded = 0x4D19,
     TestArmShmCrash = 0x4DF0,
     Reply = 0x4D80,
     Error = 0x4DFF,
@@ -150,6 +151,7 @@ impl MemoryDbOp {
             0x4D16 => Some(Self::GenerationCensus),
             0x4D17 => Some(Self::VerifyGenerations),
             0x4D18 => Some(Self::GetIdentityStatus),
+            0x4D19 => Some(Self::GetRecordEncoded),
             0x4DF0 => Some(Self::TestArmShmCrash),
             0x4D80 => Some(Self::Reply),
             0x4DFF => Some(Self::Error),
@@ -462,3 +464,6 @@ mod tests {
         assert!(encode_native_query(&zero_limit).is_err());
     }
 }
+
+/// Caller-owned capacity for an encoded record read by the native Index.
+pub const MAX_ENCODED_INDEX_RECORD: usize = 16 * 1024;

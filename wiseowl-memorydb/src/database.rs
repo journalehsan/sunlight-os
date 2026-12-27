@@ -523,9 +523,14 @@ impl<S: DurableStore> Database<S> {
             }
         }
 
+        // Choose the allocation generation before observing recovered IDs.
+        // Bumping afterwards would reset the high-water mark to counter one.
+        self.ids.bump_generation().map_err(|_| DbError::Internal("id generation exhausted"))?;
+
         // Discover segments.
         let mut recovery_bytes = 0u64;
-        let seg_files = self.store.list_prefix("SEGMENTS", "data-")?;
+        let mut seg_files = self.store.list_prefix("SEGMENTS", "data-")?;
+        seg_files.sort();
         for rel in seg_files {
             if recovery_bytes >= self.quotas.max_recovery_bytes {
                 self.indexes.mark_degraded("recovery budget");
@@ -538,13 +543,12 @@ impl<S: DurableStore> Database<S> {
                         Ok((header, records)) => {
                             for (i, rec) in records.iter().enumerate() {
                                 self.ids.note_seen(rec.id.get());
-                                self.records.insert(rec.id.get(), rec.clone());
                                 let loc = RecordLocation {
                                     segment_id: header.segment_id,
                                     record_index: i as u32,
                                     revision: rec.revision,
                                 };
-                                self.indexes.apply_record(rec, loc);
+                                self.install_record(rec.clone(), Some(loc))?;
                             }
                             self.next_segment =
                                 self.next_segment.max(header.segment_id.saturating_add(1));
@@ -608,7 +612,7 @@ impl<S: DurableStore> Database<S> {
 
         // Advance generation for new process.
         self.database_generation = self.database_generation.saturating_add(1);
-        let _ = self.ids.bump_generation();
+
         Ok(())
     }
 
@@ -1364,6 +1368,19 @@ impl<S: DurableStore> Database<S> {
             if !q.include_tombstoned_metadata && rec.state == LongTermRecordState::Tombstoned {
                 continue;
             }
+            // A replacement supersedes the document atomically. Its derived
+            // chunks keep their provenance for historical queries.
+            if !q.include_superseded
+                && matches!(rec.attributes.get("record_role"),
+                    Some(crate::attributes::AttributeValue::Text(role)) if role == "document_chunk")
+                && rec.provenance.parent_lt_ids.iter().any(|id| {
+                    self.records.get(&id.get()).is_none_or(|parent| {
+                        parent.state != LongTermRecordState::Active
+                    })
+                })
+            {
+                continue;
+            }
             if !q.include_superseded && rec.state == LongTermRecordState::Superseded {
                 continue;
             }
@@ -1935,6 +1952,32 @@ mod tests {
         let got = db2.get_record(&caller, id, false).unwrap();
         assert_eq!(got.id, id);
         assert_eq!(got.payload_ref.length, 5);
+    }
+
+    #[test]
+    fn reopen_then_replace_preserves_unrelated_ids() {
+        for checkpoint in [false, true] {
+            let admin = DbCaller::admin();
+            let mut db = Database::open_memory(DbQuotaConfig::default()).unwrap();
+            let first = db.insert_one(&admin, req(b"keep", Some(1))).unwrap();
+            let old = db.insert_one(&admin, req(b"old", Some(2))).unwrap();
+            if checkpoint {
+                db.create_checkpoint(&admin).unwrap();
+            }
+            let mut db = Database::open_with_store(db.store, DbQuotaConfig::default()).unwrap();
+            let mut next = req(b"new", Some(2));
+            next.supersedes = Some(old);
+            let new = db.insert_one(&admin, next).unwrap();
+            assert_ne!(new, first);
+            assert_ne!(new, old);
+            if checkpoint {
+                db.create_checkpoint(&admin).unwrap();
+            }
+            let db = Database::open_with_store(db.store, DbQuotaConfig::default()).unwrap();
+            assert_eq!(db.get_record(&admin, first, true).unwrap().payload, b"keep");
+            assert_eq!(db.get_record(&admin, new, true).unwrap().payload, b"new");
+            assert_eq!(db.get_record(&admin, old, false).unwrap().state, LongTermRecordState::Superseded);
+        }
     }
 
     #[test]

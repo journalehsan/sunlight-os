@@ -30,6 +30,11 @@ type Size = (u32, u32);
 /// Run an app in the current Wayland session until the app accepts a close.
 /// The compositor owns window placement and chrome.
 pub fn run(app: &mut dyn App, config: WindowConfig) -> Result<()> {
+    run_with_app_id(app, config, "")
+}
+
+/// Match the xdg-toplevel to its desktop file without the .desktop suffix.
+pub fn run_with_app_id(app: &mut dyn App, config: WindowConfig, app_id: &str) -> Result<()> {
     let preferred = (config.width, config.height);
     buffer_layout(preferred)?;
     let connection = Connection::connect_to_env()?;
@@ -41,6 +46,9 @@ pub fn run(app: &mut dyn App, config: WindowConfig) -> Result<()> {
     let surface = compositor.create_surface(&handle, ());
     let xdg = shell.get_xdg_surface(&surface, &handle, ());
     let toplevel = xdg.get_toplevel(&handle, ());
+    if !app_id.is_empty() {
+        toplevel.set_app_id(app_id.into());
+    }
     toplevel.set_title(config.title.into());
     let seat = globals
         .bind::<wl_seat::WlSeat, _, _>(&handle, 1..=3, ())
@@ -145,7 +153,9 @@ enum HostEvent {
 impl Ui<'_> {
     fn dispatch(&mut self, event: HostEvent) {
         self.dirty |= match event {
-            HostEvent::Input(event) | HostEvent::Press(event, _) => self.app.update(event),
+            HostEvent::Input(event) | HostEvent::Press(event, _) => crate::DesktopShortcut::from_event(event)
+                .and_then(|shortcut| self.app.desktop_shortcut(shortcut))
+                .unwrap_or_else(|| self.app.update(event)),
             HostEvent::Configure(event) => {
                 if let Some(event) = event {
                     self.app.window_event(event);

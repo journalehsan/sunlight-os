@@ -301,7 +301,9 @@ def build_inputs(repo):
     paths = run("git", "ls-files", "-co", "--exclude-standard", "-z", "--",
                 ":!docs/audit", ":!.fastlane-evidence", ":!**/target/**", ":!.claude",
                 ":!*.md", ":!docs/architecture/*-results.json", cwd=repo)
-    for name in sorted(set(paths.split(b"\0")) | {b"hello-linux/hello-linux.elf"}):
+    corpus = repo / "docs/wiseowl/informations"
+    corpus_paths = {os.fsencode(path.relative_to(repo)) for path in corpus.rglob("*.md")}
+    for name in sorted(set(paths.split(b"\0")) | corpus_paths | {b"hello-linux/hello-linux.elf"}):
         path = repo / os.fsdecode(name)
         if path.is_file():
             inputs.update(name + b"\0" + dev.digest(path).encode())

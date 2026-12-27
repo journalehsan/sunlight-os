@@ -1,8 +1,9 @@
+use alloc::string::String;
 use alloc::vec::Vec;
 
 use sunlight_ipc::{
     debug_log, endpoint_create, ipc_call_timeout, ipc_reply, monotonic_millis, nameserver_lookup,
-    nameserver_register, process_yield, shm_alloc, shm_free, shm_map,
+    nameserver_lookup_timeout, nameserver_register, process_yield, shm_alloc, shm_free, shm_map,
     wiseowl_delegate_authenticated_caller, wiseowl_validate_lifecycle_source, IpcMsg,
     SessionAuthorityProof, WiseOwlLifecycleMsg, SESSION_ENDPOINT,
     WISEOWL_CONTROL_PANEL_LIFECYCLE_ENDPOINT, WISEOWL_DELEGATION_LIFETIME_MS,
@@ -51,7 +52,7 @@ static mut IDENTITY_BINDING: wiseowl_brain::identity_binding::BrainIdentityBindi
         activation_suspended: false,
     };
 static mut LIFECYCLE_ADAPTERS: Option<wiseowl_brain::BraindTrustedLifecycleAdapters> = None;
-static mut CHAT_STATE: Option<(u64, u64, GroundedChat<NativeIndexRetriever>)> = None;
+static mut CHAT_STATE: Option<(u64, u64, u64, GroundedChat<NativeIndexRetriever>)> = None;
 #[cfg(feature = "delegated-session-lifecycle-ipc-v1-test")]
 static mut DELEGATION_GATE_EMITTED: bool = false;
 
@@ -157,8 +158,18 @@ fn run_daemon() -> ! {
         libc::exit(1);
     }
 
+    let mut payloads = ConsolePayloads::default();
     loop {
-        let Ok(msg) = sunlight_ipc::ipc_recv_result(ep) else {
+        let now = monotonic_millis();
+        payloads.entries.retain(|entry| entry.expires_at > now);
+        let received = match payloads.entries.iter().map(|entry| entry.expires_at).min() {
+            Some(deadline) => sunlight_ipc::ipc_recv_timeout_result(ep, deadline - now),
+            None => sunlight_ipc::ipc_recv_result(ep),
+        };
+        if matches!(received, Err(sunlight_ipc::IpcError::DeadlineExpired)) {
+            continue;
+        }
+        let Ok(msg) = received else {
             serial_println!("[WISEOWL-BRAIN] receive failed");
             libc::exit(1);
         };
@@ -189,7 +200,8 @@ fn run_daemon() -> ! {
             BrainOp::PreferencesGet => handle_preferences_get(msg, caller_pid),
             BrainOp::PreferencesSet => handle_preferences_set(msg, caller_pid),
             BrainOp::WelcomeCompleted => handle_welcome_completed(msg, caller_pid),
-            BrainOp::ConsoleUi => handle_console_ui(msg, caller_pid),
+            BrainOp::ConsoleUi => handle_console_ui(msg, caller_pid, &mut payloads),
+            BrainOp::ConsoleUiFetch => payloads.fetch(msg),
             _ => make_error_reply(msg, 3),
         };
         ipc_reply(reply);
@@ -1722,19 +1734,31 @@ fn handle_native_greeting(msg: IpcMsg, _caller_uid_from_badge: u64, caller_pid: 
     make_reply(msg, &response)
 }
 
-fn handle_console_ui(msg: IpcMsg, caller_pid: u64) -> IpcMsg {
-    let verified_session = attest_console_request(caller_pid);
-    let body = read_native_body(msg);
-    let (request, _) = match ConsoleUiRequestWire::decode(&body) {
-        Ok(request) => request,
-        Err(_) => {
-            serial_println!("[WISEOWL-BRAIN] CONSOLE_UI_MALFORMED");
-            return make_console_ui_reply(
-                msg,
-                &ConsoleUiResponseWire::rejected(0, 400, "Malformed conversation request."),
-            );
+fn read_console_request(msg: IpcMsg) -> Option<ConsoleUiRequestWire> {
+    if msg.cap_count != 2 || msg.word_count != 1 || msg.caps[0] == msg.caps[1] {
+        return None;
+    }
+    let (ptr, capacity) = sunlight_ipc::shm_map_sized(msg.caps[0]).ok()?;
+    let request = (|| {
+        let page = unsafe { core::slice::from_raw_parts(ptr, capacity.min(SHM_PAGE_SIZE as usize)) };
+        let header = BrainIpcHeader::decode(page).ok()?;
+        if header.operation != BrainOp::ConsoleUi.as_u16() || header.body_len as u64 != msg.words[0] {
+            return None;
         }
+        let end = BRAIN_IPC_HEADER_LEN + header.body_len as usize;
+        let bytes = page.get(BRAIN_IPC_HEADER_LEN..end)?.to_vec();
+        let (request, consumed) = ConsoleUiRequestWire::decode(&bytes).ok()?;
+        (consumed == bytes.len() && request.request_id == header.request_id).then_some(request)
+    })();
+    let _ = shm_free(msg.caps[0]);
+    request
+}
+
+fn handle_console_ui(msg: IpcMsg, caller_pid: u64, payloads: &mut ConsolePayloads) -> IpcMsg {
+    let Some(request) = read_console_request(msg) else {
+        return IpcMsg::with_label(BrainOp::Error.label()).word(0, 400);
     };
+    let verified_session = attest_console_request(caller_pid);
 
     if caller_pid == 0 {
         let pipeline = unsafe { PIPELINE.as_mut().unwrap() };
@@ -1766,6 +1790,7 @@ fn handle_console_ui(msg: IpcMsg, caller_pid: u64) -> IpcMsg {
             &ConsoleUiResponseWire::rejected(request.request_id, 403, "Session mismatch."),
         );
     }
+    payloads.entries.retain(|entry| entry.caller_pid != caller_pid);
     #[cfg(feature = "delegated-session-lifecycle-ipc-v1-test")]
     emit_delegated_session_lifecycle_gate();
 
@@ -1782,19 +1807,21 @@ fn handle_console_ui(msg: IpcMsg, caller_pid: u64) -> IpcMsg {
                 let chat = unsafe {
                     let replace = CHAT_STATE
                         .as_ref()
-                        .map(|(conversation_id, session_id, _)| {
+                        .map(|(conversation_id, session_id, pid, _)| {
                             *conversation_id != request.conversation_id
                                 || *session_id != request.session_id
+                                || *pid != caller_pid
                         })
                         .unwrap_or(true);
                     if replace {
                         CHAT_STATE = Some((
                             request.conversation_id,
                             request.session_id,
+                            caller_pid,
                             GroundedChat::new(NativeIndexRetriever),
                         ));
                     }
-                    &mut CHAT_STATE.as_mut().unwrap().2
+                    &mut CHAT_STATE.as_mut().unwrap().3
                 };
                 let reply = chat.respond(text.as_str());
                 if reply.outcome == ChatOutcome::NoResult {
@@ -1823,45 +1850,49 @@ fn handle_console_ui(msg: IpcMsg, caller_pid: u64) -> IpcMsg {
             "Conversational actions are not available yet.",
         ),
     };
-    make_console_ui_reply(msg, &response)
+    let bytes = response.encode();
+    if bytes.len() + BRAIN_IPC_HEADER_LEN <= SHM_PAGE_SIZE as usize {
+        write_console_payload(msg.caps[1], request.request_id, &bytes)
+    } else {
+        payloads.offer(caller_pid, request.session_id, request.request_id, bytes)
+    }
 }
 
 struct NativeIndexRetriever;
 
+const INDEX_LOOKUP_TIMEOUT_MS: u64 = 500;
+const INDEX_SEARCH_TIMEOUT_MS: u64 = 5_000;
+
 impl KnowledgeRetriever for NativeIndexRetriever {
     fn retrieve(&mut self, query: &str, limit: u32) -> Result<Vec<SearchHit>, ChatRetrievalError> {
-        let Some(endpoint) = nameserver_lookup_timeout("wiseowl.index.v1", 500) else {
+        let Some(endpoint) = nameserver_lookup_timeout("wiseowl.index.v1", INDEX_LOOKUP_TIMEOUT_MS) else {
             return Err(ChatRetrievalError::Failed);
         };
-        let Ok((ptr, request_cap)) = shm_alloc() else {
-            return Err(ChatRetrievalError::Failed);
-        };
-        if query.len() > wiseowl_index::native_ipc::SHM_PAGE_SIZE as usize {
-            let _ = shm_free(request_cap);
+        let capacity = wiseowl_index::native_ipc::MAX_DETAILED_SEARCH_BYTES;
+        if query.len() > SHM_PAGE_SIZE as usize {
             return Err(ChatRetrievalError::Failed);
         }
-        unsafe {
-            core::ptr::copy_nonoverlapping(query.as_ptr(), ptr, query.len());
-        }
+        let (ptr, cap) = sunlight_ipc::shm_create(capacity, 0).map_err(|_| ChatRetrievalError::Failed)?;
+        unsafe { core::ptr::copy_nonoverlapping(query.as_ptr(), ptr, query.len()); }
         let reply = ipc_call_timeout(
             endpoint,
             IpcMsg::with_label(IndexOp::SearchTextDetailed as u64)
                 .word(0, limit.min(8) as u64)
                 .word(1, query.len() as u64)
-                .with_cap(0, request_cap),
-            500,
-        )
-        .map_err(|_| ChatRetrievalError::Failed)?;
-        if reply.label != IndexOp::Reply as u64 || reply.cap_count == 0 {
-            return Err(ChatRetrievalError::Failed);
-        }
-        let len = reply.words[0].min(wiseowl_index::native_ipc::SHM_PAGE_SIZE as u64) as usize;
-        let response_cap = reply.caps[0];
-        let response_ptr = shm_map(response_cap).map_err(|_| ChatRetrievalError::Failed)?;
-        let bytes = unsafe { core::slice::from_raw_parts(response_ptr, len) };
-        let parsed = parse_detailed_hits(bytes);
-        let _ = shm_free(response_cap);
-        parsed
+                .with_cap(0, cap),
+            INDEX_SEARCH_TIMEOUT_MS,
+        );
+        let result = reply.map_err(|_| ChatRetrievalError::Failed).and_then(|reply| {
+            let len = reply.words[0] as usize;
+            if reply.label != IndexOp::Reply as u64 || reply.word_count != 1
+                || reply.cap_count != 0 || len > capacity
+            {
+                return Err(ChatRetrievalError::Failed);
+            }
+            parse_detailed_hits(unsafe { core::slice::from_raw_parts(ptr, len) })
+        });
+        let _ = shm_free(cap);
+        result
     }
 }
 
@@ -1870,6 +1901,9 @@ fn parse_detailed_hits(bytes: &[u8]) -> Result<Vec<SearchHit>, ChatRetrievalErro
         return Err(ChatRetrievalError::Failed);
     }
     let count = u16::from_le_bytes([bytes[0], bytes[1]]) as usize;
+    if count > 8 {
+        return Err(ChatRetrievalError::Failed);
+    }
     let mut pos = 2;
     let mut hits = Vec::new();
     for _ in 0..count {
@@ -1890,7 +1924,7 @@ fn parse_detailed_hits(bytes: &[u8]) -> Result<Vec<SearchHit>, ChatRetrievalErro
             if pos + len > bytes.len() {
                 return Err(ChatRetrievalError::Failed);
             }
-            fields.push(String::from_utf8_lossy(&bytes[pos..pos + len]).into_owned());
+            fields.push(String::from(core::str::from_utf8(&bytes[pos..pos + len]).map_err(|_| ChatRetrievalError::Failed)?));
             pos += len;
         }
         hits.push(SearchHit {
@@ -1904,6 +1938,9 @@ fn parse_detailed_hits(bytes: &[u8]) -> Result<Vec<SearchHit>, ChatRetrievalErro
             title: String::new(),
             original_source: String::new(),
         });
+    }
+    if pos != bytes.len() {
+        return Err(ChatRetrievalError::Failed);
     }
     Ok(hits)
 }
@@ -1975,33 +2012,6 @@ fn attest_console_request(
     .map_err(|_| {
         serial_println!("[WISEOWL-DELEGATION] DIAG proof-materialization-failed");
     })
-}
-
-fn local_console_reply(text: &str) -> &'static str {
-    if contains_ascii_case_insensitive(text, "hello")
-        || contains_ascii_case_insensitive(text, "hi")
-        || text.contains("سلام")
-    {
-        "Hello. Wise Owl local conversation is ready."
-    } else if contains_ascii_case_insensitive(text, "status")
-        || contains_ascii_case_insensitive(text, "health")
-        || text.contains("وضعیت")
-    {
-        "Wise Owl is online. The local conversation service is responding."
-    } else {
-        "I received your message. Wise Owl is ready to help."
-    }
-}
-
-fn contains_ascii_case_insensitive(text: &str, needle: &str) -> bool {
-    let needle = needle.as_bytes();
-    !needle.is_empty()
-        && text.as_bytes().windows(needle.len()).any(|window| {
-            window
-                .iter()
-                .zip(needle)
-                .all(|(left, right)| left.to_ascii_lowercase() == *right)
-        })
 }
 
 fn handle_native_health(_msg: IpcMsg) -> IpcMsg {
@@ -2350,32 +2360,97 @@ fn make_reply(msg: IpcMsg, response: &wiseowl_brain::protocol::BrainResponseWire
     }
 }
 
-fn make_console_ui_reply(msg: IpcMsg, response: &ConsoleUiResponseWire) -> IpcMsg {
-    let response_bytes = response.encode();
-    if response_bytes.len() + BRAIN_IPC_HEADER_LEN > SHM_PAGE_SIZE as usize || msg.cap_count < 2 {
-        return IpcMsg::with_label(BrainOp::Error.label()).word(0, 500);
-    }
-    let header = BrainIpcHeader {
-        protocol_version: NATIVE_PROTOCOL_VERSION,
-        operation: BrainOp::Reply.as_u16(),
-        flags: 0,
-        request_id: response.request_id(),
-        body_len: response_bytes.len() as u32,
-        reserved: 0,
-    };
+#[derive(Default)]
+struct ConsolePayloads {
+    entries: Vec<PendingConsolePayload>,
+    sequence: u64,
+}
 
-    let response_cap = msg.caps[1];
-    let response_ptr = match shm_map(response_cap) {
-        Ok(ptr) => ptr,
-        Err(_) => return IpcMsg::with_label(BrainOp::Error.label()).word(0, 500),
+struct PendingConsolePayload {
+    caller_pid: u64,
+    session_id: u64,
+    request_id: u64,
+    response_id: u64,
+    expires_at: u64,
+    bytes: Vec<u8>,
+}
+
+impl ConsolePayloads {
+    fn offer(&mut self, caller_pid: u64, session_id: u64, request_id: u64, bytes: Vec<u8>) -> IpcMsg {
+        if self.entries.len() >= 4 {
+            return IpcMsg::with_label(BrainOp::Error.label()).word(0, 503);
+        }
+        self.sequence = self.sequence.wrapping_add(1).max(1);
+        let response_id = self.sequence;
+        let size = bytes.len() as u64;
+        self.entries.push(PendingConsolePayload {
+            caller_pid,
+            session_id,
+            request_id,
+            response_id,
+            expires_at: monotonic_millis().saturating_add(2_000),
+            bytes,
+        });
+        IpcMsg::with_label(BrainOp::ConsoleUiPayloadReady.label())
+            .word(0, size).word(1, request_id).word(2, response_id)
+    }
+
+    fn fetch(&mut self, msg: IpcMsg) -> IpcMsg {
+        let error = IpcMsg::with_label(BrainOp::Error.label()).word(0, 410);
+        if msg.cap_count != 1 || msg.word_count != 2 {
+            return error;
+        }
+        let now = monotonic_millis();
+        let Some(index) = self.entries.iter().position(|entry| {
+            entry.caller_pid == msg.badge && entry.expires_at > now
+                && entry.request_id == msg.words[0] && entry.response_id == msg.words[1]
+        }) else {
+            return error;
+        };
+        let entry = self.entries.swap_remove(index);
+        if !attest_console_request(msg.badge)
+            .is_ok_and(|session| session.session_id().0 == entry.session_id)
+        {
+            return error;
+        }
+        write_console_payload(msg.caps[0], entry.request_id, &entry.bytes)
+            .word(1, entry.response_id)
+    }
+}
+
+fn make_console_ui_reply(msg: IpcMsg, response: &ConsoleUiResponseWire) -> IpcMsg {
+    write_console_payload(msg.caps[1], response.request_id(), &response.encode())
+}
+
+fn write_console_payload(
+    cap: sunlight_ipc::CapabilityToken,
+    request_id: u64,
+    bytes: &[u8],
+) -> IpcMsg {
+    let error = IpcMsg::with_label(BrainOp::Error.label()).word(0, 500);
+    let Ok((ptr, capacity)) = sunlight_ipc::shm_map_sized(cap) else {
+        return error;
     };
-    let slice = unsafe { core::slice::from_raw_parts_mut(response_ptr, SHM_PAGE_SIZE as usize) };
-    let header_bytes = header.encode();
-    slice[..BRAIN_IPC_HEADER_LEN].copy_from_slice(&header_bytes);
-    slice[BRAIN_IPC_HEADER_LEN..BRAIN_IPC_HEADER_LEN + response_bytes.len()]
-        .copy_from_slice(&response_bytes);
-    let _ = shm_free(response_cap);
-    IpcMsg::with_label(BrainOp::Reply.label()).word(0, response_bytes.len() as u64)
+    let end = BRAIN_IPC_HEADER_LEN + bytes.len();
+    let reply = if end <= capacity {
+        let header = BrainIpcHeader {
+            protocol_version: NATIVE_PROTOCOL_VERSION,
+            operation: BrainOp::Reply.as_u16(),
+            flags: 0,
+            request_id,
+            body_len: bytes.len() as u32,
+            reserved: 0,
+        };
+        unsafe {
+            core::ptr::copy_nonoverlapping(header.encode().as_ptr(), ptr, BRAIN_IPC_HEADER_LEN);
+            core::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr.add(BRAIN_IPC_HEADER_LEN), bytes.len());
+        }
+        IpcMsg::with_label(BrainOp::Reply.label()).word(0, bytes.len() as u64)
+    } else {
+        error
+    };
+    let _ = shm_free(cap);
+    reply
 }
 
 fn make_error_reply(msg: IpcMsg, code: u16) -> IpcMsg {

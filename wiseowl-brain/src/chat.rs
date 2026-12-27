@@ -7,7 +7,7 @@ use wiseowl_index::protocol::SearchHit;
 use wiseowl_index::service::{IndexCaller, IndexerService};
 use wiseowl_index::{IndexError, IndexMemoryDb};
 
-const SEARCH_LIMIT: u32 = 8;
+const SEARCH_LIMIT: u32 = 32;
 const MIN_RELEVANCE_SCORE: u32 = 2;
 const GREETING_REPLY: &str = "Hi! I’m Wise Owl. What would you like to know?";
 const EXTERNAL_PROMPT_INSTRUCTION: &str =
@@ -42,7 +42,7 @@ impl<'a, B: IndexMemoryDb> IndexKnowledgeRetriever<'a, B> {
 impl<B: IndexMemoryDb> KnowledgeRetriever for IndexKnowledgeRetriever<'_, B> {
     fn retrieve(&mut self, query: &str, limit: u32) -> Result<Vec<SearchHit>, ChatRetrievalError> {
         self.service
-            .search_lexical(&self.caller, query, limit)
+            .search_lexical_evidence(&self.caller, query, limit)
             .map_err(ChatRetrievalError::from)
     }
 }
@@ -119,7 +119,10 @@ pub fn is_standalone_greeting(input: &str) -> bool {
         .chars()
         .map(|character| character.to_ascii_lowercase())
         .collect::<String>();
-    matches!(normalized.as_str(), "hi" | "hello" | "hey")
+    matches!(
+        normalized.as_str(),
+        "hi" | "hello" | "hey" | "good morning" | "good afternoon" | "good evening"
+    )
 }
 
 pub fn is_supported_follow_up(input: &str) -> bool {
@@ -206,14 +209,16 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
             };
         }
 
-        match self.retriever.retrieve(input, SEARCH_LIMIT) {
+        match self.retriever.retrieve(&search_terms(input), SEARCH_LIMIT) {
             Err(_) => ChatReply {
                 outcome: ChatOutcome::RetrievalFailure,
                 text: String::from("I could not retrieve the knowledge source right now."),
                 reference: None,
             },
-            Ok(hits) => {
-                let Some(hit) = hits.into_iter().find(is_usable_hit) else {
+            Ok(mut hits) => {
+                rank_passages(input, &mut hits);
+                let mut passages = hits.iter().filter(|hit| is_usable_hit(hit));
+                let Some(hit) = passages.next() else {
                     return ChatReply {
                         outcome: ChatOutcome::NoResult,
                         text: String::from(
@@ -222,8 +227,32 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
                         reference: None,
                     };
                 };
-                let reference = reference_from(input, &hit);
-                let text = render_hit(&hit);
+                let reference = reference_from(input, hit);
+                let mut text = render_hit(hit);
+                let words = input.to_ascii_lowercase();
+                if words
+                    .split_whitespace()
+                    .any(|w| matches!(w, "compare" | "contrast" | "sources"))
+                {
+                    let mut cited = Vec::new();
+                    let mut excerpts = String::new();
+                    for passage in core::iter::once(hit).chain(passages) {
+                        if cited.contains(&passage.document_id.as_str()) {
+                            continue;
+                        }
+                        cited.push(passage.document_id.as_str());
+                        excerpts.push_str(&alloc::format!(
+                            "### {} · {}\n\n{}\n\n",
+                            passage.document_id,
+                            passage.section,
+                            render_hit(passage)
+                        ));
+                        if cited.len() == 2 {
+                            break;
+                        }
+                    }
+                    text = excerpts;
+                }
                 self.session.latest_grounded = Some(reference.clone());
                 ChatReply {
                     outcome: ChatOutcome::Grounded,
@@ -243,7 +272,10 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
             };
         };
 
-        let hits = match self.retriever.retrieve(&previous.topic, SEARCH_LIMIT) {
+        let mut hits = match self
+            .retriever
+            .retrieve(&search_terms(&previous.topic), SEARCH_LIMIT)
+        {
             Ok(hits) => hits,
             Err(_) => {
                 return ChatReply {
@@ -253,8 +285,10 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
                 }
             }
         };
+        rank_passages(&previous.topic, &mut hits);
         let Some(hit) = hits.into_iter().find(|hit| {
-            is_usable_hit(hit)
+            hit.document_id == previous.document_id
+                && is_usable_hit(hit)
                 && hit.memory_id != previous.memory_id
                 && hit.preview != previous.preview
         }) else {
@@ -278,6 +312,74 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
     }
 }
 
+fn search_terms(input: &str) -> String {
+    let lower = input.to_ascii_lowercase();
+    lower
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| {
+            !w.is_empty()
+                && !matches!(
+                    *w,
+                    "what"
+                        | "how"
+                        | "the"
+                        | "does"
+                        | "and"
+                        | "are"
+                        | "for"
+                        | "from"
+                        | "can"
+                        | "with"
+                        | "compare"
+                        | "contrast"
+                        | "sources"
+                        | "explain"
+                        | "is"
+                        | "a"
+                        | "an"
+                        | "use"
+                        | "using"
+                        | "multiple"
+                        | "of"
+                        | "to"
+                        | "in"
+                )
+        })
+        .take(32)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+// Prefer explanatory sections covering the query over repeated terms in
+// bibliographies and front matter. Keep lexical ordering for equal scores.
+fn rank_passages(query: &str, hits: &mut [SearchHit]) {
+    let query = search_terms(query);
+    let terms: Vec<_> = query.split_whitespace().collect();
+    hits.sort_by_cached_key(|hit| {
+        let title = hit
+            .section
+            .split('/')
+            .next()
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        let body = hit.preview.to_ascii_lowercase();
+        let matches =
+            |s: &str, term: &str| s.split(|c: char| !c.is_alphanumeric()).any(|w| w == term);
+        let coverage = terms.iter().filter(|term| matches(&body, term)).count();
+        let subject = terms.iter().filter(|term| matches(&title, term)).count();
+        let leading = terms.first().is_some_and(|term| matches(&title, term));
+        let first_pair = terms.len() > 1 && matches(&body, terms[0]) && matches(&body, terms[1]);
+        let main = hit.section.ends_with("/Main content");
+        core::cmp::Reverse((
+            coverage + subject + 2 * usize::from(main),
+            main,
+            first_pair,
+            leading,
+            subject,
+        ))
+    });
+}
+
 fn is_usable_hit(hit: &SearchHit) -> bool {
     hit.lexical_score >= MIN_RELEVANCE_SCORE
         && !hit.document_id.is_empty()
@@ -285,6 +387,8 @@ fn is_usable_hit(hit: &SearchHit) -> bool {
         && !hit.section.is_empty()
         && !hit.preview.is_empty()
         && !hit.preview.starts_with("memory_id=")
+        && !hit.preview.contains("**Document ID:**")
+        && !hit.section.ends_with("/Source references")
 }
 
 fn reference_from(topic: &str, hit: &SearchHit) -> GroundedReference {
@@ -300,7 +404,11 @@ fn reference_from(topic: &str, hit: &SearchHit) -> GroundedReference {
 }
 
 fn render_hit(hit: &SearchHit) -> String {
-    hit.preview.clone()
+    hit.preview
+        .strip_prefix(&hit.section)
+        .and_then(|s| s.strip_prefix('\n'))
+        .unwrap_or(&hit.preview)
+        .to_string()
 }
 
 #[cfg(test)]
@@ -336,7 +444,7 @@ mod tests {
 
     #[test]
     fn standalone_greeting_matching_is_explicit() {
-        for input in ["hi", " HI! ", "hello.", "HeY?!"] {
+        for input in ["hi", " HI! ", "hello.", "HeY?!", "Good morning!"] {
             assert!(is_standalone_greeting(input), "{input:?}");
         }
         for input in ["Hi, what is swap?", "history", "hey there"] {
@@ -355,6 +463,32 @@ mod tests {
             chat.respond("What is the topic?").outcome,
             ChatOutcome::Grounded
         );
+    }
+
+    #[test]
+    fn knowledge_turns_reach_retrieval_instead_of_acknowledgement() {
+        let mut chat = GroundedChat::new(Fake(vec![
+            vec![hit(
+                8,
+                3,
+                "SunlightOS separates privileged kernel mechanisms from user-space services.",
+            )],
+            vec![hit(
+                9,
+                3,
+                "Rust memory safety is enforced through ownership and borrowing.",
+            )],
+        ]));
+
+        let rust = chat.respond("What is Rust memory safety?");
+        assert_eq!(rust.outcome, ChatOutcome::Grounded);
+        assert!(rust.text.contains("ownership and borrowing"));
+        assert!(!rust.text.contains("received your message"));
+
+        let project = chat.respond("SunlightOS");
+        assert_eq!(project.outcome, ChatOutcome::Grounded);
+        assert!(project.text.contains("user-space services"));
+        assert!(!project.text.contains("received your message"));
     }
 
     #[test]

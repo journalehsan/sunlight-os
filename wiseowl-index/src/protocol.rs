@@ -65,6 +65,7 @@ pub enum IndexRequest {
     GetDigest {
         source_id: u64,
     },
+    SearchEvidence { text: String, limit: u32 },
 }
 
 #[derive(Debug, Clone)]

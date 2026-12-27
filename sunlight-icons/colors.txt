@@ -7,3 +7,4 @@ Applications apps/48 office-calendar:calendar libreoffice-writer:writer help-bro
 Applications places/64 system-file-manager:files
 Applications mimetypes/32 audio-x-generic:melody-mina
 Places places/64 user-home:home folder-public:public folder-templates:templates user-trash:trash
+Applications apps/scalable wise-owl:wiseowl

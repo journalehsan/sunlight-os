@@ -1,0 +1,193 @@
+{
+  "milestone": "SUNLIGHT-STORAGE-02A",
+  "status": "BLOCKED",
+  "live_capture": "PARTIAL",
+  "private_evidence": "vm/incident-02a-700777",
+  "sha256sums_digest": "52afa220e9e5d09020ed7748d30ea21b4dbd9f0ff297384b436d40b1e2345018",
+  "vm": {
+    "pid": 700777,
+    "uuid": "e44cea13-571a-4ca5-99f5-d9b683f4869f",
+    "installation": "38c48f7a-43bb-4dc0-ab08-68c4d3eb546f",
+    "generation": 58,
+    "identity": "PASS",
+    "running_build": {
+      "version": "0.3.11600-alpha.3",
+      "revision": "c77f6de2db2f78e34fa4d5999f12d664076ea897",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "a5a436a0560e6399414b8961cad110d94815834bc1853ad1100d03633bfada97",
+        "boot/sunlight-resources.bin": "6e8c57e6fb8d029d89925f7562f10f13d67cf9885085ae5fe060e8c7c6af5763"
+      },
+      "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+      "id": "d9d20fadae45d1690dba3260f464536355269a127b8690141f5687527d118b16"
+    },
+    "embedded_sha256": {
+      "wiseowl": "5f62e2aa228f8b721f6fef868623db276b1f1679aa6a54b1a938a021db1d86f8",
+      "wiseowl-indexd": "88e603a1d7e0d041aa3d89b8954572163e72e518b5797767b9d4309dce9475ee",
+      "wiseowl-memorydb": "7e896760fb3479304f627431561c2d3fb9791f7632b8a01345c6912b7612d30b",
+      "wiseowl-braind": "9f157f206a173a9825959838ac980ae8f4f014020a558ef22c59a4f5cd1fd0ac",
+      "sunlight-vfs-server": "7972ab0ab82a839f062324f5b3eba629e67e39ddddf9f4de38840e2e9d230d67",
+      "sunlight-kv": "bf912e7eecb3ab9e6120f67279fbb99c3c69d5348c46e1e78eeaa80041a96d32"
+    },
+    "initial": "running",
+    "final": "running",
+    "forced_exit_authorized": false
+  },
+  "first_observed_errors": [
+    "KV BadFd",
+    "Index create state temp",
+    "KV mount inventory -5"
+  ],
+  "shutdown": {
+    "status": "FAIL",
+    "state_lease": 1,
+    "home_released": 2,
+    "descriptions": 0,
+    "refs": 0,
+    "per_parent": {
+      "pending_blocks": 0,
+      "transport_pending": false,
+      "flush_pending": false,
+      "mapping_users": 0,
+      "retained_data": 0,
+      "retained_dma_bytes": 20480
+    },
+    "attempts": [
+      {
+        "source": "ACPI",
+        "dispatch_ms": 73950,
+        "reply_ms": 73960,
+        "errno": 5
+      },
+      {
+        "source": "guest",
+        "dispatch_ms": 101080,
+        "reply_ms": 101080,
+        "errno": 5
+      }
+    ]
+  },
+  "block_samples": [
+    [
+      {
+        "device": "state",
+        "stats": {
+          "rd_operations": 87254,
+          "wr_operations": 2097,
+          "flush_operations": 51,
+          "rd_total_time_ns": 2007910673,
+          "wr_total_time_ns": 64770208,
+          "flush_total_time_ns": 48788486,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0,
+          "failed_flush_operations": 0,
+          "idle_time_ns": 790281712936
+        }
+      },
+      {
+        "device": "home",
+        "stats": {
+          "rd_operations": 1111,
+          "wr_operations": 1,
+          "flush_operations": 2,
+          "rd_total_time_ns": 21737999,
+          "wr_total_time_ns": 86211,
+          "flush_total_time_ns": 140896,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0,
+          "failed_flush_operations": 0,
+          "idle_time_ns": 727371768464
+        }
+      }
+    ],
+    [
+      {
+        "device": "state",
+        "stats": {
+          "rd_operations": 87254,
+          "wr_operations": 2097,
+          "flush_operations": 51,
+          "rd_total_time_ns": 2007910673,
+          "wr_total_time_ns": 64770208,
+          "flush_total_time_ns": 48788486,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0,
+          "failed_flush_operations": 0,
+          "idle_time_ns": 1005446611410
+        }
+      },
+      {
+        "device": "home",
+        "stats": {
+          "rd_operations": 1111,
+          "wr_operations": 1,
+          "flush_operations": 2,
+          "rd_total_time_ns": 21737999,
+          "wr_total_time_ns": 86211,
+          "flush_total_time_ns": 140896,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0,
+          "failed_flush_operations": 0,
+          "idle_time_ns": 942536666902
+        }
+      }
+    ]
+  ],
+  "root_cause": {
+    "status": "PARTIAL",
+    "proximate": "FAT backend poisoned before shutdown sync (control flow inference)",
+    "trigger": null,
+    "request": null,
+    "transaction": null
+  },
+  "live_recovery": "BLOCKED",
+  "offline_integrity": "NOT_RUN",
+  "correction": "BLOCKED",
+  "hosted": {
+    "default_vfs": 113,
+    "candidate_vfs": 117,
+    "fat": 27,
+    "fs": 155,
+    "status": "PASS",
+    "synthetic_metadata_failure": "PASS",
+    "incident_trigger_reproduction": "BLOCKED"
+  },
+  "native_qualification": {
+    "status": "BLOCKED",
+    "cycles": 0,
+    "stress": "NOT_RUN",
+    "update": "NOT_RUN"
+  },
+  "knowledge": {
+    "prior_wal": {
+      "documents": 4,
+      "chunks": 32,
+      "committed_transactions": 4,
+      "crc_valid_frames": 44,
+      "bytes": 59138,
+      "document_ids": [
+        "WOK-GEN-001",
+        "WOK-GEN-002",
+        "WOK-GEN-003",
+        "WOK-OS-001"
+      ]
+    },
+    "expected_documents": 47,
+    "expected_chunks": 376,
+    "durable_documents": null,
+    "durable_chunks": null,
+    "resumption": "BLOCKED",
+    "answers": "NOT_RUN",
+    "post_boot": "NOT_RUN"
+  },
+  "measurements": {
+    "guest_used_bytes_at_tick_1085": 225783808,
+    "guest_used_bytes_at_tick_101616": 224657408,
+    "guest_ipc_pending": null,
+    "commit_latency_ms": null,
+    "ingestion_rate": null,
+    "flush_p50_ms": null,
+    "flush_p95_ms": null
+  }
+}

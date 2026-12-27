@@ -1,6 +1,7 @@
 [package]
 name = "sunlight-tasks"
-version = "0.3.11598-alpha.3"
+version = "0.3.11600-alpha.3"
+
 
 
 
@@ -623,7 +624,7 @@ heapless = "0.8"
 resvg = { version = "=0.45.1", default-features = false }
 
 [features]
-monitor-icons = ["dep:sunlight-icons"]
+monitor-icons = ["dep:sunlight-icons", "sunlight-icons/monitor-owl"]
 icon-viewer = ["monitor-icons", "sunlight-icons/viewer"]
 
 [[bin]]

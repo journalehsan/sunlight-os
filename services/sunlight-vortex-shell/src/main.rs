@@ -400,6 +400,7 @@ struct DockTheme {
     rabbit: Option<IconImage>,
     tasks: Option<IconImage>,
     melody_mina: Option<IconImage>,
+    wise_owl: Option<IconImage>,
 }
 
 impl DockTheme {
@@ -415,6 +416,7 @@ impl DockTheme {
             rabbit: IconImage::parse(app_icons::RABBIT_REGULAR).ok(),
             tasks: IconImage::parse(ICON_TASKS_SVG).ok(),
             melody_mina: IconImage::parse(app_icons::MELODY_MINA_REGULAR).ok(),
+            wise_owl: IconImage::parse(app_icons::WISE_OWL_REGULAR).ok(),
         }
     }
 
@@ -430,6 +432,7 @@ impl DockTheme {
             AppId::RappidRabbit => self.rabbit,
             AppId::Tasks => self.tasks,
             AppId::MelodyMina => self.melody_mina,
+            AppId::WiseOwl => self.wise_owl,
             // Start-Menu / running-strip only — no dedicated dock pin.
             AppId::Bench
             | AppId::Devices
@@ -440,7 +443,6 @@ impl DockTheme {
             | AppId::Git
             | AppId::SiliconEchoes
             | AppId::Welcome
-            | AppId::WiseOwl
             | AppId::VoiceRecorder
             | AppId::Empires
             | AppId::Clock
@@ -6502,6 +6504,7 @@ fn resolve_icon_bytes(name: &str) -> Option<&'static [u8]> {
         "calendar" | "sunlight-calendar" => Some(ICON_CALENDAR_SVG),
         "clock" | "sunlight-clock" => Some(ICON_CLOCK_SVG),
         "sunlight-docview" | "docview" | "document-viewer" => Some(ICON_DOCUMENT_VIEWER_SVG),
+        "wiseowl" | "wise-owl" | "wise owl" | "wiseowl-console" => Some(app_icons::WISE_OWL_REGULAR),
         "melody-mina" | "melody" | "music-player" => Some(app_icons::MELODY_MINA_REGULAR),
         "sunlight-empires" | "empires" => Some(ICON_EMPIRES_SVG),
         "silicon-echoes" | "silicon" => Some(ICON_SILICON_ECHOES_SVG),

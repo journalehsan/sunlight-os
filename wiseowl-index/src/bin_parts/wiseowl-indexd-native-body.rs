@@ -10,7 +10,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use sunlight_ipc::{
-    debug_log, endpoint_create, ipc_recv, ipc_reply_and_wait, nameserver_register, process_yield,
+    debug_log, endpoint_create, nameserver_register, process_yield,
     shm_alloc, shm_free, CapabilityToken, IpcMsg, SHM_PAGE,
 };
 use sunlight_libc as libc;
@@ -34,7 +34,8 @@ macro_rules! serial_println {
 const STATE_DIR: &[u8] = b"/state/wiseowl-indexd";
 const DOCUMENT_ROOT: &str = "/state/wiseowl-indexd/documents";
 const STATE_PATH: &[u8] = b"/state/wiseowl-indexd/state.bin";
-const STATE_TMP: &[u8] = b"/state/wiseowl-indexd/state.tmp";
+const QUALIFIED_ROOT: &str = "/usr/share/wiseowl/qualified-knowledge";
+include!(concat!(env!("OUT_DIR"), "/qualified_knowledge.rs"));
 const PREPARED_STATE_PATH: &[u8] = b"/state/wiseowl-indexd/prepared-state.bin";
 
 type NativeSvc = IndexerService<NativeMemoryDbClient>;
@@ -122,19 +123,40 @@ pub extern "C" fn _start() -> ! {
         "[WISEOWL-INDEX] content digest SHA-256 v1; manifest v2; no embedded MemoryDB"
     );
 
-    // Block on ipc_recv / reply-and-wait (negligible idle CPU).
-    let mut msg = ipc_recv(ep);
+    let mut knowledge_ready = false;
+    let mut retry_knowledge_at = 0;
+    ensure_qualified_knowledge(&mut svc, &caller, &mut knowledge_ready, &mut retry_knowledge_at);
+
+    // Refresh and reconciliation can persist state even for a query. Defer
+    // the caller while VFS uses the ordinary reply slot.
     loop {
+        let Ok(msg) = sunlight_ipc::ipc_recv_result(ep) else {
+            libc::exit(1);
+        };
+        let Ok(reply_token) = sunlight_ipc::ipc_defer_reply() else {
+            sunlight_ipc::ipc_reply(IpcMsg::with_label(IndexOp::Error as u64).word(0, 1));
+            continue;
+        };
         svc.set_now_ns(sunlight_ipc::monotonic_millis().saturating_mul(1_000_000).max(1));
-        // Bounded reconnect when degraded (not a tight loop).
         if !svc.health.memorydb_ready() {
             let _ = svc.try_reconnect_memorydb();
         }
-        let reply = handle_msg(&mut svc, &caller, &msg);
-        if persist_operational_state(&svc).is_err() {
+        ensure_qualified_knowledge(&mut svc, &caller, &mut knowledge_ready, &mut retry_knowledge_at);
+        let op = IndexOp::from_u16(msg.label as u16);
+        let reply = if op == Some(IndexOp::SearchTextDetailed) && !knowledge_ready {
+            IpcMsg::with_label(IndexOp::Error as u64).word(0, 1)
+        } else {
+            handle_msg(&mut svc, &caller, &msg)
+        };
+        let changed = matches!(
+            op,
+            Some(IndexOp::StartScan | IndexOp::Reconcile | IndexOp::ForgetSource
+                | IndexOp::TestArmCommitCrash | IndexOp::TestPhase3875Soak)
+        );
+        if changed && persist_operational_state(&mut svc).is_err() {
             svc.health.set_degraded(DegradedReason::OperationalStateUnavailable);
         }
-        msg = ipc_reply_and_wait(ep, reply);
+        let _ = sunlight_ipc::ipc_complete_deferred_reply(reply_token, reply);
     }
 }
 
@@ -145,7 +167,8 @@ fn load_operational_state() -> Result<Option<wiseowl_index::state::IndexerState>
 fn load_state_file(path: &[u8]) -> Result<Option<wiseowl_index::state::IndexerState>, ()> {
     let fd = match libc::open(path) {
         Ok(fd) => fd,
-        Err(_) => return Ok(None),
+        Err(libc::Errno::NoEntry) => return Ok(None),
+        Err(_) => return Err(()),
     };
     let mut bytes = Vec::new();
     let mut buf = [0u8; 4096];
@@ -160,17 +183,83 @@ fn load_state_file(path: &[u8]) -> Result<Option<wiseowl_index::state::IndexerSt
     wiseowl_index::operational_state::decode_state(&bytes).map(Some).map_err(|_| ())
 }
 
-fn persist_operational_state(svc: &NativeSvc) -> Result<(), ()> {
-    let bytes = wiseowl_index::operational_state::encode_state(&svc.state).map_err(|_| ())?;
-    let fd = libc::create(STATE_TMP).map_err(|_| ())?;
-    let mut remaining = bytes.as_slice();
-    while !remaining.is_empty() {
-        let n = libc::write(fd, remaining).map_err(|_| ())?;
-        if n == 0 { let _ = libc::close(fd); return Err(()); }
-        remaining = &remaining[n..];
+fn persist_operational_state(svc: &mut NativeSvc) -> Result<(), wiseowl_index::IndexError> {
+    svc.backend.persist_scan_state(&svc.state)
+}
+
+fn qualified_root(svc: &NativeSvc) -> Option<u64> {
+    svc.state.roots.values().find(|root| root.path == QUALIFIED_ROOT).map(|root| root.root_id)
+}
+
+fn ensure_qualified_knowledge(
+    svc: &mut NativeSvc,
+    caller: &IndexCaller,
+    ready: &mut bool,
+    retry_at: &mut u64,
+) {
+    let now = sunlight_ipc::monotonic_millis();
+    if *ready || now < *retry_at || !svc.health.memorydb_ready() {
+        return;
     }
-    libc::close(fd).map_err(|_| ())?;
-    libc::rename(STATE_TMP, STATE_PATH).map_err(|_| ())
+    *retry_at = now.saturating_add(5_000);
+    svc.set_now_ns(now.saturating_mul(1_000_000).max(1));
+    match provision_qualified_knowledge(svc, caller) {
+        Ok((documents, chunks, reused)) => {
+            *ready = true;
+            serial_println!(
+                "[WISEOWL-INDEX] qualified documents={} chunks={} reused={} ms={}",
+                documents, chunks, reused as u8, sunlight_ipc::monotonic_millis().saturating_sub(now)
+            );
+        }
+        Err(error) => serial_println!("[WISEOWL-INDEX] qualified provisioning incomplete: {:?}", error),
+    }
+}
+
+fn provision_qualified_knowledge(
+    svc: &mut NativeSvc,
+    caller: &IndexCaller,
+) -> Result<(usize, u32, bool), wiseowl_index::IndexError> {
+    use wiseowl_index::digest::digest_bytes;
+    use wiseowl_index::knowledge::QualificationManifest;
+    use wiseowl_index::source::SourceState;
+    use wiseowl_index::IndexError;
+
+    let manifest = QualificationManifest::parse(QUALIFICATION)?;
+    let root_id = match qualified_root(svc) {
+        Some(id) => id,
+        None => {
+            let id = svc.register_root(caller, String::from(QUALIFIED_ROOT), true, 8)?;
+            persist_operational_state(svc)?;
+            id
+        }
+    };
+    svc.reconcile(caller)?;
+    let complete = |svc: &NativeSvc| {
+        let mut chunks = 0;
+        for (path, content) in QUALIFIED_DOCUMENTS {
+            let entry = manifest.entry_for(path)?;
+            let source = svc.state.get_by_path(root_id, path)?;
+            if !entry.status.eligible() || source.state != SourceState::Indexed
+                || source.content_digest != digest_bytes(content)
+            {
+                return None;
+            }
+            chunks += source.chunk_count;
+        }
+        let count = svc.state.sources.values().filter(|source| source.root_id == root_id).count();
+        (count == QUALIFIED_DOCUMENTS.len()).then_some((count, chunks))
+    };
+    if let Some((count, chunks)) = complete(svc) {
+        return Ok((count, chunks, true));
+    }
+    let listing: Vec<_> = QUALIFIED_DOCUMENTS.iter()
+        .map(|(path, content)| (String::from(*path), content.to_vec(), None))
+        .collect();
+    svc.scan_qualified_listing(caller, root_id, &listing, &manifest)?;
+    persist_operational_state(svc)?;
+    svc.stats.sources_tracked = svc.state.sources.len() as u64;
+    let (count, chunks) = complete(svc).ok_or(IndexError::Io("qualified corpus incomplete"))?;
+    Ok((count, chunks, false))
 }
 
 fn handle_msg(svc: &mut NativeSvc, caller: &IndexCaller, msg: &IpcMsg) -> IpcMsg {
@@ -283,7 +372,17 @@ fn handle_msg(svc: &mut NativeSvc, caller: &IndexCaller, msg: &IpcMsg) -> IpcMsg
                 Some(msg.words[0])
             };
             refresh_native_listings(svc, root);
-            match svc.start_scan(caller, root) {
+            let packaged = qualified_root(svc);
+            let result = if root.is_some() && root == packaged {
+                provision_qualified_knowledge(svc, caller).map(|_| ())
+            } else if let Some(id) = root {
+                svc.start_scan(caller, Some(id))
+            } else {
+                let roots: Vec<_> = svc.state.roots.keys().copied()
+                    .filter(|id| Some(*id) != packaged).collect();
+                roots.into_iter().try_for_each(|id| svc.start_scan(caller, Some(id)))
+            };
+            match result {
                 Ok(()) => IpcMsg::with_label(IndexOp::Reply as u64).word(0, 0),
                 Err(_) => IpcMsg::with_label(IndexOp::Error as u64).word(0, 1),
             }
@@ -354,78 +453,7 @@ fn handle_msg(svc: &mut NativeSvc, caller: &IndexCaller, msg: &IpcMsg) -> IpcMsg
                 Err(_) => IpcMsg::with_label(IndexOp::Error as u64).word(0, 1),
             }
         }
-        Some(IndexOp::SearchTextDetailed) => {
-            let limit = msg.words[0].min(8) as u32;
-            let mut text_buf = Vec::new();
-            let token = msg.caps[0];
-            if token != CapabilityToken::INVALID {
-                let len = msg.words[1].min(4096) as usize;
-                if let Ok(ptr) = sunlight_ipc::shm_map(token) {
-                    unsafe {
-                        let slice = core::slice::from_raw_parts(ptr, len.min(SHM_PAGE));
-                        text_buf.extend_from_slice(slice);
-                    }
-                    let _ = shm_free(token);
-                }
-            }
-            let text = core::str::from_utf8(&text_buf).unwrap_or("");
-            match svc.search_lexical(caller, text, limit) {
-                Ok(hits) => {
-                    let mut body = Vec::new();
-                    body.extend_from_slice(&(hits.len() as u16).to_le_bytes());
-                    for hit in hits.iter().take(limit as usize) {
-                        let fields = [
-                            hit.document_id.as_str(),
-                            hit.source_path.as_str(),
-                            hit.section.as_str(),
-                            hit.preview.as_str(),
-                        ];
-                        let fixed = 8 + 8 + 4;
-                        let lengths = fields.iter().map(|value| 2 + value.len()).sum::<usize>();
-                        if body.len() + fixed + lengths > SHM_PAGE {
-                            break;
-                        }
-                        body.extend_from_slice(&hit.memory_id.to_le_bytes());
-                        body.extend_from_slice(&hit.source_id.unwrap_or(0).to_le_bytes());
-                        body.extend_from_slice(&hit.lexical_score.to_le_bytes());
-                        for value in fields {
-                            body.extend_from_slice(&(value.len() as u16).to_le_bytes());
-                            body.extend_from_slice(value.as_bytes());
-                        }
-                    }
-                    let Ok((ptr, reply_cap)) = shm_alloc() else {
-                        return IpcMsg::with_label(IndexOp::Error as u64).word(0, 1);
-                    };
-                    unsafe {
-                        core::ptr::copy_nonoverlapping(body.as_ptr(), ptr, body.len());
-                    }
-                    IpcMsg::with_label(IndexOp::Reply as u64)
-                        .word(0, body.len() as u64)
-                        .with_cap(0, reply_cap)
-                }
-                Err(_) => IpcMsg::with_label(IndexOp::Error as u64).word(0, 1),
-            }
-        }
-        Some(IndexOp::RegisterRoot) => {
-            let mut path_buf = Vec::new();
-            let token = msg.caps[0];
-            if token != CapabilityToken::INVALID {
-                let len = msg.words[0].min(512) as usize;
-                if let Ok(ptr) = sunlight_ipc::shm_map(token) {
-                    unsafe {
-                        let slice = core::slice::from_raw_parts(ptr, len.min(SHM_PAGE));
-                        path_buf.extend_from_slice(slice);
-                    }
-                    let _ = shm_free(token);
-                }
-            }
-            let path = core::str::from_utf8(&path_buf).unwrap_or("").to_string();
-            let depth = msg.words[1].min(16) as u16;
-            match svc.register_root(caller, path, true, depth) {
-                Ok(id) => IpcMsg::with_label(IndexOp::Reply as u64).word(0, id),
-                Err(_) => IpcMsg::with_label(IndexOp::Error as u64).word(0, 1),
-            }
-        }
+        Some(IndexOp::SearchTextDetailed) => detailed_search(svc, caller, msg),
         Some(IndexOp::ListSources) => {
             let offset = msg.words[0] as u32;
             let limit = msg.words[1].min(64) as u32;
@@ -514,11 +542,53 @@ fn handle_msg(svc: &mut NativeSvc, caller: &IndexCaller, msg: &IpcMsg) -> IpcMsg
     }
 }
 
+fn detailed_search(svc: &mut NativeSvc, caller: &IndexCaller, msg: &IpcMsg) -> IpcMsg {
+    use wiseowl_index::native_ipc::MAX_DETAILED_SEARCH_BYTES;
+    let error = IpcMsg::with_label(IndexOp::Error as u64).word(0, 1);
+    let len = msg.words[1] as usize;
+    if msg.cap_count != 1 || msg.word_count != 2 || len > SHM_PAGE {
+        return error;
+    }
+    let cap = msg.caps[0];
+    let Ok((ptr, capacity)) = sunlight_ipc::shm_map_sized(cap) else {
+        return error;
+    };
+    let result = (|| {
+        if capacity != MAX_DETAILED_SEARCH_BYTES {
+            return None;
+        }
+        let query = unsafe { core::slice::from_raw_parts(ptr, len) }.to_vec();
+        let text = core::str::from_utf8(&query).ok()?;
+        let hits = svc.search_lexical_evidence(caller, text, msg.words[0].clamp(1, 8) as u32).ok()?;
+        let mut body = Vec::new();
+        body.extend_from_slice(&(hits.len() as u16).to_le_bytes());
+        for hit in hits {
+            let fields = [hit.document_id, hit.source_path, hit.section, hit.preview];
+            if body.len() + 20 + fields.iter().map(|value| 2 + value.len()).sum::<usize>() > capacity {
+                return None;
+            }
+            body.extend_from_slice(&hit.memory_id.to_le_bytes());
+            body.extend_from_slice(&hit.source_id.unwrap_or(0).to_le_bytes());
+            body.extend_from_slice(&hit.lexical_score.to_le_bytes());
+            for value in fields {
+                body.extend_from_slice(&(value.len() as u16).to_le_bytes());
+                body.extend_from_slice(value.as_bytes());
+            }
+        }
+        unsafe { core::ptr::copy_nonoverlapping(body.as_ptr(), ptr, body.len()); }
+        Some(IpcMsg::with_label(IndexOp::Reply as u64).word(0, body.len() as u64))
+    })();
+    let _ = shm_free(cap);
+    result.unwrap_or(error)
+}
+
 fn refresh_native_listings(svc: &mut NativeSvc, requested: Option<u64>) {
+    let packaged = qualified_root(svc);
     let roots: Vec<(u64, String)> = svc
         .state
         .roots
         .values()
+        .filter(|root| Some(root.root_id) != packaged)
         .filter(|root| requested.map(|id| id == root.root_id).unwrap_or(true))
         .map(|root| (root.root_id, root.path.clone()))
         .collect();
@@ -915,11 +985,9 @@ fn run_phase3875_soak(svc: &mut NativeSvc, caller: &IndexCaller) -> IpcMsg {
 }
 
 #[panic_handler]
-fn panic(_info: &core::panic::PanicInfo) -> ! {
-    serial_println!("[WISEOWL-INDEX] panic");
-    loop {
-        process_yield();
-    }
+fn panic(info: &core::panic::PanicInfo) -> ! {
+    serial_println!("[WISEOWL-INDEX] panic: {}", info);
+    libc::exit(1)
 }
 
 #[allow(dead_code)]

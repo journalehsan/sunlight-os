@@ -1,0 +1,47 @@
+{
+  "milestone": "OWL-UI-02",
+  "status": "PARTIAL",
+  "native": {
+    "installation": "38c48f7a-43bb-4dc0-ab08-68c4d3eb546f",
+    "generation": 52,
+    "build": "48c1837b599532c0649e65bc6a43a28b9e5428c74db269d2c153097abdcb8d75",
+    "kernel_sha256": "70bb0d842363deef219193424e50ec64863e07b030a24a145ed2b3608694f8af",
+    "resources_sha256": "6e8c57e6fb8d029d89925f7562f10f13d67cf9885085ae5fe060e8c7c6af5763",
+    "wiseowl_sha256": "7e47dfa5b1ae7ec010ac94064981f37822cc7121aa7cce4cf5acd235819ec2b1",
+    "display": "1280x720 virtio KVM",
+    "exact_elf_in_kernel": true,
+    "startup_marker": "[WISEOWL-GUI] OWL-UI-02 workspace",
+    "desktop_ssh_verified": true,
+    "final_state": "stopped"
+  },
+  "host_tests": {"console":16,"grounded_chat":8,"icons_wiseowl":5,"icons_monitor_owl":5,"failed":0},
+  "performance": {
+    "method":"System Monitor idle point samples and QMP screendumps at approximately 52 ms intervals, one sample per action",
+    "before":{"generation":50,"cpu_percent":0.0,"private_mib":1.8,"response_ms":null,"scroll_ms":null,"reason":"Session mismatch on greeting"},
+    "after":{"generation":52,"cpu_percent":0.0,"private_mib":2.0,"greeting_first_visible_sample":4,"greeting_approx_ms":210,"page_up_first_visible_sample":1,"page_up_approx_upper_ms":55}
+  },
+  "checks": [
+    {"name":"baseline greeting","status":"FAIL","detail":"403 Session mismatch, generation 50"},
+    {"name":"deployment and running identity","status":"PASS"},
+    {"name":"greeting and knowledge query in one conversation","status":"PASS","detail":"Greeting followed by real NoRelevantSource"},
+    {"name":"native grounded citation","status":"BLOCKED","detail":"Guest index reported zero sources"},
+    {"name":"qualified corpus retrieval and follow-up on host","status":"PASS"},
+    {"name":"activity history and strip","status":"PASS"},
+    {"name":"unsupported model and stop controls hidden","status":"PASS"},
+    {"name":"drag selection, Ctrl+C, Copy and Ctrl+V","status":"PASS"},
+    {"name":"multiline composer, draft and Shift+Enter","status":"PASS"},
+    {"name":"Page Up and preserving review position during reply","status":"PASS"},
+    {"name":"sidebar navigation, collapse and theme switch","status":"PASS"},
+    {"name":"title icon, running dock icon, dock restore and Monitor identity","status":"PASS"},
+    {"name":"symbolic Wise Owl SVG","status":"BLOCKED","detail":"No symbolic asset in theme"},
+    {"name":"CSD drag, minimize, maximize, restore, close","status":"PASS"},
+    {"name":"two launches with worker and process reaping","status":"PASS","reaped_pids":[50,51,55,59]},
+    {"name":"long response, markdown, code copy and RTL","status":"PARTIAL","detail":"Host layout and input tests. Long rich assistant output unavailable in native session"},
+    {"name":"disconnect and recovery","status":"PARTIAL","detail":"Host transport test only"},
+    {"name":"live service interruption","status":"NOT_RUN"},
+    {"name":"manual edge resize and additional display scales","status":"NOT_RUN"},
+    {"name":"compatibility image boot","status":"NOT_RUN"},
+    {"name":"performance comparison","status":"PARTIAL"}
+  ],
+  "screenshots":["workspace","chat","question","activity","copy","review","light","maximized","baseline-monitor","monitor"]
+}

@@ -307,6 +307,7 @@ impl IdentityStorage for NativeIdentityStorage {
 /// Native durable store using sunlight-libc file ops under /state/wiseowl-memorydb.
 struct NativeFsStore {
     mem: MemoryStore,
+    wal_write_failed: bool,
 }
 
 impl NativeFsStore {
@@ -314,7 +315,7 @@ impl NativeFsStore {
         let _ = libc::mkdir(STATE_DIR, 0o700);
         let mut mem = MemoryStore::default();
         let _ = mem.ensure_layout();
-        let mut s = Self { mem };
+        let mut s = Self { mem, wal_write_failed: false };
         s.hydrate();
         s
     }
@@ -387,43 +388,36 @@ impl NativeFsStore {
         }
     }
 
-    fn persist_rel(&self, rel: &str, data: &[u8]) {
-        let well_known: Option<&[u8]> = if rel == "MANIFEST" {
-            Some(b"/state/wiseowl-memorydb/MANIFEST")
-        } else if rel == "WAL/wal-000001" {
-            Some(b"/state/wiseowl-memorydb/WAL/wal-000001")
-        } else if rel.starts_with("SEGMENTS/") {
-            // Fixed path for segments by hash.
-            None
-        } else {
-            None
-        };
-        if let Some(p) = well_known {
-            let _ = libc::mkdir(b"/state/wiseowl-memorydb/WAL", 0o700);
-            if let Ok(fd) = libc::create(p) {
-                let _ = libc::write(fd, data);
-                let _ = libc::close(fd);
+    fn durable_path(rel: &str) -> Option<String> {
+        match rel {
+            "MANIFEST" | "WAL/wal-000001" => Some(alloc::format!("/state/wiseowl-memorydb/{rel}")),
+            _ if rel.starts_with("SEGMENTS/") => {
+                let hash = wiseowl_memorydb::codec::fnv1a64(rel.as_bytes()) as u32;
+                Some(alloc::format!("/state/wiseowl-memorydb/SEGMENTS/s{hash:08x}.owlseg"))
             }
+            _ => None,
         }
-        if rel.starts_with("SEGMENTS/") {
-            let _ = libc::mkdir(b"/state/wiseowl-memorydb/SEGMENTS", 0o700);
-            // /state/wiseowl-memorydb/SEGMENTS/sXXXXXXXX.owlseg
-            let mut path = *b"/state/wiseowl-memorydb/SEGMENTS/s00000000.owlseg\0";
-            let hash = wiseowl_memorydb::codec::fnv1a64(rel.as_bytes()) as u32;
-            let hex = b"0123456789abcdef";
-            for i in 0..8 {
-                let nibble = ((hash >> (28 - i * 4)) & 0xf) as usize;
-                // Byte 33 is the literal `s`; the eight hex digits begin at
-                // byte 34. Overwriting byte 33 made physical segment names
-                // undiscoverable during native restart recovery.
-                path[34 + i] = hex[nibble];
+    }
+
+    fn write_bytes(path: &[u8], flags: u64, mut data: &[u8]) -> Result<(), wiseowl_memorydb::DbError> {
+        use wiseowl_memorydb::DbError;
+        let fd = libc::open_with_flags_mode(path, flags | libc::O_WRONLY | libc::O_CREAT, 0o600)
+            .map_err(|error| {
+                serial_println!("[WISEOWL-DB] native storage open failed: {:?}", error);
+                DbError::Io("open native storage")
+            })?;
+        let result = (|| {
+            while !data.is_empty() {
+                let count = libc::write(fd, data).map_err(|_| DbError::Io("write native storage"))?;
+                if count == 0 {
+                    return Err(DbError::Io("short native storage write"));
+                }
+                data = &data[count..];
             }
-            let path_bytes = &path[..path.len() - 1];
-            if let Ok(fd) = libc::create(path_bytes) {
-                let _ = libc::write(fd, data);
-                let _ = libc::close(fd);
-            }
-        }
+            Ok(())
+        })();
+        let closed = libc::close(fd).map_err(|_| DbError::Io("close native storage"));
+        result.and(closed)
     }
 }
 
@@ -437,17 +431,28 @@ impl DurableStore for NativeFsStore {
         rel: &str,
         data: &[u8],
     ) -> Result<(), wiseowl_memorydb::DbError> {
-        self.mem.write_file_atomic(rel, data)?;
-        self.persist_rel(rel, data);
-        Ok(())
+        if let Some(path) = Self::durable_path(rel) {
+            let temporary = alloc::format!("{path}.tmp");
+            Self::write_bytes(temporary.as_bytes(), libc::O_TRUNC, data)?;
+            libc::rename(temporary.as_bytes(), path.as_bytes())
+                .map_err(|_| wiseowl_memorydb::DbError::Io("publish native storage"))?;
+        }
+        self.mem.write_file_atomic(rel, data)
     }
 
     fn append_file(&mut self, rel: &str, data: &[u8]) -> Result<(), wiseowl_memorydb::DbError> {
-        self.mem.append_file(rel, data)?;
-        if let Ok(Some(all)) = self.mem.read_file(rel) {
-            self.persist_rel(rel, &all);
+        if let Some(path) = Self::durable_path(rel) {
+            if self.wal_write_failed {
+                return Err(wiseowl_memorydb::DbError::Io("native WAL requires recovery"));
+            }
+            if let Err(error) = Self::write_bytes(path.as_bytes(), libc::O_APPEND, data) {
+                // A short write may leave a torn tail. Recovery has to settle
+                // that tail before later transactions can append.
+                self.wal_write_failed = true;
+                return Err(error);
+            }
         }
-        Ok(())
+        self.mem.append_file(rel, data)
     }
 
     fn remove_file(&mut self, rel: &str) -> Result<(), wiseowl_memorydb::DbError> {
@@ -661,8 +666,32 @@ pub extern "C" fn _start() -> ! {
     let mut crash_during_next_insert = false;
     let mut msg = ipc_recv(ep);
     loop {
-        let reply = handle_msg(&mut db, &caller, &msg, &mut crash_during_next_insert);
-        msg = ipc_reply_and_wait(ep, reply);
+        // VFS continuations need the ordinary reply slot. Park the exact
+        // MemoryDB caller before any operation that can write durable data.
+        let durable = matches!(
+            MemoryDbOp::from_u16(msg.label as u16),
+            Some(MemoryDbOp::BeginTransaction | MemoryDbOp::InsertRecord
+                | MemoryDbOp::InsertRelationship | MemoryDbOp::CommitTransaction
+                | MemoryDbOp::AbortTransaction | MemoryDbOp::TombstoneRecord
+                | MemoryDbOp::CreateCheckpoint | MemoryDbOp::RunCompaction
+                | MemoryDbOp::DeleteSource)
+        );
+        if durable {
+            match sunlight_ipc::ipc_defer_reply() {
+                Ok(token) => {
+                    let reply = handle_msg(&mut db, &caller, &msg, &mut crash_during_next_insert);
+                    let _ = sunlight_ipc::ipc_complete_deferred_reply(token, reply);
+                    msg = ipc_recv(ep);
+                }
+                Err(_) => {
+                    let reply = IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 1);
+                    msg = ipc_reply_and_wait(ep, reply);
+                }
+            }
+        } else {
+            let reply = handle_msg(&mut db, &caller, &msg, &mut crash_during_next_insert);
+            msg = ipc_reply_and_wait(ep, reply);
+        }
     }
 }
 
@@ -741,7 +770,12 @@ fn handle_msg(
         },
         Some(MemoryDbOp::BeginTransaction) => match db.begin_transaction(caller) {
             Ok(id) => IpcMsg::with_label(MemoryDbOp::Reply as u64).word(0, id),
-            Err(_) => IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 1),
+            Err(error) => {
+                if !matches!(error, wiseowl_memorydb::DbError::Io("native WAL requires recovery")) {
+                    serial_println!("[WISEOWL-DB] begin transaction failed: {}", error);
+                }
+                IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 1)
+            }
         },
         Some(MemoryDbOp::CommitTransaction) => {
             let tx = msg.words[0];
@@ -756,6 +790,36 @@ fn handle_msg(
                 Ok(()) => IpcMsg::with_label(MemoryDbOp::Reply as u64).word(0, 0),
                 Err(_) => IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 1),
             }
+        }
+        Some(MemoryDbOp::GetRecordEncoded) => {
+            use wiseowl_memorydb::native_ipc::MAX_ENCODED_INDEX_RECORD;
+            let error = IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 3);
+            if msg.cap_count != 1 || msg.word_count != 2 {
+                return error;
+            }
+            let Ok(id) = wiseowl_memory::MemoryId::from_raw(msg.words[0]) else {
+                return error;
+            };
+            let Ok(mut record) = db.get_record(caller, id, msg.words[1] == 1) else {
+                return error;
+            };
+            // Encode metadata-only records with a consistent payload length.
+            record.payload_ref.length = record.payload.len() as u32;
+            let Ok(bytes) = record.encode(MAX_ENCODED_INDEX_RECORD) else {
+                return error;
+            };
+            let cap = msg.caps[0];
+            let Ok((ptr, capacity)) = sunlight_ipc::shm_map_sized(cap) else {
+                return error;
+            };
+            let reply = if capacity >= bytes.len() {
+                unsafe { core::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, bytes.len()); }
+                IpcMsg::with_label(MemoryDbOp::Reply as u64).word(0, bytes.len() as u64)
+            } else {
+                error
+            };
+            let _ = shm_free(cap);
+            reply
         }
         Some(MemoryDbOp::GetRecord) => {
             let id_raw = msg.words[0];

@@ -224,3 +224,11 @@ the scheduler owns the live process coordinates. The internal
 scheduler lock. SunApp retains resolution and alias handling in user space.
 Shared labels are descriptive. No user-space authority, VFS interface,
 service role or filesystem policy changes.
+
+[OWL-UI-02A](../wiseowl/OWL-UI-02A.md) gives the embedded Index daemon
+authenticated access to its own subtree on the existing trusted state
+volume. The kernel supplies the executable identity and attaches the existing
+state authorization only for paths owned by that identity. VFS validates
+the mounted backend and the namespace operations. Index owns the qualified
+corpus and its operational manifests. MemoryDB owns record persistence,
+query results and provenance.

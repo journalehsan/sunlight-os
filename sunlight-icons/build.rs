@@ -92,7 +92,18 @@ fn main() {
     } else {
         ""
     };
-    for line in declaration.lines().chain(vortex.lines()).chain(rabbit.lines()) {
+    println!("cargo:rerun-if-changed=packs/wiseowl.txt");
+    let owl = if cfg!(feature = "wiseowl") {
+        include_str!("packs/wiseowl.txt")
+    } else {
+        ""
+    };
+    for line in declaration
+        .lines()
+        .chain(vortex.lines())
+        .chain(rabbit.lines())
+        .chain(owl.lines())
+    {
         let mut fields = line.split_whitespace();
         let kind = fields.next().unwrap();
         for id in fields {
@@ -104,6 +115,9 @@ fn main() {
                 required.insert((id, size));
             }
         }
+    }
+    if cfg!(any(feature = "wiseowl", feature = "monitor-owl")) {
+        identities.insert(("Applications", "wiseowl"));
     }
     if files && std::env::var("SUNLIGHT_FILES_ICON_BENCH").as_deref() == Ok("1") {
         required.insert(("SaveAs", 24));
@@ -204,7 +218,12 @@ fn main() {
             let path = format!("{directory}/{name}.svg");
             let svg = read(&format!("docs/icons/SunlightOS/{path}"));
             let starts = sizes.map(|size| {
-                if viewer || size == 24 || (files && selected && size == 48) {
+                if viewer
+                    || size == 24
+                    || (selected
+                        && size == 48
+                        && (files || (cfg!(feature = "wiseowl") && alias == "wiseowl")))
+                {
                     pack(raster(&svg, size, false), size, 4)
                 } else {
                     usize::MAX

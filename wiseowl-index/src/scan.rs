@@ -120,6 +120,7 @@ impl ScanEngine {
                             m.manifest_version = SourceManifest::MANIFEST_VERSION;
                         }
                         IndexStats::sat_add(&mut stats.imports_reconciled_committed, 1);
+                        backend.persist_scan_state(state)?;
                         let _ = backend.clear_prepared_import(man.source_id);
                         done = done.saturating_add(1);
                     }
@@ -129,6 +130,7 @@ impl ScanEngine {
                             m.state = SourceState::Changed;
                         }
                         IndexStats::sat_add(&mut stats.imports_reconciled_retried, 1);
+                        backend.persist_scan_state(state)?;
                         let _ = backend.clear_prepared_import(man.source_id);
                         done = done.saturating_add(1);
                     }
@@ -223,10 +225,10 @@ impl ScanEngine {
         let mut parse_bytes_total = 0u64;
         let mut inserted = 0u32;
 
-        let mut items = listing.to_vec();
+        let mut items: Vec<_> = listing.iter().collect();
         items.sort_by(|a, b| a.0.cmp(&b.0));
 
-        for (rel, content, mtime) in &items {
+        for (rel, content, mtime) in items {
             if self.ignore.is_ignored(rel, false) {
                 IndexStats::sat_add(&mut stats.files_excluded, 1);
                 continue;
@@ -677,6 +679,7 @@ impl ScanEngine {
                 manifest.owner,
                 manifest.ignore_config_version,
             );
+            manifest.chunk_count = prepared.len() as u32;
             manifest.pending_import = Some(pending_for_manifest(&ik, now_ns, None));
             manifest.state = SourceState::ImportPending;
             // Write pending into state before commit.
@@ -718,6 +721,7 @@ impl ScanEngine {
                         state.migrations_completed = state.migrations_completed.saturating_add(1);
                     }
                     IndexStats::sat_add(&mut stats.files_indexed, 1);
+                    backend.persist_scan_state(state)?;
                     let _ = backend.clear_prepared_import(source_id);
                     inserted = inserted.saturating_add(1);
                 }
@@ -744,6 +748,8 @@ impl ScanEngine {
                         meta.modified_at_ns,
                         Some(ff),
                     );
+                    backend.persist_scan_state(state)?;
+                    let _ = backend.clear_prepared_import(source_id);
                 }
             }
             outcome.files_processed = outcome.files_processed.saturating_add(1);

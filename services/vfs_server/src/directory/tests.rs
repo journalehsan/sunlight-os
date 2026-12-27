@@ -7,15 +7,17 @@ use sunlight_ipc::vfs_rpc::{
 };
 
 #[test]
-fn memorydb_requires_protected_state() {
+fn wiseowl_requires_protected_state() {
     let mut vfs: Vfs = Vfs::new();
     vfs.mount_tmpfs("/", Tmpfs::new(&[])).unwrap();
     vfs.mkdir("/state", 0, 0, 0o700).unwrap();
-    for path in ["/state/wiseowl-memorydb", "/state/wiseowl-memorydb/IDENTITY"] {
-        assert!(memorydb_path(path));
-        assert_eq!(memorydb_access(&vfs, path, true), Err(FsError::PermissionDenied));
+    for path in ["/state/wiseowl-memorydb", "/state/wiseowl-memorydb/IDENTITY", "/state/wiseowl-indexd/state.bin"] {
+        assert!(wiseowl_state_path(path));
+        assert_eq!(wiseowl_state_access(&vfs, path, true), Err(FsError::PermissionDenied));
     }
-    assert!(!memorydb_path("/state/wiseowl-memorydb-other"));
+    assert!(!wiseowl_state_path("/state/wiseowl-memorydb-other"));
+    assert!(!wiseowl_state_path("/state/wiseowl-indexd/../wiseowl-memorydb/IDENTITY"));
+    assert!(!wiseowl_state_path("/state/wiseowl-indexd-other"));
 }
 
 #[test]

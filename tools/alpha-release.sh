@@ -81,6 +81,14 @@ case ${SUNLIGHT_UAC_GUI_QUALIFICATION:-0} in
     *) echo "SUNLIGHT_UAC_GUI_QUALIFICATION must be 0 or 1" >&2; exit 2 ;;
 esac
 unset SUNLIGHT_BOOT_RESOURCE_MODULE SUNLIGHT_TERMINAL_FONT_PILOT
+# The kernel embeds this ELF directly. Always select the production binary,
+# including after a conversation fixture build, in both release profiles.
+RUSTFLAGS="-C link-arg=-Tservices/user-space.ld -C relocation-model=static -C target-cpu=x86-64-v2 -C no-redzone" \
+    cargo build --release -p wiseowl-console --bin wiseowl
+RUSTFLAGS="-C link-arg=-Tservices/user-space.ld -C relocation-model=static -C target-cpu=x86-64-v2 -C no-redzone" \
+    cargo build --release -p wiseowl-index -p wiseowl-memorydb --no-default-features \
+        --features wiseowl-index/sunlightos,wiseowl-memorydb/sunlightos,sunlight-libc/adaptive-heap,sunlight-libc/dynamic-heap-8m \
+        --bin wiseowl-indexd --bin wiseowl-indexctl --bin wiseowl-memorydb --bin wiseowl-memorydbctl
 if [[ ${SUNLIGHT_UAC_GUI_LIFECYCLE_TEST:-0} == 1 ]]; then
     [[ ${SUNLIGHT_UAC_GUI_QUALIFICATION:-0} == 1 ]] || exit 2
     features+=(--features uac_gui_lifecycle_test)

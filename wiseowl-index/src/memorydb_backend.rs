@@ -55,6 +55,10 @@ pub trait IndexMemoryDb {
         Ok(())
     }
 
+    fn persist_scan_state(&mut self, _state: &crate::state::IndexerState) -> Result<(), IndexError> {
+        Ok(())
+    }
+
     fn clear_prepared_import(&mut self, _source_id: SourceId) -> Result<(), IndexError> {
         Ok(())
     }
@@ -378,6 +382,9 @@ impl TokioMemoryDbBackend {
         if self.stream.is_some() { return Ok(()); }
         let socket = self.socket.clone();
         let stream = self.run(async move { wiseowl_runtime::tokio::net::UnixStream::connect(socket).await })?;
+        if !stream.peer_cred().is_ok_and(|peer| peer.uid() == wiseowl_platform::effective_uid()) {
+            return Err(IndexError::Unauthorized("MemoryDB peer"));
+        }
         self.stream = Some(stream);
         self.endpoint_generation = self.endpoint_generation.saturating_add(1).max(1);
         Ok(())

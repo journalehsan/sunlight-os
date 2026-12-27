@@ -60,6 +60,28 @@ pub const GUARDED_MUTATION: u64 = 40;
 pub const VOLUME_INFO_BYTES: usize = 32;
 pub const MEMORYDB_MUTATION: u64 = 4;
 pub const OPEN_MEMORYDB: u64 = 2048;
+
+/// Owner of an authenticated Wise Owl state subtree. Path spelling is
+/// case-insensitive at the FAT mount and path components remain VFS-validated.
+pub fn wiseowl_state_owner(path: &str) -> Option<u64> {
+    let (state, rest) = path.strip_prefix('/')?.split_once('/')?;
+    if !state.eq_ignore_ascii_case("state") {
+        return None;
+    }
+    let mut components = rest.split('/');
+    let name = components.next()?;
+    if components.any(|part| matches!(part, "" | "." | "..")) {
+        return None;
+    }
+    if name.eq_ignore_ascii_case("wiseowl-memorydb") {
+        Some(crate::service_identity::MEMORYDB)
+    } else if name.eq_ignore_ascii_case("wiseowl-indexd") {
+        Some(crate::service_identity::WISEOWL_INDEX)
+    } else {
+        None
+    }
+}
+
 pub const OPEN_TRANSFER: u64 = 4096;
 pub const OPEN_TIMED: u64 = 8192;
 pub const TIMED_CONFIG: &str = "/state/timed.cfg";

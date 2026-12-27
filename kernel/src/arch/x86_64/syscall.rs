@@ -4015,6 +4015,9 @@ fn thread_spawn(frame: &mut SyscallFrame, shared_descriptors: bool) -> u64 {
 
     thread.system_allocation = sched.current_process().system_allocation;
     thread.account_membership = sched.current_process().account_membership;
+    // A native worker shares the verified console image. Keep the actual
+    // calling TID and pending IPC call subject to normal delegation checks.
+    thread.trusted_wiseowl_console = sched.current_process().trusted_wiseowl_console;
     thread.native_thread = true;
     thread.capability_mode = sched.current_process().capability_mode;
     thread.native_shared_owner = shared_descriptors.then_some(shared_owner);
@@ -8213,8 +8216,8 @@ fn service_open_publish(
     if parsed.truncate {
         options |= api::OPEN_TRUNCATE;
     }
-    if !is_linux && crate::sched::with_scheduler(|sched|
-        sched.current_process().service_identity == ::sunlight_ipc::service_identity::MEMORYDB)
+    if !is_linux && api::wiseowl_state_owner(path).is_some_and(|owner|
+        crate::sched::with_scheduler(|sched| sched.current_process().service_identity == owner))
     {
         options |= api::OPEN_MEMORYDB;
     }
@@ -9778,7 +9781,8 @@ fn submit_service_mutation_at(
     match crate::ipc::vfs_file_call(
         pid, crate::ipc::FileOperation::MutateNamespace {
             op, flags, paths, storage_admin,
-            memorydb: !linux && sched.current_process().service_identity == ::sunlight_ipc::service_identity::MEMORYDB,
+            memorydb: !linux && paths.split('\0').all(|path|
+                api::wiseowl_state_owner(path) == Some(sched.current_process().service_identity)),
             anchor: directory.map_or(0, |(token, _)| token),
         },
         directory.map(|(_, authority)| authority), &mut sched, &caps, |_, _, _| Err(5),

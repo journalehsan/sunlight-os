@@ -661,6 +661,26 @@ impl<B: IndexMemoryDb> IndexerService<B> {
         text: &str,
         limit: u32,
     ) -> Result<Vec<SearchHit>, IndexError> {
+        self.search_lexical_payload(caller, text, limit, false)
+    }
+
+    /// Return the original indexed chunk in each hit's preview for grounded chat.
+    pub fn search_lexical_evidence(
+        &mut self,
+        caller: &IndexCaller,
+        text: &str,
+        limit: u32,
+    ) -> Result<Vec<SearchHit>, IndexError> {
+        self.search_lexical_payload(caller, text, limit, true)
+    }
+
+    fn search_lexical_payload(
+        &mut self,
+        caller: &IndexCaller,
+        text: &str,
+        limit: u32,
+        full_chunk: bool,
+    ) -> Result<Vec<SearchHit>, IndexError> {
         caller.caps.require(IndexCapability::SearchLexical)?;
         self.refresh_memorydb_health();
         if !self.health.memorydb_ready() {
@@ -701,11 +721,16 @@ impl<B: IndexMemoryDb> IndexerService<B> {
                 String::new()
             } else {
                 let s = core::str::from_utf8(&rec.payload).unwrap_or("");
-                let mut p: String = s.chars().take(80).collect();
-                if s.len() > 80 {
-                    p.push('…');
+                if full_chunk {
+                    String::from(s)
+                } else {
+                    let mut chars = s.chars();
+                    let mut preview: String = chars.by_ref().take(80).collect();
+                    if chars.next().is_some() {
+                        preview.push('…');
+                    }
+                    preview
                 }
-                p
             };
             let text_attr = |key: &str| -> String {
                 match rec.attributes.get(key) {

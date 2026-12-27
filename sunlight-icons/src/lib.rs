@@ -227,7 +227,15 @@ mod tests {
                 }
             }
             if !cfg!(feature = "gallery") {
-                assert!(ATLAS.len() < if cfg!(feature = "files") { 320 } else { 40 } * 1024);
+                let base = if cfg!(feature = "files") { 320 } else { 40 } * 1024;
+                let owl = if cfg!(feature = "wiseowl") {
+                    let logo = ColorIcon::lookup("Applications", "wiseowl").unwrap();
+                    assert_eq!(logo.rgba(48).unwrap().len(), 48 * 48 * 4);
+                    48 * 48 * 4
+                } else {
+                    0
+                };
+                assert!(ATLAS.len() < base + owl);
             }
         }
     }

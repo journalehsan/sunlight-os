@@ -79,7 +79,11 @@ pub fn prepare_socket(path: &Path) -> io::Result<()> {
                 "socket path is not a socket",
             ));
         }
-        fs::remove_file(path)?;
+        match UnixStream::connect(path) {
+            Ok(_) => return Err(io::Error::new(io::ErrorKind::AddrInUse, "service already running")),
+            Err(error) if error.kind() == io::ErrorKind::ConnectionRefused => fs::remove_file(path)?,
+            Err(error) => return Err(error),
+        }
     }
     Ok(())
 }
@@ -119,6 +123,10 @@ pub fn peer_credentials_fd(fd: RawFd) -> io::Result<PeerCredentials> {
         uid: creds.uid,
         gid: creds.gid,
     })
+}
+
+pub fn effective_uid() -> u32 {
+    unsafe { libc::geteuid() }
 }
 
 pub fn admin_uid() -> Option<u32> {

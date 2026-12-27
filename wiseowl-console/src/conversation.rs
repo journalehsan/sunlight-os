@@ -2,12 +2,14 @@ use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-#[cfg(not(test))]
+#[cfg(all(not(test), not(target_os = "linux")))]
 use sunlight_ipc::monotonic_millis;
+#[cfg(all(not(test), target_os = "linux"))]
+use wiseowl_platform::monotonic_ms as monotonic_millis;
 use sunlight_ui::{
     widgets::{
-        Button, ButtonState, ConversationBubble, ConversationBubbleKind, OwlAvatar, OwlAvatarState,
-        Panel, TextBuffer, TextEditor, TextEditorState, TextInput,
+        Button, ButtonState, ConversationBubble, ConversationBubbleKind, TextBuffer, TextEditor,
+        TextEditorState,
     },
     Canvas, Event, Point, Rect, Theme, VecText,
 };
@@ -24,8 +26,6 @@ pub const MAX_INPUT_BYTES: usize = MAX_TRANSPORT_TEXT_BYTES;
 pub const MAX_INPUT_SCALARS: usize = 2048;
 pub const MAX_VISIBLE_MESSAGES: usize = 128;
 const MAX_UI_AUDIT_EVENTS: usize = 96;
-const INPUT_HEIGHT: u32 = 30;
-const SEND_WIDTH: u32 = 72;
 const KEY_ENTER: u8 = 0x1C;
 const KEY_PAGE_UP: u8 = 0x49;
 const KEY_PAGE_DOWN: u8 = 0x51;
@@ -137,8 +137,12 @@ enum CardAction {
 
 pub struct ConversationPage {
     messages: Vec<Message>,
-    input: TextInput<'static, MAX_INPUT_BYTES>,
-    owl: OwlAvatar,
+    input: crate::composer::Composer,
+    pub activity: crate::activity::Activity,
+    transcript: crate::transcript::Transcript,
+    strip: Rect,
+    history: Rect,
+    inflight: Option<(ConversationRequestId, String)>,
     transport: Box<dyn ConversationTransport>,
     conversation_id: ConversationId,
     session_id: Option<SessionId>,
@@ -169,14 +173,19 @@ impl ConversationPage {
     pub fn new_with_transport(transport: Box<dyn ConversationTransport>) -> Self {
         Self {
             messages: Vec::new(),
-            input: TextInput::new(Rect::new(0, 0, 0, 0))
-                .with_font(&FONT_UI_MEDIUM)
-                .with_placeholder("Type a message…")
-                .with_clipboard_source(b"wiseowl-console"),
-            owl: OwlAvatar::new(Rect::new(0, 0, 0, 0)),
+            input: crate::composer::Composer::new(),
+            activity: Default::default(),
+            transcript: Default::default(),
+            strip: Rect::new(0, 0, 0, 0),
+            history: Rect::new(0, 0, 0, 0),
+            inflight: None,
             transport,
-            conversation_id: ConversationId(1),
+            conversation_id: ConversationId(now_millis().max(1)),
+            #[cfg(any(test, not(target_os = "linux")))]
             session_id: Some(SessionId(1)),
+            #[cfg(all(not(test), target_os = "linux"))]
+            session_id: Some(SessionId(std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos() as u64)),
             app_instance_id: now_millis() as u32 ^ 0x5749_5345,
             submission_sequence: 0,
             submission_state: ChatSubmissionState::Idle,
@@ -197,137 +206,271 @@ impl ConversationPage {
         }
     }
 
-    pub fn draw(&mut self, canvas: &mut Canvas, theme: &Theme, rect: Rect) {
-        let panel = Panel::with_title(rect, "Conversation").with_font(&FONT_UI_MEDIUM);
-        panel.draw(canvas, theme);
-        let content = panel.content_rect().inset(10);
-        let input_y = content.bottom() - INPUT_HEIGHT as i32;
-        self.send_rect = Rect::new(
-            content.right() - SEND_WIDTH as i32,
-            input_y,
-            SEND_WIDTH,
-            INPUT_HEIGHT,
-        );
-        self.input.rect = Rect::new(
-            content.x,
-            input_y,
-            content.w.saturating_sub(SEND_WIDTH + 8),
-            INPUT_HEIGHT,
-        );
-
-        let history = Rect::new(
-            content.x,
-            content.y,
-            content.w,
-            (input_y - content.y - 8).max(0) as u32,
-        );
-        self.draw_history(canvas, theme, history);
-
-        self.input.draw(canvas, theme);
-        let send_state = if self.can_submit() {
-            ButtonState::Normal
-        } else {
-            ButtonState::Disabled
-        };
-        Button::new(self.send_rect, "Send")
-            .with_font(&FONT_UI_SMALL)
-            .with_state(send_state)
-            .draw(canvas, theme);
-
-        if let Some(status) = &self.status {
-            FONT_UI_SMALL.draw(
-                canvas,
-                status,
-                content.x,
-                input_y - 16,
-                if self.offline {
-                    theme.warn
-                } else {
-                    theme.text_dim
-                },
-            );
-        }
-        if self.new_messages_pending {
-            FONT_UI_SMALL.draw(
-                canvas,
-                "New messages below",
-                content.right() - 116,
-                input_y - 16,
-                theme.accent,
-            );
-        }
-
-        self.owl.rect = Rect::new(content.right() - 52, content.y + 4, 42, 42);
-        self.owl.state = self.owl_state();
-        self.owl.draw(canvas, theme);
+    pub fn busy(&self) -> bool {
+        matches!(
+            self.submission_state,
+            ChatSubmissionState::Sending
+                | ChatSubmissionState::AwaitingResponse
+                | ChatSubmissionState::AwaitingOutcome
+        )
     }
-
-    pub fn update(&mut self, event: Event) -> bool {
+    pub fn health(&self) -> &'static str {
+        if self.session_id.is_none() {
+            "Session ended"
+        } else if self.offline {
+            "Brain unavailable · Retry by sending again"
+        } else if self.busy() {
+            "Waiting for Brain"
+        } else if self.submission_sequence == 0 {
+            "No requests yet"
+        } else {
+            "Last exchange reached Brain"
+        }
+    }
+    pub fn new_chat(&mut self) {
+        if self.busy() || self.pending_card.is_some() {
+            self.status = Some("Finish the current request first.".into());
+            return;
+        }
+        self.messages.clear();
+        self.transcript = Default::default();
+        self.activity = Default::default();
+        self.status = None;
+        self.auto_scroll = true;
+        self.new_messages_pending = false;
+        self.conversation_id.0 += 1;
+    }
+    pub fn draw(&mut self, c: &mut Canvas, t: &Theme, r: Rect) {
+        self.strip = Rect::new(r.x, r.y, r.w, self.activity.height().min(r.h / 3));
+        self.activity.draw(c, t, self.strip, false);
+        use sunlight_icons::{Provider, Symbol};
+        if r.w > 530 {
+            FONT_UI_SMALL.draw_vcenter(c, "Local Brain", r.right() - 200, r.y, 26, t.text_dim);
+        }
+        (if self.activity.expanded {
+            Symbol::Collapse
+        } else {
+            Symbol::Expand
+        })
+        .draw(
+            c,
+            Provider::Tabler,
+            Rect::new(r.right() - 20, r.y + 5, 16, 16),
+            t.text_dim,
+        );
+        c.hline(r.x, self.strip.bottom() + 3, r.w, t.border);
+        let h = self.input.height(r.w - 76).min(r.h / 2);
+        self.send_rect = Rect::new(r.right() - 68, r.bottom() - h as i32, 68, h);
+        self.input.rect = Rect::new(r.x, r.bottom() - h as i32, r.w - 76, h);
+        let y = self.strip.bottom() + 12;
+        let mut bottom = if self.external_draft_active() {
+            r.bottom() - 24
+        } else {
+            self.input.rect.y - 26
+        };
+        self.card_actions.clear();
+        if let Some(card) = &self.pending_card {
+            let height = match card {
+                PendingInteractionView::ExternalDraft { .. } => 202,
+                PendingInteractionView::Clarification { choices, .. } => {
+                    70 + choices.len() as i32 * 30
+                }
+                _ => 100,
+            };
+            bottom = (bottom - height).max(y);
+            self.draw_pending_card(c, t, r, bottom, r.w);
+        }
+        self.history = Rect::new(r.x, y, r.w, (bottom - y).max(0) as u32);
+        self.transcript.draw(
+            c,
+            t,
+            self.history,
+            &self.messages,
+            &mut self.scroll_offset,
+            self.auto_scroll,
+        );
+        if self.external_draft_active() {
+            if let Some(msg) = &self.status {
+                FONT_UI_SMALL.draw(c, msg, r.x + 6, r.bottom() - 20, t.text_dim);
+            }
+            return;
+        }
+        self.input.draw(c, t);
+        let enabled = self.can_submit() || (self.offline && valid_input(self.input.value()));
+        c.fill_rounded_rect(
+            self.send_rect,
+            9,
+            if enabled { t.accent } else { t.panel_alt },
+        );
+        FONT_UI_MEDIUM.draw_vcenter(
+            c,
+            if self.offline { "Retry" } else { "Send" },
+            self.send_rect.x + 14,
+            self.send_rect.y,
+            h,
+            if enabled {
+                t.text_on_accent
+            } else {
+                t.text_dim
+            },
+        );
+        let msg = if self.new_messages_pending {
+            "New messages below"
+        } else {
+            self.status
+                .as_deref()
+                .unwrap_or("Shift + Enter for a new line")
+        };
+        FONT_UI_SMALL.draw(
+            c,
+            msg,
+            r.x + 5,
+            self.input.rect.y - 22,
+            if self.offline { t.warn } else { t.text_dim },
+        );
+    }
+    fn copy(&mut self, s: &str) -> bool {
+        self.status = Some(
+            if sunlight_ui::clipboard::set_text_from(b"wiseowl", s).is_ok() {
+                "Copied"
+            } else {
+                "Clipboard unavailable"
+            }
+            .into(),
+        );
+        true
+    }
+    pub fn update(&mut self, mut event: Event) -> bool {
+        if self.inflight.is_some() && !matches!(event, Event::Tick) && self.poll_transport() {
+            // Also collect a completed reply during sustained keyboard or pointer input.
+            self.update(event);
+            return true;
+        }
         if matches!(event, Event::Tick) {
-            self.owl.advance();
             let expired = self.expire_pending_card();
             return self.poll_transport() || expired;
         }
-
-        if let Event::Click { x, y } = event {
-            if self.handle_card_click(Point::new(x, y)) {
+        match event {
+            Event::MouseWheel { x, y, delta } if self.history.contains(Point::new(x, y)) => {
+                return self.scroll_by(delta.signum() as isize * 3)
+            }
+            Event::MouseDown { x, y, button: 0 } if self.history.contains(Point::new(x, y)) => {
+                if let Some(s) =
+                    self.transcript
+                        .press(Point::new(x, y), self.history, self.scroll_offset, false)
+                {
+                    return self.copy(&s);
+                }
                 return true;
             }
-            if self.send_rect.contains(Point::new(x, y)) {
-                return self.submit_input();
+            Event::MouseMove { x, y } if self.transcript.dragging() => {
+                self.transcript
+                    .press(Point::new(x, y), self.history, self.scroll_offset, true);
+                return true;
             }
+            Event::MouseUp { .. } | Event::FocusChanged { .. } => self.transcript.release(),
+            Event::Click { x, y } => {
+                let p = Point::new(x, y);
+                self.transcript.release();
+                if self.strip.contains(p) {
+                    self.activity.expanded = !self.activity.expanded;
+                    return true;
+                }
+                if self.history.contains(p) {
+                    return false;
+                }
+                if self.handle_card_click(p) {
+                    return true;
+                }
+                if !self.external_draft_active() && self.send_rect.contains(p) {
+                    self.submit_input();
+                    return true;
+                }
+                self.transcript.clear();
+            }
+            Event::KeyPress {
+                keycode: 0x2e,
+                ctrl: true,
+                pressed: true,
+                ..
+            } => {
+                if let Some(s) = self.transcript.selected() {
+                    return self.copy(&s);
+                }
+            }
+            Event::KeyPress {
+                keycode: KEY_PAGE_UP,
+                pressed: true,
+                ..
+            } => return self.scroll_by(-8),
+            Event::KeyPress {
+                keycode: KEY_PAGE_DOWN,
+                pressed: true,
+                ..
+            } => return self.scroll_by(8),
+            Event::KeyPress {
+                keycode: 0x0e,
+                pressed: true,
+                ..
+            } => event = Event::Key('\u{8}'),
+            Event::KeyPress {
+                keycode: KEY_ENTER,
+                pressed: true,
+                shift,
+                ..
+            } => {
+                if !shift && self.input.active && !self.external_draft_active() {
+                    self.submit_input();
+                    return true;
+                }
+                event = Event::Key('\n')
+            }
+            Event::Key('\n' | '\r') if self.input.active && !self.external_draft_active() => {
+                self.submit_input();
+                return true;
+            }
+            _ => {}
         }
-
         if self.external_draft_active() {
+            if matches!(
+                event,
+                Event::KeyPress {
+                    keycode: 1,
+                    pressed: true,
+                    ..
+                }
+            ) {
+                return self.cancel_external_draft();
+            }
             if let Some(prompt) = self.external_prompt.as_mut() {
-                let response =
+                let r =
                     TextEditor::new(self.external_editor_rect, prompt, &mut self.external_editor)
+                        .with_font(&FONT_UI_SMALL)
                         .update(event);
-                return response.consumed || response.changed || response.selection_changed;
+                return r.consumed || r.changed || r.selection_changed;
             }
         }
-
-        if let Event::KeyPress {
-            keycode,
-            pressed: true,
-            ..
-        } = event
-        {
-            if keycode == KEY_ENTER && self.input.active {
-                return self.submit_input();
-            }
-            if keycode == KEY_PAGE_UP {
-                return self.scroll_by(-6);
-            }
-            if keycode == KEY_PAGE_DOWN {
-                return self.scroll_by(6);
-            }
+        if matches!(
+            event,
+            Event::MouseMove { .. } | Event::MouseUp { .. } | Event::PointerOwnership { .. }
+        ) {
+            return self.input.update(event);
         }
-
-        if matches!(event, Event::Key('\n' | '\r')) && self.input.active {
-            return self.submit_input();
-        }
-
         let previous = String::from(self.input.value());
-        let was_active = self.input.active;
         let changed = self.input.update(event);
-        if self.input.value().chars().count() > MAX_INPUT_SCALARS {
+        if self.input.value().len() > MAX_INPUT_BYTES
+            || self.input.value().chars().count() > MAX_INPUT_SCALARS
+        {
             self.input.set_text(&previous);
-            self.status = Some(String::from("Message is too long."));
+            self.status = Some("Message is too long.".into());
             return true;
         }
-        if matches!(event, Event::Key(ch) if !ch.is_control())
-            && previous == self.input.value()
-            && self.input.value().len() >= MAX_INPUT_BYTES
-        {
-            self.status = Some(String::from("Message is too long."));
-        }
-        if !was_active && self.input.active {
-            self.record_audit(UiAuditKind::InputFocused, None, 0);
+        if self.input.value() != previous {
+            self.transcript.clear();
+            self.status = None
         }
         changed
     }
-
     pub fn invalidate_session(&mut self) {
         self.session_id = None;
         self.pending_card = None;
@@ -335,6 +478,9 @@ impl ConversationPage {
         self.external_editor = TextEditorState::new();
         self.current_action = None;
         self.input.set_text("");
+        self.messages.clear();
+        self.transcript = Default::default();
+        self.inflight = None;
         self.submission_state = ChatSubmissionState::Failed;
         self.status = Some(String::from("Your session has ended."));
         self.push_message(Message::SystemStatus(String::from("Session ended.")));
@@ -363,73 +509,6 @@ impl ConversationPage {
 
     pub fn has_pending_interaction(&self) -> bool {
         self.pending_card.is_some()
-    }
-
-    fn draw_history(&mut self, canvas: &mut Canvas, theme: &Theme, rect: Rect) {
-        self.card_actions.clear();
-        let bubble_width = rect.w.min(560);
-        let visible_rows = (rect.h / 36).max(1) as usize;
-        let start = if self.auto_scroll {
-            self.messages.len().saturating_sub(visible_rows)
-        } else {
-            self.scroll_offset
-                .min(self.messages.len().saturating_sub(1))
-        };
-        let mut y = rect.y;
-
-        for message in self.messages.iter().skip(start) {
-            let (text, detail, kind, user) = match message {
-                Message::User { text, .. } => {
-                    (text.as_str(), None, ConversationBubbleKind::User, true)
-                }
-                Message::Assistant(text) => (
-                    text.as_str(),
-                    None,
-                    ConversationBubbleKind::Assistant,
-                    false,
-                ),
-                Message::AssistantGrounded { body, citation } => (
-                    body.as_str(),
-                    Some(citation.as_str()),
-                    ConversationBubbleKind::Assistant,
-                    false,
-                ),
-                Message::SystemStatus(text) | Message::ActionResult(text) => {
-                    (text.as_str(), None, ConversationBubbleKind::System, false)
-                }
-                Message::Error(text) => (text.as_str(), None, ConversationBubbleKind::Error, false),
-            };
-            let rtl = direction_for_text(text) == TextDirection::Rtl;
-            let x = if user || rtl {
-                rect.right() - bubble_width as i32
-            } else {
-                rect.x
-            };
-            let mut bubble = ConversationBubble::new(Rect::new(x, y, bubble_width, 30), text, kind)
-                .with_font(&FONT_UI_SMALL);
-            if let Some(detail) = detail {
-                bubble = bubble.with_detail(detail);
-            }
-            bubble.draw(canvas, theme);
-            y += bubble.preferred_height() as i32 + 6;
-            if y >= rect.bottom() {
-                return;
-            }
-        }
-
-        if let Some(progress) = &self.current_action {
-            let bubble = ConversationBubble::new(
-                Rect::new(rect.x, y, bubble_width, 30),
-                &progress.label,
-                ConversationBubbleKind::Progress,
-            )
-            .with_font(&FONT_UI_SMALL);
-            bubble.draw(canvas, theme);
-            y += bubble.preferred_height() as i32 + 6;
-        }
-        if y < rect.bottom() {
-            self.draw_pending_card(canvas, theme, rect, y, bubble_width);
-        }
     }
 
     fn draw_pending_card(
@@ -635,7 +714,10 @@ impl ConversationPage {
     }
 
     fn submit_input(&mut self) -> bool {
-        if self.offline || self.session_id.is_none() || !self.can_submit() {
+        if self.offline && self.session_id.is_some() && valid_input(self.input.value()) {
+            self.offline = false;
+        }
+        if !self.can_submit() {
             return false;
         }
         self.submission_state = ChatSubmissionState::Validating;
@@ -652,7 +734,7 @@ impl ConversationPage {
         self.submission_state = ChatSubmissionState::Sending;
         let response = self
             .transport
-            .submit(WiseOwlConversationUiRequest::SubmitTurn {
+            .enqueue(WiseOwlConversationUiRequest::SubmitTurn {
                 conversation_id: self.conversation_id,
                 session_id,
                 request_id,
@@ -660,11 +742,19 @@ impl ConversationPage {
                 text: text.clone(),
                 runtime_snapshot_generation: 0,
             });
+        self.activity.begin(now_millis());
+        let Some(response) = response else {
+            self.inflight = Some((request_id, text));
+            self.input.set_text("");
+            self.status = None;
+            return true;
+        };
         match response {
             WiseOwlConversationUiResponse::Accepted { .. } => {
+                self.activity.observe(&response, now_millis());
                 self.push_message(Message::User { request_id, text });
                 self.input.set_text("");
-                self.status = Some(String::from("Thinking…"));
+                self.status = None;
                 self.submission_state = ChatSubmissionState::AwaitingResponse;
                 self.record_audit(UiAuditKind::SubmissionAccepted, Some(request_id), 0);
                 true
@@ -779,7 +869,7 @@ impl ConversationPage {
         match response {
             WiseOwlConversationUiResponse::Accepted { .. } => {
                 self.submission_state = state;
-                self.status = Some(String::from("Thinking…"));
+                self.status = None;
                 true
             }
             response => {
@@ -793,10 +883,25 @@ impl ConversationPage {
         let Some(response) = self.transport.poll() else {
             return false;
         };
+        if let Some((request_id, text)) = self.inflight.take() {
+            if matches!(
+                response,
+                WiseOwlConversationUiResponse::Unavailable
+                    | WiseOwlConversationUiResponse::Rejected { .. }
+            ) {
+                if self.input.value().is_empty() {
+                    self.input.set_text(&text)
+                } else {
+                    self.push_message(Message::User { request_id, text });
+                }
+            } else {
+                self.push_message(Message::User { request_id, text });
+                self.record_audit(UiAuditKind::SubmissionAccepted, Some(request_id), 0);
+            }
+        }
         self.apply_response(response);
         true
     }
-
     fn expire_pending_card(&mut self) -> bool {
         let expired = match self.pending_card.as_ref() {
             Some(PendingInteractionView::Clarification { expires_at_ms, .. }) => {
@@ -829,6 +934,7 @@ impl ConversationPage {
             self.seen_events.push(key);
             self.record_audit(UiAuditKind::TypedEventReceived, Some(key.0), 0);
         }
+        self.activity.observe(&response, now_millis());
         match response {
             WiseOwlConversationUiResponse::Accepted { .. } => {}
             WiseOwlConversationUiResponse::AssistantText { text, .. } => {
@@ -985,7 +1091,7 @@ impl ConversationPage {
     fn push_message(&mut self, message: Message) {
         if self.messages.len() == MAX_VISIBLE_MESSAGES {
             self.messages.remove(0);
-            self.scroll_offset = self.scroll_offset.saturating_sub(1);
+            self.scroll_offset = self.scroll_offset.saturating_sub(self.transcript.evict());
         }
         self.messages.push(message);
         if self.auto_scroll {
@@ -1006,7 +1112,7 @@ impl ConversationPage {
     }
 
     fn scroll_by(&mut self, delta: isize) -> bool {
-        let max = self.messages.len().saturating_sub(1);
+        let max = self.transcript.max;
         let old = self.scroll_offset;
         if delta < 0 {
             self.scroll_offset = self.scroll_offset.saturating_sub(delta.unsigned_abs());
@@ -1025,30 +1131,6 @@ impl ConversationPage {
         ConversationRequestId(
             ((self.app_instance_id as u64) << 32) | self.submission_sequence as u64,
         )
-    }
-
-    fn owl_state(&self) -> OwlAvatarState {
-        if self.offline {
-            OwlAvatarState::Offline
-        } else if self.input.active {
-            OwlAvatarState::Listening
-        } else {
-            match self.submission_state {
-                ChatSubmissionState::AwaitingResponse => OwlAvatarState::Thinking,
-                ChatSubmissionState::AwaitingClarification => OwlAvatarState::Clarification,
-                ChatSubmissionState::AwaitingConfirmation => OwlAvatarState::Confirmation,
-                ChatSubmissionState::AwaitingExternalDraft => OwlAvatarState::Clarification,
-                ChatSubmissionState::AwaitingOutcome => {
-                    match self.current_action.as_ref().map(|p| p.stage) {
-                        Some(ActionProgressStage::LaunchAccepted) => OwlAvatarState::Acting,
-                        Some(ActionProgressStage::WaitingForReadiness) => OwlAvatarState::Observing,
-                        _ => OwlAvatarState::Thinking,
-                    }
-                }
-                ChatSubmissionState::Failed => OwlAvatarState::Warning,
-                _ => OwlAvatarState::Idle,
-            }
-        }
     }
 
     fn record_audit(
@@ -1298,6 +1380,71 @@ mod tests {
         assert_eq!(page.message_count(), 2);
     }
 
+    struct DisconnectTransport;
+
+    impl ConversationTransport for DisconnectTransport {
+        fn submit(&mut self, _: WiseOwlConversationUiRequest) -> WiseOwlConversationUiResponse {
+            WiseOwlConversationUiResponse::Unavailable
+        }
+
+        fn poll(&mut self) -> Option<WiseOwlConversationUiResponse> {
+            None
+        }
+    }
+
+    struct RetrievalFailureTransport {
+        pending: Option<ConversationRequestId>,
+    }
+
+    impl ConversationTransport for RetrievalFailureTransport {
+        fn submit(
+            &mut self,
+            request: WiseOwlConversationUiRequest,
+        ) -> WiseOwlConversationUiResponse {
+            let WiseOwlConversationUiRequest::SubmitTurn { request_id, .. } = request else {
+                return WiseOwlConversationUiResponse::Unavailable;
+            };
+            self.pending = Some(request_id);
+            WiseOwlConversationUiResponse::Accepted { request_id }
+        }
+
+        fn poll(&mut self) -> Option<WiseOwlConversationUiResponse> {
+            self.pending
+                .take()
+                .map(|request_id| WiseOwlConversationUiResponse::AssistantText {
+                    request_id,
+                    text: String::from("I could not retrieve the knowledge source right now."),
+                })
+        }
+    }
+
+    #[test]
+    fn deliberate_disconnect_reports_offline_and_preserves_draft() {
+        let mut page = ConversationPage::new_with_transport(Box::new(DisconnectTransport));
+        page.input.set_text("rust ownership");
+
+        assert!(!page.submit_input());
+        assert_eq!(page.input_text(), "rust ownership");
+        assert!(page.offline);
+        assert_eq!(page.status.as_deref(), Some("Wise Owl is offline."));
+        assert!(!page.can_submit());
+    }
+
+    #[test]
+    fn retrieval_failure_reply_keeps_transport_online() {
+        let mut page = ConversationPage::new_with_transport(Box::new(RetrievalFailureTransport {
+            pending: None,
+        }));
+        page.input.set_text("rust ownership");
+
+        assert!(page.submit_input());
+        page.update(Event::Tick);
+
+        assert!(!page.offline);
+        assert_eq!(page.submission_state(), ChatSubmissionState::Idle);
+        assert_eq!(page.message_count(), 2);
+    }
+
     #[test]
     fn no_result_opens_editable_copy_only_draft_and_cancel_sends_nothing() {
         let mut page = page();
@@ -1395,5 +1542,80 @@ mod tests {
     #[test]
     fn deterministic_gate_covers_progress_timeout_and_offline() {
         assert!(run_deterministic_gate());
+    }
+}
+
+#[cfg(test)]
+mod workspace_tests {
+    use super::*;
+    struct Deferred {
+        result: Option<WiseOwlConversationUiResponse>,
+    }
+    impl ConversationTransport for Deferred {
+        fn enqueue(
+            &mut self,
+            _: WiseOwlConversationUiRequest,
+        ) -> Option<WiseOwlConversationUiResponse> {
+            None
+        }
+        fn submit(&mut self, _: WiseOwlConversationUiRequest) -> WiseOwlConversationUiResponse {
+            panic!()
+        }
+        fn poll(&mut self) -> Option<WiseOwlConversationUiResponse> {
+            self.result.take()
+        }
+    }
+    #[test]
+    fn failed_worker_preserves_draft_and_retry_is_explicit() {
+        let mut p = ConversationPage::new_with_transport(Box::new(Deferred {
+            result: Some(WiseOwlConversationUiResponse::Unavailable),
+        }));
+        p.input.set_text("سلام");
+        assert!(p.submit_input());
+        assert!(!p.submit_input());
+        p.update(Event::Tick);
+        assert!(p.offline);
+        assert_eq!(p.input_text(), "سلام");
+        p.transport = Box::new(crate::transport::FakeConversationTransport::new());
+        assert!(p.submit_input());
+        p.update(Event::Tick);
+        assert!(!p.offline);
+        assert_eq!(p.message_count(), 2);
+    }
+    #[test]
+    fn multiline_draft_survives_navigation_and_does_not_send_on_shift_enter() {
+        let mut p = ConversationPage::new_with_transport(Box::new(
+            crate::transport::FakeConversationTransport::new(),
+        ));
+        p.input.rect = Rect::new(0, 0, 320, 60);
+        p.input.set_text("One");
+        p.update(Event::KeyPress {
+            keycode: KEY_ENTER,
+            pressed: true,
+            shift: true,
+            ctrl: false,
+            alt: false,
+            extended: false,
+            super_key: false,
+        });
+        p.update(Event::Key('2'));
+        p.new_chat();
+        assert_eq!(p.input_text(), "One\n2");
+        assert_eq!(p.message_count(), 0);
+    }
+    #[test]
+    fn reviewing_earlier_rows_survives_arrival() {
+        let mut p = ConversationPage::new_with_transport(Box::new(
+            crate::transport::FakeConversationTransport::new(),
+        ));
+        p.transcript.max = 100;
+        p.scroll_offset = 100;
+        p.scroll_by(-10);
+        p.push_message(Message::Assistant("Reply".into()));
+        assert_eq!(p.scroll_offset, 90);
+        assert!(p.new_messages_pending);
+        p.scroll_by(10);
+        assert!(p.auto_scroll);
+        assert!(!p.new_messages_pending);
     }
 }

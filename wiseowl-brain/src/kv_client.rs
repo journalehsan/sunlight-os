@@ -581,3 +581,18 @@ mod tests {
         assert!(r.used_defaults);
     }
 }
+
+#[cfg(all(test, feature = "host"))]
+#[test]
+fn sqlite_mtm_reopen_preserves_scoped_upserts() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mtm.sqlite3");
+    let store = SqliteMtmStore::open(&path).unwrap();
+    store.put("wb1:1:style", b"first").unwrap();
+    store.put("wb1:1:style", b"updated").unwrap();
+    assert!(store.put("wb1:1:style", &[0; 65]).is_err());
+    drop(store);
+    let reopened = SqliteMtmStore::open(&path).unwrap();
+    assert_eq!(reopened.get("wb1:1:style").unwrap().unwrap().as_slice(), b"updated");
+    assert_eq!(reopened.get("wb1:2:style").unwrap(), None);
+}

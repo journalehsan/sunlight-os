@@ -290,3 +290,6 @@ mod tests {
             .is_err());
     }
 }
+
+/// Caller-owned capacity for up to eight complete lexical evidence chunks.
+pub const MAX_DETAILED_SEARCH_BYTES: usize = 48 * 1024;

@@ -1,0 +1,119 @@
+{
+  "milestone": "OWL-UI-02A",
+  "status": "PARTIAL",
+  "native": {
+    "installation": "38c48f7a-43bb-4dc0-ab08-68c4d3eb546f",
+    "initial_generation": 52,
+    "initial_state": "stopped",
+    "generation": 58,
+    "build": "d9d20fadae45d1690dba3260f464536355269a127b8690141f5687527d118b16",
+    "kernel_sha256": "a5a436a0560e6399414b8961cad110d94815834bc1853ad1100d03633bfada97",
+    "resources_sha256": "6e8c57e6fb8d029d89925f7562f10f13d67cf9885085ae5fe060e8c7c6af5763",
+    "embedded_sha256": {
+      "wiseowl": "5f62e2aa228f8b721f6fef868623db276b1f1679aa6a54b1a938a021db1d86f8",
+      "wiseowl-indexd": "88e603a1d7e0d041aa3d89b8954572163e72e518b5797767b9d4309dce9475ee",
+      "wiseowl-memorydb": "7e896760fb3479304f627431561c2d3fb9791f7632b8a01345c6912b7612d30b",
+      "wiseowl-braind": "9f157f206a173a9825959838ac980ae8f4f014020a558ef22c59a4f5cd1fd0ac"
+    },
+    "identity_status": "PASS",
+    "followup_ssh_authentication": "FAIL",
+    "final_state": "running",
+    "shutdown": {
+      "status": "BLOCKED",
+      "attempts": ["ACPI", "guest Shutdown"],
+      "reason": "VFS refused settlement of protected SUNSTATE lease 1 after synchronization failed with errno 5."
+    }
+  },
+  "host_tests": {
+    "status": "PASS",
+    "console": 19,
+    "brain": 211,
+    "index": 102,
+    "memorydb": 94,
+    "vfs_state_policy": 1
+  },
+  "knowledge": {
+    "status": "PARTIAL",
+    "host": {
+      "documents": 47,
+      "chunks": 376,
+      "excluded_documents": 2,
+      "recall_at_1": 0.717,
+      "recall_at_5": 0.717,
+      "mrr": 0.665,
+      "no_result_accuracy": 1.0,
+      "duplicate_rate": 0.0
+    },
+    "native_wal": {
+      "documents": 4,
+      "chunks": 32,
+      "committed_transactions": 4,
+      "crc_valid_frames": 44,
+      "bytes": 59138,
+      "document_ids": ["WOK-GEN-001", "WOK-GEN-002", "WOK-GEN-003", "WOK-OS-001"]
+    },
+    "index_state_bytes": 11587,
+    "prepared_import_bytes": 441,
+    "complete_ingestion": "BLOCKED",
+    "reboot_persistence": "BLOCKED",
+    "update_persistence": "BLOCKED",
+    "changed_source_replacement_host": "PASS",
+    "changed_source_replacement_native": "NOT_RUN"
+  },
+  "transport": {
+    "status": "PARTIAL",
+    "wire_version": 2,
+    "max_text_bytes": 65536,
+    "max_frame_body_bytes": 65814,
+    "max_pending_large_replies": 4,
+    "offer_expiry_ms": 2000,
+    "native_short_reply": "PASS",
+    "host_frame_fixture": {
+      "status": "PASS",
+      "exact_text_bytes": [128, 511, 512, 513, 1024, 4096, 16384, 65536],
+      "maximum_body_bytes": 65814,
+      "maximum_text_plus_one": 413,
+      "rejected": ["invalid UTF-8", "truncated frame", "stale request ID", "stale response ID"]
+    },
+    "native_large_offer_fetch": "NOT_RUN",
+    "native_concurrent_requests": "NOT_RUN",
+    "native_closure_during_transfer": "NOT_RUN"
+  },
+  "grounded_queries": [
+    {"query": "hi", "status": "PASS", "generation": 54},
+    {"query": "What is Rust memory safety?", "status": "BLOCKED", "generation": 54, "observed": "Index retrieval unavailable"},
+    {"query": "Rust memory safety", "status": "BLOCKED", "generation": 58, "observed": "Index retrieval unavailable"},
+    {"query": "What is SunlightOS?", "status": "NOT_RUN"},
+    {"query": "How does SunlightOS IPC work?", "status": "NOT_RUN"},
+    {"query": "How does Wise Owl document ingestion and lexical retrieval work?", "status": "NOT_RUN"},
+    {"query": "Can you say more about that?", "status": "NOT_RUN"},
+    {"query": "How do Wise Owl Index and MemoryDB work together?", "status": "NOT_RUN"},
+    {"query": "quasar chromodynamics", "status": "NOT_RUN"}
+  ],
+  "service_lifecycle": {
+    "brain_stop_and_process_reaping": "PASS",
+    "brain_reconnect_after_stop": "NOT_RUN",
+    "index_unavailable_response": "PASS",
+    "index_restart_and_reconnection": "PARTIAL",
+    "repeated_console_open_close": "PASS",
+    "retry_after_large_fetch_failure": "NOT_RUN"
+  },
+  "performance": {
+    "status": "PARTIAL",
+    "baseline": {"idle_cpu_percent": 0.0, "private_mib": 2.0, "greeting_presentation_ms_approx": 210, "page_up_presentation_ms_upper": 55},
+    "native_activity_label_ms": {"greeting_generation_54": 20, "index_timeout_generation_54": 5020, "index_unavailable_generation_58": 20},
+    "idle_cpu_window": "NOT_RUN",
+    "private_memory": "NOT_RUN",
+    "peak_temporary_memory": "NOT_RUN",
+    "large_transfer_latency": "NOT_RUN",
+    "completed_ingestion_time": "BLOCKED",
+    "median_and_p95": null
+  },
+  "screenshots": {
+    "long_grounded_with_sources": "BLOCKED",
+    "captured": [
+      "OWL-UI-02A/greeting-generation-54.png",
+      "OWL-UI-02A/retrieval-unavailable-generation-58.png"
+    ]
+  }
+}

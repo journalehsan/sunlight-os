@@ -3,6 +3,7 @@ use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::time::SystemTime;
 
 struct EmbeddedBinary<'a> {
     package: &'a str,
@@ -395,7 +396,7 @@ fn main() {
 
     // Wise Owl brain is a std userland service. Its shared library can still
     // be used by freestanding clients such as the graphical console.
-    for input in ["wiseowl-brain", "tools/build_wiseowl_brain.sh"] {
+    for input in ["wiseowl-brain", "wiseowl-index/src/native_ipc.rs", "tools/build_wiseowl_brain.sh"] {
         println!(
             "cargo:rerun-if-changed={}",
             workspace_root.join(input).display()
@@ -409,12 +410,23 @@ fn main() {
             brain_release.join(output).display()
         );
     }
-    // Preserve the binaries prepared by tools/test.sh with gate features.
-    // Standalone kernel builds prepare missing or invalid artifacts.
-    if brain_outputs
+    // Preserve binaries prepared by tools/test.sh with gate features. Ordinary
+    // kernel builds must still refresh a valid ELF when the Wise Owl sources
+    // are newer; otherwise the kernel can embed an older conversation service.
+    let brain_needs_rebuild = brain_outputs
         .iter()
         .any(|output| !userspace_elf_looks_valid(&brain_release.join(output)))
-    {
+        || (env::var_os("SUNLIGHT_INJECT_PHASE").is_none()
+            && brain_outputs.iter().any(|output| {
+                let artifact = &brain_release.join(output);
+                path_tree_is_newer(&workspace_root.join("wiseowl-brain"), artifact)
+                    || path_tree_is_newer(&workspace_root.join("wiseowl-index/src/native_ipc.rs"), artifact)
+                    || path_tree_is_newer(
+                        &workspace_root.join("tools/build_wiseowl_brain.sh"),
+                        artifact,
+                    )
+            }));
+    if brain_needs_rebuild {
         let brain_status = Command::new("bash")
             .arg(workspace_root.join("tools/build_wiseowl_brain.sh"))
             .env("CARGO_TARGET_DIR", &scratch_target_dir)
@@ -1823,6 +1835,34 @@ fn userspace_elf_looks_valid(path: &Path) -> bool {
     let entry = u64::from_le_bytes(bytes[24..32].try_into().unwrap_or([0; 8]));
     // Userspace services link at 0x400000; kernel image lives in high canonical space.
     entry >= 0x400000 && entry < 0x0000_8000_0000_0000
+}
+
+fn path_tree_is_newer(root: &Path, output: &Path) -> bool {
+    let Ok(output_modified) = fs::metadata(output).and_then(|metadata| metadata.modified()) else {
+        return true;
+    };
+    path_tree_has_file_newer_than(root, output_modified)
+}
+
+fn path_tree_has_file_newer_than(path: &Path, output_modified: SystemTime) -> bool {
+    let Ok(metadata) = fs::metadata(path) else {
+        return false;
+    };
+    if metadata.is_file() {
+        return metadata
+            .modified()
+            .map(|modified| modified > output_modified)
+            .unwrap_or(false);
+    }
+    if !metadata.is_dir() {
+        return false;
+    }
+    let Ok(entries) = fs::read_dir(path) else {
+        return false;
+    };
+    entries.flatten().any(|entry| {
+        path_tree_has_file_newer_than(&entry.path(), output_modified)
+    })
 }
 
 fn ssh_feature(output: &str) -> Option<&'static str> {

@@ -1,0 +1,71 @@
+{
+  "milestone": "OWL-HOST-01",
+  "date": "2026-12-27",
+  "status": "PARTIAL",
+  "linux_workspace": "PASS",
+  "stock_arch": "NOT_RUN",
+  "environment": {
+    "os_release": "Ubuntu 24.04 LTS",
+    "distribution_markers": ["Manjaro Linux", "pacman", "glibc 2.44"],
+    "kernel": "7.2.4-1-cachyos",
+    "cpu": "Intel Core i7-1260P",
+    "compositor": "Sway 1.12 headless, wlroots 0.20.3 Pixman",
+    "resolution": [1120,760],
+    "target": "x86_64-unknown-linux-gnu",
+    "profile": "dev optimized with debug info",
+    "tokio_workers_per_process": 2
+  },
+  "isolation": {"incident_vm_accessed":false,"native_execution":"NOT_RUN","personal_data_used":false,"profile":"target/wiseowl-host-01"},
+  "topology": {"chat":["wiseowl","wiseowl-braind","wiseowl-indexd","wiseowl-memorydb"],"independent":["wiseowl-memoryd"],"transport":"Tokio UDS, SO_PEERCRED","socket_mode":"0600","parent_mode":"0700","client_limit_per_daemon":32,"brain_context_limit":128},
+  "persistence": {
+    "knowledge":"MemoryDB FsStore WAL and segments",
+    "operational_state":"OWIS v2",
+    "preferences":"SQLite MTM schema version 1",
+    "sqlite_scoped_reopen":"PASS",
+    "chat_history":"volatile",
+    "pre_fix_replacement":"FAIL",
+    "pre_fix_insert_after_reopen":"FAIL",
+    "post_fix_replacement_and_reopen":"PASS",
+    "power_loss":"NOT_RUN"
+  },
+  "knowledge": {
+    "status":"PASS","manifest":"informations/qualification.tsv","documents":47,"excluded":2,"chunks":376,"token_limit":256,"max_observed_tokens":126,
+    "cycles":["initial","repeat","change","restore","reopen"],
+    "generations_created":[47,0,1,1,0],"unchanged":[0,47,46,46,47],"marker_hits":[0,0,1,0,0],
+    "stable_unrelated_memory_id":"562949953421316",
+    "evaluation":{"questions":50,"positive":46,"top1":29,"top5":33,"recall_at_1":0.630,"recall_at_5":0.717,"mrr":0.665,"no_result_correct":4,"no_result_accuracy":1.0,"baseline_correction":"Prior Recall@1 used the top-five numerator."}
+  },
+  "transport": {
+    "status":"PASS","synthetic":true,"text_limit_bytes":65536,"encoded_limit_bytes":65814,"trials_per_size":30,
+    "columns":["body_bytes","result","median_us","p95_us"],
+    "samples":[[128,"exact",38,66],[511,"exact",34,93],[512,"exact",37,44],[513,"exact",37,42],[1024,"exact",38,44],[4096,"exact",40,51],[16384,"exact",44,81],[65536,"exact",70,97],[65537,"413",19,23]],
+    "utf8_markdown_and_citation":"PASS","early_eof":"PASS","stale_header":"PASS","stale_body":"PASS","oversized_header":"PASS","max_actual_chat_bytes":1640,"model_generated":"NOT_RUN"
+  },
+  "routing":{"chat":"GroundedChat lexical extraction","local_bounded":"greetings","future_online":"unavailable","generative_models":[],"adaptive_selection":false,"follow_up":"latest grounded document"},
+  "turn_columns":["question","status","source_or_outcome","grounded_bytes"],
+  "turns":[
+    ["hi","PASS","greeting",null],
+    ["Good morning","PASS","greeting",null],
+    ["What is Rust memory safety?","PASS","WOK-RUST-001",650],
+    ["Rust memory safety","PASS","WOK-RUST-001",650],
+    ["What is SunlightOS?","PASS","WOK-SUN-001",837],
+    ["How does SunlightOS IPC use capabilities?","PARTIAL","WOK-SUN-001 overview",837],
+    ["What is Wise Owl architecture?","PARTIAL","WOK-OWL-006 client boundary",821],
+    ["Compare Wise Owl memory layers and document ingestion","PASS","WOK-OWL-001 WOK-OWL-002",1640],
+    ["Can you say more about that?","PASS","WOK-OWL-001 practical examples",215],
+    ["quasar chromodynamics","PASS","no relevant source",null],
+    ["Compare SunlightOS IPC and networking services using multiple sources","PASS","WOK-SUN-005 WOK-SUN-001",1637]
+  ],
+  "ui":{"app_id":"org.sunlightos.WiseOwl","desktop_file_validation":"PASS","desktop_icon_resolution":"NOT_RUN","clipboard":"PASS","mixed_script_display":"PASS","bidi_editing":"PARTIAL","fractional_scaling":"NOT_RUN","resize_800x540":"PASS","move_maximize_minimize":"PARTIAL","restore":"BLOCKED","64KiB_window_render":"NOT_RUN","screenshots":["rust","sunlight","knowledge","follow-up","no-source","sources","mixed","offline","recovered","compact"]},
+  "lifecycle":{"startup":"PASS","shutdown":"PASS","brain_retry":"PASS","index_restart":"PASS","close_active":"PASS","ctrl_q_cycles":12,"concurrent_context_isolation":"PASS","socket_cleanup":"PASS","database_reopen":"PASS"},
+  "performance":{
+    "service_order":["memorydb","memory","index","brain"],
+    "first_ready_ms":[58.82,57.90,463.25,55.68],"warm_ready_ms":[53.81,55.98,58.69,57.14],"probe_interval_ms":50,
+    "latency_columns":["n","median_ms","p95_ms"],
+    "ui_registry_to_first_buffer":[12,5.923,8.753],"index_top5":[50,4.439,6.835],"greeting":[100,0.122,0.249],"rust_question":[100,3.105,3.803],"enter_to_second_commit":[20,18.798,21.455],"axis_to_commit":[56,6.249,8.316],
+    "process_order":["memorydb","memory","index","brain","console"],"rss_kib":[12044,3836,4644,5152,8976],"private_kib":[9416,1208,2004,2568,5908],"fds":[12,10,11,11,12],
+    "turns":214,"combined_private_kib_before_2s_32s":[20592,21104,21104],"idle_seconds":30,"ticks_per_second":100,"idle_cpu_ticks_delta":[0,0,0,0,0],"settled_threads":[3,3,3,3,3]
+  },
+  "host_tests_passed":{"brain_lib":202,"memorydb_lib":87,"owl_chat":8,"knowledge_evaluation":2,"console":20,"live":2},
+  "native_compile":{"target":"x86_64-unknown-none","memory":"PASS","memorydb":"PASS","index":"PASS","brain":"PASS","console":"PASS"}
+}

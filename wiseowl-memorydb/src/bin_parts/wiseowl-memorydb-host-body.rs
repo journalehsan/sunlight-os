@@ -349,17 +349,18 @@ async fn async_main() -> io::Result<()> {
     );
 
     let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
-    let mut tasks = Vec::new();
+    let mut tasks = tokio::task::JoinSet::new();
     loop {
         tokio::select! {
-            result = listener.accept() => {
+            _ = tasks.join_next(), if !tasks.is_empty() => {}
+            result = listener.accept(), if tasks.len() < 32 => {
                 let (stream, _) = result?;
                 let db = Arc::clone(&db);
-                tasks.push(tokio::task::spawn_local(async move {
+                tasks.spawn_local(async move {
                     if let Err(error) = handle_client(stream, db).await {
                         eprintln!("client error: {error}");
                     }
-                }));
+                });
             }
             _ = tokio::signal::ctrl_c() => {
                 eprintln!("wiseowl-memorydb shutting down");
@@ -371,7 +372,9 @@ async fn async_main() -> io::Result<()> {
             }
         }
     }
-    for task in tasks { task.abort(); }
+    tasks.shutdown().await;
+    drop(listener);
+    std::fs::remove_file(&socket)?;
     Ok(())
 }
 

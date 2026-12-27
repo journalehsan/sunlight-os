@@ -248,9 +248,17 @@ pub(crate) static SEARCH_REGISTRY: &[SearchEntry] = &[
         category: "Games",
     },
     SearchEntry {
+        app_id: AppId::WiseOwl,
+        title: "Wise Owl",
+        aliases: &["wiseowl", "wise-owl", "wiseowl-console"],
+        keywords: &["assistant", "chat", "knowledge"],
+        action: SearchAction::LaunchApp(AppId::WiseOwl),
+        category: "System",
+    },
+    SearchEntry {
         app_id: AppId::Welcome,
         title: "Welcome to SunlightOS",
-        aliases: &["welcome", "onboarding", "tour", "wiseowl"],
+        aliases: &["welcome", "onboarding", "tour"],
         keywords: &["help", "wizard", "start"],
         action: SearchAction::LaunchApp(AppId::Welcome),
         category: "System",

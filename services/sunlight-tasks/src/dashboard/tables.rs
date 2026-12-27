@@ -55,6 +55,7 @@ fn icon(id: &str) -> &'static [u8] {
         "calculator" => asset!("calculator"),
         "settings" => asset!("settings"),
         "melody-mina" => asset!("melody-mina"),
+        "wiseowl" => asset!("wiseowl"),
         "sunlight-edit" => asset!("sunlight-edit"),
         _ => asset!("generic"),
     }
