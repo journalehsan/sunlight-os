@@ -38,15 +38,23 @@ pub struct Activity {
     start: u64,
     events: Vec<(Stage, u64)>,
     pub expanded: bool,
+    pub has_explanation: bool,
 }
 impl Activity {
     pub fn begin(&mut self, now: u64) {
         self.start = now;
         self.events.clear();
+        self.has_explanation = false;
         self.events.push((Stage::Submitted, 0));
     }
     pub fn observe(&mut self, r: &Reply, now: u64) {
-        if let Reply::AssistantWithEvidence { activity, .. } = r {
+        if let Reply::AssistantWithEvidence {
+            activity,
+            explanation,
+            ..
+        } = r
+        {
+            self.has_explanation = explanation.as_ref().is_some_and(|text| !text.is_empty());
             if !activity.is_empty() {
                 use wiseowl_brain::thinking::Stage as Thinking;
                 self.events.clear();
@@ -131,7 +139,12 @@ impl Activity {
                 } else {
                     alloc::format!("{} ms", elapsed_us / 1000)
                 };
-                FONT_UI_SMALL.draw_vcenter(c, &time, r.right() - 96, y, 26, t.text_dim);
+                let inset = if self.has_explanation && !full {
+                    120
+                } else {
+                    96
+                };
+                FONT_UI_SMALL.draw_vcenter(c, &time, r.right() - inset, y, 26, t.text_dim);
             }
         }
     }

@@ -13,7 +13,9 @@ pub(crate) struct LaunchAttachment {
 }
 
 impl LaunchAttachment {
-    pub(crate) fn reference(&self) -> SessionRef { self.reference }
+    pub(crate) fn reference(&self) -> SessionRef {
+        self.reference
+    }
     #[cfg(all(debug_assertions, feature = "session_launch_test"))]
     pub(crate) fn with_test_failure(mut self, stage: u8) -> Self {
         self.test_failure = stage;
@@ -139,7 +141,10 @@ impl CapabilityBroker {
         now: u64,
     ) -> Result<SessionRef, Error> {
         self.validate_session_launch(&attachment, now)?;
-        let session = self.sessions.rows.iter_mut()
+        let session = self
+            .sessions
+            .rows
+            .iter_mut()
             .find(|s| s.reference == attachment.reference)
             .expect("validated session");
         if attachment.bootstrap {

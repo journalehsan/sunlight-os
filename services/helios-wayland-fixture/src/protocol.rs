@@ -23,12 +23,7 @@ const TITLE: &str = "HeliosWL";
 const SHM_LIMIT: usize = 1024 * 1024;
 const BUFFER_LIMIT: usize = 4;
 const CONNECTION_SHM_LIMIT: usize = BUFFER_LIMIT * SHM_LIMIT;
-const GLOBALS: &[&[u8]] = &[
-    b"wl_compositor",
-    b"wl_shm",
-    b"xdg_wm_base",
-    b"wl_seat",
-];
+const GLOBALS: &[&[u8]] = &[b"wl_compositor", b"wl_shm", b"xdg_wm_base", b"wl_seat"];
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
@@ -91,9 +86,13 @@ fn receive(
     let mut target = 8;
     while msg.len < target {
         let active = service_windows()?;
-        let mut fds = [sunlight_libc::PollFd { fd: stream.0, events: 1, revents: 0 }];
-        if sunlight_libc::poll(&mut fds, if active { 16 } else { -1 })
-            .map_err(|_| "stream poll")? == 0
+        let mut fds = [sunlight_libc::PollFd {
+            fd: stream.0,
+            events: 1,
+            revents: 0,
+        }];
+        if sunlight_libc::poll(&mut fds, if active { 16 } else { -1 }).map_err(|_| "stream poll")?
+            == 0
         {
             continue;
         }
@@ -158,7 +157,10 @@ fn write_event_bytes(stream: &Descriptor, bytes: &[u8]) -> Result<(), &'static s
     let mut sent = 0;
     while sent < bytes.len() {
         let count = write(Fd(stream.0 as u32), &bytes[sent..]).map_err(|errno| {
-            log(format_args!("[WAYLAND] event write failed errno={} sent={sent}\n", errno as i32));
+            log(format_args!(
+                "[WAYLAND] event write failed errno={} sent={sent}\n",
+                errno as i32
+            ));
             "event write"
         })?;
         if count == 0 {
@@ -171,7 +173,9 @@ fn write_event_bytes(stream: &Descriptor, bytes: &[u8]) -> Result<(), &'static s
 
 fn advertise(stream: &Descriptor, seat: bool) -> Result<(), &'static str> {
     for (index, interface) in GLOBALS.iter().enumerate() {
-        if index == 3 && !seat { break; }
+        if index == 3 && !seat {
+            break;
+        }
         let mut args = [0; 8];
         args[0] = index as u32 + 1;
         args[1] = interface.len() as u32 + 1;
@@ -237,8 +241,10 @@ fn layout(bytes: &[u8], pool_len: usize) -> Option<(usize, usize, usize, usize)>
     let width = usize::try_from(word(bytes, 16) as i32).ok()?;
     let height = usize::try_from(word(bytes, 20) as i32).ok()?;
     let row = width.checked_mul(4)?;
-    if !(1..=8192).contains(&width) || !(1..=8192).contains(&height)
-        || word(bytes, 28) > 1 || stride < row
+    if !(1..=8192).contains(&width)
+        || !(1..=8192).contains(&height)
+        || word(bytes, 28) > 1
+        || stride < row
     {
         return None;
     }
@@ -303,7 +309,10 @@ fn configure(
     event(stream, shell.top, 0, &[width, height, 0])?;
     event(stream, shell.xdg, 0, &[serial])?;
     shell.serial = serial;
-    log(format_args!("[WL-FIXTURE] configure serial={serial} top={} size={width}x{height}\n", shell.top));
+    log(format_args!(
+        "[WL-FIXTURE] configure serial={serial} top={} size={width}x{height}\n",
+        shell.top
+    ));
     Ok(())
 }
 
@@ -315,7 +324,9 @@ fn service_windows(
 ) -> Result<bool, &'static str> {
     let mut active = false;
     for (surface, shell) in shells.iter_mut().enumerate() {
-        let Some(window) = &mut shell.window else { continue };
+        let Some(window) = &mut shell.window else {
+            continue;
+        };
         active = true;
         let words = window.poll_window_snapshot();
         if !window.is_valid() {
@@ -393,19 +404,24 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
             let bytes = &msg.bytes[..msg.len];
             let id = word(bytes, 0);
             let opcode = word(bytes, 4) & 0xffff;
-            if id == 0 { return Err("null object"); }
+            if id == 0 {
+                return Err("null object");
+            }
             let surface_id = if surfaces.get(id as usize).is_some_and(Option::is_some) {
                 id
             } else {
-                shells.iter().position(|shell| shell.xdg == id || shell.top == id).unwrap_or(0) as u32
+                shells
+                    .iter()
+                    .position(|shell| shell.xdg == id || shell.top == id)
+                    .unwrap_or(0) as u32
             };
             let has_xdg_surfaces = shells.iter().any(|role| role.xdg != 0);
             let shell = &mut shells[surface_id as usize];
             let xdg_id = shell.xdg;
             let toplevel_id = shell.top;
-            let pool_slot = pools.iter().position(|pool| {
-                pool.as_ref().is_some_and(|(pool_id, _)| *pool_id == id)
-            });
+            let pool_slot = pools
+                .iter()
+                .position(|pool| pool.as_ref().is_some_and(|(pool_id, _)| *pool_id == id));
             match (id, opcode, msg.len) {
                 (1, 1, 12) if !registry && word(bytes, 8) == 2 => {
                     claim_object(&mut objects, 2)?;
@@ -419,13 +435,20 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                     event(stream, 1, 1, &[sync_id])?;
                     objects &= !(1 << sync_id);
                     synced = true;
-                    log(format_args!("[WL-FIXTURE] registry sync callback={sync_id}\n"));
+                    log(format_args!(
+                        "[WL-FIXTURE] registry sync callback={sync_id}\n"
+                    ));
                 }
                 #[cfg(feature = "pointer-fixture")]
                 (1, 0, 12) if frame == 1 && pointer_id != 0 && !click_sent => {
                     let sync_id = claim_object(&mut objects, word(bytes, 8))?;
                     let time = monotonic_millis() as u32;
-                    event(stream, pointer_id, 0, &[2, presented_surface, 64 << 8, 112 << 8])?;
+                    event(
+                        stream,
+                        pointer_id,
+                        0,
+                        &[2, presented_surface, 64 << 8, 112 << 8],
+                    )?;
                     event(stream, pointer_id, 3, &[3, time, 0x110, 1])?;
                     event(stream, pointer_id, 3, &[4, time, 0x110, 0])?;
                     event(stream, sync_id, 0, &[4])?;
@@ -446,17 +469,26 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                             "[WL-CENSUS] frame={frame} sync={sync} objects={objects:08x} registry={registry} globals={bound:?} seat={}/{}\n",
                             seat.pointer, seat.keyboard
                         ));
-                        for (slot, (id, pool)) in pools.iter().enumerate()
+                        for (slot, (id, pool)) in pools
+                            .iter()
+                            .enumerate()
                             .filter_map(|(slot, pool)| pool.as_ref().map(|pool| (slot, pool)))
                         {
-                            let refs = buffers.iter().flatten().filter(|b| b.pool_slot == slot).count();
+                            let refs = buffers
+                                .iter()
+                                .flatten()
+                                .filter(|b| b.pool_slot == slot)
+                                .count();
                             log(format_args!(
                                 "[WL-CENSUS] pool_slot={slot} id={id} map={:p} bytes={} buffer_refs={refs}\n",
                                 pool.addr, pool.len
                             ));
                         }
                         for buffer in buffers.iter().flatten() {
-                            log(format_args!("[WL-CENSUS] buffer={} pool_slot={}\n", buffer.id, buffer.pool_slot));
+                            log(format_args!(
+                                "[WL-CENSUS] buffer={} pool_slot={}\n",
+                                buffer.id, buffer.pool_slot
+                            ));
                         }
                         for (surface, role) in shells.iter().enumerate() {
                             if surfaces[surface].is_some() {
@@ -464,8 +496,10 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                                     Attachment::Unchanged => "unchanged",
                                     Attachment::Detach => "detach",
                                     Attachment::Attach(buffer) => {
-                                        log(format_args!("[WL-CENSUS] pending buffer={} pool_slot={}\n",
-                                            buffer.id, buffer.pool_slot));
+                                        log(format_args!(
+                                            "[WL-CENSUS] pending buffer={} pool_slot={}\n",
+                                            buffer.id, buffer.pool_slot
+                                        ));
                                         "attach"
                                     }
                                 };
@@ -478,7 +512,8 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                                 log(format_args!("[WL-CENSUS] region={surface}\n"));
                             }
                         }
-                        log(format_args!("[WL-CENSUS] pending_right={} copied_pixels={} windows={}\n",
+                        log(format_args!(
+                            "[WL-CENSUS] pending_right={} copied_pixels={} windows={}\n",
                             pending_right.is_some(),
                             shells.iter().map(|role| role.pixels.len()).sum::<usize>(),
                             shells.iter().filter(|role| role.window.is_some()).count()
@@ -489,7 +524,8 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                     let index = word(bytes, 8).wrapping_sub(1) as usize;
                     let interface = *GLOBALS.get(index).ok_or("unknown global")?;
                     let version = 16 + ((interface.len() + 1).div_ceil(4) * 4);
-                    if (index == 3 && !has_seat) || bound[index] != 0
+                    if (index == 3 && !has_seat)
+                        || bound[index] != 0
                         || len != version + 8
                         || word(bytes, 12) as usize != interface.len() + 1
                         || &bytes[16..16 + interface.len()] != interface
@@ -500,7 +536,11 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                     }
                     bound[index] = claim_object(&mut objects, word(bytes, version + 4))?;
                     if option_env!("SUNLIGHT_QT32_TRACE") == Some("1") {
-                        log(format_args!("[WAYLAND] bound global={} object={}\n", index + 1, bound[index]));
+                        log(format_args!(
+                            "[WAYLAND] bound global={} object={}\n",
+                            index + 1,
+                            bound[index]
+                        ));
                     }
                     if index == 1 {
                         event(stream, bound[1], 0, &[0])?;
@@ -537,12 +577,19 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                     log(format_args!("[WAYLAND] created wl_region={new}\n"));
                 }
                 (_, 1 | 2, 24) if regions.get(id as usize).is_some_and(Option::is_some) => {
-                    regions[id as usize].as_mut().unwrap().edit(opcode == 1,
-                        word(bytes,8) as i32, word(bytes,12) as i32,
-                        word(bytes,16) as i32, word(bytes,20) as i32)?;
+                    regions[id as usize].as_mut().unwrap().edit(
+                        opcode == 1,
+                        word(bytes, 8) as i32,
+                        word(bytes, 12) as i32,
+                        word(bytes, 16) as i32,
+                        word(bytes, 20) as i32,
+                    )?;
                 }
-                (_, 0, 8) if regions.get(id as usize).is_some_and(Option::is_some)
-                    || (xdg_id == 0 && surfaces.get(id as usize).is_some_and(Option::is_some)) => {
+                (_, 0, 8)
+                    if regions.get(id as usize).is_some_and(Option::is_some)
+                        || (xdg_id == 0
+                            && surfaces.get(id as usize).is_some_and(Option::is_some)) =>
+                {
                     if let Some(callback) = shells[id as usize].callback.take() {
                         objects &= !(1 << callback);
                         event(stream, 1, 1, &[callback])?;
@@ -555,19 +602,36 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                 }
                 (_, 4 | 5, 12) if surfaces.get(id as usize).is_some_and(Option::is_some) => {
                     let source = word(bytes, 8);
-                    let value = if source == 0 { None } else {
-                        Some(regions.get(source as usize).and_then(Option::as_ref)
-                            .ok_or("invalid wl_region")?.clone())
+                    let value = if source == 0 {
+                        None
+                    } else {
+                        Some(
+                            regions
+                                .get(source as usize)
+                                .and_then(Option::as_ref)
+                                .ok_or("invalid wl_region")?
+                                .clone(),
+                        )
                     };
                     let state = &mut surfaces[id as usize].as_mut().unwrap().pending;
-                    if opcode == 5 { state.input = value; } else { state.opaque = value.unwrap_or_default(); }
-                    log(format_args!("[WAYLAND] surface={id} region={source} assignment={opcode}\n"));
+                    if opcode == 5 {
+                        state.input = value;
+                    } else {
+                        state.opaque = value.unwrap_or_default();
+                    }
+                    log(format_args!(
+                        "[WAYLAND] surface={id} region={source} assignment={opcode}\n"
+                    ));
                 }
-                (_, 6, 8) if xdg_id == 0 && surfaces.get(id as usize).is_some_and(Option::is_some) => {
+                (_, 6, 8)
+                    if xdg_id == 0 && surfaces.get(id as usize).is_some_and(Option::is_some) =>
+                {
                     let state = surfaces[id as usize].as_mut().unwrap();
                     state.commit();
                     if let Attachment::Attach(buffer) = core::mem::take(&mut shell.pending) {
-                        if buffer.id != 0 { event(stream, buffer.id, 0, &[])?; }
+                        if buffer.id != 0 {
+                            event(stream, buffer.id, 0, &[])?;
+                        }
                     }
                     if let Some(callback) = shell.callback.take() {
                         event(stream, callback, 0, &[monotonic_millis() as u32])?;
@@ -575,42 +639,75 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                         objects &= !(1 << callback);
                     }
                     if option_env!("SUNLIGHT_QT32_TRACE") == Some("1") {
-                        let fingerprint = |r: &Region| r.0.iter().flatten().fold(2166136261u32,
-                            |h, &v| (h ^ v as u32).wrapping_mul(16777619));
-                        log(format_args!("[WAYLAND] committed surface={id} input={:?} opaque={:08x}\n",
-                            state.current.input.as_ref().map(fingerprint), fingerprint(&state.current.opaque)));
+                        let fingerprint = |r: &Region| {
+                            r.0.iter()
+                                .flatten()
+                                .fold(2166136261u32, |h, &v| (h ^ v as u32).wrapping_mul(16777619))
+                        };
+                        log(format_args!(
+                            "[WAYLAND] committed surface={id} input={:?} opaque={:08x}\n",
+                            state.current.input.as_ref().map(fingerprint),
+                            fingerprint(&state.current.opaque)
+                        ));
                     }
                 }
                 (id, 2, 16)
-                    if id == bound[2] && surfaces.get(word(bytes,12) as usize).is_some_and(Option::is_some) =>
+                    if id == bound[2]
+                        && surfaces
+                            .get(word(bytes, 12) as usize)
+                            .is_some_and(Option::is_some) =>
                 {
-                    let shell = &mut shells[word(bytes,12) as usize];
-                    if shell.xdg != 0 { return Err("duplicate xdg surface"); }
+                    let shell = &mut shells[word(bytes, 12) as usize];
+                    if shell.xdg != 0 {
+                        return Err("duplicate xdg surface");
+                    }
                     shell.xdg = claim_object(&mut objects, word(bytes, 8))?;
-                    log(format_args!("[WAYLAND] created xdg_surface={}\n", shell.xdg));
+                    log(format_args!(
+                        "[WAYLAND] created xdg_surface={}\n",
+                        shell.xdg
+                    ));
                 }
                 (id, 1, 12) if id == xdg_id && shell.top == 0 => {
                     shell.top = claim_object(&mut objects, word(bytes, 8))?;
-                    log(format_args!("[WAYLAND] created xdg_toplevel={}\n", shell.top));
+                    log(format_args!(
+                        "[WAYLAND] created xdg_toplevel={}\n",
+                        shell.top
+                    ));
                 }
                 (id, 7 | 8, 16) if id == toplevel_id => {
                     let dims = [word(bytes, 8) as i32, word(bytes, 12) as i32];
-                    if dims.iter().any(|&dim| dim < 0) { return invalid_size(stream, id); }
-                    if opcode == 8 { shell.pending_hints.min = dims; }
-                    else { shell.pending_hints.max = dims; }
+                    if dims.iter().any(|&dim| dim < 0) {
+                        return invalid_size(stream, id);
+                    }
+                    if opcode == 8 {
+                        shell.pending_hints.min = dims;
+                    } else {
+                        shell.pending_hints.max = dims;
+                    }
                     log(format_args!("[WAYLAND] pending top={id} op={opcode} dims={dims:?} current_min={:?} current_max={:?}\n",
                         shell.current_hints.min, shell.current_hints.max));
                 }
                 (id, 0, 8) if id == toplevel_id || (id == xdg_id && shell.top == 0) => {
                     seat.leave(stream, surface_id, &mut next_serial)?;
                     let keep_xdg = if id == toplevel_id { xdg_id } else { 0 };
-                    *shell = ShellSurface { xdg: keep_xdg, callback: shell.callback.take(), ..Default::default() };
+                    *shell = ShellSurface {
+                        xdg: keep_xdg,
+                        callback: shell.callback.take(),
+                        ..Default::default()
+                    };
                     objects &= !(1 << id);
                     event(stream, 1, 1, &[id])?;
                     log(format_args!("[WAYLAND] destroyed shell object={id}\n"));
                 }
-                (id, 6, 8) if id == surface_id && toplevel_id != 0 && shell.serial == 0 && !shell.acked => {
-                    if !shell.pending_hints.valid() { return invalid_size(stream, toplevel_id); }
+                (id, 6, 8)
+                    if id == surface_id
+                        && toplevel_id != 0
+                        && shell.serial == 0
+                        && !shell.acked =>
+                {
+                    if !shell.pending_hints.valid() {
+                        return invalid_size(stream, toplevel_id);
+                    }
                     shell.current_hints = shell.pending_hints;
                     surfaces[id as usize].as_mut().unwrap().commit();
                     let _ = shell.geometry.commit(None);
@@ -621,14 +718,23 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                 }
                 (id, 2 | 3, len) if id == toplevel_id && len >= 16 => {
                     let count = word(bytes, 8) as usize;
-                    if count == 0 || count > len - 12 || count.next_multiple_of(4) != len - 12
-                        || bytes[11 + count] != 0 || bytes[12..11 + count].contains(&0) {
+                    if count == 0
+                        || count > len - 12
+                        || count.next_multiple_of(4) != len - 12
+                        || bytes[11 + count] != 0
+                        || bytes[12..11 + count].contains(&0)
+                    {
                         return Err("invalid title");
                     }
-                    let value = core::str::from_utf8(&bytes[12..11 + count]).map_err(|_| "invalid title")?;
+                    let value = core::str::from_utf8(&bytes[12..11 + count])
+                        .map_err(|_| "invalid title")?;
                     if opcode == 2 {
                         shell.title = Some(value.into());
-                        if shell.window.as_ref().is_some_and(|window| !window.set_title(value)) {
+                        if shell
+                            .window
+                            .as_ref()
+                            .is_some_and(|window| !window.set_title(value))
+                        {
                             return Err("SGP title");
                         }
                         log(format_args!("[WAYLAND] title={value}\n"));
@@ -639,15 +745,22 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                 }
                 (id, 3, 24) if id == xdg_id && toplevel_id != 0 => {
                     let args = [8, 12, 16, 20].map(|at| word(bytes, at) as i32);
-                    log(format_args!("[WAYLAND] geometry request xdg={id} args={args:?}\n"));
+                    log(format_args!(
+                        "[WAYLAND] geometry request xdg={id} args={args:?}\n"
+                    ));
                     let Some(rect) = Geometry::new(args) else {
                         return invalid_geometry(stream, id);
                     };
                     shell.geometry.pending = Some(rect);
                 }
-                (id, 4, 12) if id == xdg_id && shell.serial != 0 && word(bytes, 8) == shell.serial => {
+                (id, 4, 12)
+                    if id == xdg_id && shell.serial != 0 && word(bytes, 8) == shell.serial =>
+                {
                     shell.acked = true;
-                    log(format_args!("[WL-FIXTURE] ack_configure serial={}\n", shell.serial));
+                    log(format_args!(
+                        "[WL-FIXTURE] ack_configure serial={}\n",
+                        shell.serial
+                    ));
                     shell.serial = 0;
                 }
                 (id, 0, 16) if id != 0 && id == bound[1] => {
@@ -657,7 +770,10 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                     if len > CONNECTION_SHM_LIMIT - mapped {
                         return Err("connection pool size limit");
                     }
-                    let slot = pools.iter_mut().find(|slot| slot.is_none()).ok_or("pool limit")?;
+                    let slot = pools
+                        .iter_mut()
+                        .find(|slot| slot.is_none())
+                        .ok_or("pool limit")?;
                     let pool_id = claim_object(&mut objects, word(bytes, 8))?;
                     *slot = Some((pool_id, Pool::map(fd, len)?));
                     log(format_args!(
@@ -684,16 +800,22 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                     log(format_args!("[WAYLAND] destroyed pool={id}\n"));
                 }
                 (_, 0, 8) if buffers.iter().flatten().any(|buffer| buffer.id == id) => {
-                    let slot = buffers.iter_mut()
-                        .find(|slot| slot.is_some_and(|buffer| buffer.id == id)).unwrap();
+                    let slot = buffers
+                        .iter_mut()
+                        .find(|slot| slot.is_some_and(|buffer| buffer.id == id))
+                        .unwrap();
                     *slot = None;
                     let retire = |surface: &mut ShellSurface| {
                         if let Attachment::Attach(buffer) = &mut surface.pending {
-                            if buffer.id == id { buffer.id = 0; }
+                            if buffer.id == id {
+                                buffer.id = 0;
+                            }
                         }
                     };
                     retire(shell);
-                    for surface in &mut shells { retire(surface); }
+                    for surface in &mut shells {
+                        retire(surface);
+                    }
                     objects &= !(1 << id);
                     event(stream, 1, 1, &[id])?;
                     log(format_args!("[WAYLAND] destroyed buffer={id}\n"));
@@ -716,24 +838,41 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                     ));
                     log(format_args!("[WAYLAND] xdg={xdg_id} top={toplevel_id} serial={} ack={} mapped={} bounds={:?} pending_buffer={:?}\n",
                         shell.serial, shell.acked, shell.window.is_some(), shell.bounds, match shell.pending { Attachment::Attach(buffer) => Some(buffer.id), Attachment::Detach => Some(0), Attachment::Unchanged => None }));
-                    log(format_args!("[WAYLAND] presented={:?} pending_geometry={:?}\n", shell.presented_geometry, shell.geometry.pending));
-                    shell.pending = if word(bytes, 8) == 0 { Attachment::Detach } else { Attachment::Attach(
-                        buffers
-                            .iter()
-                            .flatten()
-                            .find(|buf| buf.id == word(bytes, 8))
-                            .copied()
-                            .ok_or("unknown attachment")?,
-                    ) };
+                    log(format_args!(
+                        "[WAYLAND] presented={:?} pending_geometry={:?}\n",
+                        shell.presented_geometry, shell.geometry.pending
+                    ));
+                    shell.pending = if word(bytes, 8) == 0 {
+                        Attachment::Detach
+                    } else {
+                        Attachment::Attach(
+                            buffers
+                                .iter()
+                                .flatten()
+                                .find(|buf| buf.id == word(bytes, 8))
+                                .copied()
+                                .ok_or("unknown attachment")?,
+                        )
+                    };
                 }
                 (id, 2, 24) if id == surface_id && (xdg_id == 0 || shell.acked) => {}
-                (id, 3, 12) if id == surface_id && (xdg_id == 0 || shell.acked) && shell.callback.is_none() => {
+                (id, 3, 12)
+                    if id == surface_id
+                        && (xdg_id == 0 || shell.acked)
+                        && shell.callback.is_none() =>
+                {
                     shell.callback = Some(claim_object(&mut objects, word(bytes, 8))?);
                 }
                 (id, 6, 8) if id == surface_id && (shell.acked || shell.serial != 0) => {
-                    if !shell.pending_hints.valid() { return invalid_size(stream, toplevel_id); }
+                    if !shell.pending_hints.valid() {
+                        return invalid_size(stream, toplevel_id);
+                    }
                     if shell.current_hints != shell.pending_hints {
-                        if shell.window.as_ref().is_some_and(|w| !w.set_size_hints(shell.pending_hints)) {
+                        if shell
+                            .window
+                            .as_ref()
+                            .is_some_and(|w| !w.set_size_hints(shell.pending_hints))
+                        {
                             return Err("SGP size hints");
                         }
                         shell.current_hints = shell.pending_hints;
@@ -754,7 +893,9 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                                     ..Default::default()
                                 };
                             }
-                            log(format_args!("[WAYLAND] committed null attachment surface={id}\n"));
+                            log(format_args!(
+                                "[WAYLAND] committed null attachment surface={id}\n"
+                            ));
                             None
                         }
                     };
@@ -763,12 +904,20 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                     {
                         let count = width * height;
                         shell.pixels.clear();
-                        shell.pixels.try_reserve_exact(count).map_err(|_| "SHM snapshot allocation")?;
+                        shell
+                            .pixels
+                            .try_reserve_exact(count)
+                            .map_err(|_| "SHM snapshot allocation")?;
                         let pool = &pools[pool_slot].as_ref().unwrap().1;
                         for row in 0..height {
                             for column in 0..width {
-                                let addr = unsafe { pool.addr.add(offset + row * stride + column * 4) };
-                                let pixel = unsafe { u32::from_le_bytes(core::array::from_fn(|index| addr.add(index).read_volatile())) };
+                                let addr =
+                                    unsafe { pool.addr.add(offset + row * stride + column * 4) };
+                                let pixel = unsafe {
+                                    u32::from_le_bytes(core::array::from_fn(|index| {
+                                        addr.add(index).read_volatile()
+                                    }))
+                                };
                                 shell.pixels.push(pixel | 0xff000000);
                             }
                         }
@@ -780,13 +929,17 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                     };
                     let geometry_changed = shell.presented_geometry != geometry;
                     if let Some(Geometry([left, top, width, height])) = geometry {
-                        if !shell.close_sent && (buffer.is_some_and(|b| b.layout.is_some()) || geometry_changed) {
+                        if !shell.close_sent
+                            && (buffer.is_some_and(|b| b.layout.is_some()) || geometry_changed)
+                        {
                             if fixture && frame == 2 {
                                 return Err("fixture frame limit");
                             }
                             let first = shell.window.is_none();
                             if first {
-                                if !fixture { next_poll = 0; }
+                                if !fixture {
+                                    next_poll = 0;
+                                }
                                 if !desktop::wait_for_desktop(120_000) {
                                     return Err("desktop unavailable");
                                 }
@@ -799,18 +952,34 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                                             title: TITLE,
                                             decoration: WindowDecoration::Normal,
                                         },
-                                        if fixture { SgpMsg::config_flags::Z_ON_TOP } else { 0 },
+                                        if fixture {
+                                            SgpMsg::config_flags::Z_ON_TOP
+                                        } else {
+                                            0
+                                        },
                                     )
                                     .ok_or("SGP window creation")?,
                                 );
                             }
                             let window = shell.window.as_mut().unwrap();
-                            if first && !window.set_size_hints(shell.current_hints) { return Err("SGP initial size hints"); }
-                            if first && shell.title.as_deref().is_some_and(|title| !window.set_title(title)) {
+                            if first && !window.set_size_hints(shell.current_hints) {
+                                return Err("SGP initial size hints");
+                            }
+                            if first
+                                && shell
+                                    .title
+                                    .as_deref()
+                                    .is_some_and(|title| !window.set_title(title))
+                            {
                                 return Err("SGP initial title");
                             }
-                            if !first && shell.resize_target.is_none() && shell.presented_geometry.is_some_and(|rect| rect.0[2..] != [width, height])
-                                && !window.set_client_size(width as u32, height as u32) {
+                            if !first
+                                && shell.resize_target.is_none()
+                                && shell
+                                    .presented_geometry
+                                    .is_some_and(|rect| rect.0[2..] != [width, height])
+                                && !window.set_client_size(width as u32, height as u32)
+                            {
                                 return Err("SGP client size");
                             }
                             if !first && shell.resize_target.is_none() {
@@ -824,19 +993,26 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                             let mut hash = 2166136261u32;
                             for y in 0..height {
                                 for x in 0..width {
-                                    let pixel = if x + left < surface_width && y + top < surface_height {
-                                        shell.pixels[((y + top) * surface_width + x + left) as usize]
-                                    } else {
-                                        0xff000000
-                                    };
+                                    let pixel =
+                                        if x + left < surface_width && y + top < surface_height {
+                                            shell.pixels
+                                                [((y + top) * surface_width + x + left) as usize]
+                                        } else {
+                                            0xff000000
+                                        };
                                     hash = (hash ^ pixel).wrapping_mul(16777619);
                                     canvas.put_pixel(x as i32, y as i32, Color(pixel));
                                 }
                             }
                             #[cfg(feature = "pointer-fixture")]
-                            { presented_surface = id; }
+                            {
+                                presented_surface = id;
+                            }
                             frame += 1;
-                            log(format_args!("[WAYLAND] geometry committed surface={id} rect={:?}\n", [left, top, width, height]));
+                            log(format_args!(
+                                "[WAYLAND] geometry committed surface={id} rect={:?}\n",
+                                [left, top, width, height]
+                            ));
                             log(format_args!("[WL-FIXTURE] wl_surface.commit frame={frame} buffer={} hash={hash:08x}\n", buffer.map_or(0, |b| b.id)));
                             window.commit();
                             log(format_args!(
@@ -845,11 +1021,19 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                         }
                         if changed || geometry_changed {
                             let translate = |region: &Region| {
-                                region.0.iter().filter_map(|&[x,y,r,b]| {
-                                    let rect = [x.saturating_sub(left).max(0), y.saturating_sub(top).max(0),
-                                        r.saturating_sub(left).min(width), b.saturating_sub(top).min(height)];
-                                    (rect[0] < rect[2] && rect[1] < rect[3]).then_some(rect)
-                                }).collect::<alloc::vec::Vec<_>>()
+                                region
+                                    .0
+                                    .iter()
+                                    .filter_map(|&[x, y, r, b]| {
+                                        let rect = [
+                                            x.saturating_sub(left).max(0),
+                                            y.saturating_sub(top).max(0),
+                                            r.saturating_sub(left).min(width),
+                                            b.saturating_sub(top).min(height),
+                                        ];
+                                        (rect[0] < rect[2] && rect[1] < rect[3]).then_some(rect)
+                                    })
+                                    .collect::<alloc::vec::Vec<_>>()
                             };
                             let translated = attrs.current.input.as_ref().map(translate);
                             if let Some(window) = &shell.window {
@@ -860,19 +1044,29 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                         }
                     }
                     shell.presented_geometry = geometry;
-                    if shell.serial == 0 && shell.resize_target.is_some_and(|target|
-                        geometry.is_some_and(|Geometry([_, _, w, h])| target == [w as u32, h as u32]))
+                    if shell.serial == 0
+                        && shell.resize_target.is_some_and(|target| {
+                            geometry.is_some_and(|Geometry([_, _, w, h])| {
+                                target == [w as u32, h as u32]
+                            })
+                        })
                     {
                         shell.resize_target = None;
                         shell.configured_size = None;
                     }
                     if let Some(buffer) = buffer {
                         if buffer.layout.is_none() {
-                            log(format_args!("[WL-FIXTURE] skipped invalid buffer={}\n", buffer.id));
+                            log(format_args!(
+                                "[WL-FIXTURE] skipped invalid buffer={}\n",
+                                buffer.id
+                            ));
                         }
                         if buffer.id != 0 {
                             event(stream, buffer.id, 0, &[])?;
-                            log(format_args!("[WAYLAND] release sent buffer={} frame={frame}\n", buffer.id));
+                            log(format_args!(
+                                "[WAYLAND] release sent buffer={} frame={frame}\n",
+                                buffer.id
+                            ));
                         }
                     }
                     if let Some(id) = shell.callback.take() {
@@ -882,15 +1076,23 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
                     }
                 }
                 _ => {
-                    log(format_args!("[WAYLAND] rejected object={id} opcode={opcode} bytes={}\n", msg.len));
+                    log(format_args!(
+                        "[WAYLAND] rejected object={id} opcode={opcode} bytes={}\n",
+                        msg.len
+                    ));
                     return Err("unsupported request or invalid order");
                 }
             }
             for (index, pool) in pools.iter_mut().enumerate() {
                 if pool.as_ref().is_some_and(|(id, _)| *id == 0)
-                    && !buffers.iter().flatten().any(|buffer| buffer.pool_slot == index)
-                    && !shells.iter().any(|role| matches!(role.pending,
-                        Attachment::Attach(buffer) if buffer.pool_slot == index))
+                    && !buffers
+                        .iter()
+                        .flatten()
+                        .any(|buffer| buffer.pool_slot == index)
+                    && !shells.iter().any(|role| {
+                        matches!(role.pending,
+                        Attachment::Attach(buffer) if buffer.pool_slot == index)
+                    })
                 {
                     *pool = None;
                 }
@@ -899,7 +1101,9 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
         if pending_right.is_some() {
             return Err("unconsumed FD at EOF");
         }
-        if !fixture { Ok(()) } else if frame == 2 {
+        if !fixture {
+            Ok(())
+        } else if frame == 2 {
             debug_log("[WL-FIXTURE] peer EOF after frame=2\n");
             Ok(())
         } else {
@@ -915,7 +1119,9 @@ pub(crate) fn serve(stream: &Descriptor, fixture: bool) -> Result<(), &'static s
     drop(surfaces);
     let windows = shells.iter().filter(|role| role.window.is_some()).count();
     drop(shells);
-    if windows != 0 { debug_log("[WL-FIXTURE] SGP close returned\n"); }
+    if windows != 0 {
+        debug_log("[WL-FIXTURE] SGP close returned\n");
+    }
     log(format_args!("[WAYLAND] client teardown objects={live} regions={region_count} surfaces={surface_count}\n"));
     result
 }

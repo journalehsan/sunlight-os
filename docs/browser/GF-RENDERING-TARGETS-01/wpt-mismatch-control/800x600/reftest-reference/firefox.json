@@ -1,0 +1,132 @@
+{
+  "url": "http://127.0.0.1:8765/wpt/red.html",
+  "viewport": [
+    800,
+    600
+  ],
+  "layout_viewport": [
+    800,
+    600
+  ],
+  "compat_mode": "BackCompat",
+  "scale": 1,
+  "scroll": [
+    0,
+    0
+  ],
+  "dark": false,
+  "reduced_motion": true,
+  "locale": "en-US",
+  "ready_state": "complete",
+  "elements": {
+    "html": [
+      {
+        "tag": "html",
+        "parent": null,
+        "text": ":root {background-color:red}",
+        "attributes": {},
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 800,
+          "height": 8
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "800px",
+          "height": "8px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgb(255, 0, 0)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "body": [
+      {
+        "tag": "body",
+        "parent": null,
+        "text": "",
+        "attributes": {},
+        "rect": {
+          "x": 8,
+          "y": 8,
+          "width": 784,
+          "height": 0
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "784px",
+          "height": "0px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ]
+  },
+  "node_count": 4,
+  "scroll_size": [
+    800,
+    600
+  ],
+  "resources": [],
+  "navigation_timing_ms": {
+    "name": "http://127.0.0.1:8765/wpt/red.html",
+    "entryType": "navigation",
+    "startTime": 0,
+    "duration": 14,
+    "initiatorType": "navigation",
+    "deliveryType": "",
+    "nextHopProtocol": "http/1.0",
+    "workerStart": 0,
+    "redirectStart": 0,
+    "redirectEnd": 0,
+    "fetchStart": -1,
+    "domainLookupStart": 0,
+    "domainLookupEnd": 0,
+    "connectStart": 0,
+    "connectEnd": 0,
+    "secureConnectionStart": 0,
+    "requestStart": 4,
+    "finalResponseHeadersStart": 5,
+    "firstInterimResponseStart": 0,
+    "responseStart": 5,
+    "responseEnd": 5,
+    "transferSize": 345,
+    "encodedBodySize": 45,
+    "decodedBodySize": 45,
+    "responseStatus": 200,
+    "contentType": "text/html",
+    "serverTiming": [],
+    "renderBlockingStatus": "non-blocking",
+    "unloadEventStart": 8,
+    "unloadEventEnd": 8,
+    "domInteractive": 12,
+    "domContentLoadedEventStart": 12,
+    "domContentLoadedEventEnd": 13,
+    "domComplete": 14,
+    "loadEventStart": 14,
+    "loadEventEnd": 14,
+    "type": "navigate",
+    "redirectCount": 0
+  },
+  "finite_animations_waited": 0,
+  "settlement_and_inspection_us": 53112,
+  "outcome": "PASS"
+}

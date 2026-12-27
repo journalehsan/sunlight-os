@@ -23,9 +23,8 @@ pub fn unix_stream_try_accept(listener: i32) -> i64 {
 /// Receive the marked stream byte and its close-on-exec descriptor atomically.
 /// Negative errno values leave the stream unchanged.
 pub fn unix_stream_try_recv_fd(stream: i32) -> Result<(i32, u8), i64> {
-    let result = unsafe {
-        sys::syscall1(SunlightSyscall::NativeUnixRecvFd as u64, stream as u64) as i64
-    };
+    let result =
+        unsafe { sys::syscall1(SunlightSyscall::NativeUnixRecvFd as u64, stream as u64) as i64 };
     if result < 0 {
         Err(result)
     } else {

@@ -1,0 +1,82 @@
+{
+  "milestone": "OWL-QUALIFICATION-01A",
+  "schema_version": 1,
+  "status": "PARTIAL",
+  "source_qualification": {
+    "report": "OWL-QUALIFICATION-01.md",
+    "preserved_results": true,
+    "historical_headless_idle_pss_kib": 12685,
+    "historical_console_separate_pss_kib": 6642,
+    "historical_recall_at_5_percent": 71.7,
+    "historical_endurance_correct_replies": 2984,
+    "historical_external_model_invocations": 0,
+    "historical_native_runtime": "NOT_RUN"
+  },
+  "citation_identity": {
+    "original_defect": "PASS_REPRODUCED",
+    "root_cause": "ingest_source_atomic populated document and chunk document_id attributes from the filename instead of the admitted qualification manifest identity",
+    "production_fix": "qualified scans pass the declared manifest document_id through ingestion and force reindex so stale generations are repaired",
+    "regression_fixture": "OWL-QUALIFICATION-01A/citation-defect-fixtures.json",
+    "tests": {"wiseowl_index_host_target": "PASS: 101 passed, 1 ignored", "brain_console": "NOT_RUN"}
+  },
+  "resource_measurements": {
+    "method": {
+      "host": "Arch Linux container, 16 logical CPUs, 100 Hz clock ticks",
+      "headless_idle_window_seconds": 30.001687,
+      "headless_idle_samples": 1,
+      "graphical_accounting": "simultaneous five-process daemon plus Console census from preserved graphical run",
+      "cpu_normalization": "one logical CPU = 100 percent",
+      "peak_kind": "sampled process PSS unless explicitly labeled cgroup peak"
+    },
+    "headless_idle": {
+      "combined_pss_kib": 12685,
+      "per_service_pss_kib": {"memorydb": 4931, "memoryd": 1237, "indexd": 2681, "braind": 3836},
+      "combined_uss_kib": 11756,
+      "sampled_peak_pss_kib": 14062,
+      "cgroup_peak_bytes_including_observer": 40075264,
+      "cpu_percent_of_one_logical_cpu": 0.0333
+    },
+    "graphical_idle": {
+      "combined_pss_kib": 15986,
+      "per_process_pss_kib": {"memorydb": 4356, "memoryd": 710, "indexd": 2083, "braind": 2195, "console": 6642},
+      "combined_uss_kib": 12352,
+      "sampled_peak_pss_kib": 18811,
+      "cpu_percent_of_one_logical_cpu": "UNAVAILABLE"
+    },
+    "cold_startup_peak": {"combined_pss_kib": 12654, "kind": "fresh_settled_sample_not_true_historical_peak"},
+    "mixed_workload_peak": {"combined_pss_kib": 14062, "cgroup_peak_bytes_including_observer": 51888128},
+    "multi_source_thinking_peak": {"combined_pss_kib": 14062, "kind": "shared_headless_post_workload_sample; isolated peak unavailable"},
+    "post_workload_settled_memory": {"combined_pss_kib": 14062, "kind": "post_workload_sample; later independent graphical run differs"},
+    "cpu_time_per_request": {"representative_cases": {"greeting": "333.3 us/request", "direct_arithmetic": "333.3 us/request", "one_source_synthesis": "1.083 ms/request", "three_source_thinking": "2.833 ms/request"}, "basis": "100 Hz process ticks over 120 requests"},
+    "mixed_workload_cpu": {"cpu_seconds": 7.53, "elapsed_seconds": 1800.2, "percent_of_one_logical_cpu": 0.418},
+    "multi_source_thinking_cpu": "UNAVAILABLE_AS_ISOLATED_SAMPLE",
+    "cpu_settlement": "PASS: endurance returned to sampled idle windows; no post-run CPU residue recorded",
+    "private_resident_memory": "AVAILABLE_PER_SERVICE_IN_SOURCE_01_RECORDS",
+    "kernel_recorded_service_group_peak": "AVAILABLE_FOR_MIXED_HOST_SERIES_ONLY",
+    "active_stm_working_set": {"max_items": 7, "max_logical_bytes": 1416, "post_cleanup_items": 0, "post_cleanup_pins": 0}
+  },
+  "focused_live_regression": {
+    "actual_independent_service_execution": "PRESERVED_FROM_01",
+    "capabilities": "PRESERVED_FROM_01",
+    "external_model_invocations": 0,
+    "new_build_revalidation": "NOT_RUN_TARGET_STD_UNAVAILABLE",
+    "executable_identity": "historical_01_artifact_hashes_preserved; current_dirty_tree_unverified"
+  },
+  "endurance": {
+    "stage_a": {"status": "PASS", "completed_requests": 2984, "elapsed_seconds": 1800.2, "failures": 0, "model_calls": 0},
+    "stage_b_tmpfs": {"status": "PARTIAL_RUNNING", "completed_requests_at_last_checkpoint": 2700, "elapsed_seconds_at_last_checkpoint": 1620.018279665, "failures_at_last_checkpoint": 0, "model_calls": 0, "do_not_interrupt": true},
+    "stage_b_persistent_attempt": {"status": "FAIL", "reason": "ENOSPC diagnostic stderr write"},
+    "stage_c": "NOT_RUN"
+  },
+  "acceptance": {
+    "citation_provenance_regression": "PARTIAL",
+    "capabilities_preserved": "PASS_HISTORICAL",
+    "cpu_documented": "PARTIAL",
+    "peak_and_settled_memory_documented": "PARTIAL",
+    "simultaneous_graphical_memory": "PASS_HISTORICAL",
+    "zero_external_models": "PASS_HISTORICAL",
+    "endurance_preserved": "PASS_WITH_TMPFS_PARTIAL",
+    "incident_vm_modified": false,
+    "limitations_explicit": true
+  }
+}

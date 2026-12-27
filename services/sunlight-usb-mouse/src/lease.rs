@@ -90,7 +90,14 @@ impl Fence {
         settled: bool,
         status_only: bool,
     ) -> Result<bool, u64> {
-        self.withdraw_mode(key, retired_identity, live_identity, settled, status_only, false)
+        self.withdraw_mode(
+            key,
+            retired_identity,
+            live_identity,
+            settled,
+            status_only,
+            false,
+        )
     }
 
     pub fn withdraw_writable<T: Eq>(
@@ -101,7 +108,14 @@ impl Fence {
         settled: bool,
         status_only: bool,
     ) -> Result<bool, u64> {
-        self.withdraw_mode(key, retired_identity, live_identity, settled, status_only, true)
+        self.withdraw_mode(
+            key,
+            retired_identity,
+            live_identity,
+            settled,
+            status_only,
+            true,
+        )
     }
 
     fn withdraw_mode<T: Eq>(
@@ -119,7 +133,12 @@ impl Fence {
         if self.receipt == Some(key) {
             return Ok(false);
         }
-        if status_only || !settled || (!writable && self.mutated) || !self.retired || self.reservation != Some(key) {
+        if status_only
+            || !settled
+            || (!writable && self.mutated)
+            || !self.retired
+            || self.reservation != Some(key)
+        {
             return Err(DENIED);
         }
         // The writable receipt must reach VFS before it authorizes clearance.
@@ -138,7 +157,9 @@ impl Fence {
         settled: bool,
         status_only: bool,
     ) -> Result<bool, u64> {
-        if live_identity != Some(retired_identity) || !settled || !self.sealed
+        if live_identity != Some(retired_identity)
+            || !settled
+            || !self.sealed
             || self.receipt != Some(key)
         {
             return Err(DENIED);
@@ -168,19 +189,29 @@ impl Fence {
         }
         self.check(operation, caller)?;
         let owned = self.reservation.is_some() && self.reservation == caller && !self.retired;
-        admit(operation, active, closed, quarantined, attachments.map(|mut slot| {
-            if owned && slot.own && slot.exclusive && matches!(operation, WRITE | FLUSH) {
-                slot.filesystem = false;
-            }
-            slot
-        }))
+        admit(
+            operation,
+            active,
+            closed,
+            quarantined,
+            attachments.map(|mut slot| {
+                if owned && slot.own && slot.exclusive && matches!(operation, WRITE | FLUSH) {
+                    slot.filesystem = false;
+                }
+                slot
+            }),
+        )
     }
 
     pub fn check(&self, operation: u64, caller: Option<(u64, u64)>) -> Result<(), u64> {
         if self.reservation.is_some() {
             match operation {
-                WRITE | FLUSH if self.retired || self.sealed || caller != self.reservation => return Err(DENIED),
-                REQUEST_WRITE | REQUEST_FLUSH | REQUEST_VFS_READ | ACQUIRE_EXCLUSIVE => return Err(DENIED),
+                WRITE | FLUSH if self.retired || self.sealed || caller != self.reservation => {
+                    return Err(DENIED)
+                }
+                REQUEST_WRITE | REQUEST_FLUSH | REQUEST_VFS_READ | ACQUIRE_EXCLUSIVE => {
+                    return Err(DENIED)
+                }
                 _ => (),
             }
         }
@@ -242,9 +273,18 @@ mod tests {
         assert_eq!(fence.retire_unclean(key), Err(DENIED));
         assert!(fence.unclean_receipt(key, 3, 3));
         assert!(!fence.unclean_receipt(key, 3, 4));
-        assert_eq!(fence.withdraw_writable(key, 3, Some(4), true, false), Err(DENIED));
+        assert_eq!(
+            fence.withdraw_writable(key, 3, Some(4), true, false),
+            Err(DENIED)
+        );
         assert_eq!(fence.reserve(12, 8), Err(DENIED));
-        for op in [WRITE, FLUSH, REQUEST_VFS_READ, REQUEST_WRITE, ACQUIRE_EXCLUSIVE] {
+        for op in [
+            WRITE,
+            FLUSH,
+            REQUEST_VFS_READ,
+            REQUEST_WRITE,
+            ACQUIRE_EXCLUSIVE,
+        ] {
             assert_eq!(fence.check(op, Some(key)), Err(DENIED));
         }
     }
@@ -254,8 +294,22 @@ mod tests {
         let mut fence = Fence::default();
         fence.reserve(11, 7).unwrap();
         for op in [WRITE, FLUSH] {
-            let current = Attachment { own: true, exclusive: true, filesystem: true, outstanding: false };
-            let decide = |quarantined| fence.admit(op, Some((11, 7)), false, false, quarantined, core::iter::once(current));
+            let current = Attachment {
+                own: true,
+                exclusive: true,
+                filesystem: true,
+                outstanding: false,
+            };
+            let decide = |quarantined| {
+                fence.admit(
+                    op,
+                    Some((11, 7)),
+                    false,
+                    false,
+                    quarantined,
+                    core::iter::once(current),
+                )
+            };
             assert_eq!(decide(false), Ok(()));
             assert_eq!(decide(true), Err(DENIED));
             assert_eq!(fence.check(op, Some((11, 7))), Ok(()));
@@ -264,28 +318,58 @@ mod tests {
         }
         let identity = [3, 50, 25, 56, 3, 1, 91];
         let live = Some(identity);
-        assert_eq!(fence.withdraw((11, 7), identity, live, true, false), Err(DENIED));
+        assert_eq!(
+            fence.withdraw((11, 7), identity, live, true, false),
+            Err(DENIED)
+        );
         assert_eq!(fence.reserve(12, 8), Err(DENIED));
         assert!(fence.retire(11, 7));
         assert!(fence.retire(11, 7));
-        assert_eq!(fence.withdraw((11, 7), identity, live, true, true), Err(DENIED));
+        assert_eq!(
+            fence.withdraw((11, 7), identity, live, true, true),
+            Err(DENIED)
+        );
         for key in [(11, 8), (12, 7)] {
-            assert_eq!(fence.withdraw(key, identity, live, true, false), Err(DENIED));
+            assert_eq!(
+                fence.withdraw(key, identity, live, true, false),
+                Err(DENIED)
+            );
         }
         for index in 0..identity.len() {
             let mut stale = identity;
             stale[index] += 1;
-            assert_eq!(fence.withdraw((11, 7), identity, Some(stale), true, false), Err(DENIED));
+            assert_eq!(
+                fence.withdraw((11, 7), identity, Some(stale), true, false),
+                Err(DENIED)
+            );
         }
-        assert_eq!(fence.withdraw((11, 7), identity, None, true, false), Err(DENIED));
-        assert_eq!(fence.withdraw((11, 7), identity, live, false, false), Err(DENIED));
+        assert_eq!(
+            fence.withdraw((11, 7), identity, None, true, false),
+            Err(DENIED)
+        );
+        assert_eq!(
+            fence.withdraw((11, 7), identity, live, false, false),
+            Err(DENIED)
+        );
         assert_eq!(fence.reserve(12, 8), Err(DENIED));
-        assert_eq!(fence.withdraw((11, 7), identity, live, true, false), Ok(true));
-        assert_eq!(fence.withdraw((11, 7), identity, live, true, true), Ok(false));
-        assert_eq!(fence.withdraw((11, 7), identity, live, true, false), Ok(false));
+        assert_eq!(
+            fence.withdraw((11, 7), identity, live, true, false),
+            Ok(true)
+        );
+        assert_eq!(
+            fence.withdraw((11, 7), identity, live, true, true),
+            Ok(false)
+        );
+        assert_eq!(
+            fence.withdraw((11, 7), identity, live, true, false),
+            Ok(false)
+        );
         fence.reserve(12, 8).unwrap();
         assert!(fence.retire(12, 8));
-        assert_eq!(fence.withdraw((11, 7), identity, live, true, false), Err(DENIED));
+        assert_eq!(
+            fence.withdraw((11, 7), identity, live, true, false),
+            Err(DENIED)
+        );
         assert_eq!(fence.check(ACQUIRE_EXCLUSIVE, None), Err(DENIED));
     }
 
@@ -296,8 +380,17 @@ mod tests {
         fence.accepted_mutation();
         assert!(fence.retire(11, 7));
         for settled in [false, true] {
-            assert_eq!(fence.withdraw((11, 7), 3, Some(3), settled, false), Err(DENIED));
-            for op in [WRITE, FLUSH, REQUEST_WRITE, REQUEST_FLUSH, ACQUIRE_EXCLUSIVE] {
+            assert_eq!(
+                fence.withdraw((11, 7), 3, Some(3), settled, false),
+                Err(DENIED)
+            );
+            for op in [
+                WRITE,
+                FLUSH,
+                REQUEST_WRITE,
+                REQUEST_FLUSH,
+                ACQUIRE_EXCLUSIVE,
+            ] {
                 assert_eq!(fence.check(op, Some((11, 7))), Err(DENIED));
             }
         }
@@ -317,30 +410,75 @@ mod tests {
         fence.settled_flush(key);
         assert_eq!(fence.seal((11, 8)), Err(DENIED));
         assert_eq!(fence.seal(key), Ok(()));
-        for operation in [WRITE, FLUSH, REQUEST_WRITE, REQUEST_FLUSH, ACQUIRE_EXCLUSIVE] {
+        for operation in [
+            WRITE,
+            FLUSH,
+            REQUEST_WRITE,
+            REQUEST_FLUSH,
+            ACQUIRE_EXCLUSIVE,
+        ] {
             assert_eq!(fence.check(operation, Some(key)), Err(DENIED));
         }
         assert!(fence.retire(key.0, key.1));
-        assert_eq!(fence.withdraw(key, identity, Some(identity), true, false), Err(DENIED));
-        assert_eq!(fence.withdraw_writable(key, identity, Some(identity), false, false), Err(DENIED));
-        assert_eq!(fence.withdraw_writable(key, identity, Some(identity), true, true), Err(DENIED));
-        assert_eq!(fence.withdraw_writable(key, identity, None, true, false), Err(DENIED));
-        assert_eq!(fence.clear_writable(key, identity, Some(identity), true, false), Err(DENIED));
-        assert_eq!(fence.withdraw_writable(key, identity, Some(identity), true, false), Ok(true));
-        assert_eq!(fence.withdraw_writable(key, identity, Some(identity), true, true), Ok(false));
+        assert_eq!(
+            fence.withdraw(key, identity, Some(identity), true, false),
+            Err(DENIED)
+        );
+        assert_eq!(
+            fence.withdraw_writable(key, identity, Some(identity), false, false),
+            Err(DENIED)
+        );
+        assert_eq!(
+            fence.withdraw_writable(key, identity, Some(identity), true, true),
+            Err(DENIED)
+        );
+        assert_eq!(
+            fence.withdraw_writable(key, identity, None, true, false),
+            Err(DENIED)
+        );
+        assert_eq!(
+            fence.clear_writable(key, identity, Some(identity), true, false),
+            Err(DENIED)
+        );
+        assert_eq!(
+            fence.withdraw_writable(key, identity, Some(identity), true, false),
+            Ok(true)
+        );
+        assert_eq!(
+            fence.withdraw_writable(key, identity, Some(identity), true, true),
+            Ok(false)
+        );
         assert_eq!(fence.check(WRITE, Some(key)), Err(DENIED));
         assert_eq!(fence.reserve(12, 8), Err(DENIED));
-        assert_eq!(fence.clear_writable(key, identity, Some(identity), true, true), Err(DENIED));
-        assert_eq!(fence.clear_writable(key, identity, None, true, false), Err(DENIED));
-        assert_eq!(fence.clear_writable(key, identity, Some(identity), true, false), Ok(true));
-        assert_eq!(fence.clear_writable(key, identity, Some(identity), true, true), Ok(false));
+        assert_eq!(
+            fence.clear_writable(key, identity, Some(identity), true, true),
+            Err(DENIED)
+        );
+        assert_eq!(
+            fence.clear_writable(key, identity, None, true, false),
+            Err(DENIED)
+        );
+        assert_eq!(
+            fence.clear_writable(key, identity, Some(identity), true, false),
+            Ok(true)
+        );
+        assert_eq!(
+            fence.clear_writable(key, identity, Some(identity), true, true),
+            Ok(false)
+        );
     }
 
     #[test]
     fn owner_exit_without_revoke_leaves_no_matching_live_slot() {
         let mut fence = Fence::default();
         fence.reserve(9, 2).unwrap();
-        for op in [WRITE, FLUSH, REQUEST_WRITE, REQUEST_FLUSH, ACQUIRE_EXCLUSIVE] {
+        for op in [
+            WRITE,
+            FLUSH,
+            REQUEST_WRITE,
+            REQUEST_FLUSH,
+            ACQUIRE_EXCLUSIVE,
+        ] {
             assert_eq!(fence.check(op, None), Err(DENIED));
             assert_eq!(fence.check(op, Some((10, 2))), Err(DENIED));
         }
@@ -389,7 +527,10 @@ mod tests {
         }
         for op in [WRITE, FLUSH] {
             for own in [false, true] {
-                assert_eq!(check(op, false, false, own, false, true, false), Err(DENIED));
+                assert_eq!(
+                    check(op, false, false, own, false, true, false),
+                    Err(DENIED)
+                );
             }
             assert_eq!(
                 check(op, false, false, false, true, false, false),
@@ -435,7 +576,14 @@ mod tests {
                 }),
             )
         };
-        for op in [WRITE, FLUSH, ACQUIRE_EXCLUSIVE, REQUEST_WRITE, REQUEST_FLUSH, REQUEST_VFS_READ] {
+        for op in [
+            WRITE,
+            FLUSH,
+            ACQUIRE_EXCLUSIVE,
+            REQUEST_WRITE,
+            REQUEST_FLUSH,
+            REQUEST_VFS_READ,
+        ] {
             assert_eq!(check(op), Err(DENIED), "operation {op}");
         }
         for op in [

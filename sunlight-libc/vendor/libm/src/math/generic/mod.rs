@@ -48,7 +48,7 @@ pub use ilogb::ilogb;
 pub use rint::rint_status;
 pub use round::round;
 pub use scalbn::scalbn;
+pub use sqrt::sqrt_round;
 #[cfg(test)]
 pub use sqrt::SqrtHelper;
-pub use sqrt::sqrt_round;
 pub use trunc::trunc_status;

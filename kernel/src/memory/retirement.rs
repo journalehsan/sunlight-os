@@ -2,10 +2,10 @@
 //! The token is only a locator; the table remains authoritative if it is lost.
 #[path = "retirement/transaction.rs"]
 mod transaction;
-#[cfg(not(test))]
-pub use transaction::MappingPage;
 #[cfg(all(debug_assertions, feature = "kfp2a5_transaction_test"))]
 pub(crate) use transaction::receipt as mapping_receipt;
+#[cfg(not(test))]
+pub use transaction::MappingPage;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Backing {
     Frame(u64),
@@ -91,7 +91,10 @@ impl<const N: usize, const P: usize> Table<N, P> {
     #[cfg(all(debug_assertions, feature = "kfp2a2_fault_test"))]
     pub fn snapshot(&self, token: &Token) -> Record<P> {
         assert_eq!(self.generations[token.index], token.generation);
-        self.records[token.index].as_ref().expect("lost retirement owner").clone()
+        self.records[token.index]
+            .as_ref()
+            .expect("lost retirement owner")
+            .clone()
     }
     fn get_mut(&mut self, token: &Token) -> Option<&mut Record<P>> {
         if self.generations.get(token.index) != Some(&token.generation) {
@@ -195,7 +198,10 @@ impl<const N: usize, const P: usize> Table<N, P> {
         let Some(r) = self.get_mut(token) else {
             return false;
         };
-        if r.transaction.is_some() || r.state != State::Synchronized || r.entries.iter().flatten().any(|e| !e.released) {
+        if r.transaction.is_some()
+            || r.state != State::Synchronized
+            || r.entries.iter().flatten().any(|e| !e.released)
+        {
             return false;
         }
         r.entries = [None; P];
@@ -209,7 +215,10 @@ impl<const N: usize, const P: usize> Table<N, P> {
         let Some(r) = self.get_mut(token) else {
             return false;
         };
-        if r.transaction.is_some() || r.state != State::Prepared || r.entries.iter().any(Option::is_some) {
+        if r.transaction.is_some()
+            || r.state != State::Prepared
+            || r.entries.iter().any(Option::is_some)
+        {
             return false;
         }
         self.records[token.index] = None;
@@ -247,10 +256,19 @@ mod tests {
     fn je4_entire_chunk_is_staged_before_withdrawal() {
         let mut t = Table::<1, 2>::new();
         let a = t.reserve(4096, 1).unwrap();
-        let second = Entry { address: 8192, backing: Backing::Swap(17), released: false };
+        let second = Entry {
+            address: 8192,
+            backing: Backing::Swap(17),
+            released: false,
+        };
         assert!(!t.stage(&a, &[entry(), second, entry()]));
         assert_eq!(t.records[0].as_ref().unwrap().state, State::Prepared);
-        assert!(t.records[0].as_ref().unwrap().entries.iter().all(Option::is_none));
+        assert!(t.records[0]
+            .as_ref()
+            .unwrap()
+            .entries
+            .iter()
+            .all(Option::is_none));
         assert!(t.stage(&a, &[entry(), second]));
         assert!(t.withdrawn(&a));
         assert!(t.bind(&a, 91, 0));
@@ -296,16 +314,21 @@ mod tests {
         use std::sync::{Arc, Barrier, Mutex};
         let table = Arc::new(Mutex::new(Table::<8, 1>::new()));
         let barrier = Arc::new(Barrier::new(12));
-        let threads: std::vec::Vec<_> = (1..=12).map(|id| {
-            let table = table.clone();
-            let barrier = barrier.clone();
-            std::thread::spawn(move || {
-                let token = table.lock().unwrap().reserve(id * 4096, id);
-                barrier.wait();
-                token
+        let threads: std::vec::Vec<_> = (1..=12)
+            .map(|id| {
+                let table = table.clone();
+                let barrier = barrier.clone();
+                std::thread::spawn(move || {
+                    let token = table.lock().unwrap().reserve(id * 4096, id);
+                    barrier.wait();
+                    token
+                })
             })
-        }).collect();
-        let tokens: std::vec::Vec<_> = threads.into_iter().filter_map(|t| t.join().unwrap()).collect();
+            .collect();
+        let tokens: std::vec::Vec<_> = threads
+            .into_iter()
+            .filter_map(|t| t.join().unwrap())
+            .collect();
         assert_eq!(tokens.len(), 8);
         let mut slots = std::collections::BTreeSet::new();
         let mut generations = std::collections::BTreeSet::new();

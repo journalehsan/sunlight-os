@@ -886,8 +886,15 @@ fn recover_store(fd: Fd) -> Result<LiveMap, libc::Errno> {
         let key = core::str::from_utf8(&payload[..key_end]).map_err(|_| libc::Errno::Inval)?;
         let acl = deserialize_acl(&payload[value_end..]).ok_or(libc::Errno::Inval)?;
         match header.flags {
-            FLAG_PUT => { map.insert(String::from(key), (payload[key_end..value_end].to_vec(), acl)); }
-            FLAG_DELETE if key_end == value_end => { map.remove(key); }
+            FLAG_PUT => {
+                map.insert(
+                    String::from(key),
+                    (payload[key_end..value_end].to_vec(), acl),
+                );
+            }
+            FLAG_DELETE if key_end == value_end => {
+                map.remove(key);
+            }
             _ => return Err(libc::Errno::Inval),
         }
     }
@@ -1132,7 +1139,11 @@ impl LogBackend {
                     }
                     if &row[32..32 + len as usize] == b"/state" {
                         let protected = u64::from_le_bytes(row[16..24].try_into().unwrap());
-                        return if protected == 1 { Ok(Self::State) } else { Err(-13) };
+                        return if protected == 1 {
+                            Ok(Self::State)
+                        } else {
+                            Err(-13)
+                        };
                     }
                 }
                 error if error < 0 => return Err(error),
@@ -1178,20 +1189,31 @@ fn persist_native(key: &str, record: &[u8]) -> Result<(), sunlight_kv::KvError> 
                 LogBackend::State => libc::file_sync(fd),
             });
             if result.is_err() {
-                unsafe { LOG_WRITE_FAILED[index] = true; }
+                unsafe {
+                    LOG_WRITE_FAILED[index] = true;
+                }
             }
             result
         });
         let close = libc::close(fd);
         if close.is_err() {
-            unsafe { LOG_WRITE_FAILED[index] = true; }
+            unsafe {
+                LOG_WRITE_FAILED[index] = true;
+            }
         }
         result.and(close)
     };
     append().map_err(|error| {
         diag_note_error(diag_err::PERSIST_FAIL);
-        unsafe { sat_inc(&mut DIAG.persist_flush_fail); }
-        serial_println!("[KV] {:?} append failed log={}: {:?}", backend, index, error);
+        unsafe {
+            sat_inc(&mut DIAG.persist_flush_fail);
+        }
+        serial_println!(
+            "[KV] {:?} append failed log={}: {:?}",
+            backend,
+            index,
+            error
+        );
         sunlight_kv::KvError::Internal
     })?;
     unsafe {
@@ -1579,54 +1601,64 @@ pub extern "C" fn _start(_argc: u64, _argv: *const *const u8, _envp: *const *con
             libc::exit(1);
         });
         let records = recover_native(backend).unwrap_or_else(|error| {
-            serial_println!("[SUNLIGHT-KV] {:?} storage startup failed: {:?}", backend, error);
+            serial_println!(
+                "[SUNLIGHT-KV] {:?} storage startup failed: {:?}",
+                backend,
+                error
+            );
             libc::exit(1);
         });
-        serial_println!("[SUNLIGHT-KV] {:?} storage ready, live keys={}", backend, records.len());
-        unsafe { LOG_BACKEND = backend; }
+        serial_println!(
+            "[SUNLIGHT-KV] {:?} storage ready, live keys={}",
+            backend,
+            records.len()
+        );
+        unsafe {
+            LOG_BACKEND = backend;
+        }
         (records, false)
     };
     #[cfg(not(feature = "persistent-state"))]
     let (live_map, volatile_only) = {
-    let (mut live_map, volatile_only) =
-        if let Ok(bytes) = sm_read_file(b"/var/lib/sunlight/kv.store") {
-            // We have bytes from sm; use a simple path: write to a mem fd? For minimal, fall to direct open if possible or parse inline later.
-            // For this bite use direct open for recover (read-only of sm-written file) and log the sm use.
-            serial_println!("[KV][SM] initial store read via sm len={}", bytes.len());
-            let fd_opt = open_or_create_store();
-            if let Some(fd) = fd_opt {
+        let (mut live_map, volatile_only) =
+            if let Ok(bytes) = sm_read_file(b"/var/lib/sunlight/kv.store") {
+                // We have bytes from sm; use a simple path: write to a mem fd? For minimal, fall to direct open if possible or parse inline later.
+                // For this bite use direct open for recover (read-only of sm-written file) and log the sm use.
+                serial_println!("[KV][SM] initial store read via sm len={}", bytes.len());
+                let fd_opt = open_or_create_store();
+                if let Some(fd) = fd_opt {
+                    let m = recover_legacy_store(fd);
+                    unsafe {
+                        LOG_FD = Some(fd);
+                    }
+                    serial_println!(
+                        "[SUNLIGHT-KV] store recovered via sm-written data, live keys={}",
+                        m.len()
+                    );
+                    (m, false)
+                } else {
+                    serial_println!("[SUNLIGHT-KV] sm data present but open failed; volatile");
+                    (BTreeMap::new(), true)
+                }
+            } else if let Some(fd) = open_or_create_store() {
                 let m = recover_legacy_store(fd);
                 unsafe {
                     LOG_FD = Some(fd);
                 }
-                serial_println!(
-                    "[SUNLIGHT-KV] store recovered via sm-written data, live keys={}",
-                    m.len()
-                );
+                serial_println!("[SUNLIGHT-KV] store recovered, live keys={}", m.len());
                 (m, false)
             } else {
-                serial_println!("[SUNLIGHT-KV] sm data present but open failed; volatile");
-                (BTreeMap::new(), true)
-            }
-        } else if let Some(fd) = open_or_create_store() {
-            let m = recover_legacy_store(fd);
-            unsafe {
-                LOG_FD = Some(fd);
-            }
-            serial_println!("[SUNLIGHT-KV] store recovered, live keys={}", m.len());
-            (m, false)
-        } else {
-            serial_println!("[SUNLIGHT-KV] new live-session log; append persistence enabled");
-            (BTreeMap::new(), false)
-        };
-    // The shared TLS/general log can never introduce broker-owned records.
-    live_map.retain(|key, _| !key.starts_with("account-broker:"));
-    let _ = libc::mkdir(b"/var/lib/sunlight-kv", 0o700);
-    if let Ok(fd) = libc::open(BROKER_STORE) {
-        live_map.extend(recover_legacy_store(fd));
-        let _ = libc::close(fd);
-    }
-    (live_map, volatile_only)
+                serial_println!("[SUNLIGHT-KV] new live-session log; append persistence enabled");
+                (BTreeMap::new(), false)
+            };
+        // The shared TLS/general log can never introduce broker-owned records.
+        live_map.retain(|key, _| !key.starts_with("account-broker:"));
+        let _ = libc::mkdir(b"/var/lib/sunlight-kv", 0o700);
+        if let Ok(fd) = libc::open(BROKER_STORE) {
+            live_map.extend(recover_legacy_store(fd));
+            let _ = libc::close(fd);
+        }
+        (live_map, volatile_only)
     };
     let mut payload_sum: u64 = 0;
     for (_k, (v, _)) in live_map.iter() {

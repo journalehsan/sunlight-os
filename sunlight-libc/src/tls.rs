@@ -196,7 +196,10 @@ pub unsafe fn init_tls() -> Result<(), ()> {
 ///
 /// # Safety
 /// Only valid after `init_tls`/`prepare_area` has installed FS_BASE.
-#[cfg(all(target_arch = "x86_64", any(target_os = "sunlightos", target_os = "none")))]
+#[cfg(all(
+    target_arch = "x86_64",
+    any(target_os = "sunlightos", target_os = "none")
+))]
 pub unsafe fn current_tcb() -> *mut Tcb {
     let tcb: *mut Tcb;
     core::arch::asm!(
@@ -207,7 +210,10 @@ pub unsafe fn current_tcb() -> *mut Tcb {
     tcb
 }
 
-#[cfg(not(all(target_arch = "x86_64", any(target_os = "sunlightos", target_os = "none"))))]
+#[cfg(not(all(
+    target_arch = "x86_64",
+    any(target_os = "sunlightos", target_os = "none")
+)))]
 pub unsafe fn current_tcb() -> *mut Tcb {
     core::ptr::null_mut()
 }

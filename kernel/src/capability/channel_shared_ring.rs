@@ -90,10 +90,20 @@ impl ActorCounters {
             window: super::measurement_window::Window::new(),
             #[cfg(feature = "fastlane_mediated_accounting_test")]
             raw_start: None,
-            enabled: false, values: [0; 4], overflow: false, generation: 0, runtime_start: 0, start_ms: 0, cpu_start: 0, wall_start: None }
+            enabled: false,
+            values: [0; 4],
+            overflow: false,
+            generation: 0,
+            runtime_start: 0,
+            start_ms: 0,
+            cpu_start: 0,
+            wall_start: None,
+        }
     }
     fn increment(&mut self, index: usize) {
-        if !self.enabled { return; }
+        if !self.enabled {
+            return;
+        }
         match self.values[index].checked_add(1) {
             Some(v) => self.values[index] = v,
             None => self.overflow = true,
@@ -101,10 +111,16 @@ impl ActorCounters {
     }
     pub fn syscall(&mut self, number: u64, op: u64) {
         self.increment(0);
-        if number == 0xf1c1 && op == 10 { self.increment(1); }
+        if number == 0xf1c1 && op == 10 {
+            self.increment(1);
+        }
     }
-    pub fn dispatch(&mut self) { self.increment(2); }
-    pub fn wakeup(&mut self) { self.increment(3); }
+    pub fn dispatch(&mut self) {
+        self.increment(2);
+    }
+    pub fn wakeup(&mut self) {
+        self.increment(3);
+    }
 }
 #[cfg(all(debug_assertions, feature = "fastlane_measurement_test"))]
 impl Scheduler {
@@ -114,9 +130,19 @@ impl Scheduler {
         // diagnostic selector grants no mapping or transfer authority.
         let mut caps = CAP_BROKER.lock();
         let row = caps.channels.row_mut(h)?;
-        let role = if row.creator == who { 0 } else if row.consumer == Some(who) { 1 } else { return Err(Error::Denied); };
-        if !row.live() { return Err(Error::Terminal); }
-        if !row.native_ring[role] { return Err(Error::Incomplete); }
+        let role = if row.creator == who {
+            0
+        } else if row.consumer == Some(who) {
+            1
+        } else {
+            return Err(Error::Denied);
+        };
+        if !row.live() {
+            return Err(Error::Terminal);
+        }
+        if !row.native_ring[role] {
+            return Err(Error::Incomplete);
+        }
         drop(caps);
         let idx = self.current_process_index().ok_or(Error::Denied)?;
         let now = self.now_ns();
@@ -124,15 +150,23 @@ impl Scheduler {
         let ms = crate::timekeeping::monotonic_ms();
         let p = &mut self.processes[idx];
         if start {
-            if p.measurement.enabled { return Err(Error::Duplicate); }
-            p.measurement = ActorCounters { enabled: true, generation: h.generation,
-                runtime_start: runtime, start_ms: ms,
+            if p.measurement.enabled {
+                return Err(Error::Duplicate);
+            }
+            p.measurement = ActorCounters {
+                enabled: true,
+                generation: h.generation,
+                runtime_start: runtime,
+                start_ms: ms,
                 cpu_start: crate::sched::current_cpu_id(),
                 wall_start: crate::arch::x86_64::measurement_clock::stamp(),
-                ..ActorCounters::new() };
+                ..ActorCounters::new()
+            };
         } else {
             let m = &mut p.measurement;
-            if !m.enabled || m.generation != h.generation { return Err(Error::Incomplete); }
+            if !m.enabled || m.generation != h.generation {
+                return Err(Error::Incomplete);
+            }
             m.enabled = false;
             let elapsed_runtime = runtime.checked_sub(m.runtime_start);
             crate::serial_println!("[FL-M53-KACTOR] generation={} pid={} inc={} vm={} syscalls={} notifications={} context_switch_ins={} wake_publications={} overflow={} dropped=0 start_ms={} end_ms={} scheduler_runtime_ns={} runtime_delta_valid={} cpu={}", h.generation,who.pid,who.incarnation,who.vm_generation,m.values[0],m.values[1],m.values[2],m.values[3],u8::from(m.overflow),m.start_ms,ms,elapsed_runtime.unwrap_or(0),u8::from(elapsed_runtime.is_some()),crate::sched::current_cpu_id());

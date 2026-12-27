@@ -1,0 +1,7 @@
+{
+  "id": "browser-timers-unavailable",
+  "document": {"inline": "<p id='target'>Static</p>"},
+  "requires": ["browser_timers"],
+  "steps": [{"op": "advance_time", "ms": 10}],
+  "assertions": [{"type": "text", "selector": "#target", "expected": "Timed"}]
+}

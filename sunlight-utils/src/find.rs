@@ -365,7 +365,12 @@ fn parse_usize(bytes: &[u8]) -> Option<usize> {
 pub struct NativeIo;
 
 impl Io for NativeIo {
-    fn read_page(&mut self, path: &[u8], offset: usize, page: &mut [u8; libc::DIRECTORY_PAGE_BYTES]) -> Result<usize, Errno> {
+    fn read_page(
+        &mut self,
+        path: &[u8],
+        offset: usize,
+        page: &mut [u8; libc::DIRECTORY_PAGE_BYTES],
+    ) -> Result<usize, Errno> {
         libc::with_native_path(path, |path| libc::read_dir_v1(path, offset, page))
     }
     fn is_dir(&mut self, path: &[u8]) -> Result<bool, Errno> {
@@ -409,14 +414,21 @@ mod tests {
     }
 
     impl Io for MockFs {
-        fn read_page(&mut self, path: &[u8], offset: usize, page: &mut [u8; libc::DIRECTORY_PAGE_BYTES]) -> Result<usize, Errno> {
+        fn read_page(
+            &mut self,
+            path: &[u8],
+            offset: usize,
+            page: &mut [u8; libc::DIRECTORY_PAGE_BYTES],
+        ) -> Result<usize, Errno> {
             let Some(children) = self.tree.get(path) else {
                 return Err(Errno::NoEntry);
             };
             let mut used = 0;
             for (name, is_dir) in children.iter().skip(offset) {
                 let len = (16 + name.len() + 7) & !7;
-                let Some(row) = page.get_mut(used..used + len) else { break };
+                let Some(row) = page.get_mut(used..used + len) else {
+                    break;
+                };
                 row.fill(0);
                 row[8..10].copy_from_slice(&(len as u16).to_le_bytes());
                 row[10] = if *is_dir { FT_DIR } else { libc::FT_FILE };

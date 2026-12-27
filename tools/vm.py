@@ -350,12 +350,14 @@ def init_home():
             run("mcopy", "-i", volume, repo / "assets/documents" / name, "::/Documents/")
         for sample in sorted((repo / "docs/images/Samples").glob("0[1-8]_*.simg")):
             run("mcopy", "-i", volume, sample, "::/Pictures/Sample Pictures/")
-        for source, name in (("catch-the-sunlight-48k.ogg", "Catch the Sunlight.ogg"),
-                             ("the-living-sunlight-48k.wav", "The Living Sunlight.wav")):
+        for source, name in (
+            ("catch-the-sunlight-48k.ogg", "Catch the Sunlight.ogg"),
+            ("the-living-sunlight-48k.wav", "The Living Sunlight.wav"),
+            ("The Dawn We Made.mp3", "The Dawn We Made.mp3"),
+            ("Leave a Little Sunlight On.mp3", "Leave a Little Sunlight On.mp3"),
+            ("Music Credits.txt", "Music Credits.txt"),
+        ):
             run("mcopy", "-i", volume, repo / "assets/sounds" / source, "::/Music/" + name)
-        for name in ("002-Zamfir-EinsamerHirte.mp3", "014-SecretGarden-SongFromASecretGarden.mp3",
-                     "081-Mantovani-Greensleeves.mp3", "095-ClaudeCiari-ElBimbo.mp3", "love story (320).mp3"):
-            run("mcopy", "-i", volume, repo / "assets/sounds" / name, "::/Music/")
         run("sfdisk", "--verify", image)
         image.chmod(0o600)
         os.link(image, HOME_DISK)

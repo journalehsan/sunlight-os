@@ -1,6 +1,7 @@
 [package]
 name = "sun-llm"
-version = "0.1.0"
+version = "0.3.11776-alpha.3"
+
 edition = "2021"
 description = "SunLLM localhost inference supervisor and OpenAI-compatible adapter"
 license = "MIT OR Apache-2.0"

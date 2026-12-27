@@ -42,9 +42,15 @@ pub(crate) struct File<Device: BlockDevice> {
     executable: Option<(Snapshot, FileStat)>,
 }
 impl<Device: BlockDevice> File<Device> {
-    pub(crate) fn backing_addresses(&self, offset: usize, count: usize) -> Result<alloc::vec::Vec<u8>, FsError> {
+    pub(crate) fn backing_addresses(
+        &self,
+        offset: usize,
+        count: usize,
+    ) -> Result<alloc::vec::Vec<u8>, FsError> {
         let mut bytes = alloc::vec::Vec::new();
-        bytes.try_reserve_exact(count * 8).map_err(|_| FsError::NoMemory)?;
+        bytes
+            .try_reserve_exact(count * 8)
+            .map_err(|_| FsError::NoMemory)?;
         let fs = self.filesystem.lock();
         for index in 0..count {
             let page = fs.sealed_file_page(self.handle, offset + index * 4096)?;
@@ -54,19 +60,27 @@ impl<Device: BlockDevice> File<Device> {
     }
 
     pub(crate) fn trace_backing(&self, phase: &str) {
-        if option_env!("SUNLIGHT_QT27") != Some("1") { return; }
+        if option_env!("SUNLIGHT_QT27") != Some("1") {
+            return;
+        }
         let mut fs = self.filesystem.lock();
         let pages: [usize; 5] = core::array::from_fn(|index| {
-            fs.sealed_file_page(self.handle, index * 4096).expect("sealed provider page").as_ptr() as usize
+            fs.sealed_file_page(self.handle, index * 4096)
+                .expect("sealed provider page")
+                .as_ptr() as usize
         });
         let object = fs.metadata_handle(self.handle).unwrap().object_id;
         sunlight_ipc::debug_log(&alloc::format!(
             "[QT27-PAGES] {phase} object={object:?} slots={pages:?} resources={:?}",
-            fs.tmpfs_resources(self.handle)));
+            fs.tmpfs_resources(self.handle)
+        ));
     }
     pub(crate) fn new(filesystem: Arc<Mutex<Vfs<Device>>>, handle: FileHandle) -> Self {
         Self {
-            filesystem, handle, directory: false, executable: None,
+            filesystem,
+            handle,
+            directory: false,
+            executable: None,
             #[cfg(feature = "vfs-c2e-candidate")]
             staging: None,
             #[cfg(feature = "vfs-c2e-candidate")]
@@ -77,7 +91,10 @@ impl<Device: BlockDevice> File<Device> {
 impl<Device: BlockDevice> File<Device> {
     pub(crate) fn directory(filesystem: Arc<Mutex<Vfs<Device>>>, handle: FileHandle) -> Self {
         Self {
-            filesystem, handle, directory: true, executable: None,
+            filesystem,
+            handle,
+            directory: true,
+            executable: None,
             #[cfg(feature = "vfs-c2e-candidate")]
             staging: None,
             #[cfg(feature = "vfs-c2e-candidate")]
@@ -105,7 +122,8 @@ impl<Device: BlockDevice> File<Device> {
     fn matches_staging(&self, fs: &mut Vfs<Device>, path: &str) -> Result<(), FsError> {
         let opened = fs.metadata_handle(self.handle)?;
         let named = fs.metadata(path)?;
-        if opened.object_id.is_none() || opened.object_id != named.object_id
+        if opened.object_id.is_none()
+            || opened.object_id != named.object_id
             || opened.mount_id != named.mount_id
         {
             return Err(FsError::BadHandle);
@@ -114,7 +132,12 @@ impl<Device: BlockDevice> File<Device> {
     }
 
     fn publish_private(
-        &mut self, source: &str, destination: &str, uid: u32, gid: u32, replace: bool,
+        &mut self,
+        source: &str,
+        destination: &str,
+        uid: u32,
+        gid: u32,
+        replace: bool,
         acknowledge: impl FnOnce() -> bool,
     ) -> Result<(), FsError> {
         if self.staging.as_deref() != Some(source) {
@@ -122,8 +145,15 @@ impl<Device: BlockDevice> File<Device> {
         }
         let mut fs = self.filesystem.lock();
         self.matches_staging(&mut fs, source)?;
-        fs.publish_private_if(source, destination, uid, gid,
-            sunlight_ipc::vfs_rpc::file_transport::PRIVATE_MODE, replace, acknowledge)?;
+        fs.publish_private_if(
+            source,
+            destination,
+            uid,
+            gid,
+            sunlight_ipc::vfs_rpc::file_transport::PRIVATE_MODE,
+            replace,
+            acknowledge,
+        )?;
         self.staging = None;
         self.sealed = true;
         Ok(())
@@ -139,9 +169,16 @@ impl<Device: BlockDevice> Drop for File<Device> {
             }
         }
         #[cfg(all(feature = "vfs-c2e-candidate", target_os = "none"))]
-        let before = (self.staging.as_deref() == Some(sunlight_ipc::storage::runtime_resource::STAGE))
-            .then(|| (fs.metadata_handle(self.handle).ok().and_then(|m| m.object_id),
-                fs.tmpfs_resources(self.handle)));
+        let before = (self.staging.as_deref()
+            == Some(sunlight_ipc::storage::runtime_resource::STAGE))
+        .then(|| {
+            (
+                fs.metadata_handle(self.handle)
+                    .ok()
+                    .and_then(|m| m.object_id),
+                fs.tmpfs_resources(self.handle),
+            )
+        });
         fs.close(self.handle)
             .expect("private open handle remains owned");
         if option_env!("SUNLIGHT_QT27") == Some("1") {
@@ -153,7 +190,8 @@ impl<Device: BlockDevice> Drop for File<Device> {
         if let Some((object, Some(before))) = before {
             if let Some(after) = fs.tmpfs_resources(self.handle) {
                 sunlight_ipc::debug_log(&alloc::format!(
-                    "[RUNTIME] close object={object:?} (inodes,data,index) {before:?} -> {after:?}"));
+                    "[RUNTIME] close object={object:?} (inodes,data,index) {before:?} -> {after:?}"
+                ));
             }
         }
     }
@@ -263,7 +301,11 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
             _ => Err(FsError::BadHandle),
         }
     }
-    fn description(&self, owner: Caller, token: u64) -> Result<&Mutex<Description<Device>>, FsError> {
+    fn description(
+        &self,
+        owner: Caller,
+        token: u64,
+    ) -> Result<&Mutex<Description<Device>>, FsError> {
         Ok(&self.entries[self.index(owner, token)?]
             .as_ref()
             .unwrap()
@@ -284,21 +326,20 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
             return Err(FsError::PermissionDenied);
         }
         let mut filesystem = file.filesystem.lock();
-        filesystem.publish_runtime_if(
-            file.handle,
-            source,
-            destination,
-            authorize_commit,
-        )
+        filesystem.publish_runtime_if(file.handle, source, destination, authorize_commit)
     }
 
     pub(crate) fn publish_verified(
-        &self, owner: Caller, token: u64, artifact: u64,
+        &self,
+        owner: Caller,
+        token: u64,
+        artifact: u64,
         acknowledge: impl FnOnce(u64, u64) -> bool,
     ) -> Result<(), FsError> {
         use sha2::{Digest, Sha256};
         use sunlight_ipc::storage::runtime_resource as manifest;
-        let resource = manifest::resources().find(|entry| entry.id == artifact)
+        let resource = manifest::resources()
+            .find(|entry| entry.id == artifact)
             .ok_or(FsError::PermissionDenied)?;
         let description = self.description(owner, token)?.lock();
         let file = &description.file;
@@ -307,32 +348,44 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
         }
         let mut fs = file.filesystem.lock();
         let metadata = fs.metadata_handle(file.handle)?;
-        let generation = metadata.object_id.and_then(|id| id.checked_add(1))
+        let generation = metadata
+            .object_id
+            .and_then(|id| id.checked_add(1))
             .ok_or(FsError::BadHandle)?;
-        if metadata.native.size != resource.size { return Err(FsError::InsecureMetadata); }
+        if metadata.native.size != resource.size {
+            return Err(FsError::InsecureMetadata);
+        }
         let mut hash = Sha256::new();
         let mut buffer = [0; 512];
         let mut offset = 0;
         while offset < resource.size {
             let length = buffer.len().min(resource.size - offset);
             let count = fs.read(file.handle, offset, &mut buffer[..length])?;
-            if count == 0 || count > length { return Err(FsError::Io); }
+            if count == 0 || count > length {
+                return Err(FsError::Io);
+            }
             hash.update(&buffer[..count]);
             offset += count;
         }
         if <[u8; 32]>::from(hash.finalize()) != resource.sha256 {
             return Err(FsError::InsecureMetadata);
         }
-        fs.publish_runtime_if(file.handle, manifest::STAGE, resource.destination,
-            || acknowledge(generation, metadata.mount_id))
+        fs.publish_runtime_if(file.handle, manifest::STAGE, resource.destination, || {
+            acknowledge(generation, metadata.mount_id)
+        })
     }
 
     pub(crate) fn retire_verified(
-        &self, owner: Caller, token: u64, expected: u64,
+        &self,
+        owner: Caller,
+        token: u64,
+        expected: u64,
         acknowledge: impl FnOnce(u64, u64) -> bool,
     ) -> Result<(), FsError> {
         let description = self.description(owner, token)?.lock();
-        if !description.access.write() { return Err(FsError::PermissionDenied); }
+        if !description.access.write() {
+            return Err(FsError::PermissionDenied);
+        }
         let file = &description.file;
         let mut fs = file.filesystem.lock();
         let metadata = fs.metadata_handle(file.handle)?;
@@ -340,15 +393,25 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
             return Err(FsError::BadHandle);
         }
         use sunlight_ipc::storage::runtime_resource as manifest;
-        let name = manifest::resources().map(|entry| entry.destination).find(|name|
-            fs.metadata(name).is_ok_and(|named| named.mount_id == metadata.mount_id
-                && named.object_id == metadata.object_id)).ok_or(FsError::BadHandle)?;
-        fs.retire_runtime_if(file.handle, name,
-            || acknowledge(expected, metadata.mount_id))
+        let name = manifest::resources()
+            .map(|entry| entry.destination)
+            .find(|name| {
+                fs.metadata(name).is_ok_and(|named| {
+                    named.mount_id == metadata.mount_id && named.object_id == metadata.object_id
+                })
+            })
+            .ok_or(FsError::BadHandle)?;
+        fs.retire_runtime_if(file.handle, name, || {
+            acknowledge(expected, metadata.mount_id)
+        })
     }
 
     pub(crate) fn retain_backing(
-        &self, owner: Caller, token: u64, offset: usize, length: usize,
+        &self,
+        owner: Caller,
+        token: u64,
+        offset: usize,
+        length: usize,
     ) -> Result<File<Device>, FsError> {
         let description = self.description(owner, token)?.lock();
         if !description.access.read() {
@@ -380,14 +443,31 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
     }
     #[cfg(feature = "vfs-c2e-candidate")]
     pub(crate) fn publish_private(
-        &self, owner: Caller, token: u64, source: &str, destination: &str,
-        uid: u32, gid: u32, replace: bool, acknowledge: impl FnOnce() -> bool,
+        &self,
+        owner: Caller,
+        token: u64,
+        source: &str,
+        destination: &str,
+        uid: u32,
+        gid: u32,
+        replace: bool,
+        acknowledge: impl FnOnce() -> bool,
     ) -> Result<(), FsError> {
-        self.description(owner, token)?.lock().file
-            .publish_private(source, destination, uid, gid, replace, acknowledge)
+        self.description(owner, token)?.lock().file.publish_private(
+            source,
+            destination,
+            uid,
+            gid,
+            replace,
+            acknowledge,
+        )
     }
 
-    pub(crate) fn directory_handle(&self, owner: Caller, token: u64) -> Result<FileHandle, FsError> {
+    pub(crate) fn directory_handle(
+        &self,
+        owner: Caller,
+        token: u64,
+    ) -> Result<FileHandle, FsError> {
         let description = self.description(owner, token)?.lock();
         if !description.file.directory {
             return Err(FsError::NotDir);
@@ -409,7 +489,10 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
 
     #[cfg(feature = "vfs-c2e-candidate")]
     pub(crate) fn read_directory(
-        &self, owner: Caller, token: u64, budget: usize,
+        &self,
+        owner: Caller,
+        token: u64,
+        budget: usize,
     ) -> Result<alloc::vec::Vec<u8>, FsError> {
         use sunlight_ipc::vfs_rpc::file_transport::directory_record_len;
 
@@ -421,11 +504,14 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
             return Err(FsError::BadHandle);
         }
         let mut rows = alloc::vec::Vec::new();
-        rows.try_reserve_exact(budget).map_err(|_| FsError::NoMemory)?;
+        rows.try_reserve_exact(budget)
+            .map_err(|_| FsError::NoMemory)?;
         let mut next = description.offset;
         let mut too_small = false;
         description.file.filesystem.lock().read_dir_handle(
-            description.file.handle, next, &mut |inode, name, kind| {
+            description.file.handle,
+            next,
+            &mut |inode, name, kind| {
                 let length = directory_record_len(name.len());
                 if rows.len() + length > budget {
                     too_small = rows.is_empty();
@@ -460,7 +546,10 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
         self.publish(owner, description)
     }
     pub(crate) fn inherit_streams(
-        &mut self, parent: Caller, child: Caller, tokens: [u64; 3],
+        &mut self,
+        parent: Caller,
+        child: Caller,
+        tokens: [u64; 3],
     ) -> Result<(), FsError> {
         let mut aliases = [None, None, None];
         for (index, token) in tokens.into_iter().enumerate() {
@@ -483,7 +572,10 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
         {
             return Err(FsError::TooManyOpenFiles);
         }
-        for (slot, alias) in self.entries.iter_mut().filter(|slot| slot.is_none())
+        for (slot, alias) in self
+            .entries
+            .iter_mut()
+            .filter(|slot| slot.is_none())
             .zip(aliases.into_iter().flatten())
         {
             *slot = Some(alias);
@@ -588,7 +680,11 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
             output[..count].copy_from_slice(&remaining[..count]);
             return Ok(count);
         }
-        let count = d.file.filesystem.lock().read(d.file.handle, offset, output)?;
+        let count = d
+            .file
+            .filesystem
+            .lock()
+            .read(d.file.handle, offset, output)?;
         // The shared cursor is deliberately not updated: the caller asked for
         // an independent positional read on this description.
         Ok(count)
@@ -625,7 +721,9 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
             } else {
                 d.offset
             };
-            offset.checked_add(input.len()).ok_or(FsError::InvalidPath)?;
+            offset
+                .checked_add(input.len())
+                .ok_or(FsError::InvalidPath)?;
             (offset, fs.write(d.file.handle, offset, input)?)
         };
         if count != 0 {
@@ -642,7 +740,10 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
         result
     }
     pub(crate) fn sync(
-        &self, owner: Caller, token: u64, allow_volatile: bool,
+        &self,
+        owner: Caller,
+        token: u64,
+        allow_volatile: bool,
     ) -> Result<(), FsError> {
         let description = self.description(owner, token)?.lock();
         if description.file.directory {

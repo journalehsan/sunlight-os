@@ -52,13 +52,16 @@ struct Layer {
 }
 
 impl Layer {
-    fn inspect(state: &CompositorState, index: usize, win: &Window, clip: Rect)
-        -> Result<Option<Self>, Fallback>
-    {
+    fn inspect(
+        state: &CompositorState,
+        index: usize,
+        win: &Window,
+        clip: Rect,
+    ) -> Result<Option<Self>, Fallback> {
         #[cfg(feature = "display-latency")]
         let _traversal = latency::stage(latency::Stage::Layers);
-        let no_chrome = win.config.state == WindowState::Fullscreen
-            || win.config.border == BorderStyle::None;
+        let no_chrome =
+            win.config.state == WindowState::Fullscreen || win.config.border == BorderStyle::None;
         if win.x > (i32::MAX / 2) as u32
             || win.y > (i32::MAX / 2) as u32
             || win.width > surface::MAX_SURFACE_DIM
@@ -71,7 +74,12 @@ impl Layer {
         } else {
             window_scene_bounds(state, win)
         };
-        Ok(bounds.intersect(clip).map(|bounds| Self { index, bounds, no_chrome, opaque: None }))
+        Ok(bounds.intersect(clip).map(|bounds| Self {
+            index,
+            bounds,
+            no_chrome,
+            opaque: None,
+        }))
     }
 }
 
@@ -181,7 +189,13 @@ impl Plan {
         clip: Rect,
         replace_background: bool,
     ) -> Result<Option<Self>, Fallback> {
-        Self::prepare_using(state, clip, replace_background, Mode::Forced, &mut Decision::Attempt)
+        Self::prepare_using(
+            state,
+            clip,
+            replace_background,
+            Mode::Forced,
+            &mut Decision::Attempt,
+        )
     }
 
     pub(super) fn prepare_using(
@@ -215,18 +229,27 @@ impl Plan {
         }
         #[cfg(feature = "display-latency")]
         let mut visited = 0;
-        let mut layers = state.windows.iter().enumerate().rev().filter_map(|(index, win)| {
-            if !is_window_visible(state, win) || win.buffer.is_null() {
-                return None;
-            }
-            #[cfg(feature = "display-latency")]
-            { visited += 1; }
-            Layer::inspect(state, index, win, clip).transpose()
-        });
+        let mut layers = state
+            .windows
+            .iter()
+            .enumerate()
+            .rev()
+            .filter_map(|(index, win)| {
+                if !is_window_visible(state, win) || win.buffer.is_null() {
+                    return None;
+                }
+                #[cfg(feature = "display-latency")]
+                {
+                    visited += 1;
+                }
+                Layer::inspect(state, index, win, clip).transpose()
+            });
         let mut prefix = [None, None, None];
         if mode == Mode::Adaptive {
-            let backdrop = |layer: &Layer| replace_background
-                && state.windows[layer.index].config.window_type == WindowType::Desktop;
+            let backdrop = |layer: &Layer| {
+                replace_background
+                    && state.windows[layer.index].config.window_type == WindowType::Desktop
+            };
             let Some(mut upper) = layers.next().transpose()? else {
                 *decision = Decision::TooFewLayers;
                 return Ok(None);
@@ -240,7 +263,11 @@ impl Plan {
             if !opaque.is_some_and(|rect| rect.intersect(lower.bounds).is_some()) {
                 let third = layers.next().transpose()?;
                 if third.as_ref().is_none_or(backdrop) {
-                    *decision = if opaque.is_none() { Decision::UnprovenOpacity } else { Decision::NoOverlap };
+                    *decision = if opaque.is_none() {
+                        Decision::UnprovenOpacity
+                    } else {
+                        Decision::NoOverlap
+                    };
                     return Ok(None);
                 }
                 prefix[2] = third;
@@ -249,7 +276,10 @@ impl Plan {
             prefix[1] = Some(lower);
         }
         let (plan, stats_regions) = Self::for_clip(
-            state, clip, replace_background, prefix.into_iter().flatten().map(Ok).chain(layers),
+            state,
+            clip,
+            replace_background,
+            prefix.into_iter().flatten().map(Ok).chain(layers),
         )?;
         #[cfg(feature = "display-latency")]
         latency::occlusion_plan(&plan.stats, visited, plan.len, stats_regions);
@@ -279,7 +309,12 @@ impl Plan {
         };
         let mut remaining = Regions::new(clip);
         for layer in layers {
-            let Layer { index, bounds, no_chrome, opaque } = layer?;
+            let Layer {
+                index,
+                bounds,
+                no_chrome,
+                opaque,
+            } = layer?;
             let win = &state.windows[index];
             let before = plan.len;
             let mut visible = 0;

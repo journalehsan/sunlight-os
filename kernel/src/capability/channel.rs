@@ -119,30 +119,62 @@ impl Channel {
     }
     pub(super) fn retire(&mut self, reason: Terminal) {
         #[cfg(all(debug_assertions, feature = "fastlane_lifecycle_trace"))]
-        super::lifecycle_trace::row(self, super::lifecycle_trace::TERMINAL_CANDIDATE, reason as u64, self.terminal.map_or(0, |t| t as u64));
+        super::lifecycle_trace::row(
+            self,
+            super::lifecycle_trace::TERMINAL_CANDIDATE,
+            reason as u64,
+            self.terminal.map_or(0, |t| t as u64),
+        );
         if self.live() {
             #[cfg(all(debug_assertions, feature = "fastlane_contract_test"))]
             self.contract_retire(reason);
             #[cfg(all(test, not(feature = "fastlane_contract_test")))]
             self.contract.retire();
             #[cfg(all(debug_assertions, feature = "fastlane_doorbell_trace"))]
-            crate::sched::bell_trace::event("close", self.handle.generation, self.creator.pid,
-                self.creator.incarnation, self.creator.vm_generation, reason as u64,
-                u64::from(self.bell.as_ref().is_some_and(|b| b.has_waiter())));
+            crate::sched::bell_trace::event(
+                "close",
+                self.handle.generation,
+                self.creator.pid,
+                self.creator.incarnation,
+                self.creator.vm_generation,
+                reason as u64,
+                u64::from(self.bell.as_ref().is_some_and(|b| b.has_waiter())),
+            );
             #[cfg(any(test, feature = "fastlane_doorbell_test"))]
             if let Some(bell) = self.bell.as_mut() {
-                self.bell_pending = bell.revoke(super::channel_doorbell::key(self.handle), super::channel_doorbell::identity(self.creator)).expect("bound channel owner").wake;
+                self.bell_pending = bell
+                    .revoke(
+                        super::channel_doorbell::key(self.handle),
+                        super::channel_doorbell::identity(self.creator),
+                    )
+                    .expect("bound channel owner")
+                    .wake;
             }
             self.terminal = Some(reason);
             #[cfg(all(debug_assertions, feature = "fastlane_lifecycle_trace"))]
-            super::lifecycle_trace::row(self, super::lifecycle_trace::TERMINAL_COMMITTED, reason as u64, 0);
+            super::lifecycle_trace::row(
+                self,
+                super::lifecycle_trace::TERMINAL_COMMITTED,
+                reason as u64,
+                0,
+            );
             self.consumer_receipt = None;
             self.state = State::Retired;
             #[cfg(all(debug_assertions, feature = "fastlane_lifecycle_trace"))]
-            super::lifecycle_trace::row(self, super::lifecycle_trace::RETIREMENT_COMMITTED, reason as u64, 0);
+            super::lifecycle_trace::row(
+                self,
+                super::lifecycle_trace::RETIREMENT_COMMITTED,
+                reason as u64,
+                0,
+            );
         } else {
             #[cfg(all(debug_assertions, feature = "fastlane_lifecycle_trace"))]
-            super::lifecycle_trace::row(self, super::lifecycle_trace::TERMINAL_REJECTED, reason as u64, self.terminal.map_or(0, |t| t as u64));
+            super::lifecycle_trace::row(
+                self,
+                super::lifecycle_trace::TERMINAL_REJECTED,
+                reason as u64,
+                self.terminal.map_or(0, |t| t as u64),
+            );
         }
     }
     fn member(&self, who: RecipientIdentity) -> bool {
@@ -248,9 +280,13 @@ impl CapabilityBroker {
         }
         let slot = self.channels.rows.iter().position(|r| {
             #[cfg(any(test, all(debug_assertions, feature = "fastlane_contract_test")))]
-            if r.contract.hybrid_reply.is_some() { return false; }
+            if r.contract.hybrid_reply.is_some() {
+                return false;
+            }
             #[cfg(any(test, feature = "fastlane_doorbell_test"))]
-            if r.bell_pending.is_some() { return false; }
+            if r.bell_pending.is_some() {
+                return false;
+            }
             !r.live() && r.backing.iter().all(Option::is_none)
         });
         if slot.is_none() && self.channels.rows.len() >= LIMIT {
@@ -421,20 +457,39 @@ impl CapabilityBroker {
     }
     #[cfg(any(test, feature = "fastlane_mapping_test"))]
     pub(super) fn channel_mapping_authorize(
-        &mut self, h: Handle, who: RecipientIdentity, arg: u64,
+        &mut self,
+        h: Handle,
+        who: RecipientIdentity,
+        arg: u64,
     ) -> Result<(usize, usize, bool), Error> {
-        if arg >= 6 { return Err(Error::Denied); }
+        if arg >= 6 {
+            return Err(Error::Denied);
+        }
         let role = (arg / 3) as usize;
         let region = (arg % 3) as usize;
         let row = self.channels.row_mut(h)?;
-        if !row.live() { return Err(Error::Terminal); }
+        if !row.live() {
+            return Err(Error::Terminal);
+        }
         if !(role == 0 && row.creator == who || role == 1 && row.consumer == Some(who)) {
             return Err(Error::Denied);
         }
-        let attached = if role == 0 { row.producer_role } else { row.consumer_role };
-        if attached != RoleState::Attached { return Err(Error::Incomplete); }
-        if row.mapped[role][region] { return Err(Error::Duplicate); }
-        Ok((role, region, if region == 1 { role == 1 } else { role == 0 }))
+        let attached = if role == 0 {
+            row.producer_role
+        } else {
+            row.consumer_role
+        };
+        if attached != RoleState::Attached {
+            return Err(Error::Incomplete);
+        }
+        if row.mapped[role][region] {
+            return Err(Error::Duplicate);
+        }
+        Ok((
+            role,
+            region,
+            if region == 1 { role == 1 } else { role == 0 },
+        ))
     }
     pub(super) fn channel_revoke(
         &mut self,

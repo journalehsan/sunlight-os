@@ -84,7 +84,8 @@ impl<'a> RegisteredFace<'a> {
         self.shape.glyph_index(scalar).map(|id| id.0)
     }
     pub fn horizontal_advance(&self, glyph: u16) -> Option<u16> {
-        self.shape.glyph_hor_advance(rustybuzz::ttf_parser::GlyphId(glyph))
+        self.shape
+            .glyph_hor_advance(rustybuzz::ttf_parser::GlyphId(glyph))
     }
     pub fn vertical_metrics(&self) -> (i16, i16) {
         (self.shape.ascender(), self.shape.descender())

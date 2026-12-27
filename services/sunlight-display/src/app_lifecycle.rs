@@ -141,7 +141,12 @@ impl AppTracker {
         }
     }
 
-    pub fn unregister_window(&mut self, win_id: u64, now_ms: u64, owner_managed: bool) -> AppAction {
+    pub fn unregister_window(
+        &mut self,
+        win_id: u64,
+        now_ms: u64,
+        owner_managed: bool,
+    ) -> AppAction {
         let Some(app) = self.apps.iter_mut().find(|a| a.windows.contains(&win_id)) else {
             return AppAction::None;
         };
@@ -332,10 +337,16 @@ mod tests {
         let mut tracker = AppTracker::new();
         tracker.register_window(26, 2, "Edit", false);
         tracker.register_window(26, 3, "Edit", false);
-        assert!(matches!(tracker.unregister_window(3, 100, true), AppAction::None));
+        assert!(matches!(
+            tracker.unregister_window(3, 100, true),
+            AppAction::None
+        ));
         assert_eq!(tracker.apps[0].state, AppState::Running);
         assert_eq!(tracker.apps[0].windows, [2]);
-        assert!(matches!(tracker.unregister_window(2, 101, true), AppAction::None));
+        assert!(matches!(
+            tracker.unregister_window(2, 101, true),
+            AppAction::None
+        ));
         assert_eq!(tracker.apps[0].state, AppState::IdleNoWindows);
     }
 

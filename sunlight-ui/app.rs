@@ -449,7 +449,10 @@ impl Window {
             display_ep,
             IpcMsg::with_label(SgpMsg::CREATE_WINDOW)
                 .word(0, config.width as u64 | ((config.height as u64) << 32))
-                .word(1, config.decoration.config_flag_bits() | config_flags | SgpMsg::OFFER_DAMAGE_V1)
+                .word(
+                    1,
+                    config.decoration.config_flag_bits() | config_flags | SgpMsg::OFFER_DAMAGE_V1,
+                )
                 .word(2, pid)
                 .word(3, title_words[0]),
             window_create_timeout_ms(config.width, config.height),
@@ -608,7 +611,9 @@ impl Window {
         snapshot_done();
         let Some(words) = snapshot else {
             if self.pending_window_event.is_none() {
-                if let Some(ms) = idle_ms { idle_wait_remaining(self.idle_wait_ep, poll_started, ms); }
+                if let Some(ms) = idle_ms {
+                    idle_wait_remaining(self.idle_wait_ep, poll_started, ms);
+                }
             }
             return Event::Tick;
         };
@@ -740,7 +745,9 @@ impl Window {
 
         // Empty snapshot: wait out the idle budget so the app loop does not
         // spin at full CPU (44k+ EVENT_POLLs per session were observed).
-        if let Some(ms) = idle_ms { idle_wait_remaining(self.idle_wait_ep, poll_started, ms); }
+        if let Some(ms) = idle_ms {
+            idle_wait_remaining(self.idle_wait_ep, poll_started, ms);
+        }
         Event::Tick
     }
 
@@ -857,7 +864,11 @@ impl Window {
         if offset != 0 {
             if damage.is_full() {
                 unsafe {
-                    ptr::copy_nonoverlapping(self.buffer.add(offset), self.buffer, self.frame_len());
+                    ptr::copy_nonoverlapping(
+                        self.buffer.add(offset),
+                        self.buffer,
+                        self.frame_len(),
+                    );
                 }
             } else {
                 for rect in damage.rects() {
@@ -871,11 +882,17 @@ impl Window {
                 }
             }
         }
-        let msg = damage.publication(self.win_id, self.surface_generation).unwrap();
+        let msg = damage
+            .publication(self.win_id, self.surface_generation)
+            .unwrap();
         let reply = ipc_call(self.display_ep, msg);
         let accepted = reply.label == SgpMsg::REPLY && reply.words[0] == self.surface_generation;
         self.needs_full = !accepted;
-        self.pending_damage = if accepted { Default::default() } else { crate::damage::DamageRegion::full() };
+        self.pending_damage = if accepted {
+            Default::default()
+        } else {
+            crate::damage::DamageRegion::full()
+        };
         accepted
     }
 
@@ -934,7 +951,11 @@ impl Window {
         }
         let accepted = ipc_call(self.display_ep, msg).label == SgpMsg::REPLY;
         self.needs_full = true;
-        self.pending_damage = if accepted { Default::default() } else { crate::damage::DamageRegion::full() };
+        self.pending_damage = if accepted {
+            Default::default()
+        } else {
+            crate::damage::DamageRegion::full()
+        };
         accepted
     }
 
@@ -1021,7 +1042,8 @@ impl Window {
         let packed = u64::from(width) | (u64::from(height) << 32);
         if !matches!(ipc_call_timeout(self.display_ep, IpcMsg::with_label(SgpMsg::SET_CLIENT_SIZE)
             .word(0, self.win_id).word(1, packed).word(2, u64::from(keep_visible)), WINDOW_IPC_TIMEOUT_MS),
-            Ok(reply) if reply.label == SgpMsg::REPLY && reply.words[0] == 1) {
+            Ok(reply) if reply.label == SgpMsg::REPLY && reply.words[0] == 1)
+        {
             return false;
         }
         let _ = self.poll_window_snapshot();
@@ -1035,10 +1057,16 @@ impl Window {
                 .word(0, self.win_id).word(1, operation).word(2,left).word(3,right), WINDOW_IPC_TIMEOUT_MS),
                 Ok(reply) if reply.label == SgpMsg::REPLY && reply.words[0] == 1)
         };
-        let Some(rectangles) = rectangles else { return send(RESET,0,0); };
-        let pack = |x:i32,y:i32| x as u32 as u64 | ((y as u32 as u64)<<32);
-        rectangles.len() <= LIMIT && send(BEGIN,0,0) && rectangles.iter().all(|&[x,y,r,b]|
-            send(APPEND,pack(x,y),pack(r,b))) && send(APPLY,0,0)
+        let Some(rectangles) = rectangles else {
+            return send(RESET, 0, 0);
+        };
+        let pack = |x: i32, y: i32| x as u32 as u64 | ((y as u32 as u64) << 32);
+        rectangles.len() <= LIMIT
+            && send(BEGIN, 0, 0)
+            && rectangles
+                .iter()
+                .all(|&[x, y, r, b]| send(APPEND, pack(x, y), pack(r, b)))
+            && send(APPLY, 0, 0)
     }
 
     /// Send a `CONFIGURE_WINDOW` message to update window type, state, and border
@@ -1211,7 +1239,9 @@ impl Window {
             let shutdown_redraw = if shutting_down != self.session_shutting_down {
                 shutting_down = self.session_shutting_down;
                 app.session_shutdown_changed(shutting_down)
-            } else { false };
+            } else {
+                false
+            };
             let event_poll_redraw = app.event_poll_counters(self.event_counters);
             let window_event_redraw = self
                 .take_window_event()
@@ -1223,8 +1253,12 @@ impl Window {
                 shortcut_keys = 0;
                 app.update(event)
             } else if let Event::KeyPress {
-                keycode, pressed, extended: false, ..
-            } = event {
+                keycode,
+                pressed,
+                extended: false,
+                ..
+            } = event
+            {
                 let key = 1u128 << (keycode & 0x7f);
                 if shortcut_keys & key != 0 {
                     if !pressed {
@@ -1250,7 +1284,11 @@ impl Window {
                     WindowAction::Close => self.request_close(),
                 };
             }
-            let needs_redraw = close_redraw || key_redraw || event_poll_redraw || window_event_redraw || shutdown_redraw;
+            let needs_redraw = close_redraw
+                || key_redraw
+                || event_poll_redraw
+                || window_event_redraw
+                || shutdown_redraw;
 
             // Apply any cursor shape the app requested during update().
             if let Some(shape) = take_requested_cursor() {
@@ -1457,7 +1495,8 @@ impl Drop for Window {
     fn drop(&mut self) {
         // Normal window lifecycle cleanup: tell the compositor to forget this
         // window before we release our local SHM mapping. Drop must stay best-effort.
-        let _closed = self.display_call(IpcMsg::with_label(SgpMsg::CLOSE_WINDOW).word(0, self.win_id));
+        let _closed =
+            self.display_call(IpcMsg::with_label(SgpMsg::CLOSE_WINDOW).word(0, self.win_id));
         // Client-side SHM cleanup still happens even if the display server is
         // already gone or the process is exiting.
         let _released = shm_free(self.shm_cap);
@@ -1465,7 +1504,10 @@ impl Drop for Window {
         #[cfg(feature = "deadline-clock")]
         sunlight_ipc::debug_log(&alloc::format!(
             "HR06B window={} close_ack={} shm={} idle_endpoint={}\n",
-            self.win_id, _closed, _released.is_ok(), _destroyed
+            self.win_id,
+            _closed,
+            _released.is_ok(),
+            _destroyed
         ));
     }
 }

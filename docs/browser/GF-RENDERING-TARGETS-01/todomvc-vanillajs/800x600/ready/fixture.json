@@ -1,0 +1,25 @@
+{
+  "id": "ready",
+  "document": {
+    "loopback": "/todo/index.html"
+  },
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "steps": [
+    {
+      "op": "run_scripts"
+    }
+  ],
+  "assertions": [
+    {
+      "type": "count",
+      "selector": ".todo-list li",
+      "expected": 0
+    }
+  ],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

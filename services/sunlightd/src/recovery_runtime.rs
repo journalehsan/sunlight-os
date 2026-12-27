@@ -20,13 +20,16 @@ fn names() -> &'static [&'static str] {
 }
 
 pub(super) fn receive_timeout(services: &ServiceTable, maintenance: u64) -> u64 {
-    let pending = names().iter().filter_map(|name| services.find_by_name(name))
+    let pending = names()
+        .iter()
+        .filter_map(|name| services.find_by_name(name))
         .filter_map(|idx| services.get(idx))
         .filter(|entry| entry.unit.recovery.is_some())
         .filter_map(|entry| match entry.state {
             ServiceState::Restarting { at } => Some(at),
             _ => None,
-        }).min();
+        })
+        .min();
     pending.map_or(maintenance, |at| {
         at.saturating_sub(monotonic_millis()).clamp(1, maintenance)
     })
@@ -39,7 +42,10 @@ pub(super) fn shutdown() -> bool {
 pub(super) fn register(services: &mut ServiceTable, ep: sunlight_ipc::EndpointId) {
     if cfg!(feature = "timezone-recovery") && own::query(own::SUBSCRIBE_REAP, ep.0).is_none() {
         for name in names() {
-            if let Some(entry) = services.find_by_name(name).and_then(|idx| services.get_mut(idx)) {
+            if let Some(entry) = services
+                .find_by_name(name)
+                .and_then(|idx| services.get_mut(idx))
+            {
                 if entry.unit.recovery.is_some() {
                     entry.recovery_blocked = true;
                     entry.recovery.blocked = Reason::SettlementUnconfirmed;
@@ -66,10 +72,17 @@ fn changed_at(services: &mut ServiceTable, idx: usize, spawn_cap: CapabilityToke
         .and_then(entry_pid)
     {
         if let ProcessObservation::Exited { code } = observe_service_process(services, idx, pid) {
-            if let Some(instance) = services.get(idx).filter(|entry| timezone_pilot(&entry.unit))
+            if let Some(instance) = services
+                .get(idx)
+                .filter(|entry| timezone_pilot(&entry.unit))
                 .and_then(ServiceEntry::instance)
             {
-                serial_println!("[SM03B1] received {} {} {}", pid, instance.generation, received);
+                serial_println!(
+                    "[SM03B1] received {} {} {}",
+                    pid,
+                    instance.generation,
+                    received
+                );
             }
             apply_confirmed_exit(services, idx, spawn_cap, Some(code as i32));
         }

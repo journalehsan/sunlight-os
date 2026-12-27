@@ -179,7 +179,9 @@ impl Tmpfs {
 
     pub fn with_clock(mut self, clock: fn() -> u64) -> Result<Self, FsError> {
         let count = self.entries.len() + 1;
-        self.seed_times.try_reserve_exact(count).map_err(|_| FsError::NoMemory)?;
+        self.seed_times
+            .try_reserve_exact(count)
+            .map_err(|_| FsError::NoMemory)?;
         self.seed_times.resize(count, InodeTimes::default());
         self.clock = clock;
         Ok(self)
@@ -187,7 +189,11 @@ impl Tmpfs {
 
     fn times(&self, index: usize) -> InodeTimes {
         if index == usize::MAX || index < self.entries.len() {
-            let index = if index == usize::MAX { self.entries.len() } else { index };
+            let index = if index == usize::MAX {
+                self.entries.len()
+            } else {
+                index
+            };
             self.seed_times.get(index).copied().unwrap_or_default()
         } else {
             self.dynamic.entries[index - self.entries.len()].times
@@ -196,7 +202,11 @@ impl Tmpfs {
 
     fn stamp(&mut self, index: usize, now: u64, content: bool) {
         let times = if index == usize::MAX || index < self.entries.len() {
-            let index = if index == usize::MAX { self.entries.len() } else { index };
+            let index = if index == usize::MAX {
+                self.entries.len()
+            } else {
+                index
+            };
             self.seed_times.get_mut(index)
         } else {
             Some(&mut self.dynamic.entries[index - self.entries.len()].times)
@@ -233,8 +243,12 @@ impl Tmpfs {
         if index == usize::MAX || index < self.entries.len() || !self.is_dir(index) {
             return Err(FsError::OperationNotPermitted);
         }
-        if (0..self.all_entry_count()).any(|child| self.entry_path(child)
-            .is_some_and(|name| name.strip_prefix(path).is_some_and(|rest| rest.starts_with('/')))) {
+        if (0..self.all_entry_count()).any(|child| {
+            self.entry_path(child).is_some_and(|name| {
+                name.strip_prefix(path)
+                    .is_some_and(|rest| rest.starts_with('/'))
+            })
+        }) {
             return Err(FsError::Busy);
         }
         self.unlink_dynamic_entry(index);
@@ -358,7 +372,9 @@ impl Tmpfs {
     }
 
     pub(crate) fn metadata_frames(&self) -> usize {
-        self.limits.as_ref().map_or(0, |limits| limits.metadata_pages())
+        self.limits
+            .as_ref()
+            .map_or(0, |limits| limits.metadata_pages())
     }
 
     pub fn usage(&self) -> (usize, usize) {
@@ -374,7 +390,10 @@ impl Tmpfs {
     #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
     pub(crate) fn block_capacity(&self) -> (u32, u32, u32) {
         let unit = sunlight_mm::PAGE_SIZE;
-        let limit = self.limits.as_ref().map_or(TMPFS_DEFAULT_MAX_BYTES, |limits| limits.max_bytes);
+        let limit = self
+            .limits
+            .as_ref()
+            .map_or(TMPFS_DEFAULT_MAX_BYTES, |limits| limits.max_bytes);
         let blocks = (limit / unit).min(u32::MAX as usize) as u32;
         let available = limit.saturating_sub(self.usage().0) / unit;
         (unit as u32, blocks, available.min(blocks as usize) as u32)
@@ -545,7 +564,10 @@ impl Tmpfs {
     /// Complete an authorized private publication with no fallible work
     /// after the acknowledgement. An open destination keeps its old inode.
     pub(crate) fn rename_private_if(
-        &mut self, old: &str, new: &str, acknowledge: impl FnOnce() -> bool,
+        &mut self,
+        old: &str,
+        new: &str,
+        acknowledge: impl FnOnce() -> bool,
     ) -> Result<(), FsError> {
         self.publish_rename_if(old, new, None, acknowledge)
     }
@@ -579,7 +601,8 @@ impl Tmpfs {
     }
 
     fn runtime_sealed(&self, index: usize) -> bool {
-        index.checked_sub(self.entries.len())
+        index
+            .checked_sub(self.entries.len())
             .and_then(|index| self.dynamic.entries.get(index))
             .is_some_and(|entry| entry.runtime_sealed)
     }
@@ -593,7 +616,9 @@ impl Tmpfs {
         if !self.runtime_sealed(index) {
             return Err(FsError::Unsupported);
         }
-        self.dynamic.entries[index - self.entries.len()].data.file_page(offset)
+        self.dynamic.entries[index - self.entries.len()]
+            .data
+            .file_page(offset)
     }
 
     pub(crate) fn retain_sealed_file_range(
@@ -1051,7 +1076,12 @@ impl FileSystem for Tmpfs {
         if nonempty {
             return Err(FsError::NotEmpty);
         }
-        if self.handles.iter().flatten().any(|handle| handle.entry_idx == index) {
+        if self
+            .handles
+            .iter()
+            .flatten()
+            .any(|handle| handle.entry_idx == index)
+        {
             return Err(FsError::Busy);
         }
         self.unlink_dynamic_entry(index);
@@ -1064,7 +1094,9 @@ impl FileSystem for Tmpfs {
         validate_path(new)?;
         let entry_idx = self.entry_idx(old)?;
         if self.runtime_sealed(entry_idx)
-            || self.entry_idx(new).is_ok_and(|index| self.runtime_sealed(index))
+            || self
+                .entry_idx(new)
+                .is_ok_and(|index| self.runtime_sealed(index))
         {
             return Err(FsError::ReadOnlyFilesystem);
         }
@@ -1191,13 +1223,13 @@ impl FileSystem for Tmpfs {
         f: &mut dyn FnMut(&VfsDirEntry) -> bool,
     ) -> Result<(), FsError> {
         let mut error = None;
-        self.read_dir_raw(path, &mut |name, kind, size| {
-            match VfsDirEntry::from_bytes(name, kind, size) {
-                Ok(entry) => f(&entry),
-                Err(reason) => {
-                    error = Some(reason);
-                    false
-                }
+        self.read_dir_raw(path, &mut |name, kind, size| match VfsDirEntry::from_bytes(
+            name, kind, size,
+        ) {
+            Ok(entry) => f(&entry),
+            Err(reason) => {
+                error = Some(reason);
+                false
             }
         })?;
         error.map_or(Ok(()), Err)
@@ -1301,7 +1333,10 @@ fn validate_path(text: &str) -> Result<(), FsError> {
     if text != "/" && text.split('/').skip(1).any(str::is_empty) {
         return Err(FsError::InvalidPath);
     }
-    if text.split('/').any(|part| part.len() > crate::vfs::NATIVE_NAME_MAX) {
+    if text
+        .split('/')
+        .any(|part| part.len() > crate::vfs::NATIVE_NAME_MAX)
+    {
         return Err(FsError::NameTooLong);
     }
     Ok(())

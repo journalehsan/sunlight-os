@@ -1,6 +1,8 @@
 //! Operations on the service's mounted namespace, shared by dispatch adapters.
 //! Caller credentials must be authenticated by the adapter, never payload fields.
-use sunlight_fs::{check_permission, BlockDevice, Credential, FileStat, FileType, FsError, PermCheck, Vfs};
+use sunlight_fs::{
+    check_permission, BlockDevice, Credential, FileStat, FileType, FsError, PermCheck, Vfs,
+};
 
 /// Maximum captured path supported by the initial mounted-namespace adapter.
 /// Reject before traversal rather than silently truncating a caller's path.
@@ -10,7 +12,11 @@ pub const MAX_ROOT_PATH: usize = 255;
 /// require retained directory objects and are not supported by this adapter.
 /// Check each traversed parent before interpreting `.` or `..`: lexical cleanup
 /// alone would let a caller skip a denied or nonexistent directory.
-pub fn stat_root<D: BlockDevice>(vfs: &mut Vfs<D>, path: &str, caller: Credential) -> Result<FileStat, FsError> {
+pub fn stat_root<D: BlockDevice>(
+    vfs: &mut Vfs<D>,
+    path: &str,
+    caller: Credential,
+) -> Result<FileStat, FsError> {
     if !path.starts_with('/') || path.len() > MAX_ROOT_PATH || path.as_bytes().contains(&0) {
         return Err(FsError::InvalidPath);
     }

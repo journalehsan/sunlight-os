@@ -696,39 +696,58 @@ impl<B: IndexMemoryDb> IndexerService<B> {
             use crate::tokenize::{aliases::contains_phrase, normalize_for_retrieval};
             let normalized = normalize_for_retrieval(text);
             let literal = contains_phrase(&normalized, concept.canonical);
-            let in_title = |hit: &SearchHit| concept.matches(&normalize_for_retrieval(
-                hit.section.split('/').next().unwrap_or(""),
-            ));
+            let in_title = |hit: &SearchHit| {
+                concept.matches(&normalize_for_retrieval(
+                    hit.section.split('/').next().unwrap_or(""),
+                ))
+            };
             // Preserve a direct hit on a spelled-out concept or on a specific
             // multiword topic already present in the query.
             let keep_first = hits.first().is_some_and(|hit| {
                 let title = normalize_for_retrieval(hit.section.split('/').next().unwrap_or(""));
-                literal || in_title(hit) || (title.split_whitespace().count() > 1
-                    && contains_phrase(&normalized, &title))
+                literal
+                    || in_title(hit)
+                    || (title.split_whitespace().count() > 1
+                        && contains_phrase(&normalized, &title))
             });
             if !keep_first {
-                let mut candidates = self.search_lexical_literal(caller, &alternate, limit, full_chunk)?;
-                if let Some(index) = candidates.iter().position(|hit| {
-                    in_title(hit) && hit.section.ends_with("/Main content")
-                }).or_else(|| candidates.iter().position(in_title)) {
+                let mut candidates =
+                    self.search_lexical_literal(caller, &alternate, limit, full_chunk)?;
+                if let Some(index) = candidates
+                    .iter()
+                    .position(|hit| in_title(hit) && hit.section.ends_with("/Main content"))
+                    .or_else(|| candidates.iter().position(in_title))
+                {
                     let best = candidates.swap_remove(index);
                     // Carry the matching passages of the promoted document so
                     // downstream readers can select evidence beyond front matter.
                     let mut promoted = alloc::vec![best];
                     if full_chunk {
                         let document = &promoted[0].document_id;
-                        let additional = candidates.into_iter().filter(|hit| &hit.document_id == document)
+                        let additional = candidates
+                            .into_iter()
+                            .filter(|hit| &hit.document_id == document)
                             .collect::<Vec<_>>();
                         promoted.extend(additional);
                     }
-                    hits.retain(|hit| !promoted.iter().any(|other| other.memory_id == hit.memory_id));
+                    hits.retain(|hit| {
+                        !promoted
+                            .iter()
+                            .any(|other| other.memory_id == hit.memory_id)
+                    });
                     promoted.append(&mut hits);
-                    promoted.truncate(limit.min(self.engine.config.quotas.max_source_list_results).max(1) as usize);
+                    promoted.truncate(
+                        limit
+                            .min(self.engine.config.quotas.max_source_list_results)
+                            .max(1) as usize,
+                    );
                     hits = promoted;
                 } else if hits.is_empty() {
-                    hits.extend(candidates.into_iter().filter(|hit| {
-                        concept.matches(&normalize_for_retrieval(&hit.preview))
-                    }));
+                    hits.extend(
+                        candidates
+                            .into_iter()
+                            .filter(|hit| concept.matches(&normalize_for_retrieval(&hit.preview))),
+                    );
                 }
             }
         }
@@ -851,11 +870,20 @@ impl<B: IndexMemoryDb> IndexerService<B> {
         let (eligible, mut report) = eligible_listing(manifest, listing);
         let chunks_before = self.stats.chunks_created;
         let capped_before = self.stats.chunks_at_token_limit;
-        self.engine.scan_listing(
+        let document_ids = eligible
+            .iter()
+            .filter_map(|(path, _, _)| {
+                manifest
+                    .entry_for(path)
+                    .map(|entry| (path.clone(), entry.document_id.clone()))
+            })
+            .collect();
+        self.engine.scan_qualified_listing(
             &mut self.state,
             &mut self.backend,
             root_id,
             &eligible,
+            &document_ids,
             &mut self.stats,
             self.now_ns,
         )?;
@@ -870,31 +898,47 @@ impl<B: IndexMemoryDb> IndexerService<B> {
             .values()
             .filter(|source| source.root_id == root_id && source.chunk_count > 1)
             .count() as u32;
-        let sources = eligible.iter().filter_map(|(path, bytes, _)| {
-            let source = self.state.get_by_path(root_id, path)?;
-            let digest = digest_bytes(bytes);
-            if source.state != SourceState::Indexed || source.pending_import.is_some()
-                || source.content_digest != digest
-            {
-                return None;
-            }
-            Some(QualifiedSource {
-                document_id: manifest.entry_for(path)?.document_id.clone(),
-                source_id: source.source_id.get(), digest,
+        let sources = eligible
+            .iter()
+            .filter_map(|(path, bytes, _)| {
+                let source = self.state.get_by_path(root_id, path)?;
+                let digest = digest_bytes(bytes);
+                if source.state != SourceState::Indexed
+                    || source.pending_import.is_some()
+                    || source.content_digest != digest
+                {
+                    return None;
+                }
+                Some(QualifiedSource {
+                    document_id: manifest.entry_for(path)?.document_id.clone(),
+                    source_id: source.source_id.get(),
+                    digest,
+                })
             })
-        }).collect();
+            .collect();
         self.qualified_roots.insert(root_id, sources);
         Ok(report)
     }
 
-    pub fn is_active_qualified_source(&self, caller: &IndexCaller, source_id: u64, path: &str) -> bool {
+    pub fn is_active_qualified_source(
+        &self,
+        caller: &IndexCaller,
+        source_id: u64,
+        path: &str,
+    ) -> bool {
         self.state.sources.get(&source_id).is_some_and(|source| {
-            source.relative_path == path && source.owner == caller.owner
-                && source.state == SourceState::Indexed && source.pending_import.is_none()
-                && self.qualified_roots.get(&source.root_id)
-                    .is_some_and(|sources| sources.iter().any(|entry| {
-                        entry.source_id == source_id && entry.digest == source.content_digest
-                    }))
+            source.relative_path == path
+                && source.owner == caller.owner
+                && source.state == SourceState::Indexed
+                && source.pending_import.is_none()
+                && self
+                    .qualified_roots
+                    .get(&source.root_id)
+                    .is_some_and(|sources| {
+                        sources.iter().any(|entry| {
+                            entry.source_id == source_id && entry.digest == source.content_digest
+                        })
+                    })
         })
     }
 

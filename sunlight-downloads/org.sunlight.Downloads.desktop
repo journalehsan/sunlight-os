@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sunlight Downloads
+Comment=Manage transfers with Sunlight Fetch
+Exec=sunlight-downloads
+Icon=org.sunlight.Downloads
+Terminal=false
+Categories=Network;FileTransfer;

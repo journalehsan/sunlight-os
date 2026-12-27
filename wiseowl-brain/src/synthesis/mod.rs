@@ -11,7 +11,7 @@ mod digests;
 mod knowledge;
 mod question;
 mod realize;
-pub(crate) use realize::render_thinking;
+pub(crate) use realize::{render_grounded_thinking, render_thinking};
 
 pub type ConceptId = &'static str;
 pub type ClaimId = &'static str;
@@ -37,6 +37,7 @@ pub struct Concept {
     plural: bool,
     aliases: &'static [&'static str],
     comparison_aliases: &'static [&'static str],
+    reasoning_only: bool,
 }
 
 impl Concept {
@@ -50,8 +51,14 @@ impl Concept {
             surface,
             aliases,
             comparison_aliases: &[],
+            reasoning_only: false,
             plural: false,
         }
+    }
+
+    pub const fn reasoning_only(mut self) -> Self {
+        self.reasoning_only = true;
+        self
     }
 
     pub const fn comparison_aliases(mut self, aliases: &'static [&'static str]) -> Self {
@@ -78,6 +85,12 @@ pub enum Predicate {
     PartOf,
     Contains,
     Measures,
+    Starts,
+    DependsOn,
+    Implies,
+    Holds,
+    Capacity,
+    Reservation,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -125,6 +138,7 @@ pub struct Proposition {
     pub condition: Option<&'static str>,
     pub version: Option<u16>,
     pub related: Option<ConceptId>,
+    pub scope: Option<&'static str>,
 }
 
 impl Proposition {
@@ -144,6 +158,7 @@ impl Proposition {
             condition: None,
             version: None,
             related: None,
+            scope: None,
         }
     }
 
@@ -159,6 +174,11 @@ impl Proposition {
         self
     }
 
+    pub const fn scoped(mut self, scope: &'static str) -> Self {
+        self.scope = Some(scope);
+        self
+    }
+
     pub const fn related(mut self, related: ConceptId) -> Self {
         self.related = Some(related);
         self
@@ -170,7 +190,7 @@ impl Proposition {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Claim {
     pub id: ClaimId,
     pub proposition: Proposition,
@@ -238,7 +258,7 @@ pub struct Attachment {
     pub quote: &'static str,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct SupportedClaim {
     pub claim: Claim,
     pub evidence: Vec<Attachment>,
@@ -306,6 +326,26 @@ pub const REVIEWED_V1: Knowledge = Knowledge {
 };
 
 impl Knowledge {
+    pub(crate) fn resolve_entity(self, alias: &str) -> Result<ConceptId, crate::thinking::Failure> {
+        use crate::thinking::Failure;
+        let mut matches = self
+            .concepts
+            .iter()
+            .filter(|concept| concept.id == alias || concept.aliases.contains(&alias));
+        let first = matches.next().ok_or(Failure::MissingPremise)?;
+        if matches.any(|concept| concept.id != first.id) {
+            return Err(Failure::Ambiguous);
+        }
+        Ok(first.id)
+    }
+
+    pub(crate) fn surface(self, id: ConceptId) -> &'static str {
+        self.concepts
+            .iter()
+            .find(|c| c.id == id)
+            .map_or(id, |c| c.surface)
+    }
+
     pub fn synthesize(
         self,
         retriever: &mut impl KnowledgeRetriever,
@@ -316,9 +356,10 @@ impl Knowledge {
         use question::Understanding;
         let requested = input.trim().trim_end_matches(['?', '.']);
         let lower = requested.to_ascii_lowercase();
-        let (input, style) = if let Some(topic) = lower.strip_suffix(" in a table").filter(|topic| {
-            topic.starts_with("compare ") || topic.starts_with("contrast ")
-        }) {
+        let (input, style) = if let Some(topic) = lower
+            .strip_suffix(" in a table")
+            .filter(|topic| topic.starts_with("compare ") || topic.starts_with("contrast "))
+        {
             (&requested[..topic.len()], realize::Style::ComparisonTable)
         } else if lower.starts_with("contrast ") {
             (input, realize::Style::SeparateContrast)
@@ -372,15 +413,14 @@ impl Knowledge {
                     match chunks {
                         Ok(chunks) => {
                             let started = clock_us();
-                            let active = request.select(&candidates, &chunks, &mut plan.missing);
+                            let active =
+                                request.select(&candidates, &chunks, &mut plan.missing, true);
                             times.selection_us += clock_us() - started;
                             let started = clock_us();
                             plan_content(&mut plan, active, question.intent);
                             times.planning_us = clock_us() - started;
                         }
-                        Err(_) => {
-                            plan.disposition = Disposition::Unavailable
-                        }
+                        Err(_) => plan.disposition = Disposition::Unavailable,
                     }
                 }
             }
@@ -423,7 +463,7 @@ impl Knowledge {
                         missing: Vec::new(),
                         output_budget: plan.output_budget,
                     };
-                    let active = request.select(&candidates, &chunks, &mut missing);
+                    let active = request.select(&candidates, &chunks, &mut missing, true);
                     plan_content(&mut check, active, plan.intent.unwrap());
                     Some(missing == plan.missing && check.same_content(&plan))
                 })
@@ -478,7 +518,7 @@ impl ResponsePlan {
 }
 
 fn relevant(p: &Proposition, intent: Intent, focus: &[ConceptId], version: Option<u16>) -> bool {
-    if !focus.contains(&p.subject) || p.version != version {
+    if p.scope.is_some() || !focus.contains(&p.subject) || p.version != version {
         return false;
     }
     use Predicate::*;
@@ -500,13 +540,13 @@ fn relevant(p: &Proposition, intent: Intent, focus: &[ConceptId], version: Optio
     }
 }
 
-struct CandidateEvidence<'a> {
-    locators: Vec<EvidenceLocator>,
+pub(crate) struct CandidateEvidence<'a> {
+    pub(crate) locators: Vec<EvidenceLocator>,
     assertions: Vec<(&'a Assertion, usize)>,
 }
 
 impl<'a> CandidateEvidence<'a> {
-    fn new(assertions: &'a [Assertion], candidates: &[&Claim]) -> Option<Self> {
+    pub(crate) fn new(assertions: &'a [Assertion], candidates: &[&Claim]) -> Option<Self> {
         if candidates.is_empty() || candidates.len() > MAX_CANDIDATES {
             return None;
         }
@@ -536,11 +576,12 @@ impl<'a> CandidateEvidence<'a> {
         Some(selected)
     }
 
-    fn select(
+    pub(crate) fn select(
         &self,
         candidates: &[&Claim],
         chunks: &[QualifiedChunk],
         missing: &mut Vec<ClaimId>,
+        merge_equivalent: bool,
     ) -> Vec<SupportedClaim> {
         let mut active: Vec<SupportedClaim> = Vec::new();
         if chunks.len() > MAX_EVIDENCE_CHUNKS
@@ -561,7 +602,7 @@ impl<'a> CandidateEvidence<'a> {
                 missing.push(claim.id);
             } else if let Some(same) = active
                 .iter_mut()
-                .find(|c| c.claim.proposition == claim.proposition)
+                .find(|c| merge_equivalent && c.claim.proposition == claim.proposition)
             {
                 same.evidence.extend(
                     evidence

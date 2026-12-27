@@ -17,6 +17,9 @@ use crate::muscle::{MuscleError, ProcedureRegistry};
 use wiseowl_index::service::{IndexCaller, IndexerService};
 use wiseowl_index::{IndexError, IndexMemoryDb};
 use wiseowl_logic::{Error as LogicError, Value};
+use wiseowl_memory::context::{
+    ContextCategory, ContextInsert, ContextManager, ContextScope, ContextSensitivity, ContextTrust,
+};
 
 #[cfg(feature = "host")]
 use crate::inference::{
@@ -181,19 +184,66 @@ pub struct CoordinatedReply {
     pub reply: ChatReply,
     pub output: Output,
     pub report: Report,
+    explanation: Option<String>,
 }
 
 impl CoordinatedReply {
-    pub fn console_response(self, flags: u32) -> crate::protocol::ConsoleUiResponseWire {
-        use crate::protocol::{ConsoleEvidenceMode, ConsoleUiResponseWire, CONSOLE_UI_THINKING_ACTIVITY};
+    pub fn console_response(mut self, flags: u32) -> crate::protocol::ConsoleUiResponseWire {
+        use crate::protocol::{
+            ConsoleEvidenceMode, ConsoleUiResponseWire, CONSOLE_UI_THINKING_ACTIVITY,
+            CONSOLE_UI_THINKING_EVIDENCE,
+        };
         if let Output::Thinking(execution) = &self.output {
+            let extended = flags & (CONSOLE_UI_THINKING_ACTIVITY | CONSOLE_UI_THINKING_EVIDENCE)
+                == (CONSOLE_UI_THINKING_ACTIVITY | CONSOLE_UI_THINKING_EVIDENCE)
+                && (self.explanation.is_some()
+                    || execution.events.iter().any(|e| e.stage as u8 > 10));
+            let mut citations = Vec::new();
+            for attachment in execution
+                .grounded
+                .iter()
+                .flat_map(|proof| proof.sources())
+                .chain(execution.conflicts.iter().flat_map(|claim| &claim.evidence))
+            {
+                let citation = crate::protocol::ConsoleCitation {
+                    document_id: attachment.document.into(),
+                    section: attachment.heading.into(),
+                };
+                if !citations.contains(&citation) {
+                    citations.push(citation);
+                }
+            }
+            let explanation = if extended {
+                // A negotiated frame carries the new events even when the goal
+                // could not be established and there is no proof to expand.
+                Some(self.explanation.take().unwrap_or_default())
+            } else {
+                if let Some(details) = self.explanation.take() {
+                    self.reply.text.push_str("\n\n");
+                    self.reply.text.push_str(&details);
+                }
+                for source in citations.drain(..) {
+                    self.reply.text.push_str(&alloc::format!(
+                        "\n{} · {}",
+                        source.document_id,
+                        source.section
+                    ));
+                }
+                None
+            };
             if flags & CONSOLE_UI_THINKING_ACTIVITY != 0 {
                 return ConsoleUiResponseWire::AssistantWithEvidence {
                     request_id: self.report.identity.request,
                     body: self.reply.text,
                     mode: ConsoleEvidenceMode::IndependentThinking,
-                    citations: Vec::new(),
-                    activity: execution.events.iter().copied().collect(),
+                    citations,
+                    activity: execution
+                        .events
+                        .iter()
+                        .copied()
+                        .filter(|event| extended || (event.stage as u8) <= 10)
+                        .collect(),
+                    explanation,
                 };
             }
         }
@@ -256,6 +306,8 @@ pub struct GroundedChat<R> {
     retriever: MeteredRetriever<R>,
     session: ChatSession,
     muscle: Arc<ProcedureRegistry>,
+    context: ContextManager,
+    memory: Option<Arc<dyn crate::thinking::grounded::MemoryEvidence>>,
 }
 
 impl<R: KnowledgeRetriever> GroundedChat<R> {
@@ -273,7 +325,17 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
             },
             session: ChatSession::new(),
             muscle,
+            context: ContextManager::new(Default::default()),
+            memory: None,
         }
+    }
+
+    pub fn with_memory(
+        mut self,
+        memory: Arc<dyn crate::thinking::grounded::MemoryEvidence>,
+    ) -> Self {
+        self.memory = Some(memory);
+        self
     }
 
     pub fn retriever_mut(&mut self) -> &mut R {
@@ -286,6 +348,10 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
 
     pub fn session_mut(&mut self) -> &mut ChatSession {
         &mut self.session
+    }
+
+    pub fn context_manager(&self) -> &ContextManager {
+        &self.context
     }
 
     pub fn coordinate(
@@ -320,6 +386,40 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
     ) -> CoordinatedReply {
         let start = clock_us();
         let input = request.original.trim();
+        let context_request_id = request.identity.request.max(1);
+        let context_scope = ContextScope {
+            request_id: Some(context_request_id),
+            conversation_id: Some(request.identity.conversation),
+            session_id: Some(request.identity.session),
+            user_id: Some(request.identity.principal),
+            owner_id: request.identity.principal,
+            shared: false,
+        };
+        let context_started = self.context.begin_request(context_request_id).is_ok();
+        let mut goal_context = None;
+        if context_started {
+            if let Ok(goal) = self.context.insert(ContextInsert {
+                category: ContextCategory::Goal,
+                scope: context_scope,
+                source_id: 0,
+                source_revision: 0,
+                created_at_ns: start.saturating_mul(1_000),
+                expires_at_ns: None,
+                relevance: u16::MAX,
+                trust: ContextTrust::UserProvided,
+                sensitivity: ContextSensitivity::Session,
+                dependencies: alloc::vec::Vec::new(),
+                payload: input.as_bytes().to_vec(),
+            }) {
+                if self
+                    .context
+                    .pin(goal, context_request_id, context_scope)
+                    .is_ok()
+                {
+                    goal_context = Some(goal);
+                }
+            }
+        }
         let normalized = clock_us();
         let mut plan = guidance::select(
             input,
@@ -348,6 +448,7 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
         let mut fallback = None;
         let mut output = Output::Conversation;
         let mut outcome = None;
+        let mut explanation = None;
         let input = plan.input;
         self.retriever.budget = budget;
         self.retriever.usage = Usage::default();
@@ -420,78 +521,99 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
             Operation::Procedure(bound) => {
                 self.retriever.usage.procedure_calls += 1;
                 match self.muscle.execute_match(&bound, true) {
-                Ok(result) => {
-                    for step in &result.trace {
-                        match step.operation.as_str() {
-                            "arithmetic" | "compare" => self.retriever.usage.logic_calls += 1,
-                            "assert" => self.retriever.usage.verification_calls += 1,
-                            _ => {}
+                    Ok(result) => {
+                        for step in &result.trace {
+                            match step.operation.as_str() {
+                                "arithmetic" | "compare" => self.retriever.usage.logic_calls += 1,
+                                "assert" => self.retriever.usage.verification_calls += 1,
+                                _ => {}
+                            }
                         }
-                    }
-                    self.session.latest_computation = Some(result.value);
-                    let reply = plain(
-                        ChatOutcome::ProceduralComputed,
-                        ResponseMode::DeterministicProcedure,
-                        result.response.clone(),
-                    );
-                    output = Output::Procedure(result);
-                    reply
-                }
-                Err(error) => {
-                    outcome = Some(match error {
-                        MuscleError::NotExecutable | MuscleError::NotFound => Outcome::Unavailable,
-                        MuscleError::VerificationFailed => Outcome::VerificationFailure,
-                        MuscleError::LimitExceeded(_) => Outcome::ResourceLimit,
-                        MuscleError::Logic(error) => logic_outcome(error),
-                        _ => Outcome::InvalidInput,
-                    });
-                    plain(
-                        ChatOutcome::ComputationError,
-                        ResponseMode::DeterministicProcedure,
-                        alloc::format!("I could not execute that procedure: {error}."),
-                    )
-                }
-                }
-            }
-            Operation::Think(problem) => {
-                use crate::thinking::{self, Failure};
-                self.retriever.usage.thinking_calls += 1;
-                let remaining = budget.wall_ms.saturating_mul(1000)
-                    .saturating_sub(clock_us().saturating_sub(start));
-                let execution = thinking::execute(
-                    request.identity, *problem, thinking::Policy::from_guidance(profile, remaining),
-                    clock_us, cancelled,
-                );
-                self.retriever.usage.logic_calls = execution.metrics.logic_calls;
-                self.retriever.usage.verification_calls = execution.metrics.verification_calls;
-                let reply = match &execution.result {
-                    Ok(conclusion) => {
-                        if conclusion.unit == thinking::Unit::Scalar {
-                            self.session.latest_computation = Some(conclusion.value);
-                        }
-                        plain(ChatOutcome::Computed, ResponseMode::IndependentThinking,
-                            crate::synthesis::render_thinking(conclusion, &execution.steps))
+                        self.session.latest_computation = Some(result.value);
+                        let reply = plain(
+                            ChatOutcome::ProceduralComputed,
+                            ResponseMode::DeterministicProcedure,
+                            result.response.clone(),
+                        );
+                        output = Output::Procedure(result);
+                        reply
                     }
                     Err(error) => {
                         outcome = Some(match error {
-                            Failure::MissingPremise => Outcome::MissingParameters,
-                            Failure::UnknownConclusion => Outcome::InsufficientEvidence,
-                            Failure::UnsatisfiedGoal => Outcome::PartialSuccess,
-                            Failure::Ambiguous => Outcome::Ambiguous,
-                            Failure::Unsupported => Outcome::Unsupported,
-                            Failure::Conflict => Outcome::ConflictingPremises,
-                            Failure::Units | Failure::Constraint => Outcome::InvalidInput,
-                            Failure::InvalidPlan => Outcome::InvalidPlan,
-                            Failure::CapabilityUnavailable => Outcome::Unavailable,
-                            Failure::Execution(_) => Outcome::ExecutionFailure,
-                            Failure::Verification => Outcome::VerificationFailure,
-                            Failure::Limit => Outcome::ResourceLimit,
-                            Failure::Timeout => Outcome::Timeout,
-                            Failure::Cancelled => Outcome::Cancelled,
+                            MuscleError::NotExecutable | MuscleError::NotFound => {
+                                Outcome::Unavailable
+                            }
+                            MuscleError::VerificationFailed => Outcome::VerificationFailure,
+                            MuscleError::LimitExceeded(_) => Outcome::ResourceLimit,
+                            MuscleError::Logic(error) => logic_outcome(error),
+                            _ => Outcome::InvalidInput,
                         });
-                        plain(ChatOutcome::ClarificationNeeded, ResponseMode::IndependentThinking, error.message().into())
+                        plain(
+                            ChatOutcome::ComputationError,
+                            ResponseMode::DeterministicProcedure,
+                            alloc::format!("I could not execute that procedure: {error}."),
+                        )
                     }
+                }
+            }
+            Operation::Think(problem) => {
+                use crate::thinking;
+                self.retriever.usage.thinking_calls += 1;
+                let remaining = budget
+                    .wall_ms
+                    .saturating_mul(1000)
+                    .saturating_sub(clock_us().saturating_sub(start));
+                let execution = thinking::execute(
+                    request.identity,
+                    *problem,
+                    thinking::Policy::from_guidance(profile, remaining),
+                    clock_us,
+                    cancelled,
+                );
+                self.retriever.usage.logic_calls = execution.metrics.logic_calls;
+                self.retriever.usage.verification_calls = execution.metrics.verification_calls;
+                let (reply, status) = thinking_reply(&execution, None, &mut self.session);
+                outcome = status;
+                output = Output::Thinking(alloc::boxed::Box::new(execution));
+                reply
+            }
+            Operation::ThinkWithEvidence(knowledge, question) => {
+                use crate::thinking::{
+                    grounded::{execute_grounded, GroundedRequest},
+                    Failure, Policy,
                 };
+                self.retriever.usage.thinking_calls += 1;
+                let remaining = budget
+                    .wall_ms
+                    .saturating_mul(1000)
+                    .saturating_sub(clock_us().saturating_sub(start));
+                let execution = execute_grounded(
+                    GroundedRequest {
+                        identity: request.identity,
+                        knowledge,
+                        policy: Policy::from_guidance(profile, remaining),
+                        wall_us: remaining,
+                        scope: context_scope,
+                        goal: goal_context,
+                        memory: self.memory.as_deref(),
+                    },
+                    if context_started {
+                        question
+                    } else {
+                        Err(Failure::Limit)
+                    },
+                    &mut self.retriever,
+                    &mut self.context,
+                    clock_us,
+                    cancelled,
+                );
+                self.retriever.usage.logic_calls = execution.metrics.logic_calls;
+                self.retriever.usage.verification_calls = execution.metrics.verification_calls;
+                let (text, details) =
+                    crate::synthesis::render_grounded_thinking(knowledge, &execution);
+                explanation = details;
+                let (reply, status) = thinking_reply(&execution, Some(text), &mut self.session);
+                outcome = status;
                 output = Output::Thinking(alloc::boxed::Box::new(execution));
                 reply
             }
@@ -608,7 +730,15 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
             _ if reply.reference.is_some() => Some(guidance::Verification::QualifiedProvenance),
             _ => None,
         };
-        CoordinatedReply {
+        if context_started {
+            self.context.finish_request(context_request_id);
+        }
+        if let Output::Thinking(execution) = &mut output {
+            let stats = self.context.stats();
+            execution.metrics.context_items_after_cleanup = stats.item_count;
+            execution.metrics.context_pins_after_cleanup = stats.pin_count;
+        }
+        let coordinated = CoordinatedReply {
             report: Report {
                 identity: request.identity,
                 strategy: plan.strategy,
@@ -625,7 +755,9 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
             },
             reply,
             output,
-        }
+            explanation,
+        };
+        coordinated
     }
 
     fn computed(&mut self, value: Value) -> ChatReply {
@@ -1143,6 +1275,48 @@ impl<R: KnowledgeRetriever> GroundedChat<R> {
     }
 }
 
+fn thinking_reply(
+    execution: &crate::thinking::Execution,
+    grounded_text: Option<String>,
+    session: &mut ChatSession,
+) -> (ChatReply, Option<Outcome>) {
+    use crate::thinking::{Failure, Unit};
+    let (kind, status) = match &execution.result {
+        Ok(conclusion) => {
+            if grounded_text.is_none() && conclusion.unit == Unit::Scalar {
+                session.latest_computation = Some(conclusion.value);
+            }
+            (ChatOutcome::Computed, None)
+        }
+        Err(error) => (
+            ChatOutcome::ClarificationNeeded,
+            Some(match error {
+                Failure::MissingPremise => Outcome::MissingParameters,
+                Failure::UnknownConclusion => Outcome::InsufficientEvidence,
+                Failure::UnsatisfiedGoal => Outcome::PartialSuccess,
+                Failure::Ambiguous => Outcome::Ambiguous,
+                Failure::Unsupported => Outcome::Unsupported,
+                Failure::Conflict => Outcome::ConflictingPremises,
+                Failure::Units | Failure::Constraint | Failure::Scope => Outcome::InvalidInput,
+                Failure::InvalidPlan => Outcome::InvalidPlan,
+                Failure::CapabilityUnavailable
+                | Failure::IndexUnavailable
+                | Failure::MemoryUnavailable => Outcome::Unavailable,
+                Failure::Execution(_) => Outcome::ExecutionFailure,
+                Failure::Verification | Failure::EvidenceChanged => Outcome::VerificationFailure,
+                Failure::Limit => Outcome::ResourceLimit,
+                Failure::Timeout => Outcome::Timeout,
+                Failure::Cancelled => Outcome::Cancelled,
+            }),
+        ),
+    };
+    let text = grounded_text.unwrap_or_else(|| match &execution.result {
+        Ok(conclusion) => crate::synthesis::render_thinking(conclusion, &execution.steps),
+        Err(error) => error.message().into(),
+    });
+    (plain(kind, ResponseMode::IndependentThinking, text), status)
+}
+
 fn plain(outcome: ChatOutcome, mode: ResponseMode, text: String) -> ChatReply {
     ChatReply {
         outcome,
@@ -1225,6 +1399,7 @@ pub fn console_reply(
                 mode,
                 citations,
                 activity: Vec::new(),
+                explanation: None,
             };
         }
 

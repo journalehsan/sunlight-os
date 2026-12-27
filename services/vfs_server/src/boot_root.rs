@@ -25,17 +25,25 @@ impl BootRoot {
             Self::Compatibility => vfs.mount_ramfs("/", RamFs::new(seed)),
             Self::Writable => {
                 let mut buffer = [0; sunlight_fs::fstab::MAX_FSTAB_BYTES];
-                let private_home = sunlight_fs::parse_boot_fstab(seed, &mut buffer)
-                    .is_ok_and(|table| table.iter().flatten().any(|entry| {
-                        entry.mountpoint == "/home/user"
-                            && sunlight_fs::fstab::user_data_uid(entry) == Some(1000)
-                    }));
+                let private_home =
+                    sunlight_fs::parse_boot_fstab(seed, &mut buffer).is_ok_and(|table| {
+                        table.iter().flatten().any(|entry| {
+                            entry.mountpoint == "/home/user"
+                                && sunlight_fs::fstab::user_data_uid(entry) == Some(1000)
+                        })
+                    });
                 let seed = if private_home {
                     let mut entries = alloc::vec::Vec::new();
-                    entries.try_reserve_exact(seed.len()).map_err(|_| FsError::NoMemory)?;
-                    entries.extend(seed.iter().filter(|entry| {
-                        entry.path != "/home/user" && !entry.path.starts_with("/home/user/")
-                    }).cloned());
+                    entries
+                        .try_reserve_exact(seed.len())
+                        .map_err(|_| FsError::NoMemory)?;
+                    entries.extend(
+                        seed.iter()
+                            .filter(|entry| {
+                                entry.path != "/home/user" && !entry.path.starts_with("/home/user/")
+                            })
+                            .cloned(),
+                    );
                     entries.push(RamEntry::dir("/home/user", 0, 0, 0o700));
                     alloc::boxed::Box::leak(entries.into_boxed_slice()) as &'static [RamEntry]
                 } else {
@@ -52,15 +60,25 @@ fn provision_seed_homes<D: BlockDevice>(
     vfs: &mut Vfs<D>,
     seed: &[RamEntry],
 ) -> Result<(), FsError> {
-    let Some(passwd) = seed.iter().find(|entry| entry.path == "/etc/passwd" && !entry.is_dir) else {
+    let Some(passwd) = seed
+        .iter()
+        .find(|entry| entry.path == "/etc/passwd" && !entry.is_dir)
+    else {
         return Ok(());
     };
     let mut bytes = alloc::vec::Vec::new();
-    bytes.try_reserve_exact(passwd.len()).map_err(|_| FsError::NoMemory)?;
+    bytes
+        .try_reserve_exact(passwd.len())
+        .map_err(|_| FsError::NoMemory)?;
     bytes.resize(passwd.len(), 0);
     let length = passwd.read(0, &mut bytes)?;
     let (entries, count) = sunlight_fs::parse_passwd(&bytes[..length]);
-    let text = |field: &[u8]| field.iter().position(|byte| *byte == 0).unwrap_or(field.len());
+    let text = |field: &[u8]| {
+        field
+            .iter()
+            .position(|byte| *byte == 0)
+            .unwrap_or(field.len())
+    };
     for account in &entries[..count] {
         let Ok(home) = core::str::from_utf8(&account.home[..text(&account.home)]) else {
             continue;
@@ -73,7 +91,8 @@ fn provision_seed_homes<D: BlockDevice>(
             let name = &account.username[..text(&account.username)];
             if !home.strip_prefix("/home/").is_some_and(|component| {
                 !matches!(component, "" | "." | "..")
-                    && !component.contains('/') && component.as_bytes() == name
+                    && !component.contains('/')
+                    && component.as_bytes() == name
             }) {
                 continue;
             }

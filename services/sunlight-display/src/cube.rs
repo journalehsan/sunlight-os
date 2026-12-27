@@ -160,10 +160,15 @@ impl Stream {
             if seq == 1 && op == gc::ACQUIRE {
                 for sample in 0..16 {
                     let dimensions = self.call(gc::QUERY, 1, gc::REPLY)?;
-                    if dimensions != gc::size(self.layout.width,self.layout.height) {
+                    if dimensions != gc::size(self.layout.width, self.layout.height) {
                         return Err(Failure::Mapping);
                     }
-                    debug_log(&alloc::format!("[05H] query returned epoch={} handle={} seq={seq} sample={sample} ms={}\n",self.epoch,self.handle,monotonic_millis()));
+                    debug_log(&alloc::format!(
+                        "[05H] query returned epoch={} handle={} seq={seq} sample={sample} ms={}\n",
+                        self.epoch,
+                        self.handle,
+                        monotonic_millis()
+                    ));
                 }
             }
             self.call(op, seq, label)
@@ -376,7 +381,10 @@ impl Demo {
         #[cfg(feature = "gpu-comp-test")]
         let reply_cycle = timing.map(|_| frame_clock());
         #[cfg(feature = "gpu-comp-test")]
-        if seq == 1 || (ptr.is_err() && self.stats.rejected.is_power_of_two()) || (ptr.is_err() && self.stats.rejected == 0) {
+        if seq == 1
+            || (ptr.is_err() && self.stats.rejected.is_power_of_two())
+            || (ptr.is_err() && self.stats.rejected == 0)
+        {
             debug_log(&alloc::format!(
                 "[ACQ05A] pid={} win={} front_gen={} candidate={} key={}/{}/{} start={} acquire={:?} end={} result={:?} retiring=false\n",
                 sunlight_ipc::getpid(), self.id, win.surface_generation, replacement,

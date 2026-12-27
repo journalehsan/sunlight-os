@@ -47,8 +47,14 @@ pub(super) fn occlusion_plan(
 ) {
     if let Some(row) = occlusion_row() {
         for (cell, value) in row.iter().skip(2).zip([
-            visited, stats.skipped, stats.clipped, stats.opaque_area,
-            draws as u64, remaining as u64, stats.unknown_opacity, stats.unknown_buffer,
+            visited,
+            stats.skipped,
+            stats.clipped,
+            stats.opaque_area,
+            draws as u64,
+            remaining as u64,
+            stats.unknown_opacity,
+            stats.unknown_buffer,
         ]) {
             cell.fetch_add(value, Relaxed);
         }
@@ -182,10 +188,17 @@ pub fn dump() {
         let values = row.each_ref().map(|v| v.swap(0, Relaxed));
         debug_log(&alloc::format!("DLS {:?}\n", &values[..20]));
         if values[21] != 0 || values[26] != 0 {
-            debug_log(&alloc::format!("DLR {} {} {} {:?}\n",
-                values[0], values[1], values[2], &values[20..]));
+            debug_log(&alloc::format!(
+                "DLR {} {} {} {:?}\n",
+                values[0],
+                values[1],
+                values[2],
+                &values[20..]
+            ));
         }
-        let visibility = OCCLUSION[index].each_ref().map(|cell| cell.swap(0, Relaxed));
+        let visibility = OCCLUSION[index]
+            .each_ref()
+            .map(|cell| cell.swap(0, Relaxed));
         if values[21] != 0 {
             debug_log(&alloc::format!("DLO {index} {visibility:?}\n"));
             if STAGE_TIMING {
@@ -200,7 +213,9 @@ pub fn dump() {
 
 #[cfg(any(test, target_os = "none"))]
 pub fn witness_start() {
-    WORK.each_ref().iter().for_each(|cell| cell.store(0, Relaxed));
+    WORK.each_ref()
+        .iter()
+        .for_each(|cell| cell.store(0, Relaxed));
     ROWS[0].iter().for_each(|cell| cell.store(0, Relaxed));
     OCCLUSION[0].iter().for_each(|cell| cell.store(0, Relaxed));
     STAGES[0].iter().for_each(|cell| cell.store(0, Relaxed));
@@ -215,7 +230,9 @@ pub(super) fn occlusion_witness() -> [u64; OCCLUSION_FIELDS] {
 #[cfg(target_os = "none")]
 pub(super) fn finish_replay() -> [u64; STAGE_FIELDS] {
     NEXT.store(0, Relaxed);
-    WORK.each_ref().iter().for_each(|cell| cell.store(0, Relaxed));
+    WORK.each_ref()
+        .iter()
+        .for_each(|cell| cell.store(0, Relaxed));
     ROWS[0].iter().for_each(|cell| cell.store(0, Relaxed));
     OCCLUSION[0].iter().for_each(|cell| cell.store(0, Relaxed));
     STAGES[0].each_ref().map(|cell| cell.swap(0, Relaxed))
@@ -223,6 +240,8 @@ pub(super) fn finish_replay() -> [u64; STAGE_FIELDS] {
 
 #[cfg(any(test, target_os = "none"))]
 pub fn witness_result() -> ([u64; 9], [u64; 30]) {
-    (WORK.each_ref().map(|cell| cell.load(Relaxed)),
-     ROWS[0].each_ref().map(|cell| cell.load(Relaxed)))
+    (
+        WORK.each_ref().map(|cell| cell.load(Relaxed)),
+        ROWS[0].each_ref().map(|cell| cell.load(Relaxed)),
+    )
 }

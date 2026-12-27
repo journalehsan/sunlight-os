@@ -62,6 +62,45 @@ pub struct EnvPair {
     pub value: String<128>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub struct StorageRights(pub u8);
+
+impl StorageRights {
+    pub const READ: u8 = 1 << 0;
+    pub const WRITE: u8 = 1 << 1;
+    pub const CREATE: u8 = 1 << 2;
+    pub const RENAME: u8 = 1 << 3;
+    pub const DELETE: u8 = 1 << 4;
+    pub const SYNC: u8 = 1 << 5;
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StorageRequirements {
+    pub persistent: bool,
+    pub namespace: String<64>,
+    pub temporary: bool,
+    pub read_only: Vec<String<96>, 4>,
+    pub rights: StorageRights,
+    pub quota_bytes: Option<u64>,
+    pub requires_state_storage: bool,
+    pub recovery: bool,
+}
+
+impl Default for StorageRequirements {
+    fn default() -> Self {
+        Self {
+            persistent: false,
+            namespace: String::new(),
+            temporary: false,
+            read_only: Vec::new(),
+            rights: StorageRights::default(),
+            quota_bytes: None,
+            requires_state_storage: false,
+            recovery: false,
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct ServiceUnit {
     // [Unit]
@@ -85,6 +124,9 @@ pub struct ServiceUnit {
     pub user: String<32>,
     pub capability_mask: u64,
     pub working_dir: Option<String<128>>,
+    /// Declarative requirements only. The supervisor and VFS still decide
+    /// whether the authenticated service may receive the requested scope.
+    pub storage: StorageRequirements,
     pub stdout: LogDest,
     pub stderr: LogDest,
 
@@ -116,6 +158,7 @@ impl Default for ServiceUnit {
             user,
             capability_mask: 0,
             working_dir: None,
+            storage: StorageRequirements::default(),
             stdout: LogDest::Journal,
             stderr: LogDest::Journal,
             wanted_by: Vec::new(),
@@ -168,6 +211,7 @@ enum Section {
     None,
     Unit,
     Service,
+    Storage,
     Socket,
     Install,
 }
@@ -199,6 +243,7 @@ pub fn parse_service_unit(content: &[u8]) -> Result<ServiceUnit, ParseError> {
             section = match section_name {
                 "Unit" => Section::Unit,
                 "Service" => Section::Service,
+                "Storage" => Section::Storage,
                 "Install" => Section::Install,
                 _ => Section::None,
             };
@@ -213,6 +258,7 @@ pub fn parse_service_unit(content: &[u8]) -> Result<ServiceUnit, ParseError> {
             match section {
                 Section::Unit => parse_unit_key(&mut unit, key, value)?,
                 Section::Service => parse_service_key(&mut unit, key, value)?,
+                Section::Storage => parse_storage_key(&mut unit, key, value)?,
                 Section::Install => parse_install_key(&mut unit, key, value)?,
                 Section::None | Section::Socket => {}
             }
@@ -237,8 +283,15 @@ pub fn parse_service_unit(content: &[u8]) -> Result<ServiceUnit, ParseError> {
         return Err(ParseError::InvalidKey);
     }
     if unit.recovery.is_some_and(|policy| !policy.valid())
-        || (unit.recovery.is_some() && (unit.activation != ActivationPolicy::Resident
-            || unit.service_type == ServiceType::Oneshot))
+        || (unit.recovery.is_some()
+            && (unit.activation != ActivationPolicy::Resident
+                || unit.service_type == ServiceType::Oneshot))
+    {
+        return Err(ParseError::InvalidKey);
+    }
+    if unit.storage.persistent != !unit.storage.namespace.is_empty()
+        || (unit.storage.requires_state_storage && !unit.storage.persistent)
+        || (unit.storage.recovery && !unit.storage.persistent)
     {
         return Err(ParseError::InvalidKey);
     }
@@ -339,7 +392,12 @@ fn parse_service_key(unit: &mut ServiceUnit, key: &str, value: &str) -> Result<(
         }
         "RecoveryLimits" => {
             let mut fields = value.split_ascii_whitespace();
-            let mut next = || fields.next().and_then(|field| field.parse().ok()).ok_or(ParseError::InvalidKey);
+            let mut next = || {
+                fields
+                    .next()
+                    .and_then(|field| field.parse().ok())
+                    .ok_or(ParseError::InvalidKey)
+            };
             unit.recovery = Some(crate::recovery::RecoveryPolicy {
                 initial_ms: next()?,
                 max_ms: next()?,
@@ -397,6 +455,70 @@ fn parse_service_key(unit: &mut ServiceUnit, key: &str, value: &str) -> Result<(
     Ok(())
 }
 
+fn parse_storage_key(unit: &mut ServiceUnit, key: &str, value: &str) -> Result<(), ParseError> {
+    match key {
+        "Persistent" | "Temporary" | "RequiresStateStorage" | "Recovery" => {
+            let enabled = match value {
+                "yes" => true,
+                "no" => false,
+                _ => return Err(ParseError::InvalidKey),
+            };
+            match key {
+                "Persistent" => unit.storage.persistent = enabled,
+                "Temporary" => unit.storage.temporary = enabled,
+                "RequiresStateStorage" => unit.storage.requires_state_storage = enabled,
+                _ => unit.storage.recovery = enabled,
+            }
+        }
+        "Namespace" => {
+            if value.is_empty()
+                || value.len() > 63
+                || !value.bytes().all(|byte| {
+                    byte.is_ascii_lowercase() || byte.is_ascii_digit() || b"._-".contains(&byte)
+                })
+            {
+                return Err(ParseError::InvalidKey);
+            }
+            unit.storage.namespace = str_to_string(value);
+        }
+        "ReadOnly" => {
+            for dependency in value.split_whitespace() {
+                if dependency.is_empty() || dependency.len() > 95 || dependency.starts_with('/') {
+                    return Err(ParseError::InvalidKey);
+                }
+                unit.storage
+                    .read_only
+                    .push(str_to_string(dependency))
+                    .map_err(|_| ParseError::TooManyEntries)?;
+            }
+        }
+        "Rights" => {
+            let mut rights = 0;
+            for right in value.split(',').map(str::trim) {
+                rights |= match right {
+                    "read" => StorageRights::READ,
+                    "write" => StorageRights::WRITE,
+                    "create" => StorageRights::CREATE,
+                    "rename" => StorageRights::RENAME,
+                    "delete" => StorageRights::DELETE,
+                    "sync" => StorageRights::SYNC,
+                    _ => return Err(ParseError::InvalidKey),
+                };
+            }
+            unit.storage.rights = StorageRights(rights);
+        }
+        "QuotaBytes" => {
+            let quota = value.parse::<u64>().map_err(|_| ParseError::InvalidKey)?;
+            if quota == 0 {
+                return Err(ParseError::InvalidKey);
+            }
+            unit.storage.quota_bytes = Some(quota);
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
 fn parse_install_key(unit: &mut ServiceUnit, key: &str, value: &str) -> Result<(), ParseError> {
     match key {
         "WantedBy" => {
@@ -444,7 +566,7 @@ pub fn parse_socket_unit(content: &[u8]) -> Result<SocketUnit, ParseError> {
                 Section::Unit => parse_socket_unit_key(&mut unit, key, value)?,
                 Section::Socket => parse_socket_key(&mut unit, key, value)?,
                 Section::Install => parse_socket_install_key(&mut unit, key, value)?,
-                Section::None | Section::Service => {}
+                Section::None | Section::Service | Section::Storage => {}
             }
         }
     }
@@ -504,4 +626,38 @@ fn parse_socket_install_key(
         _ => {}
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod storage_tests {
+    use super::{parse_service_unit, StorageRights};
+
+    #[test]
+    fn parses_storage_requirements_without_granting_authority() {
+        let unit = parse_service_unit(
+            b"[Service]\nExecStart=/sbin/example\n[Storage]\nPersistent=yes\nNamespace=example\nTemporary=yes\nReadOnly=certs trust\nRights=read,write,create,sync\nQuotaBytes=4096\nRequiresStateStorage=yes\nRecovery=yes\n",
+        )
+        .unwrap();
+        assert!(unit.storage.persistent);
+        assert_eq!(unit.storage.namespace, "example");
+        assert_eq!(unit.storage.read_only.len(), 2);
+        assert_eq!(
+            unit.storage.rights.0,
+            StorageRights::READ
+                | StorageRights::WRITE
+                | StorageRights::CREATE
+                | StorageRights::SYNC
+        );
+        assert_eq!(unit.storage.quota_bytes, Some(4096));
+        assert!(unit.storage.requires_state_storage);
+        assert!(unit.storage.recovery);
+    }
+
+    #[test]
+    fn rejects_namespace_without_persistent_storage() {
+        assert!(parse_service_unit(
+            b"[Service]\nExecStart=/sbin/example\n[Storage]\nNamespace=example\n"
+        )
+        .is_err());
+    }
 }

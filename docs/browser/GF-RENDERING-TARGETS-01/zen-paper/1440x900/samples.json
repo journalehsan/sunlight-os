@@ -1,0 +1,107 @@
+[
+  [
+    {
+      "actual_png_encode_and_write": 3810,
+      "cpu_paint": 17824,
+      "document_load": 1500,
+      "engine_fixture_total": 43290,
+      "fixture_eval_dom_and_controls_flush": 0,
+      "html_parse_and_dom_build": 161,
+      "image_decode": 0,
+      "initial_layout": 2121,
+      "initial_retained_scene_build": 462,
+      "initial_style_resolution": 3262,
+      "loopback_http": 3498,
+      "pixel_conversion": 7986,
+      "resource_read": 0,
+      "stylesheet_parsing": 261,
+      "sunjs_evaluate": 0,
+      "viewport_update": 0,
+      "worker_wall": 46581
+    },
+    {
+      "peak_process_rss_bytes": 16719872,
+      "document_bytes": 1026,
+      "resource_bytes": 771,
+      "connected_dom_nodes": 63,
+      "layout_boxes": 51,
+      "retained_scene_objects": 120
+    },
+    {
+      "responseEnd": 2,
+      "domInteractive": 15,
+      "domContentLoadedEventEnd": 17,
+      "loadEventEnd": 50
+    }
+  ],
+  [
+    {
+      "actual_png_encode_and_write": 3624,
+      "cpu_paint": 18825,
+      "document_load": 1247,
+      "engine_fixture_total": 43082,
+      "fixture_eval_dom_and_controls_flush": 0,
+      "html_parse_and_dom_build": 150,
+      "image_decode": 0,
+      "initial_layout": 1857,
+      "initial_retained_scene_build": 428,
+      "initial_style_resolution": 2732,
+      "loopback_http": 3134,
+      "pixel_conversion": 9163,
+      "resource_read": 0,
+      "stylesheet_parsing": 270,
+      "sunjs_evaluate": 0,
+      "viewport_update": 0,
+      "worker_wall": 46886
+    },
+    {
+      "peak_process_rss_bytes": 17166336,
+      "document_bytes": 1026,
+      "resource_bytes": 771,
+      "connected_dom_nodes": 63,
+      "layout_boxes": 51,
+      "retained_scene_objects": 120
+    },
+    {
+      "responseEnd": 3,
+      "domInteractive": 27,
+      "domContentLoadedEventEnd": 30,
+      "loadEventEnd": 66
+    }
+  ],
+  [
+    {
+      "actual_png_encode_and_write": 3410,
+      "cpu_paint": 20032,
+      "document_load": 1790,
+      "engine_fixture_total": 46371,
+      "fixture_eval_dom_and_controls_flush": 0,
+      "html_parse_and_dom_build": 152,
+      "image_decode": 0,
+      "initial_layout": 2249,
+      "initial_retained_scene_build": 427,
+      "initial_style_resolution": 2933,
+      "loopback_http": 4952,
+      "pixel_conversion": 9094,
+      "resource_read": 0,
+      "stylesheet_parsing": 302,
+      "sunjs_evaluate": 0,
+      "viewport_update": 0,
+      "worker_wall": 49801
+    },
+    {
+      "peak_process_rss_bytes": 16625664,
+      "document_bytes": 1026,
+      "resource_bytes": 771,
+      "connected_dom_nodes": 63,
+      "layout_boxes": 51,
+      "retained_scene_objects": 120
+    },
+    {
+      "responseEnd": 1,
+      "domInteractive": 15,
+      "domContentLoadedEventEnd": 16,
+      "loadEventEnd": 42
+    }
+  ]
+]

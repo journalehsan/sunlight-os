@@ -29,3 +29,6 @@ pub mod ipc;
 pub mod progress;
 
 pub use error::{FetchError, FetchResult};
+
+#[cfg(feature = "host-linux")]
+pub mod managed;

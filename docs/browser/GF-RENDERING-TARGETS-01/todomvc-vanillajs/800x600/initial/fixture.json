@@ -1,0 +1,31 @@
+{
+  "id": "initial",
+  "document": {
+    "loopback": "/todo/index.html?static=1"
+  },
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "steps": [],
+  "assertions": [
+    {
+      "type": "count",
+      "selector": ".new-todo",
+      "expected": 1
+    },
+    {
+      "type": "count",
+      "selector": ".todo-list li",
+      "expected": 0
+    },
+    {
+      "type": "resource",
+      "url": "vendor/app.css",
+      "expected": "loaded"
+    }
+  ],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

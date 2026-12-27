@@ -7,19 +7,32 @@ const OTHER: Credential = Credential { uid: 43, gid: 43 };
 fn guarded_transfer_preserves_concurrent_destination_and_staging_replacement() {
     let (mut fs, root, cwd) = fixture();
     let scope = (root, cwd);
-    let (stage, name) = fs.guarded_transfer_create(
-        scope, (cwd, "/cwd/.stage"), OWNER, 0o640, false, |_, _| Ok(()),
-    ).unwrap();
+    let (stage, name) = fs
+        .guarded_transfer_create(scope, (cwd, "/cwd/.stage"), OWNER, 0o640, false, |_, _| {
+            Ok(())
+        })
+        .unwrap();
     assert_eq!(name, "/jail/cwd/.stage");
     fs.write(stage, 0, b"copy").unwrap();
-    let existing = fs.create_file_exclusive("/jail/cwd/target", OWNER.uid, OWNER.gid, 0o600).unwrap();
+    let existing = fs
+        .create_file_exclusive("/jail/cwd/target", OWNER.uid, OWNER.gid, 0o600)
+        .unwrap();
     fs.write(existing, 0, b"keep").unwrap();
     assert_eq!(
-        fs.guard_file_mutation(scope, (stage, "/cwd/.stage"), Some(("/cwd/target", cwd)), OWNER, |_, _, _| Ok(())),
+        fs.guard_file_mutation(
+            scope,
+            (stage, "/cwd/.stage"),
+            Some(("/cwd/target", cwd)),
+            OWNER,
+            |_, _, _| Ok(())
+        ),
         Err(FsError::AlreadyExists),
     );
-    fs.rename("/jail/cwd/.stage", "/jail/cwd/exchanged").unwrap();
-    let replacement = fs.create_file_exclusive("/jail/cwd/.stage", OWNER.uid, OWNER.gid, 0o600).unwrap();
+    fs.rename("/jail/cwd/.stage", "/jail/cwd/exchanged")
+        .unwrap();
+    let replacement = fs
+        .create_file_exclusive("/jail/cwd/.stage", OWNER.uid, OWNER.gid, 0o600)
+        .unwrap();
     fs.write(replacement, 0, b"safe").unwrap();
     assert_eq!(
         fs.guard_file_mutation(scope, (stage, "/cwd/.stage"), None, OWNER, |_, _, _| Ok(())),
@@ -31,8 +44,13 @@ fn guarded_transfer_preserves_concurrent_destination_and_staging_replacement() {
     fs.read(replacement, 0, &mut output).unwrap();
     assert_eq!(&output, b"safe");
     fs.guard_file_mutation(
-        scope, (stage, "/cwd/exchanged"), Some(("/cwd/new", cwd)), OWNER, |_, _, _| Ok(()),
-    ).unwrap();
+        scope,
+        (stage, "/cwd/exchanged"),
+        Some(("/cwd/new", cwd)),
+        OWNER,
+        |_, _, _| Ok(()),
+    )
+    .unwrap();
     assert_eq!(fs.stat("/jail/cwd/exchanged"), Err(FsError::NotFound));
     assert_eq!(fs.stat("/jail/cwd/new").unwrap().mode & 0o777, 0o640);
     for handle in [stage, existing, replacement, cwd, root] {
@@ -45,27 +63,56 @@ fn guarded_transfer_preserves_concurrent_destination_and_staging_replacement() {
 fn guarded_transfer_checks_directory_identity_and_authority() {
     let (mut fs, root, cwd) = fixture();
     let scope = (root, cwd);
-    let (folder, _) = fs.guarded_transfer_create(
-        scope, (cwd, "/cwd/new"), OWNER, 0o750, true, |_, _| Ok(()),
-    ).unwrap();
-    let (stage, _) = fs.guarded_transfer_create(
-        scope, (cwd, "/cwd/stage"), OWNER, 0o600, false, |_, _| Ok(()),
-    ).unwrap();
-    assert_eq!(fs.guard_file_mutation(
-        scope, (stage, "/cwd/stage"), Some(("/cwd/new/file", folder)), OWNER,
-        |_, _, create| if create { Err(FsError::PermissionDenied) } else { Ok(()) },
-    ), Err(FsError::PermissionDenied));
+    let (folder, _) = fs
+        .guarded_transfer_create(scope, (cwd, "/cwd/new"), OWNER, 0o750, true, |_, _| Ok(()))
+        .unwrap();
+    let (stage, _) = fs
+        .guarded_transfer_create(scope, (cwd, "/cwd/stage"), OWNER, 0o600, false, |_, _| {
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(
+        fs.guard_file_mutation(
+            scope,
+            (stage, "/cwd/stage"),
+            Some(("/cwd/new/file", folder)),
+            OWNER,
+            |_, _, create| if create {
+                Err(FsError::PermissionDenied)
+            } else {
+                Ok(())
+            },
+        ),
+        Err(FsError::PermissionDenied)
+    );
     fs.rename("/jail/cwd/new", "/jail/cwd/moved").unwrap();
-    fs.mkdir("/jail/cwd/new", OWNER.uid, OWNER.gid, 0o750).unwrap();
-    assert_eq!(fs.guarded_transfer_create(
-        scope, (folder, "/cwd/new/stage"), OWNER, 0o600, false, |_, _| Ok(()),
-    ), Err(FsError::BadHandle));
-    assert_eq!(fs.guard_file_mutation(
-        scope, (stage, "/cwd/stage"), Some(("/cwd/new/file", folder)), OWNER, |_, _, _| Ok(()),
-    ), Err(FsError::BadHandle));
+    fs.mkdir("/jail/cwd/new", OWNER.uid, OWNER.gid, 0o750)
+        .unwrap();
+    assert_eq!(
+        fs.guarded_transfer_create(
+            scope,
+            (folder, "/cwd/new/stage"),
+            OWNER,
+            0o600,
+            false,
+            |_, _| Ok(()),
+        ),
+        Err(FsError::BadHandle)
+    );
+    assert_eq!(
+        fs.guard_file_mutation(
+            scope,
+            (stage, "/cwd/stage"),
+            Some(("/cwd/new/file", folder)),
+            OWNER,
+            |_, _, _| Ok(()),
+        ),
+        Err(FsError::BadHandle)
+    );
     assert_eq!(fs.stat("/jail/cwd/new/file"), Err(FsError::NotFound));
     assert_eq!(fs.stat("/jail/cwd/new/stage"), Err(FsError::NotFound));
-    fs.guard_file_mutation(scope, (stage, "/cwd/stage"), None, OWNER, |_, _, _| Ok(())).unwrap();
+    fs.guard_file_mutation(scope, (stage, "/cwd/stage"), None, OWNER, |_, _, _| Ok(()))
+        .unwrap();
     assert_eq!(fs.stat("/jail/cwd/stage"), Err(FsError::NotFound));
     for handle in [stage, folder, cwd, root] {
         fs.close(handle).unwrap();
@@ -82,8 +129,10 @@ fn chmod_rejects_protected_boot_even_for_root() {
     fs.mkdir("/boot/loader", 0, 0, 0o755).unwrap();
     let root = fs.open("/").unwrap();
     let caller = Credential { uid: 0, gid: 0 };
-    assert_eq!(fs.chmod_beneath(root, root, "/boot/loader", caller, 0o777, |_, _| Ok(())),
-        Err(FsError::ReadOnlyFilesystem));
+    assert_eq!(
+        fs.chmod_beneath(root, root, "/boot/loader", caller, 0o777, |_, _| Ok(())),
+        Err(FsError::ReadOnlyFilesystem)
+    );
     assert_eq!(fs.stat("/boot/loader").unwrap().mode & 0o777, 0o755);
     fs.close(root).unwrap();
     assert_eq!(fs.open_handle_count(), 0);
@@ -100,17 +149,28 @@ fn chmod_uses_resolved_object_and_preserves_ownership_and_handles() {
         ("missing", OWNER, FsError::NotFound),
         ("data", OTHER, FsError::OperationNotPermitted),
     ] {
-        assert_eq!(fs.chmod_beneath(root, cwd, path, caller, 0o777, allow), Err(expected));
+        assert_eq!(
+            fs.chmod_beneath(root, cwd, path, caller, 0o777, allow),
+            Err(expected)
+        );
     }
     assert_eq!(fs.stat_beneath(root, cwd, "data", OWNER).unwrap(), before);
-    fs.chmod_beneath(root, cwd, "../cwd/./data", OWNER, 0o640, allow).unwrap();
+    fs.chmod_beneath(root, cwd, "../cwd/./data", OWNER, 0o640, allow)
+        .unwrap();
     let after = fs.stat_beneath(root, cwd, "/cwd/data", OWNER).unwrap();
-    assert_eq!((after.object_id, after.stat.uid, after.stat.gid), (before.object_id, 42, 42));
+    assert_eq!(
+        (after.object_id, after.stat.uid, after.stat.gid),
+        (before.object_id, 42, 42)
+    );
     assert_eq!(after.stat.mode & 0o7777, 0o640);
     assert_eq!(fs.fstat_handle(held).unwrap(), after.stat);
-    fs.chmod_beneath(root, cwd, ".", OWNER, 0o700, allow).unwrap();
+    fs.chmod_beneath(root, cwd, ".", OWNER, 0o700, allow)
+        .unwrap();
     assert_eq!(fs.stat("/jail/cwd").unwrap().mode & 0o7777, 0o700);
-    assert_eq!(fs.stat_beneath(root, cwd, "data", OTHER), Err(FsError::PermissionDenied));
+    assert_eq!(
+        fs.stat_beneath(root, cwd, "data", OTHER),
+        Err(FsError::PermissionDenied)
+    );
     for handle in [held, root, cwd] {
         fs.close(handle).unwrap();
     }
@@ -131,11 +191,18 @@ fn mutations_keep_retained_directory_and_unlinked_file_identity() {
         }),
         Err(FsError::PermissionDenied)
     );
-    assert_eq!(fs.stat_beneath(root, cwd, "/moved", OWNER), Err(FsError::NotFound));
+    assert_eq!(
+        fs.stat_beneath(root, cwd, "/moved", OWNER),
+        Err(FsError::NotFound)
+    );
     fs.rename_beneath(root, cwd, "/cwd", "/moved", OWNER, false, |_, _, _| Ok(()))
         .unwrap();
-    assert_eq!(fs.stat_beneath(root, cwd, ".", OWNER).unwrap().object_id, old.object_id);
-    fs.mkdir_beneath(root, cwd, "child", OWNER, 0o700, |_, _| Ok(())).unwrap();
+    assert_eq!(
+        fs.stat_beneath(root, cwd, ".", OWNER).unwrap().object_id,
+        old.object_id
+    );
+    fs.mkdir_beneath(root, cwd, "child", OWNER, 0o700, |_, _| Ok(()))
+        .unwrap();
     assert_eq!(
         fs.rename_beneath(root, cwd, "held", "child", OWNER, true, |_, _, _| Ok(())),
         Err(FsError::AlreadyExists)
@@ -146,8 +213,12 @@ fn mutations_keep_retained_directory_and_unlinked_file_identity() {
         fs.unlink_beneath(root, cwd, "renamed/", OWNER, |_, _| Ok(())),
         Err(FsError::NotDir)
     );
-    fs.unlink_beneath(root, cwd, "renamed", OWNER, |_, _| Ok(())).unwrap();
-    assert_eq!(fs.stat_beneath(root, cwd, "renamed", OWNER), Err(FsError::NotFound));
+    fs.unlink_beneath(root, cwd, "renamed", OWNER, |_, _| Ok(()))
+        .unwrap();
+    assert_eq!(
+        fs.stat_beneath(root, cwd, "renamed", OWNER),
+        Err(FsError::NotFound)
+    );
     let mut bytes = [0; 4];
     assert_eq!(fs.read(file, 0, &mut bytes), Ok(4));
     assert_eq!(&bytes, b"held");
@@ -568,12 +639,17 @@ fn anchored_create_applies_mode_and_checks_existing_file_access() {
         }),
         Err(FsError::ReadOnlyFilesystem)
     );
-    let handle = fs.open_file_options_beneath(root, cwd, "created", OWNER, options, |_, path| {
-        assert_eq!(path, "/jail/cwd/created");
-        Ok(())
-    }).unwrap();
+    let handle = fs
+        .open_file_options_beneath(root, cwd, "created", OWNER, options, |_, path| {
+            assert_eq!(path, "/jail/cwd/created");
+            Ok(())
+        })
+        .unwrap();
     let stat = fs.fstat_handle(handle).unwrap();
-    assert_eq!((stat.uid, stat.gid, stat.mode & 0o777), (OWNER.uid, OWNER.gid, 0));
+    assert_eq!(
+        (stat.uid, stat.gid, stat.mode & 0o777),
+        (OWNER.uid, OWNER.gid, 0)
+    );
     fs.close(handle).unwrap();
     assert_eq!(
         fs.open_file_options_beneath(root, cwd, "created", OWNER, options, |_, _| Ok(())),

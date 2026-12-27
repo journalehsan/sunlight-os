@@ -112,7 +112,12 @@ impl TimeClient {
         self.authorize(operation, value, None)
     }
 
-    pub fn authorize(&self, operation: u64, value: u64, password: Option<&[u8]>) -> Result<(), TimeClientError> {
+    pub fn authorize(
+        &self,
+        operation: u64,
+        value: u64,
+        password: Option<&[u8]>,
+    ) -> Result<(), TimeClientError> {
         let broker = nameserver_lookup_timeout("uac", LOOKUP_TIMEOUT_MS)
             .ok_or(TimeClientError::ServiceUnavailable)?;
         let mut request = IpcMsg::with_label(TimeMsg::AUTHORIZE)
@@ -122,19 +127,26 @@ impl TimeClient {
             if secret.is_empty() || secret.len() > sunlight_ipc::accounts::SECRET_LIMIT {
                 return Err(TimeClientError::Failed(TimeMsg::ERR_AUTH));
             }
-            let (ptr, token) = sunlight_ipc::shm_create(secret.len(), 0).map_err(|_| TimeClientError::Transport)?;
+            let (ptr, token) = sunlight_ipc::shm_create(secret.len(), 0)
+                .map_err(|_| TimeClientError::Transport)?;
             unsafe { core::ptr::copy_nonoverlapping(secret.as_ptr(), ptr, secret.len()) };
             request = request.word(2, secret.len() as u64).with_cap(0, token);
             Some((ptr, token, secret.len()))
-        } else { None };
+        } else {
+            None
+        };
         let result = ipc_call_timeout(broker, request, 8000);
         if let Some((ptr, token, len)) = shared {
-            unsafe { sunlight_ipc::accounts::clear_secret(core::slice::from_raw_parts_mut(ptr, len)) };
+            unsafe {
+                sunlight_ipc::accounts::clear_secret(core::slice::from_raw_parts_mut(ptr, len))
+            };
             let _ = sunlight_ipc::shm_free(token);
         }
         match result {
             Ok(reply) if reply.label == TimeMsg::REPLY => Ok(()),
-            Ok(reply) if reply.label == TimeMsg::ERROR => Err(TimeClientError::Failed(reply.words[0])),
+            Ok(reply) if reply.label == TimeMsg::ERROR => {
+                Err(TimeClientError::Failed(reply.words[0]))
+            }
             Ok(_) => Err(TimeClientError::Unexpected),
             Err(_) => Err(TimeClientError::Timeout),
         }

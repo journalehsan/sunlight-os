@@ -2,9 +2,9 @@
 //! Copies use exclusive creation. Moves use the atomic no-replace syscall and
 //! never fall back to deleting source data after a failed rename.
 extern crate alloc as rust_alloc;
+use crate::{NativeDirEntry, FT_DIR, FT_FILE};
 #[cfg(not(test))]
 use native as libc;
-use crate::{NativeDirEntry, FT_DIR, FT_FILE};
 use rust_alloc::{format, string::String, vec::Vec};
 #[cfg(test)]
 use tests::backend as libc;
@@ -20,13 +20,16 @@ pub fn home() -> Option<String> {
     let count = crate::read(fd, &mut accounts);
     let _ = crate::close(fd);
     let uid = crate::getuid();
-    let entry = core::str::from_utf8(&accounts[..count.ok()?]).ok()?.lines().find_map(|line| {
-        let mut fields = line.split(':');
-        let owner = fields.nth(2)?.parse::<u64>().ok()?;
-        let home = fields.nth(2)?;
-        fields.next()?;
-        (owner == uid).then_some(home)
-    })?;
+    let entry = core::str::from_utf8(&accounts[..count.ok()?])
+        .ok()?
+        .lines()
+        .find_map(|line| {
+            let mut fields = line.split(':');
+            let owner = fields.nth(2)?.parse::<u64>().ok()?;
+            let home = fields.nth(2)?;
+            fields.next()?;
+            (owner == uid).then_some(home)
+        })?;
     let path = normalize(entry).ok()?;
     (path != "/" && crate::stat(path.as_bytes()).is_ok_and(|s| s.file_type == crate::FT_DIR))
         .then_some(path)
@@ -69,7 +72,10 @@ impl FileAction {
     }
 
     pub const fn requires_mutation(self) -> bool {
-        matches!(self, Self::Cut | Self::Paste | Self::NewFolder | Self::NewTextFile)
+        matches!(
+            self,
+            Self::Cut | Self::Paste | Self::NewFolder | Self::NewTextFile
+        )
     }
 }
 
@@ -164,14 +170,17 @@ pub fn read_directory(path: &str, limit: usize) -> Result<Vec<NativeDirEntry>, &
             return false;
         }
         if entries.len() == entries.capacity()
-            && entries.try_reserve_exact(entries.len().max(16).min(limit - entries.len())).is_err()
+            && entries
+                .try_reserve_exact(entries.len().max(16).min(limit - entries.len()))
+                .is_err()
         {
             failure = Some("Not enough memory to read folder");
             return false;
         }
         entries.push(NativeDirEntry::from_record(record));
         true
-    }).map_err(|error| match error {
+    })
+    .map_err(|error| match error {
         crate::Errno::NoMemory => "Not enough memory to read folder",
         crate::Errno::Access => "Access denied while reading folder",
         crate::Errno::Unsupported => "Folder listing is not supported",
@@ -444,8 +453,8 @@ pub fn create_item(directory: &str, folder: bool) -> Result<String, &'static str
 
 #[cfg(test)]
 mod tests {
-    use rust_alloc::vec;
     use super::*;
+    use rust_alloc::vec;
     #[test]
     fn normalized_paths_cannot_hide_descendants() {
         assert_eq!(normalize("/home/a/../a//child/.").unwrap(), "/home/a/child");
@@ -679,7 +688,11 @@ mod tests {
                 let name = entry.file_name();
                 let name = name.to_str().unwrap().as_bytes();
                 let info = entry.metadata().map_err(|_| Errno::Failed)?;
-                if !visit(DirectoryRecord { name, size: info.len(), kind: if info.is_dir() { FT_DIR } else { FT_FILE } }) {
+                if !visit(DirectoryRecord {
+                    name,
+                    size: info.len(),
+                    kind: if info.is_dir() { FT_DIR } else { FT_FILE },
+                }) {
                     break;
                 }
             }

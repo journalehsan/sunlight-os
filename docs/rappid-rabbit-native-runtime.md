@@ -101,3 +101,12 @@ blocking worker, nonblocking UI polling, resize during loading, URL-edit and
 panel preservation, stale generations and a closed worker channel. These tests
 use a synthetic response; they do not establish guest DNS/TLS behavior or a live
 Arch/AUR browsing session.
+
+## Golden Fish host qualification
+
+[GF-HARNESS-01](browser/GF-HARNESS-01.md) exercises the shared document
+pipeline with a Linux CLI and CPU canvas. The native std overlay compile
+checks cover the default browser and the opt-in SunJS fixture bridge.
+The harness's worker supervision, confined fixture file reads and PNG output
+are Linux host tooling. The milestone records native compile results
+separately from guest execution, which remains `NOT_RUN`.

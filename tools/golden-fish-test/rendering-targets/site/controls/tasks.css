@@ -1,0 +1,3 @@
+body { font: 16px/1.5 sans-serif; margin: 20px; }
+#panel { padding: 18px; width: 320px; border: 1px solid #546173; }
+.completed { color: #34734a; text-decoration: line-through; }

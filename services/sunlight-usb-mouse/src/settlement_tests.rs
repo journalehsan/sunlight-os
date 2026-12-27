@@ -70,10 +70,7 @@ fn settled_latch_refuses_a_new_settlement() {
 fn concurrent_owner_is_refused_while_active() {
     let mut latch = SettlementLatch::new();
     assert_eq!(latch.begin(owner(1), reply(2)), Ok(()));
-    assert_eq!(
-        latch.begin(owner(3), reply(4)),
-        Err(SettlementError::Busy)
-    );
+    assert_eq!(latch.begin(owner(3), reply(4)), Err(SettlementError::Busy));
     assert_eq!(
         latch.confirm(owner(3), reply(4)),
         Err(SettlementError::Mismatch)
@@ -114,10 +111,7 @@ fn failed_fence_keeps_settlement_unsettled_and_shutdown_refused() {
     assert_eq!(latch.phase(), SettlementPhase::Active);
     assert_eq!(latch.fences(), 1);
     // A different owner still cannot take over the half-open settlement.
-    assert_eq!(
-        latch.begin(owner(3), reply(4)),
-        Err(SettlementError::Busy)
-    );
+    assert_eq!(latch.begin(owner(3), reply(4)), Err(SettlementError::Busy));
 }
 
 #[test]

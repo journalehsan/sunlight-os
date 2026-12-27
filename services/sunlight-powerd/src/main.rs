@@ -19,7 +19,11 @@ use sunlight_ipc::{
 fn trace_shutdown(stage: &str) {
     use core::fmt::Write;
     let mut line = heapless::String::<128>::new();
-    let _ = writeln!(line, "[SHUTDOWN] {stage} at_ms={}", sunlight_ipc::monotonic_millis());
+    let _ = writeln!(
+        line,
+        "[SHUTDOWN] {stage} at_ms={}",
+        sunlight_ipc::monotonic_millis()
+    );
     debug_log(line.as_str());
 }
 
@@ -436,7 +440,11 @@ pub extern "C" fn _start() -> ! {
     loop {
         let shutdown_request = sunlight_libc::power::take_shutdown_request();
         if matches!(shutdown_request, 1 | 2) {
-            trace_shutdown(if shutdown_request == 1 { "host_received" } else { "guest_received" });
+            trace_shutdown(if shutdown_request == 1 {
+                "host_received"
+            } else {
+                "guest_received"
+            });
             if settle_desktop() {
                 debug_log("[POWERD] desktop settled; requesting guest shutdown");
                 let _ = sunlight_libc::power::finish_shutdown();

@@ -69,14 +69,19 @@ fn log_ntp(args: core::fmt::Arguments<'_>) {
     impl Write for Line {
         fn write_str(&mut self, value: &str) -> fmt::Result {
             let end = self.len.checked_add(value.len()).ok_or(fmt::Error)?;
-            self.bytes.get_mut(self.len..end).ok_or(fmt::Error)?
+            self.bytes
+                .get_mut(self.len..end)
+                .ok_or(fmt::Error)?
                 .copy_from_slice(value.as_bytes());
             self.len = end;
             Ok(())
         }
     }
 
-    let mut line = Line { bytes: [0; 224], len: 0 };
+    let mut line = Line {
+        bytes: [0; 224],
+        len: 0,
+    };
     if line.write_fmt(args).is_ok() {
         if let Ok(text) = core::str::from_utf8(&line.bytes[..line.len]) {
             debug_log(text);
@@ -539,7 +544,9 @@ fn query_one_server(
     let _ = shm_free(tok);
 
     let mono_after = monotonic_millis();
-    let elapsed = mono_after.checked_sub(mono_before).ok_or(NtpError::ClockUpdate)?;
+    let elapsed = mono_after
+        .checked_sub(mono_before)
+        .ok_or(NtpError::ClockUpdate)?;
     let t4_ms = t1_ms.checked_add(elapsed).ok_or(NtpError::ClockUpdate)?;
 
     parse_and_validate(&resp[..copy_len], xmit_secs, xmit_frac, t1_ms, t4_ms)

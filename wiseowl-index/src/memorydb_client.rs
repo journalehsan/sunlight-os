@@ -245,7 +245,11 @@ impl IndexMemoryDb for NativeMemoryDbClient {
 
     fn persist_scan_state(&mut self, state: &crate::state::IndexerState) -> Result<(), IndexError> {
         let bytes = crate::operational_state::encode_state(state)?;
-        write_atomic_native(b"/state/wiseowl-indexd/state.tmp", b"/state/wiseowl-indexd/state.bin", &bytes)
+        write_atomic_native(
+            b"/state/wiseowl-indexd/state.tmp",
+            b"/state/wiseowl-indexd/state.bin",
+            &bytes,
+        )
     }
 
     fn clear_prepared_import(&mut self, _source_id: SourceId) -> Result<(), IndexError> {

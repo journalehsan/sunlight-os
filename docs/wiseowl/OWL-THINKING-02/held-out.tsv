@@ -1,0 +1,26 @@
+# Category	Case	Expected outcome	Exact value	Essential qualified documents	Question
+traversal	two-real-sources	Success	true	WOK-SUN-003,WOK-SUN-002	Does Limine indirectly start sunlightd?
+traversal	three-real-sources	Success	true	WOK-SUN-003,WOK-SUN-002,WOK-SUN-006	Does Limine indirectly start sunlight-sessiond?
+traversal	reverse-start	InsufficientEvidence	-	-	Does sunlightd indirectly start Limine?
+conjunction	authority	Success	true	WOK-SUN-001,WOK-SUN-002,WOK-SUN-006	Do all of these hold: runtime VFS authority and window management and IPC transport?
+calculation	documented-budget	Success	2046	WOK-SUN-001,WOK-OWL-001	How much RAM remains after reserving memoryd quota from DEVVM-01?
+comparison	fits	Success	true	WOK-SUN-001,WOK-OWL-001	Does memory service quota fit within development VM?
+deduction	three-fixture-sources	Success	true	FIX-A,FIX-B,FIX-C	Can the evidence establish Quartz admitted?
+deduction	cycle-without-base	InsufficientEvidence	-	-	Can the evidence establish Copper ready?
+deduction	affirming-consequent	InsufficientEvidence	-	-	Can the evidence establish Opal ready?
+deduction	contradicted-chain	ConflictingPremises	-	-	Can the evidence establish Denied accepted?
+traversal	nested-membership	Success	true	FIX-D,FIX-E	Does iris plate belong indirectly to mica housing?
+traversal	cyclic-membership	InsufficientEvidence	-	-	Does iris plate belong indirectly to iris plate?
+traversal	unrelated-predicate	InsufficientEvidence	-	-	Does iris plate indirectly depend on mica housing?
+traversal	mixed-scope	InvalidInput	-	-	Does iris plate belong indirectly to garnet housing?
+comparison	fractional-conversion	Success	true	FIX-F,FIX-G	Does reef pool fit within beacon enclosure?
+comparison	false-constraint	Success	false	FIX-F,FIX-H	Does cliff pool fit within beacon enclosure?
+comparison	compatible-capacity	Success	true	FIX-F,FIX-L	Does Beacon enclosure have at least as much RAM as anvil enclosure?
+comparison	incompatible-units	InvalidInput	-	-	Does turbine pool fit within beacon enclosure?
+comparison	conditional-source	InvalidInput	-	-	Does willow pool fit within beacon enclosure?
+comparison	scope-mismatch	InvalidInput	-	-	Does fog pool fit within beacon enclosure?
+comparison	qualifying-source-conflict	ConflictingPremises	-	-	Does reef pool fit within conflicting enclosure?
+routing	entity-ambiguity	Ambiguous	-	-	Does reef pool fit within enclosure?
+routing	unsupported	Unsupported	-	-	From evidence: prove the hardware is fault-free
+traversal	inference-depth-limit	ResourceLimit	-	-	Does first marker belong indirectly to seventh marker?
+traversal	hard-dependency	Success	true	FIX-D,FIX-E	Does iris plate indirectly depend on garnet housing?

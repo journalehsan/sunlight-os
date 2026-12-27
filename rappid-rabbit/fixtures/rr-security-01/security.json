@@ -1,0 +1,21 @@
+{
+  "milestone": "RR-SECURITY-01",
+  "origin_cases": [
+    {"name": "default_port_normalization", "a": "HTTP://Example.test", "b": "http://example.test:80/path", "expected": "same-origin"},
+    {"name": "different_scheme", "a": "http://example.test", "b": "https://example.test", "expected": "different-origin"},
+    {"name": "different_host", "a": "https://a.example.test", "b": "https://b.example.test", "expected": "different-origin"},
+    {"name": "different_port", "a": "https://example.test:443", "b": "https://example.test:444", "expected": "different-origin"},
+    {"name": "opaque_data_documents", "a": "data:text/html,a", "b": "data:text/html,a", "expected": "different-opaque-origins"},
+    {"name": "unsupported_scheme", "url": "custom-sunlight-service://secret", "expected": "reject"}
+  ],
+  "access_cases": [
+    {"name": "same_origin_response", "mode": "cors", "allow_origin": null, "expected": "expose"},
+    {"name": "missing_cors_header", "mode": "cors", "allow_origin": null, "expected": "deny"},
+    {"name": "credentialed_wildcard", "mode": "cors", "allow_origin": "*", "credentials": true, "expected": "deny"},
+    {"name": "no_cors_response", "mode": "no-cors", "expected": "opaque"},
+    {"name": "stale_navigation", "expected": "deny"},
+    {"name": "native_filesystem", "expected": "unsupported"},
+    {"name": "browser_internal_resource", "expected": "deny"}
+  ],
+  "fixture_policy": "Expected outcomes must be produced by browser policy, never fixture special-casing."
+}

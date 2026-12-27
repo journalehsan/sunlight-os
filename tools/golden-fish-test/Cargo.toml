@@ -1,0 +1,19 @@
+[package]
+name = "golden-fish-test"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Host qualification CLI for the Golden Fish and Rapid Rabbit document pipeline"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+golden-fish = { path = "../../golden-fish" }
+rappid-rabbit = { path = "../../rappid-rabbit", default-features = false, features = ["engine-diagnostics", "js-dom-fixture", "svg"] }
+sunlight-ui = { path = "../../sunlight-ui" }
+sunlight-js = { path = "../../sunlight-js" }
+sunlight-http = { path = "../../sunlight-http" }
+sunlight-fetch = { path = "../../sunlight-fetch", default-features = false, features = ["host-linux"] }
+libc = "0.2"
+png = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"

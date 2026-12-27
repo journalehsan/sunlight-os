@@ -245,11 +245,7 @@ pub fn chunk_blocks(
             continue;
         }
         if current_start.is_none() {
-            current_start = Some((
-                block.byte_start,
-                block.line_start,
-                active_heading.clone(),
-            ));
+            current_start = Some((block.byte_start, block.line_start, active_heading.clone()));
         } else if !current_text.is_empty() {
             current_text.push('\n');
         }

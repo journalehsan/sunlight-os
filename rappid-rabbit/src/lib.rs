@@ -14,10 +14,11 @@ use sunlight_http::{HttpError, HttpRequest, ParsedUrl, UrlScheme};
 
 #[cfg(feature = "js-dom-fixture")]
 pub mod account_fixture;
-pub mod css;
 #[cfg(feature = "dom")]
 pub mod content_shield;
+pub mod css;
 pub mod developer_tools;
+pub mod document_canvas;
 pub mod document_lifecycle;
 #[cfg(feature = "js-dom-fixture")]
 pub mod dom_fixture;
@@ -33,9 +34,14 @@ pub mod presentation;
 #[cfg(feature = "dom")]
 pub mod render;
 pub mod resources;
+pub mod security;
+#[cfg(feature = "dom")]
 pub mod startpage;
 #[cfg(feature = "svg")]
 pub mod svg;
+
+/// Build version for engineering diagnostics.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub const MAX_DISCOVERED_RESOURCES: usize = 64;
 

@@ -214,7 +214,7 @@ pub const CAPABILITIES: &[Descriptor] = &[
         resources: Resources::Local,
         cancellation: Cancellation::PublicationCheckpoint,
         verification: Verification::GoalAndConstraints,
-        limitation: "Bounded numeric goals and explicit implication chains",
+        limitation: "Bounded numeric, implication and reviewed multi-source goals",
     },
     Descriptor {
         capability: Capability::Verification,
@@ -253,7 +253,7 @@ pub struct Budget {
 impl Budget {
     pub const CONVERSATION: Self = Self {
         input_bytes: 4096,
-        retrieval_calls: 2,
+        retrieval_calls: 3,
         search_hits: 32,
         model_calls: 1,
         wall_ms: 6500,
@@ -422,6 +422,10 @@ pub(crate) enum Operation<'a> {
     },
     Procedure(MatchCandidate),
     Think(alloc::boxed::Box<Result<crate::thinking::Problem, crate::thinking::Failure>>),
+    ThinkWithEvidence(
+        Knowledge,
+        Result<crate::thinking::grounded::Question, crate::thinking::Failure>,
+    ),
     Retrieve,
     FollowUp,
     Synthesize(Knowledge),
@@ -619,6 +623,10 @@ pub(crate) fn select<'a>(
     }
     if let Some(problem) = crate::thinking::understand(input) {
         return plan(Strategy::Thinking, Think(alloc::boxed::Box::new(problem)));
+    }
+    let knowledge = profile.synthesis.unwrap_or(crate::synthesis::REVIEWED_V1);
+    if let Some(question) = crate::thinking::grounded::understand(input, knowledge) {
+        return plan(Strategy::Thinking, ThinkWithEvidence(knowledge, question));
     }
     let mut words = normalized.split_whitespace();
     if let Some(first) = words.next().filter(|word| word.eq_ignore_ascii_case("add")) {

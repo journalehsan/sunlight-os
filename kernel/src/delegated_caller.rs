@@ -58,8 +58,10 @@ impl DelegationRegistry {
     /// SCHEDULER serializes this withdrawal with all production issue/issue_proof
     /// calls. Either participant retiring invalidates the fixed-purpose proof.
     pub(crate) fn retire_process(&mut self, pid: usize) {
-        self.records.retain(|r| r.caller_pid != pid && r.mediator_pid != pid);
-        self.proofs.retain(|r| r.caller_pid != pid && r.mediator_pid != pid);
+        self.records
+            .retain(|r| r.caller_pid != pid && r.mediator_pid != pid);
+        self.proofs
+            .retain(|r| r.caller_pid != pid && r.mediator_pid != pid);
     }
 
     pub fn active_session(&self) -> ActiveSessionBinding {
@@ -205,13 +207,18 @@ mod tests {
             table.set_active_session(binding(3));
             let r = record(1);
             let proof = SessionAuthorityProofRecord {
-                opaque_id: 2, integrity_tag: 3,
-                caller_pid: r.caller_pid, caller_process_generation: r.caller_process_generation,
-                caller_uid: r.caller_uid, mediator_pid: r.mediator_pid,
+                opaque_id: 2,
+                integrity_tag: 3,
+                caller_pid: r.caller_pid,
+                caller_process_generation: r.caller_process_generation,
+                caller_uid: r.caller_uid,
+                mediator_pid: r.mediator_pid,
                 mediator_process_generation: r.mediator_process_generation,
                 client_instance_id: r.caller_process_generation,
-                session_id: r.session_id, session_generation: r.session_generation,
-                issued_at_ms: r.issued_at_ms, expires_at_ms: r.expires_at_ms,
+                session_id: r.session_id,
+                session_generation: r.session_generation,
+                issued_at_ms: r.issued_at_ms,
+                expires_at_ms: r.expires_at_ms,
             };
             assert!(table.issue(r));
             assert!(table.issue_proof(proof));
@@ -219,7 +226,9 @@ mod tests {
             table.retire_process(pid);
             assert!(table.records.is_empty() && table.proofs.is_empty());
             assert!(table.take(r.opaque_id, r.integrity_tag).is_none());
-            assert!(table.take_proof(proof.opaque_id, proof.integrity_tag).is_none());
+            assert!(table
+                .take_proof(proof.opaque_id, proof.integrity_tag)
+                .is_none());
             // A prepared proof must not outlive its session cancellation.
             table.set_active_session(ActiveSessionBinding::default());
             assert!(!table.issue(r));

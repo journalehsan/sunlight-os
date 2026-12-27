@@ -16,9 +16,9 @@
 //! - May raise overflow or underflow
 
 use super::sqrt;
+use super::support::cold_path;
 #[allow(unused_imports)] // msrv compat
 use super::support::Float;
-use super::support::cold_path;
 
 #[cfg_attr(assert_no_panic, no_panic::no_panic)]
 pub fn hypot(x: f64, y: f64) -> f64 {

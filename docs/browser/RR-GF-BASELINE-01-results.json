@@ -1,0 +1,51 @@
+{
+  "milestone": "RR-GF-BASELINE-01",
+  "date": "2026-12-27",
+  "status": "PARTIAL",
+  "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+  "declared_distribution": "Manjaro (Arch-based)",
+  "observed_os_release": "Ubuntu 24.04 LTS (Noble Numbat)",
+  "kernel": "7.2.4-1-cachyos",
+  "rust": "1.98.0-nightly",
+  "host_target": "x86_64-unknown-linux-gnu",
+  "wayland": {"compositor": "Hyprland", "display": "wayland-1", "xwayland": false},
+  "engine_identity": {"browser_crate": "rappid-rabbit", "engine_crate": "golden-fish", "external_webview": false},
+  "checks": [
+    {"name": "golden_fish_host_tests", "status": "PASS", "evidence": "cargo test -p golden-fish"},
+    {"name": "golden_fish_lib_tests", "status": "PASS", "evidence": "39 passed; cargo test --locked --target x86_64-unknown-linux-gnu -p golden-fish --lib"},
+    {"name": "rappid_rabbit_lib_tests", "status": "PASS", "evidence": "180 passed; cargo test --locked --target x86_64-unknown-linux-gnu -p rappid-rabbit --lib"},
+    {"name": "rappid_rabbit_no_default_features", "status": "FAIL", "evidence": "startpage.rs imports golden_fish without a matching feature-gated dependency"},
+    {"name": "arch_wayland_startup", "status": "PASS", "evidence": "release Rabbit mapped on Hyprland with xwayland=false; operator identifies host as Manjaro/Arch-based"},
+    {"name": "native_sunlight_compile", "status": "PASS", "evidence": "CARGO_BUILD_JOBS=1 bash tools/build_rappid_rabbit.sh; release native-stdenv build completed"},
+    {"name": "native_guest_execution", "status": "NOT_RUN", "evidence": "protected VM excluded"},
+    {"name": "genuine_screenshot", "status": "PASS", "evidence": "target/rr-baseline-live/static-success.png; 926x986 native Wayland surface"}
+  ],
+  "capabilities": {
+    "html_parser": "PASS",
+    "dom_arena": "PASS",
+    "css": "PARTIAL",
+    "layout": "PARTIAL",
+    "painting": "PARTIAL",
+    "unicode_paint": "PARTIAL_PERSIAN_FALLBACK",
+    "javascript_language": "PASS_HOSTED",
+    "ordinary_page_javascript": "BLOCKED_BY_DESIGN",
+    "trusted_dom_fixture": "PASS_BOUNDED",
+    "web_apis": "PARTIAL",
+    "networking": "PARTIAL",
+    "security_boundaries": "BLOCKED_FOR_UNTRUSTED_BROWSING",
+    "persistence": "NOT_RUN",
+    "media": "PARTIAL",
+    "resource_profile": "NOT_RUN",
+    "stability_profile": "NOT_RUN"
+  },
+  "fixtures": [
+    {"name": "static", "path": "rappid-rabbit/fixtures/rr-gf-baseline/static.html", "status": "READY"},
+    {"name": "responsive", "path": "rappid-rabbit/fixtures/rr-gf-baseline/responsive.html", "status": "READY"},
+    {"name": "todo", "path": "rappid-rabbit/fixtures/rr-gf-baseline/todo.html", "status": "READY_EXPECTS_SCRIPT_BOUNDARY"},
+    {"name": "dashboard", "path": "rappid-rabbit/fixtures/rr-gf-baseline/dashboard.html", "status": "READY_EXPECTS_SCRIPT_BOUNDARY"},
+    {"name": "persistence", "path": "rappid-rabbit/fixtures/rr-gf-baseline/persistence.html", "status": "READY_EXPECTS_SCRIPT_BOUNDARY"}
+  ],
+  "screenshots": [{"path": "docs/browser/RR-GF-BASELINE-01-static.png", "sha256": "04f76fce30d0bcc9d855eae694951eb2ccee111c5c7b3c09b0a660a27332d125", "geometry": "926x986", "backend": "Wayland/Hyprland", "xwayland": false}],
+  "measurements": {"startup_ms": 414, "page_ready_ms": 808, "first_visible_image_ms": 1018, "idle_cpu_percent_observed": 0.4, "idle_rss_bytes_observed": 27377664, "tab_incremental_rss_bytes": null, "sample_count": 3, "note": "RSS/CPU are one short host sample, not a scaling qualification"},
+  "next_milestone": "RR-SECURITY-01"
+}

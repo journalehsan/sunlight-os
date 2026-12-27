@@ -4,10 +4,10 @@
 //! verify historical metadata mechanics, never current session authorization.
 use super::*;
 
-#[path = "session_authority_tests.rs"]
-mod session_authority_tests;
 #[path = "broker_session_tests.rs"]
 mod broker_session_tests;
+#[path = "session_authority_tests.rs"]
+mod session_authority_tests;
 
 fn complete(s: &Scheduler, tokens: &[CapabilityToken], delivered: bool) {
     let target = s.current_process().ipc_reply_target.unwrap().call;

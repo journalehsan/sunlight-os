@@ -71,13 +71,14 @@ pub(super) fn is_idle_op(op: u64) -> bool {
 fn dependent(services: &ServiceTable, provider: usize) -> bool {
     let name = binary_name_of(&services.get(provider).unwrap().unit.exec_start);
     services.dependencies.busy(sunlightd::dependency::Instance {
-        unit: provider, generation: services.get(provider).unwrap().activation.generation,
+        unit: provider,
+        generation: services.get(provider).unwrap().activation.generation,
     }) || (0..services.count).any(|i| {
         let e = services.get(i).unwrap();
         e.unit.activation != ActivationPolicy::OnDemand
             && (e.activation.phase == Phase::Starting
-            || e.activation.runtime.is_some()
-            || e.state.may_still_be_alive())
+                || e.activation.runtime.is_some()
+                || e.state.may_still_be_alive())
             && e.unit
                 .requires
                 .iter()

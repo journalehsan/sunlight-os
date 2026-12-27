@@ -17,7 +17,10 @@ use sunlight_ui::{
 };
 
 use crate::{
-    css::{Property, StyleContext},
+    css::{
+        collect_embedded_stylesheets, order_document_stylesheets, Property, StyleContext,
+        Stylesheet,
+    },
     form::FormControlState,
     images::ImageCache,
     layout::{self, FontMeasurer as LayoutFontMeasurer, ImageMetrics, SceneImageSource},
@@ -122,6 +125,29 @@ pub struct LayoutGeometry {
     pub padding_box: layout::Rect,
     pub border_box: layout::Rect,
     pub margin_box: layout::Rect,
+    #[cfg(feature = "engine-diagnostics")]
+    pub detail: LayoutDetail,
+}
+
+/// Optional owned projection of the real arena, captured during layout.
+#[cfg(feature = "engine-diagnostics")]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutDetail {
+    pub id: layout::LayoutId,
+    pub parent: Option<layout::LayoutId>,
+    pub children: Vec<layout::LayoutId>,
+    pub kind: &'static str,
+    pub display: layout::Display,
+    pub used_margin: layout::Edges<f32>,
+    pub used_padding: layout::Edges<f32>,
+    pub fragments: Vec<(String, layout::Rect)>,
+}
+
+#[cfg(feature = "engine-diagnostics")]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct RenderTimings {
+    pub layout: std::time::Duration,
+    pub scene_build: std::time::Duration,
 }
 
 #[derive(Clone, Debug)]
@@ -131,6 +157,8 @@ pub struct DocumentRenderState {
     pub dom: Arc<Document>,
     pub styles: Arc<StyleContext>,
     pub layout_geometry: Vec<LayoutGeometry>,
+    #[cfg(feature = "engine-diagnostics")]
+    pub render_timings: RenderTimings,
     pub current_scene: Arc<DocumentScene>,
     pub previous_scene: Option<Arc<DocumentScene>>,
     pub last_patch: ScenePatch,
@@ -158,8 +186,17 @@ struct ImageDependency {
 
 impl DocumentRenderState {
     /// Reversible presentation invalidation. Does not reparse, detach or edit DOM.
-    pub fn set_shield_policy(&mut self, policy: Arc<crate::content_shield::CosmeticPolicy>, measurer: &dyn TextMeasurer) {
-        self.styles = Arc::new(self.styles.as_ref().clone().with_shield(&self.dom, Some(policy)));
+    pub fn set_shield_policy(
+        &mut self,
+        policy: Arc<crate::content_shield::CosmeticPolicy>,
+        measurer: &dyn TextMeasurer,
+    ) {
+        self.styles = Arc::new(
+            self.styles
+                .as_ref()
+                .clone()
+                .with_shield(&self.dom, Some(policy)),
+        );
         self.rebuild(self.viewport, measurer);
     }
     pub fn new(
@@ -190,33 +227,34 @@ impl DocumentRenderState {
         measurer: &dyn TextMeasurer,
         images: ImageCache,
     ) -> Self {
-        let (current_scene, layout_geometry, image_dependencies, background_boxes) =
-            render_document(
-                document_id,
-                &final_url,
-                &dom,
-                &styles,
-                viewport,
-                measurer,
-                &images,
-            );
-        let mut diagnostics = diagnose_scene(&current_scene);
+        let rendered = render_document(
+            document_id,
+            &final_url,
+            &dom,
+            &styles,
+            viewport,
+            measurer,
+            &images,
+        );
+        let mut diagnostics = diagnose_scene(&rendered.scene);
         diagnostics.unsupported = unsupported_features(&dom, &styles);
         Self {
             document_id,
             final_url,
             dom: Arc::new(dom),
             styles: Arc::new(styles),
-            layout_geometry,
-            current_scene: Arc::new(current_scene),
+            layout_geometry: rendered.geometry,
+            #[cfg(feature = "engine-diagnostics")]
+            render_timings: rendered.timings,
+            current_scene: Arc::new(rendered.scene),
             previous_scene: None,
             last_patch: ScenePatch::default(),
             scene_generation: 1,
             viewport,
             diagnostics,
             images,
-            image_dependencies: Arc::new(image_dependencies),
-            background_boxes: Arc::new(background_boxes),
+            image_dependencies: Arc::new(rendered.image_dependencies),
+            background_boxes: Arc::new(rendered.background_boxes),
             images_dirty: false,
             layout_runs: 1,
             executed_layout_runs: Arc::new(core::sync::atomic::AtomicUsize::new(1)),
@@ -244,6 +282,8 @@ impl DocumentRenderState {
             dom: self.dom.clone(),
             styles: self.styles.clone(),
             layout_geometry: Vec::new(),
+            #[cfg(feature = "engine-diagnostics")]
+            render_timings: self.render_timings,
             current_scene: self.current_scene.clone(),
             previous_scene: None,
             last_patch: ScenePatch::default(),
@@ -271,12 +311,20 @@ impl DocumentRenderState {
     ) {
         self.dom = dom;
         self.dom_revision = self.dom_revision.wrapping_add(1);
-        let sheets = crate::css::collect_embedded_stylesheets(&self.dom);
-        self.styles = Arc::new(StyleContext::build_with_viewport(
-            &self.dom,
-            &sheets,
-            self.viewport.w,
-        ).with_shield(&self.dom, self.styles.shield.clone()));
+        let embedded = collect_embedded_stylesheets(&self.dom);
+        let linked = self
+            .styles
+            .author_stylesheets()
+            .iter()
+            .filter(|sheet| matches!(sheet.source, crate::css::StylesheetSource::External(_)))
+            .cloned()
+            .map(|sheet: Stylesheet| Some(vec![sheet]))
+            .collect();
+        let sheets = order_document_stylesheets(&self.dom, embedded, linked);
+        self.styles = Arc::new(
+            StyleContext::build_with_viewport(&self.dom, &sheets, self.viewport.w)
+                .with_shield(&self.dom, self.styles.shield.clone()),
+        );
         self.rebuild(self.viewport, measurer);
     }
 
@@ -286,7 +334,7 @@ impl DocumentRenderState {
         if viewport.w != self.viewport.w && self.styles.viewport_changes_rules(viewport.w) {
             self.styles = Arc::new(self.styles.for_viewport(&self.dom, viewport.w));
         }
-        let (scene, layout_geometry, image_dependencies, background_boxes) = render_document(
+        let rendered = render_document(
             self.document_id,
             &self.final_url,
             &self.dom,
@@ -295,14 +343,18 @@ impl DocumentRenderState {
             measurer,
             &self.images,
         );
-        self.diagnostics = diagnose_scene(&scene);
+        self.diagnostics = diagnose_scene(&rendered.scene);
         self.diagnostics.unsupported = unsupported_features(&self.dom, &self.styles);
-        self.last_patch = diff_scenes(&self.current_scene, &scene);
+        self.last_patch = diff_scenes(&self.current_scene, &rendered.scene);
         self.previous_scene = Some(self.current_scene.clone());
-        self.current_scene = Arc::new(scene);
-        self.layout_geometry = layout_geometry;
-        self.image_dependencies = Arc::new(image_dependencies);
-        self.background_boxes = Arc::new(background_boxes);
+        self.current_scene = Arc::new(rendered.scene);
+        self.layout_geometry = rendered.geometry;
+        self.image_dependencies = Arc::new(rendered.image_dependencies);
+        self.background_boxes = Arc::new(rendered.background_boxes);
+        #[cfg(feature = "engine-diagnostics")]
+        {
+            self.render_timings = rendered.timings;
+        }
         self.images_dirty = false;
         self.layout_runs = self.layout_runs.saturating_add(1);
         self.viewport = viewport;
@@ -636,6 +688,15 @@ impl LayoutFontMeasurer for MeasurerFonts<'_> {
     }
 }
 
+struct RenderedDocument {
+    scene: DocumentScene,
+    geometry: Vec<LayoutGeometry>,
+    image_dependencies: Vec<ImageDependency>,
+    background_boxes: Vec<crate::backgrounds::BackgroundBox>,
+    #[cfg(feature = "engine-diagnostics")]
+    timings: RenderTimings,
+}
+
 /// Runs the index-based engine and converts its result into a retained scene.
 fn render_document(
     document_id: u64,
@@ -645,19 +706,18 @@ fn render_document(
     viewport: Size,
     measurer: &dyn TextMeasurer,
     images: &ImageCache,
-) -> (
-    DocumentScene,
-    Vec<LayoutGeometry>,
-    Vec<ImageDependency>,
-    Vec<crate::backgrounds::BackgroundBox>,
-) {
+) -> RenderedDocument {
     let base_url = ParsedUrl::parse(final_url).ok();
     let fonts = MeasurerFonts { measurer };
     let image_metrics = CacheImageMetrics {
         cache: images,
         base_url: base_url.clone(),
     };
+    #[cfg(feature = "engine-diagnostics")]
+    let started = std::time::Instant::now();
     let result = layout::layout_document(dom, styles, viewport, &fonts, &image_metrics);
+    #[cfg(feature = "engine-diagnostics")]
+    let layout_time = started.elapsed();
     let scene_image_source = CacheImageMetrics {
         cache: images,
         base_url,
@@ -672,8 +732,31 @@ fn render_document(
             padding_box: item.padding_box,
             border_box: item.border_box,
             margin_box: item.margin_box,
+            #[cfg(feature = "engine-diagnostics")]
+            detail: LayoutDetail {
+                id: item.id,
+                parent: item.parent,
+                children: item.children.clone(),
+                kind: match item.kind {
+                    layout::BoxType::Block => "block",
+                    layout::BoxType::Inline => "inline",
+                    layout::BoxType::TextRun(_) => "text_run",
+                    layout::BoxType::Image(_) => "image",
+                    layout::BoxType::Form(_) => "form",
+                },
+                display: item.style.display,
+                used_margin: item.used_margin,
+                used_padding: item.used_padding,
+                fragments: item
+                    .fragments
+                    .iter()
+                    .map(|fragment| (String::from(fragment.text), fragment.bounds))
+                    .collect(),
+            },
         })
         .collect();
+    #[cfg(feature = "engine-diagnostics")]
+    let scene_started = std::time::Instant::now();
     let mut scene = layout::into_document_scene_with_images(
         document_id,
         viewport,
@@ -703,7 +786,17 @@ fn render_document(
         })
         .collect();
     apply_overflow_clips(&mut scene, dom, styles, &geometry);
-    (scene, geometry, image_dependencies, background_boxes)
+    RenderedDocument {
+        scene,
+        geometry,
+        image_dependencies,
+        background_boxes,
+        #[cfg(feature = "engine-diagnostics")]
+        timings: RenderTimings {
+            layout: layout_time,
+            scene_build: scene_started.elapsed(),
+        },
+    }
 }
 
 fn apply_overflow_clips(

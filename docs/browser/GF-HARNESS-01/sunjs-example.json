@@ -1,0 +1,331 @@
+{
+  "id": "sunjs-events-mutation",
+  "outcome": "PASS",
+  "viewport": {
+    "height": 160,
+    "width": 360
+  },
+  "checks": [
+    {
+      "detail": null,
+      "expected": "initial",
+      "observed": "initial",
+      "outcome": "PASS",
+      "phase": "assertion",
+      "request": {
+        "expected": "initial",
+        "selector": "#result",
+        "type": "text"
+      }
+    },
+    {
+      "detail": null,
+      "expected": null,
+      "observed": {
+        "executed": [
+          {
+            "node": 22,
+            "source": "<inline script node 22>"
+          },
+          {
+            "node": 25,
+            "source": "http://gf-fixture.invalid/events.js"
+          }
+        ]
+      },
+      "outcome": "PASS",
+      "phase": "step",
+      "request": {
+        "op": "run_scripts"
+      }
+    },
+    {
+      "detail": null,
+      "expected": "ready",
+      "observed": "ready",
+      "outcome": "PASS",
+      "phase": "assertion",
+      "request": {
+        "expected": "ready",
+        "selector": "#result",
+        "type": "text"
+      }
+    },
+    {
+      "detail": null,
+      "expected": null,
+      "observed": {
+        "dom_revision": 2,
+        "target_node": 11
+      },
+      "outcome": "PASS",
+      "phase": "step",
+      "request": {
+        "op": "click",
+        "selector": "#name"
+      }
+    },
+    {
+      "detail": null,
+      "expected": "focused",
+      "observed": "focused",
+      "outcome": "PASS",
+      "phase": "assertion",
+      "request": {
+        "expected": "focused",
+        "selector": "#result",
+        "type": "text"
+      }
+    },
+    {
+      "detail": null,
+      "expected": null,
+      "observed": {
+        "characters_dispatched": 3
+      },
+      "outcome": "PASS",
+      "phase": "step",
+      "request": {
+        "op": "text",
+        "text": "Ray"
+      }
+    },
+    {
+      "detail": null,
+      "expected": null,
+      "observed": {
+        "dom_revision": 6
+      },
+      "outcome": "PASS",
+      "phase": "step",
+      "request": {
+        "key": "backspace",
+        "op": "key"
+      }
+    },
+    {
+      "detail": null,
+      "expected": "Ra",
+      "observed": "Ra",
+      "outcome": "PASS",
+      "phase": "assertion",
+      "request": {
+        "expected": "Ra",
+        "selector": "#result",
+        "type": "text"
+      }
+    },
+    {
+      "detail": null,
+      "expected": null,
+      "observed": {
+        "dom_revision": 7,
+        "target_node": 12
+      },
+      "outcome": "PASS",
+      "phase": "step",
+      "request": {
+        "op": "click",
+        "selector": "#submit"
+      }
+    },
+    {
+      "detail": null,
+      "expected": {
+        "kind": "number",
+        "value": 42.0
+      },
+      "observed": {
+        "kind": "number",
+        "value": 42.0
+      },
+      "outcome": "PASS",
+      "phase": "step",
+      "request": {
+        "error": null,
+        "expected": {
+          "kind": "number",
+          "value": 42.0
+        },
+        "op": "eval",
+        "source": "total * 6"
+      }
+    },
+    {
+      "detail": null,
+      "expected": null,
+      "observed": {
+        "pending_callbacks": 0
+      },
+      "outcome": "PASS",
+      "phase": "step",
+      "request": {
+        "op": "complete",
+        "success": true
+      }
+    },
+    {
+      "detail": null,
+      "expected": null,
+      "observed": {
+        "mode": "synchronous local resources and completed fixture turns",
+        "pending_callbacks": 0
+      },
+      "outcome": "PASS",
+      "phase": "step",
+      "request": {
+        "op": "settle"
+      }
+    },
+    {
+      "detail": null,
+      "expected": "loaded",
+      "observed": [
+        "loaded"
+      ],
+      "outcome": "PASS",
+      "phase": "assertion",
+      "request": {
+        "expected": "loaded",
+        "type": "resource",
+        "url": "events.js"
+      }
+    },
+    {
+      "detail": null,
+      "expected": "submitted Ra",
+      "observed": "submitted Ra",
+      "outcome": "PASS",
+      "phase": "assertion",
+      "request": {
+        "expected": "submitted Ra",
+        "selector": "#result",
+        "type": "text"
+      }
+    },
+    {
+      "detail": null,
+      "expected": "done",
+      "observed": "done",
+      "outcome": "PASS",
+      "phase": "assertion",
+      "request": {
+        "expected": "done",
+        "name": "data-task",
+        "selector": "#result",
+        "type": "attribute"
+      }
+    },
+    {
+      "detail": null,
+      "expected": "#0a7734",
+      "observed": "#0a7734",
+      "outcome": "PASS",
+      "phase": "assertion",
+      "request": {
+        "expected": "#0a7734",
+        "property": "color",
+        "selector": "#result",
+        "type": "style"
+      }
+    },
+    {
+      "detail": null,
+      "expected": false,
+      "observed": false,
+      "outcome": "PASS",
+      "phase": "assertion",
+      "request": {
+        "expected": false,
+        "selector": "#old",
+        "type": "exists"
+      }
+    },
+    {
+      "detail": null,
+      "expected": "added by handler",
+      "observed": "added by handler",
+      "outcome": "PASS",
+      "phase": "assertion",
+      "request": {
+        "expected": "added by handler",
+        "selector": "#new",
+        "type": "text"
+      }
+    },
+    {
+      "detail": null,
+      "expected": "#items",
+      "observed": {
+        "parent_node": 18
+      },
+      "outcome": "PASS",
+      "phase": "assertion",
+      "request": {
+        "parent": "#items",
+        "selector": "#new",
+        "type": "parent"
+      }
+    }
+  ],
+  "measurements": {
+    "connected_dom_nodes": 29,
+    "cpu_system_us": 1007,
+    "cpu_user_us": 4044,
+    "decoded_image_objects": 0,
+    "document_bytes": 430,
+    "dom_arena_nodes": 31,
+    "dom_revision": 8,
+    "image_placeholders": 0,
+    "layout_boxes": 22,
+    "layout_runs": 9,
+    "peak_process_rss_bytes": 7237632,
+    "pending_fixture_callbacks": 0,
+    "resource_bytes": 972,
+    "retained_scene_objects": 15,
+    "scene_generation": 9,
+    "styled_elements": 12
+  },
+  "inspection": {
+    "nodes": [
+      {
+        "attributes": [
+          {
+            "name": "id",
+            "value": "result"
+          },
+          {
+            "name": "class",
+            "value": "done"
+          },
+          {
+            "name": "data-task",
+            "value": "done"
+          }
+        ],
+        "children": [
+          16
+        ],
+        "id": 15,
+        "parent": 8,
+        "tag": "p",
+        "text": null,
+        "type": "element"
+      },
+      {
+        "attributes": null,
+        "children": [],
+        "id": 16,
+        "parent": 15,
+        "tag": null,
+        "text": "submitted Ra",
+        "type": "text"
+      }
+    ],
+    "revision": 8,
+    "root": 0,
+    "selected_roots": [
+      15
+    ]
+  }
+}

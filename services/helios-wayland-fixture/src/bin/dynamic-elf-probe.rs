@@ -49,7 +49,10 @@ pub extern "C" fn _start(_argc: u64, _argv: *const *const u8) -> ! {
         "/Applications/elf-graph.sunapp",
         #[cfg(feature = "dynamic-elf-shared-fixture")]
         "/Applications/elf-shared.sunapp",
-    ].into_iter().enumerate() {
+    ]
+    .into_iter()
+    .enumerate()
+    {
         debug_log(&format!("[DYNAMIC-ELF] launch {bundle}\n"));
         match sun_exec::launch(LaunchRequest::new(
             sun_exec::next_cli_trace(LaunchSource::Boot),
@@ -58,7 +61,10 @@ pub extern "C" fn _start(_argc: u64, _argv: *const *const u8) -> ! {
         )) {
             Ok(child) => {
                 let status = sunlight_libc::waitpid(child.pid);
-                debug_log(&format!("[DYNAMIC-ELF] pid={} waitpid={status:?}\n", child.pid));
+                debug_log(&format!(
+                    "[DYNAMIC-ELF] pid={} waitpid={status:?}\n",
+                    child.pid
+                ));
                 if status != Ok(0) {
                     ProcessExit::exit(1);
                 }
@@ -93,7 +99,10 @@ pub extern "C" fn _start(_argc: u64, _argv: *const *const u8) -> ! {
         ))
         .expect("initialized TLS control spawn");
         let status = sunlight_libc::waitpid(child.pid);
-        debug_log(&format!("[HELIOS-TLS-INIT] control pid={} waitpid={status:?}\n", child.pid));
+        debug_log(&format!(
+            "[HELIOS-TLS-INIT] control pid={} waitpid={status:?}\n",
+            child.pid
+        ));
         assert_eq!(status, Ok(0));
     }
     #[cfg(feature = "dynamic-elf-tls-fixture")]
@@ -105,7 +114,10 @@ pub extern "C" fn _start(_argc: u64, _argv: *const *const u8) -> ! {
         ))
         .expect("sequential TLS spawn");
         let status = sunlight_libc::waitpid(child.pid);
-        debug_log(&format!("[HELIOS-TLS] sequential pid={} waitpid={status:?}\n", child.pid));
+        debug_log(&format!(
+            "[HELIOS-TLS] sequential pid={} waitpid={status:?}\n",
+            child.pid
+        ));
         assert_eq!(status, Ok(0));
     }
     #[cfg(feature = "dynamic-elf-orphan-fixture")]
@@ -115,9 +127,13 @@ pub extern "C" fn _start(_argc: u64, _argv: *const *const u8) -> ! {
             sun_exec::next_cli_trace(LaunchSource::Boot),
             LaunchSource::Boot,
             b"/Applications/elf-tls-shared.sunapp",
-        )).expect("sequential shared TLS spawn");
+        ))
+        .expect("sequential shared TLS spawn");
         let status = sunlight_libc::waitpid(child.pid);
-        debug_log(&format!("[HELIOS-TLS-SHARED] sequential pid={} waitpid={status:?}\n", child.pid));
+        debug_log(&format!(
+            "[HELIOS-TLS-SHARED] sequential pid={} waitpid={status:?}\n",
+            child.pid
+        ));
         assert_eq!(status, Ok(0));
     }
     #[cfg(feature = "dynamic-elf-orphan-fixture")]
@@ -192,7 +208,10 @@ pub extern "C" fn _start(_argc: u64, _argv: *const *const u8) -> ! {
         ));
     }
     #[cfg(feature = "runtime-malloc")]
-    for (marker, expected) in b"AFTLQEabcB".iter().copied().map(|marker| (marker, 0))
+    for (marker, expected) in b"AFTLQEabcB"
+        .iter()
+        .copied()
+        .map(|marker| (marker, 0))
         .chain([(b'J', 43)])
     {
         let child = launch_malloc(marker);
@@ -242,9 +261,9 @@ pub extern "C" fn _start(_argc: u64, _argv: *const *const u8) -> ! {
     #[cfg(feature = "runtime-c-dso")]
     for attempt in 1..=2 {
         const PROBE: &[u8] = b"/Applications/elf-c-dso.sunapp/Program/probe";
-        let child = sunlight_libc::spawn_with_stdio_env(
-            PROBE, &[PROBE, b"P"], None, None, None, b"",
-        ).expect("utility DSO fixture spawn");
+        let child =
+            sunlight_libc::spawn_with_stdio_env(PROBE, &[PROBE, b"P"], None, None, None, b"")
+                .expect("utility DSO fixture spawn");
         let status = sunlight_libc::waitpid(child);
         let collected = sunlight_libc::waitpid(child);
         debug_log(&format!(
@@ -271,7 +290,6 @@ fn launch_page_allocator(marker: u8) -> u64 {
     .pid
 }
 
-
 #[cfg(feature = "runtime-malloc")]
 fn launch_malloc(marker: u8) -> u64 {
     sun_exec::launch_with_environment(
@@ -285,7 +303,6 @@ fn launch_malloc(marker: u8) -> u64 {
     .expect("malloc fixture spawn")
     .pid
 }
-
 
 #[cfg(feature = "runtime-malloc")]
 fn check_foreign_malloc_token() {
@@ -306,9 +323,9 @@ fn check_foreign_malloc_token() {
         received += count;
     }
     libc::close(reader).expect("close launcher token reader");
-    let mut words = token.chunks_exact(8).map(|word| {
-        u64::from_le_bytes(word.try_into().expect("eight-byte token word"))
-    });
+    let mut words = token
+        .chunks_exact(8)
+        .map(|word| u64::from_le_bytes(word.try_into().expect("eight-byte token word")));
     assert_eq!(words.next(), Some(owner));
     let mut environment = format!("M=Y\0C={owner:016x}");
     for word in words {

@@ -1,7 +1,7 @@
 //! Shared control queue for Display probes and compositor frames.
 mod job;
-pub use job::FrameJob;
 use super::*;
+pub use job::FrameJob;
 
 const CONTEXT: u32 = 1;
 const TARGET: u32 = 4; // 1..3 belong to Display, cursor and TTY

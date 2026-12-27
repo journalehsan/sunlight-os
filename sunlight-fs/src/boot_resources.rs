@@ -61,7 +61,8 @@ impl Resource {
     fn block(&self, index: usize) -> &[u8] {
         let at = index * DESCRIPTOR;
         let start = u32::from_le_bytes(self.descriptors[at..at + 4].try_into().unwrap()) as usize;
-        let size = u32::from_le_bytes(self.descriptors[at + 4..at + 8].try_into().unwrap()) as usize;
+        let size =
+            u32::from_le_bytes(self.descriptors[at + 4..at + 8].try_into().unwrap()) as usize;
         &self.archive[start..start + size]
     }
 
@@ -69,7 +70,8 @@ impl Resource {
         if input.len() == target.len() {
             return Ok(input);
         }
-        if lz4_flex::block::decompress_into(input, target).map_err(|_| FsError::Io)? != target.len() {
+        if lz4_flex::block::decompress_into(input, target).map_err(|_| FsError::Io)? != target.len()
+        {
             return Err(FsError::Io);
         }
         Ok(target)
@@ -225,9 +227,12 @@ mod tests {
             assert_eq!((kind, size), (crate::FileType::File, BLOCK + 127));
             seen += 1;
             true
-        }).unwrap();
+        })
+        .unwrap();
         assert_eq!(seen, 1);
-        let handle = vfs.open_file_beneath(root, root, &path, caller, true, false).unwrap();
+        let handle = vfs
+            .open_file_beneath(root, root, &path, caller, true, false)
+            .unwrap();
         let mut bytes = [0; 2];
         assert_eq!(vfs.read(handle, BLOCK - 1, &mut bytes), Ok(2));
         assert_eq!(bytes, [0x41, 0x52]);

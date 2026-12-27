@@ -1,0 +1,12 @@
+{
+  "id": "loopback-document-and-svg",
+  "document": {"loopback": "/supported/rendering/scene.html"},
+  "viewport": {"width": 300, "height": 160},
+  "requires": ["loopback_http", "png"],
+  "assertions": [
+    {"type": "exists", "selector": "#card", "expected": true},
+    {"type": "resource", "url": "mark.svg", "expected": "loaded"},
+    {"type": "geometry", "selector": "#card", "field": "width", "expected": 246}
+  ],
+  "render": {}
+}

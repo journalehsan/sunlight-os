@@ -11,12 +11,21 @@ fn wiseowl_requires_protected_state() {
     let mut vfs: Vfs = Vfs::new();
     vfs.mount_tmpfs("/", Tmpfs::new(&[])).unwrap();
     vfs.mkdir("/state", 0, 0, 0o700).unwrap();
-    for path in ["/state/wiseowl-memorydb", "/state/wiseowl-memorydb/IDENTITY", "/state/wiseowl-indexd/state.bin"] {
+    for path in [
+        "/state/wiseowl-memorydb",
+        "/state/wiseowl-memorydb/IDENTITY",
+        "/state/wiseowl-indexd/state.bin",
+    ] {
         assert!(wiseowl_state_path(path));
-        assert_eq!(wiseowl_state_access(&vfs, path, true), Err(FsError::PermissionDenied));
+        assert_eq!(
+            wiseowl_state_access(&vfs, path, true),
+            Err(FsError::PermissionDenied)
+        );
     }
     assert!(!wiseowl_state_path("/state/wiseowl-memorydb-other"));
-    assert!(!wiseowl_state_path("/state/wiseowl-indexd/../wiseowl-memorydb/IDENTITY"));
+    assert!(!wiseowl_state_path(
+        "/state/wiseowl-indexd/../wiseowl-memorydb/IDENTITY"
+    ));
     assert!(!wiseowl_state_path("/state/wiseowl-indexd-other"));
 }
 
@@ -37,9 +46,15 @@ fn ssh_records_reject_volatile_state_even_with_admin_authority() {
     let owner = Credential { uid: 0, gid: 0 };
     for path in [HOST_IDENTITY, SSH_AUTHORIZATION] {
         for private in [false, true] {
-            let options = OpenOptions { read: true, ..OpenOptions::default() };
+            let options = OpenOptions {
+                read: true,
+                ..OpenOptions::default()
+            };
             assert!(matches!(
-                pair.open_file(path, owner, options, false, false, false, private, false, false, false, false, None),
+                pair.open_file(
+                    path, owner, options, false, false, false, private, false, false, false, false,
+                    None
+                ),
                 Err(FsError::PermissionDenied)
             ));
         }
@@ -386,17 +401,28 @@ fn session_kv_logs_require_attestation_and_close_with_their_description() {
         create_mode: Some(0o600),
         ..OpenOptions::default()
     };
-    let read = OpenOptions { read: true, ..OpenOptions::default() };
+    let read = OpenOptions {
+        read: true,
+        ..OpenOptions::default()
+    };
     let open = |path, options, trusted| {
-        pair.open_file(path, owner, options, false, false, false, false, trusted, false, false, false, None)
+        pair.open_file(
+            path, owner, options, false, false, false, false, trusted, false, false, false, None,
+        )
     };
     let retained = namespace.shared();
     let baseline = retained.lock().open_handle_count();
     for path in api::KV_SESSION_LOGS {
-        assert!(matches!(open(path, create, false), Err(FsError::PermissionDenied)));
+        assert!(matches!(
+            open(path, create, false),
+            Err(FsError::PermissionDenied)
+        ));
         let file = open(path, create, true).unwrap();
         assert_eq!(retained.lock().open_handle_count(), baseline + 1);
-        assert!(matches!(open(path, read, false), Err(FsError::PermissionDenied)));
+        assert!(matches!(
+            open(path, read, false),
+            Err(FsError::PermissionDenied)
+        ));
         drop(file);
         assert_eq!(retained.lock().open_handle_count(), baseline);
         drop(open(path, read, true).unwrap());

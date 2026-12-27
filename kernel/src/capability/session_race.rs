@@ -52,7 +52,11 @@ pub(crate) fn arm(msg: &crate::ipc::message::IpcMsg) {
             super::session_h4::arm(msg.words[0]);
         }
     }
-    if msg.label == 0xE301 && msg.word_count == 4 && matches!(msg.words[0], 4 | 12..=15) && msg.words[1] == 0 {
+    if msg.label == 0xE301
+        && msg.word_count == 4
+        && matches!(msg.words[0], 4 | 12..=15)
+        && msg.words[1] == 0
+    {
         let sched = crate::sched::SCHEDULER.lock();
         let p = sched.current_process();
         if p.trusted_auth_broker && !p.is_exiting() && p.ipc_reply_target.is_some() {
@@ -139,10 +143,20 @@ pub(crate) fn n4_boundary(pid: usize, session: u64, epoch: u64) {
         }
         N4_READY.store(2, Ordering::Release);
         #[cfg(feature = "native_session_h4_test")]
-        super::session_h3_trace::record(65, sched.current_process().pid as u64, sched.current_process().foreground.incarnation, session, epoch, pid as u64);
+        super::session_h3_trace::record(
+            65,
+            sched.current_process().pid as u64,
+            sched.current_process().foreground.incarnation,
+            session,
+            epoch,
+            pid as u64,
+        );
         #[cfg(feature = "native_session_h4_test")]
         if super::session_h4::grant_boundary(sched.current_process()) {
-            h4_owner = Some((sched.current_process().pid, sched.current_process().foreground.incarnation));
+            h4_owner = Some((
+                sched.current_process().pid,
+                sched.current_process().foreground.incarnation,
+            ));
         }
     }
     #[cfg(feature = "native_session_h4_test")]
@@ -169,7 +183,14 @@ pub(crate) fn n4_boundary(pid: usize, session: u64, epoch: u64) {
             let p = sched.current_process();
             #[cfg(feature = "native_session_h4_test")]
             if super::session_h4::wait_for_forced_exit() && p.is_exiting() {
-                super::session_h3_trace::record(66, p.pid as u64, p.foreground.incarnation, session, epoch, p.owning_core as u64);
+                super::session_h3_trace::record(
+                    66,
+                    p.pid as u64,
+                    p.foreground.incarnation,
+                    session,
+                    epoch,
+                    p.owning_core as u64,
+                );
                 return;
             }
             #[cfg(feature = "native_session_h4_test")]

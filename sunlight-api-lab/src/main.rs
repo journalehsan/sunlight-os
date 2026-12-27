@@ -24,9 +24,7 @@ use sunlight_ipc::{
     process_yield, ProcessExit,
 };
 use sunlight_ui::widgets::{Button, ButtonState, Label, Panel, TabBar, TextInput, TextView};
-use sunlight_ui::{
-    App, Canvas, Event, Point, Rect, Theme, Window, WindowConfig, WindowDecoration,
-};
+use sunlight_ui::{App, Canvas, Event, Point, Rect, Theme, Window, WindowConfig, WindowDecoration};
 use text_area::TextArea;
 
 static F_UI: VecFont = VecFont(FontRole::UiRegular);

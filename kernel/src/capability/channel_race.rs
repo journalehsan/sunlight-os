@@ -18,16 +18,24 @@ pub(crate) struct ObservedGuard {
 }
 impl ObservedGuard {
     fn new(guard: spin::MutexGuard<'static, Scheduler>, actor: u64) -> Self {
-        Self { guard: Some(guard), actor, generation: GENERATION.load(Acquire),
-            cpu: crate::sched::current_cpu_id() as u64 }
+        Self {
+            guard: Some(guard),
+            actor,
+            generation: GENERATION.load(Acquire),
+            cpu: crate::sched::current_cpu_id() as u64,
+        }
     }
 }
 impl core::ops::Deref for ObservedGuard {
     type Target = Scheduler;
-    fn deref(&self) -> &Scheduler { self.guard.as_ref().unwrap() }
+    fn deref(&self) -> &Scheduler {
+        self.guard.as_ref().unwrap()
+    }
 }
 impl core::ops::DerefMut for ObservedGuard {
-    fn deref_mut(&mut self) -> &mut Scheduler { self.guard.as_mut().unwrap() }
+    fn deref_mut(&mut self) -> &mut Scheduler {
+        self.guard.as_mut().unwrap()
+    }
 }
 impl Drop for ObservedGuard {
     fn drop(&mut self) {
@@ -264,7 +272,9 @@ pub(super) fn arm(
     who: RecipientIdentity,
     mode: u64,
 ) -> Result<(), Error> {
-    if !((1..=4).contains(&mode) || (cfg!(feature = "fastlane_lifecycle_trace") && mode == 6)) || FINISHED.load(Acquire) != 3 {
+    if !((1..=4).contains(&mode) || (cfg!(feature = "fastlane_lifecycle_trace") && mode == 6))
+        || FINISHED.load(Acquire) != 3
+    {
         return Err(Error::Denied);
     }
     let row = b
@@ -291,7 +301,9 @@ pub(super) fn arm(
         }
     }
     for receipt in &RELEASES {
-        for field in receipt { field.store(0, Relaxed); }
+        for field in receipt {
+            field.store(0, Relaxed);
+        }
     }
     FINISHED.store(0, Relaxed);
     for cpu in &CPUS {
@@ -313,7 +325,9 @@ pub(crate) fn acquire(op: u64, generation: u64) -> (ObservedGuard, u64) {
         } else {
             0
         }
-    } else if (op == 3 || (mode == 6 && op == 21 && generation == load(&C).pid as u64)) && who == load(&P) {
+    } else if (op == 3 || (mode == 6 && op == 21 && generation == load(&C).pid as u64))
+        && who == load(&P)
+    {
         1
     } else if op == 20 && who == load(&C) {
         2
@@ -323,7 +337,7 @@ pub(crate) fn acquire(op: u64, generation: u64) -> (ObservedGuard, u64) {
     if actor == 0
         || mode == 0
         || FINISHED.load(Acquire) & actor != 0
-        || !matches!(op,20|21) && generation != GENERATION.load(Relaxed)
+        || !matches!(op, 20 | 21) && generation != GENERATION.load(Relaxed)
     {
         return (ObservedGuard::new(sched, 0), 0);
     }
@@ -378,7 +392,10 @@ pub(crate) fn acquire(op: u64, generation: u64) -> (ObservedGuard, u64) {
         let sched = SCHEDULER.lock();
         assert_eq!(RecipientIdentity::of(sched.current_process()), who);
         assert!(!x86_64::instructions::interrupts::are_enabled());
-        assert_ne!(READY_CPU.load(Acquire), crate::sched::current_cpu_id() as u64);
+        assert_ne!(
+            READY_CPU.load(Acquire),
+            crate::sched::current_cpu_id() as u64
+        );
         let held_seq = event("lock-held", actor, who, 0);
         HELD.store(actor, Release);
         // The remote path below depends only on these atomics and a failing
@@ -400,7 +417,13 @@ pub(crate) fn acquire(op: u64, generation: u64) -> (ObservedGuard, u64) {
         if contended {
             #[cfg(all(debug_assertions, feature = "fastlane_lifecycle_trace"))]
             if mode == 6 {
-                super::lifecycle_trace::process(load(&C),super::lifecycle_trace::RETIREMENT_CONTENDER_PROBED,1,0,seq);
+                super::lifecycle_trace::process(
+                    load(&C),
+                    super::lifecycle_trace::RETIREMENT_CONTENDER_PROBED,
+                    1,
+                    0,
+                    seq,
+                );
             }
             PROBE.store(seq, Release);
             CONTENDED.store(actor, Release);
@@ -509,7 +532,14 @@ pub(super) fn observed(
     for receipt in &RELEASES {
         let seq = receipt[0].load(Acquire);
         let v: [u64; 4] = core::array::from_fn(|i| receipt[i + 1].load(Relaxed));
-        crate::serial_println!("[FL-UNLOCK] seq={} generation={} lock={} cpu={} actor={} boundary=post_guard_drop", seq, v[0], v[1], v[2], v[3]);
+        crate::serial_println!(
+            "[FL-UNLOCK] seq={} generation={} lock={} cpu={} actor={} boundary=post_guard_drop",
+            seq,
+            v[0],
+            v[1],
+            v[2],
+            v[3]
+        );
     }
     Ok(qualified())
 }

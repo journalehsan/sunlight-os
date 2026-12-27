@@ -161,7 +161,15 @@ impl MouseState {
                 let discarded = resync || (before.0 == 0 && after.0 == 0);
                 if after.0 == 0 || discarded {
                     self.trace_sequence += 1;
-                    trace_packet(self.trace_sequence, time, byte, before, after, reports, discarded);
+                    trace_packet(
+                        self.trace_sequence,
+                        time,
+                        byte,
+                        before,
+                        after,
+                        reports,
+                        discarded,
+                    );
                 }
             }
             return reports;
@@ -581,8 +589,12 @@ fn trace_packet(
     }
     for report in reports {
         match report {
-            Some(r) => { let _ = write!(line, " {},{},{}", r.dx, r.dy, r.buttons); }
-            None => { let _ = write!(line, " -"); }
+            Some(r) => {
+                let _ = write!(line, " {},{},{}", r.dx, r.dy, r.buttons);
+            }
+            None => {
+                let _ = write!(line, " -");
+            }
         }
     }
     let _ = write!(line, " s={previous_len}>{len} b={previous}>{current}");
@@ -591,7 +603,8 @@ fn trace_packet(
         let stick = first & 0xfc == 0x84 && fourth & 0xcc == 0xc4;
         let w = ((first & 0x30) >> 2) | ((first & 4) >> 1) | ((fourth & 4) >> 2);
         let x = (u16::from(fourth & 0x10) << 8) | (u16::from(second & 15) << 8) | u16::from(fifth);
-        let y = (u16::from(fourth & 0x20) << 7) | (u16::from(second & 0xf0) << 4) | u16::from(sixth);
+        let y =
+            (u16::from(fourth & 0x20) << 7) | (u16::from(second & 0xf0) << 4) | u16::from(sixth);
         let _ = write!(line, " pt={} x={x} y={y} z={z} w={w}", u8::from(stick));
     }
     sunlight_ipc::input_diag::emit(sunlight_ipc::input_diag::Source::Aux, line.as_str());

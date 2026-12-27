@@ -70,7 +70,7 @@ impl Document {
     }
 
     /// Append a child id to a parent's children list.
-    pub(crate) fn append_child(&mut self, parent: NodeId, child: NodeId) {
+    pub(crate) fn append_child_unchecked(&mut self, parent: NodeId, child: NodeId) {
         match &mut self.nodes[parent] {
             Node::Document { children } | Node::Element { children, .. } => {
                 children.push(child);
@@ -136,6 +136,45 @@ impl Document {
     /// Parent of a node, if any.
     pub fn parent(&self, id: NodeId) -> Option<NodeId> {
         self.parents.get(id).and_then(|p| *p)
+    }
+
+    /// Returns whether a node is connected to this document's root.
+    pub fn is_connected(&self, id: NodeId) -> bool {
+        if id >= self.nodes.len() {
+            return false;
+        }
+        let mut current = Some(id);
+        while let Some(node) = current {
+            if node == self.root {
+                return true;
+            }
+            current = self.parent(node);
+        }
+        false
+    }
+
+    /// Return the first connected `<html>` element, when present.
+    pub fn document_element(&self) -> Option<NodeId> {
+        self.children(self.root)
+            .iter()
+            .copied()
+            .find(|id| {
+                self.tag_name(*id)
+                    .is_some_and(|tag| tag.eq_ignore_ascii_case("html"))
+            })
+            .or_else(|| self.find_first_element("html"))
+    }
+
+    /// Return the connected `<head>` element, when present.
+    pub fn head(&self) -> Option<NodeId> {
+        self.find_first_element("head")
+            .filter(|id| self.is_connected(*id))
+    }
+
+    /// Return the connected `<body>` element, when present.
+    pub fn body(&self) -> Option<NodeId> {
+        self.find_first_element("body")
+            .filter(|id| self.is_connected(*id))
     }
 
     /// 1-based index of an element among its element siblings, plus the sibling count.

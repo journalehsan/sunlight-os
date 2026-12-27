@@ -7,10 +7,10 @@ pub(super) mod doorbell;
 pub(super) mod mapping;
 #[cfg(feature = "fastlane-repeated-test")]
 pub(super) mod repeated;
-#[cfg(feature = "fastlane-transfer-test")]
-pub(super) mod transfer;
 #[cfg(feature = "fastlane-shared-ring-test")]
 pub(super) mod shared_ring;
+#[cfg(feature = "fastlane-transfer-test")]
+pub(super) mod transfer;
 use sunlight_ipc::{fastlane_authority as fl, CapabilityToken, EndpointId, IpcMsg};
 #[cfg(feature = "restricted-retirement-test")]
 pub(super) mod retirement;
@@ -113,12 +113,17 @@ pub fn actor(args: &[&str]) -> ! {
         }
         #[cfg(feature = "fastlane-mediated-accounting-test")]
         if shared_ring::mediated_accounting::handles(m.label) {
-            mediated_accounting.request(m); continue;
+            mediated_accounting.request(m);
+            continue;
         }
         #[cfg(feature = "fastlane-contract-test")]
-        if operation.handle(m) { continue; }
+        if operation.handle(m) {
+            continue;
+        }
         #[cfg(feature = "fastlane-contract-test")]
-        if ring_operation.handle(m) { continue; }
+        if ring_operation.handle(m) {
+            continue;
+        }
         assert_eq!(m.label, CMD);
         let h = fl::Handle {
             token: m.words[1],
@@ -126,7 +131,7 @@ pub fn actor(args: &[&str]) -> ! {
         };
         match m.words[0] {
             #[cfg(feature = "fastlane-mediated-accounting-test")]
-            120..=125 => mediated_accounting.command(m,parent),
+            120..=125 => mediated_accounting.command(m, parent),
             #[cfg(feature = "fastlane-benchmark-test")]
             100..=103 => benchmark.command(m, parent),
             #[cfg(feature = "fastlane-benchmark-test")]
@@ -140,7 +145,10 @@ pub fn actor(args: &[&str]) -> ! {
             #[cfg(feature = "fastlane-shared-ring-test")]
             op @ 80..=90 | op @ 92..=96 => shared_ring.command(op - 10, h, m.words[3], parent),
             #[cfg(feature = "fastlane-shared-ring-test")]
-            91 => { let (code, value) = result(fl::operate(24, h, m.words[3])); reply(code, value, 0); }
+            91 => {
+                let (code, value) = result(fl::operate(24, h, m.words[3]));
+                reply(code, value, 0);
+            }
             #[cfg(feature = "fastlane-repeated-test")]
             op @ 70..=79 => repeated.command(op, h, m.words[3], parent),
             #[cfg(feature = "fastlane-transfer-test")]

@@ -163,8 +163,11 @@ impl Surface {
             return true;
         };
         let endpoint = self.uac.or_else(|| nameserver_lookup_timeout("uac", 30));
-        let reply = endpoint.and_then(|endpoint| call(endpoint, session_message(wire::GUI_RETIRE, session)));
-        if reply.is_some_and(|reply| is_outcome(&reply, Outcome::Cancelled) || is_outcome(&reply, Outcome::Stale)) {
+        let reply = endpoint
+            .and_then(|endpoint| call(endpoint, session_message(wire::GUI_RETIRE, session)));
+        if reply.is_some_and(|reply| {
+            is_outcome(&reply, Outcome::Cancelled) || is_outcome(&reply, Outcome::Stale)
+        }) {
             self.retired = None;
             true
         } else {

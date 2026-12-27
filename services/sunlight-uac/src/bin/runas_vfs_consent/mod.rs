@@ -59,10 +59,11 @@ pub(super) fn run(args: &[&str]) -> u64 {
                     | ["review-hold"]
                     | ["review-race"]
                     | ["review-restart"]
-            ) && !(cfg!(feature = "uac-gui") && (
-                remainder == ["gui"] || matches!(remainder, ["gui", path]
-                    if action != Action::Mkdir && path.starts_with('/') && !wire::protected(path))
-            )) {
+            ) && !(cfg!(feature = "uac-gui")
+                && (remainder == ["gui"]
+                    || matches!(remainder, ["gui", path]
+                    if action != Action::Mkdir && path.starts_with('/') && !wire::protected(path))))
+            {
                 return 2;
             }
             if remainder == ["review-race"] && operation.action != Action::Replace {
@@ -81,9 +82,13 @@ pub(super) fn run(args: &[&str]) -> u64 {
 fn work(endpoint: CapabilityToken, operation: Operation, flags: &[&str]) -> u64 {
     let before = (sunlight_libc::getuid(), sunlight_libc::getgid());
     let gui = flags.first() == Some(&"gui");
-    let mut message = IpcMsg::with_label(if gui { wire::GUI_REQUEST } else { wire::REQUEST })
-        .word(0, operation.spec())
-        .word(1, operation.value());
+    let mut message = IpcMsg::with_label(if gui {
+        wire::GUI_REQUEST
+    } else {
+        wire::REQUEST
+    })
+    .word(0, operation.spec())
+    .word(1, operation.value());
     if gui {
         message = message.word(2, u64::from(flags.len() == 2));
     }
@@ -222,32 +227,63 @@ fn interrupt(phase: &str) -> u64 {
         "apply" => 100,
         _ => return 2,
     };
-    let Ok((reader, writer)) = libc::pipe() else { return 1 };
+    let Ok((reader, writer)) = libc::pipe() else {
+        return 1;
+    };
     let leaf: &[u8] = if phase == "apply" { b"z" } else { b"b" };
-    let child = libc::spawn(b"/bin/runas", &[b"runas", b"--vfs-work", b"create", leaf, b"probe", b"gui"], Some(writer));
+    let child = libc::spawn(
+        b"/bin/runas",
+        &[b"runas", b"--vfs-work", b"create", leaf, b"probe", b"gui"],
+        Some(writer),
+    );
     let _ = libc::close(writer);
     let Ok(pid) = child else { return 1 };
-    let marker: &[u8] = if phase == "apply" { b"commit-start" } else { b"vfs consent: pending" };
+    let marker: &[u8] = if phase == "apply" {
+        b"commit-start"
+    } else {
+        b"vfs consent: pending"
+    };
     let mut bytes = [0; 256];
     let mut used = 0;
-    while !bytes[..used].windows(marker.len()).any(|part| part == marker) {
+    while !bytes[..used]
+        .windows(marker.len())
+        .any(|part| part == marker)
+    {
         match libc::read(reader, &mut bytes[used..]) {
             Ok(0) => return 1,
             Ok(n) => used += n,
-            Err(libc::Errno::Again) => { let _ = sunlight_ipc::native_poll(&mut [], 10); }
+            Err(libc::Errno::Again) => {
+                let _ = sunlight_ipc::native_poll(&mut [], 10);
+            }
             Err(_) => return 1,
         }
     }
     let _ = sunlight_ipc::native_poll(&mut [], delay);
     let ok = match phase {
         "restart" => restart_uac(),
-        "gpu" => libc::spawn(b"/bin/sunlightctl", &[b"sunlightctl", b"restart", b"sunlight-gpu-comp"], None)
-            .and_then(libc::waitpid) == Ok(0),
-        "revoke" => libc::spawn(b"/bin/sunlight-sessionctl", &[b"sunlight-sessionctl", b"fixture-revoke", b"1"], None)
-            .and_then(libc::waitpid) == Ok(0),
+        "gpu" => {
+            libc::spawn(
+                b"/bin/sunlightctl",
+                &[b"sunlightctl", b"restart", b"sunlight-gpu-comp"],
+                None,
+            )
+            .and_then(libc::waitpid)
+                == Ok(0)
+        }
+        "revoke" => {
+            libc::spawn(
+                b"/bin/sunlight-sessionctl",
+                &[b"sunlight-sessionctl", b"fixture-revoke", b"1"],
+                None,
+            )
+            .and_then(libc::waitpid)
+                == Ok(0)
+        }
         _ => libc::kill(pid, 9).is_ok(),
     };
-    sunlight_ipc::debug_log(&alloc::format!("[GUI-01B] control={phase} pid={pid} ok={ok}\n"));
+    sunlight_ipc::debug_log(&alloc::format!(
+        "[GUI-01B] control={phase} pid={pid} ok={ok}\n"
+    ));
     let status = libc::waitpid(pid);
     let _ = libc::close(reader);
     u64::from(!ok || status.is_err())
@@ -256,7 +292,9 @@ fn interrupt(phase: &str) -> u64 {
 fn save_copy(path: &str, operation: Operation) -> u64 {
     use sunlight_libc as libc;
     let Ok(file) = libc::open_with_flags_mode(
-        path.as_bytes(), libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL | libc::O_NOFOLLOW, 0o600,
+        path.as_bytes(),
+        libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL | libc::O_NOFOLLOW,
+        0o600,
     ) else {
         println!("vfs consent: ordinary copy could not be created");
         return 1;

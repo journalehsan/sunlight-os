@@ -55,6 +55,14 @@ impl DbCaller {
             is_system: false,
         }
     }
+
+    pub fn personal(owner: OwnerId) -> Self {
+        Self {
+            caps: DbCapabilitySet::default_client().grant(DbCapability::PersonalMemory),
+            owner,
+            is_system: false,
+        }
+    }
 }
 
 /// Dedup / insert request.
@@ -94,11 +102,12 @@ struct OpenTx {
     staged_source_deletes: Vec<SourceId>,
 }
 
-/// In-memory view of a sealed segment.
+/// Metadata for a validated immutable segment. Query records are owned by
+/// `Database::records`; maintenance reads historical versions from the store.
 #[derive(Debug, Clone)]
 struct SegmentMem {
     header: SegmentHeader,
-    records: Vec<LongTermMemoryRecord>,
+    path: String,
     compressed_bytes: u64,
 }
 
@@ -531,7 +540,9 @@ impl<S: DurableStore> Database<S> {
 
         // Choose the allocation generation before observing recovered IDs.
         // Bumping afterwards would reset the high-water mark to counter one.
-        self.ids.bump_generation().map_err(|_| DbError::Internal("id generation exhausted"))?;
+        self.ids
+            .bump_generation()
+            .map_err(|_| DbError::Internal("id generation exhausted"))?;
 
         // Discover segments.
         let mut recovery_bytes = 0u64;
@@ -547,22 +558,22 @@ impl<S: DurableStore> Database<S> {
                     recovery_bytes = recovery_bytes.saturating_add(data.len() as u64);
                     match open_segment(&data, &self.quotas) {
                         Ok((header, records)) => {
-                            for (i, rec) in records.iter().enumerate() {
+                            for (i, rec) in records.into_iter().enumerate() {
                                 self.ids.note_seen(rec.id.get());
                                 let loc = RecordLocation {
                                     segment_id: header.segment_id,
                                     record_index: i as u32,
                                     revision: rec.revision,
                                 };
-                                self.install_record(rec.clone(), Some(loc))?;
+                                self.install_record(rec, Some(loc))?;
                             }
                             self.next_segment =
                                 self.next_segment.max(header.segment_id.saturating_add(1));
                             self.segments.insert(
                                 header.segment_id,
                                 SegmentMem {
-                                    header: header.clone(),
-                                    records,
+                                    header,
+                                    path: rel,
                                     compressed_bytes: data.len() as u64,
                                 },
                             );
@@ -847,6 +858,14 @@ impl<S: DurableStore> Database<S> {
         mut req: InsertRequest,
     ) -> Result<MemoryId, DbError> {
         caller.caps.require(DbCapability::InsertRecord)?;
+        #[cfg(not(feature = "host"))]
+        if req.attributes.get("access_class")
+            == Some(&crate::attributes::AttributeValue::Text(String::from(
+                "personal",
+            )))
+        {
+            caller.caps.require(DbCapability::PersonalMemory)?;
+        }
         self.check_scope_write(caller, req.scope, req.owner)?;
         self.check_trust(caller, req.trust)?;
 
@@ -1163,7 +1182,7 @@ impl<S: DurableStore> Database<S> {
             seg_id,
             SegmentMem {
                 header,
-                records: recs,
+                path: name,
                 compressed_bytes: blob.len() as u64,
             },
         );
@@ -1200,6 +1219,15 @@ impl<S: DurableStore> Database<S> {
         caller: &DbCaller,
         rec: &LongTermMemoryRecord,
     ) -> Result<(), DbError> {
+        #[cfg(not(feature = "host"))]
+        if rec.attributes.get("access_class")
+            == Some(&crate::attributes::AttributeValue::Text(String::from(
+                "personal",
+            )))
+            && !caller.caps.has(DbCapability::PersonalMemory)
+        {
+            return Err(DbError::PermissionDenied("personal-memory"));
+        }
         if caller.caps.has(DbCapability::Admin) || caller.is_system {
             return Ok(());
         }
@@ -1384,9 +1412,9 @@ impl<S: DurableStore> Database<S> {
                 && matches!(rec.attributes.get("record_role"),
                     Some(crate::attributes::AttributeValue::Text(role)) if role == "document_chunk")
                 && rec.provenance.parent_lt_ids.iter().any(|id| {
-                    self.records.get(&id.get()).is_none_or(|parent| {
-                        parent.state != LongTermRecordState::Active
-                    })
+                    self.records
+                        .get(&id.get())
+                        .is_none_or(|parent| parent.state != LongTermRecordState::Active)
                 })
             {
                 continue;
@@ -1630,33 +1658,39 @@ impl<S: DurableStore> Database<S> {
         let mut merged_records: Vec<LongTermMemoryRecord> = Vec::new();
         let mut bytes_read = 0u64;
         let mut old_compressed = 0u64;
+        let mut selected = Vec::new();
         for sid in &ids {
             if merged_records.len() as u32 >= self.quotas.max_compaction_records {
                 break;
             }
-            if let Some(seg) = self.segments.get(sid) {
-                bytes_read = bytes_read.saturating_add(seg.compressed_bytes);
-                if bytes_read > self.quotas.max_compaction_bytes_read {
-                    break;
-                }
-                old_compressed = old_compressed.saturating_add(seg.compressed_bytes);
-                for rec in &seg.records {
-                    // Keep latest active; drop tombstoned payloads (metadata-only tombstone kept as state).
-                    if let Some(live) = self.records.get(&rec.id.get()) {
-                        if live.state == LongTermRecordState::Tombstoned {
-                            let mut t = live.clone();
-                            t.payload.clear();
-                            t.payload_ref.length = 0;
-                            t.payload_ref.content_hash = 0;
-                            merged_records.push(t);
-                        } else if live.revision == rec.revision {
-                            merged_records.push(live.clone());
-                        }
+            let segment = &self.segments[sid];
+            bytes_read = bytes_read.saturating_add(segment.compressed_bytes);
+            if bytes_read > self.quotas.max_compaction_bytes_read {
+                break;
+            }
+            let start = merged_records.len();
+            for record in self.read_segment(segment)? {
+                // Keep the latest version and strip payloads from tombstones.
+                if let Some(live) = self.records.get(&record.id.get()) {
+                    if live.state == LongTermRecordState::Tombstoned {
+                        let mut tombstone = live.clone();
+                        tombstone.payload.clear();
+                        tombstone.payload_ref.length = 0;
+                        tombstone.payload_ref.content_hash = 0;
+                        merged_records.push(tombstone);
+                    } else if live.revision == record.revision {
+                        merged_records.push(live.clone());
                     }
                 }
             }
+            if merged_records.len() > self.quotas.max_compaction_records as usize {
+                merged_records.truncate(start);
+                break;
+            }
+            old_compressed = old_compressed.saturating_add(segment.compressed_bytes);
+            selected.push(*sid);
         }
-        if merged_records.is_empty() {
+        if selected.len() < 2 || merged_records.is_empty() {
             return Ok(0);
         }
         let new_id = self.next_segment;
@@ -1684,7 +1718,7 @@ impl<S: DurableStore> Database<S> {
             new_id,
             SegmentMem {
                 header,
-                records: recs.clone(),
+                path: final_name,
                 compressed_bytes: blob.len() as u64,
             },
         );
@@ -1699,10 +1733,10 @@ impl<S: DurableStore> Database<S> {
             );
         }
         // Retire old segments after manifest update.
-        for sid in &ids {
-            self.segments.remove(sid);
-            let name = alloc::format!("SEGMENTS/data-{sid:06}.owlseg");
-            let _ = self.store.remove_file(&name);
+        for sid in selected {
+            if let Some(segment) = self.segments.remove(&sid) {
+                let _ = self.store.remove_file(&segment.path);
+            }
         }
         let _ = self.store.remove_file(&tmp);
         self.index_generation = self.index_generation.saturating_add(1);
@@ -1720,15 +1754,15 @@ impl<S: DurableStore> Database<S> {
     pub fn rebuild_indexes(&mut self, caller: &DbCaller) -> Result<(), DbError> {
         caller.caps.require(DbCapability::Admin)?;
         let mut pairs = Vec::new();
-        for (sid, seg) in &self.segments {
-            for (i, rec) in seg.records.iter().enumerate() {
+        for (sid, segment) in &self.segments {
+            for (i, rec) in self.read_segment(segment)?.into_iter().enumerate() {
                 pairs.push((
                     RecordLocation {
                         segment_id: *sid,
                         record_index: i as u32,
                         revision: rec.revision,
                     },
-                    rec.clone(),
+                    rec,
                 ));
             }
         }
@@ -1770,18 +1804,30 @@ impl<S: DurableStore> Database<S> {
     pub fn verify_bounded(&self, max_segments: u32) -> Result<(u32, u32), DbError> {
         let mut ok = 0u32;
         let mut bad = 0u32;
-        for (i, (_id, seg)) in self.segments.iter().enumerate() {
-            if i as u32 >= max_segments {
-                break;
-            }
-            // Re-check checksum via re-seal comparison of stored record count.
-            if seg.records.len() as u32 == seg.header.record_count {
+        for segment in self.segments.values().take(max_segments as usize) {
+            if self.read_segment(segment).is_ok() {
                 ok = ok.saturating_add(1);
             } else {
                 bad = bad.saturating_add(1);
             }
         }
         Ok((ok, bad))
+    }
+
+    fn read_segment(&self, segment: &SegmentMem) -> Result<Vec<LongTermMemoryRecord>, DbError> {
+        let bytes = self
+            .store
+            .read_file(&segment.path)?
+            .ok_or(DbError::Corrupt {
+                reason: "segment disappeared",
+            })?;
+        let (header, records) = open_segment(&bytes, &self.quotas)?;
+        if header != segment.header || bytes.len() as u64 != segment.compressed_bytes {
+            return Err(DbError::Corrupt {
+                reason: "segment changed after validation",
+            });
+        }
+        Ok(records)
     }
 
     /// Convenience: single-record auto-commit insert.
@@ -1974,8 +2020,13 @@ mod tests {
         let id = {
             let mut db = Database::open_fs(root.path(), DbQuotaConfig::default()).unwrap();
             db.set_now_ns(42);
-            let id = db.insert_one(&caller, req(b"host restart fact", Some(71))).unwrap();
-            assert_eq!(db.get_record(&caller, id, true).unwrap().payload, b"host restart fact");
+            let id = db
+                .insert_one(&caller, req(b"host restart fact", Some(71)))
+                .unwrap();
+            assert_eq!(
+                db.get_record(&caller, id, true).unwrap().payload,
+                b"host restart fact"
+            );
             id
         };
 
@@ -2008,7 +2059,10 @@ mod tests {
             let db = Database::open_with_store(db.store, DbQuotaConfig::default()).unwrap();
             assert_eq!(db.get_record(&admin, first, true).unwrap().payload, b"keep");
             assert_eq!(db.get_record(&admin, new, true).unwrap().payload, b"new");
-            assert_eq!(db.get_record(&admin, old, false).unwrap().state, LongTermRecordState::Superseded);
+            assert_eq!(
+                db.get_record(&admin, old, false).unwrap().state,
+                LongTermRecordState::Superseded
+            );
         }
     }
 
@@ -2159,6 +2213,48 @@ mod tests {
                     db.health().state,
                     HealthState::Degraded | HealthState::Ready
                 )
+        );
+    }
+
+    #[test]
+    fn maintenance_detects_a_segment_that_changes_after_recovery() {
+        let admin = DbCaller::admin();
+        let owner = DbCaller::user(1);
+        let mut db = Database::open_memory(DbQuotaConfig::default()).unwrap();
+        let id = db.insert_one(&owner, req(b"sealed", None)).unwrap();
+        db.create_checkpoint(&admin).unwrap();
+        let mut db = Database::open_with_store(db.into_store(), DbQuotaConfig::default()).unwrap();
+        db.rebuild_indexes(&admin).unwrap();
+        assert_eq!(db.verify_bounded(1).unwrap(), (1, 0));
+        let path = db.segments.values().next().unwrap().path.clone();
+        db.store.write_file_atomic(&path, b"corrupt").unwrap();
+        assert_eq!(db.verify_bounded(1).unwrap(), (0, 1));
+        assert!(db.rebuild_indexes(&admin).is_err());
+        assert_eq!(db.get_record(&owner, id, true).unwrap().payload, b"sealed");
+    }
+
+    #[test]
+    fn compaction_retires_only_segments_within_its_record_budget() {
+        let quotas = DbQuotaConfig {
+            max_compaction_records: 2,
+            ..DbQuotaConfig::default()
+        };
+        let admin = DbCaller::admin();
+        let owner = DbCaller::user(1);
+        let mut db = Database::open_memory(quotas.clone()).unwrap();
+        for value in [b"a", b"b"] {
+            db.insert_one(&owner, req(value, None)).unwrap();
+            db.create_checkpoint(&admin).unwrap();
+        }
+        let last = db.insert_one(&owner, req(b"untouched", None)).unwrap();
+        db.create_checkpoint(&admin).unwrap();
+        assert_eq!(db.segments.len(), 3);
+        db.run_compaction(&admin).unwrap();
+        assert_eq!(db.stats().segment_count, 2);
+        let db = Database::open_with_store(db.into_store(), quotas).unwrap();
+        assert_eq!(
+            db.get_record(&owner, last, true).unwrap().payload,
+            b"untouched"
         );
     }
 

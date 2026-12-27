@@ -23,11 +23,18 @@ fn main() {
         println!("cargo:rerun-if-changed=src/arch/x86_64/linker.ld");
     }
     let mut features: Vec<_> = env::vars_os()
-        .filter_map(|(key, _)| key.to_str()?.strip_prefix("CARGO_FEATURE_").map(str::to_ascii_lowercase))
+        .filter_map(|(key, _)| {
+            key.to_str()?
+                .strip_prefix("CARGO_FEATURE_")
+                .map(str::to_ascii_lowercase)
+        })
         .collect();
     features.sort();
     println!("cargo:rustc-env=KERNEL_FEATURES={}", features.join(","));
-    println!("cargo:rustc-env=KERNEL_PROFILE={}", env::var("PROFILE").unwrap());
+    println!(
+        "cargo:rustc-env=KERNEL_PROFILE={}",
+        env::var("PROFILE").unwrap()
+    );
     println!("cargo:rustc-check-cfg=cfg(time_hr_production)");
     if env::var("PROFILE").as_deref() == Ok("release")
         && env::var_os("CARGO_FEATURE_TIME_HR_ONESHOT").is_none()
@@ -77,8 +84,11 @@ fn main() {
             let source = env::var(name).expect("native C support binary");
             println!("cargo:rerun-if-changed={source}");
             if name == "SUNLIGHT_NATIVE_C_VFS" {
-                fs::copy(source, PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("sunlight-vfs-server"))
-                    .expect("copy native C VFS support binary");
+                fs::copy(
+                    source,
+                    PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("sunlight-vfs-server"),
+                )
+                .expect("copy native C VFS support binary");
             }
         }
         return;
@@ -396,7 +406,11 @@ fn main() {
 
     // Wise Owl brain is a std userland service. Its shared library can still
     // be used by freestanding clients such as the graphical console.
-    for input in ["wiseowl-brain", "wiseowl-index/src/native_ipc.rs", "tools/build_wiseowl_brain.sh"] {
+    for input in [
+        "wiseowl-brain",
+        "wiseowl-index/src/native_ipc.rs",
+        "tools/build_wiseowl_brain.sh",
+    ] {
         println!(
             "cargo:rerun-if-changed={}",
             workspace_root.join(input).display()
@@ -420,7 +434,10 @@ fn main() {
             && brain_outputs.iter().any(|output| {
                 let artifact = &brain_release.join(output);
                 path_tree_is_newer(&workspace_root.join("wiseowl-brain"), artifact)
-                    || path_tree_is_newer(&workspace_root.join("wiseowl-index/src/native_ipc.rs"), artifact)
+                    || path_tree_is_newer(
+                        &workspace_root.join("wiseowl-index/src/native_ipc.rs"),
+                        artifact,
+                    )
                     || path_tree_is_newer(
                         &workspace_root.join("tools/build_wiseowl_brain.sh"),
                         artifact,
@@ -574,13 +591,30 @@ fn main() {
 
     let service_rustflags = "-C link-arg=-Tservices/user-space.ld -C relocation-model=static";
     for input in [
-        "Cargo.toml", "Cargo.lock", ".cargo", "rust-toolchain.toml", "services/user-space.ld",
-        "services/vfs_server", "sunlight-fs", "sunlight-mm", "sunlight-fat",
-        "sunlight-block", "sunlight-libc", "ipc", "assets", "docs/images/Samples",
+        "Cargo.toml",
+        "Cargo.lock",
+        ".cargo",
+        "rust-toolchain.toml",
+        "services/user-space.ld",
+        "services/vfs_server",
+        "sunlight-fs",
+        "sunlight-mm",
+        "sunlight-fat",
+        "sunlight-block",
+        "sunlight-libc",
+        "ipc",
+        "assets",
+        "docs/images/Samples",
         "Git.sunapp",
-        "sunlight-telemetry", "sunlight-top", "memoryctl", "services/sunlight-tasks",
+        "sunlight-telemetry",
+        "sunlight-top",
+        "memoryctl",
+        "services/sunlight-tasks",
     ] {
-        println!("cargo:rerun-if-changed={}", workspace_root.join(input).display());
+        println!(
+            "cargo:rerun-if-changed={}",
+            workspace_root.join(input).display()
+        );
     }
     let tls_rustflags = concat!(
         "-C link-arg=-Tservices/user-space.ld -C relocation-model=static ",
@@ -624,15 +658,27 @@ fn main() {
             "vfs-l1c-1-test"
         };
         let feature = if env::var_os("CARGO_FEATURE_VFS_L1C_ADAPTER_ACCOUNTING_TEST").is_some()
-            && !matches!(feature, "vfs-l1c-adapter-accounting-test" | "vfs-l1c-parent-lifecycle-test" | "vfs-l1c-file-ipc-test")
-        {
+            && !matches!(
+                feature,
+                "vfs-l1c-adapter-accounting-test"
+                    | "vfs-l1c-parent-lifecycle-test"
+                    | "vfs-l1c-file-ipc-test"
+            ) {
             format!("{feature},vfs-l1c-adapter-accounting-test")
         } else {
             feature.to_owned()
         };
         println!("cargo:rerun-if-changed=../services/init");
         let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
-        if matches!(feature.as_str(), "vfs-l1c-parent-lifecycle-test" | "vfs-l1c-file-ipc-test" | "vfs-d1b-test" | "vfs-d2a-test" | "vfs-d2b-test" | "vfs-c1a-test") {
+        if matches!(
+            feature.as_str(),
+            "vfs-l1c-parent-lifecycle-test"
+                | "vfs-l1c-file-ipc-test"
+                | "vfs-d1b-test"
+                | "vfs-d2a-test"
+                | "vfs-d2b-test"
+                | "vfs-c1a-test"
+        ) {
             build_package(
                 workspace_root,
                 &scratch_target_dir.join(&feature),
@@ -641,7 +687,13 @@ fn main() {
                     package: "sunlight-init",
                     output: "vfs-stat-caller",
                     rustflags: service_rustflags,
-                    args: &["--release", "--bin", "vfs-stat-caller", "--features", &format!("{feature},stat-failure-test")],
+                    args: &[
+                        "--release",
+                        "--bin",
+                        "vfs-stat-caller",
+                        "--features",
+                        &format!("{feature},stat-failure-test"),
+                    ],
                 },
             );
         }
@@ -743,7 +795,13 @@ fn main() {
                 package: "sunlight-utils",
                 output: "sunlight-utils",
                 rustflags: service_rustflags,
-                args: &["--release", "--bin", "sunlight-utils", "--features", "vfs-l1c-r3-test"],
+                args: &[
+                    "--release",
+                    "--bin",
+                    "sunlight-utils",
+                    "--features",
+                    "vfs-l1c-r3-test",
+                ],
             },
         );
     }
@@ -799,7 +857,13 @@ fn main() {
                     package: "sunlight-utils",
                     output: "cat",
                     rustflags: service_rustflags,
-                    args: &["--release", "--bin", "cat", "--features", "vfs-protected-boot-io"],
+                    args: &[
+                        "--release",
+                        "--bin",
+                        "cat",
+                        "--features",
+                        "vfs-protected-boot-io",
+                    ],
                 },
             );
         }
@@ -811,17 +875,23 @@ fn main() {
                 package: "sunlight-init",
                 output: "sunlight-init",
                 rustflags: service_rustflags,
-                args: &["--release", "--features", if env::var_os("CARGO_FEATURE_VFS_C2K2B2_NATIVE_TEST").is_some() {
-                    "vfs-persistent-kv-test"
-                } else if env::var_os("CARGO_FEATURE_VFS_BOOT_PUBLICATION_FAILURE_TEST").is_some() {
-                    "vfs-boot-publication-failure"
-                } else if env::var_os("CARGO_FEATURE_VFS_BOOT_SERVICE_LOSS_TEST").is_some() {
-                    "vfs-boot-service-loss"
-                } else if native_io {
-                    "vfs-protected-boot-io"
-                } else {
-                    "vfs-protected-boot"
-                }],
+                args: &[
+                    "--release",
+                    "--features",
+                    if env::var_os("CARGO_FEATURE_VFS_C2K2B2_NATIVE_TEST").is_some() {
+                        "vfs-persistent-kv-test"
+                    } else if env::var_os("CARGO_FEATURE_VFS_BOOT_PUBLICATION_FAILURE_TEST")
+                        .is_some()
+                    {
+                        "vfs-boot-publication-failure"
+                    } else if env::var_os("CARGO_FEATURE_VFS_BOOT_SERVICE_LOSS_TEST").is_some() {
+                        "vfs-boot-service-loss"
+                    } else if native_io {
+                        "vfs-protected-boot-io"
+                    } else {
+                        "vfs-protected-boot"
+                    },
+                ],
             },
         );
     }
@@ -944,8 +1014,16 @@ fn main() {
                 env::var_os("CARGO_FEATURE_DOCUMENT_SERVICE").is_some(),
                 env::var_os("CARGO_FEATURE_DOCUMENT_UI_GATE").is_some(),
             ) {
-                (true, _, true) => &["--release", "--features", "vfs-persistent-kv,document-ui-gate"],
-                (true, true, false) => &["--release", "--features", "vfs-persistent-kv,document-service"],
+                (true, _, true) => &[
+                    "--release",
+                    "--features",
+                    "vfs-persistent-kv,document-ui-gate",
+                ],
+                (true, true, false) => &[
+                    "--release",
+                    "--features",
+                    "vfs-persistent-kv,document-service",
+                ],
                 (true, false, false) => &["--release", "--features", "vfs-persistent-kv"],
                 (false, _, true) => &["--release", "--features", "document-ui-gate"],
                 (false, true, false) => &["--release", "--features", "document-service"],
@@ -1302,11 +1380,15 @@ fn main() {
             package: "sunlight-account-broker",
             output: "sunlight-account-broker",
             rustflags: service_rustflags,
-            args: &["--features", if env::var_os("CARGO_FEATURE_VFS_C2K2B2_NATIVE_TEST").is_some() {
-                "native-service,vfs-persistent-kv-test"
-            } else {
-                "native-service"
-            }, "--release"],
+            args: &[
+                "--features",
+                if env::var_os("CARGO_FEATURE_VFS_C2K2B2_NATIVE_TEST").is_some() {
+                    "native-service,vfs-persistent-kv-test"
+                } else {
+                    "native-service"
+                },
+                "--release",
+            ],
         },
         EmbeddedBinary {
             package: "sunlight-tls",
@@ -1337,8 +1419,16 @@ fn main() {
             args: if cfg!(feature = "native_uac_gui") {
                 &["--release", "--bin", "uac_service", "--features", "uac-gui"]
             } else if env::var_os("CARGO_FEATURE_NATIVE_VFS_CONSENT").is_some() {
-                &["--release", "--bin", "uac_service", "--features", "vfs-consent"]
-            } else { &["--release", "--bin", "uac_service"] },
+                &[
+                    "--release",
+                    "--bin",
+                    "uac_service",
+                    "--features",
+                    "vfs-consent",
+                ]
+            } else {
+                &["--release", "--bin", "uac_service"]
+            },
         },
         EmbeddedBinary {
             package: "sunlight-uac",
@@ -1348,7 +1438,9 @@ fn main() {
                 &["--release", "--bin", "runas", "--features", "uac-gui"]
             } else if env::var_os("CARGO_FEATURE_NATIVE_VFS_CONSENT").is_some() {
                 &["--release", "--bin", "runas", "--features", "vfs-consent"]
-            } else { &["--release", "--bin", "runas"] },
+            } else {
+                &["--release", "--bin", "runas"]
+            },
         },
         EmbeddedBinary {
             package: "sunlight-display",
@@ -1489,7 +1581,9 @@ fn main() {
                 &["--release", "--features", "icon-viewer"]
             } else {
                 match env::var("SUNLIGHT_ICON_PROVIDER").as_deref() {
-                    Err(env::VarError::NotPresent) | Ok("tabler") => &["--release", "--features", "monitor-icons"],
+                    Err(env::VarError::NotPresent) | Ok("tabler") => {
+                        &["--release", "--features", "monitor-icons"]
+                    }
                     Ok("legacy") => &["--release"],
                     _ => panic!("SUNLIGHT_ICON_PROVIDER must be tabler or legacy"),
                 }
@@ -1600,12 +1694,23 @@ fn main() {
     ];
 
     if env::var_os("CARGO_FEATURE_GPU_COMP_TEST").is_some() {
-        build_package(workspace_root, &scratch_target_dir, &release_dir, EmbeddedBinary {
-            package: "sunlight-gpu-comp",
-            output: "comp-peer",
-            rustflags: service_rustflags,
-            args: &["--release", "--features", "gpu-comp-test", "--bin", "comp-peer"],
-        });
+        build_package(
+            workspace_root,
+            &scratch_target_dir,
+            &release_dir,
+            EmbeddedBinary {
+                package: "sunlight-gpu-comp",
+                output: "comp-peer",
+                rustflags: service_rustflags,
+                args: &[
+                    "--release",
+                    "--features",
+                    "gpu-comp-test",
+                    "--bin",
+                    "comp-peer",
+                ],
+            },
+        );
     }
     println!("cargo:rerun-if-changed=../tools/stage_service.py");
     let private = PathBuf::from(env::var_os("OUT_DIR").unwrap());
@@ -1614,18 +1719,36 @@ fn main() {
         println!("cargo:rerun-if-changed={}", worker.display());
         assert!(Command::new("python3")
             .arg(workspace_root.join("tools/stage_service.py"))
-            .arg(&worker).arg(&private).arg("worker")
-            .status().expect("verify SSH worker").success());
+            .arg(&worker)
+            .arg(&private)
+            .arg("worker")
+            .status()
+            .expect("verify SSH worker")
+            .success());
     }
     if cfg!(feature = "recovery_dependency_fixtures") {
-        assert!(!cfg!(feature = "idle_test"), "D2 fixture names already in use");
+        assert!(
+            !cfg!(feature = "idle_test"),
+            "D2 fixture names already in use"
+        );
         for output in ["sm03b-provider", "sm03b-dependent"] {
-            build_package(workspace_root, &scratch_target_dir, &private, EmbeddedBinary {
-                package: "sunlightd",
-                output,
-                rustflags: service_rustflags,
-                args: &["--release", "--features", "recovery-dependency-fixtures", "--bin", output],
-            });
+            build_package(
+                workspace_root,
+                &scratch_target_dir,
+                &private,
+                EmbeddedBinary {
+                    package: "sunlightd",
+                    output,
+                    rustflags: service_rustflags,
+                    args: &[
+                        "--release",
+                        "--features",
+                        "recovery-dependency-fixtures",
+                        "--bin",
+                        output,
+                    ],
+                },
+            );
         }
     }
     for bin in binaries {
@@ -1637,7 +1760,8 @@ fn main() {
             continue;
         }
         if bin.output == "sunlight-terminal"
-            && (cfg!(feature = "alpha_font") || env::var("SUNLIGHT_TERMINAL_FONT_PILOT").as_deref() == Ok("1"))
+            && (cfg!(feature = "alpha_font")
+                || env::var("SUNLIGHT_TERMINAL_FONT_PILOT").as_deref() == Ok("1"))
         {
             for path in [
                 "../services/sunlight-terminal",
@@ -1657,16 +1781,27 @@ fn main() {
             );
             continue;
         }
-        if bin.package == "sunlight-display" && env::var_os("CARGO_FEATURE_DEADLINE_CLOCK").is_some() {
+        if bin.package == "sunlight-display"
+            && env::var_os("CARGO_FEATURE_DEADLINE_CLOCK").is_some()
+        {
             println!("cargo:rerun-if-changed=../services/sunlight-display/src");
-            build_package(workspace_root, &scratch_target_dir,
-                &PathBuf::from(env::var_os("OUT_DIR").unwrap()), bin);
+            build_package(
+                workspace_root,
+                &scratch_target_dir,
+                &PathBuf::from(env::var_os("OUT_DIR").unwrap()),
+                bin,
+            );
             continue;
         }
         if bin.package == "sunlight-vfs-server" {
-            if !["VFS_C2E_CANDIDATE", "VFS_D1B_TEST", "BOOT_RESOURCES", "VFS_N1J_TEST"]
-                .iter()
-                .any(|feature| env::var_os(format!("CARGO_FEATURE_{feature}")).is_some())
+            if ![
+                "VFS_C2E_CANDIDATE",
+                "VFS_D1B_TEST",
+                "BOOT_RESOURCES",
+                "VFS_N1J_TEST",
+            ]
+            .iter()
+            .any(|feature| env::var_os(format!("CARGO_FEATURE_{feature}")).is_some())
             {
                 build_package(
                     workspace_root,
@@ -1690,15 +1825,18 @@ fn main() {
         let isolated = (bin.output == "sunlightd"
             && env::var_os("CARGO_FEATURE_DOCUMENT_SERVICE").is_some())
             || (env::var_os("CARGO_FEATURE_VFS_C2K2B2_CANDIDATE").is_some()
-            && matches!(bin.output, "sunlight-kv" | "sunlightd"))
+                && matches!(bin.output, "sunlight-kv" | "sunlightd"))
             || (env::var_os("CARGO_FEATURE_VFS_C2K2B2_NATIVE_TEST").is_some()
                 && bin.output == "sunlight-account-broker");
         if isolated {
-            println!("cargo:rerun-if-changed=../{}/src", if bin.output == "sunlightd" {
-                "services/sunlightd"
-            } else {
-                bin.output
-            });
+            println!(
+                "cargo:rerun-if-changed=../{}/src",
+                if bin.output == "sunlightd" {
+                    "services/sunlightd"
+                } else {
+                    bin.output
+                }
+            );
             build_package(
                 workspace_root,
                 &scratch_target_dir.join("vfs-persistent-kv"),
@@ -1722,10 +1860,18 @@ fn main() {
         }
         let path = release_dir.join(bin.output);
         if bin.output == "melody-mina" {
-            for source in ["../melody-mina", "../sunlight-media", "../sunlight-libc", "../sunlight-ui"] {
+            for source in [
+                "../melody-mina",
+                "../sunlight-media",
+                "../sunlight-libc",
+                "../sunlight-ui",
+            ] {
                 println!("cargo:rerun-if-changed={source}");
             }
-            for name in ["SUNLIGHT_MEDIA_AUDIO_TRACE", "SUNLIGHT_MEDIA_DIAG_PRELOADED_WAV"] {
+            for name in [
+                "SUNLIGHT_MEDIA_AUDIO_TRACE",
+                "SUNLIGHT_MEDIA_DIAG_PRELOADED_WAV",
+            ] {
                 println!("cargo:rerun-if-env-changed={name}");
             }
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
@@ -1736,7 +1882,15 @@ fn main() {
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
             continue;
         }
-        if matches!(bin.output, "sunlight-utils" | "find" | "sunlight-terminal" | "sunlight-top" | "memoryctl" | "sunlight-tasks") {
+        if matches!(
+            bin.output,
+            "sunlight-utils"
+                | "find"
+                | "sunlight-terminal"
+                | "sunlight-top"
+                | "memoryctl"
+                | "sunlight-tasks"
+        ) {
             if matches!(bin.output, "sunlight-utils" | "find") {
                 println!("cargo:rerun-if-changed=../sunlight-utils/src");
                 println!("cargo:rerun-if-changed=../sunlight-libc/src");
@@ -1750,10 +1904,26 @@ fn main() {
         }
         if matches!(
             bin.output,
-            "sunlight-gpu-comp" | "sunlight-sm" | "block-probe" | "sunlight-display" | "mezzo" | "wayland"
-                | "sunlight-kbd" | "sunlight-runner" | "sunlight-mouse" | "sunlight-usb-mouse" | "sunlightctl" | "sunlight-tty-server" | "deviced"
-                | "sunlight-clock" | "powerd" | "runas" | "sunlight-sessionctl" | "sunlight-clipd"
-                | "niced" | "nicectl"
+            "sunlight-gpu-comp"
+                | "sunlight-sm"
+                | "block-probe"
+                | "sunlight-display"
+                | "mezzo"
+                | "wayland"
+                | "sunlight-kbd"
+                | "sunlight-runner"
+                | "sunlight-mouse"
+                | "sunlight-usb-mouse"
+                | "sunlightctl"
+                | "sunlight-tty-server"
+                | "deviced"
+                | "sunlight-clock"
+                | "powerd"
+                | "runas"
+                | "sunlight-sessionctl"
+                | "sunlight-clipd"
+                | "niced"
+                | "nicectl"
         ) {
             println!("cargo:rerun-if-changed=../services/{}/src", bin.package);
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
@@ -1860,9 +2030,9 @@ fn path_tree_has_file_newer_than(path: &Path, output_modified: SystemTime) -> bo
     let Ok(entries) = fs::read_dir(path) else {
         return false;
     };
-    entries.flatten().any(|entry| {
-        path_tree_has_file_newer_than(&entry.path(), output_modified)
-    })
+    entries
+        .flatten()
+        .any(|entry| path_tree_has_file_newer_than(&entry.path(), output_modified))
 }
 
 fn ssh_feature(output: &str) -> Option<&'static str> {
@@ -1917,8 +2087,14 @@ fn build_package(
         .arg(bin.package)
         .args(bin.args);
     if cfg!(feature = "uac_gui_lifecycle_test")
-        && matches!(bin.package, "sunlight-sessiond" | "sunlight-sessionctl" | "sunlight-uac"
-            | "sunlight-vfs-server" | "sunlight-display")
+        && matches!(
+            bin.package,
+            "sunlight-sessiond"
+                | "sunlight-sessionctl"
+                | "sunlight-uac"
+                | "sunlight-vfs-server"
+                | "sunlight-display"
+        )
     {
         cmd.args(["--features", "uac-gui-lifecycle-test"]);
     }
@@ -1937,7 +2113,12 @@ fn build_package(
         cmd.args(["--features", "uac-gui"]);
     }
     if bin.output == "sunlight-top" && cfg!(feature = "alpha_top") {
-        cmd.args(["--bin", "sunlight-top-ratatui", "--features", "ratatui-native"]);
+        cmd.args([
+            "--bin",
+            "sunlight-top-ratatui",
+            "--features",
+            "ratatui-native",
+        ]);
     }
     if bin.output == "sshl" && cfg!(feature = "alpha_prompt") {
         cmd.args(["--features", "graphical-sunrise"]);
@@ -1969,11 +2150,16 @@ fn build_package(
         }
     }
     if cfg!(feature = "timezone_recovery") && bin.output == "sunlightd" {
-        cmd.args(["--bin", "sunlightd", "--features", if cfg!(feature = "recovery_dependency_fixtures") {
-            "recovery-dependency-fixtures"
-        } else {
-            "timezone-recovery"
-        }]);
+        cmd.args([
+            "--bin",
+            "sunlightd",
+            "--features",
+            if cfg!(feature = "recovery_dependency_fixtures") {
+                "recovery-dependency-fixtures"
+            } else {
+                "timezone-recovery"
+            },
+        ]);
     }
     if bin.output == "timezone_service" {
         println!("cargo:rerun-if-env-changed=SUNLIGHT_TIMEZONE_FIXTURES");
@@ -1988,7 +2174,11 @@ fn build_package(
     {
         cmd.args(["--features", "font-pilot"]);
     }
-    if matches!(bin.output, "sunlightd" | "sunlight-display" | "sunlight-gpu-comp") && env::var_os("CARGO_FEATURE_GPU_COMP_TEST").is_some() {
+    if matches!(
+        bin.output,
+        "sunlightd" | "sunlight-display" | "sunlight-gpu-comp"
+    ) && env::var_os("CARGO_FEATURE_GPU_COMP_TEST").is_some()
+    {
         cmd.args(["--features", "gpu-comp-test"]);
     }
 
@@ -2028,20 +2218,30 @@ fn build_package(
         cmd.args(["--features", "sunlight-fs/solar-basic-demo"]);
     }
 
-
     if let Some(feature) = ssh_feature(bin.output) {
         use std::process::Stdio;
-        let mut cargo = cmd.arg("--message-format=json-render-diagnostics")
-            .stdout(Stdio::piped()).spawn().expect("build profiled service");
+        let mut cargo = cmd
+            .arg("--message-format=json-render-diagnostics")
+            .stdout(Stdio::piped())
+            .spawn()
+            .expect("build profiled service");
         let checked = Command::new("python3")
             .arg(workspace_root.join("tools/stage_service.py"))
             .arg(scratch_release_dir.join(bin.output))
             .arg(release_dir)
-            .arg(if cfg!(feature = "ssh_dev") { feature } else { "ordinary" })
+            .arg(if cfg!(feature = "ssh_dev") {
+                feature
+            } else {
+                "ordinary"
+            })
             .stdin(cargo.stdout.take().unwrap())
-            .status().expect("check profiled service");
-        assert!(cargo.wait().unwrap().success() && checked.success(),
-            "embedded profile verification failed for {}", bin.output);
+            .status()
+            .expect("check profiled service");
+        assert!(
+            cargo.wait().unwrap().success() && checked.success(),
+            "embedded profile verification failed for {}",
+            bin.output
+        );
         return;
     }
     let status = cmd.status().unwrap_or_else(|err| {
@@ -2052,11 +2252,13 @@ fn build_package(
         panic!("failed to build embedded binary {}", bin.package);
     }
 
-    let built_path = scratch_release_dir.join(if bin.output == "sunlight-top" && cfg!(feature = "alpha_top") {
-        "sunlight-top-ratatui"
-    } else {
-        bin.output
-    });
+    let built_path = scratch_release_dir.join(
+        if bin.output == "sunlight-top" && cfg!(feature = "alpha_top") {
+            "sunlight-top-ratatui"
+        } else {
+            bin.output
+        },
+    );
     let dest_path = release_dir.join(bin.output);
     fs::create_dir_all(release_dir).expect("failed to create embedded output dir");
     fs::copy(&built_path, &dest_path).unwrap_or_else(|err| {

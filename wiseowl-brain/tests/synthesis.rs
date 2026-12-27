@@ -78,7 +78,7 @@ fn frozen_cases_select_supported_facets_in_real_qualified_index() {
         .unwrap();
     assert_eq!(
         (report.documents_accepted, report.chunks_generated),
-        (48, 382)
+        (48, 385)
     );
 
     let fixture = include_str!("../../docs/wiseowl/OWL-SYNTHESIS-01/cases.tsv");
@@ -442,18 +442,34 @@ fn identity_and_realization_keep_their_evidence() {
     let dir = tempfile::tempdir().unwrap();
     let (identity, caller) = setup(dir.path());
     let mut index = open(dir.path(), identity);
-    let root = index.register_root(&caller, "/fixture/corpus".into(), true, 16).unwrap();
+    let root = index
+        .register_root(&caller, "/fixture/corpus".into(), true, 16)
+        .unwrap();
     let (manifest, listing) = corpus();
-    index.scan_qualified_listing(&caller, root, &listing, &manifest).unwrap();
+    index
+        .scan_qualified_listing(&caller, root, &listing, &manifest)
+        .unwrap();
     let mut chat = GroundedChat::new(IndexKnowledgeRetriever::new(&mut index, caller));
     for (question, needle) in [
-        ("Who are you?", "local-first intelligence assistant for SunlightOS"),
+        (
+            "Who are you?",
+            "local-first intelligence assistant for SunlightOS",
+        ),
         ("What is Wise Owl?", "intelligence assistant for SunlightOS"),
         ("Are you Qwen?", "Qwen is a separate language model"),
         ("What operating system are you part of?", "SunlightOS"),
-        ("Do you need a language model?", "does not need a language model"),
-        ("What can you do?", "qualified search and reviewed synthesis"),
-        ("Are you connected to an external AI?", "no active external inference provider"),
+        (
+            "Do you need a language model?",
+            "does not need a language model",
+        ),
+        (
+            "What can you do?",
+            "qualified search and reviewed synthesis",
+        ),
+        (
+            "Are you connected to an external AI?",
+            "no active external inference provider",
+        ),
     ] {
         let (reply, trace) = chat.respond_independently(question, REVIEWED_V1, || 0);
         assert!(trace.is_none());
@@ -461,15 +477,26 @@ fn identity_and_realization_keep_their_evidence() {
         assert!(reply.text.contains(needle), "{question}: {}", reply.text);
         assert_eq!(reply.reference.unwrap().document_id, "WOK-OWL-007");
     }
-    let (a, a_trace) = chat.respond_independently("Compare ownership and borrowing", REVIEWED_V1, || 0);
-    let (b, b_trace) = chat.respond_independently("Contrast ownership and borrowing", REVIEWED_V1, || 0);
-    let (c, c_trace) = chat.respond_independently("Compare ownership and borrowing in a table", REVIEWED_V1, || 0);
+    let (a, a_trace) =
+        chat.respond_independently("Compare ownership and borrowing", REVIEWED_V1, || 0);
+    let (b, b_trace) =
+        chat.respond_independently("Contrast ownership and borrowing", REVIEWED_V1, || 0);
+    let (c, c_trace) = chat.respond_independently(
+        "Compare ownership and borrowing in a table",
+        REVIEWED_V1,
+        || 0,
+    );
     let fingerprint = |trace: wiseowl_brain::synthesis::Trace| {
-        trace.plan.claims().map(|claim| (claim.claim.id, claim.evidence.clone())).collect::<Vec<_>>()
+        trace
+            .plan
+            .claims()
+            .map(|claim| (claim.claim.id, claim.evidence.clone()))
+            .collect::<Vec<_>>()
     };
     assert_eq!(fingerprint(a_trace.unwrap()), fingerprint(b_trace.unwrap()));
     let c_trace = c_trace.unwrap();
-    let (_, a_trace) = chat.respond_independently("Compare ownership and borrowing", REVIEWED_V1, || 0);
+    let (_, a_trace) =
+        chat.respond_independently("Compare ownership and borrowing", REVIEWED_V1, || 0);
     assert_eq!(fingerprint(a_trace.unwrap()), fingerprint(c_trace));
     assert_ne!(a.text, b.text);
     assert!(c.text.contains("| :--- | :--- |"), "{}", c.text);

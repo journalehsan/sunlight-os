@@ -3,7 +3,7 @@ use std::io;
 use std::os::fd::AsRawFd;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicU8, Ordering};
 use std::time::{Duration, Instant};
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -41,7 +41,7 @@ struct HostGuidance {
     admitted: Arc<tokio::sync::Semaphore>,
     procedures: Arc<wiseowl_brain::muscle::ProcedureRegistry>,
     procedure_dir: Option<PathBuf>,
-    candidate_retained: AtomicBool,
+    candidate_retained: AtomicU8,
     trace: bool,
     synthesis_trace: bool,
 }
@@ -117,6 +117,39 @@ impl HostGuidance {
         if self.trace {
             if let wiseowl_brain::guidance::Output::Thinking(execution) = &result.output {
                 let m = &execution.metrics;
+                if let Some(proof) = &execution.grounded {
+                    use wiseowl_brain::thinking::grounded::{Node, Premise};
+                    eprintln!("grounded_thinking {}", json!({
+                        "request_id": report.identity.request,
+                        "goal": proof.rule.label(),
+                        "root": proof.root,
+                        "verified": true,
+                        "goal_established": !proof.conditional && execution.result.as_ref()
+                            .is_ok_and(|conclusion| conclusion.value != wiseowl_logic::Value::Boolean(false)),
+                        "conditional": proof.conditional,
+                        "scope": proof.scope,
+                        "retained_items": proof.retained_items,
+                        "retained_bytes": proof.retained_bytes,
+                        "context_items_after_cleanup": m.context_items_after_cleanup,
+                        "context_pins_after_cleanup": m.context_pins_after_cleanup,
+                        "search_operations": proof.search_operations,
+                        "proof": proof.nodes.iter().map(|node| match node {
+                            Node::Input(Premise::Qualified(claim)) => json!({
+                                "claim": claim.claim.id,
+                                "sources": claim.evidence.iter().map(|a| json!({
+                                    "document": a.document, "section": a.heading,
+                                    "source_id": a.source_id, "revision": a.revision,
+                                    "source_digest": a.source_digest, "chunk_id": a.memory_id,
+                                    "chunk_digest": a.chunk_digest, "ordinal": a.ordinal,
+                                    "byte_start": a.byte_start, "byte_end": a.byte_end,
+                                })).collect::<Vec<_>>(),
+                            }),
+                            Node::Input(Premise::Remembered { .. }) => json!({"origin": "personal memory"}),
+                            Node::Input(Premise::Assumption { .. }) => json!({"origin": "turn assumption"}),
+                            Node::Derived { left, right, rule } => json!({"rule": rule.label(), "premises": [left, right]}),
+                        }).collect::<Vec<_>>(),
+                    }));
+                }
                 eprintln!("thinking_turn {}", json!({
                     "request_id": report.identity.request,
                     "stages": execution.events.iter().map(|event| format!("{:?}", event.stage)).collect::<Vec<_>>(),
@@ -228,7 +261,7 @@ async fn async_main() -> io::Result<()> {
         admitted: Arc::new(tokio::sync::Semaphore::new(4)),
         procedures: Arc::new(procedures),
         procedure_dir,
-        candidate_retained: AtomicBool::new(false),
+        candidate_retained: AtomicU8::new(0),
         trace: std::env::var("WISEOWL_GUIDANCE_TRACE").as_deref() == Ok("1"),
         synthesis_trace: std::env::var("WISEOWL_SYNTHESIS_TRACE").as_deref() == Ok("1"),
     });
@@ -420,6 +453,7 @@ async fn handle_client(
                             match conversation_slot(
                                 chats,
                                 index_socket,
+                                memorydb_socket,
                                 &guidance.procedures,
                                 (peer.pid, request.session_id, request.conversation_id),
                             ) {
@@ -502,20 +536,20 @@ async fn handle_client(
                 if let Some((mut chat, session, candidate)) = commit {
                     *chat.session_mut() = session;
                     drop(chat);
-                    if let Some((path, candidate)) = guidance.procedure_dir.clone().zip(candidate)
-                        .filter(|_| !guidance.candidate_retained.load(Ordering::Relaxed))
-                    {
-                        let outcome = tokio::task::spawn_blocking(move || {
-                            wiseowl_brain::muscle::hosted::retain(&path, candidate)
-                        }).await?;
-                        match outcome {
-                            Ok(reason) => {
-                                guidance.candidate_retained.store(true, Ordering::Relaxed);
-                                if guidance.trace {
-                                    eprintln!("thinking_learning request_id={} {reason}", header.request_id);
+                    if let Some((path, candidate)) = guidance.procedure_dir.clone().zip(candidate) {
+                        use wiseowl_brain::muscle::hosted::{candidate_slot, retain};
+                        if let Some(bit) = candidate_slot(&candidate.id) {
+                            if guidance.candidate_retained.fetch_or(bit, Ordering::Relaxed) & bit == 0 {
+                                let outcome = tokio::task::spawn_blocking(move || retain(&path, candidate)).await?;
+                                match outcome {
+                                    Ok(reason) if guidance.trace => eprintln!("thinking_learning request_id={} {reason}", header.request_id),
+                                    Ok(_) => {}
+                                    Err(error) => {
+                                        guidance.candidate_retained.fetch_and(!bit, Ordering::Relaxed);
+                                        eprintln!("thinking_learning request_id={} {error}", header.request_id);
+                                    }
                                 }
                             }
-                            Err(error) => eprintln!("thinking_learning request_id={} {error}", header.request_id),
                         }
                     }
                 }
@@ -608,6 +642,7 @@ fn personal_memory_response(
 fn conversation_slot(
     chats: &Mutex<Chats>,
     index_socket: &std::path::Path,
+    memorydb_socket: &std::path::Path,
     procedures: &Arc<wiseowl_brain::muscle::ProcedureRegistry>,
     key: (u32, u64, u64),
 ) -> Option<Arc<tokio::sync::Mutex<HostChat>>> {
@@ -622,10 +657,10 @@ fn conversation_slot(
             .map(|(key, _)| *key)?;
         chats.remove(&old);
     }
-    let chat = Arc::new(tokio::sync::Mutex::new(GroundedChat::with_procedures(
-        HostIndexRetriever::new(index_socket),
-        procedures.clone(),
-    )));
+    let chat = Arc::new(tokio::sync::Mutex::new(
+        GroundedChat::with_procedures(HostIndexRetriever::new(index_socket), procedures.clone())
+            .with_memory(Arc::new(HostPersonalMemory::new(memorydb_socket))),
+    ));
     chats.insert(key, chat.clone());
     Some(chat)
 }

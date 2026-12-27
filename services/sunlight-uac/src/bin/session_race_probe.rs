@@ -5,21 +5,24 @@
 extern crate alloc;
 #[cfg(feature = "session-account-cancel-test")]
 mod account_cancel;
+#[cfg(any(
+    feature = "session-account-exec-test",
+    feature = "session-account-cancel-test"
+))]
+mod account_exec;
 #[cfg(feature = "session-reply-test")]
 mod authenticated_reply;
-#[cfg(any(feature = "session-account-exec-test", feature = "session-account-cancel-test"))]
-mod account_exec;
 #[cfg(feature = "fastlane-channel-test")]
 mod channel_fixture;
-#[cfg(feature = "session-launch-test")]
-#[path = "session_race_probe/session_launch_fixture.rs"]
-mod session_launch_fixture;
 #[cfg(feature = "kfp-security-runner")]
 #[path = "session_race_probe/kfp_security_runner.rs"]
 mod kfp_security_runner;
 #[cfg(feature = "quota-lifecycle-test")]
 #[path = "session_race_probe/quota_lifecycle_fixture.rs"]
 mod quota_lifecycle_fixture;
+#[cfg(feature = "session-launch-test")]
+#[path = "session_race_probe/session_launch_fixture.rs"]
+mod session_launch_fixture;
 use sunlight_ipc::{accounts as api, CapabilityToken, IpcMsg};
 
 #[cfg(feature = "session-h4-test")]
@@ -336,8 +339,14 @@ fn request(
             account_exec::finish_worker(worker);
         }
         if scope.target == 61006 {
-            assert!(sunlight_ipc::shm_map(shm).is_err(), "retired request SHM accepted");
-            assert!(sunlight_ipc::shm_free(shm).is_err(), "duplicate request free accepted");
+            assert!(
+                sunlight_ipc::shm_map(shm).is_err(),
+                "retired request SHM accepted"
+            );
+            assert!(
+                sunlight_ipc::shm_free(shm).is_err(),
+                "duplicate request free accepted"
+            );
             sunlight_ipc::debug_log(&alloc::format!(
                 "[AE-USER] event=request-release-and-stale-denied pid={}",
                 sunlight_libc::getpid()
@@ -367,39 +376,73 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
     assert!(count >= 2, "case required");
     let case = args[1];
     #[cfg(feature = "fastlane-contract-test")]
-    if case == "FL-R2E-P1" { channel_fixture::shared_ring::operation::lifecycle::caller_exec::supervisor(); }
+    if case == "FL-R2E-P1" {
+        channel_fixture::shared_ring::operation::lifecycle::caller_exec::supervisor();
+    }
     #[cfg(feature = "fastlane-contract-test")]
-    if case == "FL-P1-replaced" { channel_fixture::shared_ring::operation::lifecycle::caller_exec::replaced(&args[..count]); }
+    if case == "FL-P1-replaced" {
+        channel_fixture::shared_ring::operation::lifecycle::caller_exec::replaced(&args[..count]);
+    }
     #[cfg(feature = "fastlane-contract-test")]
-    if case == "FL-M61R2" { channel_fixture::shared_ring::operation::lifecycle::supervisor(); }
+    if case == "FL-M61R2" {
+        channel_fixture::shared_ring::operation::lifecycle::supervisor();
+    }
     #[cfg(feature = "fastlane-contract-test")]
-    if case == "FL-R2-replaced" { channel_fixture::shared_ring::operation::lifecycle::replaced(&args[..count]); }
+    if case == "FL-R2-replaced" {
+        channel_fixture::shared_ring::operation::lifecycle::replaced(&args[..count]);
+    }
     #[cfg(feature = "fastlane-contract-test")]
-    if case == "FL-R2-caller" { channel_fixture::shared_ring::operation::lifecycle::caller(&args[..count]); }
+    if case == "FL-R2-caller" {
+        channel_fixture::shared_ring::operation::lifecycle::caller(&args[..count]);
+    }
     #[cfg(feature = "fastlane-benchmark-test")]
-    if case == "FL-M60" { channel_fixture::shared_ring::benchmark::supervisor(); }
+    if case == "FL-M60" {
+        channel_fixture::shared_ring::benchmark::supervisor();
+    }
     #[cfg(feature = "fastlane-contract-test")]
-    if case == "FL-M61E" { channel_fixture::shared_ring::operation::supervisor(); }
+    if case == "FL-M61E" {
+        channel_fixture::shared_ring::operation::supervisor();
+    }
     #[cfg(feature = "fastlane-contract-test")]
-    if case == "FL-M61B" { channel_fixture::operation::supervisor(); }
+    if case == "FL-M61B" {
+        channel_fixture::operation::supervisor();
+    }
     #[cfg(feature = "fastlane-mediated-accounting-test")]
-    if case == "FL-M61A" { channel_fixture::shared_ring::mediated_accounting::supervisor(); }
+    if case == "FL-M61A" {
+        channel_fixture::shared_ring::mediated_accounting::supervisor();
+    }
     #[cfg(feature = "fastlane-benchmark-test")]
-    if case == "FL-M60R" { channel_fixture::shared_ring::fair_benchmark::supervisor(); }
+    if case == "FL-M60R" {
+        channel_fixture::shared_ring::fair_benchmark::supervisor();
+    }
     #[cfg(feature = "fastlane-doorbell-test")]
-    if case == "FL-LC-R4" { channel_fixture::lifecycle_trace(true); }
+    if case == "FL-LC-R4" {
+        channel_fixture::lifecycle_trace(true);
+    }
     #[cfg(feature = "fastlane-doorbell-test")]
-    if case == "FL-LC-R2" { channel_fixture::lifecycle_trace(false); }
+    if case == "FL-LC-R2" {
+        channel_fixture::lifecycle_trace(false);
+    }
     #[cfg(feature = "fastlane-doorbell-test")]
-    if case == "FL-M4" { channel_fixture::doorbell::supervisor(); }
+    if case == "FL-M4" {
+        channel_fixture::doorbell::supervisor();
+    }
     #[cfg(feature = "fastlane-repeated-test")]
-    if case == "FL-M51" { channel_fixture::repeated::supervisor(); }
+    if case == "FL-M51" {
+        channel_fixture::repeated::supervisor();
+    }
     #[cfg(feature = "fastlane-shared-ring-test")]
-    if case == "FL-M52" { channel_fixture::shared_ring::supervisor(); }
+    if case == "FL-M52" {
+        channel_fixture::shared_ring::supervisor();
+    }
     #[cfg(feature = "fastlane-transfer-test")]
-    if case == "FL-M5" { channel_fixture::transfer::supervisor(); }
+    if case == "FL-M5" {
+        channel_fixture::transfer::supervisor();
+    }
     #[cfg(feature = "fastlane-mapping-test")]
-    if case == "FL-M2" { channel_fixture::mapping::supervisor(); }
+    if case == "FL-M2" {
+        channel_fixture::mapping::supervisor();
+    }
     #[cfg(feature = "fastlane-channel-test")]
     match case {
         "FL" => channel_fixture::supervisor(),

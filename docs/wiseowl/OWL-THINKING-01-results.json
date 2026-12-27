@@ -624,5 +624,46 @@
       "value_storage_bytes": 688,
       "verification_us": 1
     }
-  ]
+  ],
+  "current_recheck": {
+    "date": "2026-12-27",
+    "host_unit_suite": {
+      "command": "cargo test --target x86_64-unknown-linux-gnu -p wiseowl-brain --features host --test owl_thinking",
+      "passed": 3,
+      "failed": 0,
+      "ignored": 1,
+      "status": "PASS"
+    },
+    "isolated_live_gate": {
+      "command": "unshare -Urn env WISEOWL_THINKING_RESULTS=/tmp/owl-thinking-recheck.json tools/wiseowl-host.sh thinking-check",
+      "status": "PASS",
+      "providers": 0,
+      "network": "Linux network namespace with loopback only; loopback down",
+      "matched_recheck": {
+        "thinking_end_to_end_us": {
+          "count": 90,
+          "median": 163,
+          "p95": 329
+        },
+        "procedure_end_to_end_us": {
+          "count": 90,
+          "median": 103,
+          "p95": 146
+        },
+        "thinking_invocations_after_activation": 0,
+        "procedure_logic_calls": {
+          "median": 7,
+          "p95": 7
+        },
+        "fixed_working_value_buffer_bytes": 688
+      }
+    },
+    "native_compile": {
+      "brain_index_freestanding": "PASS",
+      "console_freestanding": "PASS",
+      "brain_index_native_std": "PASS",
+      "runtime_or_deployment": "NOT_RUN"
+    },
+    "note": "Repeat measurements are a fresh run and are not merged into the original benchmark sample. Existing repository warnings were emitted by unrelated crates and vendor cfg checks."
+  }
 }

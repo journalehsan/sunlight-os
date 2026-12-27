@@ -3,18 +3,20 @@
 extern crate alloc;
 
 mod browser_ui;
-mod chrome;
-mod pdf;
-#[cfg(feature = "dom")]
-mod meta_refresh;
-#[cfg(feature = "dom")]
-mod shield_ui;
 #[cfg(all(test, feature = "dom"))]
 mod browser_ui_tests;
-#[cfg(all(test, feature = "dom"))]
-mod shield_tests;
+mod chrome;
+#[cfg(feature = "dom")]
+mod meta_refresh;
+#[cfg(all(feature = "dom", target_os = "linux"))]
+mod download_review;
+mod pdf;
 #[cfg(feature = "js-dom-fixture")]
 mod shield_probe;
+#[cfg(all(test, feature = "dom"))]
+mod shield_tests;
+#[cfg(feature = "dom")]
+mod shield_ui;
 
 use alloc::{borrow::Cow, collections::BTreeMap, format, string::String, vec::Vec};
 // Heap diagnostics use a stack buffer to avoid allocating while logging.
@@ -53,35 +55,33 @@ use rappid_rabbit::css::{
     MAX_IMPORTED_STYLESHEETS, MAX_IMPORT_DEPTH, MAX_STYLESHEET_BYTES, MAX_TOTAL_CSS_RULES,
     MAX_TOTAL_STYLESHEET_BYTES,
 };
+use rappid_rabbit::debug_log;
 #[cfg(feature = "dom")]
-use rappid_rabbit::resources::request::{ResourcePriority, ResourceType};
-use sun_font::{FontRole, VecFont};
+use rappid_rabbit::resources::{
+    discovery::discover_background_images,
+    request::{ResourcePriority, ResourceType},
+};
 use sunlight_fetch::backend::{perform_request, perform_request_limited, RequestResult};
 use sunlight_fetch::FetchError;
 use sunlight_http::{HttpRequest, ParsedUrl};
-use rappid_rabbit::debug_log;
 #[cfg(not(target_os = "linux"))]
 use sunlight_ipc::launch_trace::{self, LaunchSource, LaunchTrace};
 use sunlight_ui::scroll::{draw_scrollbar, ScrollPolicy, ScrollState, SCROLLBAR_WIDTH};
 use sunlight_ui::widgets::{
-    Button, ButtonState, Column as TableColumn, DocumentCanvas, DocumentCanvasPresentation, Label,
-    Panel, TabBar, Table, TextInput, TextView, TreeHitTarget, TreeView,
+    Button, ButtonState, Column as TableColumn, DocumentCanvas, Label, Panel, TabBar, Table,
+    TextInput, TextView, TreeHitTarget, TreeView,
 };
 #[cfg(feature = "dom")]
-use sunlight_ui::widgets::{
-    DocumentFontFamily, DocumentNodeId, RenderInteraction, RenderObjectKind,
-};
+use sunlight_ui::widgets::{DocumentNodeId, RenderInteraction, RenderObjectKind};
 use sunlight_ui::{
-    set_client_cursor, App, AxisSizing, Canvas, Color, Column, CursorShape, Event,
-    LayoutBox, LayoutInvalidation, Point, Rect, Row, Size, Sizing, Theme, VecText,
-    WindowConfig, WindowDecoration, WindowEvent,
+    set_client_cursor, App, AxisSizing, Canvas, Color, Column, CursorShape, Event, LayoutBox,
+    LayoutInvalidation, Point, Rect, Row, Size, Sizing, Theme, VecText, WindowConfig,
+    WindowDecoration, WindowEvent,
 };
 
-static F_UI: VecFont = VecFont(FontRole::UiRegular);
-static F_SMALL: VecFont = VecFont(FontRole::UiSmall);
-static F_MONO: VecFont = VecFont(FontRole::MonoRegular);
-static F_LARGE: VecFont = VecFont(FontRole::UiLarge);
-static F_SERIF: VecFont = VecFont(FontRole::SerifRegular);
+#[cfg(feature = "dom")]
+use rappid_rabbit::document_canvas::RABBIT_FONTS;
+use rappid_rabbit::document_canvas::{browser_canvas, F_LARGE, F_MONO, F_SMALL, F_UI};
 
 #[cfg(feature = "dom")]
 #[derive(Clone)]
@@ -99,51 +99,6 @@ struct StylesheetLoadState {
     total_bytes: usize,
     total_rules: usize,
 }
-
-struct RabbitFonts;
-
-impl rappid_rabbit::render::TextMeasurer for RabbitFonts {
-    fn measure_width(&self, text: &str) -> u32 {
-        F_UI.measure_w(text)
-    }
-    fn line_height(&self) -> u32 {
-        VecText::line_height(&F_UI)
-    }
-    fn measure_width_for(&self, family: DocumentFontFamily, text: &str) -> u32 {
-        match family {
-            DocumentFontFamily::Serif => F_SERIF.measure_w(text),
-            DocumentFontFamily::Monospace => F_MONO.measure_w(text),
-            DocumentFontFamily::SansSerif => F_UI.measure_w(text),
-        }
-    }
-    fn line_height_for(&self, family: DocumentFontFamily) -> u32 {
-        match family {
-            DocumentFontFamily::Serif => VecText::line_height(&F_SERIF),
-            DocumentFontFamily::Monospace => VecText::line_height(&F_MONO),
-            DocumentFontFamily::SansSerif => VecText::line_height(&F_UI),
-        }
-    }
-
-    fn measure_width_for_size(
-        &self,
-        family: DocumentFontFamily,
-        font_size: u32,
-        text: &str,
-    ) -> u32 {
-        // This must mirror DocumentCanvas::draw_scene.  CSS headings request
-        // sizes larger than the installed bitmap/vector faces, so measuring a
-        // synthetic 24px advance while painting the 16px large face leaves a
-        // visible gap after every word.
-        match family {
-            DocumentFontFamily::Serif => F_SERIF.measure_w(text),
-            DocumentFontFamily::Monospace => F_MONO.measure_w(text),
-            DocumentFontFamily::SansSerif if font_size >= 24 => F_LARGE.measure_w(text),
-            DocumentFontFamily::SansSerif => F_UI.measure_w(text),
-        }
-    }
-}
-
-static RABBIT_FONTS: RabbitFonts = RabbitFonts;
 
 const WIN_W: u32 = 1080;
 const WIN_H: u32 = 720;
@@ -527,7 +482,9 @@ impl RabbitApp {
         self.connection_security = sunlight_cert::ConnectionSecurity::Unknown;
         self.certificate_error = None;
         self.certificate_panel.open = false;
-        self.shield_stats.cancelled.store(true, core::sync::atomic::Ordering::Release);
+        self.shield_stats
+            .cancelled
+            .store(true, core::sync::atomic::Ordering::Release);
         self.shield_stats = Default::default();
         // Navigation is an explicit request to show a new page. Completion
         // never changes this choice, so Source/DevTools opened while loading
@@ -674,7 +631,11 @@ impl RabbitApp {
         let normalized = rappid_rabbit::startpage::resolve_custom_url(&normalized)
             .map(String::from)
             .unwrap_or(normalized);
-        if !refresh && submitted.as_deref().is_none_or(|url| url == self.url_input.value()) {
+        if !refresh
+            && submitted
+                .as_deref()
+                .is_none_or(|url| url == self.url_input.value())
+        {
             self.url_input.set_text(&normalized);
         }
         self.navigation_url = normalized.clone();
@@ -1016,13 +977,12 @@ impl RabbitApp {
                     return;
                 }
                 self.log_heap_stage("before DOM parsing", generation, Some(source_text.len()));
-                let document_result = if rappid_rabbit::startpage::resolve_custom_url(&final_url)
-                    .is_some()
-                {
-                    Ok(rappid_rabbit::startpage::document())
-                } else {
-                    parse_html_with_limits(source_text, ParseLimits::default())
-                };
+                let document_result =
+                    if rappid_rabbit::startpage::resolve_custom_url(&final_url).is_some() {
+                        Ok(rappid_rabbit::startpage::document())
+                    } else {
+                        parse_html_with_limits(source_text, ParseLimits::default())
+                    };
                 match document_result {
                     Ok(document) => {
                         if (200..300).contains(&status_code)
@@ -1055,7 +1015,15 @@ impl RabbitApp {
                         let layout_started = std::time::Instant::now();
                         let style_context =
                             StyleContext::build_with_viewport(&document, &stylesheets, viewport.w)
-                                .with_shield(&document, Some(rappid_rabbit::content_shield::CosmeticPolicy::for_document(&self.shield, &final_url)));
+                                .with_shield(
+                                    &document,
+                                    Some(
+                                        rappid_rabbit::content_shield::CosmeticPolicy::for_document(
+                                            &self.shield,
+                                            &final_url,
+                                        ),
+                                    ),
+                                );
                         let style_ms = layout_started.elapsed().as_millis();
                         if let Some(base_url) = final_url_parsed.as_ref() {
                             discover_background_images(
@@ -1242,10 +1210,21 @@ impl RabbitApp {
                 .network
                 .set_request_state(request_id, RequestState::Connecting);
             let document = self.navigation_url.clone();
-            let mut policy = |url: &ParsedUrl| rappid_rabbit::content_shield::check_request(
-                &self.shield, &self.shield_stats, url, &document,
-                golden_fish::shield::ResourceType::Stylesheet);
-            let result = match sunlight_fetch::backend::perform_request_filtered(parsed_url, request, MAX_STYLESHEET_BYTES, &mut policy) {
+            let mut policy = |url: &ParsedUrl| {
+                rappid_rabbit::content_shield::check_request(
+                    &self.shield,
+                    &self.shield_stats,
+                    url,
+                    &document,
+                    golden_fish::shield::ResourceType::Stylesheet,
+                )
+            };
+            let result = match sunlight_fetch::backend::perform_request_filtered(
+                parsed_url,
+                request,
+                MAX_STYLESHEET_BYTES,
+                &mut policy,
+            ) {
                 Ok(result) => result,
                 Err(error) => {
                     self.developer_tools.network.fail_request(
@@ -1475,13 +1454,25 @@ impl RabbitApp {
             #[cfg(test)]
             let fetcher = self.image_fetcher;
             let document = self.navigation_url.clone();
-            let mut policy = |url: &ParsedUrl| rappid_rabbit::content_shield::check_request(
-                &self.shield, &self.shield_stats, url, &document,
-                golden_fish::shield::ResourceType::Image);
+            let mut policy = |url: &ParsedUrl| {
+                rappid_rabbit::content_shield::check_request(
+                    &self.shield,
+                    &self.shield_stats,
+                    url,
+                    &document,
+                    golden_fish::shield::ResourceType::Image,
+                )
+            };
             #[cfg(test)]
-            let result = policy(&parsed).and_then(|()|fetcher(parsed, request, MAX_IMAGE_RESPONSE_BYTES));
+            let result =
+                policy(&parsed).and_then(|()| fetcher(parsed, request, MAX_IMAGE_RESPONSE_BYTES));
             #[cfg(not(test))]
-            let result = sunlight_fetch::backend::perform_request_filtered(parsed, request, MAX_IMAGE_RESPONSE_BYTES, &mut policy);
+            let result = sunlight_fetch::backend::perform_request_filtered(
+                parsed,
+                request,
+                MAX_IMAGE_RESPONSE_BYTES,
+                &mut policy,
+            );
             match result {
                 Ok(result) => {
                     if completion.is_closed() {
@@ -1618,7 +1609,8 @@ impl RabbitApp {
                 Ok(output) => {
                     self.image_completion = None;
                     if output.generation != self.document_lifecycle.generation()
-                        || output.shield_revision != self.shield.revision {
+                        || output.shield_revision != self.shield.revision
+                    {
                         return false;
                     }
                     self.image_cache = output.cache;
@@ -1847,9 +1839,14 @@ impl RabbitApp {
 
     fn apply_fetch_error(&mut self, err: FetchError) {
         self.cert_info = None;
-        self.connection_security = if matches!(&err, FetchError::TlsCertExpired | FetchError::TlsCertInvalid(_)) {
+        self.connection_security = if matches!(
+            &err,
+            FetchError::TlsCertExpired | FetchError::TlsCertInvalid(_)
+        ) {
             sunlight_cert::ConnectionSecurity::Invalid
-        } else { sunlight_cert::ConnectionSecurity::Unknown };
+        } else {
+            sunlight_cert::ConnectionSecurity::Unknown
+        };
         self.certificate_error = Some(format!("{err}"));
         self.status = String::from("Request failed");
         self.render_status = format!("Render unavailable: {err}");
@@ -1938,7 +1935,9 @@ impl RabbitApp {
         let mut toolbar = [
             LayoutBox::new(Rect::new(0, 0, 0, 30))
                 .with_sizing(Sizing::new(AxisSizing::Fill, AxisSizing::Fixed(30))),
-            tool(), tool(), tool(),
+            tool(),
+            tool(),
+            tool(),
         ];
         let _ = Row::new(controls).with_gap(3).arrange(&mut toolbar);
         let back = Rect::new(root.x + 32, root.y + 2, history_w, 28);
@@ -1950,7 +1949,12 @@ impl RabbitApp {
             root,
             top_bar,
             content,
-            tab: Rect::new(tab_start, root.y + 3, (tab_end - tab_start).max(0) as u32, TAB_H - 3),
+            tab: Rect::new(
+                tab_start,
+                root.y + 3,
+                (tab_end - tab_start).max(0) as u32,
+                TAB_H - 3,
+            ),
             back,
             forward,
             reload,
@@ -2067,9 +2071,7 @@ impl RabbitApp {
     }
 
     fn render_viewport(&mut self) -> sunlight_ui::Size {
-        DocumentCanvas::new(self.document_rect(), &[])
-            .with_presentation(DocumentCanvasPresentation::Browser)
-            .viewport_size()
+        browser_canvas(self.document_rect()).viewport_size()
     }
 
     #[cfg(feature = "dom")]
@@ -2094,7 +2096,11 @@ impl RabbitApp {
                     let current = self.render_state.as_ref();
                     if output.version == self.viewport_version
                         && output.state.document_id == self.document_lifecycle.generation()
-                        && output.state.styles.shield_revision().is_none_or(|revision| revision == self.shield.revision)
+                        && output
+                            .state
+                            .styles
+                            .shield_revision()
+                            .is_none_or(|revision| revision == self.shield.revision)
                         && current.is_some_and(|state| {
                             state.image_revision == output.state.image_revision
                                 && state.dom_revision == output.state.dom_revision
@@ -2160,10 +2166,16 @@ impl RabbitApp {
         else {
             return changed;
         };
-        if state.viewport == self.latest_viewport && !state.images_need_update() && !self.shield_reflow_pending {
+        if state.viewport == self.latest_viewport
+            && !state.images_need_update()
+            && !self.shield_reflow_pending
+        {
             return changed;
         }
-        let mut snapshot = if !self.shield_reflow_pending && state.viewport == self.latest_viewport && state.images_need_update() {
+        let mut snapshot = if !self.shield_reflow_pending
+            && state.viewport == self.latest_viewport
+            && state.images_need_update()
+        {
             state.image_snapshot()
         } else {
             state.reflow_snapshot()
@@ -2187,7 +2199,10 @@ impl RabbitApp {
             }
             let start = std::time::Instant::now();
             if let Some(shield) = shield {
-                let policy = rappid_rabbit::content_shield::CosmeticPolicy::for_document(&shield, &snapshot.final_url);
+                let policy = rappid_rabbit::content_shield::CosmeticPolicy::for_document(
+                    &shield,
+                    &snapshot.final_url,
+                );
                 snapshot.set_shield_policy(policy, &RABBIT_FONTS);
             }
             snapshot.update_for_viewport(viewport, &RABBIT_FONTS);
@@ -2284,11 +2299,7 @@ impl RabbitApp {
 
     fn document_canvas(&mut self) -> DocumentCanvas<'_> {
         let rect = self.document_rect();
-        let canvas = DocumentCanvas::new(rect, &[])
-            .with_presentation(DocumentCanvasPresentation::Browser)
-            .with_empty_label(self.render_status.as_str())
-            .with_fonts(Some(&F_LARGE), Some(&F_SMALL), Some(&F_UI), Some(&F_SMALL))
-            .with_scene_font_families(Some(&F_SERIF), Some(&F_MONO));
+        let canvas = browser_canvas(rect).with_empty_label(self.render_status.as_str());
         #[cfg(feature = "dom")]
         if let Some(render_state) = self.render_state.as_ref() {
             return canvas
@@ -2642,7 +2653,17 @@ impl RabbitApp {
 
     fn draw_reload_indicator(canvas: &mut Canvas, rect: Rect, color: Color, loading: bool) {
         use sunlight_icons::Symbol;
-        chrome::icon(canvas, rect, if loading { Symbol::Stop } else { Symbol::Refresh }, 16, color);
+        chrome::icon(
+            canvas,
+            rect,
+            if loading {
+                Symbol::Stop
+            } else {
+                Symbol::Refresh
+            },
+            16,
+            color,
+        );
     }
 
     fn draw_resize_handle(
@@ -3339,89 +3360,6 @@ impl RabbitApp {
     }
 }
 
-#[cfg(feature = "dom")]
-fn discover_background_images(
-    candidates: &mut Vec<ResourceCandidate>,
-    document: &golden_fish::Document,
-    styles: &StyleContext,
-    sheets: &[Stylesheet],
-    document_url: &ParsedUrl,
-) {
-    // Retain backgrounds from inactive media rules as well: a viewport change
-    // can then reuse decoded pixels without doing network work in a reflow.
-    for sheet in sheets {
-        for rule in &sheet.rules {
-            for declaration in &rule.declarations {
-                if !matches!(
-                    declaration.property,
-                    rappid_rabbit::css::Property::BackgroundImage
-                        | rappid_rabbit::css::Property::Custom(_)
-                ) {
-                    continue;
-                }
-                let raw = &declaration.raw_value;
-                let Some(start) = raw.to_ascii_lowercase().find("url(") else {
-                    continue;
-                };
-                let Some(end) = raw[start + 4..].find(')') else {
-                    continue;
-                };
-                if let Some(url) =
-                    rappid_rabbit::css::css_image_url(&raw[start..start + 4 + end + 1])
-                {
-                    push_background_candidate(candidates, document_url, url);
-                }
-            }
-        }
-    }
-    for node in 0..document.node_count() {
-        let Some(raw) = styles
-            .style_for(node)
-            .and_then(|s| s.value(&rappid_rabbit::css::Property::BackgroundImage))
-            .map(|v| v.display())
-        else {
-            continue;
-        };
-        let Some(url) = rappid_rabbit::css::css_image_url(&raw) else {
-            continue;
-        };
-        push_background_candidate(candidates, document_url, url);
-    }
-}
-
-#[cfg(feature = "dom")]
-fn push_background_candidate(
-    candidates: &mut Vec<ResourceCandidate>,
-    document_url: &ParsedUrl,
-    url: &str,
-) {
-    // Ordinary navigation links do not consume the subresource image budget.
-    if candidates
-        .iter()
-        .filter(|c| c.resource_type == ResourceType::Image)
-        .count()
-        >= rappid_rabbit::MAX_DISCOVERED_RESOURCES
-    {
-        return;
-    }
-    let Ok(resolved) = rappid_rabbit::resources::discovery::resolve_url(document_url, url) else {
-        return;
-    };
-    if !candidates
-        .iter()
-        .any(|c| c.resource_type == ResourceType::Image && c.resolved_url == resolved)
-    {
-        candidates.push(ResourceCandidate {
-            raw_url: String::from(url),
-            resolved_url: resolved,
-            resource_type: ResourceType::Image,
-            classification:
-                rappid_rabbit::resources::discovery::DiscoveryClassification::EmbeddedResource,
-            enqueue_for_fetch: false,
-        });
-    }
-}
-
 impl App for RabbitApp {
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
         if self.client_bounds.size() != Size::new(canvas.width, canvas.height) {
@@ -3437,7 +3375,10 @@ impl App for RabbitApp {
 
         match self.document_view {
             DocumentView::Render if self.pdf.is_some() => {
-                self.pdf.as_ref().unwrap().draw(canvas, theme, self.content_rect());
+                self.pdf
+                    .as_ref()
+                    .unwrap()
+                    .draw(canvas, theme, self.content_rect());
             }
             DocumentView::Source => {
                 let source_panel = Panel::with_title(self.source_panel_rect(), "Source");
@@ -3519,8 +3460,12 @@ impl App for RabbitApp {
         self.url_input.draw_context_menu(canvas, theme);
         self.draw_shield_settings(canvas, theme);
         self.certificate_panel.draw(
-            canvas, theme, self.certificate_panel_rect(), self.connection_security,
-            self.cert_info.as_ref(), self.certificate_error.as_deref(),
+            canvas,
+            theme,
+            self.certificate_panel_rect(),
+            self.connection_security,
+            self.cert_info.as_ref(),
+            self.certificate_error.as_deref(),
         );
     }
 
@@ -3580,7 +3525,6 @@ impl App for RabbitApp {
             }
         }
 
-
         let previous_pointer = self.pointer;
         let previous_cursor = self.cursor;
         let previous_title_revision = self.title_revision;
@@ -3630,13 +3574,21 @@ impl RabbitApp {
         if self.url_input.context_menu_open() {
             return self.url_input.update(event);
         }
-        if self.update_shield_ui(event) { return true; }
+        if self.update_shield_ui(event) {
+            return true;
+        }
 
         let bounds = self.content_rect();
         if self.document_view == DocumentView::Render && !self.url_input.active {
             if let Some(pdf) = &mut self.pdf {
-                if pdf.update(event, bounds) { return true; }
+                if pdf.update(event, bounds) {
+                    return true;
+                }
             }
+        }
+        #[cfg(all(feature = "dom", target_os = "linux"))]
+        if let Event::MouseDown { x, y, button: 2 } = event {
+            return self.review_download(Point::new(x, y));
         }
         if self.handle_document_scroll(event) {
             return true;
@@ -4003,13 +3955,13 @@ fn trace_layout(state: &DocumentRenderState) {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(feature = "js-dom-fixture")]
     {
-        let args:Vec<String>=std::env::args().collect();
-        if args.get(1).map(String::as_str)==Some("--shield-probe") {
+        let args: Vec<String> = std::env::args().collect();
+        if args.get(1).map(String::as_str) == Some("--shield-probe") {
             return shield_probe::run(args.get(2).ok_or("fixture URL required")?);
         }
     }
     #[cfg(feature = "js-dom-fixture")]
-    if std::env::args().nth(1).as_deref()==Some("--release-fixture") {
+    if std::env::args().nth(1).as_deref() == Some("--release-fixture") {
         return rappid_rabbit::account_fixture::run_releases();
     }
     #[cfg(feature = "js-dom-fixture")]
@@ -4256,6 +4208,7 @@ mod responsive_tests {
 
 #[cfg(all(test, feature = "dom"))]
 mod navigation_tests {
+
     use super::*;
 
     #[test]

@@ -99,7 +99,12 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         self.last_generation = scope.namespace_generation;
         let pair = namespace.pin(root, directory).map_err(Error::Filesystem)?;
         let pair = Arc::try_new(pair).map_err(|_| Error::Filesystem(FsError::NoMemory))?;
-        self.bindings[slot] = Some(Binding { scope, pair, cwd_owner: None, directory_generation: 0 });
+        self.bindings[slot] = Some(Binding {
+            scope,
+            pair,
+            cwd_owner: None,
+            directory_generation: 0,
+        });
         Ok(())
     }
 
@@ -115,7 +120,15 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         caller: sunlight_fs::Credential,
         revalidate: impl FnOnce() -> bool,
     ) -> Result<(), Error> {
-        self.transition(old, next, path, caller, DirectoryPair::change_directory, true, revalidate)
+        self.transition(
+            old,
+            next,
+            path,
+            caller,
+            DirectoryPair::change_directory,
+            true,
+            revalidate,
+        )
     }
 
     pub(crate) fn change_root(
@@ -126,7 +139,15 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         caller: sunlight_fs::Credential,
         revalidate: impl FnOnce() -> bool,
     ) -> Result<(), Error> {
-        self.transition(old, next, path, caller, DirectoryPair::change_root, true, revalidate)
+        self.transition(
+            old,
+            next,
+            path,
+            caller,
+            DirectoryPair::change_root,
+            true,
+            revalidate,
+        )
     }
 
     pub(crate) fn enter_downloads(
@@ -146,21 +167,34 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
             return Err(Error::Generation);
         }
         let slot = match self.bindings.iter().position(|entry| {
-            entry.as_ref().is_some_and(|b| b.scope.caller == next.caller)
+            entry
+                .as_ref()
+                .is_some_and(|b| b.scope.caller == next.caller)
         }) {
             Some(slot) if self.bindings[slot].as_ref().unwrap().scope == old => slot,
             Some(_) => return Err(Error::Scope),
-            None if old == next => self.bindings.iter().position(Option::is_none).ok_or(Error::Capacity)?,
+            None if old == next => self
+                .bindings
+                .iter()
+                .position(Option::is_none)
+                .ok_or(Error::Capacity)?,
             None => return Err(Error::Scope),
         };
         self.last_generation = next.namespace_generation;
         let seed = namespace.pin("/", "/").map_err(Error::Filesystem)?;
-        let pair = seed.change_downloads(path, caller).map_err(Error::Filesystem)?;
+        let pair = seed
+            .change_downloads(path, caller)
+            .map_err(Error::Filesystem)?;
         let pair = Arc::try_new(pair).map_err(|_| Error::Filesystem(FsError::NoMemory))?;
         if !revalidate() {
             return Err(Error::Identity);
         }
-        self.bindings[slot] = Some(Binding { scope: next, pair, cwd_owner: None, directory_generation: 0 });
+        self.bindings[slot] = Some(Binding {
+            scope: next,
+            pair,
+            cwd_owner: None,
+            directory_generation: 0,
+        });
         Ok(())
     }
 
@@ -170,8 +204,14 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         path: &str,
         caller: sunlight_fs::Credential,
     ) -> Result<Option<alloc::string::String>, Error> {
-        self.bindings.iter().flatten().find(|b| b.scope == old)
-            .ok_or(Error::Scope)?.pair.downloads_exit(path, caller).map_err(Error::Filesystem)
+        self.bindings
+            .iter()
+            .flatten()
+            .find(|b| b.scope == old)
+            .ok_or(Error::Scope)?
+            .pair
+            .downloads_exit(path, caller)
+            .map_err(Error::Filesystem)
     }
 
     pub(crate) fn change_downloads(
@@ -182,7 +222,15 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         caller: sunlight_fs::Credential,
         revalidate: impl FnOnce() -> bool,
     ) -> Result<(), Error> {
-        self.transition(old, next, path, caller, DirectoryPair::change_downloads, false, revalidate)
+        self.transition(
+            old,
+            next,
+            path,
+            caller,
+            DirectoryPair::change_downloads,
+            false,
+            revalidate,
+        )
     }
 
     pub(crate) fn restore_boot_directory(
@@ -192,7 +240,15 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         caller: sunlight_fs::Credential,
         revalidate: impl FnOnce() -> bool,
     ) -> Result<(), Error> {
-        self.transition(old, next, "/", caller, DirectoryPair::change_directory, false, revalidate)
+        self.transition(
+            old,
+            next,
+            "/",
+            caller,
+            DirectoryPair::change_directory,
+            false,
+            revalidate,
+        )
     }
 
     fn transition(
@@ -201,7 +257,11 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         next: Scope,
         path: &str,
         caller: sunlight_fs::Credential,
-        change: impl FnOnce(&DirectoryPair<Device>, &str, sunlight_fs::Credential) -> Result<DirectoryPair<Device>, FsError>,
+        change: impl FnOnce(
+            &DirectoryPair<Device>,
+            &str,
+            sunlight_fs::Credential,
+        ) -> Result<DirectoryPair<Device>, FsError>,
         withdraw_on_rejection: bool,
         revalidate: impl FnOnce() -> bool,
     ) -> Result<(), Error> {
@@ -231,7 +291,12 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
             }
             return Err(Error::Identity);
         }
-        self.bindings[slot] = Some(Binding { scope: next, pair, cwd_owner: None, directory_generation: 0 });
+        self.bindings[slot] = Some(Binding {
+            scope: next,
+            pair,
+            cwd_owner: None,
+            directory_generation: 0,
+        });
         Ok(())
     }
 
@@ -323,10 +388,14 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
 
     #[cfg(feature = "vfs-c2e-candidate")]
     pub(crate) fn commit_shared_directory(&mut self, scope: Scope) {
-        let pair = self.bindings.iter().flatten()
+        let pair = self
+            .bindings
+            .iter()
+            .flatten()
             .find(|binding| binding.scope == scope)
             .expect("accepted transition retains its binding")
-            .pair.clone();
+            .pair
+            .clone();
         for binding in self.bindings.iter_mut().flatten() {
             if binding.cwd_owner == Some(scope.caller) {
                 self.leases.replace_scope_objects(binding.scope, &pair);
@@ -337,14 +406,18 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
     }
 
     pub(crate) fn worker_source(&self, scope: Scope) -> Result<Caller, Error> {
-        self.bindings.iter().flatten()
+        self.bindings
+            .iter()
+            .flatten()
             .find(|binding| binding.scope == scope)
             .and_then(|binding| binding.cwd_owner)
             .ok_or(Error::Scope)
     }
 
     pub(crate) fn directory_generation(&self, scope: Scope) -> Result<u64, Error> {
-        self.bindings.iter().flatten()
+        self.bindings
+            .iter()
+            .flatten()
             .find(|binding| binding.scope == scope)
             .map(|binding| binding.directory_generation)
             .ok_or(Error::Scope)
@@ -496,9 +569,7 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         let Request::Stat { path } = dispatch.request else {
             return Err(Error::Scope);
         };
-        if context.grants != LOOKUP_METADATA
-            || !context.groups.is_empty()
-        {
+        if context.grants != LOOKUP_METADATA || !context.groups.is_empty() {
             return Err(Error::Scope);
         }
         let scope = Scope {
@@ -509,7 +580,11 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         // Withdrawal closes admission, even when an outstanding lease still
         // owns pins for late completion/release. Both records must be live.
         let generation = self.directory_generation(scope)?;
-        let directory = if generation == 0 { context.namespace.root } else { generation };
+        let directory = if generation == 0 {
+            context.namespace.root
+        } else {
+            generation
+        };
         if context.namespace.directory != directory {
             return Err(Error::Scope);
         }
@@ -582,8 +657,21 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         {
             return Err(Error::Scope);
         }
-        pair.open_file(path, caller, options, storage_admin, directory_open, executable, private, trusted_kv, memorydb, timed, transfer, anchor)
-            .map_err(Error::Filesystem)
+        pair.open_file(
+            path,
+            caller,
+            options,
+            storage_admin,
+            directory_open,
+            executable,
+            private,
+            trusted_kv,
+            memorydb,
+            timed,
+            transfer,
+            anchor,
+        )
+        .map_err(Error::Filesystem)
     }
 
     #[cfg(any(feature = "vfs-c1e2-test", feature = "vfs-c2e-candidate"))]
@@ -592,16 +680,27 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         authenticated: Registration,
         receipt: Receipt,
         request: sunlight_ipc::vfs_rpc::file_transport::Request<'_>,
-        anchors: (Option<sunlight_fs::FileHandle>, Option<sunlight_fs::FileHandle>),
+        anchors: (
+            Option<sunlight_fs::FileHandle>,
+            Option<sunlight_fs::FileHandle>,
+        ),
     ) -> Result<(), Error> {
         if self.retired || authenticated != self.registration {
             return Err(Error::Identity);
         }
-        if !self.bindings.iter().flatten().any(|b| b.scope == receipt.scope()) {
+        if !self
+            .bindings
+            .iter()
+            .flatten()
+            .any(|b| b.scope == receipt.scope())
+        {
             return Err(Error::Scope);
         }
-        self.leases.get(authenticated, receipt).map_err(|_| Error::Scope)?
-            .mutate(anchors, request).map_err(Error::Filesystem)
+        self.leases
+            .get(authenticated, receipt)
+            .map_err(|_| Error::Scope)?
+            .mutate(anchors, request)
+            .map_err(Error::Filesystem)
     }
 
     pub(crate) fn mount_observation(
@@ -613,12 +712,19 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         volume_info: bool,
     ) -> Result<(u64, u64, alloc::vec::Vec<u8>), crate::directory::attachment::Error> {
         use crate::directory::attachment::Error;
-        if self.retired || authenticated != self.registration
-            || !self.bindings.iter().flatten().any(|binding| binding.scope == receipt.scope())
+        if self.retired
+            || authenticated != self.registration
+            || !self
+                .bindings
+                .iter()
+                .flatten()
+                .any(|binding| binding.scope == receipt.scope())
         {
             return Err(Error::Stale);
         }
-        self.leases.get(authenticated, receipt).map_err(|_| Error::Stale)?
+        self.leases
+            .get(authenticated, receipt)
+            .map_err(|_| Error::Stale)?
             .mount_observation(caller, authenticated.epoch, path, volume_info)
     }
 
@@ -631,41 +737,76 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
         path: &str,
         caller: sunlight_fs::Credential,
     ) -> Result<FileStat, Error> {
-        if self.retired || authenticated != self.registration
-            || !self.bindings.iter().flatten().any(|b| b.scope == receipt.scope())
+        if self.retired
+            || authenticated != self.registration
+            || !self
+                .bindings
+                .iter()
+                .flatten()
+                .any(|b| b.scope == receipt.scope())
         {
             return Err(Error::Scope);
         }
-        self.leases.get(authenticated, receipt).map_err(|_| Error::Scope)?
-            .stat_at(anchor, path, caller).map_err(Error::Filesystem)
+        self.leases
+            .get(authenticated, receipt)
+            .map_err(|_| Error::Scope)?
+            .stat_at(anchor, path, caller)
+            .map_err(Error::Filesystem)
     }
 
     #[cfg(feature = "vfs-c2e-candidate")]
     pub(crate) fn resolve_path(
-        &self, authenticated: Registration, receipt: Receipt, path: &str,
-        caller: sunlight_fs::Credential, directory: bool, access_mode: u8,
+        &self,
+        authenticated: Registration,
+        receipt: Receipt,
+        path: &str,
+        caller: sunlight_fs::Credential,
+        directory: bool,
+        access_mode: u8,
     ) -> Result<alloc::vec::Vec<u8>, Error> {
-        if self.retired || authenticated != self.registration
-            || !self.bindings.iter().flatten().any(|binding| binding.scope == receipt.scope())
+        if self.retired
+            || authenticated != self.registration
+            || !self
+                .bindings
+                .iter()
+                .flatten()
+                .any(|binding| binding.scope == receipt.scope())
         {
             return Err(Error::Scope);
         }
-        self.leases.get(authenticated, receipt).map_err(|_| Error::Scope)?
-            .resolve_path(path, caller, directory, access_mode).map_err(Error::Filesystem)
+        self.leases
+            .get(authenticated, receipt)
+            .map_err(|_| Error::Scope)?
+            .resolve_path(path, caller, directory, access_mode)
+            .map_err(Error::Filesystem)
     }
 
     #[cfg(feature = "vfs-c2e-candidate")]
     pub(crate) fn read_directory(
-        &self, authenticated: Registration, receipt: Receipt, path: &str,
-        caller: sunlight_fs::Credential, offset: usize, count: usize, extended: bool,
+        &self,
+        authenticated: Registration,
+        receipt: Receipt,
+        path: &str,
+        caller: sunlight_fs::Credential,
+        offset: usize,
+        count: usize,
+        extended: bool,
     ) -> Result<(usize, alloc::vec::Vec<u8>), Error> {
-        if self.retired || authenticated != self.registration
-            || !self.bindings.iter().flatten().any(|binding| binding.scope == receipt.scope())
+        if self.retired
+            || authenticated != self.registration
+            || !self
+                .bindings
+                .iter()
+                .flatten()
+                .any(|binding| binding.scope == receipt.scope())
         {
             return Err(Error::Scope);
         }
-        self.leases.get(authenticated, receipt).map_err(|_| Error::Scope)?
-            .read_directory(path, caller, offset, count, extended).map_err(Error::Filesystem)
+        self.leases
+            .get(authenticated, receipt)
+            .map_err(|_| Error::Scope)?
+            .read_directory(path, caller, offset, count, extended)
+            .map_err(Error::Filesystem)
     }
 
     /// Diagnostics of retained objects, with no pathname lookup or new authority.

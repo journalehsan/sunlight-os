@@ -488,19 +488,19 @@ impl<'a> DynamicImage<'a> {
     pub fn library_bias(&self, window_start: u64) -> Result<u64, ElfError> {
         let start = self.header.phoff as usize;
         let end = start + usize::from(self.header.phnum) * 56;
-        let lowest = self.bytes[start..end].chunks_exact(56)
+        let lowest = self.bytes[start..end]
+            .chunks_exact(56)
             .filter(|ph| ph[..4] == PT_LOAD.to_le_bytes() && ph[40..48] != [0; 8])
             .map(|ph| u64::from_le_bytes(ph[16..24].try_into().unwrap()) & !(PAGE_SIZE - 1))
-            .min().ok_or(ElfError::InvalidSegment)?;
-        window_start.checked_sub(lowest).ok_or(ElfError::SegmentOutOfRange)
+            .min()
+            .ok_or(ElfError::InvalidSegment)?;
+        window_start
+            .checked_sub(lowest)
+            .ok_or(ElfError::SegmentOutOfRange)
     }
 
     /// Return the page interval the interpreter seals after relocating.
-    pub fn relro(
-        &self,
-        plans: &[SegmentPlan],
-        bias: u64,
-    ) -> Result<Option<(u64, u64)>, ElfError> {
+    pub fn relro(&self, plans: &[SegmentPlan], bias: u64) -> Result<Option<(u64, u64)>, ElfError> {
         const PT_GNU_RELRO: u32 = 0x6474_e552;
         let start = self.header.phoff as usize;
         let end = start + usize::from(self.header.phnum) * 56;
@@ -515,11 +515,13 @@ impl<'a> DynamicImage<'a> {
             let end = start
                 .checked_add(u64::from_le_bytes(ph[40..48].try_into().unwrap()))
                 .ok_or(ElfError::InvalidSegment)?;
-            if relro.is_some() || !plans.iter().any(|plan| {
-                plan.prot == SegmentProt::ReadWrite
-                    && plan.vaddr <= start
-                    && end <= plan.vaddr + plan.mem_size
-            }) {
+            if relro.is_some()
+                || !plans.iter().any(|plan| {
+                    plan.prot == SegmentProt::ReadWrite
+                        && plan.vaddr <= start
+                        && end <= plan.vaddr + plan.mem_size
+                })
+            {
                 return Err(ElfError::InvalidSegment);
             }
             relro = Some((start & !(PAGE_SIZE - 1), end & !(PAGE_SIZE - 1)));

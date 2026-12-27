@@ -182,13 +182,28 @@ impl CapabilityBroker {
     }
 
     #[cfg(any(test, all(debug_assertions, feature = "fastlane_channel_test")))]
-    pub(super) fn channel_session_authorized(&self, reference: SessionRef, issuer: RecipientIdentity, uid: u32, now: u64) -> bool {
-        self.sessions.rows.iter().any(|s| s.reference == reference && s.issuer == issuer
-            && s.state == State::Active && now < s.deadline && s.uid == uid && uid == 0)
+    pub(super) fn channel_session_authorized(
+        &self,
+        reference: SessionRef,
+        issuer: RecipientIdentity,
+        uid: u32,
+        now: u64,
+    ) -> bool {
+        self.sessions.rows.iter().any(|s| {
+            s.reference == reference
+                && s.issuer == issuer
+                && s.state == State::Active
+                && now < s.deadline
+                && s.uid == uid
+                && uid == 0
+        })
     }
 
     pub(crate) fn clock_origin(&self, reference: SessionRef) -> Option<RecipientIdentity> {
-        self.sessions.rows.iter().find(|row| row.reference == reference)
+        self.sessions
+            .rows
+            .iter()
+            .find(|row| row.reference == reference)
             .map(|row| row.registration.recipient)
     }
 
@@ -238,7 +253,8 @@ impl CapabilityBroker {
         } else {
             self.sessions.rows[index].bootstrap_available = false;
             if operation == SUSPEND {
-                self.sessions.rows[index].launch_revision = self.sessions.rows[index].launch_revision.saturating_add(1);
+                self.sessions.rows[index].launch_revision =
+                    self.sessions.rows[index].launch_revision.saturating_add(1);
             }
             self.sessions.rows[index].state = if operation == ACTIVATE {
                 State::Active
@@ -267,8 +283,15 @@ impl CapabilityBroker {
         #[cfg(all(debug_assertions, feature = "quota_lifecycle_test"))]
         {
             let (_, bytes) = crate::memory::shared_quota::observation(
-                crate::memory::shared_quota::ProcessIdentity { pid: 0, incarnation: 0 },
-                Some(crate::memory::shared_quota::SessionIdentity::Account { id: reference.id, epoch: reference.epoch }));
+                crate::memory::shared_quota::ProcessIdentity {
+                    pid: 0,
+                    incarnation: 0,
+                },
+                Some(crate::memory::shared_quota::SessionIdentity::Account {
+                    id: reference.id,
+                    epoch: reference.epoch,
+                }),
+            );
             crate::serial_println!("[R51-SESSION] event=retired session={} epoch={} outstanding_bytes={} registry_present=0", reference.id, reference.epoch, bytes);
         }
     }
@@ -295,7 +318,14 @@ impl CapabilityBroker {
                 self.sessions.owner_retired = self.sessions.owner_retired.saturating_add(1);
                 self.remove_session(index);
                 #[cfg(feature = "native_session_race_test")]
-                super::session_h3_trace::record(20, retired.1.pid as u64, retired.1.incarnation, retired.0.id, retired.0.epoch, pid as u64);
+                super::session_h3_trace::record(
+                    20,
+                    retired.1.pid as u64,
+                    retired.1.incarnation,
+                    retired.0.id,
+                    retired.0.epoch,
+                    pid as u64,
+                );
                 #[cfg(feature = "native_session_h4_test")]
                 super::session_h4::retired(pid);
                 #[cfg(feature = "native_session_race_test")]
@@ -319,7 +349,10 @@ impl CapabilityBroker {
         for session in &mut self.sessions.rows {
             session.requests.retain(|receipt| {
                 !receipt.delivery.matches(pid, incarnation, request)
-                    || self.account_grants.iter().any(|(token, _)| *token == receipt.token)
+                    || self
+                        .account_grants
+                        .iter()
+                        .any(|(token, _)| *token == receipt.token)
             });
         }
     }

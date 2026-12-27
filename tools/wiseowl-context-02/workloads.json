@@ -1,0 +1,31 @@
+{
+  "turns": {
+    "greeting": ["Hello", "DeterministicConversation", "Hi! I’m Wise Owl"],
+    "identity": ["Who are you?", "DeterministicConversation", "SunlightOS", ["WOK-OWL-007"]],
+    "logic": ["7 + 4", "DirectComputation", "11"],
+    "procedure": ["Calculate 15 percent of 240", "Procedure", "36"],
+    "retrieval": ["What is Rust ownership?", "IndependentSynthesis", "owner", ["WOK-RUST-001"]],
+    "thinking_two": ["Does Limine indirectly start sunlightd?", "IndependentThinking", "indirectly", ["WOK-SUN-002", "WOK-SUN-003"]],
+    "thinking_three": ["Does Limine indirectly start Session Manager?", "IndependentThinking", "indirectly", ["WOK-SUN-002", "WOK-SUN-003", "WOK-SUN-006"]],
+    "thinking_memory": ["How much RAM remains after reserving memoryd quota from remembered willow bench RAM?", "IndependentThinking", "10.998046875 GiB", ["WOK-OWL-001"]],
+    "thinking_conflict": ["How much RAM remains after reserving memoryd quota from remembered willow bench RAM?", "IndependentThinking", "conflict", []],
+    "thinking_corrected": ["How much RAM remains after reserving memoryd quota from remembered willow bench RAM?", "IndependentThinking", "11.998046875 GiB", ["WOK-OWL-001"]],
+    "thinking_missing": ["How much RAM remains after reserving memoryd quota from remembered willow bench RAM?", "IndependentThinking", "need all", []],
+    "unsupported": ["From evidence: prove unrestricted Linux compatibility", "IndependentThinking", "outside", []],
+    "long": ["What is an operating system?", "FallbackExtractive", "operating system", ["WOK-OS-001"]],
+    "outage": ["Does Limine indirectly start sunlightd?", "IndependentThinking", "could not read", []]
+  },
+  "conversation_cycle": [
+    "Hello", "What is Rust ownership?", "Can you say more about that?",
+    "Does Limine indirectly start Session Manager?", "quasar chromodynamics",
+    "How much RAM remains after reserving memoryd quota from remembered willow bench RAM?",
+    "Who are you?", "Calculate 15 percent of 240", "Good morning",
+    "What is SunlightOS?", "مقدار آزمایشی بدون منبع", "arithmetic",
+    "/recall willow bench", "Good evening"
+  ],
+  "conversation_checkpoints": [10, 100, 500, 1000],
+  "graphical_cycle": ["greeting", "identity", "logic", "procedure", "retrieval",
+                      "thinking_two", "thinking_three", "long"],
+  "concurrency": [1, 2, 4, 8],
+  "corpora": [64, 100, 1000, 10000, 100000]
+}

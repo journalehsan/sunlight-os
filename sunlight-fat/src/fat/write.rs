@@ -1,8 +1,8 @@
+use super::timestamp;
 use super::{
     format_83, parse_83, short_name_checksum, DirEntry, Fat32, FatStat, SlotLocation,
     ATTR_DIRECTORY, FAT_ENTRY_MASK, FAT_EOC, MAX_LFN, MAX_LFN_SLOTS,
 };
-use super::timestamp;
 use sunlight_block::{BlockDevice, BLOCK_SIZE};
 
 const MAX_ENTRY_SLOTS: usize = MAX_LFN_SLOTS + 1;
@@ -63,7 +63,9 @@ impl<D: BlockDevice> Fat32<D> {
         let mut barrier_needed = false;
         for lba in self.fsinfo_sectors.into_iter().flatten().map(u64::from) {
             let mut sector = [0; BLOCK_SIZE];
-            self.dev.read_block(lba, &mut sector).map_err(|_| FatError::Io)?;
+            self.dev
+                .read_block(lba, &mut sector)
+                .map_err(|_| FatError::Io)?;
             if &sector[..4] != b"RRaA"
                 || &sector[484..488] != b"rrAa"
                 || sector[508..] != [0, 0, 0x55, 0xaa]
@@ -73,7 +75,9 @@ impl<D: BlockDevice> Fat32<D> {
             barrier_needed = true;
             if sector[488..496] != [0xff; 8] {
                 sector[488..496].fill(0xff);
-                self.dev.write_block(lba, &sector).map_err(|_| FatError::Io)?;
+                self.dev
+                    .write_block(lba, &sector)
+                    .map_err(|_| FatError::Io)?;
             }
         }
         if barrier_needed {
@@ -107,10 +111,12 @@ impl<D: BlockDevice> Fat32<D> {
                 sector[offset + 3],
             ]);
             if copy == 0 && cluster >= 2 {
-                free = free.and_then(|count| match (old & FAT_ENTRY_MASK == 0, value & FAT_ENTRY_MASK == 0) {
-                    (true, false) => count.checked_sub(1),
-                    (false, true) => count.checked_add(1).filter(|&n| n <= self.cluster_count),
-                    _ => Some(count),
+                free = free.and_then(|count| {
+                    match (old & FAT_ENTRY_MASK == 0, value & FAT_ENTRY_MASK == 0) {
+                        (true, false) => count.checked_sub(1),
+                        (false, true) => count.checked_add(1).filter(|&n| n <= self.cluster_count),
+                        _ => Some(count),
+                    }
                 });
             }
             let encoded = (old & !FAT_ENTRY_MASK) | (value & FAT_ENTRY_MASK);
@@ -176,8 +182,12 @@ impl<D: BlockDevice> Fat32<D> {
         };
         let leaf = &path[split + 1..];
         let name = core::str::from_utf8(leaf).map_err(|_| FatError::UnsupportedEncoding)?;
-        if leaf.is_empty() || leaf.len() > MAX_LFN || name.ends_with([' ', '.'])
-            || name.chars().any(|ch| ch.is_control() || "\"*:<>?\\|\u{ffff}".contains(ch))
+        if leaf.is_empty()
+            || leaf.len() > MAX_LFN
+            || name.ends_with([' ', '.'])
+            || name
+                .chars()
+                .any(|ch| ch.is_control() || "\"*:<>?\\|\u{ffff}".contains(ch))
         {
             return Err(FatError::InvalidName);
         }
@@ -187,7 +197,10 @@ impl<D: BlockDevice> Fat32<D> {
     fn resolve_entry(&mut self, path: &[u8]) -> Result<DirEntry, FatError> {
         let (parent_path, leaf) = Self::split_parent(path)?;
         let mut directory = self.rc;
-        for component in parent_path.split(|&byte| byte == b'/').filter(|part| !part.is_empty()) {
+        for component in parent_path
+            .split(|&byte| byte == b'/')
+            .filter(|part| !part.is_empty())
+        {
             let parent = self.find_entry(directory, component)?;
             if parent.attr & ATTR_DIRECTORY == 0 {
                 return Err(FatError::NotDirectory);
@@ -371,7 +384,10 @@ impl<D: BlockDevice> Fat32<D> {
         let mut units = [0u16; MAX_LFN];
         let mut length = 0;
         let lfn_count = if Self::needs_lfn(leaf, &short) {
-            for unit in core::str::from_utf8(leaf).map_err(|_| FatError::InvalidName)?.encode_utf16() {
+            for unit in core::str::from_utf8(leaf)
+                .map_err(|_| FatError::InvalidName)?
+                .encode_utf16()
+            {
                 units[length] = unit;
                 length += 1;
             }
@@ -405,7 +421,10 @@ impl<D: BlockDevice> Fat32<D> {
         self.mutate(|fs| fs.create_file(path))
     }
 
-    fn mutate<T>(&mut self, operation: impl FnOnce(&mut Self) -> Result<T, FatError>) -> Result<T, FatError> {
+    fn mutate<T>(
+        &mut self,
+        operation: impl FnOnce(&mut Self) -> Result<T, FatError>,
+    ) -> Result<T, FatError> {
         self.dev.admit().map_err(|_| FatError::Io)?;
         self.dev.modified = false;
         let result = operation(self);
@@ -440,7 +459,11 @@ impl<D: BlockDevice> Fat32<D> {
             return Err(FatError::NotDirectory);
         }
         let cluster = self.allocate_cluster()?;
-        let parent_cluster = if parent.first_cluster == self.rc { 0 } else { parent.first_cluster };
+        let parent_cluster = if parent.first_cluster == self.rc {
+            0
+        } else {
+            parent.first_cluster
+        };
         let mut sector = [0u8; BLOCK_SIZE];
         for (entry, name, target) in [
             (0, b".          ", cluster),
@@ -452,12 +475,20 @@ impl<D: BlockDevice> Fat32<D> {
             sector[entry + 26..entry + 28].copy_from_slice(&(target as u16).to_le_bytes());
         }
         // Initialize the child before publishing its name in the parent.
-        let initialized = self.dev.write_block(self.cluster_lba(cluster), &sector)
+        let initialized = self
+            .dev
+            .write_block(self.cluster_lba(cluster), &sector)
             .map_err(|_| FatError::Io);
         let modified = timestamp::encode((self.clock)());
         self.dev.modified = false;
         match initialized.and_then(|()| {
-            self.create_link(path, ATTR_DIRECTORY, cluster, 0, modified.unwrap_or_default())
+            self.create_link(
+                path,
+                ATTR_DIRECTORY,
+                cluster,
+                0,
+                modified.unwrap_or_default(),
+            )
         }) {
             Ok(_) => self.touch_parent(path, modified),
             Err(error) => {
@@ -555,8 +586,12 @@ impl<D: BlockDevice> Fat32<D> {
         let new_size = (entry.size as usize).max(end);
         let new_size_u32 = u32::try_from(new_size).map_err(|_| FatError::NoSpace)?;
         let cluster_bytes = self.cluster_bytes();
-        let growth = new_size.div_ceil(cluster_bytes) - (entry.size as usize).div_ceil(cluster_bytes);
-        if self.free_clusters.is_some_and(|free| growth > free as usize) {
+        let growth =
+            new_size.div_ceil(cluster_bytes) - (entry.size as usize).div_ceil(cluster_bytes);
+        if self
+            .free_clusters
+            .is_some_and(|free| growth > free as usize)
+        {
             return Err(FatError::NoSpace);
         }
         let mut first = entry.cluster;
@@ -581,7 +616,12 @@ impl<D: BlockDevice> Fat32<D> {
             written += count;
             position += count;
         }
-        self.update_entry_data(&entry, first, new_size_u32, timestamp::encode((self.clock)()))?;
+        self.update_entry_data(
+            &entry,
+            first,
+            new_size_u32,
+            timestamp::encode((self.clock)()),
+        )?;
         Ok(written)
     }
 
@@ -634,7 +674,8 @@ impl<D: BlockDevice> Fat32<D> {
             fs.walk_dir(entry.cluster, &mut |child| {
                 occupied = child.name != *b".          " && child.name != *b"..         ";
                 !occupied
-            }).ok_or(FatError::Io)?;
+            })
+            .ok_or(FatError::Io)?;
             if occupied {
                 return Err(FatError::NotEmpty);
             }
@@ -695,7 +736,13 @@ impl<D: BlockDevice> Fat32<D> {
             }
             self.replace_entry_data(&destination, &source)?;
         } else {
-            self.create_link(new, source.attr, source.cluster, source.size, source.modified)?;
+            self.create_link(
+                new,
+                source.attr,
+                source.cluster,
+                source.size,
+                source.modified,
+            )?;
         }
 
         // The destination is made durable before the source name is removed.

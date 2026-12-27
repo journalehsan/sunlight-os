@@ -365,7 +365,10 @@ fn fragmentation_and_unknown_surface_fall_back_conservatively() {
     ));
     assert!(matches!(
         occlusion::Plan::prepare_using(
-            &state, screen_rect(&state), true, occlusion::Mode::Adaptive,
+            &state,
+            screen_rect(&state),
+            true,
+            occlusion::Mode::Adaptive,
             &mut occlusion::Decision::Attempt,
         ),
         Err(occlusion::Fallback::FragmentLimit)
@@ -393,7 +396,11 @@ fn adaptive_selects_only_proven_two_layer_overlap() {
     let mut upper = window(3, 80, 80, 40, 40, &mut upper_pixels);
     borderless(&mut lower);
     borderless(&mut upper);
-    let mut state = setup(320, 240, vec![desktop(320, 240, &mut wallpaper), lower, upper]);
+    let mut state = setup(
+        320,
+        240,
+        vec![desktop(320, 240, &mut wallpaper), lower, upper],
+    );
     let mut oracle = Differential::new(&state);
     let check = |state: &CompositorState, clip| {
         let mut decision = Decision::Attempt;
@@ -402,20 +409,31 @@ fn adaptive_selects_only_proven_two_layer_overlap() {
     };
     let screen = screen_rect(&state);
     let lower_clip = window_content_rect(&state, &state.windows[1]);
-    assert_eq!(check(&state, lower_clip), (Decision::TooFewLayers, Ok(false)));
+    assert_eq!(
+        check(&state, lower_clip),
+        (Decision::TooFewLayers, Ok(false))
+    );
     assert_eq!(check(&state, screen), (Decision::NoOverlap, Ok(false)));
     mark_dirty_full(&mut state);
     oracle.compare(&mut state);
 
     state.windows[2].x -= 1;
     state.windows[2].config.surface_material = SurfaceMaterial::WindowGlassStraightArgb;
-    assert_eq!(check(&state, lower_clip), (Decision::UnprovenOpacity, Ok(false)));
+    assert_eq!(
+        check(&state, lower_clip),
+        (Decision::UnprovenOpacity, Ok(false))
+    );
     mark_dirty_full(&mut state);
     oracle.compare(&mut state);
 
     state.windows[2].config.surface_material = SurfaceMaterial::OpaqueXrgb;
-    let overlap = lower_clip.intersect(window_content_rect(&state, &state.windows[2])).unwrap();
-    assert_eq!(check(&state, Rect::new(overlap.x, overlap.y, 1, 1)), (Decision::Attempt, Ok(true)));
+    let overlap = lower_clip
+        .intersect(window_content_rect(&state, &state.windows[2]))
+        .unwrap();
+    assert_eq!(
+        check(&state, Rect::new(overlap.x, overlap.y, 1, 1)),
+        (Decision::Attempt, Ok(true))
+    );
     mark_dirty_full(&mut state);
     oracle.compare(&mut state);
 
@@ -506,7 +524,11 @@ fn paired_occlusion_matrix() {
             windows.push(win);
         }
         let mut state = setup(WIDTH, HEIGHT, windows);
-        let modes = [occlusion::Mode::Damage, occlusion::Mode::Forced, occlusion::Mode::Adaptive];
+        let modes = [
+            occlusion::Mode::Damage,
+            occlusion::Mode::Forced,
+            occlusion::Mode::Adaptive,
+        ];
         mark_dirty_full(&mut state);
         let _ = compose_pending_damage_using(&mut state, occlusion::Mode::Damage);
         let mut backings = modes.map(|_| {

@@ -1,0 +1,48 @@
+{
+  "id": "toggle",
+  "document": {
+    "loopback": "/controls/tasks.html"
+  },
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "steps": [
+    {
+      "op": "run_scripts"
+    },
+    {
+      "op": "click",
+      "selector": "#entry"
+    },
+    {
+      "op": "text",
+      "text": "Measure rendering"
+    },
+    {
+      "op": "click",
+      "selector": "#add"
+    },
+    {
+      "op": "click",
+      "selector": "#toggle"
+    }
+  ],
+  "assertions": [
+    {
+      "type": "attribute",
+      "selector": "#task",
+      "name": "class",
+      "expected": "completed"
+    },
+    {
+      "type": "style",
+      "selector": "#task",
+      "property": "color",
+      "expected": "#34734a"
+    }
+  ],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

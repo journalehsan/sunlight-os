@@ -54,15 +54,21 @@ pub extern "C" fn _start() -> ! {
     assert!(manager_pid != 0);
     let ep = ipc::endpoint_create();
     let name = env!("CARGO_BIN_NAME");
-    if name != "d2-fixture" { let _ = ipc::ipc_recv_timeout(sleep_ep, 120); }
+    if name != "d2-fixture" {
+        let _ = ipc::ipc_recv_timeout(sleep_ep, 120);
+    }
     assert!(ipc::nameserver_register(name, ep));
     let readiness = match ipc::ipc_call_timeout(
-        manager, IpcMsg::with_label(d::READY).word(0, generation), 1000,
+        manager,
+        IpcMsg::with_label(d::READY).word(0, generation),
+        1000,
     ) {
         Ok(reply) => reply,
         #[cfg(feature = "recovery-test")]
         Err(_) => {
-            d1_log::log(format_args!("[D36R-TEST] manager loss before readiness: explicit fixture exit"));
+            d1_log::log(format_args!(
+                "[D36R-TEST] manager loss before readiness: explicit fixture exit"
+            ));
             sunlight_libc::exit(42);
         }
         #[cfg(not(feature = "recovery-test"))]

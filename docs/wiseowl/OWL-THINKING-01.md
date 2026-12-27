@@ -31,6 +31,10 @@ unshare -Urn env WISEOWL_THINKING_RESULTS=/tmp/owl-thinking.json \
     tools/wiseowl-host.sh thinking-check
 ```
 
+## Current checkout recheck
+
+On 2026-12-27, the host Thinking suite passed (3 passed, 1 live test intentionally ignored in the unit-only invocation). The isolated `thinking-check` live gate then passed in a Linux network namespace with loopback down and recorded zero provider calls. Its fresh matched 90-turn sample measured 163/329 µs Thinking and 103/146 µs procedure reuse (median/p95); these rerun values are recorded separately and are not merged into the earlier benchmark. The freestanding Brain/Index, freestanding Console, and native-std Brain/Index compile checks all passed. Native runtime and deployment remain NOT_RUN. See `current_recheck` in the [results file](OWL-THINKING-01-results.json).
+
 ## Learning and reuse
 
 1. An isolated registry started with the shipped reviewed procedures and no equivalent sequential increase-then-decrease template. Brain solved a 100-unit case and verified the result of 96.

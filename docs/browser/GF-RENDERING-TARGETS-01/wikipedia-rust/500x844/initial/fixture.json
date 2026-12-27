@@ -1,0 +1,59 @@
+{
+  "id": "initial",
+  "document": {
+    "loopback": "/wikipedia/index.html"
+  },
+  "viewport": {
+    "width": 500,
+    "height": 844
+  },
+  "steps": [],
+  "assertions": [
+    {
+      "type": "text",
+      "selector": "#article-title",
+      "expected": "Rust (programming language)"
+    },
+    {
+      "type": "count",
+      "selector": "#History",
+      "expected": 1
+    },
+    {
+      "type": "count",
+      "selector": "#Syntax_and_features",
+      "expected": 1
+    },
+    {
+      "type": "attribute",
+      "selector": "#history-link",
+      "name": "href",
+      "expected": "#History"
+    },
+    {
+      "type": "contains",
+      "outer": "#infobox",
+      "inner": "#rust-logo"
+    },
+    {
+      "type": "geometry",
+      "selector": "#rust-logo",
+      "field": "width",
+      "expected": 128,
+      "tolerance": 1
+    },
+    {
+      "type": "resource",
+      "url": "article.css",
+      "expected": "loaded"
+    },
+    {
+      "type": "resource",
+      "url": "rust-logo.svg",
+      "expected": "loaded"
+    }
+  ],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

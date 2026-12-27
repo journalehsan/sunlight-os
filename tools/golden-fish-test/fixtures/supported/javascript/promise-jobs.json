@@ -1,0 +1,11 @@
+{
+  "id": "sunjs-promise-checkpoint",
+  "document": {"inline": "<p id='result'>queued</p>"},
+  "requires": ["sunjs", "sunjs_jobs", "dom_mutation"],
+  "steps": [
+    {"op": "eval", "source": "let observed = 0; Promise.resolve(21).then(function (value) { observed = value * 2; document.getElementById('result').textContent = 'resolved'; });"},
+    {"op": "settle"},
+    {"op": "eval", "source": "observed", "expected": {"kind": "number", "value": 42}}
+  ],
+  "assertions": [{"type": "text", "selector": "#result", "expected": "resolved"}]
+}

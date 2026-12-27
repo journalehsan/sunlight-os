@@ -18,6 +18,7 @@ extern crate alloc;
 pub mod caller;
 pub mod caps;
 pub mod compression;
+pub mod context;
 pub mod entry;
 pub mod error;
 pub mod health;
@@ -40,6 +41,12 @@ pub mod sunlightos_engine;
 pub use caller::CallerIdentity;
 pub use caps::{CapabilitySet, MemoryCapability};
 pub use compression::{compress_lz4, decompress_lz4_checked, COMPRESSION_LZ4, COMPRESSION_NONE};
+pub use context::{
+    ContextBudget, ContextCacheKey, ContextCategory, ContextError, ContextInsert, ContextItem,
+    ContextItemId, ContextManager, ContextScope, ContextSelection, ContextSensitivity,
+    ContextStats, ContextTrust, CONTEXT_METADATA_BYTES, CONTEXT_PROTOCOL_VERSION,
+    MAX_CACHE_KEY_BYTES, MAX_CONTEXT_DEPENDENCIES, MAX_CONTEXT_PINS_PER_ITEM,
+};
 pub use entry::{
     MemoryEntryHeader, MemoryState, TokenStreamRef, CONFIDENCE_MAX, ENTRY_HEADER_VERSION,
     IMPORTANCE_MAX,

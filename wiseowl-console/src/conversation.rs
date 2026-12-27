@@ -4,8 +4,6 @@ use alloc::vec::Vec;
 
 #[cfg(all(not(test), not(target_os = "linux")))]
 use sunlight_ipc::monotonic_millis;
-#[cfg(all(not(test), target_os = "linux"))]
-use wiseowl_platform::monotonic_ms as monotonic_millis;
 use sunlight_ui::{
     widgets::{
         Button, ButtonState, ConversationBubble, ConversationBubbleKind, TextBuffer, TextEditor,
@@ -13,6 +11,8 @@ use sunlight_ui::{
     },
     Canvas, Event, Point, Rect, Theme, VecText,
 };
+#[cfg(all(not(test), target_os = "linux"))]
+use wiseowl_platform::monotonic_ms as monotonic_millis;
 
 use crate::transport::{
     ActionFailureKind, ActionProgressStage, ClarificationChoice, ConfirmationPrompt,
@@ -26,6 +26,7 @@ pub const MAX_INPUT_BYTES: usize = MAX_TRANSPORT_TEXT_BYTES;
 pub const MAX_INPUT_SCALARS: usize = 2048;
 pub const MAX_VISIBLE_MESSAGES: usize = 128;
 const MAX_UI_AUDIT_EVENTS: usize = 96;
+const KEY_E: u8 = 0x12;
 const KEY_ENTER: u8 = 0x1C;
 const KEY_LEFT: u8 = 0x4B;
 const KEY_RIGHT: u8 = 0x4D;
@@ -96,6 +97,7 @@ pub enum Message {
     AssistantGrounded {
         body: String,
         citation: String,
+        explanation: Option<String>,
     },
     SystemStatus(String),
     ActionResult(String),
@@ -186,8 +188,12 @@ impl ConversationPage {
             #[cfg(any(test, not(target_os = "linux")))]
             session_id: Some(SessionId(1)),
             #[cfg(all(not(test), target_os = "linux"))]
-            session_id: Some(SessionId(std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos() as u64)),
+            session_id: Some(SessionId(
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_nanos() as u64,
+            )),
             app_instance_id: now_millis() as u32 ^ 0x5749_5345,
             submission_sequence: 0,
             submission_state: ChatSubmissionState::Idle,
@@ -249,6 +255,9 @@ impl ConversationPage {
         if r.w > 530 {
             FONT_UI_SMALL.draw_vcenter(c, "Local Brain", r.right() - 200, r.y, 26, t.text_dim);
         }
+        if self.activity.has_explanation && r.w > 370 {
+            FONT_UI_SMALL.draw_vcenter(c, "Details", r.right() - 70, r.y, 26, t.text_dim);
+        }
         (if self.activity.expanded {
             Symbol::Collapse
         } else {
@@ -290,6 +299,7 @@ impl ConversationPage {
             &self.messages,
             &mut self.scroll_offset,
             self.auto_scroll,
+            self.activity.expanded,
         );
         if self.external_draft_active() {
             if let Some(msg) = &self.status {
@@ -401,11 +411,26 @@ impl ConversationPage {
                 }
             }
             Event::KeyPress {
+                keycode: KEY_E,
+                alt: false,
+                ctrl: true,
+                shift: true,
+                pressed: true,
+                ..
+            } => {
+                self.activity.expanded = !self.activity.expanded;
+                return true;
+            }
+            Event::KeyPress {
                 keycode: key @ (KEY_LEFT | KEY_RIGHT),
                 alt: true,
                 pressed: true,
                 ..
-            } => return self.transcript.scroll_table(self.scroll_offset, if key == KEY_LEFT { -48 } else { 48 }),
+            } => {
+                return self
+                    .transcript
+                    .scroll_table(self.scroll_offset, if key == KEY_LEFT { -48 } else { 48 })
+            }
             Event::KeyPress {
                 keycode: KEY_PAGE_UP,
                 pressed: true,
@@ -984,12 +1009,27 @@ impl ConversationPage {
                     self.submission_state = ChatSubmissionState::Idle;
                 }
             }
-            WiseOwlConversationUiResponse::AssistantWithEvidence { body, mode, citations, .. } => {
+            WiseOwlConversationUiResponse::AssistantWithEvidence {
+                body,
+                mode,
+                citations,
+                explanation,
+                ..
+            } => {
                 let mut citation = String::from(mode.label());
                 for (index, source) in citations.iter().enumerate() {
-                    citation.push_str(&alloc::format!("\n[{}] {} · {}", index + 1, source.document_id, source.section));
+                    citation.push_str(&alloc::format!(
+                        "\n[{}] {} · {}",
+                        index + 1,
+                        source.document_id,
+                        source.section
+                    ));
                 }
-                self.push_message(Message::AssistantGrounded { body, citation });
+                self.push_message(Message::AssistantGrounded {
+                    body,
+                    citation,
+                    explanation,
+                });
                 self.pending_card = None;
                 self.current_action = None;
                 self.status = None;
@@ -1003,6 +1043,7 @@ impl ConversationPage {
             } => {
                 self.push_message(Message::AssistantGrounded {
                     body,
+                    explanation: None,
                     citation: format_message(&document_id, &alloc::format!("Section: {section}")),
                 });
                 self.pending_card = None;

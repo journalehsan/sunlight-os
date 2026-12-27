@@ -439,8 +439,15 @@ impl Service {
         check: impl FnOnce(u64, Option<&Frame>) -> Result<bool, u32>,
     ) -> Option<(u64, IpcMsg)> {
         self.advance_once(alive, |id, frame| {
-            check(id, frame).map(|done| if done { FrameStep::Complete } else { FrameStep::Pending })
-        }).1
+            check(id, frame).map(|done| {
+                if done {
+                    FrameStep::Complete
+                } else {
+                    FrameStep::Pending
+                }
+            })
+        })
+        .1
     }
 }
 
@@ -449,10 +456,21 @@ mod tests {
     use super::*;
     #[test]
     fn burst_stops_on_external_dependency_or_terminal_transition() {
-        let mut steps = [FrameStep::Submitted, FrameStep::Submitted, FrameStep::Pending].into_iter();
-        assert_eq!(advance_burst(|| steps.next().unwrap()), (FrameStep::Pending, 3));
+        let mut steps = [
+            FrameStep::Submitted,
+            FrameStep::Submitted,
+            FrameStep::Pending,
+        ]
+        .into_iter();
+        assert_eq!(
+            advance_burst(|| steps.next().unwrap()),
+            (FrameStep::Pending, 3)
+        );
         let mut steps = [FrameStep::Submitted, FrameStep::Complete].into_iter();
-        assert_eq!(advance_burst(|| steps.next().unwrap()), (FrameStep::Complete, 2));
+        assert_eq!(
+            advance_burst(|| steps.next().unwrap()),
+            (FrameStep::Complete, 2)
+        );
     }
 
     #[test]
@@ -475,9 +493,15 @@ mod tests {
         let mut wait = WaitPolicy::default();
         for _ in 0..22 {
             for _ in 1..PENDING_CHECK_BUDGET {
-                assert_eq!(wait.after_advance(true, FrameStep::Pending, 1), Receive::Try);
+                assert_eq!(
+                    wait.after_advance(true, FrameStep::Pending, 1),
+                    Receive::Try
+                );
             }
-            assert_eq!(wait.after_advance(true, FrameStep::Submitted, ADVANCE_BUDGET), Receive::Try);
+            assert_eq!(
+                wait.after_advance(true, FrameStep::Submitted, ADVANCE_BUDGET),
+                Receive::Try
+            );
         }
     }
 
@@ -485,15 +509,24 @@ mod tests {
     fn progress_then_pending_in_the_same_burst_resets_the_backoff() {
         let mut wait = WaitPolicy::default();
         for _ in 1..PENDING_CHECK_BUDGET {
-            assert_eq!(wait.after_advance(true, FrameStep::Pending, 1), Receive::Try);
+            assert_eq!(
+                wait.after_advance(true, FrameStep::Pending, 1),
+                Receive::Try
+            );
         }
         let mut steps = [FrameStep::Submitted, FrameStep::Pending].into_iter();
         let (state, count) = advance_burst(|| steps.next().unwrap());
         assert_eq!(wait.after_advance(true, state, count), Receive::Try);
         for _ in 2..PENDING_CHECK_BUDGET {
-            assert_eq!(wait.after_advance(true, FrameStep::Pending, 1), Receive::Try);
+            assert_eq!(
+                wait.after_advance(true, FrameStep::Pending, 1),
+                Receive::Try
+            );
         }
-        assert_eq!(wait.after_advance(true, FrameStep::Pending, 1), Receive::PendingTimeout);
+        assert_eq!(
+            wait.after_advance(true, FrameStep::Pending, 1),
+            Receive::PendingTimeout
+        );
     }
 
     #[test]
@@ -501,12 +534,24 @@ mod tests {
         let mut wait = WaitPolicy::default();
         for _ in 0..2 {
             for _ in 1..PENDING_CHECK_BUDGET {
-                assert_eq!(wait.after_advance(true, FrameStep::Pending, 1), Receive::Try);
+                assert_eq!(
+                    wait.after_advance(true, FrameStep::Pending, 1),
+                    Receive::Try
+                );
             }
-            assert_eq!(wait.after_advance(true, FrameStep::Pending, 1), Receive::PendingTimeout);
+            assert_eq!(
+                wait.after_advance(true, FrameStep::Pending, 1),
+                Receive::PendingTimeout
+            );
         }
-        assert_eq!(wait.after_advance(false, FrameStep::Complete, 1), Receive::Idle);
-        assert_eq!(wait.after_advance(true, FrameStep::Submitted, ADVANCE_BUDGET), Receive::Try);
+        assert_eq!(
+            wait.after_advance(false, FrameStep::Complete, 1),
+            Receive::Idle
+        );
+        assert_eq!(
+            wait.after_advance(true, FrameStep::Submitted, ADVANCE_BUDGET),
+            Receive::Try
+        );
     }
     fn send(service: &mut Service, op: u64, handle: u64, arg: u64) -> IpcMsg {
         let mut message = request(op, 11, handle, arg);

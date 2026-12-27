@@ -33,15 +33,23 @@ pub enum BlockError {
 }
 
 pub trait BlockDevice {
-    fn is_read_only(&self) -> bool { false }
-    fn available(&self) -> bool { true }
+    fn is_read_only(&self) -> bool {
+        false
+    }
+    fn available(&self) -> bool {
+        true
+    }
     fn read_block(&mut self, lba: u64, buf: &mut [u8; BLOCK_SIZE]) -> Result<(), BlockError>;
     fn write_block(&mut self, lba: u64, buf: &[u8; BLOCK_SIZE]) -> Result<(), BlockError>;
     /// True only when this provider established that the failed call issued no
     /// mutation (including cache writeback). Status alone is not that proof.
-    fn write_rejected(&self, _error: BlockError) -> bool { false }
+    fn write_rejected(&self, _error: BlockError) -> bool {
+        false
+    }
     /// A standalone sync may retry a barrier only if no sector write failed.
-    fn barrier_only_failure(&self) -> bool { false }
+    fn barrier_only_failure(&self) -> bool {
+        false
+    }
     /// Called by the filesystem I/O gate after the first ambiguous mutation
     /// failure is latched and before the failing call returns. Providers use
     /// it to close device-level admission (for example, quarantine a USB
@@ -62,11 +70,21 @@ pub trait BlockDevice {
 }
 
 impl<D: BlockDevice + ?Sized> BlockDevice for &mut D {
-    fn barrier_only_failure(&self) -> bool { (**self).barrier_only_failure() }
-    fn write_rejected(&self, error: BlockError) -> bool { (**self).write_rejected(error) }
-    fn mutation_uncertain(&mut self) { (**self).mutation_uncertain() }
-    fn is_read_only(&self) -> bool { (**self).is_read_only() }
-    fn available(&self) -> bool { (**self).available() }
+    fn barrier_only_failure(&self) -> bool {
+        (**self).barrier_only_failure()
+    }
+    fn write_rejected(&self, error: BlockError) -> bool {
+        (**self).write_rejected(error)
+    }
+    fn mutation_uncertain(&mut self) {
+        (**self).mutation_uncertain()
+    }
+    fn is_read_only(&self) -> bool {
+        (**self).is_read_only()
+    }
+    fn available(&self) -> bool {
+        (**self).available()
+    }
     fn read_block(&mut self, lba: u64, buf: &mut [u8; BLOCK_SIZE]) -> Result<(), BlockError> {
         (**self).read_block(lba, buf)
     }
@@ -178,7 +196,9 @@ impl<D: BlockDevice, const N: usize> BlockDevice for CachedBlockDevice<D, N> {
     fn barrier_only_failure(&self) -> bool {
         self.slots.iter().all(|slot| !slot.dirty) && self.inner.barrier_only_failure()
     }
-    fn mutation_uncertain(&mut self) { self.inner.mutation_uncertain() }
+    fn mutation_uncertain(&mut self) {
+        self.inner.mutation_uncertain()
+    }
     fn read_block(&mut self, lba: u64, buf: &mut [u8; BLOCK_SIZE]) -> Result<(), BlockError> {
         if lba >= self.inner.block_count() {
             return Err(BlockError::OutOfRange);
@@ -260,7 +280,9 @@ impl<'a> MemDisk<'a> {
 }
 
 impl BlockDevice for MemDisk<'_> {
-    fn write_rejected(&self, error: BlockError) -> bool { error == BlockError::OutOfRange }
+    fn write_rejected(&self, error: BlockError) -> bool {
+        error == BlockError::OutOfRange
+    }
     fn geometry(&self) -> Result<contract::Geometry, BlockError> {
         use contract::*;
         Ok(Geometry {

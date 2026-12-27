@@ -261,7 +261,8 @@ impl Browser {
         if let Some(logo) = &self.logo {
             canvas.draw_icon(logo, Rect::new(7, 6, 20, 20));
         }
-        let busy = current.fetch_slots.is_none() && (current.pending_fetch || current.navigation_draining);
+        let busy =
+            current.fetch_slots.is_none() && (current.pending_fetch || current.navigation_draining);
         for (target, rect, glyph, enabled) in [
             (
                 Target::Back,

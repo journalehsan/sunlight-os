@@ -1,7 +1,7 @@
 use sunlight_block::{BlockDevice, BlockError, BLOCK_SIZE};
 
-mod write;
 mod timestamp;
+mod write;
 pub use write::FatError;
 
 /// FAT32 cluster-chain terminator range (>= 0x0FFFFFF8) and reserved entries.
@@ -44,7 +44,9 @@ impl<D: BlockDevice> Fat32<D> {
     pub fn device(&self) -> &D {
         &self.dev.inner
     }
-    pub fn media_uncertain(&self) -> bool { self.dev.failure.is_some() }
+    pub fn media_uncertain(&self) -> bool {
+        self.dev.failure.is_some()
+    }
 }
 
 struct MountIo<D> {
@@ -74,7 +76,9 @@ impl<D: BlockDevice> MountIo<D> {
         self.admit()?;
         // A cache miss can evict a dirty slot, so a read failure is retained
         // locally; it does not itself prove a medium mutation was submitted.
-        self.inner.read_block(lba, buf).inspect_err(|error| self.latch(*error, false))
+        self.inner
+            .read_block(lba, buf)
+            .inspect_err(|error| self.latch(*error, false))
     }
 
     fn write_block(&mut self, lba: u64, buf: &[u8; BLOCK_SIZE]) -> Result<(), BlockError> {
@@ -197,11 +201,18 @@ impl<D: BlockDevice> Fat32<D> {
             .filter(|&sector| sector < reserved);
         let raw_label = &s[71..82];
         let mut volume_label = [0; 11];
-        if s[66] == 0x29 && raw_label != b"NO NAME    " && raw_label.iter().all(|byte| (0x20..=0x7e).contains(byte)) {
+        if s[66] == 0x29
+            && raw_label != b"NO NAME    "
+            && raw_label.iter().all(|byte| (0x20..=0x7e).contains(byte))
+        {
             volume_label.copy_from_slice(raw_label);
         }
         Some(Fat32 {
-            dev: MountIo { inner: dev, failure: None, modified: false },
+            dev: MountIo {
+                inner: dev,
+                failure: None,
+                modified: false,
+            },
             spc,
             fat_start: reserved,
             fat_size: fat32_size,
@@ -285,8 +296,12 @@ impl<D: BlockDevice> Fat32<D> {
             *cached_lba = Some(lba);
         }
 
-        let val = u32::from_le_bytes([sector[off], sector[off + 1], sector[off + 2], sector[off + 3]])
-            & FAT_ENTRY_MASK;
+        let val = u32::from_le_bytes([
+            sector[off],
+            sector[off + 1],
+            sector[off + 2],
+            sector[off + 3],
+        ]) & FAT_ENTRY_MASK;
         if val >= FAT_EOC || val < 2 {
             None
         } else {
@@ -430,7 +445,8 @@ impl<D: BlockDevice> Fat32<D> {
             } else {
                 true
             }
-        }).ok_or(FatError::Io)?;
+        })
+        .ok_or(FatError::Io)?;
         found.ok_or(FatError::NotFound)
     }
 
@@ -475,7 +491,10 @@ impl<D: BlockDevice> Fat32<D> {
         let mut is_dir = true;
         let mut location = (0, 0);
         let mut len = 0;
-        for component in path.split(|&byte| byte == b'/').filter(|part| !part.is_empty()) {
+        for component in path
+            .split(|&byte| byte == b'/')
+            .filter(|part| !part.is_empty())
+        {
             if !is_dir {
                 return Err(FatError::NotDirectory);
             }
@@ -574,7 +593,9 @@ impl<D: BlockDevice> Fat32<D> {
         if !stat.is_dir {
             return None;
         }
-        self.read_dir_cluster(stat.first_cluster, &mut |name, dir, size, _| f(name, dir, size))
+        self.read_dir_cluster(stat.first_cluster, &mut |name, dir, size, _| {
+            f(name, dir, size)
+        })
     }
 
     pub fn read_dir_cluster(
@@ -615,7 +636,12 @@ impl<D: BlockDevice> Fat32<D> {
 
 fn decode_lfn(units: &[u16], out: &mut [u8; MAX_LFN]) -> Option<u8> {
     let mut length = 0;
-    for scalar in core::char::decode_utf16(units.iter().copied().take_while(|&unit| unit != 0 && unit != 0xffff)) {
+    for scalar in core::char::decode_utf16(
+        units
+            .iter()
+            .copied()
+            .take_while(|&unit| unit != 0 && unit != 0xffff),
+    ) {
         let scalar = scalar.ok()?;
         if matches!(scalar, '/' | '\\') || scalar.is_control() {
             return None;

@@ -24,7 +24,7 @@ fn main() {
             use wiseowl_brain::muscle::hosted;
             let result = env::var_os(hosted::DIRECTORY_ENV)
                 .zip(args.get(2).filter(|_| args.len() == 3))
-                .ok_or_else(|| io::Error::other("set WISEOWL_PROCEDURE_DIR and use procedure status|validate|enable|disable|retire|reject"))
+                .ok_or_else(|| io::Error::other("set WISEOWL_PROCEDURE_DIR and use procedure status|candidates|validate|enable|disable|retire|reject"))
                 .and_then(|(path, action)| hosted::review(std::path::Path::new(&path), action));
             match result {
                 Ok(summary) => println!("{summary}"),

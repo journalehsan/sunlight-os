@@ -312,7 +312,7 @@ impl<'a> FallbackParser<'a> {
             .last()
             .copied()
             .unwrap_or_else(|| self.document.root());
-        self.document.append_child(parent_id, node_id);
+        self.document.append_child_unchecked(parent_id, node_id);
         self.document.set_parent(node_id, parent_id);
     }
 

@@ -42,10 +42,10 @@ mod app_lifecycle;
 mod authorization;
 mod backend;
 mod blend;
-mod dirty;
-mod publication;
 mod decoration;
+mod dirty;
 mod occlusion;
+mod publication;
 #[cfg(test)]
 use decoration::halo as draw_solar_halo;
 mod mask;
@@ -161,9 +161,12 @@ fn launch_runner(state: &mut CompositorState) {
             if let Some(window) = state.windows.iter().find(|window| window.owner_pid == pid) {
                 let id = window.id;
                 let focused = focused_window_id(state);
-                if focused.is_some_and(|focused| state.windows.iter().any(|child| {
-                    child.id == focused && child.parent_focus_window_id == id
-                })) {
+                if focused.is_some_and(|focused| {
+                    state
+                        .windows
+                        .iter()
+                        .any(|child| child.id == focused && child.parent_focus_window_id == id)
+                }) {
                     return;
                 }
                 if focused != Some(id) {
@@ -495,11 +498,19 @@ struct WindowConfig {
 
 impl WindowConfig {
     fn border_width(&self) -> u32 {
-        if self.client_decorated { 0 } else { BORDER_W }
+        if self.client_decorated {
+            0
+        } else {
+            BORDER_W
+        }
     }
 
     fn titlebar_height(&self) -> u32 {
-        if self.client_decorated { 0 } else { self.decoration.titlebar_height() }
+        if self.client_decorated {
+            0
+        } else {
+            self.decoration.titlebar_height()
+        }
     }
 
     #[allow(dead_code)]
@@ -765,7 +776,9 @@ fn drag_snap_target(state: &CompositorState, x: u32, y: u32) -> Option<Rect> {
         SgpMsg::DESKTOP_DOCK_RESERVED_H,
     )?;
     let w = rect.w.checked_sub(win.config.border_width() * 2)?;
-    let h = rect.h.checked_sub(win.titlebar_height() + win.config.border_width())?;
+    let h = rect
+        .h
+        .checked_sub(win.titlebar_height() + win.config.border_width())?;
     (w >= MIN_WIN_W && h >= MIN_WIN_H).then_some(rect)
 }
 
@@ -807,17 +820,26 @@ fn cancel_move_drag(state: &mut CompositorState) -> bool {
 }
 
 fn resize_from_left(win: &mut Window, anchor_x: i32, anchor_w: i32, delta_x: i32) {
-    let new_x = (anchor_x + anchor_w - win.size_hints.constrain(0, anchor_w - delta_x, win.resize_floor_width as i32, u16::MAX as i32))
-        .max(0)
-        .min(anchor_x + (anchor_w - win.resize_floor_width as i32).max(0));
+    let new_x = (anchor_x + anchor_w
+        - win.size_hints.constrain(
+            0,
+            anchor_w - delta_x,
+            win.resize_floor_width as i32,
+            u16::MAX as i32,
+        ))
+    .max(0)
+    .min(anchor_x + (anchor_w - win.resize_floor_width as i32).max(0));
     win.x = new_x as u32;
     win.width = (anchor_w - (new_x - anchor_x)) as u32;
 }
 
 fn resize_from_top(win: &mut Window, anchor_y: i32, anchor_h: i32, delta_y: i32) {
-    let new_y = (anchor_y + anchor_h - win.size_hints.constrain(1, anchor_h - delta_y, MIN_WIN_H as i32, u16::MAX as i32))
-        .max((FLOATING_PANEL_RESERVED_H as i32).min(anchor_y))
-        .min(anchor_y + (anchor_h - MIN_WIN_H as i32).max(0));
+    let new_y = (anchor_y + anchor_h
+        - win
+            .size_hints
+            .constrain(1, anchor_h - delta_y, MIN_WIN_H as i32, u16::MAX as i32))
+    .max((FLOATING_PANEL_RESERVED_H as i32).min(anchor_y))
+    .min(anchor_y + (anchor_h - MIN_WIN_H as i32).max(0));
     win.y = new_y as u32;
     win.height = (anchor_h - (new_y - anchor_y)) as u32;
 }
@@ -991,7 +1013,8 @@ impl Window {
 
     fn decorations_visible(&self) -> bool {
         !self.config.client_decorated
-            && (self.decoration() != WindowDecoration::HiddenOverlay || self.overlay_decorations_visible)
+            && (self.decoration() != WindowDecoration::HiddenOverlay
+                || self.overlay_decorations_visible)
     }
 
     fn control_layout(&self) -> WindowControlLayout {
@@ -1023,7 +1046,10 @@ impl Window {
     }
 
     fn client_origin(&self) -> (u32, u32) {
-        (self.x + self.config.border_width(), self.y + self.titlebar_height())
+        (
+            self.x + self.config.border_width(),
+            self.y + self.titlebar_height(),
+        )
     }
 
     /// Returns the chrome rectangle (x, y, w, h) accounting for state.
@@ -1935,8 +1961,13 @@ fn correlated_session(
 ) -> Option<sunlight_ipc::account_session::SessionRef> {
     let (_, caller) = desktop.application?;
     let (window, pid) = desktop.focus?;
-    if !desktop.active || desktop.lock_generation != 0 || window == 0 || pid == 0
-        || caller.pid != pid || caller.incarnation == 0 || caller.address_space_generation == 0
+    if !desktop.active
+        || desktop.lock_generation != 0
+        || window == 0
+        || pid == 0
+        || caller.pid != pid
+        || caller.incarnation == 0
+        || caller.address_space_generation == 0
     {
         return None;
     }
@@ -1945,7 +1976,9 @@ fn correlated_session(
 
 #[cfg(test)]
 fn observe_desktop(state: &CompositorState) -> DesktopObservation {
-    sample_desktop(state, |pid| sunlight_ipc::observe_window_application(pid, false))
+    sample_desktop(state, |pid| {
+        sunlight_ipc::observe_window_application(pid, false)
+    })
 }
 
 fn sample_desktop(
@@ -2043,7 +2076,8 @@ fn topmost_window_id_at(state: &CompositorState, cx: u32, cy: u32) -> Option<u64
         .map(|index| &state.windows[index])
         .filter(|window| {
             !window.client_managed_close
-                || hit_test_window(window, cx, cy, state.fb_width, state.fb_height) == HitZone::ClientArea
+                || hit_test_window(window, cx, cy, state.fb_width, state.fb_height)
+                    == HitZone::ClientArea
         })
         .map(|window| window.id)
 }
@@ -2165,7 +2199,8 @@ fn update_client_pointer_capture(
     } else if previous_buttons == 0 {
         if let Some(index) = topmost_window_idx_at(state, cx, cy) {
             let win = &state.windows[index];
-            if hit_test_window(win, cx, cy, state.fb_width, state.fb_height) == HitZone::ClientArea {
+            if hit_test_window(win, cx, cy, state.fb_width, state.fb_height) == HitZone::ClientArea
+            {
                 state.client_pointer_capture = Some(win.id);
             }
         }
@@ -2350,8 +2385,11 @@ fn mark_all_control_transitions(
     let mut changed = false;
     for index in 0..state.windows.len() {
         let win = &state.windows[index];
-        if !is_window_visible(state, win) || !win.decorations_visible()
-            || win.config.client_decorated || win.config.border == BorderStyle::None || win.config.state == WindowState::Fullscreen
+        if !is_window_visible(state, win)
+            || !win.decorations_visible()
+            || win.config.client_decorated
+            || win.config.border == BorderStyle::None
+            || win.config.state == WindowState::Fullscreen
         {
             continue;
         }
@@ -2387,7 +2425,9 @@ fn raise_window_by_id(state: &mut CompositorState, id: u64) {
     };
     state.windows.insert(target, win);
     if previous_focus != focused_window_id(state) {
-        if let Some(window) = state.windows.iter_mut()
+        if let Some(window) = state
+            .windows
+            .iter_mut()
             .find(|window| Some(window.id) == previous_focus && window.client_managed_close)
         {
             window.pending_keys.clear();
@@ -2422,18 +2462,14 @@ fn queue_desktop_shortcut(
     ctrl: bool,
     super_key: bool,
 ) -> bool {
-    let Some(desktop) = state
-        .windows
-        .iter_mut()
-        .find(|win| {
-            win.config.window_type == WindowType::Desktop
-                && (!matches!(keycode, KEY_R | KEY_V)
-                    || sunlight_ipc::validate_session_caller(
-                        win.owner_pid,
-                        sunlight_ipc::SESSION_CALLER_VORTEX_SHELL,
-                    ))
-        })
-    else {
+    let Some(desktop) = state.windows.iter_mut().find(|win| {
+        win.config.window_type == WindowType::Desktop
+            && (!matches!(keycode, KEY_R | KEY_V)
+                || sunlight_ipc::validate_session_caller(
+                    win.owner_pid,
+                    sunlight_ipc::SESSION_CALLER_VORTEX_SHELL,
+                ))
+    }) else {
         return false;
     };
     desktop.pending_keys.push(sunlight_ipc::pack_key_event(
@@ -3248,13 +3284,21 @@ fn keyboard_state_before_poll(
         }
     }
     let queue = &window.pending_keys;
-    let pending = (0..queue.len).rev().map(|index|
-        queue.buf[(queue.head + index) % KEY_EVENT_QUEUE_CAP]);
-    for raw in pending.chain(event).filter(|&raw| !sunlight_ipc::is_text_commit(raw)) {
+    let pending = (0..queue.len)
+        .rev()
+        .map(|index| queue.buf[(queue.head + index) % KEY_EVENT_QUEUE_CAP]);
+    for raw in pending
+        .chain(event)
+        .filter(|&raw| !sunlight_ipc::is_text_commit(raw))
+    {
         let (code, down, _, _, _, _, _) = sunlight_ipc::unpack_key_event(raw);
         let slot = key_slot(code, raw);
         let bit = 1 << (slot % 64);
-        if down { keys[slot / 64] &= !bit; } else { keys[slot / 64] |= bit; }
+        if down {
+            keys[slot / 64] &= !bit;
+        } else {
+            keys[slot / 64] |= bit;
+        }
     }
     keys
 }
@@ -3383,16 +3427,22 @@ fn client_window_action(state: &mut CompositorState, owner: u64, id: u64, action
         return false;
     };
     let win = &state.windows[index];
-    if !state.session_active || state.lock_generation != 0 || win.id != id
-        || win.owner_pid != owner || !win.config.client_decorated
-        || win.config.window_type != WindowType::Normal || !is_window_visible(state, win)
+    if !state.session_active
+        || state.lock_generation != 0
+        || win.id != id
+        || win.owner_pid != owner
+        || !win.config.client_decorated
+        || win.config.window_type != WindowType::Normal
+        || !is_window_visible(state, win)
     {
         return false;
     }
     match action {
-        DRAG if state.client_pointer_capture == Some(id) && state.prev_buttons & 1 != 0
+        DRAG if state.client_pointer_capture == Some(id)
+            && state.prev_buttons & 1 != 0
             && win.config.state == WindowState::Normal
-            && matches!(state.active_drag, ActiveDrag::None) => {
+            && matches!(state.active_drag, ActiveDrag::None) =>
+        {
             state.pending_move_drag = Some((id, state.mouse_x as i32, state.mouse_y as i32));
         }
         MAXIMIZE_TOGGLE | MINIMIZE => change_window_state(state, id, action == MINIMIZE),
@@ -3405,9 +3455,7 @@ fn client_window_action(state: &mut CompositorState, owner: u64, id: u64, action
 }
 
 fn request_window_close(state: &mut CompositorState, win_id: u64) -> bool {
-    if let Some(window) = state.windows.iter_mut()
-        .find(|window| window.id == win_id)
-    {
+    if let Some(window) = state.windows.iter_mut().find(|window| window.id == win_id) {
         if window.config.window_type == WindowType::Desktop {
             return false;
         }
@@ -3470,11 +3518,15 @@ fn close_window(state: &mut CompositorState, win_id: u64, requester_pid: Option<
     };
 
     if sunlight_ipc::shm_free(win.shm_cap).is_err() {
-        debug_log(&alloc::format!("[DISPLAY] window {win_id} SHM release failed\n"));
+        debug_log(&alloc::format!(
+            "[DISPLAY] window {win_id} SHM release failed\n"
+        ));
     }
 
     let now = monotonic_millis();
-    let action = state.app_tracker.unregister_window(win_id, now, win.native_managed_close);
+    let action = state
+        .app_tracker
+        .unregister_window(win_id, now, win.native_managed_close);
     match action {
         app_lifecycle::AppAction::Terminate(pid) => {
             let _ = kill(pid, 15);
@@ -4478,7 +4530,9 @@ fn hit_test_window(win: &Window, cx: u32, cy: u32, fb_w: u32, fb_h: u32) -> HitZ
             };
             let x = i64::from(cx) - i64::from(origin_x);
             let y = i64::from(cy) - i64::from(origin_y);
-            if !rectangles.iter().any(|&[l,t,r,b]| i64::from(l)<=x && x<i64::from(r) && i64::from(t)<=y && y<i64::from(b)) {
+            if !rectangles.iter().any(|&[l, t, r, b]| {
+                i64::from(l) <= x && x < i64::from(r) && i64::from(t) <= y && y < i64::from(b)
+            }) {
                 return HitZone::Miss;
             }
         }
@@ -4492,7 +4546,8 @@ fn hit_test_chrome(win: &Window, cx: u32, cy: u32, fb_w: u32, fb_h: u32) -> HitZ
     let titlebar_h = win.titlebar_height();
 
     let fullscreen = win.config.state == WindowState::Fullscreen;
-    let no_border = win.config.client_decorated || win.config.border == BorderStyle::None || fullscreen;
+    let no_border =
+        win.config.client_decorated || win.config.border == BorderStyle::None || fullscreen;
 
     // Completely outside this window?
     if cx < wx || cy < wy || cx >= wx + chrome_w || cy >= wy + chrome_h {
@@ -4910,7 +4965,10 @@ fn window_content_rect(state: &CompositorState, win: &Window) -> Rect {
     let (width, height) = win.desired_client_size(state.fb_width, state.fb_height);
     let (x, y) = match win.config.state {
         WindowState::Fullscreen => (0, 0),
-        WindowState::Maximized => (win.config.border_width(), win.maximized_top_reserved_h() + win.titlebar_height()),
+        WindowState::Maximized => (
+            win.config.border_width(),
+            win.maximized_top_reserved_h() + win.titlebar_height(),
+        ),
         _ => win.client_origin(),
     };
     // The existing painter treats even decorated fullscreen windows as
@@ -4928,7 +4986,8 @@ fn mark_surface_commit(state: &mut CompositorState, index: usize, first: bool) -
         mark_dirty_full(state);
         return true;
     }
-    if !is_window_visible(state, win) || (win.rolled_up && win.config.state == WindowState::Normal) {
+    if !is_window_visible(state, win) || (win.rolled_up && win.config.state == WindowState::Normal)
+    {
         return !state.dirty.is_empty();
     }
     let content = window_content_rect(state, win);
@@ -4941,8 +5000,15 @@ fn mark_surface_commit(state: &mut CompositorState, index: usize, first: bool) -
         mark_dirty_full(state);
         return true;
     };
-    mark_dirty_rect(state, Rect::new(content.x, content.y,
-        content.w.min(layout.width), content.h.min(layout.height)));
+    mark_dirty_rect(
+        state,
+        Rect::new(
+            content.x,
+            content.y,
+            content.w.min(layout.width),
+            content.h.min(layout.height),
+        ),
+    );
     !state.dirty.is_empty()
 }
 
@@ -4950,7 +5016,13 @@ fn window_controls_bounds(win: &Window, outer: Rect) -> Rect {
     let height = win.titlebar_height();
     if win.control_layout() == WindowControlLayout::Normal {
         let layout = sunlight_ui::horizon::layout_controls(
-            outer.x, outer.y, outer.w, height, HORIZON_METRICS, false, false,
+            outer.x,
+            outer.y,
+            outer.w,
+            height,
+            HORIZON_METRICS,
+            false,
+            false,
         );
         dirty::union_rect(layout.pin, layout.close).inset(-1)
     } else {
@@ -5020,8 +5092,14 @@ fn composite_window_in(
     let no_chrome = win.config.client_decorated || borderless;
     let content_rect = window_content_rect(state, win);
     let full = clip == screen_rect(state);
-    if !full && (if borderless { content_rect } else { window_scene_bounds(state, win) })
-        .intersect(clip).is_none()
+    if !full
+        && (if borderless {
+            content_rect
+        } else {
+            window_scene_bounds(state, win)
+        })
+        .intersect(clip)
+        .is_none()
     {
         #[cfg(feature = "display-latency")]
         latency::add(23, 1);
@@ -5088,7 +5166,11 @@ fn composite_window_in(
     }
 
     #[cfg(feature = "display-latency")]
-    let chrome = { let t = latency::now(); latency::add(12, t.saturating_sub(shadow)); t };
+    let chrome = {
+        let t = latency::now();
+        latency::add(12, t.saturating_sub(shadow));
+        t
+    };
     if !no_chrome {
         let top_reserved_h = win.maximized_top_reserved_h();
         let (wx, wy) = if maximized {
@@ -5155,7 +5237,8 @@ fn composite_window_in(
                 &mut canvas,
                 translated_rect(outer, clip),
                 outer_radius,
-                win.decorations_visible().then_some(Color(tb_color | 0xFF00_0000)),
+                win.decorations_visible()
+                    .then_some(Color(tb_color | 0xFF00_0000)),
             );
             if win.decorations_visible() {
                 // Hairline divider — same warm-neutral family; not a slab seam.
@@ -5253,7 +5336,10 @@ fn composite_window_in(
                         );
                     }
                 }
-                if full || window_title_bounds(win, outer).is_some_and(|ink| ink.intersect(clip).is_some()) {
+                if full
+                    || window_title_bounds(win, outer)
+                        .is_some_and(|ink| ink.intersect(clip).is_some())
+                {
                     draw_title(
                         &mut canvas,
                         &win.config.title,
@@ -5267,7 +5353,11 @@ fn composite_window_in(
 
     // Blit client buffer — skipped for rolled-up (shaded) windows.
     #[cfg(feature = "display-latency")]
-    let content = { let t = latency::now(); latency::add(13, t.saturating_sub(chrome)); t };
+    let content = {
+        let t = latency::now();
+        latency::add(13, t.saturating_sub(chrome));
+        t
+    };
     if skip_client {
         return;
     }
@@ -5316,7 +5406,8 @@ fn composite_window_in(
     let alpha = straight_alpha.then(|| latency::stage(latency::Stage::Alpha));
     for row in 0..copy_h {
         let (offset, row_width) = if rounded_client {
-            let (left, right) = decoration::span(content_rect, CHROME_RADIUS, draw.y + row as i32, false);
+            let (left, right) =
+                decoration::span(content_rect, CHROME_RADIUS, draw.y + row as i32, false);
             let start = left.max(draw.x);
             let end = right.min(draw.x + copy_w as i32);
             if start >= end {
@@ -5368,7 +5459,10 @@ fn composite_window_in(
     #[cfg(feature = "display-latency")]
     {
         drop(alpha);
-        latency::add(if no_chrome {14} else {15}, latency::now().saturating_sub(content));
+        latency::add(
+            if no_chrome { 14 } else { 15 },
+            latency::now().saturating_sub(content),
+        );
         latency::add(16, (copy_w * copy_h) as u64);
         if win.config.window_type != WindowType::Desktop {
             latency::application_pixels((copy_w * copy_h) as u64);
@@ -5485,7 +5579,10 @@ fn draw_cursor(state: &mut CompositorState, back_buffer: &mut [u32]) {
 
 fn present_damage(state: &mut CompositorState, damage: &dirty::DirtyList) {
     let force_full = state.presentation_uncertain
-        || matches!(state.display_backend, backend::DisplayBackend::VmwareSvga { .. })
+        || matches!(
+            state.display_backend,
+            backend::DisplayBackend::VmwareSvga { .. }
+        )
         || damage.full;
     state.presentation_uncertain = !submit_damage(damage, force_full, |rect| match rect {
         Some(rect) => present_rect(state, rect),
@@ -5500,7 +5597,12 @@ fn submit_damage(
 ) -> bool {
     if force_full {
         submit(None)
-    } else if damage.as_slice().iter().copied().all(|rect| submit(Some(rect))) {
+    } else if damage
+        .as_slice()
+        .iter()
+        .copied()
+        .all(|rect| submit(Some(rect)))
+    {
         true
     } else {
         submit(None)
@@ -5508,7 +5610,9 @@ fn submit_damage(
 }
 
 fn move_software_cursor(state: &mut CompositorState) -> bool {
-    if state.hw_cursor_active || !state.session_active || !state.software_cursor.valid
+    if state.hw_cursor_active
+        || !state.session_active
+        || !state.software_cursor.valid
         || !state.dirty.is_empty()
     {
         return false;
@@ -5769,7 +5873,9 @@ fn release_session_keys(state: &mut CompositorState) {
 
 #[cfg(feature = "uac-gui")]
 fn begin_protected_input(state: &mut CompositorState) {
-    state.authorization.begin_input(state.keyboard.pressed, state.prev_buttons);
+    state
+        .authorization
+        .begin_input(state.keyboard.pressed, state.prev_buttons);
     state.keyboard.key_owner.fill(None);
     state.window_switch = None;
     cancel_move_drag(state);
@@ -5808,14 +5914,20 @@ fn compose_pending_damage(state: &mut CompositorState) -> dirty::DirtyList {
     compose_pending_damage_using(state, occlusion::MODE)
 }
 
-fn compose_pending_damage_using(state: &mut CompositorState, mode: occlusion::Mode) -> dirty::DirtyList {
+fn compose_pending_damage_using(
+    state: &mut CompositorState,
+    mode: occlusion::Mode,
+) -> dirty::DirtyList {
     #[cfg(feature = "display-latency")]
     let preparation = latency::stage(latency::Stage::Damage);
     let mut damage = core::mem::take(&mut state.dirty);
     let saved = &state.software_cursor;
-    let old_cursor = saved.valid.then(|| Rect::new(saved.x as i32, saved.y as i32, saved.w, saved.h));
+    let old_cursor = saved
+        .valid
+        .then(|| Rect::new(saved.x as i32, saved.y as i32, saved.w, saved.h));
     let new_cursor = (!state.hw_cursor_active)
-        .then(|| cursor_rect(state, state.mouse_x as u32, state.mouse_y as u32)).flatten();
+        .then(|| cursor_rect(state, state.mouse_x as u32, state.mouse_y as u32))
+        .flatten();
     let cursor_changed = old_cursor != new_cursor || saved.shape != state.active_cursor;
     let full_screen = screen_rect(state);
     #[cfg(feature = "display-latency")]
@@ -5823,15 +5935,24 @@ fn compose_pending_damage_using(state: &mut CompositorState, mode: occlusion::Mo
         | (u64::from(damage.overflowed) << 1)
         | (u64::from(damage.is_empty()) << 2)
         | (u64::from(state.presentation_uncertain) << 3)
-        | (u64::from(state.lock_generation != 0 || state.window_switch.is_some() ||
-            !state.notifications.is_empty()) << 4)
-        | (u64::from(matches!(state.display_backend, backend::DisplayBackend::VmwareSvga { .. })) << 5);
+        | (u64::from(
+            state.lock_generation != 0
+                || state.window_switch.is_some()
+                || !state.notifications.is_empty(),
+        ) << 4)
+        | (u64::from(matches!(
+            state.display_backend,
+            backend::DisplayBackend::VmwareSvga { .. }
+        )) << 5);
     if damage.is_empty()
         || state.presentation_uncertain
         || state.lock_generation != 0
         || state.window_switch.is_some()
         || !state.notifications.is_empty()
-        || matches!(state.display_backend, backend::DisplayBackend::VmwareSvga { .. })
+        || matches!(
+            state.display_backend,
+            backend::DisplayBackend::VmwareSvga { .. }
+        )
     {
         damage.mark_full();
     }
@@ -5843,22 +5964,34 @@ fn compose_pending_damage_using(state: &mut CompositorState, mode: occlusion::Mo
     if damage.pixels() * 5 >= dirty::area(full_screen) * 3 {
         damage.mark_full();
         #[cfg(feature = "display-latency")]
-        { reasons |= 1 << 6; }
+        {
+            reasons |= 1 << 6;
+        }
     }
     #[cfg(feature = "display-latency")]
     if damage.overflowed {
         reasons |= 1 << 1;
     }
 
-    let paint_cursor = damage.full || cursor_changed || old_cursor.is_some_and(|cursor| {
-        damage.as_slice().iter().any(|rect| cursor.intersect(*rect).is_some())
-    });
-    let replace_background = state.lock_generation == 0 && first_visible_layer_replaces_background(state);
+    let paint_cursor = damage.full
+        || cursor_changed
+        || old_cursor.is_some_and(|cursor| {
+            damage
+                .as_slice()
+                .iter()
+                .any(|rect| cursor.intersect(*rect).is_some())
+        });
+    let replace_background =
+        state.lock_generation == 0 && first_visible_layer_replaces_background(state);
     let mut back_buffer = core::mem::take(&mut state.back_buffer);
     if !damage.full && paint_cursor {
         let _ = restore_software_cursor_under(state, &mut back_buffer);
     }
-    let clips = if damage.full { core::slice::from_ref(&full_screen) } else { damage.as_slice() };
+    let clips = if damage.full {
+        core::slice::from_ref(&full_screen)
+    } else {
+        damage.as_slice()
+    };
     #[cfg(feature = "display-latency")]
     drop(preparation);
     for &clip in clips {
@@ -5902,18 +6035,20 @@ fn compose_damage_clip(
     #[cfg(feature = "uac-gui")]
     if state.authorization.visible() && state.lock_generation == 0 {
         let mut target = back_buffer_canvas(state, pixels);
-        target.sub_canvas(clip).fill_rect(
-            Rect::new(0, 0, clip.w, clip.h),
-            Color(0x00101014),
-        );
-        state.authorization.paint(&mut target, state.fb_width, state.fb_height, clip);
+        target
+            .sub_canvas(clip)
+            .fill_rect(Rect::new(0, 0, clip.w, clip.h), Color(0x00101014));
+        state
+            .authorization
+            .paint(&mut target, state.fb_width, state.fb_height, clip);
         return;
     }
     if mode != occlusion::Mode::Damage {
         #[cfg(feature = "display-latency")]
         let start = latency::now();
         let mut decision = occlusion::Decision::Attempt;
-        let plan = occlusion::Plan::prepare_using(state, clip, replace_background, mode, &mut decision);
+        let plan =
+            occlusion::Plan::prepare_using(state, clip, replace_background, mode, &mut decision);
         #[cfg(feature = "display-latency")]
         latency::occlusion_result(start, mode, decision, &plan);
         if let Ok(Some(plan)) = plan {
@@ -5960,7 +6095,12 @@ fn paint_scene_region_using(
             draw_notifications(&mut canvas, state);
         }
         if let Some(rect) = drag_snap_target(state, state.mouse_x as u32, state.mouse_y as u32) {
-            canvas.stroke_rounded_rect(translated_rect(rect.inset(2), clip), 9, 3, SUNLIGHT_THEME.accent);
+            canvas.stroke_rounded_rect(
+                translated_rect(rect.inset(2), clip),
+                9,
+                3,
+                SUNLIGHT_THEME.accent,
+            );
         }
         if clip == screen_rect(state) {
             draw_switcher(&mut canvas, state);
@@ -6505,7 +6645,9 @@ fn clamp_windows_after_mode_change(state: &mut CompositorState) {
             window.config.state = WindowState::Fullscreen;
             continue;
         }
-        let chrome_width = window.width.saturating_add(window.config.border_width() * 2);
+        let chrome_width = window
+            .width
+            .saturating_add(window.config.border_width() * 2);
         let chrome_height = window
             .height
             .saturating_add(window.titlebar_height())
@@ -7038,7 +7180,10 @@ mod tests {
         let first = cursor_sprite(CursorShape::Waiting, 0).expect("busy frame 0");
         for frame in 1..WAIT_FRAME_COUNT {
             let next = cursor_sprite(CursorShape::Waiting, frame).expect("busy frame");
-            assert_eq!((next.0.width, next.0.height), (first.0.width, first.0.height));
+            assert_eq!(
+                (next.0.width, next.0.height),
+                (first.0.width, first.0.height)
+            );
             assert_eq!((next.1, next.2), (first.1, first.2));
         }
     }
@@ -7094,16 +7239,36 @@ mod tests {
 
     #[test]
     fn constrained_drag_preserves_opposite_edges_and_backing() {
-        let mut window = test_window(1, 500, 400, 400, 300, WindowType::Normal,
-            WindowState::Normal, ZIndexType::Normal);
-        window.size_hints = sunlight_ipc::sgp::SizeHints { min: [378, 291], max: [450, 345] };
+        let mut window = test_window(
+            1,
+            500,
+            400,
+            400,
+            300,
+            WindowType::Normal,
+            WindowState::Normal,
+            ZIndexType::Normal,
+        );
+        window.size_hints = sunlight_ipc::sgp::SizeHints {
+            min: [378, 291],
+            max: [450, 345],
+        };
         resize_from_left(&mut window, 500, 400, 200);
         resize_from_top(&mut window, 400, 300, 200);
-        assert_eq!((window.x, window.width, window.y, window.height), (522, 378, 409, 291));
+        assert_eq!(
+            (window.x, window.width, window.y, window.height),
+            (522, 378, 409, 291)
+        );
         resize_from_left(&mut window, 500, 400, -400);
         resize_from_top(&mut window, 400, 300, -300);
-        assert_eq!((window.x, window.width, window.y, window.height), (450, 450, 355, 345));
-        assert_eq!((window.surface_width_pixels, window.surface_height_rows), (400, 300));
+        assert_eq!(
+            (window.x, window.width, window.y, window.height),
+            (450, 450, 355, 345)
+        );
+        assert_eq!(
+            (window.surface_width_pixels, window.surface_height_rows),
+            (400, 300)
+        );
     }
 
     use super::basic_window as test_window;
@@ -7226,8 +7391,8 @@ mod tests {
         assert!(state.windows[0].pending_keys.pop().is_none());
     }
 
-    mod decoration_tests;
     mod damage_tests;
+    mod decoration_tests;
     mod occlusion_tests;
 
     fn test_state(windows: Vec<Window>) -> CompositorState {
@@ -7752,7 +7917,14 @@ mod tests {
     #[test]
     fn client_managed_pointer_focus_excludes_native_chrome_and_input_holes() {
         let mut window = test_window(
-            1, 40, 40, 220, 180, WindowType::Normal, WindowState::Normal, ZIndexType::Normal,
+            1,
+            40,
+            40,
+            220,
+            180,
+            WindowType::Normal,
+            WindowState::Normal,
+            ZIndexType::Normal,
         );
         window.client_managed_close = true;
         window.input_region = Some(vec![[20, 20, 140, 120]]);
@@ -7780,10 +7952,15 @@ mod tests {
         keyboard_edge(&mut state, 0x2a, true, true, false);
         keyboard_edge(&mut state, 0x2a, false, false, false);
         let first = state.windows[0].pending_keys.pop();
-        assert_eq!(keyboard_state_before_poll(&state.keyboard, &state.windows[0], first), [0; 4]);
+        assert_eq!(
+            keyboard_state_before_poll(&state.keyboard, &state.windows[0], first),
+            [0; 4]
+        );
         let release = state.windows[0].pending_keys.pop();
-        assert_eq!(keyboard_state_before_poll(&state.keyboard, &state.windows[0], release),
-                   [1 << 0x2a, 0, 0, 0]);
+        assert_eq!(
+            keyboard_state_before_poll(&state.keyboard, &state.windows[0], release),
+            [1 << 0x2a, 0, 0, 0]
+        );
         assert!(state.windows[0].pending_keys.pop().is_none());
     }
 
@@ -7827,7 +8004,8 @@ mod tests {
 
         let origin = state.windows[1].client_origin();
         let local = [100 - origin.0 as i32, 100 - origin.1 as i32];
-        state.windows[1].input_region = Some(vec![[local[0], local[1], local[0]+1, local[1]+1]]);
+        state.windows[1].input_region =
+            Some(vec![[local[0], local[1], local[0] + 1, local[1] + 1]]);
         assert_eq!(topmost_window_id_at(&state, 100, 100), Some(2));
         assert_eq!(topmost_window_id_at(&state, 101, 100), Some(1));
         state.windows[1].input_region = Some(vec![]);
@@ -7896,8 +8074,14 @@ mod tests {
     #[test]
     fn capture_survives_partial_release_and_recovers_after_final_release() {
         let mut state = test_state(vec![test_window(
-            7, 40, 40, 220, 180, WindowType::Normal,
-            WindowState::Normal, ZIndexType::Normal,
+            7,
+            40,
+            40,
+            220,
+            180,
+            WindowType::Normal,
+            WindowState::Normal,
+            ZIndexType::Normal,
         )]);
         update_client_pointer_capture(&mut state, 100, 100, 0, 1);
         assert_eq!(state.client_pointer_capture, Some(7));
@@ -8141,7 +8325,11 @@ mod tests {
         for window in &mut state.windows {
             window.owner_pid = 40 + window.id;
             window.creator = Some((
-                if window.id == 1 { Application::Files } else { Application::Calculator },
+                if window.id == 1 {
+                    Application::Files
+                } else {
+                    Application::Calculator
+                },
                 Caller {
                     pid: window.owner_pid,
                     incarnation: window.id,
@@ -8161,7 +8349,10 @@ mod tests {
         assert_eq!(epochs.observe(first, session, session), Some((None, 0)));
         assert_eq!(epochs.observe(first, session, session), None);
         state.windows.swap(0, 1);
-        assert_eq!(epochs.observe(sample(&state), session, session), Some((Some(1), 1)));
+        assert_eq!(
+            epochs.observe(sample(&state), session, session),
+            Some((Some(1), 1))
+        );
         assert_eq!(epochs.observe(first, session, session), Some((Some(2), 0)));
         state.windows.swap(0, 1);
         for previous in 3..=6 {
@@ -8172,7 +8363,10 @@ mod tests {
                 6 => fresh,
                 _ => session,
             };
-            assert_eq!(epochs.observe(sample(&state), session, running), Some((Some(previous), 0)));
+            assert_eq!(
+                epochs.observe(sample(&state), session, running),
+                Some((Some(previous), 0))
+            );
             assert_eq!(epochs.current, None);
             epochs.observe(first, session, session);
             assert_eq!(epochs.current, Some(previous + 1));
@@ -8197,11 +8391,14 @@ mod tests {
             active: true,
             lock_generation: 0,
             focus: Some((1, 41)),
-            application: Some((Application::Files, Caller {
-                pid: 41,
-                incarnation: 7,
-                address_space_generation: 8,
-            })),
+            application: Some((
+                Application::Files,
+                Caller {
+                    pid: 41,
+                    incarnation: 7,
+                    address_space_generation: 8,
+                },
+            )),
         };
         let reference = Some(SessionRef { id: 1, epoch: 1 });
         let mut epochs = InteractiveEpoch::default();
@@ -8213,11 +8410,26 @@ mod tests {
             assert_eq!(epochs.current.unwrap_or(0), expected);
         }
         for ambiguous in [
-            DesktopObservation { active: false, ..desktop },
-            DesktopObservation { lock_generation: 1, ..desktop },
-            DesktopObservation { focus: None, ..desktop },
-            DesktopObservation { focus: Some((1, 42)), ..desktop },
-            DesktopObservation { focus: Some((0, 41)), ..desktop },
+            DesktopObservation {
+                active: false,
+                ..desktop
+            },
+            DesktopObservation {
+                lock_generation: 1,
+                ..desktop
+            },
+            DesktopObservation {
+                focus: None,
+                ..desktop
+            },
+            DesktopObservation {
+                focus: Some((1, 42)),
+                ..desktop
+            },
+            DesktopObservation {
+                focus: Some((0, 41)),
+                ..desktop
+            },
         ] {
             epochs.lifecycle(ambiguous, reference, reference, 10);
             assert_eq!(epochs.current, None);
@@ -8229,13 +8441,18 @@ mod tests {
 
     #[test]
     fn context_requires_matching_activation_and_unlocked_creator() {
-        use sunlight_ipc::{account_session::SessionRef, application::Application, vfs_rpc::lifecycle::Caller};
+        use sunlight_ipc::{
+            account_session::SessionRef, application::Application, vfs_rpc::lifecycle::Caller,
+        };
         let mut state = test_state(vec![management_window(1, 1)]);
-        let creator = Some((Application::Files, Caller {
-            pid: state.windows[0].owner_pid,
-            incarnation: 8,
-            address_space_generation: 9,
-        }));
+        let creator = Some((
+            Application::Files,
+            Caller {
+                pid: state.windows[0].owner_pid,
+                incarnation: 8,
+                address_space_generation: 9,
+            },
+        ));
         state.windows[0].creator = creator;
         let session = Some(SessionRef { id: 1, epoch: 2 });
         let desktop = sample_desktop(&state, |_| creator);
@@ -8269,8 +8486,20 @@ mod tests {
         for stale in [
             None,
             Some((Application::Calculator, caller)),
-            Some((Application::Files, Caller { incarnation: 9, ..caller })),
-            Some((Application::Files, Caller { address_space_generation: 10, ..caller })),
+            Some((
+                Application::Files,
+                Caller {
+                    incarnation: 9,
+                    ..caller
+                },
+            )),
+            Some((
+                Application::Files,
+                Caller {
+                    address_space_generation: 10,
+                    ..caller
+                },
+            )),
         ] {
             assert_eq!(sample_desktop(&state, |_| stale).application, None);
         }
@@ -8405,11 +8634,17 @@ mod tests {
             assert_eq!(hit_test_window(&window, x, y, 800, 600), HitZone::Miss);
         }
         for (x, y) in [(32, 74), (42, 64), (511, 74), (501, 333)] {
-            assert_eq!(hit_test_window(&window, x, y, 800, 600), HitZone::ClientArea);
+            assert_eq!(
+                hit_test_window(&window, x, y, 800, 600),
+                HitZone::ClientArea
+            );
         }
         assert_eq!(hit_test_window(&window, 512, 65, 800, 600), HitZone::Miss);
         window.input_region = Some(vec![[0, 0, 20, 20]]);
-        assert_eq!(hit_test_window(&window, 32, 74, 800, 600), HitZone::ClientArea);
+        assert_eq!(
+            hit_test_window(&window, 32, 74, 800, 600),
+            HitZone::ClientArea
+        );
         assert_eq!(hit_test_window(&window, 52, 64, 800, 600), HitZone::Miss);
         let mut state = test_state(vec![window]);
         let window = &state.windows[0];
@@ -8420,7 +8655,10 @@ mod tests {
             let window = &state.windows[0];
             let content = window_content_rect(&state, window);
             assert_eq!(content, window_scene_bounds(&state, window));
-            assert_eq!(hit_test_window(window, 0, content.y as u32, 800, 600), HitZone::ClientArea);
+            assert_eq!(
+                hit_test_window(window, 0, content.y as u32, 800, 600),
+                HitZone::ClientArea
+            );
         }
     }
 
@@ -8442,7 +8680,10 @@ mod tests {
         state.prev_buttons = 0;
         state.client_pointer_capture = None;
         assert!(client_window_action(&mut state, owner, 1, MAXIMIZE_TOGGLE));
-        assert_eq!(state.windows[0].desired_client_size(800, 600), (800, 600 - INTEGRATED_PANEL_H));
+        assert_eq!(
+            state.windows[0].desired_client_size(800, 600),
+            (800, 600 - INTEGRATED_PANEL_H)
+        );
         assert!(client_window_action(&mut state, owner, 1, MAXIMIZE_TOGGLE));
         assert_eq!(state.windows[0].chrome_rect(800, 600), (32, 64, 480, 270));
         assert!(client_window_action(&mut state, owner, 1, CLOSE));
@@ -8481,7 +8722,9 @@ mod tests {
             HitZone::CloseBtn
         );
 
-        assert!(control_rect_for_kind(&win, wx, wy, chrome_w, WindowControlKind::Minimize).is_none());
+        assert!(
+            control_rect_for_kind(&win, wx, wy, chrome_w, WindowControlKind::Minimize).is_none()
+        );
         // Probe the first unused slot, clear of the top resize edge.
         let empty = control_rect_compact(wx, wy, chrome_w, win.titlebar_height(), 1);
         let min_pt = sunlight_ui::Point::new(empty.x + 2, empty.y + (empty.h / 2) as i32);
@@ -8514,7 +8757,9 @@ mod tests {
             HitZone::MinimizeBtn
         );
 
-        assert!(control_rect_for_kind(&win, wx, wy, chrome_w, WindowControlKind::Maximize).is_none());
+        assert!(
+            control_rect_for_kind(&win, wx, wy, chrome_w, WindowControlKind::Maximize).is_none()
+        );
         // Probe the first unused slot, clear of the top resize edge.
         let empty = control_rect_compact(wx, wy, chrome_w, win.titlebar_height(), 2);
         let max_pt = sunlight_ui::Point::new(empty.x + 2, empty.y + (empty.h / 2) as i32);
@@ -8697,7 +8942,14 @@ mod tests {
         let mut windows = Vec::new();
         for (id, pixels) in [(1, &mut lower), (2, &mut upper)] {
             let mut window = test_window(
-                id, 1, 1, 4, 4, WindowType::Normal, WindowState::Normal, ZIndexType::Normal,
+                id,
+                1,
+                1,
+                4,
+                4,
+                WindowType::Normal,
+                WindowState::Normal,
+                ZIndexType::Normal,
             );
             window.config.border = BorderStyle::None;
             window.buffer = pixels.as_mut_ptr();
@@ -8726,7 +8978,14 @@ mod tests {
     fn clipped_client_respects_both_strides_and_cursor_restore() {
         let mut source = [1u32, 2, 3, 99, 4, 5, 6, 99, 7, 8, 9, 99];
         let mut window = test_window(
-            1, 797, 0, 3, 3, WindowType::Normal, WindowState::Normal, ZIndexType::Normal,
+            1,
+            797,
+            0,
+            3,
+            3,
+            WindowType::Normal,
+            WindowState::Normal,
+            ZIndexType::Normal,
         );
         window.config.border = BorderStyle::None;
         window.y = 598 - window.titlebar_height();
@@ -8756,7 +9015,11 @@ mod tests {
         let visible = clip_to_screen(original, 8, 6);
         assert_eq!((visible.x, visible.y, visible.w, visible.h), (0, 0, 1, 1));
         assert_eq!((visible.x - original.x, visible.y - original.y), (3, 2));
-        for rect in [Rect::new(-4, 0, 4, 3), Rect::new(8, 0, 1, 1), Rect::new(0, 6, 1, 1)] {
+        for rect in [
+            Rect::new(-4, 0, 4, 3),
+            Rect::new(8, 0, 1, 1),
+            Rect::new(0, 6, 1, 1),
+        ] {
             let empty = clip_to_screen(rect, 8, 6);
             assert_eq!((empty.w, empty.h), (0, 0));
         }
@@ -8858,8 +9121,10 @@ mod tests {
         // Integer alpha can quantize the outermost sample to zero.
         assert!(solar_falloff_alpha(radius * 3 / 4, radius, peak) > 0);
         for distance in 2..=radius {
-            assert!(solar_falloff_alpha(distance, radius, peak)
-                <= solar_falloff_alpha(distance - 1, radius, peak));
+            assert!(
+                solar_falloff_alpha(distance, radius, peak)
+                    <= solar_falloff_alpha(distance - 1, radius, peak)
+            );
         }
         assert_eq!(solar_falloff_alpha(0, radius, peak), 0);
         assert_eq!(solar_falloff_alpha(radius + 1, radius, peak), 0);
@@ -9948,13 +10213,23 @@ pub extern "C" fn _start() -> ! {
                 running = session;
                 Some(creator)
             });
-            if let Some((retired, repeats)) = epochs.lifecycle(desktop, activation, running, publication) {
+            if let Some((retired, repeats)) =
+                epochs.lifecycle(desktop, activation, running, publication)
+            {
                 if let Some(old) = retired {
-                    debug_log(&alloc::format!("[INTERACTIVE] retire={old} repeats={repeats}\n"));
+                    debug_log(&alloc::format!(
+                        "[INTERACTIVE] retire={old} repeats={repeats}\n"
+                    ));
                 }
-                let status = if epochs.current.is_some() { "matched" } else { "unavailable" };
+                let status = if epochs.current.is_some() {
+                    "matched"
+                } else {
+                    "unavailable"
+                };
                 let epoch = epochs.current.unwrap_or(0);
-                debug_log(&alloc::format!("[INTERACTIVE] epoch={epoch} publication={publication}\n"));
+                debug_log(&alloc::format!(
+                    "[INTERACTIVE] epoch={epoch} publication={publication}\n"
+                ));
                 let reference = activation.map(|session| (session.id, session.epoch));
                 debug_log(&alloc::format!(
                     "[DESKTOP-OBS] context={status} activation={reference:?} {desktop:?}\n"
@@ -9967,7 +10242,10 @@ pub extern "C" fn _start() -> ! {
             let was_visible = state.authorization.visible();
             let fits = authorization::fits(state.fb_width, state.fb_height);
             state.authorization.set_session(activation.filter(|_| {
-                state.session_active && state.lock_generation == 0 && state.mode_transaction.is_none() && fits
+                state.session_active
+                    && state.lock_generation == 0
+                    && state.mode_transaction.is_none()
+                    && fits
             }));
             let changed = state.authorization.update(fits);
             let visible = state.authorization.visible();
@@ -10034,15 +10312,27 @@ pub extern "C" fn _start() -> ! {
             next_maintenance_ms = monotonic_millis().saturating_add(100);
         }
         #[cfg(feature = "deadline-clock")]
-        if clock_subscription.as_mut().is_some_and(|s| !s.service(&state)) { clock_subscription = None; }
-        let animation = demos.iter_mut().filter_map(|slot| cube::Demo::poll(slot, &mut state)).min();
+        if clock_subscription
+            .as_mut()
+            .is_some_and(|s| !s.service(&state))
+        {
+            clock_subscription = None;
+        }
+        let animation = demos
+            .iter_mut()
+            .filter_map(|slot| cube::Demo::poll(slot, &mut state))
+            .min();
         let ordinary = compositor_poll_timeout_ms(&state);
         let timeout = ordinary.into_iter().chain(animation).min();
         #[cfg(feature = "uac-gui")]
-        let timeout = timeout.into_iter().chain(
-            ((state.session_active && state.lock_generation == 0 && activation.is_some())
-                || state.authorization.retirement_pending()).then_some(100),
-        ).min();
+        let timeout = timeout
+            .into_iter()
+            .chain(
+                ((state.session_active && state.lock_generation == 0 && activation.is_some())
+                    || state.authorization.retirement_pending())
+                .then_some(100),
+            )
+            .min();
         #[cfg(feature = "display-latency")]
         latency::add(11, latency::now());
         let msg = if let Some(timeout_ms) = timeout {
@@ -10082,7 +10372,8 @@ pub extern "C" fn _start() -> ! {
                 let accepted = state.session_active
                     && state.lock_generation == 0
                     && sunlight_ipc::validate_session_caller(
-                        msg.badge, sunlight_ipc::SESSION_CALLER_VORTEX_SHELL,
+                        msg.badge,
+                        sunlight_ipc::SESSION_CALLER_VORTEX_SHELL,
                     )
                     && sunlight_ipc::process_is_alive(pid);
                 if accepted {
@@ -10165,7 +10456,9 @@ pub extern "C" fn _start() -> ! {
                             && msg.words[1] & SgpMsg::config_flags::CENTER_WINDOW != 0
                         {
                             metrics.fit_window_origin(
-                                chrome_w, chrome_h, FLOATING_PANEL_RESERVED_H,
+                                chrome_w,
+                                chrome_h,
+                                FLOATING_PANEL_RESERVED_H,
                                 metrics.width_px.saturating_sub(chrome_w) / 2,
                                 metrics.height_px.saturating_sub(chrome_h) / 2,
                             )
@@ -10205,7 +10498,8 @@ pub extern "C" fn _start() -> ! {
                         };
 
                         let wayland_owner = sunlight_ipc::validate_session_caller(
-                            owner_pid, sunlight_ipc::SESSION_CALLER_WAYLAND,
+                            owner_pid,
+                            sunlight_ipc::SESSION_CALLER_WAYLAND,
                         );
                         state.windows.insert(
                             insert_at,
@@ -10317,7 +10611,8 @@ pub extern "C" fn _start() -> ! {
             // compositor clips logical geometry to that validated allocation.
             // -------------------------------------------------------------------
             SgpMsg::CLIENT_WINDOW_ACTION => {
-                let accepted = client_window_action(&mut state, msg.badge, msg.words[0], msg.words[1]);
+                let accepted =
+                    client_window_action(&mut state, msg.badge, msg.words[0], msg.words[1]);
                 if accepted && msg.words[1] != SgpMsg::window_action::DRAG {
                     mark_dirty_full(&mut state);
                     redraw_scene(&mut state);
@@ -10326,7 +10621,8 @@ pub extern "C" fn _start() -> ! {
             }
             SgpMsg::MANAGE_WINDOW_CLOSE => {
                 let accepted = state.windows.iter_mut().any(|window| {
-                    if window.id != msg.words[0] || window.owner_pid != msg.badge
+                    if window.id != msg.words[0]
+                        || window.owner_pid != msg.badge
                         || window.client_managed_close
                     {
                         return false;
@@ -10349,8 +10645,13 @@ pub extern "C" fn _start() -> ! {
                 let keep_visible = msg.words[2] == 1;
                 let screen_width = state.fb_width;
                 let screen_height = state.fb_height;
-                let accepted = width > 0 && height > 0 && width <= 8192 && height <= 8192
-                    && state.windows.iter_mut()
+                let accepted = width > 0
+                    && height > 0
+                    && width <= 8192
+                    && height <= 8192
+                    && state
+                        .windows
+                        .iter_mut()
                         .find(|window| window.id == msg.words[0] && window.owner_pid == msg.badge)
                         .is_some_and(|window| {
                             if window.config.state != WindowState::Normal {
@@ -10358,8 +10659,13 @@ pub extern "C" fn _start() -> ! {
                             }
                             let origin = client_geometry(window);
                             let (x, y) = if keep_visible {
-                                (origin.x.min(screen_width.saturating_sub(width) as i32),
-                                    origin.y.min(screen_height.saturating_sub(height).saturating_sub(52) as i32))
+                                (
+                                    origin.x.min(screen_width.saturating_sub(width) as i32),
+                                    origin.y.min(
+                                        screen_height.saturating_sub(height).saturating_sub(52)
+                                            as i32,
+                                    ),
+                                )
                             } else {
                                 (origin.x, origin.y)
                             };
@@ -10374,29 +10680,60 @@ pub extern "C" fn _start() -> ! {
             SgpMsg::SET_SIZE_HINTS => {
                 let unpack = |word: u64| [word as i32, (word >> 32) as i32];
                 let hints = sunlight_ipc::sgp::SizeHints {
-                    min: unpack(msg.words[1]), max: unpack(msg.words[2]),
+                    min: unpack(msg.words[1]),
+                    max: unpack(msg.words[2]),
                 };
-                let accepted = hints.valid() && state.windows.iter_mut()
-                    .find(|window| window.id == msg.words[0] && window.owner_pid == msg.badge)
-                    .is_some_and(|window| { window.size_hints = hints; true });
+                let accepted = hints.valid()
+                    && state
+                        .windows
+                        .iter_mut()
+                        .find(|window| window.id == msg.words[0] && window.owner_pid == msg.badge)
+                        .is_some_and(|window| {
+                            window.size_hints = hints;
+                            true
+                        });
                 let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, u64::from(accepted)));
             }
             SgpMsg::INPUT_REGION => {
                 use SgpMsg::input_region::*;
-                let ok = state.windows.iter_mut().find(|w| w.id == msg.words[0] && w.owner_pid == msg.badge)
+                let ok = state
+                    .windows
+                    .iter_mut()
+                    .find(|w| w.id == msg.words[0] && w.owner_pid == msg.badge)
                     .is_some_and(|win| match msg.words[1] {
-                        BEGIN => { win.staged_input = Some(Vec::new()); true }
+                        BEGIN => {
+                            win.staged_input = Some(Vec::new());
+                            true
+                        }
                         APPEND => win.staged_input.as_mut().is_some_and(|stage| {
-                            let [left,top,right,bottom] = [msg.words[2] as i32, (msg.words[2]>>32) as i32,
-                                msg.words[3] as i32,(msg.words[3]>>32) as i32];
-                            if stage.len() >= LIMIT || left >= right || top >= bottom || stage.try_reserve(1).is_err() {return false;}
-                            stage.push([left,top,right,bottom]); true
+                            let [left, top, right, bottom] = [
+                                msg.words[2] as i32,
+                                (msg.words[2] >> 32) as i32,
+                                msg.words[3] as i32,
+                                (msg.words[3] >> 32) as i32,
+                            ];
+                            if stage.len() >= LIMIT
+                                || left >= right
+                                || top >= bottom
+                                || stage.try_reserve(1).is_err()
+                            {
+                                return false;
+                            }
+                            stage.push([left, top, right, bottom]);
+                            true
                         }),
-                        APPLY if win.staged_input.is_some() => { win.input_region = win.staged_input.take(); true }
-                        RESET => { win.input_region = None; win.staged_input = None; true }
+                        APPLY if win.staged_input.is_some() => {
+                            win.input_region = win.staged_input.take();
+                            true
+                        }
+                        RESET => {
+                            win.input_region = None;
+                            win.staged_input = None;
+                            true
+                        }
                         _ => false,
                     });
-                let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0,u64::from(ok)));
+                let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, u64::from(ok)));
             }
 
             SgpMsg::CONFIGURE_WINDOW => {
@@ -10845,7 +11182,9 @@ pub extern "C" fn _start() -> ! {
                     {
                         dialog.parent_focus_window_id = parent_id;
                         if let Some((parent_x, parent_y, parent_w, parent_h)) = parent_geometry {
-                            let dialog_w = dialog.width.saturating_add(dialog.config.border_width() * 2);
+                            let dialog_w = dialog
+                                .width
+                                .saturating_add(dialog.config.border_width() * 2);
                             let dialog_h = dialog
                                 .height
                                 .saturating_add(dialog.titlebar_height())
@@ -10930,7 +11269,9 @@ pub extern "C" fn _start() -> ! {
                     .position(|w| w.id == win_id && w.owner_pid == msg.badge);
                 let mut ack = IpcMsg::with_label(SgpMsg::REPLY);
                 let damage = if msg.label == SgpMsg::COMMIT_DAMAGE_V1 {
-                    let Some(region) = win_idx.and_then(|index| publication::decode(&state.windows[index], &msg)) else {
+                    let Some(region) =
+                        win_idx.and_then(|index| publication::decode(&state.windows[index], &msg))
+                    else {
                         let _ = ipc_reply(IpcMsg::empty());
                         continue;
                     };
@@ -10998,7 +11339,10 @@ pub extern "C" fn _start() -> ! {
                     }
                     #[cfg(feature = "helios_wayland_test")]
                     if state.windows[win_idx].owner_pid == 716
-                        && state.windows[win_idx].config.title.starts_with(b"HeliosWL\0")
+                        && state.windows[win_idx]
+                            .config
+                            .title
+                            .starts_with(b"HeliosWL\0")
                     {
                         debug_log(&alloc::format!("[WL-SGP] redraw window={win_id}\n"));
                     }
@@ -11047,7 +11391,9 @@ pub extern "C" fn _start() -> ! {
                     .filter(|&idx| state.windows[idx].owner_pid == msg.badge)
                 {
                     #[cfg(feature = "deadline-clock")]
-                    if let Some(s) = &mut clock_subscription { s.polled(&state, win_idx); }
+                    if let Some(s) = &mut clock_subscription {
+                        s.polled(&state, win_idx);
+                    }
                     // Resize-aware clients opt in and include the last surface
                     // generation they mapped. Allocate at most once per poll,
                     // using the latest logical geometry, so rapid pointer
@@ -11180,24 +11526,38 @@ pub extern "C" fn _start() -> ! {
                         } else {
                             0
                         };
-                    let minimized = if state.windows[win_idx].config.state == WindowState::Minimized {
+                    let minimized = if state.windows[win_idx].config.state == WindowState::Minimized
+                    {
                         SgpMsg::EVENT_FLAG_MINIMIZED
-                    } else { 0 };
+                    } else {
+                        0
+                    };
                     let close = if core::mem::take(&mut state.windows[win_idx].close_requested) {
                         SgpMsg::EVENT_FLAG_CLOSE_REQUESTED
-                    } else { 0 };
+                    } else {
+                        0
+                    };
                     let shutdown = if state.shutdown_apps.is_some() {
                         SgpMsg::EVENT_FLAG_SESSION_SHUTDOWN
-                    } else { 0 };
+                    } else {
+                        0
+                    };
                     wake = wake.word(0, mouse_word).word(1, cx | (cy << 32)).word(
                         3,
-                        button_word | SgpMsg::EVENT_FLAG_WINDOW_VALID | desktop_state | close | shutdown | minimized,
+                        button_word
+                            | SgpMsg::EVENT_FLAG_WINDOW_VALID
+                            | desktop_state
+                            | close
+                            | shutdown
+                            | minimized,
                     );
                     if state.windows[win_idx].client_managed_close
                         && button_word & SgpMsg::EVENT_FLAG_FOCUSED != 0
                     {
                         let keys = keyboard_state_before_poll(
-                            &state.keyboard, &state.windows[win_idx], key_event,
+                            &state.keyboard,
+                            &state.windows[win_idx],
+                            key_event,
                         );
                         #[cfg(feature = "uac-gui")]
                         let keys = {
@@ -11218,14 +11578,23 @@ pub extern "C" fn _start() -> ! {
                     }
                     #[cfg(all(feature = "uac-gui-lifecycle-test", feature = "uac-gui"))]
                     if state.authorization.visible() {
-                        static LAST: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
+                        static LAST: core::sync::atomic::AtomicU64 =
+                            core::sync::atomic::AtomicU64::new(0);
                         use core::sync::atomic::Ordering;
-                        let neutral = wake.words[2] == 0 && wake.word_count <= 4
-                            && !pointer_owned && !event_available && delivered_buttons == 0
-                            && delivered_mouse_x == previous_mouse_x && delivered_mouse_y == previous_mouse_y
+                        let neutral = wake.words[2] == 0
+                            && wake.word_count <= 4
+                            && !pointer_owned
+                            && !event_available
+                            && delivered_buttons == 0
+                            && delivered_mouse_x == previous_mouse_x
+                            && delivered_mouse_y == previous_mouse_y
                             && wake.words[3] & SgpMsg::EVENT_FLAG_FOCUSED == 0;
                         if !neutral || LAST.swap(msg.badge, Ordering::Relaxed) != msg.badge {
-                            debug_log(&alloc::format!("[GUI-01B] protected poll pid={} neutral={}\n", msg.badge, neutral));
+                            debug_log(&alloc::format!(
+                                "[GUI-01B] protected poll pid={} neutral={}\n",
+                                msg.badge,
+                                neutral
+                            ));
                         }
                     }
                 } else {
@@ -11244,7 +11613,8 @@ pub extern "C" fn _start() -> ! {
                 let win_id = msg.words[0];
                 #[cfg(feature = "display-latency")]
                 let dump = state.windows.iter().any(|w| {
-                    w.id == win_id && w.owner_pid == msg.badge
+                    w.id == win_id
+                        && w.owner_pid == msg.badge
                         && (w.config.title.starts_with(b"Sunlight Clock")
                             || w.config.title.starts_with(b"Timed MJPEG"))
                 });
@@ -11255,7 +11625,10 @@ pub extern "C" fn _start() -> ! {
                 let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
                 #[cfg(feature = "display-latency")]
                 if dump {
-                    if clock_subscription.as_mut().is_some_and(|s| !s.service(&state)) {
+                    if clock_subscription
+                        .as_mut()
+                        .is_some_and(|s| !s.service(&state))
+                    {
                         clock_subscription = None;
                     }
                     latency::dump();
@@ -11334,18 +11707,26 @@ pub extern "C" fn _start() -> ! {
                         redraw_scene(&mut state);
                     } else if !lock_chord && state.session_active && state.lock_generation == 0 {
                         let fits = authorization::fits(state.fb_width, state.fb_height)
-                            && state.mode_transaction.is_none() && !state.presentation_uncertain;
-                        let attention = state.authorization.attention(keycode, pressed, was_down,
-                            ctrl_down, alt_down, shift, super_down, fits);
+                            && state.mode_transaction.is_none()
+                            && !state.presentation_uncertain;
+                        let attention = state.authorization.attention(
+                            keycode, pressed, was_down, ctrl_down, alt_down, shift, super_down,
+                            fits,
+                        );
                         if state.authorization.visible() && !was_visible {
                             begin_protected_input(&mut state);
                         }
                         if attention.is_some() || was_visible || owned {
                             let update = attention.unwrap_or_else(|| {
-                                let modal_key = !ctrl_down && !super_down
+                                let modal_key = !ctrl_down
+                                    && !super_down
                                     && (!alt_down || (keycode == KEY_F4 && !shift));
-                                was_visible && modal_key && !state.presentation_uncertain
-                                    && state.authorization.key(keycode, pressed, was_down, shift, alt_down)
+                                was_visible
+                                    && modal_key
+                                    && !state.presentation_uncertain
+                                    && state
+                                        .authorization
+                                        .key(keycode, pressed, was_down, shift, alt_down)
                             });
                             let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
                             if update {
@@ -11372,8 +11753,12 @@ pub extern "C" fn _start() -> ! {
                         state.windows[index].pending_keys.push(packed);
                     }
                     consumed = true;
-                } else if cfg!(feature = "gpu-comp-test") && ctrl_down && alt_down && state.session_active
-                    && (2..=5).contains(&keycode) && demos[0].is_some()
+                } else if cfg!(feature = "gpu-comp-test")
+                    && ctrl_down
+                    && alt_down
+                    && state.session_active
+                    && (2..=5).contains(&keycode)
+                    && demos[0].is_some()
                 {
                     #[cfg(feature = "gpu-comp-test")]
                     if pressed && !was_down {
@@ -11382,12 +11767,20 @@ pub extern "C" fn _start() -> ! {
                         }
                     }
                     consumed = true;
-                } else if cube_ready && state.session_active && ctrl_down && alt_down
-                    && keycode == KEY_G && state.window_switch.is_none()
+                } else if cube_ready
+                    && state.session_active
+                    && ctrl_down
+                    && alt_down
+                    && keycode == KEY_G
+                    && state.window_switch.is_none()
                     && (demos.iter().any(Option::is_some) || focused_window_idx(&state).is_none())
                 {
                     if pressed && !was_down {
-                        cube::Demo::toggle(&mut demos[shift as usize], &mut state, &mut next_win_id);
+                        cube::Demo::toggle(
+                            &mut demos[shift as usize],
+                            &mut state,
+                            &mut next_win_id,
+                        );
                     }
                     consumed = true;
                 } else if (state.window_switch.is_some() || state.keyboard.switcher_owned[slot])
@@ -11417,21 +11810,43 @@ pub extern "C" fn _start() -> ! {
                     mark_dirty_full(&mut state);
                     redraw_scene(&mut state);
                     consumed = true;
-                } else if state.session_active && pressed && !was_down && super_down && keycode == KEY_R {
+                } else if state.session_active
+                    && pressed
+                    && !was_down
+                    && super_down
+                    && keycode == KEY_R
+                {
                     launch_runner(&mut state);
                     consumed = true;
-                } else if state.session_active && pressed && !was_down && super_down && keycode == KEY_V {
+                } else if state.session_active
+                    && pressed
+                    && !was_down
+                    && super_down
+                    && keycode == KEY_V
+                {
                     toggle_clipman(&mut state);
                     consumed = true;
                 } else if pressed && !was_down && (super_down || ctrl_down) && keycode == KEY_PERIOD
                 {
                     toggle_emoji_picker(&mut state);
                     consumed = true;
-                } else if state.session_active && pressed && !was_down && ctrl_down && keycode == KEY_SPACE {
+                } else if state.session_active
+                    && pressed
+                    && !was_down
+                    && ctrl_down
+                    && keycode == KEY_SPACE
+                {
                     launch_runner(&mut state);
                     consumed = true;
-                } else if state.session_active && pressed && !was_down && keycode == KEY_F4
-                    && slot == KEY_F4 as usize && alt_down && !ctrl_down && !shift && !super_down
+                } else if state.session_active
+                    && pressed
+                    && !was_down
+                    && keycode == KEY_F4
+                    && slot == KEY_F4 as usize
+                    && alt_down
+                    && !ctrl_down
+                    && !shift
+                    && !super_down
                 {
                     state.keyboard.close_f4_active = true;
                     if let Some(focused) = focused_window_id(&state) {
@@ -11474,7 +11889,8 @@ pub extern "C" fn _start() -> ! {
             MouseMsg::RAW_MOTION => {
                 #[cfg(feature = "uac-gui")]
                 if !sunlight_ipc::validate_session_caller(
-                    msg.badge, sunlight_ipc::SESSION_CALLER_TTY_SERVICE,
+                    msg.badge,
+                    sunlight_ipc::SESSION_CALLER_TTY_SERVICE,
                 ) {
                     let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
                     continue;
@@ -11560,10 +11976,14 @@ pub extern "C" fn _start() -> ! {
                 #[cfg(feature = "uac-gui")]
                 if state.authorization.visible() {
                     state.prev_buttons = buttons;
-                    let changed = !state.presentation_uncertain && state.authorization.pointer(
-                        state.fb_width, state.fb_height, Point::new(cx as i32, cy as i32),
-                        left_down, was_left_down,
-                    );
+                    let changed = !state.presentation_uncertain
+                        && state.authorization.pointer(
+                            state.fb_width,
+                            state.fb_height,
+                            Point::new(cx as i32, cy as i32),
+                            left_down,
+                            was_left_down,
+                        );
                     let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
                     if changed {
                         mark_dirty_full(&mut state);
@@ -11688,7 +12108,11 @@ pub extern "C" fn _start() -> ! {
                                 full_geometry_dirty |= removed;
                             }
                             HitZone::MaximizeBtn | HitZone::MinimizeBtn => {
-                                change_window_state(&mut state, id, hit_zone == HitZone::MinimizeBtn);
+                                change_window_state(
+                                    &mut state,
+                                    id,
+                                    hit_zone == HitZone::MinimizeBtn,
+                                );
                                 if hit_zone == HitZone::MaximizeBtn {
                                     debug_log_window_state(&state, id);
                                 }
@@ -11750,7 +12174,9 @@ pub extern "C" fn _start() -> ! {
                     if let Some((win_id, press_x, press_y)) = state.pending_move_drag {
                         let dist = (cx as i32 - press_x).abs() + (cy as i32 - press_y).abs();
                         if dist > DRAG_THRESHOLD_PX {
-                            let old_snap_bounds = state.windows.iter()
+                            let old_snap_bounds = state
+                                .windows
+                                .iter()
                                 .find(|win| win.id == win_id && win.snap_restore.is_some())
                                 .map(|win| window_scene_bounds(&state, win));
                             if let Some(win) = state.windows.iter_mut().find(|w| w.id == win_id) {
@@ -11793,14 +12219,17 @@ pub extern "C" fn _start() -> ! {
                 if buttons != prev_buttons || captured_before != state.client_pointer_capture {
                     use core::fmt::Write;
                     let now = sunlight_ipc::monotonic_millis();
-                        let mut line = sunlight_ipc::input_diag::Line::new();
-                        let _ = write!(line,
+                    let mut line = sunlight_ipc::input_diag::Line::new();
+                    let _ = write!(line,
                             "[COMPOSITOR] time={now} BUTTON_DOWN={:#x} BUTTON_UP={:#x} POINTER_CAPTURE={:?}->{:?} drag={}->{}",
                             buttons & !prev_buttons, prev_buttons & !buttons, captured_before,
                             state.client_pointer_capture, had_active_drag,
                             !matches!(state.active_drag, ActiveDrag::None),
                         );
-                    sunlight_ipc::input_diag::emit(sunlight_ipc::input_diag::Source::Display, line.as_str());
+                    sunlight_ipc::input_diag::emit(
+                        sunlight_ipc::input_diag::Source::Display,
+                        line.as_str(),
+                    );
                 }
 
                 let transition_x = state.mouse_x;
@@ -11866,12 +12295,22 @@ pub extern "C" fn _start() -> ! {
                                     let total_dy = cy as i32 - amy;
                                     match edge {
                                         ResizeEdge::Right => {
-                                            win.width =
-                                                win.size_hints.constrain(0, aww + total_dx, win.resize_floor_width as i32, u16::MAX as i32) as u32;
+                                            win.width = win.size_hints.constrain(
+                                                0,
+                                                aww + total_dx,
+                                                win.resize_floor_width as i32,
+                                                u16::MAX as i32,
+                                            )
+                                                as u32;
                                         }
                                         ResizeEdge::Bottom => {
-                                            win.height =
-                                                win.size_hints.constrain(1, awh + total_dy, MIN_WIN_H as i32, u16::MAX as i32) as u32;
+                                            win.height = win.size_hints.constrain(
+                                                1,
+                                                awh + total_dy,
+                                                MIN_WIN_H as i32,
+                                                u16::MAX as i32,
+                                            )
+                                                as u32;
                                         }
                                         ResizeEdge::Top => {
                                             resize_from_top(win, awy, awh, total_dy);
@@ -11884,20 +12323,40 @@ pub extern "C" fn _start() -> ! {
                                             resize_from_top(win, awy, awh, total_dy);
                                         }
                                         ResizeEdge::CornerTR => {
-                                            win.width =
-                                                win.size_hints.constrain(0, aww + total_dx, win.resize_floor_width as i32, u16::MAX as i32) as u32;
+                                            win.width = win.size_hints.constrain(
+                                                0,
+                                                aww + total_dx,
+                                                win.resize_floor_width as i32,
+                                                u16::MAX as i32,
+                                            )
+                                                as u32;
                                             resize_from_top(win, awy, awh, total_dy);
                                         }
                                         ResizeEdge::CornerBR => {
-                                            win.width =
-                                                win.size_hints.constrain(0, aww + total_dx, win.resize_floor_width as i32, u16::MAX as i32) as u32;
-                                            win.height =
-                                                win.size_hints.constrain(1, awh + total_dy, MIN_WIN_H as i32, u16::MAX as i32) as u32;
+                                            win.width = win.size_hints.constrain(
+                                                0,
+                                                aww + total_dx,
+                                                win.resize_floor_width as i32,
+                                                u16::MAX as i32,
+                                            )
+                                                as u32;
+                                            win.height = win.size_hints.constrain(
+                                                1,
+                                                awh + total_dy,
+                                                MIN_WIN_H as i32,
+                                                u16::MAX as i32,
+                                            )
+                                                as u32;
                                         }
                                         ResizeEdge::CornerBL => {
                                             resize_from_left(win, awx, aww, total_dx);
-                                            win.height =
-                                                win.size_hints.constrain(1, awh + total_dy, MIN_WIN_H as i32, u16::MAX as i32) as u32;
+                                            win.height = win.size_hints.constrain(
+                                                1,
+                                                awh + total_dy,
+                                                MIN_WIN_H as i32,
+                                                u16::MAX as i32,
+                                            )
+                                                as u32;
                                         }
                                     }
                                     scene_changed = true;
@@ -12037,9 +12496,12 @@ pub extern "C" fn _start() -> ! {
 
             MouseMsg::RAW_WHEEL => {
                 #[cfg(feature = "uac-gui")]
-                if state.authorization.blocks_wheel() || !sunlight_ipc::validate_session_caller(
-                    msg.badge, sunlight_ipc::SESSION_CALLER_TTY_SERVICE,
-                ) {
+                if state.authorization.blocks_wheel()
+                    || !sunlight_ipc::validate_session_caller(
+                        msg.badge,
+                        sunlight_ipc::SESSION_CALLER_TTY_SERVICE,
+                    )
+                {
                     let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
                     continue;
                 }
@@ -12071,9 +12533,12 @@ pub extern "C" fn _start() -> ! {
 
             #[cfg(feature = "uac-gui")]
             sunlight_ipc::vfs_consent::GUI_DESKTOP_SHORTCUT => {
-                let allowed = !state.authorization.visible() && state.session_active
-                    && state.lock_generation == 0 && sunlight_ipc::validate_session_caller(
-                        msg.badge, sunlight_ipc::SESSION_CALLER_TTY_SERVICE,
+                let allowed = !state.authorization.visible()
+                    && state.session_active
+                    && state.lock_generation == 0
+                    && sunlight_ipc::validate_session_caller(
+                        msg.badge,
+                        sunlight_ipc::SESSION_CALLER_TTY_SERVICE,
                     );
                 let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, u64::from(allowed)));
             }
@@ -12175,9 +12640,15 @@ pub extern "C" fn _start() -> ! {
                     ));
                     state.shutdown_apps = Some(owners);
                 }
-                let pending = state.shutdown_apps.as_ref().unwrap().iter()
-                    .filter(|&&pid| sunlight_ipc::process_is_alive(pid)
-                        || state.windows.iter().any(|window| window.owner_pid == pid))
+                let pending = state
+                    .shutdown_apps
+                    .as_ref()
+                    .unwrap()
+                    .iter()
+                    .filter(|&&pid| {
+                        sunlight_ipc::process_is_alive(pid)
+                            || state.windows.iter().any(|window| window.owner_pid == pid)
+                    })
                     .count();
                 let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, pending as u64));
             }

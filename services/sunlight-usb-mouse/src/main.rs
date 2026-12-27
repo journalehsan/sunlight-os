@@ -249,7 +249,8 @@ impl HidRouter {
                         if !self.keyboard.is_drained() {
                             if option_env!("SUNLIGHT_USB_ACTIVE_TEST") == Some("1") {
                                 usb_mouse::storage_evidence(format_args!(
-                                    "[USB-TEST] shift-ack={}", snapshot.keys[1] == 0x2a
+                                    "[USB-TEST] shift-ack={}",
+                                    snapshot.keys[1] == 0x2a
                                 ));
                             }
                             usb_mouse::storage_evidence(format_args!(

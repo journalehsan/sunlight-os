@@ -80,7 +80,7 @@ pub(super) fn understand(input: &str, prior: &[ConceptId], concepts: &[Concept])
         let mut matched = None;
         let mut longest = 0;
         let mut ambiguous = false;
-        for concept in concepts {
+        for concept in concepts.iter().filter(|concept| !concept.reasoning_only) {
             let aliases = concept.aliases.iter().chain(
                 concept
                     .comparison_aliases

@@ -66,7 +66,9 @@ impl BlockDevice for Device {
     }
 
     fn mutation_uncertain(&mut self) {
-        let Some(volume) = self.usb.as_mut() else { return };
+        let Some(volume) = self.usb.as_mut() else {
+            return;
+        };
         match volume.quarantine(self.lease.0) {
             Ok(()) => sunlight_ipc::debug_log(
                 "[USB-FAT] provider quarantine latched for uncertain mutation",
@@ -77,17 +79,27 @@ impl BlockDevice for Device {
         }
     }
 
-    fn is_read_only(&self) -> bool { self.usb.as_ref().is_some_and(|volume| !volume.writable()) }
+    fn is_read_only(&self) -> bool {
+        self.usb.as_ref().is_some_and(|volume| !volume.writable())
+    }
 
     fn available(&self) -> bool {
-        self.usb.as_ref().is_none_or(|volume| call(0x10f, 0, 0, self.lease.0) == volume.connection)
+        self.usb
+            .as_ref()
+            .is_none_or(|volume| call(0x10f, 0, 0, self.lease.0) == volume.connection)
     }
     fn read_block(&mut self, lba: u64, bytes: &mut [u8; BLOCK_SIZE]) -> Result<(), BlockError> {
         if self.usb.is_some() {
-            if !self.available() { return Err(BlockError::Io); }
+            if !self.available() {
+                return Err(BlockError::Io);
+            }
             let volume = self.usb.as_mut().unwrap();
-            if option_env!("SUNLIGHT_USB_VFS_PREFLIGHT") == Some("1") && call(0x111, 0, 0, self.lease.0) == 1 {
-                volume.check_committed(self.lease.0).map_err(|_| BlockError::Io)?;
+            if option_env!("SUNLIGHT_USB_VFS_PREFLIGHT") == Some("1")
+                && call(0x111, 0, 0, self.lease.0) == 1
+            {
+                volume
+                    .check_committed(self.lease.0)
+                    .map_err(|_| BlockError::Io)?;
             }
             return volume.read(lba, bytes).map_err(|_| BlockError::Io);
         }
@@ -98,18 +110,26 @@ impl BlockDevice for Device {
     }
 
     fn write_block(&mut self, lba: u64, bytes: &[u8; BLOCK_SIZE]) -> Result<(), BlockError> {
-        if self.is_read_only() { return Err(BlockError::Unsupported); }
+        if self.is_read_only() {
+            return Err(BlockError::Unsupported);
+        }
         if let Some(volume) = &mut self.usb {
-            volume.check_committed(self.lease.0).map_err(|_| BlockError::Io)?;
+            volume
+                .check_committed(self.lease.0)
+                .map_err(|_| BlockError::Io)?;
             return volume.write(lba, bytes).map_err(|_| BlockError::Uncertain);
         }
         self.sector(0x102, bytes.as_ptr() as u64, lba)
     }
 
     fn flush(&mut self) -> Result<(), BlockError> {
-        if self.is_read_only() { return Err(BlockError::Unsupported); }
+        if self.is_read_only() {
+            return Err(BlockError::Unsupported);
+        }
         if let Some(volume) = &mut self.usb {
-            volume.check_committed(self.lease.0).map_err(|_| BlockError::Io)?;
+            volume
+                .check_committed(self.lease.0)
+                .map_err(|_| BlockError::Io)?;
             return volume.flush().map_err(|_| BlockError::Uncertain);
         }
         self.lease.control(0x103).map_err(|_| BlockError::Io)
@@ -134,8 +154,10 @@ fn realtime_ns() -> u64 {
     if result != 0 || time[1] >= 1_000_000_000 {
         return 0;
     }
-    time[0].checked_mul(1_000_000_000)
-        .and_then(|seconds| seconds.checked_add(time[1])).unwrap_or(0)
+    time[0]
+        .checked_mul(1_000_000_000)
+        .and_then(|seconds| seconds.checked_add(time[1]))
+        .unwrap_or(0)
 }
 
 struct Ready {
@@ -151,12 +173,15 @@ fn stage(namespace: &DirectoryNamespace<Device>, lease: Arc<Lease>) -> Result<Re
 }
 
 fn stage_reserved(reservation: Reservation<Device>, lease: Arc<Lease>) -> Result<Ready, Error> {
-    let fail_read = cfg!(feature = "vfs-c1e2-test") && !cfg!(feature = "vfs-c2i1-candidate")
+    let fail_read = cfg!(feature = "vfs-c1e2-test")
+        && !cfg!(feature = "vfs-c2i1-candidate")
         && reservation.target == "/mnt/bad";
     let (start, blocks) = if cfg!(feature = "vfs-c2i1-candidate") {
         let start = call(0x10d, 0, 0, lease.0);
         let blocks = call(0x10e, 0, 0, lease.0);
-        if start == u64::MAX || blocks == 0 || blocks == u64::MAX
+        if start == u64::MAX
+            || blocks == 0
+            || blocks == u64::MAX
             || start.checked_add(blocks).is_none()
         {
             return Err(Error::Stale);
@@ -171,19 +196,31 @@ fn stage_reserved(reservation: Reservation<Device>, lease: Arc<Lease>) -> Result
             u64::MAX => return Err(Error::Stale),
             connection => {
                 let mut volume = crate::usb_volume::Volume::acquire().map_err(|_| Error::Stale)?;
-                if volume.connection != connection || volume.controller != 1 || start != 0 || volume.blocks != blocks {
+                if volume.connection != connection
+                    || volume.controller != 1
+                    || start != 0
+                    || volume.blocks != blocks
+                {
                     return Err(Error::Stale);
                 }
                 volume.bind(lease.0).map_err(|_| Error::Stale)?;
                 Some(volume)
             }
         }
-    } else { None };
+    } else {
+        None
+    };
     let removable = usb.is_some();
     let sample_limit = if removable { 0 } else { 1024 };
-    let mut fat = Fat32::mount(Device { usb, lease: lease.clone(), fail_read, start, blocks })
-        .ok_or(FsError::Io)?
-        .with_clock(realtime_ns);
+    let mut fat = Fat32::mount(Device {
+        usb,
+        lease: lease.clone(),
+        fail_read,
+        start,
+        blocks,
+    })
+    .ok_or(FsError::Io)?
+    .with_clock(realtime_ns);
     fat.validate_root_chain().map_err(|_| FsError::Io)?;
     fat.sample_capacity(sample_limit).map_err(|_| FsError::Io)?;
     let mut backend = FatFs::new_attachment(fat);
@@ -230,13 +267,17 @@ pub fn storage_caller(log: fn(&str)) -> ! {
     let mut record = [0; api::INVENTORY_RECORD_SIZE];
     let mut index = 0;
     let source = loop {
-        assert_eq!(storage_call(api::INVENTORY, index, record.as_mut_ptr() as u64), 1);
+        assert_eq!(
+            storage_call(api::INVENTORY, index, record.as_mut_ptr() as u64),
+            1
+        );
         if u64::from_le_bytes(record[8..16].try_into().unwrap()) != 0 {
             break u64::from_le_bytes(record[..8].try_into().unwrap());
         }
         index += 1;
     };
-    let prepare = |source, path: &[u8]| storage_call(api::MOUNT_FAT32, source, path.as_ptr() as u64);
+    let prepare =
+        |source, path: &[u8]| storage_call(api::MOUNT_FAT32, source, path.as_ptr() as u64);
     if cfg!(feature = "vfs-c1e2-test") {
         if sunlight_ipc::getpid() == api::FIXTURE_RETIRING_PID {
             let _ = prepare(source, b"/mnt/volume\0");
@@ -247,8 +288,15 @@ pub fn storage_caller(log: fn(&str)) -> ! {
         }
     }
     assert_eq!(prepare(source, b"/mnt/missing\0"), (-5i64) as u64);
-    let unknown_source_errno = if cfg!(feature = "vfs-c1e2-test") { -2i64 } else { -5i64 };
-    assert_eq!(prepare(u64::MAX, b"/mnt/volume\0"), unknown_source_errno as u64);
+    let unknown_source_errno = if cfg!(feature = "vfs-c1e2-test") {
+        -2i64
+    } else {
+        -5i64
+    };
+    assert_eq!(
+        prepare(u64::MAX, b"/mnt/volume\0"),
+        unknown_source_errno as u64
+    );
     if cfg!(feature = "vfs-c1e2-test") {
         assert_eq!(prepare(source, b"/mnt/bad\0"), (-5i64) as u64);
         let mut previous = 0;
@@ -265,10 +313,15 @@ pub fn storage_caller(log: fn(&str)) -> ! {
                 sunlight_ipc::ipc_call(endpoint, msg)
             };
             let target = stat(b"/mnt/volume");
-            assert_eq!((target.label, target.words[0], target.words[2]),
-                (sunlight_ipc::VfsMsg::REPLY, 0, 2));
+            assert_eq!(
+                (target.label, target.words[0], target.words[2]),
+                (sunlight_ipc::VfsMsg::REPLY, 0, 2)
+            );
             let hidden = stat(b"/mnt/volume/KEEP.TXT");
-            assert_eq!((hidden.label, hidden.words[0]), (sunlight_ipc::VfsMsg::ERROR, 2));
+            assert_eq!(
+                (hidden.label, hidden.words[0]),
+                (sunlight_ipc::VfsMsg::ERROR, 2)
+            );
             log("[VFS-C1E4] ordinary STAT sees target directory and cannot see prepared FAT file");
             let mut mount = [0; api::MOUNT_RECORD_SIZE];
             for op in [api::LIST_MOUNTS, api::INVENTORY_MOUNTS] {
@@ -288,15 +341,33 @@ pub fn storage_caller(log: fn(&str)) -> ! {
             assert_eq!(storage_call(api::UNMOUNT, stale, 0), (-116i64) as u64);
             log("[VFS-C1E5] prepared mount absent; stale service identity rejected");
             assert_eq!(prepare(source, b"/mnt/other\0"), (-5i64) as u64);
-            assert_eq!(storage_call(api::PUBLISH_PREPARATION, token + 100, 0), (-2i64) as u64);
+            assert_eq!(
+                storage_call(api::PUBLISH_PREPARATION, token + 100, 0),
+                (-2i64) as u64
+            );
             if !cfg!(feature = "vfs-c1e10-test") {
-                assert_eq!(storage_call(api::PUBLISH_PREPARATION, token, 0), (-95i64) as u64);
-                assert_eq!(storage_call(api::PUBLISH_PREPARATION, token, 0), (-95i64) as u64);
+                assert_eq!(
+                    storage_call(api::PUBLISH_PREPARATION, token, 0),
+                    (-95i64) as u64
+                );
+                assert_eq!(
+                    storage_call(api::PUBLISH_PREPARATION, token, 0),
+                    (-95i64) as u64
+                );
             }
-            assert_eq!(storage_call(api::ABORT_PREPARATION, token + 100, 0), (-2i64) as u64);
+            assert_eq!(
+                storage_call(api::ABORT_PREPARATION, token + 100, 0),
+                (-2i64) as u64
+            );
             assert_eq!(storage_call(api::ABORT_PREPARATION, token, 0), 0);
-            assert_eq!(storage_call(api::ABORT_PREPARATION, token, 0), (-2i64) as u64);
-            assert_eq!(storage_call(api::PUBLISH_PREPARATION, token, 0), (-2i64) as u64);
+            assert_eq!(
+                storage_call(api::ABORT_PREPARATION, token, 0),
+                (-2i64) as u64
+            );
+            assert_eq!(
+                storage_call(api::PUBLISH_PREPARATION, token, 0),
+                (-2i64) as u64
+            );
             previous = token;
         }
         #[cfg(not(feature = "vfs-c1e10-test"))]
@@ -328,19 +399,30 @@ fn committed_fixture(source: u64, log: fn(&str)) {
     let mut previous_mount = None;
     for _cycle in 0..2 {
         let mut cookie = 0;
-        api::mount_fat32(source, b"/mnt/volume\0".as_ptr() as u64, |op, value, pointer| {
-            let result = storage_call(op, value, pointer) as i64;
-            if result < 0 {
-                return Err(result);
-            }
-            if op == api::MOUNT_FAT32 {
-                cookie = result as u64;
-            }
-            Ok(result as u64)
-        }).unwrap();
+        api::mount_fat32(
+            source,
+            b"/mnt/volume\0".as_ptr() as u64,
+            |op, value, pointer| {
+                let result = storage_call(op, value, pointer) as i64;
+                if result < 0 {
+                    return Err(result);
+                }
+                if op == api::MOUNT_FAT32 {
+                    cookie = result as u64;
+                }
+                Ok(result as u64)
+            },
+        )
+        .unwrap();
         assert_ne!(cookie, 0);
-        assert_eq!(storage_call(api::PUBLISH_PREPARATION, cookie, 0), (-2i64) as u64);
-        assert_eq!(storage_call(api::ABORT_PREPARATION, cookie, 0), (-2i64) as u64);
+        assert_eq!(
+            storage_call(api::PUBLISH_PREPARATION, cookie, 0),
+            (-2i64) as u64
+        );
+        assert_eq!(
+            storage_call(api::ABORT_PREPARATION, cookie, 0),
+            (-2i64) as u64
+        );
         let mut record = [0; api::MOUNT_RECORD_SIZE];
         let mut mount = None;
         for op in [api::LIST_MOUNTS, api::INVENTORY_MOUNTS] {
@@ -353,7 +435,10 @@ fn committed_fixture(source: u64, log: fn(&str)) {
                 assert_eq!(result, 1);
                 let id = u64::from_le_bytes(record[..8].try_into().unwrap());
                 if id & api::SERVICE_MOUNT_BIT != 0 {
-                    assert_eq!(u64::from_le_bytes(record[8..16].try_into().unwrap()), source);
+                    assert_eq!(
+                        u64::from_le_bytes(record[8..16].try_into().unwrap()),
+                        source
+                    );
                     assert_eq!(&record[32..43], b"/mnt/volume");
                     assert!(found.replace(id).is_none());
                 }
@@ -384,13 +469,16 @@ fn committed_fixture(source: u64, log: fn(&str)) {
         #[cfg(feature = "vfs-c1e12-test")]
         if _cycle == 0 {
             let ack = b"/tmp/c1e12-linux-withdrawn";
-            assert!((0..8192).any(|_| {
-                if stat(ack).is_ok() {
-                    return true;
-                }
-                sunlight_ipc::process_yield();
-                false
-            }), "Linux FAT withdrawal probe did not finish");
+            assert!(
+                (0..8192).any(|_| {
+                    if stat(ack).is_ok() {
+                        return true;
+                    }
+                    sunlight_ipc::process_yield();
+                    false
+                }),
+                "Linux FAT withdrawal probe did not finish"
+            );
             sunlight_libc::unlink(ack).unwrap();
         }
         log("[VFS-C1E10] exactly one attachment committed and withdrawn; payload verified");
@@ -400,8 +488,8 @@ fn committed_fixture(source: u64, log: fn(&str)) {
 #[cfg(feature = "vfs-c1e11-test")]
 fn committed_writes(cycle: usize, log: fn(&str)) {
     use sunlight_libc::{
-        chdir, close, dup, fstat, lseek, mkdir, open, open_with_flags_mode, read,
-        rename, stat, unlink, write, Errno, O_CREAT, O_EXCL, O_RDWR, O_TRUNC, O_WRONLY,
+        chdir, close, dup, fstat, lseek, mkdir, open, open_with_flags_mode, read, rename, stat,
+        unlink, write, Errno, O_CREAT, O_EXCL, O_RDWR, O_TRUNC, O_WRONLY,
     };
     if cycle == 0 {
         mkdir(b"DIR", 0o755).unwrap();
@@ -465,8 +553,12 @@ pub fn fat_mapping_byte(offset: usize) -> u8 {
 #[cfg(feature = "vfs-c1e12-test")]
 fn committed_mapping(cycle: usize, mount: u64, source: u64, log: fn(&str)) {
     use sunlight_ipc::storage as api;
-    use sunlight_libc::mman::{c_mprotect, mmap, munmap, MAP_PRIVATE, PROT_EXEC, PROT_READ, PROT_WRITE};
-    use sunlight_libc::{close, dup, fstat, lseek, open, open_with_flags_mode, read, unlink, write};
+    use sunlight_libc::mman::{
+        c_mprotect, mmap, munmap, MAP_PRIVATE, PROT_EXEC, PROT_READ, PROT_WRITE,
+    };
+    use sunlight_libc::{
+        close, dup, fstat, lseek, open, open_with_flags_mode, read, unlink, write,
+    };
     use sunlight_libc::{O_CREAT, O_EXCL, O_RDWR};
     const FILE: &[u8] = b"/mnt/volume/MMAP.BIN";
     const DONE: &[u8] = b"/tmp/c1e12-linux-done";
@@ -479,7 +571,10 @@ fn committed_mapping(cycle: usize, mount: u64, source: u64, log: fn(&str)) {
         for offset in (0..FAT_MAPPING_BYTES).step_by(PAGE) {
             let size = PAGE.min(FAT_MAPPING_BYTES - offset);
             assert_eq!(read(fd, &mut buffer).unwrap(), size);
-            assert!(buffer[..size].iter().enumerate().all(|(i, &b)| b == fat_mapping_byte(offset + i)));
+            assert!(buffer[..size]
+                .iter()
+                .enumerate()
+                .all(|(i, &b)| b == fat_mapping_byte(offset + i)));
         }
         assert_eq!(read(fd, &mut buffer).unwrap(), 0);
         close(fd).unwrap();
@@ -501,16 +596,31 @@ fn committed_mapping(cycle: usize, mount: u64, source: u64, log: fn(&str)) {
     assert_eq!(lseek(alias, 37, 0).unwrap(), 37);
     assert_eq!(sample(core::ptr::null_mut()), 0);
     for _ in 0..3 {
-        let address = mmap(core::ptr::null_mut(), 3 * PAGE, PROT_READ | PROT_WRITE, MAP_PRIVATE, fd.0 as i32, PAGE as u64).unwrap();
+        let address = mmap(
+            core::ptr::null_mut(),
+            3 * PAGE,
+            PROT_READ | PROT_WRITE,
+            MAP_PRIVATE,
+            fd.0 as i32,
+            PAGE as u64,
+        )
+        .unwrap();
         for page in 0..3 {
             assert_eq!(sample(address.wrapping_add(page * PAGE)), USER_RO_NX | 2);
         }
         for i in 0..3 * PAGE {
-            let expected = if PAGE + i < FAT_MAPPING_BYTES { fat_mapping_byte(PAGE + i) } else { 0 };
+            let expected = if PAGE + i < FAT_MAPPING_BYTES {
+                fat_mapping_byte(PAGE + i)
+            } else {
+                0
+            };
             assert_eq!(unsafe { address.add(i).read_volatile() }, expected);
         }
         unsafe { address.write_volatile(0xff) };
-        assert_eq!(unsafe { c_mprotect(address, PAGE, (PROT_READ | PROT_EXEC) as i32) }, 0);
+        assert_eq!(
+            unsafe { c_mprotect(address, PAGE, (PROT_READ | PROT_EXEC) as i32) },
+            0
+        );
         assert_eq!(sample(address), 5);
         assert_eq!(unsafe { c_mprotect(address, PAGE, PROT_READ as i32) }, 0);
         assert_eq!(sample(address), USER_RO_NX);
@@ -527,16 +637,26 @@ fn committed_mapping(cycle: usize, mount: u64, source: u64, log: fn(&str)) {
     assert_eq!(read(fd, &mut buffer[..1]).unwrap(), 1);
     assert_eq!(buffer[0], fat_mapping_byte(PAGE));
 
-    let address = mmap(core::ptr::null_mut(), PAGE, PROT_READ, MAP_PRIVATE, fd.0 as i32, 0).unwrap();
+    let address = mmap(
+        core::ptr::null_mut(),
+        PAGE,
+        PROT_READ,
+        MAP_PRIVATE,
+        fd.0 as i32,
+        0,
+    )
+    .unwrap();
     let ready = open_with_flags_mode(b"/tmp/c1e12-native-ready", O_CREAT | O_EXCL, 0o600).unwrap();
     close(ready).unwrap();
-    let linux = (0..8192).find_map(|_| {
-        let result = open(DONE).ok();
-        if result.is_none() {
-            sunlight_ipc::process_yield();
-        }
-        result
-    }).expect("Linux FAT mapping probe did not finish");
+    let linux = (0..8192)
+        .find_map(|_| {
+            let result = open(DONE).ok();
+            if result.is_none() {
+                sunlight_ipc::process_yield();
+            }
+            result
+        })
+        .expect("Linux FAT mapping probe did not finish");
     let mut observation = [0u8; 16];
     assert_eq!(read(linux, &mut observation).unwrap(), observation.len());
     close(linux).unwrap();
@@ -586,7 +706,10 @@ pub fn qualify_storage(log: fn(&str)) -> ! {
         let target = core::str::from_utf8(request.payload).unwrap();
         let prepared = (|| {
             let reservation = namespace.reserve_attachment(target)?;
-            assert_eq!(call(0x10a, request.request_id, 0, registration.epoch + 1), u64::MAX);
+            assert_eq!(
+                call(0x10a, request.request_id, 0, registration.epoch + 1),
+                u64::MAX
+            );
             let generation = call(0x10a, request.request_id, 0, registration.epoch);
             if generation == u64::MAX {
                 return Err(Error::Stale);
@@ -608,8 +731,15 @@ pub fn qualify_storage(log: fn(&str)) -> ! {
             Err(_) => (5, 0, 0),
         };
         let mut reply = api::Reply {
-            registration, caller: request.caller, request_id: request.request_id,
-            op: request.op, errno, result0, result1, length: 0, payload: &[],
+            registration,
+            caller: request.caller,
+            request_id: request.request_id,
+            op: request.op,
+            errno,
+            result0,
+            result1,
+            length: 0,
+            payload: &[],
         };
         if errno == 0 {
             reply.caller.incarnation += 1;
@@ -662,20 +792,29 @@ impl RetainedStorage {
     ) -> Result<(u64, Option<[u8; sunlight_ipc::storage::MOUNT_RECORD_SIZE]>), u64> {
         use sunlight_ipc::storage as api;
         let view = namespace
-            .caller_view("/", "/", Credential { uid: request.uid, gid: request.gid })
+            .caller_view(
+                "/",
+                "/",
+                Credential {
+                    uid: request.uid,
+                    gid: request.gid,
+                },
+            )
             .map_err(storage_errno)?;
         let snapshot = view.snapshot().map_err(storage_errno)?;
-        snapshot.install(|rows| {
-            let mut attachments = rows.iter().filter(|row| row.source != 0);
-            let count = attachments.clone().count() as u64;
-            let Some(row) = attachments.nth(request.token as usize) else {
-                return Ok((count, None));
-            };
-            let id = api::service_mount_id(request.registration.epoch, row.id).ok_or(75u64)?;
-            let record = api::mount_record(id, row.source, row.protected, &row.mountpoint)
-                .ok_or(75u64)?;
-            Ok((count, Some(record)))
-        }).map_err(storage_errno)?
+        snapshot
+            .install(|rows| {
+                let mut attachments = rows.iter().filter(|row| row.source != 0);
+                let count = attachments.clone().count() as u64;
+                let Some(row) = attachments.nth(request.token as usize) else {
+                    return Ok((count, None));
+                };
+                let id = api::service_mount_id(request.registration.epoch, row.id).ok_or(75u64)?;
+                let record = api::mount_record(id, row.source, row.protected, &row.mountpoint)
+                    .ok_or(75u64)?;
+                Ok((count, Some(record)))
+            })
+            .map_err(storage_errno)?
     }
 
     fn unmount(
@@ -685,7 +824,6 @@ impl RetainedStorage {
         shutdown: bool,
         unsettled_shutdown_dma: Option<&mut ShutdownDma>,
     ) -> Result<(), u64> {
-
         let id = sunlight_ipc::storage::local_mount_id(epoch, token).ok_or(116u64)?;
         let owner = namespace.attachment_owner().map_err(storage_errno)?;
         let mut work = {
@@ -697,31 +835,62 @@ impl RetainedStorage {
             } else {
                 owner.prepare_device_withdrawal(id)
             }
-        }.map_err(|error| storage_errno(error.into()))?;
+        }
+        .map_err(|error| storage_errno(error.into()))?;
         work.observe_disconnect(|dev| dev.usb.is_some() && call(0x110, 0, 0, dev.lease.0) == 1);
         let lease = work.device().lease.clone();
         if work.is_unclean() && unsettled_shutdown_dma.is_none() {
-            owner.lock().retry_device_withdrawal(work).map_err(|error| storage_errno(error.into()))?;
+            owner
+                .lock()
+                .retry_device_withdrawal(work)
+                .map_err(|error| storage_errno(error.into()))?;
             return Err(5);
         }
         if let Some(shutdown_dma) = unsettled_shutdown_dma.filter(|_| work.is_unclean()) {
-            let retired = work.device().usb.as_ref().ok_or(sunlight_ipc::usb_storage::DENIED)
+            let retired = work
+                .device()
+                .usb
+                .as_ref()
+                .ok_or(sunlight_ipc::usb_storage::DENIED)
                 .and_then(|volume| volume.retire_unclean(lease.0));
             match retired {
                 Ok(pending) => shutdown_dma.record(lease.0, pending),
                 Err(status) => {
-                    log_shutdown_progress(&alloc::format!("unclean withdrawal blocked provider_status={status}"), lease.0);
-                    owner.lock().retry_device_withdrawal(work).map_err(|error| storage_errno(error.into()))?;
-                    return Err(if matches!(status, sunlight_ipc::usb_storage::BUSY | sunlight_ipc::usb_storage::FENCED) { 16 } else { 5 });
+                    log_shutdown_progress(
+                        &alloc::format!("unclean withdrawal blocked provider_status={status}"),
+                        lease.0,
+                    );
+                    owner
+                        .lock()
+                        .retry_device_withdrawal(work)
+                        .map_err(|error| storage_errno(error.into()))?;
+                    return Err(
+                        if matches!(
+                            status,
+                            sunlight_ipc::usb_storage::BUSY | sunlight_ipc::usb_storage::FENCED
+                        ) {
+                            16
+                        } else {
+                            5
+                        },
+                    );
                 }
             }
             if let Err(error) = lease.control(0x106) {
                 log_shutdown_progress("unclean withdrawal blocked acquiring release pin", lease.0);
-                owner.lock().retry_device_withdrawal(work).map_err(|error| storage_errno(error.into()))?;
+                owner
+                    .lock()
+                    .retry_device_withdrawal(work)
+                    .map_err(|error| storage_errno(error.into()))?;
                 return Err(storage_errno(error.into()));
             }
-            owner.lock().finish_unclean_device_withdrawal(&work).map_err(|error| storage_errno(error.into()))?;
-            lease.control(0x107).map_err(|error| storage_errno(error.into()))?;
+            owner
+                .lock()
+                .finish_unclean_device_withdrawal(&work)
+                .map_err(|error| storage_errno(error.into()))?;
+            lease
+                .control(0x107)
+                .map_err(|error| storage_errno(error.into()))?;
             log_shutdown_progress("released after authenticated unclean withdrawal", lease.0);
             // Give the independent qualification client time to exercise
             // admission after retirement. This supplies no settlement proof.
@@ -733,9 +902,17 @@ impl RetainedStorage {
             }
             return Ok(());
         }
-        if let Some(volume) = work.device().usb.as_ref().filter(|volume| !volume.writable()) {
+        if let Some(volume) = work
+            .device()
+            .usb
+            .as_ref()
+            .filter(|volume| !volume.writable())
+        {
             if volume.revoke().is_err() {
-                owner.lock().retry_device_withdrawal(work).map_err(|error| storage_errno(error.into()))?;
+                owner
+                    .lock()
+                    .retry_device_withdrawal(work)
+                    .map_err(|error| storage_errno(error.into()))?;
                 return Err(16);
             }
             log_shutdown_progress("revoked USB grant", lease.0);
@@ -746,7 +923,12 @@ impl RetainedStorage {
                 log_shutdown_progress("synchronization failed; recovery required", lease.0);
                 return Err(error);
             }
-            if let Some(volume) = work.device().usb.as_ref().filter(|volume| volume.writable()) {
+            if let Some(volume) = work
+                .device()
+                .usb
+                .as_ref()
+                .filter(|volume| volume.writable())
+            {
                 log_shutdown_progress("synchronized writable USB FAT", lease.0);
                 volume.seal(lease.0).map_err(|_| FsError::Io)?;
                 volume.revoke().map_err(|_| FsError::Io)?;
@@ -765,7 +947,9 @@ impl RetainedStorage {
                 if let Some(volume) = &work.device().usb {
                     if volume.complete_withdrawal(lease.0).is_err() {
                         log_shutdown_progress("USB withdrawal unconfirmed", lease.0);
-                        if volume.writable() { return Err(FsError::Io.into()); }
+                        if volume.writable() {
+                            return Err(FsError::Io.into());
+                        }
                     } else if volume.writable() {
                         log_shutdown_progress("confirmed writable USB withdrawal", lease.0);
                     }
@@ -784,7 +968,10 @@ impl RetainedStorage {
         if withdrawal.is_err() {
             let _ = lease.control(0x108);
             if !detached {
-                owner.lock().retry_device_withdrawal(work).map_err(|error| storage_errno(error.into()))?;
+                owner
+                    .lock()
+                    .retry_device_withdrawal(work)
+                    .map_err(|error| storage_errno(error.into()))?;
             }
         }
         withdrawal.map_err(|error| storage_errno(error.into()))
@@ -794,30 +981,58 @@ impl RetainedStorage {
         !self.retained.is_empty()
             || (sunlight_ipc::block_grant::VFS_READ_PROFILE
                 && namespace.attachment_owner().is_ok_and(|owner| {
-                    owner.lock().disconnected_attachment(|dev| dev.usb.is_some()).is_some()
+                    owner
+                        .lock()
+                        .disconnected_attachment(|dev| dev.usb.is_some())
+                        .is_some()
                 }))
     }
 
     pub fn reap_cancelled(&mut self, log: fn(&str)) {
         let retained = &mut self.retained;
-        while let Some(index) = retained.iter().position(|(_, _, _, ready)| {
-            call(0x10b, 0, 0, ready.lease.0) == 1
-        }) {
+        while let Some(index) = retained
+            .iter()
+            .position(|(_, _, _, ready)| call(0x10b, 0, 0, ready.lease.0) == 1)
+        {
             let (_, _, _, ready) = retained.swap_remove(index);
             abort_ready(ready, log).expect("cancelled preparation settlement");
         }
     }
 
-    pub fn reap_disconnected(&mut self, namespace: &DirectoryNamespace<Device>, epoch: u64, log: fn(&str)) {
-        let Ok(owner) = namespace.attachment_owner() else { return };
-        let candidate = owner.lock().disconnected_attachment(|dev| call(0x110, 0, 0, dev.lease.0) == 1);
+    pub fn reap_disconnected(
+        &mut self,
+        namespace: &DirectoryNamespace<Device>,
+        epoch: u64,
+        log: fn(&str),
+    ) {
+        let Ok(owner) = namespace.attachment_owner() else {
+            return;
+        };
+        let candidate = owner
+            .lock()
+            .disconnected_attachment(|dev| call(0x110, 0, 0, dev.lease.0) == 1);
         if let Some((local, handles, active)) = candidate {
-            let Some(token) = sunlight_ipc::storage::service_mount_id(epoch, local) else { return };
+            let Some(token) = sunlight_ipc::storage::service_mount_id(epoch, local) else {
+                return;
+            };
             if active {
-                log(&alloc::format!("[USB-VFS] disconnect mount={token} local={local} handles={handles}"));
+                log(&alloc::format!(
+                    "[USB-VFS] disconnect mount={token} local={local} handles={handles}"
+                ));
             }
-            if (active || handles == 0) && Self::unmount(namespace, epoch, token, false, Some(&mut self.unsettled_shutdown_dma)).is_ok() {
-                log(&alloc::format!("[USB-VFS] withdrawn mount={token} local={local} handles=0"));
+            if (active || handles == 0)
+                && Self::unmount(
+                    namespace,
+                    epoch,
+                    token,
+                    false,
+                    Some(&mut self.unsettled_shutdown_dma),
+                )
+                .is_ok()
+            {
+                log(&alloc::format!(
+                    "[USB-VFS] withdrawn mount={token} local={local} handles=0"
+                ));
             }
         }
     }
@@ -833,8 +1048,16 @@ impl RetainedStorage {
         use sunlight_ipc::vfs_rpc::file_transport as api;
         let request = api::Request::decode(bytes).ok()?;
         if request.registration != registration
-            || !matches!(request.op, api::PREPARE_STORAGE | api::ABORT_STORAGE | api::PUBLISH_STORAGE
-                | api::ACCESS_STATUS | api::INVENTORY_STORAGE | api::UNMOUNT_STORAGE | api::SETTLE_SHUTDOWN)
+            || !matches!(
+                request.op,
+                api::PREPARE_STORAGE
+                    | api::ABORT_STORAGE
+                    | api::PUBLISH_STORAGE
+                    | api::ACCESS_STATUS
+                    | api::INVENTORY_STORAGE
+                    | api::UNMOUNT_STORAGE
+                    | api::SETTLE_SHUTDOWN
+            )
         {
             return None;
         }
@@ -861,10 +1084,26 @@ impl RetainedStorage {
                     let path = core::str::from_utf8(request.payload).map_err(|_| 22u64)?;
                     let path = if request.arg0 == sunlight_ipc::vfs_rpc::access::PARENT {
                         let (parent, leaf) = path.rsplit_once('/').ok_or(22u64)?;
-                        if matches!(leaf, "" | "." | "..") { return Err(22); }
-                        if parent.is_empty() { "/" } else { parent }
-                    } else { path };
-                    let view = namespace.caller_view("/", "/", Credential { uid: request.uid, gid: request.gid })
+                        if matches!(leaf, "" | "." | "..") {
+                            return Err(22);
+                        }
+                        if parent.is_empty() {
+                            "/"
+                        } else {
+                            parent
+                        }
+                    } else {
+                        path
+                    };
+                    let view = namespace
+                        .caller_view(
+                            "/",
+                            "/",
+                            Credential {
+                                uid: request.uid,
+                                gid: request.gid,
+                            },
+                        )
                         .map_err(storage_errno)?;
                     view.access_status(registration.epoch, path, |device| device.usb.is_some())
                         .map_err(storage_errno)
@@ -894,7 +1133,9 @@ impl RetainedStorage {
                 log("[VFS-C1E5] ordinary mount inventory reached runtime owner");
             }
             api::UNMOUNT_STORAGE => {
-                if let Err(errno) = Self::unmount(namespace, registration.epoch, request.token, false, None) {
+                if let Err(errno) =
+                    Self::unmount(namespace, registration.epoch, request.token, false, None)
+                {
                     reply.errno = errno;
                 }
             }
@@ -906,21 +1147,33 @@ impl RetainedStorage {
                     self.unsettled_shutdown_dma.require_settled(|lease| {
                         log_shutdown_progress("S5 blocked by unsettled controller DMA", lease);
                     })?;
-                    let mount_token = |id| sunlight_ipc::storage::service_mount_id(registration.epoch, id);
+                    let mount_token =
+                        |id| sunlight_ipc::storage::service_mount_id(registration.epoch, id);
                     mount_token(1).ok_or(75u64)?;
                     let owner = namespace.attachment_owner().map_err(storage_errno)?;
-                    settle_attachments(owner, |error| storage_errno(error.into()), |id| {
-                        let token = mount_token(id).expect("validated epoch and u16 mount tag");
-                        Self::unmount(namespace, registration.epoch, token, true,
-                            Some(&mut self.unsettled_shutdown_dma))
-                    })?;
+                    settle_attachments(
+                        owner,
+                        |error| storage_errno(error.into()),
+                        |id| {
+                            let token = mount_token(id).expect("validated epoch and u16 mount tag");
+                            Self::unmount(
+                                namespace,
+                                registration.epoch,
+                                token,
+                                true,
+                                Some(&mut self.unsettled_shutdown_dma),
+                            )
+                        },
+                    )?;
                     self.unsettled_shutdown_dma.require_settled(|lease| {
                         log_shutdown_progress("S5 blocked by unsettled controller DMA", lease);
                     })
                 })();
                 if let Err(errno) = result {
                     reply.errno = errno;
-                    log(&alloc::format!("[VFS-SHUTDOWN] settlement refused errno={errno}"));
+                    log(&alloc::format!(
+                        "[VFS-SHUTDOWN] settlement refused errno={errno}"
+                    ));
                 } else {
                     log("[VFS-SHUTDOWN] service settlement complete");
                     #[cfg(feature = "vfs-shutdown-delay-test")]
@@ -948,7 +1201,12 @@ impl RetainedStorage {
                 use sunlight_ipc::storage::service_mount_id;
                 match prepared.map(|index| retained.swap_remove(index)) {
                     Some((caller, cookie, source, ready)) => {
-                        let Ready { reservation, backend, lease, private_owner } = ready;
+                        let Ready {
+                            reservation,
+                            backend,
+                            lease,
+                            private_owner,
+                        } = ready;
                         let mut backend = Some(backend);
                         let installed = (|| {
                             #[cfg(feature = "vfs-boot-publication-failure")]
@@ -961,8 +1219,13 @@ impl RetainedStorage {
                                 return Err(Error::Stale);
                             }
                             let mut fs = reservation.lock(namespace)?;
-                            let id = fs.publish_retained_device_with_owner(&reservation.target, source,
-                                reservation.protected_boot, private_owner, || backend.take().unwrap())?;
+                            let id = fs.publish_retained_device_with_owner(
+                                &reservation.target,
+                                source,
+                                reservation.protected_boot,
+                                private_owner,
+                                || backend.take().unwrap(),
+                            )?;
                             if let Some(uid) = private_owner {
                                 log(&alloc::format!("[VFS-USER-DATA] source={source} target={} uid={uid} mount={id} lease={}",
                                     reservation.target, lease.0));
@@ -975,9 +1238,17 @@ impl RetainedStorage {
                                 reply.result1 = lease.0;
                             }
                             Err(error) => {
-                                retained.push((caller, cookie, source, Ready {
-                                    reservation, backend: backend.unwrap(), lease, private_owner,
-                                }));
+                                retained.push((
+                                    caller,
+                                    cookie,
+                                    source,
+                                    Ready {
+                                        reservation,
+                                        backend: backend.unwrap(),
+                                        lease,
+                                        private_owner,
+                                    },
+                                ));
                                 reply.errno = storage_errno(error);
                             }
                         }
@@ -994,15 +1265,24 @@ impl RetainedStorage {
                                 drop(guard);
                                 // The service has the exact cookie but lacks StorageAdmin.
                                 assert_eq!(
-                                    storage_call(sunlight_ipc::storage::PUBLISH_PREPARATION, *cookie, 0),
+                                    storage_call(
+                                        sunlight_ipc::storage::PUBLISH_PREPARATION,
+                                        *cookie,
+                                        0
+                                    ),
                                     (-1i64) as u64
                                 );
-                                let id = sunlight_ipc::storage::service_mount_id(registration.epoch, 2)
-                                    .expect("fixture service epoch is representable");
-                                assert_eq!(storage_call(sunlight_ipc::storage::UNMOUNT, id, 0),
-                                    (-1i64) as u64);
-                                assert_eq!(storage_call(sunlight_ipc::storage::LIST_MOUNTS, 0, 0),
-                                    (-1i64) as u64);
+                                let id =
+                                    sunlight_ipc::storage::service_mount_id(registration.epoch, 2)
+                                        .expect("fixture service epoch is representable");
+                                assert_eq!(
+                                    storage_call(sunlight_ipc::storage::UNMOUNT, id, 0),
+                                    (-1i64) as u64
+                                );
+                                assert_eq!(
+                                    storage_call(sunlight_ipc::storage::LIST_MOUNTS, 0, 0),
+                                    (-1i64) as u64
+                                );
                                 log("[VFS-C1E5] unauthorized inventory and unmount denied");
                                 log("[VFS-C1E4] runtime reservation revalidated; unauthorized publish denied");
                                 publication_gate()
@@ -1013,24 +1293,22 @@ impl RetainedStorage {
                     _ => 2,
                 };
             }
-            api::PREPARE_STORAGE => {
-                match prepare_retained(namespace, &request, log) {
-                    Ok(ready) => {
-                        reply.result0 = ready.lease.0;
-                        reply.result1 = request.request_id;
-                        if request.caller.pid == sunlight_ipc::storage::FIXTURE_RETIRING_PID {
-                            assert_eq!(call(0x10c, request.request_id, 0, registration.epoch), 0);
-                            assert_eq!(call(0x10b, 0, 0, ready.lease.0), 1);
-                            assert!(!api::reply(registration.epoch, &reply.encode().unwrap()));
-                            abort_ready(ready, log).expect("retired caller settlement");
-                            log("[VFS-C1E2] parked caller retired; late reply rejected");
-                            return Some(true);
-                        }
-                        retained.push((request.caller, request.request_id, request.token, ready));
+            api::PREPARE_STORAGE => match prepare_retained(namespace, &request, log) {
+                Ok(ready) => {
+                    reply.result0 = ready.lease.0;
+                    reply.result1 = request.request_id;
+                    if request.caller.pid == sunlight_ipc::storage::FIXTURE_RETIRING_PID {
+                        assert_eq!(call(0x10c, request.request_id, 0, registration.epoch), 0);
+                        assert_eq!(call(0x10b, 0, 0, ready.lease.0), 1);
+                        assert!(!api::reply(registration.epoch, &reply.encode().unwrap()));
+                        abort_ready(ready, log).expect("retired caller settlement");
+                        log("[VFS-C1E2] parked caller retired; late reply rejected");
+                        return Some(true);
                     }
-                    Err(_) => reply.errno = 5,
+                    retained.push((request.caller, request.request_id, request.token, ready));
                 }
-            }
+                Err(_) => reply.errno = 5,
+            },
             _ => unreachable!(),
         }
         if reply.op == api::PREPARE_STORAGE && reply.errno == 0 {
@@ -1043,11 +1321,16 @@ impl RetainedStorage {
             #[cfg(feature = "vfs-c2j1a-native-test")]
             {
                 let lease = reply.result0;
-                assert_eq!(call(0x10a, request.request_id, 0, registration.epoch + 1), u64::MAX);
+                assert_eq!(
+                    call(0x10a, request.request_id, 0, registration.epoch + 1),
+                    u64::MAX
+                );
                 reply.result0 = if lease % 2 == 0 { lease - 1 } else { lease + 1 };
                 assert!(!api::reply(registration.epoch, &reply.encode().unwrap()));
                 reply.result0 = lease;
-                log(&alloc::format!("[VFS-C2J1A-NATIVE] substituted lease and stale epoch rejected lease={lease}"));
+                log(&alloc::format!(
+                    "[VFS-C2J1A-NATIVE] substituted lease and stale epoch rejected lease={lease}"
+                ));
             }
         }
         let encoded = reply.encode().unwrap();
@@ -1055,9 +1338,12 @@ impl RetainedStorage {
         if accepted {
             assert!(!api::reply(registration.epoch, &encoded));
         } else if reply.op == api::PREPARE_STORAGE && reply.errno == 0 {
-            let index = retained.iter().position(|(caller, cookie, _, _)| {
-                *caller == request.caller && *cookie == request.request_id
-            }).unwrap();
+            let index = retained
+                .iter()
+                .position(|(caller, cookie, _, _)| {
+                    *caller == request.caller && *cookie == request.request_id
+                })
+                .unwrap();
             let (_, _, _, ready) = retained.swap_remove(index);
             abort_ready(ready, log).expect("unacknowledged preparation settlement");
         } else if reply.op == api::PUBLISH_STORAGE && reply.errno == 0 {
@@ -1103,17 +1389,24 @@ fn prepare_retained(
     let attempt = {
         use core::sync::atomic::{AtomicUsize, Ordering};
         static PREPARES: AtomicUsize = AtomicUsize::new(0);
-        if protected_boot { Some(PREPARES.fetch_add(1, Ordering::Relaxed)) } else { None }
+        if protected_boot {
+            Some(PREPARES.fetch_add(1, Ordering::Relaxed))
+        } else {
+            None
+        }
     };
     #[cfg(feature = "vfs-boot-publication-failure")]
     if attempt == Some(0) {
         log("[BOOT-FAILURE] rejected before lease acquisition");
         return Err(Error::Stale);
     }
-    let reservation = namespace.reserve_device_attachment(target, protected_boot)
+    let reservation = namespace
+        .reserve_device_attachment(target, protected_boot)
         .inspect_err(|error| {
             if cfg!(feature = "vfs-persistent-kv") {
-                log(&alloc::format!("[KV-PERSIST] reservation failed: {error:?}"));
+                log(&alloc::format!(
+                    "[KV-PERSIST] reservation failed: {error:?}"
+                ));
             }
         })?;
     let generation = call(0x10a, request.request_id, 0, request.registration.epoch);
@@ -1135,7 +1428,9 @@ fn prepare_retained(
             assert_eq!(call(0x101, ptr, lba, generation), u64::MAX);
             assert_eq!(call(0x102, ptr, lba, generation), u64::MAX);
         }
-        log(&alloc::format!("[VFS-C2J1A-NATIVE] extent boundary reads and writes rejected lease={generation}"));
+        log(&alloc::format!(
+            "[VFS-C2J1A-NATIVE] extent boundary reads and writes rejected lease={generation}"
+        ));
     }
     let stage = || {
         #[cfg(feature = "vfs-boot-publication-failure")]
@@ -1207,7 +1502,9 @@ fn prepare_retained(
         }
         Err(error) => {
             if cfg!(feature = "vfs-persistent-kv") {
-                log(&alloc::format!("[KV-PERSIST] preparation failed: {error:?}"));
+                log(&alloc::format!(
+                    "[KV-PERSIST] preparation failed: {error:?}"
+                ));
             }
             assert_eq!(Arc::strong_count(&lease), 1);
             settle(&lease)?;
@@ -1219,7 +1516,12 @@ fn prepare_retained(
 
 #[cfg(feature = "vfs-c1e2-test")]
 fn abort_ready(ready: Ready, log: fn(&str)) -> Result<(), Error> {
-    let Ready { reservation, backend, lease, .. } = ready;
+    let Ready {
+        reservation,
+        backend,
+        lease,
+        ..
+    } = ready;
     drop(backend);
     drop(reservation);
     assert_eq!(Arc::strong_count(&lease), 1);
@@ -1275,7 +1577,10 @@ fn cycle(
         assert_eq!(fs.handle_object_id(alias)?, fs.handle_object_id(handle)?);
         let moved = "/mnt/volume/MOVED.TXT";
         fs.rename(temporary, moved)?;
-        assert_eq!(fs.stat_beneath(root, root, moved, ROOT)?.object_id, original.object_id);
+        assert_eq!(
+            fs.stat_beneath(root, root, moved, ROOT)?.object_id,
+            original.object_id
+        );
         assert_eq!(fs.unlink(moved), Err(FsError::Busy));
         assert_eq!(fs.write(handle, 0, &[0x5a; 512])?, 512);
         assert_eq!(fs.write(handle, 512, &[0x6b; 512])?, 512);
@@ -1291,7 +1596,10 @@ fn cycle(
         fs.unlink(moved)?;
         assert_eq!(fs.open(moved), Err(FsError::NotFound));
         let reused = fs.create_file_exclusive(moved, 0, 0, 0o644)?;
-        assert_ne!(fs.stat_beneath(root, root, moved, ROOT)?.object_id, original.object_id);
+        assert_ne!(
+            fs.stat_beneath(root, root, moved, ROOT)?.object_id,
+            original.object_id
+        );
         fs.close(reused)?;
         fs.unlink(moved)?;
         fs.close(root)?;
@@ -1369,7 +1677,9 @@ pub fn qualify_native_fat(log: fn(&str)) {
 #[cfg(feature = "vfs-c2j1a-native-test")]
 pub fn multi_virtio_caller(log: fn(&str)) -> ! {
     use sunlight_ipc::{process_yield, storage as api, ProcessExit};
-    use sunlight_libc::{close, open, open_with_flags_mode, read, rename, stat, write, O_CREAT, O_EXCL, O_WRONLY};
+    use sunlight_libc::{
+        close, open, open_with_flags_mode, read, rename, stat, write, O_CREAT, O_EXCL, O_WRONLY,
+    };
 
     while sunlight_ipc::nameserver_lookup("vfs").is_none() {
         process_yield();
@@ -1398,10 +1708,19 @@ pub fn multi_virtio_caller(log: fn(&str)) -> ! {
     assert_ne!(parts[0].0, parts[1].0);
     log(&alloc::format!("[VFS-C2J1A-NATIVE] registry {parts:?}"));
     let mount = |i: usize| {
-        api::mount_fat32(parts[i].1, paths[i].as_ptr() as u64, |op, value, pointer| {
-            let result = storage_call(op, value, pointer) as i64;
-            if result < 0 { Err(result) } else { Ok(result as u64) }
-        }).unwrap();
+        api::mount_fat32(
+            parts[i].1,
+            paths[i].as_ptr() as u64,
+            |op, value, pointer| {
+                let result = storage_call(op, value, pointer) as i64;
+                if result < 0 {
+                    Err(result)
+                } else {
+                    Ok(result as u64)
+                }
+            },
+        )
+        .unwrap();
     };
     let read_inventory = |op| {
         let mut mounts = [0; 2];
@@ -1414,7 +1733,10 @@ pub fn multi_virtio_caller(log: fn(&str)) -> ! {
             assert_eq!(result, 1);
             let id = word(&row, 0);
             if id & api::SERVICE_MOUNT_BIT != 0 {
-                let i = parts.iter().position(|part| part.1 == word(&row, 8)).unwrap();
+                let i = parts
+                    .iter()
+                    .position(|part| part.1 == word(&row, 8))
+                    .unwrap();
                 assert!(mounts[i] == 0 || mounts[i] == id);
                 mounts[i] = id;
                 assert!(row[32..].starts_with(paths[i]));
@@ -1448,7 +1770,10 @@ pub fn multi_virtio_caller(log: fn(&str)) -> ! {
         create(request.as_bytes(), b"");
         let deadline = sunlight_ipc::monotonic_millis() + 5000;
         while stat(ack.as_bytes()).is_err() {
-            assert!(sunlight_ipc::monotonic_millis() < deadline, "Linux did not acknowledge phase {phase}");
+            assert!(
+                sunlight_ipc::monotonic_millis() < deadline,
+                "Linux did not acknowledge phase {phase}"
+            );
             process_yield();
         }
     };
@@ -1456,7 +1781,10 @@ pub fn multi_virtio_caller(log: fn(&str)) -> ! {
     {
         let deadline = sunlight_ipc::monotonic_millis() + 20000;
         while read_inventory(api::INVENTORY_MOUNTS).contains(&0) {
-            assert!(sunlight_ipc::monotonic_millis() < deadline, "automatic publication missing");
+            assert!(
+                sunlight_ipc::monotonic_millis() < deadline,
+                "automatic publication missing"
+            );
             process_yield();
         }
         log("[VFS-C2J1B] two automatic publications observed");
@@ -1473,13 +1801,22 @@ pub fn multi_virtio_caller(log: fn(&str)) -> ! {
     }
     let mut ids = inventory();
     assert!(ids[0] != 0 && ids[1] != 0 && ids[0] != ids[1]);
-    assert_eq!(storage_call(api::UNMOUNT, api::service_mount_id((1 << 31) - 1, 2).unwrap(), 0), (-116i64) as u64);
+    assert_eq!(
+        storage_call(
+            api::UNMOUNT,
+            api::service_mount_id((1 << 31) - 1, 2).unwrap(),
+            0
+        ),
+        (-116i64) as u64
+    );
     for lease in [1, 2] {
         assert_eq!(call(0x10d, 0, 0, lease), u64::MAX);
     }
     log("[VFS-C2J1A-NATIVE] foreign caller rejected for live leases 1 and 2");
     for i in 0..2 {
-        assert!((storage_call(api::MOUNT_FAT32, parts[1 - i].1, paths[i].as_ptr() as u64) as i64) < 0);
+        assert!(
+            (storage_call(api::MOUNT_FAT32, parts[1 - i].1, paths[i].as_ptr() as u64) as i64) < 0
+        );
     }
     if option_env!("SUNLIGHT_VFS_C2J2A_USB_UNPLUG") == Some("1") {
         let held = open(files[0]).unwrap();
@@ -1514,7 +1851,9 @@ pub fn multi_virtio_caller(log: fn(&str)) -> ! {
         }
         verify(files[1], payloads[1]);
         assert_eq!(storage_call(api::UNMOUNT, ids[1], 0), 0);
-        log("[VFS-C2J2A] removed parent and alias rejected, old descriptor failed, VirtIO survived");
+        log(
+            "[VFS-C2J2A] removed parent and alias rejected, old descriptor failed, VirtIO survived",
+        );
         ProcessExit::exit(0);
     }
     observe(0);
@@ -1547,7 +1886,10 @@ pub fn multi_virtio_caller(log: fn(&str)) -> ! {
         verify(survivor[i], payloads[i]);
     }
     let final_ids = inventory();
-    assert!(final_ids.iter().zip(ids).all(|(current, old)| *current != 0 && *current != old));
+    assert!(final_ids
+        .iter()
+        .zip(ids)
+        .all(|(current, old)| *current != 0 && *current != old));
     observe(6);
     // Keep descriptions on both mounts until exact service image retirement.
     let held = [open(files[0]).unwrap(), open(files[1]).unwrap()];
@@ -1575,7 +1917,6 @@ pub fn multi_virtio_caller(log: fn(&str)) -> ! {
     log("[VFS-C2J1A-NATIVE] native retirement observed");
     ProcessExit::exit(0)
 }
-
 
 #[cfg(feature = "vfs-c2j1a-native-test")]
 fn fixture_lease_log(event: &str, lease: u64) {

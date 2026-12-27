@@ -36,7 +36,10 @@ pub fn account(records: &str, uid: u32, gid: u32) -> Option<(&str, &str)> {
         return None;
     }
     let home = fields.nth(1)?;
-    if !home.starts_with('/') || home[1..].split('/').any(|part| matches!(part, "" | "." | ".."))
+    if !home.starts_with('/')
+        || home[1..]
+            .split('/')
+            .any(|part| matches!(part, "" | "." | ".."))
         || home.chars().any(char::is_control)
     {
         return None;

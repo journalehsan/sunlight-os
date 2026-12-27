@@ -1,0 +1,8 @@
+{
+  "id": "css-grid-unsupported",
+  "document": {"inline": "<style>#grid{display:grid;grid-template-columns:1fr 1fr}</style><main id='grid'><div>one</div><div>two</div></main>"},
+  "assertions": [
+    {"type": "style", "selector": "#grid", "property": "display", "expected": "grid"},
+    {"type": "style", "selector": "#grid", "property": "grid-template-columns", "expected": "1fr 1fr"}
+  ]
+}

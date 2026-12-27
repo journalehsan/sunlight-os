@@ -574,7 +574,13 @@ pub fn try_launch_deferred_optional(
     launched
 }
 
-pub fn spawn_optional(path: &str, name: &str, uid: u32, gid: u32, reference: sunlight_ipc::account_session::SessionRef) -> Result<(u64, u64), u64> {
+pub fn spawn_optional(
+    path: &str,
+    name: &str,
+    uid: u32,
+    gid: u32,
+    reference: sunlight_ipc::account_session::SessionRef,
+) -> Result<(u64, u64), u64> {
     let Some(spawn_cap) = nameserver_lookup("spawn") else {
         return Err(SessionMsg::ERR_INVALID_STATE);
     };

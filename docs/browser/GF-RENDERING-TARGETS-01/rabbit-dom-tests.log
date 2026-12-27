@@ -1,0 +1,223 @@
+warning: certificatectl/Cargo.toml: file `/home/ehsantor/Projects/sunlightos-kernel/certificatectl/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `certificatectl`
+  * `bin` target `certificatectrl`
+warning: `certificatectl` (manifest) generated 1 warning
+warning: services/sunlight-startup-fixture/Cargo.toml: file `/home/ehsantor/Projects/sunlightos-kernel/services/sunlight-startup-fixture/src/d2_fixture.rs` found to be present in multiple build targets:
+  * `bin` target `d2-fixture`
+  * `bin` target `d3-leaf`
+  * `bin` target `d3-parent`
+warning: `sunlight-startup-fixture` (manifest) generated 1 warning
+   Compiling libc v0.2.192
+   Compiling cfg-if v1.0.4
+   Compiling zeroize v1.9.0
+   Compiling zune-core v0.4.12
+   Compiling byteorder v1.5.0
+   Compiling simd-adler32 v0.3.9
+   Compiling stable_deref_trait v1.2.1
+   Compiling sunlight-ipc v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/ipc)
+   Compiling untrusted v0.9.0
+   Compiling bitflags v2.13.0
+   Compiling log v0.4.33
+   Compiling sunlight-block v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-block)
+   Compiling volatile v0.4.6
+   Compiling sunlight-cert v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-cert)
+   Compiling bitflags v1.3.2
+   Compiling bit_field v0.10.3
+   Compiling managed v0.8.0
+   Compiling lz4_flex v0.11.6
+warning: sunlight-net@0.3.11776-alpha.3: [SUNLIGHT BUILD] compiling VMXNET3 backend
+   Compiling serde_core v1.0.228
+   Compiling unicode-segmentation v1.13.3
+   Compiling once_cell v1.21.4
+   Compiling rustls-pki-types v1.14.1
+   Compiling zune-inflate v0.2.54
+   Compiling subtle v2.6.1
+   Compiling hash32 v0.3.1
+   Compiling zune-jpeg v0.4.21
+   Compiling x86_64 v0.15.4
+   Compiling heapless v0.8.0
+   Compiling zmij v1.0.21
+warning: sun-font@0.3.11776-alpha.3: Sun Emoji: cmap=1400 sequences=2553 glyphs=3953 omitted_sequences=0 bytes=557381
+   Compiling itoa v1.0.18
+   Compiling tl v0.7.8 (/home/ehsantor/Projects/sunlightos-kernel/vendor/tl)
+   Compiling memchr v2.8.2
+   Compiling sunlight-http v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-http)
+   Compiling zune-png v0.4.10
+   Compiling sunlight-virtio v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-virtio)
+   Compiling webpki-roots v1.0.12
+   Compiling sunlight-js v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-js)
+   Compiling webpki-roots v0.26.11
+warning: function `find4` is never used
+  --> vendor/tl/src/simd/mod.rs:42:8
+   |
+42 | pub fn find4(haystack: &[u8], needle: [u8; 4]) -> Option<usize> {
+   |        ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `find_multi` is never used
+  --> vendor/tl/src/simd/fallback.rs:13:8
+   |
+13 | pub fn find_multi<const N: usize>(haystack: &[u8], needle: [u8; N]) -> Option<usize> {
+   |        ^^^^^^^^^^
+
+warning: function `find_multi` is never used
+  --> vendor/tl/src/simd/stable.rs:13:8
+   |
+13 | pub fn find_multi<const N: usize>(haystack: &[u8], needle: [u8; N]) -> Option<usize> {
+   |        ^^^^^^^^^^
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> vendor/tl/src/parser/base.rs:56:30
+   |
+56 |     pub(crate) fn new(input: &str, options: ParserOptions) -> Parser {
+   |                              ^^^^ the lifetime is elided here ^^^^^^ the same lifetime is hidden here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+   = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+   |
+56 |     pub(crate) fn new(input: &str, options: ParserOptions) -> Parser<'_> {
+   |                                                                     ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/tl/src/parser/tag.rs:173:17
+    |
+173 |     pub fn iter(&self) -> impl Iterator<Item = (Cow<str>, Option<Cow<str>>)> + '_ {
+    |                 ^^^^^                           ^^^^^^^^         ^^^^^^^^      ^^ the same lifetime is elided here
+    |                 |                               |                |
+    |                 |                               |                the same lifetime is hidden here
+    |                 |                               the same lifetime is hidden here
+    |                 the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+173 |     pub fn iter(&self) -> impl Iterator<Item = (Cow<'_, str>, Option<Cow<'_, str>>)> + '_ {
+    |                                                     +++                  +++
+
+warning: hiding a lifetime that's named elsewhere is confusing
+  --> vendor/tl/src/stream.rs:55:34
+   |
+55 |     pub fn new(data: &'a [T]) -> Stream<T> {
+   |                       --         ^^^^^^^^^ the same lifetime is hidden here
+   |                       |
+   |                       the lifetime is named here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: consistently use `'a`
+   |
+55 |     pub fn new(data: &'a [T]) -> Stream<'a, T> {
+   |                                         +++
+
+   Compiling smoltcp v0.11.0
+   Compiling golden-fish v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/golden-fish)
+   Compiling sun-img v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sun-img)
+warning: module `NetOp` should have a snake case name
+ --> ipc/src/netop.rs:2:9
+  |
+2 | pub mod NetOp {
+  |         ^^^^^ help: convert the identifier to snake case: `net_op`
+  |
+  = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: module `NetWait` should have a snake case name
+  --> ipc/src/netop.rs:70:9
+   |
+70 | pub mod NetWait {
+   |         ^^^^^^^ help: convert the identifier to snake case: `net_wait`
+
+warning: module `NetStatus` should have a snake case name
+  --> ipc/src/netop.rs:82:9
+   |
+82 | pub mod NetStatus {
+   |         ^^^^^^^^^ help: convert the identifier to snake case: `net_status`
+
+warning: module `NetReady` should have a snake case name
+   --> ipc/src/netop.rs:100:9
+    |
+100 | pub mod NetReady {
+    |         ^^^^^^^^ help: convert the identifier to snake case: `net_ready`
+
+warning: module `NetDiagnostic` should have a snake case name
+   --> ipc/src/netop.rs:111:9
+    |
+111 | pub mod NetDiagnostic {
+    |         ^^^^^^^^^^^^^ help: convert the identifier to snake case: `net_diagnostic`
+
+   Compiling getrandom v0.2.17
+   Compiling ring v0.17.14
+   Compiling sunlight-ui v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-ui)
+warning: `tl` (lib) generated 6 warnings (run `cargo fix --lib -p tl` to apply 3 suggestions)
+warning: unexpected `cfg` condition value: `sunlightos`
+    --> sunlight-ui/widgets/document_canvas.rs:2512:28
+     |
+2512 | #[cfg(all(feature = "app", target_os = "sunlightos"))]
+     |                            ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+     = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `sunlightos`
+    --> sunlight-ui/widgets/document_canvas.rs:2029:48
+     |
+2029 |                     #[cfg(all(feature = "app", target_os = "sunlightos"))]
+     |                                                ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `sunlight-ipc` (lib) generated 5 warnings
+   Compiling serde_json v1.0.150
+   Compiling rustls-webpki v0.103.13
+   Compiling sunlight-net v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-net)
+   Compiling rustls v0.23.40
+   Compiling sun-font v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sun-font)
+warning: `sunlight-ui` (lib) generated 2 warnings
+   Compiling sunlight-fetch v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-fetch)
+   Compiling rappid-rabbit v0.3.11776-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/rappid-rabbit)
+warning: variable does not need to be mutable
+    --> rappid-rabbit/src/css.rs:1254:9
+     |
+1254 |     let mut flush = |token: &mut String,
+     |         ----^^^^^
+     |         |
+     |         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `i`
+    --> rappid-rabbit/src/css.rs:1339:10
+     |
+1339 |     for (i, b) in source.as_bytes().iter().enumerate().take(byte_offset) {
+     |          ^ help: if this is intentional, prefix it with an underscore: `_i`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `color`
+    --> rappid-rabbit/src/css.rs:1940:29
+     |
+1940 |                 if let Some(color) = parse_color(part) {
+     |                             ^^^^^ help: if this is intentional, prefix it with an underscore: `_color`
+
+warning: `rappid-rabbit` (lib) generated 3 warnings (run `cargo fix --lib -p rappid-rabbit` to apply 3 suggestions)
+    Finished `release` profile [optimized] target(s) in 26.87s
+     Running tests/js_dom_fixture.rs (/tmp/gf-target-build.Km1mOQ/x86_64-unknown-linux-gnu/release/deps/js_dom_fixture-69f0b8c0c2eea6dc)
+
+running 12 tests
+test parsing_and_rendering_never_execute_inline_or_external_scripts ... ok
+test thrown_wrappers_do_not_escape_the_discarded_context ... ok
+test reads_and_unchanged_leaf_writes_keep_the_scene_and_dom_snapshot ... ok
+test style_elements_are_recomputed_before_relayout ... ok
+test linked_stylesheets_survive_dom_mutation ... ok
+test empty_text_detachment_and_identity_are_safe ... ok
+test creates_appends_and_removes_an_element ... ok
+test fixture_host_limits_mutation_work_and_contexts_are_fresh_each_turn ... ok
+test local_fixture_updates_dom_arena_scene_patch_and_viewport_pixels ... ok
+test invalid_receivers_and_non_unicode_or_non_string_arguments_do_not_mutate ... ok
+test writes_coalesce_and_flush_on_exception_and_fuel_exhaustion ... ok
+test host_traversal_budget_bounds_native_work_independently_of_js_fuel ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

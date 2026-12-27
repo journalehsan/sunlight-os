@@ -550,6 +550,9 @@ mod tests {
             &Caller::Service(TLS_SERVICE),
             "tls.ca.roots"
         ));
-        assert!(namespace_allows(&Caller::Service(TLS_SERVICE), "tls.ca.roots"));
+        assert!(namespace_allows(
+            &Caller::Service(TLS_SERVICE),
+            "tls.ca.roots"
+        ));
     }
 }

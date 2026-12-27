@@ -1,0 +1,15 @@
+{
+  "id": "html-malformed",
+  "document": {"inline": "<!doctype html><!--marker--><article id='article' data-note='test'><p id='p'>Fish &amp; Owl <em id='word'>nested</em></p><span id='tail'>open"},
+  "requires": ["html", "dom"],
+  "assertions": [
+    {"type": "exists", "selector": "#article", "expected": true},
+    {"type": "count", "selector": "article > p", "expected": 1},
+    {"type": "attribute", "selector": "#article", "name": "data-note", "expected": "test"},
+    {"type": "text", "selector": "#p", "expected": "Fish & Owl nested"},
+    {"type": "parent", "selector": "#word", "parent": "#p"},
+    {"type": "children", "selector": "#article", "expected": ["#p", "#tail"]},
+    {"type": "text", "selector": "#tail", "expected": "open"},
+    {"type": "selector_valid", "selector": "[", "expected": false}
+  ]
+}

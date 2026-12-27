@@ -234,9 +234,15 @@ fn metadata_segments_count_toward_the_scratch_policy() {
     decode(&small).unwrap();
     assert_eq!(pool.occupied(), 0);
     let large = with_app_segment(PHOTO, 0xe1, b"Exif\0\0", 60 * 1024);
-    assert_eq!(decode(&large), Err(VideoError::Jpeg(JpegFrameError::ScratchLimit)));
+    assert_eq!(
+        decode(&large),
+        Err(VideoError::Jpeg(JpegFrameError::ScratchLimit))
+    );
     let icc = with_app_segment(PHOTO, 0xe2, b"ICC_PROFILE\0\x01\x01", 60 * 1024);
-    assert_eq!(decode(&icc), Err(VideoError::Jpeg(JpegFrameError::ScratchLimit)));
+    assert_eq!(
+        decode(&icc),
+        Err(VideoError::Jpeg(JpegFrameError::ScratchLimit))
+    );
     let opaque = with_app_segment(PHOTO, 0xe1, b"Opaque\0\0", 60 * 1024);
     decode(&opaque).unwrap();
     assert_eq!(pool.occupied(), 0);

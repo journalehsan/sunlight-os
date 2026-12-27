@@ -2,19 +2,19 @@
 #![no_main]
 
 extern crate alloc;
-use sunlight_vfs_server::usb_volume;
 use alloc::vec::Vec;
+use sunlight_vfs_server::usb_volume;
 
 // The libc allocator reclaims dropped policy pins, leases and temporary paths.
 // Cwd transitions reuse the same bounded heap for the service lifetime.
 
 use sunlight_fs::{
-    check_permission, parse_group, parse_passwd, Credential, FileHandle, FileType,
-    FsError, FstabEntry, PermCheck, RamEntry, Vfs,
+    check_permission, parse_group, parse_passwd, Credential, FileHandle, FileType, FsError,
+    FstabEntry, PermCheck, RamEntry, Vfs,
 };
 use sunlight_ipc::{
-    debug_log, endpoint_create, ipc_call, nameserver_lookup_timeout,
-    nameserver_register, shm_alloc, shm_free, shm_map, unpack_ipv4, IpcMsg, ResolvedMsg, VfsMsg,
+    debug_log, endpoint_create, ipc_call, nameserver_lookup_timeout, nameserver_register,
+    shm_alloc, shm_free, shm_map, unpack_ipv4, IpcMsg, ResolvedMsg, VfsMsg,
 };
 #[cfg(not(feature = "vfs-c1e2-test"))]
 use sunlight_ipc::{ipc_recv, ipc_reply_and_wait};
@@ -41,8 +41,12 @@ fn panic(_info: &core::panic::PanicInfo) -> ! {
         debug_log(&alloc::format!("{_info}"));
         #[cfg(feature = "vfs-c1e7-test")]
         for message in ["[VFS-N1O] ring3 panic", &alloc::format!("{_info}")] {
-            linux_fixture_call(sunlight_ipc::NATIVE_SYSCALL_TAG | 99,
-                message.as_ptr() as u64, message.len() as u64, 0);
+            linux_fixture_call(
+                sunlight_ipc::NATIVE_SYSCALL_TAG | 99,
+                message.as_ptr() as u64,
+                message.len() as u64,
+                0,
+            );
         }
     }
     loop {}
@@ -57,10 +61,10 @@ mod stat_failure_probe;
 #[cfg(feature = "vfs-consent")]
 mod vfs_consent;
 
-#[cfg(feature = "vfs-c1e2-test")]
-use sunlight_vfs_server::directory::attachment::{RetainedStorage, StorageDevice};
 #[cfg(not(feature = "vfs-c1e2-test"))]
 use sunlight_fs::NullDevice as StorageDevice;
+#[cfg(feature = "vfs-c1e2-test")]
+use sunlight_vfs_server::directory::attachment::{RetainedStorage, StorageDevice};
 
 struct State {
     #[cfg(feature = "vfs-consent")]
@@ -108,7 +112,7 @@ pub extern "C" fn _start() -> ! {
     #[cfg(feature = "vfs-c1e2-test")]
     if !cfg!(feature = "native-c-guest-seed")
         && linux_fixture_call(sunlight_ipc::NATIVE_SYSCALL_TAG | 33, 0, 0, 0)
-        == sunlight_ipc::storage::FIXTURE_LINUX_PID as i64
+            == sunlight_ipc::storage::FIXTURE_LINUX_PID as i64
     {
         #[cfg(feature = "vfs-c2j1a-native-test")]
         multi_virtio_linux();
@@ -171,7 +175,8 @@ pub extern "C" fn _start() -> ! {
     #[cfg(feature = "native-c-guest-seed")]
     let seed: &'static [RamEntry] = include!(env!("SUNLIGHT_NATIVE_C_SEED"));
     #[cfg(feature = "vfs-persistent-kv")]
-    let filtered_seed: alloc::vec::Vec<_> = seed.iter()
+    let filtered_seed: alloc::vec::Vec<_> = seed
+        .iter()
         .filter(|entry| !entry.path.starts_with("/state/"))
         .cloned()
         .collect();
@@ -181,20 +186,23 @@ pub extern "C" fn _start() -> ! {
     #[cfg(feature = "vfs-persistent-kv")]
     for path in sunlight_ipc::vfs_rpc::file_transport::KV_SESSION_DIRS {
         if matches!(vfs.stat(path), Err(FsError::NotFound)) {
-            vfs.mkdir(path, 0, 0, 0o700).expect("private session KV directory");
+            vfs.mkdir(path, 0, 0, 0o700)
+                .expect("private session KV directory");
         }
     }
     if option_env!("SUNLIGHT_QT27_CASE") == Some("wayland") {
         for plugin in sunlight_ipc::storage::runtime_resource::QT_PLUGINS {
             let parent = plugin.destination.rsplit_once('/').unwrap().0;
             if matches!(vfs.stat(parent), Err(FsError::NotFound)) {
-                vfs.mkdir(parent, 0, 0, 0o755).expect("manifest plugin directory");
+                vfs.mkdir(parent, 0, 0, 0o755)
+                    .expect("manifest plugin directory");
             }
         }
     }
     #[cfg(feature = "vfs-c2i1-candidate")]
     if matches!(vfs.stat("/boot"), Err(FsError::NotFound)) {
-        vfs.mkdir("/boot", 0, 0, 0o755).expect("protected FAT mountpoint");
+        vfs.mkdir("/boot", 0, 0, 0o755)
+            .expect("protected FAT mountpoint");
     }
     #[cfg(feature = "vfs-c2e-candidate")]
     vfs.mount_service_downloads().expect("C2E Downloads mount");
@@ -203,18 +211,22 @@ pub extern "C" fn _start() -> ! {
     #[cfg(all(feature = "vfs-c1e2-test", not(feature = "vfs-c2i1-candidate")))]
     for path in ["/mnt", "/mnt/volume", "/mnt/bad", "/mnt/other", "/mnt/exit"] {
         if matches!(vfs.stat(path), Err(FsError::NotFound)) {
-            vfs.mkdir(path, 0, 0, 0o755).expect("storage fixture target");
+            vfs.mkdir(path, 0, 0, 0o755)
+                .expect("storage fixture target");
         }
     }
     #[cfg(feature = "vfs-c2j1a-native-test")]
     for path in ["/mnt", "/mnt/parent-a", "/mnt/parent-b"] {
         if matches!(vfs.stat(path), Err(FsError::NotFound)) {
-            vfs.mkdir(path, 0, 0, 0o755).expect("multi-VirtIO fixture target");
+            vfs.mkdir(path, 0, 0, 0o755)
+                .expect("multi-VirtIO fixture target");
         }
     }
     #[cfg(feature = "vfs-c1e7-test")]
     for path in ["/tmp/c1e9-native-file", "/tmp/c1e9-linux-file"] {
-        let handle = vfs.create_file_exclusive(path, 0, 0, 0o600).expect("mutation fixture file");
+        let handle = vfs
+            .create_file_exclusive(path, 0, 0, 0o600)
+            .expect("mutation fixture file");
         assert_eq!(vfs.write(handle, 0, b"held").unwrap(), 4);
         vfs.close(handle).unwrap();
     }
@@ -295,7 +307,8 @@ pub extern "C" fn _start() -> ! {
         drain_retention(&mut state);
         drain_stats(&mut state);
         drain_files(&mut state);
-        if sunlight_ipc::block_grant::VFS_READ_PROFILE && !checked_usb
+        if sunlight_ipc::block_grant::VFS_READ_PROFILE
+            && !checked_usb
             && sunlight_ipc::monotonic_millis() >= next_usb_probe
         {
             next_usb_probe = sunlight_ipc::monotonic_millis().saturating_add(1000);
@@ -337,11 +350,17 @@ pub extern "C" fn _start() -> ! {
             let deadline = if sunlight_ipc::block_grant::VFS_READ_PROFILE && !checked_usb {
                 next_usb_probe.saturating_mul(1_000_000)
             } else {
-                sunlight_ipc::monotonic_millis().saturating_add(1000).saturating_mul(1_000_000)
+                sunlight_ipc::monotonic_millis()
+                    .saturating_add(1000)
+                    .saturating_mul(1_000_000)
             };
             match sunlight_ipc::ipc_recv_until(ep, deadline) {
                 Ok(msg) => msg,
-                Err(IpcReceiveError::Timeout | IpcReceiveError::Interrupted | IpcReceiveError::Cancelled) => continue,
+                Err(
+                    IpcReceiveError::Timeout
+                    | IpcReceiveError::Interrupted
+                    | IpcReceiveError::Cancelled,
+                ) => continue,
                 Err(_) => receive_failed(),
             }
         } else {
@@ -353,12 +372,16 @@ pub extern "C" fn _start() -> ! {
         };
         if sunlight_ipc::vfs_rpc::retention::transport::is_control_wakeup(&msg) {
             #[cfg(not(feature = "vfs-c1e2-test"))]
-            { msg = ipc_recv(ep); }
+            {
+                msg = ipc_recv(ep);
+            }
             continue;
         }
         let reply = handle_request(&mut state, msg);
         #[cfg(not(feature = "vfs-c1e2-test"))]
-        { msg = ipc_reply_and_wait(ep, reply); }
+        {
+            msg = ipc_reply_and_wait(ep, reply);
+        }
         #[cfg(feature = "vfs-c1e2-test")]
         sunlight_ipc::ipc_reply(reply);
     }
@@ -395,7 +418,10 @@ fn native_mutation_fixture() {
     }
     let fd = open(file).unwrap();
     let directory = b"/tmp/c1e9-native";
-    assert!(matches!(stat(directory), Err(sunlight_libc::sys::Errno::NoEntry)));
+    assert!(matches!(
+        stat(directory),
+        Err(sunlight_libc::sys::Errno::NoEntry)
+    ));
     mkdir(directory, 0o700).unwrap();
     assert_eq!(stat(directory).unwrap().file_type, sunlight_libc::FT_DIR);
     chdir(b"/tmp/c1e9-native").unwrap();
@@ -452,11 +478,12 @@ fn linux_private_mmap_fixture() {
     let fd = descriptor as u64;
     let seek = |offset, whence| linux_fixture_call(8, fd, offset, whence);
     assert_eq!(seek(PAGE, 0), PAGE as i64);
-    assert_eq!(linux_fixture_call(1, fd, b"tail-data".as_ptr() as u64, 9), 9);
+    assert_eq!(
+        linux_fixture_call(1, fd, b"tail-data".as_ptr() as u64, 9),
+        9
+    );
     assert_eq!(seek(5, 0), 5);
-    let map = |length, prot, offset| {
-        linux_fixture_call6(9, [0, length, prot, 0x802, fd, offset])
-    };
+    let map = |length, prot, offset| linux_fixture_call6(9, [0, length, prot, 0x802, fd, offset]);
     assert_eq!(map(PAGE, 1, 1), -22);
     for _ in 0..4 {
         let address = map(SPAN, 3, 0);
@@ -501,7 +528,10 @@ fn linux_create_fixture() {
     let fd = open(0x40, 0); // O_RDONLY | O_CREAT preserves the existing data.
     assert!(fd >= 0);
     let mut byte = 0u8;
-    assert_eq!(linux_fixture_call(0, fd as u64, &mut byte as *mut u8 as u64, 1), 1);
+    assert_eq!(
+        linux_fixture_call(0, fd as u64, &mut byte as *mut u8 as u64, 1),
+        1
+    );
     assert_eq!(byte, b'x');
     assert_eq!(close(fd), 0);
     assert_eq!(open(0x200, 0), -22); // Read-only O_TRUNC is unsupported.
@@ -510,7 +540,10 @@ fn linux_create_fixture() {
     assert_eq!(close(fd), 0);
     let fd = open(0, 0);
     assert!(fd >= 0);
-    assert_eq!(linux_fixture_call(0, fd as u64, &mut byte as *mut u8 as u64, 1), 0);
+    assert_eq!(
+        linux_fixture_call(0, fd as u64, &mut byte as *mut u8 as u64, 1),
+        0
+    );
     assert_eq!(close(fd), 0);
     assert_eq!(linux_fixture_call(87, name, 0, 0), 0);
     assert_eq!(chdir(b"/\0".as_ptr() as u64), 0);
@@ -527,7 +560,9 @@ fn linux_committed_mapping(log: impl Fn(&str)) -> bool {
         return false;
     }
     assert_eq!(linux_fixture_call(3, ready as u64, 0, 0), 0);
-    let sample = |address| linux_fixture_call(sunlight_ipc::NATIVE_SYSCALL_TAG | 0xf1c7, address, 0, 0) as u64;
+    let sample = |address| {
+        linux_fixture_call(sunlight_ipc::NATIVE_SYSCALL_TAG | 0xf1c7, address, 0, 0) as u64
+    };
     const USER_RO_NX: u64 = (1 << 63) | 5;
     assert_eq!(sample(0), 0);
     let fd = open(FILE);
@@ -542,16 +577,26 @@ fn linux_committed_mapping(log: impl Fn(&str)) -> bool {
         assert!(address > 0);
         let mapped = address as *mut u8;
         for page in 0..3 {
-            assert_eq!(sample(address as u64 + (page * PAGE) as u64), USER_RO_NX | 2);
+            assert_eq!(
+                sample(address as u64 + (page * PAGE) as u64),
+                USER_RO_NX | 2
+            );
         }
         for i in 0..3 * PAGE {
-            let expected = if PAGE + i < FAT_MAPPING_BYTES { fat_mapping_byte(PAGE + i) } else { 0 };
+            let expected = if PAGE + i < FAT_MAPPING_BYTES {
+                fat_mapping_byte(PAGE + i)
+            } else {
+                0
+            };
             assert_eq!(unsafe { mapped.add(i).read_volatile() }, expected);
         }
         unsafe { mapped.write_volatile(0xff) };
         assert_eq!(linux_fixture_call(10, address as u64, PAGE as u64, 1), 0);
         assert_eq!(sample(address as u64), USER_RO_NX);
-        assert_eq!(linux_fixture_call(11, address as u64, (3 * PAGE) as u64, 0), 0);
+        assert_eq!(
+            linux_fixture_call(11, address as u64, (3 * PAGE) as u64, 0),
+            0
+        );
         for page in 0..3 {
             assert_eq!(sample(address as u64 + (page * PAGE) as u64), 0);
         }
@@ -565,8 +610,14 @@ fn linux_committed_mapping(log: impl Fn(&str)) -> bool {
     let address = map(0);
     assert!(address > 0);
     assert_eq!(linux_fixture_call(3, fd, 0, 0), 0);
-    assert_eq!(unsafe { (address as *const u8).read_volatile() }, fat_mapping_byte(0));
-    assert_eq!(linux_fixture_call(11, address as u64, (3 * PAGE) as u64, 0), 0);
+    assert_eq!(
+        unsafe { (address as *const u8).read_volatile() },
+        fat_mapping_byte(0)
+    );
+    assert_eq!(
+        linux_fixture_call(11, address as u64, (3 * PAGE) as u64, 0),
+        0
+    );
     assert_eq!(sample(address as u64), 0);
     assert_eq!(sample(0), 0);
     log("[VFS-C1E12] ordinary Linux FAT private mmap passed");
@@ -612,9 +663,20 @@ fn linux_committed_mapping(log: impl Fn(&str)) -> bool {
     let done = b"/tmp/c1e12-linux-done\0";
     let fd = linux_fixture_call(2, staging.as_ptr() as u64, 0x41, 0o600);
     assert!(fd >= 0);
-    assert_eq!(linux_fixture_call(1, fd as u64, observed.as_ptr() as u64, observed.len() as u64), observed.len() as i64);
+    assert_eq!(
+        linux_fixture_call(
+            1,
+            fd as u64,
+            observed.as_ptr() as u64,
+            observed.len() as u64
+        ),
+        observed.len() as i64
+    );
     assert_eq!(linux_fixture_call(3, fd as u64, 0, 0), 0);
-    assert_eq!(linux_fixture_call(82, staging.as_ptr() as u64, done.as_ptr() as u64, 0), 0);
+    assert_eq!(
+        linux_fixture_call(82, staging.as_ptr() as u64, done.as_ptr() as u64, 0),
+        0
+    );
     true
 }
 
@@ -622,8 +684,12 @@ fn linux_committed_mapping(log: impl Fn(&str)) -> bool {
 fn linux_mount_fixture() -> ! {
     let open = || linux_fixture_call(2, b"/proc/self/mountinfo\0".as_ptr() as u64, 0, 0);
     let log = |message: &str| {
-        linux_fixture_call(sunlight_ipc::NATIVE_SYSCALL_TAG | 99,
-            message.as_ptr() as u64, message.len() as u64, 0);
+        linux_fixture_call(
+            sunlight_ipc::NATIVE_SYSCALL_TAG | 99,
+            message.as_ptr() as u64,
+            message.len() as u64,
+            0,
+        );
     };
     let mut passed = false;
     let mut unavailable = false;
@@ -643,12 +709,18 @@ fn linux_mount_fixture() -> ! {
             let closed = linux_fixture_call(3, fd as u64, 0, 0);
             let statfs = linux_fixture_call(137, b"/mnt/volume/KEEP.TXT\0".as_ptr() as u64, 0, 0);
             let root = linux_fixture_call(137, b"/\0".as_ptr() as u64, 0, 0);
-            if (1..=4096).contains(&len) && closed == 0 && statfs == -2 && root == -95
-            {
-                let bytes = unsafe { core::slice::from_raw_parts(bytes.as_ptr().cast::<u8>(), len as usize) };
-                let contains = |pattern: &[u8]| bytes.windows(pattern.len()).any(|window| {
-                    window.iter().zip(pattern).all(|(left, right)| left == right)
-                });
+            if (1..=4096).contains(&len) && closed == 0 && statfs == -2 && root == -95 {
+                let bytes = unsafe {
+                    core::slice::from_raw_parts(bytes.as_ptr().cast::<u8>(), len as usize)
+                };
+                let contains = |pattern: &[u8]| {
+                    bytes.windows(pattern.len()).any(|window| {
+                        window
+                            .iter()
+                            .zip(pattern)
+                            .all(|(left, right)| left == right)
+                    })
+                };
                 if cfg!(feature = "vfs-c1e10-test") && contains(b"/mnt/volume ") {
                     linux_fixture_call(24, 0, 0, 0);
                     continue;
@@ -661,7 +733,10 @@ fn linux_mount_fixture() -> ! {
                     withdrawal_seen = true;
                     log("[VFS-C1E12] Linux mountinfo and statfs confirm FAT withdrawal");
                     let ack = linux_fixture_call(
-                        2, b"/tmp/c1e12-linux-withdrawn\0".as_ptr() as u64, 0xc1, 0o600,
+                        2,
+                        b"/tmp/c1e12-linux-withdrawn\0".as_ptr() as u64,
+                        0xc1,
+                        0o600,
                     );
                     assert!(ack >= 0);
                     assert_eq!(linux_fixture_call(3, ack as u64, 0, 0), 0);
@@ -683,7 +758,8 @@ fn linux_mount_fixture() -> ! {
                 }
                 passed = true;
             }
-        } else if passed && fd == -5
+        } else if passed
+            && fd == -5
             && linux_fixture_call(sunlight_ipc::NATIVE_SYSCALL_TAG | 25, 3, 0, 0) == 0
             && linux_fixture_call(137, b"/\0".as_ptr() as u64, 0, 0) == -5
         {
@@ -695,13 +771,18 @@ fn linux_mount_fixture() -> ! {
     if unavailable {
         #[cfg(feature = "vfs-c1e7-test")]
         {
-            assert_eq!(linux_fixture_call(83, b"/tmp/c1e9-unavailable\0".as_ptr() as u64, 0o700, 0), -5);
+            assert_eq!(
+                linux_fixture_call(83, b"/tmp/c1e9-unavailable\0".as_ptr() as u64, 0o700, 0),
+                -5
+            );
             log("[VFS-C1E9] Linux mutation failed closed after service loss");
         }
         log("[VFS-C1E6] ordinary Linux mountinfo and statfs fail closed after service loss");
     }
     linux_fixture_call(60, u64::from(!unavailable), 0, 0);
-    loop { core::hint::spin_loop(); }
+    loop {
+        core::hint::spin_loop();
+    }
 }
 
 #[cfg(feature = "vfs-n1m-block-test")]
@@ -763,7 +844,9 @@ fn drain_retention(state: &mut State) {
     {
         let after = state.vfs.lock().open_handle_count();
         if before != after {
-            debug_log(&alloc::format!("[VFS-D1B] backend handles={before}->{after}"));
+            debug_log(&alloc::format!(
+                "[VFS-D1B] backend handles={before}->{after}"
+            ));
         }
     }
 }
@@ -825,8 +908,9 @@ fn drain_files(state: &mut State) {
     state.storage.reap_cancelled(debug_log);
     #[cfg(feature = "vfs-c1e2-test")]
     if sunlight_ipc::block_grant::VFS_READ_PROFILE {
-        state.storage.reap_disconnected(
-            &state.namespace, registration.epoch, debug_log);
+        state
+            .storage
+            .reap_disconnected(&state.namespace, registration.epoch, debug_log);
     }
     for _ in 0..64 {
         let Ok(Some(frame)) = control.file_next(registration.epoch) else {
@@ -836,20 +920,27 @@ fn drain_files(state: &mut State) {
         let before = state.vfs.lock().open_handle_count();
         #[cfg(feature = "vfs-c1e2-test")]
         if let Some(accepted) =
-            state.storage.dispatch(&state.namespace, registration, &frame, debug_log,
-                || state.retention.shutdown_files_settled())
+            state
+                .storage
+                .dispatch(&state.namespace, registration, &frame, debug_log, || {
+                    state.retention.shutdown_files_settled()
+                })
         {
             if !accepted {
                 break;
             }
             continue;
         }
-        let accepted = state.retention.dispatch_file(&mut control, registration, &frame);
+        let accepted = state
+            .retention
+            .dispatch_file(&mut control, registration, &frame);
         #[cfg(feature = "vfs-d1b-test")]
         {
             let after = state.vfs.lock().open_handle_count();
             if before != after {
-                debug_log(&alloc::format!("[VFS-D1B] backend handles={before}->{after}"));
+                debug_log(&alloc::format!(
+                    "[VFS-D1B] backend handles={before}->{after}"
+                ));
             }
         }
         if !accepted {
@@ -891,7 +982,8 @@ fn mount_fstab_entry(
         } else {
             BootRoot::Compatibility
         };
-        root.mount_with_clock(vfs, seed, realtime_ns).expect("service boot root mount");
+        root.mount_with_clock(vfs, seed, realtime_ns)
+            .expect("service boot root mount");
     }
 }
 
@@ -899,8 +991,10 @@ fn realtime_ns() -> u64 {
     let mut timestamp = [0u64; 2];
     let result = unsafe { sunlight_libc::sys::syscall2(88, 0, timestamp.as_mut_ptr() as u64) };
     if result == 0 {
-        timestamp[0].checked_mul(1_000_000_000)
-            .and_then(|seconds| seconds.checked_add(timestamp[1])).unwrap_or(0)
+        timestamp[0]
+            .checked_mul(1_000_000_000)
+            .and_then(|seconds| seconds.checked_add(timestamp[1]))
+            .unwrap_or(0)
     } else {
         0
     }
@@ -912,7 +1006,10 @@ fn realtime_ns() -> u64 {
 
 fn handle_request(state: &mut State, msg: IpcMsg) -> IpcMsg {
     #[cfg(feature = "vfs-consent")]
-    if matches!(msg.label, sunlight_ipc::vfs_consent::SNAPSHOT | sunlight_ipc::vfs_consent::APPLY) {
+    if matches!(
+        msg.label,
+        sunlight_ipc::vfs_consent::SNAPSHOT | sunlight_ipc::vfs_consent::APPLY
+    ) {
         return vfs_consent::handle(state, msg);
     }
     #[cfg(feature = "stat-failure-test")]
@@ -983,24 +1080,42 @@ fn handle_request(state: &mut State, msg: IpcMsg) -> IpcMsg {
     };
     match msg.label {
         VfsMsg::SESSION_RUNTIME_CREATE | VfsMsg::SESSION_RUNTIME_RETIRE => {
-            if !sunlight_ipc::validate_session_caller(msg.badge, sunlight_ipc::SESSION_CALLER_SESSION_SERVICE) {
+            if !sunlight_ipc::validate_session_caller(
+                msg.badge,
+                sunlight_ipc::SESSION_CALLER_SESSION_SERVICE,
+            ) {
                 return error_reply(FsError::PermissionDenied);
             }
-            let (Ok(uid), Ok(gid)) = (u32::try_from(msg.words[2]), u32::try_from(msg.words[3])) else {
+            let (Ok(uid), Ok(gid)) = (u32::try_from(msg.words[2]), u32::try_from(msg.words[3]))
+            else {
                 return error_reply(FsError::InvalidPath);
             };
             let owner = (msg.words[0], msg.words[1], uid);
             if msg.label == VfsMsg::SESSION_RUNTIME_CREATE && state.desktop_runtime.is_none() {
-                match state.vfs.lock().mkdir(&alloc::format!("/run/user/{uid}"), uid, gid, 0o700) {
-                    Ok(()) => { state.desktop_runtime = Some(owner); ok_reply() }
+                match state
+                    .vfs
+                    .lock()
+                    .mkdir(&alloc::format!("/run/user/{uid}"), uid, gid, 0o700)
+                {
+                    Ok(()) => {
+                        state.desktop_runtime = Some(owner);
+                        ok_reply()
+                    }
                     Err(error) => error_reply(error),
                 }
-            } else if msg.label == VfsMsg::SESSION_RUNTIME_RETIRE && state.desktop_runtime == Some(owner) {
+            } else if msg.label == VfsMsg::SESSION_RUNTIME_RETIRE
+                && state.desktop_runtime == Some(owner)
+            {
                 match state.vfs.lock().retire_session_directory(uid) {
-                    Ok(()) => { state.desktop_runtime = None; ok_reply() }
+                    Ok(()) => {
+                        state.desktop_runtime = None;
+                        ok_reply()
+                    }
                     Err(error) => error_reply(error),
                 }
-            } else { error_reply(FsError::Busy) }
+            } else {
+                error_reply(FsError::Busy)
+            }
         }
         VfsMsg::AUTHORIZE_EXEC => match decoded_path(&msg.words) {
             Some(path)
@@ -1218,7 +1333,10 @@ fn read_handle(state: &mut State, raw: FileHandle, offset: usize, requested: usi
     // Use a larger temp buf so we can take shm path for >48 byte reads (zero-copy grant to caller)
     let mut big_buf = [0u8; 4096];
     let read_res = match mount {
-        MOUNT_RAM => state.vfs.lock().read(local, offset, &mut big_buf[..requested]),
+        MOUNT_RAM => state
+            .vfs
+            .lock()
+            .read(local, offset, &mut big_buf[..requested]),
         _ => return error_reply(FsError::BadHandle),
     };
     match read_res {
@@ -1356,7 +1474,8 @@ fn protected_mutation(path: &str) -> bool {
         return true;
     }
     matches!(path, "/" | "/etc" | "/etc/sunlight")
-        || path == "/run/user" || path.starts_with("/run/user/")
+        || path == "/run/user"
+        || path.starts_with("/run/user/")
         || sunlight_ipc::vfs_rpc::file_transport::private_child(path)
         || (cfg!(feature = "vfs-persistent-kv")
             && sunlight_ipc::vfs_rpc::file_transport::kv_session_path(path))
@@ -2331,7 +2450,11 @@ fn init_tmpfs_pages() {
             return Some(chunk.base + u64::from(slot) * PAGE_SIZE as u64);
         }
         if let Err(error) = chunks.try_reserve(1) {
-            debug_log(&alloc::format!("[VFS] tmpfs chunk vector error={error:?} chunks={} cap={}", chunks.len(), chunks.capacity()));
+            debug_log(&alloc::format!(
+                "[VFS] tmpfs chunk vector error={error:?} chunks={} cap={}",
+                chunks.len(),
+                chunks.capacity()
+            ));
             return None;
         }
         let mapped = mmap(
@@ -2345,13 +2468,19 @@ fn init_tmpfs_pages() {
         let base = match mapped {
             Ok(base) => base as u64,
             Err(error) => {
-                debug_log(&alloc::format!("[VFS] tmpfs chunk mmap error={error:?} chunks={} cap={}", chunks.len(), chunks.capacity()));
+                debug_log(&alloc::format!(
+                    "[VFS] tmpfs chunk mmap error={error:?} chunks={} cap={}",
+                    chunks.len(),
+                    chunks.capacity()
+                ));
                 return None;
             }
         };
         chunks.push(TmpfsChunk { base, used: 1 });
         if option_env!("SUNLIGHT_QT18_CENSUS") == Some("1") {
-            debug_log(&alloc::format!("[RUNTIME-POOL] map base={base:#x} pages=128"));
+            debug_log(&alloc::format!(
+                "[RUNTIME-POOL] map base={base:#x} pages=128"
+            ));
         }
         Some(base)
     }
@@ -2370,7 +2499,10 @@ fn init_tmpfs_pages() {
             sunlight_libc::mman::munmap(chunk.base as *mut u8, CHUNK_BYTES)
                 .expect("empty tmpfs chunk must unmap");
             if option_env!("SUNLIGHT_QT18_CENSUS") == Some("1") {
-                debug_log(&alloc::format!("[RUNTIME-POOL] unmap base={:#x} pages=128", chunk.base));
+                debug_log(&alloc::format!(
+                    "[RUNTIME-POOL] unmap base={:#x} pages=128",
+                    chunk.base
+                ));
             }
             chunks.swap_remove(index);
             if chunks.is_empty() {
@@ -2378,9 +2510,15 @@ fn init_tmpfs_pages() {
             }
         }
         if option_env!("SUNLIGHT_QT18_CENSUS") == Some("1") {
-            let used: usize = chunks.iter().map(|chunk| chunk.used.count_ones() as usize).sum();
+            let used: usize = chunks
+                .iter()
+                .map(|chunk| chunk.used.count_ones() as usize)
+                .sum();
             let total = chunks.len() * u128::BITS as usize;
-            debug_log(&alloc::format!("[RUNTIME-POOL] after free used={used} free={} total={total}", total - used));
+            debug_log(&alloc::format!(
+                "[RUNTIME-POOL] after free used={used} free={} total={total}",
+                total - used
+            ));
         }
     }
     unsafe fn direct_map(address: u64) -> *mut u8 {
@@ -2401,8 +2539,12 @@ fn init_tmpfs_pages() {
 #[cfg(feature = "vfs-c2j1a-native-test")]
 fn multi_virtio_linux() -> ! {
     let log = |message: &str| {
-        linux_fixture_call(sunlight_ipc::NATIVE_SYSCALL_TAG | 99,
-            message.as_ptr() as u64, message.len() as u64, 0);
+        linux_fixture_call(
+            sunlight_ipc::NATIVE_SYSCALL_TAG | 99,
+            message.as_ptr() as u64,
+            message.len() as u64,
+            0,
+        );
     };
     let now = || {
         let mut time = [0u64; 2];
@@ -2410,10 +2552,16 @@ fn multi_virtio_linux() -> ! {
         time[0] * 1000 + time[1] / 1_000_000
     };
     for (phase, live) in [
-        [true, true], [false, true], [true, true], [true, false], [true, true],
-        [false, false], [true, true],
+        [true, true],
+        [false, true],
+        [true, true],
+        [true, false],
+        [true, true],
+        [false, false],
+        [true, true],
     ]
-        .into_iter().enumerate()
+    .into_iter()
+    .enumerate()
     {
         let request = alloc::format!("/tmp/c2j1a-phase-{phase}\0");
         let deadline = now() + 15000;
@@ -2441,17 +2589,23 @@ fn multi_virtio_linux() -> ! {
             assert!(rows.next().is_none());
             let path = alloc::format!("/mnt/{name}/KEEP.TXT\0");
             let mut capacity = [0u64; 15];
-            let status = linux_fixture_call(137, path.as_ptr() as u64, capacity.as_mut_ptr() as u64, 0);
+            let status =
+                linux_fixture_call(137, path.as_ptr() as u64, capacity.as_mut_ptr() as u64, 0);
             if let Some(row) = row {
                 assert_eq!(status, 0);
                 assert_eq!(capacity[..3], [0x4d44, 512, 127006]);
                 assert_eq!(capacity[3], capacity[4]);
                 assert_eq!(capacity[9], 512);
                 assert!(row.contains(" rw - vfat helios-block:"));
-                log(&alloc::format!("[VFS-C2J1A-NATIVE] linux phase={phase} {row} statfs={:?}", &capacity[..5]));
+                log(&alloc::format!(
+                    "[VFS-C2J1A-NATIVE] linux phase={phase} {row} statfs={:?}",
+                    &capacity[..5]
+                ));
             } else {
                 assert_eq!(status, -2);
-                log(&alloc::format!("[VFS-C2J1A-NATIVE] linux phase={phase} absent={name} statfs=-2"));
+                log(&alloc::format!(
+                    "[VFS-C2J1A-NATIVE] linux phase={phase} absent={name} statfs=-2"
+                ));
             }
         }
         let ack = alloc::format!("/tmp/c2j1a-ack-{phase}\0");
@@ -2470,5 +2624,7 @@ fn multi_virtio_linux() -> ! {
     }
     log("[VFS-C2J1A-NATIVE] Linux retirement observed");
     linux_fixture_call(60, 0, 0, 0);
-    loop { core::hint::spin_loop(); }
+    loop {
+        core::hint::spin_loop();
+    }
 }

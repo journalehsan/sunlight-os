@@ -214,7 +214,9 @@ fn sync_account_session_authority(state: &ServiceState) -> Option<SessionObserva
     use sunlight_ipc::account_session::{transition, ACTIVATE, REVOKE, SUSPEND};
     state.active.as_ref().map(|active| {
         let operation = match active.record.state {
-            SessionState::StartingRequiredComponents | SessionState::Running | SessionState::Degraded => ACTIVATE,
+            SessionState::StartingRequiredComponents
+            | SessionState::Running
+            | SessionState::Degraded => ACTIVATE,
             SessionState::Stopping | SessionState::Stopped | SessionState::Failed => REVOKE,
             _ => SUSPEND,
         };
@@ -515,7 +517,9 @@ fn schedule_optionals_on_shell_ready(state: &mut ServiceState, now: u64) {
 
 /// Tick deferred optional launches (at most one per call, after settle + stagger).
 fn tick_deferred_optionals(state: &mut ServiceState, now: u64) {
-    if option_env!("SUNLIGHT_INJECT_PHASE") == Some("m53r41") { return; }
+    if option_env!("SUNLIGHT_INJECT_PHASE") == Some("m53r41") {
+        return;
+    }
     let Some(active) = state.active.as_mut() else {
         return;
     };
@@ -577,7 +581,9 @@ fn spawn_shell(
     };
     let shell_path = if option_env!("SUNLIGHT_INJECT_PHASE") == Some("m53r41") {
         "/bin/session-launch-probe"
-    } else { "/bin/sunlight-vortex-shell" };
+    } else {
+        "/bin/sunlight-vortex-shell"
+    };
     let req = SpawnRequest::new(shell_path, "sunlight-vortex-shell")
         .with_identity(session.record.uid, session.record.gid)
         .with_service_caps(ServiceCapability::UserSession.bit());
@@ -592,11 +598,14 @@ fn spawn_shell(
     msg.caps[0] = sunlight_ipc::CapabilityToken(reference.id);
     msg.caps[1] = sunlight_ipc::CapabilityToken(reference.epoch);
     if option_env!("SUNLIGHT_INJECT_PHASE") == Some("m53r41")
-        && msg.label == SpawnMsg::SPAWN_SESSION_INITIAL {
+        && msg.label == SpawnMsg::SPAWN_SESSION_INITIAL
+    {
         let mut stale = msg;
         stale.caps[1].0 = stale.caps[1].0.saturating_add(1);
         match ipc_call_timeout(spawn_cap, stale, SPAWN_SHELL_TIMEOUT_MS) {
-            Ok(reply) if reply.label == SpawnMsg::ERROR => write_log("[SL41] event=stale-generation-denied\n"),
+            Ok(reply) if reply.label == SpawnMsg::ERROR => {
+                write_log("[SL41] event=stale-generation-denied\n")
+            }
             _ => return Err(SessionMsg::ERR_INVALID_STATE),
         }
         for stage in 1..=4 {
@@ -625,9 +634,12 @@ fn spawn_shell(
     }
     let pid = reply.words[0];
     if option_env!("SUNLIGHT_INJECT_PHASE") == Some("m53r41")
-        && msg.label == SpawnMsg::SPAWN_SESSION_INITIAL {
+        && msg.label == SpawnMsg::SPAWN_SESSION_INITIAL
+    {
         match ipc_call_timeout(spawn_cap, msg, SPAWN_SHELL_TIMEOUT_MS) {
-            Ok(reply) if reply.label == SpawnMsg::ERROR => write_log("[SL41] event=bootstrap-replay-denied\n"),
+            Ok(reply) if reply.label == SpawnMsg::ERROR => {
+                write_log("[SL41] event=bootstrap-replay-denied\n")
+            }
             _ => return Err(SessionMsg::ERR_INVALID_STATE),
         }
     }
@@ -664,17 +676,26 @@ fn begin_stop(session: &mut ActiveSession, now: u64) {
             msg.caps[0] = sunlight_ipc::CapabilityToken(reference.id);
             msg.caps[1] = sunlight_ipc::CapabilityToken(reference.epoch);
             if ipc_call_timeout(spawn, msg, SPAWN_SHELL_TIMEOUT_MS)
-                .is_ok_and(|reply| reply.label == SpawnMsg::ERROR) {
+                .is_ok_and(|reply| reply.label == SpawnMsg::ERROR)
+            {
                 write_log("[SL41] event=retirement-fenced\n");
                 if option_env!("SUNLIGHT_R55_ORDER").is_some() {
                     let mut stale = msg;
-                    stale.caps[1].0 = stale.caps[1].0.checked_add(1).expect("fixture epoch exhausted");
+                    stale.caps[1].0 = stale.caps[1]
+                        .0
+                        .checked_add(1)
+                        .expect("fixture epoch exhausted");
                     if ipc_call_timeout(spawn, stale, SPAWN_SHELL_TIMEOUT_MS)
-                        .is_ok_and(|reply| reply.label == SpawnMsg::ERROR) {
+                        .is_ok_and(|reply| reply.label == SpawnMsg::ERROR)
+                    {
                         write_log("[R55-SESSION] event=retired-stale-generation-denied\n");
-                    } else { write_log("[R55-SESSION] checkpoint=FAIL stale generation accepted\n"); }
+                    } else {
+                        write_log("[R55-SESSION] checkpoint=FAIL stale generation accepted\n");
+                    }
                 }
-            } else { write_log("[SL41] checkpoint=FAIL retirement accepted\n"); }
+            } else {
+                write_log("[SL41] checkpoint=FAIL retirement accepted\n");
+            }
         }
     }
     session.record.state = SessionState::Stopping;
@@ -697,9 +718,11 @@ fn begin_stop(session: &mut ActiveSession, now: u64) {
 
 fn finalize_stop(state: &mut ServiceState) {
     if let Some(active) = state.active.as_ref() {
-        if active.wayland.is_some_and(|(pid, generation)| session_query_process(pid)
-            .is_some_and(|process| process.generation == generation) && process_is_alive(pid))
-            || !runtime_directory(&active.record, sunlight_ipc::VfsMsg::SESSION_RUNTIME_RETIRE) {
+        if active.wayland.is_some_and(|(pid, generation)| {
+            session_query_process(pid).is_some_and(|process| process.generation == generation)
+                && process_is_alive(pid)
+        }) || !runtime_directory(&active.record, sunlight_ipc::VfsMsg::SESSION_RUNTIME_RETIRE)
+        {
             return;
         }
     }
@@ -772,7 +795,10 @@ fn supervise(state: &mut ServiceState) {
     // Deferred AfterShellReady optionals (Welcome, fixtures, …).
     tick_deferred_optionals(state, now);
     if let Some(active) = state.active.as_mut() {
-        if active.record.state == SessionState::Stopped { finalize_stop(state); return; }
+        if active.record.state == SessionState::Stopped {
+            finalize_stop(state);
+            return;
+        }
         let session_state = active.record.state;
         let stopping = session_state == SessionState::Stopping;
         if let (Some(frozen), profile) = (active.frozen.as_mut(), &mut active.profile) {
@@ -870,8 +896,7 @@ fn create_tty_session(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
     let Some(spawn_cap) = nameserver_lookup("spawn") else {
         return error(SessionMsg::ERR_INVALID_STATE);
     };
-    let Some((reference, _, _)) =
-        sunlight_ipc::account_session::register(msg.caps[0], msg.badge)
+    let Some((reference, _, _)) = sunlight_ipc::account_session::register(msg.caps[0], msg.badge)
     else {
         return error(SessionMsg::ERR_UNAUTHORIZED);
     };
@@ -902,9 +927,9 @@ fn create_tty_session(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
 }
 
 fn supervise_tty_sessions(state: &mut ServiceState) {
-    state.tty_sessions.retain(|(process, _)| {
-        session_query_process(process.pid) == Some(*process)
-    });
+    state
+        .tty_sessions
+        .retain(|(process, _)| session_query_process(process.pid) == Some(*process));
 }
 
 fn create_session(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
@@ -1234,8 +1259,11 @@ fn create_session(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
         active.record.state = SessionState::Failed;
         state.stats.sessions_failed = state.stats.sessions_failed.saturating_add(1);
     } else {
-        active.wayland = config_ops::spawn_optional("/bin/wayland", "Wayland", uid, gid, reference).ok();
-        if active.wayland.is_none() { write_log("[WAYLAND] session service launch failed\n"); }
+        active.wayland =
+            config_ops::spawn_optional("/bin/wayland", "Wayland", uid, gid, reference).ok();
+        if active.wayland.is_none() {
+            write_log("[WAYLAND] session service launch failed\n");
+        }
         state.stats.components_launched = state.stats.components_launched.saturating_add(1);
     }
     state.stats.sessions_created = state.stats.sessions_created.saturating_add(1);
@@ -1247,10 +1275,18 @@ fn create_session(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
 
 fn runtime_directory(record: &SessionRecord, operation: u64) -> bool {
     let reference = account_session_reference(record);
-    nameserver_lookup("vfs").is_some_and(|endpoint| ipc_call_timeout(endpoint,
-        IpcMsg::with_label(operation).word(0, reference.id).word(1, reference.epoch)
-            .word(2, record.uid as u64).word(3, record.gid as u64), 2000)
-        .is_ok_and(|reply| reply.label == sunlight_ipc::VfsMsg::REPLY && reply.words[0] == 0))
+    nameserver_lookup("vfs").is_some_and(|endpoint| {
+        ipc_call_timeout(
+            endpoint,
+            IpcMsg::with_label(operation)
+                .word(0, reference.id)
+                .word(1, reference.epoch)
+                .word(2, record.uid as u64)
+                .word(3, record.gid as u64),
+            2000,
+        )
+        .is_ok_and(|reply| reply.label == sunlight_ipc::VfsMsg::REPLY && reply.words[0] == 0)
+    })
 }
 
 fn authorize_session_control(
@@ -1274,7 +1310,8 @@ fn drain_shutdown_applications(state: &ServiceState, msg: IpcMsg) -> IpcMsg {
         return error(SessionMsg::ERR_INVALID_ARGUMENT);
     }
     if !state.active.as_ref().is_some_and(|active| {
-        active.record.session_id.get() == msg.words[0] && active.record.generation.get() == msg.words[1]
+        active.record.session_id.get() == msg.words[0]
+            && active.record.generation.get() == msg.words[1]
     }) {
         return error(SessionMsg::ERR_STALE);
     }
@@ -1318,7 +1355,10 @@ fn session_action(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
             return error(SessionMsg::ERR_STALE);
         };
         let reference = account_session_reference(&active.record);
-        if !sunlight_ipc::account_session::transition(reference, sunlight_ipc::account_session::REVOKE) {
+        if !sunlight_ipc::account_session::transition(
+            reference,
+            sunlight_ipc::account_session::REVOKE,
+        ) {
             return error(SessionMsg::ERR_INVALID_STATE);
         }
         use core::fmt::Write;
@@ -1807,8 +1847,10 @@ pub extern "C" fn _start(bootstrap_spawn: u64) -> ! {
         }
         sync_wiseowl_session_authority(&mut state);
         sunlight_ipc::observe_running_desktop(current.and_then(|sample| {
-            (sample.committed && sample.kind == SessionKind::Desktop
-                && sample.state == SessionState::Running).then_some(sample.reference)
+            (sample.committed
+                && sample.kind == SessionKind::Desktop
+                && sample.state == SessionState::Running)
+                .then_some(sample.reference)
         }));
         ipc_reply(reply);
         // With no session there are no children, deferred launches, readiness
@@ -1843,12 +1885,20 @@ pub extern "C" fn _start(bootstrap_spawn: u64) -> ! {
                 state.ssh_shells.handle(message)
             }
             SessionMsg::WAYLAND_READY => {
-                if state.active.as_ref().and_then(|active| active.wayland)
+                if state
+                    .active
+                    .as_ref()
+                    .and_then(|active| active.wayland)
                     .zip(session_query_process(message.badge))
-                    .is_some_and(|((pid, generation), caller)| caller.pid == pid && caller.generation == generation) {
+                    .is_some_and(|((pid, generation), caller)| {
+                        caller.pid == pid && caller.generation == generation
+                    })
+                {
                     write_log("[WAYLAND] sessiond acknowledged listener\n");
                     IpcMsg::with_label(SessionMsg::REPLY)
-                } else { error(SessionMsg::ERR_STALE) }
+                } else {
+                    error(SessionMsg::ERR_STALE)
+                }
             }
             SessionMsg::SESSION_CREATE => create_session(&mut state, message),
             SessionMsg::SESSION_CREATE_TTY => create_tty_session(&mut state, message),

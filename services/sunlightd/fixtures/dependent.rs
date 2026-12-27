@@ -17,11 +17,10 @@ pub extern "C" fn _start() -> ! {
     let mut bound: Option<(CapabilityToken, u64)> = None;
     let mut missing = false;
     loop {
-        let provider = sunlight_ipc::nameserver_lookup_timeout("d2-fixture", 100)
-            .and_then(|cap| {
-                let reply = get_zone(cap)?;
-                (reply.label == TzMsg::REPLY).then_some((cap, reply.words[0]))
-            });
+        let provider = sunlight_ipc::nameserver_lookup_timeout("d2-fixture", 100).and_then(|cap| {
+            let reply = get_zone(cap)?;
+            (reply.label == TzMsg::REPLY).then_some((cap, reply.words[0]))
+        });
         if let Some((cap, pid)) = provider {
             if let Some((previous, old_pid)) = bound {
                 if pid != old_pid {
@@ -29,7 +28,9 @@ pub extern "C" fn _start() -> ! {
                         sunlight_ipc::debug_log("[SM03B1 DEP] stale capability wrongly accepted");
                         sunlight_ipc::ProcessExit::exit(3);
                     }
-                    sunlight_ipc::debug_log("[SM03B1 DEP] stale capability rejected after replacement");
+                    sunlight_ipc::debug_log(
+                        "[SM03B1 DEP] stale capability rejected after replacement",
+                    );
                 }
             }
             if missing {
@@ -43,8 +44,10 @@ pub extern "C" fn _start() -> ! {
         }
         if let Some(req) = sunlight_ipc::ipc_recv_timeout(endpoint, 50) {
             let reply = if req.label == TzMsg::GET_ZONE {
-                provider.map_or_else(|| IpcMsg::with_label(TzMsg::ERROR),
-                    |(_, pid)| IpcMsg::with_label(TzMsg::REPLY).word(0, pid))
+                provider.map_or_else(
+                    || IpcMsg::with_label(TzMsg::ERROR),
+                    |(_, pid)| IpcMsg::with_label(TzMsg::REPLY).word(0, pid),
+                )
             } else {
                 IpcMsg::with_label(TzMsg::ERROR)
             };

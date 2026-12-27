@@ -72,7 +72,11 @@ impl BrainIpcHeader {
         if self.flags & REQUIRED_FLAGS_MASK != 0 {
             return Err(BrainError::InvalidRequest("unknown required flags"));
         }
-        let max = if self.operation == BrainOp::Reply.as_u16() { MAX_REPLY_BODY } else { MAX_REQUEST_BODY };
+        let max = if self.operation == BrainOp::Reply.as_u16() {
+            MAX_REPLY_BODY
+        } else {
+            MAX_REQUEST_BODY
+        };
         if self.body_len > max {
             return Err(BrainError::PayloadTooLarge {
                 size: self.body_len,

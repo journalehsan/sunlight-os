@@ -81,7 +81,9 @@ pub fn suffix(line: &str, cwd: &str, env: &ShellEnv) -> Option<String> {
         let path = absolute(cwd, directory);
         libc::visit_directory_v1(path.as_bytes(), &mut page, |record| {
             let folder = record.kind == libc::FT_DIR;
-            let Ok(name) = core::str::from_utf8(record.name) else { return true };
+            let Ok(name) = core::str::from_utf8(record.name) else {
+                return true;
+            };
             if (command && folder)
                 || !name.starts_with(prefix)
                 || (name.starts_with('.') && !prefix.starts_with('.'))
@@ -126,7 +128,11 @@ impl Matches {
     fn add(&mut self, name: &str, folder: bool) {
         if let Some(common) = &mut self.common {
             if common != name {
-                let mut same = common.bytes().zip(name.bytes()).take_while(|(left, right)| left == right).count();
+                let mut same = common
+                    .bytes()
+                    .zip(name.bytes())
+                    .take_while(|(left, right)| left == right)
+                    .count();
                 while !common.is_char_boundary(same) {
                     same -= 1;
                 }
@@ -168,7 +174,10 @@ mod tests {
         assert!(word("cat $(echo").is_none());
         let mut matches = Matches::default();
         matches.add("a b'ف", false);
-        assert_eq!(matches.suffix("a", Some('\'')).as_deref(), Some(" b'\\''ف' "));
+        assert_eq!(
+            matches.suffix("a", Some('\'')).as_deref(),
+            Some(" b'\\''ف' ")
+        );
     }
 
     #[test]

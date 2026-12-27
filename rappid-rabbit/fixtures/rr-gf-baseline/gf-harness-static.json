@@ -1,0 +1,14 @@
+{
+  "id": "rr-baseline-static",
+  "document": "static.html",
+  "viewport": {"width": 800, "height": 600},
+  "requires": ["html", "css", "layout", "local_resources"],
+  "assertions": [
+    {"type": "text", "selector": "#utf8", "expected": "UTF-8: خرگوش 🐇 ماهی 🐟"},
+    {"type": "style", "selector": "main", "property": "width", "expected": "80%"},
+    {"type": "geometry", "selector": "main", "rect": "content", "field": "width", "expected": 640},
+    {"type": "resource", "url": "pixel.svg", "expected": "loaded"},
+    {"type": "scene_count", "kind": "image", "expected": 1}
+  ],
+  "render": {}
+}

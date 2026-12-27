@@ -9,8 +9,8 @@ use alloc::vec::Vec;
 
 use sunlight_dialogs::{
     AlertRequest, ColorPickerRequest, ConfirmRequest, ConfirmStyle, DialogButton, DialogClient,
-    DialogCommonOptions, DialogError, DialogRequest, DialogResult,
-    DialogSeverity, OpenFileRequest, OpenFolderRequest, SaveFileRequest, TextInputRequest,
+    DialogCommonOptions, DialogError, DialogRequest, DialogResult, DialogSeverity, OpenFileRequest,
+    OpenFolderRequest, SaveFileRequest, TextInputRequest,
 };
 use sunlight_ipc::ProcessExit;
 

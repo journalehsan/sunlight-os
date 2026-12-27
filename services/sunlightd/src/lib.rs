@@ -7,11 +7,11 @@ extern crate alloc;
 
 pub mod activation;
 pub mod dependency;
-pub mod idle;
 pub mod graph;
+pub mod idle;
 pub mod ipc;
 pub mod journal;
+pub mod recovery;
 pub mod socket_act;
 pub mod supervisor;
 pub mod unit;
-pub mod recovery;

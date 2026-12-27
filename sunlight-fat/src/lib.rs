@@ -56,7 +56,10 @@ mod tests {
             assert_eq!(fat.create_file_path(name).err(), Some(error));
         }
         fat.create_file_path(b"/ok").unwrap();
-        assert_eq!(fat.write_path(b"/ok", (free * unit) as usize, b"x"), Err(FatError::NoSpace));
+        assert_eq!(
+            fat.write_path(b"/ok", (free * unit) as usize, b"x"),
+            Err(FatError::NoSpace)
+        );
         assert!(!fat.media_uncertain());
         assert_eq!(fat.write_path(b"/ok", 0, b"x"), Ok(1));
         fat.sync().unwrap();

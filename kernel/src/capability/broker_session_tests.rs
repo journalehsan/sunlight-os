@@ -18,7 +18,9 @@ fn registered(deadline: u64, activate: bool) -> (Scheduler, GrantScope, Recipien
         Ok(registered)
     );
     let reference = registered.0;
-    if activate { s.transition_account_session(reference, ACTIVATE).unwrap(); }
+    if activate {
+        s.transition_account_session(reference, ACTIVATE).unwrap();
+    }
     let owner = RecipientIdentity::of(&s.processes[0]);
     s.processes.swap(0, 2);
     next_request(&mut s);
@@ -57,7 +59,10 @@ fn running_membership_requires_the_exact_broker_owner_and_epoch() {
     let publication = Some((session, 7, 1));
     scheduler.processes[0].observed_desktop = publication;
     assert_eq!(sample(&scheduler), None);
-    let stale = SessionRef { epoch: session.epoch + 1, ..session };
+    let stale = SessionRef {
+        epoch: session.epoch + 1,
+        ..session
+    };
     scheduler.processes[2].observed_desktop = Some((stale, 7, 1));
     assert_eq!(sample(&scheduler), None);
     scheduler.processes[2].observed_desktop = publication;
@@ -82,7 +87,10 @@ fn running_membership_requires_the_exact_broker_owner_and_epoch() {
     assert_eq!(sample(&scheduler), Some((session, 8)));
     scheduler.processes[2].observed_desktop = None;
     assert_eq!(sample(&scheduler), None);
-    assert_eq!(scheduler.observe_membership(&scheduler.processes[1], caller), Some(session));
+    assert_eq!(
+        scheduler.observe_membership(&scheduler.processes[1], caller),
+        Some(session)
+    );
 }
 
 #[test]
@@ -98,9 +106,8 @@ fn retained_application_membership_is_resampled_after_transitions() {
         incarnation: actual.incarnation,
         address_space_generation: actual.vm_generation,
     };
-    let sample = |scheduler: &Scheduler| {
-        scheduler.observe_membership(&scheduler.processes[1], caller)
-    };
+    let sample =
+        |scheduler: &Scheduler| scheduler.observe_membership(&scheduler.processes[1], caller);
     scheduler.processes[1].account_membership = Some(SessionRef {
         epoch: session.epoch + 1,
         ..session
@@ -109,7 +116,9 @@ fn retained_application_membership_is_resampled_after_transitions() {
     scheduler.processes[1].account_membership = Some(session);
     assert_eq!(sample(&scheduler), Some(session));
     for (operation, expected) in [(SUSPEND, None), (ACTIVATE, Some(session)), (REVOKE, None)] {
-        scheduler.transition_account_session(session, operation).unwrap();
+        scheduler
+            .transition_account_session(session, operation)
+            .unwrap();
         assert_eq!(sample(&scheduler), expected);
         assert_eq!(scheduler.processes[1].account_membership, Some(session));
     }
@@ -215,13 +224,28 @@ fn failed_delivery_retires_only_its_exact_receipt_and_preserves_committed_reply(
             assert_eq!(broker.session_inventory(), (1, 1, 1));
         }
         broker.settle_grant_delivery(
-            7, delivery.recipient.incarnation, delivery.request,
-            delivered.then_some(delivery.recipient), &[token.0],
+            7,
+            delivery.recipient.incarnation,
+            delivery.request,
+            delivered.then_some(delivery.recipient),
+            &[token.0],
         );
-        assert_eq!(broker.session_inventory(), if delivered { (1, 1, 1) } else { (1, 0, 0) });
+        assert_eq!(
+            broker.session_inventory(),
+            if delivered { (1, 1, 1) } else { (1, 0, 0) }
+        );
         // A late/duplicate failure cannot revoke an already delivered grant.
-        broker.settle_grant_delivery(7, delivery.recipient.incarnation, delivery.request, None, &[]);
-        assert_eq!(broker.session_inventory(), if delivered { (1, 1, 1) } else { (1, 0, 0) });
+        broker.settle_grant_delivery(
+            7,
+            delivery.recipient.incarnation,
+            delivery.request,
+            None,
+            &[],
+        );
+        assert_eq!(
+            broker.session_inventory(),
+            if delivered { (1, 1, 1) } else { (1, 0, 0) }
+        );
     }
 }
 
@@ -644,19 +668,46 @@ fn initial_launch_is_one_use_and_requires_fresh_owner_authority() {
     let mut b = CAP_BROKER.lock();
     assert!(b.authorize_session_launch(owner, session, 1).is_err());
     assert!(!b.session_allocation_live(session, 1));
-    for foreign in [RecipientIdentity { pid: owner.pid + 1, ..owner },
-        RecipientIdentity { incarnation: owner.incarnation + 1, ..owner },
-        RecipientIdentity { vm_generation: owner.vm_generation + 1, ..owner }] {
-        assert!(b.authorize_initial_session_launch(foreign, session, 1).is_err());
+    for foreign in [
+        RecipientIdentity {
+            pid: owner.pid + 1,
+            ..owner
+        },
+        RecipientIdentity {
+            incarnation: owner.incarnation + 1,
+            ..owner
+        },
+        RecipientIdentity {
+            vm_generation: owner.vm_generation + 1,
+            ..owner
+        },
+    ] {
+        assert!(b
+            .authorize_initial_session_launch(foreign, session, 1)
+            .is_err());
     }
-    assert!(b.authorize_initial_session_launch(owner,
-        SessionRef { epoch: session.epoch + 1, ..session }, 1).is_err());
-    let (first, _, _) = b.authorize_initial_session_launch(owner, session, 1).unwrap();
-    let (second, _, _) = b.authorize_initial_session_launch(owner, session, 1).unwrap();
+    assert!(b
+        .authorize_initial_session_launch(
+            owner,
+            SessionRef {
+                epoch: session.epoch + 1,
+                ..session
+            },
+            1
+        )
+        .is_err());
+    let (first, _, _) = b
+        .authorize_initial_session_launch(owner, session, 1)
+        .unwrap();
+    let (second, _, _) = b
+        .authorize_initial_session_launch(owner, session, 1)
+        .unwrap();
     assert_eq!(b.commit_session_launch(first, 1), Ok(session));
     assert!(b.commit_session_launch(second, 1).is_err());
     assert!(b.session_allocation_live(session, 1));
-    assert!(b.authorize_initial_session_launch(owner, session, 1).is_err());
+    assert!(b
+        .authorize_initial_session_launch(owner, session, 1)
+        .is_err());
 }
 
 #[test]
@@ -666,17 +717,24 @@ fn suspension_and_retirement_fence_bootstrap_and_old_active_permits() {
         let (_s, scope, owner) = registered(100, false);
         let session = reference(scope);
         let mut b = CAP_BROKER.lock();
-        let (permit, _, _) = b.authorize_initial_session_launch(owner, session, 1).unwrap();
-        b.transition_account_session(owner, session, operation, 1).unwrap();
+        let (permit, _, _) = b
+            .authorize_initial_session_launch(owner, session, 1)
+            .unwrap();
+        b.transition_account_session(owner, session, operation, 1)
+            .unwrap();
         assert!(b.commit_session_launch(permit, 1).is_err());
-        assert!(b.authorize_initial_session_launch(owner, session, 1).is_err());
+        assert!(b
+            .authorize_initial_session_launch(owner, session, 1)
+            .is_err());
     }
     let (_s, scope, owner) = active(100);
     let session = reference(scope);
     let mut b = CAP_BROKER.lock();
     let (permit, _, _) = b.authorize_session_launch(owner, session, 1).unwrap();
-    b.transition_account_session(owner, session, SUSPEND, 1).unwrap();
-    b.transition_account_session(owner, session, ACTIVATE, 1).unwrap();
+    b.transition_account_session(owner, session, SUSPEND, 1)
+        .unwrap();
+    b.transition_account_session(owner, session, ACTIVATE, 1)
+        .unwrap();
     assert!(b.commit_session_launch(permit, 1).is_err());
     let (permit, _, _) = b.authorize_session_launch(owner, session, 1).unwrap();
     assert!(b.commit_session_launch(permit, 100).is_err());

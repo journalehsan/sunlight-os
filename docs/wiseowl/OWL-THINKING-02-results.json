@@ -1,0 +1,2791 @@
+{
+  "milestone": "OWL-THINKING-02",
+  "overall": "PARTIAL",
+  "environment": {
+    "cpu": "Intel Core i7-1260P",
+    "architecture": "x86_64",
+    "kernel": "7.2.4-1-cachyos",
+    "glibc": "2.44",
+    "distribution": "Manjaro packages, Ubuntu 24.04 os-release",
+    "stock_arch": "NOT_RUN",
+    "profile": "Cargo release, offline dependency resolution, 2 Tokio workers",
+    "display": "Private nested Hyprland 0.57.2, genuine Wayland client and grim"
+  },
+  "gates": {
+    "reviewed_two_and_three_source_proofs": "PASS",
+    "bounded_conjunction": "PASS",
+    "forward_implication": "PASS",
+    "scoped_relationship_composition": "PASS",
+    "quantity_comparison_and_fit": "PASS",
+    "knowledge_backed_exact_arithmetic": "PASS",
+    "authorized_memory_and_assumption": "PASS",
+    "missing_conflicting_or_unsupported_evidence": "PASS",
+    "proof_provenance_and_source_revision_invalidation": "PASS",
+    "memory_correction_and_deletion_invalidation": "PASS",
+    "context_pinning_pressure_and_cleanup": "PASS",
+    "index_and_memory_unavailability": "PASS",
+    "inactive_grounded_candidate_retention": "PASS",
+    "knowledge_dependent_procedure_activation": "NOT_RUN",
+    "validated_pure_procedure_reuse_regression": "PASS",
+    "genuine_linux_console_dark_and_light": "PASS",
+    "complete_response_and_existing_linux_regression": "PASS",
+    "isolated_linux_workload_with_no_external_network": "PASS",
+    "external_model_invocations_zero": "PASS",
+    "matched_workload_resource_measurement": "PASS",
+    "performance_comparison_with_prior_binary": "NOT_RUN",
+    "freestanding_brain_index": "PASS",
+    "freestanding_console": "PASS",
+    "native_std_brain_index": "PASS",
+    "native_runtime_and_deployment": "NOT_RUN",
+    "native_kv_service_integration": "NOT_RUN",
+    "general_english_and_unreviewed_prose": "PARTIAL"
+  },
+  "hosted": {
+    "passed": 443,
+    "failed": 0,
+    "ignored_live_or_special_gates": 16,
+    "held_out": {
+      "fixture": "OWL-THINKING-02/held-out.tsv",
+      "pairs_of_document_orderings": 2,
+      "categories": {
+        "calculation": {
+          "passed": 1,
+          "cases": 1
+        },
+        "comparison": {
+          "passed": 8,
+          "cases": 8
+        },
+        "conjunction": {
+          "passed": 1,
+          "cases": 1
+        },
+        "deduction": {
+          "passed": 4,
+          "cases": 4
+        },
+        "routing": {
+          "passed": 2,
+          "cases": 2
+        },
+        "traversal": {
+          "passed": 9,
+          "cases": 9
+        }
+      },
+      "essential_source_ablations": "PASS",
+      "unconditional_proof_provenance": "PASS"
+    },
+    "additional": [
+      "Finite inference budget",
+      "Rejected self-supporting semantic proof",
+      "Context pressure forces eviction while leases retain premises",
+      "Revision change during verification",
+      "Conditional result and exact hypothetical budget shortfall",
+      "Compatible legacy and extended response framing"
+    ]
+  },
+  "linux_normal": {
+    "forgotten_memory_invalidation": true,
+    "grounded_memory_unavailable": true,
+    "memorydb_unavailable": true,
+    "model_invocations": 0,
+    "network": {
+      "interface_count": 23,
+      "loopback_state": "UNKNOWN",
+      "only_loopback": false
+    },
+    "proof_count": 66,
+    "proofs": [
+      {
+        "conditional": false,
+        "context_items_after_cleanup": 0,
+        "context_pins_after_cleanup": 0,
+        "goal": "Startup ancestry",
+        "goal_established": true,
+        "proof": [
+          {
+            "claim": "boot.loader",
+            "sources": [
+              {
+                "byte_end": 96,
+                "byte_start": 38,
+                "chunk_digest": "7a4035d0b672300500b261ddf8a3d9c536422b385523f24e9ef986a58c7f67ed",
+                "chunk_id": 562949953421641,
+                "document": "WOK-SUN-003",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Boot, Login and Sessions/Main content",
+                "source_digest": "e839109dbe15cbf8728633a481943476e016ff408495b0abf2b2139f9b39d3ab",
+                "source_id": 281474976710693
+              }
+            ]
+          },
+          {
+            "claim": "boot.init",
+            "sources": [
+              {
+                "byte_end": 275,
+                "byte_start": 203,
+                "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                "chunk_id": 562949953421632,
+                "document": "WOK-SUN-002",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Kernel and User-space Ownership/Main content",
+                "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                "source_id": 281474976710692
+              }
+            ]
+          },
+          {
+            "premises": [
+              0,
+              1
+            ],
+            "rule": "Startup ancestry"
+          },
+          {
+            "claim": "boot.manager",
+            "sources": [
+              {
+                "byte_end": 334,
+                "byte_start": 276,
+                "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                "chunk_id": 562949953421632,
+                "document": "WOK-SUN-002",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Kernel and User-space Ownership/Main content",
+                "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                "source_id": 281474976710692
+              }
+            ]
+          },
+          {
+            "premises": [
+              2,
+              3
+            ],
+            "rule": "Startup ancestry"
+          }
+        ],
+        "request_id": 2,
+        "retained_bytes": 1027,
+        "retained_items": 5,
+        "root": 4,
+        "scope": "SunlightOS documented startup",
+        "search_operations": 18,
+        "verified": true
+      },
+      {
+        "conditional": false,
+        "context_items_after_cleanup": 0,
+        "context_pins_after_cleanup": 0,
+        "goal": "Startup ancestry",
+        "goal_established": true,
+        "proof": [
+          {
+            "claim": "boot.loader",
+            "sources": [
+              {
+                "byte_end": 96,
+                "byte_start": 38,
+                "chunk_digest": "7a4035d0b672300500b261ddf8a3d9c536422b385523f24e9ef986a58c7f67ed",
+                "chunk_id": 562949953421641,
+                "document": "WOK-SUN-003",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Boot, Login and Sessions/Main content",
+                "source_digest": "e839109dbe15cbf8728633a481943476e016ff408495b0abf2b2139f9b39d3ab",
+                "source_id": 281474976710693
+              }
+            ]
+          },
+          {
+            "claim": "boot.init",
+            "sources": [
+              {
+                "byte_end": 275,
+                "byte_start": 203,
+                "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                "chunk_id": 562949953421632,
+                "document": "WOK-SUN-002",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Kernel and User-space Ownership/Main content",
+                "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                "source_id": 281474976710692
+              }
+            ]
+          },
+          {
+            "premises": [
+              0,
+              1
+            ],
+            "rule": "Startup ancestry"
+          },
+          {
+            "claim": "boot.manager",
+            "sources": [
+              {
+                "byte_end": 334,
+                "byte_start": 276,
+                "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                "chunk_id": 562949953421632,
+                "document": "WOK-SUN-002",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Kernel and User-space Ownership/Main content",
+                "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                "source_id": 281474976710692
+              }
+            ]
+          },
+          {
+            "premises": [
+              2,
+              3
+            ],
+            "rule": "Startup ancestry"
+          },
+          {
+            "claim": "boot.session",
+            "sources": [
+              {
+                "byte_end": 189,
+                "byte_start": 79,
+                "chunk_digest": "2d0bf4f999da2995bde0be15f06b046bdaaa3555192b905f016607314c03e43e",
+                "chunk_id": 562949953421669,
+                "document": "WOK-SUN-006",
+                "ordinal": 3,
+                "revision": 1,
+                "section": "SunlightOS Applications, Desktop and User Controls/Service and session startup",
+                "source_digest": "10f550a90a0500e43cbb5431e55c6248e0b25d100b0e538870cd9691f01901f6",
+                "source_id": 281474976710696
+              }
+            ]
+          },
+          {
+            "premises": [
+              4,
+              5
+            ],
+            "rule": "Startup ancestry"
+          }
+        ],
+        "request_id": 3,
+        "retained_bytes": 1416,
+        "retained_items": 7,
+        "root": 6,
+        "scope": "SunlightOS documented startup",
+        "search_operations": 26,
+        "verified": true
+      },
+      {
+        "conditional": false,
+        "context_items_after_cleanup": 0,
+        "context_pins_after_cleanup": 0,
+        "goal": "Subtract reservation from capacity",
+        "goal_established": true,
+        "proof": [
+          {
+            "claim": "budget.devvm",
+            "sources": [
+              {
+                "byte_end": 135,
+                "byte_start": 68,
+                "chunk_digest": "a3821402aee4bc232964a7558ba63b404c1cd273cec6115be8bd1129fbb7cf86",
+                "chunk_id": 562949953421623,
+                "document": "WOK-SUN-001",
+                "ordinal": 3,
+                "revision": 1,
+                "section": "SunlightOS Platform Overview/Development VM reference configuration",
+                "source_digest": "456e771735e27fe062ff975953bfc01e49b0912779730b1d75811fea1a159791",
+                "source_id": 281474976710691
+              }
+            ]
+          },
+          {
+            "claim": "budget.memoryd",
+            "sources": [
+              {
+                "byte_end": 124,
+                "byte_start": 44,
+                "chunk_digest": "cae62cf4202e4cb5d9021e9b046ccb76201453eab1ea6b15e6ffe3b63f645f92",
+                "chunk_id": 562949953421679,
+                "document": "WOK-OWL-001",
+                "ordinal": 3,
+                "revision": 1,
+                "section": "Wise Owl Memory Layers/Memory service quota",
+                "source_digest": "4b8e865e8058bee380c02f254063422957ab40e8e7529c0a22016e25d61e6e08",
+                "source_id": 281474976710697
+              }
+            ]
+          },
+          {
+            "premises": [
+              0,
+              1
+            ],
+            "rule": "Subtract reservation from capacity"
+          }
+        ],
+        "request_id": 4,
+        "retained_bytes": 662,
+        "retained_items": 3,
+        "root": 2,
+        "scope": "RAM budget",
+        "search_operations": 4,
+        "verified": true
+      },
+      {
+        "conditional": true,
+        "context_items_after_cleanup": 0,
+        "context_pins_after_cleanup": 0,
+        "goal": "Subtract reservation from capacity",
+        "goal_established": false,
+        "proof": [
+          {
+            "origin": "personal memory"
+          },
+          {
+            "claim": "budget.memoryd",
+            "sources": [
+              {
+                "byte_end": 124,
+                "byte_start": 44,
+                "chunk_digest": "cae62cf4202e4cb5d9021e9b046ccb76201453eab1ea6b15e6ffe3b63f645f92",
+                "chunk_id": 562949953421679,
+                "document": "WOK-OWL-001",
+                "ordinal": 3,
+                "revision": 1,
+                "section": "Wise Owl Memory Layers/Memory service quota",
+                "source_digest": "4b8e865e8058bee380c02f254063422957ab40e8e7529c0a22016e25d61e6e08",
+                "source_id": 281474976710697
+              }
+            ]
+          },
+          {
+            "premises": [
+              0,
+              1
+            ],
+            "rule": "Subtract reservation from capacity"
+          }
+        ],
+        "request_id": 7,
+        "retained_bytes": 543,
+        "retained_items": 3,
+        "root": 2,
+        "scope": "RAM budget",
+        "search_operations": 1,
+        "verified": true
+      },
+      {
+        "conditional": true,
+        "context_items_after_cleanup": 0,
+        "context_pins_after_cleanup": 0,
+        "goal": "Subtract reservation from capacity",
+        "goal_established": false,
+        "proof": [
+          {
+            "origin": "personal memory"
+          },
+          {
+            "claim": "budget.memoryd",
+            "sources": [
+              {
+                "byte_end": 124,
+                "byte_start": 44,
+                "chunk_digest": "cae62cf4202e4cb5d9021e9b046ccb76201453eab1ea6b15e6ffe3b63f645f92",
+                "chunk_id": 562949953421679,
+                "document": "WOK-OWL-001",
+                "ordinal": 3,
+                "revision": 1,
+                "section": "Wise Owl Memory Layers/Memory service quota",
+                "source_digest": "4b8e865e8058bee380c02f254063422957ab40e8e7529c0a22016e25d61e6e08",
+                "source_id": 281474976710697
+              }
+            ]
+          },
+          {
+            "premises": [
+              0,
+              1
+            ],
+            "rule": "Subtract reservation from capacity"
+          }
+        ],
+        "request_id": 12,
+        "retained_bytes": 543,
+        "retained_items": 3,
+        "root": 2,
+        "scope": "RAM budget",
+        "search_operations": 1,
+        "verified": true
+      },
+      {
+        "conditional": false,
+        "context_items_after_cleanup": 0,
+        "context_pins_after_cleanup": 0,
+        "goal": "Startup ancestry",
+        "goal_established": true,
+        "proof": [
+          {
+            "claim": "boot.loader",
+            "sources": [
+              {
+                "byte_end": 96,
+                "byte_start": 38,
+                "chunk_digest": "7a4035d0b672300500b261ddf8a3d9c536422b385523f24e9ef986a58c7f67ed",
+                "chunk_id": 562949953421641,
+                "document": "WOK-SUN-003",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Boot, Login and Sessions/Main content",
+                "source_digest": "e839109dbe15cbf8728633a481943476e016ff408495b0abf2b2139f9b39d3ab",
+                "source_id": 281474976710693
+              }
+            ]
+          },
+          {
+            "claim": "boot.init",
+            "sources": [
+              {
+                "byte_end": 275,
+                "byte_start": 203,
+                "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                "chunk_id": 562949953421632,
+                "document": "WOK-SUN-002",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Kernel and User-space Ownership/Main content",
+                "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                "source_id": 281474976710692
+              }
+            ]
+          },
+          {
+            "premises": [
+              0,
+              1
+            ],
+            "rule": "Startup ancestry"
+          },
+          {
+            "claim": "boot.manager",
+            "sources": [
+              {
+                "byte_end": 334,
+                "byte_start": 276,
+                "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                "chunk_id": 562949953421632,
+                "document": "WOK-SUN-002",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Kernel and User-space Ownership/Main content",
+                "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                "source_id": 281474976710692
+              }
+            ]
+          },
+          {
+            "premises": [
+              2,
+              3
+            ],
+            "rule": "Startup ancestry"
+          }
+        ],
+        "request_id": 351,
+        "retained_bytes": 1027,
+        "retained_items": 5,
+        "root": 4,
+        "scope": "SunlightOS documented startup",
+        "search_operations": 15,
+        "verified": true
+      }
+    ],
+    "resources": {
+      "after_direct": {
+        "group_cpu_ticks": 33,
+        "group_private_kib": 13540,
+        "group_pss_kib": 13621,
+        "per_process": [
+          {
+            "cpu_ticks": 0,
+            "private_kib": 3680,
+            "pss_kib": 3700,
+            "rss_hwm_kib": 6192,
+            "rss_kib": 6192
+          },
+          {
+            "cpu_ticks": 7,
+            "private_kib": 2452,
+            "pss_kib": 2472,
+            "rss_hwm_kib": 5088,
+            "rss_kib": 5088
+          },
+          {
+            "cpu_ticks": 26,
+            "private_kib": 6452,
+            "pss_kib": 6470,
+            "rss_hwm_kib": 8972,
+            "rss_kib": 8972
+          },
+          {
+            "cpu_ticks": 0,
+            "private_kib": 956,
+            "pss_kib": 979,
+            "rss_hwm_kib": 3572,
+            "rss_kib": 3572
+          }
+        ],
+        "services": [
+          "Brain",
+          "Index",
+          "MemoryDB",
+          "Memory"
+        ]
+      },
+      "after_first_reasoning": {
+        "group_cpu_ticks": 33,
+        "group_private_kib": 13652,
+        "group_pss_kib": 13733,
+        "per_process": [
+          {
+            "cpu_ticks": 0,
+            "private_kib": 3788,
+            "pss_kib": 3808,
+            "rss_hwm_kib": 6300,
+            "rss_kib": 6300
+          },
+          {
+            "cpu_ticks": 7,
+            "private_kib": 2456,
+            "pss_kib": 2476,
+            "rss_hwm_kib": 5092,
+            "rss_kib": 5092
+          },
+          {
+            "cpu_ticks": 26,
+            "private_kib": 6452,
+            "pss_kib": 6470,
+            "rss_hwm_kib": 8972,
+            "rss_kib": 8972
+          },
+          {
+            "cpu_ticks": 0,
+            "private_kib": 956,
+            "pss_kib": 979,
+            "rss_hwm_kib": 3572,
+            "rss_kib": 3572
+          }
+        ],
+        "services": [
+          "Brain",
+          "Index",
+          "MemoryDB",
+          "Memory"
+        ]
+      },
+      "after_settlement": {
+        "group_cpu_ticks": 61,
+        "group_private_kib": 13836,
+        "group_pss_kib": 13913,
+        "per_process": [
+          {
+            "cpu_ticks": 10,
+            "private_kib": 3960,
+            "pss_kib": 3979,
+            "rss_hwm_kib": 6472,
+            "rss_kib": 6472
+          },
+          {
+            "cpu_ticks": 16,
+            "private_kib": 2468,
+            "pss_kib": 2487,
+            "rss_hwm_kib": 5104,
+            "rss_kib": 5104
+          },
+          {
+            "cpu_ticks": 35,
+            "private_kib": 6452,
+            "pss_kib": 6469,
+            "rss_hwm_kib": 8972,
+            "rss_kib": 8972
+          },
+          {
+            "cpu_ticks": 0,
+            "private_kib": 956,
+            "pss_kib": 978,
+            "rss_hwm_kib": 3572,
+            "rss_kib": 3572
+          }
+        ],
+        "services": [
+          "Brain",
+          "Index",
+          "MemoryDB",
+          "Memory"
+        ]
+      },
+      "after_workload": {
+        "group_cpu_ticks": 61,
+        "group_private_kib": 13836,
+        "group_pss_kib": 13913,
+        "per_process": [
+          {
+            "cpu_ticks": 10,
+            "private_kib": 3960,
+            "pss_kib": 3979,
+            "rss_hwm_kib": 6472,
+            "rss_kib": 6472
+          },
+          {
+            "cpu_ticks": 16,
+            "private_kib": 2468,
+            "pss_kib": 2487,
+            "rss_hwm_kib": 5104,
+            "rss_kib": 5104
+          },
+          {
+            "cpu_ticks": 35,
+            "private_kib": 6452,
+            "pss_kib": 6469,
+            "rss_hwm_kib": 8972,
+            "rss_kib": 8972
+          },
+          {
+            "cpu_ticks": 0,
+            "private_kib": 956,
+            "pss_kib": 978,
+            "rss_hwm_kib": 3572,
+            "rss_kib": 3572
+          }
+        ],
+        "services": [
+          "Brain",
+          "Index",
+          "MemoryDB",
+          "Memory"
+        ]
+      },
+      "idle_after": {
+        "group_cpu_ticks": 33,
+        "group_private_kib": 13320,
+        "group_pss_kib": 13401,
+        "per_process": [
+          {
+            "cpu_ticks": 0,
+            "private_kib": 3492,
+            "pss_kib": 3512,
+            "rss_hwm_kib": 6004,
+            "rss_kib": 6004
+          },
+          {
+            "cpu_ticks": 7,
+            "private_kib": 2432,
+            "pss_kib": 2452,
+            "rss_hwm_kib": 5068,
+            "rss_kib": 5068
+          },
+          {
+            "cpu_ticks": 26,
+            "private_kib": 6440,
+            "pss_kib": 6458,
+            "rss_hwm_kib": 8960,
+            "rss_kib": 8960
+          },
+          {
+            "cpu_ticks": 0,
+            "private_kib": 956,
+            "pss_kib": 979,
+            "rss_hwm_kib": 3572,
+            "rss_kib": 3572
+          }
+        ],
+        "services": [
+          "Brain",
+          "Index",
+          "MemoryDB",
+          "Memory"
+        ]
+      },
+      "idle_before": {
+        "group_cpu_ticks": 33,
+        "group_private_kib": 13240,
+        "group_pss_kib": 13321,
+        "per_process": [
+          {
+            "cpu_ticks": 0,
+            "private_kib": 3412,
+            "pss_kib": 3432,
+            "rss_hwm_kib": 6000,
+            "rss_kib": 6000
+          },
+          {
+            "cpu_ticks": 7,
+            "private_kib": 2432,
+            "pss_kib": 2452,
+            "rss_hwm_kib": 5068,
+            "rss_kib": 5068
+          },
+          {
+            "cpu_ticks": 26,
+            "private_kib": 6440,
+            "pss_kib": 6458,
+            "rss_hwm_kib": 8960,
+            "rss_kib": 8960
+          },
+          {
+            "cpu_ticks": 0,
+            "private_kib": 956,
+            "pss_kib": 979,
+            "rss_hwm_kib": 3572,
+            "rss_kib": 3572
+          }
+        ],
+        "services": [
+          "Brain",
+          "Index",
+          "MemoryDB",
+          "Memory"
+        ]
+      },
+      "idle_window_ms": 2000,
+      "ticks_per_second": 100
+    },
+    "source_revision_invalidation": true,
+    "turns": [
+      {
+        "body": "Rust ownership is Rust's rule that each value has an owner. [1]",
+        "evidence": [
+          "WOK-RUST-001"
+        ],
+        "mode": "Independent synthesis",
+        "request_id": 1,
+        "stages": []
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            0
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            440
+          ],
+          [
+            "Additional evidence retrieved",
+            1007
+          ],
+          [
+            "Solution plan prepared",
+            1034
+          ],
+          [
+            "Input constraints checked",
+            1034
+          ],
+          [
+            "Plan steps executed",
+            1035
+          ],
+          [
+            "Evidence revisions checked",
+            1816
+          ],
+          [
+            "Requested result verified",
+            1816
+          ],
+          [
+            "Verified answer ready",
+            1817
+          ],
+          [
+            "Independent Thinking complete",
+            1817
+          ]
+        ],
+        "answer": "Yes. In the documented startup sequence, Limine is indirectly involved in starting sunlightd.",
+        "citations": [
+          {
+            "document": "WOK-SUN-003",
+            "section": "Boot, Login and Sessions/Main content"
+          },
+          {
+            "document": "WOK-SUN-002",
+            "section": "Kernel and User-space Ownership/Main content"
+          }
+        ],
+        "details": "Startup ancestry · SunlightOS documented startup\n\n- Limine starts the SunlightOS kernel. [WOK-SUN-003 · revision 1]\n- The SunlightOS kernel starts init. [WOK-SUN-002 · revision 1]\n- Init starts sunlightd. [WOK-SUN-002 · revision 1]\n\nThis follows the documented launch order. Service readiness depends on the running system.",
+        "id": 2,
+        "question": "Does Limine indirectly start sunlightd?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            391
+          ],
+          [
+            "Additional evidence retrieved",
+            870
+          ],
+          [
+            "Solution plan prepared",
+            900
+          ],
+          [
+            "Input constraints checked",
+            900
+          ],
+          [
+            "Plan steps executed",
+            902
+          ],
+          [
+            "Evidence revisions checked",
+            1612
+          ],
+          [
+            "Requested result verified",
+            1612
+          ],
+          [
+            "Verified answer ready",
+            1613
+          ],
+          [
+            "Independent Thinking complete",
+            1613
+          ]
+        ],
+        "answer": "Yes. In the documented startup sequence, Limine is indirectly involved in starting Session Manager.",
+        "citations": [
+          {
+            "document": "WOK-SUN-003",
+            "section": "Boot, Login and Sessions/Main content"
+          },
+          {
+            "document": "WOK-SUN-002",
+            "section": "Kernel and User-space Ownership/Main content"
+          },
+          {
+            "document": "WOK-SUN-006",
+            "section": "SunlightOS Applications, Desktop and User Controls/Service and session startup"
+          }
+        ],
+        "details": "Startup ancestry · SunlightOS documented startup\n\n- Limine starts the SunlightOS kernel. [WOK-SUN-003 · revision 1]\n- The SunlightOS kernel starts init. [WOK-SUN-002 · revision 1]\n- Init starts sunlightd. [WOK-SUN-002 · revision 1]\n- Sunlightd starts Session Manager. [WOK-SUN-006 · revision 1]\n\nThis follows the documented launch order. Service readiness depends on the running system.",
+        "id": 3,
+        "question": "Does Limine indirectly start Session Manager?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            847
+          ],
+          [
+            "Solution plan prepared",
+            877
+          ],
+          [
+            "Input constraints checked",
+            879
+          ],
+          [
+            "Plan steps executed",
+            881
+          ],
+          [
+            "Evidence revisions checked",
+            1446
+          ],
+          [
+            "Requested result verified",
+            1446
+          ],
+          [
+            "Verified answer ready",
+            1447
+          ],
+          [
+            "Independent Thinking complete",
+            1447
+          ]
+        ],
+        "answer": "2046 MiB of the specified RAM budget remains after the reservation.",
+        "citations": [
+          {
+            "document": "WOK-SUN-001",
+            "section": "SunlightOS Platform Overview/Development VM reference configuration"
+          },
+          {
+            "document": "WOK-OWL-001",
+            "section": "Wise Owl Memory Layers/Memory service quota"
+          }
+        ],
+        "details": "Subtract reservation from capacity · RAM budget\n\n- The DEVVM-01 configuration specifies a capacity of 2048 MiB. [WOK-SUN-001 · revision 1]\n- The default Memory service quota specifies a reservation of 2 MiB. [WOK-OWL-001 · revision 1]\n- 2048 MiB - 2 MiB gives 2046 MiB.\n\nThis checks the specified budget. Actual free memory depends on runtime usage.",
+        "id": 4,
+        "question": "How much RAM remains after reserving memoryd quota from DEVVM-01?"
+      },
+      {
+        "activity": [
+          [
+            "Independent Thinking stopped",
+            2
+          ]
+        ],
+        "answer": "This problem is outside my supported independent reasoning forms.",
+        "citations": [],
+        "details": null,
+        "id": 5,
+        "question": "From evidence: prove unrestricted Linux compatibility"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            529
+          ],
+          [
+            "Plan revised for compatible units",
+            849
+          ],
+          [
+            "Solution plan prepared",
+            849
+          ],
+          [
+            "Input constraints checked",
+            850
+          ],
+          [
+            "Plan steps executed",
+            851
+          ],
+          [
+            "Evidence revisions checked",
+            1430
+          ],
+          [
+            "Requested result verified",
+            1430
+          ],
+          [
+            "Verified answer ready",
+            1430
+          ],
+          [
+            "Independent Thinking complete",
+            1430
+          ]
+        ],
+        "answer": "Using your saved capacity, 10.998046875 GiB of the specified RAM budget remains after the reservation.",
+        "citations": [
+          {
+            "document": "WOK-OWL-001",
+            "section": "Wise Owl Memory Layers/Memory service quota"
+          }
+        ],
+        "details": "Subtract reservation from capacity · RAM budget\n\n- Your saved RAM for willow bench is 11 GiB (record 562949953421746, revision 1).\n- The default Memory service quota specifies a reservation of 2 MiB. [WOK-OWL-001 · revision 1]\n- 2 MiB / 1024 gives 0.001953125 GiB.\n- 11 GiB - 0.001953125 GiB gives 10.998046875 GiB.\n\nThis checks the specified budget. Actual free memory depends on runtime usage.",
+        "id": 7,
+        "question": "How much RAM remains after reserving memoryd quota from remembered willow bench RAM?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            0
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            368
+          ],
+          [
+            "Independent Thinking stopped",
+            515
+          ]
+        ],
+        "answer": "The stated premises conflict.",
+        "citations": [],
+        "details": "",
+        "id": 9,
+        "question": "How much RAM remains after reserving memoryd quota from remembered willow bench RAM?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            472
+          ],
+          [
+            "Plan revised for compatible units",
+            676
+          ],
+          [
+            "Solution plan prepared",
+            676
+          ],
+          [
+            "Input constraints checked",
+            677
+          ],
+          [
+            "Plan steps executed",
+            679
+          ],
+          [
+            "Evidence revisions checked",
+            1149
+          ],
+          [
+            "Requested result verified",
+            1149
+          ],
+          [
+            "Verified answer ready",
+            1150
+          ],
+          [
+            "Independent Thinking complete",
+            1150
+          ]
+        ],
+        "answer": "Using your saved capacity, 11.998046875 GiB of the specified RAM budget remains after the reservation.",
+        "citations": [
+          {
+            "document": "WOK-OWL-001",
+            "section": "Wise Owl Memory Layers/Memory service quota"
+          }
+        ],
+        "details": "Subtract reservation from capacity · RAM budget\n\n- Your saved RAM for willow bench is 12 GiB (record 562949953421748, revision 2).\n- The default Memory service quota specifies a reservation of 2 MiB. [WOK-OWL-001 · revision 1]\n- 2 MiB / 1024 gives 0.001953125 GiB.\n- 12 GiB - 0.001953125 GiB gives 11.998046875 GiB.\n\nThis checks the specified budget. Actual free memory depends on runtime usage.",
+        "id": 12,
+        "question": "How much RAM remains after reserving memoryd quota from remembered willow bench RAM?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            489
+          ],
+          [
+            "Independent Thinking stopped",
+            621
+          ]
+        ],
+        "answer": "I need all the quantities or premises for this goal.",
+        "citations": [],
+        "details": "",
+        "id": 14,
+        "question": "How much RAM remains after reserving memoryd quota from remembered willow bench RAM?"
+      },
+      {
+        "body": "I could not read the requested personal memory.",
+        "evidence": [],
+        "mode": "Independent Thinking",
+        "request_id": 349,
+        "stages": [
+          [
+            "Problem understood",
+            0
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            976
+          ],
+          [
+            "Independent Thinking stopped",
+            997
+          ]
+        ]
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            0
+          ],
+          [
+            "Independent Thinking stopped",
+            29
+          ]
+        ],
+        "answer": "I could not read the required qualified sources.",
+        "citations": [],
+        "details": null,
+        "id": 350,
+        "question": "Does Limine indirectly start sunlightd?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            0
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            815
+          ],
+          [
+            "Additional evidence retrieved",
+            1195
+          ],
+          [
+            "Solution plan prepared",
+            1208
+          ],
+          [
+            "Input constraints checked",
+            1208
+          ],
+          [
+            "Plan steps executed",
+            1209
+          ],
+          [
+            "Evidence revisions checked",
+            1801
+          ],
+          [
+            "Requested result verified",
+            1801
+          ],
+          [
+            "Verified answer ready",
+            1801
+          ],
+          [
+            "Independent Thinking complete",
+            1802
+          ]
+        ],
+        "answer": "Yes. In the documented startup sequence, Limine is indirectly involved in starting sunlightd.",
+        "citations": [
+          {
+            "document": "WOK-SUN-003",
+            "section": "Boot, Login and Sessions/Main content"
+          },
+          {
+            "document": "WOK-SUN-002",
+            "section": "Kernel and User-space Ownership/Main content"
+          }
+        ],
+        "details": "Startup ancestry · SunlightOS documented startup\n\n- Limine starts the SunlightOS kernel. [WOK-SUN-003 · revision 1]\n- The SunlightOS kernel starts init. [WOK-SUN-002 · revision 1]\n- Init starts sunlightd. [WOK-SUN-002 · revision 1]\n\nThis follows the documented launch order. Service readiness depends on the running system.",
+        "id": 351,
+        "question": "Does Limine indirectly start sunlightd?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            0
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            416
+          ],
+          [
+            "Additional evidence retrieved",
+            1095
+          ],
+          [
+            "Independent Thinking stopped",
+            1099
+          ]
+        ],
+        "answer": "The stated premises do not establish that conclusion.",
+        "citations": [],
+        "details": "",
+        "id": 352,
+        "question": "Does Limine indirectly start Session Manager?"
+      }
+    ],
+    "workload": [
+      {
+        "category": "direct_qualified_knowledge",
+        "end_to_end_us": {
+          "count": 60,
+          "median": 1067,
+          "p95": 1619
+        },
+        "index_reads": 120,
+        "logic_operations": 0,
+        "model_calls": 0,
+        "procedure_calls": 0,
+        "question": "What is Rust ownership?",
+        "verification_operations": 0
+      },
+      {
+        "category": "direct_logic",
+        "end_to_end_us": {
+          "count": 60,
+          "median": 166,
+          "p95": 231
+        },
+        "index_reads": 0,
+        "logic_operations": 60,
+        "model_calls": 0,
+        "procedure_calls": 0,
+        "question": "7 + 4",
+        "verification_operations": 0
+      },
+      {
+        "category": "multi_source_thinking",
+        "end_to_end_us": {
+          "count": 60,
+          "median": 2295,
+          "p95": 3253
+        },
+        "index_reads": 180,
+        "logic_operations": 180,
+        "model_calls": 0,
+        "procedure_calls": 0,
+        "question": "Does Limine indirectly start Session Manager?",
+        "verification_operations": 60
+      },
+      {
+        "category": "reviewed_procedure",
+        "end_to_end_us": {
+          "count": 60,
+          "median": 201,
+          "p95": 296
+        },
+        "index_reads": 0,
+        "logic_operations": 120,
+        "model_calls": 0,
+        "procedure_calls": 60,
+        "question": "Calculate 15 percent of 240",
+        "verification_operations": 0
+      }
+    ]
+  },
+  "linux_no_network": {
+    "forgotten_memory_invalidation": true,
+    "grounded_memory_unavailable": true,
+    "memorydb_unavailable": true,
+    "model_invocations": 0,
+    "network": {
+      "interface_count": 1,
+      "loopback_state": "DOWN",
+      "only_loopback": true
+    },
+    "proof_count": 66,
+    "proofs": [
+      {
+        "conditional": false,
+        "context_items_after_cleanup": 0,
+        "context_pins_after_cleanup": 0,
+        "goal": "Startup ancestry",
+        "goal_established": true,
+        "proof": [
+          {
+            "claim": "boot.loader",
+            "sources": [
+              {
+                "byte_end": 96,
+                "byte_start": 38,
+                "chunk_digest": "7a4035d0b672300500b261ddf8a3d9c536422b385523f24e9ef986a58c7f67ed",
+                "chunk_id": 562949953421641,
+                "document": "WOK-SUN-003",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Boot, Login and Sessions/Main content",
+                "source_digest": "e839109dbe15cbf8728633a481943476e016ff408495b0abf2b2139f9b39d3ab",
+                "source_id": 281474976710693
+              }
+            ]
+          },
+          {
+            "claim": "boot.init",
+            "sources": [
+              {
+                "byte_end": 275,
+                "byte_start": 203,
+                "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                "chunk_id": 562949953421632,
+                "document": "WOK-SUN-002",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Kernel and User-space Ownership/Main content",
+                "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                "source_id": 281474976710692
+              }
+            ]
+          },
+          {
+            "premises": [
+              0,
+              1
+            ],
+            "rule": "Startup ancestry"
+          },
+          {
+            "claim": "boot.manager",
+            "sources": [
+              {
+                "byte_end": 334,
+                "byte_start": 276,
+                "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                "chunk_id": 562949953421632,
+                "document": "WOK-SUN-002",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Kernel and User-space Ownership/Main content",
+                "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                "source_id": 281474976710692
+              }
+            ]
+          },
+          {
+            "premises": [
+              2,
+              3
+            ],
+            "rule": "Startup ancestry"
+          }
+        ],
+        "request_id": 2,
+        "retained_bytes": 1027,
+        "retained_items": 5,
+        "root": 4,
+        "scope": "SunlightOS documented startup",
+        "search_operations": 18,
+        "verified": true
+      },
+      {
+        "conditional": false,
+        "context_items_after_cleanup": 0,
+        "context_pins_after_cleanup": 0,
+        "goal": "Startup ancestry",
+        "goal_established": true,
+        "proof": [
+          {
+            "claim": "boot.loader",
+            "sources": [
+              {
+                "byte_end": 96,
+                "byte_start": 38,
+                "chunk_digest": "7a4035d0b672300500b261ddf8a3d9c536422b385523f24e9ef986a58c7f67ed",
+                "chunk_id": 562949953421641,
+                "document": "WOK-SUN-003",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Boot, Login and Sessions/Main content",
+                "source_digest": "e839109dbe15cbf8728633a481943476e016ff408495b0abf2b2139f9b39d3ab",
+                "source_id": 281474976710693
+              }
+            ]
+          },
+          {
+            "claim": "boot.init",
+            "sources": [
+              {
+                "byte_end": 275,
+                "byte_start": 203,
+                "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                "chunk_id": 562949953421632,
+                "document": "WOK-SUN-002",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Kernel and User-space Ownership/Main content",
+                "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                "source_id": 281474976710692
+              }
+            ]
+          },
+          {
+            "premises": [
+              0,
+              1
+            ],
+            "rule": "Startup ancestry"
+          },
+          {
+            "claim": "boot.manager",
+            "sources": [
+              {
+                "byte_end": 334,
+                "byte_start": 276,
+                "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                "chunk_id": 562949953421632,
+                "document": "WOK-SUN-002",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Kernel and User-space Ownership/Main content",
+                "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                "source_id": 281474976710692
+              }
+            ]
+          },
+          {
+            "premises": [
+              2,
+              3
+            ],
+            "rule": "Startup ancestry"
+          },
+          {
+            "claim": "boot.session",
+            "sources": [
+              {
+                "byte_end": 189,
+                "byte_start": 79,
+                "chunk_digest": "2d0bf4f999da2995bde0be15f06b046bdaaa3555192b905f016607314c03e43e",
+                "chunk_id": 562949953421669,
+                "document": "WOK-SUN-006",
+                "ordinal": 3,
+                "revision": 1,
+                "section": "SunlightOS Applications, Desktop and User Controls/Service and session startup",
+                "source_digest": "10f550a90a0500e43cbb5431e55c6248e0b25d100b0e538870cd9691f01901f6",
+                "source_id": 281474976710696
+              }
+            ]
+          },
+          {
+            "premises": [
+              4,
+              5
+            ],
+            "rule": "Startup ancestry"
+          }
+        ],
+        "request_id": 3,
+        "retained_bytes": 1416,
+        "retained_items": 7,
+        "root": 6,
+        "scope": "SunlightOS documented startup",
+        "search_operations": 26,
+        "verified": true
+      },
+      {
+        "conditional": false,
+        "context_items_after_cleanup": 0,
+        "context_pins_after_cleanup": 0,
+        "goal": "Subtract reservation from capacity",
+        "goal_established": true,
+        "proof": [
+          {
+            "claim": "budget.devvm",
+            "sources": [
+              {
+                "byte_end": 135,
+                "byte_start": 68,
+                "chunk_digest": "a3821402aee4bc232964a7558ba63b404c1cd273cec6115be8bd1129fbb7cf86",
+                "chunk_id": 562949953421623,
+                "document": "WOK-SUN-001",
+                "ordinal": 3,
+                "revision": 1,
+                "section": "SunlightOS Platform Overview/Development VM reference configuration",
+                "source_digest": "456e771735e27fe062ff975953bfc01e49b0912779730b1d75811fea1a159791",
+                "source_id": 281474976710691
+              }
+            ]
+          },
+          {
+            "claim": "budget.memoryd",
+            "sources": [
+              {
+                "byte_end": 124,
+                "byte_start": 44,
+                "chunk_digest": "cae62cf4202e4cb5d9021e9b046ccb76201453eab1ea6b15e6ffe3b63f645f92",
+                "chunk_id": 562949953421679,
+                "document": "WOK-OWL-001",
+                "ordinal": 3,
+                "revision": 1,
+                "section": "Wise Owl Memory Layers/Memory service quota",
+                "source_digest": "4b8e865e8058bee380c02f254063422957ab40e8e7529c0a22016e25d61e6e08",
+                "source_id": 281474976710697
+              }
+            ]
+          },
+          {
+            "premises": [
+              0,
+              1
+            ],
+            "rule": "Subtract reservation from capacity"
+          }
+        ],
+        "request_id": 4,
+        "retained_bytes": 662,
+        "retained_items": 3,
+        "root": 2,
+        "scope": "RAM budget",
+        "search_operations": 4,
+        "verified": true
+      },
+      {
+        "conditional": true,
+        "context_items_after_cleanup": 0,
+        "context_pins_after_cleanup": 0,
+        "goal": "Subtract reservation from capacity",
+        "goal_established": false,
+        "proof": [
+          {
+            "origin": "personal memory"
+          },
+          {
+            "claim": "budget.memoryd",
+            "sources": [
+              {
+                "byte_end": 124,
+                "byte_start": 44,
+                "chunk_digest": "cae62cf4202e4cb5d9021e9b046ccb76201453eab1ea6b15e6ffe3b63f645f92",
+                "chunk_id": 562949953421679,
+                "document": "WOK-OWL-001",
+                "ordinal": 3,
+                "revision": 1,
+                "section": "Wise Owl Memory Layers/Memory service quota",
+                "source_digest": "4b8e865e8058bee380c02f254063422957ab40e8e7529c0a22016e25d61e6e08",
+                "source_id": 281474976710697
+              }
+            ]
+          },
+          {
+            "premises": [
+              0,
+              1
+            ],
+            "rule": "Subtract reservation from capacity"
+          }
+        ],
+        "request_id": 7,
+        "retained_bytes": 543,
+        "retained_items": 3,
+        "root": 2,
+        "scope": "RAM budget",
+        "search_operations": 1,
+        "verified": true
+      },
+      {
+        "conditional": true,
+        "context_items_after_cleanup": 0,
+        "context_pins_after_cleanup": 0,
+        "goal": "Subtract reservation from capacity",
+        "goal_established": false,
+        "proof": [
+          {
+            "origin": "personal memory"
+          },
+          {
+            "claim": "budget.memoryd",
+            "sources": [
+              {
+                "byte_end": 124,
+                "byte_start": 44,
+                "chunk_digest": "cae62cf4202e4cb5d9021e9b046ccb76201453eab1ea6b15e6ffe3b63f645f92",
+                "chunk_id": 562949953421679,
+                "document": "WOK-OWL-001",
+                "ordinal": 3,
+                "revision": 1,
+                "section": "Wise Owl Memory Layers/Memory service quota",
+                "source_digest": "4b8e865e8058bee380c02f254063422957ab40e8e7529c0a22016e25d61e6e08",
+                "source_id": 281474976710697
+              }
+            ]
+          },
+          {
+            "premises": [
+              0,
+              1
+            ],
+            "rule": "Subtract reservation from capacity"
+          }
+        ],
+        "request_id": 12,
+        "retained_bytes": 543,
+        "retained_items": 3,
+        "root": 2,
+        "scope": "RAM budget",
+        "search_operations": 1,
+        "verified": true
+      },
+      {
+        "conditional": false,
+        "context_items_after_cleanup": 0,
+        "context_pins_after_cleanup": 0,
+        "goal": "Startup ancestry",
+        "goal_established": true,
+        "proof": [
+          {
+            "claim": "boot.loader",
+            "sources": [
+              {
+                "byte_end": 96,
+                "byte_start": 38,
+                "chunk_digest": "7a4035d0b672300500b261ddf8a3d9c536422b385523f24e9ef986a58c7f67ed",
+                "chunk_id": 562949953421641,
+                "document": "WOK-SUN-003",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Boot, Login and Sessions/Main content",
+                "source_digest": "e839109dbe15cbf8728633a481943476e016ff408495b0abf2b2139f9b39d3ab",
+                "source_id": 281474976710693
+              }
+            ]
+          },
+          {
+            "claim": "boot.init",
+            "sources": [
+              {
+                "byte_end": 275,
+                "byte_start": 203,
+                "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                "chunk_id": 562949953421632,
+                "document": "WOK-SUN-002",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Kernel and User-space Ownership/Main content",
+                "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                "source_id": 281474976710692
+              }
+            ]
+          },
+          {
+            "premises": [
+              0,
+              1
+            ],
+            "rule": "Startup ancestry"
+          },
+          {
+            "claim": "boot.manager",
+            "sources": [
+              {
+                "byte_end": 334,
+                "byte_start": 276,
+                "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                "chunk_id": 562949953421632,
+                "document": "WOK-SUN-002",
+                "ordinal": 2,
+                "revision": 1,
+                "section": "Kernel and User-space Ownership/Main content",
+                "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                "source_id": 281474976710692
+              }
+            ]
+          },
+          {
+            "premises": [
+              2,
+              3
+            ],
+            "rule": "Startup ancestry"
+          }
+        ],
+        "request_id": 351,
+        "retained_bytes": 1027,
+        "retained_items": 5,
+        "root": 4,
+        "scope": "SunlightOS documented startup",
+        "search_operations": 15,
+        "verified": true
+      }
+    ],
+    "resources": {
+      "after_direct": {
+        "group_cpu_ticks": 59,
+        "group_private_kib": 13764,
+        "group_pss_kib": 13830,
+        "per_process": [
+          {
+            "cpu_ticks": 0,
+            "private_kib": 3688,
+            "pss_kib": 3704,
+            "rss_hwm_kib": 6112,
+            "rss_kib": 6112
+          },
+          {
+            "cpu_ticks": 12,
+            "private_kib": 2456,
+            "pss_kib": 2472,
+            "rss_hwm_kib": 4888,
+            "rss_kib": 4888
+          },
+          {
+            "cpu_ticks": 47,
+            "private_kib": 6616,
+            "pss_kib": 6632,
+            "rss_hwm_kib": 9032,
+            "rss_kib": 9032
+          },
+          {
+            "cpu_ticks": 0,
+            "private_kib": 1004,
+            "pss_kib": 1022,
+            "rss_hwm_kib": 3452,
+            "rss_kib": 3452
+          }
+        ],
+        "services": [
+          "Brain",
+          "Index",
+          "MemoryDB",
+          "Memory"
+        ]
+      },
+      "after_first_reasoning": {
+        "group_cpu_ticks": 60,
+        "group_private_kib": 13848,
+        "group_pss_kib": 13914,
+        "per_process": [
+          {
+            "cpu_ticks": 1,
+            "private_kib": 3768,
+            "pss_kib": 3784,
+            "rss_hwm_kib": 6192,
+            "rss_kib": 6192
+          },
+          {
+            "cpu_ticks": 12,
+            "private_kib": 2460,
+            "pss_kib": 2476,
+            "rss_hwm_kib": 4892,
+            "rss_kib": 4892
+          },
+          {
+            "cpu_ticks": 47,
+            "private_kib": 6616,
+            "pss_kib": 6632,
+            "rss_hwm_kib": 9032,
+            "rss_kib": 9032
+          },
+          {
+            "cpu_ticks": 0,
+            "private_kib": 1004,
+            "pss_kib": 1022,
+            "rss_hwm_kib": 3452,
+            "rss_kib": 3452
+          }
+        ],
+        "services": [
+          "Brain",
+          "Index",
+          "MemoryDB",
+          "Memory"
+        ]
+      },
+      "after_settlement": {
+        "group_cpu_ticks": 100,
+        "group_private_kib": 14084,
+        "group_pss_kib": 14153,
+        "per_process": [
+          {
+            "cpu_ticks": 15,
+            "private_kib": 3968,
+            "pss_kib": 3985,
+            "rss_hwm_kib": 6392,
+            "rss_kib": 6392
+          },
+          {
+            "cpu_ticks": 25,
+            "private_kib": 2472,
+            "pss_kib": 2489,
+            "rss_hwm_kib": 4904,
+            "rss_kib": 4904
+          },
+          {
+            "cpu_ticks": 60,
+            "private_kib": 6640,
+            "pss_kib": 6656,
+            "rss_hwm_kib": 9056,
+            "rss_kib": 9056
+          },
+          {
+            "cpu_ticks": 0,
+            "private_kib": 1004,
+            "pss_kib": 1023,
+            "rss_hwm_kib": 3452,
+            "rss_kib": 3452
+          }
+        ],
+        "services": [
+          "Brain",
+          "Index",
+          "MemoryDB",
+          "Memory"
+        ]
+      },
+      "after_workload": {
+        "group_cpu_ticks": 100,
+        "group_private_kib": 14084,
+        "group_pss_kib": 14151,
+        "per_process": [
+          {
+            "cpu_ticks": 15,
+            "private_kib": 3968,
+            "pss_kib": 3984,
+            "rss_hwm_kib": 6392,
+            "rss_kib": 6392
+          },
+          {
+            "cpu_ticks": 25,
+            "private_kib": 2472,
+            "pss_kib": 2488,
+            "rss_hwm_kib": 4904,
+            "rss_kib": 4904
+          },
+          {
+            "cpu_ticks": 60,
+            "private_kib": 6640,
+            "pss_kib": 6656,
+            "rss_hwm_kib": 9056,
+            "rss_kib": 9056
+          },
+          {
+            "cpu_ticks": 0,
+            "private_kib": 1004,
+            "pss_kib": 1023,
+            "rss_hwm_kib": 3452,
+            "rss_kib": 3452
+          }
+        ],
+        "services": [
+          "Brain",
+          "Index",
+          "MemoryDB",
+          "Memory"
+        ]
+      },
+      "idle_after": {
+        "group_cpu_ticks": 59,
+        "group_private_kib": 13500,
+        "group_pss_kib": 13566,
+        "per_process": [
+          {
+            "cpu_ticks": 0,
+            "private_kib": 3428,
+            "pss_kib": 3444,
+            "rss_hwm_kib": 5852,
+            "rss_kib": 5852
+          },
+          {
+            "cpu_ticks": 12,
+            "private_kib": 2452,
+            "pss_kib": 2468,
+            "rss_hwm_kib": 4884,
+            "rss_kib": 4884
+          },
+          {
+            "cpu_ticks": 47,
+            "private_kib": 6616,
+            "pss_kib": 6632,
+            "rss_hwm_kib": 9032,
+            "rss_kib": 9032
+          },
+          {
+            "cpu_ticks": 0,
+            "private_kib": 1004,
+            "pss_kib": 1022,
+            "rss_hwm_kib": 3452,
+            "rss_kib": 3452
+          }
+        ],
+        "services": [
+          "Brain",
+          "Index",
+          "MemoryDB",
+          "Memory"
+        ]
+      },
+      "idle_before": {
+        "group_cpu_ticks": 59,
+        "group_private_kib": 13500,
+        "group_pss_kib": 13567,
+        "per_process": [
+          {
+            "cpu_ticks": 0,
+            "private_kib": 3428,
+            "pss_kib": 3444,
+            "rss_hwm_kib": 5852,
+            "rss_kib": 5852
+          },
+          {
+            "cpu_ticks": 12,
+            "private_kib": 2452,
+            "pss_kib": 2468,
+            "rss_hwm_kib": 4884,
+            "rss_kib": 4884
+          },
+          {
+            "cpu_ticks": 47,
+            "private_kib": 6616,
+            "pss_kib": 6632,
+            "rss_hwm_kib": 9032,
+            "rss_kib": 9032
+          },
+          {
+            "cpu_ticks": 0,
+            "private_kib": 1004,
+            "pss_kib": 1023,
+            "rss_hwm_kib": 3452,
+            "rss_kib": 3452
+          }
+        ],
+        "services": [
+          "Brain",
+          "Index",
+          "MemoryDB",
+          "Memory"
+        ]
+      },
+      "idle_window_ms": 2002,
+      "ticks_per_second": 100
+    },
+    "source_revision_invalidation": true,
+    "turns": [
+      {
+        "body": "Rust ownership is Rust's rule that each value has an owner. [1]",
+        "evidence": [
+          "WOK-RUST-001"
+        ],
+        "mode": "Independent synthesis",
+        "request_id": 1,
+        "stages": []
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            781
+          ],
+          [
+            "Additional evidence retrieved",
+            1823
+          ],
+          [
+            "Solution plan prepared",
+            1859
+          ],
+          [
+            "Input constraints checked",
+            1859
+          ],
+          [
+            "Plan steps executed",
+            1860
+          ],
+          [
+            "Evidence revisions checked",
+            4868
+          ],
+          [
+            "Requested result verified",
+            4869
+          ],
+          [
+            "Verified answer ready",
+            4870
+          ],
+          [
+            "Independent Thinking complete",
+            4870
+          ]
+        ],
+        "answer": "Yes. In the documented startup sequence, Limine is indirectly involved in starting sunlightd.",
+        "citations": [
+          {
+            "document": "WOK-SUN-003",
+            "section": "Boot, Login and Sessions/Main content"
+          },
+          {
+            "document": "WOK-SUN-002",
+            "section": "Kernel and User-space Ownership/Main content"
+          }
+        ],
+        "details": "Startup ancestry · SunlightOS documented startup\n\n- Limine starts the SunlightOS kernel. [WOK-SUN-003 · revision 1]\n- The SunlightOS kernel starts init. [WOK-SUN-002 · revision 1]\n- Init starts sunlightd. [WOK-SUN-002 · revision 1]\n\nThis follows the documented launch order. Service readiness depends on the running system.",
+        "id": 2,
+        "question": "Does Limine indirectly start sunlightd?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            867
+          ],
+          [
+            "Additional evidence retrieved",
+            1688
+          ],
+          [
+            "Solution plan prepared",
+            1719
+          ],
+          [
+            "Input constraints checked",
+            1719
+          ],
+          [
+            "Plan steps executed",
+            1721
+          ],
+          [
+            "Evidence revisions checked",
+            2814
+          ],
+          [
+            "Requested result verified",
+            2814
+          ],
+          [
+            "Verified answer ready",
+            2815
+          ],
+          [
+            "Independent Thinking complete",
+            2815
+          ]
+        ],
+        "answer": "Yes. In the documented startup sequence, Limine is indirectly involved in starting Session Manager.",
+        "citations": [
+          {
+            "document": "WOK-SUN-003",
+            "section": "Boot, Login and Sessions/Main content"
+          },
+          {
+            "document": "WOK-SUN-002",
+            "section": "Kernel and User-space Ownership/Main content"
+          },
+          {
+            "document": "WOK-SUN-006",
+            "section": "SunlightOS Applications, Desktop and User Controls/Service and session startup"
+          }
+        ],
+        "details": "Startup ancestry · SunlightOS documented startup\n\n- Limine starts the SunlightOS kernel. [WOK-SUN-003 · revision 1]\n- The SunlightOS kernel starts init. [WOK-SUN-002 · revision 1]\n- Init starts sunlightd. [WOK-SUN-002 · revision 1]\n- Sunlightd starts Session Manager. [WOK-SUN-006 · revision 1]\n\nThis follows the documented launch order. Service readiness depends on the running system.",
+        "id": 3,
+        "question": "Does Limine indirectly start Session Manager?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            2795
+          ],
+          [
+            "Solution plan prepared",
+            2823
+          ],
+          [
+            "Input constraints checked",
+            2824
+          ],
+          [
+            "Plan steps executed",
+            2825
+          ],
+          [
+            "Evidence revisions checked",
+            3641
+          ],
+          [
+            "Requested result verified",
+            3641
+          ],
+          [
+            "Verified answer ready",
+            3642
+          ],
+          [
+            "Independent Thinking complete",
+            3643
+          ]
+        ],
+        "answer": "2046 MiB of the specified RAM budget remains after the reservation.",
+        "citations": [
+          {
+            "document": "WOK-SUN-001",
+            "section": "SunlightOS Platform Overview/Development VM reference configuration"
+          },
+          {
+            "document": "WOK-OWL-001",
+            "section": "Wise Owl Memory Layers/Memory service quota"
+          }
+        ],
+        "details": "Subtract reservation from capacity · RAM budget\n\n- The DEVVM-01 configuration specifies a capacity of 2048 MiB. [WOK-SUN-001 · revision 1]\n- The default Memory service quota specifies a reservation of 2 MiB. [WOK-OWL-001 · revision 1]\n- 2048 MiB - 2 MiB gives 2046 MiB.\n\nThis checks the specified budget. Actual free memory depends on runtime usage.",
+        "id": 4,
+        "question": "How much RAM remains after reserving memoryd quota from DEVVM-01?"
+      },
+      {
+        "activity": [
+          [
+            "Independent Thinking stopped",
+            1
+          ]
+        ],
+        "answer": "This problem is outside my supported independent reasoning forms.",
+        "citations": [],
+        "details": null,
+        "id": 5,
+        "question": "From evidence: prove unrestricted Linux compatibility"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            856
+          ],
+          [
+            "Plan revised for compatible units",
+            1184
+          ],
+          [
+            "Solution plan prepared",
+            1184
+          ],
+          [
+            "Input constraints checked",
+            1186
+          ],
+          [
+            "Plan steps executed",
+            1188
+          ],
+          [
+            "Evidence revisions checked",
+            2149
+          ],
+          [
+            "Requested result verified",
+            2150
+          ],
+          [
+            "Verified answer ready",
+            2151
+          ],
+          [
+            "Independent Thinking complete",
+            2151
+          ]
+        ],
+        "answer": "Using your saved capacity, 10.998046875 GiB of the specified RAM budget remains after the reservation.",
+        "citations": [
+          {
+            "document": "WOK-OWL-001",
+            "section": "Wise Owl Memory Layers/Memory service quota"
+          }
+        ],
+        "details": "Subtract reservation from capacity · RAM budget\n\n- Your saved RAM for willow bench is 11 GiB (record 562949953421746, revision 1).\n- The default Memory service quota specifies a reservation of 2 MiB. [WOK-OWL-001 · revision 1]\n- 2 MiB / 1024 gives 0.001953125 GiB.\n- 11 GiB - 0.001953125 GiB gives 10.998046875 GiB.\n\nThis checks the specified budget. Actual free memory depends on runtime usage.",
+        "id": 7,
+        "question": "How much RAM remains after reserving memoryd quota from remembered willow bench RAM?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            0
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            1082
+          ],
+          [
+            "Independent Thinking stopped",
+            1282
+          ]
+        ],
+        "answer": "The stated premises conflict.",
+        "citations": [],
+        "details": "",
+        "id": 9,
+        "question": "How much RAM remains after reserving memoryd quota from remembered willow bench RAM?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            2718
+          ],
+          [
+            "Plan revised for compatible units",
+            3908
+          ],
+          [
+            "Solution plan prepared",
+            3909
+          ],
+          [
+            "Input constraints checked",
+            3910
+          ],
+          [
+            "Plan steps executed",
+            3912
+          ],
+          [
+            "Evidence revisions checked",
+            7018
+          ],
+          [
+            "Requested result verified",
+            7019
+          ],
+          [
+            "Verified answer ready",
+            7020
+          ],
+          [
+            "Independent Thinking complete",
+            7020
+          ]
+        ],
+        "answer": "Using your saved capacity, 11.998046875 GiB of the specified RAM budget remains after the reservation.",
+        "citations": [
+          {
+            "document": "WOK-OWL-001",
+            "section": "Wise Owl Memory Layers/Memory service quota"
+          }
+        ],
+        "details": "Subtract reservation from capacity · RAM budget\n\n- Your saved RAM for willow bench is 12 GiB (record 562949953421748, revision 2).\n- The default Memory service quota specifies a reservation of 2 MiB. [WOK-OWL-001 · revision 1]\n- 2 MiB / 1024 gives 0.001953125 GiB.\n- 12 GiB - 0.001953125 GiB gives 11.998046875 GiB.\n\nThis checks the specified budget. Actual free memory depends on runtime usage.",
+        "id": 12,
+        "question": "How much RAM remains after reserving memoryd quota from remembered willow bench RAM?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            961
+          ],
+          [
+            "Independent Thinking stopped",
+            1211
+          ]
+        ],
+        "answer": "I need all the quantities or premises for this goal.",
+        "citations": [],
+        "details": "",
+        "id": 14,
+        "question": "How much RAM remains after reserving memoryd quota from remembered willow bench RAM?"
+      },
+      {
+        "body": "I could not read the requested personal memory.",
+        "evidence": [],
+        "mode": "Independent Thinking",
+        "request_id": 349,
+        "stages": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            2465
+          ],
+          [
+            "Independent Thinking stopped",
+            2498
+          ]
+        ]
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Independent Thinking stopped",
+            47
+          ]
+        ],
+        "answer": "I could not read the required qualified sources.",
+        "citations": [],
+        "details": null,
+        "id": 350,
+        "question": "Does Limine indirectly start sunlightd?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            2
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            997
+          ],
+          [
+            "Additional evidence retrieved",
+            1878
+          ],
+          [
+            "Solution plan prepared",
+            1906
+          ],
+          [
+            "Input constraints checked",
+            1907
+          ],
+          [
+            "Plan steps executed",
+            1908
+          ],
+          [
+            "Evidence revisions checked",
+            2854
+          ],
+          [
+            "Requested result verified",
+            2854
+          ],
+          [
+            "Verified answer ready",
+            2855
+          ],
+          [
+            "Independent Thinking complete",
+            2855
+          ]
+        ],
+        "answer": "Yes. In the documented startup sequence, Limine is indirectly involved in starting sunlightd.",
+        "citations": [
+          {
+            "document": "WOK-SUN-003",
+            "section": "Boot, Login and Sessions/Main content"
+          },
+          {
+            "document": "WOK-SUN-002",
+            "section": "Kernel and User-space Ownership/Main content"
+          }
+        ],
+        "details": "Startup ancestry · SunlightOS documented startup\n\n- Limine starts the SunlightOS kernel. [WOK-SUN-003 · revision 1]\n- The SunlightOS kernel starts init. [WOK-SUN-002 · revision 1]\n- Init starts sunlightd. [WOK-SUN-002 · revision 1]\n\nThis follows the documented launch order. Service readiness depends on the running system.",
+        "id": 351,
+        "question": "Does Limine indirectly start sunlightd?"
+      },
+      {
+        "activity": [
+          [
+            "Problem understood",
+            1
+          ],
+          [
+            "Initial qualified evidence retrieved",
+            710
+          ],
+          [
+            "Additional evidence retrieved",
+            1352
+          ],
+          [
+            "Independent Thinking stopped",
+            1359
+          ]
+        ],
+        "answer": "The stated premises do not establish that conclusion.",
+        "citations": [],
+        "details": "",
+        "id": 352,
+        "question": "Does Limine indirectly start Session Manager?"
+      }
+    ],
+    "workload": [
+      {
+        "category": "direct_qualified_knowledge",
+        "end_to_end_us": {
+          "count": 60,
+          "median": 1401,
+          "p95": 2642
+        },
+        "index_reads": 120,
+        "logic_operations": 0,
+        "model_calls": 0,
+        "procedure_calls": 0,
+        "question": "What is Rust ownership?",
+        "verification_operations": 0
+      },
+      {
+        "category": "direct_logic",
+        "end_to_end_us": {
+          "count": 60,
+          "median": 211,
+          "p95": 337
+        },
+        "index_reads": 0,
+        "logic_operations": 60,
+        "model_calls": 0,
+        "procedure_calls": 0,
+        "question": "7 + 4",
+        "verification_operations": 0
+      },
+      {
+        "category": "multi_source_thinking",
+        "end_to_end_us": {
+          "count": 60,
+          "median": 2765,
+          "p95": 5017
+        },
+        "index_reads": 180,
+        "logic_operations": 180,
+        "model_calls": 0,
+        "procedure_calls": 0,
+        "question": "Does Limine indirectly start Session Manager?",
+        "verification_operations": 60
+      },
+      {
+        "category": "reviewed_procedure",
+        "end_to_end_us": {
+          "count": 60,
+          "median": 262,
+          "p95": 446
+        },
+        "index_reads": 0,
+        "logic_operations": 120,
+        "model_calls": 0,
+        "procedure_calls": 60,
+        "question": "Calculate 15 percent of 240",
+        "verification_operations": 0
+      }
+    ]
+  },
+  "thinking_01_procedure_regression": {
+    "independent_offline_release_gate": "PASS",
+    "held_out_reused_without_thinking": true,
+    "model_invocations": 0,
+    "before_activation_us": {
+      "count": 90,
+      "median": 116,
+      "p95": 278
+    },
+    "after_activation_us": {
+      "count": 90,
+      "median": 79,
+      "p95": 121
+    }
+  },
+  "console": {
+    "artifacts": [
+      "OWL-THINKING-02/startup-proof.png",
+      "OWL-THINKING-02/ram-budget.png"
+    ],
+    "dimensions_px": [
+      1876,
+      965
+    ],
+    "capture_startup_theme": "dark",
+    "capture_ram_theme": "light",
+    "records": {
+      "guidance_turn": [
+        {
+          "budget_ms": 6500,
+          "conversation_id": 1,
+          "duration_us": 3299,
+          "evidence_calls": 3,
+          "fallback": null,
+          "lexical_calls": 0,
+          "logic_calls": 3,
+          "mode": "IndependentThinking",
+          "model_calls": 0,
+          "normalization_us": 6,
+          "outcome": "Success",
+          "procedure_calls": 0,
+          "procedure_lookup_bind_us": 17,
+          "request_id": 6289649910417457153,
+          "retrieval_budget": 3,
+          "selection_us": 50,
+          "strategy": "Thinking",
+          "thinking_calls": 1,
+          "verification": "GoalAndConstraints",
+          "verification_calls": 1
+        },
+        {
+          "budget_ms": 6500,
+          "conversation_id": 2,
+          "duration_us": 1804,
+          "evidence_calls": 2,
+          "fallback": null,
+          "lexical_calls": 0,
+          "logic_calls": 3,
+          "mode": "IndependentThinking",
+          "model_calls": 0,
+          "normalization_us": 7,
+          "outcome": "Success",
+          "procedure_calls": 0,
+          "procedure_lookup_bind_us": 21,
+          "request_id": 6289649910417457154,
+          "retrieval_budget": 3,
+          "selection_us": 46,
+          "strategy": "Thinking",
+          "thinking_calls": 1,
+          "verification": "GoalAndConstraints",
+          "verification_calls": 2
+        }
+      ],
+      "grounded_thinking": [
+        {
+          "conditional": false,
+          "context_items_after_cleanup": 0,
+          "context_pins_after_cleanup": 0,
+          "goal": "Startup ancestry",
+          "goal_established": true,
+          "proof": [
+            {
+              "claim": "boot.loader",
+              "sources": [
+                {
+                  "byte_end": 96,
+                  "byte_start": 38,
+                  "chunk_digest": "7a4035d0b672300500b261ddf8a3d9c536422b385523f24e9ef986a58c7f67ed",
+                  "chunk_id": 562949953421641,
+                  "document": "WOK-SUN-003",
+                  "ordinal": 2,
+                  "revision": 1,
+                  "section": "Boot, Login and Sessions/Main content",
+                  "source_digest": "e839109dbe15cbf8728633a481943476e016ff408495b0abf2b2139f9b39d3ab",
+                  "source_id": 281474976710693
+                }
+              ]
+            },
+            {
+              "claim": "boot.init",
+              "sources": [
+                {
+                  "byte_end": 275,
+                  "byte_start": 203,
+                  "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                  "chunk_id": 562949953421632,
+                  "document": "WOK-SUN-002",
+                  "ordinal": 2,
+                  "revision": 1,
+                  "section": "Kernel and User-space Ownership/Main content",
+                  "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                  "source_id": 281474976710692
+                }
+              ]
+            },
+            {
+              "premises": [
+                0,
+                1
+              ],
+              "rule": "Startup ancestry"
+            },
+            {
+              "claim": "boot.manager",
+              "sources": [
+                {
+                  "byte_end": 334,
+                  "byte_start": 276,
+                  "chunk_digest": "7f7252c8bf1271c731bf87b4705de9cc41662f1323ea5964d310bb679b3175b2",
+                  "chunk_id": 562949953421632,
+                  "document": "WOK-SUN-002",
+                  "ordinal": 2,
+                  "revision": 1,
+                  "section": "Kernel and User-space Ownership/Main content",
+                  "source_digest": "a74d4d12d7727f3c94440a4301ad1e05053d72080080ba73e05002ddb28b0ba8",
+                  "source_id": 281474976710692
+                }
+              ]
+            },
+            {
+              "premises": [
+                2,
+                3
+              ],
+              "rule": "Startup ancestry"
+            },
+            {
+              "claim": "boot.session",
+              "sources": [
+                {
+                  "byte_end": 189,
+                  "byte_start": 79,
+                  "chunk_digest": "2d0bf4f999da2995bde0be15f06b046bdaaa3555192b905f016607314c03e43e",
+                  "chunk_id": 562949953421669,
+                  "document": "WOK-SUN-006",
+                  "ordinal": 3,
+                  "revision": 1,
+                  "section": "SunlightOS Applications, Desktop and User Controls/Service and session startup",
+                  "source_digest": "10f550a90a0500e43cbb5431e55c6248e0b25d100b0e538870cd9691f01901f6",
+                  "source_id": 281474976710696
+                }
+              ]
+            },
+            {
+              "premises": [
+                4,
+                5
+              ],
+              "rule": "Startup ancestry"
+            }
+          ],
+          "request_id": 6289649910417457153,
+          "retained_bytes": 1416,
+          "retained_items": 7,
+          "root": 6,
+          "scope": "SunlightOS documented startup",
+          "search_operations": 26,
+          "verified": true
+        },
+        {
+          "conditional": false,
+          "context_items_after_cleanup": 0,
+          "context_pins_after_cleanup": 0,
+          "goal": "Subtract reservation from capacity",
+          "goal_established": true,
+          "proof": [
+            {
+              "claim": "budget.devvm",
+              "sources": [
+                {
+                  "byte_end": 135,
+                  "byte_start": 68,
+                  "chunk_digest": "a3821402aee4bc232964a7558ba63b404c1cd273cec6115be8bd1129fbb7cf86",
+                  "chunk_id": 562949953421623,
+                  "document": "WOK-SUN-001",
+                  "ordinal": 3,
+                  "revision": 1,
+                  "section": "SunlightOS Platform Overview/Development VM reference configuration",
+                  "source_digest": "456e771735e27fe062ff975953bfc01e49b0912779730b1d75811fea1a159791",
+                  "source_id": 281474976710691
+                }
+              ]
+            },
+            {
+              "claim": "budget.memoryd",
+              "sources": [
+                {
+                  "byte_end": 124,
+                  "byte_start": 44,
+                  "chunk_digest": "cae62cf4202e4cb5d9021e9b046ccb76201453eab1ea6b15e6ffe3b63f645f92",
+                  "chunk_id": 562949953421679,
+                  "document": "WOK-OWL-001",
+                  "ordinal": 3,
+                  "revision": 1,
+                  "section": "Wise Owl Memory Layers/Memory service quota",
+                  "source_digest": "4b8e865e8058bee380c02f254063422957ab40e8e7529c0a22016e25d61e6e08",
+                  "source_id": 281474976710697
+                }
+              ]
+            },
+            {
+              "premises": [
+                0,
+                1
+              ],
+              "rule": "Subtract reservation from capacity"
+            }
+          ],
+          "request_id": 6289649910417457154,
+          "retained_bytes": 662,
+          "retained_items": 3,
+          "root": 2,
+          "scope": "RAM budget",
+          "search_operations": 4,
+          "verified": true
+        }
+      ],
+      "thinking_turn": [
+        {
+          "abstraction_us": 0,
+          "candidate_proposed": false,
+          "candidates": 1,
+          "completed_steps": 3,
+          "execution_us": 2,
+          "plan_accepted": "direct typed dependencies",
+          "plan_rejected": null,
+          "planning_us": 11,
+          "relation_visits": 7,
+          "request_id": 6289649910417457153,
+          "stages": [
+            "Understood",
+            "Retrieved",
+            "RetrievedMissing",
+            "Planned",
+            "CheckedConstraints",
+            "Calculated",
+            "EvidenceChecked",
+            "Verified",
+            "Ready",
+            "Completed"
+          ],
+          "value_peak": 3,
+          "value_storage_bytes": 688,
+          "verification_us": 1
+        },
+        {
+          "abstraction_us": 0,
+          "candidate_proposed": true,
+          "candidates": 1,
+          "completed_steps": 1,
+          "execution_us": 3,
+          "plan_accepted": "direct typed dependencies",
+          "plan_rejected": null,
+          "planning_us": 3,
+          "relation_visits": 3,
+          "request_id": 6289649910417457154,
+          "stages": [
+            "Understood",
+            "Retrieved",
+            "Planned",
+            "CheckedConstraints",
+            "Calculated",
+            "EvidenceChecked",
+            "Verified",
+            "Ready",
+            "Completed"
+          ],
+          "value_peak": 1,
+          "value_storage_bytes": 688,
+          "verification_us": 1
+        }
+      ]
+    }
+  },
+  "limits": [
+    "The corpus annotations and controlled English forms cover selected domains and proof rules.",
+    "Synthetic qualified conflicts were verified in the deterministic suite. The live conflict used opposing active personal records.",
+    "Working set samples and per-process RSS high-water marks provide observed growth, not a simultaneous group peak or a heap-allocation profile.",
+    "The initial Linux and Console captures used an isolated snapshot while unrelated native MemoryDB work was in progress. The final normal and offline end-to-end gates, hosted regression suite, and native compile checks passed in the shared working tree.",
+    "No installed native execution, incident VM, or SUNSTATE access was used."
+  ]
+}

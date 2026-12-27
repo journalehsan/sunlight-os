@@ -410,7 +410,11 @@ fn capture_text(runtime: &Runtime, path: &Path) -> std::io::Result<()> {
             let base = if index & bit != 0 { 170 } else { 0 };
             base + if index & 8 != 0 { 85 } else { 0 }
         };
-        [channel(4), if index == 6 { 85 } else { channel(2) }, channel(1)]
+        [
+            channel(4),
+            if index == 6 { 85 } else { channel(2) },
+            channel(1),
+        ]
     };
     for y in 0..400 {
         for col in 0..80 {

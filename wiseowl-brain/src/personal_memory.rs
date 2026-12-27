@@ -5,15 +5,23 @@ use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use wiseowl_memory::{SourceKind, TrustLevel};
-use wiseowl_memorydb::attributes::{Attribute, AttributeSet, AttributeValue};
-use wiseowl_memorydb::provenance::{DerivationKind, LongTermProvenance};
-use wiseowl_memorydb::protocol::{DbRequest, DbResponse, InsertRequestWire};
-use wiseowl_memorydb::query::{DedupPolicy, MemoryQuery, QueryOrder};
-use wiseowl_memorydb::record::{KindMask, LongTermMemoryKind, MemoryScope};
 use wiseowl_memory::MemoryId;
+use wiseowl_memory::{SourceKind, TrustLevel};
+use wiseowl_memorydb::attributes::{
+    Attribute, AttributeSet, AttributeValue, BoundedAttributeFilters,
+};
+use wiseowl_memorydb::protocol::{DbRequest, DbResponse, InsertRequestWire};
+use wiseowl_memorydb::provenance::{DerivationKind, LongTermProvenance};
+use wiseowl_memorydb::query::{DedupPolicy, MemoryQuery, QueryOrder};
+use wiseowl_memorydb::record::{KindMask, LongTermMemoryKind, LongTermRecordState, MemoryScope};
+
+use crate::thinking::{
+    grounded::{personal_ram_record, MemoryAmount, MemoryEvidence},
+    Failure,
+};
 
 const FRAME_LIMIT: usize = 16 * 1024 * 1024;
+const RAM_ATTRIBUTE: &str = "reasoning_ram";
 const IO_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -152,7 +160,8 @@ impl HostPersonalMemory {
                     return Err(PersonalMemoryError::NotFound);
                 };
                 let tx = connection.begin()?;
-                let request = insert_request(owner, new.into_bytes(), Some(id), record.revision + 1);
+                let request =
+                    insert_request(owner, new.into_bytes(), Some(id), record.revision + 1);
                 if !matches!(
                     connection.call(DbRequest::InsertRecord {
                         tx_id: tx,
@@ -186,6 +195,77 @@ impl HostPersonalMemory {
                     count: records.len(),
                 })
             }
+        }
+    }
+}
+
+impl MemoryEvidence for HostPersonalMemory {
+    fn ram(&self, owner: u64, label: &str) -> Result<Option<MemoryAmount>, Failure> {
+        let unavailable = |_| Failure::MemoryUnavailable;
+        let mut connection =
+            MemoryDbConnection::connect_with_timeout(&self.socket, Duration::from_millis(100))
+                .map_err(unavailable)?;
+        let query = MemoryQuery {
+            kinds: KindMask::empty().with(LongTermMemoryKind::UserProvidedKnowledge),
+            scope: Some(MemoryScope::User),
+            owner: Some(owner),
+            attributes: BoundedAttributeFilters {
+                filters: vec![
+                    (
+                        "access_class".into(),
+                        AttributeValue::Text("personal".into()),
+                    ),
+                    (RAM_ATTRIBUTE.into(), AttributeValue::Text(label.into())),
+                ],
+            },
+            limit: 3,
+            ..MemoryQuery::default()
+        };
+        let DbResponse::Query(found) = connection
+            .call(DbRequest::Query { query })
+            .map_err(unavailable)?
+        else {
+            return Err(Failure::MemoryUnavailable);
+        };
+        if found.degraded {
+            return Err(Failure::MemoryUnavailable);
+        }
+        match found.ids.as_slice() {
+            [] => Ok(None),
+            [id] if found.next_cursor.is_none() => {
+                let DbResponse::Record(record) = connection
+                    .call(DbRequest::Get {
+                        id: *id,
+                        payload: true,
+                    })
+                    .map_err(unavailable)?
+                else {
+                    return Err(Failure::EvidenceChanged);
+                };
+                if record.owner != owner
+                    || record.scope != MemoryScope::User
+                    || record.state != LongTermRecordState::Active
+                    || record.provenance.source_kind != SourceKind::UserInput
+                    || record.provenance.derivation != DerivationKind::UserConfirmed
+                    || record.provenance.producer_service != "wiseowl-braind"
+                {
+                    return Err(Failure::EvidenceChanged);
+                }
+                let (stored_label, value, unit) = core::str::from_utf8(&record.payload)
+                    .ok()
+                    .and_then(personal_ram_record)
+                    .ok_or(Failure::EvidenceChanged)?;
+                if stored_label != label {
+                    return Err(Failure::EvidenceChanged);
+                }
+                Ok(Some(MemoryAmount {
+                    id: id.get(),
+                    revision: record.revision,
+                    value,
+                    unit,
+                }))
+            }
+            _ => Err(Failure::Conflict),
         }
     }
 }
@@ -240,6 +320,19 @@ fn insert_request(
         .unwrap_or_default()
         .as_nanos()
         .min(u128::from(u64::MAX)) as u64;
+    let mut entries = vec![Attribute {
+        key: "access_class".into(),
+        value: AttributeValue::Text("personal".into()),
+    }];
+    if let Some((label, _, _)) = core::str::from_utf8(&payload)
+        .ok()
+        .and_then(personal_ram_record)
+    {
+        entries.push(Attribute {
+            key: RAM_ATTRIBUTE.into(),
+            value: AttributeValue::Text(label),
+        });
+    }
     InsertRequestWire {
         kind: LongTermMemoryKind::UserProvidedKnowledge as u8,
         scope: MemoryScope::User as u8,
@@ -263,12 +356,7 @@ fn insert_request(
         valid_from_ns: None,
         valid_until_ns: None,
         tokens: None,
-        attributes: AttributeSet {
-            entries: vec![Attribute {
-                key: "access_class".to_owned(),
-                value: AttributeValue::Text("personal".to_owned()),
-            }],
-        },
+        attributes: AttributeSet { entries },
         supersedes,
         relationships: Vec::new(),
         dedup: DedupPolicy::ReturnExistingExactPayload,
@@ -283,12 +371,17 @@ struct MemoryDbConnection {
 
 impl MemoryDbConnection {
     fn connect(path: &Path) -> Result<Self, PersonalMemoryError> {
+        Self::connect_with_timeout(path, IO_TIMEOUT)
+    }
+
+    fn connect_with_timeout(path: &Path, timeout: Duration) -> Result<Self, PersonalMemoryError> {
         let stream = UnixStream::connect(path).map_err(|_| PersonalMemoryError::Unavailable)?;
         stream
-            .set_read_timeout(Some(IO_TIMEOUT))
-            .and_then(|_| stream.set_write_timeout(Some(IO_TIMEOUT)))
+            .set_read_timeout(Some(timeout))
+            .and_then(|_| stream.set_write_timeout(Some(timeout)))
             .map_err(|_| PersonalMemoryError::Failed)?;
-        let peer = wiseowl_platform::peer_credentials(&stream).map_err(|_| PersonalMemoryError::Failed)?;
+        let peer =
+            wiseowl_platform::peer_credentials(&stream).map_err(|_| PersonalMemoryError::Failed)?;
         if peer.uid != unsafe { libc::geteuid() } {
             return Err(PersonalMemoryError::Unavailable);
         }
@@ -319,7 +412,8 @@ impl MemoryDbConnection {
     fn records(
         &mut self,
         owner: u64,
-    ) -> Result<Vec<(MemoryId, wiseowl_memorydb::record::LongTermMemoryRecord)>, PersonalMemoryError> {
+    ) -> Result<Vec<(MemoryId, wiseowl_memorydb::record::LongTermMemoryRecord)>, PersonalMemoryError>
+    {
         let query = MemoryQuery {
             kinds: KindMask::empty().with(LongTermMemoryKind::UserProvidedKnowledge),
             scope: Some(MemoryScope::User),
@@ -360,11 +454,17 @@ impl MemoryDbConnection {
 }
 
 fn map_io(error: io::Error, mutation: bool) -> PersonalMemoryError {
-    if mutation && matches!(error.kind(), io::ErrorKind::TimedOut | io::ErrorKind::UnexpectedEof)
+    if mutation
+        && matches!(
+            error.kind(),
+            io::ErrorKind::TimedOut | io::ErrorKind::UnexpectedEof
+        )
     {
         PersonalMemoryError::Ambiguous
-    } else if matches!(error.kind(), io::ErrorKind::NotFound | io::ErrorKind::ConnectionRefused)
-    {
+    } else if matches!(
+        error.kind(),
+        io::ErrorKind::NotFound | io::ErrorKind::ConnectionRefused
+    ) {
         PersonalMemoryError::Unavailable
     } else {
         PersonalMemoryError::Failed
@@ -373,7 +473,10 @@ fn map_io(error: io::Error, mutation: bool) -> PersonalMemoryError {
 
 fn write_frame(stream: &mut UnixStream, body: &[u8]) -> io::Result<()> {
     if body.len() > FRAME_LIMIT {
-        return Err(io::Error::new(io::ErrorKind::InvalidInput, "frame too large"));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "frame too large",
+        ));
     }
     stream.write_all(&(body.len() as u32).to_le_bytes())?;
     stream.write_all(body)
@@ -384,7 +487,10 @@ fn read_frame(stream: &mut UnixStream) -> io::Result<Vec<u8>> {
     stream.read_exact(&mut len)?;
     let len = u32::from_le_bytes(len) as usize;
     if len > FRAME_LIMIT {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "frame too large"));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "frame too large",
+        ));
     }
     let mut body = vec![0u8; len];
     stream.read_exact(&mut body)?;

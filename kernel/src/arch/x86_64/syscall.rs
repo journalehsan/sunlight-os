@@ -1630,6 +1630,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         144 => sys_wiseowl_set_active_session(frame),
         145 => sys_wiseowl_consume_session_proof(frame),
         146 => sys_wiseowl_validate_lifecycle_source(frame),
+        200 => sys_wiseowl_validate_memory_delegation(frame),
         1000 => sys_brk(frame),
         1001 => sys_arch_prctl(frame),
         1002 => sys_linux_set_tid_address(frame),
@@ -6300,6 +6301,59 @@ fn sys_wiseowl_validate_delegated_caller(frame: &mut SyscallFrame) -> u64 {
     frame.r10 = record.caller_process_generation;
     frame.r12 = record.caller_uid as u64;
     proof_id
+}
+
+/// Consume a personal-memory delegation. Only the kernel-stamped MemoryDB
+/// service may consume it; the token binds the live Console and Brain
+/// processes, the active session generation, and the authenticated UID.
+fn sys_wiseowl_validate_memory_delegation(frame: &mut SyscallFrame) -> u64 {
+    let now_ms = now_ns() / 1_000_000;
+    let sched = crate::sched::SCHEDULER.lock();
+    if sched.current_process().service_identity != ::sunlight_ipc::service_identity::MEMORYDB
+        || sched.current_process().is_exiting()
+    {
+        return u64::MAX;
+    }
+    let Some(record) = crate::delegated_caller::DELEGATED_CALLERS
+        .lock()
+        .take(frame.rdi, frame.rsi)
+    else {
+        return u64::MAX;
+    };
+    if now_ms > record.expires_at_ms || record.issued_at_ms > now_ms {
+        return u64::MAX;
+    }
+    let active = crate::delegated_caller::DELEGATED_CALLERS
+        .lock()
+        .active_session();
+    if !active.active
+        || active.session_id != record.session_id
+        || active.generation != record.session_generation
+        || active.uid != record.caller_uid
+    {
+        return u64::MAX;
+    }
+    let caller_ok = sched.processes.iter().any(|process| {
+        process.pid == record.caller_pid
+            && process.address_space.identity().generation == record.caller_process_generation
+            && process.uid == record.caller_uid
+            && process.trusted_wiseowl_console
+            && !process.is_exiting()
+    });
+    let mediator_ok = sched.processes.iter().any(|process| {
+        process.pid == record.mediator_pid
+            && process.address_space.identity().generation == record.mediator_process_generation
+            && process.trusted_wiseowl_braind
+            && !process.is_exiting()
+    });
+    if !caller_ok || !mediator_ok {
+        return u64::MAX;
+    }
+    frame.r8 = record.session_id;
+    frame.r9 = record.session_generation;
+    frame.r10 = record.caller_pid as u64;
+    frame.r12 = record.caller_process_generation;
+    record.caller_uid as u64
 }
 
 /// Changing the session authority binding revokes all outstanding handles.

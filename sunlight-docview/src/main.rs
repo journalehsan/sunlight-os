@@ -7,15 +7,23 @@ extern crate sunlight_libc;
 
 fn main() -> anyhow::Result<()> {
     let document_path = document_argument(std::env::args_os().skip(1));
-    #[cfg(all(target_os = "linux", target_env = "gnu", not(feature = "native-ui-smoke")))]
+    #[cfg(all(
+        target_os = "linux",
+        target_env = "gnu",
+        not(feature = "native-ui-smoke")
+    ))]
     if let Some(path) = document_path.as_ref() {
         let mut app = sunlight_docview::ui::DocumentApp::new(path.into())?;
-        sunlight_ui::wayland::run(&mut app, WindowConfig {
-            title: "Document Viewer",
-            width: 800,
-            height: 700,
-            decoration: WindowDecoration::Normal,
-        }).map_err(|error| anyhow::anyhow!("{error}"))?;
+        sunlight_ui::wayland::run(
+            &mut app,
+            WindowConfig {
+                title: "Document Viewer",
+                width: 800,
+                height: 700,
+                decoration: WindowDecoration::Normal,
+            },
+        )
+        .map_err(|error| anyhow::anyhow!("{error}"))?;
         return app.shutdown();
     }
     #[cfg(feature = "native-ui-smoke")]
@@ -27,7 +35,10 @@ fn main() -> anyhow::Result<()> {
         decoration: WindowDecoration::Normal,
     })
     .ok_or_else(|| anyhow::anyhow!("SunlightOS display service is unavailable"))?;
-    anyhow::ensure!(window.manage_close(), "Display does not support owner-managed close");
+    anyhow::ensure!(
+        window.manage_close(),
+        "Display does not support owner-managed close"
+    );
     sunlight_ipc::debug_log("[DOCVIEW] window ready\n");
     let theme = Theme::sunlight_dark();
     #[cfg(feature = "native-ui-smoke")]
@@ -54,7 +65,8 @@ fn main() -> anyhow::Result<()> {
     let mut smoke = native_smoke::Navigation::default();
     while !take_close_requested() {
         let event = window.poll_event();
-        if !window.is_valid() || window.take_window_close_requested()
+        if !window.is_valid()
+            || window.take_window_close_requested()
             || DesktopShortcut::from_event(event) == Some(DesktopShortcut::Quit)
         {
             break;
@@ -72,7 +84,8 @@ fn main() -> anyhow::Result<()> {
             // Hold the actual window until the boot harness has captured it.
             loop {
                 let event = window.poll_event();
-                if !window.is_valid() || window.take_window_close_requested()
+                if !window.is_valid()
+                    || window.take_window_close_requested()
                     || DesktopShortcut::from_event(event) == Some(DesktopShortcut::Quit)
                 {
                     break;

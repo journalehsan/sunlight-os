@@ -1,0 +1,3 @@
+@import "base.css";
+#row { display: flex; gap: 8px; }
+.item { width: 140px; }

@@ -1,35 +1,29 @@
-#[cfg(any(test, all(debug_assertions, feature = "fastlane_lifecycle_trace")))]
-mod lifecycle_receipts;
-#[cfg(all(debug_assertions, feature = "fastlane_lifecycle_trace"))]
-pub(crate) mod lifecycle_trace;
-#[cfg(any(test, all(debug_assertions, feature = "fastlane_repeated_test")))]
-mod channel_repeated;
+#[cfg(all(debug_assertions, feature = "fastlane_doorbell_test"))]
+pub(crate) mod bell_race;
 #[cfg(any(test, all(debug_assertions, feature = "fastlane_channel_test")))]
 pub(crate) mod channel;
 #[cfg(any(test, all(debug_assertions, feature = "fastlane_contract_test")))]
 pub(crate) mod channel_contract;
-#[cfg(any(test, all(debug_assertions, feature = "fastlane_contract_test")))]
-mod channel_hybrid;
-#[cfg(all(debug_assertions, feature = "fastlane_hybrid_lifecycle_test"))]
-pub(crate) mod hybrid_race;
 #[cfg(all(debug_assertions, feature = "fastlane_contract_test"))]
 mod channel_contract_native;
 #[cfg(any(test, all(debug_assertions, feature = "fastlane_doorbell_test")))]
 pub(crate) mod channel_doorbell;
 #[cfg(all(debug_assertions, feature = "fastlane_doorbell_test"))]
 pub(crate) mod channel_doorbell_native;
-#[cfg(all(debug_assertions, feature = "fastlane_doorbell_test"))]
-pub(crate) mod bell_race;
+#[cfg(any(test, all(debug_assertions, feature = "fastlane_contract_test")))]
+mod channel_hybrid;
 #[cfg(all(debug_assertions, feature = "fastlane_mapping_test"))]
 pub(crate) mod channel_mapping;
-#[cfg(all(debug_assertions, feature = "fastlane_transfer_test"))]
-mod channel_transfer;
-#[cfg(all(debug_assertions, feature = "fastlane_shared_ring_test"))]
-pub(crate) mod channel_shared_ring;
 #[cfg(all(debug_assertions, feature = "fastlane_channel_test"))]
 mod channel_native;
 #[cfg(all(debug_assertions, feature = "fastlane_channel_test"))]
 pub(crate) mod channel_race;
+#[cfg(any(test, all(debug_assertions, feature = "fastlane_repeated_test")))]
+mod channel_repeated;
+#[cfg(all(debug_assertions, feature = "fastlane_shared_ring_test"))]
+pub(crate) mod channel_shared_ring;
+#[cfg(all(debug_assertions, feature = "fastlane_transfer_test"))]
+mod channel_transfer;
 #[cfg(feature = "authenticated_completion_exit_test")]
 pub(crate) mod completion_exit;
 #[cfg(feature = "authenticated_completion_race_test")]
@@ -39,7 +33,13 @@ pub(crate) mod delivery;
 pub(crate) mod exec_retirement_trace;
 #[cfg(any(test, feature = "cap_issuance_test"))]
 mod history_boundary;
+#[cfg(all(debug_assertions, feature = "fastlane_hybrid_lifecycle_test"))]
+pub(crate) mod hybrid_race;
 mod lifecycle;
+#[cfg(any(test, all(debug_assertions, feature = "fastlane_lifecycle_trace")))]
+mod lifecycle_receipts;
+#[cfg(all(debug_assertions, feature = "fastlane_lifecycle_trace"))]
+pub(crate) mod lifecycle_trace;
 #[cfg(all(debug_assertions, feature = "fastlane_mapping_test"))]
 pub(crate) mod mapping_trace;
 pub(crate) mod sessions;
@@ -343,15 +343,25 @@ pub(crate) struct ReclaimedShared {
 }
 impl ReclaimedShared {
     #[cfg(not(test))]
-    pub(crate) fn reclaim(self, pmm: &mut crate::memory::pmm::PhysicalMemoryManager, caps: &mut CapabilityBroker) {
-        let Some(index) = caps.shared_regions.iter().position(|e| e.token == self.token) else {
+    pub(crate) fn reclaim(
+        self,
+        pmm: &mut crate::memory::pmm::PhysicalMemoryManager,
+        caps: &mut CapabilityBroker,
+    ) {
+        let Some(index) = caps
+            .shared_regions
+            .iter()
+            .position(|e| e.token == self.token)
+        else {
             // A repeated locator cannot release or refund a removed object.
             return;
         };
         let entry = &mut caps.shared_regions[index];
         assert!(entry.lifetime.is_retired() && entry.lifetime.views() == 0);
         #[cfg(feature = "gpu-comp-settlement")]
-        let gpu_backing = entry.gpu_comp_trace.then(|| (entry.obj.frames.len(), pmm.free_page_count()));
+        let gpu_backing = entry
+            .gpu_comp_trace
+            .then(|| (entry.obj.frames.len(), pmm.free_page_count()));
 
         #[cfg(all(
             debug_assertions,
@@ -375,9 +385,16 @@ impl ReclaimedShared {
         #[cfg(all(debug_assertions, feature = "quota_lifecycle_test"))]
         let lifecycle_id = entry.quota.as_ref().map_or(0, |r| r.lifecycle_id());
         #[cfg(all(debug_assertions, feature = "quota_lifecycle_test"))]
-        if let Some(receipt) = entry.quota.as_ref() { receipt.lifecycle_charged(); }
+        if let Some(receipt) = entry.quota.as_ref() {
+            receipt.lifecycle_charged();
+        }
         #[cfg(all(debug_assertions, feature = "quota_lifecycle_test"))]
-        crate::memory::quota_lifecycle::event(lifecycle_id, "before-reclaim", entry.obj.frames.len() as u64, pmm.free_page_count() as u64);
+        crate::memory::quota_lifecycle::event(
+            lifecycle_id,
+            "before-reclaim",
+            entry.obj.frames.len() as u64,
+            pmm.free_page_count() as u64,
+        );
         while let Some(frame) = entry.obj.frames.last().copied() {
             #[cfg(all(debug_assertions, feature = "quota_lifecycle_test"))]
             let physical = frame.start_address().as_u64();
@@ -387,17 +404,31 @@ impl ReclaimedShared {
             // panic occurs between the PMM call and this receipt update.
             entry.obj.frames.pop();
             #[cfg(all(debug_assertions, feature = "quota_lifecycle_test"))]
-            crate::memory::quota_lifecycle::event(lifecycle_id, "frame-freed", physical, pmm.free_page_count() as u64);
+            crate::memory::quota_lifecycle::event(
+                lifecycle_id,
+                "frame-freed",
+                physical,
+                pmm.free_page_count() as u64,
+            );
         }
         #[cfg(all(debug_assertions, feature = "quota_lifecycle_test"))]
-        crate::memory::quota_lifecycle::event(lifecycle_id, "after-reclaim", 0, pmm.free_page_count() as u64);
+        crate::memory::quota_lifecycle::event(
+            lifecycle_id,
+            "after-reclaim",
+            0,
+            pmm.free_page_count() as u64,
+        );
         // All views have synchronously retired and all backing is now free.
         drop(entry.quota.take());
         caps.shared_regions.swap_remove(index);
         #[cfg(feature = "gpu-comp-settlement")]
         if let Some((pages, before)) = gpu_backing {
             assert_eq!(pmm.free_page_count(), before + pages);
-            crate::serial_println!("[05I-SHM] reclaimed token={} pages={} views=0", self.token.0, pages);
+            crate::serial_println!(
+                "[05I-SHM] reclaimed token={} pages={} views=0",
+                self.token.0,
+                pages
+            );
         }
         #[cfg(all(
             debug_assertions,
@@ -966,7 +997,11 @@ impl CapabilityBroker {
 
     #[cfg(feature = "gpu-comp-settlement")]
     pub(crate) fn trace_gpu_shared(&mut self, token: CapabilityToken, publish: bool) -> bool {
-        let Some(entry) = self.shared_regions.iter_mut().find(|entry| entry.token == token) else {
+        let Some(entry) = self
+            .shared_regions
+            .iter_mut()
+            .find(|entry| entry.token == token)
+        else {
             return false;
         };
         entry.gpu_comp_trace |= publish;
@@ -1046,14 +1081,19 @@ impl CapabilityBroker {
 
         // (2) Authorization: locate the token and compare rights.
         #[cfg(feature = "ipc_lookup_experiment")]
-        let candidate = self.capabilities
+        let candidate = self
+            .capabilities
             .get(self.token_slots[token.0 as usize % self.token_slots.len()])
             .filter(|entry| entry.0 == token);
         #[cfg(not(feature = "ipc_lookup_experiment"))]
         let candidate = None;
-        let (_, endpoint, stored) = candidate.or_else(|| self.capabilities.iter().find(|entry| entry.0 == token))
+        let (_, endpoint, stored) = candidate
+            .or_else(|| self.capabilities.iter().find(|entry| entry.0 == token))
             .ok_or(CapError::InvalidToken)?;
-        stored.satisfies(&rights).then_some(*endpoint).ok_or(CapError::InsufficientRights)
+        stored
+            .satisfies(&rights)
+            .then_some(*endpoint)
+            .ok_or(CapError::InsufficientRights)
     }
 
     /// Mint a new IPC capability token for an existing endpoint.
@@ -1189,7 +1229,10 @@ impl CapabilityBroker {
     pub fn endpoint_owner(&self, endpoint_id: u32) -> Option<usize> {
         #[cfg(feature = "ipc_lookup_experiment")]
         {
-            let index = self.endpoints.binary_search_by_key(&endpoint_id, |row| row.id).ok()?;
+            let index = self
+                .endpoints
+                .binary_search_by_key(&endpoint_id, |row| row.id)
+                .ok()?;
             Some(self.endpoints[index].owner_pid)
         }
         #[cfg(not(feature = "ipc_lookup_experiment"))]
@@ -1272,7 +1315,9 @@ impl CapabilityBroker {
     }
 
     pub(crate) fn has_owned_endpoints(&self, owner_pid: usize) -> bool {
-        self.endpoints.iter().any(|endpoint| endpoint.owner_pid == owner_pid)
+        self.endpoints
+            .iter()
+            .any(|endpoint| endpoint.owner_pid == owner_pid)
     }
 
     pub fn revoke_endpoints_owned_by(&mut self, owner_pid: usize) {
@@ -1293,32 +1338,46 @@ impl CapabilityBroker {
 
     #[cfg(feature = "gpu-comp-settlement")]
     pub(crate) fn gpu_endpoint_vm(&self, id: u32) -> Option<u64> {
-        self.endpoints.iter().find(|endpoint| endpoint.id == id)?.gpu_vm
+        self.endpoints
+            .iter()
+            .find(|endpoint| endpoint.id == id)?
+            .gpu_vm
     }
 
     #[cfg(feature = "gpu-comp-settlement")]
-    pub(crate) fn trace_gpu_endpoint(
-        &mut self,
-        id: u32,
-        vm: u64,
-        owner_token: CapabilityToken,
-    ) {
-        self.endpoints.iter_mut().find(|endpoint| endpoint.id == id).unwrap().gpu_vm = Some(vm);
+    pub(crate) fn trace_gpu_endpoint(&mut self, id: u32, vm: u64, owner_token: CapabilityToken) {
+        self.endpoints
+            .iter_mut()
+            .find(|endpoint| endpoint.id == id)
+            .unwrap()
+            .gpu_vm = Some(vm);
         crate::serial_println!("[05I-ENDPOINT] open vm={vm} endpoint={id}");
-        crate::serial_println!("[05I-CAP] publish vm={vm} endpoint={id} token={}", owner_token.0);
+        crate::serial_println!(
+            "[05I-CAP] publish vm={vm} endpoint={id} token={}",
+            owner_token.0
+        );
     }
 
     #[cfg(feature = "gpu-comp-settlement")]
     fn trace_gpu_endpoint_retirement(&self, id: u32) {
         if let Some(vm) = self.gpu_endpoint_vm(id) {
-            for (token, _, _) in self.capabilities.iter().filter(|(_, endpoint, _)| *endpoint == id) {
+            for (token, _, _) in self
+                .capabilities
+                .iter()
+                .filter(|(_, endpoint, _)| *endpoint == id)
+            {
                 crate::serial_println!("[05I-CAP] revoke vm={vm} endpoint={id} token={}", token.0);
             }
             crate::serial_println!("[05I-ENDPOINT] revoke vm={vm} endpoint={id}");
         }
     }
 
-    #[cfg(any(test, feature = "cap_issuance_test", feature = "production_grant_test", feature = "fastlane_hybrid_lifecycle_test"))]
+    #[cfg(any(
+        test,
+        feature = "cap_issuance_test",
+        feature = "production_grant_test",
+        feature = "fastlane_hybrid_lifecycle_test"
+    ))]
     pub(crate) fn recipient_grant_count(&self, pid: usize) -> usize {
         self.auth_session_grants
             .iter()
@@ -1356,7 +1415,8 @@ impl CapabilityBroker {
         self.account_grants.retain(|(_, grant)| {
             #[cfg(feature = "native_vfs_consent")]
             if grant.grant.binding.pid == owner_pid as u64
-                && grant.grant.binding.scope.operation == sunlight_ipc::accounts::Operation::RunAsCommand
+                && grant.grant.binding.scope.operation
+                    == sunlight_ipc::accounts::Operation::RunAsCommand
                 && grant.delivery.is_some_and(|delivery| delivery.delivered)
             {
                 runas_retired += 1;
@@ -1368,7 +1428,11 @@ impl CapabilityBroker {
         });
         #[cfg(feature = "native_vfs_consent")]
         if runas_retired != 0 {
-            crate::serial_println!("[UAC-VFS-03] RunAs recipient retired pid={} tickets={}", owner_pid, runas_retired);
+            crate::serial_println!(
+                "[UAC-VFS-03] RunAs recipient retired pid={} tickets={}",
+                owner_pid,
+                runas_retired
+            );
         }
         self.vfs_caps.retain(|g| {
             !g.delivery.is_some_and(|d| {
@@ -1537,8 +1601,11 @@ impl CapabilityBroker {
     /// quota stay in the broker until the caller completes PMM reclamation.
     #[cfg(all(debug_assertions, feature = "quota_lifecycle_test"))]
     pub(crate) fn lifecycle_resource(&self, token: CapabilityToken) -> u64 {
-        self.shared_regions.iter().find(|e| e.token == token)
-            .and_then(|e| e.quota.as_ref()).map_or(0, |r| r.lifecycle_id())
+        self.shared_regions
+            .iter()
+            .find(|e| e.token == token)
+            .and_then(|e| e.quota.as_ref())
+            .map_or(0, |r| r.lifecycle_id())
     }
 
     pub(crate) fn decrement_map_count(
@@ -1570,13 +1637,15 @@ impl CapabilityBroker {
     /// Existing views keep the entry and frames pinned until verified unmap.
     /// Only a zero-view object returns a broker-owned finalization locator.
     #[must_use = "unmapped backing must be returned to the PMM by the caller"]
-    pub(crate) fn revoke_shared(
-        &mut self,
-        token: CapabilityToken,
-    ) -> Option<ReclaimedShared> {
+    pub(crate) fn revoke_shared(&mut self, token: CapabilityToken) -> Option<ReclaimedShared> {
         if let Some(idx) = self.shared_regions.iter().position(|e| e.token == token) {
             #[cfg(all(debug_assertions, feature = "quota_lifecycle_test"))]
-            crate::memory::quota_lifecycle::event(self.lifecycle_resource(token), "before-revoke", self.shared_regions[idx].lifetime.views() as u64, 0);
+            crate::memory::quota_lifecycle::event(
+                self.lifecycle_resource(token),
+                "before-revoke",
+                self.shared_regions[idx].lifetime.views() as u64,
+                0,
+            );
             let releasable = self.shared_regions[idx].lifetime.retire();
             #[cfg(all(debug_assertions, feature = "fastlane_census_trace"))]
             self.shared_regions[idx].trace(crate::memory::census_trace::SHM_RETIRE, 0);
@@ -1593,7 +1662,12 @@ impl CapabilityBroker {
         for entry in self.shared_regions.iter_mut() {
             if entry.owner_pid == pid {
                 #[cfg(all(debug_assertions, feature = "quota_lifecycle_test"))]
-                crate::memory::quota_lifecycle::event(entry.quota.as_ref().map_or(0, |r| r.lifecycle_id()), "before-revoke", entry.lifetime.views() as u64, 0);
+                crate::memory::quota_lifecycle::event(
+                    entry.quota.as_ref().map_or(0, |r| r.lifecycle_id()),
+                    "before-revoke",
+                    entry.lifetime.views() as u64,
+                    0,
+                );
                 entry.lifetime.retire();
                 #[cfg(all(debug_assertions, feature = "fastlane_census_trace"))]
                 entry.trace(crate::memory::census_trace::SHM_RETIRE, 0);
@@ -1720,5 +1794,8 @@ pub struct Endpoint {
 #[path = "tests.rs"]
 mod tests;
 
-#[cfg(any(test, all(debug_assertions, feature = "fastlane_mediated_accounting_test")))]
+#[cfg(any(
+    test,
+    all(debug_assertions, feature = "fastlane_mediated_accounting_test")
+))]
 mod measurement_window;

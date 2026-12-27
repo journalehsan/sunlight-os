@@ -11,10 +11,9 @@ pub use blk::{BlkError, ResetObservation, ResetState, VirtioBlk, QUEUE_PAGES, RE
 pub use gpu::{VirtioGpu, VirtioGpuMemEntry};
 pub use pci::{
     find_virtio_blk, find_virtio_blk_where, find_virtio_gpu, find_virtio_net, find_virtio_rng,
-    find_vmware_svga,
-    find_vmware_svga_bdf, find_vmxnet3, find_vmxnet3_bdf, probe_vmware_svga, probe_vmxnet3,
-    vmware_svga_present, vmxnet3_present, PciBarMemoryWidth, PciIoBarInfo, PciMemoryBarInfo,
-    VmwareSvgaPciInfo, VmwareSvgaProbeError, Vmxnet3PciInfo, Vmxnet3ProbeError,
+    find_vmware_svga, find_vmware_svga_bdf, find_vmxnet3, find_vmxnet3_bdf, probe_vmware_svga,
+    probe_vmxnet3, vmware_svga_present, vmxnet3_present, PciBarMemoryWidth, PciIoBarInfo,
+    PciMemoryBarInfo, VmwareSvgaPciInfo, VmwareSvgaProbeError, Vmxnet3PciInfo, Vmxnet3ProbeError,
 };
 pub use svga::{
     choose_vm_mode, mode_fits_vram, svga_map_byte_budget, SvgaCounters, SvgaError, SvgaProbeInfo,

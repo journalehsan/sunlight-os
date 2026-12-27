@@ -211,3 +211,33 @@ Do not commit generated artifacts under `target/`, downloaded Limine sources, or
 local disk images. Keep privileged operations inside scripts explicit, especially
 loop-device, mount, and `sudo` usage. Toolchain and linker behavior are defined
 by `rust-toolchain.toml` and `.cargo/config.toml`; update both with care.
+
+## Golden Fish and Rapid Rabbit development
+
+For HTML, DOM, styles, layout, paint, or SunJS fixture behavior, read the
+[engine architecture and qualification boundaries](docs/browser/GF-HARNESS-01.md)
+and locate the nearest [regression fixture](tools/golden-fish-test/fixtures/).
+Add or update a focused fixture for the intended behavior. Run it with
+`golden-fish-test run`, examine the actual DOM, styles, layout, or pixels, then
+run the supported suite and record changed capabilities and known limitations.
+Keep unsupported cases explicit. Review PNG reference changes against actual
+pixels and geometry before replacing an expected image.
+
+Use headless qualification for changes fully covered by the document
+pipeline. Also run Rapid Rabbit's integrated smoke tests when changing
+browser integration, including navigation, tabs, input routing, or compositor
+presentation. Keep ordinary page scripting and the explicit SunJS fixture
+bridge within their existing admission boundaries. Every browser-facing
+capability change must include a focused negative security regression covering
+origin, document lifecycle, native capability, or resource authorization as
+applicable. Do not qualify general untrusted browsing from API-level tests
+alone.
+
+After focused GF-HARNESS-01 regressions, run the relevant
+[fixed rendering targets](docs/browser/GF-RENDERING-TARGETS-01.md) and
+compare with the preserved baseline. Review visual, structural and
+interaction differences, and record compatibility changes separately from
+performance. Keep reviewed references and earlier browser identities
+available when a new fixture or reference version is adopted. Use observed
+target failures to improve reusable engine behavior under the existing
+HTML, CSS, DOM and browser security contracts.

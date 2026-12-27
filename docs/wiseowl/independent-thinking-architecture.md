@@ -20,6 +20,10 @@ flowchart LR
     A --> M
 ```
 
+The reviewed Index and personal-memory inputs added by OWL-THINKING-02 use
+this same executor. See the [multi-source reasoning contract](multi-source-reasoning-architecture.md)
+for acquisition, proof verification, and supported grounded goals.
+
 ## Input and reasoning rules
 
 | Goal | Accepted English | Constraints and scope |

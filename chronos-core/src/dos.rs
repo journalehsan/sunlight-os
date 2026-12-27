@@ -2421,8 +2421,14 @@ mod tests {
             bytes_per_sector: 512,
             total_clusters: 65_535,
         };
-        runtime.drives.set_drive_space(DosDrive::C, Some(c)).unwrap();
-        runtime.drives.set_drive_space(DosDrive::D, Some(d)).unwrap();
+        runtime
+            .drives
+            .set_drive_space(DosDrive::C, Some(c))
+            .unwrap();
+        runtime
+            .drives
+            .set_drive_space(DosDrive::D, Some(d))
+            .unwrap();
         runtime.drives.select(DosDrive::D).unwrap();
 
         for (dl, output) in [
@@ -2472,24 +2478,61 @@ mod tests {
             total_clusters: 65_535,
         };
         // The byte capacity exceeds u32, but all DOS outputs fit.
-        runtime.drives.set_drive_space(DosDrive::C, Some(space)).unwrap();
+        runtime
+            .drives
+            .set_drive_space(DosDrive::C, Some(space))
+            .unwrap();
         runtime.cpu.ax = 0x3600;
         runtime.cpu.dx = 3;
         dispatch(&mut runtime, 0x21).unwrap();
-        assert_eq!((runtime.cpu.ax, runtime.cpu.bx, runtime.cpu.cx, runtime.cpu.dx),
-                   (128, 65_535, 4096, 65_535));
+        assert_eq!(
+            (
+                runtime.cpu.ax,
+                runtime.cpu.bx,
+                runtime.cpu.cx,
+                runtime.cpu.dx
+            ),
+            (128, 65_535, 4096, 65_535)
+        );
 
         for invalid in [
-            crate::DriveSpace { sectors_per_cluster: 0, ..space },
-            crate::DriveSpace { sectors_per_cluster: 65_535, ..space },
-            crate::DriveSpace { sectors_per_cluster: u64::MAX, ..space },
-            crate::DriveSpace { bytes_per_sector: 0, ..space },
-            crate::DriveSpace { bytes_per_sector: 65_536, ..space },
-            crate::DriveSpace { free_clusters: 65_536, ..space },
-            crate::DriveSpace { total_clusters: 65_536, ..space },
-            crate::DriveSpace { total_clusters: 65_534, ..space },
+            crate::DriveSpace {
+                sectors_per_cluster: 0,
+                ..space
+            },
+            crate::DriveSpace {
+                sectors_per_cluster: 65_535,
+                ..space
+            },
+            crate::DriveSpace {
+                sectors_per_cluster: u64::MAX,
+                ..space
+            },
+            crate::DriveSpace {
+                bytes_per_sector: 0,
+                ..space
+            },
+            crate::DriveSpace {
+                bytes_per_sector: 65_536,
+                ..space
+            },
+            crate::DriveSpace {
+                free_clusters: 65_536,
+                ..space
+            },
+            crate::DriveSpace {
+                total_clusters: 65_536,
+                ..space
+            },
+            crate::DriveSpace {
+                total_clusters: 65_534,
+                ..space
+            },
         ] {
-            runtime.drives.set_drive_space(DosDrive::C, Some(invalid)).unwrap();
+            runtime
+                .drives
+                .set_drive_space(DosDrive::C, Some(invalid))
+                .unwrap();
             runtime.cpu.ax = 0x3600;
             runtime.cpu.dx = 3;
             let mut expected = runtime.cpu;
@@ -2551,10 +2594,24 @@ mod tests {
     #[test]
     fn directory_search_filters_effective_entries_and_exhausts() {
         let mut runtime = Runtime::from_com(&[0xf4]).unwrap();
-        for name in ["A1.TXT", "A2.TXT", "A3.TXT", "A4.TXT", "A5.TXT", "A10.TXT", "LONGFILENAME.TXT"] {
-            runtime.drives.add_base_file(DosDrive::C, name, vec![1, 2, 3]).unwrap();
+        for name in [
+            "A1.TXT",
+            "A2.TXT",
+            "A3.TXT",
+            "A4.TXT",
+            "A5.TXT",
+            "A10.TXT",
+            "LONGFILENAME.TXT",
+        ] {
+            runtime
+                .drives
+                .add_base_file(DosDrive::C, name, vec![1, 2, 3])
+                .unwrap();
         }
-        for (name, attributes) in [("A4.TXT", crate::fs::ATTR_HIDDEN), ("A5.TXT", crate::fs::ATTR_SYSTEM)] {
+        for (name, attributes) in [
+            ("A4.TXT", crate::fs::ATTR_HIDDEN),
+            ("A5.TXT", crate::fs::ATTR_SYSTEM),
+        ] {
             let path = runtime.drives.parse_path(name.as_bytes()).unwrap();
             runtime.drives.set_attributes(&path, attributes).unwrap();
         }
@@ -2575,7 +2632,13 @@ mod tests {
         }
         runtime.cpu.cx = 0x16;
         search_call(&mut runtime, 0x4e, None);
-        for expected in [b"A2.TXT\0", b"A3.TXT\0", b"A4.TXT\0", b"A5.TXT\0", b"A6.TXT\0"] {
+        for expected in [
+            b"A2.TXT\0",
+            b"A3.TXT\0",
+            b"A4.TXT\0",
+            b"A5.TXT\0",
+            b"A6.TXT\0",
+        ] {
             search_call(&mut runtime, 0x4f, None);
             assert_eq!(&search_name(&runtime)[..7], expected);
         }
@@ -2588,7 +2651,10 @@ mod tests {
     fn directory_search_rejects_bad_paths_and_dta_without_partial_write() {
         let mut runtime = Runtime::from_com(&[0xf4]).unwrap();
         for name in ["A.TXT", "B.TXT"] {
-            runtime.drives.add_base_file(DosDrive::C, name, vec![]).unwrap();
+            runtime
+                .drives
+                .add_base_file(DosDrive::C, name, vec![])
+                .unwrap();
         }
         path(&mut runtime, b"C:\\*.TXT");
         search_call(&mut runtime, 0x4e, None);
@@ -2619,7 +2685,10 @@ mod tests {
     fn directory_search_isolated_across_exec_and_discarded_on_exit() {
         let mut runtime = Runtime::from_com(&[0xf4]).unwrap();
         for name in ["A.TXT", "B.TXT", "CHILD.COM"] {
-            runtime.drives.add_base_file(DosDrive::C, name, vec![0xf4]).unwrap();
+            runtime
+                .drives
+                .add_base_file(DosDrive::C, name, vec![0xf4])
+                .unwrap();
         }
         path(&mut runtime, b"C:\\*.TXT");
         search_call(&mut runtime, 0x4e, None);

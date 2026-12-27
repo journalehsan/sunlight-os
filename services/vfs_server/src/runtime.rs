@@ -34,7 +34,8 @@ struct Entry<const P: usize, const L: usize, Device: BlockDevice> {
 /// consume capacity even when empty: there is no authenticated drain barrier yet.
 /// This preserves replay protection and duplicate-release replies indefinitely.
 /// Heap allocation is lazy and fallible; an unprovisioned service owns no policy.
-pub struct Runtime<const P: usize, const L: usize, const R: usize, Device: BlockDevice = NullDevice> {
+pub struct Runtime<const P: usize, const L: usize, const R: usize, Device: BlockDevice = NullDevice>
+{
     entries: [Option<Box<Entry<P, L, Device>>>; R],
     active: Option<Registration>,
     last_epoch: u64,
@@ -55,7 +56,10 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
 
     #[cfg(feature = "vfs-c1e2-test")]
     pub fn shutdown_files_settled(&self) -> bool {
-        self.entries.iter().flatten().all(|entry| entry.files.is_empty() && entry.backing.is_empty())
+        self.entries
+            .iter()
+            .flatten()
+            .all(|entry| entry.files.is_empty() && entry.backing.is_empty())
     }
 
     #[cfg(feature = "vfs-d2b-test")]
@@ -225,8 +229,12 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             #[cfg(feature = "vfs-d1b-test")]
             sunlight_ipc::debug_log(&alloc::format!(
                 "[VFS-D1B] owner retirement pid={} incarnation={} image={} epoch={} handles={}->{}",
-                caller.pid, caller.incarnation, caller.address_space_generation,
-                entry.registration.epoch, before, entry.files.len(),
+                caller.pid,
+                caller.incarnation,
+                caller.address_space_generation,
+                entry.registration.epoch,
+                before,
+                entry.files.len(),
             ));
         }
     }
@@ -284,8 +292,16 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
         access: crate::open::Access,
         revalidate: impl FnOnce() -> bool,
     ) -> Result<u64, Error> {
-        self.open_file_with_options(authenticated, receipt, path, caller, access, None, revalidate)
-            .map(|(token, _)| token)
+        self.open_file_with_options(
+            authenticated,
+            receipt,
+            path,
+            caller,
+            access,
+            None,
+            revalidate,
+        )
+        .map(|(token, _)| token)
     }
 
     fn open_file_with_options(
@@ -316,7 +332,12 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
         let anchor = if token == 0 {
             None
         } else {
-            Some(entry.files.directory_handle(receipt.scope().caller, token).map_err(Error::Filesystem)?)
+            Some(
+                entry
+                    .files
+                    .directory_handle(receipt.scope().caller, token)
+                    .map_err(Error::Filesystem)?,
+            )
         };
         let file = entry.policy.open_file(
             authenticated,
@@ -338,10 +359,14 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             return Err(Error::Identity);
         }
         let size = file.executable_size();
-        let token = entry.files.insert(receipt.scope().caller, file, access)
+        let token = entry
+            .files
+            .insert(receipt.scope().caller, file, access)
             .map_err(Error::Filesystem)?;
         if let Some(owner) = table_owner {
-            entry.files.bind_shared(receipt.scope().caller, token, owner);
+            entry
+                .files
+                .bind_shared(receipt.scope().caller, token, owner);
         }
         Ok((token, size))
     }
@@ -394,7 +419,10 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
         if !authorize() {
             return Err(Error::Identity);
         }
-        entry.files.retire_runtime(owner, token, name).map_err(Error::Filesystem)
+        entry
+            .files
+            .retire_runtime(owner, token, name)
+            .map_err(Error::Filesystem)
     }
 
     /// Descriptor calls require an independently authenticated owner identity.
@@ -527,8 +555,19 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 let mut acks = QT27_ACKS.lock();
                 if acks.0.iter().all(Option::is_some) && !acks.1 {
                     for (reg, caller, id) in acks.0.iter().flatten() {
-                        let ack = api::Reply { registration: *reg, caller: *caller, request_id: *id,
-                            op: api::RELEASE_BACKING, errno: 0, result0: 0, result1: 0, length: 0, payload: &[] }.encode().unwrap();
+                        let ack = api::Reply {
+                            registration: *reg,
+                            caller: *caller,
+                            request_id: *id,
+                            op: api::RELEASE_BACKING,
+                            errno: 0,
+                            result0: 0,
+                            result1: 0,
+                            length: 0,
+                            payload: &[],
+                        }
+                        .encode()
+                        .unwrap();
                         assert!(control.file_reply(reg.epoch, &ack));
                     }
                     acks.1 = true;
@@ -536,21 +575,32 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 }
             }
             if matches!(request.op, api::ACQUIRE_BACKING | api::RELEASE_BACKING) {
-                if request.registration != registration { return false; }
+                if request.registration != registration {
+                    return false;
+                }
                 let entry = if request.op == api::ACQUIRE_BACKING {
                     self.file_entry_mut(registration).ok()
                 } else {
-                    self.entries.iter_mut().flatten()
+                    self.entries
+                        .iter_mut()
+                        .flatten()
                         .find(|entry| entry.registration == registration)
                         .map(|entry| &mut **entry)
                 };
                 let Some(entry) = entry else { return false };
                 let key = (request.caller, request.request_id);
-                let existing = entry.backing.iter().position(|(caller, id, ..)| (*caller, *id) == key);
+                let existing = entry
+                    .backing
+                    .iter()
+                    .position(|(caller, id, ..)| (*caller, *id) == key);
                 #[cfg(target_os = "none")]
-                if option_env!("SUNLIGHT_QT27_CASE") == Some("withdraw") && request.op == api::RELEASE_BACKING {
+                if option_env!("SUNLIGHT_QT27_CASE") == Some("withdraw")
+                    && request.op == api::RELEASE_BACKING
+                {
                     assert!(existing.is_some());
-                    assert!(sunlight_ipc::endpoint_destroy(QT27_ENDPOINT.lock().take().unwrap()));
+                    assert!(sunlight_ipc::endpoint_destroy(
+                        QT27_ENDPOINT.lock().take().unwrap()
+                    ));
                     sunlight_ipc::debug_log("[QT27] service endpoint withdrawn with hold retained");
                     return false;
                 }
@@ -567,9 +617,17 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 {
                     Err(FsError::NoMemory)
                 } else {
-                    entry.files.retain_backing(key.0, request.token, request.arg0 as usize, request.arg1 as usize)
+                    entry
+                        .files
+                        .retain_backing(
+                            key.0,
+                            request.token,
+                            request.arg0 as usize,
+                            request.arg1 as usize,
+                        )
                         .and_then(|hold| {
-                            let count = api::backing_page_count(request.arg0, request.arg1).ok_or(FsError::InvalidPath)?;
+                            let count = api::backing_page_count(request.arg0, request.arg1)
+                                .ok_or(FsError::InvalidPath)?;
                             let pages = hold.backing_addresses(request.arg0 as usize, count)?;
                             hold.trace_backing("acquire");
                             entry.backing.push((key.0, key.1, hold, pages));
@@ -581,13 +639,28 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                     Err(error) => (errno_for(&Error::Filesystem(error)), 0),
                 };
                 let payload = if result0 != 0 {
-                    entry.backing[existing.unwrap_or(entry.backing.len() - 1)].3.as_slice()
-                } else { &[] };
+                    entry.backing[existing.unwrap_or(entry.backing.len() - 1)]
+                        .3
+                        .as_slice()
+                } else {
+                    &[]
+                };
                 let reply = api::Reply {
-                    registration, caller: key.0, request_id: key.1,
-                    op: request.op, errno, result0, result1: 0, length: payload.len(), payload,
-                }.encode().expect("validated backing reply");
-                if option_env!("SUNLIGHT_QT27_CASE") == Some("capacity") && request.op == api::RELEASE_BACKING {
+                    registration,
+                    caller: key.0,
+                    request_id: key.1,
+                    op: request.op,
+                    errno,
+                    result0,
+                    result1: 0,
+                    length: payload.len(),
+                    payload,
+                }
+                .encode()
+                .expect("validated backing reply");
+                if option_env!("SUNLIGHT_QT27_CASE") == Some("capacity")
+                    && request.op == api::RELEASE_BACKING
+                {
                     let mut acks = QT27_ACKS.lock();
                     if !acks.1 {
                         let identity = Some((registration, key.0, key.1));
@@ -598,11 +671,19 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                     }
                 }
                 #[cfg(target_os = "none")]
-                if option_env!("SUNLIGHT_QT27_CASE") == Some("child") && key.0.pid != 1
-                    && request.op == api::ACQUIRE_BACKING {
+                if option_env!("SUNLIGHT_QT27_CASE") == Some("child")
+                    && key.0.pid != 1
+                    && request.op == api::ACQUIRE_BACKING
+                {
                     let start = sunlight_ipc::monotonic_millis();
-                    while unsafe { sunlight_libc::sys::syscall2(
-                        sunlight_ipc::storage::PROTECTED_BOOT_HANDOFF_SYSCALL, 2703, key.0.pid) } == 0 {
+                    while unsafe {
+                        sunlight_libc::sys::syscall2(
+                            sunlight_ipc::storage::PROTECTED_BOOT_HANDOFF_SYSCALL,
+                            2703,
+                            key.0.pid,
+                        )
+                    } == 0
+                    {
                         assert!(sunlight_ipc::monotonic_millis() - start < 15000);
                         sunlight_ipc::process_yield();
                     }
@@ -615,7 +696,9 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 let accepted = control.file_reply(registration.epoch, &reply);
                 if option_env!("SUNLIGHT_QT27_CASE") == Some("faults") {
                     assert!(accepted && !control.file_reply(registration.epoch, &reply));
-                    sunlight_ipc::debug_log("[QT27] mismatched registration and duplicate rejected");
+                    sunlight_ipc::debug_log(
+                        "[QT27] mismatched registration and duplicate rejected",
+                    );
                 }
                 if option_env!("SUNLIGHT_QT27") == Some("1") {
                     sunlight_ipc::debug_log(&alloc::format!(
@@ -625,21 +708,44 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 return accepted;
             }
             if matches!(request.op, api::PUBLISH_RUNTIME | api::RETIRE_RUNTIME) {
-                if request.registration != registration { return false; }
-                let Ok(entry) = self.file_entry_mut(registration) else { return false };
+                if request.registration != registration {
+                    return false;
+                }
+                let Ok(entry) = self.file_entry_mut(registration) else {
+                    return false;
+                };
                 let mut reply = |errno, result0, result1| {
                     let bytes = api::Reply {
-                        registration, caller: request.caller, request_id: request.request_id,
-                        op: request.op, errno, result0, result1, length: 0, payload: &[],
-                    }.encode().expect("runtime publication reply");
+                        registration,
+                        caller: request.caller,
+                        request_id: request.request_id,
+                        op: request.op,
+                        errno,
+                        result0,
+                        result1,
+                        length: 0,
+                        payload: &[],
+                    }
+                    .encode()
+                    .expect("runtime publication reply");
                     control.file_reply(registration.epoch, &bytes)
                 };
                 let mut accepted = None;
                 let acknowledge = |object, mount| *accepted.insert(reply(0, object, mount));
                 let result = if request.op == api::RETIRE_RUNTIME {
-                    entry.files.retire_verified(request.caller, request.token, request.arg0, acknowledge)
+                    entry.files.retire_verified(
+                        request.caller,
+                        request.token,
+                        request.arg0,
+                        acknowledge,
+                    )
                 } else {
-                    entry.files.publish_verified(request.caller, request.token, request.arg0, acknowledge)
+                    entry.files.publish_verified(
+                        request.caller,
+                        request.token,
+                        request.arg0,
+                        acknowledge,
+                    )
                 };
                 return match (accepted, result) {
                     (Some(accepted), _) => accepted,
@@ -663,9 +769,8 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             if request.op == api::PREAD && request.arg0 == 4096 {
                 let start = sunlight_ipc::monotonic_millis();
                 loop {
-                    let action = unsafe {
-                        sunlight_libc::sys::syscall2(0xf1c1, 28, request.request_id)
-                    };
+                    let action =
+                        unsafe { sunlight_libc::sys::syscall2(0xf1c1, 28, request.request_id) };
                     match action {
                         0 => {
                             assert!(sunlight_ipc::monotonic_millis() - start < 3000);
@@ -675,11 +780,21 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                         2 => {
                             let entry = self.file_entry_mut(registration).unwrap();
                             assert_eq!(entry.files.len(), 1);
-                            assert!(sunlight_ipc::endpoint_destroy(self.fixture_endpoint.take().unwrap()));
+                            assert!(sunlight_ipc::endpoint_destroy(
+                                self.fixture_endpoint.take().unwrap()
+                            ));
                             assert!(!control.file_reply(registration.epoch, &reply_bytes));
                             self.retire_registration(registration).unwrap();
-                            assert_eq!(self.entries.iter().flatten().find(|entry|
-                                entry.registration == registration).unwrap().files.len(), 0);
+                            assert_eq!(
+                                self.entries
+                                    .iter()
+                                    .flatten()
+                                    .find(|entry| entry.registration == registration)
+                                    .unwrap()
+                                    .files
+                                    .len(),
+                                0
+                            );
                             sunlight_ipc::debug_log(&alloc::format!(
                                 "[VFS-D2B] endpoint-withdrawn epoch={} id={} token={} handles=1->0 reply_ack=0",
                                 registration.epoch, request.request_id, request.token
@@ -726,23 +841,41 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
         if request.registration != registration {
             return false;
         }
-        let Ok(entry) = self.file_entry_mut(registration) else { return false };
+        let Ok(entry) = self.file_entry_mut(registration) else {
+            return false;
+        };
         let Some((source, destination)) = core::str::from_utf8(request.payload)
-            .ok().and_then(|paths| paths.split_once('\0'))
+            .ok()
+            .and_then(|paths| paths.split_once('\0'))
         else {
             return false;
         };
         let mut reply = |errno| {
             let bytes = api::Reply {
-                registration, caller: request.caller, request_id: request.request_id,
-                op: api::PUBLISH_PRIVATE, errno, result0: 0, result1: 0, length: 0, payload: &[],
-            }.encode().expect("private publication reply");
+                registration,
+                caller: request.caller,
+                request_id: request.request_id,
+                op: api::PUBLISH_PRIVATE,
+                errno,
+                result0: 0,
+                result1: 0,
+                length: 0,
+                payload: &[],
+            }
+            .encode()
+            .expect("private publication reply");
             control.file_reply(registration.epoch, &bytes)
         };
         let mut acknowledged = None;
         let result = entry.files.publish_private(
-            request.caller, request.token, source, destination,
-            request.uid, request.gid, request.arg0 == 1, || {
+            request.caller,
+            request.token,
+            source,
+            destination,
+            request.uid,
+            request.gid,
+            request.arg0 == 1,
+            || {
                 let accepted = reply(0);
                 acknowledged = Some(accepted);
                 accepted
@@ -793,15 +926,23 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 namespace_id: request.namespace_id,
                 namespace_generation: request.namespace_generation,
             };
-            let generation = self.file_entry_mut(authenticated).ok()?
-                .policy.directory_generation(scope);
+            let generation = self
+                .file_entry_mut(authenticated)
+                .ok()?
+                .policy
+                .directory_generation(scope);
             if generation != Ok(request.directory_generation) {
                 return failed(&Error::Scope);
             }
         }
         match request.op {
             #[cfg(any(feature = "vfs-c1e2-test", feature = "vfs-c2e-candidate"))]
-            api::MKDIR | api::UNLINK | api::RMDIR | api::RENAME | api::CHMOD | api::DIR_SYNC
+            api::MKDIR
+            | api::UNLINK
+            | api::RMDIR
+            | api::RENAME
+            | api::CHMOD
+            | api::DIR_SYNC
             | api::GUARDED_MUTATION => {
                 if request.token != 0 && !cfg!(feature = "vfs-c2e-candidate") {
                     return reply(95, 0, 0, &[]);
@@ -830,8 +971,10 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                         Err(error) => return failed(&Error::Filesystem(error)),
                     }
                 };
-                let target = if (request.op == api::RENAME && request.arg1 & api::RENAME_DISTINCT_DIRS != 0)
-                    || (request.op == api::GUARDED_MUTATION && request.arg0 != 0) {
+                let target = if (request.op == api::RENAME
+                    && request.arg1 & api::RENAME_DISTINCT_DIRS != 0)
+                    || (request.op == api::GUARDED_MUTATION && request.arg0 != 0)
+                {
                     match entry.files.directory_handle(request.caller, request.arg0) {
                         Ok(handle) => Some(handle),
                         Err(error) => return failed(&Error::Filesystem(error)),
@@ -839,7 +982,12 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 } else {
                     None
                 };
-                match entry.policy.mutate_namespace(authenticated, receipt, request, (anchor, target)) {
+                match entry.policy.mutate_namespace(
+                    authenticated,
+                    receipt,
+                    request,
+                    (anchor, target),
+                ) {
                     Ok(()) => {
                         #[cfg(feature = "vfs-c2e-candidate")]
                         if request.op == api::GUARDED_MUTATION {
@@ -848,11 +996,23 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                         reply(0, 0, 0, &[])
                     }
                     Err(Error::Filesystem(FsError::OperationNotPermitted))
-                        if request.op == api::CHMOD => reply(1, 0, 0, &[]),
+                        if request.op == api::CHMOD =>
+                    {
+                        reply(1, 0, 0, &[])
+                    }
                     Err(Error::Filesystem(FsError::Unsupported))
-                        if matches!(request.op, api::CHMOD | api::RMDIR | api::GUARDED_MUTATION) => reply(95, 0, 0, &[]),
+                        if matches!(
+                            request.op,
+                            api::CHMOD | api::RMDIR | api::GUARDED_MUTATION
+                        ) =>
+                    {
+                        reply(95, 0, 0, &[])
+                    }
                     Err(Error::Filesystem(FsError::Unsupported))
-                        if request.op == api::RENAME && anchor.is_some() => reply(18, 0, 0, &[]),
+                        if request.op == api::RENAME && anchor.is_some() =>
+                    {
+                        reply(18, 0, 0, &[])
+                    }
                     Err(Error::Filesystem(FsError::Unsupported)) => reply(38, 0, 0, &[]),
                     Err(error) => failed(&error),
                 }
@@ -878,7 +1038,13 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 };
                 let entry = self.file_entry_mut(authenticated).ok()?;
                 match entry.policy.mount_observation(
-                    authenticated, receipt, Credential { uid: request.uid, gid: request.gid }, path,
+                    authenticated,
+                    receipt,
+                    Credential {
+                        uid: request.uid,
+                        gid: request.gid,
+                    },
+                    path,
                     request.op == api::VOLUME_INFO,
                 ) {
                     Ok((revision, mount, payload)) => reply(0, revision, mount, &payload),
@@ -905,16 +1071,31 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 let entry = self.file_entry_mut(authenticated).ok()?;
                 if request.op == api::RESOLVE_PATH {
                     return match entry.policy.resolve_path(
-                        authenticated, receipt, path, Credential { uid: request.uid, gid: request.gid },
-                        request.arg0 != 0, request.arg1 as u8,
+                        authenticated,
+                        receipt,
+                        path,
+                        Credential {
+                            uid: request.uid,
+                            gid: request.gid,
+                        },
+                        request.arg0 != 0,
+                        request.arg1 as u8,
                     ) {
                         Ok(path) => reply(0, path.len() as u64, 0, &path),
                         Err(error) => failed(&error),
                     };
                 }
                 match entry.policy.read_directory(
-                    authenticated, receipt, path, Credential { uid: request.uid, gid: request.gid },
-                    request.arg0 as usize, request.arg1 as usize, request.op == api::READ_DIRECTORY_V1,
+                    authenticated,
+                    receipt,
+                    path,
+                    Credential {
+                        uid: request.uid,
+                        gid: request.gid,
+                    },
+                    request.arg0 as usize,
+                    request.arg1 as usize,
+                    request.op == api::READ_DIRECTORY_V1,
                 ) {
                     Ok((count, rows)) => reply(0, count as u64, 0, &rows),
                     Err(error) => failed(&error),
@@ -922,7 +1103,10 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             }
             api::OPEN => {
                 if !cfg!(feature = "vfs-c2e-candidate")
-                    && (request.token != 0 || request.arg0 & (api::OPEN_DIRECTORY | api::OPEN_EXECUTABLE | api::OPEN_PRIVATE) != 0)
+                    && (request.token != 0
+                        || request.arg0
+                            & (api::OPEN_DIRECTORY | api::OPEN_EXECUTABLE | api::OPEN_PRIVATE)
+                            != 0)
                 {
                     return reply(95, 0, 0, &[]);
                 }
@@ -950,11 +1134,15 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 // Revalidation is independent of the request payload and runs
                 // before publication. The finish path checks lifecycle again.
                 let path = core::str::from_utf8(request.payload).ok()?;
-                let result =
-                    self.open_file_with_options(authenticated, receipt, path, credential, access,
-                        Some((request.arg0, request.arg1 as u16, request.token)), || {
-                        control.validate_open(authenticated.epoch, bytes)
-                    });
+                let result = self.open_file_with_options(
+                    authenticated,
+                    receipt,
+                    path,
+                    credential,
+                    access,
+                    Some((request.arg0, request.arg1 as u16, request.token)),
+                    || control.validate_open(authenticated.epoch, bytes),
+                );
                 match result {
                     Ok((token, size)) => reply(0, token, size as u64, &[]),
                     Err(error) => failed(&error),
@@ -964,7 +1152,9 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             api::READ_DIRECTORY_FD => {
                 let entry = self.file_entry_mut(authenticated).ok()?;
                 match entry.files.read_directory(
-                    request.caller, request.token, request.arg1 as usize,
+                    request.caller,
+                    request.token,
+                    request.arg1 as usize,
                 ) {
                     Ok(rows) => reply(0, rows.len() as u64, 0, &rows),
                     Err(error) => failed(&Error::Filesystem(error)),
@@ -999,12 +1189,15 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             }
             api::WRITE => {
                 match self.file_entry_mut(authenticated).and_then(|entry| {
-                    entry.files.write_with_mode(
-                        request.caller,
-                        request.token,
-                        request.payload,
-                        request.arg0 & api::WRITE_APPEND != 0,
-                    ).map_err(Error::Filesystem)
+                    entry
+                        .files
+                        .write_with_mode(
+                            request.caller,
+                            request.token,
+                            request.payload,
+                            request.arg0 & api::WRITE_APPEND != 0,
+                        )
+                        .map_err(Error::Filesystem)
                 }) {
                     Ok(written) => reply(0, written as u64, 0, &[]),
                     Err(error) => failed(&error),
@@ -1026,17 +1219,34 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             } else {
                 #[cfg(feature = "vfs-c2e-candidate")]
                 {
-                    let receipt = Receipt::from_parts(authenticated, Scope {
-                        caller: request.caller,
-                        namespace_id: request.namespace_id,
-                        namespace_generation: request.namespace_generation,
-                    }, request.receipt_id, request.receipt_generation)?;
+                    let receipt = Receipt::from_parts(
+                        authenticated,
+                        Scope {
+                            caller: request.caller,
+                            namespace_id: request.namespace_id,
+                            namespace_generation: request.namespace_generation,
+                        },
+                        request.receipt_id,
+                        request.receipt_generation,
+                    )?;
                     let entry = self.file_entry_mut(authenticated).ok()?;
                     let path = core::str::from_utf8(request.payload).ok()?;
-                    entry.files.directory_handle(request.caller, request.token)
+                    entry
+                        .files
+                        .directory_handle(request.caller, request.token)
                         .map_err(Error::Filesystem)
-                        .and_then(|anchor| entry.policy.stat_at(authenticated, receipt, anchor, path,
-                            Credential { uid: request.uid, gid: request.gid }))
+                        .and_then(|anchor| {
+                            entry.policy.stat_at(
+                                authenticated,
+                                receipt,
+                                anchor,
+                                path,
+                                Credential {
+                                    uid: request.uid,
+                                    gid: request.gid,
+                                },
+                            )
+                        })
                 }
                 #[cfg(not(feature = "vfs-c2e-candidate"))]
                 return reply(95, 0, 0, &[]);
@@ -1059,8 +1269,15 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 }
                 Err(error) => failed(&error),
             },
-            api::SYNC => match self.file_entry_mut(authenticated).ok()?.files
-                .sync(request.caller, request.token, request.arg0 == api::SYNC_ALLOW_VOLATILE)
+            api::SYNC => match self
+                .file_entry_mut(authenticated)
+                .ok()?
+                .files
+                .sync(
+                    request.caller,
+                    request.token,
+                    request.arg0 == api::SYNC_ALLOW_VOLATILE,
+                )
                 .map_err(Error::Filesystem)
             {
                 Ok(()) => reply(0, 0, 0, &[]),
@@ -1147,7 +1364,10 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             .map_err(Error::Protocol)
     }
 
-    fn policy_mut(&mut self, registration: Registration) -> Result<&mut Policy<P, L, Device>, Error> {
+    fn policy_mut(
+        &mut self,
+        registration: Registration,
+    ) -> Result<&mut Policy<P, L, Device>, Error> {
         self.entries
             .iter_mut()
             .flatten()
@@ -1222,7 +1442,10 @@ pub trait ScopeAuthority<Device: BlockDevice = NullDevice> {
 impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtime<P, L, R, Device> {
     /// Install pins before retain handling, then fail closed on lifecycle races.
     /// Exclusive runtime access prevents requests from observing provisional pins.
-    pub fn provision(&mut self, authority: &mut impl ScopeAuthority<Device>) -> Result<Scope, Error> {
+    pub fn provision(
+        &mut self,
+        authority: &mut impl ScopeAuthority<Device>,
+    ) -> Result<Scope, Error> {
         let policy = authority.resolve()?;
         let registration = policy.registration;
         let scope = policy.scope;

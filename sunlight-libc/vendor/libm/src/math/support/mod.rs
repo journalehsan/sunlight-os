@@ -16,17 +16,17 @@ pub use big::{i256, u256};
 #[allow(unused_imports, clippy::single_component_path_imports)]
 pub(crate) use cfg_if;
 pub use env::{FpResult, Round, Status};
+pub(crate) use float_traits::{f32_from_bits, f64_from_bits};
 #[allow(unused_imports)]
 pub use float_traits::{DFloat, Float, HFloat, HalfRep, IntTy};
-pub(crate) use float_traits::{f32_from_bits, f64_from_bits};
-#[cfg(f16_enabled)]
-#[allow(unused_imports)]
-pub use hex_float::hf16;
 #[cfg(f128_enabled)]
 #[allow(unused_imports)]
 pub use hex_float::hf128;
+#[cfg(f16_enabled)]
 #[allow(unused_imports)]
-pub use hex_float::{DisplayHex, Hex, hf32, hf64};
+pub use hex_float::hf16;
+#[allow(unused_imports)]
+pub use hex_float::{hf32, hf64, DisplayHex, Hex};
 pub use int_traits::{CastFrom, CastInto, DInt, HInt, Int, MinInt, NarrowingDiv};
 pub use modular::linear_mul_reduction;
 
@@ -73,7 +73,11 @@ pub unsafe fn unchecked_div_isize(x: isize, y: isize) -> isize {
 pub fn div_ceil_u32(a: u32, b: u32) -> u32 {
     let d = a / b;
     let r = a % b;
-    if r > 0 { d + 1 } else { d }
+    if r > 0 {
+        d + 1
+    } else {
+        d
+    }
 }
 
 // FIXME(msrv): unbounded shifts are stable in 1.87

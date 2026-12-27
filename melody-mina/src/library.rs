@@ -367,25 +367,24 @@ mod tests {
     }
 
     #[test]
-    fn bundled_mp3_examples_appear_in_music_scan() {
+    fn bundled_mp3_examples_appear_in_music_scan_and_show_their_covers() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sounds");
         let entries = scan_music_directory(&dir);
-        for (name, title, artist) in [
-            ("002-Zamfir-EinsamerHirte.mp3", "Einsamer Hirte", "Zamfir"),
-            (
-                "014-SecretGarden-SongFromASecretGarden.mp3",
-                "Song From a Secret Garden",
-                "Secret Garden",
-            ),
-        ] {
+        for title in ["The Dawn We Made", "Leave a Little Sunlight On"] {
+            let path = dir.join(format!("{title}.mp3"));
             let entry = entries
                 .iter()
-                .find(|entry| entry.path.ends_with(name))
+                .find(|entry| Path::new(&entry.path) == path)
                 .unwrap();
             assert_eq!(entry.display_title, title);
-            assert_eq!(entry.artist.as_deref(), Some(artist));
             assert_eq!(entry.format, MediaFormat::Mp3);
             assert!(entry.duration_ms.unwrap() > 200_000);
+            let tags = metadata::parse(entry.format, &fs::read(path).unwrap());
+            assert_eq!(tags.title.as_deref(), Some(title));
+            let cover = fs::read(dir.join(format!("{title}.jpeg"))).unwrap();
+            assert_eq!(tags.cover.as_deref(), Some(cover.as_slice()));
+            let image = sunlight_ui::image::decode_image(&cover).unwrap();
+            assert_eq!((image.width, image.height), (360, 360));
         }
     }
 }

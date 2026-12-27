@@ -59,23 +59,38 @@ fn participant_sweeps_preserve_exact_retirement_and_first_outcome() {
             row.retire_unavailable(|_, _| Some(Terminal::IdentityChanged));
             assert_eq!(row.terminal, Some(reason));
             broker.channels.retire_process(participant);
-            assert_eq!(broker.channels.row_mut(handle).unwrap().terminal, Some(reason));
-            assert_eq!(broker.channel_attach(handle, id(10), 0, 3), Err(Error::Terminal));
+            assert_eq!(
+                broker.channels.row_mut(handle).unwrap().terminal,
+                Some(reason)
+            );
+            assert_eq!(
+                broker.channel_attach(handle, id(10), 0, 3),
+                Err(Error::Terminal)
+            );
         }
     }
 }
 
 #[test]
 fn hybrid_reply_revocation_and_completion_share_channel_lifetime() {
-    use crate::process::{IpcCallId, IpcCallOutcome, IpcReplyTarget};
     use super::super::channel_contract::{Phase, Service};
+    use crate::process::{IpcCallId, IpcCallOutcome, IpcReplyTarget};
     for completion_first in [false, true] {
         let (mut b, s) = setup();
         let h = pair(&mut b, s);
-        let target = IpcReplyTarget { endpoint_id: 12, call: IpcCallId {
-            pid: 10, incarnation: id(10).incarnation, generation: 42,
-        }};
-        let policy = b.channels.policies.for_service(id(11), Service::RequiredStream).unwrap();
+        let target = IpcReplyTarget {
+            endpoint_id: 12,
+            call: IpcCallId {
+                pid: 10,
+                incarnation: id(10).incarnation,
+                generation: 42,
+            },
+        };
+        let policy = b
+            .channels
+            .policies
+            .for_service(id(11), Service::RequiredStream)
+            .unwrap();
         let c = &mut b.channels.row_mut(h).unwrap().contract;
         c.begin(Service::RequiredStream, 0x10202, false).unwrap();
         c.finish().unwrap();
@@ -90,7 +105,13 @@ fn hybrid_reply_revocation_and_completion_share_channel_lifetime() {
         if !completion_first {
             assert!(!b.hybrid_reply_allowed(target));
             // A different call generation is not accidentally channel-bound.
-            let unrelated = IpcReplyTarget { call: IpcCallId { generation: 43, ..target.call }, ..target };
+            let unrelated = IpcReplyTarget {
+                call: IpcCallId {
+                    generation: 43,
+                    ..target.call
+                },
+                ..target
+            };
             assert!(b.hybrid_reply_allowed(unrelated));
             // Undrained reply metadata prevents channel-row reuse.
             let next = b.channel_propose(id(6), id(12), s, 0, 3, 100).unwrap();
@@ -111,10 +132,19 @@ fn hybrid_policy_reuse_cannot_restore_original_reply() {
     use crate::process::{IpcCallId, IpcCallOutcome, IpcReplyTarget};
     let (mut b, s) = setup();
     let h = pair(&mut b, s);
-    let old = b.channels.policies.for_service(id(11), Service::RequiredStream).unwrap();
-    let target = IpcReplyTarget { endpoint_id: 12, call: IpcCallId {
-        pid: 10, incarnation: id(10).incarnation, generation: 42,
-    }};
+    let old = b
+        .channels
+        .policies
+        .for_service(id(11), Service::RequiredStream)
+        .unwrap();
+    let target = IpcReplyTarget {
+        endpoint_id: 12,
+        call: IpcCallId {
+            pid: 10,
+            incarnation: id(10).incarnation,
+            generation: 42,
+        },
+    };
     let c = &mut b.channels.row_mut(h).unwrap().contract;
     c.begin(Service::RequiredStream, 0x10202, false).unwrap();
     c.finish().unwrap();
@@ -122,7 +152,11 @@ fn hybrid_policy_reuse_cannot_restore_original_reply() {
     c.hybrid_started = true;
     c.hybrid_reply = Some(target);
     b.channels.policies.retire_process(11);
-    let new = b.channels.policies.for_service(id(11), Service::RequiredStream).unwrap();
+    let new = b
+        .channels
+        .policies
+        .for_service(id(11), Service::RequiredStream)
+        .unwrap();
     assert_eq!(old.policy_id, new.policy_id);
     assert_ne!(old.generation, new.generation);
     assert!(!b.hybrid_reply_allowed(target));
@@ -142,23 +176,42 @@ fn authenticated_bell_roles_ordering_terminal_and_reuse() {
             assert_eq!(b.channel_bell(h, caller, op, 0), Err(Error::Denied));
         }
         for op in [10, 11, 12, 14] {
-            for who in [id(12), RecipientIdentity { incarnation: 999, ..id(10) }, RecipientIdentity { vm_generation: 999, ..id(11) }] {
+            for who in [
+                id(12),
+                RecipientIdentity {
+                    incarnation: 999,
+                    ..id(10)
+                },
+                RecipientIdentity {
+                    vm_generation: 999,
+                    ..id(11)
+                },
+            ] {
                 assert_eq!(b.channel_bell(h, who, op, 0), Err(Error::Denied));
             }
         }
-        let stale = Handle { generation: h.generation + 1, ..h };
+        let stale = Handle {
+            generation: h.generation + 1,
+            ..h
+        };
         assert_eq!(b.channel_bell(stale, id(10), 10, 0), Err(Error::Stale));
         assert_eq!(b.channel_bell(h, id(10), 10, 0), Ok((1, None)));
         assert_eq!(b.channel_bell(h, id(11), 12, 0), Err(Error::Changed));
         b.channel_bell(h, id(11), 12, 1).unwrap();
-        assert_eq!(b.channel_bell(h, id(10), 14, 0), Ok((0, Some(super::super::channel_doorbell::identity(id(11))))));
+        assert_eq!(
+            b.channel_bell(h, id(10), 14, 0),
+            Ok((0, Some(super::super::channel_doorbell::identity(id(11)))))
+        );
         assert_eq!(b.channel_bell(h, id(10), 14, 0), Ok((0, None)));
         b.channel_bell(h, id(11), 12, 1).unwrap();
         b.channel_revoke(h, id(10)).unwrap();
         assert_eq!(b.channel_bell(h, id(11), 12, 1), Err(Error::Terminal));
         let row = b.channels.row_mut(h).unwrap();
         assert!(!row.bell.as_ref().unwrap().has_waiter());
-        assert_eq!(row.bell_pending.take(), Some(super::super::channel_doorbell::identity(id(11))));
+        assert_eq!(
+            row.bell_pending.take(),
+            Some(super::super::channel_doorbell::identity(id(11)))
+        );
         assert_eq!(b.channels.live_count(), 0);
         assert_eq!(b.channels.rows.len(), 1);
         assert_eq!(h.generation, cycle + 1);
@@ -172,13 +225,29 @@ fn bell_exhaustion_never_wraps_and_retirement_preserves_wake() {
     b.channel_attach(h, id(10), 0, 2).unwrap();
     b.channel_attach(h, id(11), 1, 2).unwrap();
     b.channel_bell(h, id(11), 11, 0).unwrap();
-    b.channels.row_mut(h).unwrap().bell.as_mut().unwrap().fixture_sequence(u64::MAX - 1);
+    b.channels
+        .row_mut(h)
+        .unwrap()
+        .bell
+        .as_mut()
+        .unwrap()
+        .fixture_sequence(u64::MAX - 1);
     assert_eq!(b.channel_bell(h, id(10), 10, 0), Ok((u64::MAX, None)));
     b.channel_bell(h, id(11), 12, u64::MAX).unwrap();
-    assert_eq!(b.channel_bell(h, id(10), 10, 0).unwrap().1, Some(super::super::channel_doorbell::identity(id(11))));
+    assert_eq!(
+        b.channel_bell(h, id(10), 10, 0).unwrap().1,
+        Some(super::super::channel_doorbell::identity(id(11)))
+    );
     assert_eq!(b.channel_bell(h, id(11), 11, 0), Err(Error::Exhausted));
     assert_eq!(b.channel_bell(h, id(10), 10, 0), Err(Error::Exhausted));
-    assert!(!b.channels.row_mut(h).unwrap().bell.as_ref().unwrap().has_waiter());
+    assert!(!b
+        .channels
+        .row_mut(h)
+        .unwrap()
+        .bell
+        .as_ref()
+        .unwrap()
+        .has_waiter());
 }
 #[test]
 fn independent_roles_are_recipient_bound_and_once_only() {
@@ -434,24 +503,54 @@ fn channel_tag_preserves_reserved_spawn_marker_and_class_isolation() {
 fn mapping_requires_exact_attached_role_and_asymmetric_region_rights() {
     let (mut b, s) = setup();
     let h = pair(&mut b, s);
-    assert_eq!(b.channel_mapping_authorize(h, id(10), 0), Err(Error::Incomplete));
+    assert_eq!(
+        b.channel_mapping_authorize(h, id(10), 0),
+        Err(Error::Incomplete)
+    );
     b.channel_attach(h, id(10), 0, 2).unwrap();
     b.channel_attach(h, id(11), 1, 2).unwrap();
     for role in 0..2 {
         for region in 0..3 {
             let arg = (role * 3 + region) as u64;
             let who = id(10 + role);
-            assert_eq!(b.channel_mapping_authorize(h, who, arg), Ok((role, region, if region == 1 {role == 1} else {role == 0})));
-            for bad in [id(12), id(11 - role), RecipientIdentity {vm_generation: who.vm_generation+1, ..who}, RecipientIdentity {incarnation: who.incarnation+1, ..who}] {
+            assert_eq!(
+                b.channel_mapping_authorize(h, who, arg),
+                Ok((
+                    role,
+                    region,
+                    if region == 1 { role == 1 } else { role == 0 }
+                ))
+            );
+            for bad in [
+                id(12),
+                id(11 - role),
+                RecipientIdentity {
+                    vm_generation: who.vm_generation + 1,
+                    ..who
+                },
+                RecipientIdentity {
+                    incarnation: who.incarnation + 1,
+                    ..who
+                },
+            ] {
                 assert_eq!(b.channel_mapping_authorize(h, bad, arg), Err(Error::Denied));
             }
             b.channels.row_mut(h).unwrap().mapped[role][region] = true;
-            assert_eq!(b.channel_mapping_authorize(h, who, arg), Err(Error::Duplicate));
+            assert_eq!(
+                b.channel_mapping_authorize(h, who, arg),
+                Err(Error::Duplicate)
+            );
         }
     }
-    assert_eq!(b.channel_mapping_authorize(h, id(10), 6), Err(Error::Denied));
+    assert_eq!(
+        b.channel_mapping_authorize(h, id(10), 6),
+        Err(Error::Denied)
+    );
     b.channel_revoke(h, id(10)).unwrap();
-    assert_eq!(b.channel_mapping_authorize(h, id(10), 0), Err(Error::Terminal));
+    assert_eq!(
+        b.channel_mapping_authorize(h, id(10), 0),
+        Err(Error::Terminal)
+    );
     let new = pair(&mut b, s);
     assert_ne!(h.generation, new.generation);
     assert_eq!(b.channel_mapping_authorize(h, id(10), 0), Err(Error::Stale));
@@ -467,17 +566,29 @@ fn undrained_backing_prevents_slot_reuse_and_vm_borrowers() {
     let fresh = pair(&mut b, s);
     assert_ne!(h.generation, fresh.generation);
     assert_eq!(b.channels.rows.len(), 2);
-    assert_eq!(b.channel_status(h, id(10), 2).unwrap() & 255, State::Retired as u64);
+    assert_eq!(
+        b.channel_status(h, id(10), 2).unwrap() & 255,
+        State::Retired as u64
+    );
 }
 
 #[test]
 fn restricted_shm_is_not_a_legacy_bearer_even_with_the_exact_token() {
     let mut b = CapabilityBroker::new();
-    let token = b.mint_shared_page(x86_64::PhysAddr::new(0x1000), 10).unwrap();
-    b.shared_regions.iter_mut().find(|e| e.token == token).unwrap().restricted = true;
+    let token = b
+        .mint_shared_page(x86_64::PhysAddr::new(0x1000), 10)
+        .unwrap();
+    b.shared_regions
+        .iter_mut()
+        .find(|e| e.token == token)
+        .unwrap()
+        .restricted = true;
     assert!(b.restricted_shared(token));
     assert!(b.resolve_shared_region(token).is_none());
     assert!(b.resolve_shared_page(token).is_none());
-    assert_eq!(b.validate_shared_page(token), Err(super::super::CapError::InsufficientRights));
+    assert_eq!(
+        b.validate_shared_page(token),
+        Err(super::super::CapError::InsufficientRights)
+    );
     assert!(b.shared_region_for_cleanup(token).is_some());
 }

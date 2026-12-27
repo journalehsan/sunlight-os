@@ -29,7 +29,8 @@ fn bundled_sample_decodes_all_frames() {
             .expect("MJPEG decode")
             .publish(&mut generations, |frame| frame)
             .expect("current generation");
-        checksum = checksum.wrapping_add(frame.pixels().iter().map(|&byte| byte as u64).sum::<u64>());
+        checksum =
+            checksum.wrapping_add(frame.pixels().iter().map(|&byte| byte as u64).sum::<u64>());
         frames += 1;
     }
     assert_eq!(frames, 120);

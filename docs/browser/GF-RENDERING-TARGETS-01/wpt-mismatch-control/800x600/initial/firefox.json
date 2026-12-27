@@ -1,0 +1,132 @@
+{
+  "url": "http://127.0.0.1:8765/wpt/reftest_mismatch.html",
+  "viewport": [
+    800,
+    600
+  ],
+  "layout_viewport": [
+    800,
+    600
+  ],
+  "compat_mode": "BackCompat",
+  "scale": 1,
+  "scroll": [
+    0,
+    0
+  ],
+  "dark": false,
+  "reduced_motion": true,
+  "locale": "en-US",
+  "ready_state": "complete",
+  "elements": {
+    "html": [
+      {
+        "tag": "html",
+        "parent": null,
+        "text": "rel=mismatch that should pass\n\n\n:root {background-color:green}",
+        "attributes": {},
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 800,
+          "height": 8
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "800px",
+          "height": "8px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgb(0, 128, 0)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "body": [
+      {
+        "tag": "body",
+        "parent": null,
+        "text": "",
+        "attributes": {},
+        "rect": {
+          "x": 8,
+          "y": 8,
+          "width": 784,
+          "height": 0
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "784px",
+          "height": "0px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ]
+  },
+  "node_count": 6,
+  "scroll_size": [
+    800,
+    600
+  ],
+  "resources": [],
+  "navigation_timing_ms": {
+    "name": "http://127.0.0.1:8765/wpt/reftest_mismatch.html",
+    "entryType": "navigation",
+    "startTime": 0,
+    "duration": 43,
+    "initiatorType": "navigation",
+    "deliveryType": "",
+    "nextHopProtocol": "http/1.0",
+    "workerStart": 0,
+    "redirectStart": 0,
+    "redirectEnd": 0,
+    "fetchStart": 0,
+    "domainLookupStart": 6,
+    "domainLookupEnd": 6,
+    "connectStart": 6,
+    "connectEnd": 6,
+    "secureConnectionStart": 0,
+    "requestStart": 6,
+    "finalResponseHeadersStart": 7,
+    "firstInterimResponseStart": 0,
+    "responseStart": 7,
+    "responseEnd": 7,
+    "transferSize": 426,
+    "encodedBodySize": 126,
+    "decodedBodySize": 126,
+    "responseStatus": 200,
+    "contentType": "text/html",
+    "serverTiming": [],
+    "renderBlockingStatus": "non-blocking",
+    "unloadEventStart": 0,
+    "unloadEventEnd": 0,
+    "domInteractive": 39,
+    "domContentLoadedEventStart": 39,
+    "domContentLoadedEventEnd": 41,
+    "domComplete": 43,
+    "loadEventStart": 43,
+    "loadEventEnd": 43,
+    "type": "navigate",
+    "redirectCount": 0
+  },
+  "finite_animations_waited": 0,
+  "settlement_and_inspection_us": 47534,
+  "outcome": "PASS"
+}

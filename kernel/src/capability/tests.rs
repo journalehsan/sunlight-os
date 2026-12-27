@@ -8,13 +8,28 @@ fn token_slot_collision_and_compaction_preserve_authority() {
     let (first, owner) = broker.create_endpoint(7).unwrap();
     let (_, other) = broker.create_endpoint(8).unwrap();
     let public = broker.derive(owner, CapabilityRights::SEND_ONLY).unwrap();
-    assert_eq!(broker.token_owner(owner, CapabilityRights::SEND_RECV), Ok((first, 7)));
+    assert_eq!(
+        broker.token_owner(owner, CapabilityRights::SEND_RECV),
+        Ok((first, 7))
+    );
     broker.revoke(other);
-    assert_eq!(broker.token_owner(public, CapabilityRights::SEND_ONLY), Ok((first, 7)));
-    assert_eq!(broker.check(public, CapabilityRights::RECV_ONLY), Err(CapError::InsufficientRights));
-    assert_eq!(broker.check(other, CapabilityRights::SEND), Err(CapError::InvalidToken));
+    assert_eq!(
+        broker.token_owner(public, CapabilityRights::SEND_ONLY),
+        Ok((first, 7))
+    );
+    assert_eq!(
+        broker.check(public, CapabilityRights::RECV_ONLY),
+        Err(CapError::InsufficientRights)
+    );
+    assert_eq!(
+        broker.check(other, CapabilityRights::SEND),
+        Err(CapError::InvalidToken)
+    );
     broker.destroy_endpoint(7, owner).unwrap();
-    assert_eq!(broker.check(public, CapabilityRights::SEND), Err(CapError::InvalidToken));
+    assert_eq!(
+        broker.check(public, CapabilityRights::SEND),
+        Err(CapError::InvalidToken)
+    );
 }
 
 #[test]
@@ -45,10 +60,17 @@ fn revoked_zero_view_backing_survives_locator_unwinding_with_quota() {
     use crate::memory::shared_quota::{self, ProcessIdentity};
     let mut b = CapabilityBroker::new();
     b.test_entropy(&[Some(773)]);
-    let owner = ProcessIdentity { pid: 0x2a300, incarnation: 73 };
+    let owner = ProcessIdentity {
+        pid: 0x2a300,
+        incarnation: 73,
+    };
     let quota = shared_quota::reserve(owner, None, 4096).unwrap();
-    let frames = alloc::vec![unsafe { PhysFrame::from_start_address_unchecked(PhysAddr::new(0x54000)) }];
-    let token = b.prepare_shared_region().unwrap().commit(frames, 4096, owner.pid, Some(quota));
+    let frames =
+        alloc::vec![unsafe { PhysFrame::from_start_address_unchecked(PhysAddr::new(0x54000)) }];
+    let token = b
+        .prepare_shared_region()
+        .unwrap()
+        .commit(frames, 4096, owner.pid, Some(quota));
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let _locator = b.revoke_shared(token).unwrap();
         panic!("test-only stack unwind");
@@ -57,7 +79,10 @@ fn revoked_zero_view_backing_survives_locator_unwinding_with_quota() {
     assert_eq!(b.shared_regions.len(), 1);
     assert!(b.shared_regions[0].quota.is_some());
     assert!(b.shared_regions[0].lifetime.is_retired());
-    assert_eq!(b.shared_regions[0].obj.frames[0].start_address(), PhysAddr::new(0x54000));
+    assert_eq!(
+        b.shared_regions[0].obj.frames[0].start_address(),
+        PhysAddr::new(0x54000)
+    );
     assert!(b.resolve_shared_region(token).is_none());
 }
 

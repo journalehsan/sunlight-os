@@ -378,7 +378,9 @@ impl<T: Transport> ReadOnlyDisk<T> {
     pub fn write_protected(&mut self) -> Result<bool, Error> {
         let mut header = [0; 4];
         scsi(&mut self.bot, &[0x1a, 8, 0x3f, 0, 4, 0], true, &mut header)?;
-        if header[0] < 3 { return Err(Error::Status); }
+        if header[0] < 3 {
+            return Err(Error::Status);
+        }
         Ok(header[2] & 0x80 != 0)
     }
 
@@ -390,13 +392,16 @@ impl<T: Transport> ReadOnlyDisk<T> {
     ) -> (crate::contract::Submission, Result<(), Error>) {
         use crate::contract::Submission::NotSubmitted;
         let size = self.block_size as usize;
-        if !matches!(size, 512 | 4096) || bytes.is_empty() || bytes.len() > 4096
+        if !matches!(size, 512 | 4096)
+            || bytes.is_empty()
+            || bytes.len() > 4096
             || bytes.len() % size != 0
         {
             return (NotSubmitted, Err(Error::Unsupported));
         }
         let blocks = (bytes.len() / size) as u16;
-        if lba.checked_add(u64::from(blocks))
+        if lba
+            .checked_add(u64::from(blocks))
             .is_none_or(|end| end > self.blocks || end - 1 > u64::from(u32::MAX))
         {
             return (NotSubmitted, Err(Error::Unsupported));
@@ -409,7 +414,9 @@ impl<T: Transport> ReadOnlyDisk<T> {
     }
 
     #[cfg(feature = "usb_write_test")]
-    pub fn qualification_sync_cache10(&mut self) -> (crate::contract::Submission, Result<(), Error>) {
+    pub fn qualification_sync_cache10(
+        &mut self,
+    ) -> (crate::contract::Submission, Result<(), Error>) {
         self.qualification_mutation(&[0x35, 0, 0, 0, 0, 0, 0, 0, 0, 0], &mut [])
     }
 
@@ -557,21 +564,35 @@ impl<T: Transport> Disk<T> {
                 cdb[0] = 0x35;
                 &mut []
             }
-            Operation::Read => return mutation_outcome(operation, Submission::NotSubmitted, MutationEnd::Unestablished),
+            Operation::Read => {
+                return mutation_outcome(
+                    operation,
+                    Submission::NotSubmitted,
+                    MutationEnd::Unestablished,
+                )
+            }
         };
         if !self.online || self.scsi(&[0; 6], false, &mut []).is_err() {
             self.online = false;
-            return mutation_outcome(operation, Submission::NotSubmitted, MutationEnd::Unestablished);
+            return mutation_outcome(
+                operation,
+                Submission::NotSubmitted,
+                MutationEnd::Unestablished,
+            );
         }
         let (submission, result) = self.bot.submit(&cdb, false, data);
         let end = match result {
             Ok(()) => MutationEnd::Completed,
             Err(Error::Failed) => {
                 let mut sense = [0; 18];
-                match self.bot.command(&[3, 0, 0, 0, 18, 0], true, &mut sense)
+                match self
+                    .bot
+                    .command(&[3, 0, 0, 0, 18, 0], true, &mut sense)
                     .and_then(|()| Sense::parse(&sense))
                 {
-                    Ok(Sense { key: 5, asc: 0x20, .. }) => MutationEnd::Unsupported,
+                    Ok(Sense {
+                        key: 5, asc: 0x20, ..
+                    }) => MutationEnd::Unsupported,
                     _ => MutationEnd::DeviceFailed,
                 }
             }
@@ -584,7 +605,9 @@ impl<T: Transport> Disk<T> {
     }
 }
 
-fn legacy(outcome: (crate::contract::Completion, crate::contract::Durability)) -> Result<(), BlockError> {
+fn legacy(
+    outcome: (crate::contract::Completion, crate::contract::Durability),
+) -> Result<(), BlockError> {
     use crate::contract::Completion::*;
     match outcome.0 {
         Completed if outcome.1 != crate::contract::Durability::Uncertain => Ok(()),
@@ -718,8 +741,12 @@ mod tests {
                     self.phase = if self.length == 0 { 2 } else { 1 };
                     Ok(if self.short_cbw { 30 } else { 31 })
                 }
-                1 | 2 if self.fail_after_cbw.is_some()
-                    && self.current.as_ref().is_some_and(|r| matches!(r.opcode, 0x2a | 0x35)) =>
+                1 | 2
+                    if self.fail_after_cbw.is_some()
+                        && self
+                            .current
+                            .as_ref()
+                            .is_some_and(|r| matches!(r.opcode, 0x2a | 0x35)) =>
                 {
                     let error = self.fail_after_cbw.take().unwrap();
                     if error == Error::Stall {
@@ -1044,8 +1071,15 @@ mod tests {
         ] {
             let mut transport = Fake::new(vec![reply(0x2a, &[], 0)]);
             transport.write_anomaly = anomaly;
-            let mut disk = ReadOnlyDisk { bot: Bot::new(transport), blocks: 8, block_size: 512 };
-            assert_eq!(disk.qualification_write10(2, &mut [0xa5; 512]), (PossiblySubmitted, expected));
+            let mut disk = ReadOnlyDisk {
+                bot: Bot::new(transport),
+                blocks: 8,
+                block_size: 512,
+            };
+            assert_eq!(
+                disk.qualification_write10(2, &mut [0xa5; 512]),
+                (PossiblySubmitted, expected)
+            );
             assert_eq!(disk.bot.transport.writes, 1);
         }
     }
@@ -1078,7 +1112,12 @@ mod tests {
     }
     #[test]
     fn w10a_transport_failure_after_submission_is_uncertain_and_never_retried() {
-        for failure in [Error::Timeout, Error::Transport, Error::Offline, Error::Stall] {
+        for failure in [
+            Error::Timeout,
+            Error::Transport,
+            Error::Offline,
+            Error::Stall,
+        ] {
             let mut disk = ready_disk(vec![reply(0, &[], 0), reply(0x2a, &[], 0)]);
             disk.bot.transport.fail_after_cbw = Some(failure);
             assert_eq!(
@@ -1101,17 +1140,29 @@ mod tests {
     }
     #[test]
     fn w10a_device_failure_and_flush_failure_never_report_persistence() {
-        let mut disk = ready_disk(vec![reply(0, &[], 0), reply(0x2a, &[], 1), reply(3, &sense(3, 0x0c), 0)]);
+        let mut disk = ready_disk(vec![
+            reply(0, &[], 0),
+            reply(0x2a, &[], 1),
+            reply(3, &sense(3, 0x0c), 0),
+        ]);
         assert_eq!(
             disk.mutate(Operation::Write, 1, &[1; 512]),
             (Completion::Failed, Durability::NotEstablished)
         );
-        let mut disk = ready_disk(vec![reply(0, &[], 0), reply(0x35, &[], 1), reply(3, &sense(5, 0x20), 0)]);
+        let mut disk = ready_disk(vec![
+            reply(0, &[], 0),
+            reply(0x35, &[], 1),
+            reply(3, &sense(5, 0x20), 0),
+        ]);
         assert_eq!(
             disk.mutate(Operation::Flush, 0, &[0; 512]),
             (Completion::Unsupported, Durability::NotEstablished)
         );
-        let mut disk = ready_disk(vec![reply(0, &[], 0), reply(0x35, &[], 1), reply(3, &sense(4, 0x44), 0)]);
+        let mut disk = ready_disk(vec![
+            reply(0, &[], 0),
+            reply(0x35, &[], 1),
+            reply(3, &sense(4, 0x44), 0),
+        ]);
         assert_eq!(disk.flush(), Err(BlockError::Failed));
         let mut disk = ready_disk(vec![reply(0, &[], 0), reply(0x35, &[], 0)]);
         disk.bot.transport.fail_after_cbw = Some(Error::Timeout);

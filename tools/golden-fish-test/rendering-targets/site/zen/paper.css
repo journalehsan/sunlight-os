@@ -1,0 +1,8 @@
+@import "base.css";
+body { background: #faf3e6; color: #2e231a; }
+#banner { background: #ead9b9; border-bottom: 4px solid #815731; }
+#sidebar { background: #e8dfce; }
+article { background: #fffaf0; }
+.feature { border-color: #9c805e; }
+#feature { border-color: #815731; }
+a { color: #654120; }

@@ -203,6 +203,15 @@ fn greeting_variants_bypass_unavailable_index() {
     assert!(chat.session().latest_grounded().is_none());
 }
 
+#[test]
+fn context_goal_is_released_after_each_chat_request() {
+    let mut chat = GroundedChat::new(FailingRetriever);
+    let _ = chat.respond("a bounded context request");
+    let stats = chat.context_manager().stats();
+    assert_eq!(stats.item_count, 0);
+    assert_eq!(stats.pin_count, 0);
+}
+
 struct RecordingRetriever {
     queries: Vec<String>,
 }

@@ -374,7 +374,9 @@ fn disabled_history_has_no_action_and_reload_uses_current_document_url() {
 #[test]
 fn shared_fetch_keeps_only_the_latest_submission_when_slots_are_busy() {
     let mut app = app();
-    let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .build()
+        .unwrap();
     app.runtime = Some(runtime.handle().clone());
     let slots = alloc::sync::Arc::new(tokio::sync::Semaphore::new(2));
     app.fetch_slots = Some(slots.clone());
@@ -411,9 +413,10 @@ fn stop_discards_late_navigation_and_bounds_outstanding_work() {
     }
     assert!(!app.pending_fetch);
     let mut output = fixture("<title>Must not appear</title>").into_navigation_output();
-    output.cert_info = sunlight_cert::peer_chain([include_bytes!(
-        "../../sunlight-tls/src/roots/gts_root_r4.der"
-    ).as_slice()]);
+    output.cert_info =
+        sunlight_cert::peer_chain([
+            include_bytes!("../../sunlight-tls/src/roots/gts_root_r4.der").as_slice(),
+        ]);
     output.connection_security = sunlight_cert::ConnectionSecurity::Secure;
     assert!(sender.send(output).is_ok());
     app.update(Event::Tick);
@@ -422,7 +425,10 @@ fn stop_discards_late_navigation_and_bounds_outstanding_work() {
     // restore it or publish certificate information from that completion.
     assert!(app.render_state.is_none());
     assert!(app.cert_info.is_none());
-    assert_eq!(app.connection_security, sunlight_cert::ConnectionSecurity::Unknown);
+    assert_eq!(
+        app.connection_security,
+        sunlight_cert::ConnectionSecurity::Unknown
+    );
     assert_ne!(app.tab_title, "Must not appear");
 }
 

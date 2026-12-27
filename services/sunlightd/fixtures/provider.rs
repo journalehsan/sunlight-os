@@ -20,7 +20,13 @@ pub extern "C" fn _start() -> ! {
     let reply = IpcMsg::with_label(TzMsg::REPLY).word(0, sunlight_ipc::getpid());
     let mut request = sunlight_ipc::ipc_recv(endpoint);
     loop {
-        request = sunlight_ipc::ipc_reply_and_wait(endpoint,
-            if request.label == TzMsg::GET_ZONE { reply } else { IpcMsg::with_label(TzMsg::ERROR) });
+        request = sunlight_ipc::ipc_reply_and_wait(
+            endpoint,
+            if request.label == TzMsg::GET_ZONE {
+                reply
+            } else {
+                IpcMsg::with_label(TzMsg::ERROR)
+            },
+        );
     }
 }

@@ -42,7 +42,7 @@ fn convert_vdom_to_golden(dom: &VDom<'_>, _source: &str) -> GoldenDoc {
     for handle in dom.children() {
         if let Some(tl_node) = handle.get(dom.parser()) {
             let child_id = convert_node(&mut golden, tl_node, dom.parser(), true);
-            golden.append_child(root_id, child_id);
+            golden.append_child_unchecked(root_id, child_id);
             golden.set_parent(child_id, root_id);
         }
     }
@@ -103,7 +103,7 @@ fn convert_node(
             for child_handle in tag.children().top().iter() {
                 if let Some(child_tl) = child_handle.get(parser) {
                     let child_id = convert_node(golden, child_tl, parser, decode_child_text);
-                    golden.append_child(elem_id, child_id);
+                    golden.append_child_unchecked(elem_id, child_id);
                     golden.set_parent(child_id, elem_id);
                 }
             }

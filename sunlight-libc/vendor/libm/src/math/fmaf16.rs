@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT OR Apache-2.0
  * origin: original implementation, 2026 (TG) */
 
-use crate::support::{CastFrom, Float, Int, unbounded_shr_u64};
+use crate::support::{unbounded_shr_u64, CastFrom, Float, Int};
 
 /// We use a a U21.43 fixed-point representation when needed.
 const FIXED_FRAC_BITS: u32 = 43;

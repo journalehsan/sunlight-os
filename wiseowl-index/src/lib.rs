@@ -74,9 +74,9 @@ pub use error::IndexError;
 pub use health::{
     DegradedReason, HealthState, IndexHealth, MemoryDbConnectionState, MemoryDbDegradedReason,
 };
-pub use memorydb_backend::{HostMemoryDbBackend, IndexMemoryDb, MemoryDbHealth};
 #[cfg(feature = "host")]
 pub use memorydb_backend::TokioMemoryDbBackend;
+pub use memorydb_backend::{HostMemoryDbBackend, IndexMemoryDb, MemoryDbHealth};
 pub use protocol::{ENDPOINT_NAME, PROTOCOL_VERSION};
 pub use quotas::IndexQuotaConfig;
 pub use service::{IndexCaller, IndexerService};

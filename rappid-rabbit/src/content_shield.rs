@@ -300,9 +300,7 @@ impl CosmeticPolicy {
                         .or_default();
                     *entry = (*entry).max(attr.value().len());
                     if attribute_bytes.len() > 256 {
-                        crate::debug_log(
-                            "[SHIELD] cosmetic feature limit; policy not applied",
-                        );
+                        crate::debug_log("[SHIELD] cosmetic feature limit; policy not applied");
                         return BTreeSet::new();
                     }
                 }
@@ -326,9 +324,7 @@ impl CosmeticPolicy {
                 if attr.name().eq_ignore_ascii_case("class") {
                     for c in attr.value().split_ascii_whitespace() {
                         if keys.len() >= 256 {
-                            crate::debug_log(
-                                "[SHIELD] cosmetic feature limit; policy not applied",
-                            );
+                            crate::debug_log("[SHIELD] cosmetic feature limit; policy not applied");
                             return BTreeSet::new();
                         }
                         keys.push(format!(".{c}"));

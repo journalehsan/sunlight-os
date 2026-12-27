@@ -51,7 +51,9 @@ impl<D: BlockDevice> PartitionBlockDevice<D> {
 }
 
 impl<D: BlockDevice> BlockDevice for PartitionBlockDevice<D> {
-    fn mutation_uncertain(&mut self) { self.inner.mutation_uncertain() }
+    fn mutation_uncertain(&mut self) {
+        self.inner.mutation_uncertain()
+    }
     fn read_block(&mut self, lba: u64, buf: &mut [u8; BLOCK_SIZE]) -> Result<(), BlockError> {
         let disk_lba = self.translate(lba)?;
         self.inner.read_block(disk_lba, buf)

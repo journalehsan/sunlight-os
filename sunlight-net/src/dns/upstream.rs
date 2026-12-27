@@ -44,7 +44,13 @@ pub fn query_a(
     sockets: &mut SocketSet<'static>,
     progress: &mut impl FnMut(&mut SocketSet<'static>),
 ) -> Result<([u8; 4], u32), DnsError> {
-    query_with_clock(hostname, server, sockets, progress, sunlight_ipc::monotonic_millis)
+    query_with_clock(
+        hostname,
+        server,
+        sockets,
+        progress,
+        sunlight_ipc::monotonic_millis,
+    )
 }
 
 fn query_with_clock(
@@ -119,9 +125,7 @@ fn run_query(
     let timeout_ms = DNS_TIMEOUT_SECS
         .checked_mul(1_000)
         .ok_or(DnsError::Timeout)?;
-    let deadline = now()
-        .checked_add(timeout_ms)
-        .ok_or(DnsError::Timeout)?;
+    let deadline = now().checked_add(timeout_ms).ok_or(DnsError::Timeout)?;
     loop {
         progress(sockets);
 

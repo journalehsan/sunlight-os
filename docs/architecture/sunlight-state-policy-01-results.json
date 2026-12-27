@@ -1,0 +1,54 @@
+{
+  "milestone": "SUNLIGHT-STATE-POLICY-01",
+  "status": "PARTIAL",
+  "date": "2026-12-27",
+  "implemented": {
+    "service_storage_declaration": "PASS",
+    "host_state_storage_authorization": "PASS",
+    "host_state_storage_sdk": "PASS",
+    "typed_errors_and_revision_lifecycle": "PASS",
+    "path_traversal_and_private_object_layout": "PASS",
+    "native_state_storage_transport": "BLOCKED",
+    "global_first_party_migration": "PARTIAL"
+  },
+  "tests": {
+    "state_storage_host": "PASS",
+    "state_storage_unix_transport": "PASS",
+    "service_unit_storage_parser": "PASS",
+    "kernel_vfs_direct_bypass": "NOT_RUN",
+    "cross_user_native_isolation": "NOT_RUN",
+    "cross_service_native_isolation": "NOT_RUN",
+    "uac_scoped_storage_operation": "NOT_RUN",
+    "child_process_authority_inheritance": "NOT_RUN",
+    "rename_mount_alias_escape": "NOT_RUN",
+    "native_restart_and_cold_reboot": "BLOCKED",
+    "resource_performance_comparison": "NOT_RUN"
+  },
+  "service_inventory": {
+    "classified": [
+      "sunlightd",
+      "vfs_server",
+      "sunlight-state-storage",
+      "sunlight-sm",
+      "wiseowl-memorydb",
+      "wiseowl-indexd",
+      "sunlight-kv",
+      "session/uac/network/time/power/display/audio/device/package services",
+      "desktop applications"
+    ],
+    "fully_migrated_and_native_qualified": [],
+    "remaining_backlog": [
+      "authenticated native State Storage file-handle transport",
+      "service-wide manifest inventory and migration",
+      "native two-user storage matrix",
+      "UAC and delegated user storage qualification",
+      "reboot and recovery evidence",
+      "resource and latency measurements"
+    ]
+  },
+  "safety": {
+    "incident_generation_58_state_volume_touched": false,
+    "new_vm_or_disk_created": false,
+    "existing_user_data_migrated": false
+  }
+}

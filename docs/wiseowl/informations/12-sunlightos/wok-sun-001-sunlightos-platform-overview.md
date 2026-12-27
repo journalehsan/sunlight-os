@@ -4,7 +4,7 @@
 - **Domain:** SunlightOS Architecture and User-facing Capabilities
 - **Subdomain:** architecture and principles
 - **Short description:** Summarizes the established SunlightOS architecture at a level useful for user questions.
-- **Document version:** 1.0
+- **Document version:** 1.1
 - **Creation date:** 2026-12-26
 
 ## Intended knowledge scope
@@ -16,6 +16,10 @@ Local-first operation, capability-based security, Ring 0/Ring 3 ownership, servi
 SunlightOS is documented as a local-first operating system with capability-aware authority boundaries. Ring 0 owns privileged mechanisms such as memory, scheduling, interrupts, IPC transport, process credentials, capability enforcement, hardware access and ELF loading. Ring 3 owns services, policy, filesystem interpretation, networking protocols, sessions, desktop composition and applications where the ownership inventory assigns them.
 
 The platform supports native SunlightOS applications and a Helios compatibility environment for selected Linux software. Application bundles, launch authorization, service identity and filesystem paths are distinct concerns. A repository architecture document is the source for platform-specific claims; a planned feature or a test fixture must not be presented as a general production capability.
+
+## Development VM reference configuration
+
+The DEVVM-01 reference configuration assigns 2048 MiB of guest RAM. This figure is a configuration budget, not an observation of free memory or a claim about a running installation.
 
 ## Definitions and terminology
 
@@ -30,6 +34,8 @@ When explaining a feature, identify the owning component, the interface, the req
 Ownership; services; sessions; applications; filesystem hierarchy; Wise Owl.
 
 ## Source references
+
+- [Repository reference](../../../architecture/sunlight-devvm-01.md)
 
 - [`ownership-boundaries.md`](../../../architecture/ownership-boundaries.md)
 - [`SunlightOS-Application-Architecture.md`](../../../apps/SunlightOS-Application-Architecture.md)

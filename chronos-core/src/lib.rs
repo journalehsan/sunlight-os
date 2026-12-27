@@ -10,8 +10,8 @@ extern crate alloc;
 mod arena;
 mod cpu;
 mod dos;
-mod fs;
 mod font;
+mod fs;
 mod io;
 mod loader;
 mod memory;
@@ -29,8 +29,8 @@ pub use arena::{
 pub use cpu::CpuState;
 pub use fs::{
     is_reserved_device, wildcard_matches, DirectoryEntry, DosDrive, DosEntry, DosError, DosHandle,
-    DosHandleTable, DosPath, DriveAccess, DriveSpace, DriveTable, OpenMode, ATTR_ARCHIVE, ATTR_DIRECTORY,
-    ATTR_HIDDEN, ATTR_READ_ONLY, ATTR_SYSTEM,
+    DosHandleTable, DosPath, DriveAccess, DriveSpace, DriveTable, OpenMode, ATTR_ARCHIVE,
+    ATTR_DIRECTORY, ATTR_HIDDEN, ATTR_READ_ONLY, ATTR_SYSTEM,
 };
 pub use io::{
     GuestIoDevice, IoOperation, IoTrap, IoWidth, VgaDac, VGA_DAC_DATA_PORT,

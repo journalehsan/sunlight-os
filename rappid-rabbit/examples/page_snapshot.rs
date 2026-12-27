@@ -5,46 +5,13 @@ use std::{collections::BTreeMap, fs, io::Write};
 
 use rappid_rabbit::{
     css::{self, StyleContext, Stylesheet, StylesheetSource},
+    document_canvas::{browser_canvas, RABBIT_FONTS},
     images::{decode_image, ImageCache},
-    render::{DocumentRenderState, TextMeasurer},
+    render::DocumentRenderState,
     resources::discovery::resolve_url,
 };
-use sun_font::{FontRole, VecFont};
 use sunlight_http::ParsedUrl;
-use sunlight_ui::{
-    widgets::{DocumentCanvas, DocumentCanvasPresentation, DocumentFontFamily},
-    Canvas, Rect, Size, Theme, VecText,
-};
-
-static UI: VecFont = VecFont(FontRole::UiRegular);
-static SMALL: VecFont = VecFont(FontRole::UiSmall);
-static LARGE: VecFont = VecFont(FontRole::UiLarge);
-static SERIF: VecFont = VecFont(FontRole::SerifRegular);
-static MONO: VecFont = VecFont(FontRole::MonoRegular);
-struct Fonts;
-impl TextMeasurer for Fonts {
-    fn measure_width(&self, text: &str) -> u32 {
-        UI.measure_w(text)
-    }
-    fn line_height(&self) -> u32 {
-        VecText::line_height(&UI)
-    }
-    fn measure_width_for_size(&self, family: DocumentFontFamily, size: u32, text: &str) -> u32 {
-        match family {
-            DocumentFontFamily::Serif => SERIF.measure_w(text),
-            DocumentFontFamily::Monospace => MONO.measure_w(text),
-            DocumentFontFamily::SansSerif if size >= 24 => LARGE.measure_w(text),
-            _ => UI.measure_w(text),
-        }
-    }
-    fn line_height_for(&self, family: DocumentFontFamily) -> u32 {
-        match family {
-            DocumentFontFamily::Serif => VecText::line_height(&SERIF),
-            DocumentFontFamily::Monospace => VecText::line_height(&MONO),
-            _ => VecText::line_height(&UI),
-        }
-    }
-}
+use sunlight_ui::{Canvas, Rect, Size, Theme};
 
 fn linked_sheets(
     url: &str,
@@ -153,14 +120,11 @@ fn main() {
         dom,
         styles,
         Size::new(width, height),
-        &Fonts,
+        &RABBIT_FONTS,
         images,
     );
     let mut pixels = vec![0xffffffff; width as usize * height as usize];
-    DocumentCanvas::new(Rect::new(0, 0, width, height), &[])
-        .with_presentation(DocumentCanvasPresentation::Browser)
-        .with_fonts(Some(&LARGE), Some(&SMALL), Some(&UI), Some(&SMALL))
-        .with_scene_font_families(Some(&SERIF), Some(&MONO))
+    browser_canvas(Rect::new(0, 0, width, height))
         .with_scene(&state.current_scene)
         .draw(
             &mut Canvas::new(&mut pixels, width, width, height),

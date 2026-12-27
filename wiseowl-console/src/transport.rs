@@ -11,16 +11,16 @@ use alloc::vec::Vec;
 
 #[cfg(all(not(test), not(target_os = "linux")))]
 use sunlight_ipc::monotonic_millis;
-#[cfg(all(not(test), not(target_os = "linux")))]
-use sunlight_ipc::{ipc_call_timeout, nameserver_lookup_timeout, shm_alloc, shm_create, shm_free};
 #[cfg(any(test, not(target_os = "linux")))]
 use sunlight_ipc::IpcMsg;
+#[cfg(all(not(test), not(target_os = "linux")))]
+use sunlight_ipc::{ipc_call_timeout, nameserver_lookup_timeout, shm_alloc, shm_create, shm_free};
 use wiseowl_brain::native_ipc::{
     BrainIpcHeader, BrainOp, BRAIN_ENDPOINT, BRAIN_IPC_HEADER_LEN, SHM_PAGE_SIZE,
 };
 use wiseowl_brain::protocol::{
-    ConsoleUiCommandWire, ConsoleUiRequestWire, ConsoleUiResponseWire, CONSOLE_UI_MAX_LOCALE_BYTES,
-    CONSOLE_UI_MAX_ENCODED_RESPONSE, CONSOLE_UI_MAX_TEXT_BYTES,
+    ConsoleUiCommandWire, ConsoleUiRequestWire, ConsoleUiResponseWire,
+    CONSOLE_UI_MAX_ENCODED_RESPONSE, CONSOLE_UI_MAX_LOCALE_BYTES, CONSOLE_UI_MAX_TEXT_BYTES,
 };
 
 pub const MAX_TRANSPORT_TEXT_BYTES: usize = CONSOLE_UI_MAX_TEXT_BYTES;
@@ -145,6 +145,7 @@ pub enum WiseOwlConversationUiResponse {
         mode: wiseowl_brain::protocol::ConsoleEvidenceMode,
         citations: Vec<wiseowl_brain::protocol::ConsoleCitation>,
         activity: Vec<wiseowl_brain::thinking::Event>,
+        explanation: Option<String>,
     },
     AssistantGrounded {
         request_id: ConversationRequestId,
@@ -343,7 +344,10 @@ impl NativeConversationTransport {
         let header = BrainIpcHeader {
             protocol_version: wiseowl_brain::native_ipc::NATIVE_PROTOCOL_VERSION,
             operation: BrainOp::ConsoleUi.as_u16(),
-            flags: wiseowl_brain::protocol::CONSOLE_UI_CITATION_SET_V1 | wiseowl_brain::protocol::CONSOLE_UI_RESPONSE_MODES | wiseowl_brain::protocol::CONSOLE_UI_THINKING_ACTIVITY,
+            flags: wiseowl_brain::protocol::CONSOLE_UI_CITATION_SET_V1
+                | wiseowl_brain::protocol::CONSOLE_UI_RESPONSE_MODES
+                | wiseowl_brain::protocol::CONSOLE_UI_THINKING_ACTIVITY
+                | wiseowl_brain::protocol::CONSOLE_UI_THINKING_EVIDENCE,
             request_id: request_id.0,
             body_len: body.len() as u32,
             reserved: 0,
@@ -404,11 +408,25 @@ impl NativeConversationTransport {
                     request_id: ConversationRequestId(request_id),
                 }
             }
-            ConsoleUiResponseWire::AssistantWithEvidence { request_id, body, mode, citations, activity } => {
+            ConsoleUiResponseWire::AssistantWithEvidence {
+                request_id,
+                body,
+                mode,
+                citations,
+                activity,
+                explanation,
+            } => {
                 self.queue(WiseOwlConversationUiResponse::AssistantWithEvidence {
-                    request_id: ConversationRequestId(request_id), body, mode, citations, activity,
+                    request_id: ConversationRequestId(request_id),
+                    body,
+                    mode,
+                    citations,
+                    activity,
+                    explanation,
                 });
-                WiseOwlConversationUiResponse::Accepted { request_id: ConversationRequestId(request_id) }
+                WiseOwlConversationUiResponse::Accepted {
+                    request_id: ConversationRequestId(request_id),
+                }
             }
             ConsoleUiResponseWire::AssistantGrounded {
                 request_id,
@@ -501,7 +519,10 @@ impl HostConversationTransport {
         let Ok(mut stream) = tokio::net::UnixStream::connect(socket).await else {
             return WiseOwlConversationUiResponse::Unavailable;
         };
-        if !stream.peer_cred().is_ok_and(|peer| peer.uid() == wiseowl_platform::effective_uid()) {
+        if !stream
+            .peer_cred()
+            .is_ok_and(|peer| peer.uid() == wiseowl_platform::effective_uid())
+        {
             return WiseOwlConversationUiResponse::Unavailable;
         }
         let body = request.encode();
@@ -513,7 +534,9 @@ impl HostConversationTransport {
             body_len: body.len() as u32,
             reserved: 0,
         };
-        if stream.write_all(&header.encode()).await.is_err() || stream.write_all(&body).await.is_err() {
+        if stream.write_all(&header.encode()).await.is_err()
+            || stream.write_all(&body).await.is_err()
+        {
             return WiseOwlConversationUiResponse::Unavailable;
         }
         let mut header_bytes = [0u8; BRAIN_IPC_HEADER_LEN];
@@ -542,32 +565,41 @@ impl HostConversationTransport {
         match response {
             ConsoleUiResponseWire::AssistantText { request_id, text } => {
                 WiseOwlConversationUiResponse::AssistantText {
-                        request_id: ConversationRequestId(request_id),
-                        text: String::from(text.as_str()),
-                    }
+                    request_id: ConversationRequestId(request_id),
+                    text: String::from(text.as_str()),
+                }
             }
-            ConsoleUiResponseWire::AssistantWithEvidence { request_id, body, mode, citations, activity } =>
-                WiseOwlConversationUiResponse::AssistantWithEvidence {
-                    request_id: ConversationRequestId(request_id), body, mode, citations, activity,
-                },
+            ConsoleUiResponseWire::AssistantWithEvidence {
+                request_id,
+                body,
+                mode,
+                citations,
+                activity,
+                explanation,
+            } => WiseOwlConversationUiResponse::AssistantWithEvidence {
+                request_id: ConversationRequestId(request_id),
+                body,
+                mode,
+                citations,
+                activity,
+                explanation,
+            },
             ConsoleUiResponseWire::AssistantGrounded {
                 request_id,
                 body,
                 document_id,
                 section,
-            } => {
-                WiseOwlConversationUiResponse::AssistantGrounded {
-                        request_id: ConversationRequestId(request_id),
-                        body: String::from(body.as_str()),
-                        document_id: String::from(document_id.as_str()),
-                        section: String::from(section.as_str()),
-                    }
-            }
+            } => WiseOwlConversationUiResponse::AssistantGrounded {
+                request_id: ConversationRequestId(request_id),
+                body: String::from(body.as_str()),
+                document_id: String::from(document_id.as_str()),
+                section: String::from(section.as_str()),
+            },
             ConsoleUiResponseWire::NoRelevantSource { request_id, text } => {
                 WiseOwlConversationUiResponse::NoRelevantSource {
-                        request_id: ConversationRequestId(request_id),
-                        text: String::from(text.as_str()),
-                    }
+                    request_id: ConversationRequestId(request_id),
+                    text: String::from(text.as_str()),
+                }
             }
             ConsoleUiResponseWire::Rejected {
                 request_id,
@@ -596,7 +628,10 @@ impl ConversationTransport for HostConversationTransport {
         WiseOwlConversationUiResponse::Unavailable
     }
 
-    fn enqueue(&mut self, request: WiseOwlConversationUiRequest) -> Option<WiseOwlConversationUiResponse> {
+    fn enqueue(
+        &mut self,
+        request: WiseOwlConversationUiRequest,
+    ) -> Option<WiseOwlConversationUiResponse> {
         if self.pending.is_some() {
             return Some(WiseOwlConversationUiResponse::Unavailable);
         }
@@ -653,12 +688,20 @@ impl ConversationTransport for HostConversationTransport {
         let (tx, rx) = tokio::sync::oneshot::channel();
         self.pending = Some(rx);
         self.runtime.spawn(async move {
-            let response = tokio::time::timeout(std::time::Duration::from_secs(8),
-                Self::send(socket, request_id, request,
+            let response = tokio::time::timeout(
+                std::time::Duration::from_secs(8),
+                Self::send(
+                    socket,
+                    request_id,
+                    request,
                     wiseowl_brain::protocol::CONSOLE_UI_CITATION_SET_V1
                         | wiseowl_brain::protocol::CONSOLE_UI_RESPONSE_MODES
-                        | wiseowl_brain::protocol::CONSOLE_UI_THINKING_ACTIVITY)).await
-                .unwrap_or(WiseOwlConversationUiResponse::Unavailable);
+                        | wiseowl_brain::protocol::CONSOLE_UI_THINKING_ACTIVITY
+                        | wiseowl_brain::protocol::CONSOLE_UI_THINKING_EVIDENCE,
+                ),
+            )
+            .await
+            .unwrap_or(WiseOwlConversationUiResponse::Unavailable);
             let _ = tx.send(response);
         });
         None
@@ -708,22 +751,29 @@ fn fetch_reply(
     let len = usize::try_from(offer.words[0]).ok()?;
     let response_id = offer.words[2];
     let capacity = BRAIN_IPC_HEADER_LEN.checked_add(len)?;
-    if offer.word_count != 3 || offer.cap_count != 0 || offer.words[1] != request_id.0
-        || response_id == 0 || len > CONSOLE_UI_MAX_ENCODED_RESPONSE
+    if offer.word_count != 3
+        || offer.cap_count != 0
+        || offer.words[1] != request_id.0
+        || response_id == 0
+        || len > CONSOLE_UI_MAX_ENCODED_RESPONSE
         || capacity <= SHM_PAGE_SIZE as usize
     {
         return None;
     }
     let (ptr, cap) = shm_create(capacity, 0).ok()?;
     let call = IpcMsg::with_label(BrainOp::ConsoleUiFetch.label())
-        .word(0, request_id.0).word(1, response_id).with_cap(0, cap);
-    let response = ipc_call_timeout(endpoint, call, CONSOLE_UI_TIMEOUT_MS).ok().and_then(|reply| {
-        if reply.words[0] != offer.words[0] {
-            return None;
-        }
-        let page = unsafe { core::slice::from_raw_parts(ptr, capacity) };
-        take_reply_body(&reply, page, request_id, Some(response_id))
-    });
+        .word(0, request_id.0)
+        .word(1, response_id)
+        .with_cap(0, cap);
+    let response = ipc_call_timeout(endpoint, call, CONSOLE_UI_TIMEOUT_MS)
+        .ok()
+        .and_then(|reply| {
+            if reply.words[0] != offer.words[0] {
+                return None;
+            }
+            let page = unsafe { core::slice::from_raw_parts(ptr, capacity) };
+            take_reply_body(&reply, page, request_id, Some(response_id))
+        });
     let _ = shm_free(cap);
     response
 }
@@ -735,7 +785,8 @@ fn take_reply_body(
     request_id: ConversationRequestId,
     response_id: Option<u64>,
 ) -> Option<ConsoleUiResponseWire> {
-    if reply.label != BrainOp::Reply.label() || reply.cap_count != 0
+    if reply.label != BrainOp::Reply.label()
+        || reply.cap_count != 0
         || reply.word_count != if response_id.is_some() { 2 } else { 1 }
         || response_id.is_some_and(|id| id != reply.words[1])
     {
@@ -749,14 +800,17 @@ fn take_reply_body(
         return None;
     }
     let body_end = BRAIN_IPC_HEADER_LEN.checked_add(header.body_len as usize)?;
-    let (response, _) = ConsoleUiResponseWire::decode(page.get(BRAIN_IPC_HEADER_LEN..body_end)?).ok()?;
+    let (response, _) =
+        ConsoleUiResponseWire::decode(page.get(BRAIN_IPC_HEADER_LEN..body_end)?).ok()?;
     (response.request_id() == request_id.0).then_some(response)
 }
 
 #[cfg(test)]
 mod native_reply_tests {
     use super::*;
-    use wiseowl_brain::protocol::{CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES, CONSOLE_UI_MAX_ENCODED_RESPONSE};
+    use wiseowl_brain::protocol::{
+        CONSOLE_UI_MAX_ENCODED_RESPONSE, CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES,
+    };
 
     fn frame(response: &ConsoleUiResponseWire) -> (Vec<u8>, IpcMsg) {
         let body = response.encode();
@@ -770,7 +824,10 @@ mod native_reply_tests {
         };
         let mut frame = header.encode().to_vec();
         frame.extend_from_slice(&body);
-        (frame, IpcMsg::with_label(BrainOp::Reply.label()).word(0, body.len() as u64))
+        (
+            frame,
+            IpcMsg::with_label(BrainOp::Reply.label()).word(0, body.len() as u64),
+        )
     }
 
     #[test]
@@ -779,7 +836,8 @@ mod native_reply_tests {
             let code = "\n```rust\nlet text = \"سلام Wise Owl 🦉\";\n```\n";
             let mut original = "A".repeat(size - code.len());
             original.push_str(code);
-            let response = ConsoleUiResponseWire::assistant_grounded(17, &original, "FIXTURE", "Unicode");
+            let response =
+                ConsoleUiResponseWire::assistant_grounded(17, &original, "FIXTURE", "Unicode");
             let (page, reply) = frame(&response);
             let (reply, response_id) = if page.len() > SHM_PAGE_SIZE as usize {
                 (reply.word(1, 21), Some(21))
@@ -802,13 +860,24 @@ mod native_reply_tests {
         let heading = "h".repeat(160);
         let response = ConsoleUiResponseWire::assistant_grounded(17, &text, &document, &heading);
         let (page, reply) = frame(&response);
-        assert_eq!(page.len(), BRAIN_IPC_HEADER_LEN + CONSOLE_UI_MAX_ENCODED_RESPONSE);
         assert_eq!(
-            take_reply_body(&reply.word(1, 29), &page, ConversationRequestId(17), Some(29)),
+            page.len(),
+            BRAIN_IPC_HEADER_LEN + CONSOLE_UI_MAX_ENCODED_RESPONSE
+        );
+        assert_eq!(
+            take_reply_body(
+                &reply.word(1, 29),
+                &page,
+                ConversationRequestId(17),
+                Some(29)
+            ),
             Some(response),
         );
         let oversize = ConsoleUiResponseWire::assistant_text(17, &(text + "!"));
-        assert!(matches!(oversize, ConsoleUiResponseWire::Rejected { code: 413, .. }));
+        assert!(matches!(
+            oversize,
+            ConsoleUiResponseWire::Rejected { code: 413, .. }
+        ));
     }
 
     #[test]
@@ -818,7 +887,13 @@ mod native_reply_tests {
         assert!(take_reply_body(&reply, &page, ConversationRequestId(18), None).is_none());
         let reply = reply.word(1, 37);
         assert!(take_reply_body(&reply, &page, ConversationRequestId(17), Some(38)).is_none());
-        assert!(take_reply_body(&reply, &page[..page.len() - 1], ConversationRequestId(17), Some(37)).is_none());
+        assert!(take_reply_body(
+            &reply,
+            &page[..page.len() - 1],
+            ConversationRequestId(17),
+            Some(37)
+        )
+        .is_none());
         *page.last_mut().unwrap() = 0xff;
         assert!(take_reply_body(&reply, &page, ConversationRequestId(17), Some(37)).is_none());
     }

@@ -1,0 +1,12 @@
+[RABBIT][TREE] begin url=http://127.0.0.1:18765/supported/rendering/scene.html viewport=948x960
+[RABBIT][PRESENT] gen=1 milestone=initial-document initial_us=Some(404368) first_image_us=None visible_complete_us=None page_ready_us=None layout_runs=1 layout_passes=2 repaints=4 cache_hits=0 cache_misses=0
+[RABBIT][LAYOUT] commit gen=1 version=3 viewport=948x960 ui_us=7 ui_thread=yes
+[RABBIT][LAYOUT] commit gen=1 version=5 viewport=890x572 ui_us=12 ui_thread=yes
+[RABBIT][TREE] begin url=rappid:startpage viewport=890x572
+[RABBIT][PRESENT] gen=1 milestone=initial-document initial_us=Some(390187) first_image_us=None visible_complete_us=None page_ready_us=None layout_runs=1 layout_passes=2 repaints=3 cache_hits=0 cache_misses=0
+[RABBIT][TREE] begin url=http://127.0.0.1:18765/supported/javascript/events.html viewport=890x572
+[RABBIT][PRESENT] gen=2 milestone=initial-document initial_us=Some(334959) first_image_us=None visible_complete_us=None page_ready_us=None layout_runs=1 layout_passes=2 repaints=3 cache_hits=0 cache_misses=0
+127.0.0.1 - - [27/Dec/2026 18:41:35] "GET /supported/rendering/scene.html HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 18:41:36] "GET /supported/rendering/scene.html HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 18:41:36] "GET /supported/rendering/mark.svg HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 18:41:38] "GET /supported/javascript/events.html HTTP/1.1" 200 -

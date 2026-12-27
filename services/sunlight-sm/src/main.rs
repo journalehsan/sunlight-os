@@ -109,6 +109,8 @@ static WHITELIST: &[&str] = &[
     "/var/lib/sunlight-kv/",
     "/var/lib/sunlight/tls/",
     "/var/lib/sunlight/",
+    "/state/wiseowl-memorydb/",
+    "/state/wiseowl-indexd/",
 ];
 
 fn normalize_path(p: &[u8]) -> Option<heapless::String<256>> {

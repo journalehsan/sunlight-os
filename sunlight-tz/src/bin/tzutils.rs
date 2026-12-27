@@ -119,12 +119,23 @@ fn run(args: TzutilsArgs) -> i32 {
     };
 
     let mut exit = 0i32;
-    let change = args.automatic.map(|enabled| (TimeMsg::SET_AUTOMATIC, u64::from(enabled)))
-        .or_else(|| args.manual.map(|seconds| (TimeMsg::SET_MANUAL_UTC, seconds)));
+    let change = args
+        .automatic
+        .map(|enabled| (TimeMsg::SET_AUTOMATIC, u64::from(enabled)))
+        .or_else(|| {
+            args.manual
+                .map(|seconds| (TimeMsg::SET_MANUAL_UTC, seconds))
+        });
     if let Some((operation, value)) = change {
         let mut result = client.configure(operation, value);
-        if let Err(TimeClientError::Failed(kind @ (TimeMsg::NEED_ADMIN | TimeMsg::NEED_CALLER))) = result {
-            stdout_write(if kind == TimeMsg::NEED_ADMIN { "Administrator password: " } else { "Your password: " });
+        if let Err(TimeClientError::Failed(kind @ (TimeMsg::NEED_ADMIN | TimeMsg::NEED_CALLER))) =
+            result
+        {
+            stdout_write(if kind == TimeMsg::NEED_ADMIN {
+                "Administrator password: "
+            } else {
+                "Your password: "
+            });
             let mut secret = [0; sunlight_ipc::accounts::SECRET_LIMIT];
             let length = read_secret(&mut secret);
             stdout_write("\n");
@@ -191,7 +202,10 @@ fn run(args: TzutilsArgs) -> i32 {
 
 fn print_status(st: &sunlight_tz::client::SyncStatusSnapshot) {
     println!("Synchronization state: {}", state_name(st.state));
-    println!("Automatic synchronization: {}", if st.automatic { "on" } else { "off" });
+    println!(
+        "Automatic synchronization: {}",
+        if st.automatic { "on" } else { "off" }
+    );
     println!("NTP region: {}", st.region_label());
     match TzClient::connect().and_then(|client| client.get_zone()) {
         Ok(zone) => println!("Timezone: {}", zone.id_str()),

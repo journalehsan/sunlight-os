@@ -192,7 +192,8 @@ impl<D: BlockDevice> Vfs<D> {
             .fstat_handle(pin)
             .and_then(|stat| check_searchable(&stat, cred));
         let result = checked.map(|()| commit(resolved.path));
-        self.close(pin).expect("legacy cwd validation pin remains owned");
+        self.close(pin)
+            .expect("legacy cwd validation pin remains owned");
         result
     }
 

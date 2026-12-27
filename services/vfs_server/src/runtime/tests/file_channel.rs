@@ -123,9 +123,19 @@ fn runtime_publication_requires_owner_and_commit_authority() {
     let registration = registration();
     let caller = scope().caller;
     let token = runtime
-        .open_file(registration, receipt, "data", OWNER, Access::ReadWrite, || true)
+        .open_file(
+            registration,
+            receipt,
+            "data",
+            OWNER,
+            Access::ReadWrite,
+            || true,
+        )
         .unwrap();
-    let other = Caller { incarnation: caller.incarnation + 1, ..caller };
+    let other = Caller {
+        incarnation: caller.incarnation + 1,
+        ..caller
+    };
     let source = "/jail/cwd/data";
     let destination = "/jail/cwd/runtime";
     assert!(matches!(
@@ -136,21 +146,44 @@ fn runtime_publication_requires_owner_and_commit_authority() {
     ));
     assert!(matches!(
         runtime.publish_runtime(registration, caller, token, source, destination, || false),
-        Err(Error::Filesystem(sunlight_fs::FsError::OperationNotPermitted))
+        Err(Error::Filesystem(
+            sunlight_fs::FsError::OperationNotPermitted
+        ))
     ));
     runtime
         .publish_runtime(registration, caller, token, source, destination, || true)
         .unwrap();
     assert!(matches!(
-        runtime.open_file(registration, receipt, "runtime", OWNER, Access::Write, || true),
+        runtime.open_file(
+            registration,
+            receipt,
+            "runtime",
+            OWNER,
+            Access::Write,
+            || true
+        ),
         Err(Error::Filesystem(sunlight_fs::FsError::ReadOnlyFilesystem))
     ));
     let reader = runtime
-        .open_file(registration, receipt, "runtime", OWNER, Access::Read, || true)
+        .open_file(
+            registration,
+            receipt,
+            "runtime",
+            OWNER,
+            Access::Read,
+            || true,
+        )
         .unwrap();
-    runtime.retire_runtime(registration, caller, token, destination, || true).unwrap();
+    runtime
+        .retire_runtime(registration, caller, token, destination, || true)
+        .unwrap();
     let mut bytes = [0; 6];
-    assert_eq!(runtime.read_file(registration, caller, reader, &mut bytes).unwrap(), 6);
+    assert_eq!(
+        runtime
+            .read_file(registration, caller, reader, &mut bytes)
+            .unwrap(),
+        6
+    );
     assert_eq!(&bytes, b"abcdef");
     runtime.close_file(registration, caller, token).unwrap();
     runtime.close_file(registration, caller, reader).unwrap();
@@ -160,25 +193,52 @@ fn runtime_publication_requires_owner_and_commit_authority() {
 fn copied_tmpfs_append_uses_live_eof_for_independent_writers() {
     let (mut runtime, mut channel, _) = fixture::<4>();
     let mut open = |runtime: &mut Runtime<2, 4, 2>| {
-        let reply = drive(runtime, &mut channel,
-            request(api::OPEN, 0, api::ACCESS_READ | api::ACCESS_WRITE, 0, b"data"));
+        let reply = drive(
+            runtime,
+            &mut channel,
+            request(
+                api::OPEN,
+                0,
+                api::ACCESS_READ | api::ACCESS_WRITE,
+                0,
+                b"data",
+            ),
+        );
         assert_eq!(reply.errno, 0);
         reply.result0
     };
     let first = open(&mut runtime);
     let second = open(&mut runtime);
-    let alias = runtime.duplicate_file(registration(), scope().caller, first).unwrap();
+    let alias = runtime
+        .duplicate_file(registration(), scope().caller, first)
+        .unwrap();
     let mut send = |op, token, arg0, arg1, payload| {
-        let reply = drive(&mut runtime, &mut channel, io(op, token, arg0, arg1, payload));
+        let reply = drive(
+            &mut runtime,
+            &mut channel,
+            io(op, token, arg0, arg1, payload),
+        );
         assert_eq!(reply.errno, 0);
         reply
     };
-    assert_eq!(send(api::WRITE, first, api::WRITE_APPEND, 0, b"A").result0, 1);
-    assert_eq!(send(api::WRITE, second, api::WRITE_APPEND, 0, b"BB").result0, 2);
+    assert_eq!(
+        send(api::WRITE, first, api::WRITE_APPEND, 0, b"A").result0,
+        1
+    );
+    assert_eq!(
+        send(api::WRITE, second, api::WRITE_APPEND, 0, b"BB").result0,
+        2
+    );
     assert_eq!(send(api::SEEK, alias, api::SEEK_CURRENT, 0, b"").result0, 7);
     assert_eq!(send(api::SEEK, alias, api::SEEK_START, 1, b"").result0, 1);
-    assert_eq!(send(api::WRITE, first, api::WRITE_APPEND, 0, b"C").result0, 1);
-    assert_eq!(send(api::SEEK, alias, api::SEEK_CURRENT, 0, b"").result0, 10);
+    assert_eq!(
+        send(api::WRITE, first, api::WRITE_APPEND, 0, b"C").result0,
+        1
+    );
+    assert_eq!(
+        send(api::SEEK, alias, api::SEEK_CURRENT, 0, b"").result0,
+        10
+    );
     send(api::SEEK, second, api::SEEK_START, 0, b"");
     assert_eq!(send(api::READ, second, 0, 16, b"").payload, b"abcdefABBC");
 }
@@ -373,65 +433,196 @@ fn copied_downloads_mutations_require_a_live_directory_description() {
     let namespace = DirectoryNamespace::mounted(fs).unwrap();
     let mut rt = Runtime::<2, 4, 2>::new();
     rt.bind(registration()).unwrap();
-    rt.install(registration(), scope(), &namespace, "/", "/").unwrap();
+    rt.install(registration(), scope(), &namespace, "/", "/")
+        .unwrap();
     acquire(&mut rt, registration(), scope(), 1);
-    let mut channel = Channel { current: None, replies: 0 };
+    let mut channel = Channel {
+        current: None,
+        replies: 0,
+    };
     let root_request = |op, token, arg0, arg1, payload| api::Request {
         uid: 0,
         gid: 0,
         ..request(op, token, arg0, arg1, payload)
     };
     let baseline = namespace.shared().lock().open_handle_count();
-    let opened = drive(&mut rt, &mut channel, root_request(
-        api::OPEN, 0, api::ACCESS_READ | api::OPEN_DIRECTORY, 0, b"/root/Downloads",
-    ));
+    let opened = drive(
+        &mut rt,
+        &mut channel,
+        root_request(
+            api::OPEN,
+            0,
+            api::ACCESS_READ | api::OPEN_DIRECTORY,
+            0,
+            b"/root/Downloads",
+        ),
+    );
     assert_eq!(opened.errno, 0);
     let directory = opened.result0;
-    assert_eq!(drive(&mut rt, &mut channel, root_request(
-        api::MKDIR, directory, 0o700, 0, b"subdir",
-    )).errno, 0);
-    let file = drive(&mut rt, &mut channel, root_request(
-        api::OPEN, directory, api::ACCESS_WRITE | api::OPEN_CREATE, 0o600, b"subdir/old",
-    ));
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            root_request(api::MKDIR, directory, 0o700, 0, b"subdir",)
+        )
+        .errno,
+        0
+    );
+    let file = drive(
+        &mut rt,
+        &mut channel,
+        root_request(
+            api::OPEN,
+            directory,
+            api::ACCESS_WRITE | api::OPEN_CREATE,
+            0o600,
+            b"subdir/old",
+        ),
+    );
     assert_eq!(file.errno, 0);
-    assert_eq!(drive(&mut rt, &mut channel, root_request(
-        api::MKDIR, file.result0, 0o700, 0, b"denied",
-    )).errno, 20);
-    assert_eq!(drive(&mut rt, &mut channel, io(api::CLOSE, file.result0, 0, 0, b"")).errno, 0);
-    let target = drive(&mut rt, &mut channel, root_request(
-        api::OPEN, directory, api::ACCESS_READ | api::OPEN_DIRECTORY, 0, b"subdir",
-    ));
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            root_request(api::MKDIR, file.result0, 0o700, 0, b"denied",)
+        )
+        .errno,
+        20
+    );
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            io(api::CLOSE, file.result0, 0, 0, b"")
+        )
+        .errno,
+        0
+    );
+    let target = drive(
+        &mut rt,
+        &mut channel,
+        root_request(
+            api::OPEN,
+            directory,
+            api::ACCESS_READ | api::OPEN_DIRECTORY,
+            0,
+            b"subdir",
+        ),
+    );
     assert_eq!(target.errno, 0);
-    let stale = drive(&mut rt, &mut channel, root_request(
-        api::OPEN, directory, api::ACCESS_READ | api::OPEN_DIRECTORY, 0, b"subdir",
-    ));
+    let stale = drive(
+        &mut rt,
+        &mut channel,
+        root_request(
+            api::OPEN,
+            directory,
+            api::ACCESS_READ | api::OPEN_DIRECTORY,
+            0,
+            b"subdir",
+        ),
+    );
     assert_eq!(stale.errno, 0);
-    assert_eq!(drive(&mut rt, &mut channel, io(api::CLOSE, stale.result0, 0, 0, b"")).errno, 0);
-    assert_eq!(drive(&mut rt, &mut channel, root_request(
-        api::RENAME, directory, stale.result0, api::RENAME_DISTINCT_DIRS, b"subdir/old\0new",
-    )).errno, 9);
-    assert_eq!(drive(&mut rt, &mut channel, root_request(
-        api::STAT_AT, target.result0, 0, 0, b"old",
-    )).errno, 0);
-    assert_eq!(drive(&mut rt, &mut channel, root_request(
-        api::RENAME, directory, target.result0, api::RENAME_DISTINCT_DIRS, b"subdir/old\0new",
-    )).errno, 0);
-    assert_eq!(drive(&mut rt, &mut channel, root_request(
-        api::RENAME, target.result0, directory, api::RENAME_DISTINCT_DIRS, b"new\0../escaped",
-    )).errno, 18);
-    let stat = drive(&mut rt, &mut channel, root_request(
-        api::STAT_AT, target.result0, 0, 0, b"./new",
-    ));
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            io(api::CLOSE, stale.result0, 0, 0, b"")
+        )
+        .errno,
+        0
+    );
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            root_request(
+                api::RENAME,
+                directory,
+                stale.result0,
+                api::RENAME_DISTINCT_DIRS,
+                b"subdir/old\0new",
+            )
+        )
+        .errno,
+        9
+    );
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            root_request(api::STAT_AT, target.result0, 0, 0, b"old",)
+        )
+        .errno,
+        0
+    );
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            root_request(
+                api::RENAME,
+                directory,
+                target.result0,
+                api::RENAME_DISTINCT_DIRS,
+                b"subdir/old\0new",
+            )
+        )
+        .errno,
+        0
+    );
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            root_request(
+                api::RENAME,
+                target.result0,
+                directory,
+                api::RENAME_DISTINCT_DIRS,
+                b"new\0../escaped",
+            )
+        )
+        .errno,
+        18
+    );
+    let stat = drive(
+        &mut rt,
+        &mut channel,
+        root_request(api::STAT_AT, target.result0, 0, 0, b"./new"),
+    );
     assert_eq!(stat.errno, 0);
     assert_eq!(stat.payload[18], 1);
-    assert_eq!(drive(&mut rt, &mut channel, root_request(
-        api::UNLINK, target.result0, 0, 0, b"new",
-    )).errno, 0);
-    assert_eq!(drive(&mut rt, &mut channel, io(api::CLOSE, target.result0, 0, 0, b"")).errno, 0);
-    assert_eq!(drive(&mut rt, &mut channel, io(api::CLOSE, directory, 0, 0, b"")).errno, 0);
-    assert_eq!(drive(&mut rt, &mut channel, root_request(
-        api::MKDIR, directory, 0o700, 0, b"stale",
-    )).errno, 9);
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            root_request(api::UNLINK, target.result0, 0, 0, b"new",)
+        )
+        .errno,
+        0
+    );
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            io(api::CLOSE, target.result0, 0, 0, b"")
+        )
+        .errno,
+        0
+    );
+    assert_eq!(
+        drive(&mut rt, &mut channel, io(api::CLOSE, directory, 0, 0, b"")).errno,
+        0
+    );
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            root_request(api::MKDIR, directory, 0o700, 0, b"stale",)
+        )
+        .errno,
+        9
+    );
     assert_eq!(namespace.shared().lock().open_handle_count(), baseline);
 }
 
@@ -444,21 +635,39 @@ fn ordinary_copied_directory_open_resolves_outside_downloads() {
     let namespace = DirectoryNamespace::mounted(fs).unwrap();
     let mut rt = Runtime::<2, 4, 2>::new();
     rt.bind(registration()).unwrap();
-    rt.install(registration(), scope(), &namespace, "/", "/").unwrap();
+    rt.install(registration(), scope(), &namespace, "/", "/")
+        .unwrap();
     acquire(&mut rt, registration(), scope(), 1);
     let baseline = namespace.shared().lock().open_handle_count();
-    let mut channel = Channel { current: None, replies: 0 };
+    let mut channel = Channel {
+        current: None,
+        replies: 0,
+    };
     let flags = api::ACCESS_READ | api::OPEN_DIRECTORY;
-    assert_eq!(drive(&mut rt, &mut channel, request(
-        api::OPEN, 0, flags, 0, b"/config/missing",
-    )).errno, 2);
-    let opened = drive(&mut rt, &mut channel, request(
-        api::OPEN, 0, flags, 0, b"/config",
-    ));
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            request(api::OPEN, 0, flags, 0, b"/config/missing",)
+        )
+        .errno,
+        2
+    );
+    let opened = drive(
+        &mut rt,
+        &mut channel,
+        request(api::OPEN, 0, flags, 0, b"/config"),
+    );
     assert_eq!(opened.errno, 0);
-    assert_eq!(drive(&mut rt, &mut channel, io(
-        api::CLOSE, opened.result0, 0, 0, b"",
-    )).errno, 0);
+    assert_eq!(
+        drive(
+            &mut rt,
+            &mut channel,
+            io(api::CLOSE, opened.result0, 0, 0, b"",)
+        )
+        .errno,
+        0
+    );
     assert_eq!(namespace.shared().lock().open_handle_count(), baseline);
 }
 
@@ -476,18 +685,31 @@ fn copied_directory_cursor_survives_rename_and_is_shared_by_duplicates() {
     let namespace = DirectoryNamespace::mounted(fs).unwrap();
     let mut runtime = Runtime::<2, 4, 2>::new();
     runtime.bind(registration()).unwrap();
-    runtime.install(registration(), scope(), &namespace, "/", "/").unwrap();
+    runtime
+        .install(registration(), scope(), &namespace, "/", "/")
+        .unwrap();
     acquire(&mut runtime, registration(), scope(), 1);
     let baseline = namespace.shared().lock().open_handle_count();
-    let mut channel = Channel { current: None, replies: 0 };
+    let mut channel = Channel {
+        current: None,
+        replies: 0,
+    };
     let mut call = |request| drive(&mut runtime, &mut channel, request);
     let flags = api::ACCESS_READ | api::OPEN_DIRECTORY;
     let opened = call(request(api::OPEN, 0, flags, 0, b"/listing"));
     assert_eq!(opened.errno, 0);
     let token = opened.result0;
     let duplicate = call(io(api::DUP, token, 0, 0, b"")).result0;
-    namespace.shared().lock().rename("/listing", "/moved").unwrap();
-    namespace.shared().lock().mkdir("/listing", 0, 0, 0o755).unwrap();
+    namespace
+        .shared()
+        .lock()
+        .rename("/listing", "/moved")
+        .unwrap();
+    namespace
+        .shared()
+        .lock()
+        .mkdir("/listing", 0, 0, 0o755)
+        .unwrap();
     let read = |token, budget| io(api::READ_DIRECTORY_FD, token, 0, budget, b"");
     assert_eq!(call(read(token, 23)).errno, 22);
     let expected = [(name.as_bytes(), 1), (b"sub".as_slice(), 2)];
@@ -497,7 +719,10 @@ fn copied_directory_cursor_survives_rename_and_is_shared_by_duplicates() {
             api::directory_record_len(name.len()) as u64,
         ));
         assert_eq!(result.errno, 0);
-        let row = api::directory_records(&result.payload).next().unwrap().unwrap();
+        let row = api::directory_records(&result.payload)
+            .next()
+            .unwrap()
+            .unwrap();
         assert_ne!(row[..8], [0; 8]);
         assert_eq!(row[8..16], ((index + 1) as u64).to_le_bytes());
         assert_eq!(row[18], kind);
@@ -513,8 +738,13 @@ fn copied_directory_cursor_survives_rename_and_is_shared_by_duplicates() {
     let end = call(read(empty, 4096));
     assert_eq!((end.errno, end.result0), (0, 0));
     assert_eq!(call(io(api::CLOSE, empty, 0, 0, b"")).errno, 0);
-    let regular = call(request(api::OPEN, 0, api::ACCESS_READ, 0,
-        b"/moved/sub/../abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ab"));
+    let regular = call(request(
+        api::OPEN,
+        0,
+        api::ACCESS_READ,
+        0,
+        b"/moved/sub/../abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ab",
+    ));
     assert_eq!(regular.errno, 0);
     assert_eq!(call(read(regular.result0, 4096)).errno, 20);
     assert_eq!(call(io(api::CLOSE, regular.result0, 0, 0, b"")).errno, 0);
@@ -566,15 +796,40 @@ fn boot_root_seed_precedes_registration_and_writable_service_publication() {
     #[cfg(feature = "vfs-c2e-candidate")]
     {
         let home = b"/home/user/Documents/../Music";
-        let resolved = drive(&mut runtime, &mut channel, as_user(api::RESOLVE_PATH, 1, 0, home));
+        let resolved = drive(
+            &mut runtime,
+            &mut channel,
+            as_user(api::RESOLVE_PATH, 1, 0, home),
+        );
         assert_eq!(resolved.errno, 0);
         assert_eq!(resolved.payload, b"/home/user/Music");
-        assert_eq!(drive(&mut runtime, &mut channel,
-            as_user(api::RESOLVE_PATH, 1, 0, b"/root")).errno, 13);
-        assert_eq!(drive(&mut runtime, &mut channel,
-            as_user(api::MKDIR, 0o700, 0, b"/home/user/Documents/guest")).errno, 0);
-        assert_eq!(drive(&mut runtime, &mut channel,
-            request(api::MKDIR, 0, 0o700, 0, b"/home/user/Documents/foreign")).errno, 13);
+        assert_eq!(
+            drive(
+                &mut runtime,
+                &mut channel,
+                as_user(api::RESOLVE_PATH, 1, 0, b"/root")
+            )
+            .errno,
+            13
+        );
+        assert_eq!(
+            drive(
+                &mut runtime,
+                &mut channel,
+                as_user(api::MKDIR, 0o700, 0, b"/home/user/Documents/guest")
+            )
+            .errno,
+            0
+        );
+        assert_eq!(
+            drive(
+                &mut runtime,
+                &mut channel,
+                request(api::MKDIR, 0, 0o700, 0, b"/home/user/Documents/foreign")
+            )
+            .errno,
+            13
+        );
     }
     let reply = drive(
         &mut runtime,
@@ -588,33 +843,67 @@ fn boot_root_seed_precedes_registration_and_writable_service_publication() {
         ),
     );
     assert_eq!(reply.errno, 0);
-    runtime.write_file(r, s.caller, reply.result0, b"root").unwrap();
+    runtime
+        .write_file(r, s.caller, reply.result0, b"root")
+        .unwrap();
 
     let stat = shared.lock().stat("/tmp/c2i-test").unwrap();
     assert_eq!((stat.uid, stat.gid, stat.size), (42, 43, 4));
     #[cfg(feature = "vfs-c2e-candidate")]
     {
-        assert_eq!(drive(&mut runtime, &mut channel,
-            as_user(api::RESOLVE_PATH, 0, 0, b"c2i-test")).errno, 0);
-        assert_eq!(drive(&mut runtime, &mut channel,
-            as_user(api::RESOLVE_PATH, 0, 4, b"c2i-test")).errno, 13);
-        assert_eq!(drive(&mut runtime, &mut channel,
-            as_user(api::RESOLVE_PATH, 0, 4, b"/etc/gitconfig")).errno, 0);
-        assert_eq!(drive(&mut runtime, &mut channel,
-            as_user(api::RESOLVE_PATH, 0, 4, b"/etc/missing-c2i-test")).errno, 2);
+        assert_eq!(
+            drive(
+                &mut runtime,
+                &mut channel,
+                as_user(api::RESOLVE_PATH, 0, 0, b"c2i-test")
+            )
+            .errno,
+            0
+        );
+        assert_eq!(
+            drive(
+                &mut runtime,
+                &mut channel,
+                as_user(api::RESOLVE_PATH, 0, 4, b"c2i-test")
+            )
+            .errno,
+            13
+        );
+        assert_eq!(
+            drive(
+                &mut runtime,
+                &mut channel,
+                as_user(api::RESOLVE_PATH, 0, 4, b"/etc/gitconfig")
+            )
+            .errno,
+            0
+        );
+        assert_eq!(
+            drive(
+                &mut runtime,
+                &mut channel,
+                as_user(api::RESOLVE_PATH, 0, 4, b"/etc/missing-c2i-test")
+            )
+            .errno,
+            2
+        );
     }
     let read_only = runtime
         .open_file(r, receipt, "c2i-test", OWNER, Access::Read, || true)
         .unwrap();
     let mut contents = [0; 3];
     assert_eq!(
-        runtime.read_at_file(r, s.caller, read_only, 1, &mut contents).unwrap(),
+        runtime
+            .read_at_file(r, s.caller, read_only, 1, &mut contents)
+            .unwrap(),
         3
     );
     assert_eq!(&contents, b"oot");
 
     runtime.retire_registration(r).unwrap();
-    assert!(runtime.read_file(r, s.caller, read_only, &mut contents).is_err());
+    assert!(runtime
+        .read_file(r, s.caller, read_only, &mut contents)
+        .is_err());
     // Withdrawal closes file descriptions. The delivered namespace lease
     // owns its two directory pins until the corresponding release arrives.
     assert_eq!(shared.lock().open_handle_count(), 2);
@@ -640,15 +929,25 @@ fn directory_removal_preserves_scope_type_and_retained_objects() {
     let registration = registration();
     let scope = scope();
     runtime.bind(registration).unwrap();
-    runtime.install(registration, scope, &namespace, "/", "/tmp").unwrap();
+    runtime
+        .install(registration, scope, &namespace, "/", "/tmp")
+        .unwrap();
     acquire(&mut runtime, registration, scope, 1);
-    let mut channel = Channel { current: None, replies: 0 };
+    let mut channel = Channel {
+        current: None,
+        replies: 0,
+    };
     let mut send = |uid, op, flags, path| {
-        drive(&mut runtime, &mut channel, api::Request {
-            uid,
-            gid: uid,
-            ..request(op, 0, flags, 0, path)
-        }).errno
+        drive(
+            &mut runtime,
+            &mut channel,
+            api::Request {
+                uid,
+                gid: uid,
+                ..request(op, 0, flags, 0, path)
+            },
+        )
+        .errno
     };
 
     let home = b"/home/user/empty";
@@ -1016,7 +1315,10 @@ fn removable_policy_copied_errors_and_directory_tokens() {
             api::ACCESS_READ | api::OPEN_DIRECTORY,
             b"/mnt/volume",
         ));
-        if cfg!(all(feature = "vfs-c2e-candidate", feature = "vfs-c2i1-candidate")) {
+        if cfg!(all(
+            feature = "vfs-c2e-candidate",
+            feature = "vfs-c2i1-candidate"
+        )) {
             assert_eq!(dir.errno, 0);
             // The retained directory route is confined to Downloads. Runtime
             // maps unsupported anchored mkdir to ENOSYS and rename to EXDEV.

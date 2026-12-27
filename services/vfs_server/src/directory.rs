@@ -164,7 +164,10 @@ impl<D: BlockDevice> DirectoryPair<D> {
         caller: sunlight_fs::Credential,
     ) -> Result<Option<alloc::string::String>, FsError> {
         match &self.filesystem {
-            Backend::Mounted(fs) => fs.lock().downloads_exit(self.root, self.directory, path, caller),
+            Backend::Mounted(fs) => {
+                fs.lock()
+                    .downloads_exit(self.root, self.directory, path, caller)
+            }
             Backend::Isolated(_) => Err(FsError::Unsupported),
         }
     }
@@ -175,7 +178,10 @@ impl<D: BlockDevice> DirectoryPair<D> {
         caller: sunlight_fs::Credential,
     ) -> Result<Self, FsError> {
         let (root, directory) = match &self.filesystem {
-            Backend::Mounted(fs) => fs.lock().pin_downloads_beneath(self.root, self.directory, path, caller)?,
+            Backend::Mounted(fs) => {
+                fs.lock()
+                    .pin_downloads_beneath(self.root, self.directory, path, caller)?
+            }
             Backend::Isolated(_) => return Err(FsError::Unsupported),
         };
         Ok(Self {
@@ -242,7 +248,10 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
         let Backend::Mounted(fs) = &self.filesystem else {
             return Err(FsError::Unsupported);
         };
-        let caller = Credential { uid: request.uid, gid: request.gid };
+        let caller = Credential {
+            uid: request.uid,
+            gid: request.gid,
+        };
         let memorydb = request.arg1 & api::MEMORYDB_MUTATION != 0 && caller.uid == 0;
         let authorize = |fs: &mut Vfs<Device>, path: &str, op| {
             if wiseowl_state_path(path) {
@@ -260,7 +269,11 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
         let mut fs = fs.lock();
         let (anchor, target_anchor) = anchors;
         let guarded = request.op == api::GUARDED_MUTATION;
-        let cwd = if guarded { self.directory } else { anchor.unwrap_or(self.directory) };
+        let cwd = if guarded {
+            self.directory
+        } else {
+            anchor.unwrap_or(self.directory)
+        };
         if self.downloads_cwd || (anchor.is_some() && !guarded) {
             let first = paths.split('\0').next().ok_or(FsError::InvalidPath)?;
             fs.check_downloads_beneath(self.root, cwd, first, caller)?;
@@ -268,42 +281,68 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
         match request.op {
             api::GUARDED_MUTATION => {
                 let object = anchor.ok_or(FsError::BadHandle)?;
-                let (source, target) = paths.split_once('\0').map_or((paths, None), |(old, new)| (old, Some(new)));
+                let (source, target) = paths
+                    .split_once('\0')
+                    .map_or((paths, None), |(old, new)| (old, Some(new)));
                 if self.downloads_cwd {
                     if let Some(target) = target {
                         fs.check_downloads_beneath(self.root, cwd, target, caller)?;
                     }
                 }
                 fs.guard_file_mutation(
-                    (self.root, cwd), (object, source), target.zip(target_anchor), caller,
-                    |fs, path, create| authorize_transfer(fs, path, caller,
-                        if create { FsOperation::Create } else { FsOperation::Delete }, request.arg1 & 1 != 0),
+                    (self.root, cwd),
+                    (object, source),
+                    target.zip(target_anchor),
+                    caller,
+                    |fs, path, create| {
+                        authorize_transfer(
+                            fs,
+                            path,
+                            caller,
+                            if create {
+                                FsOperation::Create
+                            } else {
+                                FsOperation::Delete
+                            },
+                            request.arg1 & 1 != 0,
+                        )
+                    },
                 )
             }
             api::DIR_SYNC => {
                 wiseowl_state_access(&fs, paths, memorydb)?;
                 fs.sync_dir(paths)
             }
-            api::CHMOD => fs.chmod_beneath(self.root, cwd, paths, caller, request.arg0 as u16,
+            api::CHMOD => fs.chmod_beneath(
+                self.root,
+                cwd,
+                paths,
+                caller,
+                request.arg0 as u16,
                 |fs, path| {
-                    if matches!(path, "/" | "/etc" | "/etc/sunlight") || api::private_child(path)
-                        || fs.is_trusted_state_path(path) {
+                    if matches!(path, "/" | "/etc" | "/etc/sunlight")
+                        || api::private_child(path)
+                        || fs.is_trusted_state_path(path)
+                    {
                         return Err(FsError::PermissionDenied);
                     }
                     authorize(fs, path, FsOperation::Write)
-                }),
+                },
+            ),
             api::MKDIR => fs.mkdir_beneath(
-                self.root, cwd, paths, caller, request.arg0 as u16,
+                self.root,
+                cwd,
+                paths,
+                caller,
+                request.arg0 as u16,
                 |fs, path| authorize(fs, path, FsOperation::Mkdir),
             ),
-            api::UNLINK => fs.unlink_beneath(
-                self.root, cwd, paths, caller,
-                |fs, path| authorize(fs, path, FsOperation::Delete),
-            ),
-            api::RMDIR => fs.rmdir_beneath(
-                self.root, cwd, paths, caller,
-                |fs, path| authorize(fs, path, FsOperation::Delete),
-            ),
+            api::UNLINK => fs.unlink_beneath(self.root, cwd, paths, caller, |fs, path| {
+                authorize(fs, path, FsOperation::Delete)
+            }),
+            api::RMDIR => fs.rmdir_beneath(self.root, cwd, paths, caller, |fs, path| {
+                authorize(fs, path, FsOperation::Delete)
+            }),
             api::RENAME => {
                 let (old, new) = paths.split_once('\0').ok_or(FsError::InvalidPath)?;
                 let target = target_anchor.unwrap_or(cwd);
@@ -311,7 +350,10 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     fs.check_downloads_beneath(self.root, target, new, caller)?;
                 }
                 fs.rename_between(
-                    self.root, (cwd, old), (target, new), caller,
+                    self.root,
+                    (cwd, old),
+                    (target, new),
+                    caller,
                     target_anchor.is_none() && request.arg0 != 0,
                     |fs, old, new| {
                         authorize(fs, old, FsOperation::Delete)?;
@@ -325,7 +367,10 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
 
     #[cfg(feature = "vfs-c2e-candidate")]
     pub(crate) fn stat_at(
-        &self, anchor: FileHandle, path: &str, caller: sunlight_fs::Credential,
+        &self,
+        anchor: FileHandle,
+        path: &str,
+        caller: sunlight_fs::Credential,
     ) -> Result<sunlight_fs::FileStat, FsError> {
         let Backend::Mounted(fs) = &self.filesystem else {
             return Err(FsError::Unsupported);
@@ -337,7 +382,11 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
 
     #[cfg(feature = "vfs-c2e-candidate")]
     pub(crate) fn resolve_path(
-        &self, path: &str, caller: sunlight_fs::Credential, directory: bool, access_mode: u8,
+        &self,
+        path: &str,
+        caller: sunlight_fs::Credential,
+        directory: bool,
+        access_mode: u8,
     ) -> Result<alloc::vec::Vec<u8>, FsError> {
         let Backend::Mounted(fs) = &self.filesystem else {
             return Err(FsError::Unsupported);
@@ -347,10 +396,18 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
             fs.check_downloads_beneath(self.root, self.directory, path, caller)?;
         }
         if access_mode != 0 {
-            let stat = fs.stat_beneath(self.root, self.directory, path, caller)?.stat;
-            if (access_mode & 4 != 0 && !sunlight_fs::check_permission(&stat, &caller, sunlight_fs::PermCheck::Read))
-                || (access_mode & 1 != 0 && ((stat.file_type == FileType::File && stat.mode & 0o111 == 0)
-                    || !sunlight_fs::check_permission(&stat, &caller, sunlight_fs::PermCheck::Execute)))
+            let stat = fs
+                .stat_beneath(self.root, self.directory, path, caller)?
+                .stat;
+            if (access_mode & 4 != 0
+                && !sunlight_fs::check_permission(&stat, &caller, sunlight_fs::PermCheck::Read))
+                || (access_mode & 1 != 0
+                    && ((stat.file_type == FileType::File && stat.mode & 0o111 == 0)
+                        || !sunlight_fs::check_permission(
+                            &stat,
+                            &caller,
+                            sunlight_fs::PermCheck::Execute,
+                        )))
             {
                 return Err(FsError::PermissionDenied);
             }
@@ -360,10 +417,15 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
 
     #[cfg(feature = "vfs-c2e-candidate")]
     pub(crate) fn read_directory(
-        &self, path: &str, caller: sunlight_fs::Credential, offset: usize, count: usize, extended: bool,
+        &self,
+        path: &str,
+        caller: sunlight_fs::Credential,
+        offset: usize,
+        count: usize,
+        extended: bool,
     ) -> Result<(usize, alloc::vec::Vec<u8>), FsError> {
-        use sunlight_ipc::vfs_rpc::file_transport as api;
         use api::DIRECTORY_ENTRY_BYTES;
+        use sunlight_ipc::vfs_rpc::file_transport as api;
         let Backend::Mounted(fs) = &self.filesystem else {
             return Err(FsError::Unsupported);
         };
@@ -376,38 +438,48 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
             if !(1..=api::IO_BYTES).contains(&count) {
                 return Err(FsError::InvalidPath);
             }
-            rows.try_reserve_exact(count).map_err(|_| FsError::NoMemory)?;
+            rows.try_reserve_exact(count)
+                .map_err(|_| FsError::NoMemory)?;
             let mut skip = offset;
             let mut emitted = 0;
             let mut stopped = None;
-            fs.read_dir_raw_beneath(self.root, self.directory, path, caller, &mut |name, kind, size| {
-                if skip != 0 {
-                    skip -= 1;
-                    return true;
-                }
-                let Some(length) = api::directory_v1_record_len(name) else {
-                    stopped = Some(if name.len() > api::NATIVE_NAME_MAX {
-                        FsError::NameTooLong
-                    } else {
-                        FsError::InvalidPath
-                    });
-                    return false;
-                };
-                let start = rows.len();
-                if length > count - start {
-                    stopped = Some(FsError::BufferTooSmall);
-                    return false;
-                }
-                rows.resize(start + length, 0);
-                let record = &mut rows[start..];
-                record[..8].copy_from_slice(&(size as u64).to_le_bytes());
-                record[8..10].copy_from_slice(&(length as u16).to_le_bytes());
-                record[10] = match kind { FileType::File => 1, FileType::Directory => 2 };
-                record[11] = name.len() as u8;
-                record[api::DIRECTORY_V1_HEADER..][..name.len()].copy_from_slice(name);
-                emitted += 1;
-                count - rows.len() >= 24
-            })?;
+            fs.read_dir_raw_beneath(
+                self.root,
+                self.directory,
+                path,
+                caller,
+                &mut |name, kind, size| {
+                    if skip != 0 {
+                        skip -= 1;
+                        return true;
+                    }
+                    let Some(length) = api::directory_v1_record_len(name) else {
+                        stopped = Some(if name.len() > api::NATIVE_NAME_MAX {
+                            FsError::NameTooLong
+                        } else {
+                            FsError::InvalidPath
+                        });
+                        return false;
+                    };
+                    let start = rows.len();
+                    if length > count - start {
+                        stopped = Some(FsError::BufferTooSmall);
+                        return false;
+                    }
+                    rows.resize(start + length, 0);
+                    let record = &mut rows[start..];
+                    record[..8].copy_from_slice(&(size as u64).to_le_bytes());
+                    record[8..10].copy_from_slice(&(length as u16).to_le_bytes());
+                    record[10] = match kind {
+                        FileType::File => 1,
+                        FileType::Directory => 2,
+                    };
+                    record[11] = name.len() as u8;
+                    record[api::DIRECTORY_V1_HEADER..][..name.len()].copy_from_slice(name);
+                    emitted += 1;
+                    count - rows.len() >= 24
+                },
+            )?;
             if let Some(error) = stopped {
                 if emitted == 0 || error != FsError::BufferTooSmall {
                     return Err(error);
@@ -415,7 +487,8 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
             }
             return Ok((emitted, rows));
         }
-        rows.try_reserve_exact(count * DIRECTORY_ENTRY_BYTES).map_err(|_| FsError::NoMemory)?;
+        rows.try_reserve_exact(count * DIRECTORY_ENTRY_BYTES)
+            .map_err(|_| FsError::NoMemory)?;
         let mut skip = offset;
         fs.read_dir_beneath(self.root, self.directory, path, caller, &mut |entry| {
             if skip != 0 {
@@ -430,7 +503,10 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
             let length = name.len();
             row[..length].copy_from_slice(name);
             row[64] = length as u8;
-            row[65] = match entry.file_type { FileType::File => 1, FileType::Directory => 2 };
+            row[65] = match entry.file_type {
+                FileType::File => 1,
+                FileType::Directory => 2,
+            };
             row[72..].copy_from_slice(&(entry.size as u64).to_le_bytes());
             rows.extend_from_slice(&row);
             rows.len() < count * DIRECTORY_ENTRY_BYTES
@@ -458,9 +534,18 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                 let cwd = anchor.unwrap_or(self.directory);
                 let mut namespace = fs.lock();
                 use sunlight_ipc::vfs_rpc::file_transport as api;
-                if timed && (caller.uid != 0 || path != api::TIMED_CONFIG || anchor.is_some()
-                    || !namespace.is_trusted_state_path(path) || options.truncate || transfer
-                    || directory_open || executable || private || trusted_kv || memorydb)
+                if timed
+                    && (caller.uid != 0
+                        || path != api::TIMED_CONFIG
+                        || anchor.is_some()
+                        || !namespace.is_trusted_state_path(path)
+                        || options.truncate
+                        || transfer
+                        || directory_open
+                        || executable
+                        || private
+                        || trusted_kv
+                        || memorydb)
                 {
                     return Err(FsError::PermissionDenied);
                 }
@@ -471,16 +556,32 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     {
                         let parent = anchor.ok_or(FsError::BadHandle)?;
                         if self.downloads_cwd {
-                            namespace.check_downloads_beneath(self.root, self.directory, path, caller)?;
+                            namespace.check_downloads_beneath(
+                                self.root,
+                                self.directory,
+                                path,
+                                caller,
+                            )?;
                         }
                         let (handle, retained) = namespace.guarded_transfer_create(
-                            (self.root, self.directory), (parent, path), caller,
-                            options.create_mode.ok_or(FsError::InvalidPath)?, directory_open,
-                            |fs, path| authorize_transfer(fs, path, caller, if directory_open {
-                                sunlight_fs::FsOperation::Mkdir
-                            } else {
-                                sunlight_fs::FsOperation::Create
-                            }, storage_admin),
+                            (self.root, self.directory),
+                            (parent, path),
+                            caller,
+                            options.create_mode.ok_or(FsError::InvalidPath)?,
+                            directory_open,
+                            |fs, path| {
+                                authorize_transfer(
+                                    fs,
+                                    path,
+                                    caller,
+                                    if directory_open {
+                                        sunlight_fs::FsOperation::Mkdir
+                                    } else {
+                                        sunlight_fs::FsOperation::Create
+                                    },
+                                    storage_admin,
+                                )
+                            },
                         )?;
                         return Ok(if directory_open {
                             crate::open::File::directory(Arc::clone(fs), handle)
@@ -490,7 +591,9 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     }
                 }
                 let state_log = |candidate: &str| {
-                    api::KV_STATE_LOGS.iter().any(|log| candidate.eq_ignore_ascii_case(log))
+                    api::KV_STATE_LOGS
+                        .iter()
+                        .any(|log| candidate.eq_ignore_ascii_case(log))
                 };
                 let session_log = |candidate: &str| {
                     cfg!(feature = "vfs-persistent-kv") && api::KV_SESSION_LOGS.contains(&candidate)
@@ -526,9 +629,14 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     let handle = namespace.open_directory_beneath(self.root, cwd, path, caller)?;
                     return Ok(crate::open::File::directory(Arc::clone(fs), handle));
                 }
-                let protected = private && matches!(path, api::HOST_IDENTITY | api::SSH_AUTHORIZATION);
-                if protected && (caller.uid != 0 || !namespace.is_trusted_state_path(path)
-                    || anchor.is_some() || options.create_mode.is_some() || options.truncate)
+                let protected =
+                    private && matches!(path, api::HOST_IDENTITY | api::SSH_AUTHORIZATION);
+                if protected
+                    && (caller.uid != 0
+                        || !namespace.is_trusted_state_path(path)
+                        || anchor.is_some()
+                        || options.create_mode.is_some()
+                        || options.truncate)
                 {
                     return Err(FsError::PermissionDenied);
                 }
@@ -545,35 +653,48 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     {
                         return Err(FsError::PermissionDenied);
                     }
-                    let parent = namespace.resolve_existing("/", api::PRIVATE_DIRECTORY, &caller)?;
+                    let parent =
+                        namespace.resolve_existing("/", api::PRIVATE_DIRECTORY, &caller)?;
                     if parent.metadata.mount_id != namespace.metadata_handle(self.root)?.mount_id
                         || parent.metadata.native.file_type != FileType::Directory
-                        || parent.metadata.native.uid != 0 || parent.metadata.native.gid != 0
+                        || parent.metadata.native.uid != 0
+                        || parent.metadata.native.gid != 0
                         || parent.metadata.native.mode & 0o022 != 0
-                        || parent.metadata.capabilities != sunlight_fs::vfs::BackendCapabilities::TMPFS
+                        || parent.metadata.capabilities
+                            != sunlight_fs::vfs::BackendCapabilities::TMPFS
                     {
                         return Err(FsError::PermissionDenied);
                     }
                     if api::private_temp(path) && options.write && options.exclusive {
                         let mut staging = alloc::string::String::new();
-                        staging.try_reserve_exact(path.len()).map_err(|_| FsError::NoMemory)?;
+                        staging
+                            .try_reserve_exact(path.len())
+                            .map_err(|_| FsError::NoMemory)?;
                         staging.push_str(path);
                         let handle = namespace.create_private_file_exclusive(
-                            path, caller.uid, caller.gid, api::PRIVATE_MODE,
+                            path,
+                            caller.uid,
+                            caller.gid,
+                            api::PRIVATE_MODE,
                         )?;
                         return Ok(crate::open::File::new(Arc::clone(fs), handle).staging(staging));
                     }
                 }
                 #[cfg(feature = "vfs-c2e-candidate")]
                 let runtime_stage = if path == sunlight_ipc::storage::runtime_resource::STAGE
-                    && options.create_mode.is_some() && options.exclusive && options.write
+                    && options.create_mode.is_some()
+                    && options.exclusive
+                    && options.write
                     && namespace.handle_path(self.root, &mut [0; 1]) == Ok(1)
                 {
                     let mut name = alloc::string::String::new();
-                    name.try_reserve_exact(path.len()).map_err(|_| FsError::NoMemory)?;
+                    name.try_reserve_exact(path.len())
+                        .map_err(|_| FsError::NoMemory)?;
                     name.push_str(path);
                     Some(name)
-                } else { None };
+                } else {
+                    None
+                };
                 let handle = namespace.open_file_guarded_beneath(
                     self.root,
                     cwd,
@@ -588,10 +709,13 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                                 Err(FsError::PermissionDenied)
                             };
                         }
-                        if wiseowl_state_path(path) && (!memorydb || caller.uid != 0 || path != requested_path) {
+                        if wiseowl_state_path(path)
+                            && (!memorydb || caller.uid != 0 || path != requested_path)
+                        {
                             return Err(FsError::PermissionDenied);
                         }
-                        if protected || path.eq_ignore_ascii_case(api::HOST_IDENTITY)
+                        if protected
+                            || path.eq_ignore_ascii_case(api::HOST_IDENTITY)
                             || path.eq_ignore_ascii_case(api::SSH_AUTHORIZATION)
                         {
                             return if protected && path == requested_path {
@@ -601,7 +725,10 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                             };
                         }
                         if path.split('/').nth(1) == Some("state")
-                            && path.split('/').nth(2).is_some_and(|part| part.eq_ignore_ascii_case("sunlight-kv"))
+                            && path
+                                .split('/')
+                                .nth(2)
+                                .is_some_and(|part| part.eq_ignore_ascii_case("sunlight-kv"))
                             && !(trusted_kv && state_log(path))
                         {
                             return Err(FsError::PermissionDenied);
@@ -635,7 +762,8 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                             return Ok(());
                         }
                         if trusted_kv
-                            && (session_log(path) || (state_log(path) && fs.is_trusted_state_path(path)))
+                            && (session_log(path)
+                                || (state_log(path) && fs.is_trusted_state_path(path)))
                         {
                             return Ok(());
                         }
@@ -650,7 +778,11 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     let result = (|| {
                         let stat = namespace.fstat_handle(handle)?;
                         if stat.mode & 0o111 == 0
-                            || !sunlight_fs::check_permission(&stat, &caller, sunlight_fs::PermCheck::Execute)
+                            || !sunlight_fs::check_permission(
+                                &stat,
+                                &caller,
+                                sunlight_fs::PermCheck::Execute,
+                            )
                         {
                             return Err(FsError::PermissionDenied);
                         }
@@ -676,7 +808,10 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                 };
                 let file = crate::open::File::new(Arc::clone(fs), handle);
                 #[cfg(feature = "vfs-c2e-candidate")]
-                let file = match runtime_stage { Some(path) => file.staging(path), None => file };
+                let file = match runtime_stage {
+                    Some(path) => file.staging(path),
+                    None => file,
+                };
                 Ok(match snapshot {
                     Some((bytes, stat)) => file.executable(bytes, stat),
                     None => file,
@@ -691,9 +826,18 @@ fn wiseowl_state_path(path: &str) -> bool {
     sunlight_ipc::vfs_rpc::file_transport::wiseowl_state_owner(path).is_some()
 }
 
-fn wiseowl_state_access<D: BlockDevice>(fs: &Vfs<D>, path: &str, authenticated: bool) -> Result<(), FsError> {
-    if authenticated && wiseowl_state_path(path) && fs.is_trusted_state_path(path)
-        && path.split('/').skip(1).all(|part| !matches!(part, "" | "." | ".."))
+fn wiseowl_state_access<D: BlockDevice>(
+    fs: &Vfs<D>,
+    path: &str,
+    authenticated: bool,
+) -> Result<(), FsError> {
+    if authenticated
+        && wiseowl_state_path(path)
+        && fs.is_trusted_state_path(path)
+        && path
+            .split('/')
+            .skip(1)
+            .all(|part| !matches!(part, "" | "." | ".."))
     {
         Ok(())
     } else {
@@ -703,11 +847,16 @@ fn wiseowl_state_access<D: BlockDevice>(fs: &Vfs<D>, path: &str, authenticated: 
 
 #[cfg(any(feature = "vfs-c1e2-test", feature = "vfs-c2e-candidate"))]
 fn authorize_transfer<D: BlockDevice>(
-    fs: &mut Vfs<D>, path: &str, caller: sunlight_fs::Credential,
-    op: sunlight_fs::FsOperation, storage_admin: bool,
+    fs: &mut Vfs<D>,
+    path: &str,
+    caller: sunlight_fs::Credential,
+    op: sunlight_fs::FsOperation,
+    storage_admin: bool,
 ) -> Result<(), FsError> {
     use sunlight_ipc::vfs_rpc::file_transport as api;
-    if api::private_child(path) || api::kv_session_path(path) || wiseowl_state_path(path)
+    if api::private_child(path)
+        || api::kv_session_path(path)
+        || wiseowl_state_path(path)
         || fs.is_trusted_state_path(path)
         || path.eq_ignore_ascii_case(api::SSH_AUTHORIZATION)
     {
@@ -731,11 +880,18 @@ fn authorize_write<D: BlockDevice>(
         return Err(FsError::PermissionDenied);
     }
     if let Some(uid) = fs.private_user_data_owner(path) {
-        return if uid == caller.uid { Ok(()) } else { Err(FsError::PermissionDenied) };
+        return if uid == caller.uid {
+            Ok(())
+        } else {
+            Err(FsError::PermissionDenied)
+        };
     }
     let mut name = "";
     if caller.uid != 0 {
-        if let Some((component, _)) = path.strip_prefix("/home/").and_then(|rest| rest.split_once('/')) {
+        if let Some((component, _)) = path
+            .strip_prefix("/home/")
+            .and_then(|rest| rest.split_once('/'))
+        {
             let home = &path[.."/home/".len() + component.len()];
             let stat = fs.stat(home)?;
             if stat.file_type == FileType::Directory && stat.uid == caller.uid {
@@ -744,7 +900,14 @@ fn authorize_write<D: BlockDevice>(
         }
     }
     let decision = sunlight_fs::can_write(
-        sunlight_fs::Actor::User { uid: caller.uid, name }, path, op, None, false,
+        sunlight_fs::Actor::User {
+            uid: caller.uid,
+            name,
+        },
+        path,
+        op,
+        None,
+        false,
     );
     if decision.allowed || (storage_admin && fs.is_runtime_path(path)) {
         Ok(())

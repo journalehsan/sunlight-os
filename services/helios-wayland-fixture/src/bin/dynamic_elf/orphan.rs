@@ -5,7 +5,11 @@ use sunlight_libc::{self as libc, Errno};
 use super::{sun_exec, LaunchRequest, LaunchSource};
 
 const CONTROLS: &[&str] = &[
-    "static", "pie", "relocation", "real", "graph",
+    "static",
+    "pie",
+    "relocation",
+    "real",
+    "graph",
     #[cfg(feature = "dynamic-elf-tls-fixture")]
     "tls",
     #[cfg(feature = "dynamic-elf-tls-fixture")]
@@ -111,7 +115,9 @@ pub(super) fn supervise() {
                 *child = launch(variant, true);
             }
             #[cfg(not(feature = "runtime-malloc"))]
-            { *child = launch(variant, true); }
+            {
+                *child = launch(variant, true);
+            }
         }
         #[cfg(not(feature = "runtime-page-allocator"))]
         {

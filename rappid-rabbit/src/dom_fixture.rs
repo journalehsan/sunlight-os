@@ -199,10 +199,14 @@ fn install(js: &mut Context, host: &Rc<RefCell<DomHost>>) -> JsResult<()> {
         let mut host = read_host.borrow_mut();
         let node = host.receiver(&receiver)?;
         host.charge()?;
-        let text = host
-            .dom
-            .element_text_content(node)
-            .ok_or_else(|| Error::new(ErrorKind::Type, "invalid DOM element"))?;
+        let text = match host.dom.get(node) {
+            Some(Node::Text { content }) => content.clone(),
+            Some(Node::Element { .. }) => host
+                .dom
+                .element_text_content(node)
+                .ok_or_else(|| Error::new(ErrorKind::Type, "invalid DOM element"))?,
+            _ => return Err(Error::new(ErrorKind::Type, "invalid DOM node")),
+        };
         host.charge_work(text.len())?;
         Ok(Value::string(&text))
     })?;
@@ -221,9 +225,16 @@ fn install(js: &mut Context, host: &Rc<RefCell<DomHost>>) -> JsResult<()> {
             .checked_sub(text.len())
             .ok_or_else(|| limit("fixture DOM text allocation limit"))?;
         host.mutations -= 1;
-        let changed = Arc::make_mut(&mut host.dom)
-            .set_element_text_content(node, &text)
-            .ok_or_else(|| Error::new(ErrorKind::Type, "invalid DOM element"))?;
+        let changed = match host.dom.get(node) {
+            Some(Node::Text { .. }) => {
+                Arc::make_mut(&mut host.dom).set_text_node_content(node, &text)
+            }
+            Some(Node::Element { .. }) => {
+                Arc::make_mut(&mut host.dom).set_element_text_content(node, &text)
+            }
+            _ => None,
+        }
+        .ok_or_else(|| Error::new(ErrorKind::Type, "invalid DOM node"))?;
         host.dirty |= changed;
         Ok(Value::Undefined)
     })?;
@@ -271,6 +282,28 @@ fn install(js: &mut Context, host: &Rc<RefCell<DomHost>>) -> JsResult<()> {
             }
         })?;
     js.define_data(document, "querySelector", query, false)?;
+    let query_all_host = host.clone();
+    let query_all =
+        js.native_function_with_roots(vec![Value::Object(document)], move |js, receiver, args| {
+            if receiver != Value::Object(document) {
+                return Err(type_error("invalid document receiver"));
+            }
+            let nodes = {
+                let mut h = query_all_host.borrow_mut();
+                h.charge()?;
+                let selector = string_argument(args.first(), &mut h)?;
+                h.dom
+                    .query_selector_all(h.dom.root(), &selector)
+                    .map_err(type_error)?
+            };
+            let array = js.create_array()?;
+            for (index, node) in nodes.into_iter().enumerate() {
+                let value = wrapper(js, &query_all_host, node)?;
+                js.set_property(Value::Object(array), &index.to_string(), value)?;
+            }
+            Ok(Value::Object(array))
+        })?;
+    js.define_data(document, "querySelectorAll", query_all, false)?;
     let create_host = host.clone();
     let create =
         js.native_function_with_roots(vec![Value::Object(document)], move |js, receiver, args| {
@@ -301,6 +334,45 @@ fn install(js: &mut Context, host: &Rc<RefCell<DomHost>>) -> JsResult<()> {
             wrapper(js, &create_host, node)
         })?;
     js.define_data(document, "createElement", create, false)?;
+    let text_host = host.clone();
+    let create_text =
+        js.native_function_with_roots(vec![Value::Object(document)], move |js, receiver, args| {
+            if receiver != Value::Object(document) {
+                return Err(type_error("invalid document receiver"));
+            }
+            let node = {
+                let mut h = text_host.borrow_mut();
+                h.charge()?;
+                let text = string_argument(args.first(), &mut h)?;
+                if h.dom.node_count() >= MAX_DOM_NODES {
+                    return Err(limit("fixture DOM node limit"));
+                }
+                h.charge_mutation()?;
+                h.text_budget = h
+                    .text_budget
+                    .checked_sub(text.len())
+                    .ok_or_else(|| limit("fixture DOM text allocation limit"))?;
+                h.dirty = true;
+                Arc::make_mut(&mut h.dom).create_text_node(&text)
+            };
+            wrapper(js, &text_host, node)
+        })?;
+    js.define_data(document, "createTextNode", create_text, false)?;
+    for name in ["documentElement", "head", "body"] {
+        let host = host.clone();
+        let getter = js.native_function(move |js, _, _| {
+            let node = {
+                let h = host.borrow();
+                match name {
+                    "documentElement" => h.dom.document_element(),
+                    "head" => h.dom.head(),
+                    _ => h.dom.body(),
+                }
+            };
+            node.map_or(Ok(Value::Null), |node| wrapper(js, &host, node))
+        })?;
+        js.define_accessor(document, name, Some(getter), None)?;
+    }
     let focus_host = host.clone();
     let active = js.native_function(move |js, _, _| {
         let node = focus_host.borrow().forms.focused_control;
@@ -330,7 +402,7 @@ mod gc_tests {
         js.set_gc_threshold(0);
         js.register_native("gc", |js, _, _| {
             js.collect_garbage()?;
-        Ok(Value::Undefined)
+            Ok(Value::Undefined)
         })
         .unwrap();
         assert_eq!(js.eval("let child=document.getElementById('child');gc();child===document.getElementById('child')", "identity").unwrap(), Value::Boolean(true));
@@ -611,6 +683,80 @@ fn install_controls(
         })?;
         js.define_accessor(element, property, Some(get), Some(set))?;
     }
+    for property in [
+        "nodeType",
+        "nodeName",
+        "parentNode",
+        "firstChild",
+        "lastChild",
+        "nextSibling",
+        "previousSibling",
+        "childNodes",
+        "children",
+    ] {
+        let host = host.clone();
+        let getter = js.native_function(move |js, receiver, _| {
+            let h = host.borrow();
+            let node = h.receiver(&receiver)?;
+            match property {
+                "nodeType" => Ok(Value::Number(match h.dom.get(node) {
+                    Some(Node::Document { .. }) => 9.0,
+                    Some(Node::Element { .. }) => 1.0,
+                    Some(Node::Text { .. }) => 3.0,
+                    Some(Node::Comment { .. }) => 8.0,
+                    None => 0.0,
+                })),
+                "nodeName" => Ok(Value::string(match h.dom.get(node) {
+                    Some(Node::Document { .. }) => "#document",
+                    Some(Node::Element { tag_name, .. }) => tag_name,
+                    Some(Node::Text { .. }) => "#text",
+                    Some(Node::Comment { .. }) => "#comment",
+                    None => "",
+                })),
+                "parentNode" => h
+                    .dom
+                    .parent(node)
+                    .map_or(Ok(Value::Null), |parent| wrapper(js, &host, parent)),
+                "firstChild" | "lastChild" => {
+                    let children = h.dom.children(node);
+                    let child = if property == "firstChild" {
+                        children.first()
+                    } else {
+                        children.last()
+                    };
+                    child
+                        .copied()
+                        .map_or(Ok(Value::Null), |child| wrapper(js, &host, child))
+                }
+                "nextSibling" | "previousSibling" => {
+                    let sibling = h.dom.parent(node).and_then(|parent| {
+                        let children = h.dom.children(parent);
+                        let index = children.iter().position(|id| *id == node)?;
+                        if property == "nextSibling" {
+                            children.get(index + 1).copied()
+                        } else {
+                            index.checked_sub(1).and_then(|i| children.get(i).copied())
+                        }
+                    });
+                    sibling.map_or(Ok(Value::Null), |sibling| wrapper(js, &host, sibling))
+                }
+                "childNodes" | "children" => {
+                    let array = js.create_array()?;
+                    for (index, child) in h.dom.children(node).iter().copied().enumerate() {
+                        if property == "children" && !h.dom.get(child).is_some_and(Node::is_element)
+                        {
+                            continue;
+                        }
+                        let value = wrapper(js, &host, child)?;
+                        js.set_property(Value::Object(array), &index.to_string(), value)?;
+                    }
+                    Ok(Value::Object(array))
+                }
+                _ => Ok(Value::Undefined),
+            }
+        })?;
+        js.define_accessor(element, property, Some(getter), None)?;
+    }
     for method in [
         "addEventListener",
         "removeEventListener",
@@ -619,14 +765,45 @@ fn install_controls(
         "focus",
         "blur",
         "requestSubmit",
+        "querySelector",
+        "querySelectorAll",
         "appendChild",
+        "insertBefore",
+        "replaceChild",
+        "cloneNode",
         "remove",
     ] {
         let host = host.clone();
         let function = js.native_function(move |js, receiver, args| {
             let node = host.borrow().receiver(&receiver)?;
             match method {
-                "appendChild" | "remove" => {
+                "querySelector" | "querySelectorAll" => {
+                    let nodes = {
+                        let mut h = host.borrow_mut();
+                        h.charge()?;
+                        let selector = string_argument(args.first(), &mut h)?;
+                        h.dom
+                            .query_selector_all(node, &selector)
+                            .map_err(type_error)?
+                            .into_iter()
+                            .filter(|id| *id != node)
+                            .collect::<Vec<_>>()
+                    };
+                    if method == "querySelector" {
+                        nodes
+                            .first()
+                            .copied()
+                            .map_or(Ok(Value::Null), |child| wrapper(js, &host, child))
+                    } else {
+                        let array = js.create_array()?;
+                        for (index, child) in nodes.into_iter().enumerate() {
+                            let value = wrapper(js, &host, child)?;
+                            js.set_property(Value::Object(array), &index.to_string(), value)?;
+                        }
+                        Ok(Value::Object(array))
+                    }
+                }
+                "appendChild" | "insertBefore" | "replaceChild" | "cloneNode" | "remove" => {
                     let mut dom_host = host.borrow_mut();
                     dom_host.charge()?;
                     dom_host.charge_mutation()?;
@@ -635,14 +812,47 @@ fn install_controls(
                         let child_node = dom_host.receiver(child)?;
                         dom_host.dirty = true;
                         Arc::make_mut(&mut dom_host.dom)
-                            .append_element(node, child_node)
+                            .append_child(node, child_node)
                             .ok_or_else(|| type_error("invalid DOM insertion"))?;
                         refresh_controls(&mut dom_host, None);
                         Ok(child.clone())
+                    } else if method == "insertBefore" {
+                        let child = args.first().ok_or_else(|| type_error("missing child"))?;
+                        let child_node = dom_host.receiver(child)?;
+                        let reference = match args.get(1) {
+                            Some(Value::Null | Value::Undefined) | None => None,
+                            Some(value) => Some(dom_host.receiver(value)?),
+                        };
+                        dom_host.dirty = true;
+                        Arc::make_mut(&mut dom_host.dom)
+                            .insert_before(node, child_node, reference)
+                            .ok_or_else(|| type_error("invalid DOM insertion"))?;
+                        refresh_controls(&mut dom_host, None);
+                        Ok(child.clone())
+                    } else if method == "replaceChild" {
+                        let new_child = dom_host.receiver(
+                            args.first()
+                                .ok_or_else(|| type_error("missing replacement"))?,
+                        )?;
+                        let old_child = dom_host
+                            .receiver(args.get(1).ok_or_else(|| type_error("missing child"))?)?;
+                        dom_host.dirty = true;
+                        Arc::make_mut(&mut dom_host.dom)
+                            .replace_child(node, new_child, old_child)
+                            .ok_or_else(|| type_error("invalid DOM replacement"))?;
+                        refresh_controls(&mut dom_host, None);
+                        wrapper(js, &host, old_child)
+                    } else if method == "cloneNode" {
+                        let deep = matches!(args.first(), Some(Value::Boolean(true)));
+                        let cloned = Arc::make_mut(&mut dom_host.dom)
+                            .clone_node(node, deep)
+                            .ok_or_else(|| type_error("invalid DOM clone"))?;
+                        dom_host.dirty = true;
+                        wrapper(js, &host, cloned)
                     } else {
-                        if dom_host.dom.parent(node).is_some() {
+                        if let Some(parent) = dom_host.dom.parent(node) {
                             Arc::make_mut(&mut dom_host.dom)
-                                .detach_element(node)
+                                .remove_child(parent, node)
                                 .ok_or_else(|| type_error("invalid DOM removal"))?;
                             dom_host.dirty = true;
                             refresh_controls(&mut dom_host, None);
@@ -951,6 +1161,8 @@ fn activate(js: &mut Context, host: &Rc<RefCell<DomHost>>, node: NodeId) -> JsRe
 /// Persistent capability for one explicitly selected local document. Drop on navigation.
 /// No Debug implementation: control values and pending callbacks are private.
 pub struct FixtureSession {
+    #[cfg(feature = "engine-diagnostics")]
+    last_evaluation: (std::time::Duration, std::time::Duration),
     pending_fetch: Rc<RefCell<Option<fetch::Pending>>>,
     js: Context,
     host: Rc<RefCell<DomHost>>,
@@ -963,6 +1175,8 @@ impl FixtureSession {
         let mut js = Context::default();
         install(&mut js, &host)?;
         Ok(Self {
+            #[cfg(feature = "engine-diagnostics")]
+            last_evaluation: Default::default(),
             js,
             pending_fetch: Default::default(),
             host,
@@ -999,11 +1213,49 @@ impl FixtureSession {
         source: &str,
         measure: &dyn TextMeasurer,
     ) -> JsResult<()> {
+        self.evaluate_named(render, source, "<controlled-fixture>", measure)
+            .map(|_| ())
+    }
+
+    /// Run one controlled turn and publish any mutations even on error.
+    pub fn evaluate_named(
+        &mut self,
+        render: &mut DocumentRenderState,
+        source: &str,
+        source_name: &str,
+        measure: &dyn TextMeasurer,
+    ) -> JsResult<Value> {
+        #[cfg(feature = "engine-diagnostics")]
+        {
+            self.last_evaluation = Default::default();
+        }
         self.begin(render)?;
-        let result = self.js.eval(source, "<controlled-fixture>").map(|_| ());
+        #[cfg(feature = "engine-diagnostics")]
+        let started = std::time::Instant::now();
+        let result = self.js.eval(source, source_name);
+        #[cfg(feature = "engine-diagnostics")]
+        let eval_time = started.elapsed();
+        #[cfg(feature = "engine-diagnostics")]
+        let flush_started = std::time::Instant::now();
         self.flush(render, measure);
+        #[cfg(feature = "engine-diagnostics")]
+        {
+            self.last_evaluation = (eval_time, flush_started.elapsed());
+        }
         result
     }
+
+    /// The last SunJS evaluation and its DOM/control publication timings.
+    #[cfg(feature = "engine-diagnostics")]
+    pub fn last_evaluation_timings(&self) -> (std::time::Duration, std::time::Duration) {
+        self.last_evaluation
+    }
+
+    /// Number of callbacks awaiting an explicit fixture completion turn.
+    pub fn pending_completions(&self) -> usize {
+        self.host.borrow().tasks.len()
+    }
+
     pub fn click(
         &mut self,
         render: &mut DocumentRenderState,

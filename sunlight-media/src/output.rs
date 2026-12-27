@@ -128,7 +128,11 @@ impl SunlightAudioSink {
     }
 
     fn check_open(&self) -> Result<(), MediaError> {
-        if self.closing.as_ref().is_some_and(|flag| flag.load(Ordering::Acquire)) {
+        if self
+            .closing
+            .as_ref()
+            .is_some_and(|flag| flag.load(Ordering::Acquire))
+        {
             Err(MediaError::new(MediaErrorKind::InvalidState, 34))
         } else {
             Ok(())

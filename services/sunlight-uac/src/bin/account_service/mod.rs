@@ -2,8 +2,12 @@
 use sunlight_ipc::{accounts as api, IpcMsg};
 use sunlight_uac::accounts::{authorize_own_change, parse_snapshot, replacement_shadow};
 use zeroize::Zeroize;
-#[cfg(any(feature = "session-account-exec-test", feature = "session-account-cancel-test"))]
-pub(super) static EXEC_ENDPOINT: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
+#[cfg(any(
+    feature = "session-account-exec-test",
+    feature = "session-account-cancel-test"
+))]
+pub(super) static EXEC_ENDPOINT: core::sync::atomic::AtomicU64 =
+    core::sync::atomic::AtomicU64::new(0);
 
 /// No publication: all normal consumption policy/transport checks still run.
 /// This label is dispatched only in an explicitly test-enabled UAC binary.
@@ -354,8 +358,13 @@ fn dispatch_group(
                 #[cfg(feature = "session-account-cancel-test")]
                 if scope.target == 61006 {
                     super::account_cancel::account(
-                        sunlight_ipc::EndpointId(EXEC_ENDPOINT.load(core::sync::atomic::Ordering::Relaxed)),
-                        committed_grant, scope, msg, ptr,
+                        sunlight_ipc::EndpointId(
+                            EXEC_ENDPOINT.load(core::sync::atomic::Ordering::Relaxed),
+                        ),
+                        committed_grant,
+                        scope,
+                        msg,
+                        ptr,
                     );
                     return Err(api::Error::Unavailable);
                 }
@@ -487,13 +496,29 @@ pub(super) fn channel_authorize(msg: &IpcMsg) -> IpcMsg {
     let result = (|| {
         let caller = sunlight_ipc::session_query_process(msg.badge).ok_or(fl::Error::Denied)?;
         let active = api::active_session().map_err(|_| fl::Error::Denied)?;
-        sunlight_uac::accounts::authorize_admin(caller.uid, active.2).map_err(|_| fl::Error::Denied)?;
-        if msg.words[0] > 1 { return Err(fl::Error::Denied); }
-        fl::call(msg.words[0], fl::Handle { token: msg.words[1], generation: msg.words[2] },
-            msg.words[3], sunlight_ipc::account_session::SessionRef { id: active.0, epoch: active.1 })
+        sunlight_uac::accounts::authorize_admin(caller.uid, active.2)
+            .map_err(|_| fl::Error::Denied)?;
+        if msg.words[0] > 1 {
+            return Err(fl::Error::Denied);
+        }
+        fl::call(
+            msg.words[0],
+            fl::Handle {
+                token: msg.words[1],
+                generation: msg.words[2],
+            },
+            msg.words[3],
+            sunlight_ipc::account_session::SessionRef {
+                id: active.0,
+                epoch: active.1,
+            },
+        )
     })();
     match result {
-        Ok((token,generation)) => IpcMsg::with_label(fl::REPLY).word(0,0).word(1,token).word(2,generation),
-        Err(error) => IpcMsg::with_label(fl::REPLY).word(0,error as u64),
+        Ok((token, generation)) => IpcMsg::with_label(fl::REPLY)
+            .word(0, 0)
+            .word(1, token)
+            .word(2, generation),
+        Err(error) => IpcMsg::with_label(fl::REPLY).word(0, error as u64),
     }
 }

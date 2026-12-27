@@ -3,8 +3,8 @@
 //! and "." are supported. No descriptor or concurrent mutation contract.
 //! Callers provide valid C strings/live streams and serialize each stream.
 use crate::{errno, sys::Errno, DirEntry, MAX_PATH};
-use core::{ffi::c_int, ptr};
 use core::ffi::CStr;
+use core::{ffi::c_int, ptr};
 
 #[repr(C)]
 pub struct CDirentV1 {
@@ -43,7 +43,8 @@ pub unsafe extern "C" fn opendir_v1(path: *const u8) -> *mut SunlightDirV1 {
         errno::set_errno(36);
         return ptr::null_mut();
     };
-    let stream = crate::alloc::calloc(1, core::mem::size_of::<SunlightDirV1>()).cast::<SunlightDirV1>();
+    let stream =
+        crate::alloc::calloc(1, core::mem::size_of::<SunlightDirV1>()).cast::<SunlightDirV1>();
     if stream.is_null() {
         errno::set_errno(errno::ENOMEM);
         return ptr::null_mut();

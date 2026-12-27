@@ -1,7 +1,7 @@
 extern crate std;
 use std::eprintln;
 
-use super::{DInt, HInt, MinInt, i256, u256};
+use super::{i256, u256, DInt, HInt, MinInt};
 use crate::support::{Int as _, NarrowingDiv};
 
 const LOHI_SPLIT: u128 = 0xaaaaaaaaaaaaaaaaffffffffffffffff;

@@ -161,11 +161,13 @@ impl MemoryAccountingSnapshot {
 
     /// Managed capacity plus the separate measured pinned boot backing.
     pub fn tracked_capacity_bytes(&self) -> u64 {
-        self.managed_bytes.saturating_add(self.pinned_boot_bytes().unwrap_or(0))
+        self.managed_bytes
+            .saturating_add(self.pinned_boot_bytes().unwrap_or(0))
     }
 
     pub fn tracked_resident_bytes(&self) -> u64 {
-        self.used_bytes().saturating_add(self.pinned_boot_bytes().unwrap_or(0))
+        self.used_bytes()
+            .saturating_add(self.pinned_boot_bytes().unwrap_or(0))
     }
 
     pub fn kernel_total_bytes(&self) -> u64 {
@@ -1085,8 +1087,14 @@ mod cpu_tests {
         let mut reader = reader();
         reader.page_ptr = &page.base;
         for value in [
-            0, 1, 86_400, i32::MAX as u64, i32::MAX as u64 + 1,
-            u32::MAX as u64, u32::MAX as u64 + 1, u64::MAX,
+            0,
+            1,
+            86_400,
+            i32::MAX as u64,
+            i32::MAX as u64 + 1,
+            u32::MAX as u64,
+            u32::MAX as u64 + 1,
+            u64::MAX,
         ] {
             page.uptimes[0] = value;
             page.base.process_metrics[0].uptime_secs = value.min(u32::MAX as u64) as u32;

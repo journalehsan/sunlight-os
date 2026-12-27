@@ -304,15 +304,17 @@ pub fn count_embedded_ramfs_pages(
     image_frames: u64,
 ) -> u64 {
     let image_end = image_start + image_frames * FRAME_BYTES;
-    let spans = || entries.iter().filter_map(|entry| {
-        if entry.data.is_empty() {
-            return None;
-        }
-        let start = entry.data.as_ptr() as u64;
-        let end = start + entry.data.len() as u64;
-        assert!(image_start <= start && end <= image_end);
-        Some((start / FRAME_BYTES, end.div_ceil(FRAME_BYTES)))
-    });
+    let spans = || {
+        entries.iter().filter_map(|entry| {
+            if entry.data.is_empty() {
+                return None;
+            }
+            let start = entry.data.as_ptr() as u64;
+            let end = start + entry.data.len() as u64;
+            assert!(image_start <= start && end <= image_end);
+            Some((start / FRAME_BYTES, end.div_ceil(FRAME_BYTES)))
+        })
+    };
     let mut pages = 0;
     let mut cursor = image_start / FRAME_BYTES;
     while let Some((start, end)) = spans()

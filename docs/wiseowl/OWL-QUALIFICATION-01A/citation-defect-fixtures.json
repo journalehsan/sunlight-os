@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "declared_id_overrides_nonconforming_filename",
+      "path": "synthetic/odd-title.md",
+      "declared_document_id": "WOK-QUAL-902",
+      "expected_document_id": "WOK-QUAL-902",
+      "previous_failure": "WOK-UNKNOWN-000"
+    },
+    {
+      "name": "similar_titles_remain_distinct",
+      "sources": ["WOK-SIM-001", "WOK-SIM-002"],
+      "expected_document_ids": ["WOK-SIM-001", "WOK-SIM-002"]
+    },
+    {
+      "name": "multiple_chunks_share_document_identity",
+      "source": "WOK-MULTI-001",
+      "chunk_count": 2,
+      "expected_document_id_for_all_chunks": "WOK-MULTI-001"
+    },
+    {
+      "name": "revised_source_keeps_identity_and_changes_digest",
+      "source": "WOK-REV-001",
+      "revisions": [1, 2],
+      "expected_document_id": "WOK-REV-001",
+      "expected_digest_change": true
+    },
+    {
+      "name": "brain_console_citation_consistency",
+      "brain_metadata_document_id": "WOK-QUAL-902",
+      "console_display_document_id": "WOK-QUAL-902",
+      "expected_equal": true
+    }
+  ]
+}

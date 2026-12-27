@@ -1,0 +1,18 @@
+{
+  "id": "css-cascade-flex",
+  "document": "cascade.html",
+  "viewport": {"width": 320, "height": 160},
+  "requires": ["css", "flex", "local_resources"],
+  "assertions": [
+    {"type": "resource", "url": "styles/site.css", "expected": "loaded"},
+    {"type": "resource", "url": "base.css", "expected": "loaded"},
+    {"type": "style", "selector": "#row", "property": "display", "expected": "flex"},
+    {"type": "style", "selector": "#row", "property": "background-color", "expected": "#e0f0f8"},
+    {"type": "style", "selector": "#marked", "property": "width", "expected": "120px"},
+    {"type": "style", "selector": "#second", "property": "width", "expected": "130px"},
+    {"type": "style", "selector": "#label", "property": "color", "expected": "#123456"},
+    {"type": "style", "selector": "#label", "property": "font-size", "expected": "20px"},
+    {"type": "geometry", "selector": "#marked", "field": "width", "expected": 132},
+    {"type": "position", "selector": "#second", "relative_to": "#marked", "relation": "right_of"}
+  ]
+}

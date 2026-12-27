@@ -55,9 +55,10 @@ impl Queue {
                 let cause = if now >= request.deadline {
                     Some("expired")
                 } else if wire::peer(Peer::Inspect, request.owner.pid) != Some(request.owner)
-                    || (request.graphical && request.reviewer.is_some_and(|display| {
-                        wire::peer(Peer::InspectDisplay, display.pid) != Some(display)
-                    }))
+                    || (request.graphical
+                        && request.reviewer.is_some_and(|display| {
+                            wire::peer(Peer::InspectDisplay, display.pid) != Some(display)
+                        }))
                 {
                     Some("retired")
                 } else {
@@ -261,7 +262,10 @@ impl Queue {
         if msg.label == wire::GUI_REQUEST {
             serial_println!(
                 "[UAC-GUI-01A] requester id={}:{} pid={} action={:?} leaf={}",
-                owner.observer_incarnation, id, owner.pid, operation.action,
+                owner.observer_incarnation,
+                id,
+                owner.pid,
+                operation.action,
                 char::from(operation.leaf)
             );
         }

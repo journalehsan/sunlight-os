@@ -88,7 +88,9 @@ enum Probe {
 
 #[cfg(feature = "vfs-consent")]
 pub(super) fn probe(args: &[&str]) -> u64 {
-    let [_, check, account] = args else { return 2; };
+    let [_, check, account] = args else {
+        return 2;
+    };
     let check = match *check {
         "replay" => Probe::Replay,
         "expiry" => Probe::Expiry,
@@ -161,14 +163,22 @@ fn run_command(args: &[&str], probe: Probe) -> u64 {
         }
         let denied = sys::check(launch()).is_err();
         let elapsed = sunlight_ipc::monotonic_millis().saturating_sub(started);
-        println!("runas probe: old issuer ticket denied={} elapsed-ms={}", denied, elapsed);
+        println!(
+            "runas probe: old issuer ticket denied={} elapsed-ms={}",
+            denied, elapsed
+        );
         return u64::from(!denied || elapsed >= 3000);
     }
     #[cfg(feature = "vfs-consent")]
     if matches!(probe, Probe::Expiry) {
         let deadline = sunlight_ipc::monotonic_millis().saturating_add(6000);
-        while let Some(remaining) = deadline.checked_sub(sunlight_ipc::monotonic_millis()).filter(|remaining| *remaining != 0) {
-            if sunlight_ipc::native_poll(&mut [], remaining as i32).is_err() { return 1; }
+        while let Some(remaining) = deadline
+            .checked_sub(sunlight_ipc::monotonic_millis())
+            .filter(|remaining| *remaining != 0)
+        {
+            if sunlight_ipc::native_poll(&mut [], remaining as i32).is_err() {
+                return 1;
+            }
         }
         let denied = sys::check(launch()).is_err();
         println!("runas probe: expired ticket denied={}", denied);

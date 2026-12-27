@@ -40,7 +40,11 @@ pub struct ReadTotals {
 }
 
 impl ReadTotals {
-    const ZERO: Self = Self { completions: 0, sectors_512: 0, elapsed_ns: 0 };
+    const ZERO: Self = Self {
+        completions: 0,
+        sectors_512: 0,
+        elapsed_ns: 0,
+    };
 }
 
 impl Default for DeviceRegistry {
@@ -158,15 +162,16 @@ impl DeviceRegistry {
         } else {
             self.get(source.parent)?
         };
-        (disk.parent == 0 && source.blocks != 0
+        (disk.parent == 0
+            && source.blocks != 0
             && source.start.checked_add(source.blocks)? <= disk.blocks)
             .then_some((disk, source))
     }
 
     fn child_slot(&self, id: u64) -> Option<usize> {
-        self.entries.iter().position(|entry| {
-            entry.is_some_and(|entry| entry.id == id && entry.parent != 0)
-        })
+        self.entries
+            .iter()
+            .position(|entry| entry.is_some_and(|entry| entry.id == id && entry.parent != 0))
     }
 
     pub fn read_totals(&self, id: u64) -> Option<ReadTotals> {
@@ -239,7 +244,10 @@ mod tests {
         for (id, start, blocks) in [(disk, 0, 100), (first, 10, 20), (sibling, 40, 20)] {
             let (physical, source) = registry.resolve_extent(id).unwrap();
             assert_eq!((physical.id, physical.blocks), (disk, 100));
-            assert_eq!((source.id, source.start, source.blocks), (id, start, blocks));
+            assert_eq!(
+                (source.id, source.start, source.blocks),
+                (id, start, blocks)
+            );
         }
         assert!(registry.resolve_extent(u64::MAX).is_none());
         assert_eq!(registry.read_totals(first), Some(ReadTotals::ZERO));
@@ -247,7 +255,11 @@ mod tests {
         // Intervals [10, 20) and [15, 25): one success and one failure.
         registry.retire_read(first, 512, 20 - 10);
         registry.retire_read(first, 0, 25 - 15);
-        let baseline = ReadTotals { completions: 2, sectors_512: 1, elapsed_ns: 20 };
+        let baseline = ReadTotals {
+            completions: 2,
+            sectors_512: 1,
+            elapsed_ns: 20,
+        };
         assert_eq!(registry.read_totals(first), Some(baseline));
         assert_eq!(registry.read_totals(first), Some(baseline));
         let registry = Mutex::new(registry);
@@ -271,7 +283,9 @@ mod tests {
         assert_eq!(registry.read_totals(sibling), Some(ReadTotals::ZERO));
         registry.entries[1] = None;
         let replacement_parent = registry.register_disk(100, READ).unwrap();
-        registry.register_partitions(replacement_parent, &table).unwrap();
+        registry
+            .register_partitions(replacement_parent, &table)
+            .unwrap();
         assert_eq!(registry.read_totals(first), None);
         let replacement = registry.find_extent(replacement_parent, 10, 20).unwrap();
         assert_eq!(registry.read_totals(replacement.id), Some(ReadTotals::ZERO));
@@ -320,11 +334,16 @@ mod tests {
         assert_eq!(registry.resolve_extent(second.id), None);
         assert_eq!(registry.get(usb), None);
         assert_eq!(registry.find_extent(virtio, 10, 20), Some(first));
-        let replacement = registry.register_disk(100, READ | WRITE | FLUSH | USB).unwrap();
+        let replacement = registry
+            .register_disk(100, READ | WRITE | FLUSH | USB)
+            .unwrap();
         registry.register_partitions(replacement, &table).unwrap();
         assert!(replacement > second.id);
         assert_eq!(registry.resolve_extent(second.id), None);
-        assert_eq!(registry.find_extent(replacement, 10, 20).unwrap().parent, replacement);
+        assert_eq!(
+            registry.find_extent(replacement, 10, 20).unwrap().parent,
+            replacement
+        );
     }
 
     #[test]

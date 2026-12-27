@@ -155,7 +155,8 @@ impl DesktopShortcut {
             alt: false,
             super_key: false,
             shift,
-        } = event else {
+        } = event
+        else {
             return None;
         };
         match (keycode, shift) {

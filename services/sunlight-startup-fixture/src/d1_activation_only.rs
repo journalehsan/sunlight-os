@@ -17,8 +17,9 @@ pub extern "C" fn _start() -> ! {
     .unwrap();
     let allowed =
         reply.label == d::OK && ipc::nameserver_lookup_timeout("d1-fixture", 500).is_none();
-    let after_denial = ipc::ipc_call_timeout(manager,
-        d::request(d::DISCOVER, "d1-fixture").unwrap(), 500).unwrap();
+    let after_denial =
+        ipc::ipc_call_timeout(manager, d::request(d::DISCOVER, "d1-fixture").unwrap(), 500)
+            .unwrap();
     let allowed = allowed && after_denial.label == d::OK;
     ipc::ipc_reply(IpcMsg::with_label(d::OK).word(0, allowed as u64));
     sunlight_libc::exit(if allowed { 0 } else { 99 })

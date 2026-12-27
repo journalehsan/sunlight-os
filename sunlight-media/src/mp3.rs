@@ -276,10 +276,8 @@ mod tests {
 
     #[test]
     fn bundled_mp3_files_decode_and_seek_with_bounded_storage() {
-        for (name, expected_rate) in [
-            ("002-Zamfir-EinsamerHirte.mp3", 48_000),
-            ("014-SecretGarden-SongFromASecretGarden.mp3", 48_000),
-        ] {
+        let expected_rate = 48_000;
+        for name in ["The Dawn We Made.mp3", "Leave a Little Sunlight On.mp3"] {
             let path = std::format!("{}/../assets/sounds/{name}", env!("CARGO_MANIFEST_DIR"));
             let bytes = std::fs::read(path).unwrap();
             assert!(bytes.len() <= crate::decoder::MAX_COMPRESSED_BYTES);
@@ -322,7 +320,7 @@ mod tests {
             MediaErrorKind::MalformedMedia
         );
         let path = std::format!(
-            "{}/../assets/sounds/014-SecretGarden-SongFromASecretGarden.mp3",
+            "{}/../assets/sounds/The Dawn We Made.mp3",
             env!("CARGO_MANIFEST_DIR")
         );
         let bytes = std::fs::read(path).unwrap();

@@ -23,7 +23,10 @@ where
     }
     let len = u32::from_le_bytes(len_buf) as usize;
     if len > MAX_FRAME_BYTES {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "frame too large"));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "frame too large",
+        ));
     }
     let mut body = vec![0u8; len];
     stream.read_exact(&mut body).await?;
@@ -36,7 +39,10 @@ where
 {
     use tokio::io::AsyncWriteExt;
     if body.len() > MAX_FRAME_BYTES {
-        return Err(io::Error::new(io::ErrorKind::InvalidInput, "frame too large"));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "frame too large",
+        ));
     }
     stream.write_all(&(body.len() as u32).to_le_bytes()).await?;
     stream.write_all(body).await?;

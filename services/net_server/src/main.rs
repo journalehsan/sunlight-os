@@ -221,7 +221,9 @@ pub extern "C" fn _start() -> ! {
     let mut activity = [0u64; 4];
     loop {
         #[cfg(feature = "native-guest-activity")]
-        { activity[0] += 1; }
+        {
+            activity[0] += 1;
+        }
         progress_network(&mut sockets);
         complete_waiters(&mut sockets);
         #[cfg(feature = "socket-inventory")]
@@ -230,7 +232,10 @@ pub extern "C" fn _start() -> ! {
             let waiters = unsafe { WAITERS.as_ref().unwrap() };
             let slots = manager.inventory(&sockets);
             let registrations: usize = waiters.iter().map(|waiter| waiter.identities.len()).sum();
-            let tickets = waiters.iter().filter(|waiter| waiter.ticket.is_some()).count();
+            let tickets = waiters
+                .iter()
+                .filter(|waiter| waiter.ticket.is_some())
+                .count();
             let snapshot = (slots, waiters.len(), registrations, tickets);
             let now = monotonic_millis();
             let topology_changed = last_snapshot.map(|(previous, _, _, _)| previous) != Some(slots);
@@ -252,7 +257,9 @@ pub extern "C" fn _start() -> ! {
                 Some(msg) => msg,
                 None => {
                     #[cfg(feature = "native-guest-activity")]
-                    { activity[1] += 1; }
+                    {
+                        activity[1] += 1;
+                    }
                     continue;
                 }
             },
@@ -273,7 +280,9 @@ pub extern "C" fn _start() -> ! {
             }
         }
         #[cfg(feature = "native-guest-activity")]
-        { activity[3] += 1; }
+        {
+            activity[3] += 1;
+        }
         #[cfg(feature = "native-guest-activity")]
         if matches!(msg.label, NetOp::WAIT | NetOp::WAIT_ARM | NetOp::WAIT_BATCH) {
             activity[2] += 1;
@@ -299,14 +308,21 @@ pub extern "C" fn _start() -> ! {
 type Exchanges = alloc::collections::VecDeque<(u64, IpcMsg)>;
 
 fn dispatch(msg: IpcMsg, sockets: &mut SocketSet<'static>, pending: &mut Exchanges) {
-    if matches!(msg.label, NetOp::RESOLVE | NetOp::UDP_EXCHANGE | NetOp::RELOAD_HOSTS | NetOp::PING) {
+    if matches!(
+        msg.label,
+        NetOp::RESOLVE | NetOp::UDP_EXCHANGE | NetOp::RELOAD_HOSTS | NetOp::PING
+    ) {
         match ipc_defer_reply() {
             Ok(token) => pending.push_back((token, msg)),
             Err(_) => {
                 if msg.label == NetOp::UDP_EXCHANGE {
                     let _ = shm_free(msg.caps[0]);
                 }
-                ipc_reply(IpcMsg::with_label(msg.label).word(0, 0).word(1, NetStatus::INTERNAL));
+                ipc_reply(
+                    IpcMsg::with_label(msg.label)
+                        .word(0, 0)
+                        .word(1, NetStatus::INTERNAL),
+                );
             }
         }
         return;
@@ -709,13 +725,18 @@ fn handle_msg(msg: IpcMsg, sockets: &mut SocketSet<'static>) -> IpcMsg {
         NetOp::SHUT_WRITE | NetOp::NODELAY | NetOp::READINESS => {
             let id = SocketIdentity(msg.words[0]);
             let result = unsafe {
-                TCP_MANAGER.as_mut().ok_or(TcpError::SocketError).and_then(|tcp| {
-                    match msg.label {
+                TCP_MANAGER
+                    .as_mut()
+                    .ok_or(TcpError::SocketError)
+                    .and_then(|tcp| match msg.label {
                         NetOp::SHUT_WRITE => tcp.shutdown_write(msg.badge, id, sockets).map(|_| 0),
-                        NetOp::NODELAY => tcp.nodelay(msg.badge, id, msg.words[1], sockets).map(u64::from),
-                        _ => tcp.ready(msg.badge, id, sockets).map(|ready| ready.bits() as u64),
-                    }
-                })
+                        NetOp::NODELAY => tcp
+                            .nodelay(msg.badge, id, msg.words[1], sockets)
+                            .map(u64::from),
+                        _ => tcp
+                            .ready(msg.badge, id, sockets)
+                            .map(|ready| ready.bits() as u64),
+                    })
             };
             socket_reply(msg.label, result.unwrap_or(0), result.err())
         }
@@ -883,7 +904,12 @@ fn handle_exchange(
                                 Ok((ip, ttl)) => {
                                     debug_log(&alloc::format!(
                                         "[DNSDBG] upstream ok host='{}' ip={}.{}.{}.{} ttl={}",
-                                        hostname, ip[0], ip[1], ip[2], ip[3], ttl
+                                        hostname,
+                                        ip[0],
+                                        ip[1],
+                                        ip[2],
+                                        ip[3],
+                                        ttl
                                     ));
                                     chain.cache_insert(hostname, ip, ttl, now);
                                     Some(ip)
@@ -909,9 +935,7 @@ fn handle_exchange(
                                                         "[DNSDBG] fallback ok host='{}' ip={}.{}.{}.{} ttl={}",
                                                         hostname, ip[0], ip[1], ip[2], ip[3], ttl
                                                     ));
-                                                    chain.cache_insert(
-                                                        hostname, ip, ttl, now,
-                                                    );
+                                                    chain.cache_insert(hostname, ip, ttl, now);
                                                     resolved = Some(ip);
                                                     break;
                                                 }
@@ -1333,7 +1357,10 @@ fn control_wait(msg: IpcMsg) -> Option<IpcMsg> {
     let ticket = [msg.words[0], msg.words[1]];
     let waiters = unsafe { WAITERS.as_mut().unwrap() };
     let missing = wait_reply(NetStatus::NOT_CONNECTED, SocketIdentity::INVALID, 0);
-    let Some(index) = waiters.iter().position(|entry| entry.ticket == Some(ticket)) else {
+    let Some(index) = waiters
+        .iter()
+        .position(|entry| entry.ticket == Some(ticket))
+    else {
         return Some(missing);
     };
     if msg.label == NetOp::WAIT_CANCEL {
@@ -1360,16 +1387,24 @@ fn control_wait(msg: IpcMsg) -> Option<IpcMsg> {
 fn handle_wait(msg: IpcMsg, sockets: &mut SocketSet<'static>) -> Option<IpcMsg> {
     let batch = msg.label == NetOp::WAIT_BATCH;
     let ticket = (batch || msg.label == NetOp::WAIT_ARM).then_some([msg.words[2], msg.words[3]]);
-    let limit = if batch { NetPoll::MAX_IDENTITIES } else { MAX_WAIT_SET };
+    let limit = if batch {
+        NetPoll::MAX_IDENTITIES
+    } else {
+        MAX_WAIT_SET
+    };
     let count = (msg.words[0] as usize).min(limit);
     let timeout_ms = msg.words[1];
-    let per_identity_interest = ticket.is_some() || msg.words[3] & NetWait::PER_IDENTITY_INTEREST != 0;
+    let per_identity_interest =
+        ticket.is_some() || msg.words[3] & NetWait::PER_IDENTITY_INTEREST != 0;
     let interest = if msg.words[2] == 0 {
         u32::MAX
     } else {
         msg.words[2] as u32
     };
-    if count == 0 || (batch && msg.words[0] > limit as u64) || msg.caps[0] == CapabilityToken::INVALID {
+    if count == 0
+        || (batch && msg.words[0] > limit as u64)
+        || msg.caps[0] == CapabilityToken::INVALID
+    {
         return Some(wait_reply(
             NetStatus::INVALID_STATE,
             SocketIdentity::INVALID,
@@ -1390,7 +1425,11 @@ fn handle_wait(msg: IpcMsg, sockets: &mut SocketSet<'static>) -> Option<IpcMsg> 
     let interests = if per_identity_interest {
         unsafe {
             core::slice::from_raw_parts(
-                page.add(if batch { NetPoll::INTEREST_OFFSET } else { NetWait::INTEREST_OFFSET }) as *const u32,
+                page.add(if batch {
+                    NetPoll::INTEREST_OFFSET
+                } else {
+                    NetWait::INTEREST_OFFSET
+                }) as *const u32,
                 count,
             )
         }
@@ -1426,18 +1465,15 @@ fn handle_wait(msg: IpcMsg, sockets: &mut SocketSet<'static>) -> Option<IpcMsg> 
     if let Some((identity, ready)) = ready {
         return Some(wait_reply(NetStatus::OK, identity, ready));
     }
-    if !batch && !identities
-        .iter()
-        .any(|identity| identity_resolves(msg.badge, *identity, sockets))
+    if !batch
+        && !identities
+            .iter()
+            .any(|identity| identity_resolves(msg.badge, *identity, sockets))
     {
         // Every requested socket was reaped. Report the terminal connection
         // status even for a zero-timeout snapshot; otherwise a poll snapshot
         // would silently show idle for a descriptor whose peer is gone.
-        return Some(wait_reply(
-            NetStatus::NOT_CONNECTED,
-            identities[0],
-            0,
-        ));
+        return Some(wait_reply(NetStatus::NOT_CONNECTED, identities[0], 0));
     }
     if timeout_ms == 0 {
         return Some(wait_reply(
@@ -1448,7 +1484,8 @@ fn handle_wait(msg: IpcMsg, sockets: &mut SocketSet<'static>) -> Option<IpcMsg> 
     }
     if let Some(key) = ticket {
         let waiters = unsafe { WAITERS.as_mut().unwrap() };
-        if key == [0; 2] || waiters.len() >= MAX_WAITERS
+        if key == [0; 2]
+            || waiters.len() >= MAX_WAITERS
             || waiters.iter().any(|entry| entry.ticket == ticket)
         {
             return Some(wait_reply(NetStatus::NO_SLOTS, SocketIdentity::INVALID, 0));
@@ -1463,7 +1500,11 @@ fn handle_wait(msg: IpcMsg, sockets: &mut SocketSet<'static>) -> Option<IpcMsg> 
             batch,
             deadline_ms: monotonic_millis().saturating_add(timeout_ms.min(NetPoll::MAX_LEASE_MS)),
         });
-        return Some(wait_reply(NetStatus::WOULD_BLOCK, SocketIdentity::INVALID, 0));
+        return Some(wait_reply(
+            NetStatus::WOULD_BLOCK,
+            SocketIdentity::INVALID,
+            0,
+        ));
     }
     let completion_token = match ipc_defer_reply() {
         Ok(token) => token,
@@ -1513,15 +1554,22 @@ fn complete_waiters(sockets: &mut SocketSet<'static>) {
         }
         if waiter.batch {
             if !sunlight_ipc::process_is_alive(waiter.owner_pid) {
-                let _ = ipc_complete_deferred_reply(token, wait_reply(
-                    NetStatus::NOT_CONNECTED, SocketIdentity::INVALID, 0,
-                ));
+                let _ = ipc_complete_deferred_reply(
+                    token,
+                    wait_reply(NetStatus::NOT_CONNECTED, SocketIdentity::INVALID, 0),
+                );
                 return false;
             }
-            let reply = ready_batch(waiter.owner_pid, &waiter.identities, &waiter.interests, sockets)
-                .or_else(|| (now >= waiter.deadline_ms).then(|| {
-                    wait_reply(NetStatus::TIMEOUT, SocketIdentity::INVALID, 0)
-                }));
+            let reply = ready_batch(
+                waiter.owner_pid,
+                &waiter.identities,
+                &waiter.interests,
+                sockets,
+            )
+            .or_else(|| {
+                (now >= waiter.deadline_ms)
+                    .then(|| wait_reply(NetStatus::TIMEOUT, SocketIdentity::INVALID, 0))
+            });
             if let Some(reply) = reply {
                 let _ = ipc_complete_deferred_reply(token, reply);
                 return false;

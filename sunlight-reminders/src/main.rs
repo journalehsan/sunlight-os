@@ -208,7 +208,8 @@ impl TaskEditor {
         self.title.set_text("");
         self.notes.set_text("");
         self.due_date.set_text(due_date.as_deref().unwrap_or(""));
-        self.due_time.set_text(due_time.as_ref().map_or("", |time| time.as_str()));
+        self.due_time
+            .set_text(due_time.as_ref().map_or("", |time| time.as_str()));
         self.reminder_date.set_text("");
         self.reminder_time.set_text("");
         self.clear_focus();

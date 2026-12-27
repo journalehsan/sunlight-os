@@ -1,0 +1,9 @@
+{
+  "id": "completion-must-be-explicit",
+  "document": {"inline": "<p>Pending</p>"},
+  "steps": [
+    {"op": "eval", "source": "fixtureAuthorize(function (ok) {});"},
+    {"op": "settle"}
+  ],
+  "assertions": [{"type": "exists", "selector": "p", "expected": true}]
+}

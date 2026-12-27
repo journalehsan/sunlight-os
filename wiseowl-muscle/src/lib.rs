@@ -442,8 +442,14 @@ impl ProcedureRegistry {
         }
     }
 
-    pub fn execute_match(&self, candidate: &MatchCandidate, keep_trace: bool) -> Result<ExecutionResult, MuscleError> {
-        let procedure = self.procedures.iter()
+    pub fn execute_match(
+        &self,
+        candidate: &MatchCandidate,
+        keep_trace: bool,
+    ) -> Result<ExecutionResult, MuscleError> {
+        let procedure = self
+            .procedures
+            .iter()
             .find(|p| p.id == candidate.procedure_id && p.version == candidate.version)
             .ok_or(MuscleError::NotFound)?;
         execute(procedure, &candidate.bindings, keep_trace)
@@ -791,8 +797,7 @@ fn parse_value(text: &str, kind: ValueType) -> Option<Value> {
                 return Some(Value::Number(Rational::integer(number as i128)));
             }
             let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
-            if digits.is_empty() || !digits.bytes().all(|c| c.is_ascii_digit() || c == b'.')
-            {
+            if digits.is_empty() || !digits.bytes().all(|c| c.is_ascii_digit() || c == b'.') {
                 return None;
             }
             wiseowl_logic::evaluate(&wiseowl_logic::ComputationRequest::expression(text))
@@ -882,7 +887,10 @@ fn reviewed_procedures() -> Vec<Procedure> {
         "percentage-of",
         "Percentage of a value",
         "percentage",
-        vec!["what is {percent}% of {base}", "calculate {percent} percent of {base}"],
+        vec![
+            "what is {percent}% of {base}",
+            "calculate {percent} percent of {base}",
+        ],
         vec!["percent", "base"],
         vec![
             Step::ReadInput {

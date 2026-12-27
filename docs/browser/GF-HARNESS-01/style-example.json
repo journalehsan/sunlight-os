@@ -1,0 +1,367 @@
+{
+  "document": "http://gf-fixture.invalid/cascade.html",
+  "viewport": {
+    "height": 160,
+    "width": 320
+  },
+  "authored": {
+    "embedded": [
+      {
+        "node": 8,
+        "text": "\nbody { margin: 0; color: #123456; font-size: 20px; }\n.item { width: 130px; }\nmain > .item { font-size: 1em; }\n#marked { width: 120px; padding: 4px; border: 2px solid #222; }\n"
+      }
+    ],
+    "external": {
+      "http://gf-fixture.invalid/styles/base.css": "#row { background-color: #e0f0f8; }\n",
+      "http://gf-fixture.invalid/styles/site.css": "@import \"base.css\";\n#row { display: flex; gap: 8px; }\n.item { width: 140px; }\n"
+    }
+  },
+  "parsed": [
+    {
+      "declarations": [
+        {
+          "important": false,
+          "parsed_value": "120px",
+          "property": "width",
+          "retained_raw": false,
+          "tokens": "120px"
+        },
+        {
+          "important": false,
+          "parsed_value": "4px",
+          "property": "padding-top",
+          "retained_raw": false,
+          "tokens": "4px"
+        },
+        {
+          "important": false,
+          "parsed_value": "4px",
+          "property": "padding-right",
+          "retained_raw": false,
+          "tokens": "4px"
+        },
+        {
+          "important": false,
+          "parsed_value": "4px",
+          "property": "padding-bottom",
+          "retained_raw": false,
+          "tokens": "4px"
+        },
+        {
+          "important": false,
+          "parsed_value": "4px",
+          "property": "padding-left",
+          "retained_raw": false,
+          "tokens": "4px"
+        },
+        {
+          "important": false,
+          "parsed_value": "2px solid #222",
+          "property": "border",
+          "retained_raw": false,
+          "tokens": "2px solid #222"
+        },
+        {
+          "important": false,
+          "parsed_value": "2px",
+          "property": "border-width",
+          "retained_raw": false,
+          "tokens": "2px"
+        },
+        {
+          "important": false,
+          "parsed_value": "2px",
+          "property": "border-top-width",
+          "retained_raw": false,
+          "tokens": "2px"
+        },
+        {
+          "important": false,
+          "parsed_value": "2px",
+          "property": "border-right-width",
+          "retained_raw": false,
+          "tokens": "2px"
+        },
+        {
+          "important": false,
+          "parsed_value": "2px",
+          "property": "border-bottom-width",
+          "retained_raw": false,
+          "tokens": "2px"
+        },
+        {
+          "important": false,
+          "parsed_value": "2px",
+          "property": "border-left-width",
+          "retained_raw": false,
+          "tokens": "2px"
+        },
+        {
+          "important": false,
+          "parsed_value": "solid",
+          "property": "border-style",
+          "retained_raw": false,
+          "tokens": "solid"
+        },
+        {
+          "important": false,
+          "parsed_value": "solid",
+          "property": "border-top-style",
+          "retained_raw": false,
+          "tokens": "solid"
+        },
+        {
+          "important": false,
+          "parsed_value": "solid",
+          "property": "border-right-style",
+          "retained_raw": false,
+          "tokens": "solid"
+        },
+        {
+          "important": false,
+          "parsed_value": "solid",
+          "property": "border-bottom-style",
+          "retained_raw": false,
+          "tokens": "solid"
+        },
+        {
+          "important": false,
+          "parsed_value": "solid",
+          "property": "border-left-style",
+          "retained_raw": false,
+          "tokens": "solid"
+        },
+        {
+          "important": false,
+          "parsed_value": "#222222",
+          "property": "border-color",
+          "retained_raw": false,
+          "tokens": "#222"
+        },
+        {
+          "important": false,
+          "parsed_value": "#222222",
+          "property": "border-top-color",
+          "retained_raw": false,
+          "tokens": "#222"
+        },
+        {
+          "important": false,
+          "parsed_value": "#222222",
+          "property": "border-right-color",
+          "retained_raw": false,
+          "tokens": "#222"
+        },
+        {
+          "important": false,
+          "parsed_value": "#222222",
+          "property": "border-bottom-color",
+          "retained_raw": false,
+          "tokens": "#222"
+        },
+        {
+          "important": false,
+          "parsed_value": "#222222",
+          "property": "border-left-color",
+          "retained_raw": false,
+          "tokens": "#222"
+        }
+      ],
+      "location": [
+        5,
+        1
+      ],
+      "media": null,
+      "selectors": [
+        "#marked"
+      ]
+    }
+  ],
+  "elements": [
+    {
+      "node": 14,
+      "tag": "div",
+      "computed": [
+        {
+          "property": "color",
+          "value": "#123456",
+          "winner": {
+            "important": false,
+            "inherited": true,
+            "location": null,
+            "original_selector": null,
+            "parsed_value": "#123456",
+            "property": "color",
+            "retained_raw": false,
+            "selector": "inherited",
+            "source": "parent element",
+            "source_order": 0,
+            "specificity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "property": "font-size",
+          "value": "20px",
+          "winner": {
+            "important": false,
+            "inherited": false,
+            "location": [
+              4,
+              1
+            ],
+            "original_selector": null,
+            "parsed_value": "1em",
+            "property": "font-size",
+            "retained_raw": false,
+            "selector": "main > .item",
+            "source": "style element",
+            "source_order": 142,
+            "specificity": [
+              0,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "property": "width",
+          "value": "120px",
+          "winner": {
+            "important": false,
+            "inherited": false,
+            "location": [
+              5,
+              1
+            ],
+            "original_selector": null,
+            "parsed_value": "120px",
+            "property": "width",
+            "retained_raw": false,
+            "selector": "#marked",
+            "source": "style element",
+            "source_order": 143,
+            "specificity": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "property": "padding-left",
+          "value": "4px",
+          "winner": {
+            "important": false,
+            "inherited": false,
+            "location": [
+              5,
+              1
+            ],
+            "original_selector": null,
+            "parsed_value": "4px",
+            "property": "padding-left",
+            "retained_raw": false,
+            "selector": "#marked",
+            "source": "style element",
+            "source_order": 144,
+            "specificity": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "property": "border-left-width",
+          "value": "2px",
+          "winner": {
+            "important": false,
+            "inherited": false,
+            "location": [
+              5,
+              1
+            ],
+            "original_selector": null,
+            "parsed_value": "2px",
+            "property": "border-left-width",
+            "retained_raw": false,
+            "selector": "#marked",
+            "source": "style element",
+            "source_order": 148,
+            "specificity": [
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "cascade_width": [
+        {
+          "important": false,
+          "inherited": false,
+          "location": [
+            3,
+            1
+          ],
+          "original_selector": null,
+          "parsed_value": "140px",
+          "property": "width",
+          "retained_raw": false,
+          "selector": ".item",
+          "source": "stylesheet http://gf-fixture.invalid/styles/site.css",
+          "source_order": 134,
+          "specificity": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "important": false,
+          "inherited": false,
+          "location": [
+            3,
+            1
+          ],
+          "original_selector": null,
+          "parsed_value": "130px",
+          "property": "width",
+          "retained_raw": false,
+          "selector": ".item",
+          "source": "style element",
+          "source_order": 141,
+          "specificity": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "important": false,
+          "inherited": false,
+          "location": [
+            5,
+            1
+          ],
+          "original_selector": null,
+          "parsed_value": "120px",
+          "property": "width",
+          "retained_raw": false,
+          "selector": "#marked",
+          "source": "style element",
+          "source_order": 143,
+          "specificity": [
+            1,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

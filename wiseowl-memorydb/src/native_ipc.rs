@@ -119,6 +119,9 @@ pub enum MemoryDbOp {
     /// Phase B: sanitized read-only identity status.
     GetIdentityStatus = 0x4D18,
     GetRecordEncoded = 0x4D19,
+    /// Brain-only, owner-scoped personal-memory operations.
+    PersonalRemember = 0x4D1A,
+    PersonalRecall = 0x4D1B,
     TestArmShmCrash = 0x4DF0,
     Reply = 0x4D80,
     Error = 0x4DFF,
@@ -152,6 +155,8 @@ impl MemoryDbOp {
             0x4D17 => Some(Self::VerifyGenerations),
             0x4D18 => Some(Self::GetIdentityStatus),
             0x4D19 => Some(Self::GetRecordEncoded),
+            0x4D1A => Some(Self::PersonalRemember),
+            0x4D1B => Some(Self::PersonalRecall),
             0x4DF0 => Some(Self::TestArmShmCrash),
             0x4D80 => Some(Self::Reply),
             0x4DFF => Some(Self::Error),

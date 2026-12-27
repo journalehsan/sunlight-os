@@ -1,0 +1,4 @@
+:root { --accent: #d69e2e; --pad: 16px; }
+body { margin: 0; background: #f7fafc; color: #1a202c; font-family: sans-serif; }
+main { width: 80%; margin: 24px auto; padding: var(--pad); border: 2px solid var(--accent); }
+h1 { color: #805ad5; } table { border-collapse: collapse; } th, td { padding: 6px; border: 1px solid #718096; }

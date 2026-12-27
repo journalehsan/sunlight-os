@@ -1,0 +1,49 @@
+{
+  "id": "initial",
+  "document": {
+    "loopback": "/zen/night.html"
+  },
+  "viewport": {
+    "width": 500,
+    "height": 844
+  },
+  "steps": [],
+  "assertions": [
+    {
+      "type": "count",
+      "selector": "#content",
+      "expected": 1
+    },
+    {
+      "type": "contains",
+      "outer": "#composition",
+      "inner": "#sidebar"
+    },
+    {
+      "type": "style",
+      "selector": "#banner",
+      "property": "background-color",
+      "expected": "#1d3831"
+    },
+    {
+      "type": "style",
+      "selector": "#feature",
+      "property": "border-top-color",
+      "expected": "#82c2aa"
+    },
+    {
+      "type": "resource",
+      "url": "night.css",
+      "expected": "loaded"
+    },
+    {
+      "type": "position",
+      "selector": "#sidebar",
+      "relative_to": "#content",
+      "relation": "below"
+    }
+  ],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

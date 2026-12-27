@@ -198,7 +198,10 @@ where
             continue;
         }
         let mut text = part.text.as_str();
-        if index == 0 && !quoted && (text.starts_with("~/") || (text == "~" && word.parts.len() == 1)) {
+        if index == 0
+            && !quoted
+            && (text.starts_with("~/") || (text == "~" && word.parts.len() == 1))
+        {
             if let Some(home) = env.get("HOME") {
                 fields[0].extend(home.chars().map(|ch| Atom {
                     ch: Some(ch),
@@ -450,7 +453,15 @@ mod tests {
         env.set("HOME", "/home/A B");
         assert_eq!(
             args(r#"echo ~ ~/docs '~' "~" ~other a~"#, &env),
-            ["echo", "/home/A B", "/home/A B/docs", "~", "~", "~other", "a~"]
+            [
+                "echo",
+                "/home/A B",
+                "/home/A B/docs",
+                "~",
+                "~",
+                "~other",
+                "a~"
+            ]
         );
     }
 

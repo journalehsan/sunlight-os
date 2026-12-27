@@ -83,7 +83,11 @@ impl Scheduler {
         CAP_BROKER.lock().grant_vfs_capability(issuer.pid, cap)
     }
 
-    pub(super) fn grant_requester_for_role(&self, pid: usize, trusted_role: bool) -> Option<&Process> {
+    pub(super) fn grant_requester_for_role(
+        &self,
+        pid: usize,
+        trusted_role: bool,
+    ) -> Option<&Process> {
         let issuer = self.current_process();
         if !trusted_role
             || issuer.is_exiting()
@@ -295,12 +299,15 @@ impl Scheduler {
         let broker = CAP_BROKER.lock();
         let (owner, issuer) = broker.account_session_participants(reference)?;
         let publication = if require_running {
-            let (published, sequence, tick) = self.processes.iter()
+            let (published, sequence, tick) = self
+                .processes
+                .iter()
                 .find(|participant| RecipientIdentity::of(participant) == owner)?
                 .observed_desktop?;
             // Sessiond normally withdraws within 50 ms. Bound stale positives
             // to 25 scheduler ticks even if it stops making progress.
-            if published != reference || sequence == 0 || self.global_tick.checked_sub(tick)? >= 25 {
+            if published != reference || sequence == 0 || self.global_tick.checked_sub(tick)? >= 25
+            {
                 return None;
             }
             sequence
@@ -344,14 +351,14 @@ impl Scheduler {
         #[cfg(feature = "native_c_guest")]
         let fixture = crate::native_c_guest::ssh_sessiond(owner)
             && crate::native_c_guest::ssh_auth_client(
-                &self.processes[self.shared_process_index(
-                    self.process_index_by_pid(pid).ok_or(Error::Denied)?
-                )]
+                &self.processes[self
+                    .shared_process_index(self.process_index_by_pid(pid).ok_or(Error::Denied)?)],
             );
         #[cfg(all(feature = "ssh_dev", not(feature = "native_c_guest")))]
-        let fixture = crate::ssh_dev::ssh_worker(&self.processes[self.shared_process_index(
-            self.process_index_by_pid(pid).ok_or(Error::Denied)?
-        )]);
+        let fixture = crate::ssh_dev::ssh_worker(
+            &self.processes
+                [self.shared_process_index(self.process_index_by_pid(pid).ok_or(Error::Denied)?)],
+        );
         #[cfg(not(any(feature = "native_c_guest", feature = "ssh_dev")))]
         let fixture = false;
         if !recipient.trusted_tty_session_service && !fixture {
@@ -483,10 +490,13 @@ impl Scheduler {
                 return Err(Error::Denied);
             }
             let broker = CAP_BROKER.lock();
-            let reference = self.runas_session(recipient, &broker).ok_or(Error::Denied)?;
-            if !broker.account_session_participants(reference).is_some_and(|(_, issuer)| {
-                issuer == RecipientIdentity::of(self.current_process())
-            }) {
+            let reference = self
+                .runas_session(recipient, &broker)
+                .ok_or(Error::Denied)?;
+            if !broker
+                .account_session_participants(reference)
+                .is_some_and(|(_, issuer)| issuer == RecipientIdentity::of(self.current_process()))
+            {
                 return Err(Error::Denied);
             }
             if (scope.target, scope.member, scope.revision) == (0, 0, 0) {

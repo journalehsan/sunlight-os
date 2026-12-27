@@ -1,7 +1,10 @@
 //! Process supervisor - tracks service lifecycle and handles restarts
 
 use crate::unit::{RestartPolicy, ServiceType, ServiceUnit};
-use sunlight_ipc::{service_lifecycle::{Readiness, State}, supervision::Identity};
+use sunlight_ipc::{
+    service_lifecycle::{Readiness, State},
+    supervision::Identity,
+};
 
 /// Wire/state codes shared with sunlightctl (keep in sync).
 pub const STATE_STOPPED: u32 = 0;
@@ -214,8 +217,10 @@ impl ServiceEntry {
         self.diagnostics.last_error_kind = kind;
         self.diagnostics.last_error_detail = detail;
         self.last_status_detail = kind;
-        if !matches!(kind, DETAIL_NONE | DETAIL_ALREADY_RUNNING | DETAIL_ALREADY_STOPPED | DETAIL_IN_PROGRESS)
-            && !(kind == DETAIL_EXITED && detail == 0)
+        if !matches!(
+            kind,
+            DETAIL_NONE | DETAIL_ALREADY_RUNNING | DETAIL_ALREADY_STOPPED | DETAIL_IN_PROGRESS
+        ) && !(kind == DETAIL_EXITED && detail == 0)
         {
             self.last_failure = (kind, detail);
         }
@@ -243,21 +248,35 @@ impl ServiceEntry {
 
     pub fn mark_spawned(&mut self, identity: Identity, started_at: u64, needs_ready: bool) {
         self.generation = identity.generation;
-        self.readiness = if needs_ready { Readiness::Pending } else { Readiness::Unknown };
+        self.readiness = if needs_ready {
+            Readiness::Pending
+        } else {
+            Readiness::Unknown
+        };
         self.mark_starting(identity.pid as u32, started_at);
         if needs_ready {
-            self.state = ServiceState::Starting { pid: identity.pid as u32, started_at, needs_ready };
+            self.state = ServiceState::Starting {
+                pid: identity.pid as u32,
+                started_at,
+                needs_ready,
+            };
         }
     }
 
     pub fn instance(&self) -> Option<Identity> {
-        let identity = Identity { pid: u64::from(self.state.pid()?), generation: self.generation };
+        let identity = Identity {
+            pid: u64::from(self.state.pid()?),
+            generation: self.generation,
+        };
         identity.valid().then_some(identity)
     }
 
     pub fn mark_ready(&mut self, instance: Identity, started_at: u64) -> bool {
-        if self.instance() != Some(instance) || !matches!(self.state,
-            ServiceState::Starting { .. } | ServiceState::Running { .. })
+        if self.instance() != Some(instance)
+            || !matches!(
+                self.state,
+                ServiceState::Starting { .. } | ServiceState::Running { .. }
+            )
             || self.readiness == Readiness::Failed
         {
             return false;
@@ -275,25 +294,43 @@ impl ServiceEntry {
     }
 
     pub fn lifecycle_state(&self) -> State {
-        if self.recovery_blocked || matches!(self.state, ServiceState::Stopping { timed_out: true, .. })
-            || !matches!(self.recovery.blocked, sunlight_ipc::service_lifecycle::RecoveryReason::None
-                | sunlight_ipc::service_lifecycle::RecoveryReason::DependencyUnavailable)
+        if self.recovery_blocked
+            || matches!(
+                self.state,
+                ServiceState::Stopping {
+                    timed_out: true,
+                    ..
+                }
+            )
+            || !matches!(
+                self.recovery.blocked,
+                sunlight_ipc::service_lifecycle::RecoveryReason::None
+                    | sunlight_ipc::service_lifecycle::RecoveryReason::DependencyUnavailable
+            )
         {
             return State::RecoveryBlocked;
         }
         match self.state {
             ServiceState::Stopped if self.waiting_for_dependencies => State::WaitingForDependencies,
-            ServiceState::Restarting { .. } if self.waiting_for_dependencies => State::WaitingForDependencies,
+            ServiceState::Restarting { .. } if self.waiting_for_dependencies => {
+                State::WaitingForDependencies
+            }
             ServiceState::Stopped if self.generation != 0 => State::Exited,
             ServiceState::Stopped => State::Inactive,
             ServiceState::Starting { .. } | ServiceState::Running { .. }
-                if self.readiness == Readiness::Failed => State::Failed,
+                if self.readiness == Readiness::Failed =>
+            {
+                State::Failed
+            }
             ServiceState::Starting { .. } => State::Starting,
             ServiceState::Running { .. } if self.readiness == Readiness::Ready => State::Ready,
             ServiceState::Running { .. } => State::RunningUnverified,
             ServiceState::Stopping { .. } => State::Stopping,
             ServiceState::Failed { exit_code: 0, .. }
-                if self.diagnostics.last_exit_status == Some(0) => State::Exited,
+                if self.diagnostics.last_exit_status == Some(0) =>
+            {
+                State::Exited
+            }
             ServiceState::Failed { .. } => State::Failed,
             ServiceState::Restarting { .. } => State::RestartPending,
         }
@@ -479,14 +516,23 @@ mod tests {
     #[test]
     fn replacement_rejects_old_generation_and_keeps_exit_status() {
         let mut entry = entry();
-        let old = Identity { pid: 42, generation: 7 };
-        let replacement = Identity { pid: 42, generation: 8 };
+        let old = Identity {
+            pid: 42,
+            generation: 7,
+        };
+        let replacement = Identity {
+            pid: 42,
+            generation: 8,
+        };
         entry.mark_spawned(old, 10, true);
         assert_eq!(entry.lifecycle_state(), State::Starting);
         assert!(entry.mark_ready(old, 10));
         entry.mark_stopping(42, 10, 20, true);
         assert!(!entry.mark_ready(old, 10));
-        assert_eq!(entry.observe_confirmed_exit(Some(143), 30), ExitDisposition::Restart);
+        assert_eq!(
+            entry.observe_confirmed_exit(Some(143), 30),
+            ExitDisposition::Restart
+        );
         entry.mark_spawned(replacement, 40, true);
         assert!(!entry.mark_ready(old, 10));
         assert_eq!(entry.lifecycle_state(), State::Starting);

@@ -1,0 +1,21 @@
+{
+  "id": "layout-resize-position-overflow",
+  "document": {"inline": "<style>body{margin:0}#outer{position:relative;width:240px;height:110px;overflow:hidden}#item{position:absolute;left:15px;top:17px;width:80px;height:36px;border:2px solid black}#text{width:50px} @media(max-width:300px){#outer{width:160px} #item{left:10px}}</style><div id='outer'><div id='item'><div id='text'>Fish wrap words</div></div></div>"},
+  "viewport": {"width": 400, "height": 160},
+  "requires": ["layout", "resize", "media_width"],
+  "steps": [
+    {"op": "check", "assertion": {"type": "geometry", "selector": "#outer", "field": "width", "expected": 240}},
+    {"op": "check", "assertion": {"type": "geometry", "selector": "#item", "field": "x", "expected": 15}},
+    {"op": "resize", "width": 240, "height": 160},
+    {"op": "settle"}
+  ],
+  "assertions": [
+    {"type": "style", "selector": "#outer", "property": "overflow", "expected": "hidden"},
+    {"type": "style", "selector": "#item", "property": "position", "expected": "absolute"},
+    {"type": "geometry", "selector": "#outer", "field": "width", "expected": 160},
+    {"type": "geometry", "selector": "#item", "field": "x", "expected": 10},
+    {"type": "geometry", "selector": "#item", "field": "y", "expected": 17},
+    {"type": "geometry", "selector": "#item", "rect": "content", "field": "width", "expected": 80},
+    {"type": "contains", "outer": "#outer", "inner": "#item"}
+  ]
+}

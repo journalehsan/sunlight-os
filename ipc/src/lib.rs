@@ -5,22 +5,22 @@ pub mod fastlane_operation;
 #[cfg(any(test, feature = "experimental-fastlane-authority"))]
 mod fastlane_operation_ipc;
 
+pub mod application;
 pub mod cpu_accounting;
-pub mod telemetry;
 pub mod display_metrics;
 pub mod display_modes;
 pub mod measurement_clock;
-pub mod netop;
 pub mod native_epoll;
+pub mod netop;
 pub mod pty;
 pub mod resource_ledger;
-pub mod session_completion;
-pub mod application;
-pub mod spawn_env;
-pub mod supervision;
 pub mod service_lifecycle;
+pub mod session_completion;
+pub mod spawn_env;
 pub mod storage;
+pub mod supervision;
 pub mod swap_policy;
+pub mod telemetry;
 pub mod vfs_grants;
 pub mod vfs_rpc;
 pub use display_metrics::{
@@ -42,7 +42,11 @@ pub const NATIVE_SYSCALL_TAG: u64 = 1 << 63;
 pub const WAITPID_NOHANG_EXTENSION: u64 = 0x5355_4E57_4E4F_4847;
 
 #[inline(always)]
-#[cfg(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test))))]
+#[cfg(any(
+    target_os = "none",
+    target_os = "sunlightos",
+    all(target_env = "musl", feature = "helios-ipc", not(test))
+))]
 const fn native_syscall_number(num: SunlightSyscall) -> u64 {
     if cfg!(target_os = "linux") {
         NATIVE_SYSCALL_TAG | num as u64
@@ -213,6 +217,8 @@ pub enum SunlightSyscall {
     WiseOwlConsumeSessionProof = 145,
     /// Braind-only authentication of a lifecycle endpoint's immediate caller.
     WiseOwlValidateLifecycleSource = 146,
+    /// MemoryDB-only: consume a one-shot personal-memory delegation minted by Brain.
+    WiseOwlValidateMemoryDelegation = 200,
     /// Locate the first Intel HDA PCI function and return BAR0. Gated to `audiod`.
     HdaInfo = 147,
     /// Locate an Ensoniq AudioPCI ES1371 I/O BAR. Gated to `audiod`.
@@ -1066,8 +1072,10 @@ pub fn service_capability_allows_hashed_name(mask: u64, name_key: u64) -> bool {
     if mask & ServiceCapability::HostKeyAdmin.bit() != 0 && name_key == name_to_u64("vfs") {
         return true;
     }
-    if mask & (ServiceCapability::ServiceLifecycle.bit() | ServiceCapability::ServiceNotify.bit()
-        | ServiceCapability::ServiceInspect.bit())
+    if mask
+        & (ServiceCapability::ServiceLifecycle.bit()
+            | ServiceCapability::ServiceNotify.bit()
+            | ServiceCapability::ServiceInspect.bit())
         != 0
         && name_key == name_to_u64("sunlightd")
     {
@@ -1364,10 +1372,13 @@ pub mod TimeMsg {
     pub const NEED_ADMIN: u64 = 11;
     pub const NEED_CALLER: u64 = 12;
     pub fn caller() -> Option<(u32, u32, bool)> {
-        let (identity, reply) = unsafe {
-            super::raw_syscall(super::SunlightSyscall::ClockPeer, 0, 0, 0, 0, 0, 0, 0)
-        };
-        (identity != u64::MAX).then_some((identity as u32, (identity >> 32) as u32, reply.words[0] == 1))
+        let (identity, reply) =
+            unsafe { super::raw_syscall(super::SunlightSyscall::ClockPeer, 0, 0, 0, 0, 0, 0, 0) };
+        (identity != u64::MAX).then_some((
+            identity as u32,
+            (identity >> 32) as u32,
+            reply.words[0] == 1,
+        ))
     }
     pub const GET_TIME: u64 = 1; // Query current UTC time
     pub const GET_STATE: u64 = 2; // Get full TimeState (back-compat: tz fields are 0)
@@ -1716,8 +1727,11 @@ pub mod sgp {
 
     impl SizeHints {
         pub fn valid(self) -> bool {
-            (0..2).all(|axis| self.min[axis] >= 0 && self.max[axis] >= 0
-                && (self.max[axis] == 0 || self.min[axis] <= self.max[axis]))
+            (0..2).all(|axis| {
+                self.min[axis] >= 0
+                    && self.max[axis] >= 0
+                    && (self.max[axis] == 0 || self.min[axis] <= self.max[axis])
+            })
         }
 
         pub fn constrain(self, axis: usize, wanted: i32, floor: i32, ceiling: i32) -> i32 {
@@ -1950,8 +1964,8 @@ pub mod sgp {
     }
 }
 
-pub mod launch_trace;
 pub mod input_diag;
+pub mod launch_trace;
 
 // For convenience, also re-export at top level (some code uses SgpMsg directly)
 pub use sgp::SgpMsg;
@@ -2606,8 +2620,16 @@ pub fn observe_running_desktop(reference: Option<account_session::SessionRef>) {
     if option_env!("SUNLIGHT_APP_OBSERVE") == Some("1") {
         let (id, epoch) = reference.map_or((0, 0), |r| (r.id, r.epoch));
         unsafe {
-            raw_syscall(SunlightSyscall::ValidateSessionCaller, id, OBSERVE_RUNNING_DESKTOP,
-                epoch, 0, 0, 0, 0);
+            raw_syscall(
+                SunlightSyscall::ValidateSessionCaller,
+                id,
+                OBSERVE_RUNNING_DESKTOP,
+                epoch,
+                0,
+                0,
+                0,
+                0,
+            );
         }
     }
 }
@@ -2646,7 +2668,16 @@ fn application_sample(
         return None;
     }
     let (tag, msg) = unsafe {
-        raw_syscall(SunlightSyscall::ValidateSessionCaller, pid, kind, 0, 0, 0, 0, 0)
+        raw_syscall(
+            SunlightSyscall::ValidateSessionCaller,
+            pid,
+            kind,
+            0,
+            0,
+            0,
+            0,
+            0,
+        )
     };
     let app = match tag {
         1 => application::Application::Files,
@@ -2662,8 +2693,11 @@ fn application_sample(
         id: msg.words[2],
         epoch: msg.words[3],
     });
-    (caller.incarnation != 0 && caller.address_space_generation != 0)
-        .then_some(((app, caller), session, msg.label))
+    (caller.incarnation != 0 && caller.address_space_generation != 0).then_some((
+        (app, caller),
+        session,
+        msg.label,
+    ))
 }
 pub const SESSION_PROTOCOL_VERSION: u16 = 1;
 pub const SESSION_ENDPOINT: &str = "sunlight.session.v1";
@@ -2973,6 +3007,10 @@ pub struct DelegatedCallerCapability {
 }
 
 impl DelegatedCallerCapability {
+    pub fn into_memory_delegation_words(self) -> (u64, u64) {
+        (self.opaque_id, self.integrity_tag)
+    }
+
     pub fn into_session_attestation_request(
         self,
         client_instance_id: u64,
@@ -3035,6 +3073,43 @@ pub struct ValidatedWiseOwlSessionProof {
     pub caller_uid: u32,
     pub session_id: u64,
     pub session_generation: u64,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct ValidatedWiseOwlMemoryDelegation {
+    pub caller_pid: u64,
+    pub caller_process_generation: u64,
+    pub caller_uid: u32,
+    pub session_id: u64,
+    pub session_generation: u64,
+}
+
+pub fn wiseowl_consume_memory_delegation(
+    opaque_id: u64,
+    integrity_tag: u64,
+) -> Option<ValidatedWiseOwlMemoryDelegation> {
+    let (caller_uid, reply) = unsafe {
+        raw_syscall(
+            SunlightSyscall::WiseOwlValidateMemoryDelegation,
+            opaque_id,
+            integrity_tag,
+            0,
+            0,
+            0,
+            0,
+            0,
+        )
+    };
+    if caller_uid == u64::MAX {
+        return None;
+    }
+    Some(ValidatedWiseOwlMemoryDelegation {
+        caller_pid: reply.words[0],
+        caller_process_generation: reply.words[1],
+        caller_uid: caller_uid as u32,
+        session_id: reply.words[2],
+        session_generation: reply.words[3],
+    })
 }
 
 /// Must be called by braind while its authenticated Console IPC request is
@@ -4991,7 +5066,11 @@ pub enum ShmError {
 #[inline(always)]
 // The seven argument registers mirror the native syscall ABI.
 #[allow(clippy::too_many_arguments)]
-#[cfg(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test))))]
+#[cfg(any(
+    target_os = "none",
+    target_os = "sunlightos",
+    all(target_env = "musl", feature = "helios-ipc", not(test))
+))]
 unsafe fn raw_syscall(
     num: SunlightSyscall,
     a1: u64,
@@ -5044,7 +5123,11 @@ unsafe fn raw_syscall(
 }
 
 #[inline(always)]
-#[cfg(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test))))]
+#[cfg(any(
+    target_os = "none",
+    target_os = "sunlightos",
+    all(target_env = "musl", feature = "helios-ipc", not(test))
+))]
 unsafe fn raw_syscall_ipc(num: SunlightSyscall, object: u64, msg: IpcMsg) -> (u64, IpcMsg) {
     let counts = msg.word_count as u64 | ((msg.cap_count as u64) << 32);
     let ret: u64;
@@ -5413,13 +5496,31 @@ mod receive_result_tests {
         use IpcReceiveError::*;
         assert_eq!(SunlightSyscall::IpcRecvUntil as u64, 196);
         for error in [
-            InvalidCapability, EndpointNotFound, InvalidArgument, Timeout, Cancelled,
-            PeerClosed, Interrupted, Capacity, Unavailable,
+            InvalidCapability,
+            EndpointNotFound,
+            InvalidArgument,
+            Timeout,
+            Cancelled,
+            PeerClosed,
+            Interrupted,
+            Capacity,
+            Unavailable,
         ] {
-            assert_eq!(decode_absolute_receive(error as u64, IpcMsg::empty()).err(), Some(error));
+            assert_eq!(
+                decode_absolute_receive(error as u64, IpcMsg::empty()).err(),
+                Some(error)
+            );
         }
-        assert_eq!(decode_absolute_receive(3, IpcMsg::empty()).err(), Some(Unavailable));
-        assert_eq!(decode_absolute_receive(0, IpcMsg::with_label(42)).unwrap().label, 42);
+        assert_eq!(
+            decode_absolute_receive(3, IpcMsg::empty()).err(),
+            Some(Unavailable)
+        );
+        assert_eq!(
+            decode_absolute_receive(0, IpcMsg::with_label(42))
+                .unwrap()
+                .label,
+            42
+        );
     }
 
     #[test]
@@ -6145,8 +6246,16 @@ pub fn end_task_if_current(pid: u32, generation: u32) -> bool {
         return false;
     }
     let (result, _) = unsafe {
-        raw_syscall(SunlightSyscall::Kill, u64::from(pid), CHECK_TARGET_GENERATION | 9,
-            u64::from(generation), 0, 0, 0, 0)
+        raw_syscall(
+            SunlightSyscall::Kill,
+            u64::from(pid),
+            CHECK_TARGET_GENERATION | 9,
+            u64::from(generation),
+            0,
+            0,
+            0,
+            0,
+        )
     };
     result == 0
 }
@@ -6185,7 +6294,16 @@ pub fn get_nice_for_caller(pid: u64) -> Option<i8> {
         return None;
     }
     let (nice, reply) = unsafe {
-        raw_syscall(SunlightSyscall::GetNice, pid, 0, NICE_IPC_CALLER, 0, 0, 0, 0)
+        raw_syscall(
+            SunlightSyscall::GetNice,
+            pid,
+            0,
+            NICE_IPC_CALLER,
+            0,
+            0,
+            0,
+            0,
+        )
     };
     (reply.words[0] == 1).then_some(nice as i8)
 }
@@ -6215,7 +6333,9 @@ pub fn set_time_utc(unix_secs: u64) -> u64 {
 }
 
 pub mod monotonic;
-pub use monotonic::{monotonic_clock_info, monotonic_now_ns, monotonic_now_us, monotonic_resolution_ns};
+pub use monotonic::{
+    monotonic_clock_info, monotonic_now_ns, monotonic_now_us, monotonic_resolution_ns,
+};
 pub use monotonic::{sleep_for_ns, sleep_until_ns, SleepError};
 
 /// Milliseconds since boot (~10 ms resolution, kernel timekeeper-derived).
@@ -6664,7 +6784,16 @@ impl ProcessExit {
     pub fn exit(code: i32) -> ! {
         // SAFETY: ProcessExit terminates the current process.
         unsafe {
-            raw_syscall(SunlightSyscall::ProcessExitGroup, code as u64, 0, 0, 0, 0, 0, 0);
+            raw_syscall(
+                SunlightSyscall::ProcessExitGroup,
+                code as u64,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+            );
         }
         loop {
             // SAFETY: hlt is safe in a non-returning fallback loop.
@@ -6826,7 +6955,11 @@ pub fn dma_alloc(pages: usize) -> Option<(*mut u8, u64)> {
 
 /// Syscall helper that preserves rax/rdx/r8 so hardware grants can return a
 /// physical address, a length, and a packed identity word.
-#[cfg(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test))))]
+#[cfg(any(
+    target_os = "none",
+    target_os = "sunlightos",
+    all(target_env = "musl", feature = "helios-ipc", not(test))
+))]
 unsafe fn raw_syscall_triple(num: SunlightSyscall, a1: u64, a2: u64, a3: u64) -> (u64, u64, u64) {
     let ret: u64;
     let out_rdx: u64;
@@ -6847,13 +6980,24 @@ unsafe fn raw_syscall_triple(num: SunlightSyscall, a1: u64, a2: u64, a3: u64) ->
     (ret, out_rdx, out_r8)
 }
 
-#[cfg(not(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test)))))]
+#[cfg(not(any(
+    target_os = "none",
+    target_os = "sunlightos",
+    all(target_env = "musl", feature = "helios-ipc", not(test))
+)))]
 mod hosted {
     use super::{IpcMsg, SunlightSyscall};
 
     #[allow(clippy::too_many_arguments)]
     pub(super) unsafe fn raw_syscall(
-        _: SunlightSyscall, _: u64, _: u64, _: u64, _: u64, _: u64, _: u64, _: u64,
+        _: SunlightSyscall,
+        _: u64,
+        _: u64,
+        _: u64,
+        _: u64,
+        _: u64,
+        _: u64,
+        _: u64,
     ) -> (u64, IpcMsg) {
         (u64::MAX, IpcMsg::with_label(0))
     }
@@ -6862,19 +7006,32 @@ mod hosted {
         (u64::MAX, IpcMsg::with_label(0))
     }
 
-    pub(super) unsafe fn raw_syscall_triple(_: SunlightSyscall, _: u64, _: u64, _: u64) -> (u64, u64, u64) {
+    pub(super) unsafe fn raw_syscall_triple(
+        _: SunlightSyscall,
+        _: u64,
+        _: u64,
+        _: u64,
+    ) -> (u64, u64, u64) {
         (u64::MAX, 0, 0)
     }
 }
 
-#[cfg(not(any(target_os = "none", target_os = "sunlightos", all(target_env = "musl", feature = "helios-ipc", not(test)))))]
+#[cfg(not(any(
+    target_os = "none",
+    target_os = "sunlightos",
+    all(target_env = "musl", feature = "helios-ipc", not(test))
+)))]
 use hosted::{raw_syscall, raw_syscall_ipc, raw_syscall_triple};
 
 /// Map the kernel telemetry page into this process; returns null on failure.
 pub fn map_telemetry() -> *const u8 {
     // SAFETY: MapTelemetry takes no pointers and returns a virtual address in rax.
     let (addr, _) = unsafe { raw_syscall(SunlightSyscall::MapTelemetry, 0, 0, 0, 0, 0, 0, 0) };
-    if addr == u64::MAX { core::ptr::null() } else { addr as *const u8 }
+    if addr == u64::MAX {
+        core::ptr::null()
+    } else {
+        addr as *const u8
+    }
 }
 
 const TELEMETRY_MAGIC: u64 = 0x5355_4E4C_5449_4D45;
@@ -6922,11 +7079,11 @@ pub fn scheduler_policy_name() -> Option<&'static str> {
         }
         core::sync::atomic::fence(core::sync::atomic::Ordering::Acquire);
         let magic = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*prefix).magic)) };
-        let policy = unsafe {
-            core::ptr::read_volatile(core::ptr::addr_of!((*prefix).scheduler_policy))
-        };
+        let policy =
+            unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*prefix).scheduler_policy)) };
         core::sync::atomic::fence(core::sync::atomic::Ordering::Acquire);
-        let end_sequence = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*prefix).sequence)) };
+        let end_sequence =
+            unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*prefix).sequence)) };
         if sequence == end_sequence && magic == TELEMETRY_MAGIC {
             return scheduler_policy_label(policy);
         }
@@ -7545,9 +7702,9 @@ mod audio_protocol_tests {
 
 pub mod account_session;
 pub mod accounts;
+pub mod demand;
 pub mod runas;
 pub mod vfs_consent;
-pub mod demand;
 
 /// Native caller-owned execution lifecycle. IDs are never reused.
 /// op: 0 begin, 1 cancellation status, 2 end, 3 interrupt owned scope.
@@ -7614,5 +7771,5 @@ pub fn foreground_session_counts(session: u64, generation: u64) -> u64 {
 #[cfg(feature = "experimental-fastlane-authority")]
 pub mod fastlane_authority;
 
-pub mod usb_storage;
 pub mod block_grant;
+pub mod usb_storage;

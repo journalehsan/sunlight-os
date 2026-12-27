@@ -143,6 +143,12 @@ fn clause(p: &Proposition, concepts: &[Concept]) -> Option<String> {
         Predicate::PartOf => ("belong to", "belongs to"),
         Predicate::Contains => ("have", "has"),
         Predicate::Measures => ("measure", "measures"),
+        Predicate::Starts => ("start", "starts"),
+        Predicate::DependsOn => ("depend on", "depends on"),
+        Predicate::Implies => ("imply", "implies"),
+        Predicate::Holds => ("be", "is"),
+        Predicate::Capacity => ("specify a capacity of", "specifies a capacity of"),
+        Predicate::Reservation => ("specify a reservation of", "specifies a reservation of"),
     };
     let finite = match (base, subject.plural) {
         ("be", true) => "are",
@@ -190,22 +196,27 @@ pub(crate) fn render_thinking(
         let mut answer = format!("{proposition} follows from the stated premises.");
         for rule in &conclusion.implications {
             let _ = write!(
-                answer, "\n- {} implies {} (premise {}).",
-                rule.from, rule.to, rule.premise as usize + 1,
+                answer,
+                "\n- {} implies {} (premise {}).",
+                rule.from,
+                rule.to,
+                rule.premise as usize + 1,
             );
         }
         return answer;
     }
 
     let label = match conclusion.goal {
-        Goal::Remaining => "Remaining capacity",
+        Goal::Remaining | Goal::BudgetDifference => "Remaining capacity",
         Goal::FinalAmount => "Final amount",
         Goal::EqualShare => "Amount per recipient",
+        Goal::Comparison => "Comparison",
         Goal::Conclusion => "Conclusion",
     };
     let mut answer = format!(
         "{label} · {}{}",
-        crate::logic::format_value(conclusion.value), conclusion.unit.label(),
+        crate::logic::format_value(conclusion.value),
+        conclusion.unit.label(),
     );
     answer.push_str("\n\nVerified calculations");
     for step in steps {
@@ -229,4 +240,189 @@ pub(crate) fn render_thinking(
         );
     }
     answer
+}
+
+pub(crate) fn render_grounded_thinking(
+    knowledge: super::Knowledge,
+    execution: &crate::thinking::Execution,
+) -> (String, Option<String>) {
+    use crate::thinking::grounded::{Premise, Rule};
+    use wiseowl_logic::Value;
+    let Ok(result) = &execution.result else {
+        let error = execution.result.as_ref().unwrap_err();
+        let explanation = (!execution.conflicts.is_empty()).then(|| {
+            execution
+                .conflicts
+                .iter()
+                .filter_map(|claim| {
+                    let sentence = clause(&claim.claim.proposition, knowledge.concepts)?;
+                    let source = claim.evidence.first()?;
+                    Some(format!(
+                        "- {}. [{} · revision {}]",
+                        capitalized(&sentence),
+                        source.document,
+                        source.revision
+                    ))
+                })
+                .collect::<Vec<_>>()
+                .join("\n")
+        });
+        return (error.message().into(), explanation);
+    };
+    let Some(proof) = &execution.grounded else {
+        return (render_thinking(result, &execution.steps), None);
+    };
+    let value = crate::logic::format_value(result.value);
+    let text = match proof.rule {
+        Rule::StartupAncestry => format!(
+            "Yes. In the documented startup sequence, {} is indirectly involved in starting {}.",
+            proof.subject, proof.object
+        ),
+        Rule::ScopedDependency => format!(
+            "Yes. {} indirectly depends on {}.",
+            capitalized(proof.subject),
+            proof.object
+        ),
+        Rule::ComponentMembership => format!(
+            "Yes. {} is an indirect component of {}.",
+            capitalized(proof.subject),
+            proof.object
+        ),
+        Rule::Conjunction => {
+            let mut answer = format!(
+                "Yes. The documented assignments hold together within {}.",
+                proof.scope
+            );
+            for premise in proof.premises() {
+                if let Premise::Qualified(claim) = premise {
+                    if let Some(sentence) = clause(&claim.claim.proposition, knowledge.concepts) {
+                        let _ = write!(answer, "\n- {}.", capitalized(&sentence));
+                    }
+                }
+            }
+            answer
+        }
+        Rule::ModusPonens => format!(
+            "The qualified premises and forward implications establish {}.",
+            proof.subject
+        ),
+        Rule::Difference => {
+            let basis = if proof
+                .premises()
+                .any(|premise| matches!(premise, Premise::Remembered { .. }))
+            {
+                "Using your saved capacity, "
+            } else if proof.conditional {
+                "Using your assumed capacity, "
+            } else {
+                ""
+            };
+            let amount = result.unit.label();
+            if let Some(deficit) = value.strip_prefix('-') {
+                capitalized(&format!(
+                    "{basis}the specified RAM budget is short by {deficit}{amount}."
+                ))
+            } else {
+                format!("{basis}{value}{amount} of the specified RAM budget remains after the reservation.")
+            }
+        }
+        Rule::Compare => format!(
+            "{} {} {} have at least as much documented RAM as {}.",
+            if result.value == Value::Boolean(true) {
+                "Yes."
+            } else {
+                "No."
+            },
+            capitalized(proof.subject),
+            if result.value == Value::Boolean(true) {
+                "does"
+            } else {
+                "does not"
+            },
+            proof.object
+        ),
+        Rule::CapacityConstraint => format!(
+            "{} {} {} within the capacity specified by {}.",
+            if result.value == Value::Boolean(true) {
+                "Yes."
+            } else {
+                "No."
+            },
+            capitalized(proof.subject),
+            if result.value == Value::Boolean(true) {
+                "fits"
+            } else {
+                "does not fit"
+            },
+            proof.object
+        ),
+    };
+    let mut details = format!("{} · {}\n", proof.rule.label(), proof.scope);
+    for premise in proof.premises() {
+        match premise {
+            Premise::Qualified(claim) => {
+                if let Some(sentence) = clause(&claim.claim.proposition, knowledge.concepts) {
+                    let _ = write!(details, "\n- {}.", capitalized(&sentence));
+                    for attachment in &claim.evidence {
+                        let _ = write!(
+                            details,
+                            " [{} · revision {}]",
+                            attachment.document, attachment.revision
+                        );
+                    }
+                }
+            }
+            Premise::Remembered { label, record } => {
+                let _ = write!(
+                    details,
+                    "\n- Your saved RAM for {label} is {}{} (record {}, revision {}).",
+                    crate::logic::format_value(record.value),
+                    record.unit.label(),
+                    record.id,
+                    record.revision
+                );
+            }
+            Premise::Assumption { value, unit } => {
+                let _ = write!(
+                    details,
+                    "\n- This turn assumes a capacity of {}{}.",
+                    crate::logic::format_value(*value),
+                    unit.label()
+                );
+            }
+        }
+    }
+    for step in &execution.steps {
+        use wiseowl_logic::BinaryOp::*;
+        let operator = match step.operation {
+            Subtract => "-",
+            Multiply => "*",
+            Divide => "/",
+            GreaterEqual => ">=",
+            LessEqual => "<=",
+            _ => continue,
+        };
+        let _ = write!(
+            details,
+            "\n- {}{} {operator} {}{} gives {}{}.",
+            crate::logic::format_value(step.left),
+            step.left_unit.label(),
+            crate::logic::format_value(step.right),
+            step.right_unit.label(),
+            crate::logic::format_value(step.result),
+            step.unit.label()
+        );
+    }
+    if matches!(
+        proof.rule,
+        Rule::Difference | Rule::CapacityConstraint | Rule::Compare
+    ) {
+        details.push_str(
+            "\n\nThis checks the specified budget. Actual free memory depends on runtime usage.",
+        );
+    }
+    if proof.rule == Rule::StartupAncestry {
+        details.push_str("\n\nThis follows the documented launch order. Service readiness depends on the running system.");
+    }
+    (text, Some(details))
 }

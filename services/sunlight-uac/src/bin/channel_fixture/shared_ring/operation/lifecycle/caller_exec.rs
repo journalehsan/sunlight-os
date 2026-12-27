@@ -19,7 +19,6 @@ pub(super) fn retain(
         "[FL-P1] event=held channel={} request_id=1 operation=65552 reply=deferred",
         h.generation
     ));
-
 }
 
 pub(in super::super::super) fn release(endpoint: &mut Endpoint, m: IpcMsg) {
@@ -56,7 +55,8 @@ pub(super) fn enter(
         supervisor,
         IpcMsg::with_label(BLOCKED).word(0, h.generation),
         5000,
-    ).unwrap();
+    )
+    .unwrap();
     sunlight_libc::exit(0)
 }
 

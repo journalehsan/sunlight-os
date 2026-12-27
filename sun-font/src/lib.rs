@@ -565,13 +565,7 @@ pub fn draw_text_vcenter(
 }
 
 /// Bounds of the glyph masks used by `draw_text_vcenter`, including overhangs.
-pub fn vcenter_ink_bounds(
-    text: &str,
-    x: i32,
-    y: i32,
-    height: u32,
-    role: FontRole,
-) -> Option<Rect> {
+pub fn vcenter_ink_bounds(text: &str, x: i32, y: i32, height: u32, role: FontRole) -> Option<Rect> {
     let baseline = y + (height as i32 - line_height(role) as i32) / 2 + ascent(role) as i32;
     let mut pen = x;
     let mut offset = 0;

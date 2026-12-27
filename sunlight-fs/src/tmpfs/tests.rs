@@ -17,10 +17,23 @@ fn extended_names_round_trip_and_legacy_does_not_alias() {
         assert_eq!((kind, size), (FileType::File, 1));
         names.push(name.to_vec());
         true
-    }).unwrap();
-    assert_eq!(names, [first.as_bytes()[1..].to_vec(), second.as_bytes()[1..].to_vec()]);
-    assert_eq!(fs.read_dir("/", &mut |_| panic!("legacy alias")), Err(FsError::NameTooLong));
-    assert_eq!(fs.rename(&first, &alloc::format!("{second}z")), Err(FsError::NameTooLong));
+    })
+    .unwrap();
+    assert_eq!(
+        names,
+        [
+            first.as_bytes()[1..].to_vec(),
+            second.as_bytes()[1..].to_vec()
+        ]
+    );
+    assert_eq!(
+        fs.read_dir("/", &mut |_| panic!("legacy alias")),
+        Err(FsError::NameTooLong)
+    );
+    assert_eq!(
+        fs.rename(&first, &alloc::format!("{second}z")),
+        Err(FsError::NameTooLong)
+    );
     for (name, marker) in [(&first, b'X'), (&second, b'Y')] {
         let handle = fs.open(name).unwrap();
         let mut contents = [0];
@@ -66,7 +79,8 @@ fn directory_chunks_preserve_order_and_open_inodes_during_removal() {
         assert_eq!(entry.name(), alloc::format!("file{index}"));
         index += if index == 15 { 2 } else { 1 };
         true
-    }).unwrap();
+    })
+    .unwrap();
     assert_eq!(index, count);
     fs.unlink(&last_path).unwrap();
     assert_eq!(fs.handle_object_id(last), Ok(last_id));
@@ -497,22 +511,40 @@ fn melody_mina_user_music_track_is_present() {
         assert!(!entry.is_dir);
         assert_eq!(&entry.data[..4], b"OggS");
     }
-    for name in [
-        "002-Zamfir-EinsamerHirte.mp3",
-        "014-SecretGarden-SongFromASecretGarden.mp3",
-        "081-Mantovani-Greensleeves.mp3",
-        "095-ClaudeCiari-ElBimbo.mp3",
-        "love story (320).mp3",
-    ] {
-        for home in ["/home/user", "/root"] {
-            let path = alloc::format!("{home}/Music/{name}");
-            let entry = INITRAMFS
+    for (music, owner) in [("/home/user/Music/", 1000), ("/root/Music/", 0)] {
+        let tracks: Vec<_> = INITRAMFS
+            .iter()
+            .filter_map(|entry| {
+                let name = entry.path.strip_prefix(music)?;
+                name.ends_with(".mp3").then_some((name, entry))
+            })
+            .collect();
+        assert_eq!(tracks.len(), 2);
+        for name in ["The Dawn We Made.mp3", "Leave a Little Sunlight On.mp3"] {
+            let (_, entry) = tracks
                 .iter()
-                .find(|entry| entry.path == path)
+                .find(|(filename, _)| *filename == name)
                 .expect("missing seeded Melody Mina MP3");
             assert!(!entry.is_dir);
+            assert_eq!(
+                (entry.uid, entry.gid, entry.mode),
+                (owner, owner, mode::FILE_644)
+            );
             assert_eq!(&entry.data[..3], b"ID3");
         }
+        let credits_path = alloc::format!("{music}Music Credits.txt");
+        let credits = INITRAMFS
+            .iter()
+            .find(|entry| entry.path == credits_path)
+            .expect("missing seeded music credits");
+        assert!(!credits.is_dir);
+        assert_eq!(
+            (credits.uid, credits.gid, credits.mode),
+            (owner, owner, mode::FILE_644)
+        );
+        assert!(core::str::from_utf8(credits.data)
+            .unwrap()
+            .contains("Suno Pro"));
     }
 }
 
@@ -702,7 +734,8 @@ fn find_xargs_pipeline_utilities_have_path_visible_stubs() {
 #[test]
 fn exclusive_create_releases_inode_when_handle_generations_are_exhausted() {
     let mut fs = Tmpfs::new(&[]);
-    fs.generations.fill((1 << (22 - crate::vfs::HANDLE_SLOT_BITS)) - 1);
+    fs.generations
+        .fill((1 << (22 - crate::vfs::HANDLE_SLOT_BITS)) - 1);
     let baseline = fs.usage();
 
     assert_eq!(

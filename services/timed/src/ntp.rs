@@ -145,11 +145,7 @@ pub fn ntp_secs_to_unix(ntp_secs: u32) -> Option<u64> {
 /// Unfold a wire timestamp around a reference Unix second and nanosecond.
 /// Exactly half an era is ambiguous. A zero wire timestamp is unspecified.
 /// Fractional nanoseconds are truncated, never rounded into the next second.
-pub fn unfold_timestamp(
-    secs: u32,
-    frac: u32,
-    reference: Option<(u64, u32)>,
-) -> Option<(u64, u32)> {
+pub fn unfold_timestamp(secs: u32, frac: u32, reference: Option<(u64, u32)>) -> Option<(u64, u32)> {
     if secs == 0 && frac == 0 {
         return None;
     }
@@ -163,7 +159,9 @@ pub fn unfold_timestamp(
         .checked_add(i128::from(NTP_UNIX_DELTA))?
         .checked_mul(scale)?
         .checked_add(i128::from(reference_nanos).checked_mul(scale)? / 1_000_000_000)?;
-    let wire = i128::from(secs).checked_mul(scale)?.checked_add(i128::from(frac))?;
+    let wire = i128::from(secs)
+        .checked_mul(scale)?
+        .checked_add(i128::from(frac))?;
     let difference = reference_fixed.checked_sub(wire)?;
     let lower = difference.div_euclid(era);
     let remainder = difference.rem_euclid(era);
@@ -172,7 +170,9 @@ pub fn unfold_timestamp(
     }
     let selected = lower.checked_add(i128::from(remainder > era / 2))?;
     let full = selected.checked_mul(era)?.checked_add(wire)?;
-    let unix = full.div_euclid(scale).checked_sub(i128::from(NTP_UNIX_DELTA))?;
+    let unix = full
+        .div_euclid(scale)
+        .checked_sub(i128::from(NTP_UNIX_DELTA))?;
     let unix = u64::try_from(unix).ok()?;
     let nanos = u64::from(frac).checked_mul(1_000_000_000)? >> 32;
     Some((unix, nanos as u32))
@@ -239,8 +239,10 @@ pub fn parse_and_validate(
         return Err(NtpError::InvalidResponse);
     }
     let reference = Some((t1_ms / 1000, ((t1_ms % 1000) * 1_000_000) as u32));
-    let t2_ms = ntp_timestamp_to_unix_ms(rx_secs, rx_frac, reference).ok_or(NtpError::InvalidResponse)?;
-    let t3_ms = ntp_timestamp_to_unix_ms(tx_secs, tx_frac, reference).ok_or(NtpError::InvalidResponse)?;
+    let t2_ms =
+        ntp_timestamp_to_unix_ms(rx_secs, rx_frac, reference).ok_or(NtpError::InvalidResponse)?;
+    let t3_ms =
+        ntp_timestamp_to_unix_ms(tx_secs, tx_frac, reference).ok_or(NtpError::InvalidResponse)?;
     let t1 = t1_ms as i128;
     let t2 = t2_ms as i128;
     let t3 = t3_ms as i128;
@@ -264,7 +266,8 @@ pub fn parse_and_validate(
     }
 
     let server_unix = unfold_timestamp(tx_secs, tx_frac, reference)
-        .ok_or(NtpError::InvalidResponse)?.0;
+        .ok_or(NtpError::InvalidResponse)?
+        .0;
 
     Ok(NtpSample {
         offset_ms: offset as i64,
@@ -277,7 +280,8 @@ pub fn parse_and_validate(
 
 fn ntp_timestamp_to_unix_ms(secs: u32, frac: u32, reference: Option<(u64, u32)>) -> Option<u64> {
     let (unix, nanos) = unfold_timestamp(secs, frac, reference)?;
-    unix.checked_mul(1000)?.checked_add(u64::from(nanos / 1_000_000))
+    unix.checked_mul(1000)?
+        .checked_add(u64::from(nanos / 1_000_000))
 }
 
 /// Select the best sample from a bounded set.
@@ -397,7 +401,10 @@ mod tests {
             assert_eq!(unix_to_ntp(unix, 0), Some((wire, 0)));
             if wire == 0 {
                 assert_eq!(unfold_timestamp(wire, 0, Some((unix, 0))), None);
-                assert_eq!(unfold_timestamp(wire, 1 << 31, Some((unix, 0))), Some((unix, 500_000_000)));
+                assert_eq!(
+                    unfold_timestamp(wire, 1 << 31, Some((unix, 0))),
+                    Some((unix, 500_000_000))
+                );
             } else {
                 assert_eq!(unfold_timestamp(wire, 0, Some((unix, 0))), Some((unix, 0)));
             }
@@ -409,15 +416,33 @@ mod tests {
         let unix = 2_085_978_496;
         let reference = Some((unix, 0));
         assert_eq!(unfold_timestamp(0, 1, reference), Some((unix, 0)));
-        assert_eq!(unfold_timestamp(0, 4_294_967, reference), Some((unix, 999_999)));
-        assert_eq!(unfold_timestamp(0, 4_294_968, reference), Some((unix, 1_000_000)));
-        assert_eq!(unfold_timestamp(0, 1 << 31, reference), Some((unix, 500_000_000)));
-        assert_eq!(unfold_timestamp(0, u32::MAX, reference), Some((unix, 999_999_999)));
-        assert_eq!(unfold_timestamp(u32::MAX, u32::MAX, reference), Some((unix - 1, 999_999_999)));
+        assert_eq!(
+            unfold_timestamp(0, 4_294_967, reference),
+            Some((unix, 999_999))
+        );
+        assert_eq!(
+            unfold_timestamp(0, 4_294_968, reference),
+            Some((unix, 1_000_000))
+        );
+        assert_eq!(
+            unfold_timestamp(0, 1 << 31, reference),
+            Some((unix, 500_000_000))
+        );
+        assert_eq!(
+            unfold_timestamp(0, u32::MAX, reference),
+            Some((unix, 999_999_999))
+        );
+        assert_eq!(
+            unfold_timestamp(u32::MAX, u32::MAX, reference),
+            Some((unix - 1, 999_999_999))
+        );
         assert_eq!(unfold_timestamp(1, 0, reference), Some((unix + 1, 0)));
         assert_eq!(unfold_timestamp(1, 0, None), None);
         assert_eq!(unfold_timestamp(1, 0, Some((unix, 1_000_000_000))), None);
-        assert_eq!(unfold_timestamp(1, 0, Some((unix + 1 + (1u64 << 31), 0))), None);
+        assert_eq!(
+            unfold_timestamp(1, 0, Some((unix + 1 + (1u64 << 31), 0))),
+            None
+        );
         assert_eq!(unix_to_ntp(u64::MAX, 0), None);
         assert_eq!(unix_to_ntp(unix, 1000), None);
         assert_eq!(apply_offset_secs(u64::MAX, 1000), None);
@@ -429,14 +454,30 @@ mod tests {
         let mut pkt = make_server_response(1, 2, u32::MAX, 0, 1, 0, MODE_SERVER, 4);
         pkt[36..40].copy_from_slice(&0xc000_0000u32.to_be_bytes());
         pkt[44..48].copy_from_slice(&0x4000_0000u32.to_be_bytes());
-        let sample = parse_and_validate(&pkt, 1, 2, (rollover - 1) * 1000 + 500, rollover * 1000 + 500).unwrap();
+        let sample = parse_and_validate(
+            &pkt,
+            1,
+            2,
+            (rollover - 1) * 1000 + 500,
+            rollover * 1000 + 500,
+        )
+        .unwrap();
         assert_eq!(sample.server_unix, rollover);
         assert_eq!(sample.delay_ms, 500);
         assert_eq!(sample.offset_ms, 0);
-        assert_eq!(parse_and_validate(&pkt, 1, 2, 0, 1000), Err(NtpError::InvalidResponse));
-        assert_eq!(parse_and_validate(&pkt, 1, 2, 946_684_800_000, 946_684_801_000), Err(NtpError::InvalidResponse));
+        assert_eq!(
+            parse_and_validate(&pkt, 1, 2, 0, 1000),
+            Err(NtpError::InvalidResponse)
+        );
+        assert_eq!(
+            parse_and_validate(&pkt, 1, 2, 946_684_800_000, 946_684_801_000),
+            Err(NtpError::InvalidResponse)
+        );
         pkt[44..48].fill(0);
-        assert_eq!(parse_and_validate(&pkt, 1, 2, rollover * 1000, rollover * 1000 + 1000), Err(NtpError::InvalidResponse));
+        assert_eq!(
+            parse_and_validate(&pkt, 1, 2, rollover * 1000, rollover * 1000 + 1000),
+            Err(NtpError::InvalidResponse)
+        );
     }
 
     #[test]

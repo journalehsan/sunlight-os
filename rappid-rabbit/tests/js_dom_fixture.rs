@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use golden_fish::parse_html;
 use rappid_rabbit::{
-    css::{collect_embedded_stylesheets, StyleContext},
+    css::{collect_embedded_stylesheets, parse_stylesheet, StyleContext, StylesheetSource},
     dom_fixture::run_fixture_script,
     render::{DocumentRenderState, TextMeasurer},
 };
@@ -234,6 +234,40 @@ fn style_elements_are_recomputed_before_relayout() {
     .evaluation
     .unwrap();
     assert!(text(&state).contains("Shown"));
+}
+
+#[test]
+fn linked_stylesheets_survive_dom_mutation() {
+    let dom =
+        parse_html("<link rel='stylesheet' href='site.css'><div id='a' class='external'>Old</div>")
+            .unwrap();
+    let external = parse_stylesheet(
+        ".external { color: blue; }",
+        StylesheetSource::External("fixture:site.css".into()),
+    );
+    let styles = StyleContext::build_with_viewport(&dom, &[external], 320);
+    let mut state = DocumentRenderState::new(
+        9,
+        "fixture:linked".into(),
+        dom,
+        styles,
+        Size::new(320, 240),
+        &Measure,
+    );
+    run_fixture_script(
+        &mut state,
+        "document.getElementById('a').textContent='New';",
+        "linked.js",
+        &Measure,
+    )
+    .evaluation
+    .unwrap();
+    assert_eq!(state.styles.author_stylesheets().len(), 1);
+    assert!(matches!(
+        state.styles.author_stylesheets()[0].source,
+        StylesheetSource::External(_)
+    ));
+    assert!(text(&state).contains("New"));
 }
 
 #[test]

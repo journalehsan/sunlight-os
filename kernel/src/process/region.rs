@@ -166,8 +166,10 @@ impl MappingRegion {
             && (self.kind == MappingKind::Anonymous
                 || (self.kind == MappingKind::ElfSegment
                     && protection == RegionProtection::READ_ONLY
-                    && matches!(self.protection,
-                        RegionProtection::READ_WRITE | RegionProtection::READ_ONLY)))
+                    && matches!(
+                        self.protection,
+                        RegionProtection::READ_WRITE | RegionProtection::READ_ONLY
+                    )))
     }
 
     pub fn compatible_for_merge(self, other: Self) -> bool {
@@ -233,7 +235,9 @@ impl StoredRegion {
             value if value == MappingKind::Framebuffer as u64 => MappingKind::Framebuffer,
             value if value == MappingKind::Telemetry as u64 => MappingKind::Telemetry,
             value if value == MappingKind::BootSharedData as u64 => MappingKind::BootSharedData,
-            value if value == MappingKind::InternalUserMapping as u64 => MappingKind::InternalUserMapping,
+            value if value == MappingKind::InternalUserMapping as u64 => {
+                MappingKind::InternalUserMapping
+            }
             value if value == MappingKind::LockedAnonymous as u64 => MappingKind::LockedAnonymous,
             _ => unreachable!("invalid stored mapping kind"),
         };
@@ -455,7 +459,11 @@ impl RegionLedger {
         let mut final_len = self.len;
 
         // First pass performs every fallible policy and capacity decision.
-        for region in self.records[..self.len].iter().copied().map(StoredRegion::decode) {
+        for region in self.records[..self.len]
+            .iter()
+            .copied()
+            .map(StoredRegion::decode)
+        {
             let overlap_start = region.start.max(requested.start);
             let overlap_end = region.end.min(requested.end);
             if overlap_start >= overlap_end {
@@ -463,8 +471,12 @@ impl RegionLedger {
             }
             if !(matches!(region.kind, MappingKind::Anonymous | MappingKind::Brk)
                 || (region.kind == MappingKind::LockedAnonymous
-                    && overlap_start == region.start && overlap_end == region.end)
-                || matches!((region.kind, region.backing), (MappingKind::SharedMemory, RegionBacking::Immutable(_))))
+                    && overlap_start == region.start
+                    && overlap_end == region.end)
+                || matches!(
+                    (region.kind, region.backing),
+                    (MappingKind::SharedMemory, RegionBacking::Immutable(_))
+                ))
                 || !region.policy.contains(RegionPolicy::MAY_UNMAP)
             {
                 return Err(LedgerError::PolicyRejected);
@@ -516,7 +528,11 @@ impl RegionLedger {
         let mut records = Vec::new();
         let mut output = 0usize;
         let mut inserted = false;
-        for region in self.records[..self.len].iter().copied().map(StoredRegion::decode) {
+        for region in self.records[..self.len]
+            .iter()
+            .copied()
+            .map(StoredRegion::decode)
+        {
             let overlap_start = region.start.max(replacement.start);
             let overlap_end = region.end.min(replacement.end);
             if overlap_start < overlap_end && !region.policy.contains(RegionPolicy::MAY_REPLACE) {
@@ -641,7 +657,11 @@ impl RegionLedger {
         // Authorize the entire range first. A gap or protected record rejects
         // the request before the staging pass makes a capacity decision.
         let mut covered_end = requested.start;
-        for region in self.records[..self.len].iter().copied().map(StoredRegion::decode) {
+        for region in self.records[..self.len]
+            .iter()
+            .copied()
+            .map(StoredRegion::decode)
+        {
             if region.end <= requested.start {
                 continue;
             }
@@ -662,7 +682,11 @@ impl RegionLedger {
 
         let mut records = Vec::new();
         let mut output = 0usize;
-        for region in self.records[..self.len].iter().copied().map(StoredRegion::decode) {
+        for region in self.records[..self.len]
+            .iter()
+            .copied()
+            .map(StoredRegion::decode)
+        {
             let overlap_start = region.start.max(requested.start);
             let overlap_end = region.end.min(requested.end);
             if overlap_start >= overlap_end {
@@ -754,7 +778,11 @@ impl RegionLedger {
         let mut covered_end = first.end;
         while covered_end < requested.end {
             index += 1;
-            let Some(next) = self.records[..self.len].get(index).copied().map(StoredRegion::decode) else {
+            let Some(next) = self.records[..self.len]
+                .get(index)
+                .copied()
+                .map(StoredRegion::decode)
+            else {
                 return Ok(RangeLookup::Hole);
             };
             if next.start != covered_end {
@@ -774,7 +802,12 @@ impl RegionLedger {
         {
             return Err(LedgerError::Inconsistent);
         }
-        for (index, region) in self.records[..self.len].iter().copied().map(StoredRegion::decode).enumerate() {
+        for (index, region) in self.records[..self.len]
+            .iter()
+            .copied()
+            .map(StoredRegion::decode)
+            .enumerate()
+        {
             Self::validate_region(region)?;
             if index != 0 && self.records[index - 1].end() > region.start {
                 return Err(LedgerError::Inconsistent);
@@ -836,7 +869,9 @@ impl RegionLedger {
             self.records[..self.len].partition_point(|current| current.start() < region.start);
         let merge_left = index != 0
             && self.records[index - 1].end() == region.start
-            && self.records[index - 1].decode().compatible_for_merge(region);
+            && self.records[index - 1]
+                .decode()
+                .compatible_for_merge(region);
         let merge_right = index < self.len
             && region.end == self.records[index].start()
             && region.compatible_for_merge(self.records[index].decode());
@@ -845,8 +880,8 @@ impl RegionLedger {
             index -= 1;
             self.records[index].set_end(region.end);
             if merge_right {
-                    let end = self.records[index + 1].end();
-                    self.records[index].set_end(end);
+                let end = self.records[index + 1].end();
+                self.records[index].set_end(end);
                 self.remove_committed(index + 1);
             }
             return Ok(self.records[index].decode());
@@ -870,8 +905,12 @@ impl RegionLedger {
     // error and leave commit allocation-free.
     fn ensure_slots(records: &mut Vec<StoredRegion>, needed: usize) -> Result<(), LedgerError> {
         if needed > records.len() {
-            let slots = needed.max(records.len() * 2).max(8).min(MAX_REGIONS_PER_ADDRESS_SPACE);
-            records.try_reserve_exact(slots - records.len())
+            let slots = needed
+                .max(records.len() * 2)
+                .max(8)
+                .min(MAX_REGIONS_PER_ADDRESS_SPACE);
+            records
+                .try_reserve_exact(slots - records.len())
                 .map_err(|_| LedgerError::CapacityExhausted)?;
             records.resize(slots, StoredRegion::EMPTY);
         }

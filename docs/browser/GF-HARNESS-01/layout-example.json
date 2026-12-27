@@ -1,0 +1,273 @@
+{
+  "document": "http://gf-fixture.invalid/scene.html",
+  "viewport": {
+    "height": 160,
+    "width": 300
+  },
+  "coordinates": "document-relative CSS px, top-left origin, x right and y down",
+  "content_size": {
+    "height": 160,
+    "width": 300
+  },
+  "boxes": [
+    {
+      "border": {
+        "height": 19.200000762939453,
+        "width": 77.0,
+        "x": 27.0,
+        "y": 27.0
+      },
+      "children": [],
+      "content": {
+        "height": 19.200000762939453,
+        "width": 77.0,
+        "x": 27.0,
+        "y": 27.0
+      },
+      "id": 8,
+      "kind": "text_run",
+      "layout_display": "Inline",
+      "margin": {
+        "height": 19.200000762939453,
+        "width": 77.0,
+        "x": 27.0,
+        "y": 27.0
+      },
+      "node": 14,
+      "padding": {
+        "height": 19.200000762939453,
+        "width": 77.0,
+        "x": 27.0,
+        "y": 27.0
+      },
+      "parent": 7,
+      "text_fragments": [
+        {
+          "bounds": {
+            "height": 19.200000762939453,
+            "width": 46.0,
+            "x": 27.0,
+            "y": 27.0
+          },
+          "text": "Golden"
+        },
+        {
+          "bounds": {
+            "height": 19.200000762939453,
+            "width": 27.0,
+            "x": 77.0,
+            "y": 27.0
+          },
+          "text": "Fish"
+        }
+      ],
+      "used_margin": {
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0,
+        "top": 0.0
+      },
+      "used_padding": {
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0,
+        "top": 0.0
+      }
+    },
+    {
+      "border": {
+        "height": 22.0,
+        "width": 28.0,
+        "x": 27.0,
+        "y": 78.19999694824219
+      },
+      "children": [],
+      "content": {
+        "height": 22.0,
+        "width": 28.0,
+        "x": 27.0,
+        "y": 78.19999694824219
+      },
+      "id": 11,
+      "kind": "image",
+      "layout_display": "InlineBlock",
+      "margin": {
+        "height": 22.0,
+        "width": 28.0,
+        "x": 27.0,
+        "y": 78.19999694824219
+      },
+      "node": 17,
+      "padding": {
+        "height": 22.0,
+        "width": 28.0,
+        "x": 27.0,
+        "y": 78.19999694824219
+      },
+      "parent": 6,
+      "text_fragments": [],
+      "used_margin": {
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0,
+        "top": 0.0
+      },
+      "used_padding": {
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0,
+        "top": 0.0
+      }
+    },
+    {
+      "border": {
+        "height": 19.20000457763672,
+        "width": 44.0,
+        "x": 55.0,
+        "y": 85.79999542236328
+      },
+      "children": [
+        13
+      ],
+      "content": {
+        "height": 0.0,
+        "width": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "id": 12,
+      "kind": "inline",
+      "layout_display": "Inline",
+      "margin": {
+        "height": 19.20000457763672,
+        "width": 44.0,
+        "x": 55.0,
+        "y": 85.79999542236328
+      },
+      "node": 18,
+      "padding": {
+        "height": 0.0,
+        "width": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "parent": 6,
+      "text_fragments": [],
+      "used_margin": {
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0,
+        "top": 0.0
+      },
+      "used_padding": {
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0,
+        "top": 0.0
+      }
+    },
+    {
+      "border": {
+        "height": 19.200000762939453,
+        "width": 44.0,
+        "x": 55.0,
+        "y": 85.79999542236328
+      },
+      "children": [],
+      "content": {
+        "height": 19.200000762939453,
+        "width": 44.0,
+        "x": 55.0,
+        "y": 85.79999542236328
+      },
+      "id": 13,
+      "kind": "text_run",
+      "layout_display": "Inline",
+      "margin": {
+        "height": 19.200000762939453,
+        "width": 44.0,
+        "x": 55.0,
+        "y": 85.79999542236328
+      },
+      "node": 19,
+      "padding": {
+        "height": 19.200000762939453,
+        "width": 44.0,
+        "x": 55.0,
+        "y": 85.79999542236328
+      },
+      "parent": 12,
+      "text_fragments": [
+        {
+          "bounds": {
+            "height": 19.200000762939453,
+            "width": 44.0,
+            "x": 55.0,
+            "y": 85.79999542236328
+          },
+          "text": "Events"
+        }
+      ],
+      "used_margin": {
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0,
+        "top": 0.0
+      },
+      "used_padding": {
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0,
+        "top": 0.0
+      }
+    }
+  ],
+  "clipped_scene": [
+    {
+      "bounds": {
+        "height": 25,
+        "width": 72,
+        "x": 57,
+        "y": 62
+      },
+      "clip_bounds": {
+        "height": 24,
+        "width": 84,
+        "x": 27,
+        "y": 54
+      },
+      "id": "25",
+      "kind": "box",
+      "node": 16,
+      "paint_order": {
+        "context": 0,
+        "document_order": 8,
+        "phase": 0,
+        "z_index": 8
+      }
+    },
+    {
+      "bounds": {
+        "height": 25,
+        "width": 72,
+        "x": 57,
+        "y": 62
+      },
+      "clip_bounds": {
+        "height": 24,
+        "width": 84,
+        "x": 27,
+        "y": 54
+      },
+      "id": "26",
+      "kind": "rectangle",
+      "node": 16,
+      "paint_order": {
+        "context": 0,
+        "document_order": 8,
+        "phase": 1,
+        "z_index": 8
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 //! Small owned-tree operations used by controlled DOM hosts.
 
-use alloc::{string::String, vec};
+use alloc::{string::String, vec, vec::Vec};
 
 use crate::{Document, Node, NodeId};
 
@@ -14,24 +14,160 @@ impl Document {
         })
     }
 
-    /// Append or move an element, rejecting cycles before making any changes.
-    pub fn append_element(&mut self, parent: NodeId, child: NodeId) -> Option<()> {
-        if !self.get(parent).is_some_and(Node::is_element)
-            || !self.get(child).is_some_and(Node::is_element)
+    /// Allocate a detached text node with a stable node ID.
+    pub fn create_text_node(&mut self, text: &str) -> NodeId {
+        self.alloc_node(Node::Text {
+            content: String::from(text),
+        })
+    }
+
+    fn can_have_children(&self, node: NodeId) -> bool {
+        matches!(
+            self.get(node),
+            Some(Node::Document { .. } | Node::Element { .. })
+        )
+    }
+
+    fn would_create_cycle(&self, parent: NodeId, child: NodeId) -> bool {
+        let mut current = Some(parent);
+        while let Some(node) = current {
+            if node == child {
+                return true;
+            }
+            current = self.parent(node);
+        }
+        false
+    }
+
+    /// Insert or move a node before `reference`, or append when it is `None`.
+    pub fn insert_before(
+        &mut self,
+        parent: NodeId,
+        child: NodeId,
+        reference: Option<NodeId>,
+    ) -> Option<()> {
+        if child == self.root()
+            || !self.can_have_children(parent)
+            || self.get(child).is_none()
+            || self.would_create_cycle(parent, child)
         {
             return None;
         }
-        let mut ancestor = Some(parent);
-        while let Some(node) = ancestor {
-            if node == child {
+        if let Some(reference) = reference {
+            if reference == child || !self.children(parent).contains(&reference) {
                 return None;
             }
-            ancestor = self.parent(node);
         }
-        self.detach_element(child)?;
+        self.detach_node(child)?;
+        let children = match self.get_mut(parent)? {
+            Node::Document { children } | Node::Element { children, .. } => children,
+            _ => return None,
+        };
+        let index = reference
+            .and_then(|reference| children.iter().position(|id| *id == reference))
+            .unwrap_or(children.len());
+        children.insert(index, child);
         self.set_parent(child, parent);
-        self.append_child(parent, child);
         Some(())
+    }
+
+    /// Append any non-document node, moving it from its previous parent.
+    pub fn append_child(&mut self, parent: NodeId, child: NodeId) -> Option<()> {
+        self.insert_before(parent, child, None)
+    }
+
+    /// Remove a specific child while retaining its subtree and identity.
+    pub fn remove_child(&mut self, parent: NodeId, child: NodeId) -> Option<()> {
+        if !self.can_have_children(parent) || !self.children(parent).contains(&child) {
+            return None;
+        }
+        let children = match self.get_mut(parent)? {
+            Node::Document { children } | Node::Element { children, .. } => children,
+            _ => return None,
+        };
+        children.retain(|id| *id != child);
+        self.detach_root(child);
+        Some(())
+    }
+
+    /// Replace one child with another, retaining the removed subtree.
+    pub fn replace_child(
+        &mut self,
+        parent: NodeId,
+        new_child: NodeId,
+        old_child: NodeId,
+    ) -> Option<()> {
+        if !self.can_have_children(parent)
+            || !self.children(parent).contains(&old_child)
+            || new_child == self.root()
+            || self.get(new_child).is_none()
+            || self.would_create_cycle(parent, new_child)
+        {
+            return None;
+        }
+        let index = self
+            .children(parent)
+            .iter()
+            .position(|id| *id == old_child)?;
+        self.detach_node(new_child)?;
+        let children = match self.get_mut(parent)? {
+            Node::Document { children } | Node::Element { children, .. } => children,
+            _ => return None,
+        };
+        children[index] = new_child;
+        self.detach_root(old_child);
+        self.set_parent(new_child, parent);
+        Some(())
+    }
+
+    fn detach_node(&mut self, node: NodeId) -> Option<()> {
+        if let Some(parent) = self.parent(node) {
+            let children = match self.get_mut(parent)? {
+                Node::Document { children } | Node::Element { children, .. } => children,
+                _ => return None,
+            };
+            children.retain(|id| *id != node);
+            self.detach_root(node);
+        }
+        Some(())
+    }
+
+    /// Clone a node into this document. Deep clones copy the subtree and never
+    /// reuse the original node identities.
+    pub fn clone_node(&mut self, node: NodeId, deep: bool) -> Option<NodeId> {
+        let cloned = match self.get(node)?.clone() {
+            Node::Document { .. } => return None,
+            Node::Element {
+                tag_name,
+                attributes,
+                children,
+            } => {
+                let id = self.alloc_node(Node::Element {
+                    tag_name,
+                    attributes,
+                    children: Vec::new(),
+                });
+                if deep {
+                    for child in children {
+                        let cloned_child = self.clone_node(child, true)?;
+                        self.set_parent(cloned_child, id);
+                        self.append_child_unchecked(id, cloned_child);
+                    }
+                }
+                id
+            }
+            Node::Text { content } => self.alloc_node(Node::Text { content }),
+            Node::Comment { content } => self.alloc_node(Node::Comment { content }),
+        };
+        Some(cloned)
+    }
+
+    /// Append or move an element, rejecting cycles before making any changes.
+    pub fn append_element(&mut self, parent: NodeId, child: NodeId) -> Option<()> {
+        if !self.get(child).is_some_and(Node::is_element) {
+            return None;
+        }
+        self.append_child(parent, child)
     }
 
     /// Remove an element from its parent while retaining the subtree.
@@ -50,6 +186,75 @@ impl Document {
         }
         self.detach_root(node);
         Some(true)
+    }
+
+    /// Return all matching elements in document order within a scope.
+    pub fn query_selector_all(
+        &self,
+        scope: NodeId,
+        selector: &str,
+    ) -> Result<Vec<NodeId>, &'static str> {
+        if self.get(scope).is_none() || selector.trim().is_empty() {
+            return Err("unsupported selector");
+        }
+        let selectors: Vec<&str> = selector.split(',').map(str::trim).collect();
+        if selectors.iter().any(|s| s.is_empty()) {
+            return Err("unsupported selector");
+        }
+        let mut out = Vec::new();
+        let mut stack = vec![scope];
+        while let Some(node) = stack.pop() {
+            if self.get(node).is_some_and(Node::is_element)
+                && selectors
+                    .iter()
+                    .any(|selector| self.matches_simple_selector(node, selector))
+            {
+                out.push(node);
+            }
+            stack.extend(self.children(node).iter().rev().copied());
+        }
+        Ok(out)
+    }
+
+    fn matches_simple_selector(&self, node: NodeId, selector: &str) -> bool {
+        let mut rest = selector;
+        let mut tag = None;
+        if let Some(first) = rest.chars().next() {
+            if first.is_ascii_alphabetic() || first == '*' {
+                let end = rest.find(['#', '.']).unwrap_or(rest.len());
+                tag = Some(&rest[..end]);
+                rest = &rest[end..];
+            }
+        }
+        if let Some(tag) = tag {
+            if tag != "*"
+                && !self
+                    .tag_name(node)
+                    .is_some_and(|value| value.eq_ignore_ascii_case(tag))
+            {
+                return false;
+            }
+        }
+        while !rest.is_empty() {
+            let prefix = &rest[..1];
+            let end = rest[1..].find(['#', '.']).map_or(rest.len(), |i| i + 1);
+            let value = &rest[1..end];
+            if value.is_empty() || (prefix != "#" && prefix != ".") {
+                return false;
+            }
+            let attr = self.get_attribute(node, if prefix == "#" { "id" } else { "class" });
+            if prefix == "#" {
+                if attr != Some(value) {
+                    return false;
+                }
+            } else if !attr
+                .is_some_and(|classes| classes.split_ascii_whitespace().any(|class| class == value))
+            {
+                return false;
+            }
+            rest = &rest[end..];
+        }
+        tag.is_some() || selector.starts_with('#') || selector.starts_with('.')
     }
 
     /// Case-insensitive HTML attribute lookup.
@@ -186,8 +391,21 @@ impl Document {
                 content: String::from(text),
             });
             self.set_parent(child, element);
-            self.append_child(element, child);
+            self.append_child_unchecked(element, child);
         }
+        Some(true)
+    }
+
+    /// Replace a text node's contents while retaining its identity.
+    pub fn set_text_node_content(&mut self, node: NodeId, text: &str) -> Option<bool> {
+        let Node::Text { content } = self.get_mut(node)? else {
+            return None;
+        };
+        if content == text {
+            return Some(false);
+        }
+        content.clear();
+        content.push_str(text);
         Some(true)
     }
 }
@@ -221,6 +439,44 @@ mod tests {
         assert_eq!(doc.set_element_text_content(doc.root(), "bad"), None);
         assert_eq!(doc.get_element_by_id("A"), None);
         assert_eq!(doc.get_element_by_id(""), None);
+    }
+
+    #[test]
+    fn general_mutations_preserve_identity_and_sibling_order() {
+        let mut doc =
+            parse_html("<div id='parent'><span id='a'>A</span><span id='b'>B</span></div>")
+                .unwrap();
+        let parent = doc.get_element_by_id("parent").unwrap();
+        let a = doc.get_element_by_id("a").unwrap();
+        let b = doc.get_element_by_id("b").unwrap();
+        let text = doc.create_text_node("!");
+        doc.insert_before(parent, text, Some(b)).unwrap();
+        assert_eq!(doc.children(parent), &[a, text, b]);
+        doc.remove_child(parent, a).unwrap();
+        assert_eq!(doc.parent(a), None);
+        assert_eq!(doc.children(parent), &[text, b]);
+        let clone = doc.clone_node(b, true).unwrap();
+        assert_ne!(clone, b);
+        doc.append_child(parent, clone).unwrap();
+        assert_eq!(doc.children(parent), &[text, b, clone]);
+        assert!(doc.insert_before(parent, parent, None).is_none());
+    }
+
+    #[test]
+    fn scoped_queries_reflect_attribute_changes() {
+        let mut doc = parse_html(
+            "<section><div class='item' id='one'></div><span class='item'></span></section>",
+        )
+        .unwrap();
+        let section = doc.find_first_element("section").unwrap();
+        assert_eq!(doc.query_selector_all(section, ".item").unwrap().len(), 2);
+        let one = doc.get_element_by_id("one").unwrap();
+        doc.set_attribute(one, "class", Some("other")).unwrap();
+        assert_eq!(doc.query_selector_all(section, ".item").unwrap().len(), 1);
+        assert_eq!(
+            doc.query_selector_all(section, "div#one").unwrap(),
+            vec![one]
+        );
     }
 }
 

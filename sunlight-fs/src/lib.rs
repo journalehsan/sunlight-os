@@ -14,7 +14,9 @@ pub fn parse_boot_fstab<'a>(
     seed: &[RamEntry],
     buffer: &'a mut [u8; fstab::MAX_FSTAB_BYTES],
 ) -> Result<fstab::FstabTable<'a>, fstab::FstabError> {
-    let entry = seed.iter().find(|entry| entry.path == "/etc/fstab" && !entry.is_dir);
+    let entry = seed
+        .iter()
+        .find(|entry| entry.path == "/etc/fstab" && !entry.is_dir);
     fstab::parse_boot_fstab(entry.map_or(0, RamEntry::len), buffer, |bytes| {
         entry?.read(0, bytes).ok()
     })
@@ -41,11 +43,10 @@ pub use policy::{
     broker_mint_fs_capability, can_write, Actor, CapabilityRights, Decision, FsCapability,
     FsOperation, PolicyReason,
 };
-pub use ramfs::{
-    initramfs_static_file_data_bytes, RamEntry, RamFs,
-    INITRAMFS_EMBEDDED_IN_KERNEL_IMAGE,
-};
 pub use ramfs::INITRAMFS;
+pub use ramfs::{
+    initramfs_static_file_data_bytes, RamEntry, RamFs, INITRAMFS_EMBEDDED_IN_KERNEL_IMAGE,
+};
 #[cfg(feature = "boot-resources")]
 pub mod boot_resources;
 pub use vfs::{

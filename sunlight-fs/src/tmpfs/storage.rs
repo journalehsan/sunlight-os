@@ -313,7 +313,11 @@ mod tests {
                     assert!(page[..PAGE_SIZE - 1].iter().all(|&byte| byte == 0));
                     assert_eq!(
                         page[PAGE_SIZE - 1],
-                        if offset + PAGE_SIZE == boundary { b'x' } else { 0 }
+                        if offset + PAGE_SIZE == boundary {
+                            b'x'
+                        } else {
+                            0
+                        }
                     );
                 }
                 assert_eq!(inode.write_at(boundary + PAGE_SIZE, b"y", &limits), Ok(1));

@@ -6504,7 +6504,9 @@ fn resolve_icon_bytes(name: &str) -> Option<&'static [u8]> {
         "calendar" | "sunlight-calendar" => Some(ICON_CALENDAR_SVG),
         "clock" | "sunlight-clock" => Some(ICON_CLOCK_SVG),
         "sunlight-docview" | "docview" | "document-viewer" => Some(ICON_DOCUMENT_VIEWER_SVG),
-        "wiseowl" | "wise-owl" | "wise owl" | "wiseowl-console" => Some(app_icons::WISE_OWL_REGULAR),
+        "wiseowl" | "wise-owl" | "wise owl" | "wiseowl-console" => {
+            Some(app_icons::WISE_OWL_REGULAR)
+        }
         "melody-mina" | "melody" | "music-player" => Some(app_icons::MELODY_MINA_REGULAR),
         "sunlight-empires" | "empires" => Some(ICON_EMPIRES_SVG),
         "silicon-echoes" | "silicon" => Some(ICON_SILICON_ECHOES_SVG),

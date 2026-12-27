@@ -1,0 +1,105 @@
+{
+  "url": "http://127.0.0.1:8765/controls/mismatch.html",
+  "viewport": [
+    800,
+    600
+  ],
+  "layout_viewport": [
+    800,
+    600
+  ],
+  "compat_mode": "CSS1Compat",
+  "scale": 1,
+  "scroll": [
+    0,
+    0
+  ],
+  "dark": false,
+  "reduced_motion": true,
+  "locale": "en-US",
+  "ready_state": "complete",
+  "elements": {
+    "#square": [
+      {
+        "tag": "div",
+        "parent": null,
+        "text": "",
+        "attributes": {
+          "id": "square",
+          "style": "width: 100px; height: 100px; background: green"
+        },
+        "rect": {
+          "x": 8,
+          "y": 8,
+          "width": 100,
+          "height": 100
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "100px",
+          "height": "100px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(0, 0, 0)",
+          "background-color": "rgb(0, 128, 0)",
+          "border-top-color": "rgb(0, 0, 0)",
+          "font-family": "serif",
+          "line-height": "normal",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ]
+  },
+  "node_count": 6,
+  "scroll_size": [
+    800,
+    600
+  ],
+  "resources": [],
+  "navigation_timing_ms": {
+    "name": "http://127.0.0.1:8765/controls/mismatch.html",
+    "entryType": "navigation",
+    "startTime": 0,
+    "duration": 46,
+    "initiatorType": "navigation",
+    "deliveryType": "",
+    "nextHopProtocol": "http/1.0",
+    "workerStart": 0,
+    "redirectStart": 0,
+    "redirectEnd": 0,
+    "fetchStart": 0,
+    "domainLookupStart": 5,
+    "domainLookupEnd": 5,
+    "connectStart": 5,
+    "connectEnd": 5,
+    "secureConnectionStart": 0,
+    "requestStart": 6,
+    "finalResponseHeadersStart": 6,
+    "firstInterimResponseStart": 0,
+    "responseStart": 6,
+    "responseEnd": 6,
+    "transferSize": 485,
+    "encodedBodySize": 185,
+    "decodedBodySize": 185,
+    "responseStatus": 200,
+    "contentType": "text/html",
+    "serverTiming": [],
+    "renderBlockingStatus": "non-blocking",
+    "unloadEventStart": 0,
+    "unloadEventEnd": 0,
+    "domInteractive": 40,
+    "domContentLoadedEventStart": 40,
+    "domContentLoadedEventEnd": 43,
+    "domComplete": 46,
+    "loadEventStart": 46,
+    "loadEventEnd": 46,
+    "type": "navigate",
+    "redirectCount": 0
+  },
+  "finite_animations_waited": 0,
+  "settlement_and_inspection_us": 53189,
+  "outcome": "PASS"
+}

@@ -11,8 +11,8 @@ use logo::Logo;
 
 #[cfg(test)]
 mod tests {
-    use alloc::string::String;
     use super::*;
+    use alloc::string::String;
 
     fn sample(columns: u16, depth: Depth, args: &[&str], terminal: bool) -> String {
         let data = Snapshot {

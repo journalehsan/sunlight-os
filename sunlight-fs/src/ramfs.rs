@@ -5,10 +5,22 @@ pub const RAMFS_MAX_HANDLES: usize = 32;
 // Allow for the full DOS Navigator bundle in the existing boot namespace.
 pub const RAMFS_MAX_ENTRIES: usize = 640
     + 4 * cfg!(all(debug_assertions, feature = "helios-qalculate-probe")) as usize
-    + 2 * cfg!(all(debug_assertions, feature = "helios-qalculate-dso-probe")) as usize
-    + 6 * cfg!(all(debug_assertions, feature = "helios-dynamic-elf-shared-fixture")) as usize
-    + cfg!(all(debug_assertions, feature = "helios-dynamic-elf-orphan-fixture")) as usize
-    + 13 * cfg!(all(debug_assertions, feature = "helios-dynamic-elf-tls-fixture")) as usize
+    + 2 * cfg!(all(
+        debug_assertions,
+        feature = "helios-qalculate-dso-probe"
+    )) as usize
+    + 6 * cfg!(all(
+        debug_assertions,
+        feature = "helios-dynamic-elf-shared-fixture"
+    )) as usize
+    + cfg!(all(
+        debug_assertions,
+        feature = "helios-dynamic-elf-orphan-fixture"
+    )) as usize
+    + 13 * cfg!(all(
+        debug_assertions,
+        feature = "helios-dynamic-elf-tls-fixture"
+    )) as usize
     + 4 * cfg!(all(debug_assertions, feature = "helios-runtime-mmap")) as usize
     + 4 * cfg!(all(debug_assertions, feature = "helios-runtime-c-dso")) as usize;
 
@@ -563,76 +575,48 @@ pub static INITRAMFS: &[RamEntry] = crate::public_utility_installations!(ramfs_w
         mode::FILE_644,
         include_bytes!("../../assets/sounds/catch-the-sunlight-48k.ogg"),
     ),
-    // MP3 playback examples are regular Music files for both local users.
+    // Original MP3 examples with embedded cover art for both local users.
     RamEntry::file(
-        "/home/user/Music/002-Zamfir-EinsamerHirte.mp3",
+        "/home/user/Music/The Dawn We Made.mp3",
         1000,
         1000,
         mode::FILE_644,
-        include_bytes!("../../assets/sounds/002-Zamfir-EinsamerHirte.mp3"),
+        include_bytes!("../../assets/sounds/The Dawn We Made.mp3"),
     ),
     RamEntry::file(
-        "/root/Music/002-Zamfir-EinsamerHirte.mp3",
+        "/root/Music/The Dawn We Made.mp3",
         0,
         0,
         mode::FILE_644,
-        include_bytes!("../../assets/sounds/002-Zamfir-EinsamerHirte.mp3"),
+        include_bytes!("../../assets/sounds/The Dawn We Made.mp3"),
     ),
     RamEntry::file(
-        "/home/user/Music/014-SecretGarden-SongFromASecretGarden.mp3",
+        "/home/user/Music/Leave a Little Sunlight On.mp3",
         1000,
         1000,
         mode::FILE_644,
-        include_bytes!("../../assets/sounds/014-SecretGarden-SongFromASecretGarden.mp3"),
+        include_bytes!("../../assets/sounds/Leave a Little Sunlight On.mp3"),
     ),
     RamEntry::file(
-        "/root/Music/014-SecretGarden-SongFromASecretGarden.mp3",
+        "/root/Music/Leave a Little Sunlight On.mp3",
         0,
         0,
         mode::FILE_644,
-        include_bytes!("../../assets/sounds/014-SecretGarden-SongFromASecretGarden.mp3"),
+        include_bytes!("../../assets/sounds/Leave a Little Sunlight On.mp3"),
     ),
     RamEntry::file(
-        "/home/user/Music/081-Mantovani-Greensleeves.mp3",
+        "/home/user/Music/Music Credits.txt",
         1000,
         1000,
         mode::FILE_644,
-        include_bytes!("../../assets/sounds/081-Mantovani-Greensleeves.mp3"),
+        include_bytes!("../../assets/sounds/Music Credits.txt"),
     ),
     RamEntry::file(
-        "/root/Music/081-Mantovani-Greensleeves.mp3",
+        "/root/Music/Music Credits.txt",
         0,
         0,
         mode::FILE_644,
-        include_bytes!("../../assets/sounds/081-Mantovani-Greensleeves.mp3"),
-    ),
-    RamEntry::file(
-        "/home/user/Music/095-ClaudeCiari-ElBimbo.mp3",
-        1000,
-        1000,
-        mode::FILE_644,
-        include_bytes!("../../assets/sounds/095-ClaudeCiari-ElBimbo.mp3"),
-    ),
-    RamEntry::file(
-        "/root/Music/095-ClaudeCiari-ElBimbo.mp3",
-        0,
-        0,
-        mode::FILE_644,
-        include_bytes!("../../assets/sounds/095-ClaudeCiari-ElBimbo.mp3"),
-    ),
-    RamEntry::file(
-        "/home/user/Music/love story (320).mp3",
-        1000,
-        1000,
-        mode::FILE_644,
-        include_bytes!("../../assets/sounds/love story (320).mp3"),
-    ),
-    RamEntry::file(
-        "/root/Music/love story (320).mp3",
-        0,
-        0,
-        mode::FILE_644,
-        include_bytes!("../../assets/sounds/love story (320).mp3"),
+        include_bytes!("../../assets/sounds/Music Credits.txt"),
     ),
     // The Living Sunlight: procedural G-minor chiptune preview. Melody Mina
     // discovers it through the ordinary Music directory scanner.

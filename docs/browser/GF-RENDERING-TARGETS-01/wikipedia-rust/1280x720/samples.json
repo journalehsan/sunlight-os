@@ -1,0 +1,107 @@
+[
+  [
+    {
+      "actual_png_encode_and_write": 4262,
+      "cpu_paint": 15866,
+      "document_load": 2589,
+      "engine_fixture_total": 167215,
+      "fixture_eval_dom_and_controls_flush": 0,
+      "html_parse_and_dom_build": 4720,
+      "image_decode": 117,
+      "initial_layout": 56970,
+      "initial_retained_scene_build": 15937,
+      "initial_style_resolution": 49418,
+      "loopback_http": 6298,
+      "pixel_conversion": 6511,
+      "resource_read": 0,
+      "stylesheet_parsing": 974,
+      "sunjs_evaluate": 0,
+      "viewport_update": 0,
+      "worker_wall": 174056
+    },
+    {
+      "peak_process_rss_bytes": 17637376,
+      "document_bytes": 53992,
+      "resource_bytes": 3980,
+      "connected_dom_nodes": 1854,
+      "layout_boxes": 1849,
+      "retained_scene_objects": 3176
+    },
+    {
+      "responseEnd": 7,
+      "domInteractive": 46,
+      "domContentLoadedEventEnd": 50,
+      "loadEventEnd": 135
+    }
+  ],
+  [
+    {
+      "actual_png_encode_and_write": 4086,
+      "cpu_paint": 13701,
+      "document_load": 2926,
+      "engine_fixture_total": 236215,
+      "fixture_eval_dom_and_controls_flush": 0,
+      "html_parse_and_dom_build": 3073,
+      "image_decode": 108,
+      "initial_layout": 56537,
+      "initial_retained_scene_build": 20702,
+      "initial_style_resolution": 113845,
+      "loopback_http": 10269,
+      "pixel_conversion": 7295,
+      "resource_read": 0,
+      "stylesheet_parsing": 319,
+      "sunjs_evaluate": 0,
+      "viewport_update": 0,
+      "worker_wall": 242747
+    },
+    {
+      "peak_process_rss_bytes": 17551360,
+      "document_bytes": 53992,
+      "resource_bytes": 3980,
+      "connected_dom_nodes": 1854,
+      "layout_boxes": 1849,
+      "retained_scene_objects": 3176
+    },
+    {
+      "responseEnd": 6,
+      "domInteractive": 54,
+      "domContentLoadedEventEnd": 59,
+      "loadEventEnd": 163
+    }
+  ],
+  [
+    {
+      "actual_png_encode_and_write": 4022,
+      "cpu_paint": 16799,
+      "document_load": 1695,
+      "engine_fixture_total": 170090,
+      "fixture_eval_dom_and_controls_flush": 0,
+      "html_parse_and_dom_build": 3238,
+      "image_decode": 117,
+      "initial_layout": 57170,
+      "initial_retained_scene_build": 15007,
+      "initial_style_resolution": 52790,
+      "loopback_http": 7074,
+      "pixel_conversion": 5483,
+      "resource_read": 0,
+      "stylesheet_parsing": 273,
+      "sunjs_evaluate": 0,
+      "viewport_update": 0,
+      "worker_wall": 175622
+    },
+    {
+      "peak_process_rss_bytes": 17928192,
+      "document_bytes": 53992,
+      "resource_bytes": 3980,
+      "connected_dom_nodes": 1854,
+      "layout_boxes": 1849,
+      "retained_scene_objects": 3176
+    },
+    {
+      "responseEnd": 6,
+      "domInteractive": 41,
+      "domContentLoadedEventEnd": 45,
+      "loadEventEnd": 137
+    }
+  ]
+]

@@ -179,7 +179,11 @@ fn apply_fstab() -> Result<(), i64> {
     let source = control(api::AUTOMATIC_MNT_SOURCE, 0, 0)?;
     if source != 0 {
         let target = api::AUTOMATIC_MNT_TARGET;
-        let transport = if devices[..count].iter().zip(usb).any(|((id, _), usb)| *id == source && usb) {
+        let transport = if devices[..count]
+            .iter()
+            .zip(usb)
+            .any(|((id, _), usb)| *id == source && usb)
+        {
             "USB"
         } else {
             "VirtIO"
@@ -234,7 +238,10 @@ fn usb_matrix(rounds: u8) -> Result<(), sunlight_libc::Errno> {
         diagnostic(format_args!("[USB-FAT] round={round} verified and deleted"));
     }
     fs::mkdir(b"/mnt/EMPTY", 0o755)?;
-    diagnostic(format_args!("[USB-FAT] rmdir={:?}", fs::unlink(b"/mnt/EMPTY")));
+    diagnostic(format_args!(
+        "[USB-FAT] rmdir={:?}",
+        fs::unlink(b"/mnt/EMPTY")
+    ));
     // Directory sync is unavailable. The writable unmount synchronizes metadata.
     Ok(())
 }
@@ -246,7 +253,10 @@ fn usb_new_files(write: bool) -> Result<(), i64> {
     for (offset, byte) in binary.iter_mut().enumerate() {
         *byte = (offset * 37 + offset / 512 * 19) as u8;
     }
-    for (path, expected) in [(b"/mnt/HELLO.TXT".as_slice(), HELLO), (b"/mnt/STRIDE.BIN", binary.as_slice())] {
+    for (path, expected) in [
+        (b"/mnt/HELLO.TXT".as_slice(), HELLO),
+        (b"/mnt/STRIDE.BIN", binary.as_slice()),
+    ] {
         let name = core::str::from_utf8(path).unwrap();
         if write {
             let fd = fs::open_with_flags_mode(path, fs::O_CREAT | fs::O_EXCL | fs::O_WRONLY, 0o644)
@@ -259,23 +269,37 @@ fn usb_new_files(write: bool) -> Result<(), i64> {
                 if fs::write(fd, chunk).map_err(|error| {
                     diagnostic(format_args!("[USB-FAT] write {name} error={error:?}"));
                     -5
-                })? != chunk.len() { return Err(-5); }
+                })? != chunk.len()
+                {
+                    return Err(-5);
+                }
             }
             fs::close(fd).map_err(|_| -5)?;
-            diagnostic(format_args!("[USB-FAT] wrote and closed {name} bytes={}", expected.len()));
+            diagnostic(format_args!(
+                "[USB-FAT] wrote and closed {name} bytes={}",
+                expected.len()
+            ));
         }
         let fd = fs::open(path).map_err(|_| -5)?;
         let mut bytes = [0; 512];
         let mut offset = 0;
         loop {
             let count = fs::read(fd, &mut bytes).map_err(|_| -5)?;
-            if count == 0 { break; }
-            if expected.get(offset..offset + count) != Some(&bytes[..count]) { return Err(-5); }
+            if count == 0 {
+                break;
+            }
+            if expected.get(offset..offset + count) != Some(&bytes[..count]) {
+                return Err(-5);
+            }
             offset += count;
         }
         fs::close(fd).map_err(|_| -5)?;
-        if offset != expected.len() { return Err(-5); }
-        diagnostic(format_args!("[USB-FAT] reopened and verified {name} bytes={offset}"));
+        if offset != expected.len() {
+            return Err(-5);
+        }
+        diagnostic(format_args!(
+            "[USB-FAT] reopened and verified {name} bytes={offset}"
+        ));
     }
     Ok(())
 }
@@ -288,7 +312,9 @@ fn usb_check_fence() -> Result<(), i64> {
             if let Ok(fd) = fs::open(path) {
                 return fs::close(fd).map_err(|_| -5);
             }
-            if sunlight_ipc::monotonic_millis() >= deadline { return Err(-5); }
+            if sunlight_ipc::monotonic_millis() >= deadline {
+                return Err(-5);
+            }
             sunlight_ipc::process_yield();
         }
     };
@@ -296,8 +322,11 @@ fn usb_check_fence() -> Result<(), i64> {
         b"/bin/sunlightctl",
         &[b"sunlightctl", b"usb", b"future", b"quarantine"],
         None,
-    ).map_err(|_| -5)?;
-    if sunlight_libc::waitpid(child) != Ok(0) { return Err(-5); }
+    )
+    .map_err(|_| -5)?;
+    if sunlight_libc::waitpid(child) != Ok(0) {
+        return Err(-5);
+    }
     diagnostic(format_args!("[USB-FAT] fresh grants denied"));
     let fd = fs::create(b"/tmp/usb-quarantine-check").map_err(|_| -5)?;
     fs::close(fd).map_err(|_| -5)?;
@@ -310,7 +339,9 @@ fn usb_check_fence() -> Result<(), i64> {
         "[USB-FAT] quarantine contender result={}",
         core::str::from_utf8(&data[..count]).unwrap_or("?")
     ));
-    if &data[..count] != b"PASS" { return Err(-5); }
+    if &data[..count] != b"PASS" {
+        return Err(-5);
+    }
     Ok(())
 }
 
@@ -321,20 +352,28 @@ fn usb_fault_containment(id: u64, source: u64) -> Result<(), i64> {
             let _ = fs::close(fd);
             return Err(-5);
         }
-        Err(error) => diagnostic(format_args!("[USB-FAT] post-fault read denied error={error:?}")),
+        Err(error) => diagnostic(format_args!(
+            "[USB-FAT] post-fault read denied error={error:?}"
+        )),
     }
     match fs::mkdir(b"/mnt/AFTER", 0o755) {
         Ok(()) => return Err(-5),
-        Err(error) => diagnostic(format_args!("[USB-FAT] post-fault mkdir denied error={error:?}")),
+        Err(error) => diagnostic(format_args!(
+            "[USB-FAT] post-fault mkdir denied error={error:?}"
+        )),
     }
     usb_check_fence()?;
     match control(api::UNMOUNT, id, 0) {
         Ok(_) => return Err(-5),
-        Err(error) => diagnostic(format_args!("[USB-FAT] post-fault unmount denied error={error}")),
+        Err(error) => diagnostic(format_args!(
+            "[USB-FAT] post-fault unmount denied error={error}"
+        )),
     }
     match mount(source, b"/mnt") {
         Ok(()) => return Err(-5),
-        Err(error) => diagnostic(format_args!("[USB-FAT] post-fault mount denied error={error}")),
+        Err(error) => diagnostic(format_args!(
+            "[USB-FAT] post-fault mount denied error={error}"
+        )),
     }
     Ok(())
 }
@@ -342,15 +381,16 @@ fn usb_fault_containment(id: u64, source: u64) -> Result<(), i64> {
 fn usb_read_fixture(mode: &[u8]) -> Result<(), i64> {
     use sunlight_libc as fs;
     let preflight = option_env!("SUNLIGHT_USB_VFS_PREFLIGHT") == Some("1");
-    let contender = preflight
-        && matches!(option_env!("SUNLIGHT_USB_VFS_CONTENDER"), Some("1"));
+    let contender = preflight && matches!(option_env!("SUNLIGHT_USB_VFS_CONTENDER"), Some("1"));
     let await_signal = |path: &[u8]| {
         let deadline = sunlight_ipc::monotonic_millis() + 30000;
         loop {
             if let Ok(fd) = fs::open(path) {
                 return fs::close(fd).map_err(|_| -5);
             }
-            if sunlight_ipc::monotonic_millis() >= deadline { return Err(-5); }
+            if sunlight_ipc::monotonic_millis() >= deadline {
+                return Err(-5);
+            }
             sunlight_ipc::process_yield();
         }
     };
@@ -362,9 +402,13 @@ fn usb_read_fixture(mode: &[u8]) -> Result<(), i64> {
     let mut row = [0; api::INVENTORY_RECORD_SIZE];
     let mut source = None;
     for index in 0..api::MAX_DEVICES {
-        if control(api::INVENTORY, index as u64, row.as_mut_ptr() as u64)? == 0 { break; }
+        if control(api::INVENTORY, index as u64, row.as_mut_ptr() as u64)? == 0 {
+            break;
+        }
         if word(&row, 4) == 17 && word(&row, 1) == 0 {
-            if source.replace(word(&row, 0)).is_some() { return Err(-22); }
+            if source.replace(word(&row, 0)).is_some() {
+                return Err(-22);
+            }
         }
     }
     let source = source.ok_or(-2)?;
@@ -378,8 +422,12 @@ fn usb_read_fixture(mode: &[u8]) -> Result<(), i64> {
     let mut mounts = [0; api::MOUNT_RECORD_SIZE];
     let mut id = None;
     for index in 0.. {
-        if control(api::LIST_MOUNTS, index, mounts.as_mut_ptr() as u64)? == 0 { break; }
-        if word(&mounts, 1) == source && &mounts[32..36] == b"/mnt" { id = Some(word(&mounts, 0)); }
+        if control(api::LIST_MOUNTS, index, mounts.as_mut_ptr() as u64)? == 0 {
+            break;
+        }
+        if word(&mounts, 1) == source && &mounts[32..36] == b"/mnt" {
+            id = Some(word(&mounts, 0));
+        }
     }
     let id = id.ok_or(-2)?;
     diagnostic(format_args!("[USB-FAT] mount={id} source={source}"));
@@ -387,128 +435,205 @@ fn usb_read_fixture(mode: &[u8]) -> Result<(), i64> {
     let count = fs::read_dir(b"/mnt", &mut entries).map_err(|_| -5)?;
     let mut names = 0;
     for entry in &entries[..count] {
-        diagnostic(format_args!("[USB-FAT] entry={}", core::str::from_utf8(entry.name_bytes()).unwrap_or("?")));
-        if entry.name_bytes().eq_ignore_ascii_case(b"README.TXT") { names |= 1; }
-        if entry.name_bytes().eq_ignore_ascii_case(b"DATA.BIN") { names |= 2; }
+        diagnostic(format_args!(
+            "[USB-FAT] entry={}",
+            core::str::from_utf8(entry.name_bytes()).unwrap_or("?")
+        ));
+        if entry.name_bytes().eq_ignore_ascii_case(b"README.TXT") {
+            names |= 1;
+        }
+        if entry.name_bytes().eq_ignore_ascii_case(b"DATA.BIN") {
+            names |= 2;
+        }
     }
-    if names != 3 { return Err(-2); }
+    if names != 3 {
+        return Err(-2);
+    }
     let verify_seeds = || {
-        for (path, expected) in [(b"/mnt/README.TXT".as_slice(), 24usize), (b"/mnt/DATA.BIN",8192)] {
+        for (path, expected) in [
+            (b"/mnt/README.TXT".as_slice(), 24usize),
+            (b"/mnt/DATA.BIN", 8192),
+        ] {
             let fd = fs::open(path).map_err(|_| -2)?;
             let mut hash = 0xcbf29ce484222325u64;
             let mut pos = 0;
             let mut data = [0; 1024];
             loop {
                 let count = fs::read(fd, &mut data).map_err(|_| -5)?;
-                if count == 0 { break; }
+                if count == 0 {
+                    break;
+                }
                 for &byte in &data[..count] {
-                    if pos >= expected || byte != if expected == 24 { b"SunlightOS HW-USB-11A-1\n"[pos] }
-                        else { (pos * 29 + pos / 512 * 17) as u8 } { return Err(-5); }
+                    if pos >= expected
+                        || byte
+                            != if expected == 24 {
+                                b"SunlightOS HW-USB-11A-1\n"[pos]
+                            } else {
+                                (pos * 29 + pos / 512 * 17) as u8
+                            }
+                    {
+                        return Err(-5);
+                    }
                     hash = (hash ^ u64::from(byte)).wrapping_mul(0x100000001b3);
                     pos += 1;
                 }
             }
             fs::close(fd).map_err(|_| -5)?;
-            if pos != expected { return Err(-5); }
-            diagnostic(format_args!("[USB-FAT] read={} bytes={pos} fnv={hash:016x}", core::str::from_utf8(path).unwrap()));
+            if pos != expected {
+                return Err(-5);
+            }
+            diagnostic(format_args!(
+                "[USB-FAT] read={} bytes={pos} fnv={hash:016x}",
+                core::str::from_utf8(path).unwrap()
+            ));
         }
         Ok(())
     };
     verify_seeds()?;
-    if matches!(mode, b"usb-idle" | b"usb-open" | b"usb-idle-new" | b"usb-open-new") {
+    if matches!(
+        mode,
+        b"usb-idle" | b"usb-open" | b"usb-idle-new" | b"usb-open-new"
+    ) {
         if !contender || option_env!("SUNLIGHT_USB_VFS_WRITABLE_FAT") != Some("1") {
             return Err(-22);
         }
         await_signal(b"/tmp/usb-contender-checked")?;
         usb_new_files(true)?;
         let held = if matches!(mode, b"usb-open" | b"usb-open-new") {
-            Some((fs::open(b"/mnt/DATA.BIN").map_err(|_| -5)?,
-                fs::open_with_flags_mode(b"/mnt/HELLO.TXT", fs::O_WRONLY, 0).map_err(|_| -5)?))
-        } else { None };
-        diagnostic(format_args!("[USB-FAT] remove armed mount={id} held={held:?}"));
+            Some((
+                fs::open(b"/mnt/DATA.BIN").map_err(|_| -5)?,
+                fs::open_with_flags_mode(b"/mnt/HELLO.TXT", fs::O_WRONLY, 0).map_err(|_| -5)?,
+            ))
+        } else {
+            None
+        };
+        diagnostic(format_args!(
+            "[USB-FAT] remove armed mount={id} held={held:?}"
+        ));
         let deadline = sunlight_ipc::monotonic_millis() + 30000;
         let check = || -> Result<(), i64> {
-            if fs::open(b"/mnt/README.TXT").is_ok() { return Err(-5); }
+            if fs::open(b"/mnt/README.TXT").is_ok() {
+                return Err(-5);
+            }
             if let Some((reader, writer)) = held {
                 let read = fs::read(reader, &mut [0; 1]);
                 let write = fs::write(writer, b"x");
-                diagnostic(format_args!("[USB-FAT] stale read={read:?} write={write:?}"));
-                if read.is_ok() || write.is_ok() { return Err(-5); }
+                diagnostic(format_args!(
+                    "[USB-FAT] stale read={read:?} write={write:?}"
+                ));
+                if read.is_ok() || write.is_ok() {
+                    return Err(-5);
+                }
             }
             Ok(())
         };
         while control(api::INVENTORY, 0, row.as_mut_ptr() as u64)? != 0 {
-            if sunlight_ipc::monotonic_millis() >= deadline { return Err(-5); }
+            if sunlight_ipc::monotonic_millis() >= deadline {
+                return Err(-5);
+            }
             sunlight_ipc::process_yield();
         }
         check()?;
         diagnostic(format_args!("[USB-FAT] invalidated attachment rejected"));
         if mode.ends_with(b"-new") {
             while control(api::INVENTORY, 0, row.as_mut_ptr() as u64)? == 0 {
-                if sunlight_ipc::monotonic_millis() >= deadline { return Err(-5); }
+                if sunlight_ipc::monotonic_millis() >= deadline {
+                    return Err(-5);
+                }
                 sunlight_ipc::process_yield();
             }
             let replacement = word(&row, 0);
-            if replacement == source { return Err(-5); }
+            if replacement == source {
+                return Err(-5);
+            }
             check()?;
-            diagnostic(format_args!("[USB-FAT] replacement isolated source={replacement}"));
+            diagnostic(format_args!(
+                "[USB-FAT] replacement isolated source={replacement}"
+            ));
         }
         if let Some((reader, writer)) = held {
             fs::close(reader).map_err(|_| -5)?;
             fs::close(writer).map_err(|_| -5)?;
             diagnostic(format_args!("[USB-FAT] descriptions closed"));
         }
-        if control(api::UNMOUNT, id, 0).is_ok() { return Err(-5); }
+        if control(api::UNMOUNT, id, 0).is_ok() {
+            return Err(-5);
+        }
         diagnostic(format_args!("[USB-FAT] stale mount rejected"));
         usb_check_fence()?;
     } else if mode == b"usb-closed" {
         diagnostic(format_args!("[USB-FAT] remove armed mount={id}"));
     } else if matches!(mode, b"usb-remove" | b"usb-held" | b"usb-replace") {
         let fd = fs::open(b"/mnt/DATA.BIN").map_err(|_| -2)?;
-        if fs::read(fd, &mut [0; 1]).map_err(|_| -5)? != 1 { return Err(-5); }
+        if fs::read(fd, &mut [0; 1]).map_err(|_| -5)? != 1 {
+            return Err(-5);
+        }
         diagnostic(format_args!("[USB-FAT] remove armed mount={id}"));
         let deadline = sunlight_ipc::monotonic_millis() + 30000;
         loop {
-            if control(api::INVENTORY, 0, row.as_mut_ptr() as u64)? == 0 { break; }
-            if sunlight_ipc::monotonic_millis() >= deadline { return Err(-5); }
+            if control(api::INVENTORY, 0, row.as_mut_ptr() as u64)? == 0 {
+                break;
+            }
+            if sunlight_ipc::monotonic_millis() >= deadline {
+                return Err(-5);
+            }
             sunlight_ipc::process_yield();
         }
-        if fs::read(fd, &mut [0; 1]).is_ok() || fs::open(b"/mnt/README.TXT").is_ok() { return Err(-5); }
+        if fs::read(fd, &mut [0; 1]).is_ok() || fs::open(b"/mnt/README.TXT").is_ok() {
+            return Err(-5);
+        }
         diagnostic(format_args!("[USB-FAT] invalidated attachment rejected"));
         if mode == b"usb-held" {
             fs::close(fd).map_err(|_| -5)?;
             return Ok(());
         }
         while control(api::INVENTORY, 0, row.as_mut_ptr() as u64)? == 0 {
-            if sunlight_ipc::monotonic_millis() >= deadline { return Err(-5); }
+            if sunlight_ipc::monotonic_millis() >= deadline {
+                return Err(-5);
+            }
             sunlight_ipc::process_yield();
         }
         let replacement = word(&row, 0);
-        if replacement == source || fs::read(fd, &mut [0; 1]).is_ok()
-            || fs::open(b"/mnt/README.TXT").is_ok() { return Err(-5); }
+        if replacement == source
+            || fs::read(fd, &mut [0; 1]).is_ok()
+            || fs::open(b"/mnt/README.TXT").is_ok()
+        {
+            return Err(-5);
+        }
         fs::close(fd).map_err(|_| -5)?;
-        diagnostic(format_args!("[USB-FAT] old descriptor rejected replacement={replacement}"));
+        diagnostic(format_args!(
+            "[USB-FAT] old descriptor rejected replacement={replacement}"
+        ));
         if mode == b"usb-replace" {
             let _ = control(api::UNMOUNT, id, 0);
             mount(replacement, b"/mnt")?;
             let mut fresh = None;
             for index in 0.. {
-                if control(api::LIST_MOUNTS, index, mounts.as_mut_ptr() as u64)? == 0 { break; }
-                if word(&mounts, 1) == replacement { fresh = Some(word(&mounts, 0)); }
+                if control(api::LIST_MOUNTS, index, mounts.as_mut_ptr() as u64)? == 0 {
+                    break;
+                }
+                if word(&mounts, 1) == replacement {
+                    fresh = Some(word(&mounts, 0));
+                }
             }
             let fresh = fresh.ok_or(-2)?;
-            if fresh == id || control(api::UNMOUNT, id, 0).is_ok() { return Err(-5); }
+            if fresh == id || control(api::UNMOUNT, id, 0).is_ok() {
+                return Err(-5);
+            }
             let fd = fs::open(b"/mnt/README.TXT").map_err(|_| -2)?;
             let mut data = [0; 64];
             let count = fs::read(fd, &mut data).map_err(|_| -5)?;
             fs::close(fd).map_err(|_| -5)?;
-            if &data[..count] != b"replacement HW-USB-11A-2\n" { return Err(-5); }
+            if &data[..count] != b"replacement HW-USB-11A-2\n" {
+                return Err(-5);
+            }
             control(api::UNMOUNT, fresh, 0)?;
             diagnostic(format_args!("[USB-FAT] verified replacement mount={fresh}"));
         }
     } else {
         if !matches!(mode, b"usb-write-fat" | b"usb-matrix" | b"usb-stress") {
-            let error = fs::mkdir(b"/mnt/NEW", 0o755).expect_err("read-only mount admitted mutation");
+            let error =
+                fs::mkdir(b"/mnt/NEW", 0o755).expect_err("read-only mount admitted mutation");
             diagnostic(format_args!("[USB-FAT] mutation rejected {error:?}"));
         }
         if contender {
@@ -522,7 +647,9 @@ fn usb_read_fixture(mode: &[u8]) -> Result<(), i64> {
                 "[USB-CONTENDER] result={}",
                 core::str::from_utf8(&data[..count]).unwrap_or("?")
             ));
-            if &data[..count] != b"PASS" { return Err(-5); }
+            if &data[..count] != b"PASS" {
+                return Err(-5);
+            }
         }
         if matches!(mode, b"usb-write-fat" | b"usb-matrix" | b"usb-stress") {
             if let Err(error) = usb_new_files(true) {
@@ -543,7 +670,9 @@ fn usb_read_fixture(mode: &[u8]) -> Result<(), i64> {
             verify_seeds()?;
         }
         control(api::UNMOUNT, id, 0)?;
-        if fs::open(b"/mnt/README.TXT").is_ok() { return Err(-5); }
+        if fs::open(b"/mnt/README.TXT").is_ok() {
+            return Err(-5);
+        }
         diagnostic(format_args!("[USB-FAT] unmounted mount={id}"));
     }
     Ok(())
@@ -554,7 +683,9 @@ fn run(args: &[&[u8]]) -> Result<(), i64> {
         [b"qt29-done"] if option_env!("SUNLIGHT_QT27_CASE") == Some("vm") => {
             sunlight_ipc::debug_log("[QT29] replacement exec image entered");
         }
-        [mode @ (b"qt29-exec" | b"qt29-exit")] if option_env!("SUNLIGHT_QT27_CASE") == Some("vm") => {
+        [mode @ (b"qt29-exec" | b"qt29-exit")]
+            if option_env!("SUNLIGHT_QT27_CASE") == Some("vm") =>
+        {
             use api::runtime_resource as manifest;
             use sunlight_libc as libc;
             let handoff = |op, value, argument| unsafe {
@@ -567,14 +698,29 @@ fn run(args: &[&[u8]]) -> Result<(), i64> {
             assert!(base > 0);
             libc::close(fd).unwrap();
             handoff(2902, 0, 0);
-            while handoff(2903, 0, 0) == 0 { sunlight_ipc::process_yield(); }
+            while handoff(2903, 0, 0) == 0 {
+                sunlight_ipc::process_yield();
+            }
             let original = *mode == b"qt29-exec";
-            let input = libc::open(if original { manifest::INPUT } else { manifest::REPLACEMENT_INPUT }.as_bytes()).unwrap();
+            let input = libc::open(
+                if original {
+                    manifest::INPUT
+                } else {
+                    manifest::REPLACEMENT_INPUT
+                }
+                .as_bytes(),
+            )
+            .unwrap();
             let mut bytes = [0; 512];
             for offset in (0..manifest::SIZE).step_by(bytes.len()) {
                 let count = bytes.len().min(manifest::SIZE - offset);
                 assert_eq!(libc::read(input, &mut bytes[..count]), Ok(count));
-                assert_eq!(unsafe { core::slice::from_raw_parts((base as usize + offset) as *const u8, count) }, &bytes[..count]);
+                assert_eq!(
+                    unsafe {
+                        core::slice::from_raw_parts((base as usize + offset) as *const u8, count)
+                    },
+                    &bytes[..count]
+                );
             }
             libc::close(input).unwrap();
             if original {
@@ -585,8 +731,11 @@ fn run(args: &[&[u8]]) -> Result<(), i64> {
             }
         }
         [b"qt27-acquire"] if option_env!("SUNLIGHT_QT27") == Some("1") => {
-            let fd = sunlight_libc::open(api::runtime_resource::DESTINATION.as_bytes()).map_err(|_| -9)?;
-            unsafe { sys::syscall3(api::PROTECTED_BOOT_HANDOFF_SYSCALL, 2701, fd.0.into(), 0); }
+            let fd = sunlight_libc::open(api::runtime_resource::DESTINATION.as_bytes())
+                .map_err(|_| -9)?;
+            unsafe {
+                sys::syscall3(api::PROTECTED_BOOT_HANDOFF_SYSCALL, 2701, fd.0.into(), 0);
+            }
             return Err(-5);
         }
         [b"fstab"] => apply_fstab()?,
@@ -633,9 +782,13 @@ fn run(args: &[&[u8]]) -> Result<(), i64> {
                 );
             }
         }
-        [mode @ (b"usb-idle" | b"usb-open" | b"usb-idle-new" | b"usb-open-new" | b"usb-read" | b"usb-remove" | b"usb-closed" | b"usb-held" | b"usb-replace" | b"usb-readback" | b"usb-write-fat" | b"usb-matrix" | b"usb-stress")]
+        [mode @ (b"usb-idle" | b"usb-open" | b"usb-idle-new" | b"usb-open-new" | b"usb-read"
+        | b"usb-remove" | b"usb-closed" | b"usb-held" | b"usb-replace"
+        | b"usb-readback" | b"usb-write-fat" | b"usb-matrix" | b"usb-stress")]
             if sunlight_ipc::block_grant::VFS_READ_PROFILE
-                && (!matches!(*mode, b"usb-write-fat" | b"usb-matrix" | b"usb-stress") || sunlight_ipc::usb_storage::WRITABLE_FAT_PROFILE) => {
+                && (!matches!(*mode, b"usb-write-fat" | b"usb-matrix" | b"usb-stress")
+                    || sunlight_ipc::usb_storage::WRITABLE_FAT_PROFILE) =>
+        {
             if let Err(error) = usb_read_fixture(mode) {
                 diagnostic(format_args!("[USB-FAT] failed errno={error}"));
                 return Err(error);

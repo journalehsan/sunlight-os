@@ -176,3 +176,101 @@ pub fn qualify_candidate(procedure: &Procedure) -> Result<(), MuscleError> {
     }
     Ok(())
 }
+
+/// Records only the arithmetic method and typed input slots. The registry's
+/// qualification policy does not enable this family. Evidence acquisition
+/// and revalidation must stay in the Thinking route.
+pub(super) fn grounded_capacity_candidate(trace: &[Evidence]) -> Option<Procedure> {
+    let subtract = trace.last()?;
+    let capacity = subtract.left_unit;
+    let reservation = trace.first()?.left_unit;
+    let reservation = if trace.len() == 1 {
+        subtract.right_unit
+    } else {
+        reservation
+    };
+    let mut steps = vec![
+        Step::Assert {
+            left: Operand::Input(0),
+            operation: ConditionOp::GreaterEqual,
+            right: Operand::Literal(number(0)),
+        },
+        Step::Assert {
+            left: Operand::Input(1),
+            operation: ConditionOp::GreaterEqual,
+            right: Operand::Literal(number(0)),
+        },
+    ];
+    let (right, output) = if trace.len() == 1 {
+        (Operand::Input(1), 0)
+    } else {
+        let conversion = trace.first()?;
+        steps.push(Step::Arithmetic {
+            operation: conversion.operation,
+            left: Operand::Input(1),
+            right: Operand::Literal(number(1024)),
+            output: 0,
+        });
+        (Operand::Variable(0), 1)
+    };
+    steps.extend([
+        Step::Arithmetic {
+            operation: Op::Subtract,
+            left: Operand::Input(0),
+            right,
+            output,
+        },
+        Step::Assert {
+            left: Operand::Variable(output),
+            operation: ConditionOp::GreaterEqual,
+            right: Operand::Literal(number(0)),
+        },
+        Step::Arithmetic {
+            operation: Op::Add,
+            left: Operand::Variable(output),
+            right,
+            output: output + 1,
+        },
+        Step::Assert {
+            left: Operand::Variable(output + 1),
+            operation: ConditionOp::Equal,
+            right: Operand::Input(0),
+        },
+        Step::Produce { variable: output },
+    ]);
+    let unit_name = |unit: Unit| unit.label().trim().to_ascii_lowercase();
+    let candidate = Procedure {
+        id: format!("thinking-ram-budget-{}-{}-v1", unit_name(capacity), unit_name(reservation)),
+        name: "Remaining RAM budget from verified inputs".into(),
+        version: 1,
+        supported_intent: "Calculate unallocated RAM in a specified budget".into(),
+        patterns: vec![RequestPattern::new(&format!(
+            "reserve {{reservation}} {} from {{capacity}} {}",
+            unit_name(reservation), unit_name(capacity)
+        ))],
+        inputs: vec![InputSpec::number("capacity"), InputSpec::number("reservation")],
+        domain: "Exact RAM budget arithmetic with binary units. Reviewed evidence must be rebound on each invocation.".into(),
+        preconditions: vec!["Current compatible inputs and a reservation that fits the budget".into()],
+        required_capabilities: vec!["owl.logic.v1".into()],
+        intermediate_names: if output == 0 {
+            vec!["Remaining budget".into(), "Recovered capacity".into()]
+        } else {
+            vec!["Normalized reservation".into(), "Remaining budget".into(), "Recovered capacity".into()]
+        },
+        output_type: ValueType::Number,
+        output_variable: output,
+        postconditions: vec!["Return the remaining budget in the capacity unit".into()],
+        verification_rules: vec!["Add the normalized reservation back to recover the capacity".into()],
+        resource_limits: ResourceLimits {
+            max_steps: steps.len() as u16,
+            max_intermediates: (output + 2) as u16,
+            max_trace: steps.len() as u16,
+        },
+        steps,
+        provenance: "OWL-THINKING-02 candidate. Requires independent evidence binding and lifecycle review before activation.".into(),
+        qualification: QualificationStatus::Candidate,
+        response_template: format!("Remaining RAM budget · {{result}}{}", capacity.label()),
+    };
+    wiseowl_muscle::validate_procedure(&candidate).ok()?;
+    Some(candidate)
+}

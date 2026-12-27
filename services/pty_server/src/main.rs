@@ -15,11 +15,10 @@ use sunlight_ipc::{
 
 #[cfg(not(test))]
 use sunlight_ipc::{
-    pty::relay,
     endpoint_create, entropy_u64, ipc_complete_deferred_reply, ipc_defer_reply,
     ipc_deferred_reply_is_live, ipc_recv_result, ipc_recv_timeout_result, ipc_reply,
-    nameserver_register, process_is_alive_generation, secure_entropy_ready, EndpointId, IpcError,
-    ProcessExit,
+    nameserver_register, process_is_alive_generation, pty::relay, secure_entropy_ready, EndpointId,
+    IpcError, ProcessExit,
 };
 
 #[cfg(not(test))]
@@ -626,7 +625,10 @@ mod tests {
         );
         server.sessions[index].input.push_slice(b"abc");
         server.sessions[index].master_open = false;
-        assert_eq!(slave_readable(&server, &request, CALLER).label, PtyMsg::REPLY);
+        assert_eq!(
+            slave_readable(&server, &request, CALLER).label,
+            PtyMsg::REPLY
+        );
         let data = read_slave(&mut server, &request, CALLER);
         assert_eq!(data.words[2], 3);
         assert_eq!(data.words[3], pack_u64(b"abc"));
@@ -867,151 +869,161 @@ pub extern "C" fn _start() -> ! {
         }
         #[cfg(not(feature = "remote-fixture"))]
         {
-        #[cfg(feature = "ssh-shell-fixture")]
-        let before = server.sessions.each_ref().map(|slot| slot.live);
-        reap_dead_owners(&mut server, &mut waiters, &mut readers);
-        #[cfg(feature = "ssh-shell-fixture")]
-        if before != server.sessions.each_ref().map(|slot| slot.live) {
-            inventory(&server);
-        }
-        complete_write_waiters(&server, &mut waiters);
-        let Some(current_msg) = msg else {
-            msg = recv_request(&server, endpoint);
-            continue;
-        };
-        let relay_before = server
-            .locate(current_msg.words[0], current_msg.words[1])
-            .ok()
-            .map(|index| {
-                let session = &server.sessions[index];
-                (index, session.relay_owner, session.relay_levels())
-            });
-        let mut reply = handle_message(&mut server, &current_msg);
-        // Claim a delegated bearer slave after its first authenticated use.
-        // Descendants receive lifecycle membership, not this role authority.
-        if reply.label == PtyMsg::REPLY
-            && matches!(
-                current_msg.label,
-                PtyMsg::BIND_FOREGROUND_OWNER
-                    | PtyMsg::READ_SLAVE
-                    | PtyMsg::WRITE_SLAVE
-                    | PtyMsg::WRITE_SLAVE_BULK
-                    | PtyMsg::WAIT_SLAVE_WRITABLE
-            )
-        {
-            if let Some(caller) = pty_caller_credentials(current_msg.badge) {
-                if let Ok(index) = server.locate(current_msg.words[0], current_msg.words[1]) {
-                    let authority = &mut server.sessions[index].slave;
-                    if authority.pid == 0 {
-                        authority.pid = caller.pid;
-                        authority.generation = caller.generation;
-                    }
-                }
+            #[cfg(feature = "ssh-shell-fixture")]
+            let before = server.sessions.each_ref().map(|slot| slot.live);
+            reap_dead_owners(&mut server, &mut waiters, &mut readers);
+            #[cfg(feature = "ssh-shell-fixture")]
+            if before != server.sessions.each_ref().map(|slot| slot.live) {
+                inventory(&server);
             }
-        }
-        if current_msg.label == PtyMsg::WRITE_MASTER
-            && reply.label == PtyMsg::REPLY
-            && unpack_payload(&current_msg).contains(&3)
-        {
-            // A cancelled relay must escape a deferred full-buffer wait even
-            // before the master drains output. Authority was checked above.
-            if let Some(wait) = waiters[current_msg.words[0] as usize - 1].take() {
-                let _ = ipc_complete_deferred_reply(wait.token, IpcMsg::with_label(PtyMsg::REPLY));
-            }
-        }
-        let mut deferred = false;
-        if current_msg.label == PtyMsg::WAIT_SLAVE_WRITABLE
-            && reply.label == PtyMsg::ERROR
-            && reply.words[0] == PtyMsg::ERR_WOULD_BLOCK
-        {
-            // The validated WOULD_BLOCK reply guarantees a live, in-range ID.
-            let slot = &mut waiters[current_msg.words[0] as usize - 1];
-            if slot.is_some() {
-                reply = error(PtyMsg::ERR_NO_SLOTS);
-            } else if let Ok(token) = ipc_defer_reply() {
-                *slot = Some(WriteWait {
-                    request: current_msg,
-                    token,
+            complete_write_waiters(&server, &mut waiters);
+            let Some(current_msg) = msg else {
+                msg = recv_request(&server, endpoint);
+                continue;
+            };
+            let relay_before = server
+                .locate(current_msg.words[0], current_msg.words[1])
+                .ok()
+                .map(|index| {
+                    let session = &server.sessions[index];
+                    (index, session.relay_owner, session.relay_levels())
                 });
-                deferred = true;
-            } else {
-                reply = error(PtyMsg::ERR_SERVICE_UNAVAILABLE);
-            }
-        }
-        if current_msg.label == PtyMsg::WAIT_SLAVE_READABLE
-            && reply.label == PtyMsg::ERROR
-            && reply.words[0] == PtyMsg::ERR_WOULD_BLOCK
-        {
-            let slot = &mut readers[current_msg.words[0] as usize - 1];
-            if slot.is_some_and(|token| !ipc_deferred_reply_is_live(token)) {
-                complete_reader(slot, error(PtyMsg::ERR_PEER_CLOSED));
-            }
-            if slot.is_some() {
-                reply = error(PtyMsg::ERR_NO_SLOTS);
-            } else if let Ok(token) = ipc_defer_reply() {
-                *slot = Some(token);
-                deferred = true;
-            } else {
-                reply = error(PtyMsg::ERR_SERVICE_UNAVAILABLE);
-            }
-        }
-        if reply.label == PtyMsg::REPLY {
-            if let Some((index, old_owner, old_levels)) = relay_before {
-                let session = &mut server.sessions[index];
-                match current_msg.label {
-                    PtyMsg::BIND_FOREGROUND_OWNER => session.relay_owner = session.slave.generation,
-                    PtyMsg::ATTACH_SLAVE => session.relay_owner = 0,
-                    _ => {}
-                }
-                let levels = session.relay_levels();
-                let control = current_msg.label == PtyMsg::SET_WINDOW_SIZE && reply.words[2] != 0;
-                if old_owner != 0 && old_owner != session.relay_owner {
-                    relay::publish(session.id, session.generation, old_owner, relay::CLOSED);
-                }
-                if session.relay_owner != 0
-                    && (old_levels != levels
-                        || control
-                        || current_msg.label == PtyMsg::BIND_FOREGROUND_OWNER)
-                {
-                    relay::publish(
-                        session.id,
-                        session.generation,
-                        session.relay_owner,
-                        levels | (u64::from(control) * relay::CONTROL),
-                    );
-                }
-            }
-            match current_msg.label {
-                PtyMsg::WRITE_MASTER | PtyMsg::CLOSE_MASTER | PtyMsg::CLOSE_SLAVE => {
-                    let index = current_msg.words[0] as usize - 1;
-                    if readers[index].is_some() {
-                        let readiness = input_readiness(&server.sessions[index]);
-                        if readiness.label != PtyMsg::ERROR
-                            || readiness.words[0] != PtyMsg::ERR_WOULD_BLOCK
-                        {
-                            complete_reader(&mut readers[index], readiness);
+            let mut reply = handle_message(&mut server, &current_msg);
+            // Claim a delegated bearer slave after its first authenticated use.
+            // Descendants receive lifecycle membership, not this role authority.
+            if reply.label == PtyMsg::REPLY
+                && matches!(
+                    current_msg.label,
+                    PtyMsg::BIND_FOREGROUND_OWNER
+                        | PtyMsg::READ_SLAVE
+                        | PtyMsg::WRITE_SLAVE
+                        | PtyMsg::WRITE_SLAVE_BULK
+                        | PtyMsg::WAIT_SLAVE_WRITABLE
+                )
+            {
+                if let Some(caller) = pty_caller_credentials(current_msg.badge) {
+                    if let Ok(index) = server.locate(current_msg.words[0], current_msg.words[1]) {
+                        let authority = &mut server.sessions[index].slave;
+                        if authority.pid == 0 {
+                            authority.pid = caller.pid;
+                            authority.generation = caller.generation;
                         }
                     }
                 }
-                PtyMsg::ATTACH_SLAVE | PtyMsg::CLOSE_SESSION => complete_reader(
-                    &mut readers[current_msg.words[0] as usize - 1],
-                    error(PtyMsg::ERR_PEER_CLOSED),
-                ),
-                _ => {}
             }
-        }
-        complete_write_waiters(&server, &mut waiters);
-        #[cfg(feature = "ssh-shell-fixture")]
-        if matches!(current_msg.label, sunlight_ipc::accounts::SSH_PTY_CREATE | PtyMsg::CREATE
-            | PtyMsg::SET_FOREGROUND_PROCESS | PtyMsg::CLOSE_MASTER | PtyMsg::CLOSE_SLAVE
-            | PtyMsg::CLOSE_SESSION | PtyMsg::SET_WINDOW_SIZE)
-        {
-            inventory(&server);
-        }
-        if !deferred {
-            ipc_reply(reply);
-        }
-        msg = recv_request(&server, endpoint);
+            if current_msg.label == PtyMsg::WRITE_MASTER
+                && reply.label == PtyMsg::REPLY
+                && unpack_payload(&current_msg).contains(&3)
+            {
+                // A cancelled relay must escape a deferred full-buffer wait even
+                // before the master drains output. Authority was checked above.
+                if let Some(wait) = waiters[current_msg.words[0] as usize - 1].take() {
+                    let _ =
+                        ipc_complete_deferred_reply(wait.token, IpcMsg::with_label(PtyMsg::REPLY));
+                }
+            }
+            let mut deferred = false;
+            if current_msg.label == PtyMsg::WAIT_SLAVE_WRITABLE
+                && reply.label == PtyMsg::ERROR
+                && reply.words[0] == PtyMsg::ERR_WOULD_BLOCK
+            {
+                // The validated WOULD_BLOCK reply guarantees a live, in-range ID.
+                let slot = &mut waiters[current_msg.words[0] as usize - 1];
+                if slot.is_some() {
+                    reply = error(PtyMsg::ERR_NO_SLOTS);
+                } else if let Ok(token) = ipc_defer_reply() {
+                    *slot = Some(WriteWait {
+                        request: current_msg,
+                        token,
+                    });
+                    deferred = true;
+                } else {
+                    reply = error(PtyMsg::ERR_SERVICE_UNAVAILABLE);
+                }
+            }
+            if current_msg.label == PtyMsg::WAIT_SLAVE_READABLE
+                && reply.label == PtyMsg::ERROR
+                && reply.words[0] == PtyMsg::ERR_WOULD_BLOCK
+            {
+                let slot = &mut readers[current_msg.words[0] as usize - 1];
+                if slot.is_some_and(|token| !ipc_deferred_reply_is_live(token)) {
+                    complete_reader(slot, error(PtyMsg::ERR_PEER_CLOSED));
+                }
+                if slot.is_some() {
+                    reply = error(PtyMsg::ERR_NO_SLOTS);
+                } else if let Ok(token) = ipc_defer_reply() {
+                    *slot = Some(token);
+                    deferred = true;
+                } else {
+                    reply = error(PtyMsg::ERR_SERVICE_UNAVAILABLE);
+                }
+            }
+            if reply.label == PtyMsg::REPLY {
+                if let Some((index, old_owner, old_levels)) = relay_before {
+                    let session = &mut server.sessions[index];
+                    match current_msg.label {
+                        PtyMsg::BIND_FOREGROUND_OWNER => {
+                            session.relay_owner = session.slave.generation
+                        }
+                        PtyMsg::ATTACH_SLAVE => session.relay_owner = 0,
+                        _ => {}
+                    }
+                    let levels = session.relay_levels();
+                    let control =
+                        current_msg.label == PtyMsg::SET_WINDOW_SIZE && reply.words[2] != 0;
+                    if old_owner != 0 && old_owner != session.relay_owner {
+                        relay::publish(session.id, session.generation, old_owner, relay::CLOSED);
+                    }
+                    if session.relay_owner != 0
+                        && (old_levels != levels
+                            || control
+                            || current_msg.label == PtyMsg::BIND_FOREGROUND_OWNER)
+                    {
+                        relay::publish(
+                            session.id,
+                            session.generation,
+                            session.relay_owner,
+                            levels | (u64::from(control) * relay::CONTROL),
+                        );
+                    }
+                }
+                match current_msg.label {
+                    PtyMsg::WRITE_MASTER | PtyMsg::CLOSE_MASTER | PtyMsg::CLOSE_SLAVE => {
+                        let index = current_msg.words[0] as usize - 1;
+                        if readers[index].is_some() {
+                            let readiness = input_readiness(&server.sessions[index]);
+                            if readiness.label != PtyMsg::ERROR
+                                || readiness.words[0] != PtyMsg::ERR_WOULD_BLOCK
+                            {
+                                complete_reader(&mut readers[index], readiness);
+                            }
+                        }
+                    }
+                    PtyMsg::ATTACH_SLAVE | PtyMsg::CLOSE_SESSION => complete_reader(
+                        &mut readers[current_msg.words[0] as usize - 1],
+                        error(PtyMsg::ERR_PEER_CLOSED),
+                    ),
+                    _ => {}
+                }
+            }
+            complete_write_waiters(&server, &mut waiters);
+            #[cfg(feature = "ssh-shell-fixture")]
+            if matches!(
+                current_msg.label,
+                sunlight_ipc::accounts::SSH_PTY_CREATE
+                    | PtyMsg::CREATE
+                    | PtyMsg::SET_FOREGROUND_PROCESS
+                    | PtyMsg::CLOSE_MASTER
+                    | PtyMsg::CLOSE_SLAVE
+                    | PtyMsg::CLOSE_SESSION
+                    | PtyMsg::SET_WINDOW_SIZE
+            ) {
+                inventory(&server);
+            }
+            if !deferred {
+                ipc_reply(reply);
+            }
+            msg = recv_request(&server, endpoint);
         }
     }
 }
@@ -1038,8 +1050,14 @@ fn handle_message(server: &mut PtyServer, msg: &IpcMsg) -> IpcMsg {
                 gid: (msg.words[1] >> 32) as u32,
                 ..caller
             };
-            if owner.uid == 0 || owner.gid == 0
-                || server.sessions.iter().filter(|session| session.live).count() >= MAX_SESSIONS / 2
+            if owner.uid == 0
+                || owner.gid == 0
+                || server
+                    .sessions
+                    .iter()
+                    .filter(|session| session.live)
+                    .count()
+                    >= MAX_SESSIONS / 2
             {
                 return error(PtyMsg::ERR_NO_SLOTS);
             }
@@ -1054,7 +1072,9 @@ fn handle_message(server: &mut PtyServer, msg: &IpcMsg) -> IpcMsg {
             }
             session.master.pid = transport.pid;
             session.master.generation = transport.generation;
-            ok_identity(id, generation).with_cap(0, master).with_cap(1, control)
+            ok_identity(id, generation)
+                .with_cap(0, master)
+                .with_cap(1, control)
         }
         PtyMsg::CREATE => {
             let size = if msg.words[1] == 0 {

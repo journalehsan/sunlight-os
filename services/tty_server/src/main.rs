@@ -8,8 +8,8 @@ mod input_diagnostics;
 
 use core::cell::RefCell;
 use sunlight_ipc::{
-    debug_log, endpoint_create, get_time_utc, ipc_call, ipc_call_timeout,
-    ipc_reply_and_try_recv, kill,
+    debug_log, endpoint_create, get_time_utc, ipc_call, ipc_call_timeout, ipc_reply_and_try_recv,
+    kill,
     launch_trace::{LaunchSource, LaunchTrace},
     monotonic_millis, nameserver_lookup, nameserver_register, process_is_alive, process_yield,
     tty_publish_winsize, tty_stdin_push, tty_stdout_pull, unpack_key_event, CapabilityToken,
@@ -356,9 +356,10 @@ fn send_display_request(display_cap: &mut Option<CapabilityToken>, msg: IpcMsg) 
 
 fn send_display_request_inner(display_cap: &mut Option<CapabilityToken>, msg: IpcMsg) -> bool {
     let requires_activation_ack = msg.label == SgpMsg::SESSION_ACTIVATE;
-    let requires_ack = requires_activation_ack || (cfg!(feature = "uac-gui")
-        && (msg.label == sunlight_ipc::vfs_consent::GUI_DESKTOP_SHORTCUT
-            || (msg.label == SgpMsg::SESSION_DEACTIVATE && msg.words[1] == 1)));
+    let requires_ack = requires_activation_ack
+        || (cfg!(feature = "uac-gui")
+            && (msg.label == sunlight_ipc::vfs_consent::GUI_DESKTOP_SHORTCUT
+                || (msg.label == SgpMsg::SESSION_DEACTIVATE && msg.words[1] == 1)));
     let timeout_ms = if requires_activation_ack {
         DISPLAY_ACTIVATION_TIMEOUT_MS
     } else if msg.label == KbdMsg::KEY_EVENT {
@@ -376,13 +377,10 @@ fn send_display_request_inner(display_cap: &mut Option<CapabilityToken>, msg: Ip
         return false;
     };
     match ipc_call_timeout(cap, msg, timeout_ms) {
-        Ok(reply)
-            if reply.label == SgpMsg::REPLY
-                && (!requires_ack || reply.words[0] == 1) =>
-        {
-            true
+        Ok(reply) if reply.label == SgpMsg::REPLY && (!requires_ack || reply.words[0] == 1) => true,
+        Ok(reply) if requires_ack && !requires_activation_ack && reply.label == SgpMsg::REPLY => {
+            false
         }
-        Ok(reply) if requires_ack && !requires_activation_ack && reply.label == SgpMsg::REPLY => false,
         _ => {
             static mut DISPLAY_TIMEOUT_COUNT: u64 = 0;
             let should_log = unsafe {
@@ -413,7 +411,9 @@ fn desktop_activation(handle: Option<DesktopSessionHandle>) -> IpcMsg {
     let message = IpcMsg::with_label(SgpMsg::SESSION_ACTIVATE);
     if cfg!(feature = "uac-gui") || option_env!("SUNLIGHT_APP_OBSERVE") == Some("1") {
         if let Some(handle) = handle {
-            return message.word(0, handle.session_id).word(1, handle.generation);
+            return message
+                .word(0, handle.session_id)
+                .word(1, handle.generation);
         }
     }
     message
@@ -1185,7 +1185,14 @@ fn forward_pointer_to_display(
     let routed = IpcMsg::with_label(MouseMsg::RAW_MOTION)
         .word(0, report.pack())
         .word(1, msg.words[1])
-        .word(2, if edge_or_retry { MouseMsg::BUTTON_EDGE } else { 0 });
+        .word(
+            2,
+            if edge_or_retry {
+                MouseMsg::BUTTON_EDGE
+            } else {
+                0
+            },
+        );
     let delivered = send_display_request(display_cap, routed);
     *retry_buttons = (!delivered && edge_or_retry).then_some(report.buttons);
     #[cfg(feature = "input-diagnostics")]
@@ -1193,13 +1200,18 @@ fn forward_pointer_to_display(
         use core::fmt::Write;
         let now = monotonic_millis();
         let mut line = sunlight_ipc::input_diag::Line::new();
-        let _ = write!(line, "[INPUT] time={} source={} buttons={} delivered={}",
-            now, match msg.words[3] {
+        let _ = write!(
+            line,
+            "[INPUT] time={} source={} buttons={} delivered={}",
+            now,
+            match msg.words[3] {
                 MouseMsg::USB_SOURCE => "usb",
                 POINTER_ROUTE_RETRY_SOURCE => "retry",
                 _ => "aux",
             },
-            report.buttons, delivered);
+            report.buttons,
+            delivered
+        );
         sunlight_ipc::input_diag::emit(sunlight_ipc::input_diag::Source::Route, line.as_str());
     }
 }
@@ -1420,11 +1432,15 @@ fn history_nav_down(tabs: &mut [ShellTab; MAX_TABS], active_tab: usize) -> bool 
 
 impl ShellTab {
     fn complete_history(&mut self) {
-        if self.input_cursor != self.input_line_len || self.input_cursor == 0 { return; }
+        if self.input_cursor != self.input_line_len || self.input_cursor == 0 {
+            return;
+        }
         let mut candidate = [0; INPUT_LINE_MAX];
         for index in 1..=history_count() {
-            if let Some(length) = history_recent(index,&mut candidate) {
-                if length>self.input_cursor && candidate[..length].starts_with(&self.input_line[..self.input_cursor]) {
+            if let Some(length) = history_recent(index, &mut candidate) {
+                if length > self.input_cursor
+                    && candidate[..length].starts_with(&self.input_line[..self.input_cursor])
+                {
                     self.input_line = candidate;
                     self.input_line_len = length;
                     self.input_cursor = length;
@@ -1592,11 +1608,16 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
         if msg.label == MOUSE_LABEL {
             let source = if msg.words[3] == MouseMsg::USB_SOURCE {
                 sunlight_ipc::validate_session_caller(
-                    msg.badge, sunlight_ipc::SESSION_CALLER_USB_MOUSE,
-                ).then_some(sunlight_tty::pointer::Source::Usb)
-            } else if !cfg!(feature = "uac-gui") || sunlight_ipc::validate_session_caller(
-                msg.badge, sunlight_ipc::SESSION_CALLER_AUX_MOUSE,
-            ) {
+                    msg.badge,
+                    sunlight_ipc::SESSION_CALLER_USB_MOUSE,
+                )
+                .then_some(sunlight_tty::pointer::Source::Usb)
+            } else if !cfg!(feature = "uac-gui")
+                || sunlight_ipc::validate_session_caller(
+                    msg.badge,
+                    sunlight_ipc::SESSION_CALLER_AUX_MOUSE,
+                )
+            {
                 Some(sunlight_tty::pointer::Source::Aux)
             } else {
                 None
@@ -1606,15 +1627,25 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                 let previous = pointer_buttons.logical();
                 report.buttons = pointer_buttons.update(source, report.buttons);
                 msg.words[0] = report.pack();
-                msg.words[2] = if previous != report.buttons { MouseMsg::BUTTON_EDGE } else { 0 };
+                msg.words[2] = if previous != report.buttons {
+                    MouseMsg::BUTTON_EDGE
+                } else {
+                    0
+                };
             } else {
                 msg.label = 0;
             }
         }
         #[cfg(feature = "uac-gui")]
         if msg.label == WHEEL_LABEL
-            && !sunlight_ipc::validate_session_caller(msg.badge, sunlight_ipc::SESSION_CALLER_AUX_MOUSE)
-            && !sunlight_ipc::validate_session_caller(msg.badge, sunlight_ipc::SESSION_CALLER_USB_MOUSE)
+            && !sunlight_ipc::validate_session_caller(
+                msg.badge,
+                sunlight_ipc::SESSION_CALLER_AUX_MOUSE,
+            )
+            && !sunlight_ipc::validate_session_caller(
+                msg.badge,
+                sunlight_ipc::SESSION_CALLER_USB_MOUSE,
+            )
         {
             msg.label = 0;
         }
@@ -1648,8 +1679,8 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                         &login, fb_addr, fb32_w, fb32_h, fb32_p, &mut mouse, &login_bg,
                     ),
                     TtyState::Shell => render_active_shell_fb(
-                        fb_addr, fb32_w, fb32_h, fb32_p, &tabs, tab_count, active_tab,
-                        true, &mut mouse,
+                        fb_addr, fb32_w, fb32_h, fb32_p, &tabs, tab_count, active_tab, true,
+                        &mut mouse,
                     ),
                 }
             }
@@ -1927,7 +1958,9 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                         if outcome.clicked == Some(sunlight_tui::LOGIN_EYE_WIDGET) {
                             login.toggle_visibility();
                             needs_render = true;
-                        } else if let Some(target) = outcome.clicked.and_then(login_focus_for_widget) {
+                        } else if let Some(target) =
+                            outcome.clicked.and_then(login_focus_for_widget)
+                        {
                             let result = login.handle_pointer_click(target);
                             if matches!(result, LoginResult::Reboot | LoginResult::Shutdown) {
                                 request_login_power(result);
@@ -2104,9 +2137,14 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                 }
                                 KEY_E => {
                                     if vt_is_active(active_vt, VirtualTerminal::Desktop) {
-                                        if cfg!(feature = "uac-gui") && !send_display_request(
-                                            &mut display_cap, IpcMsg::with_label(sunlight_ipc::vfs_consent::GUI_DESKTOP_SHORTCUT),
-                                        ) {
+                                        if cfg!(feature = "uac-gui")
+                                            && !send_display_request(
+                                                &mut display_cap,
+                                                IpcMsg::with_label(
+                                                    sunlight_ipc::vfs_consent::GUI_DESKTOP_SHORTCUT,
+                                                ),
+                                            )
+                                        {
                                             break 'kbd;
                                         }
                                         debug_log("[SESSION] Ctrl+E: launching eyes\n");
@@ -2116,9 +2154,14 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                 }
                                 KEY_T => {
                                     if vt_is_active(active_vt, VirtualTerminal::Desktop) {
-                                        if cfg!(feature = "uac-gui") && !send_display_request(
-                                            &mut display_cap, IpcMsg::with_label(sunlight_ipc::vfs_consent::GUI_DESKTOP_SHORTCUT),
-                                        ) {
+                                        if cfg!(feature = "uac-gui")
+                                            && !send_display_request(
+                                                &mut display_cap,
+                                                IpcMsg::with_label(
+                                                    sunlight_ipc::vfs_consent::GUI_DESKTOP_SHORTCUT,
+                                                ),
+                                            )
+                                        {
                                             break 'kbd;
                                         }
                                         debug_log("[SESSION] Ctrl+T: launching tasks monitor\n");
@@ -2334,7 +2377,11 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     // Echo prompt + line + newline into scrollback.
                                     let mut prompt_buf = [0u8; 56];
                                     let prompt_len = build_prompt(tab, &mut prompt_buf);
-                                    append_term(&mut tab.output, &mut tab.output_len, b"\x1b[38;2;245;165;79m");
+                                    append_term(
+                                        &mut tab.output,
+                                        &mut tab.output_len,
+                                        b"\x1b[38;2;245;165;79m",
+                                    );
                                     append_term(
                                         &mut tab.output,
                                         &mut tab.output_len,
@@ -2528,7 +2575,9 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                         .word(2, MouseMsg::BUTTON_EDGE)
                         .word(3, POINTER_ROUTE_RETRY_SOURCE);
                     forward_pointer_to_display(
-                        &mut display_cap, snapshot, &mut desktop_pointer_release_gate,
+                        &mut display_cap,
+                        snapshot,
+                        &mut desktop_pointer_release_gate,
                         &mut retry_pointer_buttons,
                     );
                 }
@@ -2612,16 +2661,24 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                     &mut session_telemetry,
                 );
             }
-            if has_fb && matches!(state, TtyState::Login)
-                && active_vt == VirtualTerminal::Tty && unsafe {refresh_header(&mut session_telemetry)}
+            if has_fb
+                && matches!(state, TtyState::Login)
+                && active_vt == VirtualTerminal::Tty
+                && unsafe { refresh_header(&mut session_telemetry) }
             {
                 unsafe {
-                    let (status,length) = HEADER;
-                    mouse.erase_overlay(fb_addr as *mut u32,fb32_w,fb32_h,fb32_p);
-                    sunlight_tui::refresh_login_header(fb_addr as *mut u32,fb32_w,fb32_h,fb32_p,&status[..length]);
-                    mouse.draw_overlay(fb_addr as *mut u32,fb32_w,fb32_h,fb32_p);
+                    let (status, length) = HEADER;
+                    mouse.erase_overlay(fb_addr as *mut u32, fb32_w, fb32_h, fb32_p);
+                    sunlight_tui::refresh_login_header(
+                        fb_addr as *mut u32,
+                        fb32_w,
+                        fb32_h,
+                        fb32_p,
+                        &status[..length],
+                    );
+                    mouse.draw_overlay(fb_addr as *mut u32, fb32_w, fb32_h, fb32_p);
                 }
-                present_tty(fb32_w,fb32_h);
+                present_tty(fb32_w, fb32_h);
             }
             if has_fb
                 && matches!(state, TtyState::Shell)
@@ -2855,7 +2912,9 @@ fn render_login_fb(
                 pressed: mouse.pressed(),
             },
             core::str::from_utf8(&status[..length]).unwrap_or(""),
-            login.password_visible.then_some(&login.password.buf[..login.password.len]),
+            login
+                .password_visible
+                .then_some(&login.password.buf[..login.password.len]),
         );
         mouse.draw_overlay(fb_addr as *mut u32, fb_w, fb_h, fb_p);
     }

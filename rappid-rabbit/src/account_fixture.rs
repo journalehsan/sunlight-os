@@ -8,10 +8,13 @@ use sun_font::{FontRole, VecFont};
 use sunlight_ui::font::VecText;
 static FIXTURE_FONT: VecFont = VecFont(FontRole::UiRegular);
 use sunlight_ui::{
-    app::{App, WindowConfig, WindowDecoration},
+    app::App,
     widgets::{DocumentCanvas, DocumentCanvasPresentation},
     Canvas, Event, Point, Rect, Size, Theme,
 };
+
+#[cfg(feature = "browser-app")]
+use sunlight_ui::app::{WindowConfig, WindowDecoration};
 
 pub const HTML: &str = include_str!("../fixtures/account.html");
 pub const SCRIPT: &str = include_str!("../fixtures/account.js");
@@ -49,7 +52,8 @@ pub struct FixtureWindow {
 }
 impl FixtureWindow {
     pub fn tasks() -> sunlight_js::JsResult<Self> {
-        let mut render = fixture_document(1, "fixture:tasks", include_str!("../fixtures/tasks.html"));
+        let mut render =
+            fixture_document(1, "fixture:tasks", include_str!("../fixtures/tasks.html"));
         let mut session = FixtureSession::new(&render)?;
         session.evaluate(&mut render, include_str!("../fixtures/tasks.js"), &Measure)?;
         Ok(Self {
@@ -210,24 +214,28 @@ impl App for FixtureWindow {
         true
     }
 }
+#[cfg(feature = "browser-app")]
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     show(
         AccountFixture::new().map_err(|_| "fixture initialization failed")?,
         "Rappid Rabbit — Account Lab",
     )
 }
+#[cfg(feature = "browser-app")]
 pub fn run_releases() -> Result<(), Box<dyn std::error::Error>> {
     show(
         FixtureWindow::releases(8765)?,
         "Rappid Rabbit — Release Viewer",
     )
 }
+#[cfg(feature = "browser-app")]
 pub fn run_tasks() -> Result<(), Box<dyn std::error::Error>> {
     show(
         FixtureWindow::tasks().map_err(|_| "Task List initialization failed")?,
         "Rappid Rabbit — Task List",
     )
 }
+#[cfg(feature = "browser-app")]
 fn show(mut app: FixtureWindow, title: &'static str) -> Result<(), Box<dyn std::error::Error>> {
     let config = WindowConfig {
         width: 640,

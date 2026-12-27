@@ -10,8 +10,11 @@
 //! FNV fingerprints never suppress strong-digest verification when metadata
 //! indicates a possible change.
 
+use alloc::collections::BTreeMap;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
+
+use wiseowl_memory::MemoryId;
 
 use crate::chunk::{chunk_blocks, ChunkingProfile};
 use crate::config::{IndexerConfig, PARSER_PLAIN};
@@ -182,7 +185,37 @@ impl ScanEngine {
         self.scanning = true;
         // Reconcile uncertain imports first (bounded).
         let _ = self.reconcile_pending(state, backend, stats, now_ns, 16);
-        let result = self.scan_listing_inner(state, backend, root_id, listing, stats, now_ns);
+        let result =
+            self.scan_listing_inner(state, backend, root_id, listing, stats, now_ns, false, None);
+        self.scanning = false;
+        result
+    }
+
+    pub fn scan_qualified_listing<B: IndexMemoryDb>(
+        &mut self,
+        state: &mut IndexerState,
+        backend: &mut B,
+        root_id: u64,
+        listing: &[(String, Vec<u8>, Option<u64>)],
+        document_ids: &BTreeMap<String, String>,
+        stats: &mut IndexStats,
+        now_ns: u64,
+    ) -> Result<ScanOutcome, IndexError> {
+        if self.scanning {
+            return Err(IndexError::ScanAlreadyRunning);
+        }
+        self.scanning = true;
+        let _ = self.reconcile_pending(state, backend, stats, now_ns, 16);
+        let result = self.scan_listing_inner(
+            state,
+            backend,
+            root_id,
+            listing,
+            stats,
+            now_ns,
+            false,
+            Some(document_ids),
+        );
         self.scanning = false;
         result
     }
@@ -195,6 +228,8 @@ impl ScanEngine {
         listing: &[(String, Vec<u8>, Option<u64>)],
         stats: &mut IndexStats,
         now_ns: u64,
+        force_reindex: bool,
+        document_ids: Option<&BTreeMap<String, String>>,
     ) -> Result<ScanOutcome, IndexError> {
         let root = state
             .roots
@@ -356,13 +391,29 @@ impl ScanEngine {
             // Existing by path with same strong digest + pipeline → skip parse
             if let Some(existing) = state.get_by_path(root_id, rel).cloned() {
                 let pv = self.pipeline_versions(existing.parser_id.max(PARSER_PLAIN));
+                let identity_needs_reindex = document_ids
+                    .and_then(|ids| ids.get(rel.as_str()))
+                    .is_some_and(|expected| {
+                        existing
+                            .document_memory_id
+                            .and_then(|id| MemoryId::from_raw(id).ok())
+                            .and_then(|id| backend.get_record(id, false).ok())
+                            .and_then(|record| match record.attributes.get("document_id") {
+                                Some(wiseowl_memorydb::attributes::AttributeValue::Text(value)) => {
+                                    Some(value != expected)
+                                }
+                                _ => Some(true),
+                            })
+                            .unwrap_or(true)
+                    });
                 // Durable rejection cache: same digest + policy → no parse/tokenize.
                 if existing.can_reuse_rejection(&dig, meta.size_bytes, &pv, VALIDATOR_VERSION) {
                     self.confirm_rejection(state, existing.source_id.get(), now_ns, stats);
                     outcome.files_processed = outcome.files_processed.saturating_add(1);
                     continue;
                 }
-                if existing.can_skip_reparse(&dig, &pv) {
+                if !force_reindex && !identity_needs_reindex && existing.can_skip_reparse(&dig, &pv)
+                {
                     // Metadata-only observation (including mtime absence): no generation.
                     if let Some(m) = state.sources.get_mut(&existing.source_id.get()) {
                         m.size_bytes = meta.size_bytes;
@@ -376,7 +427,9 @@ impl ScanEngine {
                     continue;
                 }
                 // Metadata changed but content same → update metadata only (no generation)
-                if existing.has_strong_digest()
+                if !force_reindex
+                    && !identity_needs_reindex
+                    && existing.has_strong_digest()
                     && existing.content_digest.equals(&dig)
                     && existing.pipeline_matches(&pv)
                     && matches!(
@@ -695,6 +748,7 @@ impl ScanEngine {
                 &prepared,
                 &self.config.quotas,
                 now_ns,
+                document_ids.and_then(|ids| ids.get(rel.as_str()).map(String::as_str)),
             ) {
                 Ok(res) => {
                     IndexStats::sat_add(&mut stats.database_transactions_committed, 1);

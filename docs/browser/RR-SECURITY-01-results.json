@@ -1,0 +1,21 @@
+{
+  "milestone": "RR-SECURITY-01",
+  "date": "2026-12-27",
+  "status": "PARTIAL",
+  "host": {"declared_distribution": "Manjaro (operator-provided)", "observed_os_release": "Ubuntu 24.04 LTS (Noble Numbat)", "target": "x86_64-unknown-linux-gnu", "native_guest": "NOT_RUN"},
+  "checks": [
+    {"name": "canonical_origin_identity", "status": "PASS", "evidence": "rappid-rabbit/src/security.rs unit tests"},
+    {"name": "opaque_origin_distinction", "status": "PASS", "evidence": "unique opaque IDs"},
+    {"name": "document_context_lifecycle", "status": "PASS", "evidence": "identity and stale-context tests"},
+    {"name": "same_origin_and_cors_policy", "status": "PASS", "evidence": "pure response-exposure tests; ordinary Fetch wiring pending"},
+    {"name": "redirect_recheck_contract", "status": "PASS", "evidence": "cross-origin script redirect denied"},
+    {"name": "native_capability_deny_by_default", "status": "PASS", "evidence": "filesystem/process/IPC/UAC tests"},
+    {"name": "golden_fish_harness_security_fixtures", "status": "PARTIAL", "evidence": "deterministic manifest added"},
+    {"name": "tls_transport_requalification", "status": "NOT_RUN", "evidence": "existing owners unchanged"},
+    {"name": "storage_persistence_isolation", "status": "PARTIAL", "evidence": "origin/profile StorageKey contract only"},
+    {"name": "rapid_rabbit_integrated_browser", "status": "NOT_RUN", "evidence": "no third-party content or production profiles"},
+    {"name": "native_renderer_process_isolation", "status": "NOT_RUN", "evidence": "current architecture remains one browser process"}
+  ],
+  "suitability": {"controlled_local_fixtures": "PASS", "trusted_development_applications": "PASS", "limited_external_content": "BLOCKED", "general_untrusted_web_browsing": "BLOCKED"},
+  "known_limits": ["Policy module is not a complete sandbox or memory-safety boundary.", "Ordinary page JavaScript remains blocked by design.", "CORS and storage contracts are not wired through every browser path.", "No independent renderer process or kernel capability sandbox was qualified."]
+}

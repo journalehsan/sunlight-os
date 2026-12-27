@@ -396,7 +396,11 @@ impl PhysicalMemoryManager {
     }
 
     pub(crate) fn backing_reference_count(&self) -> usize {
-        self.backing_references.iter().flatten().map(|reference| reference.count as usize).sum()
+        self.backing_references
+            .iter()
+            .flatten()
+            .map(|reference| reference.count as usize)
+            .sum()
     }
 
     /// Retain a batch of private frames. The caller must hold the provider's
@@ -425,7 +429,12 @@ impl PhysicalMemoryManager {
             return false;
         }
         let frame = (address.as_u64() / FRAME_SIZE as u64) as usize;
-        if let Some(reference) = self.backing_references.iter_mut().flatten().find(|r| r.frame == frame) {
+        if let Some(reference) = self
+            .backing_references
+            .iter_mut()
+            .flatten()
+            .find(|r| r.frame == frame)
+        {
             if reference.owner_released {
                 return false;
             }
@@ -435,10 +444,18 @@ impl PhysicalMemoryManager {
             reference.count = count;
             return true;
         }
-        let Some(slot) = self.backing_references.iter_mut().find(|slot| slot.is_none()) else {
+        let Some(slot) = self
+            .backing_references
+            .iter_mut()
+            .find(|slot| slot.is_none())
+        else {
             return false;
         };
-        *slot = Some(BackingReference { frame, count: 1, owner_released: false });
+        *slot = Some(BackingReference {
+            frame,
+            count: 1,
+            owner_released: false,
+        });
         true
     }
 
@@ -451,11 +468,17 @@ impl PhysicalMemoryManager {
     }
 
     fn release_backing_frame(&mut self, address: PhysAddr) {
-        assert_eq!(address.as_u64() % FRAME_SIZE as u64, 0, "unaligned backing release");
+        assert_eq!(
+            address.as_u64() % FRAME_SIZE as u64,
+            0,
+            "unaligned backing release"
+        );
         let frame = (address.as_u64() / FRAME_SIZE as u64) as usize;
-        let slot = self.backing_references.iter_mut().find(|slot| {
-            slot.is_some_and(|reference| reference.frame == frame)
-        }).expect("backing reference must be live");
+        let slot = self
+            .backing_references
+            .iter_mut()
+            .find(|slot| slot.is_some_and(|reference| reference.frame == frame))
+            .expect("backing reference must be live");
         let reference = slot.as_mut().unwrap();
         reference.count -= 1;
         if reference.count == 0 {
@@ -471,13 +494,23 @@ impl PhysicalMemoryManager {
     #[allow(dead_code)]
     pub fn free_frame(&mut self, addr: PhysAddr) {
         let frame = (addr.as_u64() / FRAME_SIZE as u64) as usize;
-        if let Some(reference) = self.backing_references.iter_mut().flatten().find(|r| r.frame == frame) {
-            assert!(!reference.owner_released, "duplicate owner release for retained frame");
+        if let Some(reference) = self
+            .backing_references
+            .iter_mut()
+            .flatten()
+            .find(|r| r.frame == frame)
+        {
+            assert!(
+                !reference.owner_released,
+                "duplicate owner release for retained frame"
+            );
             reference.owner_released = true;
             return;
         }
         #[cfg(all(debug_assertions, feature = "kfp2a2_fault_test"))]
-        unsafe { kfp_event(addr.as_u64(), true); }
+        unsafe {
+            kfp_event(addr.as_u64(), true);
+        }
         if frame < MAX_FRAMES {
             unsafe {
                 let packed = FRAME_OWNER[frame];
@@ -603,8 +636,9 @@ impl PhysicalMemoryManager {
         let mut mask = 0;
         for offset in 0..count {
             let owner = unsafe { FRAME_OWNER[start + offset] };
-            mask |= u64::from(owner >> OWNER_CLASS_SHIFT == PhysicalMemoryClass::UserPrivate as u32)
-                << offset;
+            mask |=
+                u64::from(owner >> OWNER_CLASS_SHIFT == PhysicalMemoryClass::UserPrivate as u32)
+                    << offset;
         }
         mask
     }
@@ -680,11 +714,14 @@ mod backing_tests {
             type_: limine::memmap::MEMMAP_USABLE,
         };
         unsafe {
-            pmm.init(&[&entry], KernelReservedSpan {
-                phys_start: 0,
-                phys_end: 0,
-                frame_count: 0,
-            });
+            pmm.init(
+                &[&entry],
+                KernelReservedSpan {
+                    phys_start: 0,
+                    phys_end: 0,
+                    frame_count: 0,
+                },
+            );
         }
         let owner = 42;
         let first = pmm.alloc_frame_owned(owner).unwrap();
@@ -748,23 +785,37 @@ pub(crate) unsafe fn retirement_allocation(frame: u64) -> (bool, u32, u64, u64) 
     let index = frame as usize / FRAME_SIZE;
     assert!(index < MAX_FRAMES && frame & 4095 == 0);
     {
-        let observation = KFP_TRACKED.iter().find(|e| e.0 == frame).expect("unregistered frame");
-        (BITMAP[index / 8] & (1 << (index % 8)) != 0, FRAME_OWNER[index], observation.1, observation.2)
+        let observation = KFP_TRACKED
+            .iter()
+            .find(|e| e.0 == frame)
+            .expect("unregistered frame");
+        (
+            BITMAP[index / 8] & (1 << (index % 8)) != 0,
+            FRAME_OWNER[index],
+            observation.1,
+            observation.2,
+        )
     }
 }
 
 #[cfg(all(debug_assertions, feature = "kfp2a2_fault_test"))]
-static mut KFP_TRACKED: [(u64,u64,u64); 32] = [(0,0,0);32];
+static mut KFP_TRACKED: [(u64, u64, u64); 32] = [(0, 0, 0); 32];
 #[cfg(all(debug_assertions, feature = "kfp2a2_fault_test"))]
 unsafe fn kfp_event(frame: u64, release: bool) {
     if let Some(entry) = KFP_TRACKED.iter_mut().find(|e| e.0 == frame) {
-        if release { entry.1 += 1; } else { entry.2 += 1; }
+        if release {
+            entry.1 += 1;
+        } else {
+            entry.2 += 1;
+        }
     }
 }
 #[cfg(all(debug_assertions, feature = "kfp2a2_fault_test"))]
 pub(crate) unsafe fn retirement_track(entries: &[super::retirement::Entry]) {
-    KFP_TRACKED.fill((0,0,0));
+    KFP_TRACKED.fill((0, 0, 0));
     for (slot, entry) in KFP_TRACKED.iter_mut().zip(entries) {
-        if let super::retirement::Backing::Frame(frame) = entry.backing { slot.0 = frame; }
+        if let super::retirement::Backing::Frame(frame) = entry.backing {
+            slot.0 = frame;
+        }
     }
 }

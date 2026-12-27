@@ -1,0 +1,107 @@
+{
+  "document": "http://gf-fixture.invalid/cascade.html",
+  "viewport": {
+    "height": 600,
+    "width": 800
+  },
+  "inspection": {
+    "nodes": [
+      {
+        "attributes": [
+          {
+            "name": "id",
+            "value": "row"
+          }
+        ],
+        "children": [
+          14,
+          17
+        ],
+        "id": 13,
+        "parent": 12,
+        "tag": "main",
+        "text": null,
+        "type": "element"
+      },
+      {
+        "attributes": [
+          {
+            "name": "id",
+            "value": "marked"
+          },
+          {
+            "name": "class",
+            "value": "item"
+          }
+        ],
+        "children": [
+          15
+        ],
+        "id": 14,
+        "parent": 13,
+        "tag": "div",
+        "text": null,
+        "type": "element"
+      },
+      {
+        "attributes": [
+          {
+            "name": "id",
+            "value": "label"
+          }
+        ],
+        "children": [
+          16
+        ],
+        "id": 15,
+        "parent": 14,
+        "tag": "span",
+        "text": null,
+        "type": "element"
+      },
+      {
+        "attributes": null,
+        "children": [],
+        "id": 16,
+        "parent": 15,
+        "tag": null,
+        "text": "Cascade",
+        "type": "text"
+      },
+      {
+        "attributes": [
+          {
+            "name": "id",
+            "value": "second"
+          },
+          {
+            "name": "class",
+            "value": "item"
+          }
+        ],
+        "children": [
+          18
+        ],
+        "id": 17,
+        "parent": 13,
+        "tag": "div",
+        "text": null,
+        "type": "element"
+      },
+      {
+        "attributes": null,
+        "children": [],
+        "id": 18,
+        "parent": 17,
+        "tag": null,
+        "text": "Next",
+        "type": "text"
+      }
+    ],
+    "revision": 0,
+    "root": 0,
+    "selected_roots": [
+      13
+    ]
+  }
+}

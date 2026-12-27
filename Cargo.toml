@@ -122,6 +122,7 @@ members = [
     "rappid-rabbit",
     "sunlight-api-lab",
     "golden-fish",
+    "tools/golden-fish-test",
     "melody-mina",
     "sunlight-voice-recorder",
     "chronos-core",

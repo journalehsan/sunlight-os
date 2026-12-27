@@ -148,8 +148,13 @@ pub extern "C" fn _start() -> ! {
     #[cfg(feature = "recovery-fixture")]
     {
         let registered = sunlight_ipc::monotonic::monotonic_now_ns().unwrap_or(u64::MAX);
-        debug_log(&alloc::format!("[SM03B1] executable {} {} {} {}",
-            sunlight_ipc::getpid(), entered, initialized, registered));
+        debug_log(&alloc::format!(
+            "[SM03B1] executable {} {} {} {}",
+            sunlight_ipc::getpid(),
+            entered,
+            initialized,
+            registered
+        ));
     }
     debug_log("[TZ] Registered as 'tz'");
 

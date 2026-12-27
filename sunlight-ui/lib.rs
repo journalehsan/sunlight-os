@@ -31,8 +31,8 @@ extern crate alloc;
 #[cfg(any(feature = "svg", all(feature = "wayland", target_os = "linux")))]
 extern crate std;
 
-pub mod draw;
 pub mod damage;
+pub mod draw;
 pub mod event;
 pub mod font;
 pub mod geom;
@@ -49,9 +49,9 @@ pub mod widgets;
 // Application framework (requires the "app" feature + sunlight-ipc)
 #[cfg(feature = "app")]
 pub mod app;
+pub mod brand;
 #[cfg(feature = "app")]
 pub mod clipboard;
-pub mod brand;
 #[cfg(all(feature = "wayland", target_os = "linux"))]
 pub mod wayland;
 
@@ -76,8 +76,8 @@ pub use theme::{ChromeRoles, Color, Theme};
 
 #[cfg(feature = "app")]
 pub use app::{
-    request_close, set_client_cursor, App, CursorShape, EventPollCounters, Window, WindowConfig,
-    WindowAction, WindowDecoration, WindowMaterial, MAX_DESKTOP_OVERLAYS,
+    request_close, set_client_cursor, App, CursorShape, EventPollCounters, Window, WindowAction,
+    WindowConfig, WindowDecoration, WindowMaterial, MAX_DESKTOP_OVERLAYS,
 };
 
 #[cfg(feature = "deadline-clock")]

@@ -79,7 +79,12 @@ impl<S: DurableStore> PersistentRegistry<S> {
     }
 
     pub fn register(&mut self, procedure: Procedure) -> Result<(), PersistenceError> {
-        if self.registry.procedures().iter().any(|existing| existing.id == procedure.id) {
+        if self
+            .registry
+            .procedures()
+            .iter()
+            .any(|existing| existing.id == procedure.id)
+        {
             return Err(PersistenceError::Duplicate);
         }
         if self.registry.procedures().len() >= crate::MAX_PROCEDURES {

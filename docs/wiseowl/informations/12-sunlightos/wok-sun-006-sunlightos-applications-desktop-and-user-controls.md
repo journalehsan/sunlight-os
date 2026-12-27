@@ -4,7 +4,7 @@
 - **Domain:** SunlightOS Architecture and User-facing Capabilities
 - **Subdomain:** visible capabilities and HIG
 - **Short description:** Summarizes the user-facing application and desktop ownership rules.
-- **Document version:** 1.0
+- **Document version:** 1.1
 - **Creation date:** 2026-12-26
 
 ## Intended knowledge scope
@@ -16,6 +16,10 @@ Display, Vortex Shell, SunShell, application bundles, Helios, shortcuts, authori
 Display owns composition, window management and input routing. Vortex Shell owns the panel, dock and desktop experience. SunShell executes commands in the terminal path. Native applications use SunlightOS interfaces; third-party applications use the documented SunApp bundle direction and may target native SunlightOS or Helios. Execution authorization is separate from bundle metadata and separate from filesystem, network or display permissions.
 
 The Human Interface Guidelines recommend Display-managed decorations, shared semantic icons, keyboard access, light/dark themes, responsive layouts and bounded resource use. Desktop lifecycle shortcuts such as Ctrl+W, Ctrl+Q and Alt+F4 have ownership and confirmation semantics that applications must preserve.
+
+## Service and session startup
+
+In the documented ordinary system startup, sunlightd launches the Session Manager service (sunlight-sessiond). Session Manager owns subsequent session child launches.
 
 ## Definitions and terminology
 
@@ -30,6 +34,8 @@ A graphical app should request a window and follow Display geometry; it should n
 HIG; window lifecycle; application identity; launch authorization; Wise Owl console.
 
 ## Source references
+
+- [Repository reference](../../../architecture/sunlight-runtime-services-inventory.md)
 
 - [`sunlight-human-interface-guidelines.md`](../../../design/sunlight-human-interface-guidelines.md)
 - [`SunlightOS-Application-Architecture.md`](../../../apps/SunlightOS-Application-Architecture.md)

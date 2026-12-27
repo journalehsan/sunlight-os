@@ -1,0 +1,30 @@
+{
+  "id": "sunjs-events-mutation",
+  "document": "events.html",
+  "viewport": {"width": 360, "height": 160},
+  "requires": ["sunjs", "dom_mutation", "click", "keyboard", "form_events", "explicit_completion"],
+  "steps": [
+    {"op": "check", "assertion": {"type": "text", "selector": "#result", "expected": "initial"}},
+    {"op": "run_scripts"},
+    {"op": "check", "assertion": {"type": "text", "selector": "#result", "expected": "ready"}},
+    {"op": "click", "selector": "#name"},
+    {"op": "check", "assertion": {"type": "text", "selector": "#result", "expected": "focused"}},
+    {"op": "text", "text": "Ray"},
+    {"op": "key", "key": "backspace"},
+    {"op": "check", "assertion": {"type": "text", "selector": "#result", "expected": "Ra"}},
+    {"op": "click", "selector": "#submit"},
+    {"op": "eval", "source": "total * 6", "expected": {"kind": "number", "value": 42}},
+    {"op": "complete", "success": true},
+    {"op": "settle"}
+  ],
+  "assertions": [
+    {"type": "resource", "url": "events.js", "expected": "loaded"},
+    {"type": "text", "selector": "#result", "expected": "submitted Ra"},
+    {"type": "attribute", "selector": "#result", "name": "data-task", "expected": "done"},
+    {"type": "style", "selector": "#result", "property": "color", "expected": "#0a7734"},
+    {"type": "exists", "selector": "#old", "expected": false},
+    {"type": "text", "selector": "#new", "expected": "added by handler"},
+    {"type": "parent", "selector": "#new", "parent": "#items"}
+  ],
+  "render": {}
+}

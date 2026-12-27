@@ -17,6 +17,18 @@ transport. No X11 fallback is provided. Keep the session's XDG_RUNTIME_DIR
 and WAYLAND_DISPLAY. The two internal start assets are embedded on Linux;
 the SunlightOS account broker and persistent shield preferences are unavailable.
 
+For a one-command host build and launch, run this from the workspace root:
+
+```sh
+tools/run_rappid_rabbit.sh
+tools/run_rappid_rabbit.sh --release https://example.com
+```
+
+The helper uses the debug binary by default, builds it when missing, preserves
+Wayland session variables, removes `DISPLAY`, and forwards remaining arguments
+to Rabbit. Use `--build` to force a rebuild or `--trace` to enable Wayland and
+document tracing.
+
 ## Local smoke test
 
 In a separate terminal, serve only these two files:
@@ -202,3 +214,20 @@ bash tools/build_rappid_rabbit.sh
 
 This uses the native std overlay, Display window and capability IPC fetch
 backend. Building the release binary does not deploy or boot a guest.
+
+## Independent document-engine qualification
+
+Use [golden-fish-test](../tools/golden-fish-test/README.md) to inspect the
+actual DOM, computed styles, layout and pixels without opening Rabbit.
+[GF-HARNESS-01](../docs/browser/GF-HARNESS-01.md) records the qualification
+and lists the browser behaviors that still need integrated testing.
+
+## Security foundation
+
+`RR-SECURITY-01` is the required boundary before expanding ordinary page
+JavaScript, DOM integration, networking or persistent storage. The policy
+contracts, conservative unsupported behavior, fixtures and maturity matrix are
+documented in [RR-SECURITY-01](../docs/browser/RR-SECURITY-01.md). General
+untrusted web browsing remains blocked until response authorization is wired
+through every execution path and a brokered renderer/process isolation
+milestone is qualified.

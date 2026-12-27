@@ -105,7 +105,13 @@ mod tests {
                 ([], 0x40) => 1,
                 ([], 0x44) => 8,
                 ([0], 0x44) => 9,
-                ([] | [0], 0x1020) => if self.pending_interrupt { 3 } else { 1 },
+                ([] | [0], 0x1020) => {
+                    if self.pending_interrupt {
+                        3
+                    } else {
+                        1
+                    }
+                }
                 (_, r) if self.stale == Some(r) => u32::MAX,
                 (_, 0x44) => 1,
                 _ => 0,

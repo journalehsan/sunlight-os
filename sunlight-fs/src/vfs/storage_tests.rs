@@ -13,9 +13,15 @@ struct Disk {
     mutations: Rc<Cell<usize>>,
 }
 impl BlockDevice for Disk {
-    fn is_read_only(&self) -> bool { self.read_only }
-    fn barrier_only_failure(&self) -> bool { true }
-    fn mutation_uncertain(&mut self) { self.quarantine.set(true); }
+    fn is_read_only(&self) -> bool {
+        self.read_only
+    }
+    fn barrier_only_failure(&self) -> bool {
+        true
+    }
+    fn mutation_uncertain(&mut self) {
+        self.quarantine.set(true);
+    }
     fn read_block(&mut self, lba: u64, buf: &mut [u8; BLOCK_SIZE]) -> Result<(), BlockError> {
         let offset = usize::try_from(lba)
             .ok()
@@ -95,7 +101,10 @@ fn fat_legacy_listing_rejects_long_name_without_changing_lookup() {
         Err(FsError::NameTooLong)
     );
     assert_eq!(published, ["HELLO.TXT"]);
-    assert_eq!(fs.stat(&alloc::format!("/{prefix}")), Err(FsError::NotFound));
+    assert_eq!(
+        fs.stat(&alloc::format!("/{prefix}")),
+        Err(FsError::NotFound)
+    );
     for path in [first, second] {
         let handle = fs.open(&path).unwrap();
         fs.close(handle).unwrap();
@@ -252,21 +261,38 @@ fn observation_follows_publication_without_mutating_or_pinning_media() {
     let backend = || FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());
     let mut previous = None;
     for source in [42, 43] {
-        let id = vfs.publish_retained_device("/mnt", source, false, backend).unwrap();
+        let id = vfs
+            .publish_retained_device("/mnt", source, false, backend)
+            .unwrap();
         assert_ne!(previous, Some(id));
         let before = disk.mutations.get();
         for uid in [0, 1001, 1002] {
             let caller = crate::Credential { uid, gid: uid };
-            assert_eq!(vfs.observe_attachment(root, "/mnt", caller,
-                |current, _, protected, closed, uncertain| (current, protected, closed, uncertain)),
-                Ok(Some((id, false, false, false))));
+            assert_eq!(
+                vfs.observe_attachment(
+                    root,
+                    "/mnt",
+                    caller,
+                    |current, _, protected, closed, uncertain| (
+                        current, protected, closed, uncertain
+                    )
+                ),
+                Ok(Some((id, false, false, false)))
+            );
         }
         assert_eq!(disk.mutations.get(), before);
         let mut work = vfs.prepare_device_withdrawal(id).unwrap();
         work.synchronize().unwrap();
         vfs.finish_device_withdrawal(&work).unwrap();
-        assert_eq!(vfs.observe_attachment(root, "/mnt", crate::Credential { uid: 0, gid: 0 },
-            |current, _, _, _, _| current), Ok(None));
+        assert_eq!(
+            vfs.observe_attachment(
+                root,
+                "/mnt",
+                crate::Credential { uid: 0, gid: 0 },
+                |current, _, _, _, _| current
+            ),
+            Ok(None)
+        );
         previous = Some(id);
     }
 }
@@ -283,10 +309,14 @@ fn private_home_roundtrip_and_rejected_names() {
     let dir = "/home/user/آزمایش";
     let file = "/home/user/آزمایش/123456789012🌞 café.txt";
     for owner in [None, Some(0), Some(1001)] {
-        assert_eq!(vfs.publish_retained_device_with_owner(target, 42, false, owner, backend),
-            Err(FsError::PermissionDenied));
+        assert_eq!(
+            vfs.publish_retained_device_with_owner(target, 42, false, owner, backend),
+            Err(FsError::PermissionDenied)
+        );
     }
-    let id = vfs.publish_retained_device_with_owner(target, 42, false, Some(1000), backend).unwrap();
+    let id = vfs
+        .publish_retained_device_with_owner(target, 42, false, Some(1000), backend)
+        .unwrap();
     assert!(vfs.mkdir("/home/user/bad?", 1000, 1000, 0o700).is_err());
     vfs.mkdir(dir, 1000, 1000, 0o700).unwrap();
     let handle = vfs.create_file_exclusive(file, 1000, 1000, 0o600).unwrap();
@@ -297,7 +327,8 @@ fn private_home_roundtrip_and_rejected_names() {
     withdrawal.synchronize().unwrap();
     vfs.finish_device_withdrawal(&withdrawal).unwrap();
     drop(withdrawal);
-    vfs.publish_retained_device_with_owner(target, 42, false, Some(1000), backend).unwrap();
+    vfs.publish_retained_device_with_owner(target, 42, false, Some(1000), backend)
+        .unwrap();
     let handle = vfs.open(file).unwrap();
     let mut data = [0; 6];
     assert_eq!(vfs.read(handle, 0, &mut data).unwrap(), 6);
@@ -317,27 +348,48 @@ fn private_fat_enforces_uid_and_drops_policy_at_withdrawal() {
     let (mut vfs, disk) = fixture_with_root(ROOT);
     let backend = || FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());
     let (target, file) = ("/mnt/work", "/mnt/work/hello.txt");
-    assert_eq!(vfs.publish_retained_device_with_owner(target, 42, true, Some(1001), backend),
-        Err(FsError::PermissionDenied));
-    let id = vfs.publish_retained_device_with_owner(target, 42, false, Some(1001), backend).unwrap();
+    assert_eq!(
+        vfs.publish_retained_device_with_owner(target, 42, true, Some(1001), backend),
+        Err(FsError::PermissionDenied)
+    );
+    let id = vfs
+        .publish_retained_device_with_owner(target, 42, false, Some(1001), backend)
+        .unwrap();
     let root = vfs.open("/").unwrap();
-    let owner = crate::Credential { uid: 1001, gid: 100 };
+    let owner = crate::Credential {
+        uid: 1001,
+        gid: 100,
+    };
     for uid in [0, 1002] {
         let outsider = crate::Credential { uid, gid: 1001 };
-        assert_eq!(vfs.stat_beneath(root, root, target, outsider), Err(FsError::PermissionDenied));
-        assert_eq!(vfs.observe_attachment(root, target, outsider, |_, _, _, _, _| ()),
-            Err(FsError::PermissionDenied));
-        assert_eq!(vfs.open_file_beneath(root, root, file, outsider, true, true),
-            Err(FsError::PermissionDenied));
+        assert_eq!(
+            vfs.stat_beneath(root, root, target, outsider),
+            Err(FsError::PermissionDenied)
+        );
+        assert_eq!(
+            vfs.observe_attachment(root, target, outsider, |_, _, _, _, _| ()),
+            Err(FsError::PermissionDenied)
+        );
+        assert_eq!(
+            vfs.open_file_beneath(root, root, file, outsider, true, true),
+            Err(FsError::PermissionDenied)
+        );
     }
     let stat = vfs.stat_beneath(root, root, target, owner).unwrap().stat;
     assert_eq!((stat.uid, stat.mode), (1001, 0o700));
-    let handle = vfs.open_file_beneath(root, root, file, owner, true, true).unwrap();
+    let handle = vfs
+        .open_file_beneath(root, root, file, owner, true, true)
+        .unwrap();
     assert_eq!(vfs.fstat_handle(handle).unwrap().mode, 0o600);
-    assert_eq!(vfs.chmod_beneath(root, root, file, owner, 0o600, |_, _| Ok(())), Ok(()));
+    assert_eq!(
+        vfs.chmod_beneath(root, root, file, owner, 0o600, |_, _| Ok(())),
+        Ok(())
+    );
     for mode in [0o700, 0o644, 0o2600] {
-        assert_eq!(vfs.chmod_beneath(root, root, file, owner, mode, |_, _| Ok(())),
-            Err(FsError::Unsupported));
+        assert_eq!(
+            vfs.chmod_beneath(root, root, file, owner, mode, |_, _| Ok(())),
+            Err(FsError::Unsupported)
+        );
     }
     assert_eq!(vfs.prepare_device_withdrawal(id).err(), Some(FsError::Busy));
     vfs.close(handle).unwrap();
@@ -345,11 +397,19 @@ fn private_fat_enforces_uid_and_drops_policy_at_withdrawal() {
     withdrawal.synchronize().unwrap();
     vfs.finish_device_withdrawal(&withdrawal).unwrap();
     drop(withdrawal);
-    let new_id = vfs.publish_retained_device(target, 42, false, backend).unwrap();
+    let new_id = vfs
+        .publish_retained_device(target, 42, false, backend)
+        .unwrap();
     assert_ne!(new_id, id);
-    assert_eq!(vfs.prepare_device_withdrawal(id).err(), Some(FsError::NotFound));
+    assert_eq!(
+        vfs.prepare_device_withdrawal(id).err(),
+        Some(FsError::NotFound)
+    );
     assert_eq!(vfs.private_user_data_owner(file), None);
-    assert_eq!(vfs.stat_beneath(root, root, file, owner).unwrap().stat.mode & 0o7777, 0o755);
+    assert_eq!(
+        vfs.stat_beneath(root, root, file, owner).unwrap().stat.mode & 0o7777,
+        0o755
+    );
     vfs.close(root).unwrap();
 }
 fn mount(vfs: &mut Vfs<Cache>, disk: &Disk) {
@@ -366,7 +426,9 @@ fn protected_fat_publication_preserves_access_and_rejects_withdrawal() {
         Err(FsError::OperationNotPermitted),
     );
     let backend = FatFs::new_attachment(Fat32::mount(Cache::new(disk)).unwrap());
-    let id = vfs.publish_retained_device("/mnt", 42, true, || backend).unwrap();
+    let id = vfs
+        .publish_retained_device("/mnt", 42, true, || backend)
+        .unwrap();
     let row = vfs.mount_info(1).unwrap();
     assert_eq!((row.id, row.source, row.protected), (id, 42, true));
     let file = vfs.open("/mnt/HELLO.TXT").unwrap();
@@ -379,15 +441,23 @@ fn protected_fat_publication_preserves_access_and_rejects_withdrawal() {
 fn uncertain_attachment_closes_handles_and_retains_mount_for_verification() {
     let (mut vfs, disk) = fixture();
     let backend = || FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());
-    let id = vfs.publish_retained_device("/mnt", 42, false, backend).unwrap();
+    let id = vfs
+        .publish_retained_device("/mnt", 42, false, backend)
+        .unwrap();
     let handle = vfs.open("/mnt/HELLO.TXT").unwrap();
     disk.fail_sync.set(true);
-    assert_eq!(vfs.rename("/mnt/HELLO.TXT", "/mnt/MOVED.TXT"), Err(FsError::Io));
+    assert_eq!(
+        vfs.rename("/mnt/HELLO.TXT", "/mnt/MOVED.TXT"),
+        Err(FsError::Io)
+    );
     disk.fail_sync.set(false);
     assert_eq!(vfs.prepare_device_withdrawal(id).err(), Some(FsError::Busy));
     vfs.close(handle).unwrap();
     assert_eq!(vfs.prepare_device_withdrawal(id).err(), Some(FsError::Io));
-    assert_eq!(vfs.publish_retained_device("/other", 43, false, backend), Err(FsError::Io));
+    assert_eq!(
+        vfs.publish_retained_device("/other", 43, false, backend),
+        Err(FsError::Io)
+    );
     assert_eq!(vfs.next_shutdown_attachment(), Some(id));
 }
 
@@ -400,7 +470,8 @@ fn shutdown_preflight_reservation_failure_keeps_both_mounts_open() {
     let (mut vfs, disk) = fixture_with_root(ROOT);
     for (path, source) in [("/mnt", 42), ("/other", 43)] {
         let backend = || FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());
-        vfs.publish_retained_device(path, source, true, backend).unwrap();
+        vfs.publish_retained_device(path, source, true, backend)
+            .unwrap();
     }
     let revision = vfs.topology_revision();
     let mut reservations = 0;
@@ -433,10 +504,18 @@ fn shutdown_preflight_reservation_failure_keeps_both_mounts_open() {
 fn protected_shutdown_requires_close_and_successful_sync_before_withdrawal() {
     let (mut vfs, disk) = fixture();
     let backend = FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());
-    let id = vfs.publish_retained_device("/mnt", 42, true, || backend).unwrap();
+    let id = vfs
+        .publish_retained_device("/mnt", 42, true, || backend)
+        .unwrap();
     let file = vfs.open("/mnt/HELLO.TXT").unwrap();
-    assert_eq!(vfs.prepare_device_withdrawal(id).err(), Some(FsError::PermissionDenied));
-    assert_eq!(vfs.prepare_shutdown_withdrawal(id).err(), Some(FsError::Busy));
+    assert_eq!(
+        vfs.prepare_device_withdrawal(id).err(),
+        Some(FsError::PermissionDenied)
+    );
+    assert_eq!(
+        vfs.prepare_shutdown_withdrawal(id).err(),
+        Some(FsError::Busy)
+    );
     vfs.close(file).unwrap();
     let mut work = vfs.prepare_shutdown_withdrawal(id).unwrap();
     disk.fail_sync.set(true);
@@ -474,14 +553,27 @@ fn attached_fat_keeps_renamed_roots_and_descendants() {
     let caller = crate::Credential { uid: 0, gid: 0 };
     let outer = vfs.open("/").unwrap();
     vfs.mkdir("/mnt/TREE", 0, 0, 0o755).unwrap();
-    let file = vfs.create_file_exclusive("/mnt/TREE/DATA", 0, 0, 0o644).unwrap();
-    let (root, cwd) = vfs.pin_root_beneath(outer, outer, "/mnt/tree", caller).unwrap();
+    let file = vfs
+        .create_file_exclusive("/mnt/TREE/DATA", 0, 0, 0o644)
+        .unwrap();
+    let (root, cwd) = vfs
+        .pin_root_beneath(outer, outer, "/mnt/tree", caller)
+        .unwrap();
     let before = vfs.stat_beneath(root, cwd, "/DATA", caller).unwrap();
-    assert_eq!(vfs.handle_object_id(file).unwrap(), Some(before.object_id - 1));
+    assert_eq!(
+        vfs.handle_object_id(file).unwrap(),
+        Some(before.object_id - 1)
+    );
     vfs.rename("/mnt/tree", "/mnt/Renamed Branch").unwrap();
     vfs.mkdir("/mnt/TREE", 0, 0, 0o755).unwrap();
-    assert_eq!(vfs.stat_beneath(root, cwd, "/../../data", caller).unwrap(), before);
-    assert_eq!(vfs.rename("/mnt/Renamed Branch", "/mnt/TREE/OTHER"), Err(FsError::Unsupported));
+    assert_eq!(
+        vfs.stat_beneath(root, cwd, "/../../data", caller).unwrap(),
+        before
+    );
+    assert_eq!(
+        vfs.rename("/mnt/Renamed Branch", "/mnt/TREE/OTHER"),
+        Err(FsError::Unsupported)
+    );
     vfs.write(file, 0, b"retained").unwrap();
     let mut output = [0; 8];
     assert_eq!(vfs.read(file, 0, &mut output), Ok(8));
@@ -496,7 +588,9 @@ fn attached_fat_keeps_renamed_roots_and_descendants() {
     let remount = vfs.publish_prepared_device("/mnt", backend()).unwrap();
     assert_ne!(remount, id);
     assert_eq!(vfs.read(file, 0, &mut output), Err(FsError::BadHandle));
-    let after = vfs.stat_beneath(outer, outer, "/mnt/Renamed Branch/DATA", caller).unwrap();
+    let after = vfs
+        .stat_beneath(outer, outer, "/mnt/Renamed Branch/DATA", caller)
+        .unwrap();
     assert_ne!(before.mount_generation, after.mount_generation);
     vfs.close(outer).unwrap();
     assert_eq!(vfs.open_handle_count(), 0);
@@ -511,7 +605,14 @@ fn attached_fat_uncertain_rename_cannot_authorize_io() {
     let identity = fs.handle_object_id(handle).unwrap();
     disk.fail_sync.set(true);
     assert_eq!(fs.rename("/HELLO.TXT", "/MOVED.TXT"), Err(FsError::Io));
-    assert_eq!(fs.identities.values().copied().map(Some).collect::<Vec<_>>(), [identity]);
+    assert_eq!(
+        fs.identities
+            .values()
+            .copied()
+            .map(Some)
+            .collect::<Vec<_>>(),
+        [identity]
+    );
     assert_eq!(fs.stable_id("/MOVED.TXT"), Err(FsError::Io));
     assert_eq!(fs.read(handle, 0, &mut [0; 8]), Err(FsError::BadHandle));
     fs.close(handle).unwrap();
@@ -527,17 +628,29 @@ fn attached_fat_uncertain_rename_cannot_authorize_io() {
 fn uncertain_attachment_latches_quarantine_and_blocks_readmission() {
     let (mut vfs, disk) = fixture();
     let backend = || FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());
-    let id = vfs.publish_retained_device("/mnt", 42, false, backend).unwrap();
+    let id = vfs
+        .publish_retained_device("/mnt", 42, false, backend)
+        .unwrap();
     let handle = vfs.open("/mnt/HELLO.TXT").unwrap();
     assert_eq!(vfs.quarantined_attachment(), None);
     assert!(!vfs.fat_quarantine_active());
     disk.fail_sync.set(true);
-    assert_eq!(vfs.rename("/mnt/HELLO.TXT", "/mnt/MOVED.TXT"), Err(FsError::Io));
+    assert_eq!(
+        vfs.rename("/mnt/HELLO.TXT", "/mnt/MOVED.TXT"),
+        Err(FsError::Io)
+    );
     assert!(disk.quarantine.get(), "provider hook not invoked");
     let root = vfs.open("/").unwrap();
     let before = disk.mutations.get();
-    assert_eq!(vfs.observe_attachment(root, "/mnt", crate::Credential { uid: 0, gid: 0 },
-        |current, _, _, _, uncertain| (current, uncertain)), Ok(Some((id, true))));
+    assert_eq!(
+        vfs.observe_attachment(
+            root,
+            "/mnt",
+            crate::Credential { uid: 0, gid: 0 },
+            |current, _, _, _, uncertain| (current, uncertain)
+        ),
+        Ok(Some((id, true)))
+    );
     assert_eq!(disk.mutations.get(), before);
     vfs.close(root).unwrap();
     assert_eq!(vfs.quarantined_attachment(), Some(id));
@@ -545,7 +658,10 @@ fn uncertain_attachment_latches_quarantine_and_blocks_readmission() {
     // Reads and writes through the retained mount follow the containment
     // contract instead of reaching the backend again.
     assert_eq!(vfs.read(handle, 0, &mut [0; 8]), Err(FsError::BadHandle));
-    assert_eq!(vfs.create_file_exclusive("/mnt/NEW.TXT", 0, 0, 0o644), Err(FsError::Io));
+    assert_eq!(
+        vfs.create_file_exclusive("/mnt/NEW.TXT", 0, 0, 0o644),
+        Err(FsError::Io)
+    );
     // Safe description closure still succeeds; withdrawal and lease release
     // cannot move the uncertain writable attachment into a clean settlement.
     assert_eq!(vfs.prepare_device_withdrawal(id).err(), Some(FsError::Busy));
@@ -553,8 +669,14 @@ fn uncertain_attachment_latches_quarantine_and_blocks_readmission() {
     assert_eq!(vfs.prepare_device_withdrawal(id).err(), Some(FsError::Io));
     // A fresh attachment, including a replacement source, cannot bypass the
     // live namespace quarantine.
-    assert_eq!(vfs.publish_retained_device("/other", 43, false, backend), Err(FsError::Io));
-    assert_eq!(vfs.publish_retained_device("/mnt", 44, false, backend), Err(FsError::Io));
+    assert_eq!(
+        vfs.publish_retained_device("/other", 43, false, backend),
+        Err(FsError::Io)
+    );
+    assert_eq!(
+        vfs.publish_retained_device("/mnt", 44, false, backend),
+        Err(FsError::Io)
+    );
     assert_eq!(vfs.next_shutdown_attachment(), Some(id));
 }
 
@@ -562,10 +684,15 @@ fn uncertain_attachment_latches_quarantine_and_blocks_readmission() {
 fn unclean_shutdown_waits_for_close_and_retries_without_writeback() {
     let (mut vfs, disk) = fixture();
     let backend = || FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());
-    let id = vfs.publish_retained_device("/mnt", 42, false, backend).unwrap();
+    let id = vfs
+        .publish_retained_device("/mnt", 42, false, backend)
+        .unwrap();
     let handle = vfs.open("/mnt/HELLO.TXT").unwrap();
     disk.fail_sync.set(true);
-    assert_eq!(vfs.rename("/mnt/HELLO.TXT", "/mnt/MOVED.TXT"), Err(FsError::Io));
+    assert_eq!(
+        vfs.rename("/mnt/HELLO.TXT", "/mnt/MOVED.TXT"),
+        Err(FsError::Io)
+    );
     let mutations = disk.mutations.get();
     assert_eq!(
         vfs.prepare_shutdown_with_unclean_withdrawal(id).err(),
@@ -789,7 +916,10 @@ fn canonical_fat_spelling_and_honest_identity_capabilities() {
     let resolved = vfs.resolve_existing("/", "/mnt//hello.txt", &cred).unwrap();
     assert_eq!(resolved.path, "/mnt/HELLO.TXT");
     let mode = vfs.stat("/mnt/HELLO.TXT").unwrap().mode;
-    assert_eq!(vfs.chmod("/mnt/HELLO.TXT", 0o600), Err(FsError::Unsupported));
+    assert_eq!(
+        vfs.chmod("/mnt/HELLO.TXT", 0o600),
+        Err(FsError::Unsupported)
+    );
     assert_eq!(vfs.stat("/mnt/HELLO.TXT").unwrap().mode, mode);
     assert_eq!(resolved.metadata.object_id, None);
     assert_eq!(resolved.metadata.capabilities, BackendCapabilities::FAT);
@@ -909,11 +1039,16 @@ fn disconnected_writable_retirement_waits_for_descriptions_and_never_syncs() {
     for held in [false, true] {
         let (mut vfs, disk) = fixture();
         let backend = || FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());
-        let id = vfs.publish_retained_device("/mnt", 42, false, backend).unwrap();
+        let id = vfs
+            .publish_retained_device("/mnt", 42, false, backend)
+            .unwrap();
         vfs.rename("/mnt/HELLO.TXT", "/mnt/MOVED.TXT").unwrap();
         let mutations = disk.mutations.get();
         let handle = held.then(|| vfs.open("/mnt/MOVED.TXT").unwrap());
-        assert_eq!(vfs.disconnected_attachment(|_| true), Some((id, held as usize, true)));
+        assert_eq!(
+            vfs.disconnected_attachment(|_| true),
+            Some((id, held as usize, true))
+        );
         if let Some(fd) = handle {
             assert_eq!(vfs.prepare_device_withdrawal(id).err(), Some(FsError::Busy));
             assert_eq!(vfs.disconnected_attachment(|_| true), Some((id, 1, false)));
@@ -935,7 +1070,9 @@ fn disconnected_writable_retirement_waits_for_descriptions_and_never_syncs() {
             }
         }
         assert_eq!(vfs.disconnected_attachment(|_| true), None);
-        let fresh = vfs.publish_retained_device("/mnt", 43, false, backend).unwrap();
+        let fresh = vfs
+            .publish_retained_device("/mnt", 43, false, backend)
+            .unwrap();
         assert_ne!(fresh, id);
         assert!(vfs.prepare_device_withdrawal(id).is_err());
         assert_eq!(disk.mutations.get(), mutations);

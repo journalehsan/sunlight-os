@@ -1,11 +1,18 @@
 //! The single boot mount configuration, shared by the legacy VFS and storagectl.
 pub const MAX_FSTAB_ENTRIES: usize = 8;
-#[cfg(not(any(feature = "vfs-c2c-fixture", feature = "vfs-c2j1b-fixture", feature = "vfs-user-data-fixture")))]
+#[cfg(not(any(
+    feature = "vfs-c2c-fixture",
+    feature = "vfs-c2j1b-fixture",
+    feature = "vfs-user-data-fixture"
+)))]
 pub const FSTAB_TEXT: &str = match option_env!("SUNLIGHT_DEV_HOME") {
     Some(table) => table,
     None => include_str!("../etc/fstab"),
 };
-#[cfg(all(feature = "vfs-c2c-fixture", not(any(feature = "vfs-c2j1b-fixture", feature = "vfs-user-data-fixture"))))]
+#[cfg(all(
+    feature = "vfs-c2c-fixture",
+    not(any(feature = "vfs-c2j1b-fixture", feature = "vfs-user-data-fixture"))
+))]
 pub const FSTAB_TEXT: &str = include_str!("../etc/fstab.vfs-c2c");
 #[cfg(all(feature = "vfs-c2j1b-fixture", not(feature = "vfs-user-data-fixture")))]
 pub const FSTAB_TEXT: &str = include_str!("../etc/fstab.vfs-c2j1b");
@@ -19,13 +26,21 @@ pub fn parse_boot_fstab(
     read: impl FnOnce(&mut [u8]) -> Option<usize>,
 ) -> Result<FstabTable<'_>, FstabError> {
     if length > buffer.len() {
-        return Err(FstabError { line: 1, reason: "configuration exceeds 4096 bytes" });
+        return Err(FstabError {
+            line: 1,
+            reason: "configuration exceeds 4096 bytes",
+        });
     }
     if read(&mut buffer[..length]) != Some(length) {
-        return Err(FstabError { line: 0, reason: "incomplete boot fstab read" });
+        return Err(FstabError {
+            line: 0,
+            reason: "incomplete boot fstab read",
+        });
     }
-    let text = core::str::from_utf8(&buffer[..length])
-        .map_err(|_| FstabError { line: 0, reason: "invalid boot fstab UTF-8" })?;
+    let text = core::str::from_utf8(&buffer[..length]).map_err(|_| FstabError {
+        line: 0,
+        reason: "invalid boot fstab UTF-8",
+    })?;
     parse_fstab(text)
 }
 
@@ -72,7 +87,8 @@ pub fn optional(entry: &FstabEntry<'_>) -> bool {
 pub fn user_data_uid(entry: &FstabEntry<'_>) -> Option<u32> {
     entry.options.split(',').find_map(|option| {
         let uid = option.strip_prefix("user-data=")?;
-        if uid.is_empty() || (uid.len() > 1 && uid.starts_with('0'))
+        if uid.is_empty()
+            || (uid.len() > 1 && uid.starts_with('0'))
             || !uid.bytes().all(|byte| byte.is_ascii_digit())
         {
             return None;
@@ -145,21 +161,27 @@ pub fn parse_fstab(text: &str) -> Result<FstabTable<'_>, FstabError> {
                         "defaults" | "rw" if !mode => mode = true,
                         "nofail" if !nofail => nofail = true,
                         option if !private && option.starts_with("user-data=") => private = true,
-                        _ => {
-                            return Err(fail(
-                                "unsupported or duplicate FAT option",
-                            ))
-                        }
+                        _ => return Err(fail("unsupported or duplicate FAT option")),
                     }
                 }
                 if !mode {
                     return Err(fail("explicit defaults or rw required"));
                 }
-                if private && !home && (!mountpoint.starts_with("/mnt/")
-                    || !options.split(',').any(|option| option == "rw")
-                    || user_data_uid(&FstabEntry { device, mountpoint, fs_type, options }).is_none())
+                if private
+                    && !home
+                    && (!mountpoint.starts_with("/mnt/")
+                        || !options.split(',').any(|option| option == "rw")
+                        || user_data_uid(&FstabEntry {
+                            device,
+                            mountpoint,
+                            fs_type,
+                            options,
+                        })
+                        .is_none())
                 {
-                    return Err(fail("user-data requires an explicit rw grant, numeric UID and /mnt child"));
+                    return Err(fail(
+                        "user-data requires an explicit rw grant, numeric UID and /mnt child",
+                    ));
                 }
             }
             _ => return Err(fail("unsupported filesystem or legacy entry")),
@@ -192,10 +214,7 @@ pub fn defer_uuid_to_runtime(text: &str, uuid: &[u8; 16]) -> bool {
     defer_uuid_from_table(parse_fstab(text), uuid)
 }
 
-pub fn defer_uuid_from_table(
-    table: Result<FstabTable<'_>, FstabError>,
-    uuid: &[u8; 16],
-) -> bool {
+pub fn defer_uuid_from_table(table: Result<FstabTable<'_>, FstabError>, uuid: &[u8; 16]) -> bool {
     if *uuid == [0; 16] {
         return false;
     }
@@ -220,7 +239,8 @@ mod boot_policy_tests {
         let table = parse_boot_fstab(seed.len(), &mut buffer, |buffer| {
             buffer.copy_from_slice(seed);
             Some(seed.len())
-        }).unwrap();
+        })
+        .unwrap();
         assert_eq!(table[1].unwrap().mountpoint, "/mnt/data");
         assert!(defer_uuid_from_table(Ok(table), &uuid));
         assert!(!defer_uuid_from_table(Ok(table), &[1; 16]));
@@ -299,12 +319,18 @@ mod tests {
         let table = parse_fstab(FSTAB_TEXT).unwrap();
         let entry = table[2].unwrap();
         let partition = [
-            0x32, 0x52, 0x43, 0x7e, 0xd5, 0x1f, 0x04, 0x47, 0xa0, 0xbf, 0x21, 0xde, 0x06,
-            0xea, 0x23, 0x2c,
+            0x32, 0x52, 0x43, 0x7e, 0xd5, 0x1f, 0x04, 0x47, 0xa0, 0xbf, 0x21, 0xde, 0x06, 0xea,
+            0x23, 0x2c,
         ];
         assert_eq!(entry.mountpoint, "/mnt");
-        assert_eq!(resolve_entry(&entry, [(1, [0; 16]), (2, partition)]), Ok(Some(2)));
-        assert_eq!(resolve_entry(&entry, [(1, [0; 16])]), Err(ResolveError::Missing));
+        assert_eq!(
+            resolve_entry(&entry, [(1, [0; 16]), (2, partition)]),
+            Ok(Some(2))
+        );
+        assert_eq!(
+            resolve_entry(&entry, [(1, [0; 16])]),
+            Err(ResolveError::Missing)
+        );
         assert!(defer_uuid_to_runtime(FSTAB_TEXT, &partition));
     }
     #[test]

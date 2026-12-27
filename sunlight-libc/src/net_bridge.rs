@@ -226,12 +226,8 @@ fn call_error_errno(error: IpcCallError) -> i32 {
 }
 
 fn alloc_net_socket(cap: CapabilityToken) -> Result<u64, i32> {
-    let reply = ipc_call_timeout(
-        cap,
-        IpcMsg::with_label(NetOp::SOCKET),
-        NET_CALL_TIMEOUT_MS,
-    )
-    .map_err(call_error_errno)?;
+    let reply = ipc_call_timeout(cap, IpcMsg::with_label(NetOp::SOCKET), NET_CALL_TIMEOUT_MS)
+        .map_err(call_error_errno)?;
     if reply.label != NetOp::SOCKET || reply.words[0] == 0 {
         return Err(status_errno(reply.words[1]));
     }
@@ -576,14 +572,7 @@ pub unsafe extern "C" fn accept(fd: i32, addr: *mut u8, len_ptr: *mut u32) -> i3
     let new_id = reply.words[0];
     // The accepted endpoint still needs a native descriptor for close()/dup()
     // ownership. SYS_SOCKET is the existing creation path.
-    let raw = unsafe {
-        sys::syscall3(
-            sys::SYS_SOCKET,
-            AF_INET as u64,
-            SOCK_STREAM,
-            0,
-        )
-    } as i64;
+    let raw = unsafe { sys::syscall3(sys::SYS_SOCKET, AF_INET as u64, SOCK_STREAM, 0) } as i64;
     if raw < 0 {
         close_net_socket(cap, new_id);
         return fail((-raw) as i32);
@@ -634,7 +623,12 @@ unsafe fn endpoint(op: u64, fd: i32, addr: *mut u8, len_ptr: *mut u32) -> i32 {
     if reply.label != op || reply.words[2] != NetStatus::OK {
         return fail(status_errno(reply.words[2]));
     }
-    match write_sockaddr(addr, len_ptr, unpack_ipv4(reply.words[0]), reply.words[1] as u16) {
+    match write_sockaddr(
+        addr,
+        len_ptr,
+        unpack_ipv4(reply.words[0]),
+        reply.words[1] as u16,
+    ) {
         Ok(()) => 0,
         Err(error) => fail(error),
     }
@@ -667,7 +661,13 @@ pub unsafe extern "C" fn send(fd: i32, buf: *const u8, len: usize, flags: i32) -
         let chunk_len = (data.len() - offset).min(SHM_PAGE);
         let (ptr, token) = match shm_alloc() {
             Ok(value) => value,
-            Err(_) => return if offset > 0 { offset as isize } else { fail_isize(errno::ENOMEM) },
+            Err(_) => {
+                return if offset > 0 {
+                    offset as isize
+                } else {
+                    fail_isize(errno::ENOMEM)
+                }
+            }
         };
         // SAFETY: shm_alloc returns a writable 4 KiB page.
         core::ptr::copy_nonoverlapping(data[offset..].as_ptr(), ptr, chunk_len);
@@ -691,29 +691,53 @@ pub unsafe extern "C" fn send(fd: i32, buf: *const u8, len: usize, flags: i32) -
             }
         };
         if reply.label != NetOp::SEND_SHM {
-            return if offset > 0 { offset as isize } else { fail_isize(errno::EIO) };
+            return if offset > 0 {
+                offset as isize
+            } else {
+                fail_isize(errno::EIO)
+            };
         }
         let status = reply.words[1];
         if status == NetStatus::WOULD_BLOCK {
             if nonblock {
-                return if offset > 0 { offset as isize } else { fail_isize(errno::EAGAIN) };
+                return if offset > 0 {
+                    offset as isize
+                } else {
+                    fail_isize(errno::EAGAIN)
+                };
             }
             match wait_ready(cap, socket_id, NetReady::WRITE, IO_TIMEOUT_MS) {
                 Ok(ready) if ready & NetReady::WRITE != 0 => continue,
                 Ok(_) => {
-                    return if offset > 0 { offset as isize } else { fail_isize(errno::EPIPE) }
+                    return if offset > 0 {
+                        offset as isize
+                    } else {
+                        fail_isize(errno::EPIPE)
+                    }
                 }
                 Err(error) => {
-                    return if offset > 0 { offset as isize } else { fail_isize(error) }
+                    return if offset > 0 {
+                        offset as isize
+                    } else {
+                        fail_isize(error)
+                    }
                 }
             }
         }
         if status != NetStatus::OK {
-            return if offset > 0 { offset as isize } else { fail_isize(status_errno(status)) };
+            return if offset > 0 {
+                offset as isize
+            } else {
+                fail_isize(status_errno(status))
+            };
         }
         let sent = reply.words[0] as usize;
         if sent == 0 {
-            return if offset > 0 { offset as isize } else { fail_isize(errno::EPIPE) };
+            return if offset > 0 {
+                offset as isize
+            } else {
+                fail_isize(errno::EPIPE)
+            };
         }
         offset = offset.saturating_add(sent.min(chunk_len));
     }

@@ -25,10 +25,17 @@ pub(crate) struct PolicyCatalog {
 impl PolicyCatalog {
     #[cfg(all(debug_assertions, feature = "fastlane_hybrid_lifecycle_test"))]
     pub(super) fn scoped_count(&self, pids: [usize; 2]) -> usize {
-        self.slots.iter().flatten().filter(|r| pids.contains(&r.owner.pid)).count()
+        self.slots
+            .iter()
+            .flatten()
+            .filter(|r| pids.contains(&r.owner.pid))
+            .count()
     }
     pub const fn new() -> Self {
-        Self { slots: [None; 8], next_generation: 1 }
+        Self {
+            slots: [None; 8],
+            next_generation: 1,
+        }
     }
 
     // No syscall exposes issuance. The native adapter supplies a role taken
@@ -42,13 +49,28 @@ impl PolicyCatalog {
             return Err(Error::Denied);
         }
         if let Some(record) = self.slots.iter().flatten().find(|r| r.owner == owner) {
-            return if record.service == service { Ok(record.identity) } else { Err(Error::Denied) };
+            return if record.service == service {
+                Ok(record.identity)
+            } else {
+                Err(Error::Denied)
+            };
         }
-        let slot = self.slots.iter().position(Option::is_none).ok_or(Error::Capacity)?;
+        let slot = self
+            .slots
+            .iter()
+            .position(Option::is_none)
+            .ok_or(Error::Capacity)?;
         let generation = self.next_generation;
         let next = generation.checked_add(1).ok_or(Error::Exhausted)?;
-        let identity = PolicyIdentity { policy_id: slot as u64 + 1, generation };
-        self.slots[slot] = Some(PolicyRecord { identity, owner, service });
+        let identity = PolicyIdentity {
+            policy_id: slot as u64 + 1,
+            generation,
+        };
+        self.slots[slot] = Some(PolicyRecord {
+            identity,
+            owner,
+            service,
+        });
         self.next_generation = next;
         Ok(identity)
     }
@@ -59,22 +81,34 @@ impl PolicyCatalog {
         owner: super::delivery::RecipientIdentity,
         service: Service,
     ) -> Result<Policy, Error> {
-        let slot = identity.policy_id.checked_sub(1)
-            .and_then(|id| usize::try_from(id).ok()).ok_or(Error::Stale)?;
-        let record = self.slots.get(slot).and_then(Option::as_ref).ok_or(Error::Stale)?;
-        if record.identity != identity { return Err(Error::Stale); }
-        if record.owner != owner || record.service != service { return Err(Error::Denied); }
+        let slot = identity
+            .policy_id
+            .checked_sub(1)
+            .and_then(|id| usize::try_from(id).ok())
+            .ok_or(Error::Stale)?;
+        let record = self
+            .slots
+            .get(slot)
+            .and_then(Option::as_ref)
+            .ok_or(Error::Stale)?;
+        if record.identity != identity {
+            return Err(Error::Stale);
+        }
+        if record.owner != owner || record.service != service {
+            return Err(Error::Denied);
+        }
         Ok(record.service.policy())
     }
 
     /// Exit and successful exec revoke references before PID/VM reuse.
     pub fn retire_process(&mut self, pid: usize) {
         for slot in &mut self.slots {
-            if slot.is_some_and(|record| record.owner.pid == pid) { *slot = None; }
+            if slot.is_some_and(|record| record.owner.pid == pid) {
+                *slot = None;
+            }
         }
     }
 }
-
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u64)]
@@ -277,18 +311,33 @@ mod tests {
     #[test]
     fn explicit_directional_contract_fails_closed() {
         let mut c = Contract::new();
-        assert_eq!(c.begin(Service::RequiredStream, 0x10202, false), Ok(Transport::FastLane));
+        assert_eq!(
+            c.begin(Service::RequiredStream, 0x10202, false),
+            Ok(Transport::FastLane)
+        );
         assert!(c.hybrid_transform);
         assert_eq!(c.finish(), Ok(Transport::FastLane));
-        assert_eq!(c.begin(Service::RequiredStream, 0x202, false), Err(Error::Duplicate));
+        assert_eq!(
+            c.begin(Service::RequiredStream, 0x202, false),
+            Err(Error::Duplicate)
+        );
         assert!(c.hybrid_transform);
         c.retire();
         assert_eq!(c.phase, Phase::Closed);
-        for service in [Service::SystemControl, Service::AudioStream, Service::Protected] {
-            assert_eq!(Contract::new().begin(service, 0x10202, false), Err(Error::Denied));
+        for service in [
+            Service::SystemControl,
+            Service::AudioStream,
+            Service::Protected,
+        ] {
+            assert_eq!(
+                Contract::new().begin(service, 0x10202, false),
+                Err(Error::Denied)
+            );
         }
         for request in [0x10201, 0x10302, 0x20202, 0x10102, u64::MAX] {
-            assert!(Contract::new().begin(Service::RequiredStream, request, false).is_err());
+            assert!(Contract::new()
+                .begin(Service::RequiredStream, request, false)
+                .is_err());
         }
         let mut old = Contract::new();
         old.begin(Service::RequiredStream, 0x202, false).unwrap();
@@ -309,7 +358,11 @@ mod tests {
     use super::*;
 
     fn principal(pid: usize) -> super::super::delivery::RecipientIdentity {
-        super::super::delivery::RecipientIdentity { pid, incarnation: 7, vm_generation: 19 }
+        super::super::delivery::RecipientIdentity {
+            pid,
+            incarnation: 7,
+            vm_generation: 19,
+        }
     }
 
     #[test]
@@ -318,32 +371,74 @@ mod tests {
         let owner = principal(1);
         let first = catalog.for_service(owner, Service::AudioStream).unwrap();
         assert_eq!(catalog.for_service(owner, Service::AudioStream), Ok(first));
-        assert_eq!(catalog.resolve(first, principal(2), Service::AudioStream), Err(Error::Denied));
-        assert_eq!(catalog.resolve(first, owner, Service::RequiredStream), Err(Error::Denied));
-        for changed in [super::super::delivery::RecipientIdentity { incarnation: 8, ..owner },
-                        super::super::delivery::RecipientIdentity { vm_generation: 20, ..owner }] {
-            assert_eq!(catalog.resolve(first, changed, Service::AudioStream), Err(Error::Denied));
+        assert_eq!(
+            catalog.resolve(first, principal(2), Service::AudioStream),
+            Err(Error::Denied)
+        );
+        assert_eq!(
+            catalog.resolve(first, owner, Service::RequiredStream),
+            Err(Error::Denied)
+        );
+        for changed in [
+            super::super::delivery::RecipientIdentity {
+                incarnation: 8,
+                ..owner
+            },
+            super::super::delivery::RecipientIdentity {
+                vm_generation: 20,
+                ..owner
+            },
+        ] {
+            assert_eq!(
+                catalog.resolve(first, changed, Service::AudioStream),
+                Err(Error::Denied)
+            );
         }
         catalog.retire_process(owner.pid);
-        assert_eq!(catalog.resolve(first, owner, Service::AudioStream), Err(Error::Stale));
+        assert_eq!(
+            catalog.resolve(first, owner, Service::AudioStream),
+            Err(Error::Stale)
+        );
         let second = catalog.for_service(owner, Service::AudioStream).unwrap();
         assert_eq!(first.policy_id, second.policy_id);
         assert_ne!(first.generation, second.generation);
-        assert_eq!(catalog.resolve(first, owner, Service::AudioStream), Err(Error::Stale));
-        assert_eq!(catalog.resolve(second, owner, Service::AudioStream), Ok(Policy::FastLaneAllowed));
+        assert_eq!(
+            catalog.resolve(first, owner, Service::AudioStream),
+            Err(Error::Stale)
+        );
+        assert_eq!(
+            catalog.resolve(second, owner, Service::AudioStream),
+            Ok(Policy::FastLaneAllowed)
+        );
     }
 
     #[test]
     fn catalog_capacity_and_generation_exhaustion_fail_closed() {
         let mut catalog = PolicyCatalog::new();
-        assert_eq!(catalog.for_service(principal(0), Service::Unspecified), Err(Error::Denied));
-        for pid in 1..=8 { catalog.for_service(principal(pid), Service::AudioStream).unwrap(); }
-        assert_eq!(catalog.for_service(principal(9), Service::AudioStream), Err(Error::Capacity));
+        assert_eq!(
+            catalog.for_service(principal(0), Service::Unspecified),
+            Err(Error::Denied)
+        );
+        for pid in 1..=8 {
+            catalog
+                .for_service(principal(pid), Service::AudioStream)
+                .unwrap();
+        }
+        assert_eq!(
+            catalog.for_service(principal(9), Service::AudioStream),
+            Err(Error::Capacity)
+        );
         catalog.retire_process(1);
         catalog.next_generation = u64::MAX;
-        assert_eq!(catalog.for_service(principal(9), Service::AudioStream), Err(Error::Exhausted));
+        assert_eq!(
+            catalog.for_service(principal(9), Service::AudioStream),
+            Err(Error::Exhausted)
+        );
         assert!(catalog.slots[0].is_none());
-        assert_eq!(catalog.for_service(principal(9), Service::AudioStream), Err(Error::Exhausted));
+        assert_eq!(
+            catalog.for_service(principal(9), Service::AudioStream),
+            Err(Error::Exhausted)
+        );
     }
 
     #[test]
@@ -353,7 +448,10 @@ mod tests {
         }
         assert_eq!(Service::Unspecified.policy(), Policy::KernelOnly);
         assert_eq!(Service::embedded_path("/bin/contract-audio"), None);
-        assert_eq!(Service::embedded_path("/test/contract-audio"), Some(Service::AudioStream));
+        assert_eq!(
+            Service::embedded_path("/test/contract-audio"),
+            Some(Service::AudioStream)
+        );
     }
 
     #[test]
@@ -361,18 +459,32 @@ mod tests {
         for offer in 0..=2 {
             for privileged in [false, true] {
                 let mut contract = Contract::new();
-                assert_eq!(contract.begin(Service::AudioStream, 0x300 | offer, privileged), Err(Error::Denied));
+                assert_eq!(
+                    contract.begin(Service::AudioStream, 0x300 | offer, privileged),
+                    Err(Error::Denied)
+                );
             }
             let mut contract = Contract::new();
-            assert_eq!(contract.begin(Service::Protected, 0x300 | offer, false), Err(Error::Denied));
+            assert_eq!(
+                contract.begin(Service::Protected, 0x300 | offer, false),
+                Err(Error::Denied)
+            );
         }
         let mut contract = Contract::new();
-        assert_eq!(contract.begin(Service::Protected, 0x300, true), Ok(Transport::Kernel));
+        assert_eq!(
+            contract.begin(Service::Protected, 0x300, true),
+            Ok(Transport::Kernel)
+        );
     }
 
     #[test]
     fn selection_matrix_and_frozen_lifetime() {
-        for (service, operation) in [(Service::Unspecified, 1), (Service::SystemControl, 1), (Service::AudioStream, 2), (Service::RequiredStream, 2)] {
+        for (service, operation) in [
+            (Service::Unspecified, 1),
+            (Service::SystemControl, 1),
+            (Service::AudioStream, 2),
+            (Service::RequiredStream, 2),
+        ] {
             for offer in 0..=2 {
                 let mut contract = Contract::new();
                 let selected = contract.begin(service, operation << 8 | offer, false);
@@ -381,11 +493,18 @@ mod tests {
                 } else if service.policy() == Policy::FastLaneRequired && offer == 1 {
                     assert_eq!(selected, Err(Error::Incomplete));
                 } else {
-                    let transport = if service.policy() == Policy::KernelOnly || offer == 1 { Transport::Kernel } else { Transport::FastLane };
+                    let transport = if service.policy() == Policy::KernelOnly || offer == 1 {
+                        Transport::Kernel
+                    } else {
+                        Transport::FastLane
+                    };
                     assert_eq!(selected, Ok(transport));
                     assert_eq!(contract.finish(), selected);
                     let frozen = contract;
-                    assert_eq!(contract.begin(service, operation << 8 | 1, false), Err(Error::Duplicate));
+                    assert_eq!(
+                        contract.begin(service, operation << 8 | 1, false),
+                        Err(Error::Duplicate)
+                    );
                     assert_eq!(contract.finish(), Err(Error::Duplicate));
                     assert_eq!(contract, frozen);
                     assert_eq!(contract.fastlane_setup(), Err(Error::Denied));
@@ -404,16 +523,25 @@ mod tests {
     fn client_policy_claims_and_partial_setup_never_downgrade() {
         for request in [0x20200, 0xffff0200, 0x203, u64::MAX] {
             let mut contract = Contract::new();
-            assert_eq!(contract.begin(Service::AudioStream, request, false), Err(Error::Denied));
+            assert_eq!(
+                contract.begin(Service::AudioStream, request, false),
+                Err(Error::Denied)
+            );
             assert_eq!(contract.retire(), Some("failure"));
         }
         let mut contract = Contract::new();
         contract.begin(Service::AudioStream, 0x200, false).unwrap();
         assert_eq!(contract.fastlane_setup(), Ok(()));
-        assert_eq!(contract.begin(Service::AudioStream, 0x201, false), Err(Error::Duplicate));
+        assert_eq!(
+            contract.begin(Service::AudioStream, 0x201, false),
+            Err(Error::Duplicate)
+        );
         assert_eq!(contract.transport, Some(Transport::FastLane));
         assert_eq!(contract.retire(), Some("failure"));
         assert_eq!(contract.finish(), Err(Error::Terminal));
-        assert_eq!(contract.begin(Service::AudioStream, 0x201, false), Err(Error::Duplicate));
+        assert_eq!(
+            contract.begin(Service::AudioStream, 0x201, false),
+            Err(Error::Duplicate)
+        );
     }
 }

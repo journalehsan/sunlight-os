@@ -37,7 +37,16 @@ pub(super) fn halo(
     rgb: u32,
     peak: u8,
 ) {
-    halo_in(state, pixels, shape, corner, radius, rgb, peak, screen_rect(state));
+    halo_in(
+        state,
+        pixels,
+        shape,
+        corner,
+        radius,
+        rgb,
+        peak,
+        screen_rect(state),
+    );
 }
 
 pub(super) fn halo_in(
@@ -57,8 +66,8 @@ pub(super) fn halo_in(
     if shape.w == 0 || shape.h == 0 || radius == 0 || peak == 0 {
         return;
     }
-    let Some(bounds) = clipped_effect_bounds(state, shape, radius, radius, radius, radius)
-        .intersect(clip)
+    let Some(bounds) =
+        clipped_effect_bounds(state, shape, radius, radius, radius, radius).intersect(clip)
     else {
         return;
     };
@@ -111,7 +120,12 @@ pub(super) fn halo_in(
     {
         let expanded = (u64::from(shape.w) + 2 * u64::from(radius))
             * (u64::from(shape.h) + 2 * u64::from(radius));
-        latency::halo(table.is_some(), candidates, blends, expanded - u64::from(bounds.w) * u64::from(bounds.h));
+        latency::halo(
+            table.is_some(),
+            candidates,
+            blends,
+            expanded - u64::from(bounds.w) * u64::from(bounds.h),
+        );
     }
 }
 
@@ -208,6 +222,10 @@ pub(super) fn chrome(canvas: &mut Canvas<'_>, outer: Rect, radius: u32, title: O
     {
         let visible_w = (outer.right().min(width) - outer.x.max(0)).max(0) as u64;
         let visible_h = (outer.bottom().min(canvas.height as i32) - outer.y.max(0)).max(0) as u64;
-        latency::geometry(radius <= CHROME_RADIUS, stores, u64::from(outer.w) * u64::from(outer.h) - visible_w * visible_h);
+        latency::geometry(
+            radius <= CHROME_RADIUS,
+            stores,
+            u64::from(outer.w) * u64::from(outer.h) - visible_w * visible_h,
+        );
     }
 }

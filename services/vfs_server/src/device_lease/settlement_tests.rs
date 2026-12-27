@@ -183,17 +183,34 @@ fn settlement_tests_bounded_retention_across_lifecycles() {
 fn direct_attachment_logical_release_waits_for_request_and_finishes_once() {
     let device = DeviceLease::new();
     let session = device.bind_registration(owner(1)).unwrap();
-    let media = device.register_media(Geometry { blocks: 1, block_bytes: 512 }).unwrap();
-    let extent = Extent { offset: 0, length: 512 };
-    let lease = device.acquire_authenticated(
-        &media,
-        &session,
-        extent,
-        Rights { read: true, write: false, flush: false },
-    ).unwrap();
+    let media = device
+        .register_media(Geometry {
+            blocks: 1,
+            block_bytes: 512,
+        })
+        .unwrap();
+    let extent = Extent {
+        offset: 0,
+        length: 512,
+    };
+    let lease = device
+        .acquire_authenticated(
+            &media,
+            &session,
+            extent,
+            Rights {
+                read: true,
+                write: false,
+                flush: false,
+            },
+        )
+        .unwrap();
     let request = device.read_authenticated(&session, &lease, extent).unwrap();
 
-    assert!(matches!(device.settle_read_only(&lease), Err(Error::Unauthorized)));
+    assert!(matches!(
+        device.settle_read_only(&lease),
+        Err(Error::Unauthorized)
+    ));
     assert_eq!(device.snapshot().status, Status::Active);
     device.complete(&request, Outcome::Success).unwrap();
     let release = device.settle_read_only(&lease).unwrap();
@@ -210,15 +227,29 @@ fn disconnected_direct_release_cannot_retire_a_replacement_lease() {
     // attachment. The provider owns mutation rights and their retirement.
     let device = DeviceLease::new();
     let session = device.bind_registration(owner(1)).unwrap();
-    let media = device.register_media(Geometry { blocks: 1, block_bytes: 512 }).unwrap();
-    let extent = Extent { offset: 0, length: 512 };
+    let media = device
+        .register_media(Geometry {
+            blocks: 1,
+            block_bytes: 512,
+        })
+        .unwrap();
+    let extent = Extent {
+        offset: 0,
+        length: 512,
+    };
     let acquire = || {
-        device.acquire_authenticated(
-            &media,
-            &session,
-            extent,
-            Rights { read: true, write: false, flush: false },
-        ).unwrap()
+        device
+            .acquire_authenticated(
+                &media,
+                &session,
+                extent,
+                Rights {
+                    read: true,
+                    write: false,
+                    flush: false,
+                },
+            )
+            .unwrap()
     };
     let old = acquire();
     let release = device.settle_read_only(&old).unwrap();

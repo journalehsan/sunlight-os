@@ -94,7 +94,10 @@ fn drain_nameserver(ep: EndpointId, registry: &mut Registry, budget: usize, time
 }
 
 // Keep the independent TTY and nameserver available when storage prevents admission.
-#[cfg(all(feature = "vfs-protected-boot", not(feature = "vfs-boot-publication-failure")))]
+#[cfg(all(
+    feature = "vfs-protected-boot",
+    not(feature = "vfs-boot-publication-failure")
+))]
 fn await_mount_recovery(ep: EndpointId, registry: &mut Registry) -> ! {
     debug_log("[init] required storage failed; ordinary service admission stopped");
     loop {
@@ -217,9 +220,16 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
                     sunlight_libc::yield_now();
                 }
             }
-            #[cfg(all(feature = "vfs-l1c-r1-test", not(any(feature = "vfs-l1c-r2-test", feature = "vfs-l1c-r3-test"))))]
+            #[cfg(all(
+                feature = "vfs-l1c-r1-test",
+                not(any(feature = "vfs-l1c-r2-test", feature = "vfs-l1c-r3-test"))
+            ))]
             {
-                let mode = if cfg!(feature = "vfs-l1c-r1b-test") { 6 } else { 5 };
+                let mode = if cfg!(feature = "vfs-l1c-r1b-test") {
+                    6
+                } else {
+                    5
+                };
                 let pid = unsafe { sunlight_libc::sys::syscall2(0xf1c1, mode, 0) };
                 assert!(pid != u64::MAX && sunlight_libc::waitpid(pid) == Ok(0));
                 debug_log("[VFS-R1] init reaped observer status=0");
@@ -238,9 +248,15 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
             run_native_descriptor_probe();
             #[cfg(feature = "vfs-l1c-file-ipc-test")]
             run_file_ipc_accounting();
-            #[cfg(all(feature = "vfs-l1c-parent-lifecycle-test", not(feature = "vfs-l1c-file-ipc-test")))]
+            #[cfg(all(
+                feature = "vfs-l1c-parent-lifecycle-test",
+                not(feature = "vfs-l1c-file-ipc-test")
+            ))]
             run_parent_lifecycle();
-            #[cfg(all(feature = "vfs-l1c-r5-test", not(any(feature = "vfs-l1c-r1-test", feature = "vfs-l1c-parent-lifecycle-test"))))]
+            #[cfg(all(
+                feature = "vfs-l1c-r5-test",
+                not(any(feature = "vfs-l1c-r1-test", feature = "vfs-l1c-parent-lifecycle-test"))
+            ))]
             {
                 for mode in [0, 4] {
                     let pid = unsafe { sunlight_libc::sys::syscall2(0xf1c1, mode, 0) };
@@ -284,7 +300,10 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
                     sunlight_libc::yield_now();
                 }
             }
-            #[cfg(all(feature = "vfs-l1c-r4-test", not(any(feature = "vfs-l1c-r1-test", feature = "vfs-l1c-r5-test"))))]
+            #[cfg(all(
+                feature = "vfs-l1c-r4-test",
+                not(any(feature = "vfs-l1c-r1-test", feature = "vfs-l1c-r5-test"))
+            ))]
             for _ in 0..8 {
                 let pid = unsafe { sunlight_libc::sys::syscall2(0xf1c1, 4, 0) };
                 assert!(pid != u64::MAX && sunlight_libc::waitpid(pid) == Ok(0));
@@ -296,18 +315,21 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
                     assert!(pid != u64::MAX && sunlight_libc::waitpid(pid) == Ok(0));
                 }
             }
-            #[cfg(all(feature = "vfs-l1c-r4-test", not(any(feature = "vfs-l1c-r1-test", feature = "vfs-l1c-r5-test"))))]
+            #[cfg(all(
+                feature = "vfs-l1c-r4-test",
+                not(any(feature = "vfs-l1c-r1-test", feature = "vfs-l1c-r5-test"))
+            ))]
             debug_log("[VFS-R4] init completed cycles=8");
             #[cfg(all(feature = "vfs-l1c-2-test", not(feature = "vfs-l1c-r4-test")))]
             debug_log("[VFS-L1C-2] mixed transactions complete cycles=102");
             #[cfg(not(feature = "vfs-l1c-2-test"))]
             {
-            let result = unsafe { sunlight_libc::sys::syscall2(0xf1c1, 0, 0) };
-            if result != u64::MAX && sunlight_libc::waitpid(result) == Ok(0) {
-                debug_log("[VFS-L1C-1] init observed result");
-            } else {
-                debug_log("[VFS-L1C-1] init observed failure");
-            }
+                let result = unsafe { sunlight_libc::sys::syscall2(0xf1c1, 0, 0) };
+                if result != u64::MAX && sunlight_libc::waitpid(result) == Ok(0) {
+                    debug_log("[VFS-L1C-1] init observed result");
+                } else {
+                    debug_log("[VFS-L1C-1] init observed failure");
+                }
             }
             #[cfg(feature = "vfs-l1c-2-test")]
             debug_log("[VFS-L1C-1] init observed result");
@@ -318,9 +340,14 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
         run_zram_pressure(ep, &mut registry);
         #[cfg(feature = "vfs-protected-boot")]
         let handoff = |op, value, pointer| {
-            let result = unsafe { sunlight_libc::sys::syscall3(
-                sunlight_ipc::storage::PROTECTED_BOOT_HANDOFF_SYSCALL, op, value, pointer,
-            ) } as i64;
+            let result = unsafe {
+                sunlight_libc::sys::syscall3(
+                    sunlight_ipc::storage::PROTECTED_BOOT_HANDOFF_SYSCALL,
+                    op,
+                    value,
+                    pointer,
+                )
+            } as i64;
             match result {
                 error if error < 0 => Err(error),
                 result => Ok(result as u64),
@@ -339,13 +366,18 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
             debug_log("[BOOT-FAILURE] compensated preparation; stale publication rejected");
             assert_eq!(api::mount_fat32(0, 0, handoff), Err(-116));
             let ordinary = sunlight_libc::spawn(
-                b"/bin/cat", &[b"cat", b"--protected-boot-io", b"unpublished"], None,
+                b"/bin/cat",
+                &[b"cat", b"--protected-boot-io", b"unpublished"],
+                None,
             );
             assert_eq!(ordinary, Err(sunlight_libc::Errno::Failed));
             debug_log("[BOOT-FAILURE] ordinary launch admission rejected");
             qualify_fault_inventory();
         }
-        #[cfg(all(feature = "vfs-protected-boot", not(feature = "vfs-boot-publication-failure")))]
+        #[cfg(all(
+            feature = "vfs-protected-boot",
+            not(feature = "vfs-boot-publication-failure")
+        ))]
         let boot = sunlight_ipc::storage::mount_fat32(0, 0, handoff);
         #[cfg(feature = "vfs-boot-publication-failure")]
         let boot: Result<(), i64> = Err(-5);
@@ -365,7 +397,10 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
             #[cfg(not(feature = "vfs-persistent-kv-test"))]
             let _ = error;
         }
-        #[cfg(all(feature = "vfs-protected-boot", not(feature = "vfs-boot-publication-failure")))]
+        #[cfg(all(
+            feature = "vfs-protected-boot",
+            not(feature = "vfs-boot-publication-failure")
+        ))]
         if boot.is_err() {
             await_mount_recovery(ep, &mut registry);
         }
@@ -383,7 +418,10 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
             runtime_resource::deploy();
         } else {
             debug_log("[FSTAB] REQUIRED FAILURE: inspect storagectl diagnostics");
-            #[cfg(all(feature = "vfs-protected-boot", not(feature = "vfs-boot-publication-failure")))]
+            #[cfg(all(
+                feature = "vfs-protected-boot",
+                not(feature = "vfs-boot-publication-failure")
+            ))]
             await_mount_recovery(ep, &mut registry);
         }
 
@@ -500,7 +538,9 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
                     manager_state = Some(state);
                     match state {
                         State::Ready => debug_log("[INIT-LIFECYCLE] sunlightd endpoint registered"),
-                        State::Stopping => debug_log("[INIT-LIFECYCLE] sunlightd exiting; awaiting reap"),
+                        State::Stopping => {
+                            debug_log("[INIT-LIFECYCLE] sunlightd exiting; awaiting reap")
+                        }
                         State::RecoveryBlocked => {
                             debug_log("[INIT-LIFECYCLE] sunlightd recovery blocked; reconcile survivors before restart");
                         }
@@ -510,25 +550,25 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
             }
             #[cfg(feature = "recovery-test")]
             {
-            use own::BootstrapAction;
-            match monitor.step(now, status, registered) {
-                BootstrapAction::Launch => {
-                    debug_log("[INIT-RECOVERY] exact manager reap; bounded diagnostic restart");
-                    if !spawn_service(CapabilityToken(spawn_token), "/sbin/sunlightd") {
-                        debug_log("[INIT-RECOVERY] diagnostic spawn failed");
+                use own::BootstrapAction;
+                match monitor.step(now, status, registered) {
+                    BootstrapAction::Launch => {
+                        debug_log("[INIT-RECOVERY] exact manager reap; bounded diagnostic restart");
+                        if !spawn_service(CapabilityToken(spawn_token), "/sbin/sunlightd") {
+                            debug_log("[INIT-RECOVERY] diagnostic spawn failed");
+                        }
                     }
+                    BootstrapAction::Exhausted => {
+                        debug_log("[INIT-RECOVERY] restart budget exhausted; recovery blocked")
+                    }
+                    BootstrapAction::RegistrationTimeout => {
+                        debug_log("[INIT-RECOVERY] registration timeout; terminal recovery blocked")
+                    }
+                    BootstrapAction::ReapTimeout => {
+                        debug_log("[INIT-RECOVERY] manager reap timeout; terminal recovery blocked")
+                    }
+                    BootstrapAction::Wait => {}
                 }
-                BootstrapAction::Exhausted => {
-                    debug_log("[INIT-RECOVERY] restart budget exhausted; recovery blocked")
-                }
-                BootstrapAction::RegistrationTimeout => {
-                    debug_log("[INIT-RECOVERY] registration timeout; terminal recovery blocked")
-                }
-                BootstrapAction::ReapTimeout => {
-                    debug_log("[INIT-RECOVERY] manager reap timeout; terminal recovery blocked")
-                }
-                BootstrapAction::Wait => {}
-            }
             }
         }
     }
@@ -536,16 +576,19 @@ pub extern "C" fn _start(spawn_token: u64) -> ! {
 
 #[cfg(feature = "vfs-persistent-kv-test")]
 fn qualify_persistent_kv(ep: EndpointId, registry: &mut Registry) -> ! {
-    sunlight_libc::spawn(b"/sbin/sunlight-kv", &[b"sunlight-kv"], None)
-        .expect("spawn actual KV");
+    sunlight_libc::spawn(b"/sbin/sunlight-kv", &[b"sunlight-kv"], None).expect("spawn actual KV");
     let start = sunlight_ipc::monotonic_millis();
     let cap = loop {
-        if let Some(entry) = registry.iter().find(|entry| {
-            entry.name == name_to_u64("sunlight-kv") && entry.is_live()
-        }) {
+        if let Some(entry) = registry
+            .iter()
+            .find(|entry| entry.name == name_to_u64("sunlight-kv") && entry.is_live())
+        {
             break entry.public_cap;
         }
-        assert!(sunlight_ipc::monotonic_millis() - start < 10_000, "KV registration");
+        assert!(
+            sunlight_ipc::monotonic_millis() - start < 10_000,
+            "KV registration"
+        );
         drain_nameserver(ep, registry, 8, 20);
     };
     let key = b"public:c2k2b2";
@@ -566,8 +609,11 @@ fn qualify_persistent_kv(ep: EndpointId, registry: &mut Registry) -> ! {
                 core::ptr::copy_nonoverlapping(key.as_ptr(), key_ptr, key.len());
                 core::ptr::copy_nonoverlapping(expected.as_ptr(), value_ptr, expected.len());
             }
-            let put = IpcMsg::with_label(0x4b08).word(0, key.len() as u64)
-                .word(1, expected.len() as u64).with_cap(0, key_cap).with_cap(1, value_cap);
+            let put = IpcMsg::with_label(0x4b08)
+                .word(0, key.len() as u64)
+                .word(1, expected.len() as u64)
+                .with_cap(0, key_cap)
+                .with_cap(1, value_cap);
             let result = sunlight_ipc::ipc_call_timeout(cap, put, 5000);
             let _ = sunlight_ipc::shm_free(key_cap);
             let _ = sunlight_ipc::shm_free(value_cap);
@@ -577,7 +623,10 @@ fn qualify_persistent_kv(ep: EndpointId, registry: &mut Registry) -> ! {
         0x4b05 => {
             assert_eq!(reply.words[0], expected.len() as u64);
             for (index, byte) in expected.iter().enumerate() {
-                assert_eq!((reply.words[1 + index / 8] >> (8 * (index % 8))) as u8, *byte);
+                assert_eq!(
+                    (reply.words[1 + index / 8] >> (8 * (index % 8))) as u8,
+                    *byte
+                );
             }
             b"--storage-check"
         }
@@ -591,7 +640,10 @@ fn qualify_persistent_kv(ep: EndpointId, registry: &mut Registry) -> ! {
             assert_eq!(code, 0);
             break;
         }
-        assert!(sunlight_ipc::monotonic_millis() - start < 10_000, "broker probe");
+        assert!(
+            sunlight_ipc::monotonic_millis() - start < 10_000,
+            "broker probe"
+        );
         drain_nameserver(ep, registry, 8, 20);
     }
     assert!(sunlight_libc::open(b"/state/sunlight-kv/broker.store").is_err());
@@ -1216,9 +1268,13 @@ fn qualify_ordinary_publication(spawn_cap: CapabilityToken) {
     let launch = |native| {
         if native {
             return sunlight_libc::spawn_with_stdio(
-                PATH.as_bytes(), &[PATH.as_bytes(), b"c1a", b"native"],
-                Some(sunlight_libc::Fd(0)), Some(sunlight_libc::Fd(1)), Some(sunlight_libc::Fd(2)),
-            ).ok();
+                PATH.as_bytes(),
+                &[PATH.as_bytes(), b"c1a", b"native"],
+                Some(sunlight_libc::Fd(0)),
+                Some(sunlight_libc::Fd(1)),
+                Some(sunlight_libc::Fd(2)),
+            )
+            .ok();
         }
         let mut bytes = [0; 32];
         bytes[..PATH.len()].copy_from_slice(PATH.as_bytes());
@@ -1332,7 +1388,10 @@ fn run_file_ipc_accounting() -> ! {
     }
 }
 
-#[cfg(all(feature = "vfs-l1c-parent-lifecycle-test", not(feature = "vfs-l1c-file-ipc-test")))]
+#[cfg(all(
+    feature = "vfs-l1c-parent-lifecycle-test",
+    not(feature = "vfs-l1c-file-ipc-test")
+))]
 fn run_parent_lifecycle() -> ! {
     for mode in [b"12", b"13", b"14", b"15", b"16"] {
         let pid = sunlight_libc::spawn(
@@ -1498,7 +1557,10 @@ fn qualify_protected_boot_io() -> ! {
             match result {
                 0 => return None,
                 1 => {}
-                _ => panic!("protected boot fixture inventory index={index} returned {}", result as i64),
+                _ => panic!(
+                    "protected boot fixture inventory index={index} returned {}",
+                    result as i64
+                ),
             }
             let word = |offset| u64::from_le_bytes(record[offset..offset + 8].try_into().unwrap());
             let length = word(24) as usize;
@@ -1533,7 +1595,11 @@ fn qualify_protected_boot_io() -> ! {
     probe(b"stdio");
     assert_eq!(unsafe { sunlight_libc::sys::syscall2(0xf1d0, 0, 5) }, 1);
     probe(b"denial");
-    child(b"/bin/storagectl", &[b"storagectl", b"mount", other_id, b"/mnt"], 0);
+    child(
+        b"/bin/storagectl",
+        &[b"storagectl", b"mount", other_id, b"/mnt"],
+        0,
+    );
     let other = mount(b"/mnt").expect("independent mount");
     assert_eq!((other.1, other.2), (other_source, 0));
     assert_ne!(other.0 & api::SERVICE_MOUNT_BIT, 0);
@@ -1554,7 +1620,11 @@ fn qualify_protected_boot_io() -> ! {
         decimal[index] = b'0' + (id % 10) as u8;
         id /= 10;
     }
-    child(b"/bin/storagectl", &[b"storagectl", b"unmount", &decimal[index..]], 0);
+    child(
+        b"/bin/storagectl",
+        &[b"storagectl", b"unmount", &decimal[index..]],
+        0,
+    );
     assert_eq!(mount(b"/boot"), Some(boot));
     probe(b"withdrawn");
     probe(b"helios");
@@ -1564,13 +1634,23 @@ fn qualify_protected_boot_io() -> ! {
     if option_env!("SUNLIGHT_VFS_SHARED_NAMESPACE_TEST") == Some("1") {
         qualify_shared_namespace();
     }
-    child(b"/bin/storagectl", &[b"storagectl", b"mount", other_id, b"/mnt"], 0);
-    assert_eq!(mount(b"/mnt").map(|row| (row.1, row.2)), Some((other_source, 0)));
+    child(
+        b"/bin/storagectl",
+        &[b"storagectl", b"mount", other_id, b"/mnt"],
+        0,
+    );
+    assert_eq!(
+        mount(b"/mnt").map(|row| (row.1, row.2)),
+        Some((other_source, 0))
+    );
     probe(b"busy-shutdown");
     sunlight_libc::power::shutdown();
 }
 
-#[cfg(any(feature = "vfs-boot-publication-failure", feature = "vfs-boot-service-loss"))]
+#[cfg(any(
+    feature = "vfs-boot-publication-failure",
+    feature = "vfs-boot-service-loss"
+))]
 fn qualify_fault_inventory() -> ! {
     let deadline = sunlight_ipc::monotonic_millis() + 5000;
     loop {

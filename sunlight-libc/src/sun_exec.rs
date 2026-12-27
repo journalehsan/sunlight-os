@@ -732,8 +732,7 @@ pub fn launch_with_environment(
 
 pub fn registered_application_available(app_id: &[u8]) -> bool {
     is_strict_identifier(app_id)
-        && map_app_id(app_id)
-            .is_some_and(|path| ResolvedApp::from_path(path).is_ok())
+        && map_app_id(app_id).is_some_and(|path| ResolvedApp::from_path(path).is_ok())
 }
 
 pub fn launch_registered_application(
@@ -753,8 +752,7 @@ pub fn launch_registered_application(
 
 pub fn settings_page_available(page_id: &[u8]) -> bool {
     ControlPanelPage::from_id(page_id).is_some()
-        && map_app_id(b"settings")
-            .is_some_and(|path| ResolvedApp::from_path(path).is_ok())
+        && map_app_id(b"settings").is_some_and(|path| ResolvedApp::from_path(path).is_ok())
 }
 
 pub fn open_registered_settings_page(
@@ -792,7 +790,11 @@ fn launch_bundle(
             launch_trace::log_phase_now(request.trace, entry.subject(), "spawn_entered", None);
             let pid = spawn_environment(entry.path(), &[entry.path()], environment)
                 .map_err(LaunchError::SpawnFailed)?;
-            return Ok(LaunchResult { pid, path: entry.path, path_len: entry.path_len });
+            return Ok(LaunchResult {
+                pid,
+                path: entry.path,
+                path_len: entry.path_len,
+            });
         }
         let mut flag = [0; MAX_ARG_LEN];
         let length = TERMINAL_APP_ARG.len() + bundle.len();
@@ -809,12 +811,18 @@ fn launch_bundle(
             .map_err(LaunchError::SpawnFailed)?;
         let mut path = [0; MAX_PATH];
         path[..TERMINAL_PATH.len()].copy_from_slice(TERMINAL_PATH);
-        return Ok(LaunchResult { pid, path, path_len: TERMINAL_PATH.len() });
+        return Ok(LaunchResult {
+            pid,
+            path,
+            path_len: TERMINAL_PATH.len(),
+        });
     }
     launch_chronos_bundle(request, environment)
 }
 
-pub fn resolve_terminal_application(command: &[u8]) -> Result<Option<([u8; MAX_PATH], usize)>, LaunchError> {
+pub fn resolve_terminal_application(
+    command: &[u8],
+) -> Result<Option<([u8; MAX_PATH], usize)>, LaunchError> {
     match helios_bundle_entry(command) {
         Some(result) => result.map(|(entry, kind)| {
             (kind == HeliosKind::Terminal).then_some((entry.path, entry.path_len))
@@ -831,7 +839,11 @@ enum HeliosKind {
 
 fn helios_bundle_entry(command: &[u8]) -> Option<Result<(ResolvedApp, HeliosKind), LaunchError>> {
     let bundle = map_app_id(command).unwrap_or(command);
-    if !is_bundle_path(bundle) || !APPLICATION_REGISTRY.iter().any(|app| app.executable == bundle) {
+    if !is_bundle_path(bundle)
+        || !APPLICATION_REGISTRY
+            .iter()
+            .any(|app| app.executable == bundle)
+    {
         return None;
     }
     let manifest = read_bundle_manifest(bundle).ok()?;
@@ -841,7 +853,10 @@ fn helios_bundle_entry(command: &[u8]) -> Option<Result<(ResolvedApp, HeliosKind
     Some(validate_helios_entry(bundle, &manifest))
 }
 
-fn validate_helios_entry(bundle: &[u8], manifest: &[u8]) -> Result<(ResolvedApp, HeliosKind), LaunchError> {
+fn validate_helios_entry(
+    bundle: &[u8],
+    manifest: &[u8],
+) -> Result<(ResolvedApp, HeliosKind), LaunchError> {
     let (entry, kind) = parse_helios_entry(manifest)?;
     let mut path = [0; MAX_PATH];
     for relative in [b"".as_slice(), b"Manifest.toml", b"Program", entry] {
@@ -868,8 +883,11 @@ fn validate_helios_entry(bundle: &[u8], manifest: &[u8]) -> Result<(ResolvedApp,
     let _ = libc::close(fd);
     let mut helios_ident = &ident[9..15] == b"HLNX01";
     if cfg!(feature = "helios-dynamic-elf-shared-fixture")
-        && matches!(executable, b"/Applications/elf-real.sunapp/Program/probe"
-            | b"/Applications/elf-graph.sunapp/Program/probe")
+        && matches!(
+            executable,
+            b"/Applications/elf-real.sunapp/Program/probe"
+                | b"/Applications/elf-graph.sunapp/Program/probe"
+        )
         && ident[5..] == [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     {
         helios_ident = true;
@@ -877,7 +895,13 @@ fn validate_helios_entry(bundle: &[u8], manifest: &[u8]) -> Result<(ResolvedApp,
     if count != Ok(ident.len()) || &ident[..5] != b"\x7fELF\x02" || !helios_ident {
         return Err(LaunchError::UnsupportedRuntime);
     }
-    Ok((ResolvedApp { path, path_len: length }, kind))
+    Ok((
+        ResolvedApp {
+            path,
+            path_len: length,
+        },
+        kind,
+    ))
 }
 
 fn parse_helios_entry(manifest: &[u8]) -> Result<(&[u8], HeliosKind), LaunchError> {
@@ -891,11 +915,15 @@ fn parse_helios_entry(manifest: &[u8]) -> Result<(&[u8], HeliosKind), LaunchErro
     if toml_value(manifest, b"bundle", b"format") != Some(b"1")
         || toml_value(manifest, b"runtime", b"type") != Some(b"helios")
         || !toml_value(manifest, b"application", b"id").is_some_and(valid_app_id)
-        || !entry.strip_prefix(b"Program/").is_some_and(|name| {
-            is_strict_identifier(name) && !matches!(name, b"." | b"..")
-        })
+        || !entry
+            .strip_prefix(b"Program/")
+            .is_some_and(|name| is_strict_identifier(name) && !matches!(name, b"." | b".."))
         || manifest.split(|byte| *byte == b'\n').map(trim).any(|line| {
-            line.starts_with(b"[") && !matches!(line, b"[bundle]" | b"[application]" | b"[runtime]" | b"[entry]")
+            line.starts_with(b"[")
+                && !matches!(
+                    line,
+                    b"[bundle]" | b"[application]" | b"[runtime]" | b"[entry]"
+                )
         })
     {
         return Err(LaunchError::InvalidBundle);
@@ -1500,8 +1528,16 @@ mod tests {
         use super::Application;
 
         for (app, alias, path) in [
-            (Application::Files, "file-manager", b"/bin/sunlight-files".as_slice()),
-            (Application::Calculator, "calc", b"/bin/calculator".as_slice()),
+            (
+                Application::Files,
+                "file-manager",
+                b"/bin/sunlight-files".as_slice(),
+            ),
+            (
+                Application::Calculator,
+                "calc",
+                b"/bin/calculator".as_slice(),
+            ),
         ] {
             assert_eq!(map_app_id(app.id().as_bytes()), Some(path));
             assert_eq!(map_app_id(alias.as_bytes()), Some(path));
@@ -1514,12 +1550,21 @@ mod tests {
         extern crate std;
 
         let manifest = include_str!("../../Btop.sunapp/Manifest.toml");
-        assert!(matches!(super::parse_helios_entry(manifest.as_bytes()),
-            Ok((b"Program/btop", super::HeliosKind::Terminal))));
+        assert!(matches!(
+            super::parse_helios_entry(manifest.as_bytes()),
+            Ok((b"Program/btop", super::HeliosKind::Terminal))
+        ));
         let gui = include_bytes!("../../SunlightCanvas.sunapp/Manifest.toml");
-        assert!(matches!(super::parse_helios_entry(gui),
-            Ok((b"Program/sunlight-ui-wayland", super::HeliosKind::Gui))));
-        for entry in ["Program/..", "Program/../btop", "/bin/btop", "Resources/btop"] {
+        assert!(matches!(
+            super::parse_helios_entry(gui),
+            Ok((b"Program/sunlight-ui-wayland", super::HeliosKind::Gui))
+        ));
+        for entry in [
+            "Program/..",
+            "Program/../btop",
+            "/bin/btop",
+            "Resources/btop",
+        ] {
             let invalid = manifest.replace("Program/btop", entry);
             assert!(super::parse_helios_entry(invalid.as_bytes()).is_err());
         }

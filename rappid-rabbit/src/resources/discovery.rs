@@ -558,3 +558,95 @@ mod tests {
         assert!(!candidates[0].enqueue_for_fetch);
     }
 }
+
+/// Visit URL references used by Rabbit's background-image discovery.
+#[cfg(feature = "dom")]
+pub fn visit_background_image_urls(
+    document: &golden_fish::Document,
+    styles: &crate::css::StyleContext,
+    sheets: &[crate::css::Stylesheet],
+    mut visit: impl FnMut(&str),
+) {
+    // Retain backgrounds from inactive media rules as well: a viewport change
+    // can then reuse decoded pixels without doing network work in a reflow.
+    for sheet in sheets {
+        for rule in &sheet.rules {
+            for declaration in &rule.declarations {
+                if !matches!(
+                    declaration.property,
+                    crate::css::Property::BackgroundImage | crate::css::Property::Custom(_)
+                ) {
+                    continue;
+                }
+                let raw = &declaration.raw_value;
+                let Some(start) = raw.to_ascii_lowercase().find("url(") else {
+                    continue;
+                };
+                let Some(end) = raw[start + 4..].find(')') else {
+                    continue;
+                };
+                if let Some(url) = crate::css::css_image_url(&raw[start..start + 4 + end + 1]) {
+                    visit(url);
+                }
+            }
+        }
+    }
+    for node in 0..document.node_count() {
+        let Some(raw) = styles
+            .style_for(node)
+            .and_then(|s| s.value(&crate::css::Property::BackgroundImage))
+            .map(|v| v.display())
+        else {
+            continue;
+        };
+        let Some(url) = crate::css::css_image_url(&raw) else {
+            continue;
+        };
+        visit(url);
+    }
+}
+
+#[cfg(feature = "dom")]
+pub fn discover_background_images(
+    candidates: &mut Vec<ResourceCandidate>,
+    document: &golden_fish::Document,
+    styles: &crate::css::StyleContext,
+    sheets: &[crate::css::Stylesheet],
+    document_url: &ParsedUrl,
+) {
+    visit_background_image_urls(document, styles, sheets, |url| {
+        push_background_candidate(candidates, document_url, url);
+    });
+}
+
+#[cfg(feature = "dom")]
+fn push_background_candidate(
+    candidates: &mut Vec<ResourceCandidate>,
+    document_url: &ParsedUrl,
+    url: &str,
+) {
+    // Ordinary navigation links do not consume the subresource image budget.
+    if candidates
+        .iter()
+        .filter(|c| c.resource_type == ResourceType::Image)
+        .count()
+        >= crate::MAX_DISCOVERED_RESOURCES
+    {
+        return;
+    }
+    let Ok(resolved) = crate::resources::discovery::resolve_url(document_url, url) else {
+        return;
+    };
+    if !candidates
+        .iter()
+        .any(|c| c.resource_type == ResourceType::Image && c.resolved_url == resolved)
+    {
+        candidates.push(ResourceCandidate {
+            raw_url: String::from(url),
+            resolved_url: resolved,
+            resource_type: ResourceType::Image,
+            classification: DiscoveryClassification::EmbeddedResource,
+            enqueue_for_fetch: false,
+        });
+    }
+}

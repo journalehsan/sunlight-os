@@ -1,12 +1,12 @@
 //! Exclusive admission and settlement for a whole device. The caller is the
 //! trusted coordinator and supplies authenticated registration identities.
+#[cfg(not(target_os = "none"))]
+use alloc::{boxed::Box, vec};
 use alloc::{
     collections::BTreeMap,
     sync::{Arc, Weak},
 };
 use spin::Mutex;
-#[cfg(not(target_os = "none"))]
-use alloc::{boxed::Box, vec};
 use sunlight_fs::BLOCK_SIZE;
 use sunlight_ipc::vfs_rpc::{lifecycle::RequestIds, registration::Registration};
 
@@ -475,7 +475,11 @@ impl DeviceLease {
         if !matches!(state.phase, Phase::Fenced(_)) {
             return Err(Error::Busy);
         }
-        state.transport.pending.remove(&operation.0.key.id).ok_or(Error::Stale)?;
+        state
+            .transport
+            .pending
+            .remove(&operation.0.key.id)
+            .ok_or(Error::Stale)?;
         Ok(())
     }
 
@@ -500,7 +504,9 @@ impl DeviceLease {
             return Err(Error::Unauthorized);
         }
         let transition = state.begin(lease, Destination::Release)?;
-        let Phase::Quiescing(change) = &state.phase else { unreachable!() };
+        let Phase::Quiescing(change) = &state.phase else {
+            unreachable!()
+        };
         state.phase = Phase::Synchronized(change.clone());
         Ok(transition)
     }

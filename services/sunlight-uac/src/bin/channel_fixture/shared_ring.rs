@@ -73,12 +73,12 @@ impl Memory for Native {
 }
 use super::*;
 use sunlight_fastlane_ring::hostile::{self as ring};
-#[cfg(feature = "fastlane-measurement-test")]
-mod measurement;
 #[cfg(feature = "fastlane-benchmark-test")]
 pub(crate) mod benchmark;
 #[cfg(feature = "fastlane-benchmark-test")]
 pub(crate) mod fair_benchmark;
+#[cfg(feature = "fastlane-measurement-test")]
+mod measurement;
 const DONE: u64 = 0xf1c571;
 fn bytes(seq: u64) -> [u8; 256] {
     core::array::from_fn(|i| (seq.wrapping_mul(17).wrapping_add(i as u64 * 3) % 251) as u8)

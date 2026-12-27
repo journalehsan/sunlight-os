@@ -264,14 +264,25 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             .and_then(|p| p.save_directory(c.old))
             .ok();
         use sunlight_ipc::vfs_rpc::chdir_transport::{Kind, LEGACY_BOUNDARY};
-        let caller = sunlight_fs::Credential { uid: c.uid, gid: c.gid };
+        let caller = sunlight_fs::Credential {
+            uid: c.uid,
+            gid: c.gid,
+        };
         let revalidate = || control.chdir(authenticated.epoch, bytes).as_ref() == Some(context);
         let changed = match c.kind {
-            Kind::Directory => self.change_directory(authenticated, c.old, scope, c.path, caller, revalidate).map(|()| None),
-            Kind::Root => self.change_root(authenticated, c.old, scope, c.path, caller, revalidate).map(|()| None),
-            Kind::EnterDownloads => namespace.ok_or(Error::Scope).and_then(|namespace| {
-                self.policy_mut(authenticated)?.enter_downloads(c.old, scope, namespace, c.path, caller, revalidate)
-            }).map(|()| None),
+            Kind::Directory => self
+                .change_directory(authenticated, c.old, scope, c.path, caller, revalidate)
+                .map(|()| None),
+            Kind::Root => self
+                .change_root(authenticated, c.old, scope, c.path, caller, revalidate)
+                .map(|()| None),
+            Kind::EnterDownloads => namespace
+                .ok_or(Error::Scope)
+                .and_then(|namespace| {
+                    self.policy_mut(authenticated)?
+                        .enter_downloads(c.old, scope, namespace, c.path, caller, revalidate)
+                })
+                .map(|()| None),
             Kind::Downloads => self.policy_mut(authenticated).and_then(|policy| {
                 let exit = policy.downloads_exit(c.old, c.path, caller)?;
                 if exit.is_some() {
@@ -306,7 +317,8 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 };
                 cwd.and_then(|cwd| self.request(authenticated, bytes).map(|reply| (reply, cwd)))
             }
-            Err(_) => self.policy_mut(authenticated)
+            Err(_) => self
+                .policy_mut(authenticated)
                 .and_then(|p| p.refuse(authenticated, bytes))
                 .map(|reply| (reply, alloc::string::String::from("/"))),
         };
@@ -350,13 +362,16 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
         if accepted && retained && c.kind != Kind::Root {
             // This is the same exclusive control owner that dispatches stat
             // and file requests. No copied operation can observe half a commit.
-            self.policy_mut(authenticated).expect("live accepted transition")
+            self.policy_mut(authenticated)
+                .expect("live accepted transition")
                 .commit_shared_directory(scope);
         }
         if !accepted || !retained {
             if retained {
                 if let Some(saved) = saved.take() {
-                    self.policy_mut(authenticated).unwrap().restore_directory(scope, saved);
+                    self.policy_mut(authenticated)
+                        .unwrap()
+                        .restore_directory(scope, saved);
                 }
             }
             let _ = self.withdraw(authenticated, scope);
@@ -398,9 +413,13 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 if installed.is_err() {
                     return self.policy_mut(authenticated)?.refuse(authenticated, bytes);
                 }
-                if tokens != [0; 3] && self.file_entry_mut(authenticated)
-                    .map_err(|_| Error::Identity)?
-                    .files.inherit_streams(source.scope().caller, scope.caller, tokens).is_err()
+                if tokens != [0; 3]
+                    && self
+                        .file_entry_mut(authenticated)
+                        .map_err(|_| Error::Identity)?
+                        .files
+                        .inherit_streams(source.scope().caller, scope.caller, tokens)
+                        .is_err()
                 {
                     self.withdraw(authenticated, scope)?;
                     return self.policy_mut(authenticated)?.refuse(authenticated, bytes);
@@ -408,8 +427,10 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 let result = self.request(authenticated, bytes);
                 if !matches!(result, Ok(Frame::Retained(_))) {
                     if tokens != [0; 3] {
-                        self.file_entry_mut(authenticated).map_err(|_| Error::Identity)?
-                            .files.retire_caller(scope.caller);
+                        self.file_entry_mut(authenticated)
+                            .map_err(|_| Error::Identity)?
+                            .files
+                            .retire_caller(scope.caller);
                     }
                     self.withdraw(authenticated, scope)?;
                 }

@@ -1001,7 +1001,9 @@ mod ownership_tests {
             let busy = RefCell::new(BusyTime::new());
             let mut buffer = [0xa5; 512];
             let rejected = unsafe {
-                disk.read_observed::<()>(8192, &mut buffer, || panic!("rejected before publication"))
+                disk.read_observed::<()>(8192, &mut buffer, || {
+                    panic!("rejected before publication")
+                })
             };
             assert!(rejected.legacy().is_err());
             assert_eq!(busy.borrow().snapshot(9), 0);
@@ -1109,7 +1111,9 @@ mod ownership_tests {
             let mut disk = device(&mut queue, &mut request);
             let mut output = [0x99; 512];
             unsafe {
-                let (id, ()) = disk.start_transfer(Operation::Read, 1, None, || ()).unwrap();
+                let (id, ()) = disk
+                    .start_transfer(Operation::Read, 1, None, || ())
+                    .unwrap();
                 assert_eq!(disk.poll_transfer(id, Some(&mut output)), None);
                 let complete = |disk: &VirtioBlk| {
                     let entry = (disk.used_virt + 4) as *mut u32;
@@ -1131,7 +1135,9 @@ mod ownership_tests {
                     assert_eq!(disk.mapping_retired(), Some(true));
                     assert_eq!(disk.timeout_transfer(id), None);
                     assert_eq!(disk.poll_transfer(id, None), None);
-                    let (next, ()) = disk.start_transfer(Operation::Read, 2, None, || ()).unwrap();
+                    let (next, ()) = disk
+                        .start_transfer(Operation::Read, 2, None, || ())
+                        .unwrap();
                     assert_eq!(next.head, id.head);
                     assert_ne!(next, id);
                     assert_eq!(disk.poll_transfer(id, None), None);
@@ -1141,7 +1147,9 @@ mod ownership_tests {
                     assert_eq!(disk.last_used_idx, 1);
                     assert_eq!(disk.mapping_users(), Some(1));
                     assert_eq!(disk.mapping_retired(), Some(false));
-                    std::println!("{order}: consumed=1 mapping_retired=true old_token_rejected=true");
+                    std::println!(
+                        "{order}: consumed=1 mapping_retired=true old_token_rejected=true"
+                    );
                     continue;
                 }
                 let timeout = disk.timeout_transfer(id).unwrap();
@@ -1154,7 +1162,9 @@ mod ownership_tests {
                 let request_before = request.0;
                 assert_eq!(disk.poll_transfer(id, Some(&mut output)), None);
                 assert_eq!(disk.timeout_transfer(id), None);
-                assert!(disk.start_transfer(Operation::Read, 2, None, || ()).is_err());
+                assert!(disk
+                    .start_transfer(Operation::Read, 2, None, || ())
+                    .is_err());
                 assert_eq!(output, [0x99; 512]);
                 assert_eq!(disk.pending, Some((Operation::Read, 1, id)));
                 assert_eq!(disk.last_used_idx, 0);
@@ -1162,10 +1172,7 @@ mod ownership_tests {
                 assert_eq!(disk.mapping_retired(), Some(false));
                 assert_eq!(disk.begin_terminal_reset().state, ResetState::Waiting);
                 disk.observe_reset_status(0);
-                assert_eq!(
-                    disk.reset_observation().state,
-                    ResetState::VerifiedRetained
-                );
+                assert_eq!(disk.reset_observation().state, ResetState::VerifiedRetained);
                 assert_eq!(disk.first_uncertain(), Some(timeout));
                 assert_eq!(disk.pending, Some((Operation::Read, 1, id)));
                 assert_eq!(disk.mapping_users(), Some(1));
@@ -1200,7 +1207,9 @@ mod ownership_tests {
         assert_eq!(outcome.completed, Amount::Unknown);
         assert_eq!(unsafe { disk.poll_transfer(id, None) }, None);
         assert_eq!(output, [0x99; 512]);
-        std::println!("invalid head: Queue/Uncertain consumed=0 callback=Active mapping_retired=false");
+        std::println!(
+            "invalid head: Queue/Uncertain consumed=0 callback=Active mapping_retired=false"
+        );
     }
     #[test]
     fn queue_allocation_bounds() {

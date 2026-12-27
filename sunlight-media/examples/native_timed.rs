@@ -206,7 +206,8 @@ mod guest {
         let mut cancelled = 0u64;
         let mut last_poll = now();
         let mut anchor = now();
-        let inspection = option_env!("HR03_INSPECT").map(|_| sunlight_ipc::monotonic_now_ns().unwrap());
+        let inspection =
+            option_env!("HR03_INSPECT").map(|_| sunlight_ipc::monotonic_now_ns().unwrap());
         let origin = cycles();
         let mut clock = VideoClock::start(&token, Some(first), anchor).unwrap();
         debug_log(&format!(

@@ -14,7 +14,8 @@ const BUNDLE: &[u8] = b"/Applications/SunlightCanvas.sunapp";
 mod desktop;
 
 fn installed_digest() -> Result<Sha256, sunlight_libc::Errno> {
-    let fd = sunlight_libc::open(b"/Applications/SunlightCanvas.sunapp/Program/sunlight-ui-wayland")?;
+    let fd =
+        sunlight_libc::open(b"/Applications/SunlightCanvas.sunapp/Program/sunlight-ui-wayland")?;
     let result = (|| {
         let mut hash = Sha256::new();
         let mut buffer = [0; 4096];
@@ -42,7 +43,9 @@ pub extern "C" fn _start() -> ! {
     let observed = match installed_digest() {
         Ok(hash) => format!("{:x}", hash.finalize()),
         Err(error) => {
-            debug_log(&format!("[CANVAS-SUNAPP] artifact read failed: {error:?}\n"));
+            debug_log(&format!(
+                "[CANVAS-SUNAPP] artifact read failed: {error:?}\n"
+            ));
             ProcessExit::exit(1)
         }
     };
@@ -76,8 +79,14 @@ pub extern "C" fn _start() -> ! {
         }
     };
     let path = core::str::from_utf8(result.path()).unwrap();
-    debug_log(&format!("[CANVAS-SUNAPP] spawned pid={} executable={path} argv=[{path}]\n", result.pid));
+    debug_log(&format!(
+        "[CANVAS-SUNAPP] spawned pid={} executable={path} argv=[{path}]\n",
+        result.pid
+    ));
     let status = sunlight_libc::waitpid(result.pid);
-    debug_log(&format!("[CANVAS-SUNAPP] waitpid pid={} status={status:?}\n", result.pid));
+    debug_log(&format!(
+        "[CANVAS-SUNAPP] waitpid pid={} status={status:?}\n",
+        result.pid
+    ));
     ProcessExit::exit(i32::from(status != Ok(0)))
 }

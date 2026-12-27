@@ -88,7 +88,9 @@ fn validate_mmap_request(
         .map(|rounded| rounded & !(PAGE_SIZE - 1))
         .ok_or(Errno::Inval)?;
     if flags & MAP_ANONYMOUS == 0
-        && offset.checked_add(span as u64).is_none_or(|end| end > i64::MAX as u64)
+        && offset
+            .checked_add(span as u64)
+            .is_none_or(|end| end > i64::MAX as u64)
     {
         return Err(Errno::Inval);
     }
@@ -159,7 +161,11 @@ pub extern "C" fn sl_secure_alloc(length: usize) -> *mut u8 {
 #[cfg(target_os = "sunlightos")]
 #[no_mangle]
 pub extern "C" fn sl_secure_unmap(addr: *mut u8, length: usize) -> i32 {
-    if munmap(addr, length).is_ok() { 0 } else { -1 }
+    if munmap(addr, length).is_ok() {
+        0
+    } else {
+        -1
+    }
 }
 
 // ── C ABI ───────────────────────────────────────────────────────────────────
@@ -198,7 +204,14 @@ mod tests {
     #[test]
     fn private_file_requests_require_opt_in_and_valid_descriptor_and_offset() {
         let validate = |flags, fd, offset| {
-            validate_mmap_request(core::ptr::null_mut(), PAGE_SIZE + 1, PROT_READ, flags, fd, offset)
+            validate_mmap_request(
+                core::ptr::null_mut(),
+                PAGE_SIZE + 1,
+                PROT_READ,
+                flags,
+                fd,
+                offset,
+            )
         };
         let expected = if cfg!(feature = "private-file-mmap") {
             Ok(2 * PAGE_SIZE)
@@ -209,7 +222,10 @@ mod tests {
         assert_eq!(validate(MAP_PRIVATE, -1, 0), Err(Errno::Inval));
         assert_eq!(validate(MAP_PRIVATE, 3, 1), Err(Errno::Inval));
         assert_eq!(validate(MAP_PRIVATE, 3, 1 << 63), Err(Errno::Inval));
-        assert_eq!(validate(MAP_PRIVATE | MAP_NATIVE_THREAD, 3, 0), Err(Errno::Inval));
+        assert_eq!(
+            validate(MAP_PRIVATE | MAP_NATIVE_THREAD, 3, 0),
+            Err(Errno::Inval)
+        );
     }
 
     #[test]

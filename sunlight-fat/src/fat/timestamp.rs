@@ -4,7 +4,20 @@ const EPOCH_1980: u64 = 315_532_800;
 
 fn month_days(year: u16) -> [u64; 12] {
     let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-    [31, 28 + u64::from(leap), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    [
+        31,
+        28 + u64::from(leap),
+        31,
+        30,
+        31,
+        30,
+        31,
+        31,
+        30,
+        31,
+        30,
+        31,
+    ]
 }
 
 pub(super) fn encode(ns: u64) -> Option<[u8; 4]> {
@@ -37,8 +50,12 @@ pub(super) fn decode([time_low, time_high, date_low, date_high]: [u8; 4]) -> u64
     let hour = time >> 11;
     let minute = (time >> 5) & 63;
     let second = (time & 31) * 2;
-    if !(1..=12).contains(&month) || day == 0 || day > lengths[month - 1]
-        || hour > 23 || minute > 59 || second > 59
+    if !(1..=12).contains(&month)
+        || day == 0
+        || day > lengths[month - 1]
+        || hour > 23
+        || minute > 59
+        || second > 59
     {
         return 0;
     }

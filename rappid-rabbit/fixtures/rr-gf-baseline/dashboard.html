@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><title>RR baseline dashboard</title><main><h1>Local API dashboard</h1><p id="state">loading</p><pre id="data"></pre></main><script>
+fetch('/api/status').then(r=>r.json()).then(v=>{document.getElementById('state').textContent='ready';document.getElementById('data').textContent=JSON.stringify(v);}).catch(()=>document.getElementById('state').textContent='error');
+</script>

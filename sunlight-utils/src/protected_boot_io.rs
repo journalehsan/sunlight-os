@@ -70,7 +70,10 @@ pub fn run(phase: &[u8]) {
             assert_eq!(write(sunlight_libc::Fd(2), b"err"), Ok(3));
         }
         b"stdio-pipe-child" => {
-            assert_eq!(unsafe { sunlight_libc::sys::syscall2(DESCRIPTOR_CHECKPOINT, 0, 7) }, 1);
+            assert_eq!(
+                unsafe { sunlight_libc::sys::syscall2(DESCRIPTOR_CHECKPOINT, 0, 7) },
+                1
+            );
             let mut input = [0; 1];
             assert_eq!(read(sunlight_libc::Fd(0), &mut input), Ok(1));
             assert_eq!(&input, b"!");
@@ -78,9 +81,18 @@ pub fn run(phase: &[u8]) {
             const AF_UNIX: u64 = 1;
             const SOCK_STREAM: u64 = 1;
             let mut sockets = [u32::MAX; 2];
-            assert_eq!(unsafe {
-                syscall4(SYS_SOCKETPAIR, AF_UNIX, SOCK_STREAM, 0, sockets.as_mut_ptr() as u64)
-            }, 0);
+            assert_eq!(
+                unsafe {
+                    syscall4(
+                        SYS_SOCKETPAIR,
+                        AF_UNIX,
+                        SOCK_STREAM,
+                        0,
+                        sockets.as_mut_ptr() as u64,
+                    )
+                },
+                0
+            );
             let [sender, receiver] = sockets.map(sunlight_libc::Fd);
             assert_eq!(write(sender, b"S"), Ok(1));
             assert_eq!(read(receiver, &mut input), Ok(1));
@@ -98,16 +110,28 @@ pub fn run(phase: &[u8]) {
                 let input = open(INPUT).unwrap();
                 assert_eq!(lseek(input, 1, sunlight_libc::SEEK_SET), Ok(1));
                 let output = sunlight_libc::open_with_flags_mode(
-                    output_path, O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC, 0o600,
-                ).unwrap();
+                    output_path,
+                    O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC,
+                    0o600,
+                )
+                .unwrap();
                 let (path, args): (&[u8], &[&[u8]]) = if linux {
                     (b"/bin/helios-boot-io", &[b"helios-boot-io", b"stdio"])
                 } else {
-                    (b"/bin/cat", &[b"cat", b"--protected-boot-io", b"stdio-child"])
+                    (
+                        b"/bin/cat",
+                        &[b"cat", b"--protected-boot-io", b"stdio-child"],
+                    )
                 };
                 if !linux {
-                    assert_eq!(unsafe { sunlight_libc::sys::syscall2(DESCRIPTOR_CHECKPOINT, 0, 4) }, 1);
-                    assert!(spawn_with_stdio(path, args, Some(input), Some(output), Some(output)).is_err());
+                    assert_eq!(
+                        unsafe { sunlight_libc::sys::syscall2(DESCRIPTOR_CHECKPOINT, 0, 4) },
+                        1
+                    );
+                    assert!(
+                        spawn_with_stdio(path, args, Some(input), Some(output), Some(output))
+                            .is_err()
+                    );
                     assert_eq!(lseek(input, 0, sunlight_libc::SEEK_CUR), Ok(1));
                     assert_eq!(lseek(output, 0, sunlight_libc::SEEK_CUR), Ok(0));
                 }
@@ -128,16 +152,23 @@ pub fn run(phase: &[u8]) {
                     "[VFS-C2K1] native inherited stdio payload and offset PASS"
                 });
             }
-            assert_eq!(unsafe { sunlight_libc::sys::syscall2(DESCRIPTOR_CHECKPOINT, 0, 6) }, 1);
+            assert_eq!(
+                unsafe { sunlight_libc::sys::syscall2(DESCRIPTOR_CHECKPOINT, 0, 6) },
+                1
+            );
             let output_path = b"/tmp/c2k1-pipe";
-            let output = sunlight_libc::open_with_flags_mode(
-                output_path, O_RDWR | O_CREAT | O_EXCL, 0o600,
-            ).unwrap();
+            let output =
+                sunlight_libc::open_with_flags_mode(output_path, O_RDWR | O_CREAT | O_EXCL, 0o600)
+                    .unwrap();
             let (read_end, write_end) = sunlight_libc::pipe().unwrap();
             let child = spawn_with_stdio(
-                b"/bin/cat", &[b"cat", b"--protected-boot-io", b"stdio-pipe-child"],
-                Some(read_end), Some(output), None,
-            ).unwrap();
+                b"/bin/cat",
+                &[b"cat", b"--protected-boot-io", b"stdio-pipe-child"],
+                Some(read_end),
+                Some(output),
+                None,
+            )
+            .unwrap();
             close(output).unwrap();
             close(read_end).unwrap();
             assert_eq!(write(write_end, b"!"), Ok(1));
@@ -153,10 +184,17 @@ pub fn run(phase: &[u8]) {
         }
         b"denial" => {
             debug_log("[BOOT-IO] ordinary authenticated consumer entered");
-            use sunlight_libc::{chdir, mkdir, open_with_flags_mode, rename, unlink, O_CREAT, O_EXCL};
+            use sunlight_libc::{
+                chdir, mkdir, open_with_flags_mode, rename, unlink, O_CREAT, O_EXCL,
+            };
             let directory = b"/tmp/c2k-namespace";
             mkdir(directory, 0o700).expect("ordinary mkdir");
-            assert_eq!(stat(directory).expect("ordinary stat after mkdir").file_type, sunlight_libc::FT_DIR);
+            assert_eq!(
+                stat(directory)
+                    .expect("ordinary stat after mkdir")
+                    .file_type,
+                sunlight_libc::FT_DIR
+            );
             chdir(directory).expect("ordinary chdir after mkdir");
             let fd = open_with_flags_mode(b"created", O_RDWR | O_CREAT | O_EXCL, 0o600)
                 .expect("ordinary relative create after chdir");
@@ -226,9 +264,10 @@ pub fn run(phase: &[u8]) {
         b"service-loss" => {
             let files = [INPUT, OTHER].map(|path| open(path).expect("live service description"));
             for fd in files {
-                assert_eq!(unsafe {
-                    sunlight_libc::sys::syscall2(DESCRIPTOR_CHECKPOINT, fd.0 as u64, 1)
-                }, 1);
+                assert_eq!(
+                    unsafe { sunlight_libc::sys::syscall2(DESCRIPTOR_CHECKPOINT, fd.0 as u64, 1) },
+                    1
+                );
             }
             let (child_read, parent_write) = sunlight_libc::pipe().unwrap();
             let (parent_read, child_write) = sunlight_libc::pipe().unwrap();
@@ -238,7 +277,8 @@ pub fn run(phase: &[u8]) {
                 Some(child_read),
                 Some(child_write),
                 None,
-            ).expect("Helios service-loss probe");
+            )
+            .expect("Helios service-loss probe");
             close(child_read).unwrap();
             close(child_write).unwrap();
             let mut ready = [0];

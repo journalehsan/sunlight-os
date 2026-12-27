@@ -1,0 +1,13 @@
+{
+  "id": "resource-denial-and-missing",
+  "document": {"inline": "<link rel='stylesheet' href='../outside.css'><img src='file:///etc/hosts'><img src='http://127.0.0.1:8765/no.png'><img src='https://example.invalid/no.png'><img src='absent.png'><img src='forbidden.svg'>"},
+  "requires": ["local_resources"],
+  "assertions": [
+    {"type": "resource", "url": "../outside.css", "expected": "denied"},
+    {"type": "resource", "url": "file:///etc/hosts", "expected": "denied"},
+    {"type": "resource", "url": "http://127.0.0.1:8765/no.png", "expected": "denied"},
+    {"type": "resource", "url": "https://example.invalid/no.png", "expected": "denied"},
+    {"type": "resource", "url": "absent.png", "expected": "missing"},
+    {"type": "resource", "url": "forbidden.svg", "expected": "denied"}
+  ]
+}

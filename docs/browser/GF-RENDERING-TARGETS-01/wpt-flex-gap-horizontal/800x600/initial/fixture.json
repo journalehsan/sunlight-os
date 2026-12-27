@@ -1,0 +1,23 @@
+{
+  "id": "initial",
+  "document": {
+    "loopback": "/wpt/gap-001-ltr.html"
+  },
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "steps": [],
+  "assertions": [
+    {
+      "type": "geometry",
+      "selector": "section",
+      "field": "height",
+      "expected": 100,
+      "tolerance": 1
+    }
+  ],
+  "render": {
+    "capture_on_step_failure": true
+  }
+}

@@ -76,7 +76,10 @@ impl Composer {
         let rows = self.rows(self.rect.w);
         if rows.len() == self.buffer.line_count() {
             let visible = self.editor().visible_line_count();
-            self.state.scroll_line = self.state.scroll_line.min(rows.len().saturating_sub(visible));
+            self.state.scroll_line = self
+                .state
+                .scroll_line
+                .min(rows.len().saturating_sub(visible));
             self.editor().draw(c, &surface);
         } else {
             // The editor retains logical lines for clipboard and undo. Soft

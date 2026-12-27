@@ -2,13 +2,7 @@
 #![allow(clippy::all, clippy::pedantic)]
 
 extern crate alloc;
-use alloc::{
-    borrow::Cow,
-    collections::BTreeSet,
-    string::String,
-    sync::Arc,
-    vec::Vec,
-};
+use alloc::{borrow::Cow, collections::BTreeSet, string::String, sync::Arc, vec::Vec};
 
 mod network;
 mod parser;

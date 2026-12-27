@@ -614,7 +614,9 @@ mod host {
 
     fn init_tls() {
         TLS_INIT.call_once(|| {
-            init_serial_logger();
+            if std::env::var_os("SUNLIGHT_FETCH_TLS_DEBUG").is_some() {
+                init_serial_logger();
+            }
             let _ = rustls::crypto::ring::default_provider().install_default();
         });
     }
@@ -639,18 +641,41 @@ mod host {
         }
     }
 
+    // Keep legacy callers' blocking behavior. Managed GETs opt into bounded
+    // connect and inactivity waits, including during TLS negotiation.
+    fn connect_stream(
+        addr: SocketAddr,
+        timeout: Option<std::time::Duration>,
+    ) -> std::io::Result<TcpStream> {
+        let stream = match timeout {
+            Some(t) => TcpStream::connect_timeout(&addr, t)?,
+            None => TcpStream::connect(addr)?,
+        };
+        stream.set_read_timeout(timeout)?;
+        stream.set_write_timeout(timeout)?;
+        Ok(stream)
+    }
+
     pub(super) fn tcp_connect_impl(addr: &ResolvedAddr, port: u16) -> FetchResult<TcpHandle> {
+        connect_plain(addr, port, None)
+    }
+
+    fn connect_plain(
+        addr: &ResolvedAddr,
+        port: u16,
+        timeout: Option<std::time::Duration>,
+    ) -> FetchResult<TcpHandle> {
         let socket_addr = addr.socket_addr(port);
-        let stream = TcpStream::connect(socket_addr).map_err(|e| FetchError::ConnectionFailed {
-            host: format!(
-                "{}.{}.{}.{}",
-                addr.octets[0], addr.octets[1], addr.octets[2], addr.octets[3]
-            ),
-            port,
-            reason: e.to_string(),
-        })?;
-        let _ = stream.set_read_timeout(None);
-        let _ = stream.set_write_timeout(None);
+        let stream =
+            connect_stream(socket_addr, timeout).map_err(|e| FetchError::ConnectionFailed {
+                host: format!(
+                    "{}.{}.{}.{}",
+                    addr.octets[0], addr.octets[1], addr.octets[2], addr.octets[3]
+                ),
+                port,
+                reason: e.to_string(),
+            })?;
+
         let _ = stream.set_nodelay(true);
 
         Ok(TcpHandle {
@@ -702,6 +727,7 @@ mod host {
         addr: &ResolvedAddr,
         port: u16,
         proxy: Option<sunlight_net::socks5::Proxy>,
+        timeout: Option<std::time::Duration>,
     ) -> FetchResult<HostConnection> {
         init_tls();
 
@@ -709,7 +735,7 @@ mod host {
         let tcp = if let Some(proxy) = proxy {
             connect_proxy(proxy, hostname, port)?
         } else {
-            TcpStream::connect(socket_addr).map_err(|e| FetchError::ConnectionFailed {
+            connect_stream(socket_addr, timeout).map_err(|e| FetchError::ConnectionFailed {
                 host: hostname.to_string(),
                 port,
                 reason: e.to_string(),
@@ -741,6 +767,10 @@ mod host {
     pub(super) fn send_impl(handle: &mut TcpHandle, data: &[u8]) -> FetchResult<usize> {
         handle.conn.send_all(data)?;
         Ok(data.len())
+    }
+
+    pub(crate) fn stream_read(handle: &mut TcpHandle, buf: &mut [u8]) -> std::io::Result<usize> {
+        handle.conn.read_some(buf)
     }
 
     pub(super) fn recv_impl(handle: &mut TcpHandle, max_len: usize) -> FetchResult<Vec<u8>> {
@@ -778,16 +808,28 @@ mod host {
         request: &HttpRequest,
         proxy: Option<sunlight_net::socks5::Proxy>,
     ) -> FetchResult<(HttpResponse, TcpHandle, Vec<u8>)> {
+        request_with_timeout(hostname, addr, port, use_tls, request, proxy, None)
+    }
+
+    pub(crate) fn request_with_timeout(
+        hostname: &str,
+        addr: &ResolvedAddr,
+        port: u16,
+        use_tls: bool,
+        request: &HttpRequest,
+        proxy: Option<sunlight_net::socks5::Proxy>,
+        timeout: Option<std::time::Duration>,
+    ) -> FetchResult<(HttpResponse, TcpHandle, Vec<u8>)> {
         let mut handle = if use_tls {
             TcpHandle {
-                conn: connect_tls(hostname, addr, port, proxy)?,
+                conn: connect_tls(hostname, addr, port, proxy, timeout)?,
             }
         } else if let Some(proxy) = proxy {
             TcpHandle {
                 conn: HostConnection::Plain(connect_proxy(proxy, hostname, port)?),
             }
         } else {
-            tcp_connect_impl(addr, port)?
+            connect_plain(addr, port, timeout)?
         };
 
         let wire = request.serialize();
@@ -1370,7 +1412,9 @@ mod sunlight {
                 TLS_ERR_SESSIONS_FULL => {
                     FetchError::TlsHandshakeFailed(String::from("TLS sessions full on daemon"))
                 }
-                6 => FetchError::TlsCertInvalid(String::from("Certificate validation failed (host, date, issuer or signature)")),
+                6 => FetchError::TlsCertInvalid(String::from(
+                    "Certificate validation failed (host, date, issuer or signature)",
+                )),
                 TLS_ERR_CERT_EXPIRED => FetchError::TlsCertExpired,
                 TLS_ERR_SOCKET_ALLOC => FetchError::ConnectionFailed {
                     host: String::from(host),
@@ -1715,3 +1759,6 @@ use sunlight::{
     close_impl, http_request_impl, read_body_full_impl, recv_impl, resolve_impl, send_impl,
     tcp_connect_impl,
 };
+
+#[cfg(feature = "host-linux")]
+pub(crate) use host::{request_with_timeout, stream_read};

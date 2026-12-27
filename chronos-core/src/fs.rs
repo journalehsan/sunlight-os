@@ -934,7 +934,9 @@ fn is_short_search_name(name: &str) -> bool {
         && extension.len() <= 3
         && !extension.contains('.')
         && !name.ends_with('.')
-        && !name.bytes().any(|byte| matches!(byte, b'*' | b'?' | b'[' | b']'))
+        && !name
+            .bytes()
+            .any(|byte| matches!(byte, b'*' | b'?' | b'[' | b']'))
         && !is_reserved_device(name.as_bytes())
 }
 

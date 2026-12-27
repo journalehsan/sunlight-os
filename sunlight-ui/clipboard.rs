@@ -324,15 +324,22 @@ pub fn finish_cut(
 
 pub fn claim_cut(id: u32) -> bool {
     ensure_service().is_some_and(|cap| {
-        let reply = ipc_call(cap, IpcMsg::with_label(ClipMsg::CLAIM_CUT).word(0, u64::from(id)));
+        let reply = ipc_call(
+            cap,
+            IpcMsg::with_label(ClipMsg::CLAIM_CUT).word(0, u64::from(id)),
+        );
         reply.label == ClipMsg::REPLY && reply.words[0] == 1
     })
 }
 
 pub fn finish_cut_claim(id: u32, committed: u64) -> bool {
     ensure_service().is_some_and(|cap| {
-        let reply = ipc_call(cap, IpcMsg::with_label(ClipMsg::FINISH_CUT)
-            .word(0, u64::from(id)).word(1, committed));
+        let reply = ipc_call(
+            cap,
+            IpcMsg::with_label(ClipMsg::FINISH_CUT)
+                .word(0, u64::from(id))
+                .word(1, committed),
+        );
         reply.label == ClipMsg::REPLY && reply.words[0] == 1
     })
 }
@@ -571,7 +578,8 @@ mod wayland_text {
             .args(["2", "wl-copy", "--type", "text/plain;charset=utf-8"])
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
-            .spawn().map_err(|_| ClipboardError::Unavailable)?;
+            .spawn()
+            .map_err(|_| ClipboardError::Unavailable)?;
         let written = child.stdin.take().unwrap().write_all(text.as_bytes());
         if child.wait().is_ok_and(|s| s.success()) && written.is_ok() {
             Ok(())
@@ -584,9 +592,15 @@ mod wayland_text {
         let mut child = Command::new("timeout")
             .args(["2", "wl-paste", "--no-newline", "--type", "text"])
             .stdout(Stdio::piped())
-            .spawn().map_err(|_| ClipboardError::Unavailable)?;
+            .spawn()
+            .map_err(|_| ClipboardError::Unavailable)?;
         let mut bytes = Vec::new();
-        let read = child.stdout.take().unwrap().take(LIMIT as u64 + 1).read_to_end(&mut bytes);
+        let read = child
+            .stdout
+            .take()
+            .unwrap()
+            .take(LIMIT as u64 + 1)
+            .read_to_end(&mut bytes);
         let status = child.wait();
         if bytes.len() > LIMIT {
             return Err(ClipboardError::TooLarge);

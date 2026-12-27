@@ -29,8 +29,10 @@ fn mount_observation_uses_retained_root_and_hides_preparations() {
     let (new_revision, _, visible) = full.mount_observation(USER, 7, None, false).unwrap();
     assert!(new_revision > revision);
     let id = sunlight_ipc::storage::service_mount_id(7, mount).unwrap();
-    assert!(core::str::from_utf8(&visible).unwrap()
-        .lines().any(|row| row.starts_with(&std::format!("{id} ")) && row.contains(TARGET)));
+    assert!(core::str::from_utf8(&visible)
+        .unwrap()
+        .lines()
+        .any(|row| row.starts_with(&std::format!("{id} ")) && row.contains(TARGET)));
     let (_, _, scoped) = rebased.mount_observation(USER, 7, None, false).unwrap();
     assert!(!core::str::from_utf8(&scoped).unwrap().contains(TARGET));
     assert!(matches!(
@@ -44,7 +46,9 @@ fn mount_observation_uses_retained_root_and_hides_preparations() {
     let (volume_revision, volume_id, info) =
         full.mount_observation(USER, 7, Some(TARGET), true).unwrap();
     assert_eq!((volume_revision, volume_id), (new_revision, id));
-    assert!(sunlight_ipc::vfs_rpc::file_transport::valid_volume_info(&info));
+    assert!(sunlight_ipc::vfs_rpc::file_transport::valid_volume_info(
+        &info
+    ));
 }
 
 #[test]
@@ -61,12 +65,21 @@ fn observation_does_not_relax_immutable_root_or_survive_republication() {
                 FsOperation::Write,
                 FsOperation::Delete,
             ] {
-                assert_eq!(super::super::authorize_write(
-                    &mut view.owner().lock(), "/mnt/new", caller, operation, false,
-                ), Err(FsError::ReadOnlyFilesystem));
+                assert_eq!(
+                    super::super::authorize_write(
+                        &mut view.owner().lock(),
+                        "/mnt/new",
+                        caller,
+                        operation,
+                        false,
+                    ),
+                    Err(FsError::ReadOnlyFilesystem)
+                );
             }
-            assert_eq!(view.access_status(epoch, "/mnt", |_| true),
-                Ok(Status::observation(epoch, 0, State::Absent)));
+            assert_eq!(
+                view.access_status(epoch, "/mnt", |_| true),
+                Ok(Status::observation(epoch, 0, State::Absent))
+            );
         }
         let staged = namespace.stage_attachment(TARGET, backend()).unwrap();
         let id = namespace.publish_attachment(staged).unwrap();
@@ -201,10 +214,26 @@ fn withdrawal_waits_for_retained_root_and_last_description() {
     let token = files
         .insert(
             CALLER,
-            retained.pair.open_file("/data", USER, sunlight_fs::vfs::OpenOptions {
-                read: true,
-                ..Default::default()
-            }, false, false, false, false, false, false, false, false, None).unwrap(),
+            retained
+                .pair
+                .open_file(
+                    "/data",
+                    USER,
+                    sunlight_fs::vfs::OpenOptions {
+                        read: true,
+                        ..Default::default()
+                    },
+                    false,
+                    false,
+                    false,
+                    false,
+                    false,
+                    false,
+                    false,
+                    false,
+                    None,
+                )
+                .unwrap(),
             Access::Read,
         )
         .unwrap();

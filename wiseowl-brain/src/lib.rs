@@ -8,7 +8,6 @@ pub mod action_receipt;
 pub mod adapters;
 pub mod caps;
 pub mod chat;
-pub mod synthesis;
 pub mod confirmation;
 pub mod context;
 pub mod coordinator;
@@ -19,23 +18,22 @@ pub mod executor;
 pub mod foundation;
 pub mod greeting;
 pub mod grounded;
-pub mod guidance;
-pub mod thinking;
-#[cfg(feature = "host")]
-pub mod inference;
-#[cfg(feature = "host")]
-pub mod personal_memory;
 pub mod gui_bridge;
 pub mod gui_live_action_activation;
+pub mod guidance;
 pub mod identity_binding;
+#[cfg(feature = "host")]
+pub mod inference;
 pub mod kv_client;
 pub mod logic;
 pub mod memory_layers;
-pub mod muscle;
 pub mod mtm;
-pub mod observable;
+pub mod muscle;
 pub mod native_ipc;
+pub mod observable;
 pub mod outcome;
+#[cfg(feature = "host")]
+pub mod personal_memory;
 pub mod pipeline;
 pub mod planner;
 pub mod policy;
@@ -43,6 +41,8 @@ pub mod protocol;
 pub mod provenance;
 pub mod provider;
 pub mod runtime_context;
+pub mod synthesis;
+pub mod thinking;
 pub mod trusted_session_readiness;
 
 pub use action_intent::{
@@ -142,4 +142,9 @@ pub use trusted_session_readiness::{
     TrustedLifecycleSource, TrustedReadinessError, TrustedReadinessIngress,
     TrustedReadinessSourceCapability, WiseOwlAuthorityConnections, WiseOwlLiveActionAvailability,
     TRUSTED_SESSION_PROTOCOL_VERSION,
+};
+pub use wiseowl_memory::context::{
+    ContextBudget, ContextCacheKey, ContextCategory, ContextError, ContextInsert, ContextItem,
+    ContextItemId, ContextManager, ContextScope, ContextSelection, ContextSensitivity,
+    ContextStats, ContextTrust,
 };

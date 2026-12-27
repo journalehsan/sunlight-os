@@ -113,7 +113,7 @@ impl Shells {
         // The isolated fixture passes the spawn endpoint as the bootstrap
         // argument; the ordinary desktop launches Session Manager with a zero
         // bootstrap, so resolve the registered spawn endpoint by name.
-        let spawn = if self.1.0 != 0 {
+        let spawn = if self.1 .0 != 0 {
             self.1
         } else {
             nameserver_lookup("spawn")?

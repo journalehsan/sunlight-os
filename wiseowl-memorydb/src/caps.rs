@@ -22,6 +22,8 @@ pub enum DbCapability {
     /// Assign elevated trust (ToolVerified / system trust labels).
     AssignElevatedTrust = 11,
     Admin = 12,
+    /// Dedicated personal-memory route; generic callers do not receive this.
+    PersonalMemory = 14,
 }
 
 impl DbCapability {
@@ -45,6 +47,7 @@ impl DbCapability {
             Self::RunCompaction => "run-compaction",
             Self::AssignElevatedTrust => "assign-elevated-trust",
             Self::Admin => "admin",
+            Self::PersonalMemory => "personal-memory",
         }
     }
 }

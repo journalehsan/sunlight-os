@@ -501,9 +501,7 @@ pub fn translate_mmap_flags(flags: u64) -> Option<u32> {
         | LINUX_MAP_FIXED_NOREPLACE
         | ADVICE;
 
-    if flags & !SUPPORTED != 0
-        || flags & LINUX_MAP_PRIVATE == 0
-    {
+    if flags & !SUPPORTED != 0 || flags & LINUX_MAP_PRIVATE == 0 {
         return None;
     }
 

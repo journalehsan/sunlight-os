@@ -1,0 +1,11 @@
+body { margin: 0; font: 17px/1.45 sans-serif; }
+#banner { position: relative; padding: 20px 28px; }
+#banner h1 { margin: 0; font: bold 36px/1.2 serif; }
+#composition { display: flex; padding: 24px; gap: 20px; }
+#content { flex: 1 1 auto; min-width: 0; }
+#sidebar { flex: 0 0 208px; padding: 12px; }
+article { padding: 16px; margin-bottom: 12px; border: 1px solid; }
+.feature h2 { margin-top: 0; }
+@media (max-width: 600px) {
+  #composition { display: block; padding: 12px; }
+}

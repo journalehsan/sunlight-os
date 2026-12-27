@@ -1,0 +1,184 @@
+{
+  "summary": {
+    "BLOCKED": 1,
+    "FAIL": 0,
+    "NOT_RUN": 0,
+    "PASS": 0,
+    "TIMEOUT": 1,
+    "UNSUPPORTED": 2
+  },
+  "cases": [
+    {
+      "id": "css-grid-unsupported",
+      "outcome": "UNSUPPORTED",
+      "checks": [
+        {
+          "detail": null,
+          "expected": "grid",
+          "observed": "grid",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "grid",
+            "property": "display",
+            "selector": "#grid",
+            "type": "style"
+          }
+        },
+        {
+          "detail": "no computed property grid-template-columns",
+          "expected": "1fr 1fr",
+          "observed": null,
+          "outcome": "UNSUPPORTED",
+          "phase": "assertion",
+          "request": {
+            "expected": "1fr 1fr",
+            "property": "grid-template-columns",
+            "selector": "#grid",
+            "type": "style"
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "completion-must-be-explicit",
+      "outcome": "BLOCKED",
+      "checks": [
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "kind": "number",
+            "value": 1.0
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "error": null,
+            "expected": null,
+            "op": "eval",
+            "source": "fixtureAuthorize(function (ok) {});"
+          }
+        },
+        {
+          "detail": "1 explicit fixture callbacks remain pending",
+          "expected": null,
+          "observed": null,
+          "outcome": "BLOCKED",
+          "phase": "step",
+          "request": {
+            "op": "settle"
+          }
+        },
+        {
+          "detail": "a dependent operation stopped before this check",
+          "expected": true,
+          "observed": null,
+          "outcome": "NOT_RUN",
+          "phase": "assertion",
+          "request": {
+            "expected": true,
+            "selector": "p",
+            "type": "exists"
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": [
+        "1 fixture callback(s) await explicit completion"
+      ]
+    },
+    {
+      "id": "fixture-worker-wall-timeout",
+      "outcome": "TIMEOUT",
+      "checks": [
+        {
+          "detail": "a dependent operation stopped before this check",
+          "expected": "render completed",
+          "observed": null,
+          "outcome": "NOT_RUN",
+          "phase": "visual",
+          "request": {
+            "background": "white",
+            "capture_on_step_failure": false,
+            "channel_tolerance": 0,
+            "max_differing_fraction": 0.0,
+            "reference": null,
+            "scroll_y": 0
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": [
+        "worker exceeded 1 ms execution budget"
+      ]
+    },
+    {
+      "id": "browser-timers-unavailable",
+      "outcome": "UNSUPPORTED",
+      "checks": [
+        {
+          "detail": "a dependent operation stopped before this check",
+          "expected": null,
+          "observed": null,
+          "outcome": "NOT_RUN",
+          "phase": "step",
+          "request": {
+            "ms": 10,
+            "op": "advance_time"
+          }
+        },
+        {
+          "detail": "a dependent operation stopped before this check",
+          "expected": "Timed",
+          "observed": null,
+          "outcome": "NOT_RUN",
+          "phase": "assertion",
+          "request": {
+            "expected": "Timed",
+            "selector": "#target",
+            "type": "text"
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": [
+        "fixture needs unavailable capabilities"
+      ]
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 //! Viewer navigation, fit-aware zoom, and a memory-bounded render cache.
 use crate::zoom::{sanitize_scale, zoom_percent, ZoomMode};
 use alloc::{vec, vec::Vec};
-use anyhow::{bail, ensure, Result};
 #[cfg(test)]
 use anyhow::Context;
+use anyhow::{bail, ensure, Result};
 use sunlight_docserv::{
     client::{DocClient, NativeClient},
     ipc::{DocRequest, DocResponse, DocumentPath},
@@ -97,7 +97,8 @@ impl<C: DocClient> DocViewer<C> {
         if self.cache[page as usize].is_some() {
             return Ok(());
         }
-        let bitmap = sunlight_docserv::page::render(&mut self.client, self.handle, page, self.zoom)?;
+        let bitmap =
+            sunlight_docserv::page::render(&mut self.client, self.handle, page, self.zoom)?;
         self.dimensions[page as usize] = Some((bitmap.width, bitmap.height, bitmap.stride));
         self.cache[page as usize] = Some(bitmap.data);
         self.prune_cache(page);

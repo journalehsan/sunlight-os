@@ -1,0 +1,334 @@
+{
+  ".todoapp": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": -0.6,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "550px"
+          ],
+          "height": [
+            "auto",
+            "107.6px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "font-family": [
+            "'helvetica neue', helvetica, arial, sans-serif",
+            "Helvetica Neue, Helvetica, Arial, sans-serif"
+          ],
+          "line-height": [
+            "19px",
+            "19.6px"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  ".new-todo": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 1.4,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "style_differences": {
+          "width": [
+            "100%",
+            "550px"
+          ],
+          "height": [
+            "auto",
+            "65.6px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0.003)"
+          ],
+          "font-family": [
+            "'helvetica neue', helvetica, arial, sans-serif",
+            "Helvetica Neue, Helvetica, Arial, sans-serif"
+          ],
+          "line-height": [
+            "33px",
+            "33.6px"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  ".todo-list": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 0.0,
+          "width": 0.0,
+          "x": 0.0,
+          "y": 0.4
+        },
+        "style_differences": {
+          "width": [
+            "auto",
+            "550px"
+          ],
+          "height": [
+            "auto",
+            "0px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "font-family": [
+            "'helvetica neue', helvetica, arial, sans-serif",
+            "Helvetica Neue, Helvetica, Arial, sans-serif"
+          ],
+          "line-height": [
+            "19px",
+            "19.6px"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  ".todo-list li": {
+    "golden_fish_count": 0,
+    "firefox_count": 0,
+    "pairs": []
+  },
+  ".todo-list li label": {
+    "golden_fish_count": 0,
+    "firefox_count": 0,
+    "pairs": []
+  },
+  ".todo-list li.completed": {
+    "golden_fish_count": 0,
+    "firefox_count": 0,
+    "pairs": []
+  },
+  ".todo-count": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": -19.6,
+          "width": -67.7,
+          "x": 0.0,
+          "y": -0.6
+        },
+        "style_differences": {
+          "display": [
+            "inline",
+            "block"
+          ],
+          "width": [
+            "auto",
+            "67.7px"
+          ],
+          "height": [
+            "auto",
+            "19.6px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "font-family": [
+            "'helvetica neue', helvetica, arial, sans-serif",
+            "Helvetica Neue, Helvetica, Arial, sans-serif"
+          ],
+          "line-height": [
+            "19px",
+            "19.6px"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  ".filters a": {
+    "golden_fish_count": 3,
+    "firefox_count": 3,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": -8.0,
+          "width": -14.533,
+          "x": 25.217,
+          "y": -73.9
+        },
+        "style_differences": {
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "font-family": [
+            "'helvetica neue', helvetica, arial, sans-serif",
+            "Helvetica Neue, Helvetica, Arial, sans-serif"
+          ],
+          "line-height": [
+            "19px",
+            "19.6px"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "border-top-color",
+          "overflow-x"
+        ]
+      },
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": -8.0,
+          "width": -11.733,
+          "x": 4.783,
+          "y": -73.9
+        },
+        "style_differences": {
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "border-top-color": [
+            "transparent",
+            "rgba(175, 47, 47, 0.2)"
+          ],
+          "font-family": [
+            "'helvetica neue', helvetica, arial, sans-serif",
+            "Helvetica Neue, Helvetica, Arial, sans-serif"
+          ],
+          "line-height": [
+            "19px",
+            "19.6px"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      },
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": -8.0,
+          "width": -12.35,
+          "x": -12.85,
+          "y": -73.9
+        },
+        "style_differences": {
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "border-top-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "font-family": [
+            "'helvetica neue', helvetica, arial, sans-serif",
+            "Helvetica Neue, Helvetica, Arial, sans-serif"
+          ],
+          "line-height": [
+            "19px",
+            "19.6px"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      }
+    ]
+  },
+  ".clear-completed": {
+    "golden_fish_count": 1,
+    "firefox_count": 1,
+    "pairs": [
+      {
+        "rect_delta_golden_fish_minus_firefox_css_px": {
+          "height": 0.0,
+          "width": 12.383,
+          "x": -12.383,
+          "y": -0.6
+        },
+        "style_differences": {
+          "display": [
+            "inline-block",
+            "block"
+          ],
+          "width": [
+            "auto",
+            "101.617px"
+          ],
+          "height": [
+            "auto",
+            "20px"
+          ],
+          "gap": [
+            "0px",
+            "normal"
+          ],
+          "background-color": [
+            "transparent",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "font-family": [
+            "'helvetica neue', helvetica, arial, sans-serif",
+            "Helvetica Neue, Helvetica, Arial, sans-serif"
+          ]
+        },
+        "firefox_style_without_golden_fish_value": [
+          "overflow-x"
+        ]
+      }
+    ]
+  }
+}

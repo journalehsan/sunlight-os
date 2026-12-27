@@ -55,6 +55,9 @@ pub use error::ParseError;
 pub use node::{Node, NodeId};
 pub use parser::{parse_html, parse_html_with_limits, ParseLimits};
 
+/// Build version for engineering diagnostics.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
 #[cfg(test)]
 mod tests {
     use super::*;

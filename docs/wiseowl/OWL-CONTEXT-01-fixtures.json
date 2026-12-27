@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "milestone": "OWL-CONTEXT-01",
+  "cases": [
+    {
+      "id": "goal_dependency_eviction",
+      "goal": "goal-1",
+      "required": ["premise-1"],
+      "noise_items": 32,
+      "expected": ["goal-1", "premise-1"],
+      "pins_released_after": ["complete", "cancel", "failed_verification", "disconnect"]
+    },
+    {
+      "id": "source_revision_invalidation",
+      "source_id": 10,
+      "cached_revision": 1,
+      "current_revision": 2,
+      "expected": "cached reference removed"
+    },
+    {
+      "id": "forget_warm_cache",
+      "user_id": 42,
+      "expected": "user-scoped warm entries removed"
+    },
+    {
+      "id": "bounded_long_conversation",
+      "recent_items": 10000,
+      "budget_bytes": 262144,
+      "expected": "active context remains within configured budget"
+    },
+    {
+      "id": "cache_failure_degraded",
+      "authoritative_source": "memorydb",
+      "cache": "unavailable",
+      "expected": "reconstruct or report explicit limitation; never claim validated recall"
+    }
+  ]
+}

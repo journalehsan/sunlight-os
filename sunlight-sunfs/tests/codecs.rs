@@ -37,9 +37,21 @@ fn crc_known_answers() {
 }
 #[test]
 fn disk_time_preserves_signed_seconds_and_subseconds() {
-    for seconds in [i64::MIN, -1, 0, 2_147_483_648, 4_294_967_296, 9_223_372_037, i64::MAX] {
+    for seconds in [
+        i64::MIN,
+        -1,
+        0,
+        2_147_483_648,
+        4_294_967_296,
+        9_223_372_037,
+        i64::MAX,
+    ] {
         for nanos in [0, 999_999_999] {
-            let bytes = rec(DiskTime { seconds, nanos, ..Default::default() });
+            let bytes = rec(DiskTime {
+                seconds,
+                nanos,
+                ..Default::default()
+            });
             assert_eq!(&bytes[..8], &seconds.to_le_bytes());
         }
     }

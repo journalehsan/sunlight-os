@@ -85,10 +85,15 @@ impl<D: BlockDevice> Vfs<D> {
         } else if root.as_str() == "/" {
             resolved.as_str()
         } else {
-            resolved.as_str().get(root.len..).ok_or(FsError::InvalidPath)?
+            resolved
+                .as_str()
+                .get(root.len..)
+                .ok_or(FsError::InvalidPath)?
         };
         let mut bytes = alloc::vec::Vec::new();
-        bytes.try_reserve_exact(relative.len()).map_err(|_| FsError::NoMemory)?;
+        bytes
+            .try_reserve_exact(relative.len())
+            .map_err(|_| FsError::NoMemory)?;
         bytes.extend_from_slice(relative.as_bytes());
         Ok(bytes)
     }
@@ -105,8 +110,13 @@ impl<D: BlockDevice> Vfs<D> {
     }
 
     pub fn chmod_beneath(
-        &mut self, root: FileHandle, cwd: FileHandle, path: &str, caller: Credential,
-        mode: u16, authorize: impl FnOnce(&mut Self, &str) -> Result<(), FsError>,
+        &mut self,
+        root: FileHandle,
+        cwd: FileHandle,
+        path: &str,
+        caller: Credential,
+        mode: u16,
+        authorize: impl FnOnce(&mut Self, &str) -> Result<(), FsError>,
     ) -> Result<(), FsError> {
         let (resolved, metadata) = self.resolve_beneath(root, cwd, path, caller)?;
         let path = resolved.as_str();
@@ -187,8 +197,13 @@ impl<D: BlockDevice> Vfs<D> {
             return Err(FsError::NotDir);
         }
         if caller.uid != 0 && caller.uid != metadata.stat.uid {
-            let (parent, _) = resolved.as_str().rsplit_once('/').ok_or(FsError::InvalidPath)?;
-            let parent = self.lookup_metadata(if parent.is_empty() { "/" } else { parent })?.stat;
+            let (parent, _) = resolved
+                .as_str()
+                .rsplit_once('/')
+                .ok_or(FsError::InvalidPath)?;
+            let parent = self
+                .lookup_metadata(if parent.is_empty() { "/" } else { parent })?
+                .stat;
             if parent.mode & 0o1000 != 0 && parent.uid != caller.uid {
                 return Err(FsError::PermissionDenied);
             }
@@ -226,13 +241,17 @@ impl<D: BlockDevice> Vfs<D> {
         if !matches!(filesystem, FsNode::Ram(_)) {
             return Err(FsError::Unsupported);
         }
-        if index != visible || filesystem.handle_object_id(local)? != Some(Self::path_id(filesystem, name)?) {
+        if index != visible
+            || filesystem.handle_object_id(local)? != Some(Self::path_id(filesystem, name)?)
+        {
             return Err(FsError::BadHandle);
         }
         let stat = filesystem.fstat_handle(local)?;
         if stat.uid != caller.uid && caller.uid != 0 {
             let (parent, _) = source.rsplit_once('/').ok_or(FsError::InvalidPath)?;
-            let parent = self.lookup_metadata(if parent.is_empty() { "/" } else { parent })?.stat;
+            let parent = self
+                .lookup_metadata(if parent.is_empty() { "/" } else { parent })?
+                .stat;
             if parent.mode & 0o1000 != 0 && parent.uid != caller.uid {
                 return Err(FsError::PermissionDenied);
             }
@@ -275,10 +294,12 @@ impl<D: BlockDevice> Vfs<D> {
         }
         let (parent_mount, _) = self.unpack_handle(parent)?;
         let (target_mount, _) = self.resolve_mount_for_create(path)?;
-        if parent_mount != target_mount || !matches!(
-            self.mounts[parent_mount].as_ref().map(|mount| &mount.fs),
-            Some(FsNode::Ram(_))
-        ) {
+        if parent_mount != target_mount
+            || !matches!(
+                self.mounts[parent_mount].as_ref().map(|mount| &mount.fs),
+                Some(FsNode::Ram(_))
+            )
+        {
             return Err(FsError::Unsupported);
         }
         authorize(self, path)?;
@@ -398,7 +419,6 @@ impl<D: BlockDevice> Vfs<D> {
         }
         Ok(())
     }
-
 
     /// Walk from an authenticated Downloads cwd up to the first legacy component.
     /// The returned path includes the unwalked suffix for the legacy owner.
@@ -536,8 +556,15 @@ impl<D: BlockDevice> Vfs<D> {
         write: bool,
     ) -> Result<FileHandle, FsError> {
         self.open_file_options_beneath(
-            root, cwd, path, caller,
-            OpenOptions { read, write, ..OpenOptions::default() },
+            root,
+            cwd,
+            path,
+            caller,
+            OpenOptions {
+                read,
+                write,
+                ..OpenOptions::default()
+            },
             |_, _| Ok(()),
         )
     }
@@ -583,22 +610,31 @@ impl<D: BlockDevice> Vfs<D> {
                 }
                 if options.write {
                     let (mount, local) = self.resolve_mount(resolved.as_str())?;
-                    if let Some(super::Mount { fs: super::FsNode::Ram(fs), .. }) = &self.mounts[mount] {
+                    if let Some(super::Mount {
+                        fs: super::FsNode::Ram(fs),
+                        ..
+                    }) = &self.mounts[mount]
+                    {
                         if fs.runtime_sealed_path(local)? {
                             return Err(FsError::ReadOnlyFilesystem);
                         }
                     }
                 }
                 let private = self.private_user_data_owner(resolved.as_str()).is_some();
-                if private && (options.write || options.truncate) && metadata.stat.mode & 0o200 == 0 {
+                if private && (options.write || options.truncate) && metadata.stat.mode & 0o200 == 0
+                {
                     return Err(FsError::ReadOnlyFilesystem);
                 }
                 if (options.read && !check_permission(&metadata.stat, &caller, PermCheck::Read))
-                    || (options.write && !check_permission(&metadata.stat, &caller, PermCheck::Write))
+                    || (options.write
+                        && !check_permission(&metadata.stat, &caller, PermCheck::Write))
                 {
                     return Err(FsError::PermissionDenied);
                 }
-                if options.truncate || (options.write && (private || self.is_protected_boot_path(resolved.as_str()))) {
+                if options.truncate
+                    || (options.write
+                        && (private || self.is_protected_boot_path(resolved.as_str())))
+                {
                     authorize(self, resolved.as_str())?;
                 }
                 self.open(resolved.as_str())?
@@ -820,7 +856,10 @@ impl<D: BlockDevice> Vfs<D> {
         let (visible_mount, visible_local) = self.resolve_mount(absolute.as_str())?;
         if visible_mount != mount_idx
             || Self::path_id(
-                &mut self.mounts[visible_mount].as_mut().ok_or(FsError::BadHandle)?.fs,
+                &mut self.mounts[visible_mount]
+                    .as_mut()
+                    .ok_or(FsError::BadHandle)?
+                    .fs,
                 visible_local,
             )? != id
         {
@@ -845,7 +884,9 @@ impl<D: BlockDevice> Vfs<D> {
                 let mut bytes = [0; 128];
                 let (len, _) = fs.canonical_location(local, &mut bytes)?;
                 current.len -= local.len();
-                current.append(core::str::from_utf8(&bytes[..len]).map_err(|_| FsError::InvalidPath)?)?;
+                current.append(
+                    core::str::from_utf8(&bytes[..len]).map_err(|_| FsError::InvalidPath)?,
+                )?;
             }
         }
         Ok(())

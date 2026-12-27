@@ -103,7 +103,9 @@ impl RabbitApp {
     }
 
     pub(super) fn cursor_at(&mut self, point: Point) -> CursorShape {
-        if self.shield_settings_open || self.shield_reflow_pending {return CursorShape::Pointer;}
+        if self.shield_settings_open || self.shield_reflow_pending {
+            return CursorShape::Pointer;
+        }
         if self.url_input.context_menu_open() {
             return CursorShape::Pointer;
         }
@@ -235,7 +237,9 @@ impl RabbitApp {
     }
 
     pub(super) fn refresh_tab_title(&mut self) {
-        if self.pdf.is_some() { return; }
+        if self.pdf.is_some() {
+            return;
+        }
         if self.pending_fetch {
             return;
         }
@@ -280,7 +284,9 @@ impl RabbitApp {
     }
 
     pub(super) fn stop_navigation(&mut self) {
-        self.shield_stats.cancelled.store(true,core::sync::atomic::Ordering::Release);
+        self.shield_stats
+            .cancelled
+            .store(true, core::sync::atomic::Ordering::Release);
         if !self.pending_fetch {
             return;
         }
@@ -336,9 +342,17 @@ impl RabbitApp {
         } else if self.view_button_rect().contains(point) {
             "Page source / Render"
         } else if self.layout.back.contains(point) {
-            if self.history.back.is_empty() { "Back: no history available" } else { "Back" }
+            if self.history.back.is_empty() {
+                "Back: no history available"
+            } else {
+                "Back"
+            }
         } else if self.layout.forward.contains(point) {
-            if self.history.forward.is_empty() { "Forward: no history available" } else { "Forward" }
+            if self.history.forward.is_empty() {
+                "Forward: no history available"
+            } else {
+                "Forward"
+            }
         } else if self.layout.reload.contains(point) || self.url_action_rect().contains(point) {
             if self.pending_fetch {
                 "Stop loading"
@@ -382,8 +396,11 @@ impl RabbitApp {
         use sunlight_icons::Symbol;
         self.draw_url_bar(canvas, theme);
         for (rect, label, active) in [
-            (self.layout.shield, Symbol::Security, self.shield.settings.enabled
-                && self.shield_site_active()),
+            (
+                self.layout.shield,
+                Symbol::Security,
+                self.shield.settings.enabled && self.shield_site_active(),
+            ),
             (
                 self.view_button_rect(),
                 Symbol::Code,

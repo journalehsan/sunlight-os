@@ -16,22 +16,35 @@ fn fat_append_uses_live_eof_and_survives_remount() {
     let (authority, media, session) = device(true);
     let shared = namespace.shared();
     let attach = || {
-        namespace.publish_device_attachment(
-            namespace.stage_device_attachment(TARGET, authority.clone(), &session, &media).unwrap()
-        ).unwrap()
+        namespace
+            .publish_device_attachment(
+                namespace
+                    .stage_device_attachment(TARGET, authority.clone(), &session, &media)
+                    .unwrap(),
+            )
+            .unwrap()
     };
     let mut mounted = attach();
     let path = "/mnt/volume/KEEP.TXT";
-    let caller = Caller { pid: 13, incarnation: 4, address_space_generation: 5 };
+    let caller = Caller {
+        pid: 13,
+        incarnation: 4,
+        address_space_generation: 5,
+    };
     let mut files = Table::<3, AttachmentDevice>::new();
     let mut open = |access| {
         let handle = shared.lock().open(path).unwrap();
-        files.insert(caller, File::new(shared.clone(), handle), access).unwrap()
+        files
+            .insert(caller, File::new(shared.clone(), handle), access)
+            .unwrap()
     };
     let first = open(Access::ReadWrite);
     let second = open(Access::Write);
     let read_only = open(Access::Read);
-    assert_eq!(files.write_with_mode(caller, read_only, b"!", true), Err(FsError::PermissionDenied));
+    assert_eq!(
+        files.write_with_mode(caller, read_only, b"!", true),
+        Err(FsError::PermissionDenied)
+    );
     assert_eq!(files.write_with_mode(caller, first, b"A", true), Ok(1));
     assert_eq!(files.write_with_mode(caller, second, b"BB", true), Ok(2));
     assert_eq!(files.seek(caller, first, Seek::Current(0)), Ok(10));
@@ -39,7 +52,10 @@ fn fat_append_uses_live_eof_and_survives_remount() {
     assert_eq!(files.write_with_mode(caller, first, b"C", true), Ok(1));
     assert_eq!(files.seek(caller, first, Seek::Current(0)), Ok(13));
     assert_eq!(files.sync(caller, first, false), Ok(()));
-    assert_eq!(files.sync(caller, read_only, true), Err(FsError::PermissionDenied));
+    assert_eq!(
+        files.sync(caller, read_only, true),
+        Err(FsError::PermissionDenied)
+    );
     files.clear();
     namespace.withdraw_device_attachment(&mut mounted).unwrap();
     let _remounted = attach();
@@ -53,7 +69,10 @@ fn fat_append_uses_live_eof_and_survives_remount() {
 
 #[test]
 fn block_capable_runtime_shares_attachment_namespace() {
-    use crate::{open::{Access, Seek}, runtime::Runtime};
+    use crate::{
+        open::{Access, Seek},
+        runtime::Runtime,
+    };
     use sunlight_ipc::vfs_rpc::{
         lifecycle::Caller,
         retention::{wire, Scope},
@@ -105,34 +124,61 @@ fn block_capable_runtime_shares_attachment_namespace() {
         view.capacity("/mnt/volume/KEEP.TXT").unwrap().id,
         attached.id()
     );
-    let token = runtime.open_file(
+    let token = runtime
+        .open_file(
             registration,
             receipt,
             "/mnt/volume/KEEP.TXT",
             ROOT,
             Access::Read,
-            || true
-        ).unwrap();
-    let alias = runtime.duplicate_file(registration, scope.caller, token).unwrap();
+            || true,
+        )
+        .unwrap();
+    let alias = runtime
+        .duplicate_file(registration, scope.caller, token)
+        .unwrap();
     let shared = namespace.shared();
     {
         let mut fs = shared.lock();
         assert_eq!(fs.unlink("/mnt/volume/KEEP.TXT"), Err(FsError::Busy));
-        fs.rename("/mnt/volume/KEEP.TXT", "/mnt/volume/MOVED.TXT").unwrap();
-        let handle = fs.create_file_exclusive("/other/data", 0, 0, 0o600).unwrap();
+        fs.rename("/mnt/volume/KEEP.TXT", "/mnt/volume/MOVED.TXT")
+            .unwrap();
+        let handle = fs
+            .create_file_exclusive("/other/data", 0, 0, 0o600)
+            .unwrap();
         fs.write(handle, 0, b"ordinary").unwrap();
         fs.close(handle).unwrap();
     }
-    assert_eq!(runtime.seek_file(registration, scope.caller, alias, Seek::Start(2)), Ok(2));
+    assert_eq!(
+        runtime.seek_file(registration, scope.caller, alias, Seek::Start(2)),
+        Ok(2)
+    );
     let mut part = [0; 3];
-    assert_eq!(runtime.read_at_file(registration, scope.caller, token, 0, &mut part), Ok(3));
+    assert_eq!(
+        runtime.read_at_file(registration, scope.caller, token, 0, &mut part),
+        Ok(3)
+    );
     assert_eq!(&part, b"unt");
-    runtime.close_file(registration, scope.caller, token).unwrap();
-    assert_eq!(runtime.read_file(registration, scope.caller, alias, &mut part), Ok(3));
+    runtime
+        .close_file(registration, scope.caller, token)
+        .unwrap();
+    assert_eq!(
+        runtime.read_file(registration, scope.caller, alias, &mut part),
+        Ok(3)
+    );
     assert_eq!(&part, b"tou");
-    runtime.close_file(registration, scope.caller, alias).unwrap();
+    runtime
+        .close_file(registration, scope.caller, alias)
+        .unwrap();
     let token = runtime
-        .open_file(registration, receipt, "/other/data", ROOT, Access::Read, || true)
+        .open_file(
+            registration,
+            receipt,
+            "/other/data",
+            ROOT,
+            Access::Read,
+            || true,
+        )
         .unwrap();
     namespace.withdraw_device_attachment(&mut attached).unwrap();
     let mut bytes = [0; 8];
@@ -212,7 +258,10 @@ fn shutdown_pair(busy: bool) {
         let staged = namespace
             .stage_device_attachment(target, authority.clone(), &session, &media)
             .unwrap();
-        (authority, namespace.publish_device_attachment(staged).unwrap())
+        (
+            authority,
+            namespace.publish_device_attachment(staged).unwrap(),
+        )
     };
     let (first, mut left) = attach(TARGET);
     let (second, mut right) = attach("/mnt/second");
@@ -235,7 +284,11 @@ fn shutdown_pair(busy: bool) {
                     Err(FsError::Busy)
                 );
             }
-            let mount = if id == left.id() { &mut left } else { &mut right };
+            let mount = if id == left.id() {
+                &mut left
+            } else {
+                &mut right
+            };
             namespace.withdraw_device_attachment(mount)
         })
     };
@@ -276,27 +329,57 @@ fn two_authenticated_parents_keep_mounts_and_settlement_independent() {
     shared.lock().mkdir(second_target, 0, 0, 0o755).unwrap();
     let (first, first_media, first_session) = device(true);
     let (second, second_media, second_session) = device(true);
-    let mut first_mount = namespace.publish_device_attachment(
-        namespace.stage_device_attachment(TARGET, first.clone(), &first_session, &first_media).unwrap()
-    ).unwrap();
-    let mut second_mount = namespace.publish_device_attachment(
-        namespace.stage_device_attachment(second_target, second.clone(), &second_session, &second_media).unwrap()
-    ).unwrap();
+    let mut first_mount = namespace
+        .publish_device_attachment(
+            namespace
+                .stage_device_attachment(TARGET, first.clone(), &first_session, &first_media)
+                .unwrap(),
+        )
+        .unwrap();
+    let mut second_mount = namespace
+        .publish_device_attachment(
+            namespace
+                .stage_device_attachment(
+                    second_target,
+                    second.clone(),
+                    &second_session,
+                    &second_media,
+                )
+                .unwrap(),
+        )
+        .unwrap();
     assert_ne!(first_mount.id(), second_mount.id());
     {
         let fs = shared.lock();
         assert_eq!(fs.next_shutdown_attachment(), Some(first_mount.id()));
-        assert_eq!(fs.shutdown_attachment_after(first_mount.id()), Some(second_mount.id()));
+        assert_eq!(
+            fs.shutdown_attachment_after(first_mount.id()),
+            Some(second_mount.id())
+        );
         assert_eq!(fs.shutdown_attachment_after(second_mount.id()), None);
     }
     let first_lease = first.snapshot().lease.unwrap();
     let second_lease = second.snapshot().lease.unwrap();
-    assert!(first.read_authenticated(&first_session, &second_lease, Extent {
-        offset: 0, length: BLOCK_SIZE as u64,
-    }).is_err());
-    assert!(second.read_authenticated(&first_session, &second_lease, Extent {
-        offset: 0, length: BLOCK_SIZE as u64,
-    }).is_err());
+    assert!(first
+        .read_authenticated(
+            &first_session,
+            &second_lease,
+            Extent {
+                offset: 0,
+                length: BLOCK_SIZE as u64,
+            }
+        )
+        .is_err());
+    assert!(second
+        .read_authenticated(
+            &first_session,
+            &second_lease,
+            Extent {
+                offset: 0,
+                length: BLOCK_SIZE as u64,
+            }
+        )
+        .is_err());
     assert_eq!(first.snapshot().status, Status::Active);
     assert_eq!(second.snapshot().status, Status::Active);
 
@@ -306,18 +389,36 @@ fn two_authenticated_parents_keep_mounts_and_settlement_independent() {
         assert_eq!(fs.write(handle, 0, payload).unwrap(), payload.len());
         fs.close(handle).unwrap();
     }
-    namespace.withdraw_device_attachment(&mut first_mount).unwrap();
+    namespace
+        .withdraw_device_attachment(&mut first_mount)
+        .unwrap();
     vacant(&first);
     assert_eq!(second.snapshot().lease, Some(second_lease));
     assert!(matches!(shared.lock().open(FILE), Err(FsError::NotFound)));
     for (path, expected) in [(second_file, b"second"), (FILE, b"first!")] {
         if path == FILE {
-            first_mount = namespace.publish_device_attachment(
-                namespace.stage_device_attachment(TARGET, first.clone(), &first_session, &first_media).unwrap()
-            ).unwrap();
-            assert!(first.read_authenticated(&first_session, &first_lease, Extent {
-                offset: 0, length: BLOCK_SIZE as u64,
-            }).is_err());
+            first_mount = namespace
+                .publish_device_attachment(
+                    namespace
+                        .stage_device_attachment(
+                            TARGET,
+                            first.clone(),
+                            &first_session,
+                            &first_media,
+                        )
+                        .unwrap(),
+                )
+                .unwrap();
+            assert!(first
+                .read_authenticated(
+                    &first_session,
+                    &first_lease,
+                    Extent {
+                        offset: 0,
+                        length: BLOCK_SIZE as u64,
+                    }
+                )
+                .is_err());
         }
         let mut fs = shared.lock();
         let handle = fs.open(path).unwrap();
@@ -326,10 +427,14 @@ fn two_authenticated_parents_keep_mounts_and_settlement_independent() {
         assert_eq!(&payload, expected);
         fs.close(handle).unwrap();
     }
-    namespace.withdraw_device_attachment(&mut second_mount).unwrap();
+    namespace
+        .withdraw_device_attachment(&mut second_mount)
+        .unwrap();
     vacant(&second);
     assert_eq!(first.snapshot().status, Status::Active);
-    namespace.withdraw_device_attachment(&mut first_mount).unwrap();
+    namespace
+        .withdraw_device_attachment(&mut first_mount)
+        .unwrap();
     vacant(&first);
 }
 
@@ -527,7 +632,10 @@ fn compensated_publication_preserves_an_unrelated_committed_mount() {
     vacant(&second);
     assert_eq!(first.snapshot().lease.unwrap().generation(), lease);
     let observed = namespace.caller_view("/", "/", ROOT).unwrap();
-    assert_eq!(observed.capacity("/mnt/volume/KEEP.TXT").unwrap().id, attached.id());
+    assert_eq!(
+        observed.capacity("/mnt/volume/KEEP.TXT").unwrap().id,
+        attached.id()
+    );
 
     namespace.withdraw_attachment(conflict).unwrap();
     namespace.withdraw_device_attachment(&mut attached).unwrap();

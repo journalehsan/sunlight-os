@@ -30,6 +30,7 @@ use wiseowl_brain::protocol::{
 use wiseowl_brain::provenance::BrainProviderKind;
 use wiseowl_index::native_ipc::IndexOp;
 use wiseowl_index::protocol::SearchHit;
+use wiseowl_memorydb::native_ipc::MemoryDbOp;
 
 macro_rules! serial_println {
     ($($arg:tt)*) => {{
@@ -1803,6 +1804,9 @@ fn handle_console_ui(msg: IpcMsg, caller_pid: u64, payloads: &mut ConsolePayload
                     "Conversation text must not be empty.",
                 )
             } else {
+                if let Some(response) = handle_native_personal_memory(request.request_id, text.as_str()) {
+                    response
+                } else {
                 serial_println!("[WISEOWL-BRAIN] CONSOLE_UI_CHAT PASS");
                 let chat = unsafe {
                     let replace = CHAT_STATE
@@ -1840,6 +1844,7 @@ fn handle_console_ui(msg: IpcMsg, caller_pid: u64, payloads: &mut ConsolePayload
                     || monotonic_millis().saturating_sub(start) * 1000,
                 );
                 result.console_response(flags)
+                }
             }
         }
         ConsoleUiCommandWire::QueryConversationState => ConsoleUiResponseWire::assistant_text(
@@ -1860,6 +1865,71 @@ fn handle_console_ui(msg: IpcMsg, caller_pid: u64, payloads: &mut ConsolePayload
     } else {
         payloads.offer(caller_pid, request.session_id, request.request_id, bytes)
     }
+}
+
+fn handle_native_personal_memory(request_id: u64, text: &str) -> Option<ConsoleUiResponseWire> {
+    let input = text.trim();
+    let (operation, value) = if let Some(rest) = input.strip_prefix("/remember")
+        .filter(|rest| rest.is_empty() || rest.starts_with(' ') || rest.starts_with(':'))
+    {
+        let value = rest.trim();
+        if value.is_empty() {
+            return Some(ConsoleUiResponseWire::rejected(request_id, 400, "Usage: /remember <fact>"));
+        }
+        (MemoryDbOp::PersonalRemember, value)
+    } else if let Some(rest) = input.strip_prefix("/recall")
+        .filter(|rest| rest.is_empty() || rest.starts_with(' '))
+    {
+        (MemoryDbOp::PersonalRecall, rest.trim())
+    } else if input.starts_with("/correct") || input.starts_with("/forget") {
+        return Some(ConsoleUiResponseWire::rejected(request_id, 501, "Personal memory correction and forget are not available on the native path yet."));
+    } else {
+        return None;
+    };
+    let Some(delegated) = wiseowl_delegate_authenticated_caller(WISEOWL_DELEGATION_LIFETIME_MS) else {
+        return Some(ConsoleUiResponseWire::rejected(request_id, 503, "Personal memory authorization is unavailable; no data was changed."));
+    };
+    let (opaque, integrity) = delegated.into_memory_delegation_words();
+    let Some(endpoint) = nameserver_lookup_timeout("wiseowl.memorydb.v1", 2_000) else {
+        return Some(ConsoleUiResponseWire::rejected(request_id, 503, "Personal memory storage is unavailable; nothing was reported as saved."));
+    };
+    let (ptr, token) = match shm_alloc() {
+        Ok(value) => value,
+        Err(_) => return Some(ConsoleUiResponseWire::rejected(request_id, 503, "Personal memory storage is unavailable; nothing was reported as saved.")),
+    };
+    let bytes = value.as_bytes();
+    if bytes.len() > SHM_PAGE_SIZE as usize {
+        let _ = shm_free(token);
+        return Some(ConsoleUiResponseWire::rejected(request_id, 413, "Personal memory fact is too large."));
+    }
+    unsafe { core::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, bytes.len()); }
+    let (reply_ptr, reply_token) = if operation == MemoryDbOp::PersonalRecall {
+        match shm_alloc() {
+            Ok(value) => (Some(value.0), Some(value.1)),
+            Err(_) => { let _ = shm_free(token); return Some(ConsoleUiResponseWire::rejected(request_id, 503, "Personal memory storage is unavailable; nothing was reported as saved.")); }
+        }
+    } else { (None, None) };
+    let mut message = IpcMsg::with_label(operation as u64).word(0, opaque).word(1, integrity).word(2, bytes.len() as u64).with_cap(0, token);
+    if let Some(reply_token) = reply_token { message = message.with_cap(1, reply_token); }
+    let reply = ipc_call_timeout(endpoint, message, 5_000);
+    let _ = shm_free(token);
+    let response = match (operation, reply) {
+        (MemoryDbOp::PersonalRemember, Ok(reply)) if reply.label == MemoryDbOp::Reply as u64 && reply.word_count >= 2 => Some(ConsoleUiResponseWire::assistant_text(request_id, "Personal memory saved after MemoryDB reported a successful commit.")),
+        (MemoryDbOp::PersonalRecall, Ok(reply)) if reply.label == MemoryDbOp::Reply as u64 && reply.word_count >= 1 => {
+            if reply.words[0] == 0 { Some(ConsoleUiResponseWire::assistant_text(request_id, "Personal memory: no matching remembered user data.")) } else if let Some(ptr) = reply_ptr {
+                let len = (reply.words[0] as usize).min(SHM_PAGE_SIZE as usize);
+                let value = unsafe { core::slice::from_raw_parts(ptr, len) };
+                match core::str::from_utf8(value) {
+                    Ok(value) => { let body = alloc::format!("Personal memory (remembered user data):\n- {}", value); Some(ConsoleUiResponseWire::assistant_text(request_id, &body)) }
+                    Err(_) => Some(ConsoleUiResponseWire::rejected(request_id, 500, "Personal memory reply was malformed.")),
+                }
+            } else { Some(ConsoleUiResponseWire::rejected(request_id, 500, "Personal memory reply was malformed.")) }
+        }
+        (_, Ok(reply)) if reply.label == MemoryDbOp::Error as u64 && reply.words.get(0).copied() == Some(403) => Some(ConsoleUiResponseWire::rejected(request_id, 403, "Personal memory authorization was rejected; no data was changed.")),
+        _ => Some(ConsoleUiResponseWire::rejected(request_id, 409, "Personal memory operation had an ambiguous result; no success was reported.")),
+    };
+    if let Some(reply_token) = reply_token { let _ = shm_free(reply_token); }
+    response
 }
 
 struct NativeIndexRetriever;

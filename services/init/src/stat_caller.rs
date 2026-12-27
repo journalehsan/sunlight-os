@@ -57,10 +57,19 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
         "descriptor-exec" => {
             assert_eq!(unsafe { sunlight_libc::sys::syscall2(0xf1c1, 23, 2) }, 1);
             let mut bytes = [0; 10];
-            assert_eq!(sunlight_libc::read(sunlight_libc::Fd(8), &mut bytes), Err(sunlight_libc::Errno::BadFd));
-            assert_eq!(sunlight_libc::read(sunlight_libc::Fd(9), &mut bytes[..5]), Ok(5));
+            assert_eq!(
+                sunlight_libc::read(sunlight_libc::Fd(8), &mut bytes),
+                Err(sunlight_libc::Errno::BadFd)
+            );
+            assert_eq!(
+                sunlight_libc::read(sunlight_libc::Fd(9), &mut bytes[..5]),
+                Ok(5)
+            );
             assert_eq!(&bytes[..5], b" from");
-            assert_eq!(sunlight_libc::read(sunlight_libc::Fd(10), &mut bytes[..5]), Ok(5));
+            assert_eq!(
+                sunlight_libc::read(sunlight_libc::Fd(10), &mut bytes[..5]),
+                Ok(5)
+            );
             assert_eq!(&bytes[..5], b" cat\n");
             sunlight_ipc::debug_log("[VFS-D1B] exec inherited shared cursor and closed CLOEXEC");
             sunlight_libc::exit(0);
@@ -577,8 +586,8 @@ fn verify_native_denied() {
 #[cfg(feature = "vfs-d1b-test")]
 fn run_native_descriptors(exec: bool) -> ! {
     use sunlight_libc::{
-        close, dup, dup2, lseek, open, open_with_flags, read, write, Errno, Fd, O_CLOEXEC,
-        O_RDWR, SEEK_CUR, SEEK_SET,
+        close, dup, dup2, lseek, open, open_with_flags, read, write, Errno, Fd, O_CLOEXEC, O_RDWR,
+        SEEK_CUR, SEEK_SET,
     };
 
     const PATH: &[u8] = b"/tests/cat-hello";
@@ -593,7 +602,11 @@ fn run_native_descriptors(exec: bool) -> ! {
     assert_eq!(lseek(duplicate, 0, SEEK_CUR), Ok(5));
     let pread = |fd: Fd, bytes: &mut [u8], offset| unsafe {
         sunlight_libc::sys::syscall4(
-            0xf1c5, fd.0 as u64, bytes.as_mut_ptr() as u64, bytes.len() as u64, offset,
+            0xf1c5,
+            fd.0 as u64,
+            bytes.as_mut_ptr() as u64,
+            bytes.len() as u64,
+            offset,
         )
     };
     assert_eq!(pread(fd, &mut bytes, 6), 5);
@@ -642,7 +655,8 @@ fn run_native_descriptors(exec: bool) -> ! {
         sunlight_libc::exec(
             b"/bin/vfs-d1b-caller",
             &[b"vfs-d1b-caller", b"descriptor-exec", b"0"],
-        ).unwrap();
+        )
+        .unwrap();
         panic!("exec returned to original image");
     }
     sunlight_libc::exit(0);
@@ -650,14 +664,22 @@ fn run_native_descriptors(exec: bool) -> ! {
 
 #[cfg(feature = "vfs-c1a-test")]
 fn qualify_ordinary_child() -> ! {
-    use sunlight_libc::{close, open, read, mman::munmap, sys::{syscall2, syscall6}};
+    use sunlight_libc::{
+        close,
+        mman::munmap,
+        open, read,
+        sys::{syscall2, syscall6},
+    };
     assert_eq!(unsafe { syscall2(0xf1c6, 3, 0) }, 1);
     let fd = open(b"motd").unwrap();
     let mut bytes = [0; 8];
     assert_eq!(read(fd, &mut bytes), Ok(8));
     let addr = unsafe { syscall6(50, 0, 4096, 1, 2, fd.0 as u64, 0) };
     assert_ne!(addr, u64::MAX);
-    assert_eq!(unsafe { core::slice::from_raw_parts(addr as *const u8, 8) }, &bytes);
+    assert_eq!(
+        unsafe { core::slice::from_raw_parts(addr as *const u8, 8) },
+        &bytes
+    );
     munmap(addr as *mut u8, 4096).unwrap();
     close(fd).unwrap();
     sunlight_libc::exit(37)
@@ -678,9 +700,11 @@ fn drain_fixture_close() {
 
 #[cfg(feature = "vfs-d2a-test")]
 fn run_private_mmap() -> ! {
-    use sunlight_libc::{close, lseek, open, open_with_flags, read, write, O_RDWR, O_WRONLY, SEEK_CUR, SEEK_SET};
     use sunlight_libc::mman::munmap;
     use sunlight_libc::sys::{syscall2, syscall6};
+    use sunlight_libc::{
+        close, lseek, open, open_with_flags, read, write, O_RDWR, O_WRONLY, SEEK_CUR, SEEK_SET,
+    };
 
     const PATH: &[u8] = b"/tests/cat-hello";
     const PAGE: usize = 4096;
@@ -694,7 +718,15 @@ fn run_private_mmap() -> ! {
     const TARGET: u64 = 0x2080_0000_0000;
     let checkpoint = |mode, arg| unsafe { syscall2(0xf1c1, mode, arg) };
     let map = |addr, len, prot, flags, fd: sunlight_libc::Fd, offset| unsafe {
-        syscall6(50, addr, len as u64, prot, flags, fd.0 as u64, offset as u64)
+        syscall6(
+            50,
+            addr,
+            len as u64,
+            prot,
+            flags,
+            fd.0 as u64,
+            offset as u64,
+        )
     };
     assert_eq!(checkpoint(20, 0), 1);
     let fd = open_with_flags(PATH, O_RDWR).unwrap();
@@ -711,7 +743,10 @@ fn run_private_mmap() -> ! {
     for fault in 1..=6 {
         assert_eq!(checkpoint(24, fault), 1);
         let placement = if fault == 5 { FIXED } else { NOREPLACE };
-        assert_eq!(map(TARGET, PAGE + 9, 3, PRIVATE | placement, fd, 0), u64::MAX);
+        assert_eq!(
+            map(TARGET, PAGE + 9, 3, PRIVATE | placement, fd, 0),
+            u64::MAX
+        );
         assert_eq!(checkpoint(25, TARGET), 0);
         assert_eq!(checkpoint(25, TARGET + PAGE as u64), 0);
         assert_eq!(checkpoint(26, fault), baseline);
@@ -720,7 +755,10 @@ fn run_private_mmap() -> ! {
         let address = map(0, PAGE + 9, 3, PRIVATE, fd, 0);
         assert_ne!(address, u64::MAX);
         assert_eq!(checkpoint(25, address), PRESENT | USER | WRITE | NX);
-        assert_eq!(checkpoint(25, address + PAGE as u64), PRESENT | USER | WRITE | NX);
+        assert_eq!(
+            checkpoint(25, address + PAGE as u64),
+            PRESENT | USER | WRITE | NX
+        );
         let bytes = unsafe { core::slice::from_raw_parts_mut(address as *mut u8, 2 * PAGE) };
         assert_eq!(&bytes[..15], b"hello from cat\n");
         assert!(bytes[15..PAGE].iter().all(|byte| *byte == 0));
@@ -752,22 +790,27 @@ fn run_private_mmap() -> ! {
     munmap(guard as *mut u8, PAGE).unwrap();
     close(fd).unwrap();
     drain_fixture_close();
-    assert_eq!(unsafe { core::slice::from_raw_parts(address as *const u8, 9) }, b"tail-data");
+    assert_eq!(
+        unsafe { core::slice::from_raw_parts(address as *const u8, 9) },
+        b"tail-data"
+    );
     let check = open(PATH).unwrap();
     assert_eq!(read(check, &mut bytes), Ok(5));
     assert_eq!(&bytes, b"hello");
     close(check).unwrap();
     drain_fixture_close();
     assert_eq!(checkpoint(26, 20), baseline + 1);
-    sunlight_ipc::debug_log("[VFS-D2A] Ring-3 private mmap checks passed; exiting with a live page");
+    sunlight_ipc::debug_log(
+        "[VFS-D2A] Ring-3 private mmap checks passed; exiting with a live page",
+    );
     sunlight_libc::exit(0);
 }
 
 #[cfg(feature = "vfs-d2b-test")]
 fn run_mmap_lifecycle(case: &str) -> ! {
-    use sunlight_libc::{close, open};
     use sunlight_libc::mman::munmap;
     use sunlight_libc::sys::{syscall2, syscall6};
+    use sunlight_libc::{close, open};
 
     const BASE: u64 = 0x2080_0000_0000;
     const PAGE: usize = 4096;
@@ -781,9 +824,8 @@ fn run_mmap_lifecycle(case: &str) -> ! {
     };
     assert_eq!(checkpoint(20, 0), 1);
     let fd = open(b"/tests/cat-hello").unwrap();
-    let map_file = |len| unsafe {
-        syscall6(50, BASE, len, 1, PRIVATE_FIXED_NOREPLACE, fd.0 as u64, 0)
-    };
+    let map_file =
+        |len| unsafe { syscall6(50, BASE, len, 1, PRIVATE_FIXED_NOREPLACE, fd.0 as u64, 0) };
     let baseline = checkpoint(26, 30);
     assert_eq!(checkpoint(27, action), 1);
     let address = map_file(2 * PAGE as u64);
@@ -803,7 +845,15 @@ fn run_mmap_lifecycle(case: &str) -> ! {
             assert_eq!(checkpoint(25, BASE), 0);
             assert_eq!(checkpoint(25, BASE + PAGE as u64), 0);
             let subsequent = unsafe {
-                syscall6(50, BASE, 2 * PAGE as u64, 3, PRIVATE_FIXED_NOREPLACE | 0x20, u64::MAX, 0)
+                syscall6(
+                    50,
+                    BASE,
+                    2 * PAGE as u64,
+                    3,
+                    PRIVATE_FIXED_NOREPLACE | 0x20,
+                    u64::MAX,
+                    0,
+                )
             };
             assert_eq!(subsequent, BASE);
             let byte = subsequent as *mut u8;
@@ -816,7 +866,9 @@ fn run_mmap_lifecycle(case: &str) -> ! {
     }
     assert_eq!(checkpoint(26, 31), baseline);
     close(fd).unwrap();
-    if action == 1 { drain_fixture_close(); }
+    if action == 1 {
+        drain_fixture_close();
+    }
     assert_eq!(checkpoint(26, 32), baseline);
     sunlight_ipc::debug_log(if action == 1 {
         "[VFS-D2B] Ring-3 normal completion and subsequent file map passed"

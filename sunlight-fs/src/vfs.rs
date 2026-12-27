@@ -8,7 +8,9 @@ mod storage_tests;
 
 mod lookup;
 mod mountinfo;
-pub use lookup::{LegacyCwd, BackendCapabilities, Metadata, MetadataSource, ResolvedPath, RESOLVE_PATH_MAX};
+pub use lookup::{
+    BackendCapabilities, LegacyCwd, Metadata, MetadataSource, ResolvedPath, RESOLVE_PATH_MAX,
+};
 
 pub const MAX_MOUNTS: usize = 8;
 /// Maximum file-name length reported by `read_dir`.
@@ -254,14 +256,23 @@ impl<D: BlockDevice> FatFs<D> {
     ) -> Result<(), FsError> {
         self.ensure_healthy()?;
         path::validate_absolute(path)?;
-        let stat = self.fat.stat_path(path.as_bytes()).ok_or(FsError::NotFound)?;
+        let stat = self
+            .fat
+            .stat_path(path.as_bytes())
+            .ok_or(FsError::NotFound)?;
         if !stat.is_dir {
             return Err(FsError::NotDir);
         }
-        self.fat.read_dir_raw(path.as_bytes(), &mut |name, directory, size| {
-            let kind = if directory { FileType::Directory } else { FileType::File };
-            visit(name, kind, size as usize)
-        }).ok_or(FsError::Io)
+        self.fat
+            .read_dir_raw(path.as_bytes(), &mut |name, directory, size| {
+                let kind = if directory {
+                    FileType::Directory
+                } else {
+                    FileType::File
+                };
+                visit(name, kind, size as usize)
+            })
+            .ok_or(FsError::Io)
     }
     pub fn new_attachment(fat: Fat32<D>) -> Self {
         let mut backend = Self::new(fat);
@@ -334,29 +345,45 @@ impl<D: BlockDevice> FatFs<D> {
         let identities = &mut self.identities;
         let next_identity = &mut self.next_identity;
         let mut result = Ok(());
-        self.fat.read_dir_cluster(open.first_cluster, &mut |name, is_dir, _, location| {
-            if matches!(name, b"." | b"..") {
-                return true;
-            }
-            if *skip != 0 {
-                *skip -= 1;
-                return true;
-            }
-            match Self::intern_location(identities, next_identity, location) {
-                Ok(id) => visit(id, name, if is_dir { FileType::Directory } else { FileType::File }),
-                Err(error) => {
-                    result = Err(error);
-                    false
+        self.fat
+            .read_dir_cluster(open.first_cluster, &mut |name, is_dir, _, location| {
+                if matches!(name, b"." | b"..") {
+                    return true;
                 }
-            }
-        }).ok_or(FsError::Io)?;
+                if *skip != 0 {
+                    *skip -= 1;
+                    return true;
+                }
+                match Self::intern_location(identities, next_identity, location) {
+                    Ok(id) => visit(
+                        id,
+                        name,
+                        if is_dir {
+                            FileType::Directory
+                        } else {
+                            FileType::File
+                        },
+                    ),
+                    Err(error) => {
+                        result = Err(error);
+                        false
+                    }
+                }
+            })
+            .ok_or(FsError::Io)?;
         result
     }
 
-    fn canonical_location(&mut self, path: &str, output: &mut [u8]) -> Result<(usize, (u64, u16)), FsError> {
+    fn canonical_location(
+        &mut self,
+        path: &str,
+        output: &mut [u8],
+    ) -> Result<(usize, (u64, u16)), FsError> {
         self.ensure_healthy()?;
         path::validate_absolute(path)?;
-        self.fat.locate_path(path.as_bytes(), output).map_err(Self::map_error)
+        self.fat
+            .locate_path(path.as_bytes(), output)
+            .map_err(Self::map_error)
     }
 
     fn stable_id(&mut self, path: &str) -> Result<u64, FsError> {
@@ -365,7 +392,10 @@ impl<D: BlockDevice> FatFs<D> {
     }
 
     fn pinned(&self, location: (u64, u16)) -> bool {
-        self.handles.iter().flatten().any(|open| open.entry_location == location)
+        self.handles
+            .iter()
+            .flatten()
+            .any(|open| open.entry_location == location)
     }
 
     fn rename_stable(&mut self, old: &str, new: &str) -> Result<(), FsError> {
@@ -384,16 +414,20 @@ impl<D: BlockDevice> FatFs<D> {
         let directory = self.stat(old)?.file_type == FileType::Directory;
         let mut new_parent = [0; 128];
         let (parent_len, _) = self.canonical_location(parent_path(new)?, &mut new_parent)?;
-        let canonical_old = core::str::from_utf8(&old_path[..old_len]).map_err(|_| FsError::InvalidPath)?;
+        let canonical_old =
+            core::str::from_utf8(&old_path[..old_len]).map_err(|_| FsError::InvalidPath)?;
         if directory {
-            if destination.is_some() || parent_path(canonical_old)?.as_bytes() != &new_parent[..parent_len] {
+            if destination.is_some()
+                || parent_path(canonical_old)?.as_bytes() != &new_parent[..parent_len]
+            {
                 return Err(FsError::Unsupported);
             }
             for open in self.handles.iter().flatten() {
                 let len = open.path_len as usize;
                 if open.path[..len].starts_with(&old_path[..old_len])
                     && open.path.get(old_len) == Some(&b'/')
-                    && len - old_len + new.len() - parent_path(new)?.len() + parent_len > open.path.len()
+                    && len - old_len + new.len() - parent_path(new)?.len() + parent_len
+                        > open.path.len()
                 {
                     return Err(FsError::InvalidPath);
                 }
@@ -404,7 +438,9 @@ impl<D: BlockDevice> FatFs<D> {
         let result = self.fat.rename_path(old.as_bytes(), new.as_bytes());
         self.mutation(result)?;
         let mut new_path = [0; 128];
-        let (new_len, location) = self.canonical_location(new, &mut new_path).inspect_err(|_| self.poisoned = true)?;
+        let (new_len, location) = self
+            .canonical_location(new, &mut new_path)
+            .inspect_err(|_| self.poisoned = true)?;
         if let Some(destination) = destination {
             self.identities.remove(&destination);
         }
@@ -431,7 +467,9 @@ impl<D: BlockDevice> FatFs<D> {
     }
 
     fn handle_slot(&self, handle: FileHandle) -> Result<FatOpen, FsError> {
-        if self.fat.media_uncertain() || !self.fat.device().available() { return Err(FsError::BadHandle); }
+        if self.fat.media_uncertain() || !self.fat.device().available() {
+            return Err(FsError::BadHandle);
+        }
         let (idx, generation) = split_local_handle(handle)?;
         self.handles
             .get(idx)
@@ -505,7 +543,11 @@ impl<D: BlockDevice> FatFs<D> {
         if let Some(uid) = self.private_owner {
             stat.uid = uid;
             stat.gid = uid;
-            stat.mode = if stat.file_type == FileType::Directory { 0o700 } else { 0o600 };
+            stat.mode = if stat.file_type == FileType::Directory {
+                0o700
+            } else {
+                0o600
+            };
             if read_only {
                 stat.mode &= !0o200;
             }
@@ -514,10 +556,18 @@ impl<D: BlockDevice> FatFs<D> {
         if self.user_storage {
             if path.eq_ignore_ascii_case("/SSHKEY.BIN")
                 || path.eq_ignore_ascii_case("/SSHAUTH.BIN")
-                || path.split('/').nth(1).is_some_and(|part| part.eq_ignore_ascii_case("sunlight-kv")) {
+                || path
+                    .split('/')
+                    .nth(1)
+                    .is_some_and(|part| part.eq_ignore_ascii_case("sunlight-kv"))
+            {
                 stat.uid = 0;
                 stat.gid = 0;
-                stat.mode = if stat.file_type == FileType::Directory { 0o700 } else { 0o600 };
+                stat.mode = if stat.file_type == FileType::Directory {
+                    0o700
+                } else {
+                    0o600
+                };
                 return stat;
             }
             if let Some(owner) = path
@@ -544,7 +594,9 @@ impl<D: BlockDevice> FatFs<D> {
     }
 
     fn check_path_writable(&mut self, path: &[u8]) -> Result<(), FsError> {
-        if self.fat.device().is_read_only() { return Err(FsError::ReadOnlyFilesystem); }
+        if self.fat.device().is_read_only() {
+            return Err(FsError::ReadOnlyFilesystem);
+        }
         if self.private_owner.is_some()
             && self.fat.stat_path(path).is_some_and(|stat| stat.read_only)
         {
@@ -580,7 +632,13 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
             (len, location, Some(self.intern(location)?))
         } else {
             stored[..path_bytes.len()].copy_from_slice(path_bytes);
-            (path_bytes.len(), self.fat.entry_location(path_bytes).map_err(Self::map_error)?, None)
+            (
+                path_bytes.len(),
+                self.fat
+                    .entry_location(path_bytes)
+                    .map_err(Self::map_error)?,
+                None,
+            )
         };
         for (idx, slot) in self.handles.iter_mut().enumerate() {
             if slot.is_none() {
@@ -660,7 +718,9 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
     }
 
     fn write(&mut self, handle: FileHandle, offset: usize, buf: &[u8]) -> Result<usize, FsError> {
-        if self.fat.device().is_read_only() { return Err(FsError::ReadOnlyFilesystem); }
+        if self.fat.device().is_read_only() {
+            return Err(FsError::ReadOnlyFilesystem);
+        }
         let open = self.authenticated_open(handle)?;
         if self.private_owner.is_some() && open.read_only {
             return Err(FsError::ReadOnlyFilesystem);
@@ -685,7 +745,9 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
     }
 
     fn truncate(&mut self, handle: FileHandle) -> Result<(), FsError> {
-        if self.fat.device().is_read_only() { return Err(FsError::ReadOnlyFilesystem); }
+        if self.fat.device().is_read_only() {
+            return Err(FsError::ReadOnlyFilesystem);
+        }
         let open = self.authenticated_open(handle)?;
         if self.private_owner.is_some() && open.read_only {
             return Err(FsError::ReadOnlyFilesystem);
@@ -723,7 +785,9 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
 
     fn sync_file(&mut self, handle: FileHandle) -> Result<(), FsError> {
         self.handle_slot(handle)?;
-        if self.fat.device().is_read_only() { return Ok(()); }
+        if self.fat.device().is_read_only() {
+            return Ok(());
+        }
         self.fat.sync().map_err(|error| match error {
             sunlight_block::BlockError::Unsupported => FsError::Unsupported,
             _ => FsError::Io,
@@ -732,7 +796,9 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
 
     fn sync_dir(&mut self, path: &str) -> Result<(), FsError> {
         self.ensure_healthy()?;
-        if self.fat.device().is_read_only() && path == "/" { return Ok(()); }
+        if self.fat.device().is_read_only() && path == "/" {
+            return Ok(());
+        }
         let stat = self
             .fat
             .stat_path(path.as_bytes())
@@ -827,7 +893,9 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
     }
 
     fn chmod(&mut self, path: &str, mode: u16) -> Result<(), FsError> {
-        if self.fat.device().is_read_only() { return Err(FsError::ReadOnlyFilesystem); }
+        if self.fat.device().is_read_only() {
+            return Err(FsError::ReadOnlyFilesystem);
+        }
         if self.private_owner.is_some() && self.stat(path)?.mode == mode {
             return Ok(());
         }
@@ -835,7 +903,9 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
     }
 
     fn chown(&mut self, _path: &str, _uid: u32, _gid: u32) -> Result<(), FsError> {
-        if self.fat.device().is_read_only() { return Err(FsError::ReadOnlyFilesystem); }
+        if self.fat.device().is_read_only() {
+            return Err(FsError::ReadOnlyFilesystem);
+        }
         Err(FsError::Unsupported)
     }
 
@@ -948,13 +1018,13 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
         f: &mut dyn FnMut(&VfsDirEntry) -> bool,
     ) -> Result<(), FsError> {
         let mut error = None;
-        self.read_dir_raw(path, &mut |name, kind, size| {
-            match VfsDirEntry::from_bytes(name, kind, size) {
-                Ok(entry) => f(&entry),
-                Err(reason) => {
-                    error = Some(reason);
-                    false
-                }
+        self.read_dir_raw(path, &mut |name, kind, size| match VfsDirEntry::from_bytes(
+            name, kind, size,
+        ) {
+            Ok(entry) => f(&entry),
+            Err(reason) => {
+                error = Some(reason);
+                false
             }
         })?;
         error.map_or(Ok(()), Err)
@@ -1229,11 +1299,17 @@ impl<D: BlockDevice> Vfs<D> {
         if self.count != 0 {
             return Err(FsError::Busy);
         }
-        let mut entries = seed.iter().filter(|entry| path::service_downloads(entry.path));
+        let mut entries = seed
+            .iter()
+            .filter(|entry| path::service_downloads(entry.path));
         if !entries.next().is_some_and(|entry| {
-            entry.path == path::SERVICE_DOWNLOADS && entry.is_dir
-                && entry.uid == 0 && entry.gid == 0 && entry.mode == mode::DIR_700
-        }) || entries.next().is_some() {
+            entry.path == path::SERVICE_DOWNLOADS
+                && entry.is_dir
+                && entry.uid == 0
+                && entry.gid == 0
+                && entry.mode == mode::DIR_700
+        }) || entries.next().is_some()
+        {
             return Err(FsError::InvalidPath);
         }
         self.downloads_authority = DownloadsAuthority::Reserved;
@@ -1241,7 +1317,8 @@ impl<D: BlockDevice> Vfs<D> {
     }
 
     fn check_service_reservation(&self, path: &str) -> Result<(), FsError> {
-        if self.downloads_authority == DownloadsAuthority::Reserved && path::service_downloads(path) {
+        if self.downloads_authority == DownloadsAuthority::Reserved && path::service_downloads(path)
+        {
             return Err(FsError::Unsupported);
         }
         Ok(())
@@ -1298,17 +1375,24 @@ impl<D: BlockDevice> Vfs<D> {
         source: u64,
         protected: bool,
     ) -> Result<(), FsError> {
-        if matches!(fs, FsNode::Fat(_)) { self.check_fat_admission()?; }
-        self.install_mount(path, source, protected, || fs).map(|_| ())
+        if matches!(fs, FsNode::Fat(_)) {
+            self.check_fat_admission()?;
+        }
+        self.install_mount(path, source, protected, || fs)
+            .map(|_| ())
     }
 
     fn check_fat_admission(&self) -> Result<(), FsError> {
         for mount in self.mounts.iter().flatten() {
-            if matches!(&mount.fs, FsNode::Fat(fs) if fs.fat.media_uncertain() && !fs.fat.device().is_read_only()) {
+            if matches!(&mount.fs, FsNode::Fat(fs) if fs.fat.media_uncertain() && !fs.fat.device().is_read_only())
+            {
                 return Err(FsError::Io);
             }
             #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
-            if matches!(mount.device_attachment, Some(attachment::DeviceState::Settling(_))) {
+            if matches!(
+                mount.device_attachment,
+                Some(attachment::DeviceState::Settling(_))
+            ) {
                 return Err(FsError::Busy);
             }
         }
@@ -1417,14 +1501,22 @@ impl<D: BlockDevice> Vfs<D> {
 
     /// True for a path resolved into the protected boot filesystem mounted at /boot.
     pub fn is_protected_boot_path(&self, path: &str) -> bool {
-        self.resolve_mount(path).ok().and_then(|(index, _)| self.mounts[index].as_ref())
+        self.resolve_mount(path)
+            .ok()
+            .and_then(|(index, _)| self.mounts[index].as_ref())
             .is_some_and(|mount| mount.protected && mount.path == "/boot")
     }
 
     pub fn is_trusted_state_path(&self, path: &str) -> bool {
-        self.resolve_mount(path).ok().and_then(|(index, _)| self.mounts[index].as_ref())
-            .is_some_and(|mount| mount.protected && mount.source != 0 && mount.path == "/state"
-                && matches!(&mount.fs, FsNode::Fat(_)))
+        self.resolve_mount(path)
+            .ok()
+            .and_then(|(index, _)| self.mounts[index].as_ref())
+            .is_some_and(|mount| {
+                mount.protected
+                    && mount.source != 0
+                    && mount.path == "/state"
+                    && matches!(&mount.fs, FsNode::Fat(_))
+            })
     }
 
     pub fn private_user_data_owner(&self, path: &str) -> Option<u32> {
@@ -1435,8 +1527,15 @@ impl<D: BlockDevice> Vfs<D> {
         }
     }
 
-    fn check_private_user_data(&self, path: &str, caller: crate::Credential) -> Result<(), FsError> {
-        if self.private_user_data_owner(path).is_some_and(|uid| uid != caller.uid) {
+    fn check_private_user_data(
+        &self,
+        path: &str,
+        caller: crate::Credential,
+    ) -> Result<(), FsError> {
+        if self
+            .private_user_data_owner(path)
+            .is_some_and(|uid| uid != caller.uid)
+        {
             return Err(FsError::PermissionDenied);
         }
         Ok(())
@@ -1445,7 +1544,10 @@ impl<D: BlockDevice> Vfs<D> {
     /// Resolve a previously authorized mount incarnation without another
     /// pathname lookup. An unpublished or poisoned count is unavailable.
     pub fn fat_capacity(&self, mount_id: u64) -> Result<(u32, u32, u32), FsError> {
-        let mount = self.mounts.iter().flatten()
+        let mount = self
+            .mounts
+            .iter()
+            .flatten()
             .find(|m| u64::from(m.tag) + 1 == mount_id)
             .ok_or(FsError::NotFound)?;
         match &mount.fs {
@@ -1470,7 +1572,12 @@ impl<D: BlockDevice> Vfs<D> {
         self.validate_attachment_target(path, Some(source), false)
     }
 
-    fn validate_attachment_target(&mut self, path: &str, source: Option<u64>, protected_boot: bool) -> Result<(), FsError> {
+    fn validate_attachment_target(
+        &mut self,
+        path: &str,
+        source: Option<u64>,
+        protected_boot: bool,
+    ) -> Result<(), FsError> {
         path::validate_absolute(path)?;
         if path.len() >= 128 || path.contains("//") {
             return Err(FsError::InvalidPath);
@@ -1867,9 +1974,8 @@ impl<D: BlockDevice> Vfs<D> {
         mode: u16,
         replace: bool,
     ) -> Result<(), FsError> {
-        let (fs, old_local, new_local) = self.prepare_private_publication(
-            old_path, new_path, uid, gid, mode, replace,
-        )?;
+        let (fs, old_local, new_local) =
+            self.prepare_private_publication(old_path, new_path, uid, gid, mode, replace)?;
         fs.rename(old_local, new_local)?;
         validate_private_stat(fs.stat(new_local)?, uid, gid, mode)
     }
@@ -1878,15 +1984,20 @@ impl<D: BlockDevice> Vfs<D> {
     /// Its root tmpfs can commit without allocating or replacing a pinned
     /// destination inode after the kernel accepts the reply.
     pub fn publish_private_if(
-        &mut self, old_path: &str, new_path: &str, uid: u32, gid: u32,
-        mode: u16, replace: bool, acknowledge: impl FnOnce() -> bool,
+        &mut self,
+        old_path: &str,
+        new_path: &str,
+        uid: u32,
+        gid: u32,
+        mode: u16,
+        replace: bool,
+        acknowledge: impl FnOnce() -> bool,
     ) -> Result<(), FsError> {
         if old_path == new_path {
             return Err(FsError::InvalidPath);
         }
-        let (fs, old_local, new_local) = self.prepare_private_publication(
-            old_path, new_path, uid, gid, mode, replace,
-        )?;
+        let (fs, old_local, new_local) =
+            self.prepare_private_publication(old_path, new_path, uid, gid, mode, replace)?;
         match fs {
             FsNode::Ram(fs) => fs.rename_private_if(old_local, new_local, acknowledge),
             FsNode::Fat(_) => Err(FsError::Unsupported),
@@ -1909,7 +2020,9 @@ impl<D: BlockDevice> Vfs<D> {
             return Err(FsError::BadHandle);
         }
         match &mut self.mounts[mount].as_mut().ok_or(FsError::BadHandle)?.fs {
-            FsNode::Ram(fs) => fs.publish_runtime_if(local_handle, source, destination, acknowledge),
+            FsNode::Ram(fs) => {
+                fs.publish_runtime_if(local_handle, source, destination, acknowledge)
+            }
             FsNode::Fat(_) => Err(FsError::Unsupported),
         }
     }
@@ -1962,8 +2075,12 @@ impl<D: BlockDevice> Vfs<D> {
     }
 
     /// Withdraw exactly the named sealed inode, preserving already open handles.
-    pub fn retire_runtime_if(&mut self, handle: FileHandle, name: &str,
-        acknowledge: impl FnOnce() -> bool) -> Result<(), FsError> {
+    pub fn retire_runtime_if(
+        &mut self,
+        handle: FileHandle,
+        name: &str,
+        acknowledge: impl FnOnce() -> bool,
+    ) -> Result<(), FsError> {
         let (mount, local_handle) = self.unpack_handle(handle)?;
         let (named_mount, name) = self.resolve_mount(name)?;
         if named_mount != mount {
@@ -1976,8 +2093,13 @@ impl<D: BlockDevice> Vfs<D> {
     }
 
     fn prepare_private_publication<'a>(
-        &mut self, old_path: &'a str, new_path: &'a str, uid: u32, gid: u32,
-        mode: u16, replace: bool,
+        &mut self,
+        old_path: &'a str,
+        new_path: &'a str,
+        uid: u32,
+        gid: u32,
+        mode: u16,
+        replace: bool,
     ) -> Result<(&mut FsNode<D>, &'a str, &'a str), FsError> {
         if parent_path(old_path)? != parent_path(new_path)? {
             return Err(FsError::Unsupported);
@@ -2222,15 +2344,32 @@ mod tests {
         const FILE: &str = "/root/Downloads/file";
         let mut legacy: Vfs = Vfs::new();
         legacy.reserve_service_downloads(DOWNLOADS_SEED).unwrap();
-        legacy.mount_tmpfs("/", crate::Tmpfs::new(DOWNLOADS_SEED)).unwrap();
-        assert_eq!(legacy.open(path::SERVICE_DOWNLOADS), Err(FsError::Unsupported));
-        assert_eq!(legacy.create_file(FILE, 0, 0, mode::FILE_644), Err(FsError::Unsupported));
-        assert_eq!(legacy.mkdir("/root/Downloads/dir", 0, 0, mode::DIR_700), Err(FsError::Unsupported));
+        legacy
+            .mount_tmpfs("/", crate::Tmpfs::new(DOWNLOADS_SEED))
+            .unwrap();
+        assert_eq!(
+            legacy.open(path::SERVICE_DOWNLOADS),
+            Err(FsError::Unsupported)
+        );
+        assert_eq!(
+            legacy.create_file(FILE, 0, 0, mode::FILE_644),
+            Err(FsError::Unsupported)
+        );
+        assert_eq!(
+            legacy.mkdir("/root/Downloads/dir", 0, 0, mode::DIR_700),
+            Err(FsError::Unsupported)
+        );
         assert_eq!(legacy.rename("/root/boot", FILE), Err(FsError::Unsupported));
-        assert_eq!(legacy.mount_tmpfs("/root", crate::Tmpfs::new(&[])), Err(FsError::Unsupported));
+        assert_eq!(
+            legacy.mount_tmpfs("/root", crate::Tmpfs::new(&[])),
+            Err(FsError::Unsupported)
+        );
         assert_eq!(legacy.rename("/root", "/moved"), Err(FsError::Busy));
         assert_eq!(legacy.unlink("/root"), Err(FsError::Busy));
-        assert_eq!(legacy.reserve_service_downloads(DOWNLOADS_SEED), Err(FsError::Busy));
+        assert_eq!(
+            legacy.reserve_service_downloads(DOWNLOADS_SEED),
+            Err(FsError::Busy)
+        );
         let handle = legacy.open("/root/boot").unwrap();
         let mut data = [0; 4];
         assert_eq!(legacy.read(handle, 0, &mut data), Ok(4));
@@ -2245,14 +2384,19 @@ mod tests {
             RamEntry::file("/root/Downloads/data", 0, 0, mode::FILE_644, b"preserve"),
         ];
         let mut legacy: Vfs = Vfs::new();
-        assert_eq!(legacy.reserve_service_downloads(&seed), Err(FsError::InvalidPath));
+        assert_eq!(
+            legacy.reserve_service_downloads(&seed),
+            Err(FsError::InvalidPath)
+        );
     }
 
     #[test]
     fn downloads_mount_refuses_live_references_and_existing_data() {
         const FILE: &str = "/root/Downloads/existing";
         let mut service: Vfs = Vfs::new();
-        service.mount_tmpfs("/", crate::Tmpfs::new(DOWNLOADS_SEED)).unwrap();
+        service
+            .mount_tmpfs("/", crate::Tmpfs::new(DOWNLOADS_SEED))
+            .unwrap();
         let cwd = service.open(path::SERVICE_DOWNLOADS).unwrap();
         assert_eq!(service.mount_service_downloads(), Err(FsError::Busy));
         service.close(cwd).unwrap();
@@ -2273,27 +2417,64 @@ mod tests {
         const FILE: &str = "/root/Downloads/file";
         const MOVED: &str = "/root/Downloads/moved";
         let mut service: Vfs = Vfs::new();
-        service.mount_tmpfs("/", crate::Tmpfs::new(DOWNLOADS_SEED)).unwrap();
+        service
+            .mount_tmpfs("/", crate::Tmpfs::new(DOWNLOADS_SEED))
+            .unwrap();
         service.mount_service_downloads().unwrap();
-        assert_eq!(service.mount_tmpfs("/root", crate::Tmpfs::new(&[])), Err(FsError::Unsupported));
+        assert_eq!(
+            service.mount_tmpfs("/root", crate::Tmpfs::new(&[])),
+            Err(FsError::Unsupported)
+        );
         assert_eq!(service.rename("/root", "/moved"), Err(FsError::Busy));
         assert_eq!(service.unlink(path::SERVICE_DOWNLOADS), Err(FsError::Busy));
         let baseline = service.open_handle_count();
         let root = service.open("/").unwrap();
         let cwd = service.open(path::SERVICE_DOWNLOADS).unwrap();
         let actor = crate::Credential { uid: 0, gid: 0 };
-        let owner = service.stat_beneath(root, cwd, ".", actor).unwrap().mount_id;
-        assert_ne!(owner, service.stat_beneath(root, root, "/root", actor).unwrap().mount_id);
-        service.mkdir_beneath(root, cwd, "new-dir", actor, 0o700, |_, _| Ok(())).unwrap();
-        assert_eq!(service.stat_beneath(root, cwd, "new-dir", actor).unwrap().mount_id, owner);
-        let handle = service.open_file_options_beneath(
-            root, cwd, "file", actor,
-            OpenOptions { read: true, write: true, create_mode: Some(0o644), ..OpenOptions::default() },
-            |_, _| Ok(()),
-        ).unwrap();
+        let owner = service
+            .stat_beneath(root, cwd, ".", actor)
+            .unwrap()
+            .mount_id;
+        assert_ne!(
+            owner,
+            service
+                .stat_beneath(root, root, "/root", actor)
+                .unwrap()
+                .mount_id
+        );
+        service
+            .mkdir_beneath(root, cwd, "new-dir", actor, 0o700, |_, _| Ok(()))
+            .unwrap();
+        assert_eq!(
+            service
+                .stat_beneath(root, cwd, "new-dir", actor)
+                .unwrap()
+                .mount_id,
+            owner
+        );
+        let handle = service
+            .open_file_options_beneath(
+                root,
+                cwd,
+                "file",
+                actor,
+                OpenOptions {
+                    read: true,
+                    write: true,
+                    create_mode: Some(0o644),
+                    ..OpenOptions::default()
+                },
+                |_, _| Ok(()),
+            )
+            .unwrap();
         service.write(handle, 0, b"one").unwrap();
-        assert_eq!(service.rename(FILE, "/root/moved"), Err(FsError::Unsupported));
-        service.rename_beneath(root, cwd, "file", "moved", actor, false, |_, _, _| Ok(())).unwrap();
+        assert_eq!(
+            service.rename(FILE, "/root/moved"),
+            Err(FsError::Unsupported)
+        );
+        service
+            .rename_beneath(root, cwd, "file", "moved", actor, false, |_, _, _| Ok(()))
+            .unwrap();
         assert_eq!(service.stat(FILE), Err(FsError::NotFound));
         assert_eq!(service.stat(MOVED).unwrap().size, 3);
         let mut data = [0; 3];
@@ -2524,34 +2705,68 @@ mod tests {
         use core::cell::Cell;
         struct ReadOnly<'a>(MemDisk<'a>, &'a Cell<bool>);
         impl BlockDevice for ReadOnly<'_> {
-            fn is_read_only(&self) -> bool { true }
-            fn available(&self) -> bool { self.1.get() }
-            fn read_block(&mut self, block: u64, data: &mut [u8; 512]) -> Result<(), sunlight_block::BlockError> {
+            fn is_read_only(&self) -> bool {
+                true
+            }
+            fn available(&self) -> bool {
+                self.1.get()
+            }
+            fn read_block(
+                &mut self,
+                block: u64,
+                data: &mut [u8; 512],
+            ) -> Result<(), sunlight_block::BlockError> {
                 assert!(self.available());
                 self.0.read_block(block, data)
             }
-            fn write_block(&mut self, _: u64, _: &[u8; 512]) -> Result<(), sunlight_block::BlockError> { panic!() }
-            fn flush(&mut self) -> Result<(), sunlight_block::BlockError> { panic!() }
-            fn block_count(&self) -> u64 { self.0.block_count() }
+            fn write_block(
+                &mut self,
+                _: u64,
+                _: &[u8; 512],
+            ) -> Result<(), sunlight_block::BlockError> {
+                panic!()
+            }
+            fn flush(&mut self) -> Result<(), sunlight_block::BlockError> {
+                panic!()
+            }
+            fn block_count(&self) -> u64 {
+                self.0.block_count()
+            }
         }
         let mut first = boot_image();
         let mut second = boot_image();
         let present = Cell::new(true);
-        let make = |disk| FatFs::new_attachment(Fat32::mount(ReadOnly(MemDisk::new(disk), &present)).unwrap());
+        let make = |disk| {
+            FatFs::new_attachment(Fat32::mount(ReadOnly(MemDisk::new(disk), &present)).unwrap())
+        };
         let mut fs = Vfs::new();
         fs.mount_ramfs("/", RamFs::new(ROOT_ENTRIES)).unwrap();
         let target = "/mnt/disk";
-        let old = fs.publish_prepared_device(target, make(&mut first)).unwrap();
+        let old = fs
+            .publish_prepared_device(target, make(&mut first))
+            .unwrap();
         let handle = fs.open("/mnt/disk/HELLO.TXT").unwrap();
         let revision = fs.topology_revision();
-        assert!(matches!(fs.prepare_interactive_device_withdrawal(old), Err(FsError::Busy)));
+        assert!(matches!(
+            fs.prepare_interactive_device_withdrawal(old),
+            Err(FsError::Busy)
+        ));
         assert_eq!(fs.topology_revision(), revision);
         assert!(fs.stat("/mnt/disk/HELLO.TXT").is_ok());
         present.set(false);
-        assert_eq!(fs.disconnected_attachment(|dev| !dev.available()), Some((old, 1, true)));
+        assert_eq!(
+            fs.disconnected_attachment(|dev| !dev.available()),
+            Some((old, 1, true))
+        );
         for _ in 0..2 {
-            assert!(matches!(fs.prepare_device_withdrawal(old), Err(FsError::Busy)));
-            assert_eq!(fs.disconnected_attachment(|dev| !dev.available()), Some((old, 1, false)));
+            assert!(matches!(
+                fs.prepare_device_withdrawal(old),
+                Err(FsError::Busy)
+            ));
+            assert_eq!(
+                fs.disconnected_attachment(|dev| !dev.available()),
+                Some((old, 1, false))
+            );
         }
         assert!(fs.read(handle, 0, &mut [0; 1]).is_err());
         fs.close(handle).unwrap();
@@ -2562,12 +2777,20 @@ mod tests {
         settled.synchronize().unwrap();
         fs.finish_device_withdrawal(&settled).unwrap();
         present.set(true);
-        let fresh = fs.publish_prepared_device(target, make(&mut second)).unwrap();
+        let fresh = fs
+            .publish_prepared_device(target, make(&mut second))
+            .unwrap();
         assert_ne!(fresh, old);
-        assert_eq!(fs.finish_device_withdrawal(&settled), Err(FsError::NotFound));
+        assert_eq!(
+            fs.finish_device_withdrawal(&settled),
+            Err(FsError::NotFound)
+        );
         assert!(fs.read(handle, 0, &mut [0; 1]).is_err());
         present.set(false);
-        assert_eq!(fs.disconnected_attachment(|dev| !dev.available()), Some((fresh, 0, true)));
+        assert_eq!(
+            fs.disconnected_attachment(|dev| !dev.available()),
+            Some((fresh, 0, true))
+        );
         let mut removal = fs.prepare_shutdown_withdrawal(fresh).unwrap();
         removal.synchronize().unwrap();
         fs.finish_device_withdrawal(&removal).unwrap();
@@ -2680,6 +2903,6 @@ mod tests {
 mod anchored;
 #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
 mod attachment;
+pub use anchored::{ObjectMetadata, OpenOptions};
 #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
 pub use attachment::{AttachmentCapacity, AttachmentRow, DeviceWithdrawal};
-pub use anchored::{ObjectMetadata, OpenOptions};

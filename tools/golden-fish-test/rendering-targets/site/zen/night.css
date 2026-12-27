@@ -1,0 +1,9 @@
+@import "base.css";
+body { background: #14221f; color: #edf4ec; }
+#banner { background: #1d3831; border-bottom: 4px solid #82c2aa; }
+#composition { flex-direction: row-reverse; }
+#sidebar { background: #23453d; }
+article { background: #1d3831; }
+.feature { border-color: #53786e; }
+#feature { border-color: #82c2aa; }
+a { color: #b6e4cc; }

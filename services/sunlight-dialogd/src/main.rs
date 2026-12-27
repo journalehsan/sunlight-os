@@ -413,7 +413,11 @@ impl FileDialogState {
     }
 
     fn load_directory(&mut self, path: PathBuf) {
-        match self.directory_reader.as_ref().and_then(|reader| reader.read(path)) {
+        match self
+            .directory_reader
+            .as_ref()
+            .and_then(|reader| reader.read(path))
+        {
             Some((mut entries, capped)) => {
                 self.row_count = entries.len();
                 entries.sort_by(compare_entries);
@@ -1614,7 +1618,11 @@ impl DialogServer {
                     Ok(req) => req,
                     Err(err) => return IpcMsg::with_label(DialogMsg::ERROR).word(0, err.code()),
                 };
-                match present_dialog(request, self.recent_colors.clone(), self.directory_reader.clone()) {
+                match present_dialog(
+                    request,
+                    self.recent_colors.clone(),
+                    self.directory_reader.clone(),
+                ) {
                     Ok(result) => {
                         if let DialogResult::ColorSelected(hex) = &result {
                             if let Some(color) = Rgba::parse_hex(hex, true) {
@@ -1664,11 +1672,13 @@ struct DirectoryReader(SyncSender<DirectoryRequest>);
 impl DirectoryReader {
     fn start() -> Option<Self> {
         let (sender, requests) = sync_channel::<DirectoryRequest>(1);
-        std::thread::Builder::new().spawn(move || {
-            while let Ok((path, reply)) = requests.recv() {
-                let _ = reply.send(read_picker_directory(path));
-            }
-        }).ok()?;
+        std::thread::Builder::new()
+            .spawn(move || {
+                while let Ok((path, reply)) = requests.recv() {
+                    let _ = reply.send(read_picker_directory(path));
+                }
+            })
+            .ok()?;
         Some(Self(sender))
     }
 
@@ -1694,7 +1704,8 @@ fn read_picker_directory(path: PathBuf) -> Option<DirectoryListing> {
         }
         entries.push(DirEntry::from_record(record));
         true
-    }).ok()?;
+    })
+    .ok()?;
     Some((entries, capped))
 }
 

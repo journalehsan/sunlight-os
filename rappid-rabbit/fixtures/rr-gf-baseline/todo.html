@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>RR baseline todo</title><main><h1>Todo</h1><input id="item" placeholder="item"><button id="add">Add</button><ul id="list"></ul><p id="state">ready</p></main><script>
+const item=document.getElementById('item'); const list=document.getElementById('list');
+document.getElementById('add').addEventListener('click',()=>{const li=document.createElement('li');li.textContent=item.value;list.appendChild(li);item.value='';document.getElementById('state').textContent='updated';});
+</script>

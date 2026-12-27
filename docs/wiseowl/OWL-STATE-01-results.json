@@ -1,0 +1,25 @@
+{
+  "milestone": "OWL-STATE-01",
+  "status": "PARTIAL",
+  "gates": {
+    "state_storage_contract_audit": "PASS",
+    "native_storage_adapter": "PARTIAL",
+    "authorized_state_provisioning": "NOT_RUN",
+    "unauthorized_provisioning_denial": "PASS",
+    "memorydb_native_startup": "NOT_RUN",
+    "index_native_startup": "NOT_RUN",
+    "native_remember_recall": "NOT_RUN",
+    "native_restart_persistence": "NOT_RUN",
+    "owner_isolation": "NOT_RUN",
+    "host_regressions": "NOT_RUN",
+    "native_build_compatibility": "NOT_RUN",
+    "resource_settlement": "NOT_RUN",
+    "incident_vm_preservation": "PASS"
+  },
+  "change": {
+    "path": "services/sunlightd/src/main.rs",
+    "detail": "wiseowl-memorydb.service now declares Capability=vfs and a service-table regression test enforces it"
+  },
+  "known_blocker": "native adapter provisions namespaces through authenticated sunlight-sm; file-handle transport and live QEMU qualification remain outstanding",
+  "prior_evidence": "target/owl-memory-native-verify-01.boot.log:1166-1167"
+}

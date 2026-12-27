@@ -107,7 +107,8 @@ impl Acquisition {
         };
         let mut source = if replay {
             let (_, spawn, source) = pending.as_ref().unwrap();
-            if *spawn != self.spawn || source.launch_path() != path || source.authority != authority {
+            if *spawn != self.spawn || source.launch_path() != path || source.authority != authority
+            {
                 return Some(Err(()));
             }
             pending.take().unwrap().2
@@ -132,7 +133,10 @@ impl Acquisition {
                 let Some(interpreter) =
                     crate::process::elf_loader::MuslInterpreter::authenticate(bytes, launch_path)
                 else {
-                    crate::serial_println!("[MUSL] interpreter identity rejected path={}", source.path);
+                    crate::serial_println!(
+                        "[MUSL] interpreter identity rejected path={}",
+                        source.path
+                    );
                     break Err(executable::Error::Protocol);
                 };
                 crate::serial_println!("[MUSL] authenticated interpreter path={}", source.path);

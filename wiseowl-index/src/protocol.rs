@@ -65,7 +65,10 @@ pub enum IndexRequest {
     GetDigest {
         source_id: u64,
     },
-    SearchEvidence { text: String, limit: u32 },
+    SearchEvidence {
+        text: String,
+        limit: u32,
+    },
     QualifiedEvidence(Vec<crate::qualified_evidence::EvidenceLocator>),
 }
 

@@ -1,0 +1,18 @@
+{
+  "id": "sunjs-dynamic-dom",
+  "document": "dynamic_dom.html",
+  "viewport": {"width": 360, "height": 180},
+  "requires": ["sunjs", "dom_mutation", "click"],
+  "steps": [
+    {"op": "run_scripts"},
+    {"op": "check", "assertion": {"type": "text", "selector": "#status", "expected": "ready"}},
+    {"op": "click", "selector": "#add"},
+    {"op": "check", "assertion": {"type": "text", "selector": "#status", "expected": "added"}}
+  ],
+  "assertions": [
+    {"type": "count", "selector": "#items > li", "expected": 1},
+    {"type": "text", "selector": "#items", "expected": "item"},
+    {"type": "attribute", "selector": "#items > li", "name": "class", "expected": "done"},
+    {"type": "style", "selector": "#items > li", "property": "color", "expected": "#0a7734"}
+  ]
+}

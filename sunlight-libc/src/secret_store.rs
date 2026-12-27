@@ -381,9 +381,8 @@ impl SecretStore {
 
         let mut temporary = [0u8; MAX_PATH];
         let descriptor_owned = libc::secret_stage_owned_by_descriptor();
-        let (fd, temporary_len) = self.create_temp(
-            options.destination, &mut temporary, descriptor_owned,
-        )?;
+        let (fd, temporary_len) =
+            self.create_temp(options.destination, &mut temporary, descriptor_owned)?;
         let temporary = &temporary[..temporary_len];
 
         let mut written = self.write_validate(fd, secret, options, validator);
@@ -780,8 +779,15 @@ mod tests {
 
         let status = std::fs::read_to_string("/proc/self/status").unwrap();
         let read_id = |key| -> u32 {
-            status.lines().find_map(|line| line.strip_prefix(key)).unwrap()
-                .split_whitespace().next().unwrap().parse().unwrap()
+            status
+                .lines()
+                .find_map(|line| line.strip_prefix(key))
+                .unwrap()
+                .split_whitespace()
+                .next()
+                .unwrap()
+                .parse()
+                .unwrap()
         };
         let options = SecretFileOptions {
             owner_uid: read_id("Uid:"),
@@ -791,7 +797,10 @@ mod tests {
         assert_eq!(libc::getpid(), u64::from(std::process::id()));
         assert_eq!(validate_options(options), Ok(()));
         assert_eq!(
-            validate_options(SecretFileOptions { owner_uid: options.owner_uid ^ 1, ..options }),
+            validate_options(SecretFileOptions {
+                owner_uid: options.owner_uid ^ 1,
+                ..options
+            }),
             Err(SecretStoreError::PermissionDenied)
         );
     }

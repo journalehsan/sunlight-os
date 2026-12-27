@@ -128,17 +128,16 @@ fn is_empty(reply: Option<(u32, String, Vec<u8>)>) -> bool {
 /// the inherited nameserver capability but loses the session binding once the
 /// broker revokes the session, which is exactly the unauthorized-caller shape.
 fn spawn_orphan() {
-    let _ = sunlight_libc::spawn(
-        b"/mnt/clip-session-orphan",
-        &[b"clip-session-orphan"],
-        None,
-    );
+    let _ = sunlight_libc::spawn(b"/mnt/clip-session-orphan", &[b"clip-session-orphan"], None);
 }
 
 /// Session A: publish the deterministic token and read it back exactly. The
 /// process then exits, so a later A-check proves the item outlives the source.
 pub fn run_a() -> ! {
-    log_line(format_args!("[CLIP03] A START pid={}", sunlight_libc::getpid()));
+    log_line(format_args!(
+        "[CLIP03] A START pid={}",
+        sunlight_libc::getpid()
+    ));
     let set_ok = set_text(TOKEN_A).is_ok();
     log_line(format_args!(
         "[CLIP03] A SET {}",
@@ -192,7 +191,10 @@ pub fn run_a_check() -> ! {
 /// Session B: must not see Session A's item, must own its own item, and must
 /// still resolve to its own item when the request carries forged session words.
 pub fn run_b() -> ! {
-    log_line(format_args!("[CLIP03] B START pid={}", sunlight_libc::getpid()));
+    log_line(format_args!(
+        "[CLIP03] B START pid={}",
+        sunlight_libc::getpid()
+    ));
     let cross_empty = is_empty(get_item());
     log_line(format_args!(
         "[CLIP03] B CROSS-SESSION-GET {}",
@@ -221,9 +223,7 @@ pub fn run_b() -> ! {
     };
     // Forge a session-looking word pair. clipd must ignore it and answer for B.
     let forged_ok = match get_item_with_words(&[0xDEAD_BEEF, 0xFEED_FACE]) {
-        Some((_, mime, payload)) => {
-            mime == MIME && payload.as_slice() == TOKEN_B.as_bytes()
-        }
+        Some((_, mime, payload)) => mime == MIME && payload.as_slice() == TOKEN_B.as_bytes(),
         None => false,
     };
     log_line(format_args!(
@@ -271,7 +271,10 @@ pub fn run_orphan() -> ! {
 /// Session C (new session after B logged out): B's content must be reclaimed,
 /// so a fresh session starts with an empty clipboard.
 pub fn run_c() -> ! {
-    log_line(format_args!("[CLIP03] C START pid={}", sunlight_libc::getpid()));
+    log_line(format_args!(
+        "[CLIP03] C START pid={}",
+        sunlight_libc::getpid()
+    ));
     let reclaimed = is_empty(get_item());
     log_line(format_args!(
         "[CLIP03] C RECLAIM {}",

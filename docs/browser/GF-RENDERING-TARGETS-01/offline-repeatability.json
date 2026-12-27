@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "baseline": "2026-12-27-manjaro-firefox162-initial",
+  "repeat": "2026-12-27-manjaro-firefox162-repeat",
+  "repeat_time_utc": "2026-12-27T16:13:58.168700+00:00",
+  "case_count": 12,
+  "stage_count": 28,
+  "png_hashes_compared": 112,
+  "png_hash_differences": [],
+  "visual_metric_changes": [],
+  "same_engine": true,
+  "same_reference": true,
+  "same_manifest": true,
+  "same_case_summaries": true,
+  "outcome": "PASS"
+}

@@ -1237,7 +1237,8 @@ fn strip_comments(css: &str) -> String {
     result
 }
 
-pub(crate) fn parse_selector(input: &str) -> Option<Selector> {
+/// Parse a single selector using Rabbit’s CSS selector grammar.
+pub fn parse_selector(input: &str) -> Option<Selector> {
     parse_selector_with_original(input, None)
 }
 
@@ -2752,6 +2753,18 @@ impl StyleContext {
         context
     }
 
+    #[cfg(feature = "engine-diagnostics")]
+    pub fn diagnostic_stylesheets(&self) -> &[Stylesheet] {
+        &self.sheets
+    }
+
+    /// Author stylesheets retained from the last resource resolution pass.
+    /// This lets a DOM mutation rebuild embedded rules without dropping
+    /// already-loaded external sheets.
+    pub fn author_stylesheets(&self) -> &[Stylesheet] {
+        &self.sheets
+    }
+
     pub fn viewport_changes_rules(&self, viewport_width: u32) -> bool {
         self.sheets.iter().any(|sheet| {
             sheet.rules.iter().any(|rule| {
@@ -2769,14 +2782,27 @@ impl StyleContext {
     }
 
     /// Presentation policy leaves original computed styles and DOM untouched.
-    pub fn with_shield(mut self, document: &Document, policy: Option<alloc::sync::Arc<crate::content_shield::CosmeticPolicy>>) -> Self {
-        self.hidden = policy.as_ref().map(|p| p.hidden_nodes(document)).unwrap_or_default();
+    pub fn with_shield(
+        mut self,
+        document: &Document,
+        policy: Option<alloc::sync::Arc<crate::content_shield::CosmeticPolicy>>,
+    ) -> Self {
+        self.hidden = policy
+            .as_ref()
+            .map(|p| p.hidden_nodes(document))
+            .unwrap_or_default();
         self.shield = policy;
         self
     }
-    pub fn is_shield_hidden(&self, node_id: NodeId) -> bool { self.hidden.contains(&node_id) }
-    pub fn shield_hidden_count(&self) -> usize { self.hidden.len() }
-    pub fn shield_revision(&self) -> Option<u64> { self.shield.as_ref().map(|p|p.revision) }
+    pub fn is_shield_hidden(&self, node_id: NodeId) -> bool {
+        self.hidden.contains(&node_id)
+    }
+    pub fn shield_hidden_count(&self) -> usize {
+        self.hidden.len()
+    }
+    pub fn shield_revision(&self) -> Option<u64> {
+        self.shield.as_ref().map(|p| p.revision)
+    }
 
     pub fn style_for(&self, node_id: NodeId) -> Option<&ComputedStyle> {
         self.styles.get(node_id).and_then(Option::as_deref)

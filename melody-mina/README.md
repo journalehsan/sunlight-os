@@ -35,13 +35,14 @@ On window close, the app is dropped after the event loop. Controller drop then
 drops `MediaPlayer`, which requests worker shutdown, flushes application audio,
 and releases decoder/source storage.
 
-## The Living Sunlight sample
+## Bundled music samples
 
-Two bundled MP3 examples, `002-Zamfir-EinsamerHirte.mp3` and
-`014-SecretGarden-SongFromASecretGarden.mp3`, are also seeded under both users'
-Music directories. They appear in the normal Melody Mina playlist alongside
-the Ogg and WAV examples, with their ID3 titles and artists, and can be used to test play, pause, seek, and track
-transitions. Each file is decoded to PCM by `sunlight-media`.
+The default Music directories include two AI-generated MP3s,
+`The Dawn We Made.mp3` and `Leave a Little Sunlight On.mp3`. Both have ID3
+titles and embedded JPEG cover art. Melody Mina lists them alongside
+`Catch the Sunlight.ogg` and `The Living Sunlight.wav` for playback and seeking
+across all three formats. The Music folder's credits identify both MP3s as
+made with Suno Pro. [Music Credits.txt](../assets/sounds/Music%20Credits.txt)
 
 `The Living Sunlight.wav` is seeded in both `/home/user/Music` and `/root/Music`,
 so Melody Mina lists it alongside other music on first launch. It is an

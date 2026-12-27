@@ -32,7 +32,8 @@ static POLICY: Mutex<Option<Policy>> = Mutex::new(None);
 #[cfg(target_os = "none")]
 pub(crate) fn configure(seed: &[RamEntry]) {
     let mut buffer = vec![0; fstab::MAX_FSTAB_BYTES];
-    let Ok(table) = sunlight_fs::parse_boot_fstab(seed, buffer.as_mut_slice().try_into().unwrap()) else {
+    let Ok(table) = sunlight_fs::parse_boot_fstab(seed, buffer.as_mut_slice().try_into().unwrap())
+    else {
         crate::serial_println!("[VFS-C2I1] invalid or unreadable boot fstab");
         return;
     };
@@ -57,7 +58,11 @@ fn fences(policy: Option<&Policy>, registry: &DeviceRegistry, parent: u64) -> bo
         row.parent == parent
             && row.uuid != [0; 16]
             && policy.is_none_or(|policy| {
-                policy.entries.iter().flatten().any(|entry| entry.uuid == row.uuid)
+                policy
+                    .entries
+                    .iter()
+                    .flatten()
+                    .any(|entry| entry.uuid == row.uuid)
             })
     })
 }
@@ -125,14 +130,11 @@ fn manual_source(registry: &DeviceRegistry, transport_parent: u64) -> Option<u64
 
 // The coordinated runtime uses the same PCI walk as the first block device.
 #[cfg(all(target_os = "none", feature = "vfs_c2j3a_candidate"))]
-pub(crate) fn reserve(
-    boot: (u8, u8, u8, u16),
-    hhdm: VirtAddr,
-    boot_may_mount_mnt: bool,
-) {
-    let boot_precedence = POLICY.lock().as_ref().is_some_and(|policy| {
-        boot_may_mount_mnt && !policy.entries.iter().any(Option::is_some)
-    });
+pub(crate) fn reserve(boot: (u8, u8, u8, u16), hhdm: VirtAddr, boot_may_mount_mnt: bool) {
+    let boot_precedence = POLICY
+        .lock()
+        .as_ref()
+        .is_some_and(|policy| boot_may_mount_mnt && !policy.entries.iter().any(Option::is_some));
     BOOT_MNT_PRECEDENCE.store(boot_precedence, core::sync::atomic::Ordering::Release);
 
     let mut candidates = alloc::vec::Vec::new();
@@ -143,13 +145,15 @@ pub(crate) fn reserve(
         });
     }
     for &candidate in &candidates {
-        if candidate == boot || candidate.3 == 0
-            || candidates.iter().any(|other| *other != candidate && other.3 == candidate.3)
+        if candidate == boot
+            || candidate.3 == 0
+            || candidates
+                .iter()
+                .any(|other| *other != candidate && other.3 == candidate.3)
         {
             continue;
         }
-        let Some((mut disk, queue, bounce)) = crate::init_discovered_virtio(candidate, hhdm)
-        else {
+        let Some((mut disk, queue, bounce)) = crate::init_discovered_virtio(candidate, hhdm) else {
             continue;
         };
         let Some(parent) = crate::storage::register_virtio_disk(&disk) else {
@@ -161,9 +165,12 @@ pub(crate) fn reserve(
         }
         crate::serial_println!(
             "[BLK]  Discovered VirtIO PCI {:02x}:{:02x}.{} parent={parent}",
-            candidate.0, candidate.1, candidate.2
+            candidate.0,
+            candidate.1,
+            candidate.2
         );
-        let automatic = !boot_precedence && !cfg!(feature = "vfs_c2j2c_on_demand")
+        let automatic = !boot_precedence
+            && !cfg!(feature = "vfs_c2j2c_on_demand")
             && POLICY.lock().as_ref().is_some_and(|policy| {
                 !policy.entries.iter().any(Option::is_some)
                     && manual_source(&crate::storage::DEVICES.lock(), parent).is_some()
@@ -173,11 +180,7 @@ pub(crate) fn reserve(
 }
 
 #[cfg(all(target_os = "none", not(feature = "vfs_c2j3a_candidate")))]
-pub(crate) fn reserve(
-    boot: (u8, u8, u8, u16),
-    hhdm: VirtAddr,
-    boot_may_mount_mnt: bool,
-) {
+pub(crate) fn reserve(boot: (u8, u8, u8, u16), hhdm: VirtAddr, boot_may_mount_mnt: bool) {
     let mut policy = POLICY.lock();
     let Some(policy) = policy.as_mut() else {
         return;
@@ -205,43 +208,59 @@ pub(crate) fn reserve(
     }
     let mut registered = alloc::vec::Vec::new();
     for candidate in candidates {
-    let result = (|| {
-        if candidate == boot || candidate.3 == 0 || unsafe {
-            sunlight_virtio::find_virtio_blk_where(|other| other != candidate && other.3 == candidate.3)
-        }.is_some() {
-            return Err("boot-device or I/O BAR conflict");
+        let result = (|| {
+            if candidate == boot
+                || candidate.3 == 0
+                || unsafe {
+                    sunlight_virtio::find_virtio_blk_where(|other| {
+                        other != candidate && other.3 == candidate.3
+                    })
+                }
+                .is_some()
+            {
+                return Err("boot-device or I/O BAR conflict");
+            }
+            let (mut disk, queue, bounce) = crate::init_discovered_virtio(candidate, hhdm)
+                .ok_or("candidate initialization failed")?;
+            let mut marker = [0; 512];
+            let magic = b"VFS-N1O-DISPOSABLE-ONLY!";
+            let disposable = unsafe { disk.read_block(0, &mut marker) }
+                && (marker.starts_with(magic) || marker[400..].starts_with(magic));
+            if !disposable
+                || disk.geometry().logical_block != 512
+                || !disk.supports_write()
+                || !disk.supports_flush()
+            {
+                return Err("candidate lacks disposable marker or write/flush support");
+            }
+            let parent = crate::storage::register_virtio_disk(&disk).ok_or("registry full")?;
+            crate::storage::discover_virtio_partitions(&mut disk, parent)
+                .map_err(|_| "candidate partition discovery failed")?;
+            #[cfg(feature = "vfs_c2j1a_native_test")]
+            crate::serial_println!(
+                "[VFS-C2J1A-NATIVE] PCI {:02x}:{:02x}.{} parent={}",
+                candidate.0,
+                candidate.1,
+                candidate.2,
+                parent
+            );
+            registered.push((parent, disk, queue, bounce));
+            Ok(())
+        })();
+        if let Err(reason) = result {
+            crate::serial_println!("[VFS-C2I1] reservation refused: {}", reason);
         }
-        let (mut disk, queue, bounce) =
-            crate::init_discovered_virtio(candidate, hhdm).ok_or("candidate initialization failed")?;
-        let mut marker = [0; 512];
-        let magic = b"VFS-N1O-DISPOSABLE-ONLY!";
-        let disposable = unsafe { disk.read_block(0, &mut marker) }
-            && (marker.starts_with(magic) || marker[400..].starts_with(magic));
-        if !disposable || disk.geometry().logical_block != 512
-            || !disk.supports_write() || !disk.supports_flush()
-        {
-            return Err("candidate lacks disposable marker or write/flush support");
-        }
-        let parent = crate::storage::register_virtio_disk(&disk).ok_or("registry full")?;
-        crate::storage::discover_virtio_partitions(&mut disk, parent)
-            .map_err(|_| "candidate partition discovery failed")?;
-        #[cfg(feature = "vfs_c2j1a_native_test")]
-        crate::serial_println!(
-            "[VFS-C2J1A-NATIVE] PCI {:02x}:{:02x}.{} parent={}",
-            candidate.0, candidate.1, candidate.2, parent
-        );
-        registered.push((parent, disk, queue, bounce));
-        Ok(())
-    })();
-    if let Err(reason) = result {
-        crate::serial_println!("[VFS-C2I1] reservation refused: {}", reason);
-    }
     }
     for (parent, disk, queue, bounce) in registered {
         let registry = crate::storage::DEVICES.lock();
-        let source = select(policy, &registry, parent).ok().flatten()
-            .or_else(|| (!has_entries || !fences(Some(policy), &registry, parent))
-                .then(|| manual_source(&registry, parent)).flatten());
+        let source = select(policy, &registry, parent)
+            .ok()
+            .flatten()
+            .or_else(|| {
+                (!has_entries || !fences(Some(policy), &registry, parent))
+                    .then(|| manual_source(&registry, parent))
+                    .flatten()
+            });
         drop(registry);
         let source = source.filter(|_| !boot_precedence);
         #[cfg(feature = "vfs_c2j2b_candidate")]
@@ -249,16 +268,14 @@ pub(crate) fn reserve(
             // C2J2C installs eligible parents without automatic reservation so
             // explicit StorageCtl and fstab mounts establish on-demand ownership.
             let automatic = source.is_some() && !cfg!(feature = "vfs_c2j2c_on_demand");
-            crate::vfs_n1j_test::install(
-                disk,
-                queue,
-                bounce,
-                source.unwrap_or(parent),
-                automatic,
-            );
+            crate::vfs_n1j_test::install(disk, queue, bounce, source.unwrap_or(parent), automatic);
             if automatic {
                 if let Some(source) = source {
-                    crate::serial_println!("[VFS-C2I1] reserved parent={} source={}", parent, source);
+                    crate::serial_println!(
+                        "[VFS-C2I1] reserved parent={} source={}",
+                        parent,
+                        source
+                    );
                 }
             } else if cfg!(feature = "vfs_c2j2c_on_demand") {
                 crate::serial_println!(
@@ -290,7 +307,8 @@ pub(crate) fn automatic_usb_source(parent: u64) -> Option<u64> {
 
 #[cfg(any(test, all(target_os = "none", feature = "vfs_c2j2b_candidate")))]
 fn select_usb(policy: &Policy, registry: &DeviceRegistry, parent: u64) -> Option<u64> {
-    select(policy, registry, parent).ok()?
+    select(policy, registry, parent)
+        .ok()?
         .or_else(|| manual_source(registry, parent))
 }
 
@@ -310,17 +328,30 @@ pub(crate) fn explicit_usb_source(parent: u64) -> Option<u64> {
 #[cfg(target_os = "none")]
 pub(crate) fn permits_target(source: u64, path: &str) -> bool {
     let policy = POLICY.lock();
-    let Some(policy) = policy.as_ref() else { return false };
+    let Some(policy) = policy.as_ref() else {
+        return false;
+    };
     let registry = crate::storage::DEVICES.lock();
-    let Some((_physical, row)) = registry.resolve_extent(source) else { return false };
+    let Some((_physical, row)) = registry.resolve_extent(source) else {
+        return false;
+    };
     #[cfg(feature = "vfs_c2j2b_candidate")]
-    return policy.entries.iter().flatten()
+    return policy
+        .entries
+        .iter()
+        .flatten()
         .filter(|entry| entry.uuid == row.uuid)
         .all(|entry| entry.target == path);
     #[cfg(not(feature = "vfs_c2j2b_candidate"))]
     match select(policy, &registry, _physical.id) {
-        Ok(Some(selected)) => selected == source && policy.entries.iter().flatten()
-            .any(|entry| entry.uuid == row.uuid && entry.target == path),
+        Ok(Some(selected)) => {
+            selected == source
+                && policy
+                    .entries
+                    .iter()
+                    .flatten()
+                    .any(|entry| entry.uuid == row.uuid && entry.target == path)
+        }
         Ok(None) => manual_source(&registry, _physical.id) == Some(source),
         Err(_) => false,
     }
@@ -333,11 +364,15 @@ pub(crate) fn user_data_owner(source: u64, path: &str) -> Result<Option<u32>, ()
     let registry = crate::storage::DEVICES.lock();
     let (_, extent) = registry.resolve_extent(source).ok_or(())?;
     for entry in policy.entries.iter().flatten() {
-        let Some(uid) = entry.user_data_uid else { continue };
+        let Some(uid) = entry.user_data_uid else {
+            continue;
+        };
         if entry.target != path && entry.uuid != extent.uuid {
             continue;
         }
-        if entry.target != path || entry.uuid != extent.uuid || extent.parent == 0
+        if entry.target != path
+            || entry.uuid != extent.uuid
+            || extent.parent == 0
             || fstab::resolve_uuid(entry.uuid, devices(&registry).map(|row| (row.id, row.uuid)))
                 != Ok(source)
         {
@@ -351,13 +386,13 @@ pub(crate) fn user_data_owner(source: u64, path: &str) -> Result<Option<u32>, ()
 // /mnt is the single implicit target. A configured table claims the subtree,
 // and multiple reserved sources are ambiguous at this implicit target.
 #[cfg(any(test, all(target_os = "none", feature = "vfs_c2j1b_candidate")))]
-fn implicit_candidates(
-    registry: &DeviceRegistry,
-) -> impl Iterator<Item = (u64, u64)> + '_ {
+fn implicit_candidates(registry: &DeviceRegistry) -> impl Iterator<Item = (u64, u64)> + '_ {
     devices(registry)
-        .filter(|row| row.parent == 0
-            && (cfg!(feature = "vfs_c2j2b_candidate")
-                || row.operations & sunlight_block::registry::USB == 0))
+        .filter(|row| {
+            row.parent == 0
+                && (cfg!(feature = "vfs_c2j2b_candidate")
+                    || row.operations & sunlight_block::registry::USB == 0)
+        })
         .filter_map(|row| Some((row.id, manual_source(registry, row.id)?)))
 }
 
@@ -386,7 +421,8 @@ fn unique_reserved_source(
     candidates: impl IntoIterator<Item = (u64, u64)>,
     mut reserved: impl FnMut(u64) -> bool,
 ) -> Option<u64> {
-    let mut sources = candidates.into_iter()
+    let mut sources = candidates
+        .into_iter()
         .filter_map(|(parent, source)| reserved(parent).then_some(source));
     let source = sources.next()?;
     sources.next().is_none().then_some(source)
@@ -394,33 +430,44 @@ fn unique_reserved_source(
 
 #[cfg(test)]
 fn needs_mount(policy: &Policy, registry: &DeviceRegistry) -> bool {
-    policy.entries.iter().flatten().any(|entry| {
-        !entry.optional || devices(registry).any(|row| row.uuid == entry.uuid)
-    })
+    policy
+        .entries
+        .iter()
+        .flatten()
+        .any(|entry| !entry.optional || devices(registry).any(|row| row.uuid == entry.uuid))
 }
 
 #[cfg(target_os = "none")]
 pub(crate) fn ready() -> bool {
     #[cfg(feature = "vfs_c2j3a_candidate")]
     if REQUIRED_BOOT.load(core::sync::atomic::Ordering::Acquire)
-        && !crate::vfs_n1j_test::protected_boot().is_some_and(|(source, _)| {
-            crate::vfs_n1j_test::committed_storage_live(source)
-        })
+        && !crate::vfs_n1j_test::protected_boot()
+            .is_some_and(|(source, _)| crate::vfs_n1j_test::committed_storage_live(source))
     {
         return false;
     }
     let policy = POLICY.lock();
-    let Some(policy) = policy.as_ref() else { return false };
+    let Some(policy) = policy.as_ref() else {
+        return false;
+    };
     let registry = crate::storage::DEVICES.lock();
-    let sources = policy.entries.iter().flatten().filter_map(|entry| {
-        match fstab::resolve_uuid(entry.uuid, devices(&registry).map(|row| (row.id, row.uuid))) {
-            Ok(id) => Some(Some(id)),
-            Err(fstab::ResolveError::Missing) if entry.optional => None,
-            Err(_) => Some(None),
-        }
-    }).collect::<alloc::vec::Vec<_>>();
+    let sources = policy
+        .entries
+        .iter()
+        .flatten()
+        .filter_map(|entry| {
+            match fstab::resolve_uuid(entry.uuid, devices(&registry).map(|row| (row.id, row.uuid)))
+            {
+                Ok(id) => Some(Some(id)),
+                Err(fstab::ResolveError::Missing) if entry.optional => None,
+                Err(_) => Some(None),
+            }
+        })
+        .collect::<alloc::vec::Vec<_>>();
     drop(registry);
-    sources.into_iter().all(|id| id.is_some_and(crate::vfs_n1j_test::committed_storage_live))
+    sources
+        .into_iter()
+        .all(|id| id.is_some_and(crate::vfs_n1j_test::committed_storage_live))
 }
 
 #[cfg(target_os = "none")]
@@ -490,8 +537,13 @@ mod tests {
         let mut registry = DeviceRegistry::new();
         let boot = registry.register_disk(100, WRITE | FLUSH).unwrap();
         let transport = registry.register_disk(100, WRITE | FLUSH).unwrap();
-        let mut policy = Policy { entries: core::array::from_fn(|_| None) };
-        policy.entries[0] = Some(Entry { uuid, optional: false });
+        let mut policy = Policy {
+            entries: core::array::from_fn(|_| None),
+        };
+        policy.entries[0] = Some(Entry {
+            uuid,
+            optional: false,
+        });
         assert!(needs_mount(&policy, &registry));
         assert_eq!(select(&policy, &registry, transport), Ok(None));
         policy.entries[0].as_mut().unwrap().optional = true;
@@ -502,7 +554,10 @@ mod tests {
         let source = select(&policy, &registry, transport).unwrap().unwrap();
         assert_eq!(select_usb(&policy, &registry, transport), Some(source));
         let (parent, extent) = registry.resolve_extent(source).unwrap();
-        assert_eq!((parent.id, extent.start, extent.blocks), (transport, 10, 20));
+        assert_eq!(
+            (parent.id, extent.start, extent.blocks),
+            (transport, 10, 20)
+        );
         assert!(fences(Some(&policy), &registry, parent.id));
         assert!(fences(Some(&policy), &registry, extent.parent));
         assert!(!fences(Some(&policy), &registry, boot));
@@ -521,17 +576,32 @@ mod tests {
         let second = registry.register_disk(100, WRITE | FLUSH).unwrap();
         let first_uuid = [23; 16];
         let second_uuid = [24; 16];
-        registry.register_partitions(first, &gpt(first_uuid)).unwrap();
-        registry.register_partitions(second, &gpt(second_uuid)).unwrap();
-        let mut policy = Policy { entries: core::array::from_fn(|_| None) };
-        policy.entries[0] = Some(Entry { uuid: first_uuid, optional: false });
-        policy.entries[1] = Some(Entry { uuid: second_uuid, optional: false });
+        registry
+            .register_partitions(first, &gpt(first_uuid))
+            .unwrap();
+        registry
+            .register_partitions(second, &gpt(second_uuid))
+            .unwrap();
+        let mut policy = Policy {
+            entries: core::array::from_fn(|_| None),
+        };
+        policy.entries[0] = Some(Entry {
+            uuid: first_uuid,
+            optional: false,
+        });
+        policy.entries[1] = Some(Entry {
+            uuid: second_uuid,
+            optional: false,
+        });
         let first_source = select(&policy, &registry, first).unwrap().unwrap();
         let second_source = select(&policy, &registry, second).unwrap().unwrap();
         assert_ne!(first_source, second_source);
         for (parent, source) in [(first, first_source), (second, second_source)] {
             let (physical, extent) = registry.resolve_extent(source).unwrap();
-            assert_eq!((physical.id, extent.parent, extent.start, extent.blocks), (parent, parent, 10, 20));
+            assert_eq!(
+                (physical.id, extent.parent, extent.start, extent.blocks),
+                (parent, parent, 10, 20)
+            );
             assert!(fences(Some(&policy), &registry, parent));
         }
     }
@@ -554,11 +624,15 @@ mod tests {
         assert_eq!((extent.start, extent.blocks), (0, 4));
 
         let parent = registry.register_disk(100, WRITE | FLUSH).unwrap();
-        registry.register_partitions(parent, &gpt([23; 16])).unwrap();
+        registry
+            .register_partitions(parent, &gpt([23; 16]))
+            .unwrap();
         let source = manual_source(&registry, parent).unwrap();
         let (physical, extent) = registry.resolve_extent(source).unwrap();
-        assert_eq!((physical.id, extent.parent, extent.start, extent.blocks),
-            (parent, parent, 10, 20));
+        assert_eq!(
+            (physical.id, extent.parent, extent.start, extent.blocks),
+            (parent, parent, 10, 20)
+        );
 
         let mut mbr = [0; 100 * 512];
         mbr[510..512].copy_from_slice(&[0x55, 0xaa]);
@@ -570,8 +644,10 @@ mod tests {
         registry.register_partitions(parent, &table).unwrap();
         let source = manual_source(&registry, parent).unwrap();
         let (physical, extent) = registry.resolve_extent(source).unwrap();
-        assert_eq!((physical.id, extent.parent, extent.start, extent.blocks),
-            (parent, parent, 8, 10));
+        assert_eq!(
+            (physical.id, extent.parent, extent.start, extent.blocks),
+            (parent, parent, 8, 10)
+        );
 
         mbr[466] = 0x0c;
         mbr[470..474].copy_from_slice(&40u32.to_le_bytes());
@@ -590,8 +666,15 @@ mod tests {
             unique_reserved_source(implicit_candidates(&registry), |id| id == usb),
             cfg!(feature = "vfs_c2j2b_candidate").then_some(usb)
         );
-        assert_eq!(unique_reserved_source(implicit_candidates(&registry), |id| id == usb || id == transport),
-            if cfg!(feature = "vfs_c2j2b_candidate") { None } else { Some(transport) });
+        assert_eq!(
+            unique_reserved_source(implicit_candidates(&registry), |id| id == usb
+                || id == transport),
+            if cfg!(feature = "vfs_c2j2b_candidate") {
+                None
+            } else {
+                Some(transport)
+            }
+        );
 
         // The implicit producer sees only reserved physical parents. The
         // boot row has valid FAT but has no reservation.
@@ -605,6 +688,9 @@ mod tests {
             unique_reserved_source(implicit_candidates(&registry), |id| id != boot),
             None
         );
-        assert_eq!(unique_reserved_source(implicit_candidates(&registry), |_| false), None);
+        assert_eq!(
+            unique_reserved_source(implicit_candidates(&registry), |_| false),
+            None
+        );
     }
 }

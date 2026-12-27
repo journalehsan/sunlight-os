@@ -1,0 +1,64 @@
+{
+  "milestone": "OWL-CONTEXT-01",
+  "date": "2026-12-27",
+  "status": "PARTIAL",
+  "implementation": {
+    "context_manager": "PASS",
+    "typed_items": "PASS",
+    "goal_aware_selection": "PASS",
+    "pin_leases": "PASS",
+    "bounded_eviction": "PASS",
+    "ttl_and_recent_window": "PASS",
+    "source_invalidation": "PASS",
+    "forget_cleanup": "PASS",
+    "scope_and_secret_admission": "PASS",
+    "brain_contract_reexport": "PASS",
+    "brain_goal_lifecycle": "PASS"
+  },
+  "adapters": {
+    "linux_in_process": "PASS",
+    "existing_sunlight_kv_contract": "PARTIAL",
+    "native_sunlight_kv_runtime": "NOT_RUN",
+    "native_compile": "PASS",
+    "new_cache_service": "NOT_RUN"
+  },
+  "budgets": {
+    "total_context_bytes": 262144,
+    "working_bytes": 98304,
+    "hot_bytes": 131072,
+    "max_item_bytes": 16384,
+    "max_items": 128,
+    "max_recent_items": 16,
+    "max_recent_bytes": 32768,
+    "max_pins": 32,
+    "default_cache_ttl_seconds": 300
+  },
+  "tests": {
+    "focused_context_tests": {"status": "PASS", "passed": 13, "failed": 0},
+    "brain_context_lifecycle_test": {"status": "PASS", "passed": 1, "failed": 0},
+    "memory_crate_host_tests": "PASS",
+    "memory_crate_native_compile": "PASS",
+    "brain_native_compile": "PASS",
+    "brain_host_compile": "PASS",
+    "long_context_policy_stress": "PASS",
+    "full_brain_independent_workload": "NOT_RUN",
+    "long_context_runtime_stress": "NOT_RUN",
+    "combined_service_memory_measurement": "NOT_RUN",
+    "native_guest_runtime": "NOT_RUN",
+    "model_invocations_in_context_tests": 0
+  },
+  "known_limits": [
+    "sunlight-kv has no native TTL or invalidation event contract",
+    "native KV context values larger than the legacy compact MTM client and direct context-manager adapter wiring are deferred",
+    "source authority remains MemoryDB/Index; the context manager is a policy layer",
+    "full Brain/MemoryDB/Index/KV performance measurements require a matched runtime workload"
+  ],
+  "owl_thinking_02": {
+    "premise_pinning_contract": "READY",
+    "evidence_dependency_contract": "READY",
+    "source_revision_revalidation": "READY",
+    "multi_source_reasoning": "DEFERRED",
+    "contradiction_handling": "DEFERRED",
+    "automatic_evidence_reacquisition": "DEFERRED"
+  }
+}

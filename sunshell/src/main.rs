@@ -218,10 +218,10 @@ mod sunlight {
     use sunlight_ipc::{
         debug_log, endpoint_create, ipc_call, ipc_call_timeout, ipc_recv, ipc_reply_and_wait,
         launch_trace::{LaunchSource, LaunchTrace},
-        monotonic_millis, nameserver_lookup, nameserver_register, process_yield, sysinfo,
+        monotonic_millis, nameserver_lookup, nameserver_register, process_yield,
         pty::relay,
-        tty_stdin_push, tty_stdout_pull, unpack_ipv4, CapabilityToken, IpcMsg, PtyMsg, ResolvedMsg,
-        ShellMsg, TzMsg, VfsMsg,
+        sysinfo, tty_stdin_push, tty_stdout_pull, unpack_ipv4, CapabilityToken, IpcMsg, PtyMsg,
+        ResolvedMsg, ShellMsg, TzMsg, VfsMsg,
     };
     use sunlight_uac::auth::hash_password;
 
@@ -999,7 +999,8 @@ mod sunlight {
                 && sunlight_libc::resolve_directory_path(
                     configured.as_bytes(),
                     &mut [0; sunlight_libc::MAX_PATH],
-                ).is_ok()
+                )
+                .is_ok()
             {
                 Some(alloc::string::String::from(configured))
             } else {
@@ -1508,7 +1509,8 @@ mod sunlight {
                 return b"";
             }
 
-            let registered = || match ulibc::sun_exec::resolve_terminal_application(cmd.as_bytes()) {
+            let registered = || match ulibc::sun_exec::resolve_terminal_application(cmd.as_bytes())
+            {
                 Ok(Some((path, length))) => core::str::from_utf8(&path[..length])
                     .ok()
                     .map(alloc::string::String::from),
@@ -2947,7 +2949,8 @@ mod sunlight {
         sunlight_libc::chdir(target.as_bytes())?;
         let mut output = [0u8; sunlight_libc::MAX_PATH];
         let n = sunlight_libc::getcwd(&mut output)?;
-        let canonical = core::str::from_utf8(&output[..n]).map_err(|_| sunlight_libc::Errno::Failed)?;
+        let canonical =
+            core::str::from_utf8(&output[..n]).map_err(|_| sunlight_libc::Errno::Failed)?;
         Ok(alloc::string::String::from(canonical))
     }
 
@@ -3502,8 +3505,6 @@ mod sunlight {
         }
     }
 
-
-
     static mut PTY_OUTPUT_BUFFER: Option<sunlight_ipc::pty::PtyBuffer> = None;
 
     fn pty_wait_writable(
@@ -3566,7 +3567,13 @@ mod sunlight {
         let (request, chunk) = if let Some(buffer) = unsafe { PTY_OUTPUT_BUFFER.as_mut() } {
             let chunk = buffer.copy_from(bytes);
             (
-                buffer.request(PtyMsg::WRITE_SLAVE_BULK, session_id, generation, slave_cap, chunk),
+                buffer.request(
+                    PtyMsg::WRITE_SLAVE_BULK,
+                    session_id,
+                    generation,
+                    slave_cap,
+                    chunk,
+                ),
                 chunk,
             )
         } else {
@@ -3735,10 +3742,16 @@ mod sunlight {
             if ready & relay::CHILD_OUTPUT != 0 {
                 output_pending = 0..tty_stdout_pull(tab, &mut output);
             }
-            if !output_pending.is_empty() && ready & (relay::CHILD_OUTPUT | relay::OUTPUT_SPACE) != 0
+            if !output_pending.is_empty()
+                && ready & (relay::CHILD_OUTPUT | relay::OUTPUT_SPACE) != 0
             {
-                match pty_write_once(service, slave, session, generation, &output[output_pending.clone()])
-                {
+                match pty_write_once(
+                    service,
+                    slave,
+                    session,
+                    generation,
+                    &output[output_pending.clone()],
+                ) {
                     Some(count) => output_pending.start += count,
                     None if matches!(sunlight_ipc::foreground(1, 0), 2 | 126) => {}
                     None => pty_hangup(shell),
@@ -3785,13 +3798,29 @@ mod sunlight {
     ) {
         let config = shell.prompt.config;
         let frame = shell.prompt_frame(config, false);
-        let op = if config.theme == sunshell::prompt::Theme::Classic { "prompt" } else { "style" };
+        let op = if config.theme == sunshell::prompt::Theme::Classic {
+            "prompt"
+        } else {
+            "style"
+        };
         let text = &frame[..frame.floor_char_boundary(480)];
         if plain {
-            let _ = pty_write(service_cap, slave_cap, session_id, generation, text.as_bytes());
+            let _ = pty_write(
+                service_cap,
+                slave_cap,
+                session_id,
+                generation,
+                text.as_bytes(),
+            );
         } else {
             let wire = alloc::format!("\x1b]9001;{op};{text}\x07");
-            let _ = pty_write(service_cap, slave_cap, session_id, generation, wire.as_bytes());
+            let _ = pty_write(
+                service_cap,
+                slave_cap,
+                session_id,
+                generation,
+                wire.as_bytes(),
+            );
         }
     }
 
@@ -3928,7 +3957,13 @@ mod sunlight {
             let output = shell.run_external(bundle, args);
             pty_write_shell_output(service_cap, slave_cap, session_id, generation, output);
             if shell.fg_pid.is_some() {
-                send_osc_app_start(service_cap, slave_cap, session_id, generation, bundle.as_bytes());
+                send_osc_app_start(
+                    service_cap,
+                    slave_cap,
+                    session_id,
+                    generation,
+                    bundle.as_bytes(),
+                );
             } else {
                 let _ = sunlight_ipc::foreground(2, scope);
                 foreground_scope = 0;
@@ -3938,7 +3973,14 @@ mod sunlight {
         }
         pty_write_shell_output(service_cap, slave_cap, session_id, generation, &[]);
         if shell.fg_pid.is_none() {
-            send_osc_prompt(service_cap, slave_cap, session_id, generation, &mut shell, plain);
+            send_osc_prompt(
+                service_cap,
+                slave_cap,
+                session_id,
+                generation,
+                &mut shell,
+                plain,
+            );
         }
         debug_log("[PTY-SHELL] welcome+prompt written to PTY master_out\n");
 
@@ -3952,7 +3994,13 @@ mod sunlight {
         loop {
             if let Some(pid) = shell.fg_pid {
                 let code = relay_foreground(
-                    &mut shell, pid, shell_tab, service_cap, slave_cap, session_id, generation,
+                    &mut shell,
+                    pid,
+                    shell_tab,
+                    service_cap,
+                    slave_cap,
+                    session_id,
+                    generation,
                 );
                 shell.fg_pid = None;
                 let code = match sunlight_ipc::foreground(1, 0) {
@@ -3968,7 +4016,14 @@ mod sunlight {
                 send_osc_app_done(service_cap, slave_cap, session_id, generation);
                 let _ = pty_write(service_cap, slave_cap, session_id, generation, b"\n");
                 shell.finish_prompt_timer();
-                send_osc_prompt(service_cap, slave_cap, session_id, generation, &mut shell, plain);
+                send_osc_prompt(
+                    service_cap,
+                    slave_cap,
+                    session_id,
+                    generation,
+                    &mut shell,
+                    plain,
+                );
             } else {
                 let ready = ipc_call(
                     service_cap,
@@ -4008,16 +4063,29 @@ mod sunlight {
                         if let Some(length) = completion_len {
                             if byte == b'\t' {
                                 completion_len = None;
-                                if length >= 16 && completion[..16].iter().all(u8::is_ascii_hexdigit) {
-                                    let result = (shell.line_len == 0 && matches!(shell.passwd_state, PasswdState::None))
-                                        .then(|| core::str::from_utf8(&completion[16..length]).ok())
-                                        .flatten()
-                                        .and_then(|line| sunshell::completion::suffix(line, &shell.cwd, &shell.env))
-                                        .filter(|suffix| suffix.len() + length - 16 <= MAX_LINE)
-                                        .unwrap_or_default();
-                                    let nonce = core::str::from_utf8(&completion[..16]).unwrap_or("");
-                                    let response = alloc::format!("\x1b]9001;complete;{nonce}{result}\x07");
-                                    let _ = pty_write(service_cap, slave_cap, session_id, generation, response.as_bytes());
+                                if length >= 16
+                                    && completion[..16].iter().all(u8::is_ascii_hexdigit)
+                                {
+                                    let result = (shell.line_len == 0
+                                        && matches!(shell.passwd_state, PasswdState::None))
+                                    .then(|| core::str::from_utf8(&completion[16..length]).ok())
+                                    .flatten()
+                                    .and_then(|line| {
+                                        sunshell::completion::suffix(line, &shell.cwd, &shell.env)
+                                    })
+                                    .filter(|suffix| suffix.len() + length - 16 <= MAX_LINE)
+                                    .unwrap_or_default();
+                                    let nonce =
+                                        core::str::from_utf8(&completion[..16]).unwrap_or("");
+                                    let response =
+                                        alloc::format!("\x1b]9001;complete;{nonce}{result}\x07");
+                                    let _ = pty_write(
+                                        service_cap,
+                                        slave_cap,
+                                        session_id,
+                                        generation,
+                                        response.as_bytes(),
+                                    );
                                 }
                                 continue;
                             }
@@ -4067,7 +4135,8 @@ mod sunlight {
                             } else {
                                 b""
                             };
-                            let _ = pty_write(service_cap, slave_cap, session_id, generation, feedback);
+                            let _ =
+                                pty_write(service_cap, slave_cap, session_id, generation, feedback);
                         }
                         pty_write_shell_output(
                             service_cap,
@@ -4135,7 +4204,6 @@ mod sunlight {
                     }
                 }
             }
-
         }
     }
 
@@ -4311,7 +4379,9 @@ mod sunlight {
             if idx == 0 {
                 shell_id = parse_shell_id_token(bytes).unwrap_or(0);
             } else if let Some(path) = bytes.strip_prefix(b"--cwd=") {
-                requested = core::str::from_utf8(path).ok().filter(|path| path.starts_with('/'));
+                requested = core::str::from_utf8(path)
+                    .ok()
+                    .filter(|path| path.starts_with('/'));
             } else if let Some(rest) = bytes.strip_prefix(b"--shell-id=") {
                 shell_id = parse_u64_bytes(rest).unwrap_or(shell_id);
             } else if let Some(rest) = bytes.strip_prefix(b"--pty-session=") {
@@ -4322,10 +4392,15 @@ mod sunlight {
                 pty_service_cap = parse_u64_bytes(rest).map(CapabilityToken);
             } else if let Some(rest) = bytes.strip_prefix(b"--pty-slave-cap=") {
                 pty_slave_cap = parse_u64_bytes(rest).map(CapabilityToken);
-            } else if cfg!(any(feature = "ssh-shell-fixture", feature = "ssh-dev")) && bytes == b"--plain-pty" {
+            } else if cfg!(any(feature = "ssh-shell-fixture", feature = "ssh-dev"))
+                && bytes == b"--plain-pty"
+            {
                 plain = true;
-            } else if let Some(rest) = bytes.strip_prefix(sunlight_libc::sun_exec::TERMINAL_APP_ARG) {
-                terminal_app = core::str::from_utf8(rest).ok().filter(|path| path.ends_with(".sunapp"));
+            } else if let Some(rest) = bytes.strip_prefix(sunlight_libc::sun_exec::TERMINAL_APP_ARG)
+            {
+                terminal_app = core::str::from_utf8(rest)
+                    .ok()
+                    .filter(|path| path.ends_with(".sunapp"));
             }
         }
 
@@ -4477,8 +4552,8 @@ mod sunlight {
             }
 
             // Kbd event
-            let deferred_key = msg.label == KBD_LABEL
-                && matches!(msg.words[0] as u8, b'\n' | b'\r');
+            let deferred_key =
+                msg.label == KBD_LABEL && matches!(msg.words[0] as u8, b'\n' | b'\r');
             if deferred_key {
                 // TTY waits for our foreground or output reply. Retain that
                 // obligation separately while command I/O uses copied VFS.

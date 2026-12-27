@@ -51,7 +51,9 @@ impl BlockDevice for AttachmentDevice {
     fn write_rejected(&self, error: BlockError) -> bool {
         matches!(error, BlockError::OutOfRange | BlockError::Unavailable)
     }
-    fn mutation_uncertain(&mut self) { self.0.fence(); }
+    fn mutation_uncertain(&mut self) {
+        self.0.fence();
+    }
     fn read_block(&mut self, lba: u64, bytes: &mut [u8; BLOCK_SIZE]) -> Result<(), BlockError> {
         let binding = &self.0;
         let operation = binding
@@ -227,7 +229,9 @@ impl DirectoryNamespace<AttachmentDevice> {
     fn withdraw_device_attachment_with(
         &self,
         attached: &mut DeviceAttachment,
-        synchronize: impl FnOnce(&mut sunlight_fs::vfs::DeviceWithdrawal<AttachmentDevice>) -> Result<(), FsError>,
+        synchronize: impl FnOnce(
+            &mut sunlight_fs::vfs::DeviceWithdrawal<AttachmentDevice>,
+        ) -> Result<(), FsError>,
     ) -> Result<(), Error> {
         let owner = self.attachment_owner()?;
         if !attached.owner.ptr_eq(&Arc::downgrade(owner)) {

@@ -1,0 +1,94 @@
+{
+  "milestone": "SUNLIGHT-DOWNLOADS-01",
+  "date": "2026-12-27",
+  "overall": "PARTIAL",
+  "environment": {
+    "lsb_release": "ManjaroLinux 27.2 Caldonia",
+    "manjaro_release": "Manjaro Linux",
+    "os_release": "Ubuntu 24.04 LTS",
+    "desktop": "Hyprland 0.57.2 Wayland",
+    "stock_arch": "NOT_RUN",
+    "rustc": "1.98.0-nightly 8954863c8",
+    "build_storage": "Temporary target directories after ENOSPC on the repository filesystem"
+  },
+  "checks": {
+    "fetch_library_reuse": "PASS",
+    "sunlight_ui_wayland_workspace": "PASS",
+    "linux_runtime": "PASS",
+    "http_loopback": "PASS",
+    "https_managed_transfer": "NOT_RUN",
+    "segmented_assembly": "PASS",
+    "range_and_generation_rejection": "PASS",
+    "streaming_without_ranges": "PASS",
+    "unknown_length_close_delimited": "PASS",
+    "chunked_transfer_encoding": "NOT_RUN",
+    "telemetry": "PARTIAL",
+    "pause_resume_strong_etag": "PASS",
+    "bounded_queue_and_retry": "PASS",
+    "concurrent_jobs": "PASS",
+    "scheduler": "NOT_RUN",
+    "paused_checkpoint_reload": "PASS",
+    "active_crash_recovery": "PARTIAL",
+    "collision_no_clobber": "PASS",
+    "safe_publication": "PARTIAL",
+    "sha256_and_byte_integrity": "PASS",
+    "storage_write_failure_dev_full": "PASS",
+    "full_filesystem_settlement": "NOT_RUN",
+    "host_destination_scope": "PASS",
+    "native_authorized_storage": "BLOCKED",
+    "browser_integration": "PARTIAL",
+    "browser_current_origin_negative_regression": "PASS",
+    "browser_security_overall": "PARTIAL",
+    "browser_to_manager_live_end_to_end": "NOT_RUN",
+    "authenticated_downloads": "NOT_RUN",
+    "host_background_after_ui_exit": "PASS",
+    "logout_and_power_settlement": "NOT_RUN",
+    "notification_delivery": "BLOCKED",
+    "open_folder_runtime": "NOT_RUN",
+    "ui_qualification": "PARTIAL",
+    "resource_efficiency": "PARTIAL",
+    "native_std_ui_compile": "PASS",
+    "native_transfer_backend": "BLOCKED",
+    "native_runtime": "NOT_RUN"
+  },
+  "tests": {
+    "downloads_release": {"passed": 6, "failed": 0},
+    "fetch_and_rabbit_host_lib_bins_tests": {"passed": 331, "failed": 0, "includes_rabbit_binary": 56},
+    "integration_boundary": "Rabbit loopback page through rendered-link admission. Separate Sunlight UI review through real coordinator socket, subfolder, pause, resume, client drop and final byte verification.",
+    "notification_observation": "notify-send timed out starting org.freedesktop.Notifications. Later fixture runs suppressed notifications.",
+    "native_boundary": "Native std cargo check of presentation only. No deployment, VM access or SUNSTATE operations."
+  },
+  "measurements": {
+    "method": "Single observations. Host release, loopback, tmpfs, generated blocks of 8192 bytes and 30 ms delay per stream. Wall time from submission to observed file, including startup. RSS and lifetime CPU sampled with ps. No Internet throughput claim.",
+    "payload_bytes": 16777247,
+    "sha256": "13078bb1c28ccf565b265c38683567b596e26dab16913353e95db703cf27d504",
+    "headless": [
+      {"connections": 1, "seconds": 62.22, "poll_seconds": 1, "MiB_per_second": 0.257, "rss_KiB": 3964, "cpu_percent_sample": 0.3},
+      {"connections": 4, "seconds": 15.76, "poll_seconds": 0.2, "MiB_per_second": 1.015, "rss_KiB": 4104, "cpu_percent_sample": 0.4}
+    ],
+    "four_minus_one_rss_KiB": 140,
+    "incremental_per_connection_isolated": "NOT_RUN",
+    "incremental_per_job_isolated": "NOT_RUN",
+    "two_active_one_queued_one_completed": {
+      "manager_rss_KiB": 8648, "manager_cpu_percent_sample": 1.7,
+      "coordinator_rss_KiB": 4644, "coordinator_cpu_percent_sample": 1.1
+    },
+    "idle_observation": "No change in sampled user/system ticks across two readings after settlement. No sustained idle CPU benchmark.",
+    "settled_four_job_json_bytes": 2057,
+    "ipc_note": "Settled queue JSON size is a proxy only. Four snapshot requests per second maximum during ordinary idle polling. Wire overhead not instrumented.",
+    "partial_logical_bytes_observed_after_window_exit": 14319637,
+    "settlement": "After manager termination the fourth partial completed with the same hash. No partial or coordinator remained on the subsequent check. Cancellation cleanup verified by test."
+  },
+  "screenshots": [
+    "sunlight-downloads/active.png",
+    "sunlight-downloads/completed.png",
+    "sunlight-downloads/compact.png"
+  ],
+  "limitations": [
+    "Hosted public HTTP(S) only, no query strings, cookies, redirect following, encoded or chunked bodies.",
+    "No native coordinator, service grants, tray, authenticated browser RPC, progress returned to Rabbit, scheduling, bandwidth controls or automatic file opening.",
+    "Keep both via another filename or cancel. No replace. Only Downloads or an existing direct child. No power-loss qualification.",
+    "Clean paused recovery only. Interrupted active partial data is retained for inspection.",
+    "Same-user files and socket, no isolation from other processes of the same UID. No clean stock Arch run."
+  ]
+}

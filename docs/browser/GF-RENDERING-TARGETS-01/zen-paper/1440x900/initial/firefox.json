@@ -1,0 +1,294 @@
+{
+  "url": "http://127.0.0.1:8765/zen/paper.html",
+  "viewport": [
+    1440,
+    900
+  ],
+  "layout_viewport": [
+    1440,
+    900
+  ],
+  "compat_mode": "CSS1Compat",
+  "scale": 1,
+  "scroll": [
+    0,
+    0
+  ],
+  "dark": false,
+  "reduced_motion": true,
+  "locale": "en-US",
+  "ready_state": "complete",
+  "elements": {
+    "#banner": [
+      {
+        "tag": "header",
+        "parent": null,
+        "text": "Garden WorkshopSeasonal notes from a shared growing space.",
+        "attributes": {
+          "id": "banner"
+        },
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 145.85000610351562
+        },
+        "style": {
+          "display": "block",
+          "position": "relative",
+          "float": "none",
+          "width": "1384px",
+          "height": "101.85px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(46, 35, 26)",
+          "background-color": "rgb(234, 217, 185)",
+          "border-top-color": "rgb(46, 35, 26)",
+          "font-family": "sans-serif",
+          "line-height": "24.65px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#composition": [
+      {
+        "tag": "div",
+        "parent": null,
+        "text": "Planting for the dry seasonBegin with the beds closest to the water barrel. Loosen the top layer of soil and leave a path wide enough for a watering can.Keep seedlings shaded during the first week. Check their leaves in the afternoon and adjust the c",
+        "attributes": {
+          "id": "composition"
+        },
+        "rect": {
+          "x": 0,
+          "y": 145.85000610351562,
+          "width": 1440,
+          "height": 459.1666564941406
+        },
+        "style": {
+          "display": "flex",
+          "position": "static",
+          "float": "none",
+          "width": "1392px",
+          "height": "411.167px",
+          "flex-direction": "row",
+          "gap": "20px",
+          "color": "rgb(46, 35, 26)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(46, 35, 26)",
+          "font-family": "sans-serif",
+          "line-height": "24.65px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#content": [
+      {
+        "tag": "main",
+        "parent": "#composition",
+        "text": "Planting for the dry seasonBegin with the beds closest to the water barrel. Loosen the top layer of soil and leave a path wide enough for a watering can.Keep seedlings shaded during the first week. Check their leaves in the afternoon and adjust the c",
+        "attributes": {
+          "id": "content"
+        },
+        "rect": {
+          "x": 24,
+          "y": 169.85000610351562,
+          "width": 1140,
+          "height": 411.1666564941406
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1140px",
+          "height": "411.167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(46, 35, 26)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "border-top-color": "rgb(46, 35, 26)",
+          "font-family": "sans-serif",
+          "line-height": "24.65px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#sidebar": [
+      {
+        "tag": "aside",
+        "parent": "#composition",
+        "text": "Workshop notesPlanting guideNight designPaper design",
+        "attributes": {
+          "id": "sidebar"
+        },
+        "rect": {
+          "x": 1184,
+          "y": 169.85000610351562,
+          "width": 232,
+          "height": 411.1666564941406
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "208px",
+          "height": "387.167px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(46, 35, 26)",
+          "background-color": "rgb(232, 223, 206)",
+          "border-top-color": "rgb(46, 35, 26)",
+          "font-family": "sans-serif",
+          "line-height": "24.65px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ],
+    "#feature": [
+      {
+        "tag": "article",
+        "parent": "#content",
+        "text": "Planting for the dry seasonBegin with the beds closest to the water barrel. Loosen the top layer of soil and leave a path wide enough for a watering can.Keep seedlings shaded during the first week. Check their leaves in the afternoon and adjust the c",
+        "attributes": {
+          "id": "feature",
+          "class": "feature"
+        },
+        "rect": {
+          "x": 24,
+          "y": 169.85000610351562,
+          "width": 1140,
+          "height": 175.4499969482422
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "float": "none",
+          "width": "1106px",
+          "height": "141.45px",
+          "flex-direction": "row",
+          "gap": "normal",
+          "color": "rgb(46, 35, 26)",
+          "background-color": "rgb(255, 250, 240)",
+          "border-top-color": "rgb(129, 87, 49)",
+          "font-family": "sans-serif",
+          "line-height": "24.65px",
+          "overflow-x": "visible"
+        },
+        "image": null
+      }
+    ]
+  },
+  "node_count": 30,
+  "scroll_size": [
+    1440,
+    900
+  ],
+  "resources": [
+    {
+      "name": "http://127.0.0.1:8765/zen/paper.css",
+      "entryType": "resource",
+      "startTime": 39,
+      "duration": 49,
+      "initiatorType": "link",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.0",
+      "workerStart": 0,
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 39,
+      "domainLookupStart": 79,
+      "domainLookupEnd": 80,
+      "connectStart": 80,
+      "connectEnd": 80,
+      "secureConnectionStart": 0,
+      "requestStart": 87,
+      "finalResponseHeadersStart": 88,
+      "firstInterimResponseStart": 0,
+      "responseStart": 88,
+      "responseEnd": 88,
+      "transferSize": 594,
+      "encodedBodySize": 294,
+      "decodedBodySize": 294,
+      "responseStatus": 200,
+      "contentType": "text/css",
+      "serverTiming": [],
+      "renderBlockingStatus": "non-blocking"
+    },
+    {
+      "name": "http://127.0.0.1:8765/zen/base.css",
+      "entryType": "resource",
+      "startTime": 90,
+      "duration": 3,
+      "initiatorType": "css",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.0",
+      "workerStart": 0,
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 90,
+      "domainLookupStart": 91,
+      "domainLookupEnd": 91,
+      "connectStart": 91,
+      "connectEnd": 92,
+      "secureConnectionStart": 0,
+      "requestStart": 92,
+      "finalResponseHeadersStart": 93,
+      "firstInterimResponseStart": 0,
+      "responseStart": 93,
+      "responseEnd": 93,
+      "transferSize": 777,
+      "encodedBodySize": 477,
+      "decodedBodySize": 477,
+      "responseStatus": 200,
+      "contentType": "text/css",
+      "serverTiming": [],
+      "renderBlockingStatus": "non-blocking"
+    }
+  ],
+  "navigation_timing_ms": {
+    "name": "http://127.0.0.1:8765/zen/paper.html",
+    "entryType": "navigation",
+    "startTime": 0,
+    "duration": 130,
+    "initiatorType": "navigation",
+    "deliveryType": "",
+    "nextHopProtocol": "http/1.0",
+    "workerStart": 0,
+    "redirectStart": 0,
+    "redirectEnd": 0,
+    "fetchStart": 0,
+    "domainLookupStart": 8,
+    "domainLookupEnd": 8,
+    "connectStart": 8,
+    "connectEnd": 8,
+    "secureConnectionStart": 0,
+    "requestStart": 8,
+    "finalResponseHeadersStart": 9,
+    "firstInterimResponseStart": 0,
+    "responseStart": 9,
+    "responseEnd": 9,
+    "transferSize": 1326,
+    "encodedBodySize": 1026,
+    "decodedBodySize": 1026,
+    "responseStatus": 200,
+    "contentType": "text/html",
+    "serverTiming": [],
+    "renderBlockingStatus": "non-blocking",
+    "unloadEventStart": 0,
+    "unloadEventEnd": 0,
+    "domInteractive": 40,
+    "domContentLoadedEventStart": 40,
+    "domContentLoadedEventEnd": 44,
+    "domComplete": 130,
+    "loadEventStart": 130,
+    "loadEventEnd": 130,
+    "type": "navigate",
+    "redirectCount": 0
+  },
+  "finite_animations_waited": 0,
+  "settlement_and_inspection_us": 49648,
+  "outcome": "PASS"
+}

@@ -31,7 +31,9 @@ pub struct WindowGeometry {
 impl WindowGeometry {
     pub fn commit(&mut self, bounds: Option<[i32; 2]>) -> Result<Option<Geometry>, ()> {
         if let Some(pending) = self.pending {
-            let effective = bounds.map(|size| pending.clamp(size).ok_or(())).transpose()?;
+            let effective = bounds
+                .map(|size| pending.clamp(size).ok_or(()))
+                .transpose()?;
             self.pending = None;
             self.explicit = Some(pending);
             self.effective = effective;

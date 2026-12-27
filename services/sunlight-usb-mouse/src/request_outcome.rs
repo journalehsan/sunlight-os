@@ -26,7 +26,12 @@ pub struct Outcome {
 
 impl Outcome {
     pub const fn new(operation: Operation) -> Self {
-        Self { operation, phase: Phase::Queued, cancel_requested: false, dma_settled: true }
+        Self {
+            operation,
+            phase: Phase::Queued,
+            cancel_requested: false,
+            dma_settled: true,
+        }
     }
 
     pub const fn phase(&self) -> Phase {
@@ -90,7 +95,9 @@ impl Outcome {
         } else {
             let end = match result {
                 Ok(()) => MutationEnd::Completed,
-                Err(Error::Sense(sense)) if sense.key == 5 && sense.asc == 0x20 => MutationEnd::Unsupported,
+                Err(Error::Sense(sense)) if sense.key == 5 && sense.asc == 0x20 => {
+                    MutationEnd::Unsupported
+                }
                 Err(Error::Sense(_) | Error::Failed) => MutationEnd::DeviceFailed,
                 Err(_) => MutationEnd::Unestablished,
             };
@@ -116,7 +123,11 @@ impl Outcome {
 
     /// Grant revocation and slot replacement under the existing Busy contract.
     pub fn revoke(&self) -> u64 {
-        if self.phase == Phase::Dispatched || !self.dma_settled { BUSY } else { OK }
+        if self.phase == Phase::Dispatched || !self.dma_settled {
+            BUSY
+        } else {
+            OK
+        }
     }
 
     /// Terminal ownership can move to the provider quarantine while DMA
@@ -168,7 +179,13 @@ mod tests {
 
     #[test]
     fn failure_after_possible_submission_is_indeterminate() {
-        for error in [Error::Transport, Error::Timeout, Error::Stall, Error::Status, Error::Short] {
+        for error in [
+            Error::Transport,
+            Error::Timeout,
+            Error::Stall,
+            Error::Status,
+            Error::Short,
+        ] {
             for operation in [Write, Flush] {
                 let mut outcome = dispatched(operation);
                 assert_eq!(outcome.finish(PossiblySubmitted, Err(error)), INDETERMINATE);
@@ -181,9 +198,15 @@ mod tests {
     #[test]
     fn fence_and_removal_during_hypothetical_write_preserve_uncertainty() {
         let mut fenced = dispatched(Write);
-        assert_eq!(fenced.finish(PossiblySubmitted, Err(Error::Transport)), INDETERMINATE);
+        assert_eq!(
+            fenced.finish(PossiblySubmitted, Err(Error::Transport)),
+            INDETERMINATE
+        );
         let mut removed = dispatched(Write);
-        assert_eq!(removed.finish(PossiblySubmitted, Err(Error::Offline)), INDETERMINATE);
+        assert_eq!(
+            removed.finish(PossiblySubmitted, Err(Error::Offline)),
+            INDETERMINATE
+        );
         assert_eq!(removed.label(), INDETERMINATE);
     }
 
@@ -192,7 +215,10 @@ mod tests {
         let mut outcome = dispatched(Write);
         assert_eq!(outcome.cancel(), Some(OK));
         assert_eq!(outcome.label(), PENDING);
-        assert_eq!(outcome.finish(PossiblySubmitted, Err(Error::Offline)), INDETERMINATE);
+        assert_eq!(
+            outcome.finish(PossiblySubmitted, Err(Error::Offline)),
+            INDETERMINATE
+        );
         assert_eq!(outcome.cancel(), None);
         assert_eq!(outcome.label(), INDETERMINATE);
         let mut read = dispatched(Read);
@@ -224,7 +250,10 @@ mod tests {
     #[test]
     fn terminal_outcomes_are_immutable_and_duplicates_ignored() {
         let mut outcome = dispatched(Write);
-        assert_eq!(outcome.finish(PossiblySubmitted, Err(Error::Timeout)), INDETERMINATE);
+        assert_eq!(
+            outcome.finish(PossiblySubmitted, Err(Error::Timeout)),
+            INDETERMINATE
+        );
         assert_eq!(outcome.finish(PossiblySubmitted, Ok(())), INDETERMINATE);
         let mut outcome = dispatched(Write);
         assert_eq!(outcome.finish(PossiblySubmitted, Ok(())), OK);
@@ -237,7 +266,10 @@ mod tests {
     fn dma_settlement_is_independent_and_revocation_stays_busy() {
         let mut outcome = dispatched(Write);
         assert_eq!(outcome.revoke(), BUSY);
-        assert_eq!(outcome.finish(PossiblySubmitted, Err(Error::Timeout)), INDETERMINATE);
+        assert_eq!(
+            outcome.finish(PossiblySubmitted, Err(Error::Timeout)),
+            INDETERMINATE
+        );
         assert!(!outcome.dma_settled());
         assert_eq!(outcome.revoke(), BUSY);
         outcome.settle_dma();
@@ -251,14 +283,28 @@ mod tests {
 
     #[test]
     fn flush_failure_is_never_durable_success() {
-        let failed = Error::Sense(Sense { key: 4, asc: 0x44, ascq: 0 });
-        let unsupported = Error::Sense(Sense { key: 5, asc: 0x20, ascq: 0 });
+        let failed = Error::Sense(Sense {
+            key: 4,
+            asc: 0x44,
+            ascq: 0,
+        });
+        let unsupported = Error::Sense(Sense {
+            key: 5,
+            asc: 0x20,
+            ascq: 0,
+        });
         let mut outcome = dispatched(Flush);
         assert_eq!(outcome.finish(PossiblySubmitted, Err(failed)), SCSI);
         let mut outcome = dispatched(Flush);
-        assert_eq!(outcome.finish(PossiblySubmitted, Err(unsupported)), UNSUPPORTED);
+        assert_eq!(
+            outcome.finish(PossiblySubmitted, Err(unsupported)),
+            UNSUPPORTED
+        );
         let mut outcome = dispatched(Flush);
-        assert_eq!(outcome.finish(PossiblySubmitted, Err(Error::Timeout)), INDETERMINATE);
+        assert_eq!(
+            outcome.finish(PossiblySubmitted, Err(Error::Timeout)),
+            INDETERMINATE
+        );
     }
 
     #[test]
@@ -281,7 +327,6 @@ mod tests {
     }
 }
 
-
 #[cfg(test)]
 mod unclean_tests {
     use super::*;
@@ -293,13 +338,19 @@ mod unclean_tests {
         assert_eq!(outcome.unclean_retirement(true), Err(BUSY));
         assert!(outcome.dispatch());
         assert_eq!(outcome.unclean_retirement(true), Err(BUSY));
-        assert_eq!(outcome.finish(Submission::PossiblySubmitted, Err(Error::Timeout)), INDETERMINATE);
+        assert_eq!(
+            outcome.finish(Submission::PossiblySubmitted, Err(Error::Timeout)),
+            INDETERMINATE
+        );
         assert_eq!(outcome.unclean_retirement(false), Err(FENCED));
         assert_eq!(outcome.unclean_retirement(true), Ok(true));
         assert_eq!(outcome.revoke(), BUSY);
         assert!(!outcome.dma_settled());
         assert!(!outcome.retry_permitted());
-        assert_eq!(outcome.finish(Submission::PossiblySubmitted, Ok(())), INDETERMINATE);
+        assert_eq!(
+            outcome.finish(Submission::PossiblySubmitted, Ok(())),
+            INDETERMINATE
+        );
         outcome.settle_dma();
         assert_eq!(outcome.unclean_retirement(true), Ok(false));
         assert_eq!(outcome.label(), INDETERMINATE);

@@ -1,6 +1,7 @@
 //! Bounded request-local reasoning over exact, typed relations.
 
 mod english;
+pub mod grounded;
 mod learning;
 pub use english::understand;
 pub use learning::{qualify_candidate, LEARNED_ID};
@@ -44,9 +45,11 @@ impl Unit {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Goal {
     Remaining,
+    BudgetDifference,
     FinalAmount,
     EqualShare,
     Conclusion,
+    Comparison,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -64,9 +67,12 @@ enum Relation {
     PercentOf(usize, usize),
     Sum(usize, usize),
     Difference(usize, usize),
+    CapacityDifference(usize, usize),
     Quotient(usize, usize),
     InUnit(usize, Unit),
     ModusPonens(usize, usize),
+    And(usize, usize),
+    Compare(usize, usize, Op),
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -113,6 +119,10 @@ pub enum Failure {
     UnsatisfiedGoal,
     InvalidPlan,
     CapabilityUnavailable,
+    IndexUnavailable,
+    MemoryUnavailable,
+    Scope,
+    EvidenceChanged,
     Execution(LogicError),
     Verification,
     Limit,
@@ -137,6 +147,12 @@ impl Failure {
             Self::Constraint => "The stated values do not satisfy the problem’s constraints.",
             Self::InvalidPlan => "I could not construct a valid plan for that goal.",
             Self::CapabilityUnavailable => "The required Logic capability is unavailable.",
+            Self::IndexUnavailable => "I could not read the required qualified sources.",
+            Self::MemoryUnavailable => "I could not read the requested personal memory.",
+            Self::Scope => "The available premises do not share the required scope or conditions.",
+            Self::EvidenceChanged => {
+                "A required source or memory record changed during verification. Please retry."
+            }
             Self::Execution(LogicError::DivisionByZero) => "I cannot divide by zero.",
             Self::Execution(_) => "The exact Logic operation failed.",
             Self::Verification => "I could not verify the requested result.",
@@ -160,6 +176,9 @@ pub enum Stage {
     Completed = 8,
     Failed = 9,
     Cancelled = 10,
+    Retrieved = 11,
+    RetrievedMissing = 12,
+    EvidenceChecked = 13,
 }
 
 impl Stage {
@@ -175,6 +194,9 @@ impl Stage {
             8 => Self::Completed,
             9 => Self::Failed,
             10 => Self::Cancelled,
+            11 => Self::Retrieved,
+            12 => Self::RetrievedMissing,
+            13 => Self::EvidenceChecked,
             _ => return None,
         })
     }
@@ -191,11 +213,14 @@ impl Stage {
             Self::Completed => "Independent Thinking complete",
             Self::Failed => "Independent Thinking stopped",
             Self::Cancelled => "Independent Thinking cancelled",
+            Self::Retrieved => "Initial qualified evidence retrieved",
+            Self::RetrievedMissing => "Additional evidence retrieved",
+            Self::EvidenceChecked => "Evidence revisions checked",
         }
     }
 }
 
-pub const MAX_EVENTS: usize = 9;
+pub const MAX_EVENTS: usize = 12;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Event {
@@ -269,6 +294,8 @@ pub struct Metrics {
     pub execution_us: u64,
     pub verification_us: u64,
     pub abstraction_us: u64,
+    pub context_items_after_cleanup: u32,
+    pub context_pins_after_cleanup: u32,
 }
 
 #[derive(Debug)]
@@ -281,6 +308,8 @@ pub struct Execution {
     pub metrics: Metrics,
     pub result: Result<Conclusion, Failure>,
     pub candidate: Option<Procedure>,
+    pub grounded: Option<alloc::boxed::Box<grounded::Proof>>,
+    pub conflicts: alloc::vec::Vec<crate::synthesis::SupportedClaim>,
 }
 
 impl Execution {
@@ -294,6 +323,8 @@ impl Execution {
             metrics: Metrics::default(),
             result: Err(Failure::InvalidPlan),
             candidate: None,
+            grounded: None,
+            conflicts: alloc::vec::Vec::new(),
         }
     }
 
@@ -303,11 +334,17 @@ impl Execution {
         let valid = matches!(
             (prior, stage),
             (None, Understood | Failed | Cancelled)
-                | (Some(Understood), Revised | Planned)
+                | (Some(Understood), Revised | Planned | Retrieved)
+                | (
+                    Some(Retrieved),
+                    RetrievedMissing | Revised | Planned | EvidenceChecked
+                )
+                | (Some(RetrievedMissing), Revised | Planned | EvidenceChecked)
                 | (Some(Revised), Planned)
                 | (Some(Planned), CheckedConstraints)
                 | (Some(CheckedConstraints), Calculated)
-                | (Some(Calculated), Verified)
+                | (Some(Calculated), Verified | EvidenceChecked)
+                | (Some(EvidenceChecked), Verified)
                 | (Some(Verified), Ready)
                 | (Some(Ready), Completed)
         ) || matches!(stage, Failed | Cancelled)
@@ -411,7 +448,29 @@ impl Planner<'_> {
                 }
                 self.emit(Op::Divide, left, right, Unit::Scalar, "Equal share")?
             }
-            Relation::ModusPonens(a, b) => {
+            Relation::CapacityDifference(a, b) => {
+                let left = self.lower(a, depth + 1)?;
+                let mut right = self.lower(b, depth + 1)?;
+                if left.unit != right.unit {
+                    right = self.convert(right, left.unit)?;
+                }
+                if !matches!(left.unit, Unit::MiB | Unit::GiB) {
+                    return Err(Failure::Units);
+                }
+                self.emit(Op::Subtract, left, right, left.unit, "Remaining budget")?
+            }
+            Relation::Compare(a, b, op) => {
+                let left = self.lower(a, depth + 1)?;
+                let mut right = self.lower(b, depth + 1)?;
+                if left.unit != right.unit {
+                    right = self.convert(right, left.unit)?;
+                }
+                if !matches!(left.unit, Unit::MiB | Unit::GiB) {
+                    return Err(Failure::Units);
+                }
+                self.emit(op, left, right, Unit::Truth, "Compare exact quantities")?
+            }
+            Relation::ModusPonens(a, b) | Relation::And(a, b) => {
                 let left = self.lower(a, depth + 1)?;
                 let right = self.lower(b, depth + 1)?;
                 if left.unit != Unit::Truth || right.unit != Unit::Truth {
@@ -422,7 +481,11 @@ impl Planner<'_> {
                     left,
                     right,
                     Unit::Truth,
-                    "Apply stated implication",
+                    if matches!(relation, Relation::ModusPonens(..)) {
+                        "Apply stated implication"
+                    } else {
+                        "Combine supporting premises"
+                    },
                 )?
             }
         };
@@ -502,21 +565,43 @@ pub fn execute(
     cancelled: &impl Fn() -> bool,
 ) -> Execution {
     let start = clock();
-    let elapsed = || clock().saturating_sub(start);
-    let checkpoint = || {
-        if cancelled() {
-            Err(Failure::Cancelled)
-        } else if elapsed() >= policy.wall_us.min(MAX_WALL_US) {
-            Err(Failure::Timeout)
-        } else {
-            Ok(())
-        }
-    };
-    let mut run = Execution::new(identity);
+    execute_bound(
+        Execution::new(identity),
+        problem,
+        policy,
+        &|| clock().saturating_sub(start),
+        cancelled,
+        || Ok(false),
+    )
+}
+
+fn execute_bound(
+    mut run: Execution,
+    problem: Result<Problem, Failure>,
+    policy: Policy,
+    elapsed: &impl Fn() -> u64,
+    cancelled: &impl Fn() -> bool,
+    verify_inputs: impl FnOnce() -> Result<bool, Failure>,
+) -> Execution {
+    let identity = run.identity;
     run.result = (|| {
-        checkpoint()?;
+        if cancelled() {
+            return Err(Failure::Cancelled);
+        }
         let problem = problem?;
-        run.record(Stage::Understood, elapsed());
+        if run.events.is_empty() {
+            run.record(Stage::Understood, elapsed());
+        }
+        let execution_epoch = elapsed();
+        let checkpoint = || {
+            if cancelled() {
+                Err(Failure::Cancelled)
+            } else if elapsed().saturating_sub(execution_epoch) >= policy.wall_us.min(MAX_WALL_US) {
+                Err(Failure::Timeout)
+            } else {
+                Ok(())
+            }
+        };
         if policy.logic != Availability::Ready {
             return Err(Failure::CapabilityUnavailable);
         }
@@ -636,6 +721,16 @@ pub fn execute(
             if recovered != final_step.left {
                 return Err(Failure::Verification);
             }
+        } else if problem.goal == Goal::Comparison {
+            run.metrics.verification_calls += 1;
+            let (left, op, right) = match final_step.operation {
+                Op::GreaterEqual => (final_step.right, Op::LessEqual, final_step.left),
+                Op::LessEqual => (final_step.right, Op::GreaterEqual, final_step.left),
+                _ => return Err(Failure::Verification),
+            };
+            if crate::logic::compute_binary(op, left, right).map_err(Failure::Execution)? != value {
+                return Err(Failure::Verification);
+            }
         } else if problem.goal != Goal::Conclusion || value != Value::Boolean(true) {
             return Err(Failure::Verification);
         }
@@ -649,6 +744,23 @@ pub fn execute(
             }
         }
         run.metrics.verification_us = elapsed().saturating_sub(verification_start);
+        checkpoint()?;
+        let verified_epoch = elapsed();
+        if verify_inputs()? {
+            run.metrics.verification_calls += 1;
+            run.record(Stage::EvidenceChecked, elapsed());
+        }
+        let verification_io = elapsed().saturating_sub(verified_epoch);
+        let execution_epoch = execution_epoch.saturating_add(verification_io);
+        let checkpoint = || {
+            if cancelled() {
+                Err(Failure::Cancelled)
+            } else if elapsed().saturating_sub(execution_epoch) >= policy.wall_us.min(MAX_WALL_US) {
+                Err(Failure::Timeout)
+            } else {
+                Ok(())
+            }
+        };
         run.record(Stage::Verified, elapsed());
         checkpoint()?;
         let abstraction_start = elapsed();

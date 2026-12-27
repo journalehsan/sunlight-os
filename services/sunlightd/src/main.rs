@@ -36,9 +36,8 @@ static BUMP: BumpAllocator = BumpAllocator;
 use demand_runtime::DemandManager;
 use sunlight_ipc::demand as demand_wire;
 use sunlight_ipc::{
-    debug_log, endpoint_create, ipc_call, monotonic_millis,
-    nameserver_lookup, nameserver_register, process_is_alive, CapabilityToken, IpcMsg,
-    SpawnRequest,
+    debug_log, endpoint_create, ipc_call, monotonic_millis, nameserver_lookup, nameserver_register,
+    process_is_alive, CapabilityToken, IpcMsg, SpawnRequest,
 };
 use sunlight_libc::{self as libc, Errno, O_CREAT, O_RDONLY, O_TRUNC, O_WRONLY};
 use sunlightd::activation::Phase;
@@ -47,8 +46,9 @@ use sunlightd::ipc::{extract_unit_name, ControlReply, ListEntry, StatusReply, Su
 use sunlightd::supervisor::{
     detail_from_spawn_error, ExitDisposition, ServiceEntry, ServiceState, DETAIL_ALREADY_RUNNING,
     DETAIL_ALREADY_STOPPED, DETAIL_IDENTITY, DETAIL_IN_PROGRESS, DETAIL_KILL_FAILED, DETAIL_NONE,
-    DETAIL_NOT_FOUND, DETAIL_RECOVERY_BLOCKED, DETAIL_RESTART_ABORTED, DETAIL_SPAWN, DETAIL_STOP_TIMEOUT,
-    DETAIL_TERMINATION_UNCONFIRMED, DETAIL_TRANSITION_BUSY, OP_RESTART, OP_START, OP_STOP,
+    DETAIL_NOT_FOUND, DETAIL_RECOVERY_BLOCKED, DETAIL_RESTART_ABORTED, DETAIL_SPAWN,
+    DETAIL_STOP_TIMEOUT, DETAIL_TERMINATION_UNCONFIRMED, DETAIL_TRANSITION_BUSY, OP_RESTART,
+    OP_START, OP_STOP,
 };
 use sunlightd::unit::ActivationPolicy;
 use sunlightd::unit::{parse_service_unit, ServiceUnit, SocketUnit, MAX_UNITS};
@@ -105,7 +105,10 @@ fn timezone_pilot(unit: &ServiceUnit) -> bool {
 
 fn dependency_fixture(unit: &ServiceUnit) -> bool {
     cfg!(feature = "recovery-dependency-fixtures")
-        && matches!(unit.exec_start.as_str(), "/test/d2-fixture" | "/test/d2-dependent")
+        && matches!(
+            unit.exec_start.as_str(),
+            "/test/d2-fixture" | "/test/d2-dependent"
+        )
 }
 
 fn lifecycle_endpoint(unit: &ServiceUnit) -> Option<&'static str> {
@@ -138,7 +141,8 @@ impl ServiceTable {
         {
             return Err("Service is not approved for automatic recovery");
         }
-        if name.len() > 31 || lifecycle::bootstrap_owned(name) || self.find_by_name(name).is_some() {
+        if name.len() > 31 || lifecycle::bootstrap_owned(name) || self.find_by_name(name).is_some()
+        {
             serial_println!("[SUNLIGHTD] rejecting invalid or overlapping unit {}", name);
             return Err("Invalid or overlapping service identity");
         }
@@ -491,9 +495,9 @@ WantedBy=sunlight.target
             "no" => RestartPolicy::No,
             _ => panic!("invalid timezone recovery policy"),
         };
-        unit.recovery = parse_service_unit(
-            b"[Service]\nRecoveryLimits=250 8000 5 60000 60000\n",
-        ).expect("timezone recovery limits").recovery;
+        unit.recovery = parse_service_unit(b"[Service]\nRecoveryLimits=250 8000 5 60000 60000\n")
+            .expect("timezone recovery limits")
+            .recovery;
     }
     services.add(unit).expect("timezone service admission");
 
@@ -505,9 +509,11 @@ WantedBy=sunlight.target
             "[Unit]\nRequires={DEPENDENCY_PROVIDER}.service\nAfter={DEPENDENCY_PROVIDER}.service\n\
              [Service]\nExecStart=/test/{DEPENDENCY_CLIENT}\nCapability=demand-fixture\n{limits}"
         );
-        services.add(parse_service_unit(provider.as_bytes()).expect("fixture provider unit"))
+        services
+            .add(parse_service_unit(provider.as_bytes()).expect("fixture provider unit"))
             .expect("fixture provider admission");
-        services.add(parse_service_unit(dependent.as_bytes()).expect("fixture dependent unit"))
+        services
+            .add(parse_service_unit(dependent.as_bytes()).expect("fixture dependent unit"))
             .expect("fixture dependent admission");
     }
 
@@ -632,7 +638,11 @@ StandardError=journal
 [Install]
 WantedBy=sunlight.target
 "#,
-        if cfg!(feature = "ssh-dev") { "Capability=pty\n" } else { "" }
+        if cfg!(feature = "ssh-dev") {
+            "Capability=pty\n"
+        } else {
+            ""
+        }
     );
     if let Ok(unit) = parse_service_unit(sessiond_service.as_bytes()) {
         let _ = services.add(unit);
@@ -695,9 +705,13 @@ WantedBy=sunlight.target
     }
     if option_env!("SUNLIGHT_USB_RUNTIME") == Some("1") {
         let unit = b"[Unit]\nDescription=Authenticated block read probe\nAfter=sunlight-sm.service\nRequires=sunlight-sm.service\n\n[Service]\nType=oneshot\nExecStart=/sbin/block-probe\nUser=root\nRestart=no\nCapability=block-read\n\n[Install]\nWantedBy=sunlight.target\n";
-        if let Ok(unit) = parse_service_unit(unit) { let _ = services.add(unit); }
+        if let Ok(unit) = parse_service_unit(unit) {
+            let _ = services.add(unit);
+        }
         let denied = b"[Unit]\nDescription=Unprivileged block caller\nAfter=sunlight-sm.service\n\n[Service]\nType=oneshot\nExecStart=/sbin/block-denied\nUser=root\nRestart=no\nCapability=logging\n\n[Install]\nWantedBy=sunlight.target\n";
-        if let Ok(unit) = parse_service_unit(denied) { let _ = services.add(unit); }
+        if let Ok(unit) = parse_service_unit(denied) {
+            let _ = services.add(unit);
+        }
     }
 
     // sunlight-kv.service - persistent key-value storage (append-only log backend)
@@ -724,7 +738,10 @@ WantedBy=sunlight.target
     let persistent_unit;
     let kv_service = if cfg!(feature = "vfs-persistent-kv") {
         persistent_unit = legacy_kv_service
-            .replace("After=sunlight-sm.service\nRequires=sunlight-sm.service\n", "")
+            .replace(
+                "After=sunlight-sm.service\nRequires=sunlight-sm.service\n",
+                "",
+            )
             .replace("Capability=storage-admin\n", "");
         persistent_unit.as_str()
     } else {
@@ -802,6 +819,14 @@ StartLimitIntervalSec=60
 User=root
 Capability=logging
 Capability=secure-random
+Capability=vfs
+Capability=storage-admin
+[Storage]
+Persistent=yes
+Namespace=wiseowl-memorydb
+Temporary=yes
+Rights=read,write,create,rename,delete,sync
+RequiresStateStorage=yes
 StandardOutput=journal
 StandardError=journal
 
@@ -831,6 +856,12 @@ User=root
 Capability=logging
 Capability=vfs
 Capability=wiseowl-memorydb
+[Storage]
+Persistent=yes
+Namespace=wiseowl-indexd
+Temporary=yes
+Rights=read,write,create,rename,delete,sync
+RequiresStateStorage=yes
 StandardOutput=journal
 StandardError=journal
 
@@ -1161,36 +1192,61 @@ fn observe_managed_process(pid: u32) -> ProcessObservation {
     }
 }
 
-fn observe_service_process(services: &mut ServiceTable, idx: usize, pid: u32) -> ProcessObservation {
-    if let Some(entry) = services.get_mut(idx).filter(|entry| lifecycle_endpoint(&entry.unit).is_some()) {
-        if let Some(instance) = entry.instance().filter(|instance| instance.pid == u64::from(pid)) {
+fn observe_service_process(
+    services: &mut ServiceTable,
+    idx: usize,
+    pid: u32,
+) -> ProcessObservation {
+    if let Some(entry) = services
+        .get_mut(idx)
+        .filter(|entry| lifecycle_endpoint(&entry.unit).is_some())
+    {
+        if let Some(instance) = entry
+            .instance()
+            .filter(|instance| instance.pid == u64::from(pid))
+        {
             use demand_wire::InstanceStatus;
             match demand_wire::instance_status(pid, instance.generation) {
-                Some(InstanceStatus::Reaped { private_frames, page_tables, exit_code, .. })
-                    if demand_wire::release_reap_receipt(pid, instance.generation) =>
-                {
+                Some(InstanceStatus::Reaped {
+                    private_frames,
+                    page_tables,
+                    exit_code,
+                    ..
+                }) if demand_wire::release_reap_receipt(pid, instance.generation) => {
                     entry.recovery_blocked = false;
                     if entry.unit.recovery.is_some() {
                         if timezone_pilot(&entry.unit) {
                             recovery_runtime::trace_instance("detected", pid, instance.generation);
                         }
-                        serial_println!("[SM03B] detected pid={} generation={} at={}", pid, instance.generation, monotonic_millis());
+                        serial_println!(
+                            "[SM03B] detected pid={} generation={} at={}",
+                            pid,
+                            instance.generation,
+                            monotonic_millis()
+                        );
                     }
                     serial_println!(
                         "[SERVICE-LIFECYCLE] {} reaped pid={} generation={} private_frames={} page_tables={} exit={}",
                         if timezone_pilot(&entry.unit) { "timezone" } else { binary_name_of(&entry.unit.exec_start) },
                         pid, instance.generation, private_frames, page_tables, exit_code
                     );
-                    return ProcessObservation::Exited { code: exit_code as u64 };
+                    return ProcessObservation::Exited {
+                        code: exit_code as u64,
+                    };
                 }
-                Some(InstanceStatus::Live | InstanceStatus::Exiting) => return ProcessObservation::Alive,
+                Some(InstanceStatus::Live | InstanceStatus::Exiting) => {
+                    return ProcessObservation::Alive
+                }
                 _ => {}
             }
         }
         entry.recovery_blocked = true;
         return ProcessObservation::Alive;
     }
-    if services.get(idx).is_some_and(|e| e.unit.idle.unload_when_idle && e.activation.runtime.is_some()) {
+    if services
+        .get(idx)
+        .is_some_and(|e| e.unit.idle.unload_when_idle && e.activation.runtime.is_some())
+    {
         return ProcessObservation::Alive;
     }
     if let Some(entry) = services.get(idx) {
@@ -1224,7 +1280,9 @@ fn spawn_named_with_identity(
         .with_service_caps(capability_mask);
     let mut msg = IpcMsg::empty();
     req.pack_into(&mut msg);
-    if tracked { msg.label = demand_wire::SPAWN_TRACKED; }
+    if tracked {
+        msg.label = demand_wire::SPAWN_TRACKED;
+    }
 
     let reply = if bounded {
         sunlight_ipc::ipc_call_timeout(spawn_cap, msg, 1_000).map_err(|_| DETAIL_SPAWN)?
@@ -1309,9 +1367,10 @@ fn spawn_service_at(
     {
         return Err(DETAIL_TRANSITION_BUSY);
     }
-    if services.get(idx).is_some_and(|entry|
-        dependency_fixture(&entry.unit) && !deps_ready(services, &entry.unit)
-    ) {
+    if services
+        .get(idx)
+        .is_some_and(|entry| dependency_fixture(&entry.unit) && !deps_ready(services, &entry.unit))
+    {
         return Err(DETAIL_TRANSITION_BUSY);
     }
     if let Some(entry) = services.get_mut(idx) {
@@ -1327,13 +1386,15 @@ fn spawn_service_at(
             }
         }
     }
-    if services.get(idx).is_some_and(|e| e.unit.activation == ActivationPolicy::OnDemand) {
+    if services
+        .get(idx)
+        .is_some_and(|e| e.unit.activation == ActivationPolicy::OnDemand)
+    {
         let mut selected = [false; MAX_UNITS];
         selected[idx] = true;
         demand_runtime::reserve_dependencies(services, &selected, false)
             .map_err(|_| DETAIL_TRANSITION_BUSY)?;
-        demand_runtime::bind_dependencies(services, idx)
-            .map_err(|_| DETAIL_TRANSITION_BUSY)?;
+        demand_runtime::bind_dependencies(services, idx).map_err(|_| DETAIL_TRANSITION_BUSY)?;
     }
     if let Some(entry) = services.get_mut(idx) {
         if entry.unit.activation == ActivationPolicy::OnDemand {
@@ -1387,14 +1448,26 @@ fn spawn_service_at(
                 let needs_ready = lifecycle_endpoint(&unit).is_some()
                     || unit.service_type == sunlightd::unit::ServiceType::Notify
                     || unit.activation == ActivationPolicy::OnDemand;
-                entry.mark_spawned(Identity { pid: u64::from(pid), generation: process_generation }, now, needs_ready);
+                entry.mark_spawned(
+                    Identity {
+                        pid: u64::from(pid),
+                        generation: process_generation,
+                    },
+                    now,
+                    needs_ready,
+                );
                 if entry.unit.activation == ActivationPolicy::OnDemand {
                     entry.activation.spawned(pid, process_generation, now);
                 }
             }
             serial_println!("[SUNLIGHTD] spawned {} pid={}", name_buf, pid);
             if unit.recovery.is_some() {
-                serial_println!("[SM03B] launched pid={} generation={} at={}", pid, process_generation, now);
+                serial_println!(
+                    "[SM03B] launched pid={} generation={} at={}",
+                    pid,
+                    process_generation,
+                    now
+                );
                 return Ok(pid);
             }
             // Immediate post-spawn death must not leave Running.
@@ -1463,15 +1536,13 @@ fn apply_confirmed_exit(
             }
         }
     }
-    let disposition = services
-        .get_mut(idx)
-        .map(|entry| {
-            if entry.unit.recovery.is_some() {
-                recovery_runtime::confirmed_exit(entry, exit_code, now)
-            } else {
-                entry.observe_confirmed_exit(exit_code, now)
-            }
-        });
+    let disposition = services.get_mut(idx).map(|entry| {
+        if entry.unit.recovery.is_some() {
+            recovery_runtime::confirmed_exit(entry, exit_code, now)
+        } else {
+            entry.observe_confirmed_exit(exit_code, now)
+        }
+    });
     if disposition == Some(ExitDisposition::Restart) {
         let _ = spawn_service_at(services, idx, spawn_cap);
     }
@@ -1488,9 +1559,17 @@ enum StopOutcome {
 }
 
 fn signal_service(services: &ServiceTable, idx: usize, pid: u32, signal: u32) -> Result<(), ()> {
-    if let Some(entry) = services.get(idx).filter(|entry| lifecycle_endpoint(&entry.unit).is_some()) {
-        let instance = entry.instance().filter(|instance| instance.pid == u64::from(pid)).ok_or(())?;
-        return demand_wire::kill_instance(pid, instance.generation, signal).then_some(()).ok_or(());
+    if let Some(entry) = services
+        .get(idx)
+        .filter(|entry| lifecycle_endpoint(&entry.unit).is_some())
+    {
+        let instance = entry
+            .instance()
+            .filter(|instance| instance.pid == u64::from(pid))
+            .ok_or(())?;
+        return demand_wire::kill_instance(pid, instance.generation, signal)
+            .then_some(())
+            .ok_or(());
     }
     if let Some(entry) = services.get(idx) {
         if entry.unit.activation == ActivationPolicy::OnDemand {
@@ -1520,7 +1599,11 @@ fn stop_service(
         }
     }
     // Reconcile before deciding; may clear stale active state.
-    if let Some(pid) = services.get(idx).filter(|entry| entry.unit.recovery.is_none()).and_then(entry_pid) {
+    if let Some(pid) = services
+        .get(idx)
+        .filter(|entry| entry.unit.recovery.is_none())
+        .and_then(entry_pid)
+    {
         match observe_service_process(services, idx, pid) {
             ProcessObservation::Exited { code } => {
                 apply_confirmed_exit(services, idx, spawn_cap, Some(code as i32));
@@ -1643,7 +1726,10 @@ fn stop_service(
                     );
                     return StopOutcome::Timeout { pid };
                 }
-                if services.get(idx).is_some_and(|entry| entry.unit.recovery.is_some()) {
+                if services
+                    .get(idx)
+                    .is_some_and(|entry| entry.unit.recovery.is_some())
+                {
                     let _ = sunlight_ipc::sleep_for_ns(5_000_000);
                 } else {
                     sunlight_ipc::process_yield();
@@ -1655,7 +1741,10 @@ fn stop_service(
 
 fn poll_service_exits(services: &mut ServiceTable, spawn_cap: CapabilityToken) {
     for idx in 0..services.count {
-        let pid = services.get(idx).filter(|entry| entry.unit.recovery.is_none()).and_then(entry_pid);
+        let pid = services
+            .get(idx)
+            .filter(|entry| entry.unit.recovery.is_none())
+            .and_then(entry_pid);
         let Some(pid) = pid else {
             continue;
         };
@@ -1691,7 +1780,10 @@ fn reconcile_lifecycle_readiness(services: &mut ServiceTable, idx: usize) {
         "d2-dependent" => DEPENDENCY_CLIENT,
         _ => "timezone",
     };
-    let ServiceState::Starting { pid, started_at, .. } = entry.state else {
+    let ServiceState::Starting {
+        pid, started_at, ..
+    } = entry.state
+    else {
         return;
     };
     if entry.readiness != lifecycle::Readiness::Pending || entry.recovery_blocked {
@@ -1701,12 +1793,17 @@ fn reconcile_lifecycle_readiness(services: &mut ServiceTable, idx: usize) {
         return;
     };
     let recovery = entry.unit.recovery.is_some();
-    let ready = (!recovery || monotonic_millis().saturating_sub(started_at) < TIMEZONE_READY_TIMEOUT_MS)
+    let ready = (!recovery
+        || monotonic_millis().saturating_sub(started_at) < TIMEZONE_READY_TIMEOUT_MS)
         && sunlight_ipc::nameserver_lookup_timeout(endpoint, 100).is_some_and(|cap| {
             demand_wire::endpoint_identity(cap, pid, instance.generation).is_some()
-                && (!recovery || sunlight_ipc::ipc_call_timeout(
-                    cap, IpcMsg::with_label(sunlight_ipc::TzMsg::GET_ZONE), 100,
-                ).is_ok_and(|reply| reply.label == sunlight_ipc::TzMsg::REPLY))
+                && (!recovery
+                    || sunlight_ipc::ipc_call_timeout(
+                        cap,
+                        IpcMsg::with_label(sunlight_ipc::TzMsg::GET_ZONE),
+                        100,
+                    )
+                    .is_ok_and(|reply| reply.label == sunlight_ipc::TzMsg::REPLY))
         });
     if ready {
         if entry.mark_ready(instance, started_at) {
@@ -1715,11 +1812,18 @@ fn reconcile_lifecycle_readiness(services: &mut ServiceTable, idx: usize) {
                     recovery_runtime::trace_instance("verified", pid, instance.generation);
                 }
                 entry.recovery.ready_since = Some(monotonic_millis());
-                serial_println!("[SM03B] functional ready pid={} generation={} at={}", pid, instance.generation, entry.recovery.ready_since.unwrap());
+                serial_println!(
+                    "[SM03B] functional ready pid={} generation={} at={}",
+                    pid,
+                    instance.generation,
+                    entry.recovery.ready_since.unwrap()
+                );
             }
             serial_println!(
                 "[SERVICE-LIFECYCLE] {} ready pid={} generation={} ready_ms={}",
-                name, pid, instance.generation,
+                name,
+                pid,
+                instance.generation,
                 monotonic_millis().saturating_sub(started_at)
             );
             if timezone {
@@ -1728,8 +1832,12 @@ fn reconcile_lifecycle_readiness(services: &mut ServiceTable, idx: usize) {
         }
     } else if monotonic_millis().saturating_sub(started_at) >= TIMEZONE_READY_TIMEOUT_MS {
         entry.mark_readiness_failed(FAILURE_STARTUP, 0);
-        serial_println!("[SERVICE-LIFECYCLE] {} readiness timeout pid={} generation={}",
-            name, pid, instance.generation);
+        serial_println!(
+            "[SERVICE-LIFECYCLE] {} readiness timeout pid={} generation={}",
+            name,
+            pid,
+            instance.generation
+        );
         if recovery {
             recovery_runtime::readiness_timeout(services, idx, pid, started_at);
         }
@@ -1814,17 +1922,28 @@ fn deps_ready(services: &ServiceTable, unit: &ServiceUnit) -> bool {
 
 fn dependency_available(services: &ServiceTable, dep: &str) -> bool {
     let name = dep.strip_suffix(".service").unwrap_or(dep);
-    if name == TIMEZONE || (cfg!(feature = "recovery-dependency-fixtures")
-        && matches!(name, DEPENDENCY_PROVIDER | DEPENDENCY_CLIENT))
+    if name == TIMEZONE
+        || (cfg!(feature = "recovery-dependency-fixtures")
+            && matches!(name, DEPENDENCY_PROVIDER | DEPENDENCY_CLIENT))
     {
-        return services.find_by_name(name).and_then(|idx| services.get(idx)).is_some_and(|entry| {
-            entry.readiness == lifecycle::Readiness::Ready && !entry.recovery_blocked
-                && lifecycle_endpoint(&entry.unit)
-                    .and_then(|endpoint| sunlight_ipc::nameserver_lookup_timeout(endpoint, 100))
-                    .zip(entry.instance())
-                    .and_then(|(cap, instance)| demand_wire::endpoint_identity(cap, instance.pid as u32, instance.generation))
-                    .is_some()
-        });
+        return services
+            .find_by_name(name)
+            .and_then(|idx| services.get(idx))
+            .is_some_and(|entry| {
+                entry.readiness == lifecycle::Readiness::Ready
+                    && !entry.recovery_blocked
+                    && lifecycle_endpoint(&entry.unit)
+                        .and_then(|endpoint| sunlight_ipc::nameserver_lookup_timeout(endpoint, 100))
+                        .zip(entry.instance())
+                        .and_then(|(cap, instance)| {
+                            demand_wire::endpoint_identity(
+                                cap,
+                                instance.pid as u32,
+                                instance.generation,
+                            )
+                        })
+                        .is_some()
+            });
     }
     nameserver_lookup(dep_unit_to_ready_name(dep)).is_some()
 }
@@ -1885,17 +2004,25 @@ fn pack_control_err(reply: &mut IpcMsg, kind: u32, pid: u32, detail: u32, unconf
 }
 
 fn refresh_unit(services: &mut ServiceTable, idx: usize, spawn_cap: CapabilityToken) {
-    if services.get(idx).is_some_and(|entry| entry.unit.recovery.is_some()) {
+    if services
+        .get(idx)
+        .is_some_and(|entry| entry.unit.recovery.is_some())
+    {
         return;
     }
     if let Some(pid) = services.get(idx).and_then(entry_pid) {
         match observe_service_process(services, idx, pid) {
-            ProcessObservation::Exited { code } => apply_confirmed_exit(services, idx, spawn_cap, Some(code as i32)),
+            ProcessObservation::Exited { code } => {
+                apply_confirmed_exit(services, idx, spawn_cap, Some(code as i32))
+            }
             ProcessObservation::Gone => apply_confirmed_exit(services, idx, spawn_cap, None),
             ProcessObservation::Alive => {}
         }
     }
-    if services.get(idx).is_some_and(|entry| timezone_pilot(&entry.unit)) {
+    if services
+        .get(idx)
+        .is_some_and(|entry| timezone_pilot(&entry.unit))
+    {
         reconcile_timezone_readiness(services);
     }
 }
@@ -1903,8 +2030,10 @@ fn refresh_unit(services: &mut ServiceTable, idx: usize, spawn_cap: CapabilityTo
 fn inspect_lifecycle(msg: &IpcMsg, services: &ServiceTable) -> Option<IpcMsg> {
     match msg.label {
         lifecycle::RECOVERY => Some(
-            services.find_by_name(&extract_unit_name(msg)).and_then(|idx| services.get(idx))
-                .map_or(IpcMsg::with_label(REPLY_ERR), recovery_runtime::inspect)
+            services
+                .find_by_name(&extract_unit_name(msg))
+                .and_then(|idx| services.get(idx))
+                .map_or(IpcMsg::with_label(REPLY_ERR), recovery_runtime::inspect),
         ),
         lifecycle::STATUS => {
             let idx = match services.find_by_name(&extract_unit_name(msg)) {
@@ -1924,15 +2053,28 @@ fn inspect_lifecycle(msg: &IpcMsg, services: &ServiceTable) -> Option<IpcMsg> {
                 | (startup << 24)
                 | (u64::from(entry.last_failure.0 & 0xff) << 32)
                 | (u64::from(exit.is_some()) << 40);
-            Some(IpcMsg::with_label(REPLY_OK)
-                .word(0, flags)
-                .word(1, u64::from(entry.state.pid().unwrap_or(0)) | (u64::from(entry.total_restarts) << 32))
-                .word(2, entry.generation)
-                .word(3, u64::from(exit.unwrap_or_default() as u32) | (u64::from(entry.last_failure.1) << 32)))
+            Some(
+                IpcMsg::with_label(REPLY_OK)
+                    .word(0, flags)
+                    .word(
+                        1,
+                        u64::from(entry.state.pid().unwrap_or(0))
+                            | (u64::from(entry.total_restarts) << 32),
+                    )
+                    .word(2, entry.generation)
+                    .word(
+                        3,
+                        u64::from(exit.unwrap_or_default() as u32)
+                            | (u64::from(entry.last_failure.1) << 32),
+                    ),
+            )
         }
         lifecycle::LIST => {
             let mut reply = IpcMsg::empty();
-            if let Some(entry) = usize::try_from(msg.words[0]).ok().and_then(|idx| services.get(idx)) {
+            if let Some(entry) = usize::try_from(msg.words[0])
+                .ok()
+                .and_then(|idx| services.get(idx))
+            {
                 reply.label = REPLY_OK;
                 sunlightd::ipc::pack_unit_name(&mut reply, binary_name_of(&entry.unit.exec_start));
                 reply.word_count = 4;
@@ -1943,12 +2085,23 @@ fn inspect_lifecycle(msg: &IpcMsg, services: &ServiceTable) -> Option<IpcMsg> {
             let mut request = *msg;
             let offset = (request.words[3] >> 56) as usize;
             request.words[3] &= u64::MAX >> 8;
-            let Some(entry) = services.find_by_name(&extract_unit_name(&request)).and_then(|idx| services.get(idx)) else {
+            let Some(entry) = services
+                .find_by_name(&extract_unit_name(&request))
+                .and_then(|idx| services.get(idx))
+            else {
                 return Some(IpcMsg::with_label(lifecycle::DEP_UNKNOWN_UNIT));
             };
             let unit = &entry.unit;
-            let mut deps = unit.requires.iter().map(|dep| (lifecycle::DEP_REQUIRES, dep))
-                .chain(unit.after.iter().filter(|dep| !unit.requires.contains(dep)).map(|dep| (lifecycle::DEP_AFTER, dep)))
+            let mut deps = unit
+                .requires
+                .iter()
+                .map(|dep| (lifecycle::DEP_REQUIRES, dep))
+                .chain(
+                    unit.after
+                        .iter()
+                        .filter(|dep| !unit.requires.contains(dep))
+                        .map(|dep| (lifecycle::DEP_AFTER, dep)),
+                )
                 .chain(unit.wants.iter().map(|dep| (lifecycle::DEP_WANTS, dep)));
             let Some((kind, dep)) = deps.nth(offset) else {
                 return Some(IpcMsg::with_label(lifecycle::DEP_END));
@@ -1988,10 +2141,13 @@ fn handle_control_message(
 
     if matches!(op, SunlightdOp::Stop | SunlightdOp::Restart) {
         let name = extract_unit_name(msg);
-        if services.find_by_name(&name).and_then(|i| services.get(i))
-            .is_some_and(|e| e.unit.idle.unload_when_idle && e.activation.runtime.is_some()) {
+        if services
+            .find_by_name(&name)
+            .and_then(|i| services.get(i))
+            .is_some_and(|e| e.unit.idle.unload_when_idle && e.activation.runtime.is_some())
+        {
             // Cooperative units must never reach legacy SIGKILL escalation.
-            reply.label=REPLY_ERR;
+            reply.label = REPLY_ERR;
             pack_control_err(&mut reply, DETAIL_TRANSITION_BUSY, 0, 0, true);
             return reply;
         }
@@ -2003,8 +2159,10 @@ fn handle_control_message(
             if let Some(idx) = services.find_by_name(&unit_name) {
                 if let Some(entry) = services.get_mut(idx) {
                     entry.set_last_op(OP_START);
-                    if entry.unit.recovery.is_some() && !entry.state.may_still_be_alive()
-                        && !entry.recovery_blocked && !recovery_runtime::shutdown()
+                    if entry.unit.recovery.is_some()
+                        && !entry.state.may_still_be_alive()
+                        && !entry.recovery_blocked
+                        && !recovery_runtime::shutdown()
                     {
                         entry.recovery.reset();
                     }
@@ -2104,23 +2262,40 @@ fn handle_control_message(
                 let entry = services.get(idx).unwrap();
                 let pilot = timezone_pilot(&entry.unit);
                 let scoped_fixture = (cfg!(feature = "session-h4-test")
-                    && matches!(binary_name_of(&entry.unit.exec_start), "uac_service" | "sunlight-sessiond"))
-                    || (cfg!(feature = "ssh-dev") && entry.unit.exec_start == "/sbin/ssh-dev-worker");
+                    && matches!(
+                        binary_name_of(&entry.unit.exec_start),
+                        "uac_service" | "sunlight-sessiond"
+                    ))
+                    || (cfg!(feature = "ssh-dev")
+                        && entry.unit.exec_start == "/sbin/ssh-dev-worker");
                 if !pilot && !scoped_fixture {
                     reply.label = REPLY_ERR;
-                    pack_control_err(&mut reply, sunlightd::supervisor::DETAIL_RECOVERY_BLOCKED, 0, 0, false);
+                    pack_control_err(
+                        &mut reply,
+                        sunlightd::supervisor::DETAIL_RECOVERY_BLOCKED,
+                        0,
+                        0,
+                        false,
+                    );
                     return reply;
                 }
                 if entry.recovery_blocked {
                     reply.label = REPLY_ERR;
-                    pack_control_err(&mut reply, DETAIL_TERMINATION_UNCONFIRMED, entry_pid(entry).unwrap_or(0), 0, true);
+                    pack_control_err(
+                        &mut reply,
+                        DETAIL_TERMINATION_UNCONFIRMED,
+                        entry_pid(entry).unwrap_or(0),
+                        0,
+                        true,
+                    );
                     return reply;
                 }
                 #[cfg(feature = "session-h4-test")]
                 if unit_name == "uac_service" || unit_name == "sunlight-sessiond" {
                     sunlight_ipc::debug_log(&alloc::format!(
                         "[H4-MANAGER] checkpoint=accepted sender={} target={}",
-                        msg.badge, services.get(idx).and_then(entry_pid).unwrap_or(0)
+                        msg.badge,
+                        services.get(idx).and_then(entry_pid).unwrap_or(0)
                     ));
                 }
                 match stop_service(services, idx, spawn_cap, true) {
@@ -2276,16 +2451,25 @@ fn handle_control_message(
             }
             let pid = msg.badge as u32;
             if let Some(idx) = find_service_idx_by_pid(services, pid) {
-                let next = services.get(idx).filter(|entry| !timezone_pilot(&entry.unit)).and_then(|entry| match entry.state {
-                    ServiceState::Starting {
-                        pid, started_at, ..
-                    } => Some((pid, started_at)),
-                    ServiceState::Running { pid, started_at } => Some((pid, started_at)),
-                    _ => None,
-                });
-                if let Some((_, started_at)) = next.filter(|_| accept_notification(services, idx, pid)) {
+                let next = services
+                    .get(idx)
+                    .filter(|entry| !timezone_pilot(&entry.unit))
+                    .and_then(|entry| match entry.state {
+                        ServiceState::Starting {
+                            pid, started_at, ..
+                        } => Some((pid, started_at)),
+                        ServiceState::Running { pid, started_at } => Some((pid, started_at)),
+                        _ => None,
+                    });
+                if let Some((_, started_at)) =
+                    next.filter(|_| accept_notification(services, idx, pid))
+                {
                     let entry = services.get_mut(idx).unwrap();
-                    reply.label = if entry.mark_ready(entry.instance().unwrap(), started_at) { REPLY_OK } else { REPLY_ERR };
+                    reply.label = if entry.mark_ready(entry.instance().unwrap(), started_at) {
+                        REPLY_OK
+                    } else {
+                        REPLY_ERR
+                    };
                 } else {
                     reply.label = REPLY_ERR;
                 }
@@ -2304,8 +2488,13 @@ fn handle_control_message(
             let pid = msg.badge as u32;
             if let Some(idx) = find_service_idx_by_pid(services, pid).filter(|&idx| {
                 accept_notification(services, idx, pid)
-                    && services.get(idx).is_some_and(|entry| !timezone_pilot(&entry.unit)
-                        && matches!(entry.state, ServiceState::Starting { .. } | ServiceState::Running { .. }))
+                    && services.get(idx).is_some_and(|entry| {
+                        !timezone_pilot(&entry.unit)
+                            && matches!(
+                                entry.state,
+                                ServiceState::Starting { .. } | ServiceState::Running { .. }
+                            )
+                    })
             }) {
                 let exit_code = msg.words[0] as i32;
                 let detail = (msg.words[1] as u32).max(FAILURE_STARTUP);
@@ -2670,12 +2859,15 @@ fn _start() -> ! {
     serial_println!("[SUNLIGHTD] Starting sunlightd v0.2");
 
     // A basename, PID or existing endpoint never grants management authority.
-    let Some(ownership) = sunlight_ipc::supervision::query(sunlight_ipc::supervision::STATUS, 0) else {
+    let Some(ownership) = sunlight_ipc::supervision::query(sunlight_ipc::supervision::STATUS, 0)
+    else {
         serial_println!("[SUNLIGHTD] no kernel supervisor grant; startup rejected");
         sunlight_ipc::ProcessExit::exit(1);
     };
     #[cfg(feature = "recovery-test")]
-    if ownership[0] == sunlight_ipc::supervision::BLOCKED && option_env!("D36R_SCENARIO") == Some("registration-timeout") {
+    if ownership[0] == sunlight_ipc::supervision::BLOCKED
+        && option_env!("D36R_SCENARIO") == Some("registration-timeout")
+    {
         let pause = endpoint_create();
         let _ = sunlight_ipc::ipc_recv_timeout(pause, 6200);
         assert!(sunlight_ipc::endpoint_destroy(pause));
@@ -2701,7 +2893,6 @@ fn _start() -> ! {
     if ownership[0] != sunlight_ipc::supervision::ACTIVE {
         recovery_blocked_loop(ep);
     }
-
 
     // Load unit files
     let (mut services, _sockets) = load_units();
@@ -2819,8 +3010,11 @@ mod tests {
                 }
             })
             .count();
-        assert_eq!(admitted, usize::from(cfg!(feature = "timezone-recovery"))
-            + 2 * usize::from(cfg!(feature = "recovery-dependency-fixtures")));
+        assert_eq!(
+            admitted,
+            usize::from(cfg!(feature = "timezone-recovery"))
+                + 2 * usize::from(cfg!(feature = "recovery-dependency-fixtures"))
+        );
         let mut table = ServiceTable::new();
         let unit = parse_service_unit(
             b"[Service]\nExecStart=/sbin/wiseowl-memorydb\nRecoveryLimits=250 8000 5 60000 60000\n",
@@ -2842,6 +3036,16 @@ mod tests {
             mask,
             sunlight_ipc::name_to_u64("rand")
         ));
+    }
+
+    #[test]
+    fn memorydb_service_has_vfs_capability_for_protected_state() {
+        let services = load_for_test();
+        let idx = services
+            .find_by_name("wiseowl-memorydb")
+            .expect("wiseowl-memorydb service");
+        let mask = services.get(idx).unwrap().unit.capability_mask;
+        assert!(mask & sunlight_ipc::ServiceCapability::Vfs.bit() != 0);
     }
 
     #[test]

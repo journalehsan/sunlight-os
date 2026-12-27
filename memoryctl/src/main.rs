@@ -144,13 +144,13 @@ fn print_accounting(acct: &MemoryAccountingSnapshot, details: bool) {
     }
     emit_line(&mut w);
     if let Some(bytes) = acct.pinned_boot_bytes() {
+        let _ = write!(w, "Pinned boot backing:   {} bytes", bytes);
+        emit_line(&mut w);
         let _ = write!(
             w,
-            "Pinned boot backing:   {} bytes",
-            bytes
+            "Tracked resident:     {} MiB",
+            mib(acct.tracked_resident_bytes())
         );
-        emit_line(&mut w);
-        let _ = write!(w, "Tracked resident:     {} MiB", mib(acct.tracked_resident_bytes()));
         emit_line(&mut w);
     }
     let _ = write!(

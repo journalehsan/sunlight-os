@@ -1,0 +1,14 @@
+{
+  "id": "rr-baseline-responsive",
+  "document": "responsive.html",
+  "viewport": {"width": 800, "height": 480},
+  "requires": ["flex", "resize", "media_width"],
+  "steps": [
+    {"op": "check", "assertion": {"type": "style", "selector": ".shell", "property": "display", "expected": "flex"}},
+    {"op": "resize", "width": 500, "height": 420}
+  ],
+  "assertions": [
+    {"type": "style", "selector": ".shell", "property": "display", "expected": "block"},
+    {"type": "count", "selector": ".content > .card", "expected": 4}
+  ]
+}

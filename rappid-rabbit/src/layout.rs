@@ -1231,7 +1231,9 @@ impl<'a> LayoutEngine<'a> {
             return None;
         }
         let document = self.context.styles.document();
-        if self.context.styles.context.is_shield_hidden(node_id) { return None; }
+        if self.context.styles.context.is_shield_hidden(node_id) {
+            return None;
+        }
         let node = document.get(node_id)?;
         let mut style = self.context.styles.resolve(
             node_id,
@@ -3970,9 +3972,10 @@ mod tests {
             400,
         );
         let scene = into_document_scene(1, Size::new(400, 600), &result);
-        assert!(scene.objects.iter().any(|object| {
-            matches!(object.kind, RenderObjectKind::Link { .. })
-        }));
+        assert!(scene
+            .objects
+            .iter()
+            .any(|object| { matches!(object.kind, RenderObjectKind::Link { .. }) }));
     }
 
     #[test]

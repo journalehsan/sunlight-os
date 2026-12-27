@@ -11,9 +11,9 @@ use sunlight_clipd::{
     SessionTable,
 };
 use sunlight_ipc::{
-    clipboard_caller_credentials, clipboard_session_live, debug_log, endpoint_create, ipc_recv, ipc_recv_timeout,
-    ipc_reply_and_recv_timeout, monotonic_millis, nameserver_register, shm_alloc, shm_free, shm_map,
-    CapabilityToken, ClipMsg, IpcMsg, SHM_PAGE,
+    clipboard_caller_credentials, clipboard_session_live, debug_log, endpoint_create, ipc_recv,
+    ipc_recv_timeout, ipc_reply_and_recv_timeout, monotonic_millis, nameserver_register, shm_alloc,
+    shm_free, shm_map, CapabilityToken, ClipMsg, IpcMsg, SHM_PAGE,
 };
 
 /// Periodic reclamation interval. Incoming IPC still wakes the loop
@@ -218,8 +218,7 @@ fn emit_shm_census(table: &SessionTable, ledger: &ReplyLedger) {
 /// request is trusted as identity. A caller with no live authenticated session
 /// is rejected before any clipboard state is touched.
 fn caller_session(msg: &IpcMsg) -> Result<(SessionKey, sunlight_clipd::CutOwner), ClipError> {
-    let credentials =
-        clipboard_caller_credentials(msg.badge).ok_or(ClipError::Unauthorized)?;
+    let credentials = clipboard_caller_credentials(msg.badge).ok_or(ClipError::Unauthorized)?;
     let key = SessionKey::new(credentials.session_id, credentials.session_epoch)
         .ok_or(ClipError::Unauthorized)?;
     serial_println!(
@@ -231,7 +230,13 @@ fn caller_session(msg: &IpcMsg) -> Result<(SessionKey, sunlight_clipd::CutOwner)
         key.epoch,
         msg.label
     );
-    Ok((key, sunlight_clipd::CutOwner { pid: credentials.pid, generation: credentials.generation }))
+    Ok((
+        key,
+        sunlight_clipd::CutOwner {
+            pid: credentials.pid,
+            generation: credentials.generation,
+        },
+    ))
 }
 
 fn handle_request(table: &mut SessionTable, msg: &IpcMsg) -> Result<IpcMsg, ClipError> {
@@ -243,9 +248,13 @@ fn handle_request(table: &mut SessionTable, msg: &IpcMsg) -> Result<IpcMsg, Clip
                 return Ok(IpcMsg::with_label(ClipMsg::REPLY).word(0, 0));
             };
             let accepted = if msg.label == ClipMsg::CLAIM_CUT {
-                state.claim_cut(id, owner, |previous| clipboard_caller_credentials(previous.pid)
-                    .is_some_and(|credentials| credentials.generation == previous.generation
-                        && credentials.session_id == key.id && credentials.session_epoch == key.epoch))
+                state.claim_cut(id, owner, |previous| {
+                    clipboard_caller_credentials(previous.pid).is_some_and(|credentials| {
+                        credentials.generation == previous.generation
+                            && credentials.session_id == key.id
+                            && credentials.session_epoch == key.epoch
+                    })
+                })
             } else {
                 msg.word_count == 2 && state.finish_cut(id, owner, msg.words[1])
             };

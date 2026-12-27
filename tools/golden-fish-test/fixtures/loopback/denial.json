@@ -1,0 +1,10 @@
+{
+  "id": "loopback-origin-denial",
+  "document": {"loopback": "/loopback/deny.html"},
+  "requires": ["loopback_http"],
+  "assertions": [
+    {"type": "resource", "url": "//localhost:8765/no.css", "expected": "denied"},
+    {"type": "resource", "url": "https://example.invalid/no.png", "expected": "denied"},
+    {"type": "resource", "url": "http://127.0.0.2:8765/no.png", "expected": "denied"}
+  ]
+}

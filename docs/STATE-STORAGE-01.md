@@ -58,12 +58,14 @@ value). There is no client-supplied service name, PID-only grant, wildcard,
 root bypass, or fallback to `/`, RAM, or another namespace. Without that
 explicit mapping the daemon returns `PermissionDenied`.
 
-The native feature deliberately fails closed and prints
-`authenticated service identity adapter is not available`. The existing native
-IPC identity and capability machinery is present in `ipc/src/lib.rs` and the
-kernel process/IPC paths, but a state-storage-specific authenticated caller
-adapter and service embedding/whitelist entry have not been added. Therefore no
-native service unit or startup claim is made in this milestone.
+The native binary entrypoint still fails closed because a standalone
+state-storage daemon transport is not embedded. Wise Owl's native adapter now
+uses the existing authenticated `sunlight-sm` IPC endpoint for idempotent
+namespace provisioning of `/state/wiseowl-memorydb` and `/state/wiseowl-indexd`.
+SM remains narrowly whitelisted for those subtrees; file contents and
+transaction semantics remain owned by MemoryDB and Index through their scoped
+VFS paths. A standalone native State Storage file-handle service remains
+future work.
 
 ## Persistence contract
 
@@ -116,9 +118,9 @@ embedding are not present.
 
 ## Deferred work
 
-- Add a native authenticated caller adapter, native transport using the
-  existing IPC conventions, service embedding/whitelist entries, and a unit
-  ordered after authoritative `/state` readiness.
+- Add a standalone native authenticated file-handle transport and service unit,
+  if the system moves Wise Owl file I/O behind State Storage rather than using
+  its current scoped VFS handles.
 - Exercise native IPC authorization, write → service restart → read, and
   backing-volume reboot persistence separately.
 - Design (read-only first) explicit virtual settings-file projections; the

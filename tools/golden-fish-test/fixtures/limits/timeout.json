@@ -1,0 +1,7 @@
+{
+  "id": "fixture-worker-wall-timeout",
+  "document": {"inline": "<style>body{margin:0;background:#165a84}</style><p>Deadline</p>"},
+  "viewport": {"width": 2048, "height": 2048},
+  "budget": {"timeout_ms": 1},
+  "render": {}
+}

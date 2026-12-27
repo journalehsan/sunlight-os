@@ -28,9 +28,7 @@ impl Error {
             Self::Format => "The microphone format is unsupported",
             Self::Length => "The PCM WAV size limit has been reached",
             Self::State => "This action is currently unavailable",
-            Self::Storage => {
-                "Recording storage is unavailable; check your home folder"
-            }
+            Self::Storage => "Recording storage is unavailable; check your home folder",
             Self::Capture => "Microphone unavailable or capture service failed",
             Self::Busy => "Microphone is busy; stop input monitoring in Sound settings",
             Self::Interrupted => "Capture was interrupted; this incomplete recording was discarded",

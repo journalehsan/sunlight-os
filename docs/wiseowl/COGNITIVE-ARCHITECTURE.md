@@ -33,7 +33,7 @@ verified results and presentation choices.
 | Guidance | Typed Brain conversation selection, capability requirements, budgets, and execution outcomes | Integrated into host and native conversation entry points. Linux runtime and native compile qualification in [OWL-GUIDANCE-01](OWL-GUIDANCE-01.md) |
 | Muscle Memory | Reviewed versioned procedures with exact bindings, preconditions, and verification | Integrated reviewed registry. Persistent procedures retain their existing MemoryDB contract |
 | Knowledge | `wiseowl-index` qualified ingestion, lexical indexing, MemoryDB provenance and revision handling | Implemented retrieval foundation; typed claims and contradiction handling planned |
-| Memory | `wiseowl-memory` working/hot/cold memory; `wiseowl-memorydb` durable records, relationships, WAL and identity | Implemented layers; semantic/episodic/procedural projections remain scoped work |
+| Memory | `wiseowl-memory` working/hot/cold memory plus the OWL-CONTEXT-01 context policy; `wiseowl-memorydb` durable records, relationships, WAL and identity | Implemented bounded layers and goal-aware context policy; semantic/episodic/procedural projections remain scoped work |
 | Grounded chat | `GroundedChat` invokes selected capabilities and presents qualified evidence, exact results, or failures | Linux extractive and reviewed synthesis paths. Native extraction and deterministic routes compile |
 | Inference | Typed `InferenceProvider` and explicit OpenAI-compatible adapter | Optional host adapter; no mandatory model path |
 | SunLLM | External inference runtime roadmap and provider seam | Optional infrastructure; it owns inference only |
@@ -175,6 +175,13 @@ tool calls, cycle detection, cancellation, explicit failure states,
 authorization checks, and resource settlement. UI activity is derived from
 processing events, verified steps, and tool outcomes; private model reasoning
 traces are neither required nor exposed.
+
+OWL-THINKING-02 binds qualified Index assertions and explicitly selected
+personal-memory quantities to the existing Thinking planner. Request STM
+retains a bounded proof graph while the verifier checks its meaning and
+re-reads source revisions. Derived conclusions have request scope. The
+[grounded reasoning contract](multi-source-reasoning-architecture.md)
+defines the supported joins, units, provenance, and procedure qualification.
 
 ## Physical deployment and system integration
 

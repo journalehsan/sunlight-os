@@ -78,7 +78,7 @@ fn literal(input: &str) -> Result<Value, Failure> {
         .map_err(Failure::Execution)
 }
 
-fn memory(input: &str) -> Result<(Value, Unit), Failure> {
+pub(super) fn memory(input: &str) -> Result<(Value, Unit), Failure> {
     let (value, unit) = input.trim().rsplit_once(' ').ok_or(Failure::Units)?;
     let unit = match unit {
         "mib" => Unit::MiB,
@@ -280,7 +280,7 @@ fn deduce(input: &str) -> Result<Problem, Failure> {
 }
 
 impl Problem {
-    fn new(goal: Goal) -> Self {
+    pub(super) fn new(goal: Goal) -> Self {
         Self {
             goal,
             goal_node: 0,
@@ -291,7 +291,7 @@ impl Problem {
         }
     }
 
-    fn push(&mut self, relation: Relation) -> Result<usize, Failure> {
+    pub(super) fn push(&mut self, relation: Relation) -> Result<usize, Failure> {
         let index = self.relations.len();
         self.relations.push(relation).map_err(|_| Failure::Limit)?;
         Ok(index)
@@ -301,7 +301,7 @@ impl Problem {
         self.constraints.push(condition).map_err(|_| Failure::Limit)
     }
 
-    fn fact(
+    pub(super) fn fact(
         &mut self,
         role: &'static str,
         value: Value,

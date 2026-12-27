@@ -72,7 +72,11 @@ impl<D: BlockDevice> DirectoryNamespace<D> {
         self.reserve_device_attachment(target, false)
     }
 
-    fn reserve_device_attachment(&self, target: &str, protected_boot: bool) -> Result<Reservation<D>, Error> {
+    fn reserve_device_attachment(
+        &self,
+        target: &str,
+        protected_boot: bool,
+    ) -> Result<Reservation<D>, Error> {
         let owner = self.attachment_owner()?;
         let (base, target_identity) = {
             let mut fs = owner.lock();
@@ -132,7 +136,8 @@ impl<D: BlockDevice> Reservation<D> {
         }
         let mut fs = owner.lock();
         check_revision(&fs, self.base)?;
-        if fs.validate_device_attachment(&self.target, self.protected_boot)? != self.target_identity {
+        if fs.validate_device_attachment(&self.target, self.protected_boot)? != self.target_identity
+        {
             return Err(Error::Stale);
         }
         Ok(fs)
@@ -166,17 +171,26 @@ impl<D: BlockDevice> CallerView<D> {
     }
 
     pub fn access_status(
-        &self, epoch: u64, path: &str, removable: impl FnOnce(&D) -> bool,
+        &self,
+        epoch: u64,
+        path: &str,
+        removable: impl FnOnce(&D) -> bool,
     ) -> Result<sunlight_ipc::vfs_rpc::access::Status, Error> {
         use sunlight_ipc::vfs_rpc::access::{State, Status};
         let mut fs = self.owner().lock();
         check_revision(&fs, self.revision)?;
-        let result = fs.observe_attachment(self.pair.root, path, self.caller,
+        let result = fs.observe_attachment(
+            self.pair.root,
+            path,
+            self.caller,
             |id, device, protected, closed, uncertain| {
                 let state = if closed {
                     State::Stale
                 } else if protected {
-                    return Status { mode: 0, ..Status::observation(epoch, id, State::Restricted) };
+                    return Status {
+                        mode: 0,
+                        ..Status::observation(epoch, id, State::Restricted)
+                    };
                 } else if !removable(device) {
                     return Status::observation(epoch, 0, State::Unknown);
                 } else if uncertain && !device.is_read_only() {
@@ -189,14 +203,20 @@ impl<D: BlockDevice> CallerView<D> {
                     State::Restricted
                 };
                 Status::observation(epoch, id, state)
-            })?;
+            },
+        )?;
         Ok(result.unwrap_or_else(|| Status::observation(epoch, 0, State::Absent)))
     }
 
     pub fn capacity(&self, path: &str) -> Result<AttachmentCapacity, Error> {
         let mut fs = self.owner().lock();
         check_revision(&fs, self.revision)?;
-        Ok(fs.attachment_capacity_beneath(self.pair.root, self.pair.directory, path, self.caller)?)
+        Ok(fs.attachment_capacity_beneath(
+            self.pair.root,
+            self.pair.directory,
+            path,
+            self.caller,
+        )?)
     }
 
     pub fn snapshot(&self) -> Result<Snapshot<'_, D>, Error> {
@@ -231,9 +251,18 @@ impl<D: BlockDevice> DirectoryPair<D> {
                 None => return Err(FsError::Unsupported.into()),
             };
             let mut payload = Vec::new();
-            payload.try_reserve_exact(if volume_info { api::VOLUME_INFO_BYTES } else { 16 })
+            payload
+                .try_reserve_exact(if volume_info {
+                    api::VOLUME_INFO_BYTES
+                } else {
+                    16
+                })
                 .map_err(|_| FsError::NoMemory)?;
-            let fs_type = if volume.fat { api::STATFS_VFAT } else { api::STATFS_TMPFS };
+            let fs_type = if volume.fat {
+                api::STATFS_VFAT
+            } else {
+                api::STATFS_TMPFS
+            };
             for word in [unit, blocks, free, fs_type] {
                 payload.extend_from_slice(&word.to_le_bytes());
             }
@@ -245,7 +274,9 @@ impl<D: BlockDevice> DirectoryPair<D> {
         } else {
             let rows = fs.attachment_rows(self.root, caller)?;
             let text = Vfs::<D>::attachment_mountinfo(
-                &rows, id, sunlight_ipc::vfs_rpc::file_transport::IO_BYTES,
+                &rows,
+                id,
+                sunlight_ipc::vfs_rpc::file_transport::IO_BYTES,
             )?;
             Ok((revision, 0, text.into_bytes()))
         }
@@ -286,16 +317,20 @@ pub use device::*;
 
 #[cfg(all(target_os = "none", feature = "vfs-n1o-fat-test"))]
 mod native;
-#[cfg(all(target_os = "none", feature = "vfs-n1o-fat-test"))]
-pub use native::qualify_native_fat;
-#[cfg(all(target_os = "none", feature = "vfs-c1e1-test"))]
-pub use native::storage_caller;
 #[cfg(all(target_os = "none", feature = "vfs-c2j1a-native-test"))]
 pub use native::multi_virtio_caller;
+#[cfg(all(target_os = "none", feature = "vfs-n1o-fat-test"))]
+pub use native::qualify_native_fat;
+#[cfg(all(
+    target_os = "none",
+    feature = "vfs-c1e1-test",
+    not(feature = "vfs-c1e2-test")
+))]
+pub use native::qualify_storage;
+#[cfg(all(target_os = "none", feature = "vfs-c1e1-test"))]
+pub use native::storage_caller;
 #[cfg(all(target_os = "none", feature = "vfs-c1e12-test"))]
 pub use native::{fat_mapping_byte, FAT_MAPPING_BYTES};
-#[cfg(all(target_os = "none", feature = "vfs-c1e1-test", not(feature = "vfs-c1e2-test")))]
-pub use native::qualify_storage;
 #[cfg(all(target_os = "none", feature = "vfs-c1e2-test"))]
 pub use native::{Device as StorageDevice, RetainedStorage};
 
@@ -305,7 +340,10 @@ fn settle_attachments<D: BlockDevice, E>(
     map_error: impl FnOnce(FsError) -> E,
     mut withdraw: impl FnMut(u64) -> Result<(), E>,
 ) -> Result<(), E> {
-    owner.lock().quiesce_shutdown_attachments().map_err(map_error)?;
+    owner
+        .lock()
+        .quiesce_shutdown_attachments()
+        .map_err(map_error)?;
     let mut previous = 0;
     let mut failure = None;
     loop {

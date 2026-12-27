@@ -83,7 +83,12 @@ pub unsafe extern "C" fn open(path: *const u8, flags: c_int, mut arguments: ...)
         errno::set_errno(errno::EINVAL);
         return -1;
     }
-    match sys::check(sys::syscall3(sys::SYS_OPEN, path as u64, flags as u64, mode as u64)) {
+    match sys::check(sys::syscall3(
+        sys::SYS_OPEN,
+        path as u64,
+        flags as u64,
+        mode as u64,
+    )) {
         Ok(fd) => fd as c_int,
         Err(sys::Errno::TooBig) => {
             errno::set_errno(36);
@@ -155,4 +160,3 @@ pub unsafe extern "C" fn realpath(path: *const u8, output: *mut u8) -> *mut u8 {
     core::ptr::copy_nonoverlapping(canonical.as_ptr(), destination, n + 1);
     destination
 }
-

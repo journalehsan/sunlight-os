@@ -2,7 +2,7 @@
 
 pub use hex_fmt::{DisplayHex, Hex};
 
-use super::{Round, Status, f32_from_bits, f64_from_bits};
+use super::{f32_from_bits, f64_from_bits, Round, Status};
 
 /// Construct a 16-bit float from hex float representation (C-style)
 #[cfg(f16_enabled)]
@@ -329,7 +329,7 @@ const fn hex_digit(c: u8) -> Option<u8> {
 mod hex_fmt {
     use core::fmt;
 
-    use crate::support::{Float, div_ceil_u32};
+    use crate::support::{div_ceil_u32, Float};
 
     // Adapted from https://github.com/ericseppanen/hexfloat2/blob/a5c27932f0ff/src/format.rs
     pub(super) fn fmt_any_hex<F: Float>(x: &F, f: &mut fmt::Formatter<'_>) -> fmt::Result {

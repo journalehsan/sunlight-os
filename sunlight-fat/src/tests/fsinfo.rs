@@ -68,7 +68,12 @@ impl Disk {
     }
 
     fn event(&mut self, event: Event) -> Result<(), BlockError> {
-        std::println!("{event:?} fault={:?} applied_on_fault={} error={:?}", self.fault, self.applied, self.error);
+        std::println!(
+            "{event:?} fault={:?} applied_on_fault={} error={:?}",
+            self.fault,
+            self.applied,
+            self.error
+        );
         self.events.push(event);
         if self.fault == Some(event) {
             self.fault = None;
@@ -79,8 +84,12 @@ impl Disk {
 }
 
 impl BlockDevice for Disk {
-    fn write_rejected(&self, error: BlockError) -> bool { self.applied == 0 && error == BlockError::Io }
-    fn mutation_uncertain(&mut self) { self.notifications += 1; }
+    fn write_rejected(&self, error: BlockError) -> bool {
+        self.applied == 0 && error == BlockError::Io
+    }
+    fn mutation_uncertain(&mut self) {
+        self.notifications += 1;
+    }
     fn read_block(&mut self, lba: u64, buf: &mut [u8; BLOCK_SIZE]) -> Result<(), BlockError> {
         MemDisk::new(&mut self.bytes).read_block(lba, buf)?;
         // The medium completed the read, but the client failed to receive it.
@@ -129,10 +138,17 @@ fn assert_unknown(image: &[u8]) {
 
 #[test]
 fn uncertain_directory_publication_retains_child() {
-    for (applied, error) in [(BLOCK_SIZE, BlockError::Failed), (12, BlockError::Failed), (28, BlockError::Uncertain)] {
+    for (applied, error) in [
+        (BLOCK_SIZE, BlockError::Failed),
+        (12, BlockError::Failed),
+        (28, BlockError::Uncertain),
+    ] {
         let mut disk = Disk::new(false);
         let mut reference = Disk::new(false);
-        Fat32::mount(&mut reference).unwrap().mkdir_path(b"/DIR").unwrap();
+        Fat32::mount(&mut reference)
+            .unwrap()
+            .mkdir_path(b"/DIR")
+            .unwrap();
         let suffix = ROOT as usize * BLOCK_SIZE + applied..(ROOT as usize + 1) * BLOCK_SIZE;
         reference.bytes[suffix.clone()].copy_from_slice(&disk.bytes[suffix]);
         disk.applied = applied;
@@ -144,8 +160,16 @@ fn uncertain_directory_publication_retains_child() {
         assert!(fs.mkdir_path(b"/REUSE").is_err());
         assert!(fs.stat_path(b"/DIR").is_none());
         assert_eq!(disk.bytes, reference.bytes);
-        assert_eq!(disk.bytes[ROOT as usize * BLOCK_SIZE + 26], if applied >= 27 { 3 } else { 0 });
-        assert_eq!(disk.events.last(), Some(&Event::Write(ROOT)), "{:?}", disk.events);
+        assert_eq!(
+            disk.bytes[ROOT as usize * BLOCK_SIZE + 26],
+            if applied >= 27 { 3 } else { 0 }
+        );
+        assert_eq!(
+            disk.events.last(),
+            Some(&Event::Write(ROOT)),
+            "{:?}",
+            disk.events
+        );
         for fat in FAT..ROOT {
             assert_ne!(disk.bytes[fat as usize * BLOCK_SIZE + 12], 0);
         }
@@ -158,7 +182,9 @@ fn allocation_and_rollback_failures_stop_at_first_uncertain_copy() {
         let mut disk = Disk::new(false);
         disk.rollback_fault = rollback;
         disk.fault = Some(Event::Write(if rollback { ROOT } else { FAT }));
-        if !rollback { disk.error = BlockError::Uncertain; }
+        if !rollback {
+            disk.error = BlockError::Uncertain;
+        }
         let mut fs = Fat32::mount(&mut disk).unwrap();
         assert!(fs.mkdir_path(b"/DIR").is_err());
         assert_eq!(fs.sync(), Err(BlockError::Uncertain));
@@ -176,13 +202,19 @@ fn failed_publication_read_keeps_private_extension_and_fences_mount() {
     fs.create_file_path(b"/TEMP.BIN").unwrap();
     let root = ROOT as usize * BLOCK_SIZE;
     let original = fs.device().bytes[root..root + BLOCK_SIZE].to_vec();
-    assert_eq!(fs.write_path(b"/TEMP.BIN", 0, &[2; BLOCK_SIZE]), Err(FatError::Io));
+    assert_eq!(
+        fs.write_path(b"/TEMP.BIN", 0, &[2; BLOCK_SIZE]),
+        Err(FatError::Io)
+    );
     assert!(fs.media_uncertain());
     assert!(fs.write_path(b"/TEMP.BIN", 0, b"x").is_err());
     assert_eq!(fs.sync(), Err(BlockError::Io));
     assert_eq!(disk.events.last(), Some(&Event::PublicationRead));
     assert_eq!(&disk.bytes[root..root + BLOCK_SIZE], original.as_slice());
-    assert_eq!(&disk.bytes[root + BLOCK_SIZE..root + 2 * BLOCK_SIZE], &[2; BLOCK_SIZE]);
+    assert_eq!(
+        &disk.bytes[root + BLOCK_SIZE..root + 2 * BLOCK_SIZE],
+        &[2; BLOCK_SIZE]
+    );
     for lba in FAT..ROOT {
         let start = lba as usize * BLOCK_SIZE + 12;
         assert_eq!(&disk.bytes[start..start + 4], &0x0fff_fff8u32.to_le_bytes());
@@ -212,13 +244,15 @@ fn uncertain_extension_truncation_and_deletion_preserve_chains() {
         assert!(result.is_err());
         assert_eq!(fs.sync(), Err(BlockError::Uncertain));
         assert_eq!(disk.events.last(), Some(&Event::Write(ROOT)));
-        for fat in FAT..ROOT { assert_ne!(disk.bytes[fat as usize * BLOCK_SIZE + 12], 0); }
+        for fat in FAT..ROOT {
+            assert_ne!(disk.bytes[fat as usize * BLOCK_SIZE + 12], 0);
+        }
     }
 }
 
 #[test]
 fn queued_writer_observes_original_mount_failure() {
-    use std::sync::{Arc, Mutex, Barrier};
+    use std::sync::{Arc, Barrier, Mutex};
     let mut disk = Disk::new(false);
     disk.applied = BLOCK_SIZE;
     disk.fault = Some(Event::Write(ROOT));
@@ -339,7 +373,9 @@ fn failed_directory_publication_rolls_back_allocation_without_restoring_hints() 
     // The unpublished child sector can retain its initialized dot entries.
     // The FAT and parent directory must still describe the original tree.
     let child = (ROOT as usize + 1) * BLOCK_SIZE;
-    assert!(disk.durable[FAT as usize * BLOCK_SIZE..child] == before[FAT as usize * BLOCK_SIZE..child]);
+    assert!(
+        disk.durable[FAT as usize * BLOCK_SIZE..child] == before[FAT as usize * BLOCK_SIZE..child]
+    );
     assert_eq!(&disk.durable[child..child + 11], b".          ");
     assert_eq!(&disk.durable[child + 32..child + 43], b"..         ");
     assert!(disk.durable[child + BLOCK_SIZE..] == before[child + BLOCK_SIZE..]);

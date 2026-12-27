@@ -106,16 +106,31 @@ impl XhciMouse {
             self.device.usb_id = u32::from_le_bytes(self.data()[8..12].try_into().unwrap());
             if option_env!("SUNLIGHT_USB_PROVISION") == Some("1") {
                 let index = self.data()[16];
-                self.device.serial_number = if index != 0 &&
-                    self.control_in(0x80, REQUEST_GET_DESCRIPTOR, 0x300 | u16::from(index), 0x409, 34) == Ok(34) &&
-                    self.data()[..2] == [34,3] {
-                    let mut digits = [0;16];
-                    let valid = self.data()[2..34].chunks_exact(2).zip(&mut digits).all(|(pair,digit)| {
-                        *digit = pair[0]; pair[1] == 0 && digit.is_ascii_hexdigit()
-                    });
-                    core::str::from_utf8(&digits).ok().filter(|_| valid)
-                        .and_then(|text| u64::from_str_radix(text,16).ok())
-                } else { None };
+                self.device.serial_number =
+                    if index != 0
+                        && self.control_in(
+                            0x80,
+                            REQUEST_GET_DESCRIPTOR,
+                            0x300 | u16::from(index),
+                            0x409,
+                            34,
+                        ) == Ok(34)
+                        && self.data()[..2] == [34, 3]
+                    {
+                        let mut digits = [0; 16];
+                        let valid = self.data()[2..34].chunks_exact(2).zip(&mut digits).all(
+                            |(pair, digit)| {
+                                *digit = pair[0];
+                                pair[1] == 0 && digit.is_ascii_hexdigit()
+                            },
+                        );
+                        core::str::from_utf8(&digits)
+                            .ok()
+                            .filter(|_| valid)
+                            .and_then(|text| u64::from_str_radix(text, 16).ok())
+                    } else {
+                        None
+                    };
             }
         }
         self.prepare_storage().map_err(Error::Storage)?;
@@ -170,11 +185,16 @@ impl XhciMouse {
                 || sunlight_ipc::block_grant::VFS_READ_PROFILE
             {
                 disk.write_protected().ok()
-            } else { None };
+            } else {
+                None
+            };
             self.device.storage_state = Some(disk.into_state());
             self.device.write_protected = wp;
             if option_env!("SUNLIGHT_USB_PROVISION") == Some("1") {
-                storage_log(format_args!("[USB-MEDIUM] connection={generation} usb={:#x} wp={wp:?}", self.device.usb_id));
+                storage_log(format_args!(
+                    "[USB-MEDIUM] connection={generation} usb={:#x} wp={wp:?}",
+                    self.device.usb_id
+                ));
             }
             return Ok(());
         }
@@ -320,8 +340,9 @@ fn short_report(
         return;
     }
     probe.logged[class] += 1;
-    let context =
-        controller.device.base + DEVICE_CONTEXT_OFF + usize::from(endpoint) * controller.context_size;
+    let context = controller.device.base
+        + DEVICE_CONTEXT_OFF
+        + usize::from(endpoint) * controller.context_size;
     let (state, dequeue) = unsafe {
         (
             read_volatile(controller.dma.add(context).cast::<u32>()) & 7,
@@ -351,7 +372,8 @@ fn wrap_injections(
     let Some((old, old_tag, old_trb, old_cycle)) = controller.wrap.sample else {
         return queue;
     };
-    if controller.wrap.injected || !input || length != 1024 || pointer != old_trb || tag == old_tag {
+    if controller.wrap.injected || !input || length != 1024 || pointer != old_trb || tag == old_tag
+    {
         return queue;
     }
     controller.wrap.injected = true;
@@ -377,7 +399,10 @@ fn wrap_injections(
         queue[0] = Some(pointer_only(code));
     } else {
         queue[0] = Some(old);
-        queue[1] = Some(Trb { status: (13 << 24) | 512, ..old });
+        queue[1] = Some(Trb {
+            status: (13 << 24) | 512,
+            ..old
+        });
         queue[2] = Some(pointer_only(26));
         queue[3] = Some(pointer_only(27));
     }
@@ -413,7 +438,8 @@ impl usb_msc::Transport for StorageTransport<'_> {
             }
         }
         let interface = self.present()?;
-        if bytes.is_empty() || bytes.len() > PAGE_SIZE || td_len < bytes.len() || td_len > PAGE_SIZE {
+        if bytes.is_empty() || bytes.len() > PAGE_SIZE || td_len < bytes.len() || td_len > PAGE_SIZE
+        {
             return Err(MscError::Unsupported);
         }
         let controller = &mut self.controller;
@@ -479,7 +505,9 @@ impl usb_msc::Transport for StorageTransport<'_> {
                 if input && bytes.len() == 1024 {
                     self.controller.retired_sample = Some((
                         Trb {
-                            control: (32 << 10) | (1 << 2) | (u32::from(endpoint) << 16)
+                            control: (32 << 10)
+                                | (1 << 2)
+                                | (u32::from(endpoint) << 16)
                                 | (u32::from(self.controller.device.slot_id) << 24),
                             parameter: tag,
                             status: 1 << 24,
@@ -496,8 +524,12 @@ impl usb_msc::Transport for StorageTransport<'_> {
             }
             let controller = &mut self.controller;
             #[cfg(feature = "usb_retirement_test")]
-            let injected = if input && bytes.len() == 1024 && controller.retired_sample
-                .is_some_and(|(_, old, _)| old != self.generation) {
+            let injected = if input
+                && bytes.len() == 1024
+                && controller
+                    .retired_sample
+                    .is_some_and(|(_, old, _)| old != self.generation)
+            {
                 controller.retired_sample.take().map(|(old, generation, old_td)| {
                     let accepted = tagged_transfer_matches(
                         old.control,
@@ -510,7 +542,9 @@ impl usb_msc::Transport for StorageTransport<'_> {
                         self.generation, old.parameter, controller.device.slot_id, controller.phys(offset)));
                     old
                 })
-            } else { None };
+            } else {
+                None
+            };
             #[cfg(not(feature = "usb_retirement_test"))]
             let injected: Option<Trb> = None;
             #[cfg(feature = "usb_wrap_test")]
@@ -561,7 +595,9 @@ impl usb_msc::Transport for StorageTransport<'_> {
                 }
                 match disposition {
                     Disposition::Complete { .. } => break event,
-                    Disposition::Failed { code: COMPLETION_STALL } => return Err(MscError::Stall),
+                    Disposition::Failed {
+                        code: COMPLETION_STALL,
+                    } => return Err(MscError::Stall),
                     Disposition::Failed { .. } => return Err(MscError::Transport),
                     Disposition::Fence | Disposition::Unconfirmed { .. } => {
                         storage_log(format_args!(
@@ -632,7 +668,8 @@ impl usb_msc::Transport for StorageTransport<'_> {
                     if option_env!("SUNLIGHT_USB_ACTIVE_TEST") == Some("1")
                         && matches!(&report, Poll::Report(event, _) if event.dx == 37)
                     {
-                        crate::storage_ipc::ACTION_EDGE.store(true, core::sync::atomic::Ordering::Relaxed);
+                        crate::storage_ipc::ACTION_EDGE
+                            .store(true, core::sync::atomic::Ordering::Relaxed);
                     }
                     let other = if index == 0 {
                         &mut controller.other
@@ -654,7 +691,18 @@ impl usb_msc::Transport for StorageTransport<'_> {
         };
         let actual = event_data_length(event.status);
         #[cfg(feature = "usb_short_test")]
-        short_report(self.controller, input, td_len, bytes.len(), endpoint, pointer, tag, cycle, offset, event);
+        short_report(
+            self.controller,
+            input,
+            td_len,
+            bytes.len(),
+            endpoint,
+            pointer,
+            tag,
+            cycle,
+            offset,
+            event,
+        );
         if actual > bytes.len() {
             return Err(MscError::Transport);
         }
@@ -799,7 +847,11 @@ pub(crate) fn storage_mutate(
     bytes: &mut [u8],
     router: &mut crate::HidRouter,
     wait: &mut dyn FnMut(),
-) -> (sunlight_block::contract::Submission, Result<(), MscError>, bool) {
+) -> (
+    sunlight_block::contract::Submission,
+    Result<(), MscError>,
+    bool,
+) {
     use sunlight_block::contract::Submission::NotSubmitted;
     if option_env!("SUNLIGHT_USB_PROVISION") != Some("1")
         || device.write_protected != Some(false)
@@ -844,7 +896,8 @@ pub(crate) fn storage_mutate(
                 ));
             }
         }
-        let settled = !controller.faulted && storage_device(usize::from(device.port)) == Some(device);
+        let settled =
+            !controller.faulted && storage_device(usize::from(device.port)) == Some(device);
         return (submission, result, settled);
     }
     (NotSubmitted, Err(MscError::Offline), true)

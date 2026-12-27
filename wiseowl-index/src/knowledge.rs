@@ -60,7 +60,10 @@ impl QualificationManifest {
             let Some(status) = QualificationStatus::parse(status) else {
                 return Err(IndexError::InvalidValue("qualification manifest status"));
             };
-            if entries.iter().any(|entry: &QualificationEntry| entry.relative_path == relative_path) {
+            if entries
+                .iter()
+                .any(|entry: &QualificationEntry| entry.relative_path == relative_path)
+            {
                 return Err(IndexError::InvalidValue("duplicate qualification path"));
             }
             if line_no == usize::MAX {
@@ -101,7 +104,10 @@ pub struct KnowledgeIngestionReport {
 pub fn eligible_listing(
     manifest: &QualificationManifest,
     listing: &[(String, Vec<u8>, Option<u64>)],
-) -> (Vec<(String, Vec<u8>, Option<u64>)>, KnowledgeIngestionReport) {
+) -> (
+    Vec<(String, Vec<u8>, Option<u64>)>,
+    KnowledgeIngestionReport,
+) {
     let mut accepted = Vec::new();
     let mut report = KnowledgeIngestionReport::default();
     for item in listing {

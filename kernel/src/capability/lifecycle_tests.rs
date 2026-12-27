@@ -890,10 +890,18 @@ fn authenticated_root_child_cannot_retain_system_service_policy() {
     assert_eq!(p.uid, 0);
     assert!(!p.system_allocation);
     assert_eq!(p.service_identity, 0);
-    assert!(!p.trusted_auth_broker && !p.trusted_session_service && !p.trusted_display_service
-        && !p.trusted_swap_admin_service && !p.trusted_zram_diagnostic && !p.trusted_pty_service
-        && !p.trusted_kv_service && !p.trusted_clipboard_service
-        && !p.trusted_account_broker && !p.trusted_wiseowl_braind);
+    assert!(
+        !p.trusted_auth_broker
+            && !p.trusted_session_service
+            && !p.trusted_display_service
+            && !p.trusted_swap_admin_service
+            && !p.trusted_zram_diagnostic
+            && !p.trusted_pty_service
+            && !p.trusted_kv_service
+            && !p.trusted_clipboard_service
+            && !p.trusted_account_broker
+            && !p.trusted_wiseowl_braind
+    );
 }
 
 /// A replacement image must not keep the clipboard credential authority merely

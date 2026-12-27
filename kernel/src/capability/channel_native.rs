@@ -13,9 +13,21 @@ impl Scheduler {
         who: RecipientIdentity,
         issuer: bool,
     ) -> Option<Terminal> {
-        match self.processes.iter().find(|process| RecipientIdentity::of(process) == who) {
+        match self
+            .processes
+            .iter()
+            .find(|process| RecipientIdentity::of(process) == who)
+        {
             Some(process) if process.is_exiting() => Some(Terminal::ProcessRetired),
-            Some(process) if if issuer { process.trusted_auth_broker } else { process.uid == 0 } => None,
+            Some(process)
+                if if issuer {
+                    process.trusted_auth_broker
+                } else {
+                    process.uid == 0
+                } =>
+            {
+                None
+            }
             _ => Some(Terminal::IdentityChanged),
         }
     }
@@ -113,11 +125,11 @@ impl Scheduler {
                 // Exact-creator, non-authorizing coordination receipt.
                 23 => super::channel_race::observed(&broker, h, who).map(|v| (u64::from(v), 0)),
                 #[cfg(all(debug_assertions, feature = "fastlane_lifecycle_trace"))]
-                60 => super::lifecycle_trace::arm(&broker,h,who,arg,1).map(|_|(0,0)),
+                60 => super::lifecycle_trace::arm(&broker, h, who, arg, 1).map(|_| (0, 0)),
                 #[cfg(all(debug_assertions, feature = "fastlane_lifecycle_trace"))]
-                63 => super::lifecycle_trace::arm(&broker,h,who,arg,2).map(|_|(0,0)),
+                63 => super::lifecycle_trace::arm(&broker, h, who, arg, 2).map(|_| (0, 0)),
                 #[cfg(all(debug_assertions, feature = "fastlane_lifecycle_trace"))]
-                61 => super::lifecycle_trace::dump(&broker,h,who).map(|v|(v,0)),
+                61 => super::lifecycle_trace::dump(&broker, h, who).map(|v| (v, 0)),
                 7 => super::channel_race::arm(&broker, h, who, arg).map(|_| (0, 0)),
                 // Read-only bounded global inventory, available only in fixture images.
                 6 => Ok((

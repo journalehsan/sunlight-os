@@ -71,8 +71,21 @@ pub fn load(path: &Path) -> io::Result<ProcedureRegistry> {
     })
 }
 
+/// Only built-in abstractions have a storage slot. Loading and activation
+/// continue to require the independent sequential percentage qualification.
+pub fn candidate_slot(id: &str) -> Option<u8> {
+    Some(match id {
+        LEARNED_ID => 1,
+        "thinking-ram-budget-mib-mib-v1" => 2,
+        "thinking-ram-budget-mib-gib-v1" => 4,
+        "thinking-ram-budget-gib-mib-v1" => 8,
+        "thinking-ram-budget-gib-gib-v1" => 16,
+        _ => return None,
+    })
+}
+
 pub fn retain(path: &Path, procedure: Procedure) -> io::Result<&'static str> {
-    if procedure.qualification != Status::Candidate || procedure.id != LEARNED_ID {
+    if procedure.qualification != Status::Candidate || candidate_slot(&procedure.id).is_none() {
         return Err(io::Error::other("unsupported candidate schema"));
     }
     with_registry(path, |registry| match registry.register(procedure) {
@@ -84,6 +97,16 @@ pub fn retain(path: &Path, procedure: Procedure) -> io::Result<&'static str> {
 
 pub fn review(path: &Path, action: &str) -> io::Result<String> {
     with_registry(path, |registry| {
+        if action == "candidates" {
+            return Ok(registry
+                .registry()
+                .procedures()
+                .iter()
+                .filter(|p| p.qualification == Status::Candidate)
+                .map(|p| format!("{} v{} Candidate", p.id, p.version))
+                .collect::<Vec<_>>()
+                .join("\n"));
+        }
         let procedure = registry
             .registry()
             .procedures()

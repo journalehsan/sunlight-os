@@ -36,7 +36,9 @@ impl Snapshot {
         #[cfg(not(any(target_os = "none", target_os = "sunlightos")))]
         let bytes = {
             let mut bytes = alloc::vec::Vec::new();
-            bytes.try_reserve_exact(size).map_err(|_| FsError::NoMemory)?;
+            bytes
+                .try_reserve_exact(size)
+                .map_err(|_| FsError::NoMemory)?;
             bytes.resize(size, 0);
             bytes
         };
@@ -51,14 +53,18 @@ impl Snapshot {
 
     pub(crate) fn as_slice(&self) -> &[u8] {
         #[cfg(any(target_os = "none", target_os = "sunlightos"))]
-        return unsafe { core::slice::from_raw_parts(self.mapping.base as *const u8, self.mapping.size) };
+        return unsafe {
+            core::slice::from_raw_parts(self.mapping.base as *const u8, self.mapping.size)
+        };
         #[cfg(not(any(target_os = "none", target_os = "sunlightos")))]
         &self.bytes
     }
 
     pub(crate) fn as_mut_slice(&mut self) -> &mut [u8] {
         #[cfg(any(target_os = "none", target_os = "sunlightos"))]
-        return unsafe { core::slice::from_raw_parts_mut(self.mapping.base as *mut u8, self.mapping.size) };
+        return unsafe {
+            core::slice::from_raw_parts_mut(self.mapping.base as *mut u8, self.mapping.size)
+        };
         #[cfg(not(any(target_os = "none", target_os = "sunlightos")))]
         &mut self.bytes
     }
@@ -87,7 +93,10 @@ impl Mapping {
             )
             .map_err(|_| FsError::NoMemory)?
         };
-        Ok(Self { base: base as usize, size })
+        Ok(Self {
+            base: base as usize,
+            size,
+        })
     }
 }
 

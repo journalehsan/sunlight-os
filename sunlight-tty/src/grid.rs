@@ -695,15 +695,18 @@ impl TerminalGrid {
     pub(crate) fn append_result(&mut self, label: &str, mark: char, color: u32) {
         let (row, col) = self.cursor();
         let target = row.saturating_sub(usize::from(col == 0));
-        let line = &self.main_cells[target*self.cols..(target+1)*self.cols];
-        let end = line.iter().rposition(|cell| cell.ch != ' ').map_or(0,|pos| pos+1);
-        if end+label.len()+3 <= self.cols {
-            self.set_cursor(target, end+usize::from(end>0));
-        } else if col!=0 {
+        let line = &self.main_cells[target * self.cols..(target + 1) * self.cols];
+        let end = line
+            .iter()
+            .rposition(|cell| cell.ch != ' ')
+            .map_or(0, |pos| pos + 1);
+        if end + label.len() + 3 <= self.cols {
+            self.set_cursor(target, end + usize::from(end > 0));
+        } else if col != 0 {
             self.newline();
         }
         self.cur_fg = CellColor::Rgb(color);
-        for glyph in label.chars().chain([' ',mark]) {
+        for glyph in label.chars().chain([' ', mark]) {
             self.write_char(glyph);
         }
         self.newline();

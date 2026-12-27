@@ -1,0 +1,1302 @@
+{
+  "summary": {
+    "BLOCKED": 0,
+    "FAIL": 0,
+    "NOT_RUN": 0,
+    "PASS": 9,
+    "TIMEOUT": 0,
+    "UNSUPPORTED": 0
+  },
+  "cases": [
+    {
+      "id": "css-cascade-flex",
+      "outcome": "PASS",
+      "checks": [
+        {
+          "detail": null,
+          "expected": "loaded",
+          "observed": [
+            "loaded"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "loaded",
+            "type": "resource",
+            "url": "styles/site.css"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "loaded",
+          "observed": [
+            "loaded"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "loaded",
+            "type": "resource",
+            "url": "base.css"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "flex",
+          "observed": "flex",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "flex",
+            "property": "display",
+            "selector": "#row",
+            "type": "style"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "#e0f0f8",
+          "observed": "#e0f0f8",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "#e0f0f8",
+            "property": "background-color",
+            "selector": "#row",
+            "type": "style"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "120px",
+          "observed": "120px",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "120px",
+            "property": "width",
+            "selector": "#marked",
+            "type": "style"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "130px",
+          "observed": "130px",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "130px",
+            "property": "width",
+            "selector": "#second",
+            "type": "style"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "#123456",
+          "observed": "#123456",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "#123456",
+            "property": "color",
+            "selector": "#label",
+            "type": "style"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "20px",
+          "observed": "20px",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "20px",
+            "property": "font-size",
+            "selector": "#label",
+            "type": "style"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 132.0,
+          "observed": 132.0,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 132.0,
+            "field": "width",
+            "rect": "border",
+            "selector": "#marked",
+            "tolerance": 0.0,
+            "type": "geometry"
+          }
+        },
+        {
+          "detail": null,
+          "expected": true,
+          "observed": true,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "relation": "right_of",
+            "relative_to": "#marked",
+            "selector": "#second",
+            "type": "position"
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "html-malformed",
+      "outcome": "PASS",
+      "checks": [
+        {
+          "detail": null,
+          "expected": true,
+          "observed": true,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": true,
+            "selector": "#article",
+            "type": "exists"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 1,
+          "observed": 1,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 1,
+            "selector": "article > p",
+            "type": "count"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "test",
+          "observed": "test",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "test",
+            "name": "data-note",
+            "selector": "#article",
+            "type": "attribute"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "Fish & Owl nested",
+          "observed": "Fish & Owl nested",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "Fish & Owl nested",
+            "selector": "#p",
+            "type": "text"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "#p",
+          "observed": {
+            "parent_node": 3
+          },
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "parent": "#p",
+            "selector": "#word",
+            "type": "parent"
+          }
+        },
+        {
+          "detail": null,
+          "expected": [
+            "#p",
+            "#tail"
+          ],
+          "observed": {
+            "element_child_nodes": [
+              3,
+              7
+            ]
+          },
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": [
+              "#p",
+              "#tail"
+            ],
+            "selector": "#article",
+            "type": "children"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "open",
+          "observed": "open",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "open",
+            "selector": "#tail",
+            "type": "text"
+          }
+        },
+        {
+          "detail": null,
+          "expected": false,
+          "observed": false,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": false,
+            "selector": "[",
+            "type": "selector_valid"
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "sunjs-dynamic-dom",
+      "outcome": "PASS",
+      "checks": [
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "executed": [
+              {
+                "node": 15,
+                "source": "http://gf-fixture.invalid/dynamic_dom.js"
+              }
+            ]
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "op": "run_scripts"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "ready",
+          "observed": "ready",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "ready",
+            "selector": "#status",
+            "type": "text"
+          }
+        },
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "dom_revision": 1,
+            "target_node": 9
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "op": "click",
+            "selector": "#add"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "added",
+          "observed": "added",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "added",
+            "selector": "#status",
+            "type": "text"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 1,
+          "observed": 1,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 1,
+            "selector": "#items > li",
+            "type": "count"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "item",
+          "observed": "item",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "item",
+            "selector": "#items",
+            "type": "text"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "done",
+          "observed": "done",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "done",
+            "name": "class",
+            "selector": "#items > li",
+            "type": "attribute"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "#0a7734",
+          "observed": "#0a7734",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "#0a7734",
+            "property": "color",
+            "selector": "#items > li",
+            "type": "style"
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "sunjs-exception-and-fuel",
+      "outcome": "PASS",
+      "checks": [
+        {
+          "detail": null,
+          "expected": {
+            "error": "exception"
+          },
+          "observed": {
+            "column": 60,
+            "error": "exception",
+            "line": 1,
+            "message": "fixture exception",
+            "offset": 59,
+            "source": "<fixture expression>",
+            "thrown": {
+              "kind": "string",
+              "value": "fixture exception"
+            }
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "error": "exception",
+            "expected": null,
+            "op": "eval",
+            "source": "document.getElementById('result').textContent='committed'; throw 'fixture exception';"
+          }
+        },
+        {
+          "detail": null,
+          "expected": {
+            "error": "limit"
+          },
+          "observed": {
+            "column": 8,
+            "error": "limit",
+            "line": 1,
+            "message": "execution fuel exhausted",
+            "offset": 7,
+            "source": "<fixture expression>",
+            "thrown": null
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "error": "limit",
+            "expected": null,
+            "op": "eval",
+            "source": "while (true) {}"
+          }
+        },
+        {
+          "detail": null,
+          "expected": {
+            "error": "reference"
+          },
+          "observed": {
+            "column": 1,
+            "error": "reference",
+            "line": 1,
+            "message": "fetch is not defined",
+            "offset": 0,
+            "source": "<fixture expression>",
+            "thrown": null
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "error": "reference",
+            "expected": null,
+            "op": "eval",
+            "source": "fetch"
+          }
+        },
+        {
+          "detail": null,
+          "expected": {
+            "error": "reference"
+          },
+          "observed": {
+            "column": 1,
+            "error": "reference",
+            "line": 1,
+            "message": "setTimeout is not defined",
+            "offset": 0,
+            "source": "<fixture expression>",
+            "thrown": null
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "error": "reference",
+            "expected": null,
+            "op": "eval",
+            "source": "setTimeout"
+          }
+        },
+        {
+          "detail": null,
+          "expected": {
+            "error": "reference"
+          },
+          "observed": {
+            "column": 1,
+            "error": "reference",
+            "line": 1,
+            "message": "localStorage is not defined",
+            "offset": 0,
+            "source": "<fixture expression>",
+            "thrown": null
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "error": "reference",
+            "expected": null,
+            "op": "eval",
+            "source": "localStorage"
+          }
+        },
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "mode": "synchronous local resources and completed fixture turns",
+            "pending_callbacks": 0
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "op": "settle"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "committed",
+          "observed": "committed",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "committed",
+            "selector": "#result",
+            "type": "text"
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "sunjs-events-mutation",
+      "outcome": "PASS",
+      "checks": [
+        {
+          "detail": null,
+          "expected": "initial",
+          "observed": "initial",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "initial",
+            "selector": "#result",
+            "type": "text"
+          }
+        },
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "executed": [
+              {
+                "node": 22,
+                "source": "<inline script node 22>"
+              },
+              {
+                "node": 25,
+                "source": "http://gf-fixture.invalid/events.js"
+              }
+            ]
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "op": "run_scripts"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "ready",
+          "observed": "ready",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "ready",
+            "selector": "#result",
+            "type": "text"
+          }
+        },
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "dom_revision": 2,
+            "target_node": 11
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "op": "click",
+            "selector": "#name"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "focused",
+          "observed": "focused",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "focused",
+            "selector": "#result",
+            "type": "text"
+          }
+        },
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "characters_dispatched": 3
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "op": "text",
+            "text": "Ray"
+          }
+        },
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "dom_revision": 6
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "key": "backspace",
+            "op": "key"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "Ra",
+          "observed": "Ra",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "Ra",
+            "selector": "#result",
+            "type": "text"
+          }
+        },
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "dom_revision": 7,
+            "target_node": 12
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "op": "click",
+            "selector": "#submit"
+          }
+        },
+        {
+          "detail": null,
+          "expected": {
+            "kind": "number",
+            "value": 42.0
+          },
+          "observed": {
+            "kind": "number",
+            "value": 42.0
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "error": null,
+            "expected": {
+              "kind": "number",
+              "value": 42.0
+            },
+            "op": "eval",
+            "source": "total * 6"
+          }
+        },
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "pending_callbacks": 0
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "op": "complete",
+            "success": true
+          }
+        },
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "mode": "synchronous local resources and completed fixture turns",
+            "pending_callbacks": 0
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "op": "settle"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "loaded",
+          "observed": [
+            "loaded"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "loaded",
+            "type": "resource",
+            "url": "events.js"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "submitted Ra",
+          "observed": "submitted Ra",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "submitted Ra",
+            "selector": "#result",
+            "type": "text"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "done",
+          "observed": "done",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "done",
+            "name": "data-task",
+            "selector": "#result",
+            "type": "attribute"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "#0a7734",
+          "observed": "#0a7734",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "#0a7734",
+            "property": "color",
+            "selector": "#result",
+            "type": "style"
+          }
+        },
+        {
+          "detail": null,
+          "expected": false,
+          "observed": false,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": false,
+            "selector": "#old",
+            "type": "exists"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "added by handler",
+          "observed": "added by handler",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "added by handler",
+            "selector": "#new",
+            "type": "text"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "#items",
+          "observed": {
+            "parent_node": 18
+          },
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "parent": "#items",
+            "selector": "#new",
+            "type": "parent"
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "sunjs-promise-checkpoint",
+      "outcome": "PASS",
+      "checks": [
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "kind": "object"
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "error": null,
+            "expected": null,
+            "op": "eval",
+            "source": "let observed = 0; Promise.resolve(21).then(function (value) { observed = value * 2; document.getElementById('result').textContent = 'resolved'; });"
+          }
+        },
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "mode": "synchronous local resources and completed fixture turns",
+            "pending_callbacks": 0
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "op": "settle"
+          }
+        },
+        {
+          "detail": null,
+          "expected": {
+            "kind": "number",
+            "value": 42.0
+          },
+          "observed": {
+            "kind": "number",
+            "value": 42.0
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "error": null,
+            "expected": {
+              "kind": "number",
+              "value": 42.0
+            },
+            "op": "eval",
+            "source": "observed"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "resolved",
+          "observed": "resolved",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "resolved",
+            "selector": "#result",
+            "type": "text"
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "layout-resize-position-overflow",
+      "outcome": "PASS",
+      "checks": [
+        {
+          "detail": null,
+          "expected": 240.0,
+          "observed": 240.0,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 240.0,
+            "field": "width",
+            "rect": "border",
+            "selector": "#outer",
+            "tolerance": 0.0,
+            "type": "geometry"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 15.0,
+          "observed": 15.0,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 15.0,
+            "field": "x",
+            "rect": "border",
+            "selector": "#item",
+            "tolerance": 0.0,
+            "type": "geometry"
+          }
+        },
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "reflow": true,
+            "viewport": {
+              "height": 160,
+              "width": 240
+            }
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "height": 160,
+            "op": "resize",
+            "width": 240
+          }
+        },
+        {
+          "detail": null,
+          "expected": null,
+          "observed": {
+            "mode": "synchronous local resources and completed fixture turns",
+            "pending_callbacks": 0
+          },
+          "outcome": "PASS",
+          "phase": "step",
+          "request": {
+            "op": "settle"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "hidden",
+          "observed": "hidden",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "hidden",
+            "property": "overflow",
+            "selector": "#outer",
+            "type": "style"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "absolute",
+          "observed": "absolute",
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "absolute",
+            "property": "position",
+            "selector": "#item",
+            "type": "style"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 160.0,
+          "observed": 160.0,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 160.0,
+            "field": "width",
+            "rect": "border",
+            "selector": "#outer",
+            "tolerance": 0.0,
+            "type": "geometry"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 10.0,
+          "observed": 10.0,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 10.0,
+            "field": "x",
+            "rect": "border",
+            "selector": "#item",
+            "tolerance": 0.0,
+            "type": "geometry"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 17.0,
+          "observed": 17.0,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 17.0,
+            "field": "y",
+            "rect": "border",
+            "selector": "#item",
+            "tolerance": 0.0,
+            "type": "geometry"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 80.0,
+          "observed": 80.0,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 80.0,
+            "field": "width",
+            "rect": "content",
+            "selector": "#item",
+            "tolerance": 0.0,
+            "type": "geometry"
+          }
+        },
+        {
+          "detail": null,
+          "expected": true,
+          "observed": true,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "inner": "#item",
+            "outer": "#outer",
+            "type": "contains"
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "paint-clipping-text-and-local-image",
+      "outcome": "PASS",
+      "checks": [
+        {
+          "detail": null,
+          "expected": "loaded",
+          "observed": [
+            "loaded"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "loaded",
+            "type": "resource",
+            "url": "mark.svg"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 1,
+          "observed": 1,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 1,
+            "kind": "image",
+            "type": "scene_count"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 0,
+          "observed": 0,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 0,
+            "kind": "image_placeholder",
+            "type": "scene_count"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 246.0,
+          "observed": 246.0,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 246.0,
+            "field": "width",
+            "rect": "border",
+            "selector": "#card",
+            "tolerance": 0.0,
+            "type": "geometry"
+          }
+        },
+        {
+          "detail": null,
+          "expected": 84.0,
+          "observed": 84.0,
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": 84.0,
+            "field": "width",
+            "rect": "border",
+            "selector": "#window",
+            "tolerance": 0.0,
+            "type": "geometry"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "reference match within configured tolerance",
+          "observed": {
+            "changed_pixels_before_tolerance": 0,
+            "channel_tolerance": 0,
+            "differing_fraction": 0.0,
+            "differing_pixels": 0,
+            "max_channel_delta": 0,
+            "max_differing_fraction": 0.0,
+            "method": "exact_rgba",
+            "status": "match",
+            "total_pixels": 48000
+          },
+          "outcome": "PASS",
+          "phase": "visual",
+          "request": {
+            "reference": "reference.png"
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "resource-denial-and-missing",
+      "outcome": "PASS",
+      "checks": [
+        {
+          "detail": null,
+          "expected": "denied",
+          "observed": [
+            "denied"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "denied",
+            "type": "resource",
+            "url": "../outside.css"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "denied",
+          "observed": [
+            "denied"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "denied",
+            "type": "resource",
+            "url": "file:///etc/hosts"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "denied",
+          "observed": [
+            "denied"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "denied",
+            "type": "resource",
+            "url": "http://127.0.0.1:8765/no.png"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "denied",
+          "observed": [
+            "denied"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "denied",
+            "type": "resource",
+            "url": "https://example.invalid/no.png"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "missing",
+          "observed": [
+            "missing"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "missing",
+            "type": "resource",
+            "url": "absent.png"
+          }
+        },
+        {
+          "detail": null,
+          "expected": "denied",
+          "observed": [
+            "denied"
+          ],
+          "outcome": "PASS",
+          "phase": "assertion",
+          "request": {
+            "expected": "denied",
+            "type": "resource",
+            "url": "forbidden.svg"
+          }
+        }
+      ],
+      "build": {
+        "browser_document_pipeline": "0.3.11776-alpha.3",
+        "executable_sha256": "9ccea85db81b5857bb5e79502cc19801ece0e9662de4838648ebd2954ab0663d",
+        "harness": "0.1.0",
+        "parser": "0.3.11776-alpha.3",
+        "profile": "release",
+        "repository_revision": "3911b78f23ef12cd5202007633089da8b4a54264",
+        "scene_format": 1
+      },
+      "diagnostics": []
+    }
+  ]
+}

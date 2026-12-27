@@ -13,7 +13,7 @@ use wiseowl_brain::native_ipc::{
 use wiseowl_brain::protocol::{
     ConsoleEvidenceMode as Mode, ConsoleUiCommandWire, ConsoleUiRequestWire,
     ConsoleUiResponseWire as Wire, CONSOLE_UI_CITATION_SET_V1, CONSOLE_UI_RESPONSE_MODES,
-    CONSOLE_UI_THINKING_ACTIVITY,
+    CONSOLE_UI_THINKING_ACTIVITY, CONSOLE_UI_THINKING_EVIDENCE,
 };
 
 const TRAINING: &str = "Increase 100 by 20 percent then decrease by 20 percent";
@@ -50,8 +50,16 @@ struct Stack {
 
 impl Stack {
     fn start(&self) -> Daemon {
+        self.start_with_memorydb(None)
+    }
+
+    fn start_with_memorydb(&self, override_socket: Option<&Path>) -> Daemon {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_wiseowl-braind"));
+        if let Some(socket) = override_socket {
+            command.env("WISEOWL_MEMORYDB_SOCKET", socket);
+        }
         let daemon = Daemon(
-            Command::new(env!("CARGO_BIN_EXE_wiseowl-braind"))
+            command
                 .env("WISEOWL_BRAIN_SOCKET", &self.socket)
                 .env("WISEOWL_PROCEDURE_DIR", &self.registry)
                 .env("WISEOWL_INDEPENDENT_SYNTHESIS", "1")
@@ -126,7 +134,8 @@ impl Stack {
             reserved: 0,
             flags: CONSOLE_UI_RESPONSE_MODES
                 | CONSOLE_UI_CITATION_SET_V1
-                | CONSOLE_UI_THINKING_ACTIVITY,
+                | CONSOLE_UI_THINKING_ACTIVITY
+                | CONSOLE_UI_THINKING_EVIDENCE,
         };
         connection.write_all(&header.encode()).unwrap();
         connection.write_all(&payload).unwrap();
@@ -220,6 +229,8 @@ fn resource(pid: u32) -> Value {
     let fields: Vec<_> = cpu.rsplit_once(')').unwrap().1.split_whitespace().collect();
     json!({
         "private_kib": value(&rollup, "Private_Clean:") + value(&rollup, "Private_Dirty:"),
+        "pss_kib": value(&rollup, "Pss:"),
+        "rss_kib": value(&status, "VmRSS:"),
         "rss_hwm_kib": value(&status, "VmHWM:"),
         "cpu_ticks": fields[11].parse::<u64>().unwrap() + fields[12].parse::<u64>().unwrap(),
     })
@@ -514,6 +525,299 @@ fn live_linux() {
     let text = serde_json::to_string_pretty(&result).unwrap();
     if let Some(path) = std::env::var_os("WISEOWL_THINKING_RESULTS") {
         fs::write(Path::new(&path), format!("{text}\n")).unwrap();
+    }
+    println!("{text}");
+}
+
+#[test]
+#[ignore = "requires tools/wiseowl-host.sh thinking-evidence-check"]
+fn live_grounded_thinking() {
+    const TWO: &str = "Does Limine indirectly start sunlightd?";
+    const THREE: &str = "Does Limine indirectly start Session Manager?";
+    const NUMERIC: &str = "How much RAM remains after reserving memoryd quota from DEVVM-01?";
+    const PERSONAL: &str =
+        "How much RAM remains after reserving memoryd quota from remembered willow bench RAM?";
+    const KNOWLEDGE: &str = "What is Rust ownership?";
+    const N: usize = 60;
+
+    let env_pid = |key| std::env::var(key).unwrap().parse::<u32>().unwrap();
+    let index = env_pid("WISEOWL_THINKING_INDEX_PID");
+    let db = env_pid("WISEOWL_THINKING_DB_PID");
+    let memory = env_pid("WISEOWL_THINKING_MEMORY_PID");
+    let bins = PathBuf::from(std::env::var_os("WISEOWL_THINKING_BIN").unwrap());
+    let corpus = PathBuf::from(std::env::var_os("WISEOWL_QUALIFIED_ROOT").unwrap());
+    assert_eq!(corpus.file_name().unwrap(), "corpus");
+    assert!(corpus.starts_with(
+        PathBuf::from(std::env::var_os("XDG_STATE_HOME").unwrap())
+            .parent()
+            .unwrap()
+    ));
+
+    let root = tempfile::tempdir().unwrap();
+    let stack = Stack {
+        socket: root.path().join("brain.sock"),
+        registry: root.path().join("procedures"),
+        log: root.path().join("brain.log"),
+    };
+    let brain = stack.start();
+    let pids = [brain.0.id(), index, db, memory];
+    let snapshot = || {
+        let processes: Vec<_> = pids.into_iter().map(resource).collect();
+        let sum = |key: &str| {
+            processes
+                .iter()
+                .map(|p| p[key].as_u64().unwrap())
+                .sum::<u64>()
+        };
+        json!({
+            "services": ["Brain", "Index", "MemoryDB", "Memory"],
+            "group_private_kib": sum("private_kib"),
+            "group_pss_kib": sum("pss_kib"),
+            "group_cpu_ticks": sum("cpu_ticks"),
+            "per_process": processes,
+        })
+    };
+    let start_idle = snapshot();
+    let idle_start = Instant::now();
+    thread::sleep(Duration::from_secs(2));
+    let end_idle = snapshot();
+    let idle_ms = idle_start.elapsed().as_millis();
+
+    let check = |id, question, documents: &[&str], contains| {
+        let reply = stack.call(id, 1, question);
+        let Wire::AssistantWithEvidence {
+            body,
+            mode,
+            citations,
+            explanation,
+            activity,
+            ..
+        } = reply
+        else {
+            panic!("Turn {id} {question}: {reply:?}");
+        };
+        assert_eq!(mode, Mode::IndependentThinking);
+        assert!(body.contains(contains), "Turn {id}: {body}");
+        let mut sources: Vec<_> = citations
+            .iter()
+            .map(|citation| citation.document_id.as_str())
+            .collect();
+        sources.sort_unstable();
+        sources.dedup();
+        let mut expected = documents.to_vec();
+        expected.sort_unstable();
+        assert_eq!(sources, expected, "Turn {id}: {body}");
+        assert!(!activity.is_empty());
+        json!({
+            "id": id, "question": question, "answer": body,
+            "citations": citations.iter().map(|c| json!({"document": c.document_id, "section": c.section})).collect::<Vec<_>>(),
+            "details": explanation,
+            "activity": activity.iter().map(|event| [json!(event.stage.label()), json!(event.elapsed_us)]).collect::<Vec<_>>(),
+        })
+    };
+    let memory_command = |id, text, expected: &str| {
+        let wire = stack.call(id, 1, text);
+        assert!(
+            matches!(wire, Wire::AssistantText { ref text, .. } if text.to_ascii_lowercase().contains(&expected.to_ascii_lowercase())),
+            "{wire:?}"
+        );
+    };
+    let mut samples = vec![stack.expect(1, Mode::IndependentSynthesis, KNOWLEDGE, "owner")];
+    let warm_direct = snapshot();
+    samples.push(check(2, TWO, &["WOK-SUN-002", "WOK-SUN-003"], "indirectly"));
+    samples.push(check(
+        3,
+        THREE,
+        &["WOK-SUN-002", "WOK-SUN-003", "WOK-SUN-006"],
+        "indirectly",
+    ));
+    samples.push(check(
+        4,
+        NUMERIC,
+        &["WOK-SUN-001", "WOK-OWL-001"],
+        "2046 MiB",
+    ));
+    let first_reasoning = snapshot();
+    samples.push(check(
+        5,
+        "From evidence: prove unrestricted Linux compatibility",
+        &[],
+        "outside",
+    ));
+    memory_command(6, "/remember willow bench RAM = 11 GiB", "Saved");
+    samples.push(check(7, PERSONAL, &["WOK-OWL-001"], "10.998046875 GiB"));
+    memory_command(8, "/remember willow bench RAM = 13 GiB", "Saved");
+    samples.push(check(9, PERSONAL, &[], "conflict"));
+    memory_command(10, "/forget willow bench RAM = 13 GiB", "Forgot");
+    memory_command(
+        11,
+        "/correct willow bench RAM = 11 GiB => willow bench RAM = 12 GiB",
+        "Corrected",
+    );
+    samples.push(check(12, PERSONAL, &["WOK-OWL-001"], "11.998046875 GiB"));
+    memory_command(13, "/forget willow bench", "Forgot");
+    samples.push(check(14, PERSONAL, &[], "need all"));
+    assert!(stack
+        .admin("candidates")
+        .1
+        .contains("thinking-ram-budget-mib-mib-v1"));
+
+    let workload = [
+        (
+            "direct_qualified_knowledge",
+            KNOWLEDGE,
+            Mode::IndependentSynthesis,
+        ),
+        ("direct_logic", "7 + 4", Mode::DirectComputation),
+        ("multi_source_thinking", THREE, Mode::IndependentThinking),
+        (
+            "reviewed_procedure",
+            "Calculate 15 percent of 240",
+            Mode::Procedure,
+        ),
+    ];
+    let mut times: [Vec<u64>; 4] = Default::default();
+    for round in 0..N {
+        for offset in 0..workload.len() {
+            let category = (round + offset) % workload.len();
+            let (_, question, expected) = workload[category];
+            let id = (100 + 4 * round + category) as u64;
+            let start = Instant::now();
+            let reply = stack.call(id, 1, question);
+            times[category].push(start.elapsed().as_micros() as u64);
+            assert!(
+                matches!(reply, Wire::AssistantWithEvidence { mode, .. } if mode == expected),
+                "{reply:?}"
+            );
+        }
+    }
+    let post_load = snapshot();
+    thread::sleep(Duration::from_secs(2));
+    let settled = snapshot();
+
+    let no_memory = Stack {
+        socket: root.path().join("no-memory-brain.sock"),
+        registry: stack.registry.clone(),
+        log: root.path().join("no-memory-brain.log"),
+    };
+    let no_memory_daemon = no_memory.start_with_memorydb(Some(&root.path().join("absent-db.sock")));
+    samples.push(no_memory.expect(
+        349,
+        Mode::IndependentThinking,
+        PERSONAL,
+        "could not read the requested personal memory",
+    ));
+    drop(no_memory_daemon);
+    let unavailable_trace = traces(&no_memory.logs(), "guidance_turn ");
+    assert_eq!(unavailable_trace[0]["outcome"], "Unavailable");
+    assert_eq!(unavailable_trace[0]["evidence_calls"], 1);
+    assert_eq!(unavailable_trace[0]["model_calls"], 0);
+
+    let stop = |pid| assert_eq!(unsafe { libc::kill(pid as i32, libc::SIGTERM) }, 0);
+    let index_socket = PathBuf::from(std::env::var_os("WISEOWL_INDEX_SOCKET").unwrap());
+    stop(index);
+    for _ in 0..100 {
+        if !index_socket.exists() {
+            break;
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    assert!(!index_socket.exists());
+    samples.push(check(350, TWO, &[], "could not read"));
+    let source = corpus
+        .join("12-sunlightos/wok-sun-006-sunlightos-applications-desktop-and-user-controls.md");
+    let original = fs::read_to_string(&source).unwrap();
+    fs::write(
+        &source,
+        original.replace("sunlightd launches", "sunlightd supervises"),
+    )
+    .unwrap();
+    let revised = Daemon(Command::new(bins.join("wiseowl-indexd")).spawn().unwrap());
+    for _ in 0..300 {
+        if UnixStream::connect(&index_socket).is_ok() {
+            break;
+        }
+        thread::sleep(Duration::from_millis(20));
+    }
+    samples.push(check(
+        351,
+        TWO,
+        &["WOK-SUN-002", "WOK-SUN-003"],
+        "indirectly",
+    ));
+    samples.push(check(352, THREE, &[], "do not establish"));
+    drop(revised);
+
+    stop(db);
+    let db_socket = PathBuf::from(std::env::var_os("WISEOWL_MEMORYDB_SOCKET").unwrap());
+    for _ in 0..100 {
+        if !db_socket.exists() {
+            break;
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    // A personal-memory command isolates the MemoryDB failure from Index.
+    let unavailable = stack.call(353, 1, "/recall willow bench");
+    assert!(
+        matches!(unavailable, Wire::Rejected { code: 503, .. }),
+        "{unavailable:?}"
+    );
+    drop(brain);
+
+    let log = stack.logs();
+    let turns = traces(&log, "guidance_turn ");
+    let proofs = traces(&log, "grounded_thinking ");
+    assert_eq!(
+        turns
+            .iter()
+            .map(|row| row["model_calls"].as_u64().unwrap_or(0))
+            .sum::<u64>(),
+        0
+    );
+    assert!(proofs.iter().all(
+        |row| row["context_items_after_cleanup"] == 0 && row["context_pins_after_cleanup"] == 0
+    ));
+    let links: Vec<Value> = serde_json::from_slice(
+        &Command::new("ip")
+            .args(["-j", "link", "show"])
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap();
+    let network = json!({
+        "interface_count": links.len(),
+        "only_loopback": links.len() == 1 && links[0]["ifname"] == "lo",
+        "loopback_state": links.iter().find(|link| link["ifname"] == "lo").map(|link| &link["operstate"]),
+    });
+    let report = json!({
+        "turns": samples,
+        "workload": workload.iter().enumerate().map(|(i, (name, question, _))| {
+            let counts = |field: &str| turns.iter().filter(|row| row["request_id"].as_u64()
+                .is_some_and(|id| (100..100 + (4 * N) as u64).contains(&id) && (id - 100) % 4 == i as u64))
+                .map(|row| row[field].as_u64().unwrap()).sum::<u64>();
+            json!({"category": name, "question": question, "end_to_end_us": stats(&times[i]),
+                "index_reads": counts("evidence_calls") + counts("lexical_calls"),
+                "logic_operations": counts("logic_calls"), "verification_operations": counts("verification_calls"),
+                "procedure_calls": counts("procedure_calls"), "model_calls": counts("model_calls")})
+        }).collect::<Vec<_>>(),
+        "resources": { "idle_before": start_idle, "idle_after": end_idle,
+            "idle_window_ms": idle_ms,
+            "ticks_per_second": unsafe { libc::sysconf(libc::_SC_CLK_TCK) },
+            "after_direct": warm_direct, "after_first_reasoning": first_reasoning,
+            "after_workload": post_load, "after_settlement": settled },
+        "proofs": proofs.iter().filter(|row| row["request_id"].as_u64().is_some_and(|id| id < 100 || id >= 350)).collect::<Vec<_>>(),
+        "proof_count": proofs.len(),
+        "model_invocations": 0,
+        "network": network,
+        "grounded_memory_unavailable": true,
+        "memorydb_unavailable": true,
+        "source_revision_invalidation": true,
+        "forgotten_memory_invalidation": true,
+    });
+    let text = serde_json::to_string_pretty(&report).unwrap();
+    if let Some(path) = std::env::var_os("WISEOWL_THINKING02_RESULTS") {
+        fs::write(path, format!("{text}\n")).unwrap();
     }
     println!("{text}");
 }

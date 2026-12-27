@@ -4,7 +4,7 @@
 - **Domain:** Wise Owl Architecture and Capabilities
 - **Subdomain:** foundation, runtime, conversation and learned memory
 - **Short description:** Defines the boundaries among Wise Owl’s distinct data lifetimes.
-- **Document version:** 1.0
+- **Document version:** 1.1
 - **Creation date:** 2026-12-26
 
 ## Intended knowledge scope
@@ -16,6 +16,10 @@ Foundation Memory, Runtime Context, STM, MTM, LTM, conversation state and what e
 Foundation Memory is immutable build-time identity, product and policy knowledge compiled into `wiseowl-braind`. Runtime Context is a fresh, read-only snapshot gathered from existing service owners and discarded rather than learned. Conversation is request/session input. STM is bounded request-local working context. MTM stores selected user or session preferences through `sunlight-kv`. LTM stores durable records and indexes in `wiseowl-memorydb`.
 
 The layers have different authority and retention. Runtime facts must not be promoted merely because they were observed. Learned or imported records require provenance and trust metadata. A response should say whether it came from immutable foundation data, a live snapshot, a user/document record or the current request.
+
+## Memory service quota
+
+The default working and hot RAM accounting ceiling for wiseowl-memoryd is 2 MiB. This quota covers the service’s bounded working and hot accounting, not whole-process residency or cold spill.
 
 ## Definitions and terminology
 
@@ -30,6 +34,8 @@ A current hostname belongs in Runtime Context; a user-confirmed preference may b
 MemoryDB; indexing; identity; policy; conversation; privacy.
 
 ## Source references
+
+- [Repository reference](../../../wiseowl/WISE_OWL_MEMORY_FOUNDATION.md)
 
 - [`wiseowl-runtime-context-v1.md`](../../wiseowl-runtime-context-v1.md)
 - [`WISE_OWL_MEMORY_FOUNDATION.md`](../../WISE_OWL_MEMORY_FOUNDATION.md)

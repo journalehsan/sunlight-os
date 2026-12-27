@@ -11,6 +11,8 @@ pub mod arithmetic;
 pub mod calc;
 pub mod capture;
 
+#[cfg(feature = "sunlight")]
+pub mod completion;
 pub mod expansion;
 pub mod parser;
 pub mod prompt;
@@ -19,5 +21,3 @@ pub mod script_parser;
 pub mod shellenv;
 #[cfg(test)]
 mod sysfetch;
-#[cfg(feature = "sunlight")]
-pub mod completion;

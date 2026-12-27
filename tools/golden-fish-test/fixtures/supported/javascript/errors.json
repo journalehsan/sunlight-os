@@ -1,0 +1,16 @@
+{
+  "id": "sunjs-exception-and-fuel",
+  "document": {"inline": "<p id='result'>before</p>"},
+  "requires": ["sunjs", "dom_mutation"],
+  "steps": [
+    {"op": "eval", "source": "document.getElementById('result').textContent='committed'; throw 'fixture exception';", "error": "exception"},
+    {"op": "eval", "source": "while (true) {}", "error": "limit"},
+    {"op": "eval", "source": "fetch", "error": "reference"},
+    {"op": "eval", "source": "setTimeout", "error": "reference"},
+    {"op": "eval", "source": "localStorage", "error": "reference"},
+    {"op": "settle"}
+  ],
+  "assertions": [
+    {"type": "text", "selector": "#result", "expected": "committed"}
+  ]
+}

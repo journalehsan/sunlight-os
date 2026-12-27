@@ -77,6 +77,7 @@ type Cursor = (usize, usize);
 pub struct Transcript {
     rows: Vec<Row>,
     width: u32,
+    details_expanded: bool,
     built: usize,
     visible: usize,
     pub max: usize,
@@ -101,7 +102,7 @@ impl Transcript {
         let (name, body, style, source) = match m {
             Message::User { text, .. } => ("You", text, Style::User, None),
             Message::Assistant(s) => ("Wise Owl", s, Style::Body, None),
-            Message::AssistantGrounded { body, citation } => {
+            Message::AssistantGrounded { body, citation, .. } => {
                 ("Wise Owl", body, Style::Body, Some(citation))
             }
             Message::Error(s) => ("Error", s, Style::Error, None),
@@ -177,6 +178,18 @@ impl Transcript {
         if let Some(s) = source {
             for line in s.lines() {
                 self.wrap(line, Style::Source);
+            }
+        }
+        if let Message::AssistantGrounded {
+            explanation: Some(details),
+            ..
+        } = m
+        {
+            if self.details_expanded && !details.is_empty() {
+                self.wrap("Evidence and verification", Style::Heading);
+                for line in details.lines() {
+                    self.wrap(line, Style::Body);
+                }
             }
         }
         self.wrap("", Style::Body);
@@ -421,10 +434,12 @@ impl Transcript {
         messages: &[Message],
         offset: &mut usize,
         follow: bool,
+        details_expanded: bool,
     ) {
-        if self.width != r.w {
+        if self.width != r.w || self.details_expanded != details_expanded {
             *self = Self {
                 width: r.w,
+                details_expanded,
                 ..Self::default()
             }
         }
@@ -639,6 +654,39 @@ impl Transcript {
 mod tests {
     use super::*;
     #[test]
+    fn proof_details_expand_and_collapse_with_the_activity_strip() {
+        let messages = [Message::AssistantGrounded {
+            body: "A verified answer".into(),
+            citation: "Reviewed source".into(),
+            explanation: Some("Two premises support the goal.".into()),
+        }];
+        let mut view = Transcript::default();
+        let mut pixels = vec![0; 680 * 480];
+        let mut canvas = Canvas::new(&mut pixels, 680, 680, 480);
+        let theme = Theme::sunlight_light();
+        let rect = Rect::new(0, 0, 680, 480);
+        let mut offset = 0;
+        for expanded in [false, true, false] {
+            view.draw(
+                &mut canvas,
+                &theme,
+                rect,
+                &messages,
+                &mut offset,
+                false,
+                expanded,
+            );
+            assert!(view.rows.iter().any(|row| row.text == "Reviewed source"));
+            assert_eq!(
+                view.rows
+                    .iter()
+                    .any(|row| row.text == "Two premises support the goal."),
+                expanded
+            );
+        }
+    }
+
+    #[test]
     fn tables_keep_structure_selection_and_literal_pipes() {
         let text = concat!(
             "Use A | B.\n\n",
@@ -701,14 +749,30 @@ mod tests {
             let mut canvas = Canvas::new(&mut pixels, 680, 680, 480);
             let mut offset = 0;
             let start = Instant::now();
-            view.draw(&mut canvas, &theme, rect, &messages, &mut offset, false);
+            view.draw(
+                &mut canvas,
+                &theme,
+                rect,
+                &messages,
+                &mut offset,
+                false,
+                false,
+            );
             let layout = start.elapsed();
             assert!(view.max > 0);
             let scrolls = view.scroll_table(0, 64);
             assert_eq!(scrolls, width == 240);
             let start = Instant::now();
             for _ in 0..30 {
-                view.draw(&mut canvas, &theme, rect, &messages, &mut offset, false);
+                view.draw(
+                    &mut canvas,
+                    &theme,
+                    rect,
+                    &messages,
+                    &mut offset,
+                    false,
+                    false,
+                );
             }
             println!(
                 "table width={width} bytes={limit} layout_us={} mean_paint_us={}",

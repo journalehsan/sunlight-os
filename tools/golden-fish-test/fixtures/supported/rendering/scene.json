@@ -1,0 +1,14 @@
+{
+  "id": "paint-clipping-text-and-local-image",
+  "document": "scene.html",
+  "viewport": {"width": 300, "height": 160},
+  "requires": ["png", "local_resources"],
+  "assertions": [
+    {"type": "resource", "url": "mark.svg", "expected": "loaded"},
+    {"type": "scene_count", "kind": "image", "expected": 1},
+    {"type": "scene_count", "kind": "image_placeholder", "expected": 0},
+    {"type": "geometry", "selector": "#card", "field": "width", "expected": 246},
+    {"type": "geometry", "selector": "#window", "field": "width", "expected": 84}
+  ],
+  "render": {"reference": "reference.png"}
+}

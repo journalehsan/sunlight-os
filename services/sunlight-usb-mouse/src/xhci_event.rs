@@ -72,7 +72,9 @@ pub fn is_stopped_completion(control: u32, status: u32) -> bool {
     (control >> 10) & 0x3f == TRANSFER_EVENT
         && matches!(
             completion_code(status),
-            COMPLETION_STOPPED | COMPLETION_STOPPED_LENGTH_INVALID | COMPLETION_STOPPED_SHORT_PACKET
+            COMPLETION_STOPPED
+                | COMPLETION_STOPPED_LENGTH_INVALID
+                | COMPLETION_STOPPED_SHORT_PACKET
         )
 }
 
@@ -154,7 +156,12 @@ pub fn classify(control: u32, parameter: u64, status: u32, td: &Outstanding<'_>)
 /// controller dequeued past an earlier TD at the same address, and the
 /// driver recovered every earlier halt before submitting again, so a stale
 /// event cannot leave the live endpoint halted on these TRBs.
-pub fn halt_confirms(context_state: u32, context_dequeue: u64, td: &Outstanding<'_>, cycle: bool) -> bool {
+pub fn halt_confirms(
+    context_state: u32,
+    context_dequeue: u64,
+    td: &Outstanding<'_>,
+    cycle: bool,
+) -> bool {
     context_state & 7 == ENDPOINT_HALTED
         && td.addresses.contains(&(context_dequeue & !0xf))
         && context_dequeue & 1 == u64::from(cycle)
@@ -210,7 +217,9 @@ mod tests {
 
     fn tagged(slot: u8, endpoint: u8, tag: u64) -> (u32, u64) {
         (
-            (TRANSFER_EVENT << 10) | EVENT_DATA_FLAG | (u32::from(endpoint) << 16)
+            (TRANSFER_EVENT << 10)
+                | EVENT_DATA_FLAG
+                | (u32::from(endpoint) << 16)
                 | (u32::from(slot) << 24),
             tag,
         )
@@ -235,7 +244,13 @@ mod tests {
         assert!(!tagged_transfer_matches(control, tag, 3, 1, tag));
         assert!(!tagged_transfer_matches(control, tag, 3, 3, tag + 1));
         assert!(!tagged_transfer_matches(control, 0, 3, 3, 0));
-        assert!(!tagged_transfer_matches(control | (1 << 10), tag, 3, 3, tag));
+        assert!(!tagged_transfer_matches(
+            control | (1 << 10),
+            tag,
+            3,
+            3,
+            tag
+        ));
     }
 
     #[test]
@@ -488,7 +503,13 @@ mod tests {
         let mut request = Request::new(41, 0x1000);
         let (control, _) = tagged(3, 3, 41);
         assert!(!request.accept(&ring, control, 0, status(COMPLETION_SUCCESS), 3));
-        assert!(!request.accept(&ring, control | (1 << 10), 41, status(COMPLETION_SUCCESS), 3));
+        assert!(!request.accept(
+            &ring,
+            control | (1 << 10),
+            41,
+            status(COMPLETION_SUCCESS),
+            3
+        ));
         let (control, parameter, code, endpoint) = success(42);
         assert!(!request.accept(&ring, control, parameter, code, endpoint));
         assert_eq!(request.outcome, Outcome::Pending);
@@ -511,13 +532,7 @@ mod tests {
         let ring = Ring { reused: true };
         let mut request = Request::new(61, 0x1000);
         let (control, address) = pointer(3, 3, 0x1000);
-        assert!(!request.accept(
-            &ring,
-            control,
-            address,
-            status(COMPLETION_STALL),
-            3
-        ));
+        assert!(!request.accept(&ring, control, address, status(COMPLETION_STALL), 3));
         assert!(request.fenced);
         assert_eq!(request.outcome, Outcome::Pending);
         assert!(!request.reclaimable());
@@ -588,7 +603,13 @@ mod tests {
             }
         }
 
-        fn deliver(&mut self, control: u32, parameter: u64, status: u32, context: (u32, u64)) -> Disposition {
+        fn deliver(
+            &mut self,
+            control: u32,
+            parameter: u64,
+            status: u32,
+            context: (u32, u64),
+        ) -> Disposition {
             if self.fenced {
                 return Disposition::Ignore;
             }
@@ -636,7 +657,10 @@ mod tests {
         let (control, parameter) = tagged(3, 3, 0x200);
         assert_eq!(
             live.deliver(control, parameter, status(COMPLETION_SUCCESS) | 1024, IDLE),
-            Disposition::Complete { code: COMPLETION_SUCCESS, length: 1024 }
+            Disposition::Complete {
+                code: COMPLETION_SUCCESS,
+                length: 1024
+            }
         );
         assert!(live.reclaim());
     }
@@ -644,14 +668,23 @@ mod tests {
     #[test]
     fn wrong_tag_old_tag_and_wrong_slot_or_endpoint_after_wrap_are_ignored() {
         let mut live = Live::new(0x200, OLD_TRB, true);
-        for (slot, endpoint, tag) in [(3, 3, 0x201), (3, 3, 0x1ff), (3, 3, 0x80), (2, 3, 0x200), (3, 4, 0x200)] {
+        for (slot, endpoint, tag) in [
+            (3, 3, 0x201),
+            (3, 3, 0x1ff),
+            (3, 3, 0x80),
+            (2, 3, 0x200),
+            (3, 4, 0x200),
+        ] {
             let (control, parameter) = tagged(slot, endpoint, tag);
             assert_eq!(
                 live.deliver(control, parameter, status(COMPLETION_SUCCESS) | 1024, IDLE),
                 Disposition::Ignore
             );
         }
-        assert_eq!((live.outcome, live.page, live.dma_reserved), (None, [0; 4], true));
+        assert_eq!(
+            (live.outcome, live.page, live.dma_reserved),
+            (None, [0; 4], true)
+        );
         assert!(!live.reclaim());
     }
 
@@ -660,9 +693,20 @@ mod tests {
         let mut live = Live::new(0x200, OLD_TRB, true);
         let (control, parameter) = tagged(3, 3, 0x200);
         live.deliver(control, parameter, status(COMPLETION_SUCCESS) | 1024, IDLE);
-        live.deliver(control, parameter, status(COMPLETION_SHORT_PACKET) | 3, IDLE);
+        live.deliver(
+            control,
+            parameter,
+            status(COMPLETION_SHORT_PACKET) | 3,
+            IDLE,
+        );
         assert_eq!(live.publications, 1);
-        assert_eq!(live.outcome, Some(Disposition::Complete { code: COMPLETION_SUCCESS, length: 1024 }));
+        assert_eq!(
+            live.outcome,
+            Some(Disposition::Complete {
+                code: COMPLETION_SUCCESS,
+                length: 1024
+            })
+        );
     }
 
     #[test]
@@ -671,7 +715,10 @@ mod tests {
             for reused in [false, true] {
                 let mut live = Live::new(0x200, OLD_TRB, reused);
                 let (control, parameter, status) = ptr_event(code);
-                assert_eq!(live.deliver(control, parameter, status, IDLE), Disposition::Fence);
+                assert_eq!(
+                    live.deliver(control, parameter, status, IDLE),
+                    Disposition::Fence
+                );
                 assert_eq!((live.outcome, live.page), (None, [0; 4]));
                 assert!(live.dma_reserved && !live.reclaim());
             }
@@ -680,20 +727,33 @@ mod tests {
 
     #[test]
     fn delayed_untagged_error_at_reused_address_fences_without_halt_witness() {
-        for code in [COMPLETION_STALL, COMPLETION_TRANSACTION_ERROR, COMPLETION_DATA_BUFFER_ERROR] {
+        for code in [
+            COMPLETION_STALL,
+            COMPLETION_TRANSACTION_ERROR,
+            COMPLETION_DATA_BUFFER_ERROR,
+        ] {
             let mut live = Live::new(0x200, OLD_TRB, true);
             let (control, parameter, status) = ptr_event(code);
-            assert_eq!(live.deliver(control, parameter, status, IDLE), Disposition::Fence);
+            assert_eq!(
+                live.deliver(control, parameter, status, IDLE),
+                Disposition::Fence
+            );
             assert_eq!(live.outcome, None);
             assert!(!live.reclaim());
         }
         let mut live = Live::new(0x200, OLD_TRB, true);
         let (control, parameter, status) = ptr_event(COMPLETION_STALL);
         let wrong_cycle = (ENDPOINT_HALTED, OLD_TRB | 1);
-        assert_eq!(live.deliver(control, parameter, status, wrong_cycle), Disposition::Fence);
+        assert_eq!(
+            live.deliver(control, parameter, status, wrong_cycle),
+            Disposition::Fence
+        );
         let mut live = Live::new(0x200, OLD_TRB, true);
         let elsewhere = (ENDPOINT_HALTED, 0x10c_a800);
-        assert_eq!(live.deliver(control, parameter, status, elsewhere), Disposition::Fence);
+        assert_eq!(
+            live.deliver(control, parameter, status, elsewhere),
+            Disposition::Fence
+        );
     }
 
     #[test]
@@ -703,14 +763,18 @@ mod tests {
         let halted_here = (ENDPOINT_HALTED, OLD_TRB);
         assert_eq!(
             live.deliver(control, parameter, code, halted_here),
-            Disposition::Failed { code: COMPLETION_STALL }
+            Disposition::Failed {
+                code: COMPLETION_STALL
+            }
         );
         assert!(!live.fenced && live.reclaim());
         let mut fresh = Live::new(0x10, 0x2000, false);
         let (control, _) = pointer(3, 3, 0x2010);
         assert_eq!(
             fresh.deliver(control, 0x2010, status(COMPLETION_STALL), IDLE),
-            Disposition::Failed { code: COMPLETION_STALL }
+            Disposition::Failed {
+                code: COMPLETION_STALL
+            }
         );
     }
 
@@ -719,17 +783,32 @@ mod tests {
         let mut live = Live::new(0x200, OLD_TRB, true);
         let (control, parameter) = tagged(3, 3, 0x200);
         assert_eq!(
-            live.deliver(control, parameter, status(COMPLETION_SHORT_PACKET) | 13, IDLE),
-            Disposition::Complete { code: COMPLETION_SHORT_PACKET, length: 13 }
+            live.deliver(
+                control,
+                parameter,
+                status(COMPLETION_SHORT_PACKET) | 13,
+                IDLE
+            ),
+            Disposition::Complete {
+                code: COMPLETION_SHORT_PACKET,
+                length: 13
+            }
         );
     }
 
     #[test]
     fn stopped_events_never_complete_or_fence() {
-        for code in [COMPLETION_STOPPED, COMPLETION_STOPPED_LENGTH_INVALID, COMPLETION_STOPPED_SHORT_PACKET] {
+        for code in [
+            COMPLETION_STOPPED,
+            COMPLETION_STOPPED_LENGTH_INVALID,
+            COMPLETION_STOPPED_SHORT_PACKET,
+        ] {
             let mut live = Live::new(0x200, OLD_TRB, true);
             let (control, parameter, status) = ptr_event(code);
-            assert_eq!(live.deliver(control, parameter, status, IDLE), Disposition::Ignore);
+            assert_eq!(
+                live.deliver(control, parameter, status, IDLE),
+                Disposition::Ignore
+            );
             assert!(!live.fenced && live.outcome.is_none() && live.dma_reserved);
         }
     }
@@ -762,8 +841,15 @@ mod tests {
         let mut live = Live::new(0x200, OLD_TRB, true);
         let (control, parameter) = tagged(3, 3, 0x200);
         assert_eq!(
-            live.deliver(control, parameter, status(COMPLETION_TRANSACTION_ERROR), IDLE),
-            Disposition::Failed { code: COMPLETION_TRANSACTION_ERROR }
+            live.deliver(
+                control,
+                parameter,
+                status(COMPLETION_TRANSACTION_ERROR),
+                IDLE
+            ),
+            Disposition::Failed {
+                code: COMPLETION_TRANSACTION_ERROR
+            }
         );
         assert_eq!(live.page, [0; 4]);
     }
@@ -775,7 +861,10 @@ mod tests {
         assert_eq!(tags.next(), None);
         let live = Live::new(last, OLD_TRB, true);
         let (control, parameter) = tagged(3, 3, 0);
-        assert_eq!(classify(control, parameter, status(COMPLETION_SUCCESS), &live.td()), Disposition::Ignore);
+        assert_eq!(
+            classify(control, parameter, status(COMPLETION_SUCCESS), &live.td()),
+            Disposition::Ignore
+        );
     }
 
     #[test]
@@ -789,7 +878,10 @@ mod tests {
             let mut live = Live::new(tag, address, round >= 31);
             for &(old_tag, old_address) in history.iter().filter(|entry| entry.0 != 0) {
                 let (control, parameter) = tagged(3, 3, old_tag);
-                assert_eq!(live.deliver(control, parameter, status(COMPLETION_SUCCESS) | 1024, IDLE), Disposition::Ignore);
+                assert_eq!(
+                    live.deliver(control, parameter, status(COMPLETION_SUCCESS) | 1024, IDLE),
+                    Disposition::Ignore
+                );
                 if old_address == address {
                     assert!(live.reused);
                 }

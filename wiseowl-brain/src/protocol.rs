@@ -936,9 +936,11 @@ pub const CONSOLE_UI_MAX_TEXT_BYTES: usize = 4000;
 pub const CONSOLE_UI_MAX_LOCALE_BYTES: usize = 16;
 pub const CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES: usize = 64 * 1024;
 pub const CONSOLE_UI_RESPONSE_VERSION: u8 = 2;
-pub const CONSOLE_UI_MAX_ENCODED_RESPONSE: usize =
-    10 + 3 * 4 + CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES
-        + CONSOLE_UI_MAX_DOCUMENT_ID_BYTES + CONSOLE_UI_MAX_SECTION_BYTES;
+pub const CONSOLE_UI_MAX_ENCODED_RESPONSE: usize = 10
+    + 3 * 4
+    + CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES
+    + CONSOLE_UI_MAX_DOCUMENT_ID_BYTES
+    + CONSOLE_UI_MAX_SECTION_BYTES;
 pub const CONSOLE_UI_MAX_DOCUMENT_ID_BYTES: usize = 96;
 pub const CONSOLE_UI_MAX_SECTION_BYTES: usize = 160;
 pub const CONSOLE_UI_MAX_ERROR_BYTES: usize = 160;
@@ -1080,6 +1082,8 @@ impl ConsoleUiRequestWire {
 pub const CONSOLE_UI_CITATION_SET_V1: u32 = 1;
 pub const CONSOLE_UI_RESPONSE_MODES: u32 = 1 << 1;
 pub const CONSOLE_UI_THINKING_ACTIVITY: u32 = 1 << 2;
+pub const CONSOLE_UI_THINKING_EVIDENCE: u32 = 1 << 3;
+const MAX_THINKING_EXPLANATION: usize = 8192;
 const MAX_CONSOLE_CITATIONS: usize = 8;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1095,7 +1099,6 @@ pub enum ConsoleEvidenceMode {
     Extractive = 8,
     Generative = 9,
     IndependentThinking = 10,
-
 }
 
 impl ConsoleEvidenceMode {
@@ -1111,7 +1114,6 @@ impl ConsoleEvidenceMode {
             Self::Extractive => "Extractive retrieval",
             Self::Generative => "Generative inference",
             Self::IndependentThinking => "Independent Thinking",
-
         }
     }
 
@@ -1147,6 +1149,7 @@ pub enum ConsoleUiResponseWire {
         mode: ConsoleEvidenceMode,
         citations: Vec<ConsoleCitation>,
         activity: Vec<crate::thinking::Event>,
+        explanation: Option<String>,
     },
     AssistantText {
         request_id: u64,
@@ -1198,7 +1201,11 @@ impl ConsoleUiResponseWire {
     }
 
     fn oversized(request_id: u64) -> Self {
-        Self::rejected(request_id, 413, "The complete response exceeds the supported size.")
+        Self::rejected(
+            request_id,
+            413,
+            "The complete response exceeds the supported size.",
+        )
     }
 
     pub fn rejected(request_id: u64, code: u16, message: &str) -> Self {
@@ -1224,7 +1231,12 @@ impl ConsoleUiResponseWire {
         if body.len() > CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES {
             return Self::oversized(request_id);
         }
-        Self::AssistantGrounded { request_id, body: String::from(body), document_id, section }
+        Self::AssistantGrounded {
+            request_id,
+            body: String::from(body),
+            document_id,
+            section,
+        }
     }
 
     pub fn request_id(&self) -> u64 {
@@ -1240,24 +1252,54 @@ impl ConsoleUiResponseWire {
     }
 
     pub fn encode(&self) -> Vec<u8> {
-        if let Self::AssistantWithEvidence { request_id, body, mode, citations, activity } = self {
+        if let Self::AssistantWithEvidence {
+            request_id,
+            body,
+            mode,
+            citations,
+            activity,
+            explanation,
+        } = self
+        {
             let thinking = *mode == ConsoleEvidenceMode::IndependentThinking;
+            let extended = thinking && explanation.is_some();
             if body.len() > CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES
                 || thinking == activity.is_empty()
                 || activity.len() > crate::thinking::MAX_EVENTS
-                || (thinking && !citations.is_empty())
+                || (thinking && !extended && !citations.is_empty())
+                || (!thinking && explanation.is_some())
+                || explanation
+                    .as_ref()
+                    .is_some_and(|text| text.len() > MAX_THINKING_EXPLANATION)
                 || citations.len() > MAX_CONSOLE_CITATIONS
-                || citations.iter().any(|c| c.document_id.len() > CONSOLE_UI_MAX_DOCUMENT_ID_BYTES
-                    || c.section.len() > CONSOLE_UI_MAX_SECTION_BYTES)
+                || citations.iter().any(|c| {
+                    c.document_id.len() > CONSOLE_UI_MAX_DOCUMENT_ID_BYTES
+                        || c.section.len() > CONSOLE_UI_MAX_SECTION_BYTES
+                })
             {
                 return Self::oversized(*request_id).encode();
             }
-            let mut out = alloc::vec![CONSOLE_UI_RESPONSE_VERSION, if thinking { 8 } else { 7 }];
+            let mut out = alloc::vec![
+                CONSOLE_UI_RESPONSE_VERSION,
+                if extended {
+                    9
+                } else if thinking {
+                    8
+                } else {
+                    7
+                }
+            ];
             out.extend_from_slice(&request_id.to_le_bytes());
             out.extend_from_slice(&[*mode as u8, citations.len() as u8]);
-            for field in core::iter::once(body).chain(citations.iter().flat_map(|c| [&c.document_id, &c.section])) {
+            for field in core::iter::once(body)
+                .chain(citations.iter().flat_map(|c| [&c.document_id, &c.section]))
+            {
                 out.extend_from_slice(&(field.len() as u32).to_le_bytes());
                 out.extend_from_slice(field.as_bytes());
+            }
+            if let Some(explanation) = explanation {
+                out.extend_from_slice(&(explanation.len() as u32).to_le_bytes());
+                out.extend_from_slice(explanation.as_bytes());
             }
             if thinking {
                 out.push(activity.len() as u8);
@@ -1276,16 +1318,24 @@ impl ConsoleUiResponseWire {
             Self::Rejected { message, .. } => (2, &[message.as_str()]),
             Self::Cancelled { label, .. } => (3, &[label]),
             Self::Unavailable { .. } => (4, &[]),
-            Self::AssistantGrounded { body, document_id, section, .. } =>
-                (5, &[body, document_id.as_str(), section.as_str()]),
+            Self::AssistantGrounded {
+                body,
+                document_id,
+                section,
+                ..
+            } => (5, &[body, document_id.as_str(), section.as_str()]),
             Self::NoRelevantSource { text, .. } => (6, &[text]),
             Self::AssistantWithEvidence { .. } => unreachable!(),
         };
-        if fields.first().is_some_and(|field| field.len() > CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES) {
+        if fields
+            .first()
+            .is_some_and(|field| field.len() > CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES)
+        {
             return Self::oversized(self.request_id()).encode();
         }
         let mut out = Vec::with_capacity(
-            10 + usize::from(tag == 2) * 2 + fields.iter().map(|field| 4 + field.len()).sum::<usize>(),
+            10 + usize::from(tag == 2) * 2
+                + fields.iter().map(|field| 4 + field.len()).sum::<usize>(),
         );
         out.push(CONSOLE_UI_RESPONSE_VERSION);
         out.push(tag);
@@ -1301,7 +1351,8 @@ impl ConsoleUiResponseWire {
     }
 
     pub fn decode(data: &[u8]) -> BrainResult<(Self, usize)> {
-        if data.len() < 10 || data.len() > CONSOLE_UI_MAX_ENCODED_RESPONSE
+        if data.len() < 10
+            || data.len() > CONSOLE_UI_MAX_ENCODED_RESPONSE
             || data[0] != CONSOLE_UI_RESPONSE_VERSION
         {
             return Err(BrainError::BadEncoding);
@@ -1311,7 +1362,10 @@ impl ConsoleUiResponseWire {
         let response = match data[1] {
             1 => Self::AssistantText {
                 request_id,
-                text: String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES)?),
+                text: String::from(take_console_field(
+                    &mut rest,
+                    CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES,
+                )?),
             },
             2 => {
                 let (code, fields) = rest.split_at_checked(2).ok_or(BrainError::TruncatedBody)?;
@@ -1319,64 +1373,109 @@ impl ConsoleUiResponseWire {
                 Self::Rejected {
                     request_id,
                     code: u16::from_le_bytes(code.try_into().unwrap()),
-                    message: heapless::String::try_from(take_console_field(&mut rest, CONSOLE_UI_MAX_ERROR_BYTES)?)
-                        .map_err(|_| BrainError::BadEncoding)?,
+                    message: heapless::String::try_from(take_console_field(
+                        &mut rest,
+                        CONSOLE_UI_MAX_ERROR_BYTES,
+                    )?)
+                    .map_err(|_| BrainError::BadEncoding)?,
                 }
             }
             3 => Self::Cancelled {
                 request_id,
-                label: String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES)?),
+                label: String::from(take_console_field(
+                    &mut rest,
+                    CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES,
+                )?),
             },
             4 => Self::Unavailable { request_id },
             5 => Self::AssistantGrounded {
                 request_id,
-                body: String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES)?),
-                document_id: heapless::String::try_from(take_console_field(&mut rest, CONSOLE_UI_MAX_DOCUMENT_ID_BYTES)?)
-                    .map_err(|_| BrainError::BadEncoding)?,
-                section: heapless::String::try_from(take_console_field(&mut rest, CONSOLE_UI_MAX_SECTION_BYTES)?)
-                    .map_err(|_| BrainError::BadEncoding)?,
+                body: String::from(take_console_field(
+                    &mut rest,
+                    CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES,
+                )?),
+                document_id: heapless::String::try_from(take_console_field(
+                    &mut rest,
+                    CONSOLE_UI_MAX_DOCUMENT_ID_BYTES,
+                )?)
+                .map_err(|_| BrainError::BadEncoding)?,
+                section: heapless::String::try_from(take_console_field(
+                    &mut rest,
+                    CONSOLE_UI_MAX_SECTION_BYTES,
+                )?)
+                .map_err(|_| BrainError::BadEncoding)?,
             },
             6 => Self::NoRelevantSource {
                 request_id,
-                text: String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES)?),
+                text: String::from(take_console_field(
+                    &mut rest,
+                    CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES,
+                )?),
             },
-            7 | 8 => {
-                let (metadata, fields) = rest.split_at_checked(2).ok_or(BrainError::TruncatedBody)?;
+            7..=9 => {
+                let (metadata, fields) =
+                    rest.split_at_checked(2).ok_or(BrainError::TruncatedBody)?;
                 rest = fields;
                 let mode = ConsoleEvidenceMode::decode(metadata[0])?;
                 let count = usize::from(metadata[1]);
-                let thinking = data[1] == 8;
+                let thinking = data[1] >= 8;
                 if count > MAX_CONSOLE_CITATIONS
                     || thinking != (mode == ConsoleEvidenceMode::IndependentThinking)
-                    || (thinking && count != 0)
+                    || (data[1] == 8 && count != 0)
                 {
                     return Err(BrainError::BadEncoding);
                 }
-                let body = String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES)?);
+                let body = String::from(take_console_field(
+                    &mut rest,
+                    CONSOLE_UI_MAX_RESPONSE_TEXT_BYTES,
+                )?);
                 let mut citations = Vec::with_capacity(count);
                 for _ in 0..count {
                     citations.push(ConsoleCitation {
-                        document_id: String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_DOCUMENT_ID_BYTES)?),
-                        section: String::from(take_console_field(&mut rest, CONSOLE_UI_MAX_SECTION_BYTES)?),
+                        document_id: String::from(take_console_field(
+                            &mut rest,
+                            CONSOLE_UI_MAX_DOCUMENT_ID_BYTES,
+                        )?),
+                        section: String::from(take_console_field(
+                            &mut rest,
+                            CONSOLE_UI_MAX_SECTION_BYTES,
+                        )?),
                     });
                 }
+                let explanation = if data[1] == 9 {
+                    Some(String::from(take_console_field(
+                        &mut rest,
+                        MAX_THINKING_EXPLANATION,
+                    )?))
+                } else {
+                    None
+                };
                 let mut activity = Vec::new();
                 if thinking {
                     let (&count, events) = rest.split_first().ok_or(BrainError::TruncatedBody)?;
-                    if count == 0 || count as usize > crate::thinking::MAX_EVENTS
+                    if count == 0
+                        || count as usize > crate::thinking::MAX_EVENTS
                         || events.len() != count as usize * 5
                     {
                         return Err(BrainError::BadEncoding);
                     }
                     for event in events.chunks_exact(5) {
                         activity.push(crate::thinking::Event {
-                            stage: crate::thinking::Stage::decode(event[0]).ok_or(BrainError::BadEncoding)?,
+                            stage: crate::thinking::Stage::decode(event[0])
+                                .ok_or(BrainError::BadEncoding)?,
                             elapsed_us: u32::from_le_bytes(event[1..].try_into().unwrap()),
                         });
                     }
                     rest = &[];
                 }
-                Self::AssistantWithEvidence { request_id, body, mode, citations, activity }
+                Self::AssistantWithEvidence {
+                    request_id,
+                    body,
+                    mode,
+                    citations,
+                    activity,
+                    explanation,
+                }
             }
             _ => return Err(BrainError::BadEncoding),
         };
@@ -1393,7 +1492,9 @@ fn take_console_field<'a>(rest: &mut &'a [u8], max: usize) -> BrainResult<&'a st
     if len > max {
         return Err(BrainError::BadEncoding);
     }
-    let (field, remaining) = data.split_at_checked(len).ok_or(BrainError::TruncatedBody)?;
+    let (field, remaining) = data
+        .split_at_checked(len)
+        .ok_or(BrainError::TruncatedBody)?;
     *rest = remaining;
     core::str::from_utf8(field).map_err(|_| BrainError::BadEncoding)
 }
@@ -1458,13 +1559,23 @@ mod console_ui_tests {
             body: String::from("Two supported clauses. [1] [2]"),
             mode: ConsoleEvidenceMode::IndependentSynthesis,
             activity: Vec::new(),
+            explanation: None,
             citations: alloc::vec![
-                ConsoleCitation { document_id: "WOK-PROC-001".into(), section: "Main content".into() },
-                ConsoleCitation { document_id: "WOK-PROC-002".into(), section: "Main content".into() },
+                ConsoleCitation {
+                    document_id: "WOK-PROC-001".into(),
+                    section: "Main content".into()
+                },
+                ConsoleCitation {
+                    document_id: "WOK-PROC-002".into(),
+                    section: "Main content".into()
+                },
             ],
         };
         let encoded = response.encode();
-        assert_eq!(ConsoleUiResponseWire::decode(&encoded).unwrap(), (response, encoded.len()));
+        assert_eq!(
+            ConsoleUiResponseWire::decode(&encoded).unwrap(),
+            (response, encoded.len())
+        );
         let mut malformed = encoded;
         malformed[11] = 9;
         assert!(ConsoleUiResponseWire::decode(&malformed).is_err());

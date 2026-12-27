@@ -202,9 +202,9 @@ macro_rules! trace {
 }
 
 mod storage;
-pub(crate) use storage::{runtime_supported, storage_device, storage_read, StorageDevice};
 #[cfg(feature = "usb_write_test")]
 pub(crate) use storage::storage_mutate;
+pub(crate) use storage::{runtime_supported, storage_device, storage_read, StorageDevice};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Class {
@@ -374,7 +374,9 @@ pub(crate) fn terminal_shutdown(outcome: &mut sunlight_usb_mouse::request_outcom
         return;
     }
     let driver = unsafe { &mut *addr_of_mut!(DRIVER).cast::<XhciMouse>() };
-    if !driver.direct || !driver.faulted || driver.bar_size != 0x4000
+    if !driver.direct
+        || !driver.faulted
+        || driver.bar_size != 0x4000
         || driver.runtime != driver.mmio.wrapping_add(0x1000)
         || driver.operational != driver.mmio.wrapping_add(0x40)
     {
@@ -405,7 +407,9 @@ impl sunlight_usb_mouse::terminal::Controller for XhciMouse {
     fn fence(&mut self, verify_only: bool) -> bool {
         storage_log(format_args!(
             "[USB-TERM] verify={verify_only} USBCMD={:#x} USBSTS={:#x} IMAN={:#x}",
-            self.read_op32(USBCMD), self.read_op32(USBSTS), self.read(0x1020)
+            self.read_op32(USBCMD),
+            self.read_op32(USBSTS),
+            self.read(0x1020)
         ));
         sunlight_ipc::usb_storage::terminal_pci_fence(verify_only)
     }
@@ -675,7 +679,8 @@ impl XhciMouse {
                 self.command(Trb {
                     parameter: 0,
                     status: 0,
-                    control: (operation << 10) | ((endpoint as u32) << 16)
+                    control: (operation << 10)
+                        | ((endpoint as u32) << 16)
                         | (u32::from(self.device.slot_id) << 24),
                 })?;
                 trace!(self, "retire-endpoint", "ep={} settled", endpoint);
@@ -693,7 +698,9 @@ impl XhciMouse {
             );
             result?;
             let Some(bank) = self.replacement_rings.allocate_binding() else {
-                storage_log(format_args!("[USB-R3] retirement ring budget exhausted; controller fenced"));
+                storage_log(format_args!(
+                    "[USB-R3] retirement ring budget exhausted; controller fenced"
+                ));
                 return Err(Error::DmaFailed);
             };
             cleared.ep0_ring.offset = bank;
@@ -1028,11 +1035,7 @@ impl XhciMouse {
         };
         self.input_write(2, 1, (3 << 1) | (4 << 3) | ((max_packet as u32) << 16));
         self.input_write(2, 2, self.phys(self.device.ep0_ring.offset) as u32 | 1);
-        self.input_write(
-            2,
-            3,
-            (self.phys(self.device.ep0_ring.offset) >> 32) as u32,
-        );
+        self.input_write(2, 3, (self.phys(self.device.ep0_ring.offset) >> 32) as u32);
         self.input_write(2, 4, 8);
     }
 
@@ -1373,12 +1376,9 @@ impl XhciMouse {
             self.faulted = true;
             return Err(Error::ControllerTimeout);
         }
-        let Some(pointer) = Self::push_trbs(
-            self.dma,
-            self.dma_phys,
-            &mut self.command_ring,
-            &[trb],
-        ) else {
+        let Some(pointer) =
+            Self::push_trbs(self.dma, self.dma_phys, &mut self.command_ring, &[trb])
+        else {
             self.faulted = true;
             return Err(Error::ControllerTimeout);
         };
@@ -1386,8 +1386,11 @@ impl XhciMouse {
         let deadline = sunlight_ipc::monotonic_millis().saturating_add(1000);
         while sunlight_ipc::monotonic_millis() < deadline {
             if let Some(event) = self.pop_event() {
-                if event.trb_type() == TRB_TYPE_COMMAND_COMPLETION && event.parameter == pointer
-                    && (trb.trb_type() == TRB_TYPE_ENABLE_SLOT || event.control >> 24 == trb.control >> 24) {
+                if event.trb_type() == TRB_TYPE_COMMAND_COMPLETION
+                    && event.parameter == pointer
+                    && (trb.trb_type() == TRB_TYPE_ENABLE_SLOT
+                        || event.control >> 24 == trb.control >> 24)
+                {
                     return if event.completion_code() == COMPLETION_SUCCESS {
                         Ok(event)
                     } else {
@@ -1421,7 +1424,9 @@ impl XhciMouse {
                 };
                 match self.correlate(event, &td, cycle) {
                     Disposition::Complete { .. } => return Ok(event),
-                    Disposition::Failed { code: COMPLETION_STALL } => return Err(Error::TransferStall),
+                    Disposition::Failed {
+                        code: COMPLETION_STALL,
+                    } => return Err(Error::TransferStall),
                     Disposition::Failed { .. } => return Err(Error::TransferFailed),
                     Disposition::Fence | Disposition::Unconfirmed { .. } => {
                         storage_log(format_args!(
@@ -1442,9 +1447,8 @@ impl XhciMouse {
     /// Producer cycle with which the TRB at `address` was published.
     fn trb_cycle(&self, address: u64) -> bool {
         let offset = (address - self.dma_phys) as usize;
-        let control = unsafe {
-            read_volatile(addr_of!((*self.dma.add(offset).cast::<Trb>()).control))
-        };
+        let control =
+            unsafe { read_volatile(addr_of!((*self.dma.add(offset).cast::<Trb>()).control)) };
         control & 1 != 0
     }
 
@@ -1546,12 +1550,7 @@ impl XhciMouse {
     }
 
     fn push_ep0_td(&mut self, trbs: &[Trb]) -> Option<u64> {
-        Self::push_trbs(
-            self.dma,
-            self.dma_phys,
-            &mut self.device.ep0_ring,
-            trbs,
-        )
+        Self::push_trbs(self.dma, self.dma_phys, &mut self.device.ep0_ring, trbs)
     }
 
     fn push_trbs(
@@ -1680,7 +1679,13 @@ impl XhciMouse {
         self.wait_op_bits_bounded(offset, mask, set, SPIN_LIMIT)
     }
 
-    fn wait_op_bits_bounded(&self, offset: usize, mask: u32, set: bool, mut spins: usize) -> Result<(), Error> {
+    fn wait_op_bits_bounded(
+        &self,
+        offset: usize,
+        mask: u32,
+        set: bool,
+        mut spins: usize,
+    ) -> Result<(), Error> {
         while spins != 0 {
             let value = self.read_op32(offset);
             if value == u32::MAX {

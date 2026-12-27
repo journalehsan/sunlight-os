@@ -12,17 +12,20 @@
 #![no_main]
 
 extern crate alloc;
+#[cfg(feature = "session-account-cancel-test")]
+mod account_cancel;
+#[cfg(any(
+    feature = "session-account-exec-test",
+    feature = "session-account-cancel-test"
+))]
+mod account_exec;
 mod account_service;
+#[cfg(feature = "session-reply-test")]
+mod authenticated_reply;
 mod runas_authorize;
 #[cfg(feature = "ssh-development-fixture")]
 #[path = "ssh_development/mod.rs"]
 mod ssh_development;
-#[cfg(feature = "session-account-cancel-test")]
-mod account_cancel;
-#[cfg(any(feature = "session-account-exec-test", feature = "session-account-cancel-test"))]
-mod account_exec;
-#[cfg(feature = "session-reply-test")]
-mod authenticated_reply;
 
 use linked_list_allocator::LockedHeap;
 use zeroize::Zeroize;
@@ -52,8 +55,7 @@ macro_rules! serial_println {
 mod vfs_consent_broker;
 
 use sunlight_ipc::{
-    endpoint_create, ipc_recv, ipc_reply_and_wait, nameserver_register, shm_free,
-    shm_map, IpcMsg,
+    endpoint_create, ipc_recv, ipc_reply_and_wait, nameserver_register, shm_free, shm_map, IpcMsg,
 };
 use sunlight_uac::auth::{
     migrate_shadow_contents, verify_shadow_credentials, AUTH_FAILURE, AUTH_PASSWD_PATH,
@@ -285,7 +287,10 @@ fn _start() -> ! {
     serial_println!("[UAC] Starting uac_service v0.1");
 
     let ep = endpoint_create();
-    #[cfg(any(feature = "session-account-exec-test", feature = "session-account-cancel-test"))]
+    #[cfg(any(
+        feature = "session-account-exec-test",
+        feature = "session-account-cancel-test"
+    ))]
     account_service::EXEC_ENDPOINT.store(ep.0, core::sync::atomic::Ordering::Relaxed);
     nameserver_register("uac", ep);
     serial_println!("[UAC] Registered as 'uac'");
@@ -359,7 +364,10 @@ fn _start() -> ! {
                 loop {
                     let deadline = (sunlight_ipc::monotonic_millis() + 500) * 1_000_000;
                     match sunlight_ipc::ipc_recv_until(ep, deadline) {
-                        Ok(next) => { msg = next; break; }
+                        Ok(next) => {
+                            msg = next;
+                            break;
+                        }
                         Err(sunlight_ipc::IpcReceiveError::Timeout) => {
                             #[cfg(feature = "uac-gui")]
                             let before = consent.graphical_pending();
@@ -379,7 +387,9 @@ fn _start() -> ! {
             msg = ipc_reply_and_wait(ep, reply);
         }
         #[cfg(not(feature = "vfs-consent"))]
-        { msg = ipc_reply_and_wait(ep, reply); }
+        {
+            msg = ipc_reply_and_wait(ep, reply);
+        }
     }
 }
 

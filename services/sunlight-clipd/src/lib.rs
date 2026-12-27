@@ -171,32 +171,61 @@ impl ClipboardState {
         self.current_id
     }
 
-    pub fn claim_cut(&mut self, id: u32, owner: CutOwner, live: impl FnOnce(CutOwner) -> bool) -> bool {
+    pub fn claim_cut(
+        &mut self,
+        id: u32,
+        owner: CutOwner,
+        live: impl FnOnce(CutOwner) -> bool,
+    ) -> bool {
         if let Some((previous, claimant, _)) = self.cut {
-            if live(claimant) { return false; }
+            if live(claimant) {
+                return false;
+            }
             self.remove_item(previous);
             self.cut = None;
         }
-        let Some(item) = self.current() else { return false; };
-        if item.id != id || item.kind != ClipboardKind::FileList || item.mime != sunlight_ipc::ClipMsg::CUT_MIME {
+        let Some(item) = self.current() else {
+            return false;
+        };
+        if item.id != id
+            || item.kind != ClipboardKind::FileList
+            || item.mime != sunlight_ipc::ClipMsg::CUT_MIME
+        {
             return false;
         }
-        let count = item.payload.split(|byte| *byte == 0).filter(|path| !path.is_empty()).count();
-        if !(1..=64).contains(&count) { return false; }
+        let count = item
+            .payload
+            .split(|byte| *byte == 0)
+            .filter(|path| !path.is_empty())
+            .count();
+        if !(1..=64).contains(&count) {
+            return false;
+        }
         self.cut = Some((id, owner, count));
         true
     }
 
     pub fn finish_cut(&mut self, id: u32, owner: CutOwner, completed: u64) -> bool {
-        let Some((claimed, claimant, count)) = self.cut else { return false; };
+        let Some((claimed, claimant, count)) = self.cut else {
+            return false;
+        };
         if claimed != id || claimant != owner || (count < 64 && completed >> count != 0) {
             return false;
         }
         self.cut = None;
-        if completed == 0 { return true; }
-        let Some(item) = self.history.iter_mut().find(|item| item.id == id) else { return true; };
+        if completed == 0 {
+            return true;
+        }
+        let Some(item) = self.history.iter_mut().find(|item| item.id == id) else {
+            return true;
+        };
         let mut remaining = Vec::with_capacity(item.payload.len());
-        for (index, path) in item.payload.split(|byte| *byte == 0).filter(|path| !path.is_empty()).enumerate() {
+        for (index, path) in item
+            .payload
+            .split(|byte| *byte == 0)
+            .filter(|path| !path.is_empty())
+            .enumerate()
+        {
             if completed & (1 << index) == 0 {
                 if !remaining.is_empty() {
                     remaining.push(0);
@@ -214,7 +243,9 @@ impl ClipboardState {
 
     fn remove_item(&mut self, id: u32) {
         self.history.retain(|item| item.id != id);
-        if self.current_id == Some(id) { self.current_id = None; }
+        if self.current_id == Some(id) {
+            self.current_id = None;
+        }
     }
 
     pub fn next_id(&self) -> u32 {
@@ -534,11 +565,7 @@ impl SessionTable {
     /// Return the state for `key`, creating an empty bounded state on first
     /// use. Fails closed with `Exhausted` when the session table is full.
     pub fn ensure(&mut self, key: SessionKey) -> Result<&mut ClipboardState, ClipError> {
-        if let Some(index) = self
-            .sessions
-            .iter()
-            .position(|session| session.key == key)
-        {
+        if let Some(index) = self.sessions.iter().position(|session| session.key == key) {
             return Ok(&mut self.sessions[index].state);
         }
         if self.sessions.len() >= MAX_SESSIONS {
@@ -551,20 +578,12 @@ impl SessionTable {
             key,
             state: ClipboardState::with_limit(SESSION_HISTORY_LIMIT),
         });
-        Ok(&mut self
-            .sessions
-            .last_mut()
-            .expect("just pushed")
-            .state)
+        Ok(&mut self.sessions.last_mut().expect("just pushed").state)
     }
 
     /// Drop one session's state. Returns true when the session was present.
     pub fn remove(&mut self, key: SessionKey) -> bool {
-        if let Some(index) = self
-            .sessions
-            .iter()
-            .position(|session| session.key == key)
-        {
+        if let Some(index) = self.sessions.iter().position(|session| session.key == key) {
             self.sessions.remove(index);
             true
         } else {
@@ -1107,15 +1126,24 @@ mod tests {
     #[test]
     fn cut_completion_consumes_only_the_claimed_entries() {
         let mut state = ClipboardState::new();
-        let owner = super::CutOwner { pid: 10, generation: 4 };
-        let reused_pid = super::CutOwner { pid: 10, generation: 5 };
+        let owner = super::CutOwner {
+            pid: 10,
+            generation: 4,
+        };
+        let reused_pid = super::CutOwner {
+            pid: 10,
+            generation: 5,
+        };
         state
-            .set_item(ClipboardSetRequest {
-                kind: ClipboardKind::FileList,
-                mime: sunlight_ipc::ClipMsg::CUT_MIME.to_string(),
-                source_app: None,
-                payload: encode_file_list(&["/home/first", "/home/second"]),
-            }, 1)
+            .set_item(
+                ClipboardSetRequest {
+                    kind: ClipboardKind::FileList,
+                    mime: sunlight_ipc::ClipMsg::CUT_MIME.to_string(),
+                    source_app: None,
+                    payload: encode_file_list(&["/home/first", "/home/second"]),
+                },
+                1,
+            )
             .unwrap();
         let id = state.current_id().unwrap();
         assert!(state.claim_cut(id, owner, |_| true));
@@ -1141,18 +1169,31 @@ mod tests {
     #[test]
     fn retired_cut_owner_cannot_leave_replayable_history() {
         let mut state = ClipboardState::new();
-        let owner = super::CutOwner { pid: 7, generation: 8 };
+        let owner = super::CutOwner {
+            pid: 7,
+            generation: 8,
+        };
         state
-            .set_item(ClipboardSetRequest {
-                kind: ClipboardKind::FileList,
-                mime: sunlight_ipc::ClipMsg::CUT_MIME.to_string(),
-                source_app: None,
-                payload: encode_file_list(&["/already-moved"]),
-            }, 1)
+            .set_item(
+                ClipboardSetRequest {
+                    kind: ClipboardKind::FileList,
+                    mime: sunlight_ipc::ClipMsg::CUT_MIME.to_string(),
+                    source_app: None,
+                    payload: encode_file_list(&["/already-moved"]),
+                },
+                1,
+            )
             .unwrap();
         let id = state.current_id().unwrap();
         assert!(state.claim_cut(id, owner, |_| true));
-        assert!(!state.claim_cut(id, super::CutOwner { pid: 7, generation: 9 }, |_| false));
+        assert!(!state.claim_cut(
+            id,
+            super::CutOwner {
+                pid: 7,
+                generation: 9
+            },
+            |_| false
+        ));
         assert!(state.current().is_none());
         assert!(state.history().is_empty());
     }
@@ -1209,7 +1250,10 @@ mod tests {
         let mut state = super::ClipboardState::with_limit(2);
         let text = "Latin فارسی العربية Cafe\u{301}\nsecond line";
         let first = state.set_item(text_request(text), 10).unwrap().current_id;
-        let second = state.set_item(text_request("replacement"), 20).unwrap().current_id;
+        let second = state
+            .set_item(text_request("replacement"), 20)
+            .unwrap()
+            .current_id;
 
         assert_eq!(
             state.select_listed_item(first, Some(11)),
@@ -1237,9 +1281,15 @@ mod tests {
         let session_b = super::SessionKey::new(2, 1).unwrap();
         let mut table = super::SessionTable::new();
         let a = table.ensure(session_a).unwrap();
-        let a_id = a.set_item(text_request("session A"), 10).unwrap().current_id;
+        let a_id = a
+            .set_item(text_request("session A"), 10)
+            .unwrap()
+            .current_id;
         let b = table.ensure(session_b).unwrap();
-        let b_id = b.set_item(text_request("session B"), 20).unwrap().current_id;
+        let b_id = b
+            .set_item(text_request("session B"), 20)
+            .unwrap()
+            .current_id;
 
         assert_eq!(a_id, b_id);
         assert_eq!(
@@ -1259,8 +1309,16 @@ mod tests {
         let mut table = super::SessionTable::new();
         let a = super::SessionKey::new(7, 1).unwrap();
         let b = super::SessionKey::new(8, 1).unwrap();
-        table.ensure(a).unwrap().set_item(text_request("alpha"), 1).unwrap();
-        table.ensure(b).unwrap().set_item(text_request("beta"), 2).unwrap();
+        table
+            .ensure(a)
+            .unwrap()
+            .set_item(text_request("alpha"), 1)
+            .unwrap();
+        table
+            .ensure(b)
+            .unwrap()
+            .set_item(text_request("beta"), 2)
+            .unwrap();
         assert_eq!(table.get(a).unwrap().current().unwrap().payload, b"alpha");
         assert_eq!(table.get(b).unwrap().current().unwrap().payload, b"beta");
     }
@@ -1270,7 +1328,11 @@ mod tests {
         let mut table = super::SessionTable::new();
         let a = super::SessionKey::new(7, 1).unwrap();
         let other = super::SessionKey::new(9, 1).unwrap();
-        table.ensure(a).unwrap().set_item(text_request("alpha"), 1).unwrap();
+        table
+            .ensure(a)
+            .unwrap()
+            .set_item(text_request("alpha"), 1)
+            .unwrap();
         assert!(table.get(other).is_none());
     }
 
@@ -1285,7 +1347,9 @@ mod tests {
     fn session_table_is_bounded_and_reclaims_terminated_sessions() {
         let mut table = super::SessionTable::new();
         for id in 1..=super::MAX_SESSIONS as u64 {
-            table.ensure(super::SessionKey::new(id, 1).unwrap()).unwrap();
+            table
+                .ensure(super::SessionKey::new(id, 1).unwrap())
+                .unwrap();
         }
         assert_eq!(
             table.ensure(super::SessionKey::new(999, 1).unwrap()).err(),
@@ -1345,10 +1409,7 @@ mod tests {
         ledger.record(7, live);
         ledger.record(8, dead);
         let mut released = alloc::vec::Vec::new();
-        let drained = ledger.drain_dead(
-            |pid| pid == 7,
-            |token| released.push(token),
-        );
+        let drained = ledger.drain_dead(|pid| pid == 7, |token| released.push(token));
         assert_eq!(drained, 1);
         assert_eq!(released, alloc::vec![dead]);
         assert_eq!(ledger.take(7), Some(live));
@@ -1360,7 +1421,10 @@ mod tests {
         let mut ledger = super::ReplyLedger::new();
         for index in 0..super::MAX_TRACKED_REPLIES {
             assert_eq!(
-                ledger.record(index as u64, sunlight_ipc::CapabilityToken(index as u64 + 1)),
+                ledger.record(
+                    index as u64,
+                    sunlight_ipc::CapabilityToken(index as u64 + 1)
+                ),
                 None
             );
         }
@@ -1393,11 +1457,19 @@ mod tests {
     fn revoked_session_is_unobservable_and_slot_is_reused() {
         let mut table = super::SessionTable::new();
         let a = super::SessionKey::new(7, 1).unwrap();
-        table.ensure(a).unwrap().set_item(text_request("secret"), 1).unwrap();
+        table
+            .ensure(a)
+            .unwrap()
+            .set_item(text_request("secret"), 1)
+            .unwrap();
         assert_eq!(table.retain_live(|key| key != a), 1);
         assert!(table.get(a).is_none());
         let b = super::SessionKey::new(8, 1).unwrap();
-        table.ensure(b).unwrap().set_item(text_request("fresh"), 2).unwrap();
+        table
+            .ensure(b)
+            .unwrap()
+            .set_item(text_request("fresh"), 2)
+            .unwrap();
         assert_eq!(table.get(b).unwrap().current().unwrap().payload, b"fresh");
     }
 

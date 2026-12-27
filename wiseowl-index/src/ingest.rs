@@ -90,6 +90,7 @@ fn attrs(entries: &[(&str, AttributeValue)]) -> AttributeSet {
 fn document_attrs(
     manifest: &SourceManifest,
     relative_path: &str,
+    document_id: &str,
     prepared_len: usize,
     revision: u32,
     import_key_hex: &str,
@@ -110,7 +111,7 @@ fn document_attrs(
         ),
         (
             "document_id",
-            AttributeValue::Text(inferred_document_id(relative_path)),
+            AttributeValue::Text(String::from(document_id)),
         ),
         ("content_digest_meta", AttributeValue::Unsigned(digest_meta)),
         ("content_digest", AttributeValue::Text(dig.to_hex())),
@@ -162,6 +163,7 @@ pub fn ingest_source_atomic<B: IndexMemoryDb>(
     prepared: &[PreparedChunk],
     quotas: &IndexQuotaConfig,
     now_ns: u64,
+    declared_document_id: Option<&str>,
 ) -> Result<IngestResult, IndexError> {
     if prepared.len() as u32 > quotas.max_chunks_per_file {
         return Err(IndexError::QuotaExceeded("chunks per file"));
@@ -221,6 +223,9 @@ pub fn ingest_source_atomic<B: IndexMemoryDb>(
         .document_memory_id
         .and_then(|id| MemoryId::from_raw(id).ok());
     let key_hex = import_key.key_hex();
+    let citation_document_id = declared_document_id
+        .map(String::from)
+        .unwrap_or_else(|| inferred_document_id(relative_path));
     let legacy_fnv = manifest
         .legacy_content_hash
         .map(|v| v.get())
@@ -235,7 +240,14 @@ pub fn ingest_source_atomic<B: IndexMemoryDb>(
         manifest.content_digest.abbreviated_hex(),
         prepared.len()
     );
-    let doc_attrs = document_attrs(manifest, relative_path, prepared.len(), revision, &key_hex);
+    let doc_attrs = document_attrs(
+        manifest,
+        relative_path,
+        &citation_document_id,
+        prepared.len(),
+        revision,
+        &key_hex,
+    );
 
     let doc_req = InsertRequest {
         kind: LongTermMemoryKind::ImportedRecord,
@@ -292,7 +304,7 @@ pub fn ingest_source_atomic<B: IndexMemoryDb>(
             ),
             (
                 "document_id",
-                AttributeValue::Text(inferred_document_id(relative_path)),
+                AttributeValue::Text(citation_document_id.clone()),
             ),
             (
                 "source_path",
@@ -534,8 +546,16 @@ mod tests {
         let chunks = chunk_blocks(sid, 1, 1, 1, &ChunkingProfile::default(), &blocks, &q).unwrap();
         let mut dict = TokenDictionary::new();
         let prepared = prepare_chunks_from_text(chunks, &WiseOwlLexicalV1, &mut dict, &q).unwrap();
-        let res = ingest_source_atomic(&mut backend, &manifest, "notes.txt", &prepared, &q, 1000)
-            .unwrap();
+        let res = ingest_source_atomic(
+            &mut backend,
+            &manifest,
+            "notes.txt",
+            &prepared,
+            &q,
+            1000,
+            Some("WOK-NOTES-001"),
+        )
+        .unwrap();
         assert!(!res.already_committed);
         assert!(backend.get_record(res.document_id, false).is_ok());
         manifest.source_revision = res.source_revision;
@@ -545,8 +565,16 @@ mod tests {
         // Roll back revision so the same generation key is retried.
         let saved_rev = manifest.source_revision;
         manifest.source_revision = saved_rev.saturating_sub(1);
-        let res2 = ingest_source_atomic(&mut backend, &manifest, "notes.txt", &prepared, &q, 1001)
-            .unwrap();
+        let res2 = ingest_source_atomic(
+            &mut backend,
+            &manifest,
+            "notes.txt",
+            &prepared,
+            &q,
+            1001,
+            Some("WOK-NOTES-001"),
+        )
+        .unwrap();
         assert!(res2.already_committed);
         assert_eq!(res.document_id, res2.document_id);
         manifest.source_revision = saved_rev;
@@ -568,9 +596,29 @@ mod tests {
             chunk_blocks(sid, 2, 1, 1, &ChunkingProfile::default(), &blocks2, &q).unwrap();
         let prepared2 =
             prepare_chunks_from_text(chunks2, &WiseOwlLexicalV1, &mut dict, &q).unwrap();
-        let res3 = ingest_source_atomic(&mut backend, &manifest, "notes.txt", &prepared2, &q, 2000)
-            .unwrap();
+        let res3 = ingest_source_atomic(
+            &mut backend,
+            &manifest,
+            "notes.txt",
+            &prepared2,
+            &q,
+            2000,
+            Some("WOK-NOTES-001"),
+        )
+        .unwrap();
         assert_ne!(res.document_id, res3.document_id);
         assert!(!res3.already_committed);
+        let record = backend.get_record(res3.document_id, false).unwrap();
+        assert!(matches!(
+            record.attributes.get("document_id"),
+            Some(AttributeValue::Text(id)) if id == "WOK-NOTES-001"
+        ));
+        for chunk_id in res3.chunk_ids {
+            let chunk = backend.get_record(chunk_id, false).unwrap();
+            assert!(matches!(
+                chunk.attributes.get("document_id"),
+                Some(AttributeValue::Text(id)) if id == "WOK-NOTES-001"
+            ));
+        }
     }
 }

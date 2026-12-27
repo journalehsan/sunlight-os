@@ -27,7 +27,12 @@ pub(super) fn open(frame: &mut SyscallFrame, path: &str, flags: u64) -> u64 {
     crate::sched::with_scheduler(|sched| install(sched, node, None, status))
 }
 
-fn install(sched: &mut crate::sched::Scheduler, node: Node, bytes: Option<Vec<u8>>, status: u32) -> u64 {
+fn install(
+    sched: &mut crate::sched::Scheduler,
+    node: Node,
+    bytes: Option<Vec<u8>>,
+    status: u32,
+) -> u64 {
     if !node.live(sched) {
         return linux_errno(2);
     }
@@ -35,7 +40,10 @@ fn install(sched: &mut crate::sched::Scheduler, node: Node, bytes: Option<Vec<u8
         Ok(file) => file,
         Err(error) => return linux_errno(error),
     };
-    sched.current_shared_process_mut().fd_table.open_proc(file, status)
+    sched
+        .current_shared_process_mut()
+        .fd_table
+        .open_proc(file, status)
         .map_or_else(|_| linux_errno(24), |fd| fd as u64)
 }
 

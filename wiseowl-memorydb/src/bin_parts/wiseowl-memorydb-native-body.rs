@@ -1,6 +1,7 @@
 // Native SunlightOS body for wiseowl-memorydb.
 
 use alloc::string::String;
+use alloc::vec;
 use alloc::vec::Vec;
 
 use sunlight_ipc::{
@@ -9,7 +10,8 @@ use sunlight_ipc::{
 };
 use sunlight_libc as libc;
 
-use wiseowl_memorydb::attributes::AttributeValue;
+use wiseowl_memory::{SourceKind, TrustLevel};
+use wiseowl_memorydb::attributes::{Attribute, AttributeSet, AttributeValue};
 use wiseowl_memorydb::database::{
     validate_store_read_only, Database, DbCaller, DurableStore, MemoryStore,
 };
@@ -18,6 +20,9 @@ use wiseowl_memorydb::identity::{
     IdentityDirEntry, IdentityStartupError, IdentityStorage, StoreDisposition,
 };
 use wiseowl_memorydb::activation::{reconcile_local, LocalActivationRecord, LOCAL_LEN};
+use wiseowl_memorydb::provenance::{DerivationKind, LongTermProvenance};
+use wiseowl_memorydb::query::{DedupPolicy, MemoryQuery, QueryOrder};
+use wiseowl_memorydb::record::{KindMask, LongTermMemoryKind, MemoryScope};
 use wiseowl_identity::{ActivationId, ActivationState, InstallationId};
 use wiseowl_memorydb::native_ipc::{
     MemoryDbIpcHeader, MemoryDbOp, INLINE_PAYLOAD_THRESHOLD, MEMORYDB_IPC_HEADER_LEN,
@@ -41,21 +46,17 @@ const BOOT_EPOCH_PATH: &[u8] = b"/tmp/wiseowl-memorydb-boot-epoch";
 
 struct NativeIdentityStorage;
 
+fn provision_state_namespace(path: &[u8]) -> Result<(), IdentityStartupError> {
+    sunlight_state_storage::native::ensure_namespace(path).map_err(|error| {
+        serial_println!("[WISEOWL-DB] state-storage namespace {:?}: {:?}",
+            core::str::from_utf8(path).unwrap_or("?"), error);
+        IdentityStartupError::Io
+    })
+}
+
 impl NativeIdentityStorage {
     fn open() -> Result<Self, IdentityStartupError> {
-        match libc::stat(STATE_DIR) {
-            Ok(_) => {}
-            Err(libc::Errno::NoEntry) => {
-                libc::mkdir(STATE_DIR, 0o700).map_err(|error| {
-                    serial_println!("[WISEOWL-DB] mkdir /state/wiseowl-memorydb: {:?}", error);
-                    IdentityStartupError::Io
-                })?;
-            }
-            Err(error) => {
-                serial_println!("[WISEOWL-DB] stat /state/wiseowl-memorydb: {:?}", error);
-                return Err(IdentityStartupError::Io);
-            }
-        }
+        provision_state_namespace(STATE_DIR)?;
 
         // `/state` also exists in the immutable initramfs as a mount-point
         // fallback. Prove that this service directory can reach stable media
@@ -312,7 +313,6 @@ struct NativeFsStore {
 
 impl NativeFsStore {
     fn open() -> Self {
-        let _ = libc::mkdir(STATE_DIR, 0o700);
         let mut mem = MemoryStore::default();
         let _ = mem.ensure_layout();
         let mut s = Self { mem, wal_write_failed: false };
@@ -468,12 +468,17 @@ impl DurableStore for NativeFsStore {
     }
 
     fn ensure_layout(&mut self) -> Result<(), wiseowl_memorydb::DbError> {
-        let _ = libc::mkdir(STATE_DIR, 0o700);
-        let _ = libc::mkdir(b"/state/wiseowl-memorydb/WAL", 0o700);
-        let _ = libc::mkdir(b"/state/wiseowl-memorydb/SEGMENTS", 0o700);
-        let _ = libc::mkdir(b"/state/wiseowl-memorydb/INDEX", 0o700);
-        let _ = libc::mkdir(b"/state/wiseowl-memorydb/QUARANTINE", 0o700);
-        let _ = libc::mkdir(b"/state/wiseowl-memorydb/TMP", 0o700);
+        for path in [
+            STATE_DIR,
+            b"/state/wiseowl-memorydb/WAL".as_slice(),
+            b"/state/wiseowl-memorydb/SEGMENTS".as_slice(),
+            b"/state/wiseowl-memorydb/INDEX".as_slice(),
+            b"/state/wiseowl-memorydb/QUARANTINE".as_slice(),
+            b"/state/wiseowl-memorydb/TMP".as_slice(),
+        ] {
+            provision_state_namespace(path)
+                .map_err(|_| wiseowl_memorydb::DbError::Io("state-storage namespace"))?;
+        }
         self.mem.ensure_layout()
     }
 }
@@ -702,6 +707,16 @@ fn handle_msg(
     crash_during_next_insert: &mut bool,
 ) -> IpcMsg {
     let op = MemoryDbOp::from_u16(msg.label as u16);
+    if matches!(op, Some(MemoryDbOp::PersonalRemember | MemoryDbOp::PersonalRecall)) {
+        let Some(auth) = sunlight_ipc::wiseowl_consume_memory_delegation(msg.words[0], msg.words[1]) else {
+            return IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 403);
+        };
+        if auth.caller_uid == 0 || msg.cap_count == 0 {
+            return IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 403);
+        }
+        let personal = DbCaller::personal(auth.caller_uid as u64);
+        return handle_personal_msg(db, &personal, op.unwrap(), msg);
+    }
     match op {
         Some(MemoryDbOp::GetHealth) => {
             let h = db.health();
@@ -1064,6 +1079,81 @@ fn handle_msg(
             );
             IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 0xFF)
         }
+    }
+}
+
+fn handle_personal_msg(
+    db: &mut Database<NativeFsStore>,
+    caller: &DbCaller,
+    op: MemoryDbOp,
+    msg: &IpcMsg,
+) -> IpcMsg {
+    let len = msg.words[2] as usize;
+    if len > SHM_PAGE || msg.caps[0] == CapabilityToken::INVALID {
+        return IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 400);
+    }
+    let Ok(ptr) = shm_map(msg.caps[0]) else {
+        return IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 400);
+    };
+    let bytes = unsafe { core::slice::from_raw_parts(ptr, len) }.to_vec();
+    let _ = shm_free(msg.caps[0]);
+    if op == MemoryDbOp::PersonalRemember {
+        if len == 0 {
+            return IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 400);
+        }
+        let request = wiseowl_memorydb::database::InsertRequest {
+            kind: LongTermMemoryKind::UserProvidedKnowledge,
+            scope: MemoryScope::User,
+            owner: caller.owner,
+            payload: bytes,
+            provenance: LongTermProvenance {
+                source_kind: SourceKind::UserInput,
+                source_id: None,
+                producer_service: String::from("wiseowl-braind"),
+                original_memory_ids: Vec::new(),
+                parent_lt_ids: Vec::new(),
+                insertion_time_ns: sunlight_ipc::monotonic_millis(),
+                trust: TrustLevel::Untrusted,
+                source_content_hash: None,
+                external_ref: None,
+                derivation: DerivationKind::UserConfirmed,
+            },
+            confidence: 10_000,
+            importance: 500,
+            trust: TrustLevel::Untrusted,
+            valid_from_ns: None,
+            valid_until_ns: None,
+            tokens: None,
+            attributes: AttributeSet { entries: vec![Attribute { key: String::from("access_class"), value: AttributeValue::Text(String::from("personal")) }] },
+            supersedes: None,
+            relationships: Vec::new(),
+            dedup: DedupPolicy::ReturnExistingExactPayload,
+            id: None,
+            revision: 1,
+        };
+        let Ok(tx) = db.begin_transaction(caller) else { return IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 500); };
+        let Ok(id) = db.insert_record(caller, tx, request) else { let _ = db.abort_transaction(caller, tx); return IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 500); };
+        match db.commit_transaction(caller, tx) {
+            Ok(seq) => IpcMsg::with_label(MemoryDbOp::Reply as u64).word(0, id.get()).word(1, seq),
+            Err(_) => IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 500),
+        }
+    } else {
+        let selector = String::from_utf8(bytes).unwrap_or_default().to_ascii_lowercase();
+        let query = MemoryQuery { kinds: KindMask::empty().with(LongTermMemoryKind::UserProvidedKnowledge), scope: Some(MemoryScope::User), owner: Some(caller.owner), order: QueryOrder::IdAsc, limit: 64, ..MemoryQuery::default() };
+        let Ok(result) = db.query(caller, query) else { return IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 500); };
+        let mut found = Vec::new();
+        for id in result.ids {
+            let Ok(record) = db.get_record(caller, id, true) else { continue; };
+            if record.attributes.get("access_class") != Some(&AttributeValue::Text(String::from("personal"))) { continue; }
+            let value = String::from_utf8_lossy(&record.payload).to_ascii_lowercase();
+            if selector.is_empty() || value.contains(&selector) { found.push(record.payload); }
+        }
+        let Some(payload) = found.into_iter().next() else { return IpcMsg::with_label(MemoryDbOp::Reply as u64).word(0, 0); };
+        if msg.cap_count < 2 || msg.caps[1] == CapabilityToken::INVALID || payload.len() > SHM_PAGE { return IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 413); }
+        let Ok(out) = shm_map(msg.caps[1]) else { return IpcMsg::with_label(MemoryDbOp::Error as u64).word(0, 500); };
+        unsafe { core::ptr::copy_nonoverlapping(payload.as_ptr(), out, payload.len()); }
+        let _ = shm_free(msg.caps[1]);
+        IpcMsg::with_label(MemoryDbOp::Reply as u64).word(0, payload.len() as u64)
     }
 }
 

@@ -83,12 +83,14 @@ All 12 WAV decodes matched FFmpeg byte for byte. Both Vorbis decodes had
 identical frame counts and a maximum absolute difference of one S16 sample
 unit (RMS difference approximately 0.706). This verifies the bundled decoded
 PCM on the host, not native scheduling, DMA output, or audible playback.
-Both MP3 files are seeded in `/home/user/Music` and `/root/Music`, so Melody
-Mina finds them in the playlist on first launch with titles/artists read from
-ID3 text tags. Host decoder tests check both tracks through EOF, seek, malformed
-metadata, and the compressed size bound. Comparing a half-second passage of
-each host decode against FFmpeg PCM after accounting for the 2,257-frame
-encoder delay yielded an RMS difference of about 0.71 S16 units per track.
+At the time of this audit, both MP3 files were seeded in `/home/user/Music` and
+`/root/Music`. Melody Mina read their titles and artists from ID3 text tags.
+The host decoder tests exercised playback through EOF, seeking, malformed
+metadata, and the compressed size bound. The current tracks are listed in the
+[Melody Mina sample documentation](../../melody-mina/README.md#bundled-music-samples).
+Comparing a half-second passage of each host decode against FFmpeg PCM
+after accounting for the 2,257-frame encoder delay yielded an RMS difference
+of about 0.71 S16 units per track.
 This does not establish native DMA output or audible playback quality.
 
 The host diagnostic below bypasses the player size/rate limits intentionally

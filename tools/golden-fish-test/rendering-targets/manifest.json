@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "revision": "2026-12-27.1",
+  "port": 8765,
+  "viewports": {
+    "800x600": [800, 600],
+    "1280x720": [1280, 720],
+    "1440x900": [1440, 900],
+    "500x844": [500, 844]
+  },
+  "properties": ["display", "position", "float", "width", "height", "flex-direction", "gap", "color", "background-color", "border-top-color", "font-family", "line-height", "overflow-x"],
+  "targets": [
+    {
+      "id": "wikipedia-rust",
+      "path": "/wikipedia/index.html",
+      "assets": ["/wikipedia/article.css", "/wikipedia/rust-logo.svg"],
+      "viewports": ["1280x720", "500x844"],
+      "selectors": ["#article-title", "#contents", "#article", "#History", "#Syntax_and_features", "#history-link", "#infobox", "#rust-logo", "#infobox tr", "#infobox th", "#article p", "#article li"],
+      "assertions": [
+        {"type":"text","selector":"#article-title","expected":"Rust (programming language)"},
+        {"type":"count","selector":"#History","expected":1},
+        {"type":"count","selector":"#Syntax_and_features","expected":1},
+        {"type":"attribute","selector":"#history-link","name":"href","expected":"#History"},
+        {"type":"contains","outer":"#infobox","inner":"#rust-logo"},
+        {"type":"geometry","selector":"#rust-logo","field":"width","expected":128,"tolerance":1},
+        {"type":"resource","url":"article.css","expected":"loaded"},
+        {"type":"resource","url":"rust-logo.svg","expected":"loaded"}
+      ],
+      "checks": [
+        {"type":"min_count","selector":"#article p","expected":8},
+        {"type":"min_count","selector":"#article li","expected":3},
+        {"type":"min_count","selector":"#infobox tr","expected":5},
+        {"type":"min_count","selector":"#infobox th","expected":3},
+        {"type":"scrollable","expected":true},
+        {"type":"horizontal_fit","selector":"#infobox","expected":true}
+      ],
+      "stages": [{"id":"scroll","actions":[{"op":"scroll","y":500}]}],
+      "regions": {"top": [0, 0, 1, 0.25], "content": [0, 0.25, 1, 1]},
+      "unsupported": ["Ordinary anchor navigation is outside the harness. The scroll checkpoint uses the production paint offset and a Firefox document scroll."],
+      "categories": ["long-form HTML", "headings", "links", "images", "tables", "lists", "wrapping", "overflow", "scroll", "responsive"]
+    },
+    {
+      "id": "zen-paper",
+      "path": "/zen/paper.html",
+      "assets": ["/zen/paper.css", "/zen/base.css"],
+      "viewports": ["1440x900", "500x844"],
+      "selectors": ["#banner", "#composition", "#content", "#sidebar", "#feature"],
+      "assertions": [
+        {"type":"count","selector":"#content","expected":1},
+        {"type":"contains","outer":"#composition","inner":"#sidebar"},
+        {"type":"style","selector":"#banner","property":"background-color","expected":"#ead9b9"},
+        {"type":"style","selector":"#feature","property":"border-top-color","expected":"#815731"},
+        {"type":"resource","url":"paper.css","expected":"loaded"}
+      ],
+      "layout_by_viewport": {"1440x900":{"type":"position","selector":"#sidebar","relative_to":"#content","relation":"right_of"},"500x844":{"type":"position","selector":"#sidebar","relative_to":"#content","relation":"below"}},
+      "categories": ["external CSS", "imports", "specificity", "inheritance", "background", "typography", "flexbox", "responsive"]
+    },
+    {
+      "id": "zen-night",
+      "path": "/zen/night.html",
+      "assets": ["/zen/night.css", "/zen/base.css"],
+      "viewports": ["1440x900", "500x844"],
+      "selectors": ["#banner", "#composition", "#content", "#sidebar", "#feature"],
+      "assertions": [
+        {"type":"count","selector":"#content","expected":1},
+        {"type":"contains","outer":"#composition","inner":"#sidebar"},
+        {"type":"style","selector":"#banner","property":"background-color","expected":"#1d3831"},
+        {"type":"style","selector":"#feature","property":"border-top-color","expected":"#82c2aa"},
+        {"type":"resource","url":"night.css","expected":"loaded"}
+      ],
+      "layout_by_viewport": {"1440x900":{"type":"position","selector":"#sidebar","relative_to":"#content","relation":"left_of"},"500x844":{"type":"position","selector":"#sidebar","relative_to":"#content","relation":"below"}},
+      "categories": ["external CSS", "imports", "specificity", "inheritance", "background", "typography", "flexbox", "responsive"]
+    },
+    {
+      "id": "todomvc-vanillajs",
+      "path": "/todo/index.html",
+      "assets": ["/todo/vendor/common.css", "/todo/vendor/app.css", "/todo/js/helpers.js", "/todo/js/store.js", "/todo/js/model.js", "/todo/js/template.js", "/todo/js/view.js", "/todo/js/controller.js", "/todo/js/app.js"],
+      "viewports": ["800x600"],
+      "scripts": true,
+      "selectors": [".todoapp", ".new-todo", ".todo-list", ".todo-list li", ".todo-list li label", ".todo-list li.completed", ".todo-count", ".filters a", ".clear-completed"],
+      "assertions": [
+        {"type":"count","selector":".new-todo","expected":1},
+        {"type":"count","selector":".todo-list li","expected":0},
+        {"type":"resource","url":"vendor/app.css","expected":"loaded"}
+      ],
+      "stages": [
+        {"id":"ready","actions":[{"op":"run_scripts"}],"assertions":[{"type":"count","selector":".todo-list li","expected":0}]},
+        {"id":"add","actions":[{"op":"click","selector":".new-todo"},{"op":"text","selector":".new-todo","text":"Measure rendering"},{"op":"key","selector":".new-todo","key":"enter"}],"assertions":[{"type":"text","selector":".todo-list li label","expected":"Measure rendering"}]},
+        {"id":"toggle","actions":[{"op":"click","selector":".todo-list .toggle"}],"assertions":[{"type":"count","selector":".todo-list li.completed","expected":1}]},
+        {"id":"filter-active","actions":[{"op":"click","selector":".filters a[href='#/active']"}],"assertions":[{"type":"count","selector":".todo-list li","expected":0}]},
+        {"id":"filter-completed","actions":[{"op":"click","selector":".filters a[href='#/completed']"}],"assertions":[{"type":"count","selector":".todo-list li.completed","expected":1}]},
+        {"id":"reload","actions":[{"op":"reload"}],"assertions":[{"type":"text","selector":".todo-list li label","expected":"Measure rendering"},{"type":"count","selector":".todo-list li.completed","expected":1}]},
+        {"id":"remove","actions":[{"op":"click","selector":".clear-completed"}],"assertions":[{"type":"count","selector":".todo-list li","expected":0}]}
+      ],
+      "unsupported": ["Golden Fish fixture Web Storage and browser navigation/reload are outside the current host capability table. Inline application HTML insertion, lifecycle events, and hash routing require independent qualification."],
+      "categories": ["initial rendering", "input", "event dispatch", "list mutation", "classes", "filtering", "persistence"]
+    },
+    {
+      "id":"todo-event-control",
+      "path":"/controls/tasks.html",
+      "assets": ["/controls/tasks.css", "/controls/tasks.js"],
+      "viewports":["800x600"],
+      "scripts":true,
+      "selectors":["#panel","#entry","#tasks","#task"],
+      "assertions":[{"type":"count","selector":"#tasks","expected":1},{"type":"count","selector":"#task","expected":0}],
+      "stages":[
+        {"id":"add","actions":[{"op":"run_scripts"},{"op":"click","selector":"#entry"},{"op":"text","selector":"#entry","text":"Measure rendering"},{"op":"click","selector":"#add"}],"assertions":[{"type":"text","selector":"#task","expected":"Measure rendering"},{"type":"parent","selector":"#task","parent":"#tasks"}]},
+        {"id":"toggle","actions":[{"op":"click","selector":"#toggle"}],"assertions":[{"type":"attribute","selector":"#task","name":"class","expected":"completed"},{"type":"style","selector":"#task","property":"color","expected":"#34734a"}]},
+        {"id":"remove","actions":[{"op":"click","selector":"#remove"}],"assertions":[{"type":"count","selector":"#task","expected":0}]}
+      ],
+      "categories":["positive control for SunJS events", "input", "DOM mutation", "dynamic classes"]
+    },
+    {
+      "id": "wpt-flex-gap-position",
+      "path": "/wpt/flexbox-gap-position-absolute.html",
+      "viewports": ["800x600"],
+      "selectors": ["body", "div", "span"],
+      "reftest": {"relation":"match","path":"/wpt/flexbox-gap-position-absolute-ref.html"},
+      "checks": [{"type":"min_box_width","selector":"div","expected":100}],
+      "categories": ["upstream reftest", "inline flex", "positioning", "gap", "intrinsic size"]
+    },
+    {
+      "id": "wpt-flex-gap-horizontal",
+      "path": "/wpt/gap-001-ltr.html",
+      "viewports": ["800x600"],
+      "selectors": ["section", "section > div", "p"],
+      "reftest": {"relation":"match","path":"/wpt/gap-001-ltr-ref.html"},
+      "assertions": [{"type":"geometry","selector":"section","field":"height","expected":100,"tolerance":1}],
+      "checks": [{"type":"min_box_width","selector":"section > div","expected":200}],
+      "categories": ["upstream reftest", "flexbox", "gap", "logical sizing"]
+    },
+    {
+      "id": "wpt-mismatch-control",
+      "path": "/wpt/reftest_mismatch.html",
+      "viewports": ["800x600"],
+      "selectors": ["html", "body"],
+      "reftest": {"relation":"mismatch","path":"/wpt/red.html"},
+      "categories": ["upstream infrastructure reftest", "mismatch", "root background"]
+    },
+    {
+      "id": "reftest-mismatch-control",
+      "path": "/controls/mismatch.html",
+      "viewports": ["800x600"],
+      "selectors": ["#square"],
+      "reftest": {"relation":"mismatch","path":"/controls/mismatch-ref.html"},
+      "categories": ["original mismatch control", "block sizing", "painting"]
+    }
+  ],
+  "files": {
+    "/controls/mismatch-ref.html": "5da1a61785a134957cbdfe4b87f6667d65fd51eef80e39b76929cb344b66d502",
+    "/controls/mismatch.html": "ccc4c43f8c89d1e713a51dce665a6078c70211e57114ccd2037560649eb46d37",
+    "/controls/tasks.css": "84b019fd706035aa791eac97eb5a831e250a9dbfd0ac7ec2a3389cc10f307341",
+    "/controls/tasks.html": "0f8ca8f9f9f4b3c4f8e113f7010953a400c3ebe403957debdeeeb1cb3679218f",
+    "/controls/tasks.js": "0b4bf969ce68f3c6349d36ee8bf195f980ec38190892e32e2924de5ee7221173",
+    "/todo/LICENSE.md": "32238c5c6759b589ea768661b6eb0fcb42449b74d57cdf09928743f2e1eb748d",
+    "/todo/index.html": "547b71d6c028aa00265258709c29bff165cdae57b1fab856fcc403107fe1c4cf",
+    "/todo/js/app.js": "5aac9bc01a71ca4300722c0a96e7c6a94dd0b51a9f6ea530ad0587faba06f140",
+    "/todo/js/controller.js": "e580e4f9e15d365a767013a7ca4b65a39dcbc6ab727e4a68831e9d2ef9e6e40b",
+    "/todo/js/helpers.js": "6121f0d7e1c91dd4edaac22ac7e685c1749eb411ede762175a7b008c7892222e",
+    "/todo/js/model.js": "61cdd205e26a689cb31466e30016987be2b67e71300110e81335e53f64828982",
+    "/todo/js/store.js": "bba76f0f9383f6f38d9d9d4e9d4ed3a8952e024610ef679503688f7ab33eb7ad",
+    "/todo/js/template.js": "d1b876a1a1766829ab76e68384fc25dbeb70b09114c484052cc4b89f3fcef2b8",
+    "/todo/js/view.js": "854375de3fbc297ede8ba286c6ef2fb4eb30cf19e0b0a7a46d9fa49bbf107c75",
+    "/todo/vendor/app.css": "5cfe1ae8ffc2b41e38660cc59b94d3c09b6949b0bdb2562ce0da9114b8db085a",
+    "/todo/vendor/common-LICENSE": "6732b03a358734a0e09054abd6b62a261d5f308521ceeae3f2d1b4627bf0c525",
+    "/todo/vendor/common.css": "5c67ddc771b558bc07b58695c9c4b7f663d2ba813edb4810341799c47ba0822d",
+    "/wikipedia/article.css": "e7138df6e7330e8c2ce2eebb7e4fcdb9625edfb2f99a5d002a0729f1d9df6698",
+    "/wikipedia/index.html": "e534ca50b5826a871afd15ee7192f6c063c17a6661ebae007c37b12915253438",
+    "/wikipedia/rust-logo.svg": "ea9dec17616adda14a96c76ed5602df971eeb116cd03591b46dee5260c3b5a25",
+    "/wpt/LICENSE.md": "5fac07febb0e2a97fb0d7b0def149ec08b642e1ba4b9c345283ab1cbd2af6570",
+    "/wpt/flexbox-gap-position-absolute-ref.html": "7bd34e5e8546b8a41c8b731f70c48ca57591dc7edc5c31fc739d817896af9857",
+    "/wpt/flexbox-gap-position-absolute.html": "e3c581bd6c83fcf94dddc1923b3613ef9e250636db9a417b3ae57c21adf31468",
+    "/wpt/gap-001-ltr-ref.html": "73997bd9bbfe0d52893846d521c65cba913b3a1543ebf984f3b5645bacda4003",
+    "/wpt/gap-001-ltr.html": "f21da3ec1b28e21fa02852b5472552c6b16a4f58a8c12a7d0a05f46c111abbc7",
+    "/wpt/red.html": "b0a299efce91a838cfb997b12f2952993efc6eb37eec6f3f1cd96dfefb59033a",
+    "/wpt/reftest_mismatch.html": "f5e9136091c5a7377347309347fe3d57b2d8980ad317339630ff49c7bdaa8776",
+    "/zen/base.css": "61c4fecb6aa196240aaab76032127c4ec951d967cd558585506e3b0ed5e34ed5",
+    "/zen/night.css": "4720713e8ce3cd8d9a34f4fc14a4d233058b15c6c0dda40673ae4fe0e2796927",
+    "/zen/night.html": "8b8d7a19f521ccb294dc262e34821888163906ee8f236517332b36c2ab4486d1",
+    "/zen/paper.css": "f4aaf3c6973aa054fd4b85781a7da69baa6ca0aea2dc75ac04f8c26c851c472b",
+    "/zen/paper.html": "038bb874bab39249435629804ed1ca77db425b87f4b2f88ec9159f11ae423b9c"
+  }
+}

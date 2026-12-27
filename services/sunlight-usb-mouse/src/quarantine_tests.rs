@@ -6,6 +6,7 @@ use core::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::vec::Vec;
 
+use crate::lease::{admit, Attachment};
 use sunlight_block::{BlockDevice, BlockError, BLOCK_SIZE};
 use sunlight_fat::testimg::FatImageBuilder;
 use sunlight_fat::Fat32;
@@ -14,7 +15,6 @@ use sunlight_ipc::usb_storage::{
     ACQUIRE_EXCLUSIVE, FLUSH, READ, RELEASE_EXCLUSIVE, REQUEST_FLUSH, REQUEST_VFS_READ,
     REQUEST_WRITE, REVOKE_GRANT, WRITE,
 };
-use crate::lease::{admit, Attachment};
 
 const ROOT: u64 = 10;
 const FAT: u64 = 8;
@@ -120,7 +120,10 @@ impl Backend {
         self.events.borrow_mut().push(event);
         let ordinal = self.ops.get() + 1;
         self.ops.set(ordinal);
-        let fault = self.fault.borrow_mut().take_if(|fault| fault.ordinal == ordinal);
+        let fault = self
+            .fault
+            .borrow_mut()
+            .take_if(|fault| fault.ordinal == ordinal);
         match fault {
             Some(fault) => {
                 self.rejected.set(fault.applied == 0);
@@ -144,8 +147,10 @@ impl BlockDevice for Backend {
         // Model the native caller's timeout handling. A missing reply does
         // not update the provider latch or change local FAT containment.
         if !self.quarantine_acknowledged.get() {
-            std::println!("quarantine IPC timed out (delivered={})",
-                self.quarantine_delivered.get());
+            std::println!(
+                "quarantine IPC timed out (delivered={})",
+                self.quarantine_delivered.get()
+            );
         }
     }
 
@@ -258,13 +263,19 @@ fn uncertain_directory_entry_latches_quarantine_without_compensation() {
                 .try_into()
                 .unwrap(),
         ) & 0x0FFF_FFFF;
-        assert!(entry >= 0x0FFF_FFF8, "FAT copy at LBA {fat} lost the allocation: {entry:#x}");
+        assert!(
+            entry >= 0x0FFF_FFF8,
+            "FAT copy at LBA {fat} lost the allocation: {entry:#x}"
+        );
     }
     // HELLO.TXT occupies the first root slot; the new entry follows it.
     assert_eq!(image[ROOT as usize * BLOCK_SIZE + 32 + 26], 4);
     // Reads, writes and flushes follow containment and never reach the backend.
     assert_eq!(vfs.read(handle, 0, &mut [0; 8]), Err(FsError::BadHandle));
-    assert_eq!(vfs.create_file_exclusive("/mnt/NEW.TXT", 0, 0, 0o644), Err(FsError::Io));
+    assert_eq!(
+        vfs.create_file_exclusive("/mnt/NEW.TXT", 0, 0, 0o644),
+        Err(FsError::Io)
+    );
     assert_eq!(backend.events(), events);
     // Safe description closure still succeeds.
     vfs.close(handle).unwrap();
@@ -281,8 +292,14 @@ fn competing_raw_writer_and_flush_are_rejected_while_quarantined() {
     let quarantined = backend.quarantined.get();
     assert!(quarantined);
     let independent = attachment(false, false, false, false);
-    assert_eq!(admit_one(WRITE, quarantined, independent), Err(sunlight_ipc::usb_storage::DENIED));
-    assert_eq!(admit_one(FLUSH, quarantined, independent), Err(sunlight_ipc::usb_storage::DENIED));
+    assert_eq!(
+        admit_one(WRITE, quarantined, independent),
+        Err(sunlight_ipc::usb_storage::DENIED)
+    );
+    assert_eq!(
+        admit_one(FLUSH, quarantined, independent),
+        Err(sunlight_ipc::usb_storage::DENIED)
+    );
     assert_eq!(
         admit_one(REQUEST_WRITE, quarantined, independent),
         Err(sunlight_ipc::usb_storage::DENIED)
@@ -301,12 +318,17 @@ fn competing_raw_writer_and_flush_are_rejected_while_quarantined() {
     );
     // Reads and legitimate withdrawal remain available.
     assert_eq!(admit_one(READ, quarantined, independent), Ok(()));
-    assert_eq!(admit_one(RELEASE_EXCLUSIVE, quarantined, independent), Ok(()));
+    assert_eq!(
+        admit_one(RELEASE_EXCLUSIVE, quarantined, independent),
+        Ok(())
+    );
     assert_eq!(admit_one(REVOKE_GRANT, quarantined, independent), Ok(()));
     // Lease withdrawal cannot silently restore writable admission.
     assert_eq!(vfs.prepare_device_withdrawal(id).err(), Some(FsError::Io));
-    assert_eq!(admit_one(REQUEST_WRITE, backend.quarantined.get(), independent),
-        Err(sunlight_ipc::usb_storage::DENIED));
+    assert_eq!(
+        admit_one(REQUEST_WRITE, backend.quarantined.get(), independent),
+        Err(sunlight_ipc::usb_storage::DENIED)
+    );
 }
 
 #[test]
@@ -329,7 +351,10 @@ fn quarantine_timeout_admission_after_provider_slot_retirement() {
         assert_eq!(events.last(), Some(&Event::Write(ROOT)));
         assert_eq!(events.len(), 8);
         assert_eq!(vfs.read(handle, 0, &mut [0; 8]), Err(FsError::BadHandle));
-        assert_eq!(vfs.create_file_exclusive("/mnt/NEW.TXT", 0, 0, 0o644), Err(FsError::Io));
+        assert_eq!(
+            vfs.create_file_exclusive("/mnt/NEW.TXT", 0, 0, 0o644),
+            Err(FsError::Io)
+        );
         vfs.close(handle).unwrap();
         assert_eq!(vfs.prepare_device_withdrawal(id).err(), Some(FsError::Io));
         assert_eq!(backend.events(), events);
@@ -345,17 +370,35 @@ fn quarantine_timeout_admission_after_provider_slot_retirement() {
         }
         let competing_writer = attachment(true, true, false, false);
         for operation in [WRITE, FLUSH] {
-            assert_eq!(admit_one(operation, quarantined, competing_writer), expected);
+            assert_eq!(
+                admit_one(operation, quarantined, competing_writer),
+                expected
+            );
         }
         std::println!("post-retirement mutation admission (delivered={delivered}): {expected:?}");
         assert!(fence.retire(1, 2));
         let mut dispatches = 0;
         for caller in [None, Some((1, 2)), Some((3, 2)), Some((4, 5))] {
-            for operation in [REQUEST_WRITE, REQUEST_FLUSH, ACQUIRE_EXCLUSIVE, WRITE, FLUSH] {
-                let result = fence.admit(operation, caller, false, false, quarantined,
-                    caller.map(|_| competing_writer).into_iter())
+            for operation in [
+                REQUEST_WRITE,
+                REQUEST_FLUSH,
+                ACQUIRE_EXCLUSIVE,
+                WRITE,
+                FLUSH,
+            ] {
+                let result = fence
+                    .admit(
+                        operation,
+                        caller,
+                        false,
+                        false,
+                        quarantined,
+                        caller.map(|_| competing_writer).into_iter(),
+                    )
                     .inspect(|_| dispatches += 1);
-                std::println!("delivered={delivered} caller={caller:?} op={operation} admission={result:?}");
+                std::println!(
+                    "delivered={delivered} caller={caller:?} op={operation} admission={result:?}"
+                );
                 assert_eq!(result, Err(DENIED));
             }
         }
@@ -377,7 +420,10 @@ fn shutdown_unclean_retirement_keeps_fence_across_lost_messages() {
     backend.arm(8, 60, BlockError::Uncertain);
     assert_eq!(vfs.mkdir("/mnt/NEW", 0, 0, 0o755), Err(FsError::Io));
     let events = backend.events();
-    assert_eq!(vfs.prepare_shutdown_with_unclean_withdrawal(id).err(), Some(FsError::Busy));
+    assert_eq!(
+        vfs.prepare_shutdown_with_unclean_withdrawal(id).err(),
+        Some(FsError::Busy)
+    );
     vfs.close(handle).unwrap();
     let work = vfs.prepare_shutdown_with_unclean_withdrawal(id).unwrap();
     assert!(work.is_unclean());
@@ -399,18 +445,40 @@ fn shutdown_unclean_retirement_keeps_fence_across_lost_messages() {
     assert!(!fence.unclean_receipt(key, owner, (3, 51, 25)));
     assert!(!fence.unclean_receipt((key.0 + 1, key.1), owner, owner));
     vfs.finish_unclean_device_withdrawal(&work).unwrap();
-    assert_eq!(vfs.finish_unclean_device_withdrawal(&work), Err(FsError::NotFound));
+    assert_eq!(
+        vfs.finish_unclean_device_withdrawal(&work),
+        Err(FsError::NotFound)
+    );
     drop(work);
     assert_eq!(vfs.next_shutdown_attachment(), None);
     assert_eq!(backend.events(), events);
 
     // Check admission with no live slot and without the separate quarantine latch.
-    for op in [WRITE, FLUSH, REQUEST_WRITE, REQUEST_FLUSH, REQUEST_VFS_READ, ACQUIRE_EXCLUSIVE] {
-        assert_eq!(fence.admit(op, Some((12, 8)), false, false, false, core::iter::empty()), Err(DENIED));
+    for op in [
+        WRITE,
+        FLUSH,
+        REQUEST_WRITE,
+        REQUEST_FLUSH,
+        REQUEST_VFS_READ,
+        ACQUIRE_EXCLUSIVE,
+    ] {
+        assert_eq!(
+            fence.admit(op, Some((12, 8)), false, false, false, core::iter::empty()),
+            Err(DENIED)
+        );
     }
-    assert_eq!(fence.withdraw(key, owner, Some(owner), true, false), Err(DENIED));
-    assert_eq!(fence.withdraw_writable(key, owner, Some(owner), true, false), Err(DENIED));
-    assert_eq!(fence.clear_writable(key, owner, Some(owner), true, false), Err(DENIED));
+    assert_eq!(
+        fence.withdraw(key, owner, Some(owner), true, false),
+        Err(DENIED)
+    );
+    assert_eq!(
+        fence.withdraw_writable(key, owner, Some(owner), true, false),
+        Err(DENIED)
+    );
+    assert_eq!(
+        fence.clear_writable(key, owner, Some(owner), true, false),
+        Err(DENIED)
+    );
     assert_eq!(fence.reserve(12, 8), Err(DENIED));
 }
 
@@ -473,7 +541,9 @@ fn duplicate_failure_notification_and_queued_writers_stay_fenced() {
 fn successful_ordinary_mutation_does_not_quarantine() {
     let (mut vfs, backend, _id) = attach();
     vfs.mkdir("/mnt/NEW", 0, 0, 0o755).unwrap();
-    let handle = vfs.create_file_exclusive("/mnt/NEW/DATA.TXT", 0, 0, 0o644).unwrap();
+    let handle = vfs
+        .create_file_exclusive("/mnt/NEW/DATA.TXT", 0, 0, 0o644)
+        .unwrap();
     assert_eq!(vfs.write(handle, 0, b"ordinary").unwrap(), 8);
     vfs.close(handle).unwrap();
     assert!(!backend.quarantined.get());

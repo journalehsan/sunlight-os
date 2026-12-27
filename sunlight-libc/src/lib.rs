@@ -19,14 +19,16 @@ pub mod rand;
 #[cfg(any(test, all(feature = "native-c", target_os = "sunlightos")))]
 pub mod random;
 pub mod sys;
-pub mod volume_access;
 pub mod temp;
+pub mod volume_access;
 
 // ── libc extension modules ───────────────────────────────────────────────────
 
 /// Reclaiming userspace allocator plus C ABI malloc/free/realloc/calloc.
 /// Enable `#[global_allocator]` for the `alloc` crate via the `global-alloc` feature.
 pub mod alloc;
+#[cfg(all(feature = "native-c", target_os = "sunlightos"))]
+mod c_file;
 /// Program startup ABI documentation and raw argv helpers.
 pub mod crt0;
 /// Narrow native C directory streams over the existing VFS enumeration ABI.
@@ -41,9 +43,6 @@ pub mod env;
 pub mod errno;
 /// File descriptor helpers: `lseek`, `fstat`, `isatty`.
 pub mod fd;
-#[cfg(all(feature = "native-c", target_os = "sunlightos"))]
-mod c_file;
-pub mod termios;
 /// Shared file-manager copy/move operations (requires an application allocator).
 #[cfg(any(test, feature = "file-ops"))]
 pub mod file_ops;
@@ -59,22 +58,22 @@ pub mod locale;
 pub mod mem;
 /// POSIX memory mapping wrappers (`mmap`, `munmap`).
 pub mod mman;
-/// Power management: shutdown/reboot via the kernel `PowerCtl` syscall.
-pub mod power;
 /// Native C poll/select ABI over syscall 159.
 #[cfg(any(test, all(feature = "native-c", target_os = "sunlightos")))]
 pub mod multiplex;
 pub mod net_bridge;
+/// Power management: shutdown/reboot via the kernel `PowerCtl` syscall.
+pub mod power;
 /// Minimal POSIX threads over the native thread/futex ABI.
 #[cfg(any(test, all(feature = "native-c", target_os = "sunlightos")))]
 pub mod pthread;
+pub mod secret_store;
 /// Bounded synchronous native C signals.
 #[cfg(any(test, all(feature = "native-c", target_os = "sunlightos")))]
 pub mod signal;
 /// Native AF_UNIX stream sockets and epoll readiness.
 #[cfg(any(test, all(feature = "native-c", target_os = "sunlightos")))]
 pub mod socket;
-pub mod secret_store;
 /// Strict, fail-closed configuration loader for the future SSH daemon.
 pub mod ssh_config;
 #[cfg(all(feature = "native-std", target_os = "sunlightos"))]
@@ -86,12 +85,13 @@ pub mod stdio;
 pub mod string;
 /// Canonical user-space app launch resolution and tracing.
 pub mod sun_exec;
-pub mod system_profile;
 /// Global file-open resolver (extension MIME + default app associations).
 pub mod sun_open;
+pub mod system_profile;
 /// Bounded C termination callbacks, separate from Rust's raw exit ABI.
 #[cfg(any(test, all(feature = "native-c", target_os = "sunlightos")))]
 pub mod termination;
+pub mod termios;
 /// Native thread spawning.
 pub mod thread;
 /// Native clocks and relative sleep using the shared kernel timekeeper/futex.
@@ -152,7 +152,9 @@ pub fn with_native_path<T>(
 ) -> Result<T, Errno> {
     let mut storage = [0; NATIVE_PATH_MAX];
     cstr(&mut storage, bytes)?;
-    operation(core::ffi::CStr::from_bytes_with_nul(&storage[..=bytes.len()]).map_err(|_| Errno::Inval)?)
+    operation(
+        core::ffi::CStr::from_bytes_with_nul(&storage[..=bytes.len()]).map_err(|_| Errno::Inval)?,
+    )
 }
 
 /// Visit exact names in ordinal order using one reusable page.
@@ -191,7 +193,12 @@ pub struct NativeDirEntry {
 
 impl NativeDirEntry {
     pub const fn zeroed() -> Self {
-        Self { name: [0; NATIVE_NAME_MAX], name_len: 0, file_type: 0, size: 0 }
+        Self {
+            name: [0; NATIVE_NAME_MAX],
+            name_len: 0,
+            file_type: 0,
+            size: 0,
+        }
     }
 
     pub fn from_record(record: DirectoryRecord<'_>) -> Self {
@@ -247,7 +254,11 @@ pub fn rename_no_replace_v1(old: &core::ffi::CStr, new: &core::ffi::CStr) -> Res
     rename_at_pointer(old, new, sys::SYS_RENAME_NO_REPLACE)
 }
 
-fn rename_at_pointer(old: &core::ffi::CStr, new: &core::ffi::CStr, syscall: u64) -> Result<(), Errno> {
+fn rename_at_pointer(
+    old: &core::ffi::CStr,
+    new: &core::ffi::CStr,
+    syscall: u64,
+) -> Result<(), Errno> {
     let old_ptr = native_path_pointer(old)?;
     let new_ptr = native_path_pointer(new)?;
     if old.to_bytes_with_nul().len() + new.to_bytes().len() > DIRECTORY_PAGE_BYTES {
@@ -366,7 +377,9 @@ pub fn resolve_path(path: &[u8], output: &mut [u8]) -> Result<usize, Errno> {
 
 /// Canonical path plus final directory type/search validation for navigation.
 pub fn resolve_directory_path(path: &[u8], output: &mut [u8]) -> Result<usize, Errno> {
-    with_native_path(path, |path| resolve_path_at(path.as_ptr().cast(), output, 1))
+    with_native_path(path, |path| {
+        resolve_path_at(path.as_ptr().cast(), output, 1)
+    })
 }
 
 fn resolve_path_with_flags(path: &[u8], output: &mut [u8], flags: u64) -> Result<usize, Errno> {
@@ -457,7 +470,13 @@ pub fn fstat(fd: Fd) -> Result<Stat, Errno> {
 
 pub fn fstat_timed(fd: Fd) -> Result<TimedStat, Errno> {
     let mut out = TimedStat::zeroed();
-    let result = unsafe { sys::syscall2(sys::SYS_FSTAT_TIMED, fd.0 as u64, &mut out as *mut TimedStat as u64) };
+    let result = unsafe {
+        sys::syscall2(
+            sys::SYS_FSTAT_TIMED,
+            fd.0 as u64,
+            &mut out as *mut TimedStat as u64,
+        )
+    };
     sys::check(result).map(|_| out)
 }
 
@@ -494,21 +513,27 @@ pub fn getpid() -> u64 {
     #[cfg(unix)]
     return unsafe { u64::from(host_identity::getpid() as u32) };
     #[cfg(not(unix))]
-    unsafe { sys::syscall0(sys::SYS_GETPID) }
+    unsafe {
+        sys::syscall0(sys::SYS_GETPID)
+    }
 }
 
 pub fn getuid() -> u64 {
     #[cfg(unix)]
     return unsafe { u64::from(host_identity::getuid()) };
     #[cfg(not(unix))]
-    unsafe { sys::syscall0(sys::SYS_GETUID) }
+    unsafe {
+        sys::syscall0(sys::SYS_GETUID)
+    }
 }
 
 pub fn getgid() -> u64 {
     #[cfg(unix)]
     return unsafe { u64::from(host_identity::getgid()) };
     #[cfg(not(unix))]
-    unsafe { sys::syscall0(sys::SYS_GETGID) }
+    unsafe {
+        sys::syscall0(sys::SYS_GETGID)
+    }
 }
 
 #[cfg(unix)]
@@ -616,7 +641,11 @@ pub struct TimedStat {
 
 impl TimedStat {
     const fn zeroed() -> Self {
-        Self { stat: Stat::zeroed(), mtime_ns: 0, ctime_ns: 0 }
+        Self {
+            stat: Stat::zeroed(),
+            mtime_ns: 0,
+            ctime_ns: 0,
+        }
     }
 }
 
@@ -700,12 +729,18 @@ pub fn guarded_file_mutation(
     target: Option<(Fd, &[u8])>,
 ) -> Result<(), Errno> {
     with_native_path(source, |source| {
-        let call = |target, directory| sys::check(unsafe {
-            sys::syscall4(
-                sunlight_ipc::SunlightSyscall::GuardedFileMutation as u64,
-                object.0 as u64, source.as_ptr() as u64, target, directory,
-            )
-        }).map(|_| ());
+        let call = |target, directory| {
+            sys::check(unsafe {
+                sys::syscall4(
+                    sunlight_ipc::SunlightSyscall::GuardedFileMutation as u64,
+                    object.0 as u64,
+                    source.as_ptr() as u64,
+                    target,
+                    directory,
+                )
+            })
+            .map(|_| ())
+        };
         match target {
             Some((directory, target)) => with_native_path(target, |target| {
                 call(target.as_ptr() as u64, directory.0 as u64)
@@ -715,13 +750,23 @@ pub fn guarded_file_mutation(
     })
 }
 
-pub fn guarded_file_create(directory: Fd, path: &[u8], mode: u16, folder: bool) -> Result<Fd, Errno> {
-    with_native_path(path, |path| checked_fd(unsafe {
-        sys::syscall4(
-            sunlight_ipc::SunlightSyscall::GuardedFileCreate as u64,
-            directory.0 as u64, path.as_ptr() as u64, u64::from(mode), u64::from(folder),
-        )
-    }))
+pub fn guarded_file_create(
+    directory: Fd,
+    path: &[u8],
+    mode: u16,
+    folder: bool,
+) -> Result<Fd, Errno> {
+    with_native_path(path, |path| {
+        checked_fd(unsafe {
+            sys::syscall4(
+                sunlight_ipc::SunlightSyscall::GuardedFileCreate as u64,
+                directory.0 as u64,
+                path.as_ptr() as u64,
+                u64::from(mode),
+                u64::from(folder),
+            )
+        })
+    })
 }
 
 /// Force directory-entry changes for `path` to stable media.
@@ -736,7 +781,13 @@ pub fn stat_timed(path: &[u8]) -> Result<TimedStat, Errno> {
     let mut path_buf = [0u8; MAX_PATH];
     let path_ptr = cstr(&mut path_buf, path)?;
     let mut out = TimedStat::zeroed();
-    let result = unsafe { sys::syscall2(sys::SYS_STAT_TIMED, path_ptr as u64, &mut out as *mut TimedStat as u64) };
+    let result = unsafe {
+        sys::syscall2(
+            sys::SYS_STAT_TIMED,
+            path_ptr as u64,
+            &mut out as *mut TimedStat as u64,
+        )
+    };
     sys::check(result).map(|_| out)
 }
 
@@ -756,14 +807,7 @@ fn stat_at_pointer(path_ptr: u64) -> Result<Stat, Errno> {
         _pad: 0,
         nlinks: 0,
     };
-    let ret = unsafe {
-        sys::syscall3(
-            sys::SYS_STAT,
-            path_ptr,
-            (&mut out as *mut Stat) as u64,
-            0,
-        )
-    };
+    let ret = unsafe { sys::syscall3(sys::SYS_STAT, path_ptr, (&mut out as *mut Stat) as u64, 0) };
     sys::check(ret).map(|_| out)
 }
 
@@ -1234,9 +1278,9 @@ pub fn exit(code: u64) -> ! {
 pub mod wchar;
 
 #[cfg(all(feature = "native-c", target_os = "sunlightos"))]
-pub mod math;
-#[cfg(all(feature = "native-c", target_os = "sunlightos"))]
 pub mod inttypes;
+#[cfg(all(feature = "native-c", target_os = "sunlightos"))]
+pub mod math;
 
 #[cfg(all(feature = "native-c", target_os = "sunlightos"))]
 pub mod ctype;

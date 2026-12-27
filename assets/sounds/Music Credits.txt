@@ -1,0 +1,8 @@
+SunlightOS Sample Music
+
+We made these two songs with Suno Pro using Suno's AI music generation tool.
+
+- The Dawn We Made
+- Leave a Little Sunlight On
+
+Both tracks are bundled as MP3 examples with embedded cover art for Melody Mina.

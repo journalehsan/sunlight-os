@@ -419,9 +419,15 @@ mod tests {
     #[test]
     fn immutable_view_splits_and_survives_rejected_replacement() {
         let mut ledger = RegionLedger::new();
-        let original = MappingRegion::new(0x8000, 0xd000, RegionProtection::READ_ONLY,
-            MappingKind::SharedMemory, RegionPolicy::SHARED.union(RegionPolicy::MAY_UNMAP),
-            RegionBacking::Immutable(91)).unwrap();
+        let original = MappingRegion::new(
+            0x8000,
+            0xd000,
+            RegionProtection::READ_ONLY,
+            MappingKind::SharedMemory,
+            RegionPolicy::SHARED.union(RegionPolicy::MAY_UNMAP),
+            RegionBacking::Immutable(91),
+        )
+        .unwrap();
         insert(&mut ledger, original);
         let plan = ledger.preflight_unmap(0x9000, 0xa000).unwrap();
         ledger.commit_unmap(plan);
@@ -429,10 +435,14 @@ mod tests {
             let view = ledger.lookup_address(address).unwrap();
             assert_eq!(view.backing, original.backing);
             assert!(!view.permits_protection(RegionProtection::READ_WRITE));
-            assert!(ledger.preflight_replace(anonymous(address, address + 4096)).is_err());
+            assert!(ledger
+                .preflight_replace(anonymous(address, address + 4096))
+                .is_err());
         }
         assert!(ledger.lookup_address(0x9000).is_none());
-        let plan = ledger.preflight_unmap(original.start, original.end).unwrap();
+        let plan = ledger
+            .preflight_unmap(original.start, original.end)
+            .unwrap();
         assert_eq!(plan.effects().pages_covered, 4);
         ledger.commit_unmap(plan);
         assert_eq!(ledger.len(), 0);
@@ -711,9 +721,13 @@ mod process {
     pub use ipc_identity::{IpcCallId, IpcCallOutcome, IpcReplyTarget};
 }
 #[cfg(test)]
-mod sched { pub use crate::lifecycle_host::Scheduler; }
+mod sched {
+    pub use crate::lifecycle_host::Scheduler;
+}
 #[cfg(test)]
-mod ipc { pub use crate::lifecycle_host::reply_target_matches_pending_request; }
+mod ipc {
+    pub use crate::lifecycle_host::reply_target_matches_pending_request;
+}
 
 #[cfg(test)]
 #[path = "process/exec_authority.rs"]

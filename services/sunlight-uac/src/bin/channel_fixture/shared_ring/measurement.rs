@@ -331,16 +331,43 @@ fn rejection_self_check(pid: u64) {
     invalid.mul = 0;
     let backward = valid.to_ns(999).is_err();
     let uncalibrated = invalid.to_ns(10_000).is_err();
-    let overflow = mc::Calibration { tsc_hz: 500_000_000, mul: mc::fixed_point_mul(500_000_000).unwrap_or(0), ..valid }
-        .to_ns(u64::MAX)
-        .is_err();
-    let a = mc::Stamp { cpu: 0, epoch: 7, ns: 100, flags: 0 };
-    let cross = mc::Stamp { cpu: 1, epoch: 7, ns: 200, flags: 0 };
-    let stale = mc::Stamp { cpu: 0, epoch: 8, ns: 200, flags: 0 };
-    let regressed = mc::Stamp { cpu: 0, epoch: 7, ns: 50, flags: 0 };
+    let overflow = mc::Calibration {
+        tsc_hz: 500_000_000,
+        mul: mc::fixed_point_mul(500_000_000).unwrap_or(0),
+        ..valid
+    }
+    .to_ns(u64::MAX)
+    .is_err();
+    let a = mc::Stamp {
+        cpu: 0,
+        epoch: 7,
+        ns: 100,
+        flags: 0,
+    };
+    let cross = mc::Stamp {
+        cpu: 1,
+        epoch: 7,
+        ns: 200,
+        flags: 0,
+    };
+    let stale = mc::Stamp {
+        cpu: 0,
+        epoch: 8,
+        ns: 200,
+        flags: 0,
+    };
+    let regressed = mc::Stamp {
+        cpu: 0,
+        epoch: 7,
+        ns: 50,
+        flags: 0,
+    };
     let cross_cpu = matches!(mc::elapsed_ns(&a, &cross), Err(mc::ClockError::CrossCpu));
     let stale_epoch = matches!(mc::elapsed_ns(&a, &stale), Err(mc::ClockError::StaleEpoch));
-    let time_backward = matches!(mc::elapsed_ns(&a, &regressed), Err(mc::ClockError::Backward));
+    let time_backward = matches!(
+        mc::elapsed_ns(&a, &regressed),
+        Err(mc::ClockError::Backward)
+    );
     let incomplete = sunlight_ipc::measurement_stamp().is_none();
     // `unsupported` is reported for classification, not as a rejection: the
     // five illegal-measurement classes below must all be refused regardless of

@@ -94,9 +94,18 @@ mod tests {
         assert_eq!(check(&replacement, &[3; 32]), Some((2101, 2101)));
         assert_eq!(authorize(b"", SHADOW, &original, b"iris", &[1; 32]), None);
         let recycled = b"iris:x:2104:2101:Iris:/nowhere:/bin/none\n";
-        assert_eq!(authorize(recycled, SHADOW, &original, b"iris", &[1; 32]), None);
-        assert_eq!(authorize(PASSWD, b"iris:!:\n", &original, b"iris", &[1; 32]), None);
-        assert_eq!(authorize(PASSWD, SHADOW, &original, b"ghost", &[1; 32]), None);
+        assert_eq!(
+            authorize(recycled, SHADOW, &original, b"iris", &[1; 32]),
+            None
+        );
+        assert_eq!(
+            authorize(PASSWD, b"iris:!:\n", &original, b"iris", &[1; 32]),
+            None
+        );
+        assert_eq!(
+            authorize(PASSWD, SHADOW, &original, b"ghost", &[1; 32]),
+            None
+        );
         let mut corrupt = original;
         corrupt[511] = 1;
         assert_eq!(check(&corrupt, &[1; 32]), None);

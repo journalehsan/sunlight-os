@@ -665,7 +665,8 @@ impl Footer {
         }
         let end = self.input_cursor;
         self.move_left();
-        self.input.copy_within(end..self.input_len, self.input_cursor);
+        self.input
+            .copy_within(end..self.input_len, self.input_cursor);
         self.input_len -= end - self.input_cursor;
         self.hist_pos = 0;
     }
@@ -676,7 +677,8 @@ impl Footer {
         }
         let start = self.input_cursor;
         self.move_right();
-        self.input.copy_within(self.input_cursor..self.input_len, start);
+        self.input
+            .copy_within(self.input_cursor..self.input_len, start);
         self.input_len -= self.input_cursor - start;
         self.input_cursor = start;
     }
@@ -693,7 +695,8 @@ impl Footer {
     fn move_right(&mut self) {
         if self.input_cursor < self.input_len {
             self.input_cursor += 1;
-            while self.input_cursor < self.input_len && self.input[self.input_cursor] & 0xc0 == 0x80 {
+            while self.input_cursor < self.input_len && self.input[self.input_cursor] & 0xc0 == 0x80
+            {
                 self.input_cursor += 1;
             }
         }
@@ -1224,11 +1227,8 @@ impl TerminalTab {
             log_pty_bytes(bytes);
         }
         let mut console_len = 0usize;
-        self.osc.feed(
-            bytes,
-            console_buf,
-            &mut console_len,
-            |console, body| {
+        self.osc
+            .feed(bytes, console_buf, &mut console_len, |console, body| {
                 self.grid.feed(console);
                 match parse_osc(body) {
                     OscCmd::Prompt(text) => self.footer.set_prompt(text),
@@ -1248,7 +1248,8 @@ impl TerminalTab {
                                 if !self.footer.app_mode
                                     && !self.grid.in_alt_screen()
                                     && suffix.len() <= INPUT_MAX - self.footer.input_len
-                                    && core::str::from_utf8(suffix).is_ok_and(|text| !text.chars().any(char::is_control))
+                                    && core::str::from_utf8(suffix)
+                                        .is_ok_and(|text| !text.chars().any(char::is_control))
                                 {
                                     for &byte in suffix {
                                         self.footer.insert(byte);
@@ -1259,8 +1260,7 @@ impl TerminalTab {
                     }
                     OscCmd::Unknown => {}
                 }
-            },
-        );
+            });
         if console_len > 0 {
             self.grid.feed(&console_buf[..console_len]);
         }
@@ -1332,7 +1332,9 @@ impl TerminalTab {
             }
             KEY_TAB => {
                 if let Some(pty) = self.pty.as_ref() {
-                    if self.footer.completion_ready && self.footer.input_cursor == self.footer.input_len {
+                    if self.footer.completion_ready
+                        && self.footer.input_cursor == self.footer.input_len
+                    {
                         let mut random = [0; 8];
                         if libc::getrandom(&mut random, 0) == random.len() as isize {
                             let mut request = [0; 18 + INPUT_MAX];
@@ -1345,7 +1347,8 @@ impl TerminalTab {
                             request[0] = 0x1f;
                             request[1..17].copy_from_slice(&nonce);
                             let end = 17 + self.footer.input_len;
-                            request[17..end].copy_from_slice(&self.footer.input[..self.footer.input_len]);
+                            request[17..end]
+                                .copy_from_slice(&self.footer.input[..self.footer.input_len]);
                             request[end] = b'\t';
                             self.footer.completion_nonce = Some(nonce);
                             self.footer.completion_interrupted = !pty.write(&request[..=end]);
@@ -1507,7 +1510,10 @@ impl TerminalApp {
     }
 
     fn foreground_owns_input(&self) -> bool {
-        self.tabs.get(self.active).and_then(Option::as_ref).is_some_and(TerminalTab::app_owns_input)
+        self.tabs
+            .get(self.active)
+            .and_then(Option::as_ref)
+            .is_some_and(TerminalTab::app_owns_input)
     }
 
     fn set_client_size(&mut self, width: u32, height: u32) -> bool {
@@ -1680,7 +1686,14 @@ impl TerminalApp {
                 let pixels = self.viewport.font.as_ref().map(|font| font.pixels);
                 #[cfg(not(feature = "font-pilot"))]
                 let pixels = None;
-                match spawn_shell(&pty, slave, shell_id, self.startup_app.take(), symbols, pixels) {
+                match spawn_shell(
+                    &pty,
+                    slave,
+                    shell_id,
+                    self.startup_app.take(),
+                    symbols,
+                    pixels,
+                ) {
                     Ok(shell_pid) => {
                         log_tab_phase(pending.tab_id, "shell_spawned");
                         Ok(Some(SpawnStep::RegisterForeground(pty, shell_pid)))
@@ -2466,7 +2479,11 @@ mod tests {
         assert!(tab.app_owns_input());
         assert_eq!(app.desktop_shortcut(DesktopShortcut::Quit), None);
         let tab = app.active_tab_mut().unwrap();
-        tab.ingest(b"top\x1b]9001;app_done\x07shell", &mut buffer, DebugFlags::new());
+        tab.ingest(
+            b"top\x1b]9001;app_done\x07shell",
+            &mut buffer,
+            DebugFlags::new(),
+        );
         assert!(!tab.app_owns_input());
         assert!(tab.grid.cursor_visible());
         assert_eq!(app.desktop_shortcut(DesktopShortcut::NewTab), Some(true));
@@ -2506,7 +2523,8 @@ mod tests {
     fn styled_footer_survives_split_osc_and_resize() {
         let mut tab = test_tab(1, b"test");
         let mut buffer = [0; 4096];
-        for byte in b"\x1b]9001;style;s\ta*\tuuser@host\td/long/path\te130\tb2000ms\tt18:00\ti>\x07" {
+        for byte in b"\x1b]9001;style;s\ta*\tuuser@host\td/long/path\te130\tb2000ms\tt18:00\ti>\x07"
+        {
             tab.ingest(&[*byte], &mut buffer, DebugFlags::new());
         }
         assert!(tab.footer.styled && tab.footer.completion_ready);
@@ -2523,7 +2541,11 @@ mod tests {
             let (left, right) = viewport.draw_prompt(&mut canvas, tab.footer.prompt_str(), 9);
             assert!(left + right + 12 * 9 <= width);
         }
-        tab.ingest(b"\x1b]9001;prompt;classic\x07", &mut buffer, DebugFlags::new());
+        tab.ingest(
+            b"\x1b]9001;prompt;classic\x07",
+            &mut buffer,
+            DebugFlags::new(),
+        );
         assert!(!tab.footer.styled);
         assert_eq!(tab.footer.input_str(), "ab");
     }
@@ -2771,7 +2793,11 @@ impl App for TerminalApp {
         } else {
             let role = FontRole::MonoRegular;
             let (prompt_width, right_width) = if tab.footer.styled {
-                self.viewport.draw_prompt(&mut input_canvas, tab.footer.prompt_str(), self.layout.cell.0)
+                self.viewport.draw_prompt(
+                    &mut input_canvas,
+                    tab.footer.prompt_str(),
+                    self.layout.cell.0,
+                )
             } else {
                 let prompt_width = sun_font::measure_text(tab.footer.prompt_str(), role)
                     .w
@@ -2887,7 +2913,10 @@ impl App for TerminalApp {
                                 }
                             }
                         }
-                    } else if alt && !self.foreground_owns_input() && (0x02..=0x0a).contains(&keycode) {
+                    } else if alt
+                        && !self.foreground_owns_input()
+                        && (0x02..=0x0a).contains(&keycode)
+                    {
                         return self.switch_tab((keycode - 0x02) as usize);
                     }
                 }
@@ -3097,7 +3126,9 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
         let stats = font.stats();
         debug_log(&alloc::format!(
             "[TERM-FONT-01] hits={} misses={} bytes={}\n",
-            stats.hits, stats.misses, stats.bytes
+            stats.hits,
+            stats.misses,
+            stats.bytes
         ));
     }
     ProcessExit::exit(0);

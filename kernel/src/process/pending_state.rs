@@ -269,9 +269,11 @@ impl<T, const N: usize> Pending<T, N> {
     }
 
     pub fn published(&mut self, ticket: Ticket) {
-        let slot = self.entries.iter_mut().find(|slot| {
-            slot.as_ref().is_some_and(|entry| entry.ticket == ticket)
-        }).expect("transferred child retains its slot until scheduler handoff");
+        let slot = self
+            .entries
+            .iter_mut()
+            .find(|slot| slot.as_ref().is_some_and(|entry| entry.ticket == ticket))
+            .expect("transferred child retains its slot until scheduler handoff");
         assert!(matches!(slot.as_ref().unwrap().state, State::Transferred));
         *slot = None;
     }

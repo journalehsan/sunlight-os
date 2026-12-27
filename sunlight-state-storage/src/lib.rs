@@ -7,8 +7,12 @@ extern crate std;
 
 #[cfg(feature = "host")]
 pub mod host;
+#[cfg(feature = "sunlightos")]
+pub mod native;
 #[cfg(feature = "host")]
 pub mod protocol;
+#[cfg(feature = "host")]
+pub mod sdk;
 
 #[cfg(feature = "host")]
 pub use host::{Caller, HostConfig, StateStore, StoreError, ALLOWED_SERVICE};

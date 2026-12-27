@@ -272,10 +272,18 @@ mod tests {
         .unwrap();
         let mut sink = TokenSink::default();
         t.tokenize(&norm.text, &mut dict, &q, &mut sink).unwrap();
-        let tokens: Vec<_> = sink.tokens.iter().map(|token| token.canonical.as_str()).collect();
+        let tokens: Vec<_> = sink
+            .tokens
+            .iter()
+            .map(|token| token.canonical.as_str())
+            .collect();
         assert!(tokens.iter().any(|token| *token == "before"));
         assert!(tokens.iter().any(|token| *token == "after"));
-        assert!(tokens.iter().any(|token| token.starts_with("https://example.test/a")));
-        assert!(tokens.iter().any(|token| token.starts_with("https://r.test/b")));
+        assert!(tokens
+            .iter()
+            .any(|token| token.starts_with("https://example.test/a")));
+        assert!(tokens
+            .iter()
+            .any(|token| token.starts_with("https://r.test/b")));
     }
 }

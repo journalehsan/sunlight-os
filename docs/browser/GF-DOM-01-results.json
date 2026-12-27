@@ -1,0 +1,35 @@
+{
+  "milestone": "GF-DOM-01",
+  "status": "PARTIAL",
+  "date": "2026-12-27",
+  "tests": {
+    "golden_fish_host": {"status": "PASS", "count": 41},
+    "rappid_rabbit_js_dom_fixture": {"status": "PASS", "count": 12},
+    "linked_stylesheet_mutation": "PASS"
+  },
+  "implemented": [
+    "stable arena node identity",
+    "detached node retention",
+    "general tree mutation and cycle rejection",
+    "document and node lookup accessors",
+    "scoped multi-result selectors",
+    "SunJS createTextNode and node wrappers",
+    "coalesced style layout paint invalidation",
+    "loaded external stylesheet preservation"
+  ],
+  "partial_or_deferred": [
+    "capture phase event options",
+    "classList and dedicated CSSOM style objects",
+    "innerHTML and fragment parsing",
+    "MutationObserver",
+    "browser timers and Grid",
+    "Linux graphical capture",
+    "native guest execution",
+    "dedicated performance workload matrix"
+  ],
+  "security": {
+    "ordinary_page_scripts": "disabled",
+    "fixture_bridge": "explicit trusted local capability",
+    "cross_document_access": "rejected by document/session identity"
+  }
+}
