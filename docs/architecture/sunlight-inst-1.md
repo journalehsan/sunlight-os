@@ -1,5 +1,14 @@
 # SUNLIGHT-INST-1 — installed Alpha development VM
 
+**System servicing relationship:** This host-built installation establishes a
+bootable immutable payload and manifest readback, not a production guest
+installer or signed update lifecycle. The future installer, feature manager,
+image generation upgrades and patch transactions follow the
+[system servicing policy](sunlight-system-servicing.md) and
+[roadmap](sunlight-system-update-roadmap.md). Preserve Home, State, identities
+and independent SunApps under their own storage owners when that lifecycle is
+implemented.
+
 **Disk boot PASS; overall PARTIAL.** A host tool installs the immutable
 Alpha payload. Firmware reads the same managed disk on each boot. The
 runtime namespace, account state, root and home have no new persistence.

@@ -1,5 +1,11 @@
 # Installer, SunFS and inbound SSH — December 22, 2026
 
+**Later architecture decision:** The [official system servicing policy](architecture/sunlight-system-servicing.md)
+and [roadmap](architecture/sunlight-system-update-roadmap.md) separate guest
+installation, optional system features, signed system generations, patches
+and SunApp installation. This audit remains evidence for its stated source
+baseline; its proposed installer steps are not implemented update services.
+
 Source baseline: `a7091807a`. Proposed scope: one disposable QEMU VirtIO
 disk, one firmware path initially, one local user. No physical disk or
 guest installation was exercised. Start by proving disk-only boot with

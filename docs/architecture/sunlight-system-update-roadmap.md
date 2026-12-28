@@ -1,0 +1,48 @@
+# SUNLIGHT-UPDATE-ROADMAP-01 — implementation and qualification roadmap
+
+**Status: proposed; documentation only.** Follow the [system servicing policy](sunlight-system-servicing.md). Begin implementation after the independent SunApp lifecycle has qualified its actual packaged artifact, authorized installation, persistence, launch and recovery. No milestone here is complete. Native results must identify the tested source/build, installed generation and payload hashes; host simulations cannot certify installed or physical durability.
+
+## Dependency order
+
+```mermaid
+flowchart LR
+  A[Qualified independent SunApp lifecycle] --> F[FEATURES-01 contract]
+  A --> I[UPDATE-01 signed images]
+  S[Persistent Home/State + native storage/recovery gates] --> I
+  B[Production boot selector + trusted signing] --> I
+  I --> P[UPDATE-02 transactional patches]
+  T[Native durable journal or generation cutover] --> P
+  P --> L[UPDATE-03 eligible live services]
+  D[Service drain/reconnect contracts] --> L
+  I --> Q[UPDATE-04 production recovery qualification]
+  P --> Q
+  L --> Q
+  Q -. separate research .-> K[LIVEPATCH-01]
+```
+
+`FEATURES-01` may define contracts in parallel with `UPDATE-01`; feature activation involving new bytes depends on its signing, staging and recovery. `UPDATE-04` fault infrastructure and acceptance criteria should start alongside `UPDATE-01`, with final production gate after image, patch and eligible live paths. A SunFS root is one possible backend, not a prerequisite to define the updater; no patch durability claim is allowed without a qualified installed backend or generation cutover.
+
+| Milestone | Foundations | Missing dependencies and required implementation | Owner and security boundary | Native acceptance and recovery gate | Risks / limits |
+| --- | --- | --- | --- | --- | --- |
+| **SUNLIGHT-FEATURES-01** Optional system feature contract and installer integration | Service units/dependencies in `sunlightd`; UAC, Account, image manifests; disabled SSH-related paths; [installer audit](../installer-alpha-audit.md). | Feature registry/state schema, dependency/conflict graph, same API for future guest installer and Control Panel, activation/deactivation plan, artifact class and compatibility rules. Guest installer itself remains absent. | Feature service owns policy; `sunlightd` owns units; VFS/SM own protected publication; UAC approves scoped administration. No blanket root rights or second SunApp manager. | In a disposable native installation, enable/disable an already-present eligible feature and one signed-artifact feature; verify dependencies, denied consent, missing artifact, restart and reboot persistence; restore prior feature state and data after interrupted activation. | SSH/identity/Helios can be tightly coupled; list candidates only after actual dependency audit. |
+| **SUNLIGHT-UPDATE-01** Signed full image and generation rollback | Host [DEVVM-01](sunlight-devvm-01.md) generation readback/pending/recover; [INST-1](sunlight-inst-1.md) disk boot; SUNRES01 build. | System signing and client root/rotation; downloader with resume/space limits; production candidate storage and boot selection; compatibility and anti-replay; health deadline and independent recovery entry; State/home/app preservation and migration. | System Updater plans; authorized boot owner publishes boot selection; kernel enforces privileged mechanism; VFS/State/Account retain their live state. UAC grant bound to release/transaction. | Install candidate on disposable native disk, compare signed manifest and running ELF/resource hashes, reboot twice, test bad signature/arch/baseline, download interruption, low space, failed boot and health timeout. Automatic recovery selects exact previous boot payload while Home, State, identity, host key, SunApps and preferences compare byte/semantic identities. | DevVM QCOW2 snapshots do not transfer to hardware; State schema can make rollback unsafe. |
+| **SUNLIGHT-UPDATE-02** Signed incremental patches and transactional publication | VFS rename/sync paths, per-user SunApp staging, hosted SunFS checkpoints; [storage limits](sunlight-storage-persistence-02.md). | Signed patch schema, expected-old/new digest checks, component compatibility set, protected update broker, durable journal/replay, reserve/garbage collection, atomic selection of multi-file candidate or immutable generation. Qualify backend barriers first. | Updater verifies; SM/authorized protected owner mediates exact paths; VFS/backend owns namespace and durability; `sunlightd` handles restarts. No generic `/` grant. | Test tamper, stale/mixed baseline, unsafe path, lost consent, low storage and power cuts at every durable boundary. Independent checker sees exactly previous or complete new component set, never mixed; replay is idempotent and rollback preserves recovery bytes. | Single-file rename and sequential copy cannot prove multi-file atomicity; FAT native semantics and SunFS physical durability are incomplete. |
+| **SUNLIGHT-UPDATE-03** Controlled live service updates | `sunlightd` dependency/restart/readiness and retirement; [service recovery](../services/sunlightd-d36-recovery.md). | Per-service eligibility manifest, quiesce/drain protocol, outstanding request accounting, state/config schema, executable identity receipt, client reconnection, bounded health and fallback. | `sunlightd` owns stop/start; service owner owns protocol/state; updater coordinates selected compatible set. Neither replacement path nor service name grants filesystem authority. | For each admitted service, run active-client and failure-injection tests: no lost acknowledged request, no concurrent old/new owner, confirmed old retirement, new digest attached to PID, bounded reconnect and health; failed restart restores old executable/service state. | No universal rebootless promise; VFS/security/bootstrap/kernel coupled changes remain generation/reboot work. |
+| **SUNLIGHT-UPDATE-04** Recovery and production qualification | DevVM verification/recovery; hosted SunFS fault models; existing QEMU boot/SSH gates. | Independent recovery media/selector, durable audit and fault harness, key revocation, hardware/VM matrix, operator diagnostics, support/rollback window and migration policy. | Recovery owner reads signed manifests and protected receipts; State/Home/SunApp owners verify preservation. Signing authority and device recovery trust remain separate. | Repeated cold boots, power cuts before/after each commit barrier, corrupt State, failed storage flush, service failure, rollback and lost network. Compare signed generation, State/account/SSH and SunApp/user data after each; fail closed and expose a recoverable path. Qualify at least two generations and migration reversal on supported hardware. | Firmware/device flush, space reserve and irreversible schema migrations can block release. |
+| **SUNLIGHT-LIVEPATCH-01** Experimental kernel research | Generation boot/rollback and kernel capability/process identity foundations only. | ABI/layout proof, task safety, SMP stop-the-world or rendezvous, memory-safe text writes, signed admission, state migration, rollback limits and independent threat review. | Kernel owns patch mechanism; a narrowly authorized updater supplies signed exact-build patch. | Isolated test kernels under SMP/interrupt/fault stress, negative wrong-build/signature tests, task/stack scans, recovery from partial admission. Never ship as a production update path until independent safety and reliability qualification. | Some in-memory state changes cannot be reversed; reboot generation remains default. |
+
+## Release acceptance ledger
+
+Each future milestone report must include the exact candidate and prior artifact digests, signing-key identity, installed and running generation, backend/firmware and fault point, expected and observed durable state, service PIDs/loaded digests, and preservation hashes for Home, State, identities, SSH host key, SunApps and preferences. Mark each gate PASS, PARTIAL, BLOCKED or NOT_RUN; successful compilation is not evidence of update safety.
+
+| Fault / condition | Measurable expected result |
+| --- | --- |
+| Invalid signature, revoked key, expired/replayed metadata, wrong architecture or baseline | Reject before protected mutation; previous generation and state hashes unchanged. |
+| Interrupted download or insufficient staging/recovery space | No boot-selection change; resumable or removable bounded stage; prior recovery reserve retained. |
+| Interrupted transaction or power loss at each recorded barrier | On next boot/recovery, exactly old or fully committed new file set and matching receipt; never mixed compatible set. |
+| Restart failure or pending request | Bounded timeout, confirmed process settlement, old service restoration or coordinated reboot; acknowledged requests and state reconciled. |
+| Failed boot or health check | Previous signed generation bootable through independent recovery selection; failure reason and selected hashes recorded. |
+| Persistent State corruption | Detect and stop dependent activation; no empty replacement; preserve forensic copy and recover last valid state or explicit operator recovery. |
+| Rollback and preservation | Two cold boots on restored generation; compare user identity, SSH fingerprint, installed SunApp artifacts/registration, Home documents, preferences and State revisions with pre-update receipts. |
+
+These are acceptance contracts, not claims that current DevVM, FAT, SunFS or service tests already pass them. Maintain [SunApp-First](../packages/SUNAPP-FIRST-DISTRIBUTION.md) and [ownership boundaries](ownership-boundaries.md) throughout implementation.

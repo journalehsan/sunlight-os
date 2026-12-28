@@ -24,6 +24,12 @@ does not automatically require a new service process.
 
 ## Kernel and User-Space Ownership
 
+For system installation, optional features, image upgrades, patches and live
+service updates, follow the [official system servicing policy](docs/architecture/sunlight-system-servicing.md)
+and [update roadmap](docs/architecture/sunlight-system-update-roadmap.md).
+Keep the system-image lifecycle separate from SunApp distribution and preserve
+capability-scoped protected mutations and independent Home/State storage.
+
 Read the [ownership boundaries](docs/architecture/ownership-boundaries.md)
 before changing syscall routing, drivers, filesystems, networking, or service
 startup. Trace the normal entry point through dispatch to the code that owns

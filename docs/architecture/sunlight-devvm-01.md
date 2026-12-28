@@ -1,5 +1,12 @@
 # SUNLIGHT-DEVVM-01 — PARTIAL · 2026-12-24
 
+**Servicing boundary:** This is a developer host workflow, not the production
+System Updater. Its stopped-VM QCOW2 snapshot protects one prior boot payload
+but excludes SUNSTATE and firmware; it supplies no signed release admission,
+production boot health selector or general transactional patching. See the
+[system servicing policy](sunlight-system-servicing.md) and
+[roadmap](sunlight-system-update-roadmap.md).
+
 The existing VM is stopped on verified Alpha SSH generation 2. [Results](sunlight-devvm-01-results.json)
 include SHA-256, identities, timings, allocation categories and both top twenties.
 
