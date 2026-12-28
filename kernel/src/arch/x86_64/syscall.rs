@@ -2543,6 +2543,12 @@ fn complete_capability_spawn(
     if tracked {
         child.service_reap_watcher = Some(reap_watcher);
     }
+    // Remote SSH shells use the ordinary waitpid path in Session Manager.
+    // Retain their child-wait receipt across scheduler reaping so a short-lived
+    // shell cannot lose its exit code before the next supervision tick.
+    if msg.label == ::sunlight_ipc::accounts::SSH_SHELL_SPAWN {
+        child.child_wait = crate::process::ChildWait::Pending;
+    }
     if caller_is_init && path == "/sbin/sunlightd" {
         child.trusted_service_manager = true;
         #[cfg(feature = "native_session_h4_test")]

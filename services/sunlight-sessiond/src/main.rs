@@ -920,6 +920,12 @@ fn create_tty_session(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
     let Some(process) = session_query_process(reply.words[0]) else {
         return error(SessionMsg::ERR_INVALID_STATE);
     };
+    if !sunlight_ipc::account_session::transition(
+        reference,
+        sunlight_ipc::account_session::ACTIVATE,
+    ) {
+        return error(SessionMsg::ERR_INVALID_STATE);
+    }
     // Capacity was checked before consuming the proof, and this loop is serial.
     let _ = state.tty_sessions.push((process, authority));
     write_log("[SESSION] TTY shell launched with account session\n");

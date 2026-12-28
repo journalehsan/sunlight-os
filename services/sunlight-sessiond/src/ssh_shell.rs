@@ -189,6 +189,13 @@ impl Shells {
             shell.closed = true;
             return None;
         };
+        if !sunlight_ipc::account_session::transition(
+            reference,
+            sunlight_ipc::account_session::ACTIVATE,
+        ) {
+            shell.closed = true;
+            return None;
+        }
         if shell
             .pty
             .call(PtyMsg::SET_FOREGROUND_PROCESS, pid)
