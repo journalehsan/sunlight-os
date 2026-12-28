@@ -18,12 +18,14 @@ use sunlight_ipc::{ipc_call_timeout, nameserver_lookup_timeout, shm_create, shm_
 use sunlight_ipc::sunapp_install::{self, State as InstallState};
 
 mod repository;
+mod removal;
 
 const SYSTEM_APPS: &str = "/Applications";
 const INSTALL_UNAVAILABLE: i32 = 3;
 const HELP: &str = "Usage: sunpkg --help | --version
        sunpkg inspect <bundle.sunapp>
        sunpkg install <bundle.sunapp> [--user | --system]
+       sunpkg remove <application-id> (--user | --system)
        sunpkg list [--user | --system]
        sunpkg sync
        sunpkg search <query>
@@ -66,6 +68,7 @@ enum Command<'a> {
     Version,
     Inspect(&'a str),
     Install(Scope, &'a str),
+    Remove(Scope, &'a str),
     List(Option<Scope>),
     Sync,
     Search(&'a str),
@@ -95,6 +98,7 @@ fn parse<'a>(args: &[&'a str]) -> Result<Command<'a>, &'static str> {
                 package,
             )
         }
+        ["remove", id, flag] if sunapp_install::valid_id(id) => Command::Remove(Scope::flag(flag).ok_or("expected --user or --system")?,id),
         ["list"] => Command::List(None),
         ["list", flag] => Command::List(Some(
             Scope::flag(flag).ok_or("expected --user or --system")?,
@@ -198,6 +202,10 @@ fn execute(
             writeln!(diagnostic, "sunpkg: {reason}. See sunpkg --help.")?;
             return Ok(2);
         }
+        Ok(Command::Remove(scope,id)) => match removal::run(scope,id) {
+            Ok(()) => writeln!(out,"Removed {id} ({})",scope.label())?,
+            Err(reason) => {writeln!(diagnostic,"sunpkg: {reason}")?; return Ok(if reason.contains("cancelled"){130}else if reason.contains("unavailable"){3}else{1});}
+        },
         Ok(Command::Help) => out.write_str(HELP)?,
         Ok(Command::Version) => writeln!(out, "sunpkg {}", env!("CARGO_PKG_VERSION"))?,
         Ok(Command::Install(scope, path)) => match fs.install(scope, path) {
@@ -329,6 +337,7 @@ fn install_native(scope: Scope, source: &str) -> Result<(), &'static str> {
         return Err("user Applications directory has the wrong owner or type");
     }
     let final_path = format_path(&root, bundle)?;
+    libc::sunapp_remove::recover(&final_path,uid as u32).map_err(|_|"unresolved removal transaction")?;
     if libc::stat(final_path.as_bytes()).is_ok() {
         return Err("an application with this bundle name is already installed");
     }
@@ -354,30 +363,7 @@ fn system_install_native(source: &str) -> Result<(), &'static str> {
     let Some(installer) = nameserver_lookup_timeout(sunapp_install::INSTALLER_SERVICE, 1000) else {
         return Err("system installation is unavailable: the UAC-bound installer service is not present");
     };
-    let mut password = [0u8; 128];
-    libc::write_all(libc::STDERR, b"Administrator password: ")
-        .map_err(|_| "cannot prompt for administrator password")?;
-    let mut length = 0usize;
-    loop {
-        let mut byte = [0u8; 1];
-        match libc::read(libc::STDIN, &mut byte) {
-            Ok(1) if byte[0] == b'\n' || byte[0] == b'\r' => break,
-            Ok(1) if byte[0] == 3 || byte[0] == 4 || byte[0] == 27 => {
-                return Err("system installation cancelled")
-            }
-            Ok(1) if byte[0].is_ascii_graphic() && length < password.len() => {
-                password[length] = byte[0];
-                length += 1;
-            }
-            Ok(1) => return Err("invalid administrator password input"),
-            Err(Errno::Again) => libc::yield_now(),
-            _ => return Err("cannot read administrator password"),
-        }
-    }
-    libc::write_all(libc::STDERR, b"\n").map_err(|_| "cannot finish password prompt")?;
-    if length == 0 {
-        return Err("system installation cancelled");
-    }
+    let (mut password,length)=removal::password()?;
     let bundle = source.rsplit('/').next().ok_or("invalid bundle path")?;
     let stage_parent = format!("/tmp/.sunpkg-system-{}", sunlight_ipc::monotonic_millis());
     let staged = format!("{stage_parent}/{bundle}");

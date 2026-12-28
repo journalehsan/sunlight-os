@@ -72,7 +72,7 @@ fn handle(msg: &IpcMsg) -> IpcMsg {
         SmMsg::MKDIR_ALL => op_mkdir(msg),
         SmMsg::REMOVE => op_remove(msg),
         SmMsg::READ_FILE => op_read(msg),
-        SmMsg::PUBLISH_SUNAPP => op_publish_sunapp(msg),
+        SmMsg::PUBLISH_SUNAPP | SmMsg::RETIRE_SUNAPP => op_publish_sunapp(msg),
         _ => {
             let mut r = IpcMsg::with_label(SmMsg::REPLY_ERR);
             r.words[0] = SmMsg::ERR_UNSUPPORTED;
@@ -85,15 +85,20 @@ const INSTALL_PAYLOAD_BYTES: usize = core::mem::size_of::<InstallRequest>()
     + core::mem::size_of::<InstallBinding>();
 
 fn op_publish_sunapp(msg: &IpcMsg) -> IpcMsg {
+    if !authenticated_uac(msg.badge) {return reply_err(SmMsg::ERR_DENIED);}
     serial_println!("[SM][SUNAPP] request caps={} words={}", msg.cap_count, msg.word_count);
     if msg.cap_count != 1 || msg.caps[0] == CapabilityToken::INVALID {
         serial_println!("[SM][SUNAPP] denied malformed");
         return reply_err(SmMsg::ERR_INVALID_PATH);
     }
-    let Ok(ptr) = shm_map(msg.caps[0]) else {
+    let Ok((ptr, capacity)) = sunlight_ipc::shm_map_sized(msg.caps[0]) else {
         serial_println!("[SM][SUNAPP] denied shm-map");
         return reply_err(SmMsg::ERR_IO);
     };
+    if capacity < INSTALL_PAYLOAD_BYTES {
+        let _ = shm_free(msg.caps[0]);
+        return reply_err(SmMsg::ERR_INVALID_PATH);
+    }
     let bytes = unsafe { core::slice::from_raw_parts(ptr, INSTALL_PAYLOAD_BYTES) };
     let request = unsafe { core::ptr::read_unaligned(bytes.as_ptr().cast::<InstallRequest>()) };
     let binding = unsafe {
@@ -104,6 +109,7 @@ fn op_publish_sunapp(msg: &IpcMsg) -> IpcMsg {
         )
     };
     let _ = shm_free(msg.caps[0]);
+    if msg.label == SmMsg::RETIRE_SUNAPP {return retire(msg.badge,request,binding);}
     if !binding.valid_for(&request, sunlight_ipc::monotonic_millis())
         || InstallScope::from_raw(request.scope) != Some(InstallScope::System)
     {
@@ -128,6 +134,7 @@ fn op_publish_sunapp(msg: &IpcMsg) -> IpcMsg {
     if destination.push_str("/Applications/").is_err() || destination.push_str(bundle).is_err() {
         return reply_err(SmMsg::ERR_INVALID_PATH);
     }
+    if libc::sunapp_remove::recover(destination.as_str(),0).is_err(){return reply_err(SmMsg::ERR_IO);}
     let destination = destination.as_bytes();
     if libc::stat(b"/Applications").is_err() && libc::mkdir(b"/Applications", 0o755).is_err() {
         return reply_err(SmMsg::ERR_IO);
@@ -634,5 +641,63 @@ fn op_read(msg: &IpcMsg) -> IpcMsg {
             serial_println!("[SM][READ] path={} not-found", norm_s);
             reply_err(SmMsg::ERR_NOT_FOUND)
         }
+    }
+}
+
+fn authenticated_uac(pid: u64) -> bool {
+    sunlight_ipc::session_query_process(pid).is_some_and(|p| {
+        p.uid == 0 && p.service_identity == sunlight_ipc::service_identity::AUTH_BROKER
+    })
+}
+
+fn retire(peer: u64, request: InstallRequest, binding: InstallBinding) -> IpcMsg {
+    use core::sync::atomic::{AtomicU64, Ordering};
+    use sunlight_ipc::sunapp_install as wire;
+    static LAST: AtomicU64 = AtomicU64::new(0);
+    let previous = LAST.load(Ordering::Relaxed);
+    if !binding.valid_removal(&request, sunlight_ipc::monotonic_millis(), previous)
+        || text_field(&request.source_path) != Some("/Applications")
+    {
+        return reply_err(SmMsg::ERR_DENIED);
+    }
+    LAST.store(binding.transaction, Ordering::Relaxed);
+    let Some(id) = text_field(&request.bundle_id) else {
+        return reply_err(SmMsg::ERR_INVALID_PATH);
+    };
+    let Ok(target) = libc::sunapp_remove::resolve(0, true, id) else {
+        return reply_err(wire::CHANGED);
+    };
+    if target.digest != binding.bundle_digest || target.identity != binding.destination_digest {
+        return reply_err(wire::CHANGED);
+    }
+    // A missing seed namespace is not proof of independent ownership.
+    let Ok(seed) = libc::file_ops::read_directory("/.app-seed", 1024) else {
+        return reply_err(SmMsg::ERR_DENIED);
+    };
+    let name = target.path.rsplit('/').next().unwrap_or("");
+    if seed
+        .iter()
+        .any(|e| e.name_bytes().eq_ignore_ascii_case(name.as_bytes()))
+    {
+        return reply_err(SmMsg::ERR_DENIED);
+    }
+    let result = target.retire(|| {
+        if !authenticated_uac(peer) || binding.expires_at <= sunlight_ipc::monotonic_millis() {
+            return Err(SmMsg::ERR_DENIED);
+        }
+        if wire::busy(target.key()) {
+            return Err(wire::BUSY);
+        }
+        Ok(())
+    });
+    serial_println!(
+        "[SM][SUNAPP] remove id={} transaction={} result={:?}",
+        id,
+        binding.transaction,
+        result
+    );
+    match result {
+        Ok(()) => reply_ok().word(0, binding.transaction),
+        Err(code) => reply_err(code),
     }
 }

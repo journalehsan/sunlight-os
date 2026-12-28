@@ -227,6 +227,8 @@ const INSTALL_PASSWORD_MAX: usize = 128;
 const INSTALL_AUTH_PAYLOAD: usize = core::mem::size_of::<InstallRequest>() + INSTALL_PASSWORD_MAX;
 
 fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
+    use sunlight_ipc::sunapp_install as wire;
+    let removal = msg.label == wire::AUTHORIZE_REMOVE;
     let fail = |code: u64| {
         serial_println!("[UAC][SUNAPP] denied code={} badge={}", code, msg.badge);
         IpcMsg::with_label(sunlight_ipc::sunapp_install::REPLY)
@@ -246,11 +248,15 @@ fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
         return fail(SmMsg::ERR_DENIED);
     };
     serial_println!("[UAC][SUNAPP] installer-identity uid={} identity={}", caller.uid, caller.service_identity);
-    let Ok(ptr) = shm_map(msg.caps[0]) else {
+    let Ok((ptr, capacity)) = sunlight_ipc::shm_map_sized(msg.caps[0]) else {
         return fail(SmMsg::ERR_IO);
     };
+    if capacity < INSTALL_AUTH_PAYLOAD {
+        let _ = shm_free(msg.caps[0]);
+        return fail(SmMsg::ERR_INVALID_PATH);
+    }
     let bytes = unsafe { core::slice::from_raw_parts(ptr, INSTALL_AUTH_PAYLOAD) };
-    let mut request = unsafe { core::ptr::read_unaligned(bytes.as_ptr().cast::<InstallRequest>()) };
+    let request = unsafe { core::ptr::read_unaligned(bytes.as_ptr().cast::<InstallRequest>()) };
     let mut password = [0u8; INSTALL_PASSWORD_MAX];
     password[..password_len].copy_from_slice(
         &bytes[core::mem::size_of::<InstallRequest>()..
@@ -263,7 +269,7 @@ fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
     {
         return fail(SmMsg::ERR_DENIED);
     }
-    if !request.valid() {
+    if !request.valid() || request.reserved != u8::from(removal) {
         return fail(SmMsg::ERR_DENIED);
     }
     if request.caller_session == 0 || request.caller_session_generation == 0 {
@@ -286,14 +292,14 @@ fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
         &password[..password_len],
     )
     .is_ok();
-    password.fill(0);
+    password.zeroize();
     if !verified {
         serial_println!("[UAC][SUNAPP] denied password");
         return fail(SmMsg::ERR_DENIED);
     }
     let scope = sunlight_ipc::accounts::GrantScope {
         revision: transaction,
-        operation: sunlight_ipc::accounts::Operation::InstallSystemApp,
+        operation: if removal { sunlight_ipc::accounts::Operation::RemoveSystemApp } else { sunlight_ipc::accounts::Operation::InstallSystemApp },
         target: 0,
         member: 0,
         session: request.caller_session,
@@ -312,6 +318,7 @@ fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
     }
     serial_println!("[UAC][SUNAPP] broker-authorized");
     let mut binding = InstallBinding::empty();
+    binding.operation = u64::from(request.reserved);
     binding.caller_pid = request.caller_pid;
     binding.caller_generation = request.caller_generation;
     binding.session = request.caller_session;
@@ -319,7 +326,7 @@ fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
     binding.transaction = transaction;
     binding.bundle_digest = request.bundle_digest;
     binding.destination_digest = request.destination_digest;
-    binding.expires_at = monotonic_millis().saturating_add(500);
+    binding.expires_at = monotonic_millis().saturating_add(if removal { 25_000 } else { 500 });
     let Ok((payload, token)) = sunlight_ipc::shm_create(
         core::mem::size_of::<InstallRequest>() + core::mem::size_of::<InstallBinding>(),
         0,
@@ -341,7 +348,7 @@ fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
     serial_println!("[UAC][SUNAPP] sm-call-start");
     let reply = ipc_call_timeout(
         sm,
-        IpcMsg::with_label(SmMsg::PUBLISH_SUNAPP).with_cap(0, token),
+        IpcMsg::with_label(if removal { SmMsg::RETIRE_SUNAPP } else { SmMsg::PUBLISH_SUNAPP }).with_cap(0, token),
         30_000,
     );
     let _ = sunlight_ipc::shm_free(token);
@@ -377,7 +384,7 @@ fn handle(msg: &IpcMsg, rules: &Rules) -> IpcMsg {
     let mut reply = IpcMsg::empty();
 
     match msg.label {
-        sunlight_ipc::sunapp_install::AUTHORIZE => return handle_sunapp_install(msg),
+        sunlight_ipc::sunapp_install::AUTHORIZE | sunlight_ipc::sunapp_install::AUTHORIZE_REMOVE => return handle_sunapp_install(msg),
         sunlight_ipc::TimeMsg::AUTHORIZE => return clock_authorize::handle(msg),
         sunlight_ipc::accounts::SNAPSHOT
         | sunlight_ipc::accounts::CHANGE_OWN_PASSWORD

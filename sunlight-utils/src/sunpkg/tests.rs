@@ -292,3 +292,31 @@ fn resolves_existing_chronos_and_native_bundle_layouts() {
     assert_eq!(qalculate.kind, "gui");
     assert_eq!(qalculate.version, None);
 }
+
+#[test]
+fn remove_requires_explicit_scope_and_an_id() {
+    for flag in ["--user", "--system"] {
+        assert_eq!(
+            parse(&["remove", "org.sunlight.helios.git", flag]),
+            Ok(Command::Remove(
+                Scope::flag(flag).unwrap(),
+                "org.sunlight.helios.git"
+            ))
+        );
+        for id in [
+            "",
+            ".",
+            "..",
+            "../../Git.sunapp",
+            "/Applications/Git.sunapp",
+            "a..b",
+            "a\\b",
+            "--user",
+            "a\0b",
+        ] {
+            assert!(parse(&["remove", id, flag]).is_err());
+        }
+    }
+    assert!(parse(&["remove", "git"]).is_err());
+    assert!(parse(&["remove", "git", "--system", "--user"]).is_err());
+}

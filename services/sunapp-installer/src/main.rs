@@ -5,14 +5,17 @@ extern crate alloc;
 
 use sunlight_ipc::sunapp_catalog as catalog;
 mod discovery;
+mod removal;
 
-use heapless::String;
 use core::fmt::Write;
-use sunlight_ipc::{
-    debug_log, endpoint_create, ipc_recv, ipc_reply_and_wait, ipc_call_timeout, nameserver_lookup_timeout,
-    nameserver_register, shm_free, shm_map, IpcMsg,
+use heapless::String;
+use sunlight_ipc::sunapp_install::{
+    InstallRequest, State, AUTHORIZE, INSTALLER_SERVICE, REPLY, REQUEST,
 };
-use sunlight_ipc::sunapp_install::{InstallRequest, State, AUTHORIZE, INSTALLER_SERVICE, REPLY, REQUEST};
+use sunlight_ipc::{
+    debug_log, endpoint_create, ipc_call_timeout, ipc_recv, ipc_reply_and_wait,
+    nameserver_lookup_timeout, nameserver_register, shm_free, IpcMsg,
+};
 
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {
@@ -35,7 +38,8 @@ pub extern "C" fn _start() -> ! {
             // Authenticate against the live call before deferral. Ordinary VFS
             // continuations cannot run while an IPC reply target is occupied.
             let caller = sunlight_ipc::installer_caller_credentials(message.badge);
-            if let Some(caller) = caller.filter(|c| c.session_id != 0 && c.session_generation != 0) {
+            if let Some(caller) = caller.filter(|c| c.session_id != 0 && c.session_generation != 0)
+            {
                 if let Ok(token) = sunlight_ipc::ipc_defer_reply() {
                     let reply = discovery::query(&message, caller.uid);
                     let _ = sunlight_ipc::ipc_complete_deferred_reply(token, reply);
@@ -43,6 +47,15 @@ pub extern "C" fn _start() -> ! {
                     continue;
                 }
             }
+        }
+        if message.label == sunlight_ipc::sunapp_install::REMOVE {
+            let reply = removal::handle(&message);
+            message = if reply.label == 0 {
+                ipc_recv(endpoint)
+            } else {
+                ipc_reply_and_wait(endpoint, reply)
+            };
+            continue;
         }
         let reply = handle(&message);
         message = ipc_reply_and_wait(endpoint, reply);
@@ -66,25 +79,47 @@ fn handle(message: &IpcMsg) -> IpcMsg {
 fn install(message: &IpcMsg) -> IpcMsg {
     let fail = |code: u64| {
         let mut line = String::<96>::new();
-        let _ = write!(&mut line, "[SUNAPP-INSTALLER] denied code={} badge={}", code, message.badge);
+        let _ = write!(
+            &mut line,
+            "[SUNAPP-INSTALLER] denied code={} badge={}",
+            code, message.badge
+        );
         debug_log(&line);
-        IpcMsg::with_label(REPLY).word(0, State::Failed as u64).word(1, code)
+        IpcMsg::with_label(REPLY)
+            .word(0, State::Failed as u64)
+            .word(1, code)
     };
     if message.cap_count != 1 || message.word_count < 2 {
         return fail(2);
     }
     let source_len = message.words[0] as usize;
     let password_len = message.words[1] as usize;
-    if source_len == 0 || source_len >= SOURCE_MAX || password_len == 0 || password_len > PASSWORD_MAX
+    if source_len == 0
+        || source_len >= SOURCE_MAX
+        || password_len == 0
+        || password_len > PASSWORD_MAX
         || source_len + password_len > PAYLOAD_MAX
     {
         return fail(2);
     }
-    let Ok(ptr) = shm_map(message.caps[0]) else { return fail(5); };
-    let bytes = unsafe { core::slice::from_raw_parts(ptr, source_len + password_len) };
+    let Ok((ptr, capacity)) = sunlight_ipc::shm_map_sized(message.caps[0]) else {
+        return fail(5);
+    };
+    if capacity < source_len + password_len {
+        let _ = shm_free(message.caps[0]);
+        return fail(2);
+    }
+    let mut snapshot = [0; PAYLOAD_MAX];
+    let bytes = &mut snapshot[..source_len + password_len];
+    unsafe {
+        core::ptr::copy_nonoverlapping(ptr, bytes.as_mut_ptr(), bytes.len());
+    }
     let source = match core::str::from_utf8(&bytes[..source_len]) {
         Ok(value) if value.starts_with('/') => value,
-        _ => { let _ = shm_free(message.caps[0]); return fail(2); }
+        _ => {
+            let _ = shm_free(message.caps[0]);
+            return fail(2);
+        }
     };
     let mut password_copy = [0u8; PASSWORD_MAX];
     password_copy[..password_len].copy_from_slice(&bytes[source_len..source_len + password_len]);
@@ -113,7 +148,10 @@ fn install(message: &IpcMsg) -> IpcMsg {
     request.source_path[..source.len()].copy_from_slice(source.as_bytes());
     let bundle = match source.rsplit('/').next() {
         Some(value) if value.ends_with(".sunapp") && value.len() > 7 => value,
-        _ => { let _ = shm_free(message.caps[0]); return fail(2); }
+        _ => {
+            let _ = shm_free(message.caps[0]);
+            return fail(2);
+        }
     };
     if bundle.len() >= request.bundle_id.len() {
         let _ = shm_free(message.caps[0]);
@@ -129,10 +167,21 @@ fn install(message: &IpcMsg) -> IpcMsg {
     request.destination_digest = digest(destination.as_bytes());
     let _ = shm_free(message.caps[0]);
 
-    let Ok((payload, token)) = sunlight_ipc::shm_create(
-        core::mem::size_of::<InstallRequest>() + PASSWORD_MAX,
-        0,
-    ) else { return fail(5); };
+    authorize(request, password_copy, password_len, AUTHORIZE, fail)
+}
+
+fn authorize(
+    request: InstallRequest,
+    mut password_copy: [u8; PASSWORD_MAX],
+    password_len: usize,
+    label: u64,
+    fail: impl Fn(u64) -> IpcMsg,
+) -> IpcMsg {
+    let Ok((payload, token)) =
+        sunlight_ipc::shm_create(core::mem::size_of::<InstallRequest>() + PASSWORD_MAX, 0)
+    else {
+        return fail(5);
+    };
     unsafe {
         core::ptr::write_unaligned(payload.cast::<InstallRequest>(), request);
         core::ptr::copy_nonoverlapping(
@@ -141,6 +190,7 @@ fn install(message: &IpcMsg) -> IpcMsg {
             password_len,
         );
     }
+    password_copy.fill(0);
     let Some(uac) = nameserver_lookup_timeout("uac", 500) else {
         let _ = sunlight_ipc::shm_free(token);
         return fail(5);
@@ -148,7 +198,7 @@ fn install(message: &IpcMsg) -> IpcMsg {
     let transaction = sunlight_ipc::monotonic_millis();
     let reply = ipc_call_timeout(
         uac,
-        IpcMsg::with_label(AUTHORIZE)
+        IpcMsg::with_label(label)
             .word(0, password_len as u64)
             .word(1, transaction)
             .with_cap(0, token),
@@ -159,7 +209,7 @@ fn install(message: &IpcMsg) -> IpcMsg {
     match reply {
         Ok(reply) if reply.label == REPLY && reply.words[0] == State::Completed as u64 => {
             discovery::published();
-            debug_log("[SUNAPP-INSTALLER] system publication complete");
+            debug_log("[SUNAPP-INSTALLER] system transaction complete");
             reply
         }
         Ok(reply) => reply,
