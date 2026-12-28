@@ -41,7 +41,7 @@ preservation/rollback gates from the roadmap.
 | Area | Redox | SunlightOS | Relative status |
 | - | - | - | - |
 | Kernel and SMP | Microkernel, EEVDF | Microkernel, EEVDF with RR rollback | Same family; maturity needs equal testing |
-| Ring 3 ownership | Schemes and independent drivers | VFS, net, Display, audio, and supervisor; some policies/drivers still in Ring 0 | Redox ahead |
+| Ring 3 ownership | Schemes and independent drivers | Runtime VFS namespace, FAT interpretation, net, Display, audio, and supervisor are Ring 3; Ring 0 retains syscall/IPC routing, capability and descriptor checks, block transport, boot extent/lease admission, mmap/procfs compatibility and selected drivers | Different split; Sunlight's VFS service ownership is established, while the remaining Ring 0 mechanisms and integration gates are explicit |
 | Memory | Initial OOM handler, VM, SMP | PMM/VMM, COW, zram, stack and heap optimization | Different strengths |
 | Storage | Operational RedoxFS, checksums, COW, encryption | Installed FAT32/ramfs; experimental SunFS | Large gap |
 | Hardware | NVMe, AHCI, IDE; physical NICs; incomplete USB | VirtIO, VMware, USB, and PS/2; narrower physical coverage and needs audit | Redox ahead |
@@ -65,7 +65,7 @@ Both projects aim to keep mechanisms in Ring 0 and policy in Ring 3. Redox expos
 
 An important point is that both use EEVDF. [Redox EEVDF commit](https://github.com/redox-os/kernel/commit/58283f63fe50fda5695cfd851eca3b858788a8e9), [Sunlight EEVDF document](https://github.com/journalehsan/sunlight-os/blob/4facd9ac623cf92e6addfe384a4a78cfcdfc09e7/docs/kernel/scheduler-eevdf.md). Redox also added opt-in direct switching and delegation of part of a timeslice in September ([commit](https://github.com/redox-os/kernel/commit/bcbac2f7545c6927dff5dd0d7ca492dbfad9680c)). This is an idea for investigating IPC cost, not a recommendation to copy it.
 
-Sunlight reached zero remaining references in the strict ownership guard during VFS-C2K6E tests, but production testing is still PARTIAL. [VFS report](https://github.com/journalehsan/sunlight-os/blob/4facd9ac623cf92e6addfe384a4a78cfcdfc09e7/docs/filesystems/vfs-final-residual-ownership-retirement.md) The December 19 audit still identified path/UID-based permission selection, session environment setup, procfs formatting, route-netlink, part of mount logic, and startup of several drivers in Ring 0. [Ring 0 report](https://github.com/journalehsan/sunlight-os/blob/4facd9ac623cf92e6addfe384a4a78cfcdfc09e7/docs/architecture/ring0-ownership-audit.md)
+Sunlight's C2K6E report records a zero result for its scoped residual-call-site inventory, while its results ledger records production integration as `NOT_RUN`. That result should not be read as a complete filesystem cutover. The current source keeps Ring 0 syscall and IPC routing, caller identity and capability enforcement, descriptor and lifecycle checks, block transport, boot fstab/PARTUUID and extent/lease admission, mmap enforcement, and synthetic procfs formatting; `vfs_server` owns the runtime namespace, pathname resolution, FAT metadata and filesystem policy. [VFS report](https://github.com/journalehsan/sunlight-os/blob/4facd9ac623cf92e6addfe384a4a78cfcdfc09e7/docs/filesystems/vfs-final-residual-ownership-retirement.md) · [Ring 0 report](https://github.com/journalehsan/sunlight-os/blob/4facd9ac623cf92e6addfe384a4a78cfcdfc09e7/docs/architecture/ring0-ownership-audit.md)
 
 Priority should go to authenticated service identity, least-privilege manifests, revocation, IPC generation, DMA control, and recoverable lifecycle. Moving a driver to Ring 3 alone does not prove DMA security. Avoid creating a second owner for any resource. UAC and State Storage are useful Sunlight features; however, [State Policy](https://github.com/journalehsan/sunlight-os/blob/4facd9ac623cf92e6addfe384a4a78cfcdfc09e7/docs/architecture/sunlight-state-policy-01.md) explicitly marks native transport and the multi-user matrix as unverified.
 
@@ -148,7 +148,11 @@ Two streams can proceed in parallel: Foundation (stability, storage, drivers, AB
 
 - **SUNLIGHT-IPC-PERF-01:** Separate syscall, enqueue, service work, reply, and scheduling costs. Fix the open/close regression before enabling FastLane. Proposed target: recover at least Sunlight's historical baseline under a matching workload, then improve step by step rather than reducing timeouts or bypassing VFS.
 
-- **SUNLIGHT-BOUNDARY-01:** Move procfs/netlink formatting, session defaults, and launch/mount policy to the correct owner. Test capability denial, stale identity, service restart, and no expansion of Ring 0. Reducing kernel LOC is a side effect, not a blind target.
+- **SUNLIGHT-BOUNDARY-01:** Verify the actual Ring 0/Ring 3 contract before
+  moving code. Keep runtime VFS policy in the service, and qualify any proposed
+  movement of procfs/netlink formatting, session defaults, launch/mount policy
+  or drivers separately from the Ring 0 routing, capability, block-admission,
+  mmap and compatibility mechanisms that remain required.
 
 - **SUNLIGHT-STATE-02:** Complete native State Storage, UID/session isolation, quotas, crash recovery, UAC cancellation, and revocation. KV, Wise Owl, and services must use only their valid contracts.
 

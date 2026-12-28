@@ -6,7 +6,7 @@ in [`COGNITIVE-ROADMAP.md`](COGNITIVE-ROADMAP.md). Mercury prioritizes useful,
 reliable independent capabilities; optional models remain capability-specific
 and are not mandatory release blockers.
 
-Status: planning document, based on a source audit of `HEAD` on 2026-12-23.
+Status: planning document, based on a source audit of `HEAD` on 2026-12-29.
 The month ranges are approximate sequencing windows measured from the start of
 this roadmap; they are not delivery commitments.
 
@@ -61,6 +61,18 @@ Where this document says **unverified**, the source audit did not execute the
 required runtime test. A feature-gated QEMU case or an expected serial marker
 is evidence that a gate was designed; it is not evidence that the branch passed
 in this audit.
+
+### Platform ownership constraint
+
+Mercury must use the existing ownership boundary. WiseOwl and its state
+consumers are Ring 3 clients of the existing services. The Ring 3 VFS service
+owns pathname resolution, FAT interpretation, namespace mutation, open
+descriptions and filesystem policy. Ring 0 still owns syscall and IPC routing,
+caller identity, capability and descriptor enforcement, lifecycle checks,
+block transport, boot fstab/PARTUUID and extent/lease admission, page-table
+mapping, immutable bootstrap loading and compatibility views such as synthetic
+procfs. A VFS ownership-inventory PASS is not evidence that these Ring 0
+mechanisms have been removed or that production integration is qualified.
 
 ## Current HEAD audit
 
@@ -302,6 +314,10 @@ invocations.
 - Existing `wiseowl-braind`, `wiseowl-console`, sessiond, MemoryDB, VFS, and
   persistent state-volume paths.
 - Existing identity and session-attestation contracts.
+- The existing Ring 0/Ring 3 VFS contract described in
+  [`ownership-boundaries.md`](../architecture/ownership-boundaries.md); Mercury
+  storage work must extend the service owner and preserve kernel transport and
+  enforcement boundaries.
 
 **Testable exit criteria**
 
