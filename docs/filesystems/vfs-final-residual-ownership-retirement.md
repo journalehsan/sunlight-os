@@ -1,11 +1,16 @@
 # VFS-C2K6E: Final residual ownership retirement
 
-**Ownership PASS; qualification PARTIAL.** Strict ownership fell from 14 to
-zero references. No-growth passed before and after with zero additions.
+**Scoped ownership check PASS; qualification PARTIAL.** The checked residual
+inventory fell from 14 to zero references and no-growth passed before and after
+with zero additions. This is an inventory result for the retired call sites,
+not proof that all filesystem mechanisms or production VFS integration have
+left Ring 0.
 Both checks and their inventory baseline are unchanged. See the
 [results ledger](vfs-final-residual-ownership-retirement-results.json) for the
 literal C2K6D findings and `target/vfs-c2k6e` for fresh logs.
-The normal guarded Phase 3.0 boot passed after both ownership checks passed.
+The normal guarded Phase 3.0 boot passed for that qualification image after
+both ownership checks passed; the results ledger still records
+`production_integration` as `NOT_RUN`.
 
 | Original location in the kernel | Disposition |
 | --- | --- |

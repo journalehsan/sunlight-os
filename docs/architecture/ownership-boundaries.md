@@ -62,17 +62,19 @@ file and descriptor-transfer mechanisms to publish it. Native access to
 the memfd creation and sizing operations requires the live, authenticated
 Wayland service identity.
 
-This source audit covers the November 28, 2026 working tree around
-`d72ff2d3e`, including the VFS changes in progress. The ordinary build refers
-to [`tools/build.sh`](../../tools/build.sh#L171) with its usual options. The
-audit traces source paths and feature gates. It does not establish which image
-is deployed or verify boot behavior.
+This source audit was refreshed on December 29, 2026 against the current
+working tree. The ordinary build refers to [`tools/build.sh`](../../tools/build.sh#L171)
+with its usual options; `kernel`'s default feature set includes the coordinated
+VFS candidate (`vfs_c2k2b2_candidate` → `vfs_c2j3a_candidate`). The audit traces
+source paths and feature gates. It does not establish which image is deployed,
+whether the installed payload matches this tree, or whether production
+integration gates have passed.
 
 | Subsystem | Kernel responsibilities | User-space responsibilities |
 | --- | --- | --- |
 | Core and service management | Scheduling, threads, virtual memory, interrupts, IPC transport, capability enforcement, exact process retirement, and ELF loading. Boot starts `init`, `vfs_server`, and `tty_server` as ring-3 processes. | `init` owns the registry, bootstrap children, and the `sunlightd` lifetime. `sunlightd` owns ordinary service units. The Session Manager owns session children. [Ownership and startup dependencies](sunlight-service-manager-03a.md) |
 | Orderly shutdown | Fixed ACPI button acknowledgement, request coalescing, restart admission latch, authenticated file continuation, final storage ownership check, and ACPI S5. | `powerd` coordinates guest and host shutdown. Session Manager authorizes the desktop generation; Display requests orderly application close. VFS owns filesystem synchronization and storage lease release. [Loaded desktop shutdown](sunlight-shutdown-01.md) |
-| VFS and filesystems | The kernel starts immutable bootstrap images, validates block extents and provides authenticated transport and block leases. Guarded transfers authenticate and retain the participating descriptors for the VFS call. Legacy consumers and historical fixtures remain in the strict inventory. | `vfs_server` owns the runtime namespace, validates FAT during attachment and owns persistent file descriptions. It also verifies retained identities for transfer publication and cleanup. [Transfers](sunlight-files-ops-01.md) · [Bootstrap retirement](../filesystems/vfs-early-bootstrap-dependency-retirement.md) |
+| VFS and filesystems | The kernel starts immutable bootstrap images; routes native and Helios syscall requests; authenticates the VFS registration and caller identity; enforces capabilities, descriptor rights, lifecycle/retirement, page-table mappings and copied user buffers; and owns block transport, extent bounds, fstab/PARTUUID admission and device leases. These are mechanisms and authority checks, not pathname or FAT policy. | `vfs_server` owns the runtime namespace, pathname resolution, namespace mutations, FAT parsing/metadata, authorization policy, open descriptions, synchronization and withdrawal. It validates retained identities as part of the service protocol. [Transfers](sunlight-files-ops-01.md) · [Bootstrap retirement](../filesystems/vfs-early-bootstrap-dependency-retirement.md) |
 | System SunApps | The boot policy matches the Applications PARTUUID to its leased extent. IPC supplies the live caller identity. | VFS owns FAT metadata and durable files. StorageCtl provisions missing image bundles. UAC authorizes installation, SM publishes the bundle, and the installer serves caller-scoped catalog snapshots. [Qualification](SUNLIGHT-INSTALL-RECOVERY-01.md) |
 | Networking | VirtIO-net and VMXNET3 initialization, DMA queues, and frame TX/RX. The kernel also owns Unix sockets, route netlink, and native IPv4 stream FD placeholders. The Helios socket handler accepts Unix streams and route netlink and rejects `AF_INET`. | `net_server` runs the `smoltcp` TCP/IP stack over the kernel frame interface. Native libc bridges IPv4 stream FDs to that service. `networkd` and `resolved` handle network configuration and resolution. [NICs](../../kernel/src/main.rs#L3195) · [Network stack](../../services/net_server/src/main.rs#L116) · [Libc bridge](../../sunlight-libc/src/net_bridge.rs) · [Helios sockets](../../kernel/src/arch/x86_64/syscall.rs#L10528) |
 | Block and USB | VirtIO block setup and transport. A kernel xHCI implementation drives USB mass storage and can reserve its controller against user-space access. | `vfs_server` can operate over leased block devices. `sunlight-usb-mouse` has a separate xHCI implementation using mapped MMIO and DMA for Boot Mouse and Boot Keyboard root devices. The keyboard service merges authenticated USB snapshots with its independent PS/2 state before publishing canonical input. [VirtIO block](../../kernel/src/main.rs#L2347) · [Kernel USB storage](../../kernel/src/usb_storage.rs) · [User-space USB mouse](../../services/sunlight-usb-mouse/src/usb_mouse.rs) |
@@ -89,11 +91,18 @@ call the existing ring-3 random service through native libc.
 
 ## Ownership checks for new work
 
-- **VFS runtime authority defaults to Ring 3.** Trace boot, native and Helios
-  syscalls, and existing FDs before changing routing. The unchanged strict
-  ownership guard reports zero findings after
-  [C2K6E](../filesystems/vfs-final-residual-ownership-retirement.md).
+- **VFS runtime authority is Ring 3, with explicit Ring 0 mechanisms.** Trace
+  boot, native and Helios syscalls, existing FDs, and the block/lease path before
+  changing routing. C2K6E's scoped ownership inventory reached zero findings,
+  but its own results record production integration as `NOT_RUN`; that result
+  does not retire boot admission, transport, syscall routing, mmap, procfs, or
+  lifecycle enforcement from Ring 0. [C2K6E](../filesystems/vfs-final-residual-ownership-retirement.md) ·
   [VFS migration](../filesystems/userspace-vfs-migration.md)
+
+  Ring 0 also retains bounded compatibility policy for virtual endpoints,
+  synthetic procfs and protected secret-path admission in
+  `kernel/src/arch/x86_64/syscall.rs:7637-7712`; those checks must not be
+  described as the runtime VFS namespace.
 - **xHCI has two controller implementations.** Check both before changing USB
   controller setup, reset, enumeration, or DMA ownership. The kernel path
   supports mass storage and the ring-3 path supports USB Boot Mouse and Boot Keyboard. No live shared-controller transport connects it to kernel storage.

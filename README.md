@@ -52,10 +52,17 @@ for DOS programs.
 
 ## Architecture
 
-- **Kernel (ring 0)** handles scheduling, memory, IPC, and capabilities. It also
-  retains some hardware drivers and legacy VFS paths.
+- **Kernel (ring 0)** handles scheduling, memory, IPC transport, syscall routing,
+  caller identity, capability enforcement, block-device transport and the
+  privileged parts of loading and mapping. It still contains boot-time
+  filesystem admission (fstab/PARTUUID, extent and lease checks), Linux
+  compatibility formatting, and compatibility paths that are separate from the
+  runtime VFS owner.
 - **User space (ring 3)** hosts system services, the TCP/IP stack, and drivers
-  including audio and USB mouse.
+  including audio and USB mouse. `vfs_server` owns the runtime namespace,
+  pathname resolution, FAT metadata, open descriptions, and filesystem policy;
+  Ring 0 carries the authenticated IPC and syscall route and enforces the
+  capability, identity, descriptor, and memory boundaries around it.
 - **Helios** runs Linux applications in ring 3 with Linux syscall handling in
   the kernel. Service-backed operations use IPC where a route exists.
 
@@ -77,8 +84,9 @@ Sunlight OS is a service-oriented microkernel operating system. Keeping the kern
 - Performance alone is not sufficient justification for moving a userspace subsystem into the kernel. Measure first, optimize IPC second.
 - Document any ownership boundary changes and add regression tests to prevent architectural drift.
 
-We plan to make the kernel more compact by moving service responsibilities into
-Ring 3 and retiring legacy kernel paths once their replacements are verified.
+We plan to make the kernel more compact by moving remaining service
+responsibilities into Ring 3 and retiring compatibility paths only after their
+replacements are verified in the ordinary build and integrated qualification.
 
 When in doubt, preserve the microkernel architecture rather than choosing the shortest implementation path.
 

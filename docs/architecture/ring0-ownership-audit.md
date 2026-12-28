@@ -1,9 +1,10 @@
-# SunlightOS privilege boundary audit — 2026-12-19
+# SunlightOS privilege boundary audit — refreshed 2026-12-29
 
-Source review of the working tree based on `332d37c54`, including local edits.
-Scope: ordinary x86_64 startup, selected native and Helios syscall paths and
-their service counterparts. This is a responsibility audit, not a runtime
-trace, a full symbol census or a claim that a device was present.
+Source review of the current working tree, including local edits. Scope:
+ordinary x86_64 startup, VFS registration and syscall routes, selected native
+and Helios paths, block admission, and their service counterparts. This is a
+responsibility audit, not a runtime trace, a full symbol census or a claim that
+a device was present.
 
 The criterion is SunlightOS's [service ownership model](ownership-boundaries.md):
 move product decisions and protocol interpretation to the process that owns
@@ -61,3 +62,39 @@ authentication, capability enforcement and final process image commit in
 ring 0. The runtime filesystem namespace, network stack, desktop composition,
 audio mixing and service supervision already have ring-3 owners. Moving all
 of Helios, VFS or networking as a unit would obscure these existing boundaries.
+
+## Current VFS finding
+
+The runtime filesystem owner is `services/vfs_server` plus the shared
+`sunlight-fs` implementation. Its source owns path lookup, directory and file
+mutation, FAT parsing and metadata, open descriptions, synchronization and
+mount publication. Ring 0 remains responsible for the boundary around that
+owner:
+
+- `kernel/src/ipc/vfs_registration.rs:1030-1046,1164-1218` revalidates the
+  live service identity, incarnation and address-space generation, admits the
+  registration and prepares authenticated transfers.
+- `kernel/src/arch/x86_64/syscall.rs:1964-1977,9338-9376,13089-13135` copies
+  user paths, resolves the caller's cwd for ABI purposes, routes native/Helios
+  calls, checks descriptor rights and parks/resumes callers for service replies.
+  This is syscall and transport routing; it is not the VFS namespace owner.
+- `kernel/src/arch/x86_64/syscall.rs:7637-7712` still applies Ring 0 policy for
+  virtual endpoints (`/dev/null` and the shared page), synthetic procfs, and
+  protected secret paths before delegating eligible operations to VFS. These
+  explicit compatibility and capability gates are genuine Ring 0 filesystem
+  policies even though the resulting file data and mutations remain service
+  owned.
+- `kernel/src/main.rs:2493-2555,2603-2670` and
+  `kernel/src/persistent_boot_mount.rs:1-125` discover block devices,
+  interpret boot-time partition candidates, parse protected fstab policy,
+  validate extents and reserve the transport used by the service. Those are
+  still genuine Ring 0 storage-admission mechanisms and policies.
+- `kernel/src/process/mmap.rs:260-287` enforces mapping shape and page-table
+  ownership for file-backed or shared mappings. `kernel/src/linux_procfs.rs:351-380,440-470`
+  still formats synthetic procfs snapshots in Ring 0; that compatibility view
+  is separate from the service-owned filesystem namespace.
+
+The default feature chain selects the coordinated VFS candidate, but the
+qualification reports still separate source/inventory checks from integrated
+production acceptance. A scoped ownership-guard PASS must therefore not be
+described as proof that all filesystem mechanisms have left Ring 0.
