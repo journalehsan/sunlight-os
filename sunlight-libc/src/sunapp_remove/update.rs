@@ -412,6 +412,48 @@ mod tests {
     }
 
     #[test]
+    fn reserve_failure_and_partial_copy_preserve_live_tree() {
+        let root = format!(
+            "{}/reserve-{}",
+            std::env::temp_dir().display(),
+            std::process::id()
+        );
+        let live = format!("{root}/Git.sunapp");
+        let src = format!("{root}/source");
+        bundle(&live, 1);
+        bundle(&src, 2);
+        let a = target(&live);
+        let b = target(&src);
+        let incoming = slot(&root, "version", &b.digest);
+        let log = slot(&root, "copy", &b.digest);
+        io::FAIL_RESERVE.with(|flag| flag.set(true));
+        let result = replace(
+            &a,
+            ID,
+            b.digest,
+            Some(&src),
+            |_| Ok(()),
+            || panic!("publication reached"),
+        );
+        io::FAIL_RESERVE.with(|flag| flag.set(false));
+        assert_eq!(result, Err(CHANGED));
+        assert!(absent(&log) && absent(&incoming));
+        assert_eq!(target(&live).digest, a.digest);
+
+        create(&log, &record(&incoming, &inventory(&src, 0).unwrap())).unwrap();
+        fs::create_dir_all(format!("{incoming}/Program")).unwrap();
+        let file = format!("{incoming}/Program/git");
+        fs::write(&file, b"unexpected").unwrap();
+        assert_eq!(recover(&root, 0), Err(CHANGED));
+        assert_eq!(fs::read(&file).unwrap(), b"unexpected");
+        fs::remove_file(file).unwrap();
+        recover(&root, 0).unwrap();
+        assert!(absent(&log) && absent(&incoming));
+        assert_eq!(target(&live).digest, a.digest);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn denial_tampering_and_dual_names_fail_closed() {
         let root = format!(
             "{}/denied-{}",
