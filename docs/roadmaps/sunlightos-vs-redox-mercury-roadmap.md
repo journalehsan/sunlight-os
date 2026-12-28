@@ -6,6 +6,26 @@
 
 My proposal for Mercury 1.0 is to first build a reliable installed system for x86_64, then complete the development tooling and independent distribution. ARM64 should follow, with RISC-V after that, rather than putting the first release at risk.
 
+## Specialized experience dependency
+
+The [Experience Platform architecture](../architecture/sunlight-experience-platform.md) defines one modular foundation for desktop, server, kiosk, signage, Big Screen and future automotive work. Kiosk and signage depend on Display, Session Manager, UAC, SunApp launch authorization, Persistent State and the servicing contract. Fleet control must not become a parallel installer or remote shell. Big Screen follows the restricted fullscreen session and directional-input contracts. Automotive remains research-only and isolated from vehicle control. These profiles are product milestones, not separate Mercury distributions.
+
+## Mercury system servicing dependency
+
+The [official system servicing policy](../architecture/sunlight-system-servicing.md)
+and [implementation roadmap](../architecture/sunlight-system-update-roadmap.md)
+refine the installed-system and release work below. Complete the independent
+SunApp lifecycle before implementation of System Updater milestones. Keep core
+system generations and optional system features under signed system-release
+authority, ordinary applications under SunApp-First and `sunpkg`, and user
+Home/State independent of image replacement. The developer DevVM rollback is
+not production update qualification. Sequence optional feature contracts and
+signed full-image rollback before incremental transactional patches; qualify
+per-service live updates only for eligible services, and keep kernel live
+patching experimental. Mercury release acceptance requires invalid-signature,
+wrong-baseline, interruption, power-loss, failed-boot, State-corruption and
+preservation/rollback gates from the roadmap.
+
 # 1. Scope and method
 
 - SunlightOS: [main repository](https://github.com/journalehsan/sunlight-os), [commit 4facd9a dated December 27](https://github.com/journalehsan/sunlight-os/commit/4facd9ac623cf92e6addfe384a4a78cfcdfc09e7). Architecture files, manifests, qualification reports, and selected code were reviewed.
