@@ -113,6 +113,7 @@ RESOURCES = "boot/sunlight-resources.bin"
 STAGED = {KERNEL: Path("../staging.elf"), RESOURCES: Path("../staging.resources")}
 BUILD = Path("../staging.json")
 RECOVERY = Path("previous.json")
+RECOVERY_SNAPSHOT = Path("previous-snapshot.json")
 PENDING = Path("deployment.pending")
 TAG = "dev-previous"
 
@@ -200,6 +201,33 @@ def record_tag(record):
     return TAG
 
 
+def retained_tag(record, snapshots, base=None):
+    base = base or record_tag(record)
+    names = {item["name"] for item in snapshots}
+    if base not in names:
+        return base
+    generation = record.get("generation", 0)
+    for attempt in range(1000):
+        candidate = f"{base}-g{generation}" + (f"-{attempt}" if attempt else "")
+        if candidate not in names:
+            return candidate
+    raise ValueError("no unused recovery snapshot tag")
+
+
+def recovery_tag(record):
+    if not RECOVERY_SNAPSHOT.exists():
+        return record_tag(record)
+    saved = json.loads(RECOVERY_SNAPSHOT.read_text())
+    if (saved.get("generation") != record.get("generation")
+            or saved.get("build_id") != record.get("build", {}).get("id")
+            or not isinstance(saved.get("tag"), str)
+            or not saved["tag"].startswith("dev-")
+            or len(saved["tag"]) > 100
+            or not all(char.isalnum() or char == "-" for char in saved["tag"])):
+        raise ValueError("recovery snapshot identity mismatch")
+    return saved["tag"]
+
+
 def deploy(work, capacity, recover=False):
     disk = Path("disk.qcow2")
     manifest = Path("installation.json")
@@ -209,7 +237,7 @@ def deploy(work, capacity, recover=False):
     esp = work / "esp"
     if recover:
         publish(PENDING, before)
-        run("qemu-img", "snapshot", "-a", record_tag(installed), disk)
+        run("qemu-img", "snapshot", "-a", recovery_tag(installed), disk)
         record = before
     else:
         build = staged()
@@ -239,12 +267,14 @@ def deploy(work, capacity, recover=False):
             if RECOVERY.exists():
                 publish(Path("pre-home-recovery.json"), RECOVERY.read_bytes())
             tag = "dev-pre-home"
-        if any(item["name"] == tag for item in snapshots):
-            if tag == "dev-pre-home":
-                raise ValueError("refusing to replace retained generation")
-            run("qemu-img", "snapshot", "-d", tag, disk)
+        tag = retained_tag(json.loads(before), snapshots, tag)
         run("qemu-img", "snapshot", "-c", tag, disk)
         publish(RECOVERY, before)
+        publish(RECOVERY_SNAPSHOT, (json.dumps({
+            "tag": tag,
+            "generation": json.loads(before).get("generation"),
+            "build_id": json.loads(before).get("build", {}).get("id"),
+        }, indent=2) + "\n").encode())
         publish(PENDING, before)
         commands = []
         with original.open("rb") as old, esp.open("rb") as new:

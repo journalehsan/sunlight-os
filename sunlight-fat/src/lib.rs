@@ -20,7 +20,33 @@ mod tests {
     use crate::Fat32;
     use alloc::vec;
     use alloc::vec::Vec;
+    use std::{cell::Cell, rc::Rc};
     use sunlight_block::MemDisk;
+    use sunlight_block::{BlockDevice, BlockError, BLOCK_SIZE};
+
+    struct CountingDisk<'a> {
+        inner: MemDisk<'a>,
+        reads: Rc<Cell<usize>>,
+    }
+
+    impl BlockDevice for CountingDisk<'_> {
+        fn read_block(&mut self, lba: u64, buf: &mut [u8; BLOCK_SIZE]) -> Result<(), BlockError> {
+            self.reads.set(self.reads.get() + 1);
+            self.inner.read_block(lba, buf)
+        }
+
+        fn write_block(&mut self, lba: u64, buf: &[u8; BLOCK_SIZE]) -> Result<(), BlockError> {
+            self.inner.write_block(lba, buf)
+        }
+
+        fn flush(&mut self) -> Result<(), BlockError> {
+            self.inner.flush()
+        }
+
+        fn block_count(&self) -> u64 {
+            self.inner.block_count()
+        }
+    }
 
     fn pattern(len: usize) -> Vec<u8> {
         (0..len).map(|i| (i % 251) as u8).collect()
@@ -63,6 +89,76 @@ mod tests {
         assert!(!fat.media_uncertain());
         assert_eq!(fat.write_path(b"/ok", 0, b"x"), Ok(1));
         fat.sync().unwrap();
+    }
+
+    #[test]
+    fn long_name_uses_free_slots_across_directory_cluster_boundary() {
+        use crate::FatError;
+
+        let mut image = FatImageBuilder::new(1).build();
+        {
+            let mut fat = Fat32::mount(MemDisk::new(&mut image)).unwrap();
+            fat.mkdir_path(b"/SEGMENTS").unwrap();
+            // A one-sector directory has sixteen slots. Dot entries and twelve
+            // short names leave only two slots for a three-slot long name.
+            for index in 0..12 {
+                let path = alloc::format!("/SEGMENTS/F{index:02}");
+                fat.create_file_path(path.as_bytes()).unwrap();
+            }
+            let path = b"/SEGMENTS/s98c219e0.owlseg";
+            fat.create_file_path(path).unwrap();
+            fat.write_path(path, 0, b"segment").unwrap();
+            assert_eq!(fat.create_file_path(path), Err(FatError::AlreadyExists));
+            assert!(!fat.media_uncertain());
+            fat.sync().unwrap();
+        }
+        let mut fat = Fat32::mount(MemDisk::new(&mut image)).unwrap();
+        let mut bytes = [0; 16];
+        let count = fat
+            .read_file(b"/SEGMENTS/s98c219e0.owlseg", &mut bytes)
+            .unwrap();
+        assert_eq!(&bytes[..count], b"segment");
+    }
+
+    #[test]
+    fn sequential_small_writes_reuse_chain_position_without_losing_data() {
+        let mut image = FatImageBuilder::new(1).build();
+        let reads = Rc::new(Cell::new(0));
+        let disk = CountingDisk {
+            inner: MemDisk::new(&mut image),
+            reads: reads.clone(),
+        };
+        let mut fat = Fat32::mount(disk).unwrap();
+        fat.create_file_path(b"/ARTIFACT").unwrap();
+        reads.set(0);
+        for index in 0..48 {
+            fat.write_path(b"/ARTIFACT", index * 512, &[index as u8; 512])
+                .unwrap();
+        }
+        assert!(reads.get() < 800, "{} block reads", reads.get());
+        fat.sync().unwrap();
+        let mut actual = vec![0; 48 * 512];
+        assert_eq!(
+            fat.read_file(b"/ARTIFACT", &mut actual).unwrap(),
+            actual.len()
+        );
+        for (index, chunk) in actual.chunks_exact(512).enumerate() {
+            assert!(chunk.iter().all(|byte| *byte == index as u8));
+        }
+        let size = fat.stat_path(b"/ARTIFACT").unwrap().size;
+        let first = fat.stat_path(b"/ARTIFACT").unwrap().first_cluster;
+        reads.set(0);
+        for index in 0..48 {
+            let mut chunk = [0; 512];
+            assert_eq!(fat.read_at(first, size, index * 512, &mut chunk), Some(512));
+            assert!(chunk.iter().all(|byte| *byte == index as u8));
+        }
+        assert!(reads.get() < 200, "{} positional read blocks", reads.get());
+        fat.truncate_path(b"/ARTIFACT").unwrap();
+        fat.write_path(b"/ARTIFACT", 0, b"new").unwrap();
+        let mut after = [0; 3];
+        assert_eq!(fat.read_file(b"/ARTIFACT", &mut after).unwrap(), 3);
+        assert_eq!(&after, b"new");
     }
 
     #[test]

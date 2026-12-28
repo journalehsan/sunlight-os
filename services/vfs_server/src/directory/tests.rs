@@ -61,6 +61,53 @@ fn ssh_records_reject_volatile_state_even_with_admin_authority() {
     }
 }
 
+#[cfg(feature = "vfs-c2e-candidate")]
+#[test]
+fn directory_sync_reaches_user_home_but_preserves_state_boundary() {
+    use sunlight_ipc::vfs_rpc::file_transport::{Request, DIR_SYNC};
+
+    let mut fs = Vfs::new();
+    fs.mount_tmpfs("/", Tmpfs::new(&[])).unwrap();
+    fs.mkdir("/home", 0, 0, 0o755).unwrap();
+    fs.mkdir("/home/user", 1000, 1000, 0o700).unwrap();
+    fs.mkdir("/home/user/.sunpkg", 1000, 1000, 0o700).unwrap();
+    fs.mkdir("/state", 0, 0, 0o700).unwrap();
+    let namespace = DirectoryNamespace::mounted(fs).unwrap();
+    let pair = namespace.pin("/", "/").unwrap();
+    fn request(path: &[u8], uid: u32) -> Request<'_> {
+        Request {
+            registration: registration(),
+            caller: scope().caller,
+            request_id: 1,
+            op: DIR_SYNC,
+            token: 0,
+            arg0: 0,
+            arg1: 0,
+            length: path.len(),
+            namespace_id: 0,
+            namespace_generation: 0,
+            receipt_id: 0,
+            receipt_generation: 0,
+            directory_generation: 0,
+            uid,
+            gid: uid,
+            payload: path,
+        }
+    }
+    assert_eq!(
+        pair.mutate((None, None), request(b"/home/user/.sunpkg", 1000)),
+        Err(FsError::Unsupported)
+    );
+    assert_eq!(
+        pair.mutate((None, None), request(b"/home/user/.sunpkg", 1001)),
+        Err(FsError::PermissionDenied)
+    );
+    assert_eq!(
+        pair.mutate((None, None), request(b"/state/wiseowl-memorydb", 1000)),
+        Err(FsError::PermissionDenied)
+    );
+}
+
 fn namespace() -> DirectoryNamespace {
     let mut fs = Tmpfs::with_limits(&[], TmpfsLimits::new(0, 8)).unwrap();
     fs.mkdir("/root", 1, 2, mode::DIR_755).unwrap();

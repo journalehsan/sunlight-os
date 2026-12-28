@@ -1,6 +1,6 @@
 use super::timestamp;
 use super::{
-    format_83, parse_83, short_name_checksum, DirEntry, Fat32, FatStat, SlotLocation,
+    format_83, parse_83, short_name_checksum, DirEntry, Fat32, FatStat, SlotLocation, WriteCursor,
     ATTR_DIRECTORY, FAT_ENTRY_MASK, FAT_EOC, MAX_LFN, MAX_LFN_SLOTS,
 };
 use sunlight_block::{BlockDevice, BLOCK_SIZE};
@@ -141,11 +141,16 @@ impl<D: BlockDevice> Fat32<D> {
     }
 
     fn allocate_cluster(&mut self) -> Result<u32, FatError> {
-        for cluster in 2..self.cluster_count.saturating_add(2) {
-            if self.read_fat_entry(cluster)? == 0 {
-                self.write_fat_entry(cluster, FAT_EOC)?;
-                self.clear_cluster(cluster)?;
-                return Ok(cluster);
+        let end = self.cluster_count + 2;
+        let start = self.next_free_hint.min(end - 1).max(2);
+        for range in [start..end, 2..start] {
+            for cluster in range {
+                if self.read_fat_entry(cluster)? == 0 {
+                    self.write_fat_entry(cluster, FAT_EOC)?;
+                    self.clear_cluster(cluster)?;
+                    self.next_free_hint = if cluster + 1 == end { 2 } else { cluster + 1 };
+                    return Ok(cluster);
+                }
             }
         }
         Err(FatError::NoSpace)
@@ -159,6 +164,7 @@ impl<D: BlockDevice> Fat32<D> {
         for _ in 0..self.cluster_count {
             let next = self.read_fat_entry(cluster)?;
             self.write_fat_entry(cluster, 0)?;
+            self.next_free_hint = self.next_free_hint.min(cluster);
             if next >= FAT_EOC || next < 2 {
                 return Ok(());
             }
@@ -320,7 +326,8 @@ impl<D: BlockDevice> Fat32<D> {
                 let new_cluster = self.allocate_cluster()?;
                 self.write_fat_entry(cluster, new_cluster)?;
                 cluster = new_cluster;
-                count = 0;
+                // Long-name slots may straddle this boundary. Retain the
+                // preceding end-marker slots so the directory has no gap.
             } else {
                 cluster = next;
             }
@@ -425,6 +432,15 @@ impl<D: BlockDevice> Fat32<D> {
         &mut self,
         operation: impl FnOnce(&mut Self) -> Result<T, FatError>,
     ) -> Result<T, FatError> {
+        self.write_cursor = None;
+        self.mutate_inner(operation)
+    }
+
+    fn mutate_inner<T>(
+        &mut self,
+        operation: impl FnOnce(&mut Self) -> Result<T, FatError>,
+    ) -> Result<T, FatError> {
+        self.read_cursor = None;
         self.dev.admit().map_err(|_| FatError::Io)?;
         self.dev.modified = false;
         let result = operation(self);
@@ -504,12 +520,17 @@ impl<D: BlockDevice> Fat32<D> {
         }
     }
 
-    fn chain_cluster(&mut self, first: &mut u32, index: usize) -> Result<u32, FatError> {
+    fn chain_cluster(
+        &mut self,
+        first: &mut u32,
+        cursor: Option<(usize, u32)>,
+        index: usize,
+    ) -> Result<u32, FatError> {
         if *first < 2 {
             *first = self.allocate_cluster()?;
         }
-        let mut cluster = *first;
-        for _ in 0..index {
+        let (start, mut cluster) = cursor.unwrap_or((0, *first));
+        for _ in start..index {
             let next = self.read_fat_entry(cluster)?;
             if next >= FAT_EOC || next < 2 {
                 let allocated = self.allocate_cluster()?;
@@ -571,7 +592,7 @@ impl<D: BlockDevice> Fat32<D> {
         offset: usize,
         data: &[u8],
     ) -> Result<usize, FatError> {
-        self.mutate(|fs| fs.write_data(path, offset, data))
+        self.mutate_inner(|fs| fs.write_data(path, offset, data))
     }
 
     fn write_data(&mut self, path: &[u8], offset: usize, data: &[u8]) -> Result<usize, FatError> {
@@ -597,9 +618,18 @@ impl<D: BlockDevice> Fat32<D> {
         let mut first = entry.cluster;
         let mut written = 0usize;
         let mut position = offset;
+        let mut cursor = self.write_cursor.and_then(|hint| {
+            (hint.location.lba == entry.short_location.lba
+                && hint.location.offset == entry.short_location.offset
+                && hint.first == first
+                && hint.index <= position / cluster_bytes)
+                .then_some((hint.index, hint.cluster))
+        });
         let mut sector = [0u8; BLOCK_SIZE];
         while written < data.len() {
-            let cluster = self.chain_cluster(&mut first, position / cluster_bytes)?;
+            let index = position / cluster_bytes;
+            let cluster = self.chain_cluster(&mut first, cursor, index)?;
+            cursor = Some((index, cluster));
             let within_cluster = position % cluster_bytes;
             let sector_index = within_cluster / BLOCK_SIZE;
             let sector_offset = within_cluster % BLOCK_SIZE;
@@ -622,6 +652,14 @@ impl<D: BlockDevice> Fat32<D> {
             new_size_u32,
             timestamp::encode((self.clock)()),
         )?;
+        if let Some((index, cluster)) = cursor {
+            self.write_cursor = Some(WriteCursor {
+                location: entry.short_location,
+                first,
+                index,
+                cluster,
+            });
+        }
         Ok(written)
     }
 

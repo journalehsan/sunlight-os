@@ -310,7 +310,7 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                 )
             }
             api::DIR_SYNC => {
-                wiseowl_state_access(&fs, paths, memorydb)?;
+                authorize(&mut fs, paths, FsOperation::Write)?;
                 fs.sync_dir(paths)
             }
             api::CHMOD => fs.chmod_beneath(

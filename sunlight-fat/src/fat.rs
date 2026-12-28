@@ -30,10 +30,21 @@ pub struct Fat32<D: BlockDevice> {
     pub(super) rc: u32,  // root cluster number
     pub(super) cluster_count: u32,
     pub(super) free_clusters: Option<u32>,
+    next_free_hint: u32,
     volume_label: [u8; 11],
     fsinfo_sectors: [Option<u32>; 2],
     fsinfo_invalidated: bool,
     clock: fn() -> u64,
+    write_cursor: Option<WriteCursor>,
+    read_cursor: Option<(u32, usize, u32)>,
+}
+
+#[derive(Clone, Copy)]
+struct WriteCursor {
+    location: SlotLocation,
+    first: u32,
+    index: usize,
+    cluster: u32,
 }
 
 impl<D: BlockDevice> Fat32<D> {
@@ -221,10 +232,13 @@ impl<D: BlockDevice> Fat32<D> {
             rc: root_cluster,
             cluster_count,
             free_clusters: None,
+            next_free_hint: 2,
             volume_label,
             fsinfo_sectors: [primary_info, backup_info],
             fsinfo_invalidated: false,
             clock: || 0,
+            write_cursor: None,
+            read_cursor: None,
         })
     }
 
@@ -537,13 +551,20 @@ impl<D: BlockDevice> Fat32<D> {
         }
 
         let cb = self.cluster_bytes();
-        let mut cluster = first_cluster;
+        let target_index = offset / cb;
+        let (start_index, mut cluster) = self
+            .read_cursor
+            .filter(|(first, index, _)| *first == first_cluster && *index <= target_index)
+            .map(|(_, index, cluster)| (index, cluster))
+            .unwrap_or((0, first_cluster));
+        let mut current_index = start_index;
         // A positional read can walk many adjacent entries in one FAT sector.
         // Keep it only for this read, which holds exclusive access to the FAT.
         let mut cached_lba = None;
         let mut fat_sector = [0; BLOCK_SIZE];
-        for _ in 0..offset / cb {
+        for _ in start_index..target_index {
             cluster = self.next_cluster(cluster, &mut cached_lba, &mut fat_sector)?;
+            current_index += 1;
         }
 
         let mut pos = offset % cb; // byte position within the current cluster
@@ -563,12 +584,16 @@ impl<D: BlockDevice> Fat32<D> {
 
             if pos == cb {
                 pos = 0;
-                cluster = match self.next_cluster(cluster, &mut cached_lba, &mut fat_sector) {
-                    Some(c) => c,
+                match self.next_cluster(cluster, &mut cached_lba, &mut fat_sector) {
+                    Some(next) => {
+                        cluster = next;
+                        current_index += 1;
+                    }
                     None => break,
-                };
+                }
             }
         }
+        self.read_cursor = Some((first_cluster, current_index, cluster));
         Some(written)
     }
 

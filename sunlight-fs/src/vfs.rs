@@ -239,6 +239,7 @@ pub struct FatFs<D: BlockDevice> {
     fat: Fat32<D>,
     user_storage: bool,
     private_owner: Option<u32>,
+    home_applications: bool,
     poisoned: bool,
     handles: [Option<FatOpen>; FAT_MAX_HANDLES],
     generations: [u32; FAT_MAX_HANDLES],
@@ -285,6 +286,7 @@ impl<D: BlockDevice> FatFs<D> {
             fat,
             user_storage: false,
             private_owner: None,
+            home_applications: false,
             poisoned: false,
             handles: [None; FAT_MAX_HANDLES],
             generations: [0; FAT_MAX_HANDLES],
@@ -545,6 +547,8 @@ impl<D: BlockDevice> FatFs<D> {
             stat.gid = uid;
             stat.mode = if stat.file_type == FileType::Directory {
                 0o700
+            } else if self.home_applications && Self::sunapp_program_path(path) {
+                0o700
             } else {
                 0o600
             };
@@ -591,6 +595,38 @@ impl<D: BlockDevice> FatFs<D> {
             }
         }
         stat
+    }
+
+    fn sunapp_program_path(path: &str) -> bool {
+        let mut parts = path.split('/').filter(|part| !part.is_empty());
+        let Some(first) = parts.next() else {
+            return false;
+        };
+        let bundle = if first.eq_ignore_ascii_case("Applications") {
+            let Some(second) = parts.next() else {
+                return false;
+            };
+            if second.eq_ignore_ascii_case(".sunpkg-staging") {
+                parts.next()
+            } else {
+                Some(second)
+            }
+        } else if first.eq_ignore_ascii_case(".sunpkg")
+            && parts
+                .next()
+                .is_some_and(|part| part.eq_ignore_ascii_case(".transaction"))
+        {
+            parts.next()
+        } else {
+            None
+        };
+        bundle.is_some_and(|name| {
+            name.rsplit_once('.')
+                .is_some_and(|(_, ext)| ext.eq_ignore_ascii_case("sunapp"))
+        }) && parts
+            .next()
+            .is_some_and(|part| part.eq_ignore_ascii_case("Program"))
+            && parts.next().is_some()
     }
 
     fn check_path_writable(&mut self, path: &[u8]) -> Result<(), FsError> {
@@ -2835,6 +2871,48 @@ mod tests {
         }
         let dir = vfs.stat("/state/users/1000").unwrap();
         assert_eq!(dir.mode, 0o700);
+    }
+
+    #[test]
+    fn home_sunapp_program_projection_is_owner_executable_only() {
+        let mut image = boot_image();
+        let fat = Fat32::mount(MemDisk::new(&mut image)).unwrap();
+        let mut home = FatFs::new(fat);
+        home.private_owner = Some(1000);
+        home.home_applications = true;
+        let file = FileStat {
+            file_type: FileType::File,
+            size: 1,
+            uid: 0,
+            gid: 0,
+            mode: mode::FILE_644,
+            nlinks: 1,
+            mtime_ns: 0,
+            ctime_ns: 0,
+        };
+        for path in [
+            "/.sunpkg/.transaction/Git.sunapp/Program/git",
+            "/Applications/.sunpkg-staging/Git.sunapp/Program/git",
+            "/Applications/Git.sunapp/Program/git",
+        ] {
+            let stat = home.user_metadata(path, false, file);
+            assert_eq!((stat.uid, stat.mode), (1000, 0o700));
+            assert_eq!(home.user_metadata(path, true, file).mode, 0o500);
+        }
+        for path in [
+            "/Applications/Git.sunapp/Manifest.toml",
+            "/Applications/other/Program/git",
+            "/Downloads/Git.sunapp/Program/git",
+            "/.sunpkg/.transaction/artifact.tar",
+        ] {
+            assert_eq!(home.user_metadata(path, false, file).mode, 0o600);
+        }
+        home.home_applications = false;
+        assert_eq!(
+            home.user_metadata("/Applications/Git.sunapp/Program/git", false, file)
+                .mode,
+            0o600
+        );
     }
 
     #[test]

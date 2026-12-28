@@ -1,0 +1,35 @@
+{
+  "milestone": "SUNLIGHT-INSTALL-RECOVERY-01",
+  "date": "2026-12-28",
+  "verdict": "PARTIAL",
+  "protected_devvm": {
+    "generation": 60,
+    "state": "stopped",
+    "modified": false
+  },
+  "implemented": [
+    "generation-qualified SSH child wait retention",
+    "owned recursive SunApp staging cleanup",
+    "typed system-install authorization binding",
+    "SunApp catalog/UI compile corrections"
+  ],
+  "tests": [
+    {"name":"sunapp_install_wire", "result":"PASS"},
+    {"name":"file_ops_staging_cleanup", "result":"PASS"},
+    {"name":"sunpkg_host_regressions", "result":"PASS"},
+    {"name":"sunlight_sm_host_regressions", "result":"PASS"}
+  ],
+  "native": {
+    "kernel_compile": "PASS",
+    "ssh_exit_status": "PARTIAL",
+    "ssh_eof": "NOT_RUN",
+    "per_user_online_install": "PARTIAL",
+    "system_install": "BLOCKED",
+    "protected_recovery": "NOT_RUN"
+  },
+  "blockers": [
+    "No operational sunapp-installer service is registered",
+    "No UAC-bound SM publication operation exists for /Applications",
+    "Disposable guest has not been rebuilt and rerun after this source change"
+  ]
+}

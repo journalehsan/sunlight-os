@@ -277,6 +277,7 @@ impl<D: BlockDevice> Vfs<D> {
             let mut backend = take_backend();
             backend.user_storage = protected && target == "/state";
             backend.private_owner = private_owner;
+            backend.home_applications = home;
             backend.stable_objects = true;
             FsNode::Fat(backend)
         })?;
