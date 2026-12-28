@@ -229,3 +229,32 @@ pub(super) fn select<'a, 'b>(
     }
     Ok(selected)
 }
+
+// A legacy install has no channel receipt. Require a unique signed
+// baseline in the configured channel before offering a replacement.
+pub(super) fn newer<'a, 'b>(
+    signed: &'b Signed<'a>,
+    id: &str,
+    installed: &str,
+    channel: &str,
+) -> Result<Option<&'b Release<'a>>> {
+    let mut baseline = signed
+        .releases
+        .iter()
+        .filter(|r| r.package_id == id && r.version == installed && r.compatible(r.channel));
+    let current = baseline
+        .next()
+        .ok_or("installed release is absent from the compatible signed index")?;
+    if current.channel != channel || baseline.next().is_some() {
+        return Err("ambiguous or different installed channel".into());
+    }
+    let candidate = select(signed, id, None, channel)?;
+    if candidate.package_id != id {
+        return Err("package identity mismatch".into());
+    }
+    match sunlight_libc::sunapp_remove::version::compare(candidate.version, installed) {
+        Some(core::cmp::Ordering::Greater) => Ok(Some(candidate)),
+        Some(_) => Ok(None),
+        None => Err("unordered installed or repository version".into()),
+    }
+}

@@ -239,16 +239,79 @@ impl Repository {
         )
     }
 
-    fn install(&self, scope: Scope, requested: &str, out: &mut impl Write) -> Result<()> {
+    fn outdated(&self, scope: Scope, out: &mut impl Write) -> Result<()> {
+        use libc::sunapp_catalog as catalog;
+        let raw = self
+            .accepted()?
+            .ok_or("no accepted repository index. Run sunpkg sync")?;
+        let verified = index::verify(&raw, &self.key)?;
+        verified.require_current(trusted_time()?)?;
+        let selected = if scope == Scope::System {
+            catalog::Scope::System
+        } else {
+            catalog::Scope::User
+        };
+        catalog::snapshot(self.uid, Some(selected), |entries| -> Result<()> {
+            for app in entries {
+                let Some(version) = app.version else { continue };
+                if app.runtime != RuntimeKind::Helios
+                    || !verified
+                        .signed
+                        .releases
+                        .iter()
+                        .any(|r| r.package_id == app.id)
+                {
+                    continue;
+                }
+                if entries.iter().filter(|e| e.id == app.id).count() != 1 {
+                    return Err("ambiguous installed package".into());
+                }
+                if let Some(new) = index::newer(&verified.signed, app.id, version, &self.channel)? {
+                    writeln!(
+                        out,
+                        "{} {} -> {} ({})",
+                        app.id,
+                        version,
+                        new.version,
+                        scope.label()
+                    )
+                    .map_err(|_| "output failed")?;
+                }
+            }
+            Ok(())
+        })
+        .ok_or("catalog unavailable")?
+    }
+
+    fn install(
+        &self,
+        scope: Scope,
+        requested: &str,
+        updating: bool,
+        out: &mut impl Write,
+    ) -> Result<()> {
         trusted_time()?;
-        let mut stage = Stage::begin(&self.root)?;
+        let _reservation = Stage::begin(&self.root)?;
         let raw = self
             .accepted()?
             .ok_or("no accepted repository index. Run sunpkg sync")?;
         let verified = index::verify(&raw, &self.key)?;
         verified.require_current(trusted_time()?)?;
         let (name, version) = selector(requested);
-        let release = index::select(&verified.signed, name, version, &self.channel)?;
+        let target = if updating {
+            Some(super::update::resolve(scope, name)?)
+        } else {
+            None
+        };
+        let release = if let Some(t) = &target {
+            index::newer(&verified.signed, name, &t.version, &self.channel)?
+                .ok_or("no newer compatible release")?
+        } else {
+            index::select(&verified.signed, name, version, &self.channel)?
+        };
+        // Private volatile scratch preserves archive modes even on a FAT Home.
+        // Publication still stages and synchronizes on the destination volume.
+        let mut stage = Stage::private(format!("/tmp/.sunpkg-download-{}", libc::getpid()))?;
 
         let (_, mut artifact) = stage.create("artifact.tar", 0o600)?;
         transport::artifact(&self.origin, release, |chunk| {
@@ -276,11 +339,26 @@ impl Repository {
             );
         }
         verified.require_current(trusted_time()?)?;
+        if let Some(t) = target {
+            let hash = libc::sunapp_remove::update::digest(&bundle, self.uid as u32)
+                .map_err(|_| "cannot hash staged SunApp")?;
+            return super::update::apply(
+                scope,
+                name,
+                &t,
+                Some(&bundle),
+                hash,
+                release.version,
+                out,
+            );
+        }
         super::install_native(scope, &bundle)?;
         writeln!(
             out,
             "Installed {} {} ({})",
-            release.package_id, release.version, scope.label()
+            release.package_id,
+            release.version,
+            scope.label()
         )
         .map_err(|_| "could not write output".into())
     }
@@ -471,7 +549,9 @@ struct Stage {
 
 impl Stage {
     fn begin(parent: &str) -> Result<Self> {
-        let root = path(parent, ".transaction")?;
+        Self::private(path(parent, ".transaction")?)
+    }
+    fn private(root: String) -> Result<Self> {
         libc::with_native_path(root.as_bytes(), |path| libc::mkdir_v1(path, 0o700))
             .map_err(|_| "cannot create exclusive repository staging directory")?;
         Ok(Self {
@@ -537,6 +617,9 @@ impl Drop for Stage {
 }
 
 pub(super) fn execute(command: Command<'_>, out: &mut impl Write) -> Result<()> {
+    if let Command::Rollback(scope, id) = command {
+        return super::update::rollback(scope, id, out);
+    }
     let repository = Repository::open()?;
     match command {
         Command::Sync => repository.sync(out),
@@ -552,7 +635,9 @@ pub(super) fn execute(command: Command<'_>, out: &mut impl Write) -> Result<()> 
             .map_err(|_| "could not write output".into())
         }),
         Command::Info(package) => repository.info(package, out),
-        Command::RemoteInstall(scope, package) => repository.install(scope, package, out),
+        Command::RemoteInstall(scope, package) => repository.install(scope, package, false, out),
+        Command::Outdated(scope) => repository.outdated(scope, out),
+        Command::Update(scope, id) => repository.install(scope, id, true, out),
         _ => Err("invalid repository command".into()),
     }
 }

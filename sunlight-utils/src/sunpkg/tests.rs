@@ -320,3 +320,17 @@ fn remove_requires_explicit_scope_and_an_id() {
     assert!(parse(&["remove", "git"]).is_err());
     assert!(parse(&["remove", "git", "--system", "--user"]).is_err());
 }
+
+#[test]
+fn update_commands_require_explicit_scope_and_exact_ids() {
+    for verb in ["update","rollback"] {
+        for scope in ["--user","--system"]{
+            assert!(parse(&[verb,"org.sunlight.helios.git",scope]).is_ok());
+            assert!(parse(&[verb,"git@1",scope]).is_err());
+            assert!(parse(&[verb,"../git",scope]).is_err());
+            assert!(parse(&["outdated",scope]).is_ok());
+        }
+        assert!(parse(&[verb,"git"]).is_err());
+    }
+    assert!(parse(&["outdated"]).is_err());
+}

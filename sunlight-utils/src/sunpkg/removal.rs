@@ -59,7 +59,13 @@ fn confirm(target: &Target, scope: Scope) -> Result<(), &'static str> {
     }
 }
 
-fn request(scope: Scope, id: &str, target: &Target) -> Result<(), u64> {
+pub(super) fn request(
+    scope: Scope,
+    id: &str,
+    target: &Target,
+    label: u64,
+    digest: &[u8; 32],
+) -> Result<(), u64> {
     let installer = nameserver_lookup_timeout(wire::INSTALLER_SERVICE, 1000).ok_or(200u64)?;
     let (mut secret, n) = if scope == Scope::System {
         password().map_err(|_| 201u64)?
@@ -73,21 +79,25 @@ fn request(scope: Scope, id: &str, target: &Target) -> Result<(), u64> {
     let (ptr, token) = shm_create(size, 0).map_err(|_| 5u64)?;
     unsafe {
         let payload = core::slice::from_raw_parts_mut(ptr, size);
-        payload[..32].copy_from_slice(&target.digest);
-        payload[32..64].copy_from_slice(&target.identity);
+        payload[..32].copy_from_slice(digest);
+        if label != wire::REMOVE && scope == Scope::System {
+            payload[32..64].copy_from_slice(&libc::sunapp_remove::update::destination(target));
+        } else {
+            payload[32..64].copy_from_slice(&target.identity);
+        }
         payload[64..64 + id.len()].copy_from_slice(id.as_bytes());
         payload[64 + id.len()..].copy_from_slice(&secret[..n]);
     }
     secret.fill(0);
     let response = ipc_call_timeout(
         installer,
-        IpcMsg::with_label(wire::REMOVE)
+        IpcMsg::with_label(label)
             .word(0, wire::VERSION.into())
             .word(1, if scope == Scope::System { 2 } else { 1 })
             .word(2, id.len() as u64)
             .word(3, n as u64)
             .with_cap(0, token),
-        45000,
+        if label == wire::REMOVE { 45000 } else { 145000 },
     );
     unsafe {
         core::ptr::write_bytes(ptr, 0, size);
@@ -110,7 +120,7 @@ pub(super) fn run(scope: Scope, id: &str) -> Result<(), &'static str> {
     let target = libc::sunapp_remove::resolve(libc::getuid() as u32, scope == Scope::System, id)?;
     confirm(&target, scope)?;
     let start = sunlight_ipc::monotonic_millis();
-    let authorize = || request(scope, id, &target);
+    let authorize = || request(scope, id, &target, wire::REMOVE, &target.digest);
     let result = if scope == Scope::System {
         authorize()
     } else {

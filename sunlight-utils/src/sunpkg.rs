@@ -19,6 +19,7 @@ use sunlight_ipc::sunapp_install::{self, State as InstallState};
 
 mod repository;
 mod removal;
+mod update;
 
 const SYSTEM_APPS: &str = "/Applications";
 const INSTALL_UNAVAILABLE: i32 = 3;
@@ -27,6 +28,9 @@ const HELP: &str = "Usage: sunpkg --help | --version
        sunpkg install <bundle.sunapp> [--user | --system]
        sunpkg remove <application-id> (--user | --system)
        sunpkg list [--user | --system]
+       sunpkg outdated (--user | --system)
+       sunpkg update <application-id> (--user | --system)
+       sunpkg rollback <application-id> (--user | --system)
        sunpkg sync
        sunpkg search <query>
        sunpkg info <package>
@@ -70,6 +74,9 @@ enum Command<'a> {
     Install(Scope, &'a str),
     Remove(Scope, &'a str),
     List(Option<Scope>),
+    Outdated(Scope),
+    Update(Scope, &'a str),
+    Rollback(Scope, &'a str),
     Sync,
     Search(&'a str),
     Info(&'a str),
@@ -86,6 +93,9 @@ fn parse<'a>(args: &[&'a str]) -> Result<Command<'a>, &'static str> {
             Scope::flag(flag).ok_or("expected --user or --system")?,
             path,
         ),
+        ["outdated", flag] => Command::Outdated(Scope::flag(flag).ok_or("expected --user or --system")?),
+        ["update", id, flag] if sunapp_install::valid_id(id) => Command::Update(Scope::flag(flag).ok_or("expected --user or --system")?,id),
+        ["rollback", id, flag] if sunapp_install::valid_id(id) => Command::Rollback(Scope::flag(flag).ok_or("expected --user or --system")?,id),
         ["sync"] => Command::Sync,
         ["search", query] if !query.trim().is_empty() => Command::Search(query),
         ["info", package] if repository::valid_package_id(package) => Command::Info(package),
@@ -197,7 +207,17 @@ fn execute(
     out: &mut impl Write,
     diagnostic: &mut impl Write,
 ) -> Result<i32, fmt::Error> {
-    match parse(args) {
+    let command = parse(args);
+    let _guard = match command {
+        Ok(Command::Install(Scope::User,_) | Command::Remove(Scope::User,_) | Command::RemoteInstall(Scope::User,_) | Command::Update(Scope::User,_) | Command::Rollback(Scope::User,_)) if cfg!(target_os="none") => {
+            match update::lock() {
+                Ok(guard) => Some(guard),
+                Err(e) => {writeln!(diagnostic,"sunpkg: {e}")?;return Ok(1);}
+            }
+        }
+        _ => None,
+    };
+    match command {
         Err(reason) => {
             writeln!(diagnostic, "sunpkg: {reason}. See sunpkg --help.")?;
             return Ok(2);
@@ -263,7 +283,7 @@ fn execute(
         Ok(command) => {
             if let Err(error) = repository::execute(command, out) {
                 writeln!(diagnostic, "sunpkg: {error}")?;
-                return Ok(1);
+                return Ok(if error.contains("cancelled"){130}else{1});
             }
         }
     }
