@@ -2,6 +2,7 @@
 #![no_std]
 #![no_main]
 
+extern crate alloc;
 use core::fmt::{self, Write};
 use sunlight_ipc::storage as api;
 use sunlight_libc::{crt0, exit, sys, write_all, STDOUT};
@@ -90,6 +91,26 @@ fn apply_mount(device: u64, target: &str) -> Result<(), i64> {
     mount(device, target.as_bytes())
 }
 
+fn seed_applications() -> Result<(), &'static str> {
+    use sunlight_libc::file_ops::{copy_tree_no_replace, read_directory, remove_tree};
+    for entry in read_directory("/.app-seed", 1024)? {
+        let name = core::str::from_utf8(entry.name_bytes()).map_err(|_| "invalid seed name")?;
+        let destination = alloc::format!("/Applications/{name}");
+        if sunlight_libc::stat(destination.as_bytes()).is_ok() {
+            continue;
+        }
+        let source = alloc::format!("/.app-seed/{name}");
+        let staging = alloc::format!("/Applications/.seed-{name}");
+        if sunlight_libc::stat(staging.as_bytes()).is_ok() {
+            remove_tree(&staging)?;
+        }
+        copy_tree_no_replace(&source, &staging)?;
+        sunlight_libc::rename_no_replace(staging.as_bytes(), destination.as_bytes())
+            .map_err(|_| "cannot publish staged application")?;
+    }
+    Ok(())
+}
+
 fn apply_fstab() -> Result<(), i64> {
     use sunlight_utils::fstab;
     // Reject oversized input instead of parsing a prefix.
@@ -162,6 +183,12 @@ fn apply_fstab() -> Result<(), i64> {
             }
         };
         let result = apply_mount(device, entry.mountpoint);
+        if result.is_ok() && entry.mountpoint == "/Applications" {
+            if let Err(error) = seed_applications() {
+                diagnostic(format_args!("[FSTAB] application seed failed: {error}"));
+                failed = true;
+            }
+        }
         match result {
             Ok(()) => diagnostic(format_args!(
                 "[FSTAB] mounted {} {} runtime={}",
