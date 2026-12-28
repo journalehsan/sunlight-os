@@ -17,12 +17,32 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
     let mut raw = [core::ptr::null::<u8>(); sunlight_libc::MAX_ARGS];
     let count = unsafe { crt0::collect_raw_args(argc, argv, &mut raw) };
     if count < 2 {
-        debug_log("sun-open: usage: sun-open <path>\n");
+        debug_log("sun-open: usage: sun-open <path-or-app-id>\n");
         ProcessExit::exit(2);
     }
 
     let path_len = unsafe { crt0::cstr_len(raw[1], sunlight_libc::MAX_PATH) };
     let path = unsafe { core::slice::from_raw_parts(raw[1], path_len) };
+
+    // A terminal application opened by ID can use the caller's terminal.
+    // Wait for it before the foreground group is retired by the shell.
+    if !path.contains(&b'/') && sunlight_libc::stat(path).is_err() {
+        match sun_exec::resolve_terminal_application(path) {
+            Ok(Some((entry, len))) => {
+                let mut args = [&[][..]; sunlight_libc::MAX_ARGS];
+                for (arg, ptr) in args.iter_mut().zip(&raw[1..count]) {
+                    let len = unsafe { crt0::cstr_len(*ptr, sunlight_libc::MAX_PATH) };
+                    *arg = unsafe { core::slice::from_raw_parts(*ptr, len) };
+                }
+                let code = sunlight_libc::spawn(&entry[..len], &args[..count - 1], None)
+                    .and_then(sunlight_libc::waitpid)
+                    .unwrap_or(126);
+                ProcessExit::exit(code as _);
+            }
+            Err(_) => ProcessExit::exit(126),
+            Ok(None) => {}
+        }
+    }
 
     let trace = sun_exec::next_cli_trace(LaunchSource::Unknown);
     match sun_open::open_path(trace, LaunchSource::Unknown, path) {
