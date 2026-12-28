@@ -3234,27 +3234,28 @@ mod sunlight {
     }
 
     fn is_gui_launch_command(cmd: &str) -> bool {
-        matches!(
-            cmd.as_bytes(),
-            b"calculator"
-                | b"calc"
-                | b"terminal"
-                | b"term"
-                | b"sunlight-terminal"
-                | b"settings"
-                | b"control-panel"
-                | b"preferences"
-                | b"files"
-                | b"file-manager"
-                | b"sunlight-files"
-                | b"tasks"
-                | b"task-manager"
-                | b"sunlight-tasks"
-                | b"sunlight-empires"
-                | b"empires"
-                | b"silicon-echoes"
-                | b"silicon"
-        )
+        cmd.ends_with(".sunapp")
+            || matches!(
+                cmd.as_bytes(),
+                b"calculator"
+                    | b"calc"
+                    | b"terminal"
+                    | b"term"
+                    | b"sunlight-terminal"
+                    | b"settings"
+                    | b"control-panel"
+                    | b"preferences"
+                    | b"files"
+                    | b"file-manager"
+                    | b"sunlight-files"
+                    | b"tasks"
+                    | b"task-manager"
+                    | b"sunlight-tasks"
+                    | b"sunlight-empires"
+                    | b"empires"
+                    | b"silicon-echoes"
+                    | b"silicon"
+            )
     }
 
     fn trim_newline(data: &[u8]) -> &[u8] {

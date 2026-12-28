@@ -6,6 +6,7 @@ pub mod fastlane_operation;
 mod fastlane_operation_ipc;
 
 pub mod application;
+pub mod sunapp_catalog;
 pub mod cpu_accounting;
 pub mod display_metrics;
 pub mod display_modes;
@@ -7705,6 +7706,7 @@ pub mod accounts;
 pub mod demand;
 pub mod runas;
 pub mod vfs_consent;
+pub mod sunapp_install;
 
 /// Native caller-owned execution lifecycle. IDs are never reused.
 /// op: 0 begin, 1 cancellation status, 2 end, 3 interrupt owned scope.

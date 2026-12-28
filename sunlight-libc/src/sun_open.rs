@@ -14,11 +14,11 @@ use sunlight_ipc::launch_trace::{LaunchSource, LaunchTrace};
 
 use crate::{self as libc, MAX_PATH};
 
-use super::sun_exec::{self, LaunchError, LaunchResult};
+use super::sun_exec::{self, LaunchError, LaunchRequest, LaunchResult};
 
 const MAX_EXT: usize = 16;
-const MAX_DESKTOP_FILE: usize = 4096;
-const MAX_EXEC_LINE: usize = 256;
+const MAX_DESKTOP_FILE: usize = crate::desktop_entry::MAX_DESKTOP_BYTES;
+const MAX_EXEC_LINE: usize = crate::desktop_entry::MAX_EXEC_BYTES;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OpenError {
@@ -70,6 +70,28 @@ pub fn open_path(
         return Err(OpenError::PathTooLong);
     }
 
+    let target = libc::stat(path).map_err(|_| OpenError::MissingPath)?;
+    if target.file_type == libc::FT_DIR {
+        if path.ends_with(b".sunapp") {
+            return sun_exec::launch(LaunchRequest {
+                trace,
+                source,
+                command: path,
+                args: &[],
+                require_display: true,
+            })
+            .map_err(OpenError::LaunchFailed);
+        }
+        return sun_exec::launch(LaunchRequest {
+            trace,
+            source,
+            command: b"files",
+            args: &[path],
+            require_display: true,
+        })
+        .map_err(OpenError::LaunchFailed);
+    }
+
     let mut ext = [0u8; MAX_EXT];
     if let Some(ext_len) = extension_bytes(path, &mut ext) {
         if &ext[..ext_len] == b"desktop" {
@@ -77,6 +99,16 @@ pub fn open_path(
         }
     }
 
+    if target.file_type == libc::FT_FILE && target.mode & 0o111 != 0 {
+        return sun_exec::launch(LaunchRequest {
+            trace,
+            source,
+            command: path,
+            args: &[],
+            require_display: true,
+        })
+        .map_err(OpenError::LaunchFailed);
+    }
     let mime = mime_from_path(path);
     let app = app_for_mime(mime).ok_or(OpenError::NoAssociation)?;
 
@@ -133,42 +165,24 @@ fn read_file_bytes(path: &[u8], buf: &mut [u8]) -> Result<usize, OpenError> {
 }
 
 fn find_exec_value(data: &[u8]) -> Option<&[u8]> {
-    let mut start = 0usize;
-    while start < data.len() {
-        let line_end = data[start..]
-            .iter()
-            .position(|&b| b == b'\n')
-            .map(|idx| start + idx)
-            .unwrap_or(data.len());
-        let mut line = &data[start..line_end];
-        if line.ends_with(&[b'\r']) {
-            line = &line[..line.len() - 1];
-        }
-        if let Some(rest) = line.strip_prefix(b"Exec=") {
-            return Some(rest);
-        }
-        if let Some(rest) = line.strip_prefix(b"exec=") {
-            return Some(rest);
-        }
-        if line_end >= data.len() {
-            break;
-        }
-        start = line_end + 1;
-    }
-    None
+    crate::desktop_entry::parse(data)
+        .ok()
+        .map(|entry| entry.exec)
 }
 
 fn normalize_exec_line(value: &[u8], out: &mut [u8]) -> Option<usize> {
     let mut out_len = 0usize;
     let mut idx = 0usize;
     while idx < value.len() {
-        if value[idx] == b'%' && idx + 1 < value.len() {
-            if value[idx + 1] == b'%' {
-                if out_len < out.len() {
-                    out[out_len] = b'%';
-                    out_len += 1;
-                }
+        if value[idx] == b'%' {
+            if idx + 1 >= value.len() || value[idx + 1] != b'%' {
+                return None;
             }
+            if out_len >= out.len() {
+                return None;
+            }
+            out[out_len] = b'%';
+            out_len += 1;
             idx += 2;
             continue;
         }

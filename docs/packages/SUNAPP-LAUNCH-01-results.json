@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "milestone": "SUNAPP-LAUNCH-01",
+  "overall": "PARTIAL",
+  "checks": [
+    {"id":"desktop_entry_parser","status":"PASS","command":"cargo test -p sunlight-libc --lib --target x86_64-unknown-linux-gnu --locked desktop_entry"},
+    {"id":"shortcut_renderer","status":"PASS","evidence":"app_shortcuts unit tests validate bounded rendering and absolute traversal-free targets"},
+    {"id":"sunapp_manifest_validation","status":"PASS","evidence":"Existing bundle_inspection and sunapp_presentation tests"},
+    {"id":"sun_open_host_compile","status":"PARTIAL","reason":"Freestanding sun-open has no global allocator when checked for the Linux host target"},
+    {"id":"native_launch","status":"NOT_RUN","reason":"No matching deployed desktop-ready DevVM payload was used"},
+    {"id":"dynamic_start_menu","status":"BLOCKED","reason":"Authenticated catalog service endpoint is not wired into Vortex"},
+    {"id":"persistent_dock_pins","status":"BLOCKED","reason":"Vortex still uses a fixed default pin array pending State Storage integration"},
+    {"id":"native_screenshots_performance","status":"NOT_RUN","reason":"Protected DevVM was not modified"}
+  ],
+  "implementation":[
+    "sunlight-libc/src/desktop_entry.rs",
+    "sunlight-libc/src/app_shortcuts.rs",
+    "sunlight-libc/src/sun_open.rs",
+    "sunlight-libc/src/sun_exec.rs",
+    "sunshell/src/main.rs"
+  ]
+}

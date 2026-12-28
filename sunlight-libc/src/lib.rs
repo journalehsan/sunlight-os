@@ -24,6 +24,8 @@ pub mod volume_access;
 
 // ── libc extension modules ───────────────────────────────────────────────────
 
+pub mod account;
+pub mod app_shortcuts;
 /// Reclaiming userspace allocator plus C ABI malloc/free/realloc/calloc.
 /// Enable `#[global_allocator]` for the `alloc` crate via the `global-alloc` feature.
 pub mod alloc;
@@ -31,6 +33,7 @@ pub mod alloc;
 mod c_file;
 /// Program startup ABI documentation and raw argv helpers.
 pub mod crt0;
+pub mod desktop_entry;
 /// Narrow native C directory streams over the existing VFS enumeration ABI.
 #[cfg(any(test, all(feature = "native-c", target_os = "sunlightos")))]
 pub mod dirent;
@@ -85,6 +88,8 @@ pub mod stdio;
 pub mod string;
 /// Canonical user-space app launch resolution and tracing.
 pub mod sun_exec;
+pub mod sunapp_catalog;
+pub mod sunapp_presentation;
 /// Global file-open resolver (extension MIME + default app associations).
 pub mod sun_open;
 pub mod system_profile;

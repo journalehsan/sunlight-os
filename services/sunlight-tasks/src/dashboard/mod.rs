@@ -344,12 +344,10 @@ fn identity(
     process: &ProcessSnapshot,
 ) -> Option<&'static sunlight_libc::sun_exec::ApplicationRegistryEntry> {
     let id = trim_zeros(&process.metrics.app_id);
-    sunlight_libc::sun_exec::application_registry()
-        .iter()
-        .find(|entry| {
-            entry.canonical_id().as_bytes() == id
-                || entry.executable().rsplit(|byte| *byte == b'/').next() == Some(id)
-        })
+    sunlight_libc::sunapp_presentation::resolve_registry_entry(
+        id,
+        sunlight_libc::sun_exec::application_registry(),
+    )
 }
 
 fn sidebar(width: u32, prefs: Prefs) -> u32 {

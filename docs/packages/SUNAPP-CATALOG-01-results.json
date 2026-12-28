@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "milestone": "SUNAPP-CATALOG-01",
+  "overall": "PARTIAL",
+  "implementation": {
+    "catalog_core": "sunlight-libc/src/sunapp_catalog.rs",
+    "ipc_contract": "ipc/src/sunapp_catalog.rs",
+    "virtual_path": "/run/sunlight/apps/catalog.json",
+    "kernel_changes": false,
+    "persistent_catalog_database": false
+  },
+  "checks": [
+    {"id":"manifest_discovery","status":"PASS","command":"cargo test -p sunlight-libc --lib --target x86_64-unknown-linux-gnu --locked sunapp_catalog","tests":2},
+    {"id":"ipc_contract","status":"PASS","command":"cargo test -p sunlight-ipc --lib --target x86_64-unknown-linux-gnu --locked sunapp_catalog","tests":1},
+    {"id":"hidden_staging","status":"PASS","evidence":"Discovery skips hidden_or_staging candidates."},
+    {"id":"icon_path_validation","status":"PASS","evidence":"Bundle-local icon references must be relative and traversal-free."},
+    {"id":"deterministic_json","status":"PASS","evidence":"Entries sort by stable ID and serialize into one bounded snapshot."},
+    {"id":"vfs_virtual_file","status":"NOT_RUN","reason":"No caller-scoped catalog endpoint wired into vfs_server."},
+    {"id":"installer_generation_hook","status":"NOT_RUN","reason":"Existing installer publication has no catalog event integration."},
+    {"id":"native_devvm","status":"BLOCKED","reason":"Native DevVM recovery and installer qualification remain incomplete."},
+    {"id":"scalability_10_100_1000","status":"NOT_RUN","reason":"Synthetic performance harness not added."}
+  ],
+  "consumer_migrations_pending":["Vortex Shell","Application Launcher","Dock","Files","Desktop","Display Server","System Monitor","Sunlight App Store","native shell","sunpkg"],
+  "next_milestone":"SUNAPP-ICONS-01"
+}

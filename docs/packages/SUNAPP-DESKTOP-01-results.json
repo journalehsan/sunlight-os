@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "milestone": "SUNAPP-DESKTOP-01",
+  "overall": "PARTIAL",
+  "hosted": {
+    "shared_presentation": {
+      "status": "PASS",
+      "command": "cargo test -p sunlight-libc --lib --target x86_64-unknown-linux-gnu --locked sunapp_presentation",
+      "coverage": ["valid format-1 metadata", "display name and installed state", "unsafe bundle and icon paths"]
+    },
+    "files_compile": {
+      "status": "PASS",
+      "command": "cargo check -p sunlight-files --target x86_64-unknown-linux-gnu --locked"
+    },
+    "vortex_compile": {
+      "status": "PASS",
+      "command": "cargo check -p sunlight-vortex-shell --target x86_64-unknown-linux-gnu --locked"
+    }
+  },
+  "native": {
+    "status": "NOT_RUN",
+    "reason": "Protected DevVM generation was not modified, deployed, or rebooted."
+  },
+  "screenshots": {
+    "status": "NOT_RUN",
+    "files_grid": "NOT_RUN",
+    "files_details": "NOT_RUN",
+    "desktop": "NOT_RUN",
+    "context_menu": "NOT_RUN"
+  },
+  "blocked": [
+    "System install action requires the incomplete SUNAPP-INSTALL-01 UAC/SM publication contract",
+    "Native application launch and lifecycle qualification require an authorized guest session"
+  ],
+  "not_run": [
+    "bundle copy/move/rename/delete native matrix",
+    "performance and resource settlement measurements",
+    "full installed/uninstalled context-menu qualification"
+  ]
+}

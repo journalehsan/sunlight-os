@@ -15,6 +15,8 @@ use sunlight_ipc::{
 
 use crate::{self as libc, Errno, MAX_ARGS, MAX_PATH};
 
+pub mod bundle_inspection;
+
 const MAX_ARG_LEN: usize = 96;
 const MAX_MANIFEST_BYTES: usize = 8192;
 const MAX_BUNDLE_PATH: usize = MAX_PATH - 14;
@@ -630,6 +632,16 @@ pub fn launch_with_environment(
     request: LaunchRequest<'_>,
     environment: Option<&[u8]>,
 ) -> Result<LaunchResult, LaunchError> {
+    let mut normalized_command = [0u8; MAX_PATH];
+    let command = if request.command.first() == Some(&b'/') {
+        request.command
+    } else if request.command.contains(&b'/') || is_bundle_path(request.command) {
+        let length = normalize_existing_path_into(request.command, &mut normalized_command)?;
+        &normalized_command[..length]
+    } else {
+        request.command
+    };
+    let request = LaunchRequest { command, ..request };
     if let Some(blob) = environment {
         sunlight_ipc::spawn_env::validate(blob).map_err(|error| {
             LaunchError::SpawnFailed(match error {
@@ -817,7 +829,80 @@ fn launch_bundle(
             path_len: TERMINAL_PATH.len(),
         });
     }
+    if let Some(result) = launch_native_bundle(request, environment) {
+        return result;
+    }
     launch_chronos_bundle(request, environment)
+}
+
+fn launch_native_bundle(
+    request: LaunchRequest<'_>,
+    environment: Option<&[u8]>,
+) -> Option<Result<LaunchResult, LaunchError>> {
+    let manifest = match read_bundle_manifest(request.command) {
+        Ok(manifest) => manifest,
+        Err(_) => return None,
+    };
+    let metadata = match bundle_inspection::metadata(&manifest[..]) {
+        Ok(metadata) if metadata.runtime == RuntimeKind::Native => metadata,
+        Ok(_) => return None,
+        Err(_) => return Some(Err(LaunchError::InvalidBundle)),
+    };
+    let mut entry_path = [0u8; MAX_PATH];
+    let entry = if metadata.entry.as_bytes().starts_with(b"/") {
+        let length = metadata.entry.len();
+        if length >= entry_path.len() {
+            return Some(Err(LaunchError::InvalidBundle));
+        }
+        entry_path[..length].copy_from_slice(metadata.entry.as_bytes());
+        &entry_path[..length]
+    } else {
+        match metadata.payload_path(request.command, &mut entry_path) {
+            Ok(Some(length)) => &entry_path[..length],
+            Ok(None) => return Some(Err(LaunchError::MissingEntry)),
+            Err(_) => return Some(Err(LaunchError::InvalidBundle)),
+        }
+    };
+    if !is_executable(entry) {
+        return Some(Err(LaunchError::MissingEntry));
+    }
+    let mut argv: [&[u8]; MAX_ARGS] = [&[]; MAX_ARGS];
+    let mut argc = 0;
+    argv[argc] = entry;
+    argc += 1;
+    for argument in request.args {
+        if argument.len() > MAX_ARG_LEN || argument.contains(&0) {
+            return Some(Err(LaunchError::ArgTooLong));
+        }
+        if argc >= MAX_ARGS - 1 {
+            return Some(Err(LaunchError::TooManyArgs));
+        }
+        argv[argc] = argument;
+        argc += 1;
+    }
+    let mut trace_arg = [0u8; 64];
+    let trace_len = launch_trace::format_launch_arg(request.trace, &mut trace_arg).unwrap_or(0);
+    if trace_len != 0 {
+        if argc >= MAX_ARGS {
+            return Some(Err(LaunchError::TooManyArgs));
+        }
+        argv[argc] = &trace_arg[..trace_len];
+        argc += 1;
+    }
+    launch_trace::log_phase_now(request.trace, metadata.id, "spawn_entered", None);
+    Some(
+        spawn_environment(entry, &argv[..argc], environment)
+            .map(|pid| LaunchResult {
+                pid,
+                path_len: entry.len(),
+                path: {
+                    let mut path = [0u8; MAX_PATH];
+                    path[..entry.len()].copy_from_slice(entry);
+                    path
+                },
+            })
+            .map_err(LaunchError::SpawnFailed),
+    )
 }
 
 pub fn resolve_terminal_application(
@@ -1135,33 +1220,36 @@ fn parse_chronos_manifest<'a>(
 }
 
 fn toml_value<'a>(source: &'a [u8], wanted_section: &[u8], wanted_key: &[u8]) -> Option<&'a [u8]> {
-    let mut section = &[][..];
-    for raw_line in source.split(|byte| *byte == b'\n') {
-        let line = trim(raw_line);
-        if line.starts_with(b"[") && line.ends_with(b"]") {
-            section = &line[1..line.len() - 1];
-            continue;
-        }
-        if section != wanted_section || line.starts_with(b"#") {
-            continue;
-        }
-        let Some(separator) = line.iter().position(|byte| *byte == b'=') else {
-            continue;
-        };
-        let (key, value) = (&line[..separator], &line[separator + 1..]);
-        if trim(key) != wanted_key {
-            continue;
-        }
-        let value = trim(value);
-        if value.len() >= 2 && value[0] == b'"' && value[value.len() - 1] == b'"' {
-            return Some(&value[1..value.len() - 1]);
-        }
-        if value.iter().all(|byte| byte.is_ascii_digit()) {
-            return Some(value);
-        }
-        return None;
+    let value = manifest_values(source, wanted_section, wanted_key).next()?;
+    if value.len() >= 2 && value[0] == b'"' && value[value.len() - 1] == b'"' {
+        return Some(&value[1..value.len() - 1]);
     }
-    None
+    value
+        .iter()
+        .all(|byte| byte.is_ascii_digit())
+        .then_some(value)
+}
+
+fn manifest_values<'a, 'key>(
+    source: &'a [u8],
+    wanted_section: &'key [u8],
+    wanted_key: &'key [u8],
+) -> impl Iterator<Item = &'a [u8]> + use<'a, 'key> {
+    let mut section = &[][..];
+    source
+        .split(|byte| *byte == b'\n')
+        .filter_map(move |raw_line| {
+            let line = trim(raw_line);
+            if line.starts_with(b"[") && line.ends_with(b"]") {
+                section = &line[1..line.len() - 1];
+                return None;
+            }
+            if section != wanted_section || line.starts_with(b"#") {
+                return None;
+            }
+            let separator = line.iter().position(|byte| *byte == b'=')?;
+            (trim(&line[..separator]) == wanted_key).then(|| trim(&line[separator + 1..]))
+        })
 }
 
 fn read_bundle_manifest(bundle: &[u8]) -> Result<[u8; MAX_MANIFEST_BYTES], LaunchError> {
@@ -1180,7 +1268,12 @@ fn read_bundle_manifest(bundle: &[u8]) -> Result<[u8; MAX_MANIFEST_BYTES], Launc
 
 fn normalize_bundle_path(command: &[u8]) -> Result<[u8; MAX_PATH], LaunchError> {
     let path = normalize_existing_path(command)?;
-    if !is_bundle_path(&path[..command.len()]) {
+    if !is_bundle_path(
+        &path[..path
+            .iter()
+            .position(|byte| *byte == 0)
+            .unwrap_or(path.len())],
+    ) {
         return Err(LaunchError::InvalidBundle);
     }
     Ok(path)
@@ -1188,16 +1281,85 @@ fn normalize_bundle_path(command: &[u8]) -> Result<[u8; MAX_PATH], LaunchError> 
 
 fn normalize_existing_path(command: &[u8]) -> Result<[u8; MAX_PATH], LaunchError> {
     let mut path = [0u8; MAX_PATH];
-    let value = if command.first() == Some(&b'/') {
-        command
-    } else {
+    let length = normalize_existing_path_into(command, &mut path)?;
+    if length < path.len() {
+        path[length] = 0;
+    }
+    Ok(path)
+}
+
+fn normalize_existing_path_into(
+    command: &[u8],
+    out: &mut [u8; MAX_PATH],
+) -> Result<usize, LaunchError> {
+    if command.is_empty() || command.len() >= MAX_PATH || command.contains(&0) {
         return Err(LaunchError::InvalidCommand);
-    };
-    if value.len() >= MAX_PATH || value.contains(&0) || libc::stat(value).is_err() {
+    }
+    let mut absolute = [0u8; MAX_PATH];
+    let mut length = 0usize;
+    if command.first() == Some(&b'/') {
+        absolute[..command.len()].copy_from_slice(command);
+        length = command.len();
+    } else {
+        let cwd_len = libc::getcwd(&mut absolute).map_err(|_| LaunchError::InvalidCommand)?;
+        if cwd_len + 1 + command.len() >= absolute.len() {
+            return Err(LaunchError::InvalidCommand);
+        }
+        if cwd_len > 1 {
+            absolute[cwd_len] = b'/';
+            absolute[cwd_len + 1..cwd_len + 1 + command.len()].copy_from_slice(command);
+            length = cwd_len + 1 + command.len();
+        } else {
+            absolute[0] = b'/';
+            absolute[1..1 + command.len()].copy_from_slice(command);
+            length = 1 + command.len();
+        }
+    }
+    let mut write = 0usize;
+    let mut index = 0usize;
+    while index < length {
+        while index < length && absolute[index] == b'/' {
+            index += 1;
+        }
+        let start = index;
+        while index < length && absolute[index] != b'/' {
+            index += 1;
+        }
+        let part = &absolute[start..index];
+        if part.is_empty() || part == b"." {
+            continue;
+        }
+        if part == b".." {
+            while write > 1 && out[write - 1] != b'/' {
+                write -= 1;
+            }
+            if write > 1 {
+                write -= 1;
+            }
+            continue;
+        }
+        if write == 0 {
+            out[write] = b'/';
+            write += 1;
+        }
+        if write > 1 {
+            out[write] = b'/';
+            write += 1;
+        }
+        if write + part.len() >= out.len() {
+            return Err(LaunchError::InvalidCommand);
+        }
+        out[write..write + part.len()].copy_from_slice(part);
+        write += part.len();
+    }
+    if write == 0 {
+        out[0] = b'/';
+        write = 1;
+    }
+    if libc::stat(&out[..write]).is_err() {
         return Err(LaunchError::AppNotFound);
     }
-    path[..value.len()].copy_from_slice(value);
-    Ok(path)
+    Ok(write)
 }
 
 fn is_bundle_path(path: &[u8]) -> bool {

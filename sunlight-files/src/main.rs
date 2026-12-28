@@ -34,8 +34,9 @@ use sunlight_ipc::{
     monotonic_millis, process_yield, ProcessExit,
 };
 use sunlight_libc::file_ops::FileAction;
-use sunlight_libc::{self as libc, env, sun_open, NativeDirEntry as DirEntry, FT_DIR, FT_FILE};
-use sunlight_ui::image::{mime_icon, IconImage};
+use sunlight_libc::{self as libc, app_shortcuts, env, sun_open, NativeDirEntry as DirEntry, FT_DIR, FT_FILE};
+use sunlight_libc::sunapp_presentation::{self, Presentation};
+use sunlight_ui::image::{mime_icon, IconImage, RgbaImage};
 use sunlight_ui::widgets::drive_card::{DriveCard, DriveCardLayout};
 use sunlight_ui::{
     draw_scrollbar, App, AxisSizing, Canvas, Column, Event, LayoutBox, LayoutInvalidation, Rect,
@@ -303,6 +304,8 @@ enum ContextMenuItem {
     Sidebar,
     Preview,
     Properties,
+    ShowPackageContents,
+    CreateShortcut,
 }
 
 /// Floating context-menu state. `hovered` is the index of the item under the
@@ -1009,6 +1012,7 @@ struct State {
     selected_row: Option<usize>,
     selected_rows: Vec<bool>,
     entries: Vec<DirEntry>,
+    sunapps: Vec<Option<SunAppVisual>>,
     entry_count: usize,
     folder_count: usize,
     file_count: usize,
@@ -1017,6 +1021,11 @@ struct State {
     volume_count: usize,
     error: [u8; ERROR_LEN],
     error_len: usize,
+}
+
+struct SunAppVisual {
+    presentation: Presentation,
+    icon: Option<RgbaImage>,
 }
 
 impl State {
@@ -1038,6 +1047,7 @@ impl State {
             selected_row: None,
             selected_rows: Vec::new(),
             entries: Vec::new(),
+            sunapps: Vec::new(),
             entry_count: 0,
             folder_count: 0,
             file_count: 0,
@@ -1185,6 +1195,17 @@ impl State {
             }
         };
         if entry.file_type == FT_DIR {
+            if let Some(index) = self
+                .entries
+                .iter()
+                .position(|candidate| candidate.name_bytes() == entry.name_bytes())
+            {
+                if let Some(item) = sunapp_visual(self, index) {
+                    if let Some(bundle) = self.current_path.join(name) {
+                        return self.open_file_with_resolver(&bundle);
+                    }
+                }
+            }
             if let Some(next) = self.current_path.join(name) {
                 return self.navigate_to(next);
             }
@@ -1293,10 +1314,26 @@ impl State {
                 self.selected_rows.clear();
                 self.entries = entries;
                 self.entry_count = self.entries.len();
+                self.sunapps.clear();
+                self.sunapps.resize_with(self.entry_count, || None);
                 self.selected_rows.resize(self.entry_count, false);
                 self.entries[..self.entry_count].sort_by(compare_entries);
                 if self.descending {
                     self.entries.reverse();
+                }
+                for (index, entry) in self.entries[..self.entry_count].iter().enumerate() {
+                    if entry.file_type != FT_DIR || !entry.name_bytes().ends_with(b".sunapp") {
+                        continue;
+                    }
+                    let Ok(name) = core::str::from_utf8(entry.name_bytes()) else {
+                        continue;
+                    };
+                    let Some(bundle) = path.join(name) else {
+                        continue;
+                    };
+                    if let Some(item) = load_sunapp_visual(&bundle) {
+                        self.sunapps[index] = Some(item);
+                    }
                 }
                 for entry in self.entries[..self.entry_count].iter() {
                     if entry.file_type == FT_DIR {
@@ -1494,6 +1531,14 @@ impl FilesApp {
             layout_invalidation: LayoutInvalidation::new(),
             layout: FilesLayout::default(),
         }
+    }
+
+    fn sunapp_for_entry(&self, entry: &DirEntry) -> Option<&SunAppVisual> {
+        self.state
+            .entries
+            .iter()
+            .position(|candidate| candidate.name_bytes() == entry.name_bytes())
+            .and_then(|index| sunapp_visual(&self.state, index))
     }
 
     // ── Layout helpers ────────────────────────────────────────────────────
@@ -2311,6 +2356,8 @@ impl FilesApp {
                 ContextMenuItem::File(FileAction::Cut),
                 ContextMenuItem::File(FileAction::Paste),
                 ContextMenuItem::File(FileAction::CopyPath),
+                ContextMenuItem::ShowPackageContents,
+                ContextMenuItem::CreateShortcut,
                 ContextMenuItem::Properties,
             ],
             ContextTarget::Background => &[
@@ -2331,6 +2378,8 @@ impl FilesApp {
             ContextMenuItem::File(action) => action.label(),
             ContextMenuItem::ToggleView => "Icons / Details (F6)",
             ContextMenuItem::Properties => "Properties",
+            ContextMenuItem::ShowPackageContents => "Show Package Contents",
+            ContextMenuItem::CreateShortcut => "Create Desktop Shortcut",
         }
     }
 
@@ -2481,7 +2530,96 @@ impl FilesApp {
                 self.properties = Some(self.build_properties(target));
                 true
             }
+            ContextMenuItem::ShowPackageContents => {
+                let ContextTarget::Row(idx) = target else {
+                    return false;
+                };
+                let Some(entry) = self.state.entries.get(idx).copied() else {
+                    return false;
+                };
+                let Ok(name) = core::str::from_utf8(entry.name_bytes()) else {
+                    return false;
+                };
+                let Some(path) = self.state.current_path.join(name) else {
+                    return false;
+                };
+                self.state.navigate_to(path)
+            }
+            ContextMenuItem::CreateShortcut => self.create_selected_shortcut(),
         }
+    }
+
+    fn create_selected_shortcut(&mut self) -> bool {
+        let Some(index) = self.state.selected_rows.iter().position(|selected| *selected) else {
+            self.set_status_error("Select an application first");
+            return true;
+        };
+        let Some(entry) = self.state.entries.get(index).copied() else {
+            self.set_status_error("Selected application is unavailable");
+            return true;
+        };
+        let Ok(name) = core::str::from_utf8(entry.name_bytes()) else {
+            self.set_status_error("Invalid application name");
+            return true;
+        };
+        let Some(target) = self.state.current_path.join(name) else {
+            self.set_status_error("Application path is too long");
+            return true;
+        };
+        let (display_name, app_id, kind) = if let Some(item) = sunapp_visual(&self.state, index) {
+            (item.presentation.name.as_bytes(), Some(item.presentation.id.as_bytes()), app_shortcuts::TargetKind::SunApp)
+        } else if entry.file_type == FT_FILE
+            && libc::stat(target.as_str().as_bytes()).is_ok_and(|stat| stat.mode & 0o111 != 0)
+        {
+            (entry.name_bytes(), None, app_shortcuts::TargetKind::Executable)
+        } else {
+            self.set_status_error("Only SunApps and executable files support shortcuts");
+            return true;
+        };
+        let display_name_text = core::str::from_utf8(display_name).unwrap_or(name);
+        let Some(home) = libc::file_ops::home() else {
+            self.set_status_error("User home is unavailable");
+            return true;
+        };
+        let desktop = alloc::format!("{home}/Desktop");
+        let _ = libc::mkdir(desktop.as_bytes(), 0o700);
+        let filename = alloc::format!("{}/{}.desktop", desktop, display_name_text);
+        let mut rendered = [0u8; 1024];
+        let length = match app_shortcuts::render(app_shortcuts::Shortcut {
+            name: display_name,
+            app_id,
+            target: target.as_str().as_bytes(),
+            icon: None,
+            terminal: false,
+            kind,
+        }, &mut rendered) {
+            Ok(length) => length,
+            Err(_) => {
+                self.set_status_error("Cannot create shortcut metadata");
+                return true;
+            }
+        };
+        let fd = match libc::open_with_flags_mode(
+            filename.as_bytes(),
+            libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL,
+            0o644,
+        ) {
+            Ok(fd) => fd,
+            Err(_) => {
+                self.set_status_error("Shortcut already exists or Desktop is unavailable");
+                return true;
+            }
+        };
+        let result = libc::write_all(fd, &rendered[..length]);
+        let _ = libc::close(fd);
+        match result {
+            Ok(()) => {
+                self.set_status("Desktop shortcut created");
+                self.refresh_directory();
+            }
+            Err(_) => self.set_status_error("Cannot write desktop shortcut"),
+        }
+        true
     }
 
     /// Left-click while the Properties dialog is open: Close button, consume
@@ -3190,6 +3328,27 @@ impl FilesApp {
                         h,
                     ),
                 );
+            } else if let Some(item) = sunapp_visual(&self.state, idx) {
+                if let Some(icon) = &item.icon {
+                    let (w, h) = sunlight_ui::image::simg::fit_dimensions(
+                        icon.width,
+                        icon.height,
+                        bounds.w,
+                        bounds.h,
+                    );
+                    draw_argb_image(
+                        &mut clipped,
+                        icon,
+                        Rect::new(
+                            bounds.x + (bounds.w - w) as i32 / 2,
+                            bounds.y + (bounds.h - h) as i32 / 2,
+                            w,
+                            h,
+                        ),
+                    );
+                } else if let Some(icon) = self.mime_icons.application_executable {
+                    clipped.draw_icon(&icon, bounds);
+                }
             } else if identity(&mut clipped, bounds, key.0, key.1) {
             } else if let Some(icon) = self.mime_icons.icon_for_entry(entry) {
                 clipped.draw_icon(&icon, bounds);
@@ -3204,7 +3363,7 @@ impl FilesApp {
                     tile.w.saturating_sub(8),
                     2 * sf_lh(FontRole::UiSmall),
                 ),
-                entry_name_str(&entry),
+                entry_display_name(&self.state, idx, &entry),
                 2,
                 theme.text,
             );
@@ -3336,7 +3495,13 @@ impl FilesApp {
             let icon_y = row_y + (ROW_H as i32 - 24) / 2;
             let icon_rect = Rect::new(row.x + 8, icon_y, 24, 24);
             let key = file_key(&entry, self.state.current_path == self.state.home_path);
-            if identity(canvas, icon_rect, key.0, key.1) {
+            if let Some(item) = sunapp_visual(&self.state, idx) {
+                if let Some(icon) = &item.icon {
+                    draw_argb_image(canvas, icon, icon_rect);
+                } else if let Some(icon) = self.mime_icons.application_executable {
+                    canvas.draw_icon(&icon, icon_rect);
+                }
+            } else if identity(canvas, icon_rect, key.0, key.1) {
             } else if let Some(icon) = self.mime_icons.icon_for_entry(entry) {
                 canvas.draw_icon(&icon, icon_rect);
             } else {
@@ -3359,13 +3524,15 @@ impl FilesApp {
                     name_w.saturating_sub(8),
                     sf_lh(FontRole::UiRegular),
                 ),
-                entry_name_str(&entry),
+                entry_display_name(&self.state, idx, &entry),
                 1,
                 name_color,
             );
 
             let type_label = match entry.file_type {
-                FT_DIR => "Directory",
+                FT_DIR => sunapp_visual(&self.state, idx)
+                    .map(|item| item.presentation.type_label())
+                    .unwrap_or("Directory"),
                 FT_FILE => file_type_label(entry.name_bytes(), mime_for_name(entry.name_bytes())),
                 _ => "Other",
             };
@@ -3654,7 +3821,9 @@ impl FilesApp {
 
         let mime = mime_for_name(name_bytes);
         let type_label = if entry.file_type == FT_DIR {
-            "Directory"
+            self.sunapp_for_entry(&entry)
+                .map(|item| item.presentation.type_label())
+                .unwrap_or("Directory")
         } else {
             file_type_label(name_bytes, mime)
         };
@@ -3797,7 +3966,13 @@ impl FilesApp {
             let sz = preview.h.min(64);
             let ix = preview.x + (preview.w as i32 - sz as i32) / 2;
             let iy = preview.y + (preview.h as i32 - sz as i32) / 2;
-            if let Some(icon) = self.mime_icons.icon_for_entry(entry) {
+            if let Some(item) = self.sunapp_for_entry(&entry) {
+                if let Some(icon) = &item.icon {
+                    draw_argb_image(canvas, icon, Rect::new(ix, iy, sz, sz));
+                } else if let Some(icon) = self.mime_icons.application_executable {
+                    canvas.draw_icon(&icon, Rect::new(ix, iy, sz, sz));
+                }
+            } else if let Some(icon) = self.mime_icons.icon_for_entry(entry) {
                 canvas.draw_icon(&icon, Rect::new(ix, iy, sz, sz));
             } else {
                 canvas.draw_ui_symbol_centered(
@@ -3940,9 +4115,11 @@ impl FilesApp {
                         FileAction::Refresh => Refresh_16,
                     },
                     ContextMenuItem::Properties => Properties_16,
+                    ContextMenuItem::ShowPackageContents => Open_16,
                     ContextMenuItem::Sidebar => Sidebar_16,
                     ContextMenuItem::Preview => Preview_16,
                     ContextMenuItem::ToggleView => Grid_16,
+                    ContextMenuItem::CreateShortcut => Open_16,
                 };
                 icon.draw(
                     canvas,
@@ -4953,6 +5130,57 @@ fn read_file_head(path: &[u8], out: &mut [u8]) -> usize {
     }
     let _ = libc::close(fd);
     total
+}
+
+fn read_file_bounded(path: &[u8], limit: usize) -> Option<Vec<u8>> {
+    let fd = libc::open(path).ok()?;
+    let mut data = Vec::new();
+    if data.try_reserve_exact(limit.min(4096)).is_err() {
+        let _ = libc::close(fd);
+        return None;
+    }
+    let mut buf = [0u8; 4096];
+    while data.len() < limit {
+        let n = libc::read(fd, &mut buf).ok()?;
+        if n == 0 {
+            break;
+        }
+        let take = n.min(limit - data.len());
+        data.extend_from_slice(&buf[..take]);
+        if take < n {
+            break;
+        }
+    }
+    let _ = libc::close(fd);
+    Some(data)
+}
+
+fn load_sunapp_visual(bundle: &PathBuf) -> Option<SunAppVisual> {
+    let manifest_path = bundle.join("Manifest.toml")?;
+    let manifest = read_file_bounded(manifest_path.as_str().as_bytes(), 64 * 1024)?;
+    let presentation = Presentation::inspect(bundle.as_str(), &manifest).ok()?;
+    let icon = presentation
+        .icon_path()
+        .filter(|path| sunapp_presentation::supported_icon_path(path))
+        .and_then(|path| {
+            let bytes = read_file_bounded(path.as_bytes(), sunapp_presentation::MAX_ICON_BYTES)?;
+            if path.ends_with(".svg") || path.ends_with(".SVG") {
+                sunlight_ui::image::decode_svg(&bytes, 96, 96).ok()
+            } else {
+                sunlight_ui::image::decode_simg(&bytes).ok()
+            }
+        })
+        .map(|image| sunlight_ui::image::scale_fit(&image, 96, 96));
+    Some(SunAppVisual { presentation, icon })
+}
+
+fn sunapp_visual<'a>(state: &'a State, index: usize) -> Option<&'a SunAppVisual> {
+    state.sunapps.get(index).and_then(Option::as_ref)
+}
+
+fn entry_display_name<'a>(state: &'a State, index: usize, entry: &'a DirEntry) -> &'a str {
+    let fallback = core::str::from_utf8(entry.name_bytes()).unwrap_or("?");
+    sunapp_presentation::display_name(sunapp_visual(state, index).map(|item| &item.presentation), fallback)
 }
 
 /// Longest char-boundary prefix of `text` whose vector-font width fits `max_w`.

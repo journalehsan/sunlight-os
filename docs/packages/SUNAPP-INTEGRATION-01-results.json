@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "milestone": "SUNAPP-INTEGRATION-01",
+  "overall": "PARTIAL",
+  "source_includes_uncommitted_milestone_changes": true,
+  "checks": [
+    {
+      "id": "catalog_ipc_notification",
+      "layer": "hosted",
+      "status": "PASS",
+      "command": "cargo test -p sunlight-ipc --lib --target x86_64-unknown-linux-gnu --locked sunapp_catalog",
+      "evidence": "Versioned request and generation notification validation pass."
+    },
+    {
+      "id": "shared_identity_and_cache",
+      "layer": "hosted",
+      "status": "PASS",
+      "command": "cargo test -p sunlight-libc --lib --target x86_64-unknown-linux-gnu --locked sunapp_presentation",
+      "evidence": "Scope disambiguation, PID reuse separation, icon path validation, and targeted invalidation pass."
+    },
+    {
+      "id": "system_monitor_consumer",
+      "layer": "hosted",
+      "status": "PASS",
+      "command": "cargo check -p sunlight-tasks --target x86_64-unknown-linux-gnu --locked",
+      "evidence": "Applications view uses the shared process-to-registry resolver."
+    },
+    {
+      "id": "vortex_consumer_build",
+      "layer": "hosted",
+      "status": "PASS",
+      "command": "cargo check -p sunlight-vortex-shell --target x86_64-unknown-linux-gnu --locked",
+      "evidence": "Existing shared Presentation path and shell build remain valid."
+    },
+    {
+      "id": "launcher",
+      "layer": "source",
+      "status": "PARTIAL",
+      "evidence": "Static AppId/Start Menu registry remains; no live catalog IPC refresh."
+    },
+    {
+      "id": "dock",
+      "layer": "source",
+      "status": "PARTIAL",
+      "evidence": "Pinned/running state remains enum/path based; notification contract is not connected."
+    },
+    {
+      "id": "display",
+      "layer": "source",
+      "status": "PARTIAL",
+      "evidence": "PID ownership is trusted, but Window has no catalog identity/icon field."
+    },
+    {
+      "id": "native_end_to_end",
+      "layer": "native",
+      "status": "BLOCKED",
+      "evidence": "Installer/catalog service is incomplete and prior DevVM identity/build verification is blocked."
+    },
+    {
+      "id": "screenshots",
+      "layer": "native-ui",
+      "status": "NOT_RUN",
+      "evidence": "No new SunApp install or desktop session was safely exercised."
+    },
+    {
+      "id": "resource_measurements",
+      "layer": "performance",
+      "status": "NOT_RUN",
+      "evidence": "No before/after native measurements were collected."
+    }
+  ],
+  "limitations": [
+    "SUNAPP-ICONS-01 and SUNAPP-DESKTOP-01 reports are absent from this checkout.",
+    "No running application-catalog service owns /run/sunlight/apps/catalog.json.",
+    "Vortex Launcher/Dock and Display still retain legacy static mappings.",
+    "System Monitor cannot associate unknown dynamic applications without catalog IPC."
+  ]
+}

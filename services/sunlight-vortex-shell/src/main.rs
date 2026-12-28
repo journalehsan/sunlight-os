@@ -41,6 +41,7 @@ use sunlight_ipc::{
 };
 use sunlight_libc::file_ops::FileAction;
 use sunlight_libc::{self as libc, sun_exec, sun_open, DirEntry, FT_DIR};
+use sunlight_libc::sunapp_presentation::{self, Presentation};
 use sunlight_networkd::{
     DerivedConnectionState, NetworkClient, NetworkPanelSummary, SnapshotError,
 };
@@ -330,6 +331,7 @@ impl DesktopTheme {
             DesktopIconKind::File | DesktopIconKind::DesktopEntry => self.file,
             DesktopIconKind::Drive => self.drive,
             DesktopIconKind::Network => self.network,
+            DesktopIconKind::SunApp => self.application_executable,
         }
     }
 
@@ -1408,6 +1410,7 @@ enum DesktopIconKind {
     Image,
     File,
     DesktopEntry,
+    SunApp,
 }
 
 struct DesktopIcon {
@@ -1416,6 +1419,8 @@ struct DesktopIcon {
     _tooltip: String,
     _action: String,
     kind: DesktopIconKind,
+    sunapp: Option<Presentation>,
+    runtime_icon: Option<alloc::sync::Arc<RgbaImage>>,
     rect: Rect,
 }
 
@@ -2576,6 +2581,31 @@ impl VortexShell {
                     Err(_) => {
                         Self::desktop_file_error("Cannot open folder in Files");
                         false
+                    }
+                }
+            }
+            DesktopIconKind::SunApp => {
+                let installed = self
+                    .desktop_icons
+                    .get(idx)
+                    .and_then(|icon| icon.sunapp.as_ref())
+                    .is_some_and(|app| app.installed);
+                if installed {
+                    self.open_file_via_resolver(&path, LaunchSource::Shortcut)
+                } else {
+                    let trace = self.next_launch_trace(LaunchSource::Shortcut);
+                    match sun_exec::launch(sun_exec::LaunchRequest {
+                        trace,
+                        source: LaunchSource::Shortcut,
+                        command: b"files",
+                        args: &[path.as_bytes()],
+                        require_display: true,
+                    }) {
+                        Ok(_) => true,
+                        Err(_) => {
+                            Self::desktop_file_error("Cannot inspect application bundle");
+                            false
+                        }
                     }
                 }
             }
@@ -5779,6 +5809,8 @@ fn make_desktop_icon(
         _tooltip: String::from(tooltip),
         _action: action,
         kind,
+        sunapp: None,
+        runtime_icon: None,
         rect: Rect::new(0, 0, 0, 0),
     }
 }
@@ -5820,6 +5852,48 @@ fn load_drive_icons() -> Vec<DesktopIcon> {
     icons
 }
 
+fn read_bounded_file(path: &[u8], limit: usize) -> Option<Vec<u8>> {
+    let fd = libc::open(path).ok()?;
+    let mut data = Vec::new();
+    if data.try_reserve_exact(limit.min(4096)).is_err() {
+        let _ = libc::close(fd);
+        return None;
+    }
+    let mut buf = [0u8; 4096];
+    while data.len() < limit {
+        let n = libc::read(fd, &mut buf).ok()?;
+        if n == 0 {
+            break;
+        }
+        let take = n.min(limit - data.len());
+        data.extend_from_slice(&buf[..take]);
+        if take < n {
+            break;
+        }
+    }
+    let _ = libc::close(fd);
+    Some(data)
+}
+
+fn desktop_sunapp(path: &str) -> Option<(Presentation, alloc::sync::Arc<RgbaImage>)> {
+    let manifest_path = format!("{path}/Manifest.toml");
+    let manifest = read_bounded_file(manifest_path.as_bytes(), 64 * 1024)?;
+    let presentation = Presentation::inspect(path, &manifest).ok()?;
+    let icon_path = presentation
+        .icon_path()
+        .filter(|path| sunapp_presentation::supported_icon_path(path))?;
+    let icon = read_bounded_file(icon_path.as_bytes(), sunapp_presentation::MAX_ICON_BYTES)
+        .and_then(|bytes| {
+            if icon_path.ends_with(".svg") || icon_path.ends_with(".SVG") {
+                sunlight_ui::image::decode_svg(&bytes, 64, 64).ok()
+            } else {
+                decode_simg(&bytes).ok()
+            }
+        })
+        .map(|image| alloc::sync::Arc::new(sunlight_ui::image::scale_fit(&image, 64, 64)))?;
+    Some((presentation, icon))
+}
+
 fn load_desktop_dir_icons(desktop_dir: &str) -> Vec<DesktopIcon> {
     let mut icons = Vec::new();
     if let Ok(entries) = libc::file_ops::read_directory(desktop_dir, 4096) {
@@ -5827,21 +5901,44 @@ fn load_desktop_dir_icons(desktop_dir: &str) -> Vec<DesktopIcon> {
             let Ok(name) = core::str::from_utf8(entry.name_bytes()) else {
                 continue;
             };
-            let name = String::from(name);
+            let filesystem_name = String::from(name);
             if name.is_empty() {
                 continue;
             }
-            let path = join_path(desktop_dir, &name);
-            let kind = if entry.file_type == FT_DIR {
-                DesktopIconKind::Folder
+            let path = join_path(desktop_dir, &filesystem_name);
+            let mut sunapp = None;
+            let mut runtime_icon = None;
+            let (name, kind) = if entry.file_type == FT_DIR
+                && filesystem_name.ends_with(".sunapp")
+            {
+                if let Some((presentation, icon)) = desktop_sunapp(&path) {
+                    let display_name = presentation.name.clone();
+                    sunapp = Some(presentation);
+                    runtime_icon = Some(icon);
+                    (display_name, DesktopIconKind::SunApp)
+                } else {
+                    (filesystem_name.clone(), DesktopIconKind::Folder)
+                }
+            } else if entry.file_type == FT_DIR {
+                (filesystem_name.clone(), DesktopIconKind::Folder)
             } else if is_supported_image_name(&name) {
-                DesktopIconKind::Image
+                (filesystem_name.clone(), DesktopIconKind::Image)
             } else if name.ends_with(".desktop") {
-                DesktopIconKind::DesktopEntry
+                (
+                    filesystem_name
+                        .strip_suffix(".desktop")
+                        .filter(|stem| !stem.is_empty())
+                        .unwrap_or(&filesystem_name)
+                        .into(),
+                    DesktopIconKind::DesktopEntry,
+                )
             } else {
-                DesktopIconKind::File
+                (filesystem_name.clone(), DesktopIconKind::File)
             };
-            icons.push(make_desktop_icon(name, "Desktop entry", path, kind));
+            let mut icon = make_desktop_icon(name, "Desktop entry", path, kind);
+            icon.sunapp = sunapp;
+            icon.runtime_icon = runtime_icon;
+            icons.push(icon);
         }
     }
     icons.sort_by(|a, b| a.name.as_bytes().cmp(b.name.as_bytes()));
@@ -5934,6 +6031,7 @@ fn desktop_icon_visual(kind: DesktopIconKind, theme: &Theme) -> (&'static [u16; 
         DesktopIconKind::Network => (&NETWORK_SETTINGS_ROWS, theme.text),
         DesktopIconKind::Drive => (&DRIVE_ROWS, theme.warn),
         DesktopIconKind::Folder => (&FOLDER_ROWS, theme.accent_hover),
+        DesktopIconKind::SunApp => (&FILE_ROWS, theme.accent),
         DesktopIconKind::Image => (&FILE_ROWS, theme.accent),
         DesktopIconKind::File | DesktopIconKind::DesktopEntry => (&FILE_ROWS, theme.text),
     }
@@ -5976,8 +6074,12 @@ fn draw_desktop_icons(
 
         let icon_rect = Rect::new(slot.x + 18, slot.y + 6, 48, 40);
 
-        // Prefer TGA theme icon; fall back to pixel-art if not loaded.
-        if let Some(tga) = dt.icon_for_entry(icon.kind, &icon.name) {
+        // Bundle-local artwork is resolved once during directory refresh and
+        // rendered through the same bounded owned-image path as other runtime icons.
+        if let Some(image) = &icon.runtime_icon {
+            canvas.draw_rgba_image(image, icon_rect);
+        // Prefer the shared Horizon theme icon; fall back to pixel-art if not loaded.
+        } else if let Some(tga) = dt.icon_for_entry(icon.kind, &icon.name) {
             canvas.draw_icon(&tga, icon_rect);
         } else {
             let (rows, color) = desktop_icon_visual(icon.kind, theme);
