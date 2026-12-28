@@ -349,7 +349,7 @@ mod io {
         pub static FAIL_SYNC: core::cell::Cell<usize> = const { core::cell::Cell::new(0) };
     }
     pub fn open_with_flags(path: &[u8], flags: u64) -> Result<Fd, Errno> {
-        assert_eq!(flags, crate::O_NOFOLLOW);
+        assert_eq!(flags & !crate::O_WRONLY, crate::O_NOFOLLOW);
         if stat(path)?.file_type != crate::FT_FILE {
             return Err(Errno::Access);
         }

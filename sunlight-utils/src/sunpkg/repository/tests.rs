@@ -274,7 +274,9 @@ fn hosted_registry_release() {
         .unwrap()
         .as_secs();
     index.require_current(now).unwrap();
-    let release = index::select(&index.signed, "git", Some("2.56.1+sunlight.1"), "stable").unwrap();
+    let version = std::env::var("SUNPKG_QUALIFICATION_VERSION")
+        .unwrap_or_else(|_| "2.56.1+sunlight.1".into());
+    let release = index::select(&index.signed, "git", Some(&version), "stable").unwrap();
     let data = std::fs::read(std::env::var("SUNPKG_QUALIFICATION_ARTIFACT").unwrap()).unwrap();
     assert_eq!(data.len() as u64, release.byte_size);
     assert_eq!(hex_string(&Sha256::digest(&data)), release.sha256);
@@ -319,5 +321,32 @@ fn latest_uses_numeric_revisions_and_only_compatible_releases() {
             .unwrap()
             .version,
         "2.56.1+sunlight.10"
+    );
+}
+
+#[test]
+fn discovery_never_switches_channels_or_uses_a_short_name() {
+    let key = SigningKey::from_bytes(&[7; 32]);
+    let raw = signed_index(&key, |signed| {
+        let entries = signed["releases"].as_array_mut().unwrap();
+        let mut next = entries[0].clone();
+        next["version"] = json!("2.56.1+sunlight.2");
+        entries.push(next.clone());
+        next["channel"] = json!("testing");
+        entries.push(next);
+    });
+    let signed = index::verify(&raw, &key.verifying_key()).unwrap().signed;
+    let id = "org.sunlight.helios.git";
+    let old = "2.56.1+sunlight.1";
+    assert!(index::newer(&signed, "git", old, "stable").is_err());
+    assert!(index::newer(&signed, id, old, "testing").is_err());
+    assert!(index::newer(&signed, id, "2.56.1+sunlight.2", "stable").is_err());
+    assert!(index::newer(&signed, id, "2.57.0", "stable").is_err());
+    assert_eq!(
+        index::newer(&signed, id, old, "stable")
+            .unwrap()
+            .unwrap()
+            .version,
+        "2.56.1+sunlight.2"
     );
 }

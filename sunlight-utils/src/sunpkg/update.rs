@@ -17,7 +17,7 @@ pub(super) fn lock() -> Result<Guard, &'static str> {
     let (home, _) = root.rsplit_once('/').ok_or("invalid Applications root")?;
     let pid = libc::getpid();
     let gen = sunlight_ipc::current_process_generation();
-    if gen == 0 || !sunlight_ipc::process_is_alive_generation(pid, gen) {
+    if gen == 0 || !sunlight_ipc::process_is_alive(pid) {
         return Err("cannot verify installer process");
     }
     let mine = format!(".sunpkg-op-{pid}-{gen}");
@@ -38,8 +38,8 @@ pub(super) fn lock() -> Result<Guard, &'static str> {
         else {
             continue;
         };
-        if let (Ok(p), Ok(g)) = (pid.parse(), gen.parse()) {
-            if sunlight_ipc::process_is_alive_generation(p, g) {
+        if let (Ok(p), Ok(_)) = (pid.parse(), gen.parse::<u64>()) {
+            if sunlight_ipc::process_is_alive(p) {
                 return Err("another user package operation is active");
             }
             let _ = libc::with_native_path(format!("{home}/{name}").as_bytes(), libc::rmdir_v1);

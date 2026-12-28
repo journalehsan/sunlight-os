@@ -62,7 +62,7 @@ fn version_at(path: &str, id: &str) -> Result<String> {
     let m = metadata(&buf).map_err(|_| CHANGED)?;
     if m.id != id
         || m.runtime != RuntimeKind::Helios
-        || !matches!(m.kind, "terminal" | "graphical")
+        || !matches!(m.kind, "terminal" | "gui")
         || !m.entry.starts_with("Program/")
         || !m.entry.split('/').all(component)
     {
@@ -134,7 +134,8 @@ fn durable_tree(path: &str, owner: u32, expected: Hash) -> Result<()> {
         if n.kind == FT_DIR {
             sync(&p)?;
         } else {
-            let fd = io::open_with_flags(p.as_bytes(), crate::O_NOFOLLOW).map_err(|_| CHANGED)?;
+            let fd = io::open_with_flags(p.as_bytes(), crate::O_NOFOLLOW | crate::O_WRONLY)
+                .map_err(|_| CHANGED)?;
             io::file_sync(fd)
                 .and(io::close(fd))
                 .map_err(|_| SYNC_PENDING)?;
@@ -149,6 +150,42 @@ fn finish(root: &str, log: &str) -> Result<()> {
     sync(root)
 }
 
+// Only materialized nodes from this exact copy plan may be reclaimed.
+// A short file or an unexpected node needs inspection. Never follow an
+// untrusted name out of the Applications parent or delete an unknown tree.
+fn abandon(root: &str, name: &str, owner: u32) -> Result<()> {
+    let log = format!("{root}/{name}");
+    let bytes = read(&log, (LIMIT + 2) * 32 + 1)?;
+    if bytes.len() < 96 || !bytes.len().is_multiple_of(32) || bytes.len() > (LIMIT + 2) * 32 {
+        return Err(CHANGED);
+    }
+    let hashes = &bytes[32..bytes.len() - 32];
+    let expected = Sha256::digest(hashes).into();
+    let incoming = slot(root, "version", &expected);
+    if slot(root, "copy", &expected) != log || !authorized_prefix(&incoming, &[], &bytes) {
+        return Err(CHANGED);
+    }
+    if !absent(&incoming) {
+        let nodes = inventory(&incoming, owner).map_err(|_| CHANGED)?;
+        if nodes
+            .iter()
+            .any(|n| !hashes.chunks_exact(32).any(|h| h == n.hash))
+        {
+            return Err(CHANGED);
+        }
+        for n in nodes.iter().rev() {
+            let p = format!("{incoming}{}", n.relative);
+            if n.kind == FT_DIR {
+                io::rmdir(p.as_bytes())
+            } else {
+                io::unlink(p.as_bytes())
+            }
+            .map_err(|_| CLEANUP_PENDING)?;
+        }
+    }
+    finish(root, &log)
+}
+
 /// At restart, an intact pre-commit name wins. In the gap publish the
 /// verified incoming slot, or restore the preserved original if damaged.
 pub fn recover(root: &str, owner: u32) -> Result<()> {
@@ -159,6 +196,10 @@ pub fn recover(root: &str, owner: u32) -> Result<()> {
         let Ok(name) = core::str::from_utf8(e.name_bytes()) else {
             continue;
         };
+        if name.starts_with(".copy-") && name.len() == 70 {
+            abandon(root, name, owner)?;
+            continue;
+        }
         let Some(leaf) = name.strip_prefix(".switch-") else {
             continue;
         };
@@ -221,18 +262,31 @@ pub fn replace(
     sync(root)?;
     if let Some(src) = source {
         if absent(&incoming) {
-            if file_ops::copy_tree_no_replace(src, &incoming).is_err() {
-                if directory(&incoming, target.owner) {
-                    let _ = file_ops::remove_tree(&incoming);
-                }
+            let uid = io::stat(src.as_bytes()).map_err(|_| CHANGED)?.uid;
+            let plan = inventory(src, uid).map_err(|_| CHANGED)?;
+            if tree_hash(&plan) != new {
                 return Err(CHANGED);
             }
-            expose(&incoming)?;
+            let journal = slot(root, "copy", &new);
+            create(&journal, &record(&incoming, &plan))?;
+            sync(root)?;
+            let staged = file_ops::copy_tree_no_replace(src, &incoming)
+                .map_err(|_| CHANGED)
+                .and_then(|_| expose(&incoming))
+                .and_then(|_| durable_tree(&incoming, target.owner, new));
+            if let Err(code) = staged {
+                abandon(root, journal.rsplit('/').next().unwrap(), target.owner)?;
+                return Err(code);
+            }
+            finish(root, &journal)?;
+        } else {
+            durable_tree(&incoming, target.owner, new)?;
         }
     } else if previous(target, id)?.0 != new {
         return Err(CHANGED);
+    } else {
+        durable_tree(&incoming, target.owner, new)?;
     }
-    durable_tree(&incoming, target.owner, new)?;
     let next = version_at(&incoming, id)?;
     let direction = if source.is_some() {
         Ordering::Greater
@@ -312,7 +366,7 @@ mod tests {
     #[test]
     fn interrupted_switches_and_offline_rollback() {
         for rollback in [false, true] {
-            for cut in 0..=9 {
+            for cut in 0..=14 {
                 let root = format!(
                     "{}/switch-{}-{rollback}-{cut}",
                     std::env::temp_dir().display(),

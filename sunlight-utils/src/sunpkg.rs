@@ -5,6 +5,8 @@ extern crate alloc;
 use alloc::{format, string::String};
 use core::fmt::{self, Write};
 use sunlight_elf::{classify_personality, Personality, EM_X86_64, HELIOS_LINUX_MARKER};
+use sunlight_ipc::sunapp_install::{self, State as InstallState};
+use sunlight_ipc::{ipc_call_timeout, nameserver_lookup_timeout, shm_create, shm_free, IpcMsg};
 use sunlight_libc::{
     self as libc,
     sun_exec::{
@@ -14,11 +16,9 @@ use sunlight_libc::{
     Errno, FT_DIR, FT_FILE, MAX_PATH,
 };
 use sunlight_tui::output::writer;
-use sunlight_ipc::{ipc_call_timeout, nameserver_lookup_timeout, shm_create, shm_free, IpcMsg};
-use sunlight_ipc::sunapp_install::{self, State as InstallState};
 
-mod repository;
 mod removal;
+mod repository;
 mod update;
 
 const SYSTEM_APPS: &str = "/Applications";
@@ -93,9 +93,15 @@ fn parse<'a>(args: &[&'a str]) -> Result<Command<'a>, &'static str> {
             Scope::flag(flag).ok_or("expected --user or --system")?,
             path,
         ),
-        ["outdated", flag] => Command::Outdated(Scope::flag(flag).ok_or("expected --user or --system")?),
-        ["update", id, flag] if sunapp_install::valid_id(id) => Command::Update(Scope::flag(flag).ok_or("expected --user or --system")?,id),
-        ["rollback", id, flag] if sunapp_install::valid_id(id) => Command::Rollback(Scope::flag(flag).ok_or("expected --user or --system")?,id),
+        ["outdated", flag] => {
+            Command::Outdated(Scope::flag(flag).ok_or("expected --user or --system")?)
+        }
+        ["update", id, flag] if sunapp_install::valid_id(id) => {
+            Command::Update(Scope::flag(flag).ok_or("expected --user or --system")?, id)
+        }
+        ["rollback", id, flag] if sunapp_install::valid_id(id) => {
+            Command::Rollback(Scope::flag(flag).ok_or("expected --user or --system")?, id)
+        }
         ["sync"] => Command::Sync,
         ["search", query] if !query.trim().is_empty() => Command::Search(query),
         ["info", package] if repository::valid_package_id(package) => Command::Info(package),
@@ -108,7 +114,9 @@ fn parse<'a>(args: &[&'a str]) -> Result<Command<'a>, &'static str> {
                 package,
             )
         }
-        ["remove", id, flag] if sunapp_install::valid_id(id) => Command::Remove(Scope::flag(flag).ok_or("expected --user or --system")?,id),
+        ["remove", id, flag] if sunapp_install::valid_id(id) => {
+            Command::Remove(Scope::flag(flag).ok_or("expected --user or --system")?, id)
+        }
         ["list"] => Command::List(None),
         ["list", flag] => Command::List(Some(
             Scope::flag(flag).ok_or("expected --user or --system")?,
@@ -209,12 +217,22 @@ fn execute(
 ) -> Result<i32, fmt::Error> {
     let command = parse(args);
     let _guard = match command {
-        Ok(Command::Install(Scope::User,_) | Command::Remove(Scope::User,_) | Command::RemoteInstall(Scope::User,_) | Command::Update(Scope::User,_) | Command::Rollback(Scope::User,_)) if cfg!(target_os="none") => {
-            match update::lock() {
-                Ok(guard) => Some(guard),
-                Err(e) => {writeln!(diagnostic,"sunpkg: {e}")?;return Ok(1);}
+        Ok(
+            Command::Install(Scope::User, _)
+            | Command::Remove(Scope::User, _)
+            | Command::RemoteInstall(_, _)
+            | Command::Update(_, _)
+            | Command::Rollback(Scope::User, _)
+            | Command::Sync
+            | Command::List(Some(Scope::User))
+            | Command::Outdated(Scope::User),
+        ) if cfg!(target_os = "none") => match update::lock() {
+            Ok(guard) => Some(guard),
+            Err(e) => {
+                writeln!(diagnostic, "sunpkg: {e}")?;
+                return Ok(1);
             }
-        }
+        },
         _ => None,
     };
     match command {
@@ -222,9 +240,18 @@ fn execute(
             writeln!(diagnostic, "sunpkg: {reason}. See sunpkg --help.")?;
             return Ok(2);
         }
-        Ok(Command::Remove(scope,id)) => match removal::run(scope,id) {
-            Ok(()) => writeln!(out,"Removed {id} ({})",scope.label())?,
-            Err(reason) => {writeln!(diagnostic,"sunpkg: {reason}")?; return Ok(if reason.contains("cancelled"){130}else if reason.contains("unavailable"){3}else{1});}
+        Ok(Command::Remove(scope, id)) => match removal::run(scope, id) {
+            Ok(()) => writeln!(out, "Removed {id} ({})", scope.label())?,
+            Err(reason) => {
+                writeln!(diagnostic, "sunpkg: {reason}")?;
+                return Ok(if reason.contains("cancelled") {
+                    130
+                } else if reason.contains("unavailable") {
+                    3
+                } else {
+                    1
+                });
+            }
         },
         Ok(Command::Help) => out.write_str(HELP)?,
         Ok(Command::Version) => writeln!(out, "sunpkg {}", env!("CARGO_PKG_VERSION"))?,
@@ -283,7 +310,7 @@ fn execute(
         Ok(command) => {
             if let Err(error) = repository::execute(command, out) {
                 writeln!(diagnostic, "sunpkg: {error}")?;
-                return Ok(if error.contains("cancelled"){130}else{1});
+                return Ok(if error.contains("cancelled") { 130 } else { 1 });
             }
         }
     }
@@ -357,7 +384,8 @@ fn install_native(scope: Scope, source: &str) -> Result<(), &'static str> {
     // Reject a backend without directory sync before staging or recovery.
     libc::dir_sync(root.as_bytes())
         .map_err(|_| "cannot synchronize user Applications directory")?;
-    libc::sunapp_remove::recover(&final_path,uid as u32).map_err(|_|"unresolved removal transaction")?;
+    libc::sunapp_remove::recover(&final_path, uid as u32)
+        .map_err(|_| "unresolved removal transaction")?;
     if libc::stat(final_path.as_bytes()).is_ok() {
         return Err("an application with this bundle name is already installed");
     }
@@ -374,16 +402,19 @@ fn install_native(scope: Scope, source: &str) -> Result<(), &'static str> {
         let _ = sunlight_libc::file_ops::remove_tree(&staged);
         return Err("atomic publication failed; staged files were not published");
     }
-    libc::dir_sync(root.as_bytes())
-        .map_err(|_| "application published but durability unconfirmed, check sunpkg list --user")?;
+    libc::dir_sync(root.as_bytes()).map_err(|_| {
+        "application published but durability unconfirmed, check sunpkg list --user"
+    })?;
     Ok(())
 }
 
 fn system_install_native(source: &str) -> Result<(), &'static str> {
     let Some(installer) = nameserver_lookup_timeout(sunapp_install::INSTALLER_SERVICE, 1000) else {
-        return Err("system installation is unavailable: the UAC-bound installer service is not present");
+        return Err(
+            "system installation is unavailable: the UAC-bound installer service is not present",
+        );
     };
-    let (mut password,length)=removal::password()?;
+    let (mut password, length) = removal::password()?;
     let bundle = source.rsplit('/').next().ok_or("invalid bundle path")?;
     let stage_parent = format!("/tmp/.sunpkg-system-{}", sunlight_ipc::monotonic_millis());
     let staged = format!("{stage_parent}/{bundle}");
@@ -404,11 +435,7 @@ fn system_install_native(source: &str) -> Result<(), &'static str> {
     };
     unsafe {
         core::ptr::copy_nonoverlapping(source_bytes.as_ptr(), ptr, source_bytes.len());
-        core::ptr::copy_nonoverlapping(
-            password.as_ptr(),
-            ptr.add(source_bytes.len()),
-            length,
-        );
+        core::ptr::copy_nonoverlapping(password.as_ptr(), ptr.add(source_bytes.len()), length);
     }
     password.fill(0);
     let reply = ipc_call_timeout(
@@ -417,15 +444,28 @@ fn system_install_native(source: &str) -> Result<(), &'static str> {
             .word(0, source_bytes.len() as u64)
             .word(1, length as u64)
             .word(2, sunlight_ipc::current_process_generation())
-            .word(3, sunlight_ipc::accounts::active_session().map(|value| value.0).unwrap_or(0))
+            .word(
+                3,
+                sunlight_ipc::accounts::active_session()
+                    .map(|value| value.0)
+                    .unwrap_or(0),
+            )
             .with_cap(0, token),
         45_000,
     );
     let _ = shm_free(token);
     let _ = sunlight_libc::file_ops::remove_tree(&stage_parent);
     match reply {
-        Ok(reply) if reply.label == sunapp_install::REPLY && reply.words[0] == InstallState::Completed as u64 => Ok(()),
-        Ok(reply) if reply.label == sunapp_install::REPLY && reply.words[1] == sunlight_ipc::SmMsg::ERR_DENIED => {
+        Ok(reply)
+            if reply.label == sunapp_install::REPLY
+                && reply.words[0] == InstallState::Completed as u64 =>
+        {
+            Ok(())
+        }
+        Ok(reply)
+            if reply.label == sunapp_install::REPLY
+                && reply.words[1] == sunlight_ipc::SmMsg::ERR_DENIED =>
+        {
             Err("system installation was denied by UAC")
         }
         Ok(_) => Err("system installation failed; no changes were made"),

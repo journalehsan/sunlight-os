@@ -291,7 +291,8 @@ impl Repository {
         out: &mut impl Write,
     ) -> Result<()> {
         trusted_time()?;
-        let _reservation = Stage::begin(&self.root)?;
+        // The per-account guard also excludes sync. No persistent scratch
+        // directory is needed while transferring a release.
         let raw = self
             .accepted()?
             .ok_or("no accepted repository index. Run sunpkg sync")?;
