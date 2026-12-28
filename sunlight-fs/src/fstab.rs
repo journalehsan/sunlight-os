@@ -148,9 +148,11 @@ pub fn parse_fstab(text: &str) -> Result<FstabTable<'_>, FstabError> {
                     return Err(fail("fat32 source requires a nonzero GPT PARTUUID"));
                 }
                 let home = mountpoint == "/home/user" && options == "rw,user-data=1000";
-                if !home && mountpoint != "/mnt" && !mountpoint.starts_with("/mnt/") {
+                let system_apps = mountpoint == "/Applications" && options == "rw,system-data";
+                if !home && !system_apps && mountpoint != "/mnt" && !mountpoint.starts_with("/mnt/")
+                {
                     return Err(fail(
-                        "ordinary FAT mounts are restricted to /mnt; no /state trust",
+                        "ordinary FAT mounts are restricted to /mnt, /home/user, or /Applications",
                     ));
                 }
                 let mut mode = false;
@@ -159,6 +161,7 @@ pub fn parse_fstab(text: &str) -> Result<FstabTable<'_>, FstabError> {
                 for option in options.split(',') {
                     match option {
                         "defaults" | "rw" if !mode => mode = true,
+                        "system-data" if mountpoint == "/Applications" && !private => {}
                         "nofail" if !nofail => nofail = true,
                         option if !private && option.starts_with("user-data=") => private = true,
                         _ => return Err(fail("unsupported or duplicate FAT option")),
@@ -296,6 +299,25 @@ pub fn resolve_entry(
 mod tests {
     use super::*;
     const ID: &str = "PARTUUID=12345678-1234-5678-9abc-123456789abc";
+
+    #[test]
+    fn applications_requires_exact_system_policy() {
+        let table = parse_fstab(concat!(
+            "PARTUUID=12345678-1234-5678-9abc-123456789abc ",
+            "/Applications fat32 rw,system-data"
+        ))
+        .unwrap();
+        assert_eq!(user_data_uid(&table[0].unwrap()), None);
+        for (target, options) in [
+            ("/Applications", "rw"),
+            ("/Applications", "rw,user-data=1000"),
+            ("/Applications", "rw,system-data,nofail"),
+            ("/Applications/Other", "rw,system-data"),
+            ("/mnt", "rw,system-data"),
+        ] {
+            assert!(parse_fstab(&std::format!("{ID} {target} fat32 {options}")).is_err());
+        }
+    }
 
     #[test]
     fn private_grant_requires_explicit_rights_and_canonical_uid() {

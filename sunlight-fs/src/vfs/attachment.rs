@@ -180,7 +180,7 @@ impl<D: BlockDevice> Vfs<D> {
     }
 
     pub fn validate_tmpfs_attachment(&mut self, target: &str) -> Result<ObjectMetadata, FsError> {
-        if target == "/home/user" {
+        if matches!(target, "/home/user" | "/Applications") {
             return Err(FsError::OperationNotPermitted);
         }
         self.validate_device_attachment(target, false)
@@ -266,7 +266,9 @@ impl<D: BlockDevice> Vfs<D> {
         take_backend: impl FnOnce() -> FatFs<D>,
     ) -> Result<u64, FsError> {
         let home = target == "/home/user";
+        let system_apps = target == "/Applications";
         if (home && private_owner != Some(1000))
+            || (system_apps && private_owner.is_some())
             || (private_owner.is_some()
                 && (protected || source == 0 || (!home && !target.starts_with("/mnt/"))))
         {
@@ -278,6 +280,7 @@ impl<D: BlockDevice> Vfs<D> {
             backend.user_storage = protected && target == "/state";
             backend.private_owner = private_owner;
             backend.home_applications = home;
+            backend.system_applications = system_apps;
             backend.stable_objects = true;
             FsNode::Fat(backend)
         })?;

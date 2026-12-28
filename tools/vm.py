@@ -24,6 +24,8 @@ from vm_install import TARGET, install, payload, run
 DISK = Path("disk.qcow2")
 HOME_DISK = Path("home.raw")
 HOME_ID = Path("home.partuuid")
+APPS_DISK = Path("applications.raw")
+APPS_ID = Path("applications.partuuid")
 VARS = Path("vars.fd")
 MANIFEST = Path("installation.json")
 CONFIG = Path("vm.json")
@@ -37,7 +39,7 @@ CHOICES = dict(firmware=["uefi", "bios"], gpu=["virtio", "std"],
 
 def options():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices="create config install start stop restart status reinstall snapshot restore info build deploy recover version verify update rollback apps init-home".split())
+    parser.add_argument("action", choices="create config install start stop restart status reinstall snapshot restore info build deploy recover version verify update rollback apps init-home init-applications".split())
     parser.add_argument("--app", choices=ALIASES)
     parser.add_argument("name")
     parser.add_argument("--yes", action="store_true", help="confirm replacement or restore")
@@ -236,6 +238,11 @@ def launch(config, lease, headless):
                 raise ValueError("installed Home identity mismatch")
             args += ["-drive", "id=home,file=home.raw,if=none,format=raw",
                      "-device", "virtio-blk-pci,drive=home,disable-modern=on"]
+        if json.loads(MANIFEST.read_text()).get("build", {}).get("applications"):
+            if applications_uuid() != json.loads(MANIFEST.read_text())["build"]["applications"]:
+                raise ValueError("installed Applications identity mismatch")
+            args += ["-drive", "id=applications,file=applications.raw,if=none,format=raw",
+                     "-device", "virtio-blk-pci,drive=applications,disable-modern=on"]
     if config["network"] == "user":
         args += ["-netdev", network, "-device", "virtio-net-pci,netdev=net0,disable-modern=on"]
     else:
@@ -328,6 +335,18 @@ def home_uuid():
     return identity
 
 
+def applications_uuid():
+    if not APPS_ID.exists() and not APPS_DISK.exists():
+        return None
+    if not stat.S_ISREG(APPS_DISK.lstat().st_mode):
+        raise ValueError("missing private Applications disk")
+    identity = str(uuid.UUID(APPS_ID.read_text().strip()))
+    parts = json.loads(run("sfdisk", "--json", APPS_DISK))["partitiontable"]["partitions"]
+    if len(parts) != 1 or parts[0]["uuid"].lower() != identity:
+        raise ValueError("Applications PARTUUID mismatch")
+    return identity
+
+
 def init_home():
     if (HOME_DISK.exists() or HOME_ID.exists() or not MANIFEST.exists()
             or json.loads(MANIFEST.read_text()).get("build", {}).get("home")):
@@ -365,17 +384,45 @@ def init_home():
     print("Home PARTUUID", home_uuid())
 
 
+def init_applications():
+    if (APPS_DISK.exists() or APPS_ID.exists() or not MANIFEST.exists()
+            or json.loads(MANIFEST.read_text()).get("build", {}).get("applications")):
+        raise ValueError("requires installed VM without existing Applications storage")
+    identity = str(uuid.uuid4())
+    with tempfile.TemporaryDirectory(dir=".") as directory:
+        image = Path(directory) / "applications"
+        with image.open("xb") as stream:
+            stream.truncate(512 << 20)
+        layout = f"label: gpt\nstart=2048, size=1044480, type=U, uuid={identity}\n"
+        run("sfdisk", image, input=layout.encode())
+        run("mkfs.fat", "-F", "32", "-s", "4", "-n", "SUNAPPS",
+            "--offset", "2048", image, "522240")
+        run("sfdisk", "--verify", image)
+        image.chmod(0o600)
+        os.link(image, APPS_DISK)
+        dev.publish(APPS_ID, identity.encode())
+    print("Applications PARTUUID", applications_uuid())
+
+
 def build():
     repo = TARGET.parent
     root = Path.cwd().parent
     identity = home_uuid()
+    applications = applications_uuid()
     installed_home = json.loads(MANIFEST.read_text()).get("build", {}).get("home") if MANIFEST.exists() else None
+    installed_apps = json.loads(MANIFEST.read_text()).get("build", {}).get("applications") if MANIFEST.exists() else None
+    if installed_apps and applications != installed_apps:
+        raise ValueError("installed Applications missing or changed")
     if installed_home and identity != installed_home:
         raise ValueError("installed Home missing or changed")
     os.environ.pop("SUNLIGHT_DEV_HOME", None)
     if identity:
         os.environ["SUNLIGHT_DEV_HOME"] = (repo / "sunlight-fs/etc/fstab").read_text() + (
             f"\nPARTUUID={identity} /home/user fat32 rw,user-data=1000\n")
+    if applications:
+        os.environ["SUNLIGHT_DEV_HOME"] = os.environ.get(
+            "SUNLIGHT_DEV_HOME", (repo / "sunlight-fs/etc/fstab").read_text()
+        ) + f"\nPARTUUID={applications} /Applications fat32 rw,system-data\n"
     inputs = build_inputs(repo)
     cache = root / "staging.inputs"
     try:
@@ -401,7 +448,14 @@ def record_build(repo):
     version = tomllib.loads((repo / "kernel/Cargo.toml").read_text())["package"]["version"]
     revision = run("git", "rev-parse", "HEAD", cwd=repo).decode().strip()
     dirty = bool(run("git", "status", "--porcelain", cwd=repo))
-    record = dev.identity(version, revision, dirty, {k: dev.digest(v) for k, v in dev.STAGED.items()}, home_uuid())
+    record = dev.identity(
+        version,
+        revision,
+        dirty,
+        {k: dev.digest(v) for k, v in dev.STAGED.items()},
+        home_uuid(),
+        applications_uuid(),
+    )
     dev.publish(dev.BUILD, json.dumps(record, indent=2).encode())
     recipe = dict(kernel=record["sha256"][dev.KERNEL], abi=abi(),
                   bases={app: dev.digest((SCRATCH / "terminal-font-pilot" if app == "sunlight-terminal"
@@ -713,11 +767,15 @@ def manage(args, lease):
     running = not locked(lease)
     if dev.PENDING.exists() and action not in ("recover", "status", "stop"):
         raise ValueError("interrupted deployment; run dev.sh recover")
-    if args.app or action in ("apps", "build", "deploy", "recover", "verify", "version", "init-home"):
+    if args.app or action in ("apps", "build", "deploy", "recover", "verify", "version", "init-home", "init-applications"):
         if not os.environ.get("SUNLIGHT_VM_DIR") or config["profile"] != "alpha":
             raise ValueError("use dev.sh with an Alpha installation")
         if action == "init-home":
             return init_home()
+        if action == "init-applications":
+            if running:
+                raise ValueError("stop the VM before initializing Applications storage")
+            return init_applications()
         if action == "apps":
             rows = []
             for app, (alias, directory, _, _) in APPS.items():
@@ -755,6 +813,12 @@ def manage(args, lease):
             installed_home = json.loads(MANIFEST.read_text()).get("build", {}).get("home")
             if dev.staged().get("home") != selected or (installed_home and installed_home != selected):
                 raise ValueError("Home configuration differs from installed or staged identity")
+            selected_apps = applications_uuid()
+            installed_apps = json.loads(MANIFEST.read_text()).get("build", {}).get("applications")
+            if dev.staged().get("applications") != selected_apps or (
+                installed_apps and installed_apps != selected_apps
+            ):
+                raise ValueError("Applications configuration differs from installed or staged identity")
         with tempfile.TemporaryDirectory(dir="..") as directory:
             dev.deploy(Path(directory), capacity, action == "recover")
         if action == "deploy" and Path("../staging.apps").exists():

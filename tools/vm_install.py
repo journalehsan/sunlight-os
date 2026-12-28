@@ -118,11 +118,13 @@ PENDING = Path("deployment.pending")
 TAG = "dev-previous"
 
 
-def identity(version, revision, dirty, hashes, home=None):
+def identity(version, revision, dirty, hashes, home=None, applications=None):
     value = dict(version=version, revision=revision, dirty=dirty, profile="alpha-ssh",
                  sha256=hashes)
     if home:
         value["home"] = home
+    if applications:
+        value["applications"] = applications
     value["id"] = hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
     return value
 
@@ -134,7 +136,7 @@ def staged():
             if stream.read(len(magic)) != magic:
                 raise ValueError(f"invalid {name}")
     hashes = {name: digest(path) for name, path in STAGED.items()}
-    if record != identity(record["version"], record["revision"], record["dirty"], hashes, record.get("home")):
+    if record != identity(record["version"], record["revision"], record["dirty"], hashes, record.get("home"), record.get("applications")):
         raise ValueError("staging manifest mismatch")
     return record
 

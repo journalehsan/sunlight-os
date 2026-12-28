@@ -364,6 +364,14 @@ pub(crate) fn user_data_owner(source: u64, path: &str) -> Result<Option<u32>, ()
     let registry = crate::storage::DEVICES.lock();
     let (_, extent) = registry.resolve_extent(source).ok_or(())?;
     for entry in policy.entries.iter().flatten() {
+        if entry.target == "/Applications" {
+            if entry.target != path && entry.uuid != extent.uuid {
+                continue;
+            }
+            return (entry.target == path && entry.uuid == extent.uuid && extent.parent != 0
+                && fstab::resolve_uuid(entry.uuid, devices(&registry).map(|row| (row.id, row.uuid))) == Ok(source))
+                .then_some(None).ok_or(());
+        }
         let Some(uid) = entry.user_data_uid else {
             continue;
         };
@@ -379,6 +387,9 @@ pub(crate) fn user_data_owner(source: u64, path: &str) -> Result<Option<u32>, ()
             return Err(());
         }
         return Ok(Some(uid));
+    }
+    if path == "/Applications" {
+        return Err(());
     }
     Ok(None)
 }

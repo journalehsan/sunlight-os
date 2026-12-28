@@ -32,19 +32,41 @@ impl BootRoot {
                                 && sunlight_fs::fstab::user_data_uid(entry) == Some(1000)
                         })
                     });
-                let seed = if private_home {
+                let persistent_apps =
+                    sunlight_fs::parse_boot_fstab(seed, &mut buffer).is_ok_and(|table| {
+                        table
+                            .iter()
+                            .flatten()
+                            .any(|entry| entry.mountpoint == "/Applications")
+                    });
+                let seed = if private_home || persistent_apps {
                     let mut entries = alloc::vec::Vec::new();
                     entries
                         .try_reserve_exact(seed.len())
                         .map_err(|_| FsError::NoMemory)?;
-                    entries.extend(
-                        seed.iter()
-                            .filter(|entry| {
-                                entry.path != "/home/user" && !entry.path.starts_with("/home/user/")
-                            })
-                            .cloned(),
-                    );
-                    entries.push(RamEntry::dir("/home/user", 0, 0, 0o700));
+                    // Keep the immutable seed out of the mountpoint. Only storagectl
+                    // needs access to it when provisioning an empty Applications disk.
+                    if persistent_apps {
+                        entries.push(RamEntry::dir("/.app-seed", 0, 0, 0o700));
+                    }
+                    for mut entry in seed.iter().cloned() {
+                        if private_home
+                            && (entry.path == "/home/user" || entry.path.starts_with("/home/user/"))
+                        {
+                            continue;
+                        }
+                        if persistent_apps {
+                            if let Some(relative) = entry.path.strip_prefix("/Applications/") {
+                                entry.path = alloc::boxed::Box::leak(
+                                    alloc::format!("/.app-seed/{relative}").into_boxed_str(),
+                                );
+                            }
+                        }
+                        entries.push(entry);
+                    }
+                    if private_home {
+                        entries.push(RamEntry::dir("/home/user", 0, 0, 0o700));
+                    }
                     alloc::boxed::Box::leak(entries.into_boxed_slice()) as &'static [RamEntry]
                 } else {
                     seed

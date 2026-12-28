@@ -726,7 +726,7 @@ path = "src/main.rs"
 [dependencies]
 sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }
 spin = "0.9"
-sunlight-libc = { path = "../../sunlight-libc", features = ["global-alloc"] }
+sunlight-libc = { path = "../../sunlight-libc", features = ["global-alloc", "dynamic-heap"] }
 sunlight-mm = { path = "../../sunlight-mm" }
 sunlight-fs = { path = "../../sunlight-fs", features = ["attachment-transactions"] }
 sunlight-ipc = { path = "../../ipc" }

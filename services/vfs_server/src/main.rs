@@ -35,6 +35,7 @@ const MOUNT_RAM: u32 = 0;
 
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo) -> ! {
+    debug_log("[VFS] service panic");
     #[cfg(feature = "vfs-n1o-fat-test")]
     {
         debug_log("[VFS-N1O] ring3 panic");
@@ -272,7 +273,9 @@ pub extern "C" fn _start() -> ! {
     // This registration comes from a successful kernel copy, never an IPC
     // badge or retention payload. Binding grants no namespace policy.
     if let Some(registration) = sunlight_ipc::vfs_rpc::retention::transport::snapshot() {
-        if state.retention.bind(registration).is_ok() {
+        if state.retention.bind(registration).is_err() {
+            debug_log("[VFS-RPC] boot registration bind failed");
+        } else {
             assert_eq!(
                 sunlight_ipc::vfs_rpc::retention::transport::snapshot(),
                 Some(registration)

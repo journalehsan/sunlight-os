@@ -1258,3 +1258,42 @@ fn protected_append_publication_and_metadata_failure_at_shutdown() {
         }
     }
 }
+
+#[test]
+fn applications_publish_and_remount() {
+    static ROOT: &[crate::RamEntry] = &[crate::RamEntry::dir("/Applications", 0, 0, mode::DIR_755)];
+    let (mut vfs, disk) = fixture_with_root(ROOT);
+    let backend = || FatFs::new_attachment(Fat32::mount(Cache::new(disk.clone())).unwrap());
+    let root = "/Applications";
+    assert!(vfs.validate_tmpfs_attachment(root).is_err());
+    assert!(vfs.publish_retained_device_with_owner(root, 42, false, Some(1000), backend).is_err());
+    let id = vfs.publish_retained_device_with_owner(root, 42, false, None, backend).unwrap();
+    let staged = "/Applications/.sunpkg-staging-Example.sunapp";
+    let installed = "/Applications/Example.sunapp";
+    vfs.mkdir(staged, 0, 0, 0o755).unwrap();
+    vfs.mkdir(&std::format!("{staged}/Program"), 0, 0, 0o755).unwrap();
+    for (name, mode) in [("Program/tool", 0o755), ("Manifest.toml", 0o644)] {
+        let path = std::format!("{staged}/{name}");
+        let file = vfs.create_file_exclusive(&path, 0, 0, mode).unwrap();
+        vfs.write(file, 0, b"payload").unwrap();
+        vfs.close(file).unwrap();
+        vfs.chmod(&path, mode).unwrap();
+        assert!(vfs.chmod(&path, 0o777).is_err());
+    }
+    vfs.rename_no_replace(staged, installed).unwrap();
+    let mut withdrawal = vfs.prepare_device_withdrawal(id).unwrap();
+    withdrawal.synchronize().unwrap();
+    vfs.finish_device_withdrawal(&withdrawal).unwrap();
+    drop(withdrawal);
+    vfs.publish_retained_device_with_owner(root, 42, false, None, backend).unwrap();
+    for (name, mode) in [("Program/tool", 0o755), ("Manifest.toml", 0o644)] {
+        let path = std::format!("{installed}/{name}");
+        let stat = vfs.stat(&path).unwrap();
+        assert_eq!((stat.uid, stat.gid, stat.mode), (0, 0, mode));
+        let handle = vfs.open(&path).unwrap();
+        let mut bytes = [0; 7];
+        assert_eq!(vfs.read(handle, 0, &mut bytes), Ok(7));
+        assert_eq!(&bytes, b"payload");
+        vfs.close(handle).unwrap();
+    }
+}

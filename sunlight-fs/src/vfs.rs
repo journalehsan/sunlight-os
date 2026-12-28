@@ -240,6 +240,7 @@ pub struct FatFs<D: BlockDevice> {
     user_storage: bool,
     private_owner: Option<u32>,
     home_applications: bool,
+    system_applications: bool,
     poisoned: bool,
     handles: [Option<FatOpen>; FAT_MAX_HANDLES],
     generations: [u32; FAT_MAX_HANDLES],
@@ -287,6 +288,7 @@ impl<D: BlockDevice> FatFs<D> {
             user_storage: false,
             private_owner: None,
             home_applications: false,
+            system_applications: false,
             poisoned: false,
             handles: [None; FAT_MAX_HANDLES],
             generations: [0; FAT_MAX_HANDLES],
@@ -555,6 +557,15 @@ impl<D: BlockDevice> FatFs<D> {
             if read_only {
                 stat.mode &= !0o200;
             }
+            return stat;
+        }
+        if self.system_applications {
+            stat.uid = 0;
+            stat.gid = 0;
+            let program = path.trim_start_matches('/').split_once('/').is_some_and(|(bundle, relative)| {
+                bundle.ends_with(".sunapp") && relative.starts_with("Program/")
+            });
+            stat.mode = if stat.file_type == FileType::Directory || program { 0o755 } else { 0o644 };
             return stat;
         }
         if self.user_storage {
@@ -932,7 +943,7 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
         if self.fat.device().is_read_only() {
             return Err(FsError::ReadOnlyFilesystem);
         }
-        if self.private_owner.is_some() && self.stat(path)?.mode == mode {
+        if (self.private_owner.is_some() || self.system_applications) && self.stat(path)?.mode == mode {
             return Ok(());
         }
         Err(FsError::Unsupported)
@@ -1621,7 +1632,10 @@ impl<D: BlockDevice> Vfs<D> {
         if if protected_boot {
             !matches!(path, "/boot" | "/state" | "/mnt")
         } else {
-            path != "/mnt" && !path.starts_with("/mnt/") && path != "/home/user"
+            path != "/mnt"
+                && !path.starts_with("/mnt/")
+                && path != "/home/user"
+                && path != "/Applications"
         } {
             return Err(FsError::OperationNotPermitted);
         }
