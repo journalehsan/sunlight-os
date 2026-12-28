@@ -754,6 +754,11 @@ impl FdTable {
         self.entries[fd as usize] = Some(source);
     }
 
+    #[cfg(devvm_apps)]
+    pub(crate) fn open_count(&self) -> usize {
+        self.entries.iter().flatten().count()
+    }
+
     #[cfg(all(debug_assertions, any(feature = "vfs_l1p_test", feature = "vfs_d1b_test")))]
     pub(crate) fn description_counts() -> (usize, usize) {
         let pool = DESCRIPTIONS.lock();

@@ -377,6 +377,25 @@ pub fn capture_telemetry_snapshot(
     );
     #[cfg(devvm_apps)]
     {
+        // Include finished tasks until the reaper has released their resources.
+        let mut descriptors = 0;
+        let mut pending = 0;
+        let mut replies = 0;
+        let mut deferred = 0;
+        for process in &sched.processes {
+            descriptors += process.fd_table.open_count();
+            pending += usize::from(process.pending_call.is_some());
+            replies += usize::from(process.ipc_reply_target.is_some());
+            deferred += process.deferred_reply_targets.len();
+        }
+        if let Some(broker) = crate::capability::CAP_BROKER.try_lock() {
+            let (sessions, receipts, grants) = broker.session_inventory();
+            drop(broker);
+            crate::serial_println!(
+                "[DEV-RESOURCES] ticks={} fds={} pending={} replies={} deferred={} sessions={} receipts={} grants={}",
+                global_timekeeper_ticks, descriptors, pending, replies, deferred, sessions, receipts, grants
+            );
+        }
         let heap = crate::memory::heap::heap_stats();
         crate::serial_println!(
             "[DEV-MEM] ticks={} used={} private={} shared={} pt={} fs={} graphics={} tasks={} users={} heap={} reusable={} ramfs={} unknown={}",

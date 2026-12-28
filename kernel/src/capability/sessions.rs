@@ -477,7 +477,7 @@ impl CapabilityBroker {
         ]
     }
 
-    #[cfg(any(test, feature = "cap_issuance_test"))]
+    #[cfg(any(test, devvm_apps, feature = "cap_issuance_test"))]
     pub(crate) fn session_inventory(&self) -> (usize, usize, usize) {
         (
             self.sessions.rows.len(),
