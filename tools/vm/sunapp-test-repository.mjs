@@ -19,19 +19,35 @@ const next = {...old, version, byte_size:b.length, sha256:hash(b),
 const now = Math.floor(Date.now()/1000)
 Object.assign(signed, {key_id:hash(pin), sequence:1, issued_at:now-60,
     expires_at:now+86340, releases:[old,next]})
-const keys = [...new Set([...Object.keys(signed),...Object.keys(old)])].sort()
-function envelope() {
-    const signature = sign(null,Buffer.from(JSON.stringify(signed,keys)),key).toString('hex')
-    return JSON.stringify({data:{signed,algorithm:'Ed25519',signature}})
+// A restart continues serving exactly the same accepted release URLs.
+if (existsSync('accepted.json')) {
+    const saved = JSON.parse(read('accepted.json')).data.signed
+    if (saved.key_id !== signed.key_id || saved.releases[0].sha256 !== old.sha256 ||
+        saved.releases[1].sha256 !== next.sha256 || saved.releases[1].version !== version)
+        throw Error('Use a new private directory for a different release or signing key')
+    Object.assign(next, saved.releases[1])
+    Object.assign(signed, saved)
 }
-write('accepted.json',envelope())
+const keys = [...new Set([...Object.keys(signed),...Object.keys(old)])].sort()
+function envelope(index=signed) {
+    const signature = sign(null,Buffer.from(JSON.stringify(index,keys)),key).toString('hex')
+    return JSON.stringify({data:{signed:index,algorithm:'Ed25519',signature}})
+}
+if (!existsSync('accepted.json')) write('accepted.json',envelope())
 write('repository.json',JSON.stringify({origin:'https://10.0.2.2:18443',
     public_key:pin.toString('hex'),channel:old.channel}))
 const server = createServer({cert:read('server.pem'),key:read('server.key')},(req,res)=>{
     const mode = existsSync('fault') ? read('fault','utf8').trim() : ''
     console.log(new Date().toISOString(),mode,req.url)
     if (req.url === '/api/v1/repository/index') {
-        const json = envelope()
+        const index = structuredClone(signed)
+        if (mode === 'incompatible') {
+            index.sequence = 2
+            index.releases[1].abi = 'HLNX02'
+        } else if (mode === 'restore') {
+            index.sequence = 3
+        }
+        const json = envelope(index)
         res.setHeader('Content-Type','application/json')
         res.end(mode==='signature' ? json.replace('"sequence":1','"sequence":2') : json)
         return

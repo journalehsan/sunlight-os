@@ -50,8 +50,19 @@ def main():
     if references[0]['version'] == references[1]['version']:
         parser.error('distinct releases required')
     print(json.dumps(dict(build=ids['running']['id'], references=references)), flush=True)
-    child = pexpect.spawn('ssh', ['-F', str(root / 'ssh/config'), '-oBatchMode=yes', 'sunlight-dev'],
-                          dimensions=(30, 140), encoding='utf8', timeout=200)
+    def connect():
+        return pexpect.spawn('ssh', ['-F', str(root / 'ssh/config'), '-oBatchMode=yes', 'sunlight-dev'],
+                             dimensions=(30, 140), encoding='utf8', timeout=200)
+
+    def retire():
+        child.sendline('exit')
+        child.expect(pexpect.EOF)
+        child.close()
+        if child.exitstatus != 0:
+            raise RuntimeError('SSH exit status mismatch')
+
+    child = connect()
+    opened = time.monotonic()
     prompt = 'user@sunlight:~$ '
     git = '/home/user/Applications/Git-Repository.sunapp/Program/git'
 
@@ -71,6 +82,14 @@ def main():
         child.expect_exact(prompt)
         check(references[0])
         for cycle in range(1, args.cycles + 1):
+            # Session Manager retires an SSH shell after 30 minutes even
+            # during foreground work. Reauthenticate between complete pairs.
+            if time.monotonic() - opened > 20 * 60:
+                retire()
+                child = connect()
+                opened = time.monotonic()
+                child.expect_exact(prompt)
+                check(references[0])
             for op, ref in [('update', references[1]), ('rollback', references[0])]:
                 offset = serial.stat().st_size
                 started = time.monotonic()
@@ -88,12 +107,9 @@ def main():
                     raise RuntimeError('missing or ambiguous transaction retirement')
                 print(json.dumps(dict(cycle=cycle, op=op, pid=int(pids[0]), elapsed_ms=elapsed,
                                       report=response, verified=ref['blob'], **sample(serial))), flush=True)
-        child.sendline('exit')
-        child.expect(pexpect.EOF)
+        retire()
     finally:
         child.close()
-    if child.exitstatus != 0:
-        raise RuntimeError('SSH exit status mismatch')
 
 
 if __name__ == '__main__':
