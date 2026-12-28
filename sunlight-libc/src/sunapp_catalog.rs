@@ -348,7 +348,7 @@ pub fn with_snapshot<T>(uid: u64, visit: impl FnOnce(&[Entry<'_>]) -> T) -> Opti
 }
 
 #[cfg(feature = "file-ops")]
-pub(crate) fn snapshot<T>(uid: u64, selected: Option<Scope>, visit: impl FnOnce(&[Entry<'_>]) -> T) -> Option<T> {
+pub fn snapshot<T>(uid: u64, selected: Option<Scope>, visit: impl FnOnce(&[Entry<'_>]) -> T) -> Option<T> {
     extern crate alloc;
     use crate::{file_ops, stat, FT_FILE, MAX_PATH};
     use alloc::{format, vec::Vec};

@@ -1,4 +1,5 @@
 //! Scoped SunApp retirement. The caller retains its VFS credentials throughout.
+pub mod update;
 pub mod version;
 extern crate alloc;
 use crate::{
