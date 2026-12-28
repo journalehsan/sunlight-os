@@ -4285,7 +4285,11 @@ fn run_security_hardening_tests(hhdm_offset: VirtAddr) {
             "timer_server",
             crate::ipc::name_hash("vfs"),
         );
-        if owner_registration && foreign_endpoint_rejected && wrong_service_rejected {
+        let catalog = crate::ipc::name_hash(::sunlight_ipc::sunapp_catalog::ENDPOINT);
+        let catalog_bound = crate::ipc::registration_authorized(1, 1, "sunapp-installer", catalog)
+            && !crate::ipc::registration_authorized(1, 1, "timer_server", catalog)
+            && !crate::ipc::registration_authorized(1, 2, "sunapp-installer", catalog);
+        if owner_registration && foreign_endpoint_rejected && wrong_service_rejected && catalog_bound {
             serial_println!("[SEC]  nameserver REGISTER ownership/identity: OK");
         } else {
             serial_println!("[SEC]  nameserver REGISTER ownership/identity: UNEXPECTED");

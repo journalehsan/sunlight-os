@@ -1740,6 +1740,15 @@ fn mediate_nameserver_register(
     }
     // A matching executable/process name is not filesystem service provenance.
     // Boot assigns this role and successful exec withdraws it.
+    if (msg.words[0] == name_hash(sunlight_ipc::sunapp_catalog::ENDPOINT)
+        || msg.words[0] == sunlight_ipc::service_identity::SUNAPP_INSTALLER)
+        && !sched.processes.iter().any(|process| {
+            process.pid == caller_pid && !process.is_exiting()
+                && process.service_identity == sunlight_ipc::service_identity::SUNAPP_INSTALLER
+        })
+    {
+        return Err(IpcError::InvalidCapability);
+    }
     if msg.words[0] == sunlight_ipc::service_identity::GPU_COMP
         && !sched.processes.iter().any(|process| {
             process.pid == caller_pid && !process.is_exiting()
@@ -1921,6 +1930,7 @@ fn registration_identity_matches(process_name: &str, registered_name: u64) -> bo
         name if name == name_hash("tz") => "timezone_service",
         name if name == name_hash("uac") => "uac_service",
         name if name == name_hash("sm") => "sunlight-sm",
+        name if name == name_hash(sunlight_ipc::sunapp_catalog::ENDPOINT) => "sunapp-installer",
         name if name == name_hash(sunlight_ipc::SmMsg::INSTALL_ENDPOINT) => "sunlight-sm",
         name if name == name_hash(sunlight_ipc::gpu_comp::ENDPOINT) => "sunlight-gpu-comp",
         name if name == name_hash("rand") => "rand_service",
