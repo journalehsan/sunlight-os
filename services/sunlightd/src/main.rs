@@ -718,6 +718,7 @@ Requires=uac_service.service sunlight-sm.service
 [Service]
 Type=simple
 ExecStart=/sbin/sunapp-installer
+Capability=vfs
 Restart=on-failure
 RestartSec=3
 User=root
@@ -3066,6 +3067,15 @@ mod tests {
             mask,
             sunlight_ipc::name_to_u64("rand")
         ));
+    }
+
+    #[test]
+    fn catalog_can_read_vfs_without_storage_administration() {
+        let services = load_for_test();
+        let idx = services.find_by_name("sunapp-installer").unwrap();
+        let mask = services.get(idx).unwrap().unit.capability_mask;
+        assert_ne!(mask & sunlight_ipc::ServiceCapability::Vfs.bit(), 0);
+        assert_eq!(mask & sunlight_ipc::ServiceCapability::StorageAdmin.bit(), 0);
     }
 
     #[test]

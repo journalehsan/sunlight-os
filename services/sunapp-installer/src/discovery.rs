@@ -27,6 +27,16 @@ pub fn query(message: &IpcMsg) -> IpcMsg {
         return denied;
     };
     let reply = sunapp_catalog::with_snapshot(u64::from(caller.uid), |entries| {
+        if entries.is_empty() {
+            if let Err(error) = sunlight_libc::file_ops::read_directory(
+                "/Applications",
+                sunapp_catalog::MAX_APPLICATIONS,
+            ) {
+                ipc::debug_log("[SUNAPP-INSTALLER] catalog directory unavailable");
+                ipc::debug_log(error);
+                return None;
+            }
+        }
         let mut bytes = alloc::vec![0; MAX_CATALOG_BYTES];
         let seed = PUBLICATIONS.load(Ordering::Relaxed);
         let len = sunapp_catalog::write_json(
