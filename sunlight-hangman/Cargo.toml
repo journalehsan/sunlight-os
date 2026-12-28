@@ -679,4 +679,4 @@ name = "hangman"
 path = "src/main.rs"
 
 [dependencies]
-sunlight-libc = { path = "../sunlight-libc" }
+sunlight-libc = { path = "../sunlight-libc", features = ["global-alloc"] }

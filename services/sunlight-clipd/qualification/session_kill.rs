@@ -13,6 +13,28 @@
 
 use sunlight_ipc::{debug_log, ProcessExit};
 
+struct BumpAllocator;
+
+unsafe impl core::alloc::GlobalAlloc for BumpAllocator {
+    unsafe fn alloc(&self, layout: core::alloc::Layout) -> *mut u8 {
+        static mut HEAP: [u8; 4096] = [0; 4096];
+        static mut NEXT: usize = 0;
+        let start = NEXT;
+        let aligned = (start + layout.align() - 1) & !(layout.align() - 1);
+        let end = aligned.saturating_add(layout.size());
+        if end > HEAP.len() {
+            return core::ptr::null_mut();
+        }
+        NEXT = end;
+        HEAP.as_mut_ptr().add(aligned)
+    }
+
+    unsafe fn dealloc(&self, _ptr: *mut u8, _layout: core::alloc::Layout) {}
+}
+
+#[global_allocator]
+static BUMP: BumpAllocator = BumpAllocator;
+
 fn parse_pid(argc: u64, argv: *const *const u8) -> u64 {
     if argc < 2 || argv.is_null() {
         return 0;

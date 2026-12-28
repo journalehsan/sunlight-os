@@ -312,4 +312,4 @@ edition = "2021"
 [dependencies]
 heapless = "0.8"
 sunlight-ipc = { path = "../ipc" }
-sunlight-libc = { path = "../sunlight-libc" }
+sunlight-libc = { path = "../sunlight-libc", features = ["global-alloc"] }

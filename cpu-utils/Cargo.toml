@@ -655,4 +655,4 @@ name = "cpufeat"
 path = "src/cpufeat.rs"
 
 [dependencies]
-sunlight-libc = { path = "../sunlight-libc" }
+sunlight-libc = { path = "../sunlight-libc", features = ["global-alloc"] }
