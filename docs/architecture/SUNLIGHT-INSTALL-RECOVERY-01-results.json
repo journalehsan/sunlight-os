@@ -1,7 +1,7 @@
 {
   "milestone": "SUNLIGHT-INSTALL-RECOVERY-01",
-  "date": "2026-12-28",
-  "verdict": "PARTIAL",
+  "date": "2026-12-29",
+  "verdict": "PASS",
   "protected_devvm": {
     "generation": 60,
     "state": "stopped",
@@ -11,25 +11,139 @@
     "generation-qualified SSH child wait retention",
     "owned recursive SunApp staging cleanup",
     "typed system-install authorization binding",
-    "SunApp catalog/UI compile corrections"
+    "SunApp catalog/UI compile corrections",
+    "Persistent /Applications FAT system-data mount plumbing",
+    "First-boot embedded application seeding",
+    "Manifest-backed dynamic sun-exec and shell resolution",
+    "Authenticated installer catalog with deferred VFS reads",
+    "Verified online installation through UAC and SM",
+    "Terminal PTY execution and wait status"
   ],
   "tests": [
-    {"name":"sunapp_install_wire", "result":"PASS"},
-    {"name":"file_ops_staging_cleanup", "result":"PASS"},
-    {"name":"sunpkg_host_regressions", "result":"PASS"},
-    {"name":"sunlight_sm_host_regressions", "result":"PASS"}
+    {
+      "name": "sunapp_install_wire",
+      "result": "PASS"
+    },
+    {
+      "name": "file_ops_staging_cleanup",
+      "result": "PASS"
+    },
+    {
+      "name": "sunpkg_host_regressions",
+      "result": "PASS"
+    },
+    {
+      "name": "sunlight_sm_host_regressions",
+      "result": "PASS"
+    },
+    {
+      "name": "sunlight_libc_dynamic_resolver_check",
+      "result": "PASS"
+    },
+    {
+      "name": "git_diff_check",
+      "result": "PASS"
+    }
   ],
   "native": {
     "kernel_compile": "PASS",
-    "ssh_exit_status": "PARTIAL",
-    "ssh_eof": "NOT_RUN",
-    "per_user_online_install": "PARTIAL",
-    "system_install": "BLOCKED",
-    "protected_recovery": "NOT_RUN"
+    "ssh_exit_status": "PASS",
+    "ssh_eof": "PASS",
+    "untrusted_key_rejected": "PASS",
+    "direct_write_denied": "PASS",
+    "uac_cancel": "PASS",
+    "uac_wrong_password": "PASS",
+    "duplicate_rejected": "PASS",
+    "system_install": "PASS",
+    "catalog_list": "PASS",
+    "catalog_query": "PASS",
+    "live_publication": "PASS",
+    "sun_open": "PASS",
+    "sun_exec": "PASS",
+    "shell": "PASS",
+    "git_operations": "PASS",
+    "cold_reboot": "PASS",
+    "generation_replacement": "PASS",
+    "resource_settlement": "PASS",
+    "offline_fat_checks": "PASS",
+    "per_user_online_install": "NOT_RERUN",
+    "protected_recovery": "NOT_RUN",
+    "graphical_desktop": "NOT_RUN"
   },
-  "blockers": [
-    "No operational sunapp-installer service is registered",
-    "No UAC-bound SM publication operation exists for /Applications",
-    "Disposable guest has not been rebuilt and rerun after this source change"
+  "blockers": [],
+  "scope": "Disposable Alpha SSH system SunApp and application discovery gates",
+  "disposable_devvm": {
+    "directory": "/tmp/sunlight-install-recovery-vm-20261228",
+    "initial_generation": 94,
+    "generation": 100,
+    "state": "stopped",
+    "installation_uuid": "38c48f7a-43bb-4dc0-ab08-68c4d3eb546f",
+    "build": {
+      "version": "0.3.11776-alpha.3",
+      "revision": "b3fd73c85157b400b62a80f4014c8b1a4a67b2f0",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "8991a69c84b340db1fadf8f2c17f6787a84ceb4057d5046750a03eb0e9527ef9",
+        "boot/sunlight-resources.bin": "24bd32b71ad693bdeb455941e72fac885a1ec3ef273a4665f69f96c1cf9d6e75"
+      },
+      "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+      "applications": "d6f76bc0-e418-409c-b584-d127f282e737",
+      "id": "fc28418f0026a12f0bbf3d7662037a5d05536146fdb144a3a5da48453b7c5e98"
+    }
+  },
+  "host_pass_counts": {
+    "ipc": 202,
+    "fs_attachment_transactions": 159,
+    "vfs_default": 113,
+    "vfs_candidate": 121,
+    "sm": 6,
+    "uac": 30,
+    "sunlightd": 22,
+    "sunpkg": 12,
+    "hosted_registry_release": 1,
+    "libc_file_ops_launch": 15,
+    "libc_sunapp": 7,
+    "libc_staging_cleanup": 1
+  },
+  "git": {
+    "id": "org.sunlight.helios.git",
+    "version": "2.56.1+sunlight.1",
+    "repository_sequence": 3,
+    "bundle": "/Applications/Git-Repository.sunapp",
+    "artifact_sha256": "bc14c89df58bb5d938c34dd735a6f8249995dde8ff2ee68a0bb179fea263f18e",
+    "executable_sha256": "10db69c444f16065d50b3ac9eab071a7aea8f4ddb6f6ffd6aae8ed3aa1c3bc28",
+    "files": 14,
+    "sorted_file_list_sha256": "d46e2ed8d4aeec960de638951e5de23c9783bf0527903b39d1cdd7b4cd9a15d7",
+    "install_generation": 96,
+    "compared_after_shutdown": [
+      "96",
+      "96-reboot",
+      "97",
+      "98",
+      "99",
+      "100",
+      "100-reboot"
+    ],
+    "commits": [
+      "441a1f0d881738317c257961db978ba9072fd1a3",
+      "04aa6a54f1e67954ab7b7933ff3dd859f8275520"
+    ],
+    "working_tree": "clean",
+    "bare_sun_open_git_exit": 1,
+    "version_exit": 0
+  },
+  "catalog": {
+    "entries": 14,
+    "generation": "2916049281552836077",
+    "reboot_match": true,
+    "live_publication_before": "2715675477061201272",
+    "live_publication_after": "1242370079491035440"
+  },
+  "limits": [
+    "Git maintenance helper unavailable on first commit; automatic maintenance disabled for second commit",
+    "Catalog icon streaming, subscriptions and virtual JSON path outside qualification",
+    "Protected generation 60 untouched",
+    "Existing installer IPC binding is path-derived"
   ]
 }
