@@ -560,3 +560,16 @@ The next work items are intentionally small and ordered by risk:
 
 No item in this queue authorizes a new daemon, coordinator, or memory
 subsystem.
+
+## SunFS storage dependency
+
+The proposed SunFS roadmap is tracked in
+[`docs/filesystems/sunfs/ROADMAP.md`](../filesystems/sunfs/ROADMAP.md). Mercury
+may use SunFS for persistent State only after its read/write, recovery,
+migration, and rollback gates qualify that volume role. Mercury identity,
+preferences, and learned procedures must remain independent from base knowledge
+and system-generation replacement. Mercury continues to use the authoritative
+VFS; it must not depend on SunFS internals or treat filesystem metadata as
+authorization. SunFS is not a prerequisite for Mercury's initial local
+capabilities, and this dependency does not authorize SUNFS-01 or change the
+current State backend.
