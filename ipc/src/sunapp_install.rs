@@ -225,6 +225,46 @@ mod tests {
         request.caller_session = 8;
         assert!(!binding.valid_for(&request, 99));
     }
+
+    #[test]
+    fn removal_receipt_rejects_mismatched_caller_and_target() {
+        let mut request = InstallRequest::empty();
+        request.scope = Scope::System as u8;
+        request.reserved = REMOVAL;
+        request.caller_pid = 11;
+        request.caller_generation = 3;
+        request.caller_session = 7;
+        request.caller_session_generation = 9;
+        request.bundle_id[0] = b'g';
+        request.source_path[..13].copy_from_slice(b"/Applications");
+        request.bundle_digest[0] = 1;
+        request.destination_digest[0] = 2;
+        let receipt = InstallBinding {
+            operation: REMOVAL.into(),
+            caller_pid: request.caller_pid,
+            caller_generation: request.caller_generation,
+            session: request.caller_session,
+            session_generation: request.caller_session_generation,
+            transaction: 42,
+            bundle_digest: request.bundle_digest,
+            destination_digest: request.destination_digest,
+            expires_at: 100,
+        };
+        assert!(receipt.valid_removal(&request, 99, 41));
+
+        let changes: [fn(&mut InstallRequest); 5] = [
+            |request| request.caller_pid += 1,
+            |request| request.caller_generation += 1,
+            |request| request.caller_session += 1,
+            |request| request.caller_session_generation += 1,
+            |request| request.destination_digest[0] ^= 1,
+        ];
+        for change in changes {
+            let mut mismatched = request;
+            change(&mut mismatched);
+            assert!(!receipt.valid_removal(&mismatched, 99, 41));
+        }
+    }
 }
 
 pub const REMOVE: u64 = 0xC264;

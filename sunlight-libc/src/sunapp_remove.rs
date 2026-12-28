@@ -507,6 +507,23 @@ mod tests {
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
+    fn stale_catalog_target_cannot_remove_a_replacement_or_sibling() {
+        let (root, target) = fixture("stale");
+        let sibling = format!("{root}/Other.sunapp");
+        fs::rename(&target.path, &sibling).unwrap();
+        fs::create_dir(&target.path).unwrap();
+        fs::write(format!("{}/Manifest.toml", target.path), "replacement").unwrap();
+        assert_eq!(target.retire(|| panic!("stale target submitted")), Err(CHANGED));
+        assert_eq!(tree_hash(&inventory(&sibling, 0).unwrap()), target.digest);
+        assert_eq!(
+            fs::read(format!("{}/Manifest.toml", target.path)).unwrap(),
+            b"replacement"
+        );
+        assert_eq!(fs::read(format!("{root}/project")).unwrap(), b"keep");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn wrong_owner_links_and_replacements_fail_closed() {
         let (root, target) = fixture("owner");
         assert!(inventory(&target.path, 1001).is_err());
