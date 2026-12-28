@@ -56,6 +56,7 @@ members = [
     "services/rand_service",
     "services/secret_store_test",
     "services/sunlight-sm",
+    "services/sunapp-installer",
     "std-proof/sunlight-sunsay",
     "std-proof/sunlight-zoxide",
     "std-proof/sunlight-dict",

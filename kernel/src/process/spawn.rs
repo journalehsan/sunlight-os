@@ -135,6 +135,9 @@ pub fn trusted_service_identity_for_path(path: &str) -> u64 {
         "/sbin/sunlight-account-broker" | "/usr/sbin/sunlight-account-broker" => {
             sunlight_ipc::service_identity::ACCOUNT_BROKER
         }
+        "/sbin/sunapp-installer" | "/usr/sbin/sunapp-installer" => {
+            sunlight_ipc::service_identity::SUNAPP_INSTALLER
+        }
         _ => 0,
     }
 }
@@ -2241,6 +2244,9 @@ pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> 
         "/bin/fetch" | "/usr/bin/fetch" => Ok(crate::SUNLIGHT_FETCH_ELF_BYTES),
         // Storage Manager (whitelisted protected FS writes for services such as sunlight-kv).
         "/sbin/sunlight-sm" | "/usr/sbin/sunlight-sm" => Ok(crate::SUNLIGHT_SM_ELF_BYTES),
+        "/sbin/sunapp-installer" | "/usr/sbin/sunapp-installer" => {
+            Ok(crate::SUNAPP_INSTALLER_ELF_BYTES)
+        }
         "/sbin/block-probe" | "/sbin/block-denied" => Ok(crate::BLOCK_PROBE_ELF_BYTES),
         "/bin/wayland" => Ok(crate::WAYLAND_ELF_BYTES),
         // Solar HTTP server with SBSP scripting engine.

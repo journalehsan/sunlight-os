@@ -1502,6 +1502,12 @@ fn main() {
             args: &["--bin", "sunlight-sm", "--release"],
         },
         EmbeddedBinary {
+            package: "sunapp-installer",
+            output: "sunapp-installer",
+            rustflags: service_rustflags,
+            args: &["--release"],
+        },
+        EmbeddedBinary {
             package: "sunlight-solar",
             output: "solar",
             rustflags: service_rustflags,

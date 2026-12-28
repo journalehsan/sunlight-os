@@ -1,0 +1,108 @@
+{
+  "milestone": "SUNAPP-AUTH-AUDIT-01",
+  "overall": "PARTIAL",
+  "scope": "read-only source and preserved-evidence audit",
+  "protected_vm": {
+    "generation": 60,
+    "state": "stopped and untouched",
+    "booted": false,
+    "deployed": false,
+    "repaired": false,
+    "overwritten": false
+  },
+  "architecture": {
+    "operational_installer_service": {
+      "status": "NOT_IMPLEMENTED",
+      "evidence": [
+        "services/install_sunlightos/src/main.rs is compile_error retired",
+        "no operational installer service or sunapp_install endpoint call found"
+      ]
+    },
+    "user_installer": "sunlight-utils::sunpkg::install_native(Scope::User)",
+    "system_installer": "missing; sunpkg rejects before filesystem access",
+    "sm_role": "protected-path storage broker; not SunApp publisher",
+    "registration": "not implemented by install path; list scans application directories"
+  },
+  "findings": [
+    {"id":"F-01","classification":"CONFIRMED","summary":"Per-user install is direct authenticated-user VFS work in sunpkg."},
+    {"id":"F-02","classification":"CONFIRMED","summary":"No operational installer service exists; ipc sunapp_install is wire types/tests only."},
+    {"id":"F-03","classification":"CONFIRMED","summary":"System install is fail-closed because the UAC-bound installer service is absent."},
+    {"id":"F-04","classification":"CONFIRMED","summary":"SM whitelist excludes /Applications and user application paths."},
+    {"id":"F-05","classification":"CONFIRMED","summary":"Native Git user installation, execution, and reboot persistence passed in Gen61 and Gen64 evidence."},
+    {"id":"F-06","classification":"CONFIRMED","summary":"Failed user copies can leave staging; automatic cleanup/reconciliation is absent."},
+    {"id":"F-07","classification":"CONFIRMED","summary":"Dynamic application registration is absent from the install path."},
+    {"id":"F-08","classification":"CONFIRMED","summary":"Gen61 shell exited code 0 and was reaped before Session Manager recovered status."},
+    {"id":"F-09","classification":"UNKNOWN","summary":"Exact mechanism for delayed SSH EOF/channel close remains unproven; lifecycle race is a suspected contributor."},
+    {"id":"F-10","classification":"UNKNOWN","summary":"Current Gen61 boot evidence does not support a FAT/State cause; the prior State incident is separate."}
+  ],
+  "readiness": {
+    "user_scope": {
+      "scope": "~/Applications",
+      "status": "PASS_WITH_GAPS",
+      "gates": {
+        "source_read": "PASS",
+        "staging_create_write": "PASS",
+        "sync": "PASS",
+        "atomic_no_replace_publish": "PASS",
+        "native_git_execution": "PASS",
+        "reboot_persistence": "PASS",
+        "failure_cleanup": "NOT_QUALIFIED",
+        "dynamic_registration": "NOT_IMPLEMENTED"
+      }
+    },
+    "system_scope": {
+      "scope": "/Applications",
+      "status": "BLOCKED_MISSING_CONTRACT",
+      "uac_bound_installer": "MISSING",
+      "sm_publication_contract": "MISSING",
+      "registration_contract": "MISSING",
+      "unauthorized_denial": "PASS_BY_EARLY_REJECTION"
+    }
+  },
+  "capability_matrix": [
+    {"operation":"read source bundle","scope":"user","issuer":"none; VFS credentials","recipient":"sunpkg process","rights":"ordinary read","lifetime":"process/fd","revocation":"normal close","result":"PASS native"},
+    {"operation":"create/write staging","scope":"user","issuer":"none; VFS credentials","recipient":"sunpkg process","rights":"owned home subtree","lifetime":"process/fd; no transaction lease","revocation":"none beyond normal VFS","result":"PASS with cleanup gap"},
+    {"operation":"sync and publish","scope":"user","issuer":"none; VFS credentials","recipient":"sunpkg process","rights":"dir_sync plus same-parent no-replace rename","lifetime":"call-scoped","revocation":"none","result":"PASS native"},
+    {"operation":"system publication","scope":"system","issuer":"missing UAC grant","recipient":"missing installer service","rights":"missing scoped publication rights","lifetime":"missing","revocation":"missing","result":"BLOCKED"},
+    {"operation":"registration","scope":"both","issuer":"missing","recipient":"missing owner","rights":"missing","lifetime":"missing","revocation":"missing","result":"NOT_IMPLEMENTED"}
+  ],
+  "error_propagation": {
+    "user_install": "bounded sunpkg diagnostic plus nonzero CLI result; no transaction-status IPC or recovery channel",
+    "system_install": "dedicated unavailable result before filesystem access",
+    "sunlight_sm": "bounded REPLY_ERR codes, but no installer caller reaches the endpoint",
+    "restart": "sunlight-sm restarts on failure; no installer transaction exists to resume or cancel"
+  },
+  "lifecycle": {
+    "generation": 61,
+    "authenticated": true,
+    "pwd_completed": true,
+    "shell_exit_code": 0,
+    "shell_reaped_before_sessiond_observation": true,
+    "sessiond_retired_status": 255,
+    "ssh_eof_deadline_seconds": 30,
+    "channel_close_observed_after_client_disconnect": true,
+    "state_kv_ready": true,
+    "badfd_or_eio": false,
+    "qmp_failed_block_operations": 0,
+    "root_cause": "exit-status handoff race confirmed; exact EOF mechanism unknown"
+  },
+  "evidence_matrix": [
+    {"operation":"local user Git install","caller":"UID 1000","owner":"sunpkg/user VFS","required_rights":"read, create, write, sync, rename under owned home","actual_rights":"ordinary UID rights; checks passed","result":"PASS native Gen61/64","root_cause":"none proven","reproduction":"preserved native installs","proposed_fix":"retain path; add transaction cleanup"},
+    {"operation":"system install","caller":"authenticated user request","owner":"none","required_rights":"UAC grant, installer, SM/VFS publication, registration","actual_rights":"none","result":"BLOCKED","root_cause":"missing contract","reproduction":"sunpkg --system returns unavailable","proposed_fix":"SUNAPP-SYSTEM-01"},
+    {"operation":"Gen61 shell exit","caller":"UID 1000 SSH session","owner":"sessiond/scheduler","required_rights":"retained exit status and close completion","actual_rights":"code 0 then status lost after reap","result":"FAIL","root_cause":"NOHANG observation races reaper","reproduction":"preserved serial ordering","proposed_fix":"retained exit receipt or tracked watcher"},
+    {"operation":"Gen61 SSH EOF","caller":"SSH client","owner":"SSH/PTY/session transport","required_rights":"EOF propagation","actual_rights":"channel remained until disconnect","result":"UNKNOWN","root_cause":"unproven downstream close mechanism","reproduction":"preserved verifier timeout","proposed_fix":"focused PTY/TCP instrumentation and regression"}
+  ],
+  "validation": {
+    "sunlight_utils_sunpkg_tests": "PASS: 12 passed, 1 ignored",
+    "sunlight_ipc_sunapp_install_tests": "PASS: 2 passed",
+    "sunlight_sm_hosted_tests": "NOT_RUN: unrelated sunlight-libc sunapp_catalog.rs sort_by compile error",
+    "protected_vm_changes": "NONE"
+  },
+  "recommended_milestones": [
+    "SUNAPP-INSTALL-02",
+    "SUNAPP-SYSTEM-01",
+    "SUNAPP-REG-01",
+    "SSH-LIFECYCLE-01",
+    "DEVVM-03B"
+  ]
+}

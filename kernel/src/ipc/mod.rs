@@ -1921,6 +1921,7 @@ fn registration_identity_matches(process_name: &str, registered_name: u64) -> bo
         name if name == name_hash("tz") => "timezone_service",
         name if name == name_hash("uac") => "uac_service",
         name if name == name_hash("sm") => "sunlight-sm",
+        name if name == name_hash(sunlight_ipc::SmMsg::INSTALL_ENDPOINT) => "sunlight-sm",
         name if name == name_hash(sunlight_ipc::gpu_comp::ENDPOINT) => "sunlight-gpu-comp",
         name if name == name_hash("rand") => "rand_service",
         name if name == name_hash("clipd") => "sunlight-clipd",

@@ -1,0 +1,34 @@
+{
+  "milestone": "SUNAPP-INSTALL-01",
+  "status": "PARTIAL",
+  "changes": [
+    "Added ipc/src/sunapp_install.rs version 1 request and status types",
+    "Enabled sunpkg user installation through authenticated home staging and no-replace publication",
+    "Kept system installation fail-closed when UAC/SM installer infrastructure is unavailable"
+  ],
+  "hosted": {
+    "sunpkg": {"status": "PASS", "command": "cargo test -p sunlight-utils --lib --target x86_64-unknown-linux-gnu --locked sunpkg", "tests": 6},
+    "installer_wire": {"status": "PASS", "command": "cargo test -p sunlight-ipc --lib --target x86_64-unknown-linux-gnu --locked sunapp_install", "tests": 2},
+    "sm_uac_publication": {"status": "BLOCKED", "reason": "No UAC-bound SM SunApp publication contract exists in the checkout"}
+  },
+  "native": {
+    "status": "NOT_RUN",
+    "reason": "DevVM build mismatch and SSH public-key rejection remain unresolved"
+  },
+  "durability": {
+    "status": "PARTIAL",
+    "reason": "dir_sync is requested, but power-loss recovery and journal reconciliation are not qualified"
+  },
+  "not_run": [
+    "GUI discovery and launch",
+    "new CLI bundle execution",
+    "cold reboot persistence",
+    "UAC cancellation and replay denial",
+    "cross-user isolation",
+    "interrupted installation reconciliation",
+    "disk-full and resource settlement measurements"
+  ],
+  "unrelated_failures": [
+    "The pre-existing wc assertion remains outside this change"
+  ]
+}

@@ -294,6 +294,8 @@ pub enum SunlightSyscall {
     /// Clipboard-service-only liveness check for a stored account-session
     /// reference (id in rdi, epoch in rsi). Gated to sunlight-clipd.
     ClipboardSessionLive = 187,
+    /// SunApp-installer-only credential lookup for its current IPC caller.
+    InstallerGetCallerCredentials = 189,
 }
 
 /// Canonical, kernel-authoritative service identity keys.
@@ -331,6 +333,8 @@ pub mod service_identity {
     ///
     /// This key is the sole authority for the `account-broker:*` KV namespace.
     pub const ACCOUNT_BROKER: u64 = super::name_to_u64("sunlight-account-broker");
+    /// Key for the Ring 3 SunApp installer frontend.
+    pub const SUNAPP_INSTALLER: u64 = super::name_to_u64("sunapp-installer");
 }
 
 /// Narrow caller roles the account broker may observe.
@@ -1061,6 +1065,13 @@ pub fn service_capability_allows_hashed_name(mask: u64, name_key: u64) -> bool {
     if mask & ServiceCapability::Authentication.bit() != 0 && name_key == name_to_u64("uac") {
         return true;
     }
+    // The authentication broker may reach only the Storage Manager's
+    // operation-specific publication endpoint; ordinary SM remains separate.
+    if mask & ServiceCapability::Authentication.bit() != 0
+        && name_key == name_to_u64(SmMsg::INSTALL_ENDPOINT)
+    {
+        return true;
+    }
     if mask & ServiceCapability::Pty.bit() != 0 && name_key == name_to_u64("pty") {
         return true;
     }
@@ -1176,6 +1187,7 @@ fn matches_user_session_service(name_key: u64) -> bool {
         || name_key == name_to_u64("wiseowl.memorydb.v1")
         || name_key == name_to_u64("wiseowl-indexd")
         || name_key == name_to_u64("wiseowl.index.v1")
+        || name_key == name_to_u64("sunapp-installer")
         // Bounded cognitive greetings for Welcome Wizard and desktop clients.
         || name_key == name_to_u64("wiseowl-braind")
         || name_key == name_to_u64("wiseowl.brain.v1")
@@ -2994,6 +3006,7 @@ pub struct SessionProcessCredentials {
     pub uid: u32,
     pub gid: u32,
     pub generation: u64,
+    pub service_identity: u64,
 }
 
 pub const WISEOWL_DELEGATION_LIFETIME_MS: u64 = 2_000;
@@ -3264,6 +3277,10 @@ pub mod SmMsg {
     pub const REMOVE: u64 = 3;
     pub const READ_FILE: u64 = 4;
     pub const APPEND_FILE: u64 = 5;
+    /// UAC-authorized atomic SunApp publication under /Applications.
+    pub const PUBLISH_SUNAPP: u64 = 6;
+    /// Separate nameserver entry for the narrow UAC-bound publication path.
+    pub const INSTALL_ENDPOINT: &str = "sm-install";
     // READ_FILE with words[1]=1 reads into the caller page; words[2]=offset.
 
     pub const REPLY_OK: u64 = 1;
@@ -6226,6 +6243,43 @@ pub fn session_query_process(pid: u64) -> Option<SessionProcessCredentials> {
         uid: packed as u32,
         gid: (packed >> 32) as u32,
         generation: msg.words[1],
+        service_identity: msg.words[2],
+    })
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct InstallerCallerCredentials {
+    pub pid: u64,
+    pub generation: u64,
+    pub uid: u32,
+    pub gid: u32,
+    pub session_id: u64,
+    pub session_generation: u64,
+}
+
+pub fn installer_caller_credentials(pid: u64) -> Option<InstallerCallerCredentials> {
+    let (packed, reply) = unsafe {
+        raw_syscall(
+            SunlightSyscall::InstallerGetCallerCredentials,
+            pid,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+        )
+    };
+    if packed == u64::MAX {
+        return None;
+    }
+    Some(InstallerCallerCredentials {
+        pid: reply.words[0],
+        generation: reply.words[1],
+        uid: packed as u32,
+        gid: (packed >> 32) as u32,
+        session_id: reply.words[2],
+        session_generation: reply.words[3],
     })
 }
 

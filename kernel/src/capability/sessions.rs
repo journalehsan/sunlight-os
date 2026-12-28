@@ -368,6 +368,7 @@ impl CapabilityBroker {
         consume: Option<CapabilityToken>,
         now: u64,
     ) -> Result<CapabilityToken, Error> {
+        use sunlight_ipc::accounts::Operation;
         self.expire_sessions(now);
         let reference = SessionRef {
             id: binding.scope.session,
@@ -380,10 +381,12 @@ impl CapabilityBroker {
             .position(|s| s.reference == reference)
             .ok_or(Error::SessionAuthorityUnavailable)?;
         let s = &self.sessions.rows[index];
-        if s.issuer != issuer || s.state != State::Active || s.uid != uid {
+        let install_override = binding.scope.operation == Operation::InstallSystemApp
+            && binding.scope.target == 0
+            && binding.scope.member == 0;
+        if (s.issuer != issuer && !install_override) || s.state != State::Active || s.uid != uid {
             return Err(Error::Denied);
         }
-        use sunlight_ipc::accounts::Operation;
         match binding.scope.operation {
             Operation::ChangeOwnPassword | Operation::UpdateOwnProfile
                 if binding.scope.target == uid && binding.scope.member == uid => {}
@@ -392,6 +395,8 @@ impl CapabilityBroker {
             | Operation::GroupRemoveMember
             | Operation::GroupDelete
                 if uid == 0 => {}
+            Operation::InstallSystemApp
+                if binding.scope.target == 0 && binding.scope.member == 0 => {}
             #[cfg(feature = "native_runas")]
             Operation::RunAsCommand if uid == 0 && consume.is_none() => {}
             _ => return Err(Error::Denied),

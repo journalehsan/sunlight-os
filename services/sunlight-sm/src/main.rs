@@ -52,6 +52,7 @@ use sunlight_ipc::{
     CapabilityToken, IpcMsg, SmMsg,
 };
 use sunlight_libc as libc;
+use sunlight_ipc::sunapp_install::{InstallBinding, InstallRequest, Scope as InstallScope};
 mod block;
 
 #[cfg(target_os = "none")]
@@ -68,6 +69,7 @@ pub extern "C" fn _start() -> ! {
 
     let ep = endpoint_create();
     nameserver_register("sm", ep);
+    nameserver_register(SmMsg::INSTALL_ENDPOINT, ep);
     serial_println!("[SM] Registered as 'sm'");
 
     let mut msg = ipc_recv(ep);
@@ -87,12 +89,135 @@ fn handle(msg: &IpcMsg) -> IpcMsg {
         SmMsg::MKDIR_ALL => op_mkdir(msg),
         SmMsg::REMOVE => op_remove(msg),
         SmMsg::READ_FILE => op_read(msg),
+        SmMsg::PUBLISH_SUNAPP => op_publish_sunapp(msg),
         _ => {
             let mut r = IpcMsg::with_label(SmMsg::REPLY_ERR);
             r.words[0] = SmMsg::ERR_UNSUPPORTED;
             r
         }
     }
+}
+
+const INSTALL_PAYLOAD_BYTES: usize = core::mem::size_of::<InstallRequest>()
+    + core::mem::size_of::<InstallBinding>();
+
+fn op_publish_sunapp(msg: &IpcMsg) -> IpcMsg {
+    serial_println!("[SM][SUNAPP] request caps={} words={}", msg.cap_count, msg.word_count);
+    if msg.cap_count != 1 || msg.caps[0] == CapabilityToken::INVALID {
+        serial_println!("[SM][SUNAPP] denied malformed");
+        return reply_err(SmMsg::ERR_INVALID_PATH);
+    }
+    let Ok(ptr) = shm_map(msg.caps[0]) else {
+        serial_println!("[SM][SUNAPP] denied shm-map");
+        return reply_err(SmMsg::ERR_IO);
+    };
+    let bytes = unsafe { core::slice::from_raw_parts(ptr, INSTALL_PAYLOAD_BYTES) };
+    let request = unsafe { core::ptr::read_unaligned(bytes.as_ptr().cast::<InstallRequest>()) };
+    let binding = unsafe {
+        core::ptr::read_unaligned(
+            bytes[core::mem::size_of::<InstallRequest>()..]
+                .as_ptr()
+                .cast::<InstallBinding>(),
+        )
+    };
+    let _ = shm_free(msg.caps[0]);
+    if !binding.valid_for(&request, sunlight_ipc::monotonic_millis())
+        || InstallScope::from_raw(request.scope) != Some(InstallScope::System)
+    {
+        serial_println!("[SM][SUNAPP] denied binding");
+        return reply_err(SmMsg::ERR_DENIED);
+    }
+    let source = match text_field(&request.source_path) {
+        Some(value) => value,
+        None => {
+            serial_println!("[SM][SUNAPP] denied source");
+            return reply_err(SmMsg::ERR_INVALID_PATH);
+        }
+    };
+    let bundle = match source.rsplit('/').next() {
+        Some(value) if value.ends_with(".sunapp") && value.len() > 7 => value,
+        _ => {
+            serial_println!("[SM][SUNAPP] denied bundle");
+            return reply_err(SmMsg::ERR_INVALID_PATH);
+        }
+    };
+    let mut destination = heapless::String::<256>::new();
+    if destination.push_str("/Applications/").is_err() || destination.push_str(bundle).is_err() {
+        return reply_err(SmMsg::ERR_INVALID_PATH);
+    }
+    let destination = destination.as_bytes();
+    if libc::stat(b"/Applications").is_err() && libc::mkdir(b"/Applications", 0o755).is_err() {
+        return reply_err(SmMsg::ERR_IO);
+    }
+    if libc::stat(destination).is_ok() {
+        return reply_err(SmMsg::ERR_IO);
+    }
+    let mut staged = heapless::String::<256>::new();
+    if staged.push_str("/Applications/.sunpkg-staging-").is_err()
+        || staged.push_str(bundle).is_err()
+    {
+        return reply_err(SmMsg::ERR_INVALID_PATH);
+    }
+    if libc::stat(staged.as_bytes()).is_ok() {
+        return reply_err(SmMsg::ERR_IO);
+    }
+    serial_println!("[SM][SUNAPP] copy source={} staged={}", source, staged.as_str());
+    if let Err(error) = sunlight_libc::file_ops::copy_tree_no_replace(source, staged.as_str()) {
+        serial_println!("[SM][SUNAPP] denied copy error={}", error);
+        let _ = sunlight_libc::file_ops::remove_tree(staged.as_str());
+        return reply_err(SmMsg::ERR_IO);
+    }
+    if libc::chmod(staged.as_bytes(), 0o755).is_err() {
+        serial_println!("[SM][SUNAPP] denied mode");
+        let _ = sunlight_libc::file_ops::remove_tree(staged.as_str());
+        return reply_err(SmMsg::ERR_IO);
+    }
+    if expose_sunapp_tree(staged.as_str()).is_err() {
+        serial_println!("[SM][SUNAPP] denied tree-mode");
+        let _ = sunlight_libc::file_ops::remove_tree(staged.as_str());
+        return reply_err(SmMsg::ERR_IO);
+    }
+    if libc::rename_no_replace(staged.as_bytes(), destination).is_err() {
+        serial_println!("[SM][SUNAPP] denied rename");
+        let _ = sunlight_libc::file_ops::remove_tree(staged.as_str());
+        return reply_err(SmMsg::ERR_IO);
+    }
+    if let Err(error) = libc::dir_sync(b"/Applications") {
+        if !matches!(error, libc::Errno::Failed | libc::Errno::Unsupported) {
+            serial_println!("[SM][SUNAPP] denied dir-sync error={:?}", error);
+            return reply_err(SmMsg::ERR_IO);
+        }
+        serial_println!("[SM][SUNAPP] dir-sync unavailable error={:?}", error);
+    }
+    serial_println!(
+        "[SM][SUNAPP] published path={} transaction={}",
+        core::str::from_utf8(destination).unwrap_or("/Applications"),
+        binding.transaction
+    );
+    reply_ok().word(0, binding.transaction)
+}
+
+fn text_field(bytes: &[u8]) -> Option<&str> {
+    let end = bytes.iter().position(|byte| *byte == 0)?;
+    core::str::from_utf8(&bytes[..end]).ok().filter(|value| !value.is_empty())
+}
+
+fn expose_sunapp_tree(path: &str) -> Result<(), ()> {
+    let stat = libc::stat(path.as_bytes()).map_err(|_| ())?;
+    if stat.file_type != libc::FT_DIR {
+        return libc::chmod(path.as_bytes(), if stat.mode & 0o111 != 0 { 0o755 } else { 0o644 })
+            .map_err(|_| ());
+    }
+    libc::chmod(path.as_bytes(), 0o755).map_err(|_| ())?;
+    for entry in sunlight_libc::file_ops::read_directory(path, 4096).map_err(|_| ())? {
+        let name = core::str::from_utf8(entry.name_bytes()).map_err(|_| ())?;
+        let mut child = heapless::String::<256>::new();
+        child.push_str(path).map_err(|_| ())?;
+        child.push('/').map_err(|_| ())?;
+        child.push_str(name).map_err(|_| ())?;
+        expose_sunapp_tree(child.as_str())?;
+    }
+    Ok(())
 }
 
 fn reply_ok() -> IpcMsg {

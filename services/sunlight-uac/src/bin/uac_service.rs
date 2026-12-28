@@ -57,6 +57,8 @@ mod vfs_consent_broker;
 use sunlight_ipc::{
     endpoint_create, ipc_recv, ipc_reply_and_wait, nameserver_register, shm_free, shm_map, IpcMsg,
 };
+use sunlight_ipc::{ipc_call_timeout, monotonic_millis, nameserver_lookup_timeout, SmMsg};
+use sunlight_ipc::sunapp_install::{InstallBinding, InstallRequest, Scope as InstallScope, State as InstallState};
 use sunlight_uac::auth::{
     migrate_shadow_contents, verify_shadow_credentials, AUTH_FAILURE, AUTH_PASSWD_PATH,
     AUTH_PASSWORD_OP, AUTH_PASSWORD_SESSION_OP, AUTH_SHADOW_PATH, AUTH_SUCCESS, MAX_PASSWORD_LEN,
@@ -221,6 +223,142 @@ fn handle_auth_password(msg: &IpcMsg, issue_session_grant: bool) -> IpcMsg {
     reply
 }
 
+const INSTALL_PASSWORD_MAX: usize = 128;
+const INSTALL_AUTH_PAYLOAD: usize = core::mem::size_of::<InstallRequest>() + INSTALL_PASSWORD_MAX;
+
+fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
+    let fail = |code: u64| {
+        serial_println!("[UAC][SUNAPP] denied code={} badge={}", code, msg.badge);
+        IpcMsg::with_label(sunlight_ipc::sunapp_install::REPLY)
+            .word(0, InstallState::Failed as u64)
+            .word(1, code)
+    };
+    if msg.cap_count != 1 || msg.word_count < 2 || msg.words[0] == 0 {
+        return fail(sunlight_ipc::SmMsg::ERR_INVALID_PATH);
+    }
+    let password_len = msg.words[0] as usize;
+    if password_len == 0 || password_len > INSTALL_PASSWORD_MAX {
+        return fail(SmMsg::ERR_INVALID_PATH);
+    }
+    let transaction = msg.words[1];
+    let Some(caller) = sunlight_ipc::session_query_process(msg.badge) else {
+        serial_println!("[UAC][SUNAPP] denied installer-identity");
+        return fail(SmMsg::ERR_DENIED);
+    };
+    serial_println!("[UAC][SUNAPP] installer-identity uid={} identity={}", caller.uid, caller.service_identity);
+    let Ok(ptr) = shm_map(msg.caps[0]) else {
+        return fail(SmMsg::ERR_IO);
+    };
+    let bytes = unsafe { core::slice::from_raw_parts(ptr, INSTALL_AUTH_PAYLOAD) };
+    let mut request = unsafe { core::ptr::read_unaligned(bytes.as_ptr().cast::<InstallRequest>()) };
+    let mut password = [0u8; INSTALL_PASSWORD_MAX];
+    password[..password_len].copy_from_slice(
+        &bytes[core::mem::size_of::<InstallRequest>()..
+            core::mem::size_of::<InstallRequest>() + password_len],
+    );
+    let _ = shm_free(msg.caps[0]);
+    if InstallScope::from_raw(request.scope) != Some(InstallScope::System)
+        || caller.uid != 0
+        || caller.service_identity != sunlight_ipc::service_identity::SUNAPP_INSTALLER
+    {
+        return fail(SmMsg::ERR_DENIED);
+    }
+    if !request.valid() {
+        return fail(SmMsg::ERR_DENIED);
+    }
+    if request.caller_session == 0 || request.caller_session_generation == 0 {
+        serial_println!("[UAC][SUNAPP] denied missing-session");
+        return fail(SmMsg::ERR_DENIED);
+    }
+    serial_println!("[UAC][SUNAPP] validated caller={} session={}", request.caller_pid, request.caller_session);
+    let mut passwd = [0u8; 8192];
+    let mut shadow = [0u8; 8192];
+    let Some(passwd_len) = account_service::read_account_bytes_for_install(b"/etc/passwd", &mut passwd) else {
+        return fail(SmMsg::ERR_IO);
+    };
+    let Some(shadow_len) = account_service::read_account_bytes_for_install(b"/etc/shadow", &mut shadow) else {
+        return fail(SmMsg::ERR_IO);
+    };
+    let verified = verify_shadow_credentials(
+        &passwd[..passwd_len],
+        &shadow[..shadow_len],
+        b"root",
+        &password[..password_len],
+    )
+    .is_ok();
+    password.fill(0);
+    if !verified {
+        serial_println!("[UAC][SUNAPP] denied password");
+        return fail(SmMsg::ERR_DENIED);
+    }
+    let scope = sunlight_ipc::accounts::GrantScope {
+        revision: transaction,
+        operation: sunlight_ipc::accounts::Operation::InstallSystemApp,
+        target: 0,
+        member: 0,
+        session: request.caller_session,
+        session_generation: request.caller_session_generation,
+    };
+    let grant = match sunlight_ipc::accounts::try_broker_grant(request.caller_pid, scope, None) {
+        Ok(grant) => grant,
+        Err(error) => {
+            serial_println!("[UAC][SUNAPP] denied broker-mint error={:?}", error);
+            return fail(SmMsg::ERR_DENIED);
+        }
+    };
+    if let Err(error) = sunlight_ipc::accounts::try_broker_grant(request.caller_pid, scope, Some(grant)) {
+        serial_println!("[UAC][SUNAPP] denied broker-consume error={:?}", error);
+        return fail(SmMsg::ERR_DENIED);
+    }
+    serial_println!("[UAC][SUNAPP] broker-authorized");
+    let mut binding = InstallBinding::empty();
+    binding.caller_pid = request.caller_pid;
+    binding.caller_generation = request.caller_generation;
+    binding.session = request.caller_session;
+    binding.session_generation = request.caller_session_generation;
+    binding.transaction = transaction;
+    binding.bundle_digest = request.bundle_digest;
+    binding.destination_digest = request.destination_digest;
+    binding.expires_at = monotonic_millis().saturating_add(500);
+    let Ok((payload, token)) = sunlight_ipc::shm_create(
+        core::mem::size_of::<InstallRequest>() + core::mem::size_of::<InstallBinding>(),
+        0,
+    ) else {
+        return fail(SmMsg::ERR_IO);
+    };
+    unsafe {
+        core::ptr::write_unaligned(payload.cast::<InstallRequest>(), request);
+        core::ptr::write_unaligned(
+            payload.add(core::mem::size_of::<InstallRequest>()).cast::<InstallBinding>(),
+            binding,
+        );
+    }
+    let Some(sm) = nameserver_lookup_timeout(SmMsg::INSTALL_ENDPOINT, 500) else {
+        serial_println!("[UAC][SUNAPP] denied sm-lookup");
+        let _ = sunlight_ipc::shm_free(token);
+        return fail(SmMsg::ERR_IO);
+    };
+    serial_println!("[UAC][SUNAPP] sm-call-start");
+    let reply = ipc_call_timeout(
+        sm,
+        IpcMsg::with_label(SmMsg::PUBLISH_SUNAPP).with_cap(0, token),
+        30_000,
+    );
+    let _ = sunlight_ipc::shm_free(token);
+    match reply {
+        Ok(response) if response.label == SmMsg::REPLY_OK => {
+            IpcMsg::with_label(sunlight_ipc::sunapp_install::REPLY)
+                .word(0, InstallState::Completed as u64)
+                .word(1, transaction)
+        }
+        Ok(response) => fail(response.words[0]),
+        Err(error) => {
+            serial_println!("[UAC][SUNAPP] denied sm-call error={:?}", error);
+            fail(SmMsg::ERR_IO)
+        }
+    }
+}
+
 mod clock_authorize;
 
 fn handle(msg: &IpcMsg, rules: &Rules) -> IpcMsg {
@@ -239,6 +377,7 @@ fn handle(msg: &IpcMsg, rules: &Rules) -> IpcMsg {
     let mut reply = IpcMsg::empty();
 
     match msg.label {
+        sunlight_ipc::sunapp_install::AUTHORIZE => return handle_sunapp_install(msg),
         sunlight_ipc::TimeMsg::AUTHORIZE => return clock_authorize::handle(msg),
         sunlight_ipc::accounts::SNAPSHOT
         | sunlight_ipc::accounts::CHANGE_OWN_PASSWORD

@@ -693,6 +693,8 @@ ExecStart=/sbin/sunlight-sm
 Restart=on-failure
 RestartSec=3
 User=root
+Capability=vfs
+Capability=storage-admin
 Capability=logging
 StandardOutput=journal
 StandardError=journal
@@ -701,6 +703,34 @@ StandardError=journal
 WantedBy=sunlight.target
 "#;
     if let Ok(unit) = parse_service_unit(sm_service.as_bytes()) {
+        let _ = services.add(unit);
+    }
+
+    // sunapp-installer.service - Ring-3 frontend for UAC-authorized system
+    // SunApp publication. It has no direct write authority; UAC performs the
+    // one-use authorization and asks SM's narrow sm-install endpoint to stage
+    // and publish the bundle.
+    let sunapp_installer_service = r#"[Unit]
+Description=SunlightOS SunApp Installer
+After=uac_service.service sunlight-sm.service
+Requires=uac_service.service sunlight-sm.service
+
+[Service]
+Type=simple
+ExecStart=/sbin/sunapp-installer
+Restart=on-failure
+RestartSec=3
+User=root
+Capability=authentication
+Capability=session-identity
+Capability=logging
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=sunlight.target
+"#;
+    if let Ok(unit) = parse_service_unit(sunapp_installer_service.as_bytes()) {
         let _ = services.add(unit);
     }
     if option_env!("SUNLIGHT_USB_RUNTIME") == Some("1") {

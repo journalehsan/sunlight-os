@@ -1574,6 +1574,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         165 => sys_account_session(frame),
         186 => sys_clipboard_get_caller_credentials(frame),
         187 => sys_clipboard_session_live(frame),
+        189 => sys_installer_get_caller_credentials(frame),
         180 => sys_vfs_retention(frame),
         #[cfg(all(debug_assertions, feature = "vfs_l1c_1_test"))]
         0xf1c1 if !linux_compat => {
@@ -3190,6 +3191,46 @@ fn sys_session_get_credentials(frame: &mut SyscallFrame) -> u64 {
     };
     frame.r8 = target.pid as u64;
     frame.r9 = target.address_space.identity().generation;
+    frame.r10 = target.service_identity;
+    target.uid as u64 | ((target.gid as u64) << 32)
+}
+
+fn sys_installer_get_caller_credentials(frame: &mut SyscallFrame) -> u64 {
+    let sched = crate::sched::SCHEDULER.lock();
+    let installer = sched.current_process();
+    let Some(reply_target) = installer.ipc_reply_target else {
+        return u64::MAX;
+    };
+    if installer.service_identity != ::sunlight_ipc::service_identity::SUNAPP_INSTALLER
+        || installer.is_exiting()
+        || reply_target.call.pid != frame.rdi as usize
+    {
+        return u64::MAX;
+    }
+    let target_pid = frame.rdi as usize;
+    let Some(target) = sched.processes.iter().find(|process| {
+        process.pid == target_pid
+            && !matches!(process.state, ProcessState::Finished | ProcessState::Reaped)
+    }) else {
+        return u64::MAX;
+    };
+    if !crate::ipc::reply_target_matches_pending_request(
+        target_pid,
+        target.foreground.incarnation,
+        target.pending_call,
+        Some(reply_target),
+    ) {
+        return u64::MAX;
+    }
+    let session = target.account_membership.filter(|reference| {
+        crate::capability::CAP_BROKER
+            .lock()
+            .session_allocation_live(*reference, crate::timekeeping::global_ticks())
+    });
+    frame.r8 = target.pid as u64;
+    frame.r9 = target.address_space.identity().generation;
+    frame.r10 = session.map_or(0, |reference| reference.id);
+    frame.r12 = session.map_or(0, |reference| reference.epoch);
     target.uid as u64 | ((target.gid as u64) << 32)
 }
 

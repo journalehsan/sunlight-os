@@ -1884,6 +1884,9 @@ fn file_reply_conflict(process: &crate::process::Process, op: u64) -> bool {
     if process.trusted_auth_broker && matches!(op, api::OPEN | api::READ | api::CLOSE) {
         return false;
     }
+    if process.service_identity == sunlight_ipc::service_identity::STORAGE_MANAGER {
+        return false;
+    }
     true
 }
 

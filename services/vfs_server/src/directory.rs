@@ -909,7 +909,12 @@ fn authorize_write<D: BlockDevice>(
         None,
         false,
     );
-    if decision.allowed || (storage_admin && fs.is_runtime_path(path)) {
+    if decision.allowed
+        || (storage_admin
+            && (fs.is_runtime_path(path)
+                || path == "/Applications"
+                || path.starts_with("/Applications/")))
+    {
         Ok(())
     } else {
         Err(decision.error.unwrap_or(FsError::PermissionDenied))

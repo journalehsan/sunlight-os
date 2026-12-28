@@ -116,6 +116,32 @@ impl Scheduler {
         self.grant_requester_for_role(pid, self.current_process().trusted_auth_broker)
     }
 
+    fn install_grant_requester(&self, pid: usize) -> Option<&Process> {
+        let broker = self.current_process();
+        let installer_target = broker.ipc_reply_target?;
+        let installer = self.processes.iter().find(|process| {
+            process.pid == installer_target.call.pid
+                && process.service_identity == sunlight_ipc::service_identity::SUNAPP_INSTALLER
+                && !process.is_exiting()
+        })?;
+        let caller_target = installer.ipc_reply_target?;
+        if caller_target.call.pid != pid {
+            return None;
+        }
+        let recipient = self.processes.iter().find(|process| {
+            process.pid == pid
+                && !process.is_exiting()
+                && process.foreground.incarnation != 0
+                && crate::ipc::reply_target_matches_pending_request(
+                    pid,
+                    process.foreground.incarnation,
+                    process.pending_call,
+                    Some(caller_target),
+                )
+        })?;
+        Some(recipient)
+    }
+
     pub(super) fn grant_delivery(&self, recipient: &Process) -> Option<GrantDelivery> {
         let issuer = self.current_process();
         Some(GrantDelivery {
@@ -480,7 +506,17 @@ impl Scheduler {
         consume: Option<CapabilityToken>,
     ) -> Result<CapabilityToken, sunlight_ipc::accounts::Error> {
         use sunlight_ipc::accounts::Error;
-        let recipient = self.grant_requester(pid).ok_or(Error::Denied)?;
+        if scope.operation == sunlight_ipc::accounts::Operation::InstallSystemApp
+            && !self.current_process().trusted_auth_broker
+        {
+            return Err(Error::Denied);
+        }
+        let recipient = if scope.operation == sunlight_ipc::accounts::Operation::InstallSystemApp {
+            self.install_grant_requester(pid)
+        } else {
+            self.grant_requester(pid)
+        }
+        .ok_or(Error::Denied)?;
         let delivery = self.grant_delivery(recipient).ok_or(Error::Denied)?;
         #[cfg(feature = "native_runas")]
         let mut scope = scope;

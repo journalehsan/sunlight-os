@@ -127,6 +127,15 @@ pub(super) fn read(path: &[u8]) -> Result<alloc::vec::Vec<u8>, api::Error> {
     }
     Ok(bytes)
 }
+
+pub(super) fn read_account_bytes_for_install(path: &[u8], out: &mut [u8]) -> Option<usize> {
+    let bytes = read(path).ok()?;
+    if bytes.len() > out.len() {
+        return None;
+    }
+    out[..bytes.len()].copy_from_slice(&bytes);
+    Some(bytes.len())
+}
 // E2 restores the broker protocol separately. Account database publication
 // remains unavailable until real session/login and mutation lifecycle evidence
 // covers these handlers. Boot-only development-shadow maintenance is separate.

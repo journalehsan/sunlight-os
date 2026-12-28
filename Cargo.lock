@@ -2919,6 +2919,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "sunapp-installer"
+version = "0.3.11776-alpha.3"
+dependencies = [
+ "heapless",
+ "sunlight-ipc",
+ "sunlight-libc",
+]
+
+[[package]]
 name = "sunlight-account-broker"
 version = "0.3.11776-alpha.3"
 dependencies = [
