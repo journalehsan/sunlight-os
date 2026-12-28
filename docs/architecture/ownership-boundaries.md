@@ -233,3 +233,13 @@ state authorization only for paths owned by that identity. VFS validates
 the mounted backend and the namespace operations. Index owns the qualified
 corpus and its operational manifests. MemoryDB owns record persistence,
 query results and provenance.
+
+[SUNAPP-REMOVE-01](../packages/SUNAPP-REMOVE-01.md) keeps removal policy and
+manifest lookup in Ring 3. The native loader records the bundle directory
+key on successful exec and spawn. Only the scheduler can inspect all live
+images across sessions. Native syscall 203 returns a busy bit to the embedded
+installer and SM. The key grants no access. SM may also authenticate its
+current synchronous UAC peer using the session credential query. The account
+broker binds a distinct RemoveSystemApp operation to the existing nested
+request. The caller retains its VFS credentials for Home mutations. SM alone
+performs protected SunApp retirement.
