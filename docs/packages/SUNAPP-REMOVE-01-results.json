@@ -51,8 +51,8 @@
     "cold_reboot": "PASS",
     "generation_replacement": "PASS",
     "hosted_failure_injection": "PASS",
-    "native_power_interruption": "NOT_RUN",
-    "native_catalog_update_interruption": "NOT_RUN",
+    "native_power_interruption": "PARTIAL",
+    "native_catalog_update_interruption": "PARTIAL",
     "resource_settlement": "PARTIAL",
     "installer_regression": "PASS",
     "ssh_eof_and_exit": "PASS",
@@ -116,15 +116,311 @@
     "sunlight-fat": 30,
     "sunlightd": 34
   },
-  "hosted_registry_release": "NOT_RUN",
+  "hosted_registry_release": "PASS",
   "unfiltered_sunlight_utils": "FAIL",
+  "continuation": {
+    "builds": [
+      {
+        "generation": 103,
+        "version": "0.3.11776-alpha.3",
+        "revision": "153c44869fffe0e55753be32609a9c1ff0e757c1",
+        "dirty": true,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "e3804aec85d0f75b072218edb6e1749d5506384638332c02d8ed620d8e146b76",
+          "boot/sunlight-resources.bin": "362bca69f25e26e4d1c77cde37250dee6391583aa195e99447a2003e977de88d"
+        },
+        "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+        "applications": "d6f76bc0-e418-409c-b584-d127f282e737",
+        "id": "e80d20d75d0b7f8ce276516f0eb0ac7c9542fc9c276a61d5b5673b8a1ce3b7f6"
+      },
+      {
+        "generation": 104,
+        "version": "0.3.11776-alpha.3",
+        "revision": "5431486ee38c72bcfc4f9ef3989972a311cf5b7a",
+        "dirty": true,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "086189f8dbe09967690bb4363654d28d139225067efea8474d01db2cbbeedbb4",
+          "boot/sunlight-resources.bin": "24bd32b71ad693bdeb455941e72fac885a1ec3ef273a4665f69f96c1cf9d6e75"
+        },
+        "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+        "applications": "d6f76bc0-e418-409c-b584-d127f282e737",
+        "id": "fd5322f749fded7798a4d7b3a38f2b7b80d1a006ce21db06e9aba778ce887101"
+      }
+    ],
+    "verified_boots": [
+      102,
+      103,
+      103,
+      103,
+      104,
+      104
+    ],
+    "evidence_sha256": {
+      "cycles.serial": "96d850f307cc919829a18f1d1b5a31e2bac2578a90eb2648b3a54a59b856ee94",
+      "gen102-cycles.pty": "053be1c8f99970149858aef6d9bca8150acf1e8fb1dec88dbc159afe4a1480cf",
+      "gen102-denials.pty": "b175a29d9d1375e0f30b14c53fc8a776ee9431e08f3e7085a8d28401d03ebaea",
+      "active.serial": "39bf4c51bbb189cb6d46fdeebf5d9006a357c12ea1e14c2398a0b656556c114b",
+      "hidden.serial": "0061ce0de2bd6f6a3d9a827954d9e79ece5bee875a48d910179eceed158b6e9f",
+      "after-hidden.serial": "f13c95ab5951eee21a3cbd67c07554c46cc46cadddc095a2686feff1a2237341",
+      "system.serial": "a6bcfd7377a22b78a78f5bd6603da01651b8ca4d91eeff40047c14f164052380",
+      "after-system.serial": "82b8b46db06c0c0197a716c050e21253898096d8ecdee681fc5f5b385c7448f7",
+      "iris.pty": "44cbab6cc4c3b8d5aba7f4eb096c0f42c174716fe2c80acf3c6b33b88703892d",
+      "dual-user.pty": "9f1003947cff3e2d2c696902bcccce5d3dabfd1d41c30a4f7c392c789cf459b9",
+      "after-active.pty": "f590e13cc7cee2fc5e1ae928db5ab5e760baa6693c38134ba184bc22e9e22d88",
+      "after-hidden.pty": "3a5851f196fd9e08a717bf692b76d014cf70d4e7f96161603dfd0c9b4523f486",
+      "final.pty": "2acabce2d5d6e21aeb950727c1542b6f56d88f96758b95bc30df925e3374c294",
+      "current-index.json": "517631a29bb79d165635061250dfdf4b5909db80728947a08c19fcff978b35e2",
+      "reference-git.tar": "bc14c89df58bb5d938c34dd735a6f8249995dde8ff2ee68a0bb179fea263f18e"
+    },
+    "registry": {
+      "sequence": 3,
+      "release_bytes": 15411200,
+      "reference_files_matched": 14,
+      "system_files_matched": 14,
+      "downloads_files_matched": 14
+    },
+    "cycles": {
+      "generation": 102,
+      "scope": "user",
+      "completed": 20,
+      "successfully_reaped_pids": [
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97
+      ],
+      "ipc_cleared_on_reap": 0,
+      "post_confirmation_ms": [
+        18560,
+        11500,
+        11420,
+        17210,
+        12170,
+        10820,
+        13710,
+        26910,
+        28480,
+        26690,
+        20570,
+        26770,
+        22400,
+        23180,
+        24860,
+        23660,
+        15860,
+        16020,
+        15410,
+        10990
+      ],
+      "idle_ticks": [
+        12971,
+        17371,
+        21471,
+        26171,
+        30771,
+        36671,
+        41071,
+        46971,
+        54771,
+        63171,
+        70171,
+        78433,
+        85033,
+        92734,
+        99934,
+        106935,
+        113252,
+        118352,
+        123352,
+        128052
+      ],
+      "idle_used_bytes": [
+        248668160,
+        248668160,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128,
+        246960128
+      ],
+      "idle_heap_bytes": [
+        4889936,
+        4889936,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088,
+        4866088
+      ],
+      "sampled_peak_used_bytes": 249606144,
+      "pre_s5_descriptions": 0,
+      "pre_s5_refs": 0,
+      "pre_s5_vacant_parents": 3
+    },
+    "settlement": {
+      "generation_103_after_removal_ticks": [
+        10371,
+        16524,
+        22424
+      ],
+      "interactive": {
+        "fds": 114,
+        "pending": 2,
+        "replies": 0,
+        "deferred": 2,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0
+      },
+      "generation_104_before_after_ticks": [
+        370,
+        8270
+      ],
+      "disconnected": {
+        "fds": 111,
+        "pending": 1,
+        "replies": 0,
+        "deferred": 1,
+        "sessions": 0,
+        "receipts": 0,
+        "grants": 0
+      },
+      "observed_inflight_receipts": 1
+    },
+    "isolation": {
+      "uids": [
+        1000,
+        2101
+      ],
+      "foreign_removal": "DENIED",
+      "spoofed_environment": "DENIED",
+      "secondary_volatile_install": "FAIL",
+      "native_forged_ipc": "NOT_RUN"
+    },
+    "seed": {
+      "id": "org.sunlight.helios.btop",
+      "broker_authorized": true,
+      "sm_denied": true,
+      "unchanged_sha256": "6632acc21bb187f692df3fe09c13a36ce97fe5775698bcc937342603801cce29"
+    },
+    "cuts": [
+      {
+        "generation": 103,
+        "scope": "user",
+        "active": true,
+        "hidden": false,
+        "journal_bytes": 0,
+        "reboot": "launchable"
+      },
+      {
+        "generation": 103,
+        "scope": "user",
+        "active": false,
+        "hidden": true,
+        "journal_bytes": 704,
+        "reboot": "absent",
+        "reinstall": "PASS"
+      },
+      {
+        "generation": 104,
+        "scope": "system",
+        "active": false,
+        "hidden": true,
+        "journal_bytes": 704,
+        "reboot": "absent",
+        "reinstall_transaction": 19350
+      }
+    ],
+    "system_transactions": {
+      "remove": 72750,
+      "reinstall": 108470
+    },
+    "hosted_pass_counts": {
+      "sunlight-ipc": 203,
+      "sunlight-libc": 161,
+      "sunlight-utils_sunpkg": 13,
+      "sunlight-sm": 6,
+      "sunlight-uac": 30,
+      "sunlight-vfs-server": 113,
+      "sunlight-vfs-server_vfs-c2e-candidate": 118,
+      "sunlight-fs": 159,
+      "sunlight-fat": 30,
+      "sunlightd": 34,
+      "hosted_registry_release": 1
+    }
+  },
   "limits": [
-    "No native second-account or forced crash matrix",
+    "Secondary Home volatile, no reciprocal durable install or raw native forged IPC matrix",
+    "No native prepared-only, dual-name or mid-unlink cut",
     "No atomic runtime exclusion or FAT compare-and-rename against a malicious same-UID writer",
     "Active plus stale journal and dual FAT names require inspection",
     "Private Home remains inaccessible to the privileged catalog scanner",
     "User Git was launched by full path under existing Helios policy",
     "Only pre-submission cancellation was exercised",
-    "No independent catalog, FD, SM grant or IPC queue measurements"
+    "No catalog latency or per-cycle descriptor and broker samples on generation 102"
   ]
 }

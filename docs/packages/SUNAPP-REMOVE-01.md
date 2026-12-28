@@ -61,7 +61,7 @@ present, preserve the installation and refuse automatic deletion. An
 unrecognized journal, foreign entry or changed remaining file also requires
 inspection. Never recursively delete a hidden directory based on its name.
 
-## Qualification on 2026-12-29
+## Initial qualification on 2026-12-29
 
 **PARTIAL overall.** Both Git lifecycles passed on the disposable VM. The
 [results](SUNAPP-REMOVE-01-results.json) separate measured behavior from
@@ -192,6 +192,108 @@ contents are rechecked, but FAT lacks the retained-object mutation guard for
 a hostile same-UID writer racing the final pathname operation. An abrupt
 stop after journal creation but before rename can leave a valid installation
 with a stale journal blocking a retry. Preserve it for inspection. Recovery
-of committed cleanup is lazy on same-name reinstall. No guest power-cut or
+of committed cleanup is lazy on same-name reinstall. No initial guest power-cut or
 live cross-account test was run. Cancellation ends at submission of the
 confirmed request. There is no asynchronous in-flight cancel dialog.
+
+## Continuation on 2026-12-29
+
+**PARTIAL overall.** The disposable VM finished stopped on generation 104
+with the original two account records and SSH authorization slot, system Git
+installed and user Git absent. Generation 60 stayed untouched. See
+[continuation results](SUNAPP-REMOVE-01-results.json) for exact running
+build identities, serial and PTY hashes, process IDs and sample ticks.
+The original counts and measurements describe the first campaign.
+All six continuation boots matched expected and installed payloads and
+passed dev.sh verify. The evidence remains under remove-01 in the same VM
+directory. Generation 103 included a temporary account seed and the new
+DevVM counters. Generation 104 included the sunpkg sync correction.
+
+### Identity and scope
+
+The hosted registry verifier accepted the current sequence 3 index using
+the pinned SUNAPP-REPO-02 key and the 15,411,200-byte HTTPS artifact.
+All 14 files matched the extracted reference. Offline mtype and cmp matched
+all 14 paths in both Downloads and system Git after the last shutdown.
+FAT presents some short names in uppercase. The repeat run used that
+Downloads source through the ordinary local installer.
+
+On 103, an extra ordinary boot account with a random password hash and
+a distinct SSH key enrolled through SSH-2B authenticated as 2101:2101.
+The shell reported /home/iris, mode 0700. UID 1000 installed Git.
+With HOME=/home/user and USER=user, UID 2101 could neither stat that
+bundle nor remove it by ID or absolute path. UID 1000 then ran its Git
+successfully and could not stat the other private bundle. On 102, traversal,
+an absolute system path, conflicting scopes and Wise Owl removal failed.
+Hosted regressions independently changed PID, incarnation, session, epoch
+and destination digest. Moving the selected bundle and replacing its
+catalog path failed before authorization and preserved both trees and
+the project. These tests complement the existing scope, expiry, replay,
+operation, content, traversal and owner checks.
+
+Only UID 1000 had a persistent FAT Home. The second account's volatile
+Home failed directory sync after publishing a copy from system FAT.
+Its Program directory listed GIT while the manifest requested git.
+The catalog rejected it. The CLI incorrectly claimed zero changes.
+Generation 104 checks directory sync before staging or recovery and
+reports uncertain durability after a failed final sync. Its normal FAT
+lifecycle passed. The volatile failure path needs a repeat with the
+secondary fixture. Reciprocal durable installs and forged raw native
+IPC remain open. The original slot was restored and compared byte for
+byte before the last 103 boot.
+
+### Repetition and settlement
+
+After one warmup, 20 consecutive confirmed UID 1000 Git install/remove
+pairs on 102 completed in one interactive SSH session. All 40 commands
+exited zero and were reaped with ipc_cleared=0. The shell retired with
+status zero. The host transcript collector treated that expected EOF
+as an error after recording the twentieth completion. The serial log
+confirms the exit. Post-confirmation times ranged from 10,820 to 28,480 ms
+with concurrent host compilation during part of the run. The first two
+idle samples included a second SSH session. For cycles 3–20 the first
+40-task samples all showed 246,960,128 used bytes, 16,384 shared bytes
+and 4,866,088 heap bytes. No sustained growth appeared. The stopped
+Applications directory contained 38 prior entries and no transaction
+debris. Home reported 199,424,000 free bytes.
+
+On 103 three further removals returned to the interactive baseline of
+114 open descriptors, two pending calls, two deferred targets, zero
+ordinary reply targets, one session and zero receipts and grants.
+On 104 a live system operation reached one receipt, then returned to
+zero. Before and after the final SSH session the guest had 111 descriptors,
+one pending call and one deferred target, zero sessions, receipts and
+grants. Counters sample process tables and the account broker globally.
+They cannot establish every transient allocation or attribute queue
+entries to a service. Generation 102 lacked those counters. Both 102
+and 104 clean shutdowns reached zero service descriptions and references
+and three vacant storage parents with zero pending blocks, mappings,
+retained data, unresolved work or flushes. Each retained 20,480 DMA bytes.
+
+### Power cuts and discovery
+
+For each cut, the operator checked the disposable launch PID and working
+directory, issued QMP stop, recorded the FAT listing while paused, then
+killed that QEMU process without guest shutdown. Cold boots reused the
+same disks. These cuts model loss of guest execution with host caches intact.
+
+| Generation and point | Cold boot and recovery |
+| --- | --- |
+| 103 user, after confirmation during pre-rename work | Active Git alone, executable hash matched. Scoped list and Git config returned the installation and Preserved. |
+| 103 user, hidden name and 704-byte log | Active name absent, executable hash matched under the hidden name. List omitted Git and repeat removal rejected it. Same-name reinstall cleared both artifacts and Git read Preserved. |
+| 104 system, after UAC and SM rename before completion | Hidden name and 704-byte log. Git absent from system list and shell. RecoveryCheck visible at catalog generation 17849914295667521247. Fresh authorization and transaction 19350 restored Git at generation 1242370079491035440. |
+
+Before the system cut, SM completed removal 72750 and reinstall 108470.
+After recovery both launchers returned the repository version and the
+original HEAD and project config hash matched. The broker authorized
+the Btop request, SM denied retirement, and catalog generation and Btop
+executable hash stayed identical. Final /tmp and Applications listings
+showed no Git staging or retirement debris.
+
+The native cuts cover discovery across an interrupted publication.
+Catalog snapshots rebuild from manifests. Prepared-only journals, dual
+FAT names and partial unlink still lack native cut coverage. The existing
+inspection requirements and same-UID race limits above apply. The
+instrumented runs supplement the 20-cycle campaign. Full per-cycle
+accounting, reciprocal durable isolation and the earlier open gates
+prevent an overall PASS.
