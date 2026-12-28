@@ -232,7 +232,7 @@ fn stage_reserved(reservation: Reservation<Device>, lease: Arc<Lease>) -> Result
     if backend.stat("/")?.file_type != FileType::Directory {
         return Err(FsError::NotDir.into());
     }
-    backend.read_dir("/", &mut |_| true)?;
+    backend.validate_root_entries()?;
     Ok(Ready {
         reservation,
         backend,

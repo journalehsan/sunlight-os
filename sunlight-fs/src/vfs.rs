@@ -251,6 +251,18 @@ pub struct FatFs<D: BlockDevice> {
 }
 
 impl<D: BlockDevice> FatFs<D> {
+    /// Mount admission must validate the full FAT namespace. Converting
+    /// through VfsDirEntry here would impose the legacy 64-byte ABI limit
+    /// on volumes written through the long-name interface.
+    pub fn validate_root_entries(&mut self) -> Result<(), FsError> {
+        let mut valid = true;
+        self.read_dir_raw("/", &mut |name, _, _| {
+            valid = !name.contains(&0) && core::str::from_utf8(name).is_ok();
+            valid
+        })?;
+        valid.then_some(()).ok_or(FsError::InvalidPath)
+    }
+
     fn read_dir_raw(
         &mut self,
         path: &str,

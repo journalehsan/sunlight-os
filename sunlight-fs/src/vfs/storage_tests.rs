@@ -101,6 +101,7 @@ fn fat_legacy_listing_rejects_long_name_without_changing_lookup() {
         Err(FsError::NameTooLong)
     );
     assert_eq!(published, ["HELLO.TXT"]);
+    fs.validate_root_entries().unwrap();
     assert_eq!(
         fs.stat(&alloc::format!("/{prefix}")),
         Err(FsError::NotFound)

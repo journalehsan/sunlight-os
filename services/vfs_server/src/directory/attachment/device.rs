@@ -190,7 +190,7 @@ impl DirectoryNamespace<AttachmentDevice> {
         if backend.stat("/")?.file_type != FileType::Directory {
             return Err(FsError::NotDir.into());
         }
-        backend.read_dir("/", &mut |_| true)?;
+        backend.validate_root_entries()?;
         Ok(StagedDeviceAttachment {
             reservation,
             backend,
