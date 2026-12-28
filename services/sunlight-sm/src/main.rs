@@ -15,6 +15,10 @@
 
 extern crate alloc;
 
+#[cfg(target_os = "none")]
+#[global_allocator]
+static ALLOCATOR: sunlight_libc::alloc::SunlightAlloc = sunlight_libc::alloc::SunlightAlloc;
+
 
 #[macro_export]
 macro_rules! serial_println {
