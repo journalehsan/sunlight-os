@@ -9,14 +9,9 @@ pub fn published() {
     PUBLICATIONS.fetch_add(1, Ordering::Relaxed);
 }
 
-pub fn query(message: &IpcMsg) -> IpcMsg {
+pub fn query(message: &IpcMsg, uid: u32) -> IpcMsg {
     let denied = IpcMsg::with_label(api::REPLY).word(0, 1);
-    let Some(caller) = ipc::installer_caller_credentials(message.badge) else {
-        return denied;
-    };
-    if caller.session_id == 0
-        || caller.session_generation == 0
-        || message.word_count != 3
+    if message.word_count != 3
         || message.words[0] != u64::from(api::VERSION)
         || message.cap_count != 1
         || !matches!(message.words[1], 1 | 2 | 4)
@@ -26,7 +21,7 @@ pub fn query(message: &IpcMsg) -> IpcMsg {
     let Ok((ptr, capacity)) = ipc::shm_map_sized(message.caps[0]) else {
         return denied;
     };
-    let reply = sunapp_catalog::with_snapshot(u64::from(caller.uid), |entries| {
+    let reply = sunapp_catalog::with_snapshot(u64::from(uid), |entries| {
         if entries.is_empty() {
             if let Err(error) = sunlight_libc::file_ops::read_directory(
                 "/Applications",

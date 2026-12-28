@@ -29,8 +29,12 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
         word_count += 1;
     }
 
-    if words[0] == b"--catalog" && word_count == 1 {
-        ProcessExit::exit(if print_catalog().is_some() { 0 } else { 1 });
+    if words[0] == b"--catalog" && word_count <= 2 {
+        ProcessExit::exit(if print_catalog(&words[1..word_count]).is_some() {
+            0
+        } else {
+            1
+        });
     }
     // A terminal command runs on the invoking PTY and owns its exit status.
     match sun_exec::resolve_terminal_application(words[0]) {
@@ -93,16 +97,24 @@ fn debug_log_u64(mut value: u64) {
     debug_log(core::str::from_utf8(&buf[idx..]).unwrap_or("0"));
 }
 
-fn print_catalog() -> Option<()> {
+fn print_catalog(args: &[&[u8]]) -> Option<()> {
     use sunlight_ipc::{self as ipc, sunapp_catalog as api, IpcMsg};
     use sunlight_libc::{sunapp_catalog::MAX_CATALOG_BYTES, write_all, STDOUT};
+    let (operation, hash) = match args {
+        [] => (api::Operation::List, 0),
+        [id] => (
+            api::Operation::Query,
+            ipc::name_to_u64(core::str::from_utf8(id).ok()?),
+        ),
+        _ => return None,
+    };
     let ep = ipc::nameserver_lookup_timeout(api::ENDPOINT, 500)?;
     let (ptr, cap) = ipc::shm_create(MAX_CATALOG_BYTES, 0).ok()?;
     let result = (|| {
         let request = IpcMsg::with_label(api::REQUEST)
             .word(0, u64::from(api::VERSION))
-            .word(1, api::Operation::List as u64)
-            .word(2, 0)
+            .word(1, operation as u64)
+            .word(2, hash)
             .with_cap(0, cap);
         let reply = ipc::ipc_call_timeout(ep, request, 5000).ok()?;
         let len = reply.words[2] as usize;

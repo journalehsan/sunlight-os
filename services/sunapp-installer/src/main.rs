@@ -31,6 +31,19 @@ pub extern "C" fn _start() -> ! {
     debug_log("[SUNAPP-INSTALLER] registered");
     let mut message = ipc_recv(endpoint);
     loop {
+        if message.label == catalog::REQUEST {
+            // Authenticate against the live call before deferral. Ordinary VFS
+            // continuations cannot run while an IPC reply target is occupied.
+            let caller = sunlight_ipc::installer_caller_credentials(message.badge);
+            if let Some(caller) = caller.filter(|c| c.session_id != 0 && c.session_generation != 0) {
+                if let Ok(token) = sunlight_ipc::ipc_defer_reply() {
+                    let reply = discovery::query(&message, caller.uid);
+                    let _ = sunlight_ipc::ipc_complete_deferred_reply(token, reply);
+                    message = ipc_recv(endpoint);
+                    continue;
+                }
+            }
+        }
         let reply = handle(&message);
         message = ipc_reply_and_wait(endpoint, reply);
     }
@@ -43,7 +56,7 @@ const PAYLOAD_MAX: usize = SOURCE_MAX + PASSWORD_MAX;
 fn handle(message: &IpcMsg) -> IpcMsg {
     match message.label {
         REQUEST => install(message),
-        catalog::REQUEST => discovery::query(message),
+        catalog::REQUEST => IpcMsg::with_label(catalog::REPLY).word(0, 1),
         _ => IpcMsg::with_label(REPLY)
             .word(0, State::Failed as u64)
             .word(1, 6),
