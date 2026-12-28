@@ -39,6 +39,7 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
     // A terminal command runs on the invoking PTY and owns its exit status.
     match sun_exec::resolve_terminal_application(words[0]) {
         Ok(Some((path, len))) => {
+            words[0] = &path[..len];
             let code = sunlight_libc::spawn(&path[..len], &words[..word_count], None)
                 .and_then(sunlight_libc::waitpid)
                 .unwrap_or(126);

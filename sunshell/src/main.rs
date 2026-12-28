@@ -1516,11 +1516,13 @@ mod sunlight {
                     .map(alloc::string::String::from),
                 _ => None,
             };
-            let path = match if cmd.ends_with(".sunapp") {
-                registered()
+            let ordinary = if cmd.ends_with(".sunapp") {
+                None
             } else {
-                self.resolve_in_path(cmd).or_else(registered)
-            } {
+                self.resolve_in_path(cmd)
+            };
+            let from_catalog = ordinary.is_none();
+            let path = match ordinary.or_else(registered) {
                 Some(p) => p,
                 None => {
                     self.env.set("?", "127");
@@ -1534,7 +1536,11 @@ mod sunlight {
 
             // argv[0] is the applet name (multi-call binaries dispatch on it).
             let mut argv: alloc::vec::Vec<&[u8]> = alloc::vec::Vec::new();
-            argv.push(cmd.as_bytes());
+            argv.push(if from_catalog {
+                path.as_bytes()
+            } else {
+                cmd.as_bytes()
+            });
             for a in args {
                 argv.push(a.as_bytes());
             }
@@ -4183,7 +4189,9 @@ mod sunlight {
                                     &name[..name_len],
                                 );
                             } else if shell.fg_pid.is_none() {
-                                if exit_status.is_some() || (cmd_len == 4 && &cmd_buf[..cmd_len] == b"exit") {
+                                if exit_status.is_some()
+                                    || (cmd_len == 4 && &cmd_buf[..cmd_len] == b"exit")
+                                {
                                     let _ = ipc_call(
                                         service_cap,
                                         IpcMsg::with_label(PtyMsg::CLOSE_SLAVE)
@@ -4191,7 +4199,9 @@ mod sunlight {
                                             .word(1, generation)
                                             .with_cap(0, slave_cap),
                                     );
-                                    sunlight_ipc::process_exit::ProcessExit::exit(i32::from(exit_status.unwrap_or(0)));
+                                    sunlight_ipc::process_exit::ProcessExit::exit(i32::from(
+                                        exit_status.unwrap_or(0),
+                                    ));
                                 }
                                 // Command completed inline; separator then prompt.
                                 let _ = pty_write(

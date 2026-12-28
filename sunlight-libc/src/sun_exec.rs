@@ -835,33 +835,20 @@ fn launch_native_bundle(
     request: LaunchRequest<'_>,
     environment: Option<&[u8]>,
 ) -> Option<Result<LaunchResult, LaunchError>> {
-    let manifest = match read_bundle_manifest(request.command) {
+    let (manifest, length) = match read_bundle_manifest(request.command) {
         Ok(manifest) => manifest,
         Err(_) => return None,
     };
-    let metadata = match bundle_inspection::metadata(&manifest[..]) {
+    let metadata = match bundle_inspection::metadata(&manifest[..length]) {
         Ok(metadata) if metadata.runtime == RuntimeKind::Native => metadata,
         Ok(_) => return None,
         Err(_) => return Some(Err(LaunchError::InvalidBundle)),
     };
-    let mut entry_path = [0u8; MAX_PATH];
-    let entry = if metadata.entry.as_bytes().starts_with(b"/") {
-        let length = metadata.entry.len();
-        if length >= entry_path.len() {
-            return Some(Err(LaunchError::InvalidBundle));
-        }
-        entry_path[..length].copy_from_slice(metadata.entry.as_bytes());
-        &entry_path[..length]
-    } else {
-        match metadata.payload_path(request.command, &mut entry_path) {
-            Ok(Some(length)) => &entry_path[..length],
-            Ok(None) => return Some(Err(LaunchError::MissingEntry)),
-            Err(_) => return Some(Err(LaunchError::InvalidBundle)),
-        }
+    let resolved = match native_entry(request.command, &metadata) {
+        Ok(entry) => entry,
+        Err(error) => return Some(Err(error)),
     };
-    if !is_executable(entry) {
-        return Some(Err(LaunchError::MissingEntry));
-    }
+    let entry = resolved.path();
     let mut argv: [&[u8]; MAX_ARGS] = [&[]; MAX_ARGS];
     let mut argc = 0;
     argv[argc] = entry;
@@ -901,15 +888,60 @@ fn launch_native_bundle(
     )
 }
 
+fn native_entry(
+    bundle: &[u8],
+    metadata: &bundle_inspection::Metadata<'_>,
+) -> Result<ResolvedApp, LaunchError> {
+    let mut path = [0; MAX_PATH];
+    let len = match metadata
+        .payload_path(bundle, &mut path)
+        .map_err(|_| LaunchError::InvalidBundle)?
+    {
+        Some(len) => len,
+        None => {
+            let bytes = metadata.entry.as_bytes();
+            if bytes.len() >= path.len() {
+                return Err(LaunchError::InvalidBundle);
+            }
+            path[..bytes.len()].copy_from_slice(bytes);
+            bytes.len()
+        }
+    };
+    if !is_executable(&path[..len]) {
+        return Err(LaunchError::MissingEntry);
+    }
+    Ok(ResolvedApp {
+        path,
+        path_len: len,
+    })
+}
+
 pub fn resolve_terminal_application(
     command: &[u8],
 ) -> Result<Option<([u8; MAX_PATH], usize)>, LaunchError> {
-    match helios_bundle_entry(command) {
-        Some(result) => result.map(|(entry, kind)| {
-            (kind == HeliosKind::Terminal).then_some((entry.path, entry.path_len))
-        }),
-        None => Ok(None),
+    let registered = registered_path(command);
+    let bundle = registered
+        .as_ref()
+        .map(ResolvedApp::path)
+        .unwrap_or(command);
+    if !is_bundle_path(bundle) {
+        return Ok(None);
     }
+    if let Some(result) = helios_bundle_entry(bundle) {
+        let (entry, kind) = result?;
+        return Ok((kind == HeliosKind::Terminal).then_some((entry.path, entry.path_len)));
+    }
+    // Only catalog-selected native entries are eligible for command lookup.
+    if registered.is_some() {
+        let (manifest, length) = read_bundle_manifest(bundle)?;
+        if let Ok(metadata) = bundle_inspection::metadata(&manifest[..length]) {
+            if metadata.runtime == RuntimeKind::Native && metadata.kind == "terminal" {
+                let entry = native_entry(bundle, &metadata)?;
+                return Ok(Some((entry.path, entry.path_len)));
+            }
+        }
+    }
+    Ok(None)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -934,11 +966,12 @@ fn helios_bundle_entry(command: &[u8]) -> Option<Result<(ResolvedApp, HeliosKind
     {
         return None;
     }
-    let manifest = read_bundle_manifest(bundle).ok()?;
-    if toml_value(&manifest, b"runtime", b"type") != Some(b"helios") {
+    let (manifest, length) = read_bundle_manifest(bundle).ok()?;
+    let manifest = &manifest[..length];
+    if toml_value(manifest, b"runtime", b"type") != Some(b"helios") {
         return None;
     }
-    Some(validate_helios_entry(bundle, &manifest))
+    Some(validate_helios_entry(bundle, manifest))
 }
 
 fn validate_helios_entry(
@@ -1025,8 +1058,8 @@ fn launch_chronos_bundle(
 ) -> Result<LaunchResult, LaunchError> {
     let bundle = normalize_bundle_path(request.command)?;
     let bundle = &bundle[..request.command.len()];
-    let manifest = read_bundle_manifest(bundle)?;
-    let descriptor = parse_chronos_manifest(bundle, &manifest[..])?;
+    let (manifest, length) = read_bundle_manifest(bundle)?;
+    let descriptor = parse_chronos_manifest(bundle, &manifest[..length])?;
     if request.require_display && sunlight_ipc::nameserver_lookup("display_server").is_none() {
         return Err(LaunchError::DisplayUnavailable);
     }
@@ -1255,19 +1288,30 @@ fn manifest_values<'a, 'key>(
         })
 }
 
-pub(crate) fn read_bundle_manifest(bundle: &[u8]) -> Result<[u8; MAX_MANIFEST_BYTES], LaunchError> {
+pub(crate) fn read_bundle_manifest(
+    bundle: &[u8],
+) -> Result<([u8; MAX_MANIFEST_BYTES], usize), LaunchError> {
     let mut path = [0u8; MAX_PATH];
     let len = join_path(&mut path, bundle, b"Manifest.toml").ok_or(LaunchError::InvalidBundle)?;
-    let fd = libc::open(&path[..len]).map_err(|_| LaunchError::InvalidBundle)?;
+    let fd = libc::open_with_flags(&path[..len], libc::O_NOFOLLOW)
+        .map_err(|_| LaunchError::InvalidBundle)?;
     let mut out = [0u8; MAX_MANIFEST_BYTES];
-    let count = libc::read(fd, &mut out);
+    let mut count = 0;
+    while count < out.len() {
+        match libc::read(fd, &mut out[count..]) {
+            Ok(0) => break,
+            Ok(n) => count += n,
+            Err(_) => {
+                let _ = libc::close(fd);
+                return Err(LaunchError::InvalidBundle);
+            }
+        }
+    }
     let _ = libc::close(fd);
-    let count = count.map_err(|_| LaunchError::InvalidBundle)?;
     if count == 0 || count == out.len() || out[..count].contains(&0) {
         return Err(LaunchError::InvalidBundle);
     }
-    out[count] = 0;
-    Ok(out)
+    Ok((out, count))
 }
 
 fn normalize_bundle_path(command: &[u8]) -> Result<[u8; MAX_PATH], LaunchError> {

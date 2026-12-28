@@ -34,6 +34,7 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
                     let len = unsafe { crt0::cstr_len(*ptr, sunlight_libc::MAX_PATH) };
                     *arg = unsafe { core::slice::from_raw_parts(*ptr, len) };
                 }
+                args[0] = &entry[..len];
                 let code = sunlight_libc::spawn(&entry[..len], &args[..count - 1], None)
                     .and_then(sunlight_libc::waitpid)
                     .unwrap_or(126);

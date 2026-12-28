@@ -366,10 +366,9 @@ pub fn with_snapshot<T>(uid: u64, visit: impl FnOnce(&[Entry<'_>]) -> T) -> Opti
                 continue;
             }
             let path = format!("{root}/{name}");
-            let Ok(bytes) = crate::sun_exec::read_bundle_manifest(path.as_bytes()) else {
+            let Ok((bytes, length)) = crate::sun_exec::read_bundle_manifest(path.as_bytes()) else {
                 continue;
             };
-            let length = bytes.iter().position(|b| *b == 0)?;
             manifest_bytes += length;
             if bundles.len() == MAX_APPLICATIONS || manifest_bytes > MAX_CATALOG_BYTES {
                 return None;
