@@ -879,6 +879,14 @@ fn authorize_write<D: BlockDevice>(
     if sunlight_ipc::vfs_consent::protected(path) {
         return Err(FsError::PermissionDenied);
     }
+    // A configured but absent Applications volume must never receive a
+    // successful, transient installation into its empty tmpfs mountpoint.
+    if (path == "/Applications" || path.starts_with("/Applications/"))
+        && !fs.is_runtime_path(path)
+        && fs.stat("/.app-seed").is_ok()
+    {
+        return Err(FsError::ReadOnlyFilesystem);
+    }
     if let Some(uid) = fs.private_user_data_owner(path) {
         return if uid == caller.uid {
             Ok(())
