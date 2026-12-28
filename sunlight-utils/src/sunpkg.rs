@@ -28,7 +28,7 @@ const HELP: &str = "Usage: sunpkg --help | --version
        sunpkg sync
        sunpkg search <query>
        sunpkg info <package>
-       sunpkg install <package>[@<version>] [--user]
+       sunpkg install <package>[@<version>] [--user | --system]
 
 Bundles are directories containing Manifest.toml.
 List scans both application directories by default.
@@ -255,13 +255,6 @@ fn execute(
             }
             return Ok(i32::from(failed));
         }
-        Ok(Command::RemoteInstall(Scope::System, _)) => {
-            writeln!(
-                diagnostic,
-                "sunpkg: system installation is unavailable: the UAC-bound installer service is not present"
-            )?;
-            return Ok(INSTALL_UNAVAILABLE);
-        }
         Ok(command) => {
             if let Err(error) = repository::execute(command, out) {
                 writeln!(diagnostic, "sunpkg: {error}")?;
@@ -420,7 +413,7 @@ fn system_install_native(source: &str) -> Result<(), &'static str> {
             .word(2, sunlight_ipc::current_process_generation())
             .word(3, sunlight_ipc::accounts::active_session().map(|value| value.0).unwrap_or(0))
             .with_cap(0, token),
-        15_000,
+        45_000,
     );
     let _ = shm_free(token);
     let _ = sunlight_libc::file_ops::remove_tree(&stage_parent);

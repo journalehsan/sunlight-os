@@ -725,39 +725,51 @@ pub static INITRAMFS: &[RamEntry] = crate::public_utility_installations!(ramfs_w
         mode::FILE_755,
         include_bytes!(env!("SUNLIGHT_COMPATBENCH_ELF")),
     ),
+    #[cfg(feature = "helios-git")]
     RamEntry::dir("/Applications/Git.sunapp", 0, 0, mode::DIR_755),
     RamEntry::file("/etc/gitconfig", 0, 0, mode::FILE_644, b"[core]\n\tpager = cat\n"),
+    #[cfg(feature = "helios-git")]
     RamEntry::dir("/Applications/Git.sunapp/Program", 0, 0, mode::DIR_755),
+    #[cfg(feature = "helios-git")]
     RamEntry::dir("/Applications/Git.sunapp/Resources", 0, 0, mode::DIR_755),
+    #[cfg(feature = "helios-git")]
     RamEntry::dir("/Applications/Git.sunapp/Licenses", 0, 0, mode::DIR_755),
+    #[cfg(feature = "helios-git")]
     RamEntry::file(
         "/Applications/Git.sunapp/Manifest.toml", 0, 0, mode::FILE_644,
         include_bytes!("../../Git.sunapp/Manifest.toml"),
     ),
+    #[cfg(feature = "helios-git")]
     RamEntry::file(
         "/Applications/Git.sunapp/Program/git", 0, 0, mode::FILE_755,
         include_bytes!("../../Git.sunapp/Program/git"),
     ),
+    #[cfg(feature = "helios-git")]
     RamEntry::file(
         "/Applications/Git.sunapp/Resources/icon.svg", 0, 0, mode::FILE_644,
         include_bytes!("../../Git.sunapp/Resources/icon.svg"),
     ),
+    #[cfg(feature = "helios-git")]
     RamEntry::file(
         "/Applications/Git.sunapp/Licenses/Git.txt", 0, 0, mode::FILE_644,
         include_bytes!("../../Git.sunapp/Licenses/Git.txt"),
     ),
+    #[cfg(feature = "helios-git")]
     RamEntry::file(
         "/Applications/Git.sunapp/Licenses/Git-LGPL-2.1.txt", 0, 0, mode::FILE_644,
         include_bytes!("../../Git.sunapp/Licenses/Git-LGPL-2.1.txt"),
     ),
+    #[cfg(feature = "helios-git")]
     RamEntry::file(
         "/Applications/Git.sunapp/Licenses/Zlib.txt", 0, 0, mode::FILE_644,
         include_bytes!("../../Git.sunapp/Licenses/Zlib.txt"),
     ),
+    #[cfg(feature = "helios-git")]
     RamEntry::file(
         "/Applications/Git.sunapp/Licenses/Musl.txt", 0, 0, mode::FILE_644,
         include_bytes!("../../Git.sunapp/Licenses/Musl.txt"),
     ),
+    #[cfg(feature = "helios-git")]
     RamEntry::file(
         "/Applications/Git.sunapp/README.md", 0, 0, mode::FILE_644,
         include_bytes!("../../Git.sunapp/README.md"),

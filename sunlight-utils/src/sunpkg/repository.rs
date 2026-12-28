@@ -239,7 +239,7 @@ impl Repository {
         )
     }
 
-    fn install(&self, requested: &str, out: &mut impl Write) -> Result<()> {
+    fn install(&self, scope: Scope, requested: &str, out: &mut impl Write) -> Result<()> {
         trusted_time()?;
         let mut stage = Stage::begin(&self.root)?;
         let raw = self
@@ -276,11 +276,11 @@ impl Repository {
             );
         }
         verified.require_current(trusted_time()?)?;
-        super::install_native(Scope::User, &bundle)?;
+        super::install_native(scope, &bundle)?;
         writeln!(
             out,
-            "Installed {} {} (user)",
-            release.package_id, release.version
+            "Installed {} {} ({})",
+            release.package_id, release.version, scope.label()
         )
         .map_err(|_| "could not write output".into())
     }
@@ -552,7 +552,7 @@ pub(super) fn execute(command: Command<'_>, out: &mut impl Write) -> Result<()> 
             .map_err(|_| "could not write output".into())
         }),
         Command::Info(package) => repository.info(package, out),
-        Command::RemoteInstall(Scope::User, package) => repository.install(package, out),
+        Command::RemoteInstall(scope, package) => repository.install(scope, package, out),
         _ => Err("invalid repository command".into()),
     }
 }
