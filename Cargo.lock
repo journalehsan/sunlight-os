@@ -3413,6 +3413,7 @@ name = "sunlight-libc"
 version = "0.3.11776-alpha.3"
 dependencies = [
  "libm 0.2.16",
+ "sha2",
  "sunlight-ipc",
 ]
 

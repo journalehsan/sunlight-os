@@ -89,6 +89,8 @@ pub mod string;
 /// Canonical user-space app launch resolution and tracing.
 pub mod sun_exec;
 pub mod sunapp_catalog;
+#[cfg(feature = "file-ops")]
+pub mod sunapp_remove;
 pub mod sunapp_presentation;
 /// Global file-open resolver (extension MIME + default app associations).
 pub mod sun_open;

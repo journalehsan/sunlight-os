@@ -520,7 +520,7 @@ pub fn create_item(directory: &str, folder: bool) -> Result<String, &'static str
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use rust_alloc::vec;
     #[test]
@@ -736,7 +736,7 @@ mod tests {
     // Host filesystem adapter: exercises the actual transfer planner and streaming
     // loop without issuing Sunlight syscalls on Linux. Native atomic rename and
     // RAMFS subtree behavior are tested separately in sunlight-fs.
-    pub(super) mod backend {
+    pub(crate) mod backend {
         use super::std;
         use super::{String, Vec};
         use crate::{DirectoryRecord, Errno, Fd, Stat, FT_DIR, FT_FILE};
@@ -760,7 +760,7 @@ mod tests {
             core::str::from_utf8(bytes).unwrap()
         }
         pub fn stat(bytes: &[u8]) -> Result<Stat, Errno> {
-            let metadata = fs::symlink_metadata(path(bytes)).map_err(|_| Errno::Failed)?;
+            let metadata = fs::symlink_metadata(path(bytes)).map_err(|e| if e.kind()==std::io::ErrorKind::NotFound {Errno::NoEntry} else {Errno::Failed})?;
             let mut stat = Stat::zeroed();
             stat.file_type = if metadata.is_dir() {
                 FT_DIR

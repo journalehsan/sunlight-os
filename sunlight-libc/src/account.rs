@@ -6,6 +6,10 @@ use crate::{self as libc, Errno, MAX_PATH};
 /// The returned length excludes a terminator. Callers apply their own path
 /// and filesystem policy before using the field.
 pub fn home_path(out: &mut [u8; MAX_PATH]) -> Result<usize, Errno> {
+    home_path_for_uid(libc::getuid(), out)
+}
+
+pub(crate) fn home_path_for_uid(uid: u64, out: &mut [u8; MAX_PATH]) -> Result<usize, Errno> {
     let fd = libc::open_with_flags(b"/etc/passwd", libc::O_RDONLY | libc::O_NOFOLLOW)?;
     let result = (|| {
         let mut accounts = [0; 4096];
@@ -20,7 +24,7 @@ pub fn home_path(out: &mut [u8; MAX_PATH]) -> Result<usize, Errno> {
             }
             used += count;
         }
-        let home = passwd_home(&accounts[..used], libc::getuid())?;
+        let home = passwd_home(&accounts[..used], uid)?;
         if home.len() >= out.len() {
             return Err(Errno::TooBig);
         }

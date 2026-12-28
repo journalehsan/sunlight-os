@@ -344,6 +344,11 @@ pub fn lookup<'a>(entries: &'a [Entry<'a>], command: &[u8]) -> Option<&'a Entry<
 
 #[cfg(feature = "file-ops")]
 pub fn with_snapshot<T>(uid: u64, visit: impl FnOnce(&[Entry<'_>]) -> T) -> Option<T> {
+    snapshot(uid, None, visit)
+}
+
+#[cfg(feature = "file-ops")]
+pub(crate) fn snapshot<T>(uid: u64, selected: Option<Scope>, visit: impl FnOnce(&[Entry<'_>]) -> T) -> Option<T> {
     extern crate alloc;
     use crate::{file_ops, stat, FT_FILE, MAX_PATH};
     use alloc::{format, vec::Vec};
@@ -355,6 +360,7 @@ pub fn with_snapshot<T>(uid: u64, visit: impl FnOnce(&[Entry<'_>]) -> T) -> Opti
         (Scope::User, home.as_deref()),
     ] {
         let Some(root) = root else { continue };
+        if selected.is_some_and(|s| s != scope) { continue; }
         let Ok(list) = file_ops::read_directory(root, MAX_APPLICATIONS) else {
             continue;
         };
@@ -411,7 +417,7 @@ pub fn with_snapshot<T>(uid: u64, visit: impl FnOnce(&[Entry<'_>]) -> T) -> Opti
             icon,
             launchable,
         };
-        if !entries.iter().any(|e| e.id == entry.id) {
+        if selected.is_some() || !entries.iter().any(|e| e.id == entry.id) {
             entries.push(entry);
         }
     }

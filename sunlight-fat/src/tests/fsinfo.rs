@@ -44,6 +44,7 @@ enum Event {
 struct Disk {
     bytes: Vec<u8>,
     durable: Vec<u8>,
+    snapshots: Option<Vec<Vec<u8>>>,
     fault: Option<Event>,
     applied: usize,
     error: BlockError,
@@ -57,6 +58,7 @@ impl Disk {
         let bytes = fixture(unknown);
         Self {
             durable: bytes.clone(),
+            snapshots: None,
             bytes,
             fault: None,
             applied: 0,
@@ -121,6 +123,9 @@ impl BlockDevice for Disk {
     fn flush(&mut self) -> Result<(), BlockError> {
         self.event(Event::Flush)?;
         self.durable.copy_from_slice(&self.bytes);
+        if let Some(images) = self.snapshots.as_mut() {
+            images.push(self.durable.clone());
+        }
         Ok(())
     }
 
@@ -473,4 +478,42 @@ fn ordinary_mutation_never_notifies_provider() {
     fs.create_file_path(b"/DIR/DATA").unwrap();
     fs.sync().unwrap();
     assert_eq!(fs.device().notifications, 0);
+}
+
+#[test]
+fn retirement_flush_boundaries_preserve_the_bundle_chain() {
+    let mut disk = Disk::new(true);
+    let active = b"/Git.sunapp";
+    let retired = b"/.retired-Git.sunapp";
+    {
+        let mut fs = Fat32::mount(&mut disk).unwrap();
+        fs.mkdir_path(active).unwrap();
+        fs.create_file_path(b"/Git.sunapp/HEAD").unwrap();
+        fs.write_path(b"/Git.sunapp/HEAD", 0, b"saved").unwrap();
+        fs.sync().unwrap();
+    }
+    disk.snapshots = Some(vec![disk.durable.clone()]);
+    Fat32::mount(&mut disk).unwrap().rename_path(active, retired).unwrap();
+    let mut images = disk.snapshots.take().unwrap();
+    let mut states = Vec::new();
+    for image in &mut images {
+        let mut fs = Fat32::mount(MemDisk::new(image)).unwrap();
+        let old = fs.stat_path(active);
+        let new = fs.stat_path(retired);
+        states.push((old.is_some(), new.is_some()));
+        if let (Some(a), Some(b)) = (old, new) {
+            assert_eq!(a.first_cluster, b.first_cluster);
+        }
+        let path: &[u8] = if old.is_some() {
+            b"/Git.sunapp/HEAD"
+        } else {
+            b"/.retired-Git.sunapp/HEAD"
+        };
+        let mut data = [0; 5];
+        assert_eq!(fs.read_file(path, &mut data), Some(5));
+        assert_eq!(&data, b"saved");
+    }
+    assert_eq!(states.first(), Some(&(true, false)));
+    assert!(states.contains(&(true, true)));
+    assert_eq!(states.last(), Some(&(false, true)));
 }
