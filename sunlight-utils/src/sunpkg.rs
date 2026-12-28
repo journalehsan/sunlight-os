@@ -211,10 +211,7 @@ fn execute(
         Ok(Command::Install(scope, path)) => match fs.install(scope, path) {
             Ok(()) => writeln!(out, "Installed {path:?} ({})", scope.label())?,
             Err(reason) => {
-                writeln!(
-                    diagnostic,
-                    "sunpkg: {path:?}: {reason}. No changes were made."
-                )?;
+                writeln!(diagnostic, "sunpkg: {path:?}: {reason}.")?;
                 return Ok(if reason.contains("unavailable") {
                     INSTALL_UNAVAILABLE
                 } else {
@@ -337,6 +334,9 @@ fn install_native(scope: Scope, source: &str) -> Result<(), &'static str> {
         return Err("user Applications directory has the wrong owner or type");
     }
     let final_path = format_path(&root, bundle)?;
+    // Reject a backend without directory sync before staging or recovery.
+    libc::dir_sync(root.as_bytes())
+        .map_err(|_| "cannot synchronize user Applications directory")?;
     libc::sunapp_remove::recover(&final_path,uid as u32).map_err(|_|"unresolved removal transaction")?;
     if libc::stat(final_path.as_bytes()).is_ok() {
         return Err("an application with this bundle name is already installed");
@@ -355,7 +355,7 @@ fn install_native(scope: Scope, source: &str) -> Result<(), &'static str> {
         return Err("atomic publication failed; staged files were not published");
     }
     libc::dir_sync(root.as_bytes())
-        .map_err(|_| "cannot confirm durable user application publication")?;
+        .map_err(|_| "application published but durability unconfirmed, check sunpkg list --user")?;
     Ok(())
 }
 
