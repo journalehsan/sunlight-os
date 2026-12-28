@@ -48,7 +48,7 @@ pub extern "C" fn _start() -> ! {
                 }
             }
         }
-        if message.label == sunlight_ipc::sunapp_install::REMOVE {
+        if matches!(message.label, sunlight_ipc::sunapp_install::REMOVE | sunlight_ipc::sunapp_install::UPDATE | sunlight_ipc::sunapp_install::ROLLBACK) {
             let reply = removal::handle(&message);
             message = if reply.label == 0 {
                 ipc_recv(endpoint)
@@ -202,8 +202,8 @@ fn authorize(
             .word(0, password_len as u64)
             .word(1, transaction)
             .with_cap(0, token),
-        // UAC waits up to 30 seconds for an authorized SM publication.
-        40_000,
+        // UAC waits up to 120 seconds for an authorized SM publication.
+        135_000,
     );
     let _ = sunlight_ipc::shm_free(token);
     match reply {

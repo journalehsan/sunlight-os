@@ -55,6 +55,9 @@ pub extern "C" fn _start() -> ! {
     nameserver_register(SmMsg::INSTALL_ENDPOINT, ep);
     serial_println!("[SM] Registered as 'sm'");
 
+    if libc::stat(b"/Applications").is_ok() && libc::sunapp_remove::update::recover("/Applications",0).is_err() {
+        serial_println!("[SM][SUNAPP] unresolved switch at startup");
+    }
     let mut msg = ipc_recv(ep);
     let mut grants = block::Table::new();
     loop {
@@ -109,7 +112,10 @@ fn op_publish_sunapp(msg: &IpcMsg) -> IpcMsg {
         )
     };
     let _ = shm_free(msg.caps[0]);
-    if msg.label == SmMsg::RETIRE_SUNAPP {return retire(msg.badge,request,binding);}
+    if libc::sunapp_remove::update::recover("/Applications",0).is_err() {
+        return reply_err(SmMsg::ERR_IO);
+    }
+    if msg.label == SmMsg::RETIRE_SUNAPP {return mutate_installed(msg.badge,request,binding);}
     if !binding.valid_for(&request, sunlight_ipc::monotonic_millis())
         || InstallScope::from_raw(request.scope) != Some(InstallScope::System)
     {
@@ -650,12 +656,15 @@ fn authenticated_uac(pid: u64) -> bool {
     })
 }
 
-fn retire(peer: u64, request: InstallRequest, binding: InstallBinding) -> IpcMsg {
+fn mutate_installed(peer: u64, request: InstallRequest, binding: InstallBinding) -> IpcMsg {
     use core::sync::atomic::{AtomicU64, Ordering};
     use sunlight_ipc::sunapp_install as wire;
     static LAST: AtomicU64 = AtomicU64::new(0);
     let previous = LAST.load(Ordering::Relaxed);
-    if !binding.valid_removal(&request, sunlight_ipc::monotonic_millis(), previous)
+    use libc::sunapp_remove::update;
+    let now = sunlight_ipc::monotonic_millis();
+    let switching = binding.valid_switch(&request, now, previous);
+    if (!switching && !binding.valid_removal(&request, now, previous))
         || text_field(&request.source_path) != Some("/Applications")
     {
         return reply_err(SmMsg::ERR_DENIED);
@@ -667,7 +676,8 @@ fn retire(peer: u64, request: InstallRequest, binding: InstallBinding) -> IpcMsg
     let Ok(target) = libc::sunapp_remove::resolve(0, true, id) else {
         return reply_err(wire::CHANGED);
     };
-    if target.digest != binding.bundle_digest || target.identity != binding.destination_digest {
+    if (switching && update::destination(&target) != binding.destination_digest)
+        || (!switching && (target.digest != binding.bundle_digest || target.identity != binding.destination_digest)) {
         return reply_err(wire::CHANGED);
     }
     // A missing seed namespace is not proof of independent ownership.
@@ -681,7 +691,7 @@ fn retire(peer: u64, request: InstallRequest, binding: InstallBinding) -> IpcMsg
     {
         return reply_err(SmMsg::ERR_DENIED);
     }
-    let result = target.retire(|| {
+    let check = || {
         if !authenticated_uac(peer) || binding.expires_at <= sunlight_ipc::monotonic_millis() {
             return Err(SmMsg::ERR_DENIED);
         }
@@ -689,10 +699,18 @@ fn retire(peer: u64, request: InstallRequest, binding: InstallBinding) -> IpcMsg
             return Err(wire::BUSY);
         }
         Ok(())
-    });
+    };
+    let result = if switching {
+        let path = alloc::format!("/tmp/.sunpkg-update-{}/payload", request.caller_pid);
+        let source = (request.reserved == wire::UPDATING).then_some(path.as_str());
+        update::replace(&target, id, binding.bundle_digest, source,
+            |p| expose_sunapp_tree(p).map_err(|_| wire::CHANGED), check)
+    } else {
+        target.retire(check)
+    };
     serial_println!(
-        "[SM][SUNAPP] remove id={} transaction={} result={:?}",
-        id,
+        "[SM][SUNAPP] operation={} id={} transaction={} result={:?}",
+        request.reserved, id,
         binding.transaction,
         result
     );

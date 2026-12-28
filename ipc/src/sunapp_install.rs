@@ -66,6 +66,12 @@ impl InstallBinding {
             && self.transaction > previous && self.matches_request(request, now)
     }
 
+    pub fn valid_switch(&self, request: &InstallRequest, now: u64, previous: u64) -> bool {
+        matches!(request.reserved, UPDATING | ROLLING_BACK)
+            && self.operation == u64::from(request.reserved)
+            && self.transaction > previous && self.matches_request(request, now)
+    }
+
     fn matches_request(&self, request: &InstallRequest, now: u64) -> bool {
         self.caller_pid != 0
             && self.caller_generation != 0
@@ -216,6 +222,20 @@ mod tests {
         assert!(grant.valid_removal(&removal,99,41));
         assert!(!grant.valid_removal(&removal,99,42));
         assert!(!grant.valid_removal(&removal,100,41));
+        for kind in [UPDATING, ROLLING_BACK] {
+            removal.reserved = kind;
+            assert!(!grant.valid_switch(&removal,99,41));
+            grant.operation = kind.into();
+            assert!(grant.valid_switch(&removal,99,41));
+            assert!(!grant.valid_switch(&removal,99,42));
+            assert!(!grant.valid_removal(&removal,99,41));
+            assert!(!grant.valid_for(&removal,99));
+            removal.bundle_digest[1] ^= 1;
+            assert!(!grant.valid_switch(&removal,99,41));
+            removal.bundle_digest[1] ^= 1;
+        }
+        removal.reserved=REMOVAL;
+        grant.operation=REMOVAL.into();
         removal.scope=Scope::User as u8;
         assert!(!grant.valid_removal(&removal,99,41));
         removal.scope=Scope::System as u8;
@@ -269,6 +289,12 @@ mod tests {
 
 pub const REMOVE: u64 = 0xC264;
 pub const AUTHORIZE_REMOVE: u64 = 0xC265;
+pub const UPDATE: u64 = 0xC266;
+pub const ROLLBACK: u64 = 0xC267;
+pub const AUTHORIZE_UPDATE: u64 = 0xC268;
+pub const AUTHORIZE_ROLLBACK: u64 = 0xC269;
+pub const UPDATING: u8 = 2;
+pub const ROLLING_BACK: u8 = 3;
 pub const REMOVAL: u8 = 1;
 pub const BUSY: u64 = 101;
 pub const CHANGED: u64 = 102;

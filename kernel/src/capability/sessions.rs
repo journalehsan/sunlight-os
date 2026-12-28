@@ -381,7 +381,7 @@ impl CapabilityBroker {
             .position(|s| s.reference == reference)
             .ok_or(Error::SessionAuthorityUnavailable)?;
         let s = &self.sessions.rows[index];
-        let install_override = matches!(binding.scope.operation, Operation::InstallSystemApp | Operation::RemoveSystemApp)
+        let install_override = matches!(binding.scope.operation, Operation::InstallSystemApp | Operation::RemoveSystemApp | Operation::UpdateSystemApp | Operation::RollbackSystemApp)
             && binding.scope.target == 0
             && binding.scope.member == 0;
         if (s.issuer != issuer && !install_override) || s.state != State::Active || s.uid != uid {
@@ -395,7 +395,7 @@ impl CapabilityBroker {
             | Operation::GroupRemoveMember
             | Operation::GroupDelete
                 if uid == 0 => {}
-            Operation::InstallSystemApp | Operation::RemoveSystemApp
+            Operation::InstallSystemApp | Operation::RemoveSystemApp | Operation::UpdateSystemApp | Operation::RollbackSystemApp
                 if binding.scope.target == 0 && binding.scope.member == 0 => {}
             #[cfg(feature = "native_runas")]
             Operation::RunAsCommand if uid == 0 && consume.is_none() => {}

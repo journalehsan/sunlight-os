@@ -66,7 +66,13 @@ pub fn handle(msg: &IpcMsg) -> IpcMsg {
     }
     let mut request = InstallRequest::empty();
     request.scope = Scope::System as u8;
-    request.reserved = REMOVAL;
+    let (operation,label) = match msg.label {
+        UPDATE => (UPDATING,AUTHORIZE_UPDATE),
+        ROLLBACK => (ROLLING_BACK,AUTHORIZE_ROLLBACK),
+        REMOVE => (REMOVAL,AUTHORIZE_REMOVE),
+        _ => return fail(2),
+    };
+    request.reserved = operation;
     request.caller_pid = caller.pid;
     request.caller_generation = caller.generation;
     request.caller_session = caller.session_id;
@@ -78,5 +84,5 @@ pub fn handle(msg: &IpcMsg) -> IpcMsg {
     let mut secret = [0; 128];
     secret[..tail].copy_from_slice(&bytes[64 + len..size]);
     bytes.fill(0);
-    super::authorize(request, secret, tail, AUTHORIZE_REMOVE, fail)
+    super::authorize(request, secret, tail, label, fail)
 }

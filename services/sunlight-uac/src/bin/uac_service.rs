@@ -228,7 +228,13 @@ const INSTALL_AUTH_PAYLOAD: usize = core::mem::size_of::<InstallRequest>() + INS
 
 fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
     use sunlight_ipc::sunapp_install as wire;
-    let removal = msg.label == wire::AUTHORIZE_REMOVE;
+    use sunlight_ipc::accounts::Operation;
+    let (kind, operation) = match msg.label {
+        wire::AUTHORIZE_UPDATE => (wire::UPDATING, Operation::UpdateSystemApp),
+        wire::AUTHORIZE_ROLLBACK => (wire::ROLLING_BACK, Operation::RollbackSystemApp),
+        wire::AUTHORIZE_REMOVE => (wire::REMOVAL, Operation::RemoveSystemApp),
+        _ => (0, Operation::InstallSystemApp),
+    };
     let fail = |code: u64| {
         serial_println!("[UAC][SUNAPP] denied code={} badge={}", code, msg.badge);
         IpcMsg::with_label(sunlight_ipc::sunapp_install::REPLY)
@@ -269,7 +275,7 @@ fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
     {
         return fail(SmMsg::ERR_DENIED);
     }
-    if !request.valid() || request.reserved != u8::from(removal) {
+    if !request.valid() || request.reserved != kind {
         return fail(SmMsg::ERR_DENIED);
     }
     if request.caller_session == 0 || request.caller_session_generation == 0 {
@@ -299,7 +305,7 @@ fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
     }
     let scope = sunlight_ipc::accounts::GrantScope {
         revision: transaction,
-        operation: if removal { sunlight_ipc::accounts::Operation::RemoveSystemApp } else { sunlight_ipc::accounts::Operation::InstallSystemApp },
+        operation,
         target: 0,
         member: 0,
         session: request.caller_session,
@@ -326,7 +332,7 @@ fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
     binding.transaction = transaction;
     binding.bundle_digest = request.bundle_digest;
     binding.destination_digest = request.destination_digest;
-    binding.expires_at = monotonic_millis().saturating_add(if removal { 25_000 } else { 500 });
+    binding.expires_at = monotonic_millis().saturating_add(match kind { 0 => 500, wire::REMOVAL => 25_000, _ => 115_000 });
     let Ok((payload, token)) = sunlight_ipc::shm_create(
         core::mem::size_of::<InstallRequest>() + core::mem::size_of::<InstallBinding>(),
         0,
@@ -348,8 +354,8 @@ fn handle_sunapp_install(msg: &IpcMsg) -> IpcMsg {
     serial_println!("[UAC][SUNAPP] sm-call-start");
     let reply = ipc_call_timeout(
         sm,
-        IpcMsg::with_label(if removal { SmMsg::RETIRE_SUNAPP } else { SmMsg::PUBLISH_SUNAPP }).with_cap(0, token),
-        30_000,
+        IpcMsg::with_label(if kind != 0 { SmMsg::RETIRE_SUNAPP } else { SmMsg::PUBLISH_SUNAPP }).with_cap(0, token),
+        if kind >= wire::UPDATING { 120_000 } else { 30_000 },
     );
     let _ = sunlight_ipc::shm_free(token);
     match reply {
@@ -384,7 +390,7 @@ fn handle(msg: &IpcMsg, rules: &Rules) -> IpcMsg {
     let mut reply = IpcMsg::empty();
 
     match msg.label {
-        sunlight_ipc::sunapp_install::AUTHORIZE | sunlight_ipc::sunapp_install::AUTHORIZE_REMOVE => return handle_sunapp_install(msg),
+        sunlight_ipc::sunapp_install::AUTHORIZE | sunlight_ipc::sunapp_install::AUTHORIZE_REMOVE | sunlight_ipc::sunapp_install::AUTHORIZE_UPDATE | sunlight_ipc::sunapp_install::AUTHORIZE_ROLLBACK => return handle_sunapp_install(msg),
         sunlight_ipc::TimeMsg::AUTHORIZE => return clock_authorize::handle(msg),
         sunlight_ipc::accounts::SNAPSHOT
         | sunlight_ipc::accounts::CHANGE_OWN_PASSWORD

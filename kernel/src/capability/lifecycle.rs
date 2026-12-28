@@ -506,12 +506,12 @@ impl Scheduler {
         consume: Option<CapabilityToken>,
     ) -> Result<CapabilityToken, sunlight_ipc::accounts::Error> {
         use sunlight_ipc::accounts::Error;
-        if matches!(scope.operation, sunlight_ipc::accounts::Operation::InstallSystemApp | sunlight_ipc::accounts::Operation::RemoveSystemApp)
+        if matches!(scope.operation, sunlight_ipc::accounts::Operation::InstallSystemApp | sunlight_ipc::accounts::Operation::RemoveSystemApp | sunlight_ipc::accounts::Operation::UpdateSystemApp | sunlight_ipc::accounts::Operation::RollbackSystemApp)
             && !self.current_process().trusted_auth_broker
         {
             return Err(Error::Denied);
         }
-        let recipient = if matches!(scope.operation, sunlight_ipc::accounts::Operation::InstallSystemApp | sunlight_ipc::accounts::Operation::RemoveSystemApp) {
+        let recipient = if matches!(scope.operation, sunlight_ipc::accounts::Operation::InstallSystemApp | sunlight_ipc::accounts::Operation::RemoveSystemApp | sunlight_ipc::accounts::Operation::UpdateSystemApp | sunlight_ipc::accounts::Operation::RollbackSystemApp) {
             self.install_grant_requester(pid)
         } else {
             self.grant_requester(pid)
