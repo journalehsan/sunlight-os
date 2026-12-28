@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "milestone": "SUNAPP-REPO-02",
+  "recorded_at": "2026-12-27T19:45:39.402545+00:00",
+  "status": "PARTIAL",
+  "server": {
+    "status": "PASS",
+    "origin": "https://46.249.111.137",
+    "certificate": {
+      "verification": "PASS",
+      "san": "46.249.111.137",
+      "issuer": "Let's Encrypt YE2"
+    },
+    "nginx_routing": "PASS",
+    "website_build_sha256": "be400762497b4d045c060a06e7982c34d3ef2496547692061fb20f6b939c30d4",
+    "dadgan_https": "PASS",
+    "dadgan_containers_restarted": false,
+    "postgresql_socket": "/var/run/postgresql/.s.PGSQL.5432",
+    "postgresql_tcp_listener": false,
+    "sqlx_migration": {
+      "status": "PASS",
+      "version": 1
+    },
+    "service_user": "sunlight-online",
+    "restart_and_persistence": "PASS",
+    "admin": {
+      "listen": "127.0.0.1:8081",
+      "unauthenticated_loopback_status": 401,
+      "public_status": 404
+    },
+    "isolated_database_tests": {
+      "status": "PASS",
+      "passed": 2
+    },
+    "repository_id": "org.sunlight.official",
+    "key_id": "17d7a363bd0b95a238f4e3457531077df76ee68ecb7abb84a2ef4b7b46114c6b",
+    "index_sequence": 2,
+    "index_sha256": "6b7150c8bb7d721d4a072aa91110c5287b5f53bd02759cc99397e249c669c2d9",
+    "endpoints": [
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/",
+        "http_status": 200,
+        "media_type": "text/html"
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/services/package-repository",
+        "http_status": 200,
+        "media_type": "text/html"
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/health/live",
+        "http_status": 200,
+        "media_type": "application/json"
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/health/ready",
+        "http_status": 200,
+        "media_type": "application/json"
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/api/v1/repository/index",
+        "http_status": 200,
+        "media_type": "application/json"
+      },
+      {
+        "method": "GET",
+        "url": "http://46.249.111.137/api/v1/repository/index",
+        "http_status": 200,
+        "media_type": "application/json"
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/api/v1/search?q=git&architecture=x86_64&channel=stable",
+        "http_status": 200,
+        "media_type": "application/json"
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/api/v1/packages",
+        "http_status": 200,
+        "media_type": "application/json"
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/api/v1/packages/org.sunlight.helios.git",
+        "http_status": 200,
+        "media_type": "application/json"
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/api/v1/packages/org.sunlight.helios.git/versions",
+        "http_status": 200,
+        "media_type": "application/json"
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/api/v1/packages/org.sunlight.helios.git/versions/2.56.1%2Bsunlight.1",
+        "http_status": 200,
+        "media_type": "application/json"
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/api/v1/missing",
+        "http_status": 404,
+        "media_type": "application/json"
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/admin/v1/packages/org.sunlight.helios.git",
+        "http_status": 404,
+        "media_type": "application/json"
+      },
+      {
+        "method": "GET",
+        "url": "https://dadgan.com/",
+        "http_status": 200,
+        "media_type": "text/html"
+      },
+      {
+        "method": "GET",
+        "url": "https://www.dadgan.com/",
+        "http_status": 200,
+        "media_type": "text/html"
+      },
+      {
+        "method": "HEAD",
+        "url": "https://46.249.111.137/api/v1/artifacts/fad4af37-913e-4f0c-953f-6331f72f7c5b/bc14c89df58bb5d938c34dd735a6f8249995dde8ff2ee68a0bb179fea263f18e",
+        "http_status": 200,
+        "byte_size": 15411200
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/api/v1/artifacts/fad4af37-913e-4f0c-953f-6331f72f7c5b/bc14c89df58bb5d938c34dd735a6f8249995dde8ff2ee68a0bb179fea263f18e",
+        "http_status": 206,
+        "range": "bytes=0-63"
+      },
+      {
+        "method": "GET",
+        "url": "https://46.249.111.137/api/v1/artifacts/fad4af37-913e-4f0c-953f-6331f72f7c5b/bc14c89df58bb5d938c34dd735a6f8249995dde8ff2ee68a0bb179fea263f18e",
+        "http_status": 200,
+        "media_type": "application/x-tar"
+      }
+    ]
+  },
+  "reference_release": {
+    "status": "PASS",
+    "package_id": "org.sunlight.helios.git",
+    "version": "2.56.1+sunlight.1",
+    "architecture": "x86_64",
+    "channel": "stable",
+    "artifact_url": "https://46.249.111.137/api/v1/artifacts/fad4af37-913e-4f0c-953f-6331f72f7c5b/bc14c89df58bb5d938c34dd735a6f8249995dde8ff2ee68a0bb179fea263f18e",
+    "artifact_size": 15411200,
+    "artifact_sha256": "bc14c89df58bb5d938c34dd735a6f8249995dde8ff2ee68a0bb179fea263f18e",
+    "executable_version": "git version 2.56.1.sunlight-repo1",
+    "executable_sha256": "10db69c444f16065d50b3ac9eab071a7aea8f4ddb6f6ffd6aae8ed3aa1c3bc28",
+    "corresponding_sources_included": [
+      "Git 2.56.1",
+      "zlib 1.4",
+      "musl 1.2.6"
+    ]
+  },
+  "client_hosted": {
+    "status": "PASS",
+    "passed": 13,
+    "checks": {
+      "valid_signed_index": "PASS",
+      "invalid_signature": "PASS",
+      "unknown_key": "PASS",
+      "expiration": "PASS",
+      "untrusted_clock": "PASS",
+      "rollback_and_conflicting_replay": "PASS",
+      "incorrect_repository_id": "PASS",
+      "html_rejection": "PASS",
+      "truncated_and_modified_artifact": "PASS",
+      "unsafe_archive": "PASS",
+      "interrupted_stream_returns_error": "PASS",
+      "manifest_mismatch": "PASS",
+      "live_signed_index_and_artifact": "PASS"
+    }
+  },
+  "native": {
+    "status": "PARTIAL",
+    "staged_image": "PASS",
+    "pinned_ssh_key_matches_authorized_slot": true,
+    "ssh": "PARTIAL",
+    "sync_search_info": "NOT_RUN",
+    "interrupted_download_staging_cleanup": "NOT_RUN",
+    "user_install_discovery_and_execution": "NOT_RUN",
+    "system_install": "BLOCKED",
+    "known_home_storage_constraint": "Private FAT files project mode 0600. The remote installer requires an executable entry.",
+    "client_build": "PASS",
+    "client_elf_sha256": "1216470a3ebf7c771d7b06588f28811426ae62eea47d69a31166bc2ab0ad3203",
+    "initial_build_missing_prebuilts_recovered": 14,
+    "generation": 60,
+    "build_id": "6453a5e9d91824b55b497f85eb8f66f81100fe23e240a4073ae725d783f70fca",
+    "image_hashes": {
+      "boot/sunlight-kernel.elf": "af7d041812c6e16210932a6a77217d3596c0aef4a894387e98832e0215223189",
+      "boot/sunlight-resources.bin": "41e491fe6939fff2d0d54a9eb13eaec1eda123c74776b46c31657bc008230bb4"
+    },
+    "staged_installed_running_match": true,
+    "initial_ssh": {
+      "status": "PASS",
+      "uid": 1000,
+      "gid": 1000,
+      "host_key_verification": true
+    },
+    "repeat_ssh": {
+      "status": "FAIL",
+      "reason": "Guest UAC reported authorization store unavailable. SSH rejected the authorized public key."
+    },
+    "clean_boot_retry": {
+      "status": "BLOCKED",
+      "reason": "ACPI shutdown stopped at storage settlement with errno 5 on lease 1."
+    },
+    "vm_left_running": true
+  }
+}

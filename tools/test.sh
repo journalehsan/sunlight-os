@@ -636,7 +636,7 @@ RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package certificatectl --bin certif
 SHELL_FEATURES=sunlight
 if [[ "$PHASE" == shell-* ]]; then SHELL_FEATURES=sunlight,native-tests; fi
 RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunshell --features "$SHELL_FEATURES" --no-default-features --release >>"$BUILD_LOG" 2>&1
-RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-utils --release >>"$BUILD_LOG" 2>&1
+RUSTFLAGS="$SERVICE_RUSTFLAGS --cfg curve25519_dalek_backend=\"serial\"" cargo build --package sunlight-utils --release >>"$BUILD_LOG" 2>&1
 RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-net-utils --release >>"$BUILD_LOG" 2>&1
 RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-top --release >>"$BUILD_LOG" 2>&1
 RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package memoryctl --release >>"$BUILD_LOG" 2>&1

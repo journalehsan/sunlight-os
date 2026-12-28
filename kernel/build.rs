@@ -2065,11 +2065,14 @@ fn build_package(
     fs::read(workspace_root.join("services/user-space.ld"))
         .expect("read service linker script")
         .hash(&mut linker_hash);
-    let rustflags = format!(
+    let mut rustflags = format!(
         "{} --cfg sunlight_service_linker_hash=\"{:016x}\"",
         bin.rustflags,
         linker_hash.finish()
     );
+    if bin.output == "sunlight-utils" {
+        rustflags.push_str(" --cfg curve25519_dalek_backend=\"serial\"");
+    }
     if bin.package == "sunlight-tasks" && env::var_os("SUNLIGHT_DEV_INPUTS").is_some() {
         fs::write(scratch_target_dir.join("service.flags"), &rustflags)
             .expect("record development application flags");

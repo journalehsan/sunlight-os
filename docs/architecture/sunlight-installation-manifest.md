@@ -12,6 +12,7 @@ the native loader into a general shebang interpreter.
 | Row family | Source build artifact | Execution and dependencies |
 | --- | --- | --- |
 | `free`, `mktemp`, `tree` | `sunlight-utils` workspace artifact staged under `target/x86_64-unknown-none/release/` (or the existing feature-specific embedded output) | Native multicall dispatch by basename. `free` reads existing sysinfo. `mktemp` uses ordinary filesystem authorization. `/usr/bin/tree` reads Directory V1 under the caller's identity. |
+| `sunpkg` | The same `sunlight-utils` artifact | `/usr/bin/sunpkg` inspects SunApp manifests and lists application roots using ordinary VFS reads. See [SUNAPP-PKG-01](../packages/SUNAPP-PKG-01.md) for the installation contract gaps. |
 | Network applets | `sunlight-net-utils` workspace artifact staged under the same release directory | Native multicall dispatch by basename. `ifconfig` and `ping` use the established `net` endpoint; `hostname` reads `/etc/hostname`; the remaining rows retain their placeholder behavior. No bootstrap dependency or new service registration. |
 
 These rows are common base commands, applicable to desktop and server uses

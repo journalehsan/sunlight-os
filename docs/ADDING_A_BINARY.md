@@ -1,14 +1,24 @@
 # Adding a User-Space Binary to SunlightOS
 
-SunlightOS embeds every user-space program into the kernel image via
-`include_bytes!` and resolves it by **absolute path** at spawn time. There is no
-on-disk `/bin` — the RamFS only holds tiny *stub* files whose sole job is to make
-the shell's PATH probe succeed. Miss any one of the spots below and the binary
-either fails to build, returns **"not found"**, or never starts.
+This guide describes the existing embedded path for essential system commands
+and services and records how older image entries were wired. It is not the
+porting path for a new optional application. Under the
+[SunApp-First Distribution Policy](packages/SUNAPP-FIRST-DISTRIBUTION.md), a
+new third-party port is built, packaged, qualified, published through the
+official repository, and installed as an independent SunApp. Optional
+applications and their resources must not be added to RAMFS, boot-seed
+resources, or the base image. A proposed new base component requires a
+documented essential system function and architectural justification.
+
+For the embedded paths described below, SunlightOS resolves selected
+user-space programs by absolute path from kernel `include_bytes!` entries.
+RAMFS contains small launch markers used by the shell's PATH probe. Missing
+one of the required mappings can make an embedded command fail to build,
+appear as "not found", or fail to start.
 
 ## The wiring matrix
 
-How many spots you touch depends on what kind of binary it is:
+For an approved essential base binary, the spots depend on its role:
 
 | Spot | File | `/bin` command (e.g. `nicectl`, `capabilityctl`, `runas`) | Daemon (e.g. `uac_service`, `niced`) |
 |------|------|:--:|:--:|
@@ -91,9 +101,12 @@ path instead.
 
 ## Quick checklists
 
-**New `/bin` command** → spots 1, 2, 3, 4, **5**.
+**Approved essential `/bin` command** → spots 1, 2, 3, 4, **5**.
 
-For graphical desktop apps such as `eyes`, `sunlight-terminal`, `sunlight-tasks`, and `sunlight-files`, the same rule applies: they still need workspace membership, build wiring, kernel embed bytes, resolver arms, and the `/bin` stubs.
+Some existing graphical desktop applications, such as `eyes`,
+`sunlight-terminal`, `sunlight-tasks`, and `sunlight-files`, currently use
+this embedded route. That inventory does not authorize embedding a newly
+ported or optional application. Use the SunApp workflow above for those.
 
 ### Current native desktop reference: `silicon-echoes`
 
@@ -164,7 +177,9 @@ The default DOS terminal is
 `ChronosDosShell.sunapp/Program/SUNSH.EXE`. Its Pascal source is
 `guest/sunshell/sunshell.pas`; it is a 16-bit i8086 MS-DOS MZ executable.
 
-To make a bundled Chronos application available in a normal SunlightOS boot:
+The legacy boot-seeded Chronos route used these steps for existing bundles;
+new or optional Chronos ports use the SunApp packaging, repository and
+installation workflow instead:
 
 1. Add the bundle directories and every required file to
    `sunlight-fs/src/ramfs.rs` using `include_bytes!`. The bundle root must be

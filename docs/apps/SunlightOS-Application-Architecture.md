@@ -14,8 +14,12 @@ The goal is to expand software availability without making the native SunlightOS
 
 ## 2. Core Architectural Decisions
 
-- Applications belonging to SunlightOS itself are distributed and managed outside the sunapp format.
+- Essential SunlightOS components may use the base image only with documented
+  architectural justification. Optional applications, including first-party
+  ones, are distributed independently rather than embedded in the base image.
 - All third-party applications use the **sunapp** bundle format, including native applications.
+- Every newly ported third-party application is published through the official
+  repository after functional qualification of its independent SunApp bundle.
 - A sunapp may target either the native SunlightOS environment or Helios.
 - Third-party status and execution environment are separate concepts: a native application is not automatically a system application.
 - Execution requires valid authorization. The presence of an executable file or a bundle is not sufficient.
@@ -59,23 +63,27 @@ sunapp is the distribution format for all third-party applications, not a synony
 
 ```text
 SunlightOS software
-├── SunlightOS-owned applications and components
-│   └── Managed outside sunapp
-└── Third-party applications
-    └── sunapp
-        ├── Native SunlightOS application
-        └── Helios application
+├── Essential system components → justified base image
+└── Optional applications and third-party ports → independent SunApps
+    ├── Native SunlightOS application
+    ├── Helios application
+    └── Chronos application
 ```
 
 ### 4.2 Bundled Dependencies
 
-A sunapp contains its application-specific runtime dependencies. For a Python application targeting Helios, these include its own Python runtime, Python packages, native extension modules, and any required GTK or Qt libraries.
+A sunapp contains its application-specific icons, resources, and runtime
+dependencies. For a Python application targeting Helios, these include its
+own Python runtime, Python packages, native extension modules, and any
+required GTK or Qt libraries.
 
 The application should not rely on another application's Python installation or private libraries.
 
 Bundled dependencies do not eliminate the host contract: applications still depend on the declared execution environment and the system services that environment exposes.
 
-The exact manifest schema, directory layout, dependency-resolution rules, and host-provided interface allowlist are not yet finalized.
+Use the existing SunApp manifest and installer contracts for current ports.
+Future extensions to the schema, dependency-resolution rules, and
+host-provided interface allowlist require separate qualification.
 
 ## 5. Graphics Architecture
 
@@ -166,21 +174,35 @@ Likewise, execution authorization should not be confused with unrestricted resou
 
 ## 8. Bundle Build Tooling
 
-A straightforward, PKGBUILD-inspired recipe system is planned for producing sunapps.
+A straightforward, PKGBUILD-inspired recipe syntax remains a tooling direction.
+Every port already requires a reproducible build recipe, regardless of recipe
+syntax. Follow the [SunApp-First Distribution Policy](../packages/SUNAPP-FIRST-DISTRIBUTION.md)
+and the existing [package](../packages/SUNAPP-PKG-01.md),
+[installation](../packages/SUNAPP-INSTALL-01.md), and
+[repository](../packages/SUNAPP-REPO-02.md) infrastructure.
 
-The intended developer workflow is:
+The required workflow is **Port → Build → Package → Qualify → Publish →
+Install**:
 
-1. Declare application metadata, sources, and target environment.
-2. Build or assemble the application and its dependencies.
-3. Collect the required files into the bundle.
-4. Generate runtime metadata and validate the result.
-5. Produce a sunapp suitable for distribution and authorized installation.
+1. Identify the exact upstream version, license, sources, patches, runtime,
+   target architecture, and compatibility requirements.
+2. Rebuild from pinned inputs using a documented recipe.
+3. Package the executable, dependencies, application-specific assets,
+   licenses, and manifest in one independent SunApp.
+4. Functionally qualify the packaged candidate through the authorized
+   installation and launch path, recording its digest and limitations.
+5. Publish the tested artifact and its provenance to the official repository.
+6. Install it through the existing `sunpkg` and SunApp installer path.
 
 The build recipe and runtime manifest serve different purposes: building may require executable scripting, while launching should consume defined application metadata.
 
 The recipe syntax and tool names are not yet finalized.
 
-Recommended validation includes dependency completeness, ABI consistency, accidental host-library dependencies, and redistribution-license obligations.
+Qualification includes dependency completeness, ABI consistency, accidental
+host-library dependencies, redistribution-license obligations, functional
+workflows, and applicable security and lifecycle checks. An unmet native
+installation or storage gate blocks a release claim; it does not authorize
+embedding the optional application.
 
 ## 9. Filesystem and Current Development Status
 
@@ -204,7 +226,7 @@ The architectural direction is established, but the following details remain ope
 - Wayland transport, buffer sharing, and graphics integration.
 - Execution-token lifecycle and indirect-execution enforcement.
 - Application data, configuration, and cache locations.
-- Build-recipe syntax and reproducibility requirements.
+- Build-recipe syntax and tooling for enforcing the reproducibility requirement.
 
 ## 11. Summary
 

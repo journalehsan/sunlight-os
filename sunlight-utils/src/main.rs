@@ -90,6 +90,7 @@ fn run(args: &[&str]) -> i32 {
         "mktemp" => sunlight_utils::mktemp::run(rest),
         "ls" => cmd_ls(rest),
         "tree" => sunlight_utils::tree::run(rest),
+        "sunpkg" => sunlight_utils::sunpkg::run(rest),
         "mkdir" => cmd_mkdir(rest),
         "echo" => cmd_echo(rest),
         "whoami" => cmd_whoami(),

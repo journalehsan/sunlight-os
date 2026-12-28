@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "milestone": "SUNAPP-MIGRATION-01",
+  "overall": "BLOCKED",
+  "migration_gate": {
+    "native_online_installation": "BLOCKED",
+    "reason": "Existing native qualification records SSH authentication failure, staged/installed DevVM mismatch, and executable-mode limitations in the private FAT home backend."
+  },
+  "candidates": [
+    {"name":"Git","package_id":"org.sunlight.helios.git","bundle":"Git.sunapp","runtime":"helios","base_embedded":true,"registry":"PUBLISHED_HOSTED","native_install":"BLOCKED","removal":"NOT_APPROVED"},
+    {"name":"btop","package_id":"org.sunlight.helios.btop","bundle":"Btop.sunapp","runtime":"helios","base_embedded":true,"registry":"HOSTED_METADATA_ONLY","native_install":"BLOCKED","removal":"NOT_APPROVED"},
+    {"name":"DOS Navigator","package_id":"org.sunlight.chronos.dos-navigator","bundle":"DosNavigator.sunapp","runtime":"chronos-386","base_embedded":true,"registry":"NOT_RUN","native_install":"BLOCKED","removal":"NOT_APPROVED"},
+    {"name":"DOS Mines","package_id":"org.sunlight.chronos.mines","bundle":"SunlightMines.sunapp","runtime":"chronos-8086","base_embedded":true,"registry":"NOT_RUN","native_install":"BLOCKED","removal":"NOT_APPROVED"}
+  ],
+  "inventory": {
+    "ramfs_source":"sunlight-fs/src/ramfs.rs",
+    "root_bundle_directories":["Btop.sunapp","ChronosDosShell.sunapp","ChronosFileLab.sunapp","ChronosMzLab.sunapp","DosNavigator.sunapp","Git.sunapp","Qalculate.sunapp","StartupOne.sunapp","StartupTwo.sunapp","SunlightCanvas.sunapp","SunlightEmpires.sunapp","SunlightMines.sunapp","SunlightScene.sunapp","VoiceRecorder.sunapp","WiseOwl.sunapp","WiseOwlWelcome.sunapp"],
+    "kronos_shell":"BASE_SYSTEM",
+    "shared_runtimes":"BASE_SYSTEM"
+  },
+  "measurements": {
+    "boot_resource_entries":603,
+    "boot_resource_bytes":84149969,
+    "iso_size":"NOT_RUN",
+    "ramfs_size":"NOT_RUN",
+    "boot_seed_size":"NOT_RUN",
+    "installed_base_size":"NOT_RUN",
+    "boot_time":"NOT_RUN",
+    "package_sizes":"NOT_RUN",
+    "memory_consumption":"NOT_RUN"
+  },
+  "removal_policy":"Do not remove unqualified packages from the base image."
+}

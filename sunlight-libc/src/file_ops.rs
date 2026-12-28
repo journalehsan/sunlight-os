@@ -218,6 +218,9 @@ mod native {
     pub fn unlink(path: &[u8]) -> Result<(), Errno> {
         libc::with_native_path(path, libc::unlink_v1)
     }
+    pub fn rmdir(path: &[u8]) -> Result<(), Errno> {
+        libc::with_native_path(path, libc::rmdir_v1)
+    }
     pub fn rename_no_replace(old: &[u8], new: &[u8]) -> Result<(), Errno> {
         libc::with_native_path(old, |old| {
             libc::with_native_path(new, |new| libc::rename_no_replace_v1(old, new))
@@ -417,6 +420,68 @@ pub fn transfer(paths: &[String], destination: &str, cut: bool) -> Result<usize,
     Ok(plans.len())
 }
 
+/// Copy a complete tree to one explicitly named, absent destination. The
+/// caller can publish a hidden sibling with a same-parent atomic rename.
+pub fn copy_tree_no_replace(source: &str, target: &str) -> Result<(), &'static str> {
+    let source = normalize(source)?;
+    let target = normalize(target)?;
+    if source == "/" || target == "/" || within(&target, &source) {
+        return Err("Invalid source or destination tree");
+    }
+    if libc::stat(target.as_bytes()).is_ok() {
+        return Err("Staging destination already exists");
+    }
+    let parent = target
+        .rsplit_once('/')
+        .map(|(parent, _)| parent)
+        .unwrap_or("");
+    let parent = if parent.is_empty() { "/" } else { parent };
+    if libc::stat(parent.as_bytes())
+        .map_err(|_| "Staging parent is unavailable")?
+        .file_type
+        != FT_DIR
+    {
+        return Err("Staging parent is not a directory");
+    }
+    let mut nodes = Vec::new();
+    plan_tree(&source, &target, 0, MAX_NODES, &mut nodes)?;
+    for node in &nodes {
+        if node.directory {
+            libc::mkdir(node.destination.as_bytes(), node.mode)
+                .map_err(|_| "Cannot create staged directory")?;
+        } else {
+            copy_file(node)?;
+        }
+    }
+    Ok(())
+}
+
+/// Remove a complete tree owned by the caller.
+pub fn remove_tree(path: &str) -> Result<(), &'static str> {
+    let path = normalize(path)?;
+    let stat = libc::stat(path.as_bytes()).map_err(|_| "Tree is unavailable")?;
+    if stat.file_type == FT_FILE {
+        libc::unlink(path.as_bytes()).map_err(|_| "Cannot remove staged file")?;
+        return Ok(());
+    }
+    if stat.file_type != FT_DIR {
+        return Err("Unsupported staged entry type");
+    }
+    let entries = read_directory(&path, MAX_NODES)?;
+    for entry in entries {
+        let name = core::str::from_utf8(entry.name_bytes()).map_err(|_| "Invalid staged name")?;
+        let child = child(&path, name)?;
+        if entry.file_type == FT_DIR {
+            remove_tree(&child)?;
+        } else if entry.file_type == FT_FILE {
+            libc::unlink(child.as_bytes()).map_err(|_| "Cannot remove staged file")?;
+        } else {
+            return Err("Unsupported staged entry type");
+        }
+    }
+    libc::rmdir(path.as_bytes()).map_err(|_| "Cannot remove staged directory")
+}
+
 pub fn create_item(directory: &str, folder: bool) -> Result<String, &'static str> {
     let directory = normalize(directory)?;
     for number in 1..=999 {
@@ -469,6 +534,37 @@ mod tests {
         assert_eq!(copy_name(".config", false, 2), ".config (copy 2)");
         assert_eq!(copy_name("folder.name", true, 1), "folder.name (copy)");
         assert!(child("/home", "../bad").is_err());
+    }
+
+    #[test]
+    fn remove_tree_cleans_nested_staging_after_failed_install() {
+        let fixture = Fixture::new();
+        let staged = fixture.folder("staged");
+        fixture.folder("staged/Program");
+        fixture.file("staged/Manifest.toml", b"manifest");
+        fixture.file("staged/Program/app", b"payload");
+        remove_tree(&staged).unwrap();
+        assert!(!fs::exists(staged).unwrap());
+    }
+
+    #[test]
+    fn named_tree_copy_can_publish_hidden_sibling_without_overwrite() {
+        let fixture = Fixture::new();
+        let source = fixture.folder("source/Git.sunapp");
+        fixture.folder("source/Git.sunapp/Program");
+        fixture.file("source/Git.sunapp/Program/git", b"verified binary");
+        let root = fixture.folder("Applications");
+        let staged = format!("{root}/.sunpkg-staging-Git.sunapp");
+        let published = format!("{root}/Git.sunapp");
+        copy_tree_no_replace(&source, &staged).unwrap();
+        assert!(copy_tree_no_replace(&source, &staged).is_err());
+        assert!(!fs::exists(&published).unwrap());
+        fs::rename(&staged, &published).unwrap();
+        assert_eq!(
+            fs::read(format!("{published}/Program/git")).unwrap(),
+            b"verified binary"
+        );
+        assert!(fs::exists(source).unwrap());
     }
 
     extern crate std;
@@ -738,6 +834,9 @@ mod tests {
         }
         pub fn unlink(bytes: &[u8]) -> Result<(), Errno> {
             fs::remove_file(path(bytes)).map_err(|_| Errno::Failed)
+        }
+        pub fn rmdir(bytes: &[u8]) -> Result<(), Errno> {
+            fs::remove_dir(path(bytes)).map_err(|_| Errno::Failed)
         }
         pub fn mkdir(bytes: &[u8], _mode: u16) -> Result<(), Errno> {
             fs::create_dir(path(bytes)).map_err(|_| Errno::Failed)

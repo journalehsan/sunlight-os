@@ -76,13 +76,21 @@ The full file-level [resource index](../../target/fs-hierarchy-02/seed-file-inve
 | Profile | Minimum delivery and dependency rules |
 | --- | --- |
 | Base | Boot trio and name/namespace contracts, minimal native administrative shell and commands, StorageCtl/fstab and transport, essential timer, entropy, account/UAC, service and device managers, storage broker where needed, console input and PTY. Retain the current bootstrap TTY artifacts and login resources until a headless boot/console path is independently qualified. Keep proper fallback on missing optional hardware. |
-| Server | Base plus net_server, networkd, resolved, time/zone and optional TLS/KV, application units such as Solar, and power/thermal where hardware needs them. A console login still needs authentication. Server site content belongs under /srv with its own backing. |
-| Desktop | Base plus display, sessiond, Vortex, Mezzo/presenter, graphical input, GPU comp as applicable, Runner, UI helpers, clipboard, dialog, audio, desktop fonts/wallpaper/documents and user apps. Add the network cohort for desktop networking and accounts. Wise Owl, document renderers and demo/samples are optional desktop cohorts with explicit dependencies. |
-| Development | Feature-gated native, VFS, GPU, auth/session, storage, managed-service and Linux/DOS probes, /tests inputs, diagnostic app payloads and qualified harness entrypoints. Keep tests needing device/block authorization tied to sacrificial media and gate-specific grants. |
-| Optional Helios | Linux personality/environment, interpreter/DSO and VFS ABI paths, selected Linux applications, and Wayland bridge for graphical clients. A native desktop session need not enable a Linux bridge unless a consumer requires it. Chronos is a separate DOS compatibility cohort. |
+| Server | Base plus essential net_server, networkd, resolved, time/zone and required TLS/KV, and power/thermal where hardware needs them. Optional application units such as Solar are installed separately. A console login still needs authentication. Server site content belongs under /srv with its own backing. |
+| Desktop | Base plus essential display, sessiond, Vortex, Mezzo/presenter, graphical input, GPU comp as applicable, Runner, UI helpers, clipboard, dialog, audio and shared desktop assets, each with a documented architectural justification. Add the network cohort for desktop networking and accounts. Optional user apps, Wise Owl surfaces, document renderers and demo/samples are delivered separately as SunApps where they are applications, with explicit dependencies; they do not enter the base image. |
+| Development | Feature-gated native, VFS, GPU, auth/session, storage, managed-service and Linux/DOS probes, /tests inputs and qualified harness entrypoints. Keep diagnostic application payloads outside the base image and install them separately for qualification. Keep tests needing device/block authorization tied to sacrificial media and gate-specific grants. |
+| Optional Helios | Linux personality/environment, interpreter/DSO and VFS ABI paths, and Wayland bridge for graphical clients as required by installed SunApps. Selected Linux applications are independent SunApps from the official repository, not image payloads. A native desktop session need not enable a Linux bridge unless a consumer requires it. Chronos is a separate DOS compatibility cohort. |
 | Optional SunApps | Preserve discovery roots, manifest IDs, per-package Program, Dependencies, Defaults, Resources and Licenses. Install only declared package/profile dependencies, including the applicable ABI and graphics services. |
 
-These are proposed delivery profiles. Today's build flags and seed archive continue to define the actual combinations. Embedded and SUNRES01 boot must carry the same selected logical inventory, explicit parents, owners, modes and selected build gates. Fast resource attachment and direct boot ELF provenance remain separate from per-profile content selection.
+These are proposed delivery profiles. Today's build flags and seed archive
+continue to define the actual combinations, including historical optional
+payloads that require a separate migration. New optional applications must
+follow the [SunApp-First Distribution Policy](../packages/SUNAPP-FIRST-DISTRIBUTION.md)
+and must not be added to RAMFS, boot-seed resources, or the base image.
+Embedded and SUNRES01 boot must carry the same selected essential logical
+inventory, explicit parents, owners, modes and selected build gates. Fast
+resource attachment and direct boot ELF provenance remain separate from
+per-profile content selection.
 
 ## Migration and rollback
 

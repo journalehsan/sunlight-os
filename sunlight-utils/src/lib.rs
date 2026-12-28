@@ -1,5 +1,7 @@
 #![no_std]
 
+extern crate alloc;
+
 #[cfg(test)]
 #[macro_use]
 extern crate std;
@@ -40,6 +42,7 @@ pub mod wc;
 pub mod xargs;
 
 pub mod storage_inventory;
+pub mod sunpkg;
 
 // Reuse the allocation-free parser without linking the VFS and embedded RAMFS.
 #[path = "../../sunlight-fs/src/fstab.rs"]

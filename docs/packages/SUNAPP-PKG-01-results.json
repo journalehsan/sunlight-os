@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "milestone": "SUNAPP-PKG-01",
+  "overall": "PARTIAL",
+  "source_base_revision": "3dba64dec13aaf79500d1314825edc24bf210108",
+  "source_includes_uncommitted_milestone_changes": true,
+  "checks": [
+    {
+      "id": "cli",
+      "layer": "hosted",
+      "status": "PASS",
+      "command": "cargo test -p sunlight-utils --lib --target x86_64-unknown-linux-gnu --locked sunpkg",
+      "passed": 6,
+      "coverage": [
+        "help, version, argument and exit status handling",
+        "existing Git and btop manifests and executable headers",
+        "existing Qalculate metadata and Chronos and native entry layouts",
+        "scope filtering, owner checks, absent personal scope, hidden staging and duplicate IDs",
+        "malformed and oversized manifest metadata, missing payload, wrong machine, wrong ABI, denied read and entry traversal",
+        "install unavailability for both scopes with zero fixture filesystem calls"
+      ]
+    },
+    {
+      "id": "libc_and_launch_regressions",
+      "layer": "hosted",
+      "status": "PASS",
+      "command": "cargo test -p sunlight-libc --lib --target x86_64-unknown-linux-gnu --locked",
+      "passed": 141
+    },
+    {
+      "id": "sm_block_authorization",
+      "layer": "hosted",
+      "status": "PASS",
+      "command": "cargo test -p sunlight-sm --lib --target x86_64-unknown-linux-gnu --locked",
+      "passed": 6,
+      "limit": "Existing block grant tests. No package-specific SM path is available."
+    },
+    {
+      "id": "vfs_path_policy",
+      "layer": "hosted",
+      "status": "PASS",
+      "command": "cargo test -p sunlight-fs --lib --target x86_64-unknown-linux-gnu --locked policy::",
+      "passed": 10
+    },
+    {
+      "id": "embedded_utility_marker",
+      "layer": "hosted",
+      "status": "PASS",
+      "command": "cargo test -p sunlight-fs --lib --target x86_64-unknown-linux-gnu --locked sunpkg",
+      "passed": 1
+    },
+    {
+      "id": "boot_module_inventory",
+      "layer": "hosted",
+      "status": "PASS",
+      "command": "cargo run --release -p sunlight-fs --example pack_boot_resources --features boot-resources --target x86_64-unknown-linux-gnu --locked -- target/sunapp-pkg-01.resources",
+      "validated_entries": 603,
+      "bytes": 84149969,
+      "sha256": "462d2def5fcdc59964a485140c49514cf1ae8e45aca581ee2f458dbf474fef79"
+    },
+    {
+      "id": "utility_release_elf",
+      "layer": "native_build",
+      "status": "PASS",
+      "command": "RUSTFLAGS='-C link-arg=-Tservices/user-space.ld -C relocation-model=static -C target-cpu=x86-64-v2 -C no-redzone' cargo build -p sunlight-utils --bin sunlight-utils --release --locked",
+      "target": "x86_64-unknown-none",
+      "artifact": "target/x86_64-unknown-none/release/sunlight-utils",
+      "sha256": "04b51e7d0385a502b717df5afcf229b07760725084fa6397c1d900fb0a450ee0"
+    },
+    {
+      "id": "utility_auto_icons",
+      "layer": "native_build",
+      "status": "PASS",
+      "command": "RUSTFLAGS='-C link-arg=-Tservices/user-space.ld -C relocation-model=static -C target-cpu=x86-64-v2 -C no-redzone' cargo check -p sunlight-utils --bin sunlight-utils --features auto-icons --release --locked"
+    },
+    {
+      "id": "broader_utility_tests",
+      "layer": "hosted",
+      "status": "FAIL",
+      "command": "cargo test -p sunlight-utils -p sunlight-libc --lib --target x86_64-unknown-linux-gnu --locked",
+      "evidence": "The package tests passed. Other applet tests reported failures before the utility test process terminated on SIGTERM. Isolated wc::tests::one_line reproduced an output assertion failure."
+    },
+    {
+      "id": "source_integrity_and_isolation",
+      "layer": "hosted",
+      "status": "PARTIAL",
+      "evidence": "Metadata subset, bundle entry paths, payload presence, ELF prefix and listing ownership were exercised. Complete installer validation and live cross-user installation remain unqualified."
+    },
+    {
+      "id": "devvm_deployment",
+      "layer": "native_guest",
+      "status": "BLOCKED",
+      "evidence": "The staged and running payloads differ. There is no independent sunpkg or sunlight-utils slot in dev.sh apps. The protected VM was left running with the same installed generation."
+    },
+    {
+      "id": "devvm_reference_workloads",
+      "layer": "native_guest",
+      "status": "BLOCKED",
+      "command": "./tools/vm/dev.sh ssh",
+      "evidence": "The interactive connection failed public-key authentication before the baseline bundle and command checks."
+    },
+    {
+      "id": "install_permissions_and_publication",
+      "layer": "native_guest",
+      "status": "BLOCKED",
+      "cases": [
+        "GUI and CLI user installation",
+        "administrative system installation",
+        "SM-mediated publication and unauthorized system refusal",
+        "UAC cancellation without partial publication",
+        "cross-user installation isolation",
+        "duplicate installation handling and persistence"
+      ],
+      "evidence": "There is no native SunApp installer endpoint or authorized SM package publication contract."
+    },
+    {
+      "id": "native_workloads_and_failure_injection",
+      "layer": "native_guest",
+      "status": "NOT_RUN",
+      "cases": [
+        "inspect and list with the new utility on the guest",
+        "Vortex discovery and launch of a newly installed GUI SunApp",
+        "native shell execution of a newly installed Git or btop SunApp",
+        "symbolic link and redirection handling during installation",
+        "payload digest failures, interrupted publication, insufficient storage and cleanup",
+        "native resource settlement after success or failure"
+      ]
+    }
+  ],
+  "devvm": {
+    "state": "running",
+    "installed_generation": 59,
+    "installed_id": "0ad81f83f54c7b1982ab6963a72bb42a59bd12daa8ef8b64af66af786f9017cf",
+    "running_id": "0ad81f83f54c7b1982ab6963a72bb42a59bd12daa8ef8b64af66af786f9017cf",
+    "staged_id": "31d91852633e6c128cac4e33c36fbdb30b8d85727d684b256a1c4e0fc2a163ef",
+    "installed_kernel_sha256": "cee172cbc2f6ea02bd5c5f6764d912f687302e3bda4306708c9c2a197a159501",
+    "installed_resources_sha256": "3caaa59febf6bd6c048efb247d920576dd57dd82ba0c35509d9d1a4310fed760",
+    "staged_kernel_sha256": "e47f20dd456c10a34d3946994720da458f8321fa652e6f424f0f0c7ccb65ae99",
+    "staged_resources_sha256": "e090ed1cd1f00ea599f9df5e883fb9cdb4a207a768c69510e5d0e5a59dc131e5",
+    "verify_exit_code": 1,
+    "verify_diagnostic": "vm: build mismatch; inspect dev.sh version",
+    "ssh_exit_code": 255,
+    "ssh_diagnostic": "Permission denied (publickey).",
+    "deployed": false,
+    "rebooted": false
+  },
+  "resources": {
+    "profile": "native release without auto-icons",
+    "elf_before_bytes": 217648,
+    "elf_after_bytes": 250416,
+    "elf_delta_bytes": 32768,
+    "text_before_bytes": 211877,
+    "text_after_bytes": 243381,
+    "data_after_bytes": 24,
+    "bss_after_bytes": 12,
+    "added_daemons": 0,
+    "runtime_measurement": "NOT_RUN"
+  }
+}

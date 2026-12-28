@@ -9,7 +9,7 @@
 
 **Helios** is SunlightOS's optional Linux binary compatibility environment. It runs supported Linux ELF applications on the SunlightX microkernel by preserving the Linux userspace ABI where required, translating Linux system calls to SunlightOS primitives and services, and optionally substituting compatible, tested native Rust library implementations.
 
-Helios is **not** a Linux kernel, a system-wide Linux distribution, or a dependency of the SunlightOS desktop. The SunlightOS base system—including its core services and default applications—is native and Rust-based. Linux applications belong in self-contained **`sunapp` bundles**, isolated from the base system and from one another.
+Helios is **not** a Linux kernel, a system-wide Linux distribution, or a dependency of the SunlightOS desktop. The SunlightOS base system carries only essential components with documented architectural justification. Linux applications belong in self-contained **`sunapp` bundles**, isolated from the base system and from one another.
 
 Each `sunapp` includes the executable, its required runtime and shared libraries, application resources, and package metadata. A compressed, preferably read-only package filesystem reduces storage usage and simplifies atomic replacement, rollback, and verification. Library shims are **optional and selected for an exact tested compatibility target**; an application may instead use its original bundled libraries.
 
@@ -19,13 +19,18 @@ Releases follow a distribution-style process: construct a reproducible candidate
 
 ## 2. Architectural Invariants
 
-1. **Native-first base:** SunlightOS boots and operates without Helios or any Linux application/library. Default system services and applications remain native Rust components.
+1. **Native-first base:** SunlightOS boots and operates without Helios or any Linux application/library. Essential base services remain native Rust components; optional native applications are independently distributed.
 2. **Compatibility is optional:** Disabling or removing Helios does not prevent native SunlightOS operation.
 3. **Per-application ownership:** Linux binaries, loaders, libraries, and approved shims are packaged with, or immutably resolved by, their own `sunapp`. There is no requirement for a shared global Linux userspace.
 4. **Original-library path always available when bundled:** A shim is an explicit, version-scoped implementation choice; it is not an automatic global replacement for a matching library name.
 5. **Capabilities remain authoritative:** Linux credentials, namespaces, or a claimed UID of zero do not mint SunlightOS capabilities. All native-service access is mediated by SunlightX policy, `sun-exec`, and the applicable UAC/capability controls.
 6. **FastLane is an optimization, not a correctness dependency:** Helios must work over the stable IPC path. An optimized FastLane-backed bridge is enabled only after its production security, ownership, cancellation, and retirement gates pass.
 7. **Release what was tested:** Testing and stable channels must refer to the same immutable package content or content digest. Any change produces a new candidate and requires applicable revalidation.
+8. **SunApp-first distribution:** Every newly ported third-party application,
+   regardless of runtime, is an independent SunApp published through the
+   official repository. Optional applications and their private resources do
+   not enter RAMFS, boot-seed resources, or the base image. See the
+   [project policy](../packages/SUNAPP-FIRST-DISTRIBUTION.md).
 
 ## 3. Execution Architecture
 
@@ -196,7 +201,14 @@ Rust may reduce memory-unsafety risks in a decoder, but shim FFI, pointer handli
 
 ## 7. `sunapp` Packaging and Filesystem
 
-Every Linux application is delivered as a self-contained `sunapp` with its executable, interpreter when needed, required original libraries, selected shims, configuration defaults, and resources. The image is compressed and normally mounted or exposed read-only; per-user settings, caches, and documents live in explicit writable locations controlled by sandbox policy.
+Every newly ported Linux application is delivered through the official
+repository as a self-contained `sunapp` with its executable, interpreter when
+needed, required original libraries, selected shims, configuration defaults,
+application-specific icons and resources, licenses, and compatibility metadata.
+Do not duplicate these application files in RAMFS, boot-seed resources, or the
+base image. A compressed, read-only package filesystem remains a design goal;
+per-user settings, caches, and documents live in explicit writable locations
+controlled by sandbox policy.
 
 Package-local dependency resolution prevents an application update from silently altering another application's ABI. The Store publishes complete, signed package artifacts and their metadata; it does **not** need to scan installed applications for library-update eligibility or maintain a system-wide Linux shared-library dependency graph.
 
@@ -231,6 +243,17 @@ Use independent layers:
 Report a test matrix and the limitations of its coverage. Avoid claims of **100% behavioral correctness**; the acceptance target is demonstrated compatibility against a defined versioned contract.
 
 ### 9.2 Release channels
+
+For every port, retain a reproducible build recipe with pinned inputs, exact
+upstream version, source and patch provenance, license and redistribution
+information, target ABI and service requirements, known compatibility limits,
+and functional qualification tied to the package digest. Use the existing
+SunApp packaging, authorized installation, and repository infrastructure for
+development and qualification. The standard workflow is **Port → Build →
+Package → Qualify → Publish → Install**. The qualification gate must exercise
+the packaged artifact; unavailable native installation or authorization gates
+remain release blockers. See the [SunApp-First Distribution Policy](../packages/SUNAPP-FIRST-DISTRIBUTION.md)
+and the [repository qualification status](../packages/SUNAPP-REPO-02.md).
 
 ```text
 Upstream application release

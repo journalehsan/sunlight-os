@@ -131,6 +131,22 @@ items or gate unfinished code deliberately.
 
 ## Runtime installation
 
+### SunApp-first distribution
+
+Follow the [SunApp-First Distribution Policy](docs/packages/SUNAPP-FIRST-DISTRIBUTION.md)
+for new ports and releases: **Port → Build → Package → Qualify → Publish →
+Install**. Distribute every newly ported third-party application as an
+independent SunApp through the official repository. Keep optional applications
+and their application-specific icons and resources out of RAMFS, boot-seed
+resources, and the base image; include those assets in the bundle. Every port
+needs a reproducible build recipe, exact upstream version, license information,
+compatibility metadata, and functional qualification of the packaged artifact.
+Use the existing SunApp packaging, authorized installation, and repository
+infrastructure for development and qualification. Only essential system
+components may enter the base image, with documented architectural
+justification. Preserve existing ownership, execution authorization, and
+repository trust boundaries.
+
 Classify installed executables by purpose. Keep the shell and essential
 commands in `/bin`, essential administration in `/sbin`, other public commands
 in `/usr/bin`, and other administration in `/usr/sbin`. Keep internal helpers

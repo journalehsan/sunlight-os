@@ -588,6 +588,18 @@ fn melody_mina_command_stubs_are_present_in_initramfs() {
 }
 
 #[test]
+fn sunpkg_is_a_root_owned_public_utility() {
+    let entry = INITRAMFS
+        .iter()
+        .find(|entry| entry.path == "/usr/bin/sunpkg")
+        .expect("missing sunpkg launch marker");
+    assert!(!entry.is_dir);
+    assert_eq!((entry.uid, entry.gid, entry.mode), (0, 0, mode::FILE_755));
+    assert_eq!(entry.data, b"#!/sunlight/sunlight-utils\n");
+    assert!(INITRAMFS.iter().any(|entry| entry.path == "/usr/bin" && entry.is_dir));
+}
+
+#[test]
 fn chronos_dos_shell_bundle_is_present_in_initramfs() {
     for path in [
         "/Applications/ChronosDosShell.sunapp/Manifest.toml",

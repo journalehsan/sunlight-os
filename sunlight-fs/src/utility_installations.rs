@@ -7,6 +7,7 @@ macro_rules! public_utility_installations {
             ("/bin/mktemp", "sunlight-utils", SUNLIGHT_UTILS_ELF_BYTES),
             ("/usr/bin/free", "sunlight-utils", SUNLIGHT_UTILS_ELF_BYTES),
             ("/usr/bin/tree", "sunlight-utils", SUNLIGHT_UTILS_ELF_BYTES),
+            ("/usr/bin/sunpkg", "sunlight-utils", SUNLIGHT_UTILS_ELF_BYTES),
             ("/usr/bin/ping", "sunlight-net-utils", SUNLIGHT_NET_UTILS_ELF_BYTES),
             ("/usr/bin/wget", "sunlight-net-utils", SUNLIGHT_NET_UTILS_ELF_BYTES),
             ("/usr/bin/curl", "sunlight-net-utils", SUNLIGHT_NET_UTILS_ELF_BYTES),
