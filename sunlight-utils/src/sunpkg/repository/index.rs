@@ -69,7 +69,7 @@ impl Release<'_> {
             && valid_channel(self.channel)
     }
 
-    fn compatible(&self, channel: &str) -> bool {
+    pub(super) fn compatible(&self, channel: &str) -> bool {
         self.channel == channel
             && self.architecture == "x86_64"
             && self.abi == "HLNX01"
@@ -211,18 +211,13 @@ pub(super) fn select<'a, 'b>(
         return Err("signed index contains conflicting release entries".into());
     }
     let mut selected = first;
-    let parse = |value| {
-        semver::Version::parse(value)
-            .map_err(|_| format!("package {package_id} uses opaque versions. Specify @version"))
-    };
-    let mut latest = parse(first.version)?;
     let mut ambiguous = false;
     for candidate in core::iter::once(second).chain(releases) {
-        let candidate_version = parse(candidate.version)?;
-        match candidate_version.cmp_precedence(&latest) {
+        match sunlight_libc::sunapp_remove::version::compare(candidate.version, selected.version)
+            .ok_or_else(|| format!("package {package_id} uses opaque versions. Specify @version"))?
+        {
             core::cmp::Ordering::Greater => {
                 selected = candidate;
-                latest = candidate_version;
                 ambiguous = false;
             }
             core::cmp::Ordering::Equal => ambiguous = true,

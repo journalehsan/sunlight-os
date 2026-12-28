@@ -720,6 +720,8 @@ version = "0.3.11776-alpha.3"
 edition = "2021"
 
 [dependencies]
+semver = { version = "1", default-features = false, optional = true }
+sunlight-elf = { path = "../sunlight-elf", optional = true }
 sha2 = { version = "0.10", default-features = false, features = ["force-soft"], optional = true }
 libm = { path = "vendor/libm", default-features = false, optional = true }
 sunlight-ipc = { path = "../ipc" }
@@ -738,7 +740,7 @@ helios-qalculate-probe = []
 # must not be enabled in libraries — only in top-level binary crates.
 default = []
 # Allocating transfer helpers, enabled only by GUI file-management clients.
-file-ops = ["dep:sha2"]
+file-ops = ["dep:sha2", "dep:semver", "dep:sunlight-elf"]
 global-alloc = []
 dynamic-heap = []
 # Select the shell's existing 8 MiB userspace heap budget when using the

@@ -293,3 +293,31 @@ fn hosted_registry_release() {
     let architecture = super::super::elf_architecture(&header, metadata.runtime).unwrap();
     check_manifest(&metadata, architecture, release).unwrap();
 }
+
+#[test]
+fn latest_uses_numeric_revisions_and_only_compatible_releases() {
+    let key = SigningKey::from_bytes(&[7; 32]);
+    let bytes = signed_index(&key, |signed| {
+        let entries = signed["releases"].as_array_mut().unwrap();
+        for (field, value) in [
+            ("channel", "testing"),
+            ("architecture", "arm64"),
+            ("runtime", "native"),
+            ("abi", "HLNX02"),
+            ("version", "2.56.1+sunlight.10"),
+            ("version", "2.56.1+sunlight.2"),
+        ] {
+            let mut r = entries[0].clone();
+            r["version"] = json!("3.0.0");
+            r[field] = json!(value);
+            entries.push(r);
+        }
+    });
+    let verified = index::verify(&bytes, &key.verifying_key()).unwrap();
+    assert_eq!(
+        index::select(&verified.signed, "git", None, "stable")
+            .unwrap()
+            .version,
+        "2.56.1+sunlight.10"
+    );
+}
