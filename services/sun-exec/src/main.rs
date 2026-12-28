@@ -29,6 +29,20 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
         word_count += 1;
     }
 
+    if words[0] == b"--catalog" && word_count == 1 {
+        ProcessExit::exit(if print_catalog().is_some() { 0 } else { 1 });
+    }
+    // A terminal command runs on the invoking PTY and owns its exit status.
+    match sun_exec::resolve_terminal_application(words[0]) {
+        Ok(Some((path, len))) => {
+            let code = sunlight_libc::spawn(&path[..len], &words[..word_count], None)
+                .and_then(sunlight_libc::waitpid)
+                .unwrap_or(126);
+            ProcessExit::exit(code as _);
+        }
+        Err(_) => ProcessExit::exit(126),
+        Ok(None) => {}
+    }
     let trace = sun_exec::next_cli_trace(LaunchSource::Unknown);
     match sun_exec::launch_from_words(trace, LaunchSource::Unknown, &words[..word_count], true) {
         Ok(result) => {
@@ -77,4 +91,32 @@ fn debug_log_u64(mut value: u64) {
         value /= 10;
     }
     debug_log(core::str::from_utf8(&buf[idx..]).unwrap_or("0"));
+}
+
+fn print_catalog() -> Option<()> {
+    use sunlight_ipc::{self as ipc, sunapp_catalog as api, IpcMsg};
+    use sunlight_libc::{sunapp_catalog::MAX_CATALOG_BYTES, write_all, STDOUT};
+    let ep = ipc::nameserver_lookup_timeout(api::ENDPOINT, 500)?;
+    let (ptr, cap) = ipc::shm_create(MAX_CATALOG_BYTES, 0).ok()?;
+    let result = (|| {
+        let request = IpcMsg::with_label(api::REQUEST)
+            .word(0, u64::from(api::VERSION))
+            .word(1, api::Operation::List as u64)
+            .word(2, 0)
+            .with_cap(0, cap);
+        let reply = ipc::ipc_call_timeout(ep, request, 5000).ok()?;
+        let len = reply.words[2] as usize;
+        if reply.label != api::REPLY
+            || reply.word_count != 3
+            || reply.words[0] != 0
+            || len == 0
+            || len > MAX_CATALOG_BYTES
+        {
+            return None;
+        }
+        write_all(STDOUT, unsafe { core::slice::from_raw_parts(ptr, len) }).ok()?;
+        write_all(STDOUT, b"\n").ok()
+    })();
+    let _ = ipc::shm_free(cap);
+    result
 }

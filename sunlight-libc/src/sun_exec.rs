@@ -301,12 +301,6 @@ static APPLICATION_REGISTRY: &[ApplicationRegistryEntry] = &[
         aliases: &[],
         executable: b"/Applications/Btop.sunapp",
     },
-    ApplicationRegistryEntry {
-        canonical_id: "git",
-        display_name: "Git",
-        aliases: &[],
-        executable: b"/Applications/Git.sunapp",
-    },
     #[cfg(feature = "helios-wayland-sunapp-test")]
     ApplicationRegistryEntry {
         canonical_id: "sunlight-canvas",
@@ -743,8 +737,10 @@ pub fn launch_with_environment(
 }
 
 pub fn registered_application_available(app_id: &[u8]) -> bool {
-    is_strict_identifier(app_id)
-        && map_app_id(app_id).is_some_and(|path| ResolvedApp::from_path(path).is_ok())
+    if !is_strict_identifier(app_id) {
+        return false;
+    }
+    registered_path(app_id).is_some_and(|app| ResolvedApp::from_path(app.path()).is_ok())
 }
 
 pub fn launch_registered_application(
@@ -923,11 +919,18 @@ enum HeliosKind {
 }
 
 fn helios_bundle_entry(command: &[u8]) -> Option<Result<(ResolvedApp, HeliosKind), LaunchError>> {
-    let bundle = map_app_id(command).unwrap_or(command);
+    let registered = registered_path(command);
+    let bundle = registered
+        .as_ref()
+        .map(ResolvedApp::path)
+        .unwrap_or(command);
     if !is_bundle_path(bundle)
-        || !APPLICATION_REGISTRY
+        || !(APPLICATION_REGISTRY
             .iter()
             .any(|app| app.executable == bundle)
+            || bundle
+                .strip_prefix(b"/Applications/")
+                .is_some_and(|name| !name.starts_with(b".") && !name.contains(&b'/')))
     {
         return None;
     }
@@ -1252,14 +1255,15 @@ fn manifest_values<'a, 'key>(
         })
 }
 
-fn read_bundle_manifest(bundle: &[u8]) -> Result<[u8; MAX_MANIFEST_BYTES], LaunchError> {
+pub(crate) fn read_bundle_manifest(bundle: &[u8]) -> Result<[u8; MAX_MANIFEST_BYTES], LaunchError> {
     let mut path = [0u8; MAX_PATH];
     let len = join_path(&mut path, bundle, b"Manifest.toml").ok_or(LaunchError::InvalidBundle)?;
     let fd = libc::open(&path[..len]).map_err(|_| LaunchError::InvalidBundle)?;
     let mut out = [0u8; MAX_MANIFEST_BYTES];
-    let count = libc::read(fd, &mut out).map_err(|_| LaunchError::InvalidBundle)?;
+    let count = libc::read(fd, &mut out);
     let _ = libc::close(fd);
-    if count == 0 || count == out.len() {
+    let count = count.map_err(|_| LaunchError::InvalidBundle)?;
+    if count == 0 || count == out.len() || out[..count].contains(&0) {
         return Err(LaunchError::InvalidBundle);
     }
     out[count] = 0;
@@ -1543,8 +1547,8 @@ pub fn inspect_command(command: &[u8]) -> Result<([u8; MAX_PATH], usize), Launch
 }
 
 fn resolve(command: &[u8]) -> Result<ResolvedApp, LaunchError> {
-    if let Some(path) = map_app_id(command) {
-        return ResolvedApp::from_path(path);
+    if let Some(app) = registered_path(command) {
+        return ResolvedApp::from_path(app.path());
     }
     if command.first() == Some(&b'/') {
         return ResolvedApp::from_path(command);
@@ -1581,6 +1585,21 @@ fn map_app_id(command: &[u8]) -> Option<&'static [u8]> {
         {
             return Some(entry.executable);
         }
+    }
+    None
+}
+
+fn registered_path(command: &[u8]) -> Option<ResolvedApp> {
+    if let Some(path) = map_app_id(command) {
+        return ResolvedApp::from_path(path).ok();
+    }
+    #[cfg(feature = "file-ops")]
+    if is_strict_identifier(command) {
+        return crate::sunapp_catalog::with_snapshot(crate::getuid(), |entries| {
+            crate::sunapp_catalog::lookup(entries, command)
+                .and_then(|entry| ResolvedApp::from_path(entry.bundle_path.as_bytes()).ok())
+        })
+        .flatten();
     }
     None
 }

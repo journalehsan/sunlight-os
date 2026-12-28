@@ -1,6 +1,10 @@
 //! Versioned application catalog IPC contract. Payloads are snapshots supplied
 //! by the authoritative catalog owner; callers do not provide identity paths.
 
+// Request words are version, operation, and ID hash. The service supplies
+// the verified session. Replies carry status, generation, and byte length.
+pub const REQUEST: u64 = 0x5341_5043_5245_5101;
+pub const REPLY: u64 = 0x5341_5043_5245_5001;
 pub const VERSION: u16 = 1;
 pub const ENDPOINT: &str = "sunlight.application-catalog.v1";
 pub const VIRTUAL_PATH: &str = "/run/sunlight/apps/catalog.json";

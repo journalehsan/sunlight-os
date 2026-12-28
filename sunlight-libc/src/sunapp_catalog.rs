@@ -268,6 +268,18 @@ mod tests {
         }; 2];
         let count = discover(&candidates, &mut entries).unwrap();
         assert_eq!(count, 1);
+        assert_eq!(
+            lookup(&entries[..count], b"org.example.app"),
+            Some(&entries[0])
+        );
+        assert_eq!(lookup(&entries[..count], b"app"), Some(&entries[0]));
+        entries[1] = Entry {
+            id: "org.example.other",
+            ..entries[0]
+        };
+        assert_eq!(lookup(&entries, b"app"), None);
+        entries[1].scope = Scope::System;
+        assert_eq!(lookup(&entries, b"app"), Some(&entries[1]));
         let catalog = Catalog {
             generation: 7,
             entries: &entries[..count],
@@ -306,4 +318,104 @@ mod tests {
             Err(DiscoveryError::InvalidIcon)
         );
     }
+}
+
+/// Resolve exact IDs before terminal executable aliases within each scope.
+/// A conflicting alias is never resolved by directory enumeration order.
+pub fn lookup<'a>(entries: &'a [Entry<'a>], command: &[u8]) -> Option<&'a Entry<'a>> {
+    for scope in [Scope::System, Scope::User] {
+        let eligible = || entries.iter().filter(|e| e.scope == scope && e.launchable);
+        if let Some(entry) = eligible().find(|e| e.id.as_bytes() == command) {
+            return Some(entry);
+        }
+        let mut aliases = eligible().filter(|e| {
+            e.application_type == ApplicationType::Terminal
+                && e.runtime == RuntimeKind::Helios
+                && e.entrypoint
+                    .strip_prefix("Program/")
+                    .is_some_and(|name| name.as_bytes() == command)
+        });
+        if let Some(entry) = aliases.next() {
+            return aliases.next().is_none().then_some(entry);
+        }
+    }
+    None
+}
+
+#[cfg(feature = "file-ops")]
+pub fn with_snapshot<T>(uid: u64, visit: impl FnOnce(&[Entry<'_>]) -> T) -> Option<T> {
+    extern crate alloc;
+    use crate::{file_ops, stat, FT_FILE, MAX_PATH};
+    use alloc::{format, vec::Vec};
+    let home = file_ops::home_for_uid(uid).map(|path| format!("{path}/Applications"));
+    let mut bundles = Vec::new();
+    let mut manifest_bytes = 0;
+    for (scope, root) in [
+        (Scope::System, Some("/Applications")),
+        (Scope::User, home.as_deref()),
+    ] {
+        let Some(root) = root else { continue };
+        let Ok(list) = file_ops::read_directory(root, MAX_APPLICATIONS) else {
+            continue;
+        };
+        for item in list {
+            let Ok(name) = core::str::from_utf8(item.name_bytes()) else {
+                continue;
+            };
+            if name.starts_with('.') || !name.ends_with(".sunapp") || name.contains('/') {
+                continue;
+            }
+            let path = format!("{root}/{name}");
+            let Ok(bytes) = crate::sun_exec::read_bundle_manifest(path.as_bytes()) else {
+                continue;
+            };
+            let length = bytes.iter().position(|b| *b == 0)?;
+            manifest_bytes += length;
+            if bundles.len() == MAX_APPLICATIONS || manifest_bytes > MAX_CATALOG_BYTES {
+                return None;
+            }
+            bundles.push((scope, path, bytes[..length].to_vec()));
+        }
+    }
+    bundles.sort_unstable_by(|a, b| a.1.cmp(&b.1));
+    let mut entries = Vec::<Entry>::new();
+    for (scope, path, manifest) in &bundles {
+        let Ok(metadata) = bundle_inspection::metadata(manifest) else {
+            continue;
+        };
+        let mut payload = [0; MAX_PATH];
+        let executable = match metadata.payload_path(path.as_bytes(), &mut payload) {
+            Ok(Some(n)) => &payload[..n],
+            Ok(None) => metadata.entry.as_bytes(),
+            Err(_) => continue,
+        };
+        let launchable = stat(executable).is_ok_and(|s| {
+            s.file_type == FT_FILE
+                && (metadata.runtime == RuntimeKind::Chronos || s.mode & 0o111 != 0)
+        });
+        if !launchable {
+            continue;
+        }
+        let icon = metadata.icon.filter(|icon| {
+            stat(format!("{path}/{icon}").as_bytes()).is_ok_and(|s| s.file_type == FT_FILE)
+        });
+        let entry = Entry {
+            id: metadata.id,
+            name: metadata.name,
+            version: metadata.version,
+            description: None,
+            scope: *scope,
+            bundle_path: path,
+            entrypoint: metadata.entry,
+            runtime: metadata.runtime,
+            application_type: ApplicationType::from_manifest(metadata.kind),
+            icon,
+            launchable,
+        };
+        if !entries.iter().any(|e| e.id == entry.id) {
+            entries.push(entry);
+        }
+    }
+    entries.sort_unstable_by_key(|e| e.id);
+    Some(visit(&entries))
 }

@@ -3,28 +3,8 @@
 
 extern crate alloc;
 
-struct BumpAllocator;
-
-unsafe impl core::alloc::GlobalAlloc for BumpAllocator {
-    unsafe fn alloc(&self, layout: core::alloc::Layout) -> *mut u8 {
-        static mut HEAP: [u8; 65536] = [0; 65536];
-        static mut NEXT: usize = 0;
-        let start = NEXT;
-        let align = layout.align();
-        let aligned = (start + align - 1) & !(align - 1);
-        let end = aligned + layout.size();
-        if end > HEAP.len() {
-            return core::ptr::null_mut();
-        }
-        NEXT = end;
-        HEAP.as_mut_ptr().add(aligned)
-    }
-
-    unsafe fn dealloc(&self, _ptr: *mut u8, _layout: core::alloc::Layout) {}
-}
-
-#[global_allocator]
-static BUMP: BumpAllocator = BumpAllocator;
+use sunlight_ipc::sunapp_catalog as catalog;
+mod discovery;
 
 use heapless::String;
 use core::fmt::Write;
@@ -45,6 +25,9 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
 pub extern "C" fn _start() -> ! {
     let endpoint = endpoint_create();
     nameserver_register(INSTALLER_SERVICE, endpoint);
+    if nameserver_register(catalog::ENDPOINT, endpoint) {
+        debug_log("[SUNAPP-INSTALLER] catalog registered");
+    }
     debug_log("[SUNAPP-INSTALLER] registered");
     let mut message = ipc_recv(endpoint);
     loop {
@@ -60,6 +43,7 @@ const PAYLOAD_MAX: usize = SOURCE_MAX + PASSWORD_MAX;
 fn handle(message: &IpcMsg) -> IpcMsg {
     match message.label {
         REQUEST => install(message),
+        catalog::REQUEST => discovery::query(message),
         _ => IpcMsg::with_label(REPLY)
             .word(0, State::Failed as u64)
             .word(1, 6),
@@ -155,11 +139,13 @@ fn install(message: &IpcMsg) -> IpcMsg {
             .word(0, password_len as u64)
             .word(1, transaction)
             .with_cap(0, token),
-        10_000,
+        // UAC waits up to 30 seconds for an authorized SM publication.
+        40_000,
     );
     let _ = sunlight_ipc::shm_free(token);
     match reply {
         Ok(reply) if reply.label == REPLY && reply.words[0] == State::Completed as u64 => {
+            discovery::published();
             debug_log("[SUNAPP-INSTALLER] system publication complete");
             reply
         }

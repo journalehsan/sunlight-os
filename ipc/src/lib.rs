@@ -1188,6 +1188,7 @@ fn matches_user_session_service(name_key: u64) -> bool {
         || name_key == name_to_u64("wiseowl-indexd")
         || name_key == name_to_u64("wiseowl.index.v1")
         || name_key == name_to_u64("sunapp-installer")
+        || name_key == name_to_u64(sunapp_catalog::ENDPOINT)
         // Bounded cognitive greetings for Welcome Wizard and desktop clients.
         || name_key == name_to_u64("wiseowl-braind")
         || name_key == name_to_u64("wiseowl.brain.v1")

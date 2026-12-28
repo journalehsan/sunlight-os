@@ -15,11 +15,14 @@ const MAX_DEPTH: usize = 64;
 pub mod job;
 
 pub fn home() -> Option<String> {
+    home_for_uid(crate::getuid())
+}
+
+pub(crate) fn home_for_uid(uid: u64) -> Option<String> {
     let mut accounts = [0u8; 4096];
     let fd = crate::open(b"/etc/passwd").ok()?;
     let count = crate::read(fd, &mut accounts);
     let _ = crate::close(fd);
-    let uid = crate::getuid();
     let entry = core::str::from_utf8(&accounts[..count.ok()?])
         .ok()?
         .lines()

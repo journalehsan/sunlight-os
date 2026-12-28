@@ -741,7 +741,7 @@ libm = "0.2"
 graphical-sunrise = []
 default = ["sunlight"]
 std = []
-sunlight = ["sunlight-libc", "sunlight-uac", "sunlight-telemetry"]
+sunlight = ["sunlight-libc", "sunlight-libc/file-ops", "sunlight-uac", "sunlight-telemetry"]
 ssh-shell-fixture = []
 # Development-only SSH desktop mode (tools/runs.sh --ssh); enables --plain-pty.
 ssh-dev = []

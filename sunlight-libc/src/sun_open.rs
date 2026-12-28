@@ -70,7 +70,20 @@ pub fn open_path(
         return Err(OpenError::PathTooLong);
     }
 
-    let target = libc::stat(path).map_err(|_| OpenError::MissingPath)?;
+    let target = match libc::stat(path) {
+        Ok(target) => target,
+        Err(_) if sun_exec::registered_application_available(path) => {
+            return sun_exec::launch(LaunchRequest {
+                trace,
+                source,
+                command: path,
+                args: &[],
+                require_display: true,
+            })
+            .map_err(OpenError::LaunchFailed);
+        }
+        Err(_) => return Err(OpenError::MissingPath),
+    };
     if target.file_type == libc::FT_DIR {
         if path.ends_with(b".sunapp") {
             return sun_exec::launch(LaunchRequest {
