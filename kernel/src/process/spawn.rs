@@ -385,6 +385,7 @@ fn exec_into_process_inner(
     // preserves them along with the original VM.
     process.clear_futex_wait();
     process.proc_executable = None;
+    process.sunapp_key = 0;
 
     let mut fenced_vfs_exec = None;
     if activate_on_success {

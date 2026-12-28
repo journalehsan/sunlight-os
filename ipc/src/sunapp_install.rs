@@ -31,6 +31,7 @@ pub enum State {
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct InstallBinding {
+    pub operation: u64,
     pub caller_pid: u64,
     pub caller_generation: u64,
     pub session: u64,
@@ -44,6 +45,7 @@ pub struct InstallBinding {
 impl InstallBinding {
     pub const fn empty() -> Self {
         Self {
+            operation: 0,
             caller_pid: 0,
             caller_generation: 0,
             session: 0,
@@ -56,6 +58,15 @@ impl InstallBinding {
     }
 
     pub fn valid_for(&self, request: &InstallRequest, now: u64) -> bool {
+        self.operation == 0 && request.reserved == 0 && self.matches_request(request, now)
+    }
+
+    pub fn valid_removal(&self, request: &InstallRequest, now: u64, previous: u64) -> bool {
+        self.operation == u64::from(REMOVAL) && request.reserved == REMOVAL
+            && self.transaction > previous && self.matches_request(request, now)
+    }
+
+    fn matches_request(&self, request: &InstallRequest, now: u64) -> bool {
         self.caller_pid != 0
             && self.caller_generation != 0
             && self.caller_pid == request.caller_pid
@@ -195,8 +206,55 @@ mod tests {
         binding.destination_digest[0] = 2;
         binding.expires_at = 100;
         assert!(binding.valid_for(&request, 99));
+        assert!(!binding.valid_removal(&request,99,0));
+        let mut removal=request;
+        removal.reserved=REMOVAL;
+        assert!(!binding.valid_removal(&removal,99,0));
+        let mut grant=binding;
+        grant.operation=REMOVAL.into();
+        assert!(!grant.valid_for(&request,99));
+        assert!(grant.valid_removal(&removal,99,41));
+        assert!(!grant.valid_removal(&removal,99,42));
+        assert!(!grant.valid_removal(&removal,100,41));
+        removal.scope=Scope::User as u8;
+        assert!(!grant.valid_removal(&removal,99,41));
+        removal.scope=Scope::System as u8;
+        removal.bundle_digest[0]^=1;
+        assert!(!grant.valid_removal(&removal,99,41));
         assert!(!binding.valid_for(&request, 100));
         request.caller_session = 8;
         assert!(!binding.valid_for(&request, 99));
     }
+}
+
+pub const REMOVE: u64 = 0xC264;
+pub const AUTHORIZE_REMOVE: u64 = 0xC265;
+pub const REMOVAL: u8 = 1;
+pub const BUSY: u64 = 101;
+pub const CHANGED: u64 = 102;
+pub const CLEANUP_PENDING: u64 = 103;
+pub const SYNC_PENDING: u64 = 104;
+
+pub fn valid_id(id: &str) -> bool {
+    id.len() <= 80 && id.split('.').all(|part| {
+        part.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric)
+            && part.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c,b'-'|b'_'))
+    })
+}
+
+/// Loader-owned directory identity, independent of argv and process names.
+pub fn bundle_key(path: &str) -> u64 {
+    let path = path.as_bytes();
+    let mut hash = 0xcbf29ce484222325u64;
+    for (i,&c) in path.iter().enumerate() {
+        if c == b'/' && path[..i].ends_with(b".sunapp") {
+            return hash.max(1);
+        }
+        hash = (hash ^ u64::from(c.to_ascii_lowercase())).wrapping_mul(0x100000001b3);
+    }
+    0
+}
+
+pub fn busy(key: u64) -> bool {
+    unsafe { super::raw_syscall(super::SunlightSyscall::SunAppBusy,key,0,0,0,0,0,0).0 != 0 }
 }

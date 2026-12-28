@@ -1575,6 +1575,15 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         186 => sys_clipboard_get_caller_credentials(frame),
         187 => sys_clipboard_session_live(frame),
         189 => sys_installer_get_caller_credentials(frame),
+        203 if !linux_compat => {
+            use ::sunlight_ipc::service_identity::{STORAGE_MANAGER, SUNAPP_INSTALLER};
+            let sched = crate::sched::SCHEDULER.lock();
+            if frame.rdi == 0 || !matches!(sched.current_process().service_identity, STORAGE_MANAGER | SUNAPP_INSTALLER) {
+                u64::MAX
+            } else {
+                u64::from(sched.processes.iter().any(|p| p.sunapp_key == frame.rdi && !matches!(p.state, ProcessState::Finished | ProcessState::Reaped)))
+            }
+        }
         180 => sys_vfs_retention(frame),
         #[cfg(all(debug_assertions, feature = "vfs_l1c_1_test"))]
         0xf1c1 if !linux_compat => {
@@ -3174,7 +3183,7 @@ fn sys_session_get_credentials(frame: &mut SyscallFrame) -> u64 {
     if !caller.trusted_session_service && !sched.active_manager(caller) {
         // UAC may inspect only the authenticated synchronous request it is
         // servicing. An arbitrary GUI cannot query or supply caller credentials.
-        if !caller.trusted_auth_broker {
+        if !caller.trusted_auth_broker && caller.service_identity != ::sunlight_ipc::service_identity::STORAGE_MANAGER {
             return u64::MAX;
         }
         let Some(target) = sched.processes.iter().find(|p| p.pid == target_pid) else {
@@ -4062,6 +4071,7 @@ fn thread_spawn(frame: &mut SyscallFrame, shared_descriptors: bool) -> u64 {
     );
 
     thread.system_allocation = sched.current_process().system_allocation;
+    thread.sunapp_key = sched.current_process().sunapp_key;
     thread.account_membership = sched.current_process().account_membership;
     // A native worker shares the verified console image. Keep the actual
     // calling TID and pending IPC call subject to normal delegation checks.
@@ -4624,6 +4634,7 @@ fn sys_linux_clone(frame: &mut SyscallFrame) -> u64 {
         },
     );
     child.system_allocation = parent.system_allocation;
+    child.sunapp_key = parent.sunapp_key;
     child.account_membership = parent.account_membership;
     child.shared_quota_owner = Some(parent.shared_quota_owner.unwrap_or(
         crate::memory::shared_quota::ProcessIdentity {
@@ -5089,6 +5100,7 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
             // Cache the installed command for this PID, not its old launcher.
             // Do this only after success: a failed exec retains its identity.
             process.name = ::sunlight_ipc::telemetry::executable_name(path_str.as_bytes());
+            process.sunapp_key = ::sunlight_ipc::sunapp_install::bundle_key(path_str);
             let cloexec_handles = process.fd_table.take_cloexec_handles();
             for handle in cloexec_handles.into_iter().flatten() {
                 close_file_handle(handle);
@@ -5763,6 +5775,9 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     #[cfg(feature = "vfs_c2e_candidate")]
     if loaded.is_ok() {
         child.proc_executable = source.interpreter.take().map(|ld| ld.executable_path);
+    }
+    if loaded.is_ok() {
+        child.sunapp_key = ::sunlight_ipc::sunapp_install::bundle_key(path_str);
     }
     drop(source_bytes);
     #[cfg(feature = "vfs_c2e_candidate")]

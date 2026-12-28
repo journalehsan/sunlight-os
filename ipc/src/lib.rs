@@ -296,6 +296,7 @@ pub enum SunlightSyscall {
     ClipboardSessionLive = 187,
     /// SunApp-installer-only credential lookup for its current IPC caller.
     InstallerGetCallerCredentials = 189,
+    SunAppBusy = 203,
 }
 
 /// Canonical, kernel-authoritative service identity keys.
@@ -3280,6 +3281,7 @@ pub mod SmMsg {
     pub const APPEND_FILE: u64 = 5;
     /// UAC-authorized atomic SunApp publication under /Applications.
     pub const PUBLISH_SUNAPP: u64 = 6;
+    pub const RETIRE_SUNAPP: u64 = 7;
     /// Separate nameserver entry for the narrow UAC-bound publication path.
     pub const INSTALL_ENDPOINT: &str = "sm-install";
     // READ_FILE with words[1]=1 reads into the caller page; words[2]=offset.

@@ -393,6 +393,7 @@ pub enum Operation {
     UpdateOwnProfile = 6,
     RunAsCommand = 7,
     InstallSystemApp = 8,
+    RemoveSystemApp = 9,
 }
 impl Operation {
     pub fn from_raw(raw: u64) -> Option<Self> {
@@ -405,6 +406,7 @@ impl Operation {
             6 => Some(Self::UpdateOwnProfile),
             7 => Some(Self::RunAsCommand),
             8 => Some(Self::InstallSystemApp),
+            9 => Some(Self::RemoveSystemApp),
             _ => None,
         }
     }
