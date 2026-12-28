@@ -4123,6 +4123,16 @@ mod sunlight {
                             foreground_scope = id;
                         }
                         let echo = plain && matches!(shell.passwd_state, PasswdState::None);
+                        // Capture an explicit SSH exit status before handle_byte
+                        // clears the input line. Password and child input stay private.
+                        let exit_status = if is_enter && echo {
+                            shell.line[..shell.line_len]
+                                .strip_prefix(b"exit ")
+                                .and_then(|code| core::str::from_utf8(code).ok())
+                                .and_then(|code| code.trim().parse::<u8>().ok())
+                        } else {
+                            None
+                        };
                         let prior_len = shell.line_len;
                         let (out, out_len) = shell.handle_byte(byte);
                         if echo {
@@ -4173,7 +4183,7 @@ mod sunlight {
                                     &name[..name_len],
                                 );
                             } else if shell.fg_pid.is_none() {
-                                if cmd_len == 4 && &cmd_buf[..cmd_len] == b"exit" {
+                                if exit_status.is_some() || (cmd_len == 4 && &cmd_buf[..cmd_len] == b"exit") {
                                     let _ = ipc_call(
                                         service_cap,
                                         IpcMsg::with_label(PtyMsg::CLOSE_SLAVE)
@@ -4181,7 +4191,7 @@ mod sunlight {
                                             .word(1, generation)
                                             .with_cap(0, slave_cap),
                                     );
-                                    sunlight_ipc::process_exit::ProcessExit::exit(0);
+                                    sunlight_ipc::process_exit::ProcessExit::exit(i32::from(exit_status.unwrap_or(0)));
                                 }
                                 // Command completed inline; separator then prompt.
                                 let _ = pty_write(
