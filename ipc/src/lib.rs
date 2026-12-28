@@ -6868,6 +6868,41 @@ pub mod process_exit {
 
 pub const SHM_PAGE: usize = 4096;
 
+/// One caller-owned bulk receive buffer per synchronous stream. Reuse
+/// avoids consuming a permanent broker history entry for every packet.
+/// Peers must unmap before replying. Discard on uncertain completion.
+#[derive(Default)]
+pub struct ReceivePage(Option<(usize, CapabilityToken)>);
+
+impl ReceivePage {
+    /// # Safety
+    /// Keep this mapping live and exclusive between synchronous receives.
+    /// Only the owner may release the token through this object.
+    pub unsafe fn prepare(&mut self) -> Result<(*mut u8, CapabilityToken), ShmError> {
+        if self.0.is_none() {
+            let (ptr, token) = shm_alloc()?;
+            self.0 = Some((ptr as usize, token));
+        }
+        let (addr, token) = self.0.unwrap();
+        let ptr = addr as *mut u8;
+        // Never expose the previous reply to a new receiver.
+        unsafe { core::ptr::write_bytes(ptr, 0, SHM_PAGE) };
+        Ok((ptr, token))
+    }
+
+    pub fn release(&mut self) {
+        if let Some((_, token)) = self.0.take() {
+            let _ = shm_free(token);
+        }
+    }
+}
+
+impl Drop for ReceivePage {
+    fn drop(&mut self) {
+        self.release();
+    }
+}
+
 /// Allocate a 4 KiB shared page (legacy/bulk-IPC path). For larger regions use shm_create.
 pub fn shm_alloc() -> Result<(*mut u8, CapabilityToken), ShmError> {
     shm_create(SHM_PAGE, 0)

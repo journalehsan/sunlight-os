@@ -207,6 +207,7 @@ mod sunlightos_impl {
     static mut CLIENT_CONFIG: Option<Arc<ClientConfig>> = None;
 
     struct Session {
+        receive: sunlight_ipc::ReceivePage,
         root_der: Option<Vec<u8>>,
         id: u64,
         conn: UnbufferedClientConnection,
@@ -370,12 +371,12 @@ mod sunlightos_impl {
 
     fn net_recv_limited(socket_id: u64, limit: usize, timeout_ms: u64) -> Vec<u8> {
         let deadline = monotonic_millis().saturating_add(remaining(timeout_ms));
-        recv_until(socket_id, limit, deadline).unwrap_or_default()
+        recv_until(socket_id, limit, deadline, &mut Default::default()).unwrap_or_default()
     }
 
-    fn recv_until(socket_id: u64, limit: usize, deadline: u64) -> Result<Vec<u8>, u64> {
+    fn recv_until(socket_id: u64, limit: usize, deadline: u64, page: &mut sunlight_ipc::ReceivePage) -> Result<Vec<u8>, u64> {
         loop {
-            let chunk = try_recv(socket_id, limit)?;
+            let chunk = try_recv(socket_id, limit, page)?;
             if let Some(data) = chunk {
                 return Ok(data);
             }
@@ -384,7 +385,7 @@ mod sunlightos_impl {
                 return Err(60);
             }
             if !net_wait_ready(socket_id, left, NET_READY_READ) {
-                return match try_recv(socket_id, limit)? {
+                return match try_recv(socket_id, limit, page)? {
                     Some(data) => Ok(data),
                     None if monotonic_millis() >= deadline => Err(60),
                     None => Err(32),
@@ -393,7 +394,7 @@ mod sunlightos_impl {
         }
     }
 
-    fn try_recv(socket_id: u64, limit: usize) -> Result<Option<Vec<u8>>, u64> {
+    fn try_recv(socket_id: u64, limit: usize, page: &mut sunlight_ipc::ReceivePage) -> Result<Option<Vec<u8>>, u64> {
         if expired() {
             return Err(60);
         }
@@ -401,7 +402,8 @@ mod sunlightos_impl {
             Some(c) => c,
             None => return Err(32),
         };
-        let (ptr, tok) = match shm_alloc() {
+        // SAFETY: the session owns this page and net releases its view before reply.
+        let (ptr, tok) = match unsafe { page.prepare() } {
             Ok(page) => page,
             Err(_) => {
                 serial_println!("[SUNLIGHT-TLS] recv aborted: no shared region for receive page");
@@ -416,20 +418,18 @@ mod sunlightos_impl {
                 .with_cap(0, tok),
         );
         if reply.label != NET_RECV_SHM {
-            let _ = shm_free(tok);
+            page.release();
             return Err(32);
         }
         if reply.words[1] == NET_STATUS_WOULD_BLOCK {
-            let _ = shm_free(tok);
             return Ok(None);
         }
         let len = reply.words[0] as usize;
         if reply.words[1] != NET_STATUS_OK || len == 0 || len > limit.min(SHM_PAGE) {
-            let _ = shm_free(tok);
+            page.release();
             return Err(32);
         }
         let out = unsafe { core::slice::from_raw_parts(ptr, len) }.to_vec();
-        let _ = shm_free(tok);
         Ok(Some(out))
     }
 
@@ -621,7 +621,7 @@ mod sunlightos_impl {
                 incoming.drain(..discard.min(incoming.len()));
             }
             if need_read {
-                let chunk = recv_until(socket_id, SHM_PAGE, deadline)?;
+                let chunk = recv_until(socket_id, SHM_PAGE, deadline, &mut Default::default())?;
                 incoming.extend_from_slice(&chunk);
                 if incoming.len() > MAX_INCOMING {
                     return Err(33);
@@ -714,6 +714,7 @@ mod sunlightos_impl {
         socket_id: u64,
         incoming: &mut Vec<u8>,
         backlog: &mut Vec<u8>,
+        receive: &mut sunlight_ipc::ReceivePage,
     ) -> (Vec<u8>, bool) {
         if !backlog.is_empty() {
             let take = backlog.len().min(SHM_PAGE);
@@ -773,7 +774,8 @@ mod sunlightos_impl {
                 return (Vec::new(), true);
             }
             if need_read {
-                let chunk = net_recv_chunk(socket_id);
+                let deadline = monotonic_millis().saturating_add(remaining(8_000));
+                let chunk = recv_until(socket_id, SHM_PAGE, deadline, receive).unwrap_or_default();
                 if chunk.is_empty() {
                     return (Vec::new(), true);
                 }
@@ -935,6 +937,7 @@ mod sunlightos_impl {
                 .then(|| der.to_vec())
         })();
         let session = Session {
+            receive: Default::default(),
             root_der,
             id,
             conn,
@@ -1121,7 +1124,7 @@ mod sunlightos_impl {
                             let (data, eof) = unsafe {
                                 let slots = &mut *core::ptr::addr_of_mut!(SESSIONS);
                                 let s = slots[idx].as_mut().unwrap();
-                                tls_recv(&mut s.conn, s.socket_id, &mut s.incoming, &mut s.backlog)
+                                tls_recv(&mut s.conn, s.socket_id, &mut s.incoming, &mut s.backlog, &mut s.receive)
                             };
                             let eof_word = if eof { 1 } else { 0 };
                             if data.is_empty() {

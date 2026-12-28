@@ -1062,7 +1062,7 @@ mod sunlight {
         // Plaintext-only TLS session in the daemon. `rx` buffers decrypted bytes
         // returned by a TLS_RECV (up to one page) that didn't fit the caller's
         // (48-byte) read buffer, so no data is lost across read_some calls.
-        Tls { session_id: u64, rx: Vec<u8> },
+        Tls { session_id: u64, rx: Vec<u8>, receive: sunlight_ipc::ReceivePage },
     }
 
     impl OsConnection {
@@ -1141,9 +1141,9 @@ mod sunlight {
                     buf[..n].copy_from_slice(&chunk[..n]);
                     Ok(n)
                 }
-                Self::Tls { session_id, rx } => {
+                Self::Tls { session_id, rx, receive } => {
                     if rx.is_empty() {
-                        let (plain, _eof) = tls_recv(*session_id)?;
+                        let (plain, _eof) = tls_recv(*session_id, receive)?;
                         if plain.is_empty() {
                             return Ok(0); // EOF
                         }
@@ -1160,7 +1160,8 @@ mod sunlight {
         pub(super) fn close(&mut self) -> FetchResult<()> {
             match self {
                 Self::Tcp { socket_id } => net_close(*socket_id),
-                Self::Tls { session_id, .. } => {
+                Self::Tls { session_id, receive, .. } => {
+                    receive.release();
                     tls_close(*session_id);
                     Ok(())
                 }
@@ -1479,19 +1480,20 @@ mod sunlight {
 
     /// Receive decrypted plaintext (up to one page) from the daemon. Returns
     /// (bytes, eof); empty bytes with eof=true means the peer closed.
-    fn tls_recv(sid: u64) -> FetchResult<(Vec<u8>, bool)> {
+    fn tls_recv(sid: u64, page: &mut sunlight_ipc::ReceivePage) -> FetchResult<(Vec<u8>, bool)> {
         let cap = tls_cap()?;
         // Supply the reply page ourselves: the daemon maps, copies, and releases
         // its own view, so it never retains a shared region per reply (that leak
         // drained the daemon's region budget after enough successful pages).
-        let (ptr, tok) = shm_alloc()
+        // SAFETY: this connection owns the page and the daemon unmaps before reply.
+        let (ptr, tok) = unsafe { page.prepare() }
             .map_err(|_| FetchError::IpcError(String::from("shm_alloc failed (TLS recv)")))?;
         let reply = ipc_call(
             cap,
             IpcMsg::with_label(TLS_RECV).word(0, sid).with_cap(0, tok),
         );
-        if reply.label == TLS_ERROR {
-            let _ = shm_free(tok);
+        if reply.label != TLS_REPLY {
+            page.release();
             return Err(FetchError::IoError(String::from("TLS_RECV failed")));
         }
         let n = reply.words[0] as usize;
@@ -1512,7 +1514,6 @@ mod sunlight {
         } else {
             unsafe { core::slice::from_raw_parts(ptr, n.min(TLS_SHM_PAGE)) }.to_vec()
         };
-        let _ = shm_free(tok);
         Ok((v, eof))
     }
 
@@ -1607,6 +1608,7 @@ mod sunlight {
             OsConnection::Tls {
                 session_id,
                 rx: Vec::new(),
+                receive: Default::default(),
             }
         } else {
             let socket_id = net_socket()?;
