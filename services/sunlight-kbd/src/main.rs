@@ -1,7 +1,7 @@
 //! sunlight-kbd — User-space PS/2 keyboard driver for SunlightOS.
 //!
 //! Receives raw scancodes from the kernel's IRQ1 router via syscall polling,
-//! processes them into KeyEvents (tracking modifiers, translating to ASCII),
+//! processes them into KeyEvents (tracking physical transitions),
 //! and forwards the formatted events to tty_server via IPC.
 
 #![no_std]
@@ -195,6 +195,7 @@ pub extern "C" fn _start() -> ! {
             continue;
         }
         let mut previous_owner = false;
+        let mut reset = false;
         if usb_owner != message.badge {
             usb_owner = message.badge;
             connection = Connection::default();
@@ -213,6 +214,7 @@ pub extern "C" fn _start() -> ! {
             live_refresh = (connected && flags & KbdMsg::USB_LIVE_REFRESH != 0)
                 .then(sunlight_ipc::monotonic_millis);
             if previous_owner || clear {
+                reset = true;
                 sources.usb([0; 14], &mut record);
                 repeat = None;
             }
@@ -226,6 +228,13 @@ pub extern "C" fn _start() -> ! {
         // Acknowledge the snapshot before synchronous presentation in TTY.
         // Lock changes made by these events are returned on the next sync.
         ipc_reply(IpcMsg::with_label(KbdMsg::USB_SNAPSHOT_ACK).word(0, u64::from(keyboard.leds())));
+        if reset {
+            let reset = sunlight_ipc::KEY_DEVICE_RESET | sunlight_ipc::KEY_PHYSICAL;
+            let _ = ipc_call(
+                tty_token,
+                IpcMsg::with_label(KbdMsg::KEY_EVENT).word(0, reset),
+            );
+        }
         for &(key, down) in &edges[..count] {
             publish(&mut keyboard, tty_token, key, down);
             if down && repeatable(key) {
@@ -240,12 +249,9 @@ fn repeatable(code: u8) -> bool {
 }
 
 fn publish(keyboard: &mut Keyboard, tty: sunlight_ipc::CapabilityToken, code: u8, down: bool) {
-    let (raw, commit) = keyboard.process(
+    let raw = keyboard.physical(
         (code & 0x7f) | if down { 0 } else { 0x80 },
         code & 0x80 != 0,
     );
     let _ = ipc_call(tty, IpcMsg::with_label(KbdMsg::KEY_EVENT).word(0, raw));
-    if let Some(commit) = commit {
-        let _ = ipc_call(tty, IpcMsg::with_label(KbdMsg::KEY_EVENT).word(0, commit));
-    }
 }

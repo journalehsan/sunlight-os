@@ -5006,6 +5006,10 @@ pub const KEY_SEPARATE_TEXT: u64 = 1 << 56;
 pub const KEY_EXTENDED: u64 = 1 << 57;
 /// Private preedit key: applications must not execute its default action.
 pub const KEY_COMPOSING: u64 = 1 << 58;
+pub const KEY_REPEAT: u64 = 1 << 59;
+pub const KEY_ALTGR: u64 = 1 << 60;
+pub const KEY_PHYSICAL: u64 = 1 << 61;
+pub const KEY_DEVICE_RESET: u64 = 1 << 62;
 pub fn pack_text_commit(text: char) -> u64 {
     TEXT_COMMIT_TAG | text as u64
 }

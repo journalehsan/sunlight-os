@@ -656,3 +656,6 @@ sunlight-ipc = { path = "../../ipc" }
 [[bin]]
 name = "sunlight-kbd"
 path = "src/main.rs"
+
+[features]
+settings = []
