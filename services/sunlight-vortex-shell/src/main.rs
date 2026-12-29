@@ -1579,7 +1579,7 @@ struct VortexShell {
     trash_hover: bool,
     /// True when Trash contains items (drives empty vs full monochrome glyph).
     trash_full: bool,
-    input_label: String;
+    input_label: String,
     /// Last complete, validated local-civil snapshot from `timezone_service`.
     /// `None` is the typed unavailable state used before the first valid reply.
     status_time: Option<PanelCivilTime>,
@@ -7994,7 +7994,6 @@ fn draw_bot_right(
     session_hover: bool,
     session_focus: bool,
     trash_full: bool,
-    input_label: String;
     trash_hover: bool,
     search_open: bool,
     search_hover: bool,
