@@ -1,5 +1,11 @@
 # Kernel and user-space ownership
 
+[SUNMEDIA-SESSION-01](../media/SUNMEDIA-SESSION-01.md) adds a volatile media
+directory and command mailbox to the Ring 3 SunBus process. Account members
+can discover the endpoint. ValidateSessionCaller reports ordinary application
+instances to SunBus. The broker owns authorization and subscriptions, while
+players retain media state and execution.
+
 [SunBus](sunbus/SUNBUS-01.md) routes revision notifications in Ring 3.
 Sunlightd supervises the broker. The keyboard driver owns live graphical
 layout selection and configuration. Display translates focused input and
