@@ -1871,9 +1871,12 @@ fn main() {
             continue;
         }
         let path = release_dir.join(bin.output);
-        if bin.output == "melody-mina" {
+        if matches!(bin.output, "melody-mina" | "sunlight-scene") {
             for source in [
                 "../melody-mina",
+                "../sunlight-scene",
+                "../sunlight-ui-media",
+                "../SunlightScene.sunapp/Manifest.toml",
                 "../sunlight-media",
                 "../sunlight-media-session",
                 "../sunlight-libc",
