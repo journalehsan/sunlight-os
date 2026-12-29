@@ -17,17 +17,19 @@ fn key<'a>(buf: &'a mut [u8; 48], mut uid: u32, suffix: &str) -> &'a str {
 use crate::{layout, Keyboard};
 
 impl Keyboard {
-    pub fn preferences(&self) -> [u8; 4] {
+    pub fn preferences(&self) -> [u8; 6] {
         [
             1,
             self.model as u8,
             self.selected as u8,
             self.repeat_enabled as u8,
+            self.repeat_interval_ms as u8,
+            (self.repeat_interval_ms >> 8) as u8,
         ]
     }
 
     pub fn configure(&mut self, data: &[u8]) -> bool {
-        let [1, model, index, enabled @ 0..=1] = *data else {
+        let [1, model, index, enabled @ 0..=1, lo, hi] = *data else {
             return false;
         };
         let Some(&model) = layout::MODELS.get(model as usize) else {
@@ -39,6 +41,7 @@ impl Keyboard {
         self.model = model;
         self.selected = index as usize;
         self.repeat_enabled = enabled != 0;
+        self.repeat_interval_ms = u16::from_le_bytes([lo, hi]);
         self.composition = None;
         true
     }
@@ -58,6 +61,14 @@ impl Keyboard {
             keyboard.configure(&buf[..size]);
         }
         keyboard
+    }
+
+    /// Account KV verifies the caller. The live seat only reads the map
+    /// on the next authenticated session activation.
+    pub fn install_for_account(uid: u32, bytes: &[u8]) -> bool {
+        let mut name = [0; 48];
+        layout::validate(bytes).is_some()
+            && sunlight_ipc::notification_kv_put(key(&mut name, uid, ":input:map"), bytes)
     }
 
     pub fn save(&self, uid: u32) -> bool {

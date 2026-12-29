@@ -62,6 +62,9 @@ pub struct Keyboard {
     custom: Option<[u8; MAP_BYTES]>,
     switch_down: bool,
     pub repeat_enabled: bool,
+    /// Optional throttle on source typematic. Zero preserves the hardware rate.
+    pub repeat_interval_ms: u16,
+    last_repeat: Option<(u8, u64)>,
     mods: Modifiers,
     composition: Option<(u32, u8)>,
     down: [u64; 4],
@@ -75,6 +78,8 @@ impl Default for Keyboard {
             custom: None,
             switch_down: false,
             repeat_enabled: true,
+            repeat_interval_ms: 0,
+            last_repeat: None,
             mods: Modifiers::default(),
             composition: None,
             down: [0; 4],
@@ -119,11 +124,26 @@ impl Keyboard {
         self.mods = Modifiers::default();
         self.down = [0; 4];
         self.switch_down = false;
+        self.last_repeat = None;
     }
 
     /// Called only by the authenticated owner of this seat. A repeat cannot
     /// start a new press after a change of focus or authentication boundary.
     pub fn route(&mut self, event: u64, allow_switch: bool) -> Option<(u64, Option<u64>)> {
+        let now = if self.repeat_interval_ms != 0 && event & KEY_REPEAT != 0 {
+            sunlight_ipc::monotonic_millis()
+        } else {
+            0
+        };
+        self.route_at(event, allow_switch, now)
+    }
+
+    pub fn route_at(
+        &mut self,
+        event: u64,
+        allow_switch: bool,
+        now: u64,
+    ) -> Option<(u64, Option<u64>)> {
         if event & sunlight_ipc::KEY_DEVICE_RESET != 0 {
             self.composition = None;
             return None;
@@ -136,6 +156,16 @@ impl Keyboard {
         {
             return None;
         }
+        if event & KEY_REPEAT != 0 {
+            if self.last_repeat.is_some_and(|(previous, at)| {
+                previous == id && now.saturating_sub(at) < self.repeat_interval_ms as u64
+            }) {
+                return None;
+            }
+            self.last_repeat = Some((id, now));
+        } else if self.last_repeat.is_some_and(|(previous, _)| previous == id) {
+            self.last_repeat = None;
+        }
         let result = self.process(key | if down { 0 } else { 128 }, ext);
         if key == 0x39
             && !ext
@@ -147,7 +177,9 @@ impl Keyboard {
                     && !self.mods.ctrl))
         {
             if !self.switch_down {
-                self.selected = (self.selected + 1) % self.layouts().count();
+                let count = self.layouts().count();
+                self.selected =
+                    (self.selected + if self.mods.shift { count - 1 } else { 1 }) % count;
                 self.composition = None;
             }
             self.switch_down = down;

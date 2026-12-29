@@ -99,6 +99,11 @@ fn isolated_seats_repeat_switch_and_retirement() {
     assert!(a.route(first, true).unwrap().1.is_some());
     assert!(a.route(repeat, true).unwrap().1.is_some());
     assert_eq!(b.route(repeat, true), None);
+    a.repeat_interval_ms = 75;
+    assert!(a.route_at(repeat, true, 100).is_some());
+    assert!(a.route_at(repeat, true, 140).is_none());
+    assert!(a.route_at(repeat, true, 175).is_some());
+    a.repeat_interval_ms = 0;
     a.repeat_enabled = false;
     assert_eq!(a.route(repeat, true), None);
     a.repeat_enabled = true;
@@ -126,14 +131,14 @@ fn validation_is_atomic() {
         bytes[index] = value;
         assert!(!k.install(&bytes));
     }
-    assert!(!k.configure(&[1, 4, 0, 1]));
-    assert!(!k.configure(&[1, 1, 99, 1]));
-    assert!(!k.configure(&[1, 1, 0, 2]));
+    assert!(!k.configure(&[1, 4, 0, 1, 0, 0]));
+    assert!(!k.configure(&[1, 1, 99, 1, 0, 0]));
+    assert!(!k.configure(&[1, 1, 0, 2, 0, 0]));
     assert_eq!(k.active(), "custom");
     assert_eq!(tap(&mut k, 0x1e), Some('ش'));
-    assert!(k.configure(&[1, 2, 2, 0]));
+    assert!(k.configure(&[1, 2, 2, 0, 50, 0]));
     assert_eq!(k.model, Model::Iso);
-    assert_eq!(k.preferences(), [1, 2, 2, 0]);
+    assert_eq!(k.preferences(), [1, 2, 2, 0, 50, 0]);
 }
 
 #[test]
