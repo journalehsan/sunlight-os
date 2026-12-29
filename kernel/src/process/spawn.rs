@@ -109,6 +109,7 @@ pub fn is_trusted_clipboard_service_path(path: &str) -> bool {
 /// load/exec time from the exact embedded executable path.
 pub fn trusted_service_identity_for_path(path: &str) -> u64 {
     match path {
+        "/sbin/sunbus" => sunlight_ipc::service_identity::SUNBUS,
         "/sbin/sunlight-gpu-comp" => sunlight_ipc::service_identity::GPU_COMP,
         "/sbin/sunlight-kbd" | "/usr/sbin/sunlight-kbd" => sunlight_ipc::service_identity::KEYBOARD,
         "/sbin/sunlight-mouse" | "/usr/sbin/sunlight-mouse" => sunlight_ipc::service_identity::AUX_MOUSE,

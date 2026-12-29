@@ -1734,6 +1734,21 @@ fn mediate_nameserver_register(
             )
         })
         .ok_or(IpcError::InvalidArgument)?;
+    let required = if msg.words[0] == name_hash("sunbus") {
+        Some(sunlight_ipc::service_identity::SUNBUS)
+    } else if msg.words[0] == name_hash(sunlight_ipc::KbdMsg::DRIVER_ENDPOINT) {
+        Some(sunlight_ipc::service_identity::KEYBOARD)
+    } else {
+        None
+    };
+    if required.is_some_and(|identity| {
+        !sched
+            .processes
+            .iter()
+            .any(|p| p.pid == caller_pid && !p.is_exiting() && p.service_identity == identity)
+    }) {
+        return Err(IpcError::InvalidCapability);
+    }
     if !registration_authorized(owner_pid, caller_pid, process_name, msg.words[0]) {
         UNAUTHORIZED_REGISTER_COUNT.fetch_add(1, Ordering::Relaxed);
         return Err(IpcError::InvalidCapability);
@@ -1864,8 +1879,13 @@ fn mediate_nameserver_lookup(
             Err(IpcError::InvalidCapability)
         };
     }
-    if msg.words[0] == name_hash(sunlight_ipc::KbdMsg::DRIVER_ENDPOINT) {
-        return if process.service_identity == sunlight_ipc::service_identity::USB_MOUSE
+    let bus = msg.words[0] == name_hash("sunbus");
+    if bus || msg.words[0] == name_hash(sunlight_ipc::KbdMsg::DRIVER_ENDPOINT) {
+        use sunlight_ipc::service_identity as role;
+        return if (process.trusted_display_service || process.trusted_control_panel
+            || (bus && sched.active_manager(process))
+            || process.service_identity == role::VORTEX_SHELL
+            || process.service_identity == if bus { role::KEYBOARD } else { role::USB_MOUSE })
             && !process.is_exiting()
         {
             Ok(())

@@ -306,6 +306,7 @@ pub enum SunlightSyscall {
 /// `sunlight-kv` daemon derives matching keys from ACL identity strings, so the
 /// two sides agree without ever trusting a user-supplied service name.
 pub mod service_identity {
+    pub const SUNBUS: u64 = super::name_to_u64("sunbus");
     pub const GPU_COMP: u64 = super::name_to_u64(super::gpu_comp::ENDPOINT);
     pub const BLOCK_PROBE: u64 = super::name_to_u64("block-read-probe");
     /// Kernel-provenance identity of the embedded hardware keyboard driver.
@@ -2486,22 +2487,17 @@ pub mod KbdMsg {
     pub const DRIVER_ENDPOINT: &str = "sunlight-kbd";
 }
 
-/// SunBus is the user-space topic event broker. A topic is a stable numeric
-/// ID owned by the producer/consumer protocol; SunBus routes opaque words and
-/// does not assign meaning or authority to them.
+pub mod bus_peer;
+
 #[allow(non_snake_case)]
 pub mod SunBusMsg {
-    /// Subscribe this caller-owned endpoint to `words[0]` topic.
-    pub const SUBSCRIBE: u64 = 1;
-    /// Remove the caller-owned endpoint from `words[0]` topic.
-    pub const UNSUBSCRIBE: u64 = 2;
-    /// Publish `words[1..3]` to topic `words[0]`; reply word 0 is delivery count.
-    pub const PUBLISH: u64 = 3;
-    /// Broker-delivered event. words[0] topic, words[1..2] payload,
-    /// words[3] publishing PID.
-    pub const EVENT: u64 = 4;
-    pub const ACK: u64 = 5;
-    pub const ERROR: u64 = 6;
+    // Version 1. Reject unversioned callback requests.
+    pub const SUBSCRIBE: u64 = 0x101;
+    pub const UNSUBSCRIBE: u64 = 0x102;
+    pub const PUBLISH: u64 = 0x103;
+    pub const EVENT: u64 = 0x104;
+    pub const ACK: u64 = 0x105;
+    pub const ERROR: u64 = 0x106;
     pub const ENDPOINT: &str = "sunbus";
 }
 
@@ -2517,27 +2513,6 @@ pub const fn sunbus_topic(name: &str) -> u64 {
         i += 1;
     }
     hash
-}
-
-/// Small typed wrapper for the first SunBus event envelope.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct SunBusEvent {
-    pub topic: u64,
-    pub words: [u64; 2],
-    pub publisher_pid: u64,
-}
-
-impl SunBusEvent {
-    pub const fn from_message(message: IpcMsg) -> Option<Self> {
-        if message.label != SunBusMsg::EVENT {
-            return None;
-        }
-        Some(Self {
-            topic: message.words[0],
-            words: [message.words[1], message.words[2]],
-            publisher_pid: message.words[3],
-        })
-    }
 }
 
 #[allow(non_snake_case)]

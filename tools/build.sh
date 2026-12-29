@@ -43,7 +43,7 @@ echo "[build] Building user-space services..."
 RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-init --release
 RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-timer-server --release
 RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-swapd --release
-RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-kbd --release
+RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-kbd --package sunbus --release
 RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-mouse --release
 RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-usb-mouse --release
 RUSTFLAGS="$SERVICE_RUSTFLAGS" cargo build --package sunlight-deviced --release

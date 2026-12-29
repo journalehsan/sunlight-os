@@ -112,6 +112,9 @@ fn dependency_fixture(unit: &ServiceUnit) -> bool {
 }
 
 fn lifecycle_endpoint(unit: &ServiceUnit) -> Option<&'static str> {
+    if unit.exec_start.as_str() == "/sbin/sunbus" {
+        return Some("sunbus");
+    }
     if timezone_pilot(unit) {
         Some("tz")
     } else if dependency_fixture(unit) {
@@ -433,7 +436,7 @@ fn capability_summary(mask: u64) -> heapless::String<192> {
 
 /// Load unit files for services managed by sunlightd.
 /// kernel → init → sunlightd; vfs/net/tty are managed by kernel/init, not here.
-fn load_units() -> (ServiceTable, heapless::Vec<SocketUnit, 8>) {
+fn load_units() -> (ServiceTable, heapless::Vec<SocketUnit, 8>){
     let mut services = ServiceTable::new();
     let sockets: heapless::Vec<SocketUnit, 8> = heapless::Vec::new();
 
@@ -743,6 +746,25 @@ WantedBy=sunlight.target
         if let Ok(unit) = parse_service_unit(denied) {
             let _ = services.add(unit);
         }
+    }
+
+    let bus = r#"[Unit]
+Description=SunBus event broker
+After=sunlight-sm.service
+
+[Service]
+Type=simple
+ExecStart=/sbin/sunbus
+Restart=on-failure
+RestartSec=1
+User=root
+Capability=logging
+
+[Install]
+WantedBy=sunlight.target
+"#;
+    if let Ok(unit) = parse_service_unit(bus.as_bytes()) {
+        let _ = services.add(unit);
     }
 
     // sunlight-kv.service - persistent key-value storage (append-only log backend)
@@ -1598,6 +1620,17 @@ fn signal_service(services: &ServiceTable, idx: usize, pid: u32, signal: u32) ->
             .instance()
             .filter(|instance| instance.pid == u64::from(pid))
             .ok_or(())?;
+        if signal == SIGTERM && lifecycle_endpoint(&entry.unit) == Some("sunbus") {
+            if let Some(cap) = sunlight_ipc::nameserver_lookup_timeout("sunbus", 50) {
+                if demand_wire::endpoint_identity(cap, pid, instance.generation).is_some()
+                    && sunlight_ipc::ipc_call_timeout(
+                        cap, IpcMsg::with_label(demand_wire::COMMIT_EXIT), 50,
+                    ).is_ok_and(|reply| reply.label == demand_wire::OK)
+                {
+                    return Ok(());
+                }
+            }
+        }
         return demand_wire::kill_instance(pid, instance.generation, signal)
             .then_some(())
             .ok_or(());
@@ -1807,6 +1840,7 @@ fn reconcile_lifecycle_readiness(services: &mut ServiceTable, idx: usize) {
     };
     let timezone = timezone_pilot(&entry.unit);
     let name = match endpoint {
+        "sunbus" => "sunbus",
         "d2-fixture" => DEPENDENCY_PROVIDER,
         "d2-dependent" => DEPENDENCY_CLIENT,
         _ => "timezone",
@@ -2968,6 +3002,9 @@ fn _start() -> ! {
         poll_service_exits(&mut services, spawn_cap);
         recovery_runtime::tick(&mut services, spawn_cap);
         reconcile_timezone_readiness(&mut services);
+        if let Some(idx) = services.find_by_name("sunbus") {
+            reconcile_lifecycle_readiness(&mut services, idx);
+        }
         #[cfg(feature = "recovery-dependency-fixtures")]
         for name in [DEPENDENCY_PROVIDER, DEPENDENCY_CLIENT] {
             if let Some(idx) = services.find_by_name(name) {
@@ -3025,6 +3062,15 @@ mod tests {
         let services = load_for_test();
         let idx = services.find_by_name("solar").expect("solar service");
         assert!(!services.get(idx).unwrap().enabled);
+    }
+
+    #[test]
+    fn sunbus_is_a_tracked_boot_unit() {
+        let services = load_for_test();
+        let bus = services.get(services.find_by_name("sunbus").unwrap()).unwrap();
+        assert!(bus.enabled);
+        assert_eq!(lifecycle_endpoint(&bus.unit), Some("sunbus"));
+        assert!(!lifecycle::bootstrap_owned("sunbus"));
     }
 
     #[test]

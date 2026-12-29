@@ -2740,6 +2740,68 @@ fn sys_validate_session_caller(frame: &mut SyscallFrame) -> u64 {
         return 1;
     }
     let caller = sched.current_process();
+    use ::sunlight_ipc::{bus_peer as peer, service_identity as service};
+    if matches!(kind, peer::CALLER | peer::LIVE | peer::ACTIVE) {
+        if !matches!(caller.service_identity, service::SUNBUS | service::KEYBOARD)
+            && !(kind == peer::CALLER && caller.trusted_display_service)
+        {
+            return 0;
+        }
+        if kind == peer::ACTIVE {
+            let reference = ::sunlight_ipc::account_session::SessionRef {
+                id: frame.rdi,
+                epoch: frame.rdx,
+            };
+            return crate::capability::CAP_BROKER
+                .lock()
+                .active_session_credentials(reference, crate::timekeeping::global_ticks())
+                .is_some() as u64;
+        }
+        if kind == peer::CALLER
+            && !caller.ipc_reply_target.is_some_and(|reply| {
+                reply.call.pid == target_pid && crate::ipc::reply_target_is_live(reply, &sched)
+            })
+        {
+            return 0;
+        }
+        let Some(p) = sched
+            .processes
+            .iter()
+            .find(|p| p.pid == target_pid && !p.is_exiting())
+        else {
+            return 0;
+        };
+        frame.r8 = p.address_space.identity().generation;
+        frame.r9 = 0;
+        frame.r10 = 0;
+        if caller.service_identity == service::SUNBUS && sched.active_manager(p) {
+            return peer::MANAGER;
+        }
+        if p.service_identity == service::KEYBOARD {
+            return peer::KEYBOARD;
+        }
+        if p.trusted_display_service {
+            return peer::DISPLAY;
+        }
+        let Some(session) = p.account_membership else {
+            return 0;
+        };
+        if !crate::capability::CAP_BROKER
+            .lock()
+            .session_allocation_live(session, crate::timekeeping::global_ticks())
+        {
+            return 0;
+        }
+        frame.r9 = session.id;
+        frame.r10 = session.epoch;
+        if p.trusted_control_panel {
+            return peer::PANEL;
+        }
+        if p.service_identity == service::VORTEX_SHELL {
+            return peer::SHELL;
+        }
+        return 0;
+    }
     let keyboard_checks_usb = caller.service_identity == ::sunlight_ipc::service_identity::KEYBOARD
         && kind == ::sunlight_ipc::SESSION_CALLER_USB_MOUSE;
     // sessiond validates tty callers; mezzo validates sessiond on
