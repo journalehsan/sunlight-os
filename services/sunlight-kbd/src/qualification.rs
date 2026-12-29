@@ -24,6 +24,9 @@ fn xkb_reference_positions() {
         ("dvorak", 0x10, '\''),
         ("colemak", 0x12, 'f'),
     ] {
+        if id != "us" {
+            assert!(k.add_layout(id));
+        }
         assert!(k.select(id));
         assert_eq!(tap(&mut k, key), Some(character), "{id}");
     }
@@ -81,13 +84,9 @@ fn isolated_seats_repeat_switch_and_retirement() {
     let mut source = Keyboard::default();
     let mut a = Keyboard::default();
     let mut b = Keyboard::default();
-    for (scan, ext) in [
-        (0x5b, true),
-        (0x39, false),
-        (0x39, false),
-        (0xb9, false),
-        (0xdb, true),
-    ] {
+    a.add_layout("gb");
+    b.add_layout("gb");
+    for (scan, ext) in [(0x38, false), (0x2a, false), (0xaa, false), (0xb8, false)] {
         let raw = source.physical(scan, ext);
         a.route(raw, true);
         b.route(raw, false);
@@ -116,6 +115,75 @@ fn isolated_seats_repeat_switch_and_retirement() {
     assert_eq!(tap(&mut a, 0x1c), None);
 }
 
+fn routed_physical(k: &mut Keyboard, scan: u8, extended: bool) {
+    let event = k.physical(scan, extended);
+    k.route(event, true);
+}
+
+#[test]
+fn shortcut_is_single_edge_ignores_alt_shift_tab_and_altgr() {
+    let mut k = Keyboard::default();
+    assert!(k.add_layout("gb"));
+    for scan in [0x38, 0x2a] {
+        routed_physical(&mut k, scan, false);
+    }
+    routed_physical(&mut k, 0x0f, false); // Alt+Shift+Tab consumes the chord.
+    routed_physical(&mut k, 0xaa, false);
+    routed_physical(&mut k, 0x8f, false);
+    routed_physical(&mut k, 0xb8, false);
+    assert_eq!(k.active(), "us");
+    // Right Alt is AltGr and cannot arm the language shortcut.
+    routed_physical(&mut k, 0x38, true);
+    routed_physical(&mut k, 0x2a, false);
+    routed_physical(&mut k, 0xaa, false);
+    routed_physical(&mut k, 0xb8, true);
+    assert_eq!(k.active(), "us");
+    // Left Alt+Shift with no intervening key switches once on release.
+    for scan in [0x38, 0x2a, 0xaa, 0xb8] {
+        routed_physical(&mut k, scan, false);
+    }
+    assert_eq!(k.active(), "gb");
+    assert_eq!(k.default_index(), 0);
+    k.set_shortcut(SwitchShortcut::SuperSpace);
+    for scan in [0x5b, 0x39, 0xb9, 0xdb] {
+        routed_physical(&mut k, scan, scan == 0x5b || scan == 0xdb);
+    }
+    assert_eq!(k.active(), "us");
+}
+
+#[test]
+fn layout_order_remove_and_round_trip_preferences() {
+    let mut k = Keyboard::default();
+    assert!(k.add_layout("de"));
+    assert!(!k.add_layout("de"));
+    assert!(k.add_layout("fr"));
+    assert!(k.move_layout(2, -1));
+    assert_eq!(
+        k.layouts().collect::<std::vec::Vec<_>>(),
+        ["us", "fr", "de"]
+    );
+    assert!(k.set_default(1));
+    k.set_shortcut(SwitchShortcut::SuperSpace);
+    k.model = Model::Jis;
+    k.repeat_interval_ms = 61;
+    let bytes = k.preferences();
+    let mut restored = Keyboard::default();
+    assert!(restored.configure(&bytes));
+    assert_eq!(restored.default_index(), 1);
+    assert_eq!(
+        restored.layouts().collect::<std::vec::Vec<_>>(),
+        ["us", "fr", "de"]
+    );
+    assert_eq!(restored.active(), "fr");
+    assert_eq!(restored.model, Model::Jis);
+    assert_eq!(restored.shortcut(), SwitchShortcut::SuperSpace);
+    assert_eq!(restored.repeat_interval_ms, 61);
+    assert_eq!(restored.indicator()[..2], *b"FR");
+    assert!(restored.remove_layout(0));
+    assert!(restored.remove_layout(0));
+    assert!(!restored.remove_layout(0));
+}
+
 #[test]
 fn validation_is_atomic() {
     let mut k = Keyboard::default();
@@ -138,7 +206,9 @@ fn validation_is_atomic() {
     assert_eq!(tap(&mut k, 0x1e), Some('ش'));
     assert!(k.configure(&[1, 2, 2, 0, 50, 0]));
     assert_eq!(k.model, Model::Iso);
-    assert_eq!(k.preferences(), [1, 2, 2, 0, 50, 0]);
+    let prefs = k.preferences();
+    assert_eq!(&prefs[..8], &[2, 2, 1, 0, 0, 0, 50, 0]);
+    assert_eq!(prefs[8], 2);
 }
 
 #[test]
@@ -146,6 +216,9 @@ fn validation_is_atomic() {
 fn measure_translation() {
     use std::{hint::black_box, time::Instant};
     let mut k = Keyboard::default();
+    for (id, _) in BUILTINS.iter().skip(1) {
+        k.add_layout(id);
+    }
     k.select("ir");
     let source = Keyboard::default().physical(0x1e, false);
     let start = Instant::now();

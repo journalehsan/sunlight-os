@@ -591,6 +591,7 @@ sunlight-cert = { path = "../../sunlight-cert" }
 serde_json = { version = "1", default-features = false, features = ["alloc"] }
 sunlight-icons = { path = "../../sunlight-icons" }
 sunlight-ipc = { path = "../../ipc" }
+sunlight-kbd = { path = "../sunlight-kbd", features = ["settings"] }
 # Replaces the former private 8 MiB bump allocator with libc's reclaiming
 # mmap-backed heap.  The feature is owned only by this native binary.
 # 16 MiB so Wallpaper page can decode full SIMG assets for the live preview

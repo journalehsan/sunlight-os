@@ -28,6 +28,7 @@ mod bing;
 mod clipboard;
 mod date_time;
 mod gallery;
+mod keyboard;
 mod navigation;
 mod network;
 mod online_accounts;
@@ -147,6 +148,7 @@ enum Page {
     UsersGroups,
     OnlineAccounts,
     Sound,
+    Keyboard,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -402,6 +404,7 @@ struct ControlPanelApp {
     accounts: accounts::AccountsPage,
     online_accounts: online_accounts::OnlineAccounts,
     sound: SoundPageState,
+    keyboard: keyboard::KeyboardPage,
     client_bounds: Rect,
     layout_invalidation: LayoutInvalidation,
     layout: ControlPanelLayout,
@@ -488,6 +491,7 @@ impl ControlPanelApp {
             accounts: accounts::AccountsPage::new(),
             online_accounts: online_accounts::OnlineAccounts::new(),
             sound: SoundPageState::new(),
+            keyboard: keyboard::KeyboardPage::new(sunlight_ipc::getuid() as u32),
             client_bounds: Rect::new(0, 0, WIN_W, WIN_H),
             layout_invalidation: LayoutInvalidation::new(),
             layout: ControlPanelLayout::default(),
@@ -1939,6 +1943,7 @@ impl App for ControlPanelApp {
                 Page::OnlineAccounts => self.online_accounts.draw(canvas, theme, win_w, win_h),
                 Page::LoginSession => self.login_session.draw(canvas, theme, win_w, win_h),
                 Page::Sound => self.sound.draw(canvas, theme, win_w, win_h),
+                Page::Keyboard => self.keyboard.draw(canvas, theme, win_w, win_h),
             }
         }
         if self.bing_focused() {
@@ -2034,6 +2039,7 @@ impl App for ControlPanelApp {
                 }
             }
             Page::Sound => self.update_sound_page(event),
+            Page::Keyboard => self.keyboard.update(event, self.win_w(), self.win_h()),
         };
         if previous != self.page {
             self.nav.focus = 0;
@@ -2065,6 +2071,10 @@ impl App for ControlPanelApp {
         }
         if self.page == Page::Sound {
             return self.sound.refresh();
+        }
+        if self.page == Page::Keyboard {
+            self.keyboard.activate();
+            return true;
         }
         false
     }

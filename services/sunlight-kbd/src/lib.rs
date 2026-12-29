@@ -59,8 +59,13 @@ impl Set1Decoder {
 pub struct Keyboard {
     pub model: Model,
     selected: usize,
+    default_slot: usize,
+    enabled: [u8; 10],
+    enabled_count: usize,
+    shortcut: SwitchShortcut,
+    switch_candidate: bool,
+    switch_chord_used: bool,
     custom: Option<[u8; MAP_BYTES]>,
-    switch_down: bool,
     pub repeat_enabled: bool,
     /// Optional throttle on source typematic. Zero preserves the hardware rate.
     pub repeat_interval_ms: u16,
@@ -75,8 +80,13 @@ impl Default for Keyboard {
         Self {
             model: Model::Generic,
             selected: 0,
+            default_slot: 0,
+            enabled: [0; 10],
+            enabled_count: 1,
+            shortcut: SwitchShortcut::AltShift,
+            switch_candidate: false,
+            switch_chord_used: false,
             custom: None,
-            switch_down: false,
             repeat_enabled: true,
             repeat_interval_ms: 0,
             last_repeat: None,
@@ -88,27 +98,146 @@ impl Default for Keyboard {
     }
 }
 
+#[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum SwitchShortcut {
+    #[default]
+    AltShift = 0,
+    SuperSpace = 1,
+}
+
 impl Keyboard {
-    pub fn layouts(&self) -> impl Iterator<Item = &'static str> {
-        BUILTINS
-            .iter()
-            .map(|x| x.0)
-            .chain(self.custom.as_ref().map(|_| "custom"))
+    pub fn layouts(&self) -> impl Iterator<Item = &'static str> + '_ {
+        self.enabled[..self.enabled_count].iter().map(|&id| {
+            if id == 9 {
+                "custom"
+            } else {
+                BUILTINS[id as usize].0
+            }
+        })
     }
     pub fn active(&self) -> &'static str {
-        self.layouts().nth(self.selected).unwrap()
+        self.layout_id(self.selected).map_or("us", |id| {
+            if id == 9 {
+                "custom"
+            } else {
+                BUILTINS[id as usize].0
+            }
+        })
+    }
+    fn layout_id(&self, position: usize) -> Option<u8> {
+        self.enabled
+            .get(position)
+            .copied()
+            .filter(|_| position < self.enabled_count)
+    }
+    fn position_of(&self, id: u8) -> Option<usize> {
+        self.enabled[..self.enabled_count]
+            .iter()
+            .position(|&entry| entry == id)
+    }
+    pub fn enabled_ids(&self) -> ([u8; 10], usize) {
+        (self.enabled, self.enabled_count)
+    }
+    pub fn default_index(&self) -> usize {
+        self.default_slot
+    }
+    pub fn shortcut(&self) -> SwitchShortcut {
+        self.shortcut
+    }
+    pub fn set_shortcut(&mut self, shortcut: SwitchShortcut) {
+        self.shortcut = shortcut;
+        self.switch_candidate = false;
+    }
+    pub fn add_layout(&mut self, name: &str) -> bool {
+        let Some(id) = BUILTINS
+            .iter()
+            .position(|(id, _)| *id == name)
+            .map(|id| id as u8)
+            .or_else(|| (name == "custom" && self.custom.is_some()).then_some(9))
+        else {
+            return false;
+        };
+        if self.position_of(id).is_some() || self.enabled_count == self.enabled.len() {
+            return false;
+        }
+        self.enabled[self.enabled_count] = id;
+        self.enabled_count += 1;
+        true
+    }
+    pub fn remove_layout(&mut self, position: usize) -> bool {
+        if self.enabled_count <= 1 || position >= self.enabled_count {
+            return false;
+        }
+        for i in position..self.enabled_count - 1 {
+            self.enabled[i] = self.enabled[i + 1];
+        }
+        self.enabled_count -= 1;
+        if self.selected == position {
+            self.selected = position.min(self.enabled_count - 1);
+        } else if self.selected > position {
+            self.selected -= 1;
+        }
+        if self.default_slot == position {
+            self.default_slot = position.min(self.enabled_count - 1);
+        } else if self.default_slot > position {
+            self.default_slot -= 1;
+        }
+        self.switch_candidate = false;
+        true
+    }
+    pub fn move_layout(&mut self, position: usize, delta: isize) -> bool {
+        let Some(target) = position.checked_add_signed(delta) else {
+            return false;
+        };
+        if position >= self.enabled_count || target >= self.enabled_count {
+            return false;
+        }
+        self.enabled.swap(position, target);
+        if self.selected == position {
+            self.selected = target;
+        } else if self.selected == target {
+            self.selected = position;
+        }
+        if self.default_slot == position {
+            self.default_slot = target;
+        } else if self.default_slot == target {
+            self.default_slot = position;
+        }
+        true
+    }
+    pub fn set_default(&mut self, position: usize) -> bool {
+        if position >= self.enabled_count {
+            return false;
+        }
+        self.default_slot = position;
+        self.selected = position;
+        self.composition = None;
+        true
     }
     /// Short printable identifier for password prompts and shell chrome.
     pub fn indicator(&self) -> [u8; 4] {
         let mut bytes = [0; 4];
-        for (byte, ch) in bytes.iter_mut().zip(self.active().bytes()) {
+        let label = layout::language(self.active())
+            .map(|language| language.indicator)
+            .unwrap_or("CU");
+        for (byte, ch) in bytes.iter_mut().zip(label.bytes()) {
             *byte = ch.to_ascii_uppercase();
         }
         bytes
     }
     pub fn select(&mut self, name: &str) -> bool {
-        let index = self.layouts().position(|id| id == name);
-        let Some(index) = index else { return false };
+        let Some(id) = BUILTINS
+            .iter()
+            .position(|x| x.0 == name)
+            .map(|x| x as u8)
+            .or_else(|| (name == "custom" && self.custom.is_some()).then_some(9))
+        else {
+            return false;
+        };
+        let Some(index) = self.position_of(id) else {
+            return false;
+        };
         self.selected = index;
         self.composition = None;
         true
@@ -118,25 +247,36 @@ impl Keyboard {
             return false;
         };
         self.custom = Some(*map);
+        if self.position_of(9).is_none() && self.enabled_count < self.enabled.len() {
+            self.enabled[self.enabled_count] = 9;
+            self.enabled_count += 1;
+        }
         self.composition = None;
         true
     }
     fn map(&self) -> &[u8; MAP_BYTES] {
-        BUILTINS
-            .get(self.selected)
-            .map(|x| x.1)
-            .unwrap_or_else(|| self.custom.as_ref().unwrap())
+        let id = self.layout_id(self.selected).unwrap_or(0);
+        if id == 9 {
+            self.custom.as_ref().unwrap_or(BUILTINS[0].1)
+        } else {
+            BUILTINS[id as usize].1
+        }
+    }
+    pub fn preview_character(&self, name: &str, position: u8, shift: bool) -> Option<char> {
+        let id = BUILTINS.iter().position(|(id, _)| *id == name)?;
+        let level = u8::from(shift) | ((self.locks & 2) << 1);
+        lookup(BUILTINS[id].1, self.model, position, level)
     }
     pub fn reset_focus(&mut self) {
         self.composition = None;
         self.mods = Modifiers::default();
         self.down = [0; 4];
-        self.switch_down = false;
+        self.switch_candidate = false;
+        self.switch_chord_used = false;
         self.last_repeat = None;
     }
 
-    /// Called only by the authenticated owner of this seat. A repeat cannot
-    /// start a new press after a change of focus or authentication boundary.
+    /// Called only by the authenticated owner of this seat.
     pub fn route(&mut self, event: u64, allow_switch: bool) -> Option<(u64, Option<u64>)> {
         let now = if self.repeat_interval_ms != 0 && event & KEY_REPEAT != 0 {
             sunlight_ipc::monotonic_millis()
@@ -175,23 +315,48 @@ impl Keyboard {
             self.last_repeat = None;
         }
         let result = self.process(key | if down { 0 } else { 128 }, ext);
-        if key == 0x39
-            && !ext
-            && (self.switch_down
-                || (allow_switch
-                    && down
-                    && self.mods.super_key
-                    && !self.mods.alt
-                    && !self.mods.ctrl))
-        {
-            if !self.switch_down {
-                let count = self.layouts().count();
-                self.selected =
-                    (self.selected + if self.mods.shift { count - 1 } else { 1 }) % count;
-                self.composition = None;
+        let switch_key = match self.shortcut {
+            SwitchShortcut::AltShift => {
+                (key == 0x38 && !ext) || ((key == 0x2a || key == 0x36) && !ext)
             }
-            self.switch_down = down;
-            return None;
+            SwitchShortcut::SuperSpace => key == 0x39 && !ext,
+        };
+        if switch_key || self.switch_candidate {
+            let chord = match self.shortcut {
+                SwitchShortcut::AltShift => {
+                    (self.mods.sides & 0x10 != 0) && self.mods.sides & 0x20 == 0 && self.mods.shift
+                }
+                SwitchShortcut::SuperSpace => {
+                    self.mods.super_key && !self.mods.alt && !self.mods.ctrl
+                }
+            };
+            if allow_switch && down && switch_key && chord && !self.switch_candidate {
+                self.switch_candidate = true;
+                self.switch_chord_used = false;
+            } else if self.switch_candidate
+                && down
+                && !switch_key
+                && !matches!(
+                    (key, ext),
+                    (0x38, false) | (0x2a, false) | (0x36, false) | (0x5b, true) | (0x5c, true)
+                )
+            {
+                self.switch_chord_used = true;
+            }
+            let completed = self.switch_candidate && !down && switch_key;
+            if completed {
+                if allow_switch && !self.switch_chord_used {
+                    let count = self.enabled_count;
+                    if count > 1 {
+                        self.selected = (self.selected + 1) % count;
+                        self.composition = None;
+                    }
+                }
+                self.switch_candidate = false;
+            }
+            if switch_key {
+                return None;
+            }
         }
         Some(result)
     }

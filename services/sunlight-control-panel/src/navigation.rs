@@ -8,6 +8,7 @@ const PAGES: &[(Page, &str, Symbol)] = &[
     (Wallpaper, "Wallpaper", Display_16),
     (Notifications, "Notifications", Services_16),
     (Mouse, "Mouse", Settings_18),
+    (Keyboard, "Keyboard", Settings_18),
     (Monitor, "Display", Display_16),
     (Sound, "Sound", Volume_16),
     (Network, "Network", Network_16),
@@ -47,6 +48,18 @@ const SETTINGS: &[(Page, &str, &str, u32)] = &[
     ),
     (Notifications, "Do Not Disturb", "dnd silence alerts", 85),
     (Mouse, "Pointer speed", "mouse sensitivity", 92),
+    (
+        Keyboard,
+        "Keyboard model",
+        "input language layout repeat shortcut ANSI ISO JIS",
+        120,
+    ),
+    (
+        Keyboard,
+        "Input languages",
+        "keyboard layout Persian English German French",
+        150,
+    ),
     (Mouse, "Pointer acceleration", "cursor", 132),
     (
         Monitor,

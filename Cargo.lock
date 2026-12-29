@@ -3084,6 +3084,7 @@ dependencies = [
  "sunlight-fetch",
  "sunlight-icons",
  "sunlight-ipc",
+ "sunlight-kbd",
  "sunlight-libc",
  "sunlight-networkd",
  "sunlight-tz",
