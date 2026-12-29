@@ -805,9 +805,11 @@ impl VortexShell {
                         .is_ok_and(|s| s.owner == owner)
                         && self.refresh_window_snapshots().is_some()
                         && self.media_window() == Some(win)
-                        && self.activate_running_window(win, monotonic_millis())
                     {
+                        // Display raises and repaints before replying. Its reply may
+                        // miss the dock deadline even after the raise succeeded.
                         self.media.close();
+                        let _ = self.activate_running_window(win, monotonic_millis());
                     } else {
                         self.media.error_until = monotonic_millis() + 2000;
                         self.media.retry = Some(0);
