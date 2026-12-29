@@ -2623,3 +2623,69 @@ mod regression {
         assert!(!a.doc.can_step(false));
     }
 }
+
+#[cfg(all(test, target_os = "linux"))]
+#[test]
+#[ignore = "manual hosted release performance sample"]
+fn editor_sample() {
+    use std::time::Instant;
+    fn timed<T>(f: impl FnOnce() -> T) -> (T, u128) {
+        let t = Instant::now();
+        let value = std::hint::black_box(f());
+        (value, t.elapsed().as_nanos())
+    }
+    fn private() -> usize {
+        std::fs::read_to_string("/proc/self/smaps_rollup")
+            .unwrap()
+            .lines()
+            .filter(|s| s.starts_with("Private_"))
+            .map(|s| {
+                s.split_whitespace()
+                    .nth(1)
+                    .unwrap()
+                    .parse::<usize>()
+                    .unwrap()
+            })
+            .sum()
+    }
+    for size in [1024, 102400, 1048576, 10485760, 16777216] {
+        let text = ("a".repeat(63) + "\n").repeat(size / 64);
+        let (mut a, init) = timed(|| EditApp::new(None));
+        let (_, load) = timed(|| {
+            a.doc
+                .load(&text, PathBuf::from_str("/sample").unwrap(), false)
+        });
+        let memory = private();
+        let rect = a.editor_rect();
+        let (_, wheel) = timed(|| {
+            for _ in 0..100 {
+                a.update_shared_editor(Event::MouseWheel {
+                    x: rect.x + 10,
+                    y: rect.y + 10,
+                    delta: 1,
+                });
+            }
+        });
+        if size > 1024 {
+            assert_eq!(a.doc.selection.scroll_line, 300);
+        }
+        let mut edits = Vec::new();
+        for line in [0, size / 128, size / 64] {
+            a.doc
+                .buffer
+                .set_cursor(sunlight_edit::text_buffer::TextPosition { line, col: 0 });
+            let (ok, insert) = timed(|| a.update(Event::Key('x')));
+            assert!(ok);
+            let (_, delete) = timed(|| a.update(Event::Key('\u{8}')));
+            let (ok, undo) = timed(|| a.doc.step(false));
+            let (redo_ok, redo) = timed(|| a.doc.step(true));
+            edits.push([
+                insert,
+                delete,
+                if ok { undo } else { 0 },
+                if redo_ok { redo } else { 0 },
+            ]);
+        }
+        println!("SAMPLE [{size},{init},{load},{memory},{wheel},{edits:?}]");
+    }
+}
