@@ -262,3 +262,51 @@ removed only after comparing its inventory and files with the reference.
 The staging cut covers a prepared copy journal. It does not cover every
 possible partial file or a torn journal. The two-name FAT case remains
 fail-closed and needs inspection.
+
+### Generation 108
+
+The isolated server was stopped. The saved repository configuration and
+accepted index were restored and compared byte for byte. This build removed
+the TLS fixture and checkpoints and enabled the temporary secondary login
+from the removal campaign. UID 2101 could not list /home/user/Applications.
+Its scoped catalog was empty. User rollback reported a missing or wrongly
+owned Applications directory. Installing from the system bundle failed
+the directory sync check and left Applications empty. UID 1000 could not
+list /home/iris. This exercises the earlier volatile Home failure and the
+new preflight guard. Reciprocal updates on two persistent Homes remain open.
+
+Both catalogs still listed revision 2 after replacement. Both executable
+versions and blobs matched and both read Preserved. The repository HEAD
+was unchanged. With the test server offline, system rollback through UAC
+and SM transaction 182510 took 26,260 ms. User rollback took 27,520 ms.
+Both revision 1 executables passed the same checks. After SSH verification
+and shutdown all 56 files matched. The SSH authorization slot was compared
+to the dual account fixture before restoration and verified against the
+original afterward. The original seed files were restored for generation 109.
+
+### Generation 109
+
+The clean alpha-ssh build at ac1959ffe booted with matching expected,
+installed and running payloads. Both revision 1 binaries survived the
+replacement and matched their Git blob and configuration checks. Removal
+cleared the user catalog entry. System Git still read the original HEAD.
+A user reinstall from Downloads/Git-Repository.sunapp returned revision 1,
+the reference blob and Preserved. A second confirmed removal cleared the
+entry again. System Git still passed all three checks. After exit, serial
+showed 39 tasks, 111 descriptors, one pending call, one deferred target
+and no sessions, grants or receipts. DevVM verification passed. The guest
+was stopped. All 42 files across the system active bundle and two retained
+revision 2 slots matched their references. Removal leaves the hidden
+version and predecessor record on disk.
+
+## Verdict
+
+**PARTIAL.** The 20 measured pairs cover user updates on generation 107.
+System transactions were exercised separately. No equivalent system cut
+matrix was run. The verified cuts do not settle FAT dual-link recovery,
+torn records or partial writes. Atomic launch exclusion, same-account
+writer races, service-local resource accounting, durable second-user
+isolation, native forged-grant tests and graphical pin behavior remain open.
+The clean generation covered persistence and install/remove regressions.
+Online and interruption evidence belongs to the fixture builds listed
+above. The prior removal results remain unchanged.

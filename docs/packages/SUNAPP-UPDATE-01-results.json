@@ -1,0 +1,930 @@
+{
+  "milestone": "SUNAPP-UPDATE-01",
+  "overall": "PARTIAL",
+  "date": "2026-12-29",
+  "source_baseline": "74fa268a8",
+  "prior_results": "SUNAPP-REMOVE-01-results.json",
+  "protected_generation_60_modified": false,
+  "installation": "38c48f7a-43bb-4dc0-ab08-68c4d3eb546f",
+  "builds": [
+    {
+      "generation": 104,
+      "installed": {
+        "version": "0.3.11776-alpha.3",
+        "revision": "5431486ee38c72bcfc4f9ef3989972a311cf5b7a",
+        "dirty": true,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "086189f8dbe09967690bb4363654d28d139225067efea8474d01db2cbbeedbb4",
+          "boot/sunlight-resources.bin": "24bd32b71ad693bdeb455941e72fac885a1ec3ef273a4665f69f96c1cf9d6e75"
+        },
+        "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+        "applications": "d6f76bc0-e418-409c-b584-d127f282e737",
+        "id": "fd5322f749fded7798a4d7b3a38f2b7b80d1a006ce21db06e9aba778ce887101"
+      },
+      "status": "stopped baseline"
+    },
+    {
+      "generation": 105,
+      "installed": {
+        "version": "0.3.11776-alpha.3",
+        "revision": "8af4c79088979e33c616a5c7cc8f3be0292d8fcc",
+        "dirty": true,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "987a7bfa6744effc9e5725e1161e778e447a61511b0865ad6d99f535a263027a",
+          "boot/sunlight-resources.bin": "24bd32b71ad693bdeb455941e72fac885a1ec3ef273a4665f69f96c1cf9d6e75"
+        },
+        "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+        "applications": "d6f76bc0-e418-409c-b584-d127f282e737",
+        "id": "eda402d5711ba0dfd2a776f7c336628cffa265a65a06077b4e8fd68d6229a311"
+      },
+      "expected_installed_running_equal": true,
+      "status": "verified boot and SSH",
+      "fixture": "TLS root"
+    },
+    {
+      "generation": 106,
+      "installed": {
+        "version": "0.3.11776-alpha.3",
+        "revision": "805aabca691a07b0f487605aea65c06e40f7f093",
+        "dirty": true,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "6c983307b09e8886341cc8846c3079f3edfbf7d3e008a250016edc9dc8f0065f",
+          "boot/sunlight-resources.bin": "24bd32b71ad693bdeb455941e72fac885a1ec3ef273a4665f69f96c1cf9d6e75"
+        },
+        "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+        "applications": "d6f76bc0-e418-409c-b584-d127f282e737",
+        "id": "ebf918a6795c13840918c842134d1976a89dd6926a1db0db286225507282a71e"
+      },
+      "expected_installed_running_equal": true,
+      "status": "FAILED Applications attachment NameTooLong",
+      "fixture": "TLS root and interruption checkpoints"
+    },
+    {
+      "generation": 107,
+      "installed": {
+        "version": "0.3.11776-alpha.3",
+        "revision": "b2dcd8b0c6bf0b026f0a24d089b1b0bb492c041f",
+        "dirty": true,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "85a3bf02999124fb93a08d822b10aad10a9a5394d5d6ab5409090db158558eef",
+          "boot/sunlight-resources.bin": "24bd32b71ad693bdeb455941e72fac885a1ec3ef273a4665f69f96c1cf9d6e75"
+        },
+        "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+        "applications": "d6f76bc0-e418-409c-b584-d127f282e737",
+        "id": "63d1a43ea52523aef15bed38e4257971f85504bc9a5fd1c9b42307c4a01d35df"
+      },
+      "expected_installed_running_equal": true,
+      "status": "verified boot and SSH",
+      "fixture": "TLS root and interruption checkpoints"
+    },
+    {
+      "generation": 108,
+      "installed": {
+        "version": "0.3.11776-alpha.3",
+        "revision": "237c32087fa41a57629795a39ceced8a0152ff73",
+        "dirty": true,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "c611a04e0a5719073c1e7d8ce88c9de8448ea4c7da5107aa5415ab1f2e042d9a",
+          "boot/sunlight-resources.bin": "47f15e0ca378173a4612fd0dc5e5dc1ac807c7be349cb08b43674a71eef0b80a"
+        },
+        "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+        "applications": "d6f76bc0-e418-409c-b584-d127f282e737",
+        "id": "cd40a29bcd816a5fae16092cbe84158fe587e371bac35a97fc78479b6326d92b"
+      },
+      "expected_installed_running_equal": true,
+      "status": "verified boot and SSH",
+      "fixture": "temporary UID 2101"
+    },
+    {
+      "generation": 109,
+      "installed": {
+        "version": "0.3.11776-alpha.3",
+        "revision": "ac1959ffe1792327b2b4131e3017cd58942ee988",
+        "dirty": false,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "07fdaabb4fd5b39ca24ef46b3588c5a6a9fc7f0e11ea532d3bc3d7ba306fe952",
+          "boot/sunlight-resources.bin": "47f15e0ca378173a4612fd0dc5e5dc1ac807c7be349cb08b43674a71eef0b80a"
+        },
+        "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+        "applications": "d6f76bc0-e418-409c-b584-d127f282e737",
+        "id": "e01aaf27845b5ab4e472c16c7e78e623ad1382f7a389aae77a4727b95c615c3e"
+      },
+      "expected_installed_running_equal": true,
+      "status": "verified boot and SSH",
+      "fixture": "none"
+    }
+  ],
+  "isolated_repository": {
+    "key_id": "6b8bbeaa41068a883ea77067cece8e32c166b9081eba9798ef76c57e78ad4837",
+    "sequence": 1,
+    "immutable_public_artifacts_changed": false,
+    "releases": [
+      {
+        "package_id": "org.sunlight.helios.git",
+        "version": "2.56.1+sunlight.1",
+        "architecture": "x86_64",
+        "channel": "stable",
+        "bundle_format": 1,
+        "runtime": "helios",
+        "abi": "HLNX01",
+        "byte_size": 15411200,
+        "sha256": "bc14c89df58bb5d938c34dd735a6f8249995dde8ff2ee68a0bb179fea263f18e",
+        "artifact_url": "/api/v1/artifacts/fad4af37-913e-4f0c-953f-6331f72f7c5b/bc14c89df58bb5d938c34dd735a6f8249995dde8ff2ee68a0bb179fea263f18e",
+        "executable": {
+          "version": "git version 2.56.1.sunlight-repo1",
+          "blob": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "sha256": "10db69c444f16065d50b3ac9eab071a7aea8f4ddb6f6ffd6aae8ed3aa1c3bc28"
+        }
+      },
+      {
+        "package_id": "org.sunlight.helios.git",
+        "version": "2.56.1+sunlight.2",
+        "architecture": "x86_64",
+        "channel": "stable",
+        "bundle_format": 1,
+        "runtime": "helios",
+        "abi": "HLNX01",
+        "byte_size": 15411200,
+        "sha256": "4ec1e2ecbc0cb96f18a6fab70cbcd9c15e6a090fc7ce40ae1ff5ad2007d8e632",
+        "artifact_url": "/api/v1/artifacts/fd1110de-f5fa-47d2-9294-7c2d7e73d713/4ec1e2ecbc0cb96f18a6fab70cbcd9c15e6a090fc7ce40ae1ff5ad2007d8e632",
+        "executable": {
+          "version": "git version 2.56.1.sunlight-repo2",
+          "blob": "cd668f4b3713cec559352e23c155c47e03030638",
+          "sha256": "6e47dc8e19ac463883ed867c8e02933a56f39881d2abe56a36a010d21b85f12a"
+        }
+      }
+    ]
+  },
+  "hosted_tests_passed": {
+    "libc": 165,
+    "sunpkg_per_release": [
+      17,
+      17
+    ],
+    "ipc": 203,
+    "fetch": 32,
+    "fs": 159,
+    "vfs": [
+      113,
+      118
+    ]
+  },
+  "transaction": {
+    "volume": "same parent on persistent FAT",
+    "records": [
+      ".copy- inventory",
+      ".undo- predecessor",
+      ".switch- intent"
+    ],
+    "barriers": "file and directory sync with parent synchronization between no-replace renames",
+    "recovery": "SM startup and protected activation, scoped account activation for Home",
+    "ambiguous_names": "preserve for inspection"
+  },
+  "native": {
+    "launch_resolution": {
+      "system": [
+        "sun-open",
+        "sun-exec",
+        "shell"
+      ],
+      "user": "absolute executable path"
+    },
+    "generation105": {
+      "user_pairs_before_page_reuse": 4,
+      "heap_after_update_1": 5235896,
+      "heap_after_update_4": 5416120
+    },
+    "discovery": [
+      "user",
+      "system"
+    ],
+    "system": [
+      {
+        "generation": 105,
+        "op": "update",
+        "transaction": 83400,
+        "ms": 40630
+      },
+      {
+        "generation": 105,
+        "op": "rollback",
+        "transaction": 239970,
+        "ms": 29370
+      },
+      {
+        "generation": 107,
+        "op": "update",
+        "transaction": 55180,
+        "ms": 19470
+      },
+      {
+        "generation": 108,
+        "op": "rollback",
+        "transaction": 182510,
+        "ms": 26260,
+        "offline": true
+      }
+    ],
+    "rejections": [
+      "incorrect administrator password exit 1",
+      "empty password cancellation exit 130",
+      "overlapping install",
+      "4096 byte download truncation",
+      "invalid signature",
+      "HLNX02 incompatible",
+      "changed body digest",
+      "executing Git",
+      "Home free bytes 5007360",
+      "direct /Applications mkdir",
+      "Btop rollback without receipt",
+      "UID 2101 access to primary Applications"
+    ],
+    "recovery": {
+      "method": "disposable QMP stop and quit with host caches intact",
+      "cuts": [
+        {
+          "point": "download",
+          "scope": "user",
+          "generation": 107,
+          "verified_revision": 1,
+          "evidence": [
+            "download.serial",
+            "download.dir",
+            "download.qmp",
+            "after-download.verify"
+          ]
+        },
+        {
+          "point": "staging",
+          "scope": "user",
+          "generation": 107,
+          "verified_revision": 1,
+          "evidence": [
+            "staging.serial",
+            "staging.dir",
+            "staging.qmp",
+            "after-staging.verify"
+          ]
+        },
+        {
+          "point": "preserved",
+          "scope": "user",
+          "generation": 107,
+          "verified_revision": 2,
+          "evidence": [
+            "preserved.serial",
+            "preserved.dir",
+            "preserved.qmp",
+            "after-preserved.verify"
+          ]
+        },
+        {
+          "point": "rollback",
+          "scope": "user",
+          "generation": 107,
+          "verified_revision": 1,
+          "evidence": [
+            "rollback.serial",
+            "rollback.dir",
+            "rollback.qmp",
+            "after-rollback.verify"
+          ]
+        },
+        {
+          "point": "published",
+          "scope": "user",
+          "generation": 107,
+          "verified_revision": 2,
+          "evidence": [
+            "published.serial",
+            "published.dir",
+            "published.qmp",
+            "after-published.verify"
+          ]
+        },
+        {
+          "point": "cleanup",
+          "scope": "user",
+          "generation": 107,
+          "verified_revision": 1,
+          "evidence": [
+            "cleanup.serial",
+            "cleanup.dir",
+            "cleanup.qmp",
+            "after-cleanup.verify"
+          ]
+        },
+        {
+          "point": "catalog",
+          "scope": "user",
+          "generation": 107,
+          "verified_revision": 2,
+          "evidence": [
+            "catalog.serial",
+            "catalog.dir",
+            "catalog.qmp",
+            "after-catalog.verify"
+          ]
+        }
+      ]
+    },
+    "cycles": {
+      "generation": 107,
+      "scope": "user",
+      "complete_measured_pairs": 20,
+      "pty_elapsed_ms": {
+        "update": {
+          "min": 29453,
+          "mean": 37121.55,
+          "max": 51744
+        },
+        "rollback": {
+          "min": 35714,
+          "mean": 45327.45,
+          "max": 62058
+        }
+      },
+      "after_each": {
+        "tasks": 40,
+        "used_bytes": 247156736,
+        "shared_bytes": 16384,
+        "fds": 114,
+        "pending": 2,
+        "deferred": 2,
+        "replies": 0,
+        "sessions": 1,
+        "receipts": 0,
+        "grants": 0
+      },
+      "after_exit": {
+        "tasks": 39,
+        "used_bytes": 245448704,
+        "shared_bytes": 8192,
+        "heap": 4993528,
+        "fds": 111,
+        "pending": 1,
+        "deferred": 1,
+        "sessions": 0
+      },
+      "excluded": {
+        "update": {
+          "cycle": 19,
+          "op": "update",
+          "pid": 192,
+          "elapsed_ms": 44022,
+          "publication_ms": 27800,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 179248,
+          "heap": 5027712
+        },
+        "rollback_pid": 196,
+        "exit": 129,
+        "reason": "SSH lease elapsed",
+        "retry_pid": 202,
+        "retry_publication_ms": 27670,
+        "recovered_revision": 1
+      },
+      "samples": [
+        {
+          "cycle": 1,
+          "op": "update",
+          "pid": 48,
+          "elapsed_ms": 32580,
+          "publication_ms": 20020,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 5330,
+          "heap": 5023616
+        },
+        {
+          "cycle": 1,
+          "op": "rollback",
+          "pid": 52,
+          "elapsed_ms": 41058,
+          "publication_ms": 26170,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 9930,
+          "heap": 5023616
+        },
+        {
+          "cycle": 2,
+          "op": "update",
+          "pid": 56,
+          "elapsed_ms": 33138,
+          "publication_ms": 20500,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 13730,
+          "heap": 5023616
+        },
+        {
+          "cycle": 2,
+          "op": "rollback",
+          "pid": 60,
+          "elapsed_ms": 41422,
+          "publication_ms": 28270,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 18430,
+          "heap": 5023616
+        },
+        {
+          "cycle": 3,
+          "op": "update",
+          "pid": 64,
+          "elapsed_ms": 35997,
+          "publication_ms": 22420,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 22530,
+          "heap": 5023616
+        },
+        {
+          "cycle": 3,
+          "op": "rollback",
+          "pid": 68,
+          "elapsed_ms": 46539,
+          "publication_ms": 33790,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 27734,
+          "heap": 5023616
+        },
+        {
+          "cycle": 4,
+          "op": "update",
+          "pid": 72,
+          "elapsed_ms": 39761,
+          "publication_ms": 27660,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 32237,
+          "heap": 5023616
+        },
+        {
+          "cycle": 4,
+          "op": "rollback",
+          "pid": 76,
+          "elapsed_ms": 43958,
+          "publication_ms": 30600,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 37137,
+          "heap": 5023616
+        },
+        {
+          "cycle": 5,
+          "op": "update",
+          "pid": 80,
+          "elapsed_ms": 33960,
+          "publication_ms": 22590,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 41137,
+          "heap": 5023616
+        },
+        {
+          "cycle": 5,
+          "op": "rollback",
+          "pid": 84,
+          "elapsed_ms": 49165,
+          "publication_ms": 32790,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 46637,
+          "heap": 5023616
+        },
+        {
+          "cycle": 6,
+          "op": "update",
+          "pid": 88,
+          "elapsed_ms": 38519,
+          "publication_ms": 24590,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 51137,
+          "heap": 5023616
+        },
+        {
+          "cycle": 6,
+          "op": "rollback",
+          "pid": 92,
+          "elapsed_ms": 56310,
+          "publication_ms": 39870,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 57438,
+          "heap": 5023616
+        },
+        {
+          "cycle": 7,
+          "op": "update",
+          "pid": 96,
+          "elapsed_ms": 51744,
+          "publication_ms": 31380,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 63538,
+          "heap": 5025664
+        },
+        {
+          "cycle": 7,
+          "op": "rollback",
+          "pid": 100,
+          "elapsed_ms": 60657,
+          "publication_ms": 39570,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 70238,
+          "heap": 5025664
+        },
+        {
+          "cycle": 8,
+          "op": "update",
+          "pid": 104,
+          "elapsed_ms": 48307,
+          "publication_ms": 31320,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 75838,
+          "heap": 5025664
+        },
+        {
+          "cycle": 8,
+          "op": "rollback",
+          "pid": 108,
+          "elapsed_ms": 62058,
+          "publication_ms": 41470,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 82738,
+          "heap": 5025664
+        },
+        {
+          "cycle": 9,
+          "op": "update",
+          "pid": 112,
+          "elapsed_ms": 43724,
+          "publication_ms": 26680,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 87738,
+          "heap": 5025664
+        },
+        {
+          "cycle": 9,
+          "op": "rollback",
+          "pid": 116,
+          "elapsed_ms": 50197,
+          "publication_ms": 33970,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 93338,
+          "heap": 5025664
+        },
+        {
+          "cycle": 10,
+          "op": "update",
+          "pid": 120,
+          "elapsed_ms": 41554,
+          "publication_ms": 26660,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 98138,
+          "heap": 5025664
+        },
+        {
+          "cycle": 10,
+          "op": "rollback",
+          "pid": 124,
+          "elapsed_ms": 38257,
+          "publication_ms": 25610,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 102538,
+          "heap": 5025664
+        },
+        {
+          "cycle": 11,
+          "op": "update",
+          "pid": 128,
+          "elapsed_ms": 32582,
+          "publication_ms": 20600,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 106338,
+          "heap": 5025664
+        },
+        {
+          "cycle": 11,
+          "op": "rollback",
+          "pid": 132,
+          "elapsed_ms": 37535,
+          "publication_ms": 25020,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 110538,
+          "heap": 5025664
+        },
+        {
+          "cycle": 12,
+          "op": "update",
+          "pid": 136,
+          "elapsed_ms": 30318,
+          "publication_ms": 19400,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 114138,
+          "heap": 5025664
+        },
+        {
+          "cycle": 12,
+          "op": "rollback",
+          "pid": 140,
+          "elapsed_ms": 38998,
+          "publication_ms": 26240,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 118538,
+          "heap": 5025664
+        },
+        {
+          "cycle": 13,
+          "op": "update",
+          "pid": 144,
+          "elapsed_ms": 32960,
+          "publication_ms": 21520,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 122338,
+          "heap": 5025664
+        },
+        {
+          "cycle": 13,
+          "op": "rollback",
+          "pid": 148,
+          "elapsed_ms": 38022,
+          "publication_ms": 25770,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 126738,
+          "heap": 5025664
+        },
+        {
+          "cycle": 14,
+          "op": "update",
+          "pid": 152,
+          "elapsed_ms": 32457,
+          "publication_ms": 20250,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 130438,
+          "heap": 5025664
+        },
+        {
+          "cycle": 14,
+          "op": "rollback",
+          "pid": 156,
+          "elapsed_ms": 39984,
+          "publication_ms": 26880,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 135038,
+          "heap": 5025664
+        },
+        {
+          "cycle": 15,
+          "op": "update",
+          "pid": 160,
+          "elapsed_ms": 30556,
+          "publication_ms": 19770,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 138638,
+          "heap": 5025664
+        },
+        {
+          "cycle": 15,
+          "op": "rollback",
+          "pid": 164,
+          "elapsed_ms": 39434,
+          "publication_ms": 26460,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 143038,
+          "heap": 5025664
+        },
+        {
+          "cycle": 16,
+          "op": "update",
+          "pid": 168,
+          "elapsed_ms": 38209,
+          "publication_ms": 25090,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 147438,
+          "heap": 5025664
+        },
+        {
+          "cycle": 16,
+          "op": "rollback",
+          "pid": 172,
+          "elapsed_ms": 43056,
+          "publication_ms": 28800,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 152439,
+          "heap": 5025664
+        },
+        {
+          "cycle": 17,
+          "op": "update",
+          "pid": 176,
+          "elapsed_ms": 41929,
+          "publication_ms": 28450,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 157339,
+          "heap": 5025664
+        },
+        {
+          "cycle": 17,
+          "op": "rollback",
+          "pid": 180,
+          "elapsed_ms": 56055,
+          "publication_ms": 33680,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 163648,
+          "heap": 5025664
+        },
+        {
+          "cycle": 18,
+          "op": "update",
+          "pid": 184,
+          "elapsed_ms": 44026,
+          "publication_ms": 28630,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 168748,
+          "heap": 5025664
+        },
+        {
+          "cycle": 18,
+          "op": "rollback",
+          "pid": 188,
+          "elapsed_ms": 47006,
+          "publication_ms": 31440,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 174148,
+          "heap": 5025664
+        },
+        {
+          "cycle": 20,
+          "op": "update",
+          "pid": 210,
+          "elapsed_ms": 30657,
+          "publication_ms": 20760,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 208153,
+          "heap": 5027712
+        },
+        {
+          "cycle": 20,
+          "op": "rollback",
+          "pid": 214,
+          "elapsed_ms": 35714,
+          "publication_ms": 24070,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 212253,
+          "heap": 5027712
+        },
+        {
+          "cycle": 21,
+          "op": "update",
+          "pid": 218,
+          "elapsed_ms": 29453,
+          "publication_ms": 18600,
+          "verified": "cd668f4b3713cec559352e23c155c47e03030638",
+          "tick": 215753,
+          "heap": 5027712
+        },
+        {
+          "cycle": 21,
+          "op": "rollback",
+          "pid": 222,
+          "elapsed_ms": 41124,
+          "publication_ms": 28630,
+          "verified": "a048f4ce16d734e6a8b914513afc6c42ad05dd20",
+          "tick": 220453,
+          "heap": 5027712
+        }
+      ]
+    },
+    "personal_repository_head": "04aa6a54f1e67954ab7b7933ff3dd859f8275520",
+    "config_user_name": "Preserved",
+    "user_publication_ms": {
+      "generation105": {
+        "update": 47170,
+        "rollback": 31010
+      },
+      "offline_rollback_generation108": 27520
+    },
+    "stopped_volume_comparisons": [
+      {
+        "generation": 105,
+        "matched_files": 56
+      },
+      {
+        "generation": 107,
+        "matched_files": 56
+      },
+      {
+        "generation": 108,
+        "matched_files": 56
+      }
+    ],
+    "cross_user": {
+      "secondary_uid": 2101,
+      "reciprocal_directory_access": "denied",
+      "secondary_rollback": "no owned Applications",
+      "secondary_install": "directory sync rejected, no staged bundle",
+      "ssh_auth_restored": true
+    },
+    "final_build": {
+      "generation": 109,
+      "revision": 1,
+      "scope": [
+        "system",
+        "user"
+      ],
+      "user_regression": [
+        "remove",
+        "install",
+        "remove"
+      ],
+      "user_git_present_at_shutdown": false,
+      "remaining_files_matched": 42,
+      "after_exit": {
+        "tasks": 39,
+        "fds": 111,
+        "pending": 1,
+        "deferred": 1,
+        "sessions": 0,
+        "receipts": 0,
+        "grants": 0,
+        "used": 245415936,
+        "heap": 4827288
+      }
+    }
+  },
+  "open": [
+    "Atomic exclusion of new launches and same-UID writers",
+    "Torn records, short copies, FAT dual links and physical power loss",
+    "System-specific interruption matrix",
+    "Durable second Home and forged native grant tests",
+    "Independent SM registry pinning",
+    "Service-local allocation and lease accounting",
+    "Retained slot reclamation",
+    "Private Helios alias and graphical pin behavior",
+    "Outstanding REMOVE-01 gates"
+  ],
+  "local_evidence_sha256": {
+    "accepted.json": "c96f7527f876e83b3d15ddfd745e06060cfbbec6ec5d47adf1c83b0c2591bdbc",
+    "after-catalog.verify": "ab8f0486ee494f1f0a773c3d940ef1331da212e824c5318fed85e18d008a34d4",
+    "after-cleanup.verify": "9a8111c9270ba6716b3baf7f117ca556dbf2a4d7faf9a8dc7c0f6af7a4b6a073",
+    "after-download.verify": "0516f9d4be4caf48ad3cb3aa73a5f273bbc229e04227214bec62ddb36077f4c9",
+    "after-preserved.verify": "d83802747891ae2263422ae4e8b6e530f9f91f91cf0c7212083cb5052c35122d",
+    "after-published.verify": "fdb14935254672b8df4eef464038f2413dc87062729b3bb7556de9bf5bb7430b",
+    "after-rollback.verify": "23ce14796b8007ce1171af47b79bdcb6af0bd328b061de7fb6c00a9b9c491de0",
+    "after-staging.verify": "e9cf758832d9dfdfaf75f06acb37025599a07dcd76ecfacdcc9973484d39a8b9",
+    "boot-fail106.serial": "2823b9bcc484905bb1d0dcc2d732acd6296bea88831fbe7e3ce753abca8ddcc1",
+    "ca.der": "20e5e61567ae3fff1ccafa2f392230d40f99561da992f2a424b365f017129c25",
+    "catalog.dir": "be4333b225ddf1d840a37575cd0e8f347c5f1bce957c685adb386ed194821dba",
+    "catalog.qmp": "84b4977a3394c59f930108fe38479db07eb0a3fd4d18bb728fc5afc2bf90fb46",
+    "catalog.serial": "681c8cde42856ab81f8567c79c38f54d543336fd254688c5af0dc2aa49fea1f2",
+    "cleanup.dir": "c00dfdcb69927f6df17cc8864dc354b4e539392f0711fb3210e0ebd78eb89c68",
+    "cleanup.qmp": "80289e351f00f4edcc4b67f91b36e64825ee23f003f8e6a12e852e19fe161af8",
+    "cleanup.serial": "c3932491bf207c798f73ef8f689eb3aedb4c8ce20b89add91bb1e7bf3dff8c3e",
+    "cycles.jsonl": "df655eec1cd1357d19faaa870a8c012b2d14602689a49404673196f33280e910",
+    "cycles.serial": "d20c3b3af72a487b1308dd71bf7dee759a17e1963285f87cbf04d9cf516ea60b",
+    "cycles.verify": "98fdbf2beb121c96f8e80ba3bfe141f626e1d1900b9fd76accb05b23fd1a1b11",
+    "download.dir": "9befa79b7c3609e73ae61f37c981bec61ef41325fccadf01565dd23c48f7e5b6",
+    "download.hashes": "f2da3eba3a53b05a0927e226e901f7616581f3f225eded84617738bd7db489e8",
+    "download.qmp": "a7d210062738ec576e18e520c247926eb276dc705cd5eddfd989a0703a427aa7",
+    "download.serial": "dd168b8a0bdec1c03c8bed850cc6dc2eaffe4177f29b6e2af109079c77e135d7",
+    "extra.jsonl": "05c388f27236cb5e96d0d80f4a5d7f1c0cce21c9005cb1f2c7acd3348356a5a3",
+    "failed106.qmp": "bd34d50ea958c9b0f351041d230547536d3826e65af66b2b3c939ba8cec78be1",
+    "gen105-cycles.jsonl": "7566feb53326d0ab868645850acc90d7857eae779e2c9f742d72607172d13134",
+    "gen105.hashes": "f2da3eba3a53b05a0927e226e901f7616581f3f225eded84617738bd7db489e8",
+    "gen105.json": "89cbef748e9c8c2b94e20024c5a9097dfe72e01910179dc243133ca5a2c1d8d1",
+    "gen105.serial": "6cc1eb0604119772c8befac15dbcdcd812eba993ee0108913df6e1ece07894ae",
+    "gen105.verify": "a7599d93b9ad09ff5b5ddca8a4d4003e3628a712e13f300b694b86c87cbdf324",
+    "gen106-failed.json": "db08fdc3e3ee6b4de2a17dba1ffa81370c1fd53ac0bc77297ab9a1b82264b8a5",
+    "gen106.patch": "460850f068ca9e1a21be7dd99911865280db80135e2ba3cc85c420d8fd76af9b",
+    "gen107.hashes": "f2da3eba3a53b05a0927e226e901f7616581f3f225eded84617738bd7db489e8",
+    "gen107.json": "f2ca60162952bfaaa8be992ede6be771e8dab356cb4821631a8a39adcb2fa4db",
+    "gen107.serial": "79382e2029dabfea7f54506fdc629c880441b4653d9de19eacec9956172dd878",
+    "gen107.verify": "e1eeec57e92726d024d68df1323925253fb67a1729eb070aec96ae2a36202096",
+    "gen108.hashes": "f2da3eba3a53b05a0927e226e901f7616581f3f225eded84617738bd7db489e8",
+    "gen108.json": "07cb417b4878ad6c9478deed98d414c5f21acb725c2c6e4b84ebf9d99670609b",
+    "gen108.serial": "510e6cffcd8159a520eaa0575de0f141bf8df1b5275fa28941eb8e2b988aa085",
+    "gen108.verify": "a21e95e18a7d64f0f853749831b4273e2a3d1b2738fb9f3c890449b33b2be592",
+    "gen109.dir": "64b372e1eb3895a95a23527ecf319965d0f9b432022c6bf343c7a01d2ba238fd",
+    "gen109.hashes": "e7024332798983a891e79b3416dd985aef72f42e6de38f93f1636069d979daf5",
+    "gen109.json": "62f88725c7f7d441a202beddeea11dbef41d74adfe8e4958c649c955b3a00bf3",
+    "gen109.serial": "da66060658b96419cbc5eef2e0e7b09099ed37540191ec191e92dfd890a9e3a8",
+    "gen109.verify": "b4fab7af0185b50f858a3b1c7938ac6390ccbbb073975c4baa8b6aec507e8d06",
+    "preserved.dir": "3c8128bbd3253377877f201df591cd086da8158ce159bf329e186d49de009485",
+    "preserved.qmp": "33614fd73a6d682b58920db7821e344710930e5e4f168f7ed69f2f8f528da715",
+    "preserved.serial": "7393c7bc3b1c8cc87cea36de41e0d208c1adf4c1fe00ca83354554c27ea3c50f",
+    "published.dir": "88462693a30bd75b4e19f9a8812173f325626d10e89b9e5d33375eec55822f7c",
+    "published.qmp": "c8924d84c467eb8bc537540ba6559efaf3faea6ab294f53d6138bdfb55078401",
+    "published.serial": "45ee26f95659669486ced30f628fc19f0d3cd8a9a295dbf98a03a7eba191105f",
+    "recheck-lib.log": "145cf9401fe592eb7e6a9f2e0a09b4b91c85013760a63d330b15790a7673a6a4",
+    "recheck-reg1.log": "b4efe33343adcd3682e166604b17c452007c56db79c6e914dbf9646d53f8db8d",
+    "recheck-reg2.log": "dd90eb2216675003b258057434614e6623ba834768f6b65dfd82a46b13e1b4df",
+    "rollback.dir": "f1bd0d6c8ef91b5bc18d175c1bbb0e537e00019f164450cbc347abef89fe16e0",
+    "rollback.qmp": "86ba5b98d415f25815d26d266eaca6314f057ce5ad145d611eb14ac0a0dd88d8",
+    "rollback.serial": "efa93e7789d695ad875c640397109d86b4bcceb24d03e03c23bee5b864173352",
+    "seed108.sha256": "edcca5935481caee42a09c4cc13b44b205fe023651471b6ef27dcc51ce6724f2",
+    "seq3.json": "65418cd4632a8dadb82e710dcbdb8b866f55030a360b7ab2188efd186ed4011c",
+    "space.serial": "be3763b4fbbfe9df22a3cdf796215acbfa3e9ca00636a5cb1bc4098739791fe7",
+    "staging.dir": "3b4f238015bb355ccbbf5f81f43fe7cf7e79ac46327d48269d456eecf31fd9c7",
+    "staging.qmp": "6fc832e58e997adba9fc8e57e9a9981fffd646c803bfa1b167c3631eb224a8d6",
+    "staging.serial": "7b0f107db420539258073a32c9d5c7d9d1d227f7d85dac1305cc72e82db8eca0",
+    "tls.patch": "c4d472178c791402cea849533a3023dfaa2c8ed57c26e983b50b6f1b5438cf22"
+  }
+}
