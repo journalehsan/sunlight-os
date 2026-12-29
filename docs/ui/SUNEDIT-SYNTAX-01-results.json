@@ -1,0 +1,278 @@
+{
+  "milestone": "SUNEDIT-SYNTAX-01",
+  "date": "2026-12-29",
+  "baseline": "572ee5a7c",
+  "source": "4a31a69a7669c77b953c46944ee1de8474ed89e1",
+  "backend": "syntax-highlight 0.1.0 + local C/C++ scanner adaptation",
+  "feature": "sunlight-ui/editor-syntax",
+  "host": {
+    "target": "x86_64-unknown-linux-gnu",
+    "editor": {
+      "lib": 4,
+      "binary": 18,
+      "ignored_samples_run_separately": 2
+    },
+    "ui": {
+      "app_rich_label_svg_editor_syntax": 312,
+      "with_wayland_keyboard": 314,
+      "isolated_kwin_clipboard": 1,
+      "two_editors": "pass",
+      "bare_default_check": "pass"
+    },
+    "vendor_integration": 18,
+    "failed": 0
+  },
+  "performance": {
+    "method": "Hosted release. First viewport at 900x640, 50 insert/backspace pairs per case. Whole-process private KiB after warm view. CPU is thread runtime for 100 events. One run.",
+    "schemes_static_bytes": 1248,
+    "grammar_dynamic_cache_bytes": 0,
+    "columns": [
+      "bytes",
+      "syntax_enabled",
+      "initial_prepare_ns",
+      "provider_vector_capacity_bytes",
+      "private_KiB",
+      "median_edit_ns",
+      "median_update_ns",
+      "median_frame_ns",
+      "p95_frame_ns",
+      "cpu_ns_100_frames"
+    ],
+    "samples": [
+      [
+        1024,
+        false,
+        946,
+        0,
+        4460,
+        849,
+        64,
+        817929,
+        840622,
+        80783001
+      ],
+      [
+        1024,
+        true,
+        25909,
+        4224,
+        4508,
+        3845,
+        7684,
+        1372374,
+        2525280,
+        172001878
+      ],
+      [
+        102400,
+        false,
+        399,
+        0,
+        4860,
+        1091,
+        67,
+        1144309,
+        1755698,
+        125685650
+      ],
+      [
+        102400,
+        true,
+        30079,
+        6272,
+        4988,
+        1246,
+        4680,
+        1843096,
+        1877192,
+        184548592
+      ],
+      [
+        1048576,
+        false,
+        464,
+        0,
+        8340,
+        894,
+        61,
+        1139906,
+        1153021,
+        113723325
+      ],
+      [
+        1048576,
+        true,
+        29130,
+        6272,
+        8588,
+        1073,
+        4451,
+        1840120,
+        1854654,
+        183639322
+      ],
+      [
+        10485760,
+        false,
+        649,
+        0,
+        42900,
+        939,
+        63,
+        1134897,
+        1150296,
+        113752189
+      ],
+      [
+        10485760,
+        true,
+        30958,
+        6272,
+        44652,
+        1016,
+        4343,
+        1836336,
+        1854352,
+        183589870
+      ],
+      [
+        262144,
+        false,
+        698,
+        0,
+        17416,
+        96655,
+        64,
+        440493,
+        454587,
+        43900286
+      ],
+      [
+        262144,
+        true,
+        612,
+        0,
+        17416,
+        88899,
+        189,
+        440816,
+        452670,
+        43917424
+      ]
+    ],
+    "long_line_bytes": 262144,
+    "long_line_behavior": "plain fallback in both cases",
+    "unclipped_long_line_median_frame_ns": [
+      108622150,
+      117166405
+    ]
+  },
+  "native": {
+    "vm": "sunlight-devvm03-isolated",
+    "resolution": [
+      1280,
+      720
+    ],
+    "scale": 1,
+    "accel": "KVM",
+    "generation": 70,
+    "payload": {
+      "version": "0.3.11776-alpha.3",
+      "revision": "4a31a69a7669c77b953c46944ee1de8474ed89e1",
+      "dirty": false,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "ce93212e6748de9b3d652c41cb730bb94ae54edf321006ede6fc36e26aaeae08",
+        "boot/sunlight-resources.bin": "530bd085dcf6d0f7af347df208ec50df2cd25c31e90cf7843b9b5875646f5305"
+      },
+      "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+      "id": "603da480884d39199b3a633b6188af683cbd18f04d93d363dc53e3b1522b2e3e"
+    },
+    "expected_installed_running_match": true,
+    "ssh_after_desktop_both_boots": true,
+    "editor_elf": {
+      "baseline_bytes": 2392712,
+      "bytes": 2486920,
+      "delta": 94208,
+      "sha256": "05de02bbc81427b70bd86a01b7c76c8a07bd98b08d238b476bc96e3967aeeb43",
+      "bank": 0
+    },
+    "verified_live_pids": [
+      [
+        75,
+        81,
+        89
+      ],
+      [
+        55,
+        62,
+        91
+      ]
+    ],
+    "pid_run_to_visible_ms_and_reaped_user_frames": [
+      [
+        75,
+        90,
+        684
+      ],
+      [
+        81,
+        80,
+        748
+      ],
+      [
+        89,
+        110,
+        748
+      ],
+      [
+        55,
+        110,
+        748
+      ],
+      [
+        62,
+        80,
+        748
+      ],
+      [
+        84,
+        90,
+        683
+      ],
+      [
+        91,
+        90,
+        683
+      ]
+    ],
+    "idle_top": {
+      "pid": 81,
+      "private_MiB": 2.9,
+      "cpu_percent": "<0.1"
+    },
+    "manual_modes": 18,
+    "system_follow": "host Theme plus application light switch",
+    "after_reboot": {
+      "palette": "Dracula",
+      "highlighting": false,
+      "language": "C++",
+      "fixture_recreated_from_home": true
+    },
+    "cmp_exit_status": {
+      "saved_rust": 0,
+      "python": 0,
+      "mixed_modes": 0
+    },
+    "live_instances_after_close": 0,
+    "stopped": true,
+    "protected_devvm": "stopped generation 60"
+  },
+  "limitations": [
+    "Lexical approximations documented in Markdown",
+    "No separate global appearance notification in Window::run",
+    "State cap 32768 lines, oversized line stops suffix, per-frame token bounds",
+    "Native open cap 512 KiB. Large workloads and stale layer injection hosted only",
+    "Wayland component and clipboard coverage only. No native input-to-photon timing"
+  ]
+}
