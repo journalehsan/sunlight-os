@@ -374,3 +374,29 @@ fn provider_tracks_and_restarts_without_position_traffic() {
     drop(provider);
     assert_eq!(cli.enumerate(0), Ok(None));
 }
+
+#[test]
+fn thumbnail_is_atomic_owner_only_and_track_bound() {
+    let b=RefCell::new(Registry::new(2));
+    let mut player=Client(Link(&b,peer(1,auth::APPLICATION)));
+    let mut shell=Client(Link(&b,peer(2,auth::SHELL)));
+    let mut foreign=Client(Link(&b,peer(3,auth::APPLICATION)));
+    let mut s=state();
+    let h=player.register(&s).unwrap();
+    shell.subscribe().unwrap();
+    assert_eq!(shell.rpc(ART_PUT,[h.id,256,1,1]),Err(Error::Denied));
+    let t=thumbnail::Thumbnail::sample(32,16,|_,_|0xff0012);
+    for i in (0..thumbnail::WORDS).step_by(2) {
+        assert!(matches!(shell.thumbnail(h),Err(Error::Missing)));
+        player.rpc(ART_PUT,[h.id,256+i as u64,t.0[i],t.0[i+1]]).unwrap();
+    }
+    assert_eq!(shell.subscribe(),Ok(Change::Event(h,METADATA)));
+    assert!(matches!(foreign.thumbnail(h),Err(Error::Missing)));
+    let out=shell.thumbnail(h).unwrap();
+    assert_eq!(out.pixels().next(),Some(0xff000000));
+    assert_eq!(out.pixels().nth(300),Some(0xfff80010));
+    s.metadata.track+=1;
+    let new=player.update(h,&s,false).unwrap();
+    assert!(matches!(shell.thumbnail(h),Err(Error::Conflict)));
+    assert!(matches!(shell.thumbnail(new),Err(Error::Missing)));
+}

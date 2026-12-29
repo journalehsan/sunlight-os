@@ -836,7 +836,17 @@ impl MelodyMinaApp {
                 self.track_title = tags.title.unwrap_or(fallback_title);
                 self.track_artist = tags.artist.unwrap_or_else(|| String::from("Unknown"));
                 self.track_album = tags.album.unwrap_or_else(|| String::from("Unknown"));
-                self.artwork = tags.cover.as_deref().and_then(|cover| {
+                // The two shipped MP3s have companion JPEGs instead of APIC tags.
+                let companion: Option<&[u8]> = match (
+                    self.track_artist.as_str(), self.track_album.as_str(), self.track_title.as_str(),
+                ) {
+                    ("SunlightOS Audio", "The Light We Leave", "Leave a Little Sunlight On") =>
+                        Some(include_bytes!("../../assets/sounds/Leave a Little Sunlight On.jpeg")),
+                    ("SunlightOS Audio", "The Light We Leave", "The Dawn We Made") =>
+                        Some(include_bytes!("../../assets/sounds/The Dawn We Made.jpeg")),
+                    _ => None,
+                };
+                self.artwork = tags.cover.as_deref().or(companion).and_then(|cover| {
                     let (width, height) =
                         sunlight_ui::image::inspect_image_dimensions(cover).ok()?;
                     (u64::from(width) * u64::from(height) <= 1024 * 1024)

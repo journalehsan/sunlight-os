@@ -71,7 +71,17 @@ impl MelodyMinaApp {
             },
             ..State::default()
         };
-        match self.session.sync(state, live.seek_epoch) {
+        let command = self.session.sync(state, live.seek_epoch);
+        if let Some(image) = &self.artwork {
+            self.session.thumbnail(live.generation, || {
+                sunlight_media_session::native::thumbnail::Thumbnail::sample(
+                    image.width as usize,
+                    image.height as usize,
+                    |x, y| image.pixel(x as u32, y as u32),
+                )
+            });
+        }
+        match command {
             Some(Play) if !self.media.shows_pause() => self.activate_control(4),
             Some(Pause) if self.media.shows_pause() => self.activate_control(4),
             Some(Stop) => self.activate_control(2),

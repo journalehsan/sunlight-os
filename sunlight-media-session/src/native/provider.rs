@@ -35,6 +35,7 @@ pub struct Provider<T: Transport = Native> {
     sequence: u64,
     recover: bool,
     retry_after: u64,
+    art: Option<(u64, u64, usize, thumbnail::Thumbnail)>,
 }
 impl Default for Provider {
     fn default() -> Self {
@@ -51,15 +52,54 @@ impl<T: Transport> Provider<T> {
             sequence: 0,
             recover: false,
             retry_after: 0,
+            art: None,
         }
     }
     pub fn close(&mut self) {
         if let Some(h) = self.handle.take() {
             let _ = self.client.unregister(h.id);
         }
+        self.art = None;
         self.published = None;
         self.recover = false;
         self.retry_after = 0;
+    }
+    /// Advance a bounded upload from the existing provider event loop.
+    pub fn thumbnail(&mut self, track: u64, capture: impl FnOnce() -> thumbnail::Thumbnail) {
+        let Some(h) = self.handle else { return };
+        if !self
+            .published
+            .as_ref()
+            .is_some_and(|s| s.metadata.track == track)
+        {
+            return;
+        }
+        if self
+            .art
+            .as_ref()
+            .is_none_or(|a| (a.0, a.1) != (h.id, track))
+        {
+            self.art = Some((h.id, track, 0, capture()));
+        }
+        let (_, _, offset, t) = self.art.as_mut().unwrap();
+        for _ in 0..8 {
+            let i = *offset;
+            if i >= t.0.len() {
+                break;
+            }
+            if self
+                .client
+                .rpc(
+                    ART_PUT,
+                    [h.id, (h.revision << 8) | i as u64, t.0[i], t.0[i + 1]],
+                )
+                .is_err()
+            {
+                *offset = t.0.len();
+                break;
+            }
+            *offset += 2;
+        }
     }
     pub fn sync(&mut self, mut state: State, epoch: u64) -> Option<Command> {
         let now = now_us();

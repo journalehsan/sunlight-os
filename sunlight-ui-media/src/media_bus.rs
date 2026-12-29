@@ -67,7 +67,20 @@ impl VideoSessionLink {
             self.provider.close();
             return None;
         }
-        match self.provider.sync(self.state(s, foreground), 0)? {
+        let command = self.provider.sync(self.state(s, foreground), 0);
+        // Keep document pixels private, including same-origin posters.
+        if !self.browser {
+            if let Some(frame) = &s.picture {
+                self.provider.thumbnail(self.metadata.track, || {
+                    let (w, h) = frame.dimensions();
+                    bus::native::thumbnail::Thumbnail::sample(w, h, |x, y| {
+                        let i = y * frame.layout.stride() + 4 * x;
+                        u32::from_le_bytes(frame.pixels[i..i+4].try_into().unwrap())
+                    })
+                });
+            }
+        }
+        match command? {
             bus::Command::Play if s.state != State::Playing => Some(Command::Play),
             bus::Command::Pause if s.state == State::Playing => Some(Command::Pause),
             bus::Command::Stop => Some(Command::Stop),

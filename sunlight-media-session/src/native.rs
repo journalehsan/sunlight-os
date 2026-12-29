@@ -18,10 +18,13 @@ const LEAVE: u64 = BASE + 10;
 const REMOVE: u64 = BASE + 11;
 const IMAGE: u64 = BASE + 14;
 const PENDING: u64 = BASE + 15;
+const ART_PUT: u64 = BASE + 16;
+const ART_READ: u64 = BASE + 17;
+pub mod thumbnail;
 const OK: u64 = BASE + 12;
 const FAIL: u64 = BASE + 13;
 pub fn accepts(label: u64) -> bool {
-    (BEGIN..=REMOVE).contains(&label) || matches!(label, IMAGE | PENDING)
+    (BEGIN..=REMOVE).contains(&label) || matches!(label, IMAGE | PENDING | ART_PUT | ART_READ)
 }
 type Words = [u64; 36];
 type Frame = [u64; 4];

@@ -5,6 +5,8 @@ struct Entry {
     owner: Peer,
     h: Handle,
     state: State,
+    art: [u64; thumbnail::WORDS],
+    used: usize,
     pending: Option<(Peer, Command)>,
 }
 struct Upload {
@@ -230,6 +232,8 @@ impl Registry {
                         owner: p,
                         h,
                         state,
+                        art: [0; thumbnail::WORDS],
+                        used: 0,
                         pending: None,
                     });
                     (self.provider)(p);
@@ -247,6 +251,11 @@ impl Registry {
                     let mut mask = 0;
                     if old.status != state.status {
                         mask |= PLAYBACK
+                    }
+                    if old.metadata.track != state.metadata.track
+                        || old.metadata.artwork != state.metadata.artwork
+                    {
+                        e.used = 0;
                     }
                     if old.metadata != state.metadata {
                         mask |= METADATA
@@ -314,11 +323,40 @@ impl Registry {
                     return Ok([1, 0, 0, 0]);
                 }
             }
-            PENDING | IMAGE | READ | OWNER | SEND | TAKE | REMOVE => {
+            ART_PUT | ART_READ | PENDING | IMAGE | READ | OWNER | SEND | TAKE | REMOVE => {
                 let i = self.index(p, id)?;
                 let e = self.entries[i].as_mut().unwrap();
                 match op {
-                    IMAGE | READ | OWNER if e.h.revision != b => return Err(Error::Conflict),
+                    ART_READ | IMAGE | READ | OWNER if e.h.revision != b => {
+                        return Err(Error::Conflict)
+                    }
+                    ART_PUT => {
+                        if e.owner != p {
+                            return Err(Error::Denied);
+                        }
+                        if !matches!(
+                            e.state.metadata.artwork,
+                            Artwork::EmbeddedCover | Artwork::Film
+                        ) || e.h.revision != b >> 8
+                            || e.used != (b & 255) as usize
+                            || e.used >= thumbnail::WORDS
+                        {
+                            return Err(Error::Conflict);
+                        }
+                        e.art[e.used..e.used + 2].copy_from_slice(&[c, d]);
+                        e.used += 2;
+                        if e.used == thumbnail::WORDS {
+                            let h = e.h;
+                            self.event(p, h, METADATA);
+                        }
+                    }
+                    ART_READ if d == 0 && c < (thumbnail::WORDS / 4) as u64 => {
+                        if e.used != thumbnail::WORDS {
+                            return Err(Error::Missing);
+                        }
+                        let start = c as usize * 4;
+                        return Ok(e.art[start..start + 4].try_into().unwrap());
+                    }
                     IMAGE if c | d == 0 => {
                         let bytes = (self.image)(e.owner.pid, e.owner.generation);
                         let mut out = [0; 4];
