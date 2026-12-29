@@ -8,6 +8,7 @@ use crate::geom::{Point, Rect};
 use crate::paint::Canvas;
 use crate::theme::Theme;
 
+use super::editor_document::{DecorationStyle, History};
 use super::text_buffer::{TextBuffer, TextPosition, TextRange};
 use super::text_context_menu::{TextCommand, TextContextMenu, TextMenuState, TextWidgetKind};
 
@@ -134,6 +135,7 @@ impl TextEditorResponse {
 
 pub struct TextEditor<'a> {
     pub rect: Rect,
+    pub(super) history: Option<&'a mut History>,
     buffer: &'a mut TextBuffer,
     state: &'a mut TextEditorState,
     font: Option<&'a dyn VecText>,
@@ -149,6 +151,7 @@ impl<'a> TextEditor<'a> {
     pub fn new(rect: Rect, buffer: &'a mut TextBuffer, state: &'a mut TextEditorState) -> Self {
         Self {
             rect,
+            history: None,
             buffer,
             state,
             font: None,
@@ -182,7 +185,7 @@ impl<'a> TextEditor<'a> {
     }
 
     pub fn with_editable(mut self, editable: bool) -> Self {
-        self.editable = editable;
+        self.editable = editable && (self.history.is_none() || self.editable);
         self
     }
 
@@ -246,7 +249,7 @@ impl<'a> TextEditor<'a> {
             }
         }
         if let Some(range) = self.state.selection_range(self.buffer) {
-            self.draw_selection(canvas, theme, range);
+            self.draw_range(canvas, theme, range, None);
         }
 
         let line_h = self.line_height() as i32;
@@ -264,13 +267,15 @@ impl<'a> TextEditor<'a> {
                 let mut number = [0u8; 20];
                 let label = decimal(line_index + 1, &mut number);
                 let width = self.measure(label) as i32;
-                self.draw_text(
-                    canvas,
-                    label,
-                    self.rect.x + self.gutter_width as i32 - width - 6,
-                    y,
-                    theme.text_dim,
-                );
+                if width + 6 <= self.gutter_width as i32 {
+                    self.draw_text(
+                        canvas,
+                        label,
+                        self.rect.x + self.gutter_width as i32 - width - 6,
+                        y,
+                        theme.text_dim,
+                    );
+                }
             }
             if text_x >= self.rect.right()
                 || text_x >= canvas.width as i32
@@ -301,6 +306,43 @@ impl<'a> TextEditor<'a> {
                 row_canvas.vline(x, 0, self.line_height().saturating_sub(2), theme.text);
             }
         }
+        if let Some(history) = &self.history {
+            let limit = self.state.scroll_line + self.visible_line_count();
+            for (_, layer) in &history.layers {
+                for item in layer.iter().take_while(|d| d.range.start.line < limit) {
+                    if item.range.end.line >= self.state.scroll_line {
+                        self.draw_range(canvas, theme, item.range, Some(item.style));
+                    }
+                }
+            }
+        }
+    }
+
+    /// Paint sorted, single-line matches without copying the search index.
+    pub fn draw_search(
+        &self,
+        canvas: &mut Canvas,
+        theme: &Theme,
+        matches: &[TextRange],
+        current: Option<usize>,
+    ) {
+        let first = matches.partition_point(|r| r.start.line < self.state.scroll_line);
+        let limit = self.state.scroll_line + self.visible_line_count();
+        for (i, &range) in matches
+            .iter()
+            .enumerate()
+            .skip(first)
+            .take_while(|(_, r)| r.start.line < limit)
+        {
+            self.draw_range(
+                canvas,
+                theme,
+                range,
+                Some(DecorationStyle::Search {
+                    current: current == Some(i),
+                }),
+            );
+        }
     }
 
     pub fn draw_context_menu(&self, canvas: &mut Canvas, theme: &Theme) {
@@ -309,19 +351,36 @@ impl<'a> TextEditor<'a> {
         }
     }
 
-    fn draw_selection(&self, canvas: &mut Canvas, theme: &Theme, range: TextRange) {
+    fn draw_range(
+        &self,
+        canvas: &mut Canvas,
+        theme: &Theme,
+        range: TextRange,
+        style: Option<DecorationStyle>,
+    ) {
+        use DecorationStyle::*;
         let line_h = self.line_height() as i32;
         let text_x = self.text_x();
-        for line_index in range.start.line..=range.end.line {
-            if line_index < self.state.scroll_line {
-                continue;
-            }
+        for line_index in range.start.line.max(self.state.scroll_line)
+            ..=range.end.line.min(self.buffer.line_count() - 1)
+        {
             let row = line_index - self.state.scroll_line;
             let y = self.rect.y + row as i32 * line_h;
             if y >= self.rect.bottom() {
                 break;
             }
             let line = self.buffer.line(line_index).unwrap_or("");
+            let h = self
+                .line_height()
+                .saturating_sub(1)
+                .min((self.rect.bottom() - y) as u32);
+            if let Some(Gutter(color)) = style {
+                canvas.fill_rect(
+                    Rect::new(self.rect.x, y, self.gutter_width.min(3), h),
+                    color,
+                );
+                continue;
+            }
             let start_col = if line_index == range.start.line {
                 range.start.col
             } else {
@@ -339,17 +398,53 @@ impl<'a> TextEditor<'a> {
                 let x = start.max(text_x);
                 let end = (start + width.max(4) as i32).min(self.rect.right());
                 if end > x {
-                    canvas.fill_rect(
-                        Rect::new(
-                            x,
-                            y,
-                            (end - x) as u32,
-                            self.line_height()
-                                .saturating_sub(1)
-                                .min(self.rect.bottom().saturating_sub(y) as u32),
-                        ),
-                        theme.chrome.selection,
-                    );
+                    let rect = Rect::new(x, y, (end - x) as u32, h);
+                    match style {
+                        None => canvas.fill_rect(rect, theme.chrome.selection),
+                        Some(Diagnostic(color)) if h > 0 => {
+                            canvas.hline(x, rect.bottom() - 1, rect.w, color)
+                        }
+                        Some(Foreground(color))
+                            if x >= 0
+                                && y >= 0
+                                && x < canvas.width as i32
+                                && y < canvas.height as i32 =>
+                        {
+                            let mut clip = canvas.sub_canvas(rect);
+                            self.draw_text(
+                                &mut clip,
+                                line,
+                                text_x - self.state.scroll_x as i32 - x,
+                                0,
+                                color,
+                            );
+                        }
+                        Some(Search { .. } | Background(_)) => {
+                            let fill = match style {
+                                Some(Background(color)) => color,
+                                _ => {
+                                    let current = matches!(style, Some(Search { current: true }));
+                                    let c = if current {
+                                        theme.accent
+                                    } else {
+                                        theme.text_dim
+                                    };
+                                    crate::Color::rgba(
+                                        c.r(),
+                                        c.g(),
+                                        c.b(),
+                                        if current { 110 } else { 60 },
+                                    )
+                                }
+                            };
+                            for py in y..rect.bottom() {
+                                for px in x..end {
+                                    canvas.blend_pixel(px, py, fill);
+                                }
+                            }
+                        }
+                        _ => {}
+                    }
                 }
             };
             #[cfg(feature = "rich-label")]
@@ -405,7 +500,7 @@ impl<'a> TextEditor<'a> {
                 if keycode == KEY_ESC && self.state.menu.take().is_some() {
                     TextEditorResponse::consumed()
                 } else if ctrl {
-                    self.handle_shortcut(keycode)
+                    self.handle_shortcut(keycode, shift)
                 } else if self.state.menu.is_none() {
                     self.handle_navigation_or_delete(keycode, shift)
                 } else {
@@ -563,8 +658,8 @@ impl<'a> TextEditor<'a> {
             can_delete: self.editable
                 && (self.state.has_selection(self.buffer)
                     || self.buffer.cursor() != self.buffer.document_end()),
-            can_undo: false,
-            can_redo: false,
+            can_undo: self.editable && self.history.as_ref().is_some_and(|h| h.can_step(false)),
+            can_redo: self.editable && self.history.as_ref().is_some_and(|h| h.can_step(true)),
         };
         self.state.menu = Some(TextContextMenu::open_at(
             x,
@@ -589,8 +684,20 @@ impl<'a> TextEditor<'a> {
         TextEditorResponse::selection()
     }
 
-    fn handle_shortcut(&mut self, keycode: u8) -> TextEditorResponse {
+    fn handle_shortcut(&mut self, keycode: u8, shift: bool) -> TextEditorResponse {
+        if matches!(keycode, KEY_LEFT | KEY_RIGHT | KEY_HOME | KEY_END) {
+            let before = self.buffer.cursor();
+            let moved = match keycode {
+                KEY_LEFT => self.buffer.move_word_left(),
+                KEY_RIGHT => self.buffer.move_word_right(),
+                KEY_HOME => self.buffer.move_document_home(),
+                _ => self.buffer.move_document_end(),
+            };
+            return self.finish_navigation(before, moved, shift, false);
+        }
         let command = match keycode {
+            0x2c if self.history.is_some() && !shift => Some(TextCommand::Undo),
+            0x2c | 0x15 if self.history.is_some() => Some(TextCommand::Redo),
             KEY_A => Some(TextCommand::SelectAll),
             KEY_C => Some(TextCommand::Copy),
             KEY_X if self.editable => Some(TextCommand::Cut),
@@ -604,7 +711,7 @@ impl<'a> TextEditor<'a> {
 
     fn handle_navigation_or_delete(&mut self, keycode: u8, shift: bool) -> TextEditorResponse {
         if keycode == KEY_DELETE && self.editable {
-            let changed = self.delete_selection() || self.buffer.delete_forward();
+            let changed = self.delete_adjacent(false);
             return if changed {
                 TextEditorResponse::changed()
             } else {
@@ -639,10 +746,25 @@ impl<'a> TextEditor<'a> {
             KEY_END => self.buffer.move_end(),
             _ => false,
         };
-        if !moved {
+        if !matches!(
+            keycode,
+            KEY_LEFT | KEY_RIGHT | KEY_HOME | KEY_END | KEY_UP | KEY_DOWN
+        ) {
             return TextEditorResponse::default();
         }
-        if !matches!(keycode, KEY_UP | KEY_DOWN) {
+        self.finish_navigation(before, moved, shift, matches!(keycode, KEY_UP | KEY_DOWN))
+    }
+    fn finish_navigation(
+        &mut self,
+        before: TextPosition,
+        moved: bool,
+        shift: bool,
+        vertical: bool,
+    ) -> TextEditorResponse {
+        if !moved && (shift || !self.state.has_selection(self.buffer)) {
+            return TextEditorResponse::default();
+        }
+        if !vertical {
             self.state.preferred_col = None;
         }
         if shift {
@@ -655,7 +777,7 @@ impl<'a> TextEditor<'a> {
 
     fn handle_text(&mut self, ch: char) -> TextEditorResponse {
         let changed = match ch {
-            '\u{8}' => self.delete_selection() || self.buffer.backspace(),
+            '\u{8}' => self.delete_adjacent(true),
             '\n' => self.replace_selection_with("\n"),
             '\r' => false,
             value if !value.is_control() => {
@@ -713,7 +835,7 @@ impl<'a> TextEditor<'a> {
                 }
             }
             TextCommand::Delete if self.editable => {
-                response.changed = self.delete_selection() || self.buffer.delete_forward();
+                response.changed = self.delete_adjacent(false);
                 if !response.changed {
                     response.command = None;
                 }
@@ -728,6 +850,13 @@ impl<'a> TextEditor<'a> {
                 self.state.anchor = Some(range.start);
                 response.selection_changed = true;
             }
+            TextCommand::Undo | TextCommand::Redo if self.editable && self.history.is_some() => {
+                response.changed = self.history.as_mut().unwrap().step(
+                    self.buffer,
+                    self.state,
+                    command == TextCommand::Redo,
+                );
+            }
             TextCommand::Undo
             | TextCommand::Redo
             | TextCommand::Cut
@@ -737,25 +866,44 @@ impl<'a> TextEditor<'a> {
         response
     }
 
+    fn delete_adjacent(&mut self, back: bool) -> bool {
+        if self.state.has_selection(self.buffer) {
+            return self.delete_selection();
+        }
+        let start = self.buffer.cursor();
+        if back {
+            self.buffer.move_left();
+        } else {
+            self.buffer.move_right();
+        }
+        let end = self.buffer.cursor();
+        self.buffer.set_cursor(start);
+        self.replace(TextRange { start, end }, "")
+    }
+
     fn delete_selection(&mut self) -> bool {
         let Some(range) = self.state.selection_range(self.buffer) else {
             return false;
         };
-        let changed = self.buffer.delete_range(range.start, range.end);
-        if changed {
-            self.state.clear_selection();
-        }
-        changed
+        self.replace(range, "")
     }
 
     fn replace_selection_with(&mut self, text: &str) -> bool {
-        if let Some(range) = self.state.selection_range(self.buffer) {
-            let changed = self.buffer.replace_range(range.start, range.end, text);
-            self.state.clear_selection();
-            changed
-        } else {
-            self.buffer.insert_text(text)
+        let start = self.buffer.cursor();
+        let range = self
+            .state
+            .selection_range(self.buffer)
+            .unwrap_or(TextRange { start, end: start });
+        self.replace(range, text)
+    }
+
+    fn replace(&mut self, range: TextRange, text: &str) -> bool {
+        if let Some(history) = &mut self.history {
+            return history.edit(self.buffer, self.state, range, text);
         }
+        let changed = self.buffer.replace_range(range.start, range.end, text);
+        self.state.clear_selection();
+        changed
     }
 
     fn caret_x(&self, _line: &str, prefix: &str) -> u32 {
@@ -778,7 +926,17 @@ impl<'a> TextEditor<'a> {
         self.state.scroll_x = self.state.scroll_x.clamp(x.saturating_sub(width - 1), x);
     }
 
-    fn ensure_cursor_visible(&mut self) {
+    /// Scroll independently of the caret. Horizontal units are pixels.
+    pub fn scroll_to(&mut self, line: usize, x: u32) {
+        self.state.scroll_line = line.min(
+            self.buffer
+                .line_count()
+                .saturating_sub(self.visible_line_count()),
+        );
+        self.state.scroll_x = x.min(i32::MAX as u32);
+    }
+
+    pub fn ensure_cursor_visible(&mut self) {
         self.reveal_column();
         let visible = self.visible_line_count();
         if self.buffer.cursor_line < self.state.scroll_line {
@@ -926,7 +1084,14 @@ fn decimal(mut value: usize, buffer: &mut [u8; 20]) -> &str {
     core::str::from_utf8(&buffer[index..]).unwrap_or("")
 }
 
-#[cfg(feature = "app")]
+#[cfg(all(feature = "wayland", target_os = "linux"))]
+fn current_millis() -> u64 {
+    use std::{sync::OnceLock, time::Instant};
+    static START: OnceLock<Instant> = OnceLock::new();
+    START.get_or_init(Instant::now).elapsed().as_millis() as u64
+}
+
+#[cfg(all(feature = "app", not(all(feature = "wayland", target_os = "linux"))))]
 fn current_millis() -> u64 {
     sunlight_ipc::monotonic_millis()
 }

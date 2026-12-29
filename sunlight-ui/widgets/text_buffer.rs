@@ -428,15 +428,62 @@ impl TextBuffer {
         if text.is_empty() {
             return false;
         }
-        let mut changed = false;
-        for ch in text.chars() {
-            changed |= if ch == '\n' {
-                self.insert_newline()
-            } else {
-                self.insert_char(ch)
-            };
+        if text.contains(['\r', '\u{8}']) {
+            return self.insert_normalized(&text.replace(['\r', '\u{8}'], ""));
         }
-        changed
+        self.insert_normalized(text)
+    }
+
+    fn insert_normalized(&mut self, text: &str) -> bool {
+        if text.is_empty() {
+            return false;
+        }
+        let line = &mut self.lines[self.cursor_line];
+        let byte = char_index_to_byte(line, self.cursor_col);
+        if let Some((first, rest)) = text.split_once('\n') {
+            let tail = line.split_off(byte);
+            line.push_str(first);
+            let mut rows: Vec<_> = rest.split('\n').map(String::from).collect();
+            let last = rows.last_mut().unwrap();
+            self.cursor_col = last.chars().count();
+            last.push_str(&tail);
+            let at = self.cursor_line + 1;
+            self.cursor_line += rows.len();
+            self.lines.splice(at..at, rows);
+        } else {
+            line.insert_str(byte, text);
+            self.cursor_col += text.chars().count();
+        }
+        self.dirty = true;
+        true
+    }
+
+    /// Convert a scalar column to a clamped, line-local UTF-8 byte offset.
+    pub fn byte_in_line(&self, pos: TextPosition) -> Option<usize> {
+        Some(char_index_to_byte(self.line(pos.line)?, pos.col))
+    }
+
+    /// Reject offsets inside UTF-8 sequences.
+    pub fn position_at_byte(&self, line: usize, byte: usize) -> Option<TextPosition> {
+        Some(TextPosition {
+            line,
+            col: self.line(line)?.get(..byte)?.chars().count(),
+        })
+    }
+
+    /// Extended grapheme boundaries are independent of scalar editing commands.
+    pub fn is_grapheme_boundary(&self, pos: TextPosition) -> bool {
+        use unicode_segmentation::UnicodeSegmentation;
+        let Some(line) = self.line(pos.line) else {
+            return false;
+        };
+        let Some(byte) = self.byte_in_line(pos) else {
+            return false;
+        };
+        if byte == line.len() {
+            return pos.col == line.chars().count();
+        }
+        line.grapheme_indices(true).any(|(i, _)| i == byte)
     }
 
     pub fn extract_range(&self, start: TextPosition, end: TextPosition) -> String {
@@ -498,8 +545,16 @@ impl TextBuffer {
     }
 
     pub fn replace_range(&mut self, start: TextPosition, end: TextPosition, text: &str) -> bool {
-        let changed = self.delete_range(start, end);
+        let range = self.normalized_range(start, end);
+        self.set_cursor(range.start);
+        let changed = self.delete_range(range.start, range.end);
         self.insert_text(text) || changed
+    }
+
+    pub(super) fn restore_range(&mut self, range: TextRange, text: &str) {
+        self.set_cursor(range.start);
+        self.delete_range(range.start, range.end);
+        self.insert_normalized(text);
     }
 
     pub fn select_all_range(&self) -> TextRange {

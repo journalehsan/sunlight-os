@@ -28,6 +28,8 @@ pub mod solar_clock;
 pub mod status;
 pub mod tabbar;
 pub mod table;
+pub mod editor_document;
+pub use editor_document::{EditorDocument,EditorChange,Decoration,DecorationStyle};
 pub mod text_buffer;
 pub mod text_context_menu;
 pub mod text_editor;
