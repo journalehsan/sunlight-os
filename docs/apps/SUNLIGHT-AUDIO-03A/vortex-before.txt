@@ -1,0 +1,17 @@
+test sidebar::tests::telemetry_missing_before_first_sample_is_unavailable ... FAILED
+
+failures:
+
+---- sidebar::tests::telemetry_missing_before_first_sample_is_unavailable stdout ----
+
+thread 'sidebar::tests::telemetry_missing_before_first_sample_is_unavailable' (761) panicked at services/sunlight-vortex-shell/src/sidebar.rs:1076:9:
+assertion failed: sidebar.observe_telemetry(None)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    sidebar::tests::telemetry_missing_before_first_sample_is_unavailable
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 75 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p sunlight-vortex-shell --bin sunlight-vortex-shell`
