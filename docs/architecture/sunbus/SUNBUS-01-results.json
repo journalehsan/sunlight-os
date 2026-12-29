@@ -1,0 +1,259 @@
+{
+  "milestone": "SUNBUS-01",
+  "status": "partial",
+  "source_commits": [
+    "d96a132a9",
+    "d72970822",
+    "33ab68f26",
+    "e600307d9"
+  ],
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "broker": {
+      "passed": 4,
+      "benchmark_runs": 1,
+      "sequential_publish_and_drain": 1000,
+      "slow_subscriber_retained": 1,
+      "subscribe_unsubscribe_cycles": 1000,
+      "remaining_slots_in_use": 0,
+      "concurrent_threads": 4,
+      "publishes_per_thread": 500,
+      "scope": "in-process dispatch with synthetic peer records and serialized concurrent access, excluding IPC, credential checks and process retirement"
+    },
+    "keyboard": {
+      "passed": 18,
+      "ignored": 1
+    },
+    "sunlightd": {
+      "library_passed": 34,
+      "binary_passed": 23
+    },
+    "control_panel": {
+      "passed": 24
+    },
+    "launcher": {
+      "passed": 11
+    },
+    "vortex": {
+      "passed": 69,
+      "failed": 1,
+      "failure": "sidebar.rs:1076 telemetry_missing_before_first_sample_is_unavailable, previously recorded by SUNINPUT-02"
+    },
+    "display": {
+      "passed": 132,
+      "ignored": 6,
+      "features": "sunlight-ui/app"
+    },
+    "ipc_lifecycle": {
+      "passed": 1
+    }
+  },
+  "hosted_release_measurements": {
+    "command": "cargo test --release -p sunbus --target x86_64-unknown-linux-gnu --lib -- --include-ignored --nocapture",
+    "iterations_per_loop": 1000000,
+    "subscribers": 1,
+    "publish_overwrite_total_ms": 37.436541,
+    "publish_overwrite_mean_ns": 37.436541,
+    "publish_and_drain_total_ms": 40.868418,
+    "publish_and_drain_mean_ns": 40.868418,
+    "publish_and_drain_pairs_per_second_approx": 24468772,
+    "broker_table_bytes": 5120,
+    "slot_bytes": 80,
+    "slot_count": 64,
+    "queue_depth_per_slot": 1
+  },
+  "native": {
+    "installation": "5b80934c-9860-47dc-b6bd-3352153d273c",
+    "profile": "KVM, VirtIO 1280x720, 4 vCPU, 2048 MiB",
+    "verified_generations": [
+      {
+        "version": "0.3.12303-alpha.3",
+        "revision": "d7297082289cb6b5402027a4edf505809f2b5bad",
+        "dirty": false,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "749f7d6ccd4ff6cfc2e8010aa6a0f58ce7ef4bb20a68495a3059a4d80cef2857",
+          "boot/sunlight-resources.bin": "df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c"
+        },
+        "id": "64dd2c0f0bca1aa30562fe67995b12db72c01e572a78600baae71e5e69f47493",
+        "generation": 1,
+        "log": "boot-1.log"
+      },
+      {
+        "version": "0.3.12303-alpha.3",
+        "revision": "33ab68f269489840af2d1dc978ca6d235f30cf8f",
+        "dirty": false,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "1b9e6e3d61b39bc9968d549ec9c4e96be91a7acfb29d9d2dafe1eed88d01975f",
+          "boot/sunlight-resources.bin": "df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c"
+        },
+        "id": "59edce044cf7060b28760ef0faf746af0737c387e43f3578b62b573f458ce20f",
+        "generation": 2,
+        "log": "boot-2.log"
+      },
+      {
+        "version": "0.3.12303-alpha.3",
+        "revision": "e600307d9c0b377533fedb11a4bf7ae12cd9390b",
+        "dirty": false,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "e5769d741c13fefc4ce1af1a524338a4cf4865966a78e669b8b3869b532a74bf",
+          "boot/sunlight-resources.bin": "df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c"
+        },
+        "id": "76ba3e51ea78df02213b8d0ae26c8171291840de91bc013350bbde1db69f73e6",
+        "generation": 3,
+        "log": "boot-3.log"
+      }
+    ],
+    "protected_vm_mutations": 0,
+    "force_stops": 0,
+    "clean_shutdowns": 3,
+    "shutdown_failures": [],
+    "activation": {
+      "ready_ms": [
+        70,
+        90,
+        390
+      ],
+      "keyboard_setup_failure_on_generation": 2,
+      "synchronized_on_generation": 3
+    },
+    "restart": {
+      "generation_1": "combined command blocked, stop/start succeeded",
+      "generation_2": "combined restart succeeded",
+      "generation_3": "pid 25 generation 68 reaped status 0, pid 61 generation 130 ready, three clients rejoined and reconciled at revision 523, three event replies at 524 and 525"
+    },
+    "authenticated_sessions": {
+      "simultaneous": 2,
+      "desktop": "root",
+      "ssh_uid": 1000,
+      "ssh_restart": "denied, original instance stayed live",
+      "separate_graphical_seats": "not run",
+      "native_cross_session_event_denial": "not directly measured"
+    },
+    "panel_leave_rejoin_cycles": 4,
+    "unsubscribe_acknowledgements": 8,
+    "trace": "deliveries.log.gz",
+    "tracing": "SUNLIGHT_SUNBUS_TRACE=2",
+    "client_pids": {
+      "24": "Display",
+      "48": "Vortex",
+      "53": "Control Panel"
+    },
+    "publisher_pid": 7,
+    "windows": [
+      {
+        "published": 519,
+        "unique_revisions": 519,
+        "deliveries": 1487,
+        "by_subscriber_pid": {
+          "24": 499,
+          "48": 469,
+          "53": 519
+        },
+        "elapsed_s": 114.362804203,
+        "deliveries_per_second": 13.002,
+        "publish_rpc": {
+          "samples": 519,
+          "mean_us": 423.899,
+          "p50_us": 390.217,
+          "p95_us": 801.27,
+          "max_us": 1390.102
+        },
+        "publish_to_event_reply": {
+          "samples": 1487,
+          "mean_us": 65022.727,
+          "p50_us": 49512.919,
+          "p95_us": 180598.922,
+          "max_us": 219658.831
+        },
+        "revision_range": [
+          4,
+          522
+        ],
+        "qmp_chords": 520
+      },
+      {
+        "published": 639,
+        "unique_revisions": 639,
+        "deliveries": 1829,
+        "by_subscriber_pid": {
+          "24": 612,
+          "48": 576,
+          "53": 641
+        },
+        "elapsed_s": 142.943774808,
+        "deliveries_per_second": 12.795,
+        "publish_rpc": {
+          "samples": 639,
+          "mean_us": 366.468,
+          "p50_us": 327.349,
+          "p95_us": 697.838,
+          "max_us": 1670.107
+        },
+        "publish_to_event_reply": {
+          "samples": 1823,
+          "mean_us": 63771.793,
+          "p50_us": 49340.722,
+          "p95_us": 178979.512,
+          "max_us": 221236.574
+        },
+        "revision_range": [
+          526,
+          1169
+        ],
+        "qmp_chords": 650,
+        "missing_ack_revisions": [
+          601,
+          623,
+          659,
+          799,
+          934
+        ],
+        "events_without_ack_revisions": [
+          623,
+          659
+        ]
+      }
+    ],
+    "distinct_pid_revision_deliveries": 3316,
+    "distinct_delivered_revisions": 1160,
+    "acknowledged_publications": 1158,
+    "idle_cpu_percent": 0.0,
+    "idle_samples_ms": [
+      7190,
+      5710,
+      7110
+    ],
+    "mapped_private_bytes": 24576,
+    "mapped_shared_pages": 0,
+    "ipc_capability_settlement": {
+      "before_and_after_each_window": {
+        "fds": 130,
+        "pending": 2,
+        "replies": 0,
+        "deferred": 2,
+        "sessions": 2,
+        "receipts": 0,
+        "grants": 0
+      },
+      "reaped_private_frames": 6,
+      "reaped_page_tables": 8,
+      "ipc_cleared": 0,
+      "full_capability_census": null
+    },
+    "screenshots": [
+      "english.png",
+      "final3.png",
+      "layouts.png",
+      "panel-switch.png",
+      "recovered3.png",
+      "restart2.png",
+      "settled.png",
+      "shaping.png",
+      "super.png",
+      "typing.png"
+    ]
+  }
+}

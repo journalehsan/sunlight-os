@@ -1,0 +1,29 @@
+[BOOT-SOURCE] media=0 installation=5b80934c-9860-47dc-b6bd-3352153d273c
+[DEV-BUILD] 0.3.12303-alpha.3 749f7d6ccd4ff6cfc2e8010aa6a0f58ce7ef4bb20a68495a3059a4d80cef2857 profile=alpha-ssh
+[DEV-RESOURCES] df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c
+[SUNLIGHTD] capability profile sunbus uid=0 gid=0 caps=logging
+[SPAWN] Request from pid=12 for path=/sbin/sunbus uid=0 gid=0 caps=0x80
+[SPAWN] Loading /sbin/sunbus (12712 bytes)
+[SCHED] CREATED process #54 'sunbus' idx=38 burst_score=256
+[SUNLIGHTD] spawned sunbus pid=42
+[sunbus] topic broker ready
+[SERVICE-LIFECYCLE] sunbus ready pid=42 generation=98 ready_ms=70
+[sunbus] keyboard event received
+[sunbus] keyboard event received
+[sunbus] keyboard event received
+[SCHED] FINISHED process pid=42 name='sunbus'
+[SCHED] process_mark_finished pid=42 name='sunbus' reason=exit code=0
+[SCHED] terminating pid=42 name='sunbus' reason=exit
+[SCHED] process_reaped pid=42 name='sunbus' user_frames=6 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SERVICE-LIFECYCLE] sunbus reaped pid=42 generation=98 private_frames=6 page_tables=8 exit=0
+[SUNLIGHTD] capability profile sunbus uid=0 gid=0 caps=logging
+[SPAWN] Request from pid=12 for path=/sbin/sunbus uid=0 gid=0 caps=0x80
+[SPAWN] Loading /sbin/sunbus (12712 bytes)
+[SCHED] CREATED process #71 'sunbus' idx=47 burst_score=256 (reused reaped slot)
+[SUNLIGHTD] spawned sunbus pid=59
+[sunbus] topic broker ready
+[SERVICE-LIFECYCLE] sunbus ready pid=59 generation=130 ready_ms=50
+[SCHED] process_mark_finished pid=54 name='sunlight-terminal' reason=exit code=0
+[SCHED] process_mark_finished pid=48 name='control-panel' reason=exit code=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[SHUTDOWN] acpi_s5 at_ms=378830

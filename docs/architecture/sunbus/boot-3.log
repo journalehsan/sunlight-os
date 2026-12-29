@@ -1,0 +1,102 @@
+[BOOT-SOURCE] media=0 installation=5b80934c-9860-47dc-b6bd-3352153d273c
+[DEV-BUILD] 0.3.12303-alpha.3 e5769d741c13fefc4ce1af1a524338a4cf4865966a78e669b8b3869b532a74bf profile=alpha-ssh
+[DEV-RESOURCES] df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c
+[SUNLIGHTD] capability profile sunbus uid=0 gid=0 caps=logging
+[SPAWN] Request from pid=12 for path=/sbin/sunbus uid=0 gid=0 caps=0x80
+[SPAWN] Loading /sbin/sunbus (12712 bytes)
+[SCHED] CREATED process #38 'sunbus' idx=22 burst_score=256
+[SUNLIGHTD] spawned sunbus pid=25
+[sunbus] topic broker ready
+[SERVICE-LIFECYCLE] sunbus ready pid=25 generation=68 ready_ms=390
+[SUNBUS-ACCOUNT] pid=25 ms=10870 runtime_ns=562947 mapped_pages=6 shared_pages=0
+[SUNBUS-ACCOUNT] pid=25 ms=18060 runtime_ns=562947 mapped_pages=6 shared_pages=0
+[DEV-RESOURCES] ticks=2078 fds=117 pending=4 replies=2 deferred=2 sessions=2 receipts=0 grants=0
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=20890 pid=48
+[SUNBUS-TRACE] join 48 0 20900741741 20900932547
+[SUNBUS-TRACE] join 48 0 20902106803 20902329580
+[SUNBUS-TRACE] publish 7 2 20942853443 20943845664
+[SUNBUS-TRACE] join 24 0 20943020052 20943898973
+[SUNBUS-TRACE] join 24 0 20946854934 20947194061
+[DISPLAY] keyboard owner synchronized
+[SUNBUS-TRACE] event 48 2 21311559834 21311876583
+[sunbus] keyboard event received
+[DEV-RESOURCES] ticks=2978 fds=133 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+launch[34140] source=runner app=control-panel phase=app_main_started timestamp_ms=34190 delta=50ms pid=53
+[SUNBUS-TRACE] join 53 0 34246651691 34246894606
+[SUNBUS-TRACE] join 53 0 34247303640 34247521088
+[SUNBUS-TRACE] leave 53 0 48472000335 48472827908
+[SUNBUS-TRACE] leave 53 0 48473863665 48474106242
+[SUNBUS-TRACE] join 53 0 49495341383 49495523979
+[SUNBUS-TRACE] join 53 0 49495859922 49495988741
+[SUNBUS-TRACE] leave 53 0 56291939524 56292116305
+[SUNBUS-TRACE] leave 53 0 56292706755 56293032598
+[SUNBUS-TRACE] join 53 0 57315875144 57316107449
+[SUNBUS-TRACE] join 53 0 57316610062 57316767011
+[SUNBUS-TRACE] leave 53 0 58322297861 58323194513
+[SUNBUS-TRACE] leave 53 0 58323780005 58324168792
+[SUNBUS-TRACE] join 53 0 59346613813 59346982675
+[SUNBUS-TRACE] join 53 0 59347290999 59347606860
+[SUNBUS-TRACE] leave 53 0 60152159163 60152480721
+[SUNBUS-TRACE] leave 53 0 60156375520 60156800237
+[SUNBUS-TRACE] join 53 0 61185675080 61185970889
+[SUNBUS-TRACE] join 53 0 61186295248 61186437788
+[SUNBUS-TRACE] publish 7 3 61724655859 61725711785
+[SUNBUS-TRACE] event 24 3 61725083274 61725827071
+[sunbus] keyboard event received
+[SUNBUS-TRACE] event 53 3 61792291010 61792642685
+[sunbus] keyboard event received
+[SUNBUS-TRACE] event 48 3 62011917785 62012253938
+[DEV-RESOURCES] ticks=7078 fds=130 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[SUNBUS-ACCOUNT] pid=25 ms=144710 runtime_ns=409133406 mapped_pages=6 shared_pages=0
+[DEV-RESOURCES] ticks=19879 fds=130 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[SUNBUS-ACCOUNT] pid=25 ms=199120 runtime_ns=676110326 mapped_pages=6 shared_pages=0
+[SCHED] FINISHED process pid=25 name='sunbus'
+[SCHED] process_mark_finished pid=25 name='sunbus' reason=exit code=0
+[SCHED] terminating pid=25 name='sunbus' reason=exit
+[SCHED] process_reaped pid=25 name='sunbus' user_frames=6 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SERVICE-LIFECYCLE] sunbus reaped pid=25 generation=68 private_frames=6 page_tables=8 exit=0
+[SUNLIGHTD] capability profile sunbus uid=0 gid=0 caps=logging
+[SPAWN] Request from pid=12 for path=/sbin/sunbus uid=0 gid=0 caps=0x80
+[SPAWN] Loading /sbin/sunbus (12712 bytes)
+[SCHED] CREATED process #73 'sunbus' idx=22 burst_score=256 (reused reaped slot)
+[SUNLIGHTD] spawned sunbus pid=61
+[SERVICE-LIFECYCLE] sunbus ready pid=61 generation=130 ready_ms=0
+[sunbus] topic broker ready
+[SUNBUS-TRACE] join 24 0 221508533837 221509394975
+[SUNBUS-TRACE] publish 7 523 221508359996 221509472679
+[SUNBUS-TRACE] join 24 0 221510399500 221510651639
+[SUNBUS-TRACE] join 53 0 221536910806 221537881054
+[SUNBUS-TRACE] join 53 0 221539101566 221539567153
+[SUNBUS-TRACE] join 48 0 221886218699 221887190461
+[SUNBUS-TRACE] join 48 0 221889826994 221890141639
+[SUNBUS-TRACE] publish 7 524 228973478132 228973916397
+[SUNBUS-TRACE] event 24 524 228973612114 228974125183
+[SUNBUS-TRACE] event 53 524 229146808006 229147393809
+[SUNBUS-TRACE] event 48 524 229305994857 229306689105
+[SUNBUS-TRACE] publish 7 525 231356720588 231356961669
+[SUNBUS-TRACE] event 53 525 231356869429 231357122781
+[SUNBUS-TRACE] event 24 525 231359620643 231359886481
+[SUNBUS-TRACE] event 48 525 231716294313 231716724064
+[SUNBUS-ACCOUNT] pid=61 ms=239720 runtime_ns=13865202 mapped_pages=6 shared_pages=0
+[DEV-RESOURCES] ticks=23979 fds=130 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[SUNBUS-ACCOUNT] pid=61 ms=245430 runtime_ns=13865202 mapped_pages=6 shared_pages=0
+[DEV-RESOURCES] ticks=24579 fds=130 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[SUNBUS-ACCOUNT] pid=61 ms=379810 runtime_ns=716573120 mapped_pages=6 shared_pages=0
+[SUNBUS-ACCOUNT] pid=61 ms=401790 runtime_ns=774145170 mapped_pages=6 shared_pages=0
+[DEV-RESOURCES] ticks=40279 fds=130 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[SUNBUS-ACCOUNT] pid=61 ms=408900 runtime_ns=774145170 mapped_pages=6 shared_pages=0
+[SUNBUS-TRACE] publish 7 1170 410573709652 410574206403
+[SUNBUS-TRACE] event 24 1170 410573740561 410574480631
+[SUNBUS-TRACE] event 53 1170 410770979605 410771494145
+[SUNBUS-TRACE] event 48 1170 410890900482 410891300018
+[SCHED] process_reaped pid=53 name='control-panel' user_frames=5077 page_tables=19 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=41379 fds=127 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] synchronized lease=1
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[SHUTDOWN] acpi_s5 at_ms=421480

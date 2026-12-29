@@ -1,6 +1,6 @@
 # SUNINPUT-02 — graphical keyboard settings and desktop integration
 
-**Status: partial; native qualification not run.** This work builds on the
+**Partial native qualification under [SUNBUS-01](../sunbus/SUNBUS-01.md).** This work builds on the
 SUNINPUT-01 implementation documented in [SUNINPUT-01](SUNINPUT-01.md) and
 uses its nine validated, compiled maps. No arbitrary XKB files are fetched.
 
@@ -16,7 +16,7 @@ record is accepted as a one-layout migration. Account UID is still supplied by
 the authenticated login path.
 
 The single shortcut handler defaults to Left Alt + Shift and supports Super +
-Space. It waits for the participating modifier to release before advancing,
+Space. It advances on release of a participating modifier or Space,
 so Alt+Shift+Tab and other chords that include another key do not switch. The
 Right Alt path remains AltGr. Switch state is cleared on focus reset. The
 existing display poll label now uses language identifiers such as EN, FA, DE,
@@ -26,11 +26,12 @@ The Control Panel has a Keyboard page backed by the registry and account KV
 settings. Its source includes model selection, language rows, add/search UI,
 layout preview, ordering/default/removal controls, shortcut selection and
 repeat controls. The Preview view samples the selected compiled mapping. The add dialog requires selecting a row and confirming with Add; the options
-action describes the exact compiled variant. Persistence changes are read on
-the next authenticated session activation. This patch does not add a live
-Display configuration operation.
+action describes the exact compiled variant. Control Panel applies authenticated live changes through sunlight-kbd and
+persists preferences in account KV. Non-ASCII keyboard labels use Sun Font
+InputFonts for advanced shaping. The original measurements below predate
+the live integration.
 
-## Verification
+## Original hosted verification
 
 `cargo test -p sunlight-kbd --lib --target x86_64-unknown-linux-gnu` passed 15
 tests with one ignored timing test. It covers the existing mapping regressions,
@@ -46,13 +47,16 @@ input-to-text latency, Smart Bar idle CPU or native process memory.
 
 ## Smart Bar and live state
 
-The existing Vortex callback continues to receive the actual active two-letter
-indicator from Display through the established event-poll path. Its language
-selector menu and authorized immediate switch action are not implemented. The
-Control Panel save path does not mutate Display's live state. There is no
-independent keyboard copy in Vortex.
+[The selector](SUNINPUT-02A.md) now sends revision-checked selections to
+sunlight-kbd. Display defers shortcuts until TTY has been released. Display,
+Vortex and the open Keyboard page drain SunBus and reconcile owner snapshots.
+Changing a layout from either UI updates the other one. The native run used
+English US and Persian ISIRI 9147. The alternative Super+Space shortcut now
+preserves ordinary spaces. Alt+Shift retains individual modifier edges for
+Alt+Tab, Alt+F4 and other combinations.
 
 ## Shutdown investigation
+
 
 The local preserved evidence was inspected read-only. The isolated SUNINPUT-01
 VM is still running. Its SSH endpoint on port 22291 rejected the configured
@@ -67,9 +71,9 @@ matched pre-SUNINPUT-01 baseline trace is available. There is no demonstrated
 root cause, so no shutdown or filesystem repair was made. Details are appended
 to the SUNINPUT-01 record and JSON ledger.
 
-## Native qualification limits
+## Original native qualification limits before SUNBUS-01
 
-No isolated image was built or deployed. The running protected shared DevVM at
+The original SUNINPUT-02 run built no isolated image. SUNBUS-01 subsequently used a fresh disposable installation. The following limits describe the earlier run. The running protected shared DevVM at
 generation 61 and protected generation 60 were left untouched. The preserved
 SUNINPUT-01 guest was not stopped. As a result, this work has no native
 screenshots, no QEMU-generated or physical keyboard qualification, no

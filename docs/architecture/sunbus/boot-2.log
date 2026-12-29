@@ -1,0 +1,29 @@
+[BOOT-SOURCE] media=0 installation=5b80934c-9860-47dc-b6bd-3352153d273c
+[DEV-BUILD] 0.3.12303-alpha.3 1b9e6e3d61b39bc9968d549ec9c4e96be91a7acfb29d9d2dafe1eed88d01975f profile=alpha-ssh
+[DEV-RESOURCES] df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c
+[SUNLIGHTD] capability profile sunbus uid=0 gid=0 caps=logging
+[SPAWN] Request from pid=12 for path=/sbin/sunbus uid=0 gid=0 caps=0x80
+[SPAWN] Loading /sbin/sunbus (12712 bytes)
+[SCHED] CREATED process #53 'sunbus' idx=37 burst_score=256
+[SUNLIGHTD] spawned sunbus pid=41
+[sunbus] topic broker ready
+[SERVICE-LIFECYCLE] sunbus ready pid=41 generation=96 ready_ms=90
+[SUNBUS-ACCOUNT] pid=41 ms=11440 runtime_ns=749844 mapped_pages=6 shared_pages=0
+[SUNBUS-ACCOUNT] pid=41 ms=16680 runtime_ns=749844 mapped_pages=6 shared_pages=0
+[DISPLAY] keyboard activation unavailable
+[SUNBUS-TRACE] join 48 0 19511225951 19511575434
+[SUNBUS-TRACE] join 48 0 19511888872 19511988255
+[SCHED] FINISHED process pid=41 name='sunbus'
+[SCHED] process_mark_finished pid=41 name='sunbus' reason=exit code=0
+[SCHED] terminating pid=41 name='sunbus' reason=exit
+[SCHED] process_reaped pid=41 name='sunbus' user_frames=6 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SERVICE-LIFECYCLE] sunbus reaped pid=41 generation=96 private_frames=6 page_tables=8 exit=0
+[SUNLIGHTD] capability profile sunbus uid=0 gid=0 caps=logging
+[SPAWN] Request from pid=12 for path=/sbin/sunbus uid=0 gid=0 caps=0x80
+[SPAWN] Loading /sbin/sunbus (12712 bytes)
+[SCHED] CREATED process #68 'sunbus' idx=37 burst_score=256 (reused reaped slot)
+[SUNLIGHTD] spawned sunbus pid=56
+[sunbus] topic broker ready
+[SERVICE-LIFECYCLE] sunbus ready pid=56 generation=122 ready_ms=50
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[SHUTDOWN] acpi_s5 at_ms=77000

@@ -41,14 +41,15 @@
       "keyboard_page": true,
       "add_dialog_and_preview_source": true,
       "search": true,
-      "session_live_apply": false,
+      "session_live_apply": true,
       "selection_confirmation": true,
-      "layout_options_action": true
+      "layout_options_action": true,
+      "advanced_shaping": "Sun Font InputFonts for non-ASCII keyboard labels"
     },
     "vortex_smart_bar": {
       "active_two_letter_indicator": true,
-      "language_menu": false,
-      "immediate_menu_selection": false
+      "language_menu": true,
+      "immediate_menu_selection": true
     },
     "supported_records": {
       "lock_unlock_keyboard_isolation": "retained from SUNINPUT-01 architecture",
@@ -58,7 +59,7 @@
   },
   "hosted": {
     "sunlight_kbd_lib": {
-      "passed": 15,
+      "passed": 18,
       "failed": 0,
       "ignored": 1
     },
@@ -72,7 +73,11 @@
       "Alt+Shift+Tab suppression",
       "AltGr suppression",
       "Super+Space",
-      "existing XKB mappings"
+      "existing XKB mappings",
+      "plain Space in Super+Space mode",
+      "Alt release forwarding",
+      "authenticated role and epoch simulation",
+      "stale selection and snapshot recovery"
     ],
     "control_panel": {
       "passed": 24,
@@ -85,16 +90,6 @@
       "failure": "assertion failed: sidebar.observe_telemetry(None)",
       "pre_existing": "yes; sidebar source unchanged in SUNINPUT-02"
     }
-  },
-  "native": {
-    "qualification": "not run",
-    "reason": "the preserved SUNINPUT-01 VM remains running and was not stopped; SSH authentication on port 22291 rejected the configured key. No fresh isolated VM was provisioned during this implementation.",
-    "qemu_keyboard_events": "not run",
-    "physical_keyboard": "not run",
-    "clean_shutdown_reboot_cycles": 0,
-    "screenshots": [],
-    "protected_generation_60_preserved": true,
-    "shared_devvm_generation_61_touched": false
   },
   "shutdown_investigation": {
     "method": "read-only local evidence inspection",
@@ -133,11 +128,43 @@
     "memory_consumption_native": null
   },
   "known_gaps": [
-    "Vortex language menu and Display-authorized live selection are not implemented",
-    "Control Panel Add Language selection confirmation and per-layout options are incomplete",
-    "the Control Panel page is not native-qualified and no requested screenshots were captured",
-    "no native persistence, multi-user, UAC, USB, multilingual typing, workspace, or shutdown-cycle qualification",
-    "shutdown root cause remains undetermined",
-    "SUNINPUT-01 sidebar telemetry isolated failure and first-USB-detach workspace change remain open"
-  ]
+    "Physical hardware, multiple graphical seats, custom maps, protected UAC input and USB detach require separate qualification",
+    "The historical SUNINPUT-01 storage shutdown issue remains with SUNLIGHT-SHUTDOWN-01",
+    "The Vortex sidebar telemetry assertion remains open"
+  ],
+  "source_followup": "SUNBUS-01",
+  "original_native": {
+    "qualification": "not run",
+    "reason": "the preserved SUNINPUT-01 VM remains running and was not stopped; SSH authentication on port 22291 rejected the configured key. No fresh isolated VM was provisioned during this implementation.",
+    "qemu_keyboard_events": "not run",
+    "physical_keyboard": "not run",
+    "clean_shutdown_reboot_cycles": 0,
+    "screenshots": [],
+    "protected_generation_60_preserved": true,
+    "shared_devvm_generation_61_touched": false
+  },
+  "native": {
+    "qualification": "partial",
+    "evidence": "../sunbus/SUNBUS-01-results.json",
+    "qemu_keyboard_events": "Left Alt+Shift and Super+Space switched EN and FA",
+    "physical_keyboard": "not run",
+    "screenshots": [
+      "../sunbus/layouts.png",
+      "../sunbus/shaping.png",
+      "../sunbus/english.png",
+      "../sunbus/typing.png",
+      "../sunbus/super.png"
+    ],
+    "protected_generation_60_preserved": true,
+    "shared_devvm_generation_61_touched": false,
+    "sunbus_generations": [
+      1,
+      2,
+      3
+    ],
+    "verified_shutdowns": 3,
+    "generation_2_login_race": "fixed with bounded retries, generation 3 synchronized",
+    "broker_restart": "generation 3 reconciled and resumed event delivery",
+    "delivery_results": "../sunbus/SUNBUS-01-results.json"
+  }
 }

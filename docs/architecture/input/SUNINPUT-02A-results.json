@@ -1,0 +1,44 @@
+{
+  "milestone": "SUNINPUT-02A",
+  "status": "partial",
+  "evidence": "../sunbus/SUNBUS-01-results.json",
+  "native": {
+    "qualification": "partial",
+    "evidence": "../sunbus/SUNBUS-01-results.json",
+    "qemu_keyboard_events": "Left Alt+Shift and Super+Space switched EN and FA",
+    "physical_keyboard": "not run",
+    "screenshots": [
+      "../sunbus/layouts.png",
+      "../sunbus/shaping.png",
+      "../sunbus/english.png",
+      "../sunbus/typing.png",
+      "../sunbus/super.png"
+    ],
+    "protected_generation_60_preserved": true,
+    "shared_devvm_generation_61_touched": false,
+    "sunbus_generations": [
+      1,
+      2,
+      3
+    ],
+    "verified_shutdowns": 3,
+    "generation_2_login_race": "fixed with bounded retries, generation 3 synchronized",
+    "broker_restart": "generation 3 reconciled and resumed event delivery",
+    "delivery_results": "../sunbus/SUNBUS-01-results.json"
+  },
+  "observations": {
+    "order": [
+      "English (United States) US",
+      "Persian ISIRI 9147"
+    ],
+    "selection": "FA to EN through the popup, Control Panel marker returned to English",
+    "settings_action": "opened Keyboard page through settings --page keyboard",
+    "live_configuration": "Persian addition and shortcut change without restarting clients"
+  },
+  "unqualified": [
+    "keyboard-only popup navigation",
+    "low resolution",
+    "physical hardware",
+    "second graphical seat"
+  ]
+}

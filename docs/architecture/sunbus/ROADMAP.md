@@ -1,0 +1,7 @@
+# SunBus extension points
+
+1. Extend the installed restart and teardown checks to forced queue saturation and lost wakeups. Separate transport and scheduler costs under load. Investigate an existing deliverable wake facility before extending pull clients to applications without a desktop event loop.
+2. Keep a closed registry of topic IDs, schema versions, producer roles and subscriber scopes. Split system topics from per-session projections explicitly. Require a reviewed policy for each addition.
+3. Media services can announce playback state revisions. Application Catalog can announce repository or installation changes after commit. Appearance settings can invalidate theme caches. Network and power owners can publish sanitized status revisions. Calendar and Tasks can invalidate account-scoped views after storage commits. Each subscriber must read the authoritative owner. Never broadcast titles, paths, credentials, user text or raw device events by default.
+4. Add versioned structured codecs with exact lengths and rejection tests when revisions alone are insufficient. Keep the four-register fast path. Review resource lifetime and authorization separately before introducing larger transports.
+5. Keep discovery in init and lifecycle in sunlightd. Evaluate method routing only with a demonstrated caller, authenticated delegation, deadline propagation, cancellation and cycle tests. Existing direct IPC remains the normal request path. Full D-Bus compatibility is outside this plan.

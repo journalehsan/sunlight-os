@@ -1,5 +1,12 @@
 # Kernel and user-space ownership
 
+[SunBus](sunbus/SUNBUS-01.md) routes revision notifications in Ring 3.
+Sunlightd supervises the broker. The keyboard driver owns live graphical
+layout selection and configuration. Display translates focused input and
+keeps protected input separate. Control Panel persists account preferences.
+The kernel enforces endpoint capabilities and reports live peer provenance
+and Account session membership through ValidateSessionCaller.
+
 [Clock operations](clock-operations.md) use kernel-verified session and
 IPC provenance. UAC owns review and timed owns UTC and the NTP schedule.
 
