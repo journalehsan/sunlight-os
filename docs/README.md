@@ -9,6 +9,7 @@ be documented alongside its subsystem.
 - [Build and boot Sunlight OS](../README.md#build-instructions)
 - [Check the Rust workspace](workspace-checks.md)
 - [Trace kernel and user-space ownership](architecture/ownership-boundaries.md)
+- [Windows compatibility Phase 1 ring-3 audit](audit/WINDOWS-COMPAT-RING3-PHASE1-AUDIT.md)
 - [Port and distribute applications](packages/SUNAPP-FIRST-DISTRIBUTION.md)
 - [Sunlight Human Interface Guidelines](design/sunlight-human-interface-guidelines.md)
   — native application design, desktop integration and review checklist
