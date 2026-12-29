@@ -10272,9 +10272,19 @@ pub extern "C" fn _start() -> ! {
     let mut replay_pending = option_env!("SUNLIGHT_DISPLAY_REPLAY") == Some("1");
     loop {
         // Release TTY before calling its upstream keyboard driver.
-        if let Some(session) = pending_activation.take() {
-            if !desktop_input.activate(session, &mut input) {
-                debug_log("[DISPLAY] keyboard activation unavailable\n");
+        if let Some((session, attempt, deadline)) = pending_activation {
+            if monotonic_millis() >= deadline {
+                pending_activation = None;
+                if desktop_input.activate(session, &mut input) {
+                    debug_log("[DISPLAY] keyboard owner synchronized\n");
+                } else if attempt < 6 {
+                    // Login may still be releasing the physical key through TTY.
+                    // Yield to normal dispatch between attempts, including key releases.
+                    let retry = monotonic_millis().saturating_add(50u64 << attempt);
+                    pending_activation = Some((session, attempt + 1, retry));
+                } else {
+                    debug_log("[DISPLAY] keyboard activation unavailable\n");
+                }
             }
         }
         if let Some(slot) = pending_selection.take() {
@@ -10401,7 +10411,10 @@ pub extern "C" fn _start() -> ! {
             .filter_map(|slot| cube::Demo::poll(slot, &mut state))
             .min();
         let ordinary = compositor_poll_timeout_ms(&state);
-        let timeout = ordinary.into_iter().chain(animation).min();
+        let retry = pending_activation.map(|(_, _, deadline)| {
+            deadline.saturating_sub(monotonic_millis()).max(1)
+        });
+        let timeout = ordinary.into_iter().chain(animation).chain(retry).min();
         #[cfg(feature = "uac-gui")]
         let timeout = timeout
             .into_iter()
@@ -12733,7 +12746,7 @@ pub extern "C" fn _start() -> ! {
                     input = account
                         .map(|(_, uid)| sunlight_kbd::Keyboard::load(uid))
                         .unwrap_or_default();
-                    pending_activation = account.map(|(session, _)| session);
+                    pending_activation = account.map(|(session, _)| (session, 0u32, 0u64));
                     input_account = account;
                 }
                 input_focus = None;
@@ -12862,6 +12875,8 @@ pub extern "C" fn _start() -> ! {
                     state.session_active = false;
                 }
                 if msg.words[0] == SgpMsg::SESSION_ENDED {
+                    pending_activation = None;
+                    desktop_input = sunlight_kbd::live::Desktop::default();
                     input_account = None;
                     input = sunlight_kbd::Keyboard::default();
                     protected_input = sunlight_kbd::Keyboard::default();

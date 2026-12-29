@@ -142,8 +142,14 @@ impl Desktop {
         else {
             return false;
         };
-        self.revision = r.words[3];
-        self.configure(k)
+        // A failed seed must not replace the account preferences with the
+        // owner's default snapshot before Display retries activation.
+        let Some(reply) = self.request(pack(k, r.words[3], CONFIGURE)) else {
+            return false;
+        };
+        self.install(k, &reply);
+        self.refresh(k);
+        true
     }
     pub fn configure(&mut self, k: &mut Keyboard) -> bool {
         self.mutate(k, pack(k, self.revision, CONFIGURE))
