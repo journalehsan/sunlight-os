@@ -1436,6 +1436,7 @@ impl TerminalTab {
 /// debug flags and the one allowed in-flight
 /// [`PendingSpawn`]).
 struct TerminalApp {
+    input_fonts: sun_font::advanced::InputFonts,
     tabs: [Option<TerminalTab>; MAX_TABS],
     tab_count: usize,
     active: usize,
@@ -1467,6 +1468,7 @@ impl TerminalApp {
     fn new(pty_cap: CapabilityToken, debug: DebugFlags) -> Self {
         let layout = TerminalLayout::new(WIN_W, WIN_H);
         Self {
+            input_fonts: Default::default(),
             tabs: core::array::from_fn(|_| None),
             tab_count: 0,
             active: 0,
@@ -2821,6 +2823,34 @@ impl App for TerminalApp {
                 input_area.h,
             );
             let mut edit_canvas = input_canvas.sub_canvas(edit_rect);
+            // Keep the existing ASCII atlas fast path. For mixed-script
+            // input, use visual caret positions from the complete shaped line.
+            let text = tab.footer.input_str();
+            if !text.is_ascii() {
+                let font = self.input_fonts.sized(14);
+                if let Some(line) = font.editing_line(text) {
+                    let caret = (0..line.stops())
+                        .map(|i| line.stop(i))
+                        .find(|&(offset, _)| offset == tab.footer.input_cursor)
+                        .map_or(0, |(_, x)| x);
+                    let scroll = (caret - edit_rect.w as i32 + 2).max(0);
+                    font.draw_vcenter(
+                        &mut edit_canvas,
+                        text,
+                        -scroll,
+                        0,
+                        edit_rect.h,
+                        sunlight_ui::Color(ANSI_COLORS[7]),
+                    );
+                    if self.window_focused && self.cursor_phase {
+                        edit_canvas.fill_rect(
+                            Rect::new(caret - scroll, 0, 2, edit_rect.h),
+                            sunlight_ui::Color(TERM_ACCENT),
+                        );
+                    }
+                    return;
+                }
+            }
             let prefix_width = sun_font::measure_text(tab.footer.input_prefix_str(), role).w;
             let scroll = prefix_width.saturating_sub(edit_rect.w.saturating_sub(CELL_W));
             sun_font::draw_text(

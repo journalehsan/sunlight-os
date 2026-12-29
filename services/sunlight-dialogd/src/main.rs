@@ -282,7 +282,7 @@ enum FileDialogKind {
     SaveFile,
 }
 
-struct FileDialogState {
+struct FileDialogState<'a> {
     kind: FileDialogKind,
     title: String,
     confirm_label: String,
@@ -295,7 +295,7 @@ struct FileDialogState {
     status: String,
     details: [String; INFO_LINES],
     show_preview: bool,
-    input: TextInput<'static, MAX_PATH>,
+    input: TextInput<'a, MAX_PATH>,
     input_active: bool,
     multi_select_requested: bool,
     allowed_mime_types: Vec<String>,
@@ -306,13 +306,19 @@ struct FileDialogState {
     directory_reader: Option<DirectoryReader>,
 }
 
-impl FileDialogState {
-    fn from_request(request: &DialogRequest, directory_reader: Option<DirectoryReader>) -> Self {
+impl<'a> FileDialogState<'a> {
+    fn from_request(
+        request: &DialogRequest,
+        directory_reader: Option<DirectoryReader>,
+        font: &'a dyn sunlight_ui::VecText,
+    ) -> Self {
         let home = detect_home_path();
         let mut current_dir = home;
         let mut title = String::from("Open");
         let mut confirm_label = String::from("Open");
-        let mut input = TextInput::new(Rect::new(PAD, 0, FILE_W - (PAD as u32 * 2), TEXT_INPUT_H));
+        let mut input = TextInput::new(Rect::new(PAD, 0, FILE_W - (PAD as u32 * 2), TEXT_INPUT_H))
+            .with_advanced_font(font)
+            .expect("bounded dialog input");
         let mut kind = FileDialogKind::OpenFile;
         let mut show_preview = true;
         let mut multi_select_requested = false;
@@ -683,24 +689,26 @@ impl FileDialogState {
     }
 }
 
-enum DialogMode {
-    Simple(SimpleDialogState),
-    File(FileDialogState),
+enum DialogMode<'a> {
+    Simple(SimpleDialogState<'a>),
+    File(FileDialogState<'a>),
     Color(ColorPicker),
 }
 
-struct SimpleDialogState {
+struct SimpleDialogState<'a> {
     request: DialogRequest,
     hover_primary: bool,
     hover_secondary: bool,
     focus_primary: bool,
-    input: TextInput<'static, { sunlight_dialogs::MAX_TEXT_BYTES }>,
+    input: TextInput<'a, { sunlight_dialogs::MAX_TEXT_BYTES }>,
     shake_invalid: bool,
 }
 
-impl SimpleDialogState {
-    fn new(request: DialogRequest) -> Self {
-        let mut input = TextInput::new(Rect::new(PAD, 0, ALERT_W - (PAD as u32 * 2), TEXT_INPUT_H));
+impl<'a> SimpleDialogState<'a> {
+    fn new(request: DialogRequest, font: &'a dyn sunlight_ui::VecText) -> Self {
+        let mut input = TextInput::new(Rect::new(PAD, 0, ALERT_W - (PAD as u32 * 2), TEXT_INPUT_H))
+            .with_advanced_font(font)
+            .expect("bounded dialog input");
         let focus_primary = match &request {
             DialogRequest::Confirm(req) => {
                 !matches!(req.default_button, DialogButton::Cancel | DialogButton::No)
@@ -734,42 +742,46 @@ impl SimpleDialogState {
     }
 }
 
-struct DialogApp {
-    mode: DialogMode,
+struct DialogApp<'a> {
+    mode: DialogMode<'a>,
     result: Option<DialogResult>,
     height: u32,
     theme_icons: MimeIconTheme,
 }
 
-impl DialogApp {
+impl<'a> DialogApp<'a> {
     fn new(
         request: DialogRequest,
         height: u32,
         recent: RecentColors,
         directory_reader: Option<DirectoryReader>,
+        font: &'a dyn sunlight_ui::VecText,
     ) -> Self {
         let mode = match request {
             DialogRequest::ColorPicker(request) => {
                 DialogMode::Color(ColorPicker::new(request, recent))
             }
             DialogRequest::Alert(_) | DialogRequest::Confirm(_) | DialogRequest::TextInput(_) => {
-                DialogMode::Simple(SimpleDialogState::new(request))
+                DialogMode::Simple(SimpleDialogState::new(request, font))
             }
             DialogRequest::OpenFile(_)
             | DialogRequest::OpenFolder(_)
-            | DialogRequest::SaveFile(_) => {
-                DialogMode::File(FileDialogState::from_request(&request, directory_reader))
-            }
-            _ => DialogMode::Simple(SimpleDialogState::new(DialogRequest::Alert(
-                sunlight_dialogs::AlertRequest {
+            | DialogRequest::SaveFile(_) => DialogMode::File(FileDialogState::from_request(
+                &request,
+                directory_reader,
+                font,
+            )),
+            _ => DialogMode::Simple(SimpleDialogState::new(
+                DialogRequest::Alert(sunlight_dialogs::AlertRequest {
                     common: sunlight_dialogs::DialogCommonOptions {
                         title: String::from("Unsupported"),
                         message: String::from("Dialog type not implemented"),
                         severity: sunlight_dialogs::DialogSeverity::Information,
                         silent: true,
                     },
-                },
-            ))),
+                }),
+                font,
+            )),
         };
         Self {
             mode,
@@ -808,7 +820,7 @@ impl DialogApp {
     }
 }
 
-impl App for DialogApp {
+impl App for DialogApp<'_> {
     fn close_requested(&mut self) -> bool {
         self.result = Some(match &self.mode {
             DialogMode::Simple(state) => simple_dismiss_result(state),
@@ -928,7 +940,9 @@ fn present_dialog(
     }
     let flags = 1 | (1 << 5) | (90 << 6);
     window.configure_flags(flags);
-    let mut app = DialogApp::new(request, height, recent, directory_reader);
+    let fonts = sun_font::advanced::InputFonts::default();
+    let font = fonts.sized(15);
+    let mut app = DialogApp::new(request, height, recent, directory_reader, &font);
     window.run(&mut app);
     if is_color {
         // A compositor-side closure is cancellation too, never a selection.

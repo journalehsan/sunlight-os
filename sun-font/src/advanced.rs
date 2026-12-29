@@ -11,7 +11,7 @@ mod cache;
 mod widget;
 pub use cache::*;
 #[cfg(feature = "rich-label")]
-pub use widget::SizedFont;
+pub use widget::{InputFonts, SizedFont};
 mod outline;
 pub use outline::Metrics;
 

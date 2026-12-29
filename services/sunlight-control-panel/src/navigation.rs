@@ -170,6 +170,7 @@ fn matches(query: &str) -> Vec<Hit> {
 
 #[derive(Default)]
 pub struct Navigation {
+    input_fonts: sun_font::advanced::InputFonts,
     active: bool,
     query: String,
     hits: Vec<Hit>,
@@ -225,17 +226,30 @@ impl ControlPanelApp {
         } else {
             "Search    Ctrl+F"
         };
-        text(
-            canvas,
-            Rect::new(44, 10, 150, 34),
-            if nav.query.is_empty() {
-                hint
-            } else {
-                &nav.query
-            },
-            theme.text,
-            FontRole::UiRegular,
-        );
+        let search_rect = Rect::new(44, 10, 150, 34);
+        if nav.query.is_ascii() {
+            text(
+                canvas,
+                search_rect,
+                if nav.query.is_empty() {
+                    hint
+                } else {
+                    &nav.query
+                },
+                theme.text,
+                FontRole::UiRegular,
+            );
+        } else {
+            use sunlight_ui::VecText;
+            nav.input_fonts.sized(15).draw_vcenter(
+                &mut canvas.sub_canvas(search_rect),
+                &nav.query,
+                0,
+                0,
+                search_rect.h,
+                theme.text,
+            );
+        }
         for (index, &(page, label, icon)) in PAGES.iter().enumerate() {
             let rect = row(index, canvas.height);
             let ink = if page == self.page {

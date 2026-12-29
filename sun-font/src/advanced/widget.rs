@@ -209,3 +209,23 @@ fn libm_ceil(value: f32) -> u32 {
     let whole = value as u32;
     whole + u32::from(value > whole as f32)
 }
+
+/// Shared native input-field font selection, using the same faces and
+/// shaping engine as Text Editor. Each consumer owns its bounded cache.
+#[derive(Default)]
+pub struct InputFonts(core::cell::OnceCell<RefCell<FontCache<'static>>>);
+
+impl InputFonts {
+    pub fn sized(&self, pixels: u8) -> SizedFont<'_, 'static> {
+        let cache = self.0.get_or_init(|| {
+            RefCell::new(
+                FontCache::new(&[
+                    include_bytes!("../../../docs/fonts/Inter/static/Inter_18pt-Regular.ttf"),
+                    include_bytes!("../../../sunlight-clipman/fonts/NotoNaskhArabic-Regular.ttf"),
+                ])
+                .expect("bundled input fonts"),
+            )
+        });
+        SizedFont::new(cache, pixels.clamp(1, 96), 0).expect("bounded input font size")
+    }
+}

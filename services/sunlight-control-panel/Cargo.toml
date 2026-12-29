@@ -601,7 +601,7 @@ sunlight-audio = { path = "../../sunlight-audio" }
 sunlight-tz = { path = "../../sunlight-tz" }
 sunlight-ui = { path = "../../sunlight-ui", features = ["app"] }
 sunlight-wallpaper = { path = "../../sunlight-wallpaper" }
-sun-font = { path = "../../sun-font" }
+sun-font = { path = "../../sun-font", features = ["rich-label"] }
 
 [build-dependencies]
 fontdue = "0.7"

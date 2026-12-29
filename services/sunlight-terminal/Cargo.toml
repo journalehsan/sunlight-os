@@ -625,7 +625,7 @@ sunlight-tty = { path = "../../sunlight-tty" }
 sunlight-tui = { path = "../../sunlight-tui", default-features = false }
 sunlight-ipc = { path = "../../ipc" }
 sunlight-ui = { path = "../../sunlight-ui", features = ["app"] }
-sun-font = { path = "../../sun-font" }
+sun-font = { path = "../../sun-font", features = ["rich-label"] }
 
 [features]
 default-fira = ["font-pilot"]
