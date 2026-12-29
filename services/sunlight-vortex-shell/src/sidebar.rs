@@ -265,7 +265,9 @@ impl SidebarState {
             focus: SidebarFocus::Unit,
             hover: None,
             telemetry: None,
-            telemetry_unavailable: true,
+            // Pending until the first observation. A missing first sample
+            // must invalidate the view once, just like a valid first sample.
+            telemetry_unavailable: false,
         }
     }
 
@@ -1073,6 +1075,7 @@ mod tests {
     fn telemetry_missing_before_first_sample_is_unavailable() {
         let mut sidebar = SidebarState::new();
         sidebar.open();
+        assert!(!sidebar.telemetry_unavailable);
         assert!(sidebar.observe_telemetry(None));
         assert!(sidebar.telemetry.is_none());
         assert!(sidebar.telemetry_unavailable);
