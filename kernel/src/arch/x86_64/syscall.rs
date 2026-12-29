@@ -2744,7 +2744,6 @@ fn sys_validate_session_caller(frame: &mut SyscallFrame) -> u64 {
     // A generation-checked edge only. The broker owns all payloads and policy.
     if kind == peer::SEQUENCE {
         let p = sched.current_process_mut();
-        p.bus_waiting = false;
         p.bus_sequence = p.bus_sequence.max(1);
         return p.bus_sequence;
     }
@@ -2757,8 +2756,11 @@ fn sys_validate_session_caller(frame: &mut SyscallFrame) -> u64 {
         sched.processes[idx].bus_waiting = true;
         sched.processes[idx].block_start_tick = sched.global_tick;
         sched.set_state(idx, ProcessState::BlockedOnIpc);
+        sched.remove_from_ready_queues(idx);
         drop(sched);
-        sched::request_reschedule();
+        // A timer-only reschedule can return to the drain loop while this
+        // task is still marked blocked. Park before the next user syscall.
+        sched::request_park_after_sysret();
         return 0;
     }
     if kind == peer::READY && caller.service_identity == service::SUNBUS {
