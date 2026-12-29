@@ -7,6 +7,8 @@ use sunlight_kbd::{layout, Keyboard, SwitchShortcut};
 use sunlight_ui::{Canvas, Event, Rect, Theme};
 
 pub struct KeyboardPage {
+    desktop: sunlight_kbd::live::Desktop,
+    fonts: sun_font::advanced::InputFonts,
     keyboard: Keyboard,
     uid: u32,
     dialog: Option<Dialog>,
@@ -26,6 +28,8 @@ enum Dialog {
 impl KeyboardPage {
     pub fn new(uid: u32) -> Self {
         Self {
+            desktop: Default::default(),
+            fonts: Default::default(),
             keyboard: Keyboard::load(uid),
             uid,
             dialog: None,
@@ -37,15 +41,42 @@ impl KeyboardPage {
     }
     pub fn activate(&mut self) {
         self.keyboard = Keyboard::load(self.uid);
+        self.refresh();
+    }
+    pub fn refresh(&mut self) -> bool {
+        self.desktop.refresh(&mut self.keyboard)
     }
     fn save(&mut self) {
+        if !self.desktop.configure(&mut self.keyboard) {
+            self.status = "Keyboard changed or unavailable. Please retry.".to_string();
+            return;
+        }
+        self.desktop.notify_display();
         self.status = if self.keyboard.save(self.uid) {
             "Keyboard preferences saved".to_string()
         } else {
             "Could not save keyboard preferences".to_string()
         };
     }
-    fn text(canvas: &mut Canvas, rect: Rect, value: &str, theme: &Theme, role: FontRole) {
+    fn text(&self, canvas: &mut Canvas, rect: Rect, value: &str, theme: &Theme, role: FontRole) {
+        if !value.is_ascii() && rect.w > 0 {
+            use sunlight_ui::VecText;
+            self.fonts
+                .sized(if matches!(role, FontRole::UiSmall) {
+                    14
+                } else {
+                    16
+                })
+                .draw_vcenter(
+                    &mut canvas.sub_canvas(rect),
+                    value,
+                    0,
+                    0,
+                    rect.h,
+                    theme.text,
+                );
+            return;
+        }
         sun_font::draw_text_vcenter(
             canvas,
             value,
@@ -55,21 +86,21 @@ impl KeyboardPage {
             &TextStyle::new(role, theme.text),
         );
     }
-    fn button(canvas: &mut Canvas, rect: Rect, value: &str, theme: &Theme) {
+    fn button(&self, canvas: &mut Canvas, rect: Rect, value: &str, theme: &Theme) {
         canvas.fill_rounded_rect(rect, 7, theme.panel);
         canvas.stroke_rounded_rect(rect, 7, 1, theme.border);
-        Self::text(canvas, rect, value, theme, FontRole::UiSmall);
+        self.text(canvas, rect, value, theme, FontRole::UiSmall);
     }
     pub fn draw(&self, canvas: &mut Canvas, theme: &Theme, width: u32, height: u32) {
         canvas.fill_rect(Rect::new(0, 0, width, height), theme.bg);
-        Self::text(
+        self.text(
             canvas,
             Rect::new(24, 16, 500, 32),
             "Keyboard",
             theme,
             FontRole::UiTitle,
         );
-        Self::text(
+        self.text(
             canvas,
             Rect::new(24, 50, 700, 24),
             "Input languages are separate from display language",
@@ -77,7 +108,7 @@ impl KeyboardPage {
             FontRole::UiSmall,
         );
         let mut y = 88;
-        Self::text(
+        self.text(
             canvas,
             Rect::new(24, y, 250, 26),
             "Keyboard model",
@@ -90,17 +121,17 @@ impl KeyboardPage {
             let active = self.keyboard.model == *model;
             let rect = Rect::new(x, y, 102, 30);
             canvas.fill_rounded_rect(rect, 8, if active { theme.accent } else { theme.panel });
-            Self::text(canvas, rect, labels[i], theme, FontRole::UiSmall);
+            self.text(canvas, rect, labels[i], theme, FontRole::UiSmall);
         }
         y += 52;
-        Self::text(
+        self.text(
             canvas,
             Rect::new(24, y, 400, 26),
             "Input languages and layouts",
             theme,
             FontRole::UiMedium,
         );
-        Self::button(
+        self.button(
             canvas,
             Rect::new(width as i32 - 150, y - 2, 124, 32),
             "+ Add language",
@@ -113,6 +144,9 @@ impl KeyboardPage {
             };
             let rect = Rect::new(24, y, width.saturating_sub(48), 32);
             canvas.fill_rounded_rect(rect, 8, theme.panel);
+            if self.keyboard.active() == id {
+                canvas.fill_rounded_rect(Rect::new(rect.x + 3, y + 4, 4, 24), 2, theme.accent);
+            }
             let default = self.keyboard.default_index() == index;
             let name = alloc::format!(
                 "{}   {}   {}{}",
@@ -121,7 +155,7 @@ impl KeyboardPage {
                 info.variant,
                 if default { "  • Default" } else { "" },
             );
-            Self::text(
+            self.text(
                 canvas,
                 Rect::new(rect.x + 12, y, rect.w.saturating_sub(340), rect.h),
                 &name,
@@ -133,14 +167,9 @@ impl KeyboardPage {
                 .iter()
                 .enumerate()
             {
-                Self::button(
+                self.button(
                     canvas,
-                    Rect::new(
-                        bx + offset as i32 * 54,
-                        y + 3,
-                        if offset < 2 { 62 } else { 50 },
-                        26,
-                    ),
+                    Rect::new(bx + offset as i32 * 54, y + 3, 52, 26),
                     action,
                     theme,
                 );
@@ -148,7 +177,7 @@ impl KeyboardPage {
             y += 34;
         }
         y += 4;
-        Self::text(
+        self.text(
             canvas,
             Rect::new(24, y, 250, 26),
             "Layout switching",
@@ -159,9 +188,9 @@ impl KeyboardPage {
             SwitchShortcut::AltShift => "Left Alt + Shift",
             SwitchShortcut::SuperSpace => "Super + Space",
         };
-        Self::button(canvas, Rect::new(245, y - 2, 180, 32), shortcut, theme);
+        self.button(canvas, Rect::new(245, y - 2, 180, 32), shortcut, theme);
         y += 46;
-        Self::text(
+        self.text(
             canvas,
             Rect::new(24, y, 250, 26),
             "Key repeat",
@@ -178,10 +207,10 @@ impl KeyboardPage {
         } else {
             alloc::format!("{} ms", self.keyboard.repeat_interval_ms)
         };
-        Self::button(canvas, Rect::new(245, y - 2, 116, 32), repeat, theme);
-        Self::button(canvas, Rect::new(370, y - 2, 116, 32), &rate, theme);
+        self.button(canvas, Rect::new(245, y - 2, 116, 32), repeat, theme);
+        self.button(canvas, Rect::new(370, y - 2, 116, 32), &rate, theme);
         if !self.status.is_empty() {
-            Self::text(
+            self.text(
                 canvas,
                 Rect::new(24, height as i32 - 32, width.saturating_sub(48), 22),
                 &self.status,
@@ -200,7 +229,7 @@ impl KeyboardPage {
             canvas.stroke_rounded_rect(rect, 12, 2, theme.accent);
             match dialog {
                 Dialog::Add => {
-                    Self::text(
+                    self.text(
                         canvas,
                         Rect::new(rect.x + 20, rect.y + 14, 460, 30),
                         "Add an input language",
@@ -219,7 +248,7 @@ impl KeyboardPage {
                             theme.border
                         },
                     );
-                    Self::text(
+                    self.text(
                         canvas,
                         Rect::new(search.x + 10, search.y, search.w - 20, search.h),
                         if self.query.is_empty() {
@@ -266,7 +295,7 @@ impl KeyboardPage {
                                 ""
                             }
                         );
-                        Self::text(
+                        self.text(
                             canvas,
                             Rect::new(rect.x + 22, yy, 456, 28),
                             &label,
@@ -274,13 +303,13 @@ impl KeyboardPage {
                             FontRole::UiSmall,
                         );
                     }
-                    Self::button(
+                    self.button(
                         canvas,
                         Rect::new(rect.x + 20, rect.bottom() - 40, 100, 28),
                         "Cancel",
                         theme,
                     );
-                    Self::button(
+                    self.button(
                         canvas,
                         Rect::new(rect.right() - 120, rect.bottom() - 40, 100, 28),
                         "Add",
@@ -288,7 +317,7 @@ impl KeyboardPage {
                     );
                 }
                 Dialog::Preview(index) => {
-                    Self::text(
+                    self.text(
                         canvas,
                         Rect::new(rect.x + 20, rect.y + 16, 460, 30),
                         "Keyboard layout preview",
@@ -297,7 +326,7 @@ impl KeyboardPage {
                     );
                     if let Some(id) = self.keyboard.layouts().nth(index) {
                         if let Some(info) = layout::language(id) {
-                            Self::text(
+                            self.text(
                                 canvas,
                                 Rect::new(rect.x + 20, rect.y + 52, 460, 25),
                                 &alloc::format!("{} · {}", info.english_name, info.variant),
@@ -329,11 +358,11 @@ impl KeyboardPage {
                                 .keyboard
                                 .preview_character(preview_id, scans[column], false)
                                 .unwrap_or('?');
-                            Self::text(canvas, key, &label.to_string(), theme, FontRole::UiSmall);
+                            self.text(canvas, key, &label.to_string(), theme, FontRole::UiSmall);
                             x += 44;
                         }
                     }
-                    Self::text(
+                    self.text(
                         canvas,
                         Rect::new(rect.x + 20, rect.bottom() - 54, 460, 26),
                         "Mapping preview uses the selected compiled layout.",
@@ -342,7 +371,7 @@ impl KeyboardPage {
                     );
                 }
                 Dialog::Options(index) => {
-                    Self::text(
+                    self.text(
                         canvas,
                         Rect::new(rect.x + 20, rect.y + 16, 460, 30),
                         "Layout options",
@@ -351,14 +380,14 @@ impl KeyboardPage {
                     );
                     if let Some(id) = self.keyboard.layouts().nth(index) {
                         if let Some(info) = layout::language(id) {
-                            Self::text(
+                            self.text(
                                 canvas,
                                 Rect::new(rect.x + 20, rect.y + 64, 460, 28),
                                 &alloc::format!("{} · {}", info.english_name, info.variant),
                                 theme,
                                 FontRole::UiSmall,
                             );
-                            Self::text(
+                            self.text(
                                 canvas,
                                 Rect::new(rect.x + 20, rect.y + 98, 460, 48),
                                 &alloc::format!(
@@ -371,7 +400,7 @@ impl KeyboardPage {
                             );
                         }
                     }
-                    Self::button(
+                    self.button(
                         canvas,
                         Rect::new(rect.right() - 120, rect.bottom() - 40, 100, 28),
                         "Done",
@@ -483,7 +512,14 @@ impl KeyboardPage {
         for index in 0..self.keyboard.layouts().count() {
             let top = yrow + index as i32 * 34;
             if y >= top && y < top + 32 {
-                let action = (x - (width as i32 - 48 - 320)) / 54;
+                let offset = x - (width as i32 - 24 - 320);
+                if offset < 0 {
+                    if self.desktop.select(&mut self.keyboard, index) {
+                        self.desktop.notify_display();
+                    }
+                    return true;
+                }
+                let action = offset / 54;
                 match action {
                     0 => self.dialog = Some(Dialog::Options(index)),
                     1 => self.dialog = Some(Dialog::Preview(index)),
@@ -508,7 +544,7 @@ impl KeyboardPage {
                 return true;
             }
         }
-        yrow += 36 + (self.keyboard.layouts().count() as i32 * 34) + 4;
+        yrow += (self.keyboard.layouts().count() as i32 * 34) + 4;
         if y >= yrow && y < yrow + 36 {
             self.keyboard.set_shortcut(match self.keyboard.shortcut() {
                 SwitchShortcut::AltShift => SwitchShortcut::SuperSpace,

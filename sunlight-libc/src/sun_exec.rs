@@ -51,6 +51,7 @@ pub struct ApplicationLaunchRequest<'a> {
 /// page identifiers accepted by typed settings dispatch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ControlPanelPage {
+    Keyboard,
     Wallpaper,
     Display,
     AboutComputer,
@@ -473,6 +474,11 @@ static SETTINGS_PAGE_REGISTRY: &[SettingsPageRegistryEntry] = &[
         aliases: aliases![("en", "accounts")],
     },
     SettingsPageRegistryEntry {
+        page: ControlPanelPage::Keyboard,
+        display_name: "Keyboard",
+        aliases: aliases![("fa", "صفحه کلید")],
+    },
+    SettingsPageRegistryEntry {
         page: ControlPanelPage::Sound,
         display_name: "Sound",
         aliases: aliases![("en", "audio"), ("en", "volume"), ("fa", "صدا")],
@@ -499,6 +505,7 @@ impl ControlPanelPage {
             b"date-time" => Some(Self::DateTime),
             b"login-session" => Some(Self::LoginSession),
             b"users-groups" => Some(Self::UsersGroups),
+            b"keyboard" => Some(Self::Keyboard),
             b"sound" => Some(Self::Sound),
             b"online-accounts" => Some(Self::OnlineAccounts),
             _ => None,
@@ -516,6 +523,7 @@ impl ControlPanelPage {
             Self::DateTime => b"date-time",
             Self::LoginSession => b"login-session",
             Self::UsersGroups => b"users-groups",
+            Self::Keyboard => b"keyboard",
             Self::Sound => b"sound",
             Self::OnlineAccounts => b"online-accounts",
         }
@@ -1847,6 +1855,7 @@ mod tests {
             ControlPanelPage::DateTime,
             ControlPanelPage::LoginSession,
             ControlPanelPage::UsersGroups,
+            ControlPanelPage::Keyboard,
             ControlPanelPage::Sound,
         ] {
             assert_eq!(ControlPanelPage::from_id(page.id()), Some(page));

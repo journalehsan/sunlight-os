@@ -125,6 +125,7 @@ pub extern "C" fn _start() -> ! {
     }
 
     let mut keyboard = Keyboard::default();
+    let mut desktop = sunlight_kbd::live::Owner::default();
     let mut decoder = Set1Decoder::default();
     let mut sources = Sources::default();
     let mut usb_owner = 0;
@@ -184,7 +185,7 @@ pub extern "C" fn _start() -> ! {
             continue;
         }
         if message.label != KbdMsg::USB_SNAPSHOT {
-            ipc_reply(IpcMsg::with_label(0));
+            desktop.serve(message);
             continue;
         }
         if !sunlight_ipc::validate_session_caller(

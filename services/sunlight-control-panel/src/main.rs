@@ -2088,6 +2088,10 @@ impl App for ControlPanelApp {
         )
     }
 
+    fn keyboard_layout_changed(&mut self, label: &str) -> bool {
+        self.page == Page::Keyboard && !label.is_empty() && self.keyboard.refresh()
+    }
+
     fn poll_timeout_ms(&self) -> u64 {
         if self.page == Page::Wallpaper && self.gallery.busy() {
             50
@@ -2378,6 +2382,7 @@ fn parse_initial_page(argc: u64, argv: *const *const u8) -> Page {
                 Some(ControlPanelPage::DateTime) => return Page::DateTime,
                 Some(ControlPanelPage::LoginSession) => return Page::LoginSession,
                 Some(ControlPanelPage::UsersGroups) => return Page::UsersGroups,
+                Some(ControlPanelPage::Keyboard) => return Page::Keyboard,
                 Some(ControlPanelPage::Sound) => return Page::Sound,
                 Some(ControlPanelPage::OnlineAccounts) => return Page::OnlineAccounts,
                 None => {}

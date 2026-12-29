@@ -1,6 +1,6 @@
 #![no_std]
 pub mod layout;
-#[cfg(any(test, feature = "settings"))]
+pub mod live;
 mod settings;
 pub mod sources;
 use layout::{lookup, Model, BUILTINS, MAP_BYTES};
@@ -324,12 +324,19 @@ impl Keyboard {
         if switch_key || self.switch_candidate {
             let chord = match self.shortcut {
                 SwitchShortcut::AltShift => {
-                    (self.mods.sides & 0x10 != 0) && self.mods.sides & 0x20 == 0 && self.mods.shift
+                    (self.mods.sides & 0x10 != 0)
+                        && self.mods.sides & 0x20 == 0
+                        && self.mods.shift
+                        && !self.mods.ctrl
+                        && !self.mods.super_key
                 }
                 SwitchShortcut::SuperSpace => {
                     self.mods.super_key && !self.mods.alt && !self.mods.ctrl
                 }
             };
+            let consume_space = self.shortcut == SwitchShortcut::SuperSpace
+                && switch_key
+                && (self.switch_candidate || (allow_switch && down && chord));
             if allow_switch && down && switch_key && chord && !self.switch_candidate {
                 self.switch_candidate = true;
                 self.switch_chord_used = false;
@@ -354,7 +361,8 @@ impl Keyboard {
                 }
                 self.switch_candidate = false;
             }
-            if switch_key {
+            // Forward modifier edges for Alt+Tab and Alt+F4. Never eat plain Space.
+            if consume_space {
                 return None;
             }
         }

@@ -993,13 +993,14 @@ const TOP_BRAND_PAD_X: i32 = 8;
 const TOP_BRAND_GAP: i32 = 6;
 const TOP_ITEM_RADIUS: u32 = 6;
 const WS_INDICATOR_COUNT: usize = 4;
-const TOP_PANEL_ITEM_COUNT: usize = 6 + WS_INDICATOR_COUNT;
+const TOP_PANEL_ITEM_COUNT: usize = 7 + WS_INDICATOR_COUNT;
 const TOP_ITEM_BRAND: usize = 0;
 const TOP_ITEM_WS_FIRST: usize = 1;
 const TOP_ITEM_DATETIME: usize = TOP_ITEM_WS_FIRST + WS_INDICATOR_COUNT;
 const TOP_ITEM_NETWORK: usize = TOP_ITEM_DATETIME + 1;
 const TOP_ITEM_SOUND: usize = TOP_ITEM_NETWORK + 1;
 const TOP_ITEM_NOTIFICATIONS: usize = TOP_ITEM_SOUND + 1;
+const TOP_ITEM_LANGUAGE: usize = TOP_ITEM_LOGOUT + 1;
 const TOP_ITEM_LOGOUT: usize = TOP_ITEM_NOTIFICATIONS + 1;
 const AUDIO_STATUS_POLL_MS: u64 = 2_000;
 const AUDIO_POPOVER_POLL_MS: u64 = 250;
@@ -1550,6 +1551,7 @@ impl PanelCivilTime {
     }
 }
 
+mod language;
 struct VortexShell {
     wallpaper: Option<Wallpaper>,
     display_ep: CapabilityToken,
@@ -1579,6 +1581,7 @@ struct VortexShell {
     trash_hover: bool,
     /// True when Trash contains items (drives empty vs full monochrome glyph).
     trash_full: bool,
+    language: language::Selector,
     input_label: String,
     /// Last complete, validated local-civil snapshot from `timezone_service`.
     /// `None` is the typed unavailable state used before the first valid reply.
@@ -1819,6 +1822,7 @@ impl VortexShell {
             search_pressed: false,
             trash_hover: false,
             trash_full: false,
+            language: Default::default(),
             input_label: String::new(),
             status_time: None,
             tz_id: [
@@ -2836,6 +2840,7 @@ impl VortexShell {
             TOP_ITEM_NOTIFICATIONS,
             TOP_ITEM_NETWORK,
             TOP_ITEM_SOUND,
+            TOP_ITEM_LANGUAGE,
             TOP_ITEM_DATETIME,
             TOP_ITEM_LOGOUT,
         ];
@@ -3028,6 +3033,15 @@ impl VortexShell {
                 self.show_notif_panel = false;
                 self.show_logout_confirm = false;
                 self.switch_workspace((idx - TOP_ITEM_WS_FIRST + 1) as u8)
+            }
+            TOP_ITEM_LANGUAGE => {
+                self.show_calendar_popover=false;
+                self.show_network_popover=false;
+                self.show_sound_popover=false;
+                self.show_notif_panel=false;
+                self.show_logout_confirm=false;
+                self.language.toggle();
+                true
             }
             TOP_ITEM_DATETIME => {
                 self.show_datetime_tooltip = false;
@@ -4853,7 +4867,7 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
     shell.brand_zone = brand_zone;
     shell.top_panel_item_zones[TOP_ITEM_BRAND] = brand_zone;
 
-    let mut center_text = match shell.status_time {
+    let center_text = match shell.status_time {
         Some(time) => format_center_datetime(
             time.year,
             time.month,
@@ -4866,10 +4880,6 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
         None => String::from("Date/time unavailable"),
     };
 
-    if !shell.input_label.is_empty() {
-        center_text.push_str("   ");
-        center_text.push_str(&shell.input_label);
-    }
     let clock_width = measure_text(&center_text, FontRole::UiSmall).w + 12;
     let item_y = bar.y + (bar.h - TOP_ICON_BTN) as i32 / 2;
     let mut right = bar.right() - TOP_RIGHT_PAD;
@@ -4880,6 +4890,24 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
         cell
     };
 
+    let language = take_cell(36);
+    shell.top_panel_item_zones[TOP_ITEM_LANGUAGE] = language;
+    draw_top_panel_item_bg(
+        canvas,
+        language,
+        theme,
+        shell.top_panel_hover == Some(TOP_ITEM_LANGUAGE),
+        shell.top_panel_focus == Some(TOP_ITEM_LANGUAGE),
+        shell.language.open,
+    );
+    draw_text_vcenter(
+        canvas,
+        &shell.input_label,
+        language.x + 8,
+        item_y,
+        TOP_ICON_BTN,
+        &TextStyle::new(FontRole::UiSmall, theme.text),
+    );
     let datetime_zone = take_cell(clock_width);
     draw_top_panel_item_bg(
         canvas,
@@ -8250,7 +8278,7 @@ impl App for VortexShell {
         self.workspace_switcher.is_open()
     }
 
-    fn desktop_overlay_rects(&self) -> [Option<Rect>; MAX_DESKTOP_OVERLAYS] {
+    fn desktop_overlay_rects(&self) -> [Option<Rect>; MAX_DESKTOP_OVERLAYS]{
         let top_inset = top_bar_rect(self.screen_w, self.top_panel_presentation).bottom() + 8;
         let sidebar = self
             .sidebar
@@ -8289,6 +8317,7 @@ impl App for VortexShell {
         let mut overlays = [None; MAX_DESKTOP_OVERLAYS];
         let mut count = 0;
         for rect in [
+            self.language.open.then(||self.language_rect()),
             sidebar,
             start_menu,
             workspace_switcher,
@@ -8514,6 +8543,9 @@ impl App for VortexShell {
         // Record clickable zones for each pinned app (same order as DOCK_PINNED).
         self.dock_zones = core::array::from_fn(|i| (dock_cells[i], Self::dock_zone_app(i)));
 
+        if self.language.open {
+            self.draw_languages(canvas, theme);
+        }
         if self.show_system_menu {
             draw_system_menu(
                 canvas,
@@ -8573,6 +8605,9 @@ impl App for VortexShell {
 
     fn update(&mut self, event: Event) -> bool {
         self.note_event_progress(event);
+        if self.language.open && self.language_event(event) {
+            return true;
+        }
         if self.show_calendar_popover {
             match event {
                 Event::MouseDown { button: 1, .. } => {
@@ -9657,6 +9692,11 @@ impl App for VortexShell {
     }
 
     fn keyboard_layout_changed(&mut self, label: &str) -> bool {
+        if !label.is_empty() {
+            self.language.refresh();
+        } else {
+            self.language.open = false;
+        }
         self.input_label.clear();
         self.input_label.push_str(label);
         true

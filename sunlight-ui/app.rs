@@ -1260,7 +1260,7 @@ impl Window {
             let mut event_poll_redraw = app.event_poll_counters(self.event_counters);
             if self.layout_label != last_layout {
                 last_layout = self.layout_label;
-                let label = core::str::from_utf8(&last_layout)
+                let label = core::str::from_utf8(&last_layout[..2])
                     .unwrap_or("")
                     .trim_end_matches('\0');
                 event_poll_redraw |= app.keyboard_layout_changed(label);

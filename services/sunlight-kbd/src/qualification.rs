@@ -238,3 +238,21 @@ fn measure_translation() {
         core::mem::size_of::<Keyboard>()
     );
 }
+
+#[test]
+fn shortcuts_keep_plain_space_and_alt_edges() {
+    let mut source = Keyboard::default();
+    let mut seat = Keyboard::default();
+    seat.add_layout("ir");
+    for scan in [0x38, 0x0f, 0x8f, 0xb8] {
+        assert!(seat.route(source.physical(scan, false), true).is_some());
+    }
+    seat.set_shortcut(SwitchShortcut::SuperSpace);
+    let (raw, _) = seat.route(source.physical(0x39, false), true).unwrap();
+    assert_eq!(sunlight_ipc::unpack_key_event(raw).6, Some(b' '));
+    seat.route(source.physical(0xb9, false), true);
+    seat.route(source.physical(0x5b, true), true);
+    assert!(seat.route(source.physical(0x39, false), true).is_none());
+    assert!(seat.route(source.physical(0xb9, false), true).is_none());
+    assert_eq!(seat.active(), "ir");
+}

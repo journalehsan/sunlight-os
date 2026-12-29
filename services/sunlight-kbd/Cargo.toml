@@ -653,6 +653,7 @@ version = "0.3.12303-alpha.3"
 edition = "2021"
 
 [dependencies]
+sunbus = { path = "../sunbus" }
 sunlight-ipc = { path = "../../ipc" }
 
 [[bin]]

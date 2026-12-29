@@ -878,6 +878,7 @@ struct Window {
     saved_h: u32,
     snap_restore: Option<Rect>,
     parent_focus_window_id: u64,
+    keyboard_session: Option<sunlight_ipc::account_session::SessionRef>,
     owner_pid: u64,
     creator: Option<sunlight_ipc::WindowCreator>,
     /// Workspace assignment. Workspace switching UI is a later layer.
@@ -957,6 +958,7 @@ fn basic_window(
         saved_w: w,
         saved_h: h,
         parent_focus_window_id: 0,
+        keyboard_session: None,
         owner_pid: 1,
         creator: None,
         config: WindowConfig {
@@ -10260,12 +10262,24 @@ pub extern "C" fn _start() -> ! {
     let mut next_maintenance_ms: u64 = 0;
     let mut epochs = InteractiveEpoch::default();
     let mut activation = None;
-    let mut input_account = None;
+    let mut pending_selection = None;
+    let mut pending_activation = None;
+    let mut desktop_input = sunlight_kbd::live::Desktop::default();
+    let mut input_account: Option<(sunlight_ipc::account_session::SessionRef, u32)> = None;
     let mut input = sunlight_kbd::Keyboard::default();
     let mut protected_input = sunlight_kbd::Keyboard::default();
     let mut input_focus = None;
     let mut replay_pending = option_env!("SUNLIGHT_DISPLAY_REPLAY") == Some("1");
     loop {
+        // Release TTY before calling its upstream keyboard driver.
+        if let Some(session) = pending_activation.take() {
+            if !desktop_input.activate(session, &mut input) {
+                debug_log("[DISPLAY] keyboard activation unavailable\n");
+            }
+        }
+        if let Some(slot) = pending_selection.take() {
+            desktop_input.select(&mut input, slot);
+        }
         #[cfg(feature = "heap-diagnostics")]
         sunlight_libc::alloc::diagnostics::set_operation(1);
         if option_env!("SUNLIGHT_APP_OBSERVE") == Some("1") {
@@ -10599,6 +10613,9 @@ pub extern "C" fn _start() -> ! {
                                 // Authoritative creator PID from the kernel IPC badge.
                                 // TODO: Use this for process-exit-driven cleanup in the
                                 // later hardening phase.
+                                keyboard_session: sunlight_ipc::bus_peer::observe(owner_pid, sunlight_ipc::bus_peer::CALLER)
+                                    .filter(|p| matches!(p.role, sunlight_ipc::bus_peer::PANEL | sunlight_ipc::bus_peer::SHELL))
+                                    .map(|p| p.session),
                                 owner_pid,
                                 creator,
                                 config,
@@ -11444,7 +11461,15 @@ pub extern "C" fn _start() -> ! {
                     ipc_reply(IpcMsg::empty());
                 }
             }
+            sunlight_kbd::live::REFRESH => {
+                use sunlight_ipc::bus_peer as peer;
+                let allowed = peer::observe(msg.badge,peer::CALLER).is_some_and(|p|
+                    matches!(p.role,peer::PANEL | peer::SHELL) && input_account.is_some_and(|(s,_)|s==p.session));
+                ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                if allowed { desktop_input.refresh(&mut input); }
+            }
             SgpMsg::EVENT_POLL => {
+
                 #[cfg(feature = "display-latency")]
                 latency::add(4, latency::now());
                 let win_id = msg.words[0];
@@ -11583,14 +11608,13 @@ pub extern "C" fn _start() -> ! {
                             .pointer_other_window_count
                             .wrapping_add(1);
                     }
-                    // Normal EVENT_POLL word 3 bits 32..63 are a short ASCII
-                    // layout label. Only expose it to this session's desktop.
+                    // Normal EVENT_POLL word 3 carries the two-letter ASCII
+                    // label and a 16-bit revision hint for enrolled desktop clients.
                     let layout = if state.session_active
                         && !input_isolated
-                        && state.windows[win_idx].config.window_type == WindowType::Desktop
-                        && input_account.is_some()
+                        && input_account.is_some_and(|(s,_)|Some(s)==state.windows[win_idx].keyboard_session)
                     {
-                        u32::from_le_bytes(input.indicator()) as u64
+                        (u32::from_le_bytes(input.indicator()) as u64 & 0xffff) | ((desktop_input.revision & 0xffff) << 16)
                     } else {
                         0
                     };
@@ -11756,15 +11780,13 @@ pub extern "C" fn _start() -> ! {
                         &mut input
                     };
                     let previous = keyboard.active();
-                    let Some((raw, commit)) =
-                        keyboard.route(packed, !protected && state.window_switch.is_none())
-                    else {
+                    let routed = keyboard.route(packed, !protected && state.window_switch.is_none());
+                    if previous != keyboard.active() {
+                        pending_selection = keyboard.layouts().position(|id| id == keyboard.active());
+                        keyboard.select(previous);
+                    }
+                    let Some((raw, commit)) = routed else {
                         let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
-                        if previous != keyboard.active() {
-                            if let Some((_, uid)) = input_account {
-                                keyboard.save(uid);
-                            }
-                        }
                         continue;
                     };
                     packed = raw;
@@ -12711,6 +12733,7 @@ pub extern "C" fn _start() -> ! {
                     input = account
                         .map(|(_, uid)| sunlight_kbd::Keyboard::load(uid))
                         .unwrap_or_default();
+                    pending_activation = account.map(|(session, _)| session);
                     input_account = account;
                 }
                 input_focus = None;
