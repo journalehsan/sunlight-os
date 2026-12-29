@@ -57,6 +57,12 @@ mod tests {
     use super::*;
 
     #[test]
+    fn iso_and_jis_positions() {
+        let keys = decode(&[0, 0, 0x64, 0x87, 0x88, 0x89, 0x8a, 0x8b]).unwrap();
+        assert_eq!(&keys[8..], &[0x56, 0x73, 0x70, 0x7d, 0x79, 0x7b]);
+    }
+
+    #[test]
     fn decodes_modifiers_simultaneous_keys_navigation_and_keypad() {
         let keys = decode(&[0x41, 0, 4, 5, 0x52, 0x3a, 0x59, 0]).unwrap();
         assert_eq!(
