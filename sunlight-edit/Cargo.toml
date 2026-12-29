@@ -537,7 +537,7 @@ path = "src/main.rs"
 sunlight-dialogs = { path = "../sunlight-dialogs" }
 sunlight-ipc = { path = "../ipc" }
 sunlight-libc = { path = "../sunlight-libc", features = ["file-ops", "global-alloc", "adaptive-document-heap"] }
-sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
+sunlight-ui = { path = "../sunlight-ui", features = ["app", "editor-syntax"] }
 sun-font = { path = "../sun-font", features = ["rich-label"] }
 
 sunlight-icons = { path = "../sunlight-icons", features = ["edit"] }

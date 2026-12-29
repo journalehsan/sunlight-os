@@ -6,6 +6,8 @@ const TITLE: &str = "Sunlight Text Editor";
 const GROUPS: [&str; 4] = ["File", "Edit", "View", "Help"];
 const ROW: u32 = 28;
 const ALL: usize = 4;
+pub(super) const SCHEMES_MENU: usize = 5;
+pub(super) const LANG_MENU: usize = 6;
 use EditorAction::*;
 const COMMANDS: &[(usize, EditorAction, &str, Symbol)] = &[
     (0, New, "New tab\tCtrl+T", Symbol::NewFile),
@@ -23,6 +25,10 @@ const COMMANDS: &[(usize, EditorAction, &str, Symbol)] = &[
     (1, Replace, "Replace\tCtrl+H", Symbol::Replace),
     (2, Sidebar, "Open Documents", Symbol::Sidebar),
     (2, Appearance, "Switch light / dark", Symbol::Sun),
+    (2, Schemes, "Editor color scheme...", Symbol::Sun),
+    (2, Highlight, "Syntax highlighting", Symbol::File),
+    (2, Languages, "Language...", Symbol::File),
+    (2, Defaults, "Reset editor defaults", Symbol::Undo),
     (3, About, "Editor Info", Symbol::Information),
 ];
 
@@ -34,6 +40,7 @@ pub(super) enum Target {
     Close(usize),
     Add,
     Toggle,
+    Language,
     Row(usize),
 }
 impl Target {
@@ -96,6 +103,16 @@ impl EditApp<'_> {
         }
     }
 
+    pub(super) fn language_rect(&self) -> Rect {
+        let r = self.layout.status;
+        let width = r.w.min(114);
+        Rect::new(r.right() - width as i32, r.y, width, r.h)
+    }
+    pub(super) fn preview(&self) -> Option<usize> {
+        self.menu
+            .filter(|m| m.group == SCHEMES_MENU)
+            .map(|m| m.index)
+    }
     fn compact(&self) -> bool {
         self.layout.root.w < 640
     }
@@ -158,6 +175,9 @@ impl EditApp<'_> {
         if let Some(action) = self.controls().client_hit(p) {
             return Some(Target::Window(action));
         }
+        if self.language_rect().contains(p) {
+            return Some(Target::Language);
+        }
         let mut hit = None;
         self.regions(|t, r| {
             if r.contains(p) {
@@ -197,6 +217,7 @@ impl EditApp<'_> {
             Target::Window(WindowAction::Drag) => {}
             Target::Window(action) => self.window_action = Some(action),
             Target::Menu(g) => self.open_menu(g),
+            Target::Language => self.open_menu(LANG_MENU),
             Target::Tab(i) | Target::Row(i) => self.select(i),
             Target::Close(i) => self.close_tab(i),
             Target::Add => {
@@ -342,11 +363,18 @@ impl EditApp<'_> {
 
     pub(super) fn open_menu(&mut self, group: usize) {
         self.doc.editor.selection.close_context_menu();
-        self.menu = Some(PopupMenu {
+        let index = match group {
+            SCHEMES_MENU => self.prefs.scheme,
+            LANG_MENU => self.doc.language_index(),
+            _ => 0,
+        };
+        let mut m = PopupMenu {
             group,
-            index: 0,
+            index,
             first: 0,
-        });
+        };
+        m.first = (index + 1).saturating_sub(self.popup(m).2);
+        self.menu = Some(m);
     }
     pub(super) fn close_menu(&mut self) {
         self.menu = None
@@ -358,13 +386,35 @@ impl EditApp<'_> {
             .iter()
             .filter(move |item| m.group == ALL || item.0 == m.group)
     }
+    fn menu_len(m: PopupMenu) -> usize {
+        match m.group {
+            SCHEMES_MENU => SCHEMES.len() + 1,
+            LANG_MENU => LANGUAGES.len() + 1,
+            _ => Self::commands(m).count(),
+        }
+    }
     fn popup(&self, m: PopupMenu) -> (Rect, usize, usize) {
-        let rows = Self::commands(m)
-            .count()
+        let rows = Self::menu_len(m)
             .min((self.layout.root.h.saturating_sub(HEADER_H + 8) / MENU_ITEM_H).max(1) as usize);
-        let first = m.first;
+        let first = m.first.clamp(
+            (m.index + 1).saturating_sub(rows),
+            Self::menu_len(m).saturating_sub(rows),
+        );
+        if m.group == LANG_MENU {
+            let h = rows as u32 * MENU_ITEM_H + 8;
+            return (
+                Rect::new(
+                    self.layout.root.w.saturating_sub(MENU_W) as i32,
+                    (self.layout.status.y - h as i32).max(0),
+                    MENU_W,
+                    h,
+                ),
+                first,
+                rows,
+            );
+        }
         let x = self
-            .menu_rect(m.group)
+            .menu_rect(if m.group == SCHEMES_MENU { 2 } else { m.group })
             .x
             .min(self.layout.root.w.saturating_sub(MENU_W) as i32);
         (
@@ -399,6 +449,17 @@ impl EditApp<'_> {
         true
     }
     fn choose(&mut self, m: PopupMenu, i: usize) {
+        if m.group == SCHEMES_MENU {
+            self.close_menu();
+            self.prefs.scheme = i;
+            self.save_preferences();
+            return;
+        }
+        if m.group == LANG_MENU {
+            self.close_menu();
+            self.choose_language(i);
+            return;
+        }
         if let Some(&(_, action, _, _)) = Self::commands(m).nth(i) {
             if self.action_enabled(action) {
                 self.close_menu();
@@ -408,7 +469,7 @@ impl EditApp<'_> {
     }
     pub(super) fn menu_key(&mut self, key: u8) -> bool {
         let Some(mut m) = self.menu else { return false };
-        let n = Self::commands(m).count();
+        let n = Self::menu_len(m);
         match key {
             KEY_ESC | 0x44 => self.close_menu(),
             KEY_ENTER => self.choose(m, m.index),
@@ -432,7 +493,31 @@ impl EditApp<'_> {
         let Some(m) = self.menu else { return };
         let (r, first, rows) = self.popup(m);
         c.fill_rounded_rect_with_border(r, 6, t.panel, t.border, 1);
-        for (i, &(_, a, name, s)) in Self::commands(m).enumerate().skip(first).take(rows) {
+        for i in first..first + rows {
+            let (action, name, selected) = match m.group {
+                SCHEMES_MENU => (
+                    None,
+                    if i == 0 {
+                        "Follow system"
+                    } else {
+                        SCHEMES[i - 1].name
+                    },
+                    self.prefs.scheme == i,
+                ),
+                LANG_MENU => (
+                    None,
+                    if i == 0 {
+                        "Automatic"
+                    } else {
+                        LANGUAGES[i - 1].1
+                    },
+                    self.doc.language_index() == i,
+                ),
+                _ => {
+                    let &(_, a, name, s) = Self::commands(m).nth(i).unwrap();
+                    (Some((a, s)), name, a == Highlight && !self.prefs.disabled)
+                }
+            };
             let row = Rect::new(
                 r.x + 4,
                 r.y + 4 + ((i - first) as u32 * MENU_ITEM_H) as i32,
@@ -443,12 +528,18 @@ impl EditApp<'_> {
                 c.fill_rounded_rect(row, 4, t.chrome.selection);
                 c.vline(row.x, row.y, row.h, t.accent)
             }
-            let fg = if self.action_enabled(a) {
+            let fg = if action.is_none_or(|(a, _)| self.action_enabled(a)) {
                 t.text
             } else {
                 t.text_muted
             };
-            icon(c, Rect::new(row.x, row.y, 28, row.h), s, fg);
+            if selected {
+                c.fill_rounded_rect(Rect::new(row.x + 11, row.y + 9, 6, 6), 3, t.accent);
+            } else if let Some((a, s)) = action {
+                if a != Highlight {
+                    icon(c, Rect::new(row.x, row.y, 28, row.h), s, fg);
+                }
+            }
             let (name, shortcut) = name.split_once('\t').unwrap_or((name, ""));
             if !shortcut.is_empty() {
                 let width = measure_text(shortcut, FontRole::UiSmall).w + 8;

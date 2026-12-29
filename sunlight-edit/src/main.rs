@@ -7,6 +7,12 @@ extern crate alloc;
 use alloc::string::String;
 use alloc::vec::Vec;
 mod chrome;
+mod preferences;
+use preferences::Preferences;
+use sunlight_ui::widgets::{
+    editor_scheme::{EditorScheme, SCHEMES},
+    syntax::{Language, SyntaxProvider, LANGUAGES},
+};
 mod typography;
 use sunlight_ui::font::VecText;
 use typography::EditorFont;
@@ -213,6 +219,10 @@ enum EditorAction {
     Redo,
     Sidebar,
     Appearance,
+    Schemes,
+    Languages,
+    Highlight,
+    Defaults,
 }
 
 struct FindState<'a> {
@@ -261,6 +271,8 @@ struct EditApp<'a> {
     quitting: bool,
     sidebar: Option<bool>,
     light: bool,
+    prefs: Preferences,
+    syntax_pending: bool,
     focused: bool,
     maximized: bool,
     window_action: Option<WindowAction>,
@@ -312,6 +324,8 @@ impl<'a> EditApp<'a> {
             quitting: false,
             sidebar: None,
             light: false,
+            prefs: Preferences::default(),
+            syntax_pending: false,
             focused: true,
             maximized: false,
             window_action: None,
@@ -449,9 +463,9 @@ impl<'a> EditApp<'a> {
             text.push_str("Modified   |   ")
         }
         text.push_str(if self.doc.editor.crlf() {
-            "UTF-8   |   CRLF   |   Plain Text"
+            "UTF-8   |   CRLF"
         } else {
-            "UTF-8   |   LF   |   Plain Text"
+            "UTF-8   |   LF"
         });
         self.status_right.set(&text);
     }
@@ -622,6 +636,9 @@ impl<'a> EditApp<'a> {
         self.doc.user_path = Some(path);
         self.doc.is_temporary = false;
         self.doc.editor.read_only = false;
+        if !self.doc.save_language() {
+            self.set_status_message("Language not saved");
+        }
         self.doc.editor.mark_saved();
         Ok(())
     }
@@ -911,6 +928,25 @@ impl<'a> EditApp<'a> {
             EditorAction::Sidebar => {
                 self.sidebar = Some(self.layout.sidebar.w == 0);
                 self.invalidate_structure();
+                true
+            }
+            EditorAction::Schemes => {
+                self.open_menu(chrome::SCHEMES_MENU);
+                true
+            }
+            EditorAction::Languages => {
+                self.open_menu(chrome::LANG_MENU);
+                true
+            }
+            EditorAction::Highlight => {
+                self.prefs.disabled = !self.prefs.disabled;
+                self.save_preferences();
+                true
+            }
+            EditorAction::Defaults => {
+                self.prefs = Preferences::default();
+                self.choose_language(0);
+                self.save_preferences();
                 true
             }
             EditorAction::Appearance => {
@@ -1293,7 +1329,49 @@ impl<'a> EditApp<'a> {
         true
     }
 
+    fn save_preferences(&mut self) {
+        if !self.prefs.save() {
+            self.set_status_message("Editor settings not saved");
+        }
+    }
+
+    fn choose_language(&mut self, index: usize) {
+        self.doc.language = index.checked_sub(1).map(|i| LANGUAGES[i].0);
+        if !self.doc.save_language() {
+            self.set_status_message("Language not saved");
+        }
+    }
+
+    fn scheme(&self, theme: &Theme) -> EditorScheme {
+        let index = self.preview().unwrap_or(self.prefs.scheme);
+        if index == 0 {
+            EditorScheme::follow(theme)
+        } else {
+            SCHEMES[index - 1]
+        }
+    }
+
+    fn prepare_syntax(&mut self, scheme: &EditorScheme) {
+        let rows = self
+            .doc
+            .editor
+            .widget(self.editor_rect())
+            .with_font(&self.font)
+            .visible_line_count();
+        let language = if self.prefs.disabled {
+            Language::Plain
+        } else {
+            self.doc.detected()
+        };
+        self.syntax_pending = self
+            .doc
+            .syntax
+            .update(&mut self.doc.editor, language, scheme, rows);
+    }
+
     fn draw_editor(&mut self, canvas: &mut Canvas, theme: &Theme) {
+        let scheme = self.scheme(theme);
+        self.prepare_syntax(&scheme);
         let rect = self.editor_rect();
         self.doc.editor.selection.focused = self.focus == FocusTarget::Editor;
         {
@@ -1302,6 +1380,7 @@ impl<'a> EditApp<'a> {
                 .editor
                 .widget(rect)
                 .with_font(&self.font)
+                .with_scheme(&scheme)
                 .with_current_line()
                 .with_caret_visible(self.caret_visible && self.focused && self.menu.is_none())
                 .with_gutter_width(GUTTER_W)
@@ -1535,16 +1614,43 @@ impl<'a> EditApp<'a> {
         c.fill_rect(r, t.panel);
         c.hbar(r.x, r.y, r.w, 1, t.border);
         let role = FontRole::UiSmall;
+        let picker = self.language_rect();
+        c.vline(picker.x, picker.y + 6, picker.h - 12, t.border);
+        label(
+            c,
+            Rect::new(
+                picker.x + 10,
+                picker.y,
+                picker.w.saturating_sub(10),
+                picker.h,
+            ),
+            self.doc.detected().name(),
+            if self.hover == Some(Target::Language) {
+                t.accent
+            } else {
+                t.text
+            },
+            role,
+        );
         let right = self.status_right.as_str();
         let left = self.status_left.as_str();
         let info = alloc::format!("{left}   |   {right}");
         let w = measure_text(&info, role).w + 12;
-        let x = r.w.saturating_sub(w) as i32;
+        let x = picker.x.saturating_sub(w as i32).max(0);
         let msg = self.status_center.as_str();
         if !msg.is_empty() {
             label(
                 c,
-                Rect::new(10, r.y, if x < 150 { r.w } else { x as u32 - 16 }, r.h),
+                Rect::new(
+                    10,
+                    r.y,
+                    if x < 150 {
+                        picker.x as u32
+                    } else {
+                        x as u32 - 16
+                    },
+                    r.h,
+                ),
                 msg,
                 t.text,
                 role,
@@ -1553,7 +1659,13 @@ impl<'a> EditApp<'a> {
                 return;
             }
         }
-        label(c, Rect::new(x.max(6), r.y, w, r.h), &info, t.text, role);
+        label(
+            c,
+            Rect::new(x.max(6), r.y, ((picker.x - 6).max(0) as u32).min(w), r.h),
+            &info,
+            t.text,
+            role,
+        );
     }
 
     fn handle_find_panel_click(&mut self, x: i32, y: i32) -> bool {
@@ -1680,6 +1792,7 @@ impl App for EditApp<'_> {
     }
 
     fn on_ready(&mut self) -> bool {
+        self.prefs = Preferences::load();
         self.initialize_document();
         true
     }
@@ -1718,7 +1831,7 @@ impl App for EditApp<'_> {
 
         match event {
             Event::Tick => {
-                let mut redraw = false;
+                let mut redraw = self.syntax_pending;
                 self.caret_ticks = self.caret_ticks.wrapping_add(1);
                 if self.focused
                     && self.focus == FocusTarget::Editor
@@ -2530,4 +2643,127 @@ fn editor_shortcuts_preserve_selection_across_join_and_history() {
     assert_eq!(app.doc.editor.encoded(), "سلام\n");
     assert!(app.handle_key_press(KEY_Y, true, false, true));
     assert_eq!(app.doc.editor.encoded(), "سلام");
+}
+
+#[test]
+fn syntax_preview_status_and_history() {
+    let mut a = EditApp::new(None);
+    a.doc.load(
+        "fn f() {}",
+        PathBuf::from_str("/tmp/test.rs").unwrap(),
+        false,
+    );
+    assert_eq!(a.doc.detected(), Language::Rust);
+    let r = a.language_rect();
+    let p = Point::new(r.x + 5, r.y + 4);
+    assert!(a.press(p, 80));
+    a.update(Event::click(p.x, p.y));
+    a.menu_key(KEY_DOWN);
+    a.menu_key(KEY_ENTER);
+    assert_eq!(a.doc.language, Some(Language::Plain));
+    a.append();
+    assert_eq!(a.doc.language, None);
+    a.select(0);
+    assert_eq!(a.doc.language, Some(Language::Plain));
+    a.dispatch_action(EditorAction::Defaults);
+    assert_eq!(a.doc.detected(), Language::Rust);
+    a.update(Event::Key('x'));
+    let revision = a.doc.editor.revision();
+    let theme = Theme::sunlight_dark();
+    a.dispatch_action(EditorAction::Schemes);
+    a.menu_key(KEY_DOWN);
+    assert_eq!(a.scheme(&theme), SCHEMES[0]);
+    a.menu_key(KEY_ESC);
+    assert_eq!(a.scheme(&theme), SCHEMES[1]);
+    a.dispatch_action(EditorAction::Schemes);
+    a.menu_key(KEY_UP);
+    a.menu_key(KEY_ENTER);
+    assert_eq!(a.scheme(&theme), SCHEMES[11]);
+    a.prepare_syntax(&a.scheme(&theme));
+    a.dispatch_action(EditorAction::Highlight);
+    a.prepare_syntax(&a.scheme(&theme));
+    assert_eq!(revision, a.doc.editor.revision());
+    assert!(a.doc.editor.step(false));
+    assert_eq!(a.doc.editor.encoded(), "fn f() {}");
+}
+
+#[cfg(all(test, target_os = "linux"))]
+#[test]
+#[ignore = "hosted release viewport and typing sample"]
+fn syntax_sample() {
+    use std::{fs::read_to_string, time::Instant};
+    fn cpu() -> u64 {
+        read_to_string("/proc/thread-self/schedstat")
+            .unwrap()
+            .split_whitespace()
+            .next()
+            .unwrap()
+            .parse()
+            .unwrap()
+    }
+    fn private() -> usize {
+        read_to_string("/proc/self/smaps_rollup")
+            .unwrap()
+            .lines()
+            .filter(|l| l.starts_with("Private_"))
+            .map(|l| {
+                l.split_whitespace()
+                    .nth(1)
+                    .unwrap()
+                    .parse::<usize>()
+                    .unwrap()
+            })
+            .sum()
+    }
+    let mut pixels = vec![0; 900 * 640];
+    let mut canvas = Canvas::new(&mut pixels, 900, 900, 640);
+    let theme = Theme::sunlight_dark();
+    for size in [1024, 102400, 1048576, 10485760, 262144] {
+        let text = if size == 262144 {
+            "x".repeat(size)
+        } else {
+            format!(
+                "{:<63}\n",
+                "fn add(value: u32) -> u32 { value + 42 } // example"
+            )
+            .repeat(size / 64)
+        };
+        for enabled in [false, true] {
+            let mut a = EditApp::new(None);
+            a.prefs.disabled = !enabled;
+            a.doc
+                .load(&text, PathBuf::from_str("/sample.rs").unwrap(), false);
+            let scheme = a.scheme(&theme);
+            let t = Instant::now();
+            a.prepare_syntax(&scheme);
+            let initial = t.elapsed().as_nanos();
+            let cache = a.doc.syntax.cache_bytes();
+            a.view(&mut canvas, &theme);
+            let memory = private();
+            let mut edits = Vec::new();
+            let mut updates = Vec::new();
+            let mut frames = Vec::new();
+            let start = cpu();
+            for i in 0..100 {
+                let t = Instant::now();
+                assert!(a.update(Event::Key(if i % 2 == 0 { 'x' } else { '\u{8}' })));
+                let e = t.elapsed().as_nanos();
+                edits.push(e);
+                a.prepare_syntax(&scheme);
+                updates.push(t.elapsed().as_nanos() - e);
+                a.view(&mut canvas, &theme);
+                frames.push(t.elapsed().as_nanos());
+            }
+            let consumed = cpu() - start;
+            edits.sort_unstable();
+            updates.sort_unstable();
+            frames.sort_unstable();
+            assert_eq!(a.doc.editor.encoded(), text);
+            println!(
+                "SYNTAX [{size},{enabled},{initial},{cache},{memory},{},{},{},{},{consumed}]",
+                edits[49], updates[49], frames[49], frames[94]
+            );
+        }
+    }
+    println!("TABLE {}", core::mem::size_of_val(&SCHEMES));
 }

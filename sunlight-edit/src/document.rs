@@ -2,6 +2,8 @@ use super::*;
 use sunlight_ui::widgets::EditorDocument;
 
 pub(super) struct Document {
+    pub language: Option<Language>,
+    pub syntax: SyntaxProvider,
     pub editor: EditorDocument,
     pub backing_path: Option<PathBuf>,
     pub user_path: Option<PathBuf>,
@@ -12,6 +14,8 @@ pub(super) struct Document {
 impl Document {
     pub fn new(number: usize) -> Self {
         Self {
+            language: None,
+            syntax: SyntaxProvider::default(),
             editor: EditorDocument::default(),
             backing_path: None,
             user_path: None,
@@ -22,6 +26,12 @@ impl Document {
                 alloc::format!("Untitled {number}")
             },
         }
+    }
+
+    pub fn detected(&self) -> Language {
+        self.language.unwrap_or_else(|| {
+            Language::detect(self.label(), self.editor.buffer().line(0).unwrap_or(""))
+        })
     }
 
     pub fn label(&self) -> &str {
@@ -37,6 +47,7 @@ impl Document {
         self.backing_path = Some(path);
         self.user_path = Some(path);
         self.is_temporary = false;
+        self.restore_language();
     }
 }
 
