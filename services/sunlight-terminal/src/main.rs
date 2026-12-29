@@ -102,15 +102,16 @@
 extern crate alloc;
 
 #[cfg(feature = "font-pilot")]
-mod font_pilot;
+use sunlight_ui_terminal::font_pilot;
 mod prompt;
+use sunlight_ui_terminal::native::{spawn_shell, PtyIoError, PtySession, TERMINAL_TITLE};
 
 use sun_font::{self, FontRole, VecFont};
 use sunlight_ipc::{
-    debug_log, ipc_call_timeout,
+    debug_log,
     launch_trace::{self, LaunchSource, LaunchTrace},
-    monotonic_millis, nameserver_lookup, process_yield, CapabilityToken, IpcCallError, IpcMsg,
-    ProcessExit, PtyMsg, TerminalWinsize,
+    monotonic_millis, nameserver_lookup, process_yield, CapabilityToken, ProcessExit, PtyMsg,
+    TerminalWinsize,
 };
 use sunlight_libc as libc;
 use sunlight_tty::TerminalGrid as ModelGrid;
@@ -226,10 +227,7 @@ const PROMPT_MAX: usize = 480;
 const APP_NAME_MAX: usize = 32;
 const HIST_MAX: usize = 32;
 const READ_BUF: usize = PtyMsg::BULK_BYTES;
-const ANSI_COLORS: [u32; 16] = [
-    0xFF15191F, 0xFFE06C75, 0xFF98C379, 0xFFE5C07B, 0xFF61AFEF, 0xFFC678DD, 0xFF56B6C2, 0xFFD7DAE0,
-    0xFF697383, 0xFFEF8790, 0xFFB3D994, 0xFFF2D399, 0xFF8BC8FF, 0xFFDDA2F0, 0xFF83D4DD, 0xFFF4F6FA,
-];
+use sunlight_ui_terminal::DARK as ANSI_COLORS;
 const TERM_BG: u32 = ANSI_COLORS[0];
 const TERM_SURFACE: u32 = 0xFF1D222B;
 const TERM_SEPARATOR: u32 = 0xFF2D3541;
@@ -258,307 +256,12 @@ const SPAWN_STEP_TIMEOUT_MS: u64 = 40;
 /// Overall wall-clock budget for a tab to go from `Connecting` to `Running`.
 /// If this elapses the tab is marked `Failed` instead of retrying forever.
 const SPAWN_DEADLINE_MS: u64 = 1500;
-/// Budget for the best-effort `PtyMsg::CLOSE` sent when a tab/session goes
-/// away. Bounded for the same reason as `SPAWN_STEP_TIMEOUT_MS`.
-const CLOSE_TIMEOUT_MS: u64 = 200;
-/// Budget for PTY reads and writes performed by the window event loop.
-/// These calls must never use the unbounded IPC helper: a delayed PTY reply
-/// would otherwise freeze keyboard polling and framebuffer commits while the
-/// display server continues queueing keys for the window.
-///
-/// 100 ms is still imperceptible as a frame stall, but is large enough that a
-/// busy `pty_server` (shell hammering READ_SLAVE in a tight loop) does not
-/// cause `write()` to give up mid-line — which previously cleared the footer
-/// via `take_line` and then dropped the bytes, so Enter looked dead.
-const PTY_IO_TIMEOUT_MS: u64 = 100;
-/// How many times a single PTY write chunk may retry after a timeout before
-/// the rest of the buffer is abandoned.
-const PTY_WRITE_RETRIES: usize = 4;
-
 #[cfg(not(test))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
     debug_log("[TERM] panic\n");
     loop {
         process_yield();
-    }
-}
-
-/// Outcome of a single bounded `pty` IPC attempt. `Timeout` is retryable
-/// (the caller tries again next tick); `Rejected` is a hard failure (bad
-/// capability, malformed reply, or an explicit `PtyMsg::ERROR`) that should
-/// not be retried.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum PtyIoError {
-    Timeout,
-    Rejected,
-}
-
-impl From<IpcCallError> for PtyIoError {
-    fn from(err: IpcCallError) -> Self {
-        match err {
-            IpcCallError::Timeout => PtyIoError::Timeout,
-            IpcCallError::QueueFull | IpcCallError::Cancelled => PtyIoError::Timeout,
-            IpcCallError::PeerClosed => PtyIoError::Rejected,
-            _ => PtyIoError::Rejected,
-        }
-    }
-}
-
-struct PtySession {
-    id: u64,
-    generation: u64,
-    service_cap: CapabilityToken,
-    master: CapabilityToken,
-    control: CapabilityToken,
-    output_buffer: Option<sunlight_ipc::pty::PtyBuffer>,
-}
-
-impl PtySession {
-    /// Request a new session against an already-resolved `pty` service
-    /// service capability, bounded by `timeout_ms`. The returned master and
-    /// control tokens are role-specific opaque authorities; the numeric ID is
-    /// only a generation-qualified locator.
-    ///
-    /// Uses [`ipc_call_timeout`] rather than the unbounded `ipc_call` — see
-    /// the module-level doc comment for why an unbounded call here is what
-    /// causes the whole-terminal hang this file fixes.
-    fn create_timeout(
-        cap: CapabilityToken,
-        size: TerminalWinsize,
-        timeout_ms: u64,
-    ) -> Result<Self, PtyIoError> {
-        let reply = ipc_call_timeout(
-            cap,
-            IpcMsg::with_label(PtyMsg::CREATE)
-                .word(0, PtyMsg::FLAG_CANONICAL | PtyMsg::FLAG_ECHO)
-                .word(1, size.to_wire()),
-            timeout_ms,
-        )?;
-        if reply.label != PtyMsg::REPLY || reply.cap_count < 2 {
-            return Err(PtyIoError::Rejected);
-        }
-        Ok(Self {
-            id: reply.words[0],
-            generation: reply.words[1],
-            service_cap: cap,
-            master: reply.caps[0],
-            control: reply.caps[1],
-            output_buffer: sunlight_ipc::pty::PtyBuffer::new().ok(),
-        })
-    }
-
-    fn set_mode_timeout(&self, mode_flags: u64, timeout_ms: u64) -> Result<(), PtyIoError> {
-        let reply = ipc_call_timeout(
-            self.service_cap,
-            IpcMsg::with_label(PtyMsg::SET_MODE)
-                .word(0, self.id)
-                .word(1, self.generation)
-                .word(2, mode_flags)
-                .with_cap(0, self.control),
-            timeout_ms,
-        )?;
-        if reply.label != PtyMsg::REPLY {
-            return Err(PtyIoError::Rejected);
-        }
-        Ok(())
-    }
-
-    fn set_window_size_timeout(
-        &self,
-        size: TerminalWinsize,
-        timeout_ms: u64,
-    ) -> Result<bool, PtyIoError> {
-        let reply = ipc_call_timeout(
-            self.service_cap,
-            IpcMsg::with_label(PtyMsg::SET_WINDOW_SIZE)
-                .word(0, self.id)
-                .word(1, self.generation)
-                .word(2, size.to_wire())
-                .with_cap(0, self.control),
-            timeout_ms,
-        )?;
-        if reply.label != PtyMsg::REPLY {
-            return Err(PtyIoError::Rejected);
-        }
-        Ok(reply.words[2] != 0)
-    }
-
-    fn set_foreground_process_timeout(&self, pid: u64, timeout_ms: u64) -> Result<(), PtyIoError> {
-        let reply = ipc_call_timeout(
-            self.service_cap,
-            IpcMsg::with_label(PtyMsg::SET_FOREGROUND_PROCESS)
-                .word(0, self.id)
-                .word(1, self.generation)
-                .word(2, pid)
-                .with_cap(0, self.control),
-            timeout_ms,
-        )?;
-        if reply.label != PtyMsg::REPLY {
-            return Err(PtyIoError::Rejected);
-        }
-        Ok(())
-    }
-
-    fn write(&self, bytes: &[u8]) -> bool {
-        #[cfg(test)]
-        {
-            let _ = bytes;
-            return true;
-        }
-        #[cfg(not(test))]
-        {
-            let mut pos = 0;
-            while pos < bytes.len() {
-                let chunk = (bytes.len() - pos).min(8);
-                let mut msg = IpcMsg::with_label(PtyMsg::WRITE_MASTER)
-                    .word(0, self.id)
-                    .word(1, self.generation)
-                    .word(2, chunk as u64)
-                    .with_cap(0, self.master);
-                let mut word = 0u64;
-                for (byte_index, &byte) in bytes[pos..pos + chunk].iter().enumerate() {
-                    word |= (byte as u64) << (byte_index * 8);
-                }
-                msg = msg.word(3, word);
-                let mut attempt = 0usize;
-                let reply = loop {
-                    match ipc_call_timeout(self.service_cap, msg, PTY_IO_TIMEOUT_MS) {
-                        Ok(reply) => break reply,
-                        Err(IpcCallError::Timeout)
-                        | Err(IpcCallError::QueueFull)
-                        | Err(IpcCallError::Cancelled) => {
-                            attempt += 1;
-                            if attempt >= PTY_WRITE_RETRIES {
-                                return false;
-                            }
-                            process_yield();
-                        }
-                        Err(_) => return false,
-                    }
-                };
-                if reply.label != PtyMsg::REPLY {
-                    break;
-                }
-                let accepted = (reply.words[2] as usize).min(chunk);
-                if accepted == 0 {
-                    break;
-                }
-                pos += accepted;
-            }
-            pos == bytes.len()
-        }
-    }
-
-    fn read(&self, out: &mut [u8]) -> usize {
-        #[cfg(test)]
-        {
-            let _ = out;
-            return 0;
-        }
-        #[cfg(not(test))]
-        {
-            if let Some(buffer) = self.output_buffer.as_ref() {
-                let request = buffer.request(
-                    PtyMsg::READ_MASTER_BULK,
-                    self.id,
-                    self.generation,
-                    self.master,
-                    out.len(),
-                );
-                let Ok(reply) = ipc_call_timeout(self.service_cap, request, PTY_IO_TIMEOUT_MS)
-                else {
-                    return 0;
-                };
-                if reply.label != PtyMsg::REPLY
-                    || reply.words[0] != self.id
-                    || reply.words[1] != self.generation
-                {
-                    return 0;
-                }
-                return buffer.copy_to(out, reply.words[2] as usize);
-            }
-            let started = monotonic_millis();
-            let mut total = 0;
-            while total < out.len() {
-                let chunk = (out.len() - total).min(8);
-                let reply = match ipc_call_timeout(
-                    self.service_cap,
-                    IpcMsg::with_label(PtyMsg::READ_MASTER)
-                        .word(0, self.id)
-                        .word(1, self.generation)
-                        .word(2, chunk as u64)
-                        .with_cap(0, self.master),
-                    PTY_IO_TIMEOUT_MS,
-                ) {
-                    Ok(reply) => reply,
-                    Err(_) => break,
-                };
-                if reply.label != PtyMsg::REPLY {
-                    break;
-                }
-                let n = (reply.words[2] as usize).min(chunk);
-                if n == 0 {
-                    break;
-                }
-                for i in 0..n {
-                    out[total + i] = ((reply.words[3] >> (i * 8)) & 0xFF) as u8;
-                }
-                total += n;
-                if n < chunk || monotonic_millis().saturating_sub(started) >= PTY_DRAIN_BUDGET_MS {
-                    break;
-                }
-            }
-            total
-        }
-    }
-
-    fn attach_slave_timeout(&self, timeout_ms: u64) -> Result<CapabilityToken, PtyIoError> {
-        let reply = ipc_call_timeout(
-            self.service_cap,
-            IpcMsg::with_label(PtyMsg::ATTACH_SLAVE)
-                .word(0, self.id)
-                .word(1, self.generation)
-                .word(2, 0)
-                .with_cap(0, self.control),
-            timeout_ms,
-        )?;
-        if reply.label != PtyMsg::REPLY || reply.cap_count < 1 {
-            return Err(PtyIoError::Rejected);
-        }
-        Ok(reply.caps[0])
-    }
-
-    /// Release this session through its control authority. Best-effort and idempotent; bounded by
-    /// [`CLOSE_TIMEOUT_MS`] so a stuck server can't wedge tab close/teardown
-    /// either.
-    fn close(&self) -> bool {
-        #[cfg(test)]
-        {
-            return true;
-        }
-        #[cfg(not(test))]
-        {
-            let mut attempts = 0;
-            loop {
-                attempts += 1;
-                break match ipc_call_timeout(
-                    self.service_cap,
-                    IpcMsg::with_label(PtyMsg::CLOSE_SESSION)
-                        .word(0, self.id)
-                        .word(1, self.generation)
-                        .with_cap(0, self.control),
-                    CLOSE_TIMEOUT_MS,
-                ) {
-                    Ok(reply) if reply.label == PtyMsg::REPLY => true,
-                    _ if attempts < 3 => continue,
-                    _ => {
-                        debug_log("[TERM] PTY session close failed\n");
-                        false
-                    }
-                };
-            }
-        }
     }
 }
 
@@ -784,127 +487,7 @@ impl Footer {
     }
 }
 
-struct OscParser {
-    state: u8,
-    body: [u8; 512],
-    body_len: usize,
-}
-
-impl OscParser {
-    const fn new() -> Self {
-        Self {
-            state: 0,
-            body: [0; 512],
-            body_len: 0,
-        }
-    }
-
-    fn feed<F: FnMut(&[u8], &[u8])>(
-        &mut self,
-        bytes: &[u8],
-        console_out: &mut [u8],
-        console_len: &mut usize,
-        mut on_osc: F,
-    ) {
-        for &b in bytes {
-            match self.state {
-                0 => {
-                    if b == 0x1B {
-                        self.state = 1;
-                    } else if *console_len < console_out.len() {
-                        console_out[*console_len] = b;
-                        *console_len += 1;
-                    }
-                }
-                1 => {
-                    if b == b']' {
-                        self.state = 2;
-                        self.body_len = 0;
-                    } else {
-                        push_console(console_out, console_len, 0x1B);
-                        push_console(console_out, console_len, b);
-                        self.state = 0;
-                    }
-                }
-                2 => {
-                    if b == 0x07 {
-                        on_osc(&console_out[..*console_len], &self.body[..self.body_len]);
-                        *console_len = 0;
-                        self.body_len = 0;
-                        self.state = 0;
-                    } else if b == 0x1B {
-                        self.state = 3;
-                    } else if self.body_len < self.body.len() {
-                        self.body[self.body_len] = b;
-                        self.body_len += 1;
-                    }
-                }
-                3 => {
-                    if b == b'\\' {
-                        on_osc(&console_out[..*console_len], &self.body[..self.body_len]);
-                        *console_len = 0;
-                        self.body_len = 0;
-                        self.state = 0;
-                    } else {
-                        if self.body_len < self.body.len() {
-                            self.body[self.body_len] = 0x1B;
-                            self.body_len += 1;
-                        }
-                        if self.body_len < self.body.len() {
-                            self.body[self.body_len] = b;
-                            self.body_len += 1;
-                        }
-                        self.state = 2;
-                    }
-                }
-                _ => self.state = 0,
-            }
-        }
-    }
-}
-
-fn push_console(console_out: &mut [u8], console_len: &mut usize, byte: u8) {
-    if *console_len < console_out.len() {
-        console_out[*console_len] = byte;
-        *console_len += 1;
-    }
-}
-
-#[derive(Clone, Copy)]
-enum OscCmd<'a> {
-    Prompt(&'a [u8]),
-    Styled(&'a [u8]),
-    AppStart(&'a [u8]),
-    AppDone,
-    Completion(&'a [u8]),
-    Unknown,
-}
-
-fn parse_osc(body: &[u8]) -> OscCmd<'_> {
-    if !body.starts_with(b"9001;") {
-        return OscCmd::Unknown;
-    }
-    let rest = &body[5..];
-    if let Some(sep) = rest.iter().position(|&b| b == b';') {
-        let op = &rest[..sep];
-        let data = &rest[sep + 1..];
-        if op == b"style" {
-            return OscCmd::Styled(data);
-        }
-        if op == b"prompt" {
-            return OscCmd::Prompt(data);
-        }
-        if op == b"app_start" {
-            return OscCmd::AppStart(data);
-        }
-        if op == b"complete" {
-            return OscCmd::Completion(data);
-        }
-    } else if rest == b"app_done" {
-        return OscCmd::AppDone;
-    }
-    OscCmd::Unknown
-}
+use sunlight_ui_terminal::osc::{parse_osc, OscCmd, OscParser};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct PaintedCell {
@@ -988,56 +571,16 @@ impl TerminalViewport {
                     cell_h,
                 );
                 let mut target = clipped.sub_canvas(rect);
-                target.fill_rect(Rect::new(0, 0, width, cell_h), sunlight_ui::Color(bg));
-                if cell.ch != ' '
-                    && !sunlight_tty::grid::paint_terminal_symbol(
-                        cell.ch,
-                        width,
-                        cell_h,
-                        |x, y, w, h| {
-                            target.fill_rect(
-                                Rect::new(x as i32, y as i32, w, h),
-                                sunlight_ui::Color(fg),
-                            );
-                        },
-                    )
-                {
+                sunlight_ui_terminal::paint_cell(
+                    &mut target,
+                    cell,
+                    fg,
+                    bg,
                     #[cfg(feature = "font-pilot")]
-                    let outlined = self.font.as_mut().is_some_and(|font| {
-                        let color = sunlight_ui::Color(fg);
-                        font_pilot::paint_geometry(&mut target, cell.ch, color)
-                            || font.paint(&mut target, cell.ch, cell.mark, cell.bold, color)
-                    });
+                    self.font.as_mut(),
                     #[cfg(not(feature = "font-pilot"))]
-                    let outlined = false;
-                    if !outlined {
-                        let mut bytes = [0; 4];
-                        let text = cell.ch.encode_utf8(&mut bytes);
-                        let role = if cell.bold {
-                            FontRole::MonoMedium
-                        } else {
-                            FontRole::MonoRegular
-                        };
-                        #[cfg(feature = "font-pilot")]
-                        let origin = if self.font.is_some() {
-                            (width as i32 - sun_font::measure_text(text, role).w as i32) / 2
-                        } else {
-                            0
-                        };
-                        #[cfg(not(feature = "font-pilot"))]
-                        let origin = 0;
-                        sun_font::draw_text(
-                            &mut target,
-                            text,
-                            origin,
-                            (cell_h.saturating_sub(sun_font::line_height(role)) / 2) as i32,
-                            &sun_font::TextStyle::new(role, sunlight_ui::Color(fg)),
-                        );
-                    }
-                }
-                if cell.underline {
-                    target.hbar(0, cell_h as i32 - 3, width, 1, sunlight_ui::Color(fg));
-                }
+                    None,
+                );
             }
         }
     }
@@ -1599,7 +1142,7 @@ impl TerminalApp {
     /// step. Intended to be called once per `Event::Tick`. Returns `true` if
     /// anything changed (so callers can request a redraw).
     ///
-    /// Every IPC step uses [`ipc_call_timeout`] with [`SPAWN_STEP_TIMEOUT_MS`]
+    /// Every IPC step uses [`sunlight_ipc::ipc_call_timeout`] with [`SPAWN_STEP_TIMEOUT_MS`]
     /// instead of an unbounded call, so a single stuck `pty_server` reply
     /// only ever delays this by one short, bounded step — it can retry on
     /// the next tick rather than freezing the caller. The overall elapsed
@@ -2132,16 +1675,8 @@ mod tests {
     use super::*;
 
     fn test_pty(id: u64) -> PtySession {
-        PtySession {
-            id,
-            generation: 1,
-            service_cap: CapabilityToken::INVALID,
-            master: CapabilityToken::INVALID,
-            control: CapabilityToken::INVALID,
-            output_buffer: None,
-        }
+        PtySession::test_pty(id)
     }
-
     /// A tab already `Running` with a fake PTY/shell — used by tests that
     /// only exercise array bookkeeping / byte routing, not the connecting
     /// state machine.
@@ -3069,6 +2604,16 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, _envp: *const *const
         }
     };
 
+    #[cfg(feature = "terminal-view-demo")]
+    if cfg!(feature = "terminal-view-demo") {
+        use sunlight_ui_terminal::{demo, native::NativePtyBackend};
+        if let Some(mut window) = Window::connect(demo::config()) {
+            let mut app =
+                demo::Demo::new(move |size| NativePtyBackend::open(pty_cap, size, Some(14)));
+            window.run(&mut app);
+        }
+        ProcessExit::exit(0);
+    }
     let mut app = TerminalApp::new(pty_cap, parse_debug_flags(argc, argv));
     #[cfg(feature = "default-fira")]
     if let Some(font) = font_pilot::PilotFont::load(14, cfg!(feature = "default-symbols")) {
@@ -3242,98 +2787,6 @@ fn log_pty_bytes(bytes: &[u8]) {
         "[TERM][PTY] received {} bytes\n",
         bytes.len()
     ));
-}
-
-const TERMINAL_TITLE: &str = "Sunlight Terminal";
-
-fn spawn_shell(
-    pty: &PtySession,
-    slave: CapabilityToken,
-    shell_id: u64,
-    startup_app: Option<&[u8]>,
-    symbols: bool,
-    pixels: Option<u8>,
-) -> Result<u64, ()> {
-    let mut path_buf = [0u8; 32];
-    let mut arg0 = [0u8; 16];
-    let mut arg_session = [0u8; 48];
-    let mut arg_generation = [0u8; 48];
-    let mut arg_service = [0u8; 48];
-    let mut arg_slave = [0u8; 48];
-
-    let mut path_len = copy_ascii(b"/bin/sshl", &mut path_buf);
-    path_len += fmt_u64(&mut path_buf[path_len..], shell_id);
-
-    let mut a0_len = copy_ascii(b"sshl", &mut arg0);
-    a0_len += fmt_u64(&mut arg0[a0_len..], shell_id);
-
-    let mut aps_len = copy_ascii(b"--pty-session=", &mut arg_session);
-    aps_len += fmt_u64(&mut arg_session[aps_len..], pty.id);
-
-    let mut apg_len = copy_ascii(b"--pty-generation=", &mut arg_generation);
-    apg_len += fmt_u64(&mut arg_generation[apg_len..], pty.generation);
-
-    let mut apc_len = copy_ascii(b"--pty-service-cap=", &mut arg_service);
-    apc_len += fmt_u64(&mut arg_service[apc_len..], pty.service_cap.0);
-
-    let mut apsl_len = copy_ascii(b"--pty-slave-cap=", &mut arg_slave);
-    apsl_len += fmt_u64(&mut arg_slave[apsl_len..], slave.0);
-
-    let argv = [
-        &arg0[..a0_len],
-        &arg_session[..aps_len],
-        &arg_generation[..apg_len],
-        &arg_service[..apc_len],
-        &arg_slave[..apsl_len],
-        startup_app.unwrap_or_default(),
-    ];
-    let argc = if startup_app.is_some() { 6 } else { 5 };
-    {
-        let mut env = alloc::vec::Vec::new();
-        for index in 0..sunlight_ipc::spawn_env::MAX_ENTRIES {
-            let ptr = unsafe { libc::env::entry(index) };
-            if ptr.is_null() {
-                break;
-            }
-            let len =
-                unsafe { libc::crt0::cstr_len(ptr, sunlight_ipc::spawn_env::MAX_ENTRY_BYTES) };
-            let entry = unsafe { core::slice::from_raw_parts(ptr, len) };
-            if !entry.starts_with(b"SUNLIGHT_SYMBOLS=")
-                && !entry.starts_with(b"TERM_PROGRAM=")
-                && !entry.starts_with(b"SUNLIGHT_TERM_FONT=")
-            {
-                env.extend_from_slice(entry);
-                env.push(0);
-            }
-        }
-        if symbols {
-            let original = env.len();
-            env.extend_from_slice(b"SUNLIGHT_SYMBOLS=material-v1\0");
-            if sunlight_ipc::spawn_env::validate(&env).is_err() {
-                env.truncate(original);
-            }
-        }
-        let original = env.len();
-        let font = match pixels {
-            Some(size) => alloc::format!("Fira Code {size} px"),
-            None => alloc::string::String::from("MiniType"),
-        };
-        env.extend_from_slice(
-            alloc::format!("TERM_PROGRAM={TERMINAL_TITLE}\0SUNLIGHT_TERM_FONT={font}\0").as_bytes(),
-        );
-        if sunlight_ipc::spawn_env::validate(&env).is_err() {
-            env.truncate(original);
-        }
-        return libc::spawn_with_stdio_env(
-            &path_buf[..path_len],
-            &argv[..argc],
-            None,
-            None,
-            None,
-            &env,
-        )
-        .map_err(|_| ());
-    }
 }
 
 fn copy_ascii(src: &[u8], dst: &mut [u8]) -> usize {

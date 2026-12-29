@@ -1,0 +1,26 @@
+[package]
+name = "sunlight-ui-terminal"
+version = "0.3.12438-alpha.3"
+edition = "2021"
+publish = false
+
+[features]
+default = ["fira"]
+fira = ["sun-font/advanced"]
+native = ["dep:sunlight-libc"]
+hosted = ["dep:libc", "sunlight-ui/wayland-keyboard"]
+demo = ["fira"]
+
+[dependencies]
+sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
+sunlight-tty = { path = "../sunlight-tty", features = ["unicode-cells"] }
+sunlight-ipc = { path = "../ipc" }
+sunlight-libc = { path = "../sunlight-libc", optional = true }
+sun-font = { path = "../sun-font" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = { version = "0.2", optional = true }
+
+[[example]]
+name = "terminal_view"
+required-features = ["hosted", "demo"]

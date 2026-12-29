@@ -1797,6 +1797,7 @@ fn main() {
         {
             for path in [
                 "../services/sunlight-terminal",
+                "../sunlight-ui-terminal",
                 "../sun-font",
                 "../sunlight-tty",
                 "../sunlight-tui",
@@ -1934,6 +1935,7 @@ fn main() {
             }
             if bin.output == "sunlight-terminal" {
                 println!("cargo:rerun-if-changed=../services/sunlight-terminal/src");
+                println!("cargo:rerun-if-changed=../sunlight-ui-terminal");
             }
             build_package(workspace_root, &scratch_target_dir, &release_dir, bin);
             continue;

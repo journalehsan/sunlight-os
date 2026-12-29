@@ -30,6 +30,7 @@ pub enum VtOutput {
         mode: u16,
         enabled: bool,
     },
+    Margins(u16, u16),
     SaveCursor,
     RestoreCursor,
     CarriageReturn,
@@ -45,6 +46,8 @@ enum VtState {
     Ground,
     Escape,
     Csi,
+    Osc,
+    OscEscape,
 }
 
 pub struct Vt100Parser {
@@ -73,6 +76,16 @@ impl Vt100Parser {
         match self.state {
             VtState::Ground => self.handle_ground(byte),
             VtState::Escape => self.handle_escape(byte),
+            // Consume OSC (including clipboard requests) without storing its payload.
+            VtState::Osc | VtState::OscEscape => {
+                self.state = match byte {
+                    7 => VtState::Ground,
+                    b'\\' if self.state == VtState::OscEscape => VtState::Ground,
+                    27 => VtState::OscEscape,
+                    _ => VtState::Osc,
+                };
+                VtOutput::Nothing
+            }
             VtState::Csi => self.handle_csi(byte),
         }
     }
@@ -94,6 +107,10 @@ impl Vt100Parser {
 
     fn handle_escape(&mut self, byte: u8) -> VtOutput {
         match byte {
+            b']' => {
+                self.state = VtState::Osc;
+                VtOutput::Nothing
+            }
             b'[' => {
                 self.state = VtState::Csi;
                 self.param_count = 0;
@@ -122,8 +139,8 @@ impl Vt100Parser {
             b'0'..=b'9' => {
                 self.current_param = self
                     .current_param
-                    .wrapping_mul(10)
-                    .wrapping_add((byte - b'0') as u16);
+                    .saturating_mul(10)
+                    .saturating_add((byte - b'0') as u16);
                 self.has_digit = true;
                 VtOutput::Nothing
             }
@@ -138,25 +155,25 @@ impl Vt100Parser {
             b'A' => {
                 self.store_param();
                 self.state = VtState::Ground;
-                let n = self.param(0, 1) as i16;
+                let n = self.param(0, 1).clamp(1, i16::MAX as u16) as i16;
                 VtOutput::MoveCursor { row: -n, col: 0 }
             }
             b'B' => {
                 self.store_param();
                 self.state = VtState::Ground;
-                let n = self.param(0, 1) as i16;
+                let n = self.param(0, 1).clamp(1, i16::MAX as u16) as i16;
                 VtOutput::MoveCursor { row: n, col: 0 }
             }
             b'C' => {
                 self.store_param();
                 self.state = VtState::Ground;
-                let n = self.param(0, 1) as i16;
+                let n = self.param(0, 1).clamp(1, i16::MAX as u16) as i16;
                 VtOutput::MoveCursor { row: 0, col: n }
             }
             b'D' => {
                 self.store_param();
                 self.state = VtState::Ground;
-                let n = self.param(0, 1) as i16;
+                let n = self.param(0, 1).clamp(1, i16::MAX as u16) as i16;
                 VtOutput::MoveCursor { row: 0, col: -n }
             }
             b'H' | b'f' => {
@@ -202,6 +219,11 @@ impl Vt100Parser {
                 } else {
                     VtOutput::Nothing
                 }
+            }
+            b'r' if !self.private_mode => {
+                self.store_param();
+                self.state = VtState::Ground;
+                VtOutput::Margins(self.param(0, 1), self.param(1, 0))
             }
             b's' => {
                 self.store_param();

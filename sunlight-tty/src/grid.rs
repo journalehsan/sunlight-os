@@ -85,6 +85,9 @@ pub struct TerminalGrid {
     scrollback: Vec<Cell>,
     scrollback_head: usize,
     scrollback_count: usize,
+    history_lines: u64,
+    margins: (usize, usize),
+    bracketed_paste: bool,
     term_cells: Vec<TermCell>,
     main_cursor_row: usize,
     main_cursor_col: usize,
@@ -138,6 +141,9 @@ impl TerminalGrid {
             scrollback,
             scrollback_head: 0,
             scrollback_count: 0,
+            history_lines: 0,
+            margins: (0, rows),
+            bracketed_paste: false,
             term_cells,
             main_cursor_row: 0,
             main_cursor_col: 0,
@@ -196,9 +202,7 @@ impl TerminalGrid {
 
     /// Resize the renderer/model grid while preserving the overlapping visible
     /// cells. Partial old rows are never reinterpreted with the new stride.
-    /// Scrollback is cleared because its row width is part of its storage
-    /// contract; retaining differently-strided history would corrupt the
-    /// viewport. Returns `false` for zero/overflowing geometry or allocation
+    /// History is copied at the new stride, cropping or padding each row. Returns `false` for zero/overflowing geometry or allocation
     /// failure, leaving the existing grid untouched.
     pub fn resize(&mut self, cols: usize, rows: usize) -> bool {
         if cols == 0 || rows == 0 || (cols == self.cols && rows == self.rows) {
@@ -254,13 +258,25 @@ impl TerminalGrid {
             }
         }
 
+        // Normalize the history ring without reflowing physical lines.
+        for row in 0..self.scrollback_count {
+            let old = ((self.scrollback_head + row) % SCROLLBACK_LINES) * self.cols;
+            let line = &mut scrollback[row * cols..row * cols + copy_cols];
+            line.copy_from_slice(&self.scrollback[old..old + copy_cols]);
+            #[cfg(feature = "unicode-cells")]
+            if let Some(last) = line.last_mut() {
+                if last.width == CellWidth::Wide {
+                    *last = Cell::blank();
+                }
+            }
+        }
+        self.margins = (0, rows);
         self.cols = cols;
         self.rows = rows;
         self.main_cells = main_cells;
         self.alt_cells = alt_cells;
         self.scrollback = scrollback;
         self.scrollback_head = 0;
-        self.scrollback_count = 0;
         self.term_cells = term_cells;
         self.main_wrap_pending = false;
         self.alt_wrap_pending = false;
@@ -302,6 +318,18 @@ impl TerminalGrid {
             VtOutput::ClearLine { mode } => self.clear_line_mode(mode),
             VtOutput::Sgr { params, count } => self.apply_sgr(&params, count),
             VtOutput::DecPrivateMode { mode, enabled } => self.set_private_mode(mode, enabled),
+            VtOutput::Margins(top, bottom) => {
+                let top = usize::from(top.saturating_sub(1));
+                let bottom = if bottom == 0 {
+                    self.rows
+                } else {
+                    usize::from(bottom)
+                };
+                if top + 1 < bottom && bottom <= self.rows {
+                    self.margins = (top, bottom);
+                    self.set_cursor(0, 0);
+                }
+            }
             VtOutput::SaveCursor => self.saved_cursor = Some(self.cursor()),
             VtOutput::RestoreCursor => {
                 if let Some((row, col)) = self.saved_cursor {
@@ -445,11 +473,12 @@ impl TerminalGrid {
 
     fn newline(&mut self) {
         self.cancel_wrap();
-        let (cursor_row, cursor_col) = self.cursor_mut();
-        *cursor_col = 0;
-        *cursor_row += 1;
-        if *cursor_row >= self.rows {
+        let row = self.cursor().0;
+        if row + 1 == self.margins.1 {
             self.scroll_up();
+            self.set_cursor(row, 0);
+        } else {
+            self.set_cursor(row + 1, 0);
         }
     }
 
@@ -484,8 +513,8 @@ impl TerminalGrid {
 
     fn move_cursor(&mut self, drow: i16, dcol: i16) {
         let (row, col) = self.cursor();
-        let new_row = (row as i16 + drow).max(0) as usize;
-        let new_col = (col as i16 + dcol).max(0) as usize;
+        let new_row = (row as i32 + i32::from(drow)).max(0) as usize;
+        let new_col = (col as i32 + i32::from(dcol)).max(0) as usize;
         self.set_cursor(new_row, new_col);
     }
 
@@ -507,8 +536,11 @@ impl TerminalGrid {
         self.saved_cursor = None;
         self.saved_main_cursor = (0, 0);
         self.cursor_visible = true;
+        self.margins = (0, self.rows);
         self.use_alt_screen = false;
         self.reset_attrs();
+        self.margins = (0, self.rows);
+        self.bracketed_paste = false;
         self.parser = Vt100Parser::new();
         self.utf8_len = 0;
     }
@@ -646,6 +678,7 @@ impl TerminalGrid {
 
     fn set_private_mode(&mut self, mode: u16, enabled: bool) {
         match mode {
+            2004 => self.bracketed_paste = enabled,
             25 => self.cursor_visible = enabled,
             47 | 1047 | 1049 => {
                 if enabled {
@@ -663,6 +696,7 @@ impl TerminalGrid {
             return;
         }
         self.saved_main_cursor = (self.main_cursor_row, self.main_cursor_col);
+        self.margins = (0, self.rows);
         self.use_alt_screen = true;
         self.alt_wrap_pending = false;
         self.alt_cursor_row = 0;
@@ -676,6 +710,7 @@ impl TerminalGrid {
         if !self.use_alt_screen {
             return;
         }
+        self.margins = (0, self.rows);
         self.use_alt_screen = false;
         self.main_cursor_row = self.saved_main_cursor.0.min(self.rows.saturating_sub(1));
         self.main_cursor_col = self.saved_main_cursor.1.min(self.cols.saturating_sub(1));
@@ -687,6 +722,8 @@ impl TerminalGrid {
         self.exit_alt_screen();
         self.reset_attrs();
         self.cursor_visible = true;
+        self.margins = (0, self.rows);
+        self.bracketed_paste = false;
         self.parser = Vt100Parser::new();
         self.utf8_len = 0;
         self.utf8_width = 0;
@@ -728,7 +765,9 @@ impl TerminalGrid {
             &mut self.main_cells
         };
 
-        if !self.use_alt_screen {
+        let (top, bottom) = self.margins;
+        if !self.use_alt_screen && (top, bottom) == (0, self.rows) {
+            self.history_lines = self.history_lines.wrapping_add(1);
             let slot = if self.scrollback_count == SCROLLBACK_LINES {
                 let oldest = self.scrollback_head;
                 self.scrollback_head = (self.scrollback_head + 1) % SCROLLBACK_LINES;
@@ -744,23 +783,17 @@ impl TerminalGrid {
             }
         }
 
-        for row in 0..self.rows.saturating_sub(1) {
-            let src_start = (row + 1) * self.cols;
-            let dst_start = row * self.cols;
-            for col in 0..self.cols {
-                cells[dst_start + col] = cells[src_start + col];
-            }
-        }
+        cells.copy_within((top + 1) * self.cols..bottom * self.cols, top * self.cols);
+        cells[(bottom - 1) * self.cols..bottom * self.cols].fill(Cell::blank());
+    }
 
-        let bottom_start = self.rows.saturating_sub(1) * self.cols;
-        for i in 0..self.cols {
-            cells[bottom_start + i] = Cell::blank();
-        }
+    /// Lifetime counter, including evicted history, for anchoring a scrolled viewport.
+    pub fn history_lines(&self) -> u64 {
+        self.history_lines
+    }
 
-        let (cursor_row, _) = self.cursor_mut();
-        if *cursor_row > 0 {
-            *cursor_row -= 1;
-        }
+    pub fn bracketed_paste(&self) -> bool {
+        self.bracketed_paste
     }
 
     pub fn cursor(&self) -> (usize, usize) {

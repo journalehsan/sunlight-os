@@ -92,12 +92,27 @@ pub fn run_with_app_id(app: &mut dyn App, config: WindowConfig, app_id: &str) ->
                 let interval = Duration::from_millis(ui.app.poll_timeout_ms());
                 let timeout = interval.saturating_sub(last_tick.elapsed()).try_into()?;
                 let fd = reader.connection_fd();
-                let mut fds = [PollFd::new(&fd, PollFlags::IN)];
+                let mut fds = vec![PollFd::new(&fd, PollFlags::IN)];
+                fds.extend(
+                    ui.app
+                        .wayland_inputs()
+                        .into_iter()
+                        .map(|fd| PollFd::from_borrowed_fd(fd, PollFlags::IN)),
+                );
                 match poll(&mut fds, Some(&timeout)) {
                     Ok(0) => (),
                     Ok(_) => {
-                        reader.read()?;
-                        queue.dispatch_pending(&mut host)?;
+                        let input_ready = fds[1..].iter().any(|fd| !fd.revents().is_empty());
+                        if !fds[0].revents().is_empty() {
+                            reader.read()?;
+                            queue.dispatch_pending(&mut host)?;
+                        } else {
+                            drop(reader);
+                        }
+                        if input_ready {
+                            ui.dispatch(HostEvent::Input(Event::Tick));
+                            last_tick = Instant::now();
+                        }
                     }
                     Err(rustix::io::Errno::INTR) => continue,
                     Err(error) => return Err(error.into()),

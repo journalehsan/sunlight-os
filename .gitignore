@@ -1,5 +1,7 @@
 /vm/
 /vm-helios-pulse-01/
+/.sunterm-01a-vm/
+/.sunterm-01b-vm/
 /target/
 **/target/
 *.iso

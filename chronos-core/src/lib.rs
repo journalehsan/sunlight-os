@@ -11,6 +11,8 @@ mod arena;
 mod cpu;
 mod dos;
 mod font;
+/// BIOS CP437 glyph rows, most significant pixel first.
+pub const VGA_FONT_16: &[u8; 4096] = font::FONT_16;
 mod fs;
 mod io;
 mod loader;

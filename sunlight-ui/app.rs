@@ -1642,6 +1642,12 @@ pub trait App {
     /// Return `true` to request a redraw (your `view()` will be called).
     fn update(&mut self, event: Event) -> bool;
 
+    /// Additional hosted input sources. Drain ready descriptors on Tick.
+    #[cfg(all(feature="wayland",target_os="linux"))]
+    fn wayland_inputs(&self) -> alloc::vec::Vec<std::os::fd::BorrowedFd<'_>> {
+        alloc::vec::Vec::new()
+    }
+
     /// Handle a host/window-system event. The default preserves existing
     /// applications; responsive roots opt in here and invalidate layout once.
     fn window_event(&mut self, _event: WindowEvent) -> bool {

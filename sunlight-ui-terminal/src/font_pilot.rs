@@ -1,14 +1,14 @@
 use sun_font::advanced::FontCache;
 use sunlight_ui::{Canvas, Color};
 
-const REGULAR: &[u8] = include_bytes!("../../../docs/fonts/FiraCode/ttf/FiraCode-Regular.ttf");
-const BOLD: &[u8] = include_bytes!("../../../docs/fonts/FiraCode/ttf/FiraCode-Bold.ttf");
+const REGULAR: &[u8] = include_bytes!("../../docs/fonts/FiraCode/ttf/FiraCode-Regular.ttf");
+const BOLD: &[u8] = include_bytes!("../../docs/fonts/FiraCode/ttf/FiraCode-Bold.ttf");
 
-const SYMBOLS: &[u8] = include_bytes!("../../../assets/fonts/Material-Icons/TerminalSubset.ttf");
+const SYMBOLS: &[u8] = include_bytes!("../../assets/fonts/Material-Icons/TerminalSubset.ttf");
 
 pub struct PilotFont {
     cache: FontCache<'static>,
-    pub(super) pixels: u8,
+    pub pixels: u8,
     baseline: i32,
     pub columns_px: u32,
     pub rows_px: u32,

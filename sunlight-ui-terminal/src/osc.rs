@@ -1,0 +1,156 @@
+//! Bounded SunShell control messages shared with the graphical footer.
+pub struct OscParser {
+    state: u8,
+    body: [u8; 512],
+    body_len: usize,
+}
+
+impl OscParser {
+    pub const fn new() -> Self {
+        Self {
+            state: 0,
+            body: [0; 512],
+            body_len: 0,
+        }
+    }
+
+    pub fn feed<F: FnMut(&[u8], &[u8])>(
+        &mut self,
+        bytes: &[u8],
+        console_out: &mut [u8],
+        console_len: &mut usize,
+        mut on_osc: F,
+    ) {
+        for &b in bytes {
+            match self.state {
+                0 => {
+                    if b == 0x1B {
+                        self.state = 1;
+                    } else if *console_len < console_out.len() {
+                        console_out[*console_len] = b;
+                        *console_len += 1;
+                    }
+                }
+                1 => {
+                    if b == b']' {
+                        self.state = 2;
+                        self.body_len = 0;
+                    } else {
+                        push_console(console_out, console_len, 0x1B);
+                        push_console(console_out, console_len, b);
+                        self.state = 0;
+                    }
+                }
+                2 => {
+                    if b == 0x07 {
+                        on_osc(&console_out[..*console_len], &self.body[..self.body_len]);
+                        *console_len = 0;
+                        self.body_len = 0;
+                        self.state = 0;
+                    } else if b == 0x1B {
+                        self.state = 3;
+                    } else if self.body_len < self.body.len() {
+                        self.body[self.body_len] = b;
+                        self.body_len += 1;
+                    }
+                }
+                3 => {
+                    if b == b'\\' {
+                        on_osc(&console_out[..*console_len], &self.body[..self.body_len]);
+                        *console_len = 0;
+                        self.body_len = 0;
+                        self.state = 0;
+                    } else {
+                        if self.body_len < self.body.len() {
+                            self.body[self.body_len] = 0x1B;
+                            self.body_len += 1;
+                        }
+                        if self.body_len < self.body.len() {
+                            self.body[self.body_len] = b;
+                            self.body_len += 1;
+                        }
+                        self.state = 2;
+                    }
+                }
+                _ => self.state = 0,
+            }
+        }
+    }
+}
+
+fn push_console(console_out: &mut [u8], console_len: &mut usize, byte: u8) {
+    if *console_len < console_out.len() {
+        console_out[*console_len] = byte;
+        *console_len += 1;
+    }
+}
+
+#[derive(Clone, Copy)]
+pub enum OscCmd<'a> {
+    Prompt(&'a [u8]),
+    Styled(&'a [u8]),
+    AppStart(&'a [u8]),
+    AppDone,
+    Completion(&'a [u8]),
+    Unknown,
+}
+
+pub fn parse_osc(body: &[u8]) -> OscCmd<'_> {
+    if !body.starts_with(b"9001;") {
+        return OscCmd::Unknown;
+    }
+    let rest = &body[5..];
+    if let Some(sep) = rest.iter().position(|&b| b == b';') {
+        let op = &rest[..sep];
+        let data = &rest[sep + 1..];
+        if op == b"style" {
+            return OscCmd::Styled(data);
+        }
+        if op == b"prompt" {
+            return OscCmd::Prompt(data);
+        }
+        if op == b"app_start" {
+            return OscCmd::AppStart(data);
+        }
+        if op == b"complete" {
+            return OscCmd::Completion(data);
+        }
+    } else if rest == b"app_done" {
+        return OscCmd::AppDone;
+    }
+    OscCmd::Unknown
+}
+
+impl OscParser {
+    /// An interrupted foreground program may leave the alternate buffer active.
+    /// Restore the shell before processing the bytes after its completion marker.
+    pub fn feed_stream(&mut self, grid: &mut crate::TerminalCore, bytes: &[u8]) {
+        let mut scratch = [0; 514];
+        for chunk in bytes.chunks(512) {
+            let mut used = 0;
+            self.feed(chunk, &mut scratch, &mut used, |text, body| {
+                grid.feed(text);
+                if matches!(parse_osc(body), OscCmd::AppDone) {
+                    grid.finish_foreground_app()
+                }
+            });
+            grid.feed(&scratch[..used]);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn interrupted_foreground_restores_shell_before_prompt() {
+        let mut osc = super::OscParser::new();
+        let mut grid = crate::TerminalCore::new(20, 4);
+        for b in b"shell\x1b[?1049h\x1b[?25lTOP\x1b]9001;app_done\x07\n$ " {
+            osc.feed_stream(&mut grid, &[*b]);
+        }
+        assert!(!grid.in_alt_screen());
+        assert!(grid.cursor_visible());
+        assert_eq!(grid.cell(0, 0).ch, 's');
+        assert_eq!(grid.cell(1, 0).ch, '$');
+    }
+}

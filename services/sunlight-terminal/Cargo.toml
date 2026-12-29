@@ -624,6 +624,7 @@ name = "sunlight-terminal"
 path = "src/main.rs"
 
 [dependencies]
+sunlight-ui-terminal = { path = "../../sunlight-ui-terminal", default-features = false, features = ["native"] }
 sunlight-libc = { path = "../../sunlight-libc", features = ["global-alloc", "dynamic-heap-16m"] }
 sunlight-tty = { path = "../../sunlight-tty" }
 sunlight-tui = { path = "../../sunlight-tui", default-features = false }
@@ -634,4 +635,5 @@ sun-font = { path = "../../sun-font", features = ["rich-label"] }
 [features]
 default-fira = ["font-pilot"]
 default-symbols = ["default-fira"]
-font-pilot = ["sun-font/advanced", "sunlight-tty/unicode-cells"]
+terminal-view-demo = ["sunlight-ui-terminal/demo"]
+font-pilot = ["sunlight-ui-terminal/fira", "sun-font/advanced", "sunlight-tty/unicode-cells"]
