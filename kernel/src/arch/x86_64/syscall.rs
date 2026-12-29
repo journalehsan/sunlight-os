@@ -1036,6 +1036,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
                 sunlight_compat_linux::abi::SHIM_FTRUNCATE => num = 1063,
                 sunlight_compat_linux::abi::SHIM_MEMFD_CREATE => num = 1064,
                 sunlight_compat_linux::abi::SHIM_RECVMSG => num = 1065,
+                sunlight_compat_linux::abi::SHIM_GETSOCKOPT => num = 1069,
                 sunlight_compat_linux::abi::SHIM_FSYNC => num = 1068,
                 -38 => {
                     crate::serial_println!(
@@ -1733,6 +1734,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         1066 if linux_compat => sys_rename(frame, false),
         #[cfg(feature = "vfs_c1e2_test")]
         1067 if linux_compat => sys_unlink(frame),
+        1069 if linux_compat => sys_linux_getsockopt(frame),
         1068 if linux_compat => sync_service_file(frame, true, false),
         ::sunlight_ipc::input_diag::SYSCALL if !linux_compat => sys_input_diagnostic(frame),
         99 => debug_log(frame.rdi, frame.rsi),
@@ -1861,6 +1863,12 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         }
     }
 
+    if option_env!("SUNLIGHT_DEV_SESSION_AUDIO") == Some("1") && cfg!(feature = "ssh_dev")
+        && linux_compat && matches!(original_linux_num, 41 | 42 | 44 | 46 | 47 | 54 | 55 | 77)
+    {
+        crate::serial_println!("[UNIX-TRACE] pid={} syscall={} fd={} result={}",
+            sched::with_scheduler(|s| s.current_pid()), original_linux_num, original_args[0], result as i64);
+    }
     if option_env!("SUNLIGHT_HELIOS_QT11_TRACE") == Some("1") && linux_compat
         && (matches!(original_linux_num, 9 | 10 | 11) && result == linux_errno(22)
             || matches!(original_linux_num, 13 | 200 | 234) && original_args[0] == 6
@@ -4011,16 +4019,46 @@ fn sys_process_is_alive(frame: &mut SyscallFrame) -> u64 {
     let sched = crate::sched::SCHEDULER.lock();
     let server = sched.current_process();
     let compositor = server.service_identity == ::sunlight_ipc::service_identity::GPU_COMP;
+    let audio = server.service_identity == ::sunlight_ipc::service_identity::AUDIOD;
     let display_only = frame.rdx == ::sunlight_ipc::gpu_comp::CALLER + 1;
-    if compositor && (display_only || frame.rdx == ::sunlight_ipc::gpu_comp::CALLER) {
+    if (audio && frame.rdx == ::sunlight_ipc::AudiodMsg::CALLER)
+        || (compositor && (display_only || frame.rdx == ::sunlight_ipc::gpu_comp::CALLER))
+    {
         return sched.processes.iter().find(|peer| {
             peer.pid == pid && peer.process_lifetime_live() && (!display_only || peer.trusted_display_service)
                 && crate::ipc::reply_target_matches_pending_request(
                     pid, peer.foreground.incarnation, peer.pending_call, server.ipc_reply_target,
                 )
-        }).map_or(0, |peer| peer.foreground.incarnation);
+        }).map_or(0, |peer| {
+            if audio {
+                let app = peer.address_space.identity().generation;
+                if frame.rsi == 1 {
+                    // Workers share the verified image of the address-space owner.
+                    let image = sched.processes.iter().find(|p| p.owns_address_space
+                        && p.address_space.identity().generation == app)
+                        .map_or(peer.embedded_image, |p| p.embedded_image);
+                    frame.r8 = u64::from_le_bytes(image[..8].try_into().unwrap());
+                    frame.r9 = u64::from_le_bytes(image[8..16].try_into().unwrap());
+                    frame.r10 = u64::from_le_bytes(image[16..].try_into().unwrap());
+                    frame.r12 = app;
+                } else {
+                    frame.r8 = app;
+                    frame.r9 = 0;
+                    frame.r10 = 0;
+                    frame.r12 = 0;
+                    if let Some(session) = peer.account_membership {
+                        frame.r9 = session.id;
+                        frame.r10 = session.epoch;
+                        frame.r12 = crate::capability::CAP_BROKER.lock()
+                            .active_session_credentials(session, crate::timekeeping::global_ticks())
+                            .is_some() as u64;
+                    }
+                }
+            }
+            peer.foreground.incarnation
+        });
     }
-    if frame.rsi != 0 && !server.trusted_pty_service && !compositor {
+    if frame.rsi != 0 && !server.trusted_pty_service && !compositor && !audio {
         return 0;
     }
     let alive = sched.processes.iter().any(|p| {
@@ -4862,6 +4900,12 @@ fn sys_linux_futex(frame: &mut SyscallFrame) -> u64 {
     let address = frame.rdi;
     let op = frame.rsi;
     let command = op & 0x7f;
+    // musl probes priority inheritance with FUTEX_LOCK_PI and returns
+    // the kernel errno directly from pthread_mutexattr_setprotocol.
+    // Report the recognized, unsupported protocol without touching the word.
+    if command == 6 && op & !(0x7f | 0x80) == 0 {
+        return linux_errno(sunlight_compat_linux::abi::EOPNOTSUPP as u64);
+    }
     // Without PRIVATE we support only threads using this same VM and VA.
     if op & !(0x7f | 0x80) != 0 || !matches!(command, 0 | 1) {
         return linux_errno(38);
@@ -9294,6 +9338,8 @@ fn wait_pipe_io(
 
 /// The socketpair endpoints use the existing pipe rings for stream I/O.
 /// Keep socket descriptor validation here; generic read remains usable on them.
+// Stream writes already report EPIPE without delivering SIGPIPE.
+const MSG_NOSIGNAL: u64 = 0x4000;
 const MSG_OOB: u64 = 0x01;
 const MSG_DONTWAIT: u64 = 0x40;
 
@@ -9439,7 +9485,7 @@ fn sys_linux_sendto(frame: &mut SyscallFrame) -> u64 {
     if !handle.is_socket() {
         return linux_errno(88);
     }
-    if frame.r10 & !(MSG_OOB | MSG_DONTWAIT) != 0 || frame.r8 != 0 || frame.r9 != 0 {
+    if frame.r10 & !(MSG_OOB | MSG_DONTWAIT | MSG_NOSIGNAL) != 0 || frame.r8 != 0 || frame.r9 != 0 {
         return linux_errno(95);
     }
     if frame.rdx > isize::MAX as u64 || frame.rdx.checked_add(frame.rsi).is_none() {
@@ -11269,7 +11315,7 @@ fn sys_native_unix_listen(frame: &SyscallFrame) -> u64 {
     let caller = sched.current_shared_process();
     let (uid, session) = if name.starts_with(b"/run/user/") {
         let Some(reference) = caller.account_membership else { return linux_errno(abi::EACCES as u64); };
-        if caller.service_identity != ::sunlight_ipc::service_identity::WAYLAND ||
+        if !matches!(caller.service_identity, ::sunlight_ipc::service_identity::WAYLAND | ::sunlight_ipc::service_identity::PULSE) ||
             !crate::capability::CAP_BROKER.lock().session_allocation_live(reference, crate::timekeeping::global_ticks()) {
             return linux_errno(abi::EACCES as u64);
         }
@@ -11277,7 +11323,7 @@ fn sys_native_unix_listen(frame: &SyscallFrame) -> u64 {
     } else if caller.uid == 0 {
         (frame.rdx as u32, None)
     } else { return linux_errno(abi::EACCES as u64); };
-    let index = match unix_socket::register_native(name.to_vec(), uid, session) {
+    let index = match unix_socket::register_native(name.to_vec(), uid, session, caller.service_identity) {
         Ok(index) => index,
         Err(errno) => return linux_errno(errno as u64),
     };
@@ -11352,7 +11398,7 @@ fn sys_linux_sendmsg(frame: &mut SyscallFrame) -> u64 {
     use sunlight_compat_linux::abi;
 
     let unsupported = linux_errno(abi::EOPNOTSUPP as u64);
-    if frame.rdx as u32 & !(0x40 | 0x4000) != 0 {
+    if frame.rdx & !(MSG_DONTWAIT | MSG_NOSIGNAL) != 0 {
         return unsupported;
     }
     let mut header = [0; 56];
@@ -11382,7 +11428,28 @@ fn sys_linux_sendmsg(frame: &mut SyscallFrame) -> u64 {
     }
     let control = field(32);
     let control_len = field(40);
-    if control_len == 0 {
+    // A native listener authenticates at connect. Validate credentials against
+    // the sending task before exposing even the first byte. Never relay an
+    // untrusted control buffer as identity or turn it into a descriptor.
+    let credentials = matches!(control_len, 28 | 32);
+    if credentials {
+        if control % 8 != 0 || field(24) != 1 || iov[8..] == [0; 8] {
+            return linux_errno(abi::EINVAL as u64);
+        }
+        let mut bytes = [0; 32];
+        let record = &mut bytes[..control_len as usize];
+        if let Err(error) = copy_from_user(control, record) {
+            return error;
+        }
+        let sched = crate::sched::SCHEDULER.lock();
+        let task = sched.current_process();
+        if !sunlight_compat_linux::credentials::matches_sender(
+            record, task.linux_tgid.unwrap_or(task.pid), task.uid, task.gid,
+        ) {
+            return linux_errno(abi::EACCES as u64);
+        }
+    }
+    if control_len == 0 || credentials {
         {
             let sched = crate::sched::SCHEDULER.lock();
             let Some(stream) = sched.current_shared_process().fd_table.get(frame.rdi as i32) else {
@@ -11394,6 +11461,19 @@ fn sys_linux_sendmsg(frame: &mut SyscallFrame) -> u64 {
                 || pipe::rights_stream(handle.socket_index(), handle.socket_endpoint(), true).is_none()
             {
                 return unsupported;
+            }
+            if credentials {
+                let task = sched.current_shared_process();
+                let Some(reference) = task.account_membership else {
+                    return linux_errno(abi::EACCES as u64);
+                };
+                if pipe::session_peer(handle.socket_index()) != Some((task.uid, reference))
+                    || !crate::capability::CAP_BROKER.lock().session_allocation_live(
+                        reference, crate::timekeeping::global_ticks(),
+                    )
+                {
+                    return linux_errno(abi::EACCES as u64);
+                }
             }
             if !stream.rights.contains(CapRights::new(CapRights::WRITE)) {
                 return linux_errno(abi::EACCES as u64);
@@ -11452,6 +11532,9 @@ fn sys_linux_sendmsg(frame: &mut SyscallFrame) -> u64 {
     let Some(ring) = pipe::rights_stream(handle.socket_index(), handle.socket_endpoint(), true) else {
         return unsupported;
     };
+    if pipe::session_peer(handle.socket_index()).is_some() {
+        return unsupported;
+    }
     let right = match process.fd_table.retain_shared_page(fd) {
         Ok(right) => right,
         Err(error) => return linux_errno(error as u64),
@@ -11690,11 +11773,25 @@ fn sys_native_unix_accept(fd: i32) -> u64 {
     let Some(pair) = unix_socket::dequeue(handle.unix_socket_index()) else {
         return linux_errno(abi::EAGAIN as u64);
     };
+    let nonblock = if let Some((uid, reference)) = crate::process::pipe::session_peer(pair) {
+        let server = sched.current_shared_process();
+        if server.uid != uid || server.account_membership != Some(reference)
+            || !crate::capability::CAP_BROKER.lock().session_allocation_live(
+                reference, crate::timekeeping::global_ticks(),
+            )
+        {
+            crate::process::pipe::socket_close(pair, 1);
+            return linux_errno(abi::EACCES as u64);
+        }
+        SOCK_NONBLOCK
+    } else {
+        0
+    };
     crate::process::epoll::refresh_after_io(handle, sched.current_shared_process());
     match sched.current_shared_process_mut().fd_table.open(
         FileHandle::socket(pair, 1),
         CapRights::new(CapRights::READ | CapRights::WRITE),
-        SOCK_CLOEXEC | 2,
+        SOCK_CLOEXEC | nonblock | 2,
     ) {
         Ok(fd) => fd as u64,
         Err(_) => {
@@ -11877,6 +11974,42 @@ fn sys_linux_accept(frame: &mut SyscallFrame, flags: u32) -> u64 {
         crate::serial_println!("[HELIOS-UNIX] accept listener={} fd={}", fd, new_fd);
     }
     new_fd as u64
+}
+
+// AF_UNIX connect either returns an error synchronously or publishes a
+// connected pair. There is no deferred connect error on a live pair.
+fn sys_linux_getsockopt(frame: &SyscallFrame) -> u64 {
+    use sunlight_compat_linux::abi;
+    {
+        let sched = crate::sched::SCHEDULER.lock();
+        let Some(entry) = sched.current_shared_process().fd_table.get(frame.rdi as i32) else {
+            return linux_errno(abi::EBADF as u64);
+        };
+        let handle = entry.handle;
+        if !handle.is_socket() {
+            return linux_errno(if handle.is_unix_socket() { abi::EOPNOTSUPP } else { abi::ENOTSOCK } as u64);
+        }
+        if frame.rsi != 1 || frame.rdx != 4
+            || crate::process::pipe::socket_stream(handle.socket_index(), handle.socket_endpoint()).is_none()
+        {
+            return linux_errno(abi::EOPNOTSUPP as u64);
+        }
+    }
+    let mut size = [0; 4];
+    if let Err(error) = copy_from_user(frame.r8, &mut size) {
+        return error;
+    }
+    let requested = i32::from_le_bytes(size);
+    if requested < 0 {
+        return linux_errno(abi::EINVAL as u64);
+    }
+    let len = requested.min(4);
+    if len != 0 {
+        if let Err(error) = copy_to_user(frame.r10, &0i32.to_le_bytes()[..len as usize]) {
+            return error;
+        }
+    }
+    copy_to_user(frame.r8, &len.to_le_bytes()).err().unwrap_or(0)
 }
 
 fn sys_linux_getsockname(frame: &mut SyscallFrame, peer: bool) -> u64 {

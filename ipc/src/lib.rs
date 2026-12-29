@@ -314,6 +314,8 @@ pub mod service_identity {
     pub const AUX_MOUSE: u64 = super::name_to_u64("auxmouse");
     pub const USB_MOUSE: u64 = super::name_to_u64("usbmouse");
     pub const VORTEX_SHELL: u64 = super::name_to_u64("vortex-shell");
+    pub const AUDIOD: u64 = super::name_to_u64("audiod");
+    pub const PULSE: u64 = super::name_to_u64("pulse");
     pub const WAYLAND: u64 = super::name_to_u64("wayland");
     /// Key for the TLS/network service (`sunlight-tls`).
     pub const TLS: u64 = super::name_to_u64("sunlight-tls");
@@ -3768,6 +3770,33 @@ pub mod AudiodMsg {
     /// Semantic system sound: w0=protocol version, w1=stable sound ID,
     /// w2 flags (bit 0 = explicit preview, all other bits reserved).
     pub const PLAY_SYSTEM_SOUND: u64 = 0xE023;
+    // Acquire returns service incarnation and sequence. Release takes both.
+    // Leased SUBMIT_PCM appends both after length. Legacy messages keep one word.
+    pub const ACQUIRE_PCM: u64 = 0xE024;
+    pub const RELEASE_PCM: u64 = 0xE025;
+    // Mixer v2. Handles are (audiod incarnation, monotonic sequence).
+    pub const OPEN_PCM: u64 = 0xE040;
+    pub const MIX_NEXT: u64 = 0xE041;
+    pub const MIX_INFO: u64 = 0xE042;
+    pub const MIX_CONTROL: u64 = 0xE043;
+    pub const MIX_REVISION: u64 = 0xE044;
+    pub const MIX_TIMING: u64 = 0xE045;
+
+    /// Only audiod receives these facts for its live pending IPC caller.
+    pub fn playback_peer(pid: u64, image: bool) -> (u64, [u64; 4]) {
+        let (generation, msg) = unsafe {
+            super::raw_syscall(super::SunlightSyscall::ProcessIsAlive, pid, image as u64, CALLER, 0, 0, 0, 0)
+        };
+        (generation, [msg.words[0], msg.words[1], msg.words[2], msg.words[3]])
+    }
+    pub const CALLER: u64 = 0x4155_4443;
+
+    pub fn caller_generation(pid: u64) -> u64 {
+        unsafe {
+            super::raw_syscall(super::SunlightSyscall::ProcessIsAlive, pid, 0, CALLER, 0, 0, 0, 0).0
+        }
+    }
+
     pub const INPUT_DEVICE: u64 = 0xE030;
     pub const CAPTURE_OPEN: u64 = 0xE031;
     pub const CAPTURE_START: u64 = 0xE032;

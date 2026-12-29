@@ -341,6 +341,8 @@ static SUNAPP_INSTALLER_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/sunapp-installer");
 static BLOCK_PROBE_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/block-probe");
+static PULSE_ELF_BYTES: &[u8] =
+    embedded_service_bytes!("../../target/x86_64-unknown-none/release/sunlight-pulse");
 static WAYLAND_ELF_BYTES: &[u8] =
     embedded_service_bytes!("../../target/x86_64-unknown-none/release/wayland");
 // Solar HTTP server with SBSP scripting engine.

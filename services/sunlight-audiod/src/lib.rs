@@ -11,6 +11,8 @@ extern crate alloc;
 use core::cell::Cell;
 
 pub mod capture;
+pub mod lease;
+pub mod mixer;
 mod reply_buffer;
 
 use sunlight_audio::{
@@ -391,6 +393,12 @@ impl StreamProgressTracker {
         }
     }
 
+    pub fn dma_pending(&self) -> bool {
+        self.periods
+            .iter()
+            .any(|tag| tag.occupied && tag.frames != 0)
+    }
+
     pub fn clear_period(&mut self, period: usize) {
         if period < ENGINE_PERIOD_COUNT {
             self.periods[period] = PeriodOwner::default();
@@ -644,25 +652,118 @@ impl AudioClient {
     /// accepted the chunk. This avoids a second status/device query in the
     /// media producer's hot path.
     pub fn submit_pcm_chunk(&self, bytes: &[u8]) -> Result<AudioStreamStatus, AudioClientError> {
-        if bytes.is_empty() || bytes.len() > SHM_PAGE || bytes.len() % 4 != 0 {
+        self.submit_chunk(bytes, None)
+    }
+
+    pub fn acquire_pcm(&self) -> Result<lease::Lease, AudioClientError> {
+        let reply = self.call(IpcMsg::with_label(AudiodMsg::ACQUIRE_PCM))?;
+        if reply.word_count != 2 || reply.words[0] == 0 || reply.words[1] == 0 {
+            return Err(AudioClientError::Transport);
+        }
+        self.stream_id.set(None);
+        Ok(lease::Lease {
+            service: reply.words[0],
+            sequence: reply.words[1],
+        })
+    }
+
+    pub fn release_pcm(&self, lease: lease::Lease) -> Result<(), AudioClientError> {
+        self.call(
+            IpcMsg::with_label(AudiodMsg::RELEASE_PCM)
+                .word(0, lease.service)
+                .word(1, lease.sequence),
+        )?;
+        self.stream_id.set(None);
+        Ok(())
+    }
+
+    pub fn submit_chunk(
+        &self,
+        bytes: &[u8],
+        lease: Option<lease::Lease>,
+    ) -> Result<AudioStreamStatus, AudioClientError> {
+        self.send_page(bytes, lease, None)
+    }
+
+    /// Submit at a source-frame offset on an explicit stream. Use this for
+    /// reliable retries. A timeout retires the page, then an ordered, keyed
+    /// snapshot distinguishes an accepted write from a missed one.
+    pub fn submit_at(
+        &self,
+        key: lease::Lease,
+        offset: u64,
+        bytes: &[u8],
+    ) -> Result<AudioStreamStatus, AudioClientError> {
+        for _ in 0..3 {
+            match self.send_page(bytes, Some(key), Some(offset)) {
+                Err(AudioClientError::Timeout) => {
+                    let msg = IpcMsg::with_label(AudiodMsg::MIX_INFO)
+                        .word(0, key.service)
+                        .word(1, key.sequence)
+                        .word(2, 1);
+                    let status = self.decode_stream_reply(&self.call(msg)?)?;
+                    if let Some(delta) = status
+                        .submitted_frames
+                        .checked_sub(offset)
+                        .filter(|n| *n > 0)
+                    {
+                        let channels = self.mixer_info(key, 0)?[1];
+                        if matches!(channels, 1 | 2)
+                            && delta.checked_mul(2 * channels) == Some(bytes.len() as u64)
+                        {
+                            return Ok(status);
+                        }
+                        return Err(AudioClientError::Transport);
+                    }
+                    if status.submitted_frames != offset {
+                        return Err(AudioClientError::Transport);
+                    }
+                }
+                result => return result,
+            }
+        }
+        Err(AudioClientError::Timeout)
+    }
+
+    fn send_page(
+        &self,
+        bytes: &[u8],
+        lease: Option<lease::Lease>,
+        offset: Option<u64>,
+    ) -> Result<AudioStreamStatus, AudioClientError> {
+        if bytes.is_empty()
+            || bytes.len() > SHM_PAGE
+            || (bytes.len() % 4 != 0 && (lease.is_none() || bytes.len() % 2 != 0))
+        {
             return Err(AudioClientError::InvalidFormat);
         }
         self.pcm_page.request(SharedPcmPage::allocate, |page| {
             page.write(bytes);
-            let reply = self.call(
-                IpcMsg::with_label(AudiodMsg::SUBMIT_PCM)
-                    .word(0, bytes.len() as u64)
-                    .with_cap(0, page.token),
-            )?;
-            // audiod copies into its private queue and unmaps before replying.
-            // Any failure (including timeout or malformed reply) retires the
-            // page, preventing the next submission from racing a late reader.
-            self.decode_stream_reply(&reply)
-        })
+            let mut request = IpcMsg::with_label(AudiodMsg::SUBMIT_PCM)
+                .word(0, bytes.len() as u64)
+                .with_cap(0, page.token);
+            if let Some(key) = lease {
+                request = request.word(1, key.service).word(2, key.sequence);
+            }
+            if let Some(frame) = offset {
+                request = request.word(3, frame);
+            }
+            let (_, reply) = self.exchange(request)?;
+            // Only a synchronous, well-formed server rejection acknowledges
+            // that no reader remains. Transport errors and malformed replies
+            // still retire the page, including a late timeout.
+            if pcm_backpressure(&reply) {
+                return Ok(Err(AudioClientError::Overflow));
+            }
+            if reply.label == AudiodMsg::ERROR {
+                return Err(decode_error(&reply));
+            }
+            self.decode_stream_reply(&reply).map(Ok)
+        })?
     }
 
-    /// Stop and flush the shared output stream, returning the hardware frame
-    /// counter from the same audiod reply.
+    /// Discard this caller's software queue and return the DMA cursor snapshot.
+    /// Already committed mixed periods run to completion.
     pub fn stop_stream(&self) -> Result<AudioStreamStatus, AudioClientError> {
         loop {
             match self.call(IpcMsg::with_label(AudiodMsg::STOP)) {
@@ -677,7 +778,7 @@ impl AudioClient {
         }
     }
 
-    /// Flush queued and hardware-resident application PCM immediately.
+    /// Discard the caller's pending implicit stream.
     pub fn stop(&self) -> Result<AudioSnapshot, AudioClientError> {
         self.call(IpcMsg::with_label(AudiodMsg::STOP))?;
         self.snapshot()
@@ -736,6 +837,20 @@ impl AudioClient {
         &self,
         msg: IpcMsg,
     ) -> Result<(sunlight_ipc::CapabilityToken, IpcMsg), AudioClientError> {
+        let (cap, reply) = self.exchange(msg)?;
+        if reply.label == AudiodMsg::ERROR {
+            return Err(decode_error(&reply));
+        }
+        if reply.label != AudiodMsg::REPLY {
+            return Err(AudioClientError::Transport);
+        }
+        Ok((cap, reply))
+    }
+
+    fn exchange(
+        &self,
+        msg: IpcMsg,
+    ) -> Result<(sunlight_ipc::CapabilityToken, IpcMsg), AudioClientError> {
         let mut retried_stale_capability = false;
         let (cap, reply) = loop {
             let cap = self.capability()?;
@@ -757,12 +872,6 @@ impl AudioClient {
                 }
             }
         };
-        if reply.label == AudiodMsg::ERROR {
-            return Err(decode_error(&reply));
-        }
-        if reply.label != AudiodMsg::REPLY {
-            return Err(AudioClientError::Transport);
-        }
         Ok((cap, reply))
     }
 
@@ -1186,6 +1295,7 @@ mod tests {
         assert!(tracker.begin_submission(39, 1024));
         tracker.tag_period(2, 39, 1024);
         tracker.observe_dma(1, 1, 2, 256);
+        assert!(tracker.dma_pending());
         let partial = tracker.status(39, 0);
         assert_eq!(partial.submitted_frames, 1024);
         assert_eq!(partial.consumed_frames, 256);
@@ -1193,6 +1303,7 @@ mod tests {
         assert_eq!(tracker.status(40, 0).consumed_frames, 0);
 
         tracker.observe_dma(2, 1, 3, 0);
+        assert!(!tracker.dma_pending());
         let completed = tracker.status(39, 0);
         assert_eq!(completed.consumed_frames, 1024);
         assert_eq!(completed.buffered_frames, 0);
@@ -1462,4 +1573,24 @@ mod mixing_tests {
             );
         }
     }
+}
+
+fn pcm_backpressure(reply: &IpcMsg) -> bool {
+    reply.label == AudiodMsg::ERROR
+        && reply.cap_count == 0
+        && reply.word_count == 1
+        && reply.words[0] == AudiodMsg::ERR_OVERFLOW
+}
+
+#[test]
+fn only_acknowledged_pcm_overflow_reuses_the_transfer_page() {
+    let reply = IpcMsg::with_label(AudiodMsg::ERROR).word(0, AudiodMsg::ERR_OVERFLOW);
+    assert!(pcm_backpressure(&reply));
+    assert!(!pcm_backpressure(&reply.word(1, 1)));
+    assert!(!pcm_backpressure(
+        &IpcMsg::with_label(AudiodMsg::REPLY).word(0, AudiodMsg::ERR_OVERFLOW)
+    ));
+    assert!(!pcm_backpressure(
+        &IpcMsg::with_label(AudiodMsg::ERROR).word(0, AudiodMsg::ERR_BAD_REQUEST)
+    ));
 }

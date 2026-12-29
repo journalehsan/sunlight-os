@@ -1,0 +1,418 @@
+{
+  "milestone": "SUNLIGHT-AUDIO-02",
+  "status": "PARTIAL",
+  "prior_HELIOS_PULSE_01A": "PARTIAL",
+  "evidence_root": "target/audio02",
+  "vm": {
+    "memory": 1024,
+    "cpu": 2,
+    "firmware": "uefi",
+    "gpu": "virtio",
+    "network": "user",
+    "resolution": "auto",
+    "size": 8,
+    "profile": "alpha",
+    "accel": "tcg",
+    "uuid": "e78f8867-b817-4d80-9a27-5eea8108590a",
+    "ssh_port": 2229
+  },
+  "installation_uuid": "8be80a3d-5873-43d0-b1bd-2aee5cf96488",
+  "builds": {
+    "9": {
+      "version": "0.3.12364-alpha.3",
+      "revision": "b9c89c4bd65b4c6388db3b05d25e714db0164f25",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "54ab123db54536ffd3c0af95d33c107229c282cec3bf7284f42a54a5e5e279c3",
+        "boot/sunlight-resources.bin": "c4cf8a6afdf2addca7febcb321f8bc746ba114be1f365a1029dffb7ec6d3418d"
+      },
+      "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+      "id": "6379a4bd3c00714f5730cceadf98f5e7a76d0e7c2b72ed30306f46a82431abb0"
+    },
+    "10": {
+      "version": "0.3.12364-alpha.3",
+      "revision": "b9c89c4bd65b4c6388db3b05d25e714db0164f25",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "b4a07148cb3939e31705ed6132d34fd673d657f6df19692fe22a2c47746a93da",
+        "boot/sunlight-resources.bin": "c4cf8a6afdf2addca7febcb321f8bc746ba114be1f365a1029dffb7ec6d3418d"
+      },
+      "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+      "id": "7c9ea0d59f733214f248d289f31a422f075fe2f65705e259b5e600bda6468610",
+      "verified_running": true,
+      "checkpoint": {
+        "tag": "dev-home-previous-g9",
+        "generation": 9,
+        "build_id": "6379a4bd3c00714f5730cceadf98f5e7a76d0e7c2b72ed30306f46a82431abb0"
+      },
+      "executables": {
+        "audiod": "c85ae39a300a7ef5aa9ae24d7855759a5f09f5521a1ca782a27109db4a3c2339",
+        "audioctl": "977a13ba16e4c240a8bb5b122e40de70e4355eea1843dd9e7671e368dbd3fbac",
+        "melody-mina": "fa00f9e0dfb77aee15af158d16e9075e4f0c0eb827d295ecbd4228f9b00efa33",
+        "sunlight-scene": "b616a5210d1504398c284053ee38c3d32c7da3bd080aebb4a9d1d1675823e8c9",
+        "sunlight-pulse": "b44dc00844d3824f297a783ac7238cdb5acc32c5cb3521dc08c6ee981498be17"
+      },
+      "evidence": [
+        "version.json",
+        "verify.log",
+        "deploy.log",
+        "build.log",
+        "gen10.serial.log",
+        "source.sha256",
+        "rlibs.sha256"
+      ]
+    },
+    "11": {
+      "version": "0.3.12364-alpha.3",
+      "revision": "b9c89c4bd65b4c6388db3b05d25e714db0164f25",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "13968776319519b0edbfe1caca8b1b9d00a260a84bcc4dd7c87a51116c1349aa",
+        "boot/sunlight-resources.bin": "c4cf8a6afdf2addca7febcb321f8bc746ba114be1f365a1029dffb7ec6d3418d"
+      },
+      "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+      "id": "85d51e1dec9ad62f50fa4779f48c6d9c7de8882b0a0c0acb8f888ad10144afcc",
+      "verified_running": true,
+      "checkpoint": {
+        "tag": "dev-home-previous-g10",
+        "generation": 10,
+        "build_id": "7c9ea0d59f733214f248d289f31a422f075fe2f65705e259b5e600bda6468610"
+      },
+      "executables": {
+        "audiod": "557c40fc707eb58739e9bc0caff08f10b31e528a0d309bff1004f48328d52a2e",
+        "audioctl": "02a614054bb08be8f6356078fb332492be67168f8118b4b1015a5b9fb04ae894",
+        "melody-mina": "79ddcfb29676eadc99e42ebc5b2f70d9b39fd8fc03e841033ebe2501d8152dab",
+        "sunlight-scene": "b616a5210d1504398c284053ee38c3d32c7da3bd080aebb4a9d1d1675823e8c9",
+        "sunlight-pulse": "a20fdbfbc8603946aa4be03c9a111553a32ddbe435c012d0f66e191af33226ca"
+      },
+      "evidence": [
+        "version11.json",
+        "verify11.log",
+        "deploy11.log",
+        "build11.log",
+        "gen11.serial.log",
+        "source11.sha256",
+        "rlibs11.sha256"
+      ],
+      "reference_native_library": {
+        "libsunlight_audiod-adb4479840dbcc48.rlib": "da34651547097f5b58032be406b7b4dd676ecc706a3b501ff5c4f851306842f7"
+      }
+    },
+    "12": {
+      "version": "0.3.12364-alpha.3",
+      "revision": "b9c89c4bd65b4c6388db3b05d25e714db0164f25",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "9b232d1c89f36b81cd4213a31e10ec7a9e4015dfb830a95518b0021795e39d64",
+        "boot/sunlight-resources.bin": "c4cf8a6afdf2addca7febcb321f8bc746ba114be1f365a1029dffb7ec6d3418d"
+      },
+      "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+      "id": "6bce3b0f3d4d85a49ad0740e1fe8458418c8cb26e68b711136279f86fd5d3087",
+      "verified_running": true,
+      "checkpoint": {
+        "tag": "dev-home-previous-g11",
+        "generation": 11,
+        "build_id": "85d51e1dec9ad62f50fa4779f48c6d9c7de8882b0a0c0acb8f888ad10144afcc"
+      },
+      "executables": {
+        "audiod": "b67eda2b2cdd8402457fa687b8d94d6dbfbf1e437677203ad4e721cf3922b8c6",
+        "audioctl": "eb99484167eefcc549f58c5ee27d450e3ad45233a6b22057bf4dd8404b1de29a",
+        "melody-mina": "79ddcfb29676eadc99e42ebc5b2f70d9b39fd8fc03e841033ebe2501d8152dab",
+        "sunlight-scene": "b616a5210d1504398c284053ee38c3d32c7da3bd080aebb4a9d1d1675823e8c9",
+        "sunlight-pulse": "a20fdbfbc8603946aa4be03c9a111553a32ddbe435c012d0f66e191af33226ca"
+      },
+      "reference_native_library": {
+        "libsunlight_audiod-adb4479840dbcc48.rlib": "2ae08fc425c88bbe826ffdb282ec9efb981c1a70dfcbe0ef68c1d560abb45591"
+      },
+      "evidence": [
+        "version12.json",
+        "verify12.log",
+        "deploy12.log",
+        "build12.log",
+        "gen12.serial.log",
+        "source12.sha256",
+        "rlibs12.sha256",
+        "embedded12.log",
+        "stopped12.json"
+      ]
+    }
+  },
+  "hosted": {
+    "audiod": {
+      "status": "PASS",
+      "passed": 33,
+      "failed": 0
+    },
+    "audio": {
+      "status": "PASS",
+      "passed": 36,
+      "failed": 0
+    },
+    "ipc": {
+      "status": "PASS",
+      "passed": 203,
+      "failed": 0
+    },
+    "compat-linux": {
+      "status": "PASS",
+      "passed": 34,
+      "failed": 0
+    },
+    "pulse": {
+      "status": "PASS",
+      "passed": 2,
+      "failed": 0
+    },
+    "rappid-rabbit": {
+      "status": "PASS",
+      "passed": 187,
+      "failed": 0
+    },
+    "scene_sample_decode": {
+      "status": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    "melody-mina": {
+      "status": "FAIL",
+      "passed": 25,
+      "failed": 2
+    },
+    "sunlight-media": {
+      "status": "FAIL",
+      "passed": 37,
+      "failed": 1
+    }
+  },
+  "hosted_evidence": [
+    "tests12.log",
+    "mix12.log",
+    "fixtures.log",
+    "scene.log"
+  ],
+  "hosted_failures": [
+    "WAV metadata title vs file stem",
+    "MP3 embedded cover missing",
+    "Ogg fixture 9346368 vs expected 9345828"
+  ],
+  "native": {
+    "build": "PASS",
+    "boot_and_ssh_identity": "PASS",
+    "HDA_discovery": "PASS",
+    "lease_replay": "PASS",
+    "legacy_client": "PASS",
+    "dual_mixed_rates": "PASS",
+    "same_session_gain_and_mute": "PASS",
+    "cross_session_stream_denial": "PASS",
+    "event_revision": "PASS",
+    "push_subscriptions": "NOT_RUN",
+    "queue_pressure": "PASS",
+    "100_cycles": "PASS",
+    "stream_capacity_and_recovery": "PASS",
+    "owner_interruption": "PASS",
+    "oversized_native_request": "PASS",
+    "master_controls": "PASS",
+    "capture_open": "BLOCKED",
+    "ES1371": "NOT_RUN",
+    "paplay_single_regression": "PASS",
+    "Helios_compatibility": "PARTIAL",
+    "melody_controller": "PARTIAL",
+    "scene_audio": "BLOCKED",
+    "rabbit_audio": "BLOCKED",
+    "independent_output_capture": "NOT_RUN",
+    "gen10_sustained": "FAIL",
+    "gen11_sustained": "FAIL",
+    "real_time_delivery": "PARTIAL",
+    "daily_vm_untouched": "PASS",
+    "gen12_sustained": "PASS",
+    "native_replay": "PASS",
+    "native_mixer_reference": "PASS",
+    "DMA_progress": "PASS",
+    "physical_output": "NOT_RUN",
+    "final_guest_stopped": "PASS"
+  },
+  "scenarios": {
+    "A": "BLOCKED",
+    "B": "BLOCKED",
+    "C": "PASS",
+    "D": "PARTIAL",
+    "E": "PASS"
+  },
+  "acceptance_criteria": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS",
+    "4": "PASS",
+    "5": "PASS",
+    "6": "PARTIAL",
+    "7": "PARTIAL",
+    "8": "BLOCKED",
+    "9": "BLOCKED",
+    "10": "PARTIAL",
+    "11": "PASS",
+    "12": "PARTIAL",
+    "13": "PARTIAL",
+    "14": "FAIL",
+    "15": "PARTIAL",
+    "16": "PASS"
+  },
+  "limits": {
+    "streams": 8,
+    "per_task": 1,
+    "per_address_space": 2,
+    "queue_bytes": 65536,
+    "queue_arena_bytes": 524416,
+    "track_bytes": 280,
+    "submission_bytes": 4096,
+    "period_frames": 1024,
+    "output_hz": 48000,
+    "source_hz": [
+      44100,
+      48000
+    ],
+    "source_channels": [
+      1,
+      2
+    ],
+    "gain_percent": [
+      0,
+      100
+    ]
+  },
+  "measurements": {
+    "gen10": {
+      "checked_periods_before_failure": 10410,
+      "mismatches": 0,
+      "max_ns": 90000000,
+      "transport": "producer Transport and SSH errno 12",
+      "evidence": [
+        "ssh.log",
+        "observer.log",
+        "top.log",
+        "cpu10.log"
+      ]
+    },
+    "gen11": {
+      "nominal_period_ms": 21.333333333333332,
+      "mapped_audiod_kib": 1384,
+      "audiod_text_delta_bytes": 10584,
+      "audioctl_text_delta_bytes": 24640,
+      "bss_delta_bytes": 524416,
+      "ISO_delta_bytes": null,
+      "one_page_lease_ms": 50,
+      "cycles_100_ms": 10700,
+      "paplay_accepted_consumed": 96000,
+      "paplay_ms": 2130,
+      "top_cpu_percent_ranges": {
+        "2": [
+          4.7,
+          5.6
+        ],
+        "4": [
+          5.9,
+          6.8
+        ],
+        "8": [
+          8.3,
+          9.2
+        ]
+      },
+      "evidence": [
+        "run11.log",
+        "observer11.log",
+        "measure11.log",
+        "cpu11.log",
+        "size-before",
+        "size11"
+      ],
+      "timeout_ms": 80,
+      "poll_gap_ms": 120,
+      "checked_periods": 9075,
+      "mismatches": 0
+    },
+    "gen12": {
+      "source_frames_each": 43315200,
+      "consumed_frames_each": 43315200,
+      "elapsed_ms": {
+        "48000_stereo": 904720,
+        "44100_mono": 984830
+      },
+      "stream_underruns": [
+        0,
+        0
+      ],
+      "checked_mixed_periods": 42273,
+      "mismatches": 0,
+      "renders": 46047,
+      "render_overruns": 0,
+      "render_max_ns": 20000000,
+      "recent_p50_ns": 0,
+      "recent_p95_ns": 0,
+      "resolution_note": "10 ms observed granularity, zeros unresolved",
+      "device_underruns_before_and_after_pair": [
+        1,
+        1
+      ],
+      "device_underruns_after_paplay": 2,
+      "paplay_accepted_consumed": 96000,
+      "paplay_elapsed_ms": 2090,
+      "cycles_100_ms": 10710,
+      "lease_ms": 50,
+      "top_cpu_percent_ranges": {
+        "idle": [
+          0.1,
+          0.2
+        ],
+        "1_resampled": [
+          2.2,
+          2.5
+        ]
+      },
+      "mapped_audiod_kib": 1384,
+      "audiod_text_delta_bytes": 10944,
+      "audioctl_text_delta_bytes": 27280,
+      "bss_delta_bytes": 524416,
+      "steady_samples": 778,
+      "tasks_before_during_after": [
+        42,
+        45,
+        42
+      ],
+      "fds_before_during_after": [
+        121,
+        130,
+        121
+      ],
+      "system_private_bytes": [
+        70066176,
+        70328320,
+        70070272
+      ],
+      "system_shared_bytes": [
+        16384,
+        24576,
+        16384
+      ],
+      "evidence": [
+        "run12.log",
+        "observer12.log",
+        "measure12.log",
+        "cpu12.log",
+        "size-before",
+        "size12"
+      ]
+    }
+  },
+  "limitations": [
+    "Scene and Rappid Rabbit share a silent MJPEG path",
+    "No physical capture or acoustic verification",
+    "Capture open ServiceUnavailable",
+    "Prior timing and transport failures",
+    "Polling revision only",
+    "No real-time scheduling guarantee"
+  ]
+}
