@@ -68,7 +68,10 @@ def main():
         ax,ay,color = next(p for p in points if sum(p[2]) > 740)
         shot = "/tmp/empires-m1-cursor.png"
         def position():
-            q.call("screendump", {"filename":shot, "format":"png"})
+            capture = {"filename": shot, "format": "png"}
+            if device := os.environ.get("QMP_DISPLAY_DEVICE"):
+                capture["device"] = device
+            q.call("screendump", capture)
             im=Image.open(shot).convert("RGB"); ip=im.load()
             for n,pixel in enumerate(im.getdata()):
                 if pixel != color: continue

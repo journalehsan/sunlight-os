@@ -1,0 +1,36 @@
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test qualification::profile ... ignored, run alone with --nocapture for Linux measurements
+test qualification::wayland ... ignored, requires a Wayland compositor
+test tests::navigator ... ok
+test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test focus_switching_releases_both_modifier_sides ... ok
+test clipping_padding_modes_and_invalid_bounds ... ok
+test mines_receives_the_same_logical_click_at_each_scale ... ok
+test keyboard_isolation_and_release ... ok
+test graphics_transition_and_mouse_mapping ... ok
+test blink_box_drawing_and_retained_updates ... ok
+test rapid_b800_and_hidden_guest_progress ... ok
+test lifecycle_and_resize ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+10 frames 2600 events
+test qualification::wayland ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.18s
+
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/chronos_core-c63061b7bfdd27f3)
+test result: ok. 205 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_chronos-6036a0f7d519038e)
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_terminal-f6440501555382c5)
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ui_terminal-7de85fdec4c02842)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/hosted.rs (target/x86_64-unknown-linux-gnu/debug/deps/hosted-d3929934ccf3ce6b)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/terminal.rs (target/x86_64-unknown-linux-gnu/debug/deps/terminal-dded931bcc128c98)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ui-83943dc68db30043)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 307 filtered out; finished in 0.00s

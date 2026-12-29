@@ -1,0 +1,414 @@
+{
+  "milestone": "SUNTERM-01A",
+  "status": "PARTIAL",
+  "recommendation": "Prototype only. Hold SUNTERM-01B production integration.",
+  "vm": {
+    "uuid": "4b84c585-8419-4fc9-9c11-142ccd71f095",
+    "installation": "d2e8787b-fc12-4e8c-aca7-37d20eb48ba6",
+    "accel": "tcg",
+    "cpus": 2,
+    "ram_mib": 1024,
+    "display": "VirtIO 1280x800",
+    "protected_modified": false,
+    "state": "stopped"
+  },
+  "baseline": {
+    "generation": 0,
+    "iso_sha256": "e652bd792d01256108d398fcb46f3739e4eea283bedf2651a5d1cf337ef01673",
+    "kernel_sha256": "225e70cc544d7bddc08dcea65b6f8fed7e4d463693d53660084e8bd5b4e615a1",
+    "resources_sha256": "2cbcadd09c6d28bfb3dbf588421e925745bd01651db89ca1cb9ecffd16610de7",
+    "terminal_tests": 31,
+    "tty_tests": 50
+  },
+  "system": {
+    "expected": {
+      "version": "0.3.12438-alpha.3",
+      "revision": "670df4247880ef7e96afb131a560cc648070e512",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "4a9ea91e9dd4ed540ed6e0f66c76087ebb73ed9bb2bdd32f3fb071fd4ec6b557",
+        "boot/sunlight-resources.bin": "2cbcadd09c6d28bfb3dbf588421e925745bd01651db89ca1cb9ecffd16610de7"
+      },
+      "id": "0df6208e4aba91087a83e21bee7e1310ce107788da4989e9151e29c844332f3e"
+    },
+    "installed": {
+      "version": "0.3.12438-alpha.3",
+      "revision": "670df4247880ef7e96afb131a560cc648070e512",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "4a9ea91e9dd4ed540ed6e0f66c76087ebb73ed9bb2bdd32f3fb071fd4ec6b557",
+        "boot/sunlight-resources.bin": "2cbcadd09c6d28bfb3dbf588421e925745bd01651db89ca1cb9ecffd16610de7"
+      },
+      "id": "0df6208e4aba91087a83e21bee7e1310ce107788da4989e9151e29c844332f3e"
+    },
+    "generation": 1,
+    "running": {
+      "version": "0.3.12438-alpha.3",
+      "revision": "670df4247880ef7e96afb131a560cc648070e512",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "4a9ea91e9dd4ed540ed6e0f66c76087ebb73ed9bb2bdd32f3fb071fd4ec6b557",
+        "boot/sunlight-resources.bin": "2cbcadd09c6d28bfb3dbf588421e925745bd01651db89ca1cb9ecffd16610de7"
+      },
+      "id": "0df6208e4aba91087a83e21bee7e1310ce107788da4989e9151e29c844332f3e"
+    }
+  },
+  "base_terminal_sha256": "8658e15ee7faf20b9a4e7210ae49a9fe2edf3bc83214389097df25eb21482bfc",
+  "verified_live": {
+    "demo": {
+      "app": "sunlight-terminal",
+      "arch": "x86_64-unknown-none",
+      "kernel": "4a9ea91e9dd4ed540ed6e0f66c76087ebb73ed9bb2bdd32f3fb071fd4ec6b557",
+      "abi": "1c3a24a89cee77fd5443e9bc6631eae31b09a0a493065354e1dcc79de37779a2",
+      "version": "0.3.12438-alpha.3",
+      "features": [
+        "default-fira",
+        "default-symbols",
+        "terminal-view-demo"
+      ],
+      "sha256": "b98dedeb49bf8652e785fac9bf73f0863912fa23e68afe8281b9bea5deb3a302",
+      "size": 1675896
+    },
+    "production": {
+      "app": "sunlight-terminal",
+      "arch": "x86_64-unknown-none",
+      "kernel": "4a9ea91e9dd4ed540ed6e0f66c76087ebb73ed9bb2bdd32f3fb071fd4ec6b557",
+      "abi": "1c3a24a89cee77fd5443e9bc6631eae31b09a0a493065354e1dcc79de37779a2",
+      "version": "0.3.12438-alpha.3",
+      "features": [
+        "default-fira",
+        "default-symbols"
+      ],
+      "sha256": "be11c8b945524a9c3b675d414e41ded0f915c7468816696784bcb11f3a60c90b",
+      "size": 2912888
+    }
+  },
+  "native_gates": [
+    {
+      "id": 1,
+      "gate": "Launch",
+      "status": "PASS",
+      "observation": "Verified demo PID 268 through the installed app loader",
+      "image": "one.png"
+    },
+    {
+      "id": 2,
+      "gate": "Local prompt",
+      "status": "PASS",
+      "observation": "Sunlight Shell as user",
+      "image": "one.png"
+    },
+    {
+      "id": 3,
+      "gate": "Commands",
+      "status": "PASS",
+      "observation": "pwd and uptime in different shells",
+      "image": "two-dark.png"
+    },
+    {
+      "id": 4,
+      "gate": "Colors and attributes",
+      "status": "PASS",
+      "observation": "Prompt and Top colors visible. Attribute coverage also uses host paint tests",
+      "image": "top-final.png"
+    },
+    {
+      "id": 5,
+      "gate": "Long output",
+      "status": "PASS",
+      "observation": "ls -l /bin scrolled through multiple screens",
+      "image": "long.png"
+    },
+    {
+      "id": 6,
+      "gate": "Scrollback",
+      "status": "PARTIAL",
+      "observation": "Wheel returned to earlier rows. Anchoring during additional output verified in a host test only",
+      "image": "wheel2.png"
+    },
+    {
+      "id": 7,
+      "gate": "Keys and interrupt",
+      "status": "PARTIAL",
+      "observation": "Ctrl+C ended Top with code 130 and restored the prompt. Early input and full key matrix remain open",
+      "image": "after-c.png"
+    },
+    {
+      "id": 8,
+      "gate": "Selection and clipboard",
+      "status": "PASS",
+      "observation": "Dragged pwd, copied, pasted and executed it again",
+      "image": "paste.png"
+    },
+    {
+      "id": 9,
+      "gate": "Resize",
+      "status": "PASS",
+      "observation": "105\u00d723 single, 52\u00d723 dual, 69\u00d733 maximized in both broker slots",
+      "image": "maxtop.png"
+    },
+    {
+      "id": 10,
+      "gate": "Two shells",
+      "status": "PASS",
+      "observation": "Independent live numbered shell routes",
+      "image": "two-dark.png"
+    },
+    {
+      "id": 11,
+      "gate": "Isolation",
+      "status": "PASS",
+      "observation": "Different commands and screens stayed in their respective views",
+      "image": "top-final.png"
+    },
+    {
+      "id": 12,
+      "gate": "Focus",
+      "status": "PASS",
+      "observation": "Pointer and keyboard focus changes routed commands to their intended shell",
+      "image": "two-dark.png"
+    },
+    {
+      "id": 13,
+      "gate": "Hidden session",
+      "status": "PASS",
+      "observation": "Top advanced while its view was hidden",
+      "image": "visible-final.png"
+    },
+    {
+      "id": 14,
+      "gate": "Exit and failure",
+      "status": "PARTIAL",
+      "observation": "Exit code zero displayed, sibling survived. No controlled broker failure on final build",
+      "image": "exited.png"
+    },
+    {
+      "id": 15,
+      "gate": "Reopen and cleanup",
+      "status": "PASS",
+      "observation": "Fresh prompt, 100 lifecycle cycles and empty broker after close",
+      "image": "reopened.png"
+    },
+    {
+      "id": 16,
+      "gate": "Production smoke",
+      "status": "PASS",
+      "observation": "PID 378 ran pwd, Ctrl+T, Ctrl+W and Alt+F4",
+      "image": "prod-tabs.png"
+    },
+    {
+      "id": 17,
+      "gate": "Themes",
+      "status": "PASS",
+      "observation": "Light and dark readable at 1280\u00d7800",
+      "image": "one.png"
+    }
+  ],
+  "other_gates": {
+    "reuse": "PASS",
+    "vm_isolation": "PASS",
+    "native_graphical": "PARTIAL",
+    "native_lifecycle": "PASS",
+    "hosted_lifecycle": "PASS",
+    "concurrent_output": "PASS",
+    "pending_output_close_linux": "PASS",
+    "fragmented_utf8_and_malformed_escapes": "PASS",
+    "bounded_buffers": "PASS",
+    "clipboard_osc_denial": "PASS",
+    "bracketed_paste_framing": "PASS",
+    "wayland_surface": "PASS",
+    "wayland_clipboard": "PASS",
+    "wayland_physical_input": "NOT_RUN",
+    "hosted_profile": "PASS",
+    "native_memory": "PARTIAL",
+    "native_idle_cpu": "NOT_RUN",
+    "native_throughput": "NOT_RUN",
+    "native_input_latency": "NOT_RUN",
+    "native_fault_injection": "NOT_RUN",
+    "native_master_ready_wait": "BLOCKED",
+    "persian_visual": "NOT_RUN",
+    "production_regression": "PARTIAL",
+    "ssh_user_pty": "PASS",
+    "ui_svg_wayland": "PASS",
+    "ui_without_svg": "FAIL",
+    "low_resolution_native": "NOT_RUN"
+  },
+  "tests_passed": {
+    "terminal": 31,
+    "tty": 51,
+    "widget_unit": 5,
+    "widget_integration": 8,
+    "linux": 2,
+    "explicit_hosted": 3,
+    "ui_svg_wayland": 320
+  },
+  "production_before_after": {
+    "tab_guest_ms": [
+      310,
+      310
+    ],
+    "terminal_reaped_frames": [
+      4834,
+      4834
+    ],
+    "shell_reaped_frames": [
+      401,
+      401
+    ],
+    "unchanged_preview_sha256": {
+      "shell": "22eb11f672440c530d0ee4c0d82a5c6c0ffdaab93b303f03488e9a6ccdd66bfe",
+      "top": "0361d60c1b7b61f9caae1acb40f1f76666eea770bb4d8862792c9d2cf197071b"
+    }
+  },
+  "native": {
+    "heap_samples": [
+      {
+        "cycle": 0,
+        "live": 3408,
+        "bytes": 1526442,
+        "failed": 0,
+        "guest_ms": 418620
+      },
+      {
+        "cycle": 10,
+        "live": 3408,
+        "bytes": 1704310,
+        "failed": 0,
+        "guest_ms": 430240
+      },
+      {
+        "cycle": 20,
+        "live": 3403,
+        "bytes": 1351922,
+        "failed": 0,
+        "guest_ms": 435830
+      },
+      {
+        "cycle": 30,
+        "live": 3405,
+        "bytes": 1704161,
+        "failed": 0,
+        "guest_ms": 440570
+      },
+      {
+        "cycle": 40,
+        "live": 3406,
+        "bytes": 1704169,
+        "failed": 0,
+        "guest_ms": 444760
+      },
+      {
+        "cycle": 50,
+        "live": 3408,
+        "bytes": 1704345,
+        "failed": 0,
+        "guest_ms": 450360
+      },
+      {
+        "cycle": 60,
+        "live": 3408,
+        "bytes": 1526477,
+        "failed": 0,
+        "guest_ms": 453940
+      },
+      {
+        "cycle": 70,
+        "live": 3408,
+        "bytes": 1526477,
+        "failed": 0,
+        "guest_ms": 457000
+      },
+      {
+        "cycle": 80,
+        "live": 3408,
+        "bytes": 1526477,
+        "failed": 0,
+        "guest_ms": 461600
+      },
+      {
+        "cycle": 90,
+        "live": 3408,
+        "bytes": 1526477,
+        "failed": 0,
+        "guest_ms": 465400
+      },
+      {
+        "cycle": 100,
+        "live": 3408,
+        "bytes": 1526477,
+        "failed": 0,
+        "guest_ms": 470550
+      }
+    ],
+    "resizes_in_probe": 200,
+    "system_private_bytes_single_dual_after": [
+      129003520,
+      130678784,
+      130646016
+    ],
+    "pty_free_after": 16,
+    "active_top_sample_cpu_percent": 1.0,
+    "active_top_sample_private_mib": 17.6
+  },
+  "hosted": {
+    "cycles": 100,
+    "resizes": 1000,
+    "rss_kib_fd_before_active_every_tenth": [
+      [
+        6560,
+        4
+      ],
+      [
+        7208,
+        5
+      ],
+      [
+        6688,
+        4
+      ]
+    ],
+    "idle_seconds": 5,
+    "idle_cpu_ticks_delta": 0,
+    "idle_rss_kib_demo_shell": [
+      14612,
+      4652
+    ],
+    "echo_canvas_us": {
+      "n": 25,
+      "p50": 744,
+      "p95": 1212
+    },
+    "parser_4mib_us": 156697,
+    "burst_100x4096_canvas_us": 248248,
+    "bytes_80x24": {
+      "view": 312,
+      "terminal_including_backend": 408,
+      "backend": 48,
+      "history": 143360,
+      "grids_and_conversion": 130560
+    }
+  },
+  "evidence_sha256": {
+    "after-c.png": "169eef47ff3e53441def645bd38d7d77348ea0b3d21a47ae414662ffae4244e8",
+    "baseline-pwd.png": "515e762bb9dcdabc99c654fbc475d18e4d58fb7b469cb5a4c7a046fa418632b6",
+    "exited.png": "0eb31a9708523006c562be727e9905285409800d9e4c8155263349429a036b02",
+    "hidden-final.png": "d7672b087b6df80695d218125d9c328e378371fd465d223736b5471177ec15cf",
+    "long.png": "8a65218d7dc934bc22828a8ce3bab059436648bebb059e552e594c36da9a5ed8",
+    "max-return.png": "973f26ae154545cafe168bd2f4188b0a3e96a95ccaffd352dbc4ce3b924fabb5",
+    "maxtop.png": "341f998345fd992505b39a94464cbb2ffd54710a4185aea174985d7275a88c14",
+    "native.log.txt": "55590869b11f767c04a482c7e0ae723675406eea6e2310f3f7cf4e9ba457b2f9",
+    "one.png": "cc1a9193a2f2fbb7a366617cfd6c6b6c05c991dc7f139268a91031baab5754ad",
+    "paste.png": "8475bca9b852ceaaf9e2c2cc94d159b836782e01acab546b0b1a64045a5bdbd4",
+    "prod-tabs.png": "a9425f199e6e10e5580b020f934d48deaf8c1f2f68cf934a070f8322796a8d24",
+    "production.png": "7faddca4d8cc64903cae47c55985a5bf8472b59ccfc2550a6c20dfcea533c7c9",
+    "reopened.png": "3bdfaf31b6a950c46e48dd5bf95c5100b320036651f2a60e845f95b6c7f8a1c9",
+    "selection.png": "5c918a145caf92e1e869d460d984b270bc6da2915ee4cffe4a1046f7e6d1f6af",
+    "top-final.png": "15f6566c2221eb0aac62002af908ee47bad1184887eda3c52caebf0015e5d901",
+    "two-dark.png": "32e7b7deee27c22c3ab0b282e411e712ea2391ec6dbf6c92332afea1b961dca4",
+    "visible-final.png": "5d2b0953b3d436b6e5ba6194a566d8c6560e8ffd9ceeaaaaca8866a9055d9eed",
+    "wheel2.png": "0b319358a0d3e497181b7d28ecdc138ae867ebe6e24f995f8ed46b2adc0bff4e"
+  }
+}

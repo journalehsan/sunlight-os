@@ -1,0 +1,32 @@
+[DEV-APP] /bin/sunlight-terminal pid=268 sha256=b98dedeb49bf8652e785fac9bf73f0863912fa23e68afe8281b9bea5deb3a302
+[DEV-MEM] ticks=40358 used=306061312 private=129003520 shared=6189056 pt=2015232 fs=0 graphics=0 tasks=46 users=46 heap=5368064 reusable=11409152 ramfs=0 unknown=0
+[DEV-MEM] ticks=41796 used=307793920 private=130678784 shared=6197248 pt=2064384 fs=0 graphics=0 tasks=47 users=47 heap=5402856 reusable=11374360 ramfs=0 unknown=0
+[SUNTERM] cycles=0 live=3408 bytes=1526442 failed=0 t=418620
+[SUNTERM] cycles=10 live=3408 bytes=1704310 failed=0 t=430240
+[SUNTERM] cycles=20 live=3403 bytes=1351922 failed=0 t=435830
+[SUNTERM] cycles=30 live=3405 bytes=1704161 failed=0 t=440570
+[SUNTERM] cycles=40 live=3406 bytes=1704169 failed=0 t=444760
+[SUNTERM] cycles=50 live=3408 bytes=1704345 failed=0 t=450360
+[SUNTERM] cycles=60 live=3408 bytes=1526477 failed=0 t=453940
+[SUNTERM] cycles=70 live=3408 bytes=1526477 failed=0 t=457000
+[SUNTERM] cycles=80 live=3408 bytes=1526477 failed=0 t=461600
+[SUNTERM] cycles=90 live=3408 bytes=1526477 failed=0 t=465400
+[SUNTERM] cycles=100 live=3408 bytes=1526477 failed=0 t=470550
+[DEV-MEM] ticks=47133 used=307765248 private=130646016 shared=6197248 pt=2068480 fs=0 graphics=0 tasks=47 users=47 heap=5404712 reusable=11372504 ramfs=0 unknown=0
+[SCHED] process_mark_finished pid=372 name='top' reason=exit code=130
+[SCHED] process_reaped pid=372 name='top' user_frames=117 page_tables=12 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=1 gen=91 uid=1000 creator=268:738 master=268:738 fg=374 cols=69 rows=33 closing=false
+[PTY-SLOT] id=1 gen=91 uid=1000 creator=268:738 master=268:738 fg=374 cols=69 rows=33 closing=false
+[PTY-SLOT] id=2 gen=105 uid=1000 creator=268:738 master=268:738 fg=270 cols=69 rows=33 closing=false
+[SCHED] process_reaped pid=375 name='top' user_frames=117 page_tables=12 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=2 gen=105 uid=1000 creator=268:738 master=268:738 fg=270 cols=69 rows=33 closing=false
+[SCHED] process_reaped pid=374 name='sshl129' user_frames=403 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SCHED] process_reaped pid=268 name='sunlight-terminal' user_frames=4515 page_tables=17 swap_blocks=0 ipc_cleared=0
+[DEV-APP] /bin/sunlight-terminal pid=378 sha256=be11c8b945524a9c3b675d414e41ded0f915c7468816696784bcb11f3a60c90b
+[TERM][TAB] tab=1 phase=tab_create_clicked t=728680ms
+[TERM][TAB] tab=1 phase=first_tab_frame t=728990ms
+[SCHED] process_reaped pid=380 name='sshl130' user_frames=401 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SCHED] process_reaped pid=379 name='sshl129' user_frames=401 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=378 name='sunlight-terminal' user_frames=4834 page_tables=18 swap_blocks=0 ipc_cleared=0

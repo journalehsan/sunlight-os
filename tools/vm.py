@@ -566,6 +566,8 @@ def build_app(app, recipe):
         provider = "viewer"
     features = ({"tabler": ["monitor-icons"], "legacy": [], "viewer": ["icon-viewer"]}[provider]
                 if app == "sunlight-tasks" else defaults)
+    if app == "sunlight-terminal" and os.getenv("SUNLIGHT_TERMINAL_VIEW_DEMO") == "1":
+        features = [*features, "terminal-view-demo"]
     env = dict(os.environ, CARGO_TARGET_DIR=str(SCRATCH))
     env.pop("CARGO_ENCODED_RUSTFLAGS", None)
     if arch == NATIVE:
@@ -573,11 +575,17 @@ def build_app(app, recipe):
     else:
         env["RUSTFLAGS"] = recipe["flags"]
         command = ["cargo", "build", "--release"]
+    binary = app
+    if app == "sunlight-terminal" and os.getenv("SUNLIGHT_CHRONOS_VIEW_DEMO") == "1":
+        if Path.cwd().parent != repo / ".sunterm-01b-vm":
+            raise ValueError("ChronosView demo requires the isolated SUNTERM-01B VM")
+        package = tomllib.loads((repo / "sunlight-ui-chronos/Cargo.toml").read_text())["package"]
+        binary, features = "chronos-view-demo", ["demo"]
     if features:
         command.extend(["--features", ",".join(features)])
-    subprocess.run([*command, "--locked", "--package", package["name"], "--bin", app],
+    subprocess.run([*command, "--locked", "--package", package["name"], "--bin", binary],
                    cwd=repo, check=True, env=env)
-    data = (SCRATCH / arch / "release" / app).read_bytes()
+    data = (SCRATCH / arch / "release" / binary).read_bytes()
     validate_elf(data)
     record = dict(app=app, arch=arch, kernel=recipe["kernel"], abi=recipe["abi"],
                   version=package["version"], features=features,

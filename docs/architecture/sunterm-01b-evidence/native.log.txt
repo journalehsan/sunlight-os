@@ -1,0 +1,263 @@
+[BOOT-SOURCE] media=0 installation=6305b81d-5f3f-4a7e-903d-29a557fe106c
+[DEV-BUILD] 0.3.12438-alpha.3 e204661f6a4d595d4524f5e3dcb328655ebaf1cefccd7fe664a78ee71e732abb profile=alpha-ssh
+[APP_LIFECYCLE] app_last_window_closed pid=49 name=DOS Navigator 1.51 policy=ExitOnLastWindowClosed
+[SCHED] process_reaped pid=49 name='sunlight-chronos' user_frames=2319 page_tables=13 swap_blocks=0 ipc_cleared=0
+[DEV-APP] /bin/sunlight-terminal pid=52 sha256=433444ebf9be6c1343a629473de632c0061a4346c8626780138a349fc1a16e52
+[DISPLAY-RESIZE] win=4 client=1278x735 generation=2 surface_bytes=3757320
+[DISPLAY-RESIZE] win=4 client=960x540 generation=3 surface_bytes=2073600
+[DISPLAY-RESIZE] win=4 client=936x516 generation=4 surface_bytes=1931904
+[DISPLAY-RESIZE] win=4 client=912x492 generation=5 surface_bytes=1794816
+[DISPLAY-RESIZE] win=4 client=888x468 generation=6 surface_bytes=1662336
+[DISPLAY-RESIZE] win=4 client=864x444 generation=7 surface_bytes=1534464
+[DISPLAY-RESIZE] win=4 client=840x420 generation=8 surface_bytes=1411200
+[DISPLAY-RESIZE] win=4 client=816x396 generation=9 surface_bytes=1292544
+[DISPLAY-RESIZE] win=4 client=792x396 generation=10 surface_bytes=1254528
+[DISPLAY-RESIZE] win=4 client=768x372 generation=11 surface_bytes=1142784
+[DISPLAY-RESIZE] win=4 client=744x348 generation=12 surface_bytes=1035648
+[DISPLAY-RESIZE] win=4 client=720x324 generation=13 surface_bytes=933120
+[DISPLAY-RESIZE] win=4 client=696x300 generation=14 surface_bytes=835200
+[DISPLAY-RESIZE] win=4 client=672x300 generation=15 surface_bytes=806400
+[APP_LIFECYCLE] app_last_window_closed pid=52 name=ChronosView Demo policy=ExitOnLastWindowClosed
+[SCHED] process_reaped pid=52 name='sunlight-terminal' user_frames=4172 page_tables=17 swap_blocks=0 ipc_cleared=0
+[DEV-APP] /bin/sunlight-terminal pid=55 sha256=332edb7e675066dc6f48b66a2d16ff7307bbf664e9e1a5baed9ddcfeb5f8cb7d
+[ChronosView] ms=596710 guests=1 frames=2 queries=0 live=153 bytes=3606249 failed=0
+[ChronosView] pid=55 cpu_bp=0 private=360448
+[ChronosView] ms=601710 guests=1 frames=14 queries=0 live=158 bytes=3609976 failed=0
+[ChronosView] pid=55 cpu_bp=859 private=17195008
+[ChronosView] ms=606810 guests=1 frames=33 queries=0 live=162 bytes=3610832 failed=0
+[ChronosView] pid=55 cpu_bp=889 private=17195008
+[ChronosView] ms=611820 guests=1 frames=43 queries=0 live=162 bytes=3610832 failed=0
+[ChronosView] pid=55 cpu_bp=1093 private=17195008
+[ChronosView] ms=617010 guests=1 frames=57 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=1039 private=17195008
+[ChronosView] ms=622020 guests=1 frames=72 queries=0 live=164 bytes=3610430 failed=0
+[ChronosView] pid=55 cpu_bp=886 private=17195008
+[ChronosView] ms=627080 guests=1 frames=93 queries=0 live=164 bytes=3610430 failed=0
+[ChronosView] pid=55 cpu_bp=922 private=17195008
+[ChronosView] ms=632080 guests=1 frames=104 queries=0 live=163 bytes=3594430 failed=0
+[ChronosView] pid=55 cpu_bp=780 private=17195008
+[ChronosView] ms=637080 guests=1 frames=104 queries=0 live=163 bytes=3594430 failed=0
+[ChronosView] pid=55 cpu_bp=1237 private=17195008
+[ChronosView] ms=642130 guests=2 frames=120 queries=0 live=322 bytes=7220406 failed=0
+[ChronosView] pid=55 cpu_bp=1110 private=17215488
+[ChronosView] ms=647130 guests=2 frames=131 queries=0 live=323 bytes=7220414 failed=0
+[ChronosView] pid=55 cpu_bp=1362 private=17215488
+[ChronosView] ms=652130 guests=2 frames=151 queries=0 live=326 bytes=7221262 failed=0
+[ChronosView] pid=55 cpu_bp=1095 private=17215488
+[ChronosView] ms=657130 guests=2 frames=161 queries=0 live=326 bytes=7221262 failed=0
+[ChronosView] pid=55 cpu_bp=1488 private=17215488
+[ChronosView] ms=662140 guests=2 frames=175 queries=0 live=327 bytes=7221270 failed=0
+[ChronosView] pid=55 cpu_bp=1235 private=17215488
+[ChronosView] ms=667150 guests=2 frames=185 queries=0 live=327 bytes=7221270 failed=0
+[ChronosView] pid=55 cpu_bp=1519 private=17215488
+[ChronosView] ms=672190 guests=2 frames=195 queries=0 live=327 bytes=7221270 failed=0
+[ChronosView] pid=55 cpu_bp=1401 private=17215488
+[ChronosView] ms=677200 guests=2 frames=205 queries=0 live=327 bytes=7221270 failed=0
+[ChronosView] pid=55 cpu_bp=1568 private=17215488
+[ChronosView] ms=682200 guests=1 frames=221 queries=0 live=164 bytes=3610430 failed=0
+[ChronosView] pid=55 cpu_bp=1051 private=17215488
+[ChronosView] ms=687200 guests=1 frames=233 queries=0 live=164 bytes=3610430 failed=0
+[ChronosView] pid=55 cpu_bp=1066 private=17215488
+[ChronosView] ms=692210 guests=1 frames=254 queries=0 live=10 bytes=1077204 failed=0
+[ChronosView] pid=55 cpu_bp=800 private=17215488
+[ChronosView] ms=697320 guests=0 frames=258 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=55 cpu_bp=52 private=17215488
+[ChronosView] ms=702380 guests=1 frames=269 queries=79 live=10 bytes=1077174 failed=0
+[ChronosView] pid=55 cpu_bp=98 private=17215488
+[ChronosView] ms=707700 guests=1 frames=323 queries=511 live=10 bytes=1077174 failed=0
+[ChronosView] pid=55 cpu_bp=551 private=17215488
+[ChronosView] ms=712700 guests=1 frames=380 queries=967 live=10 bytes=1077174 failed=0
+[ChronosView] pid=55 cpu_bp=596 private=17215488
+[ChronosView] ms=717700 guests=1 frames=431 queries=1375 live=10 bytes=1077174 failed=0
+[ChronosView] pid=55 cpu_bp=642 private=17215488
+[ChronosView] ms=723050 guests=1 frames=472 queries=1703 live=10 bytes=1077174 failed=0
+[ChronosView] pid=55 cpu_bp=721 private=17215488
+[ChronosView] ms=728080 guests=1 frames=505 queries=1967 live=10 bytes=1077174 failed=0
+[ChronosView] pid=55 cpu_bp=298 private=17215488
+[ChronosView] ms=733120 guests=1 frames=544 queries=2279 live=10 bytes=1077174 failed=0
+[ChronosView] pid=55 cpu_bp=497 private=17215488
+[ChronosView] ms=738190 guests=1 frames=614 queries=2839 live=10 bytes=1077174 failed=0
+[ChronosView] pid=55 cpu_bp=656 private=17215488
+[ChronosView] ms=743260 guests=1 frames=662 queries=3223 live=10 bytes=1077174 failed=0
+[ChronosView] pid=55 cpu_bp=452 private=17215488
+[ChronosView] ms=748350 guests=1 frames=705 queries=3567 live=10 bytes=1077174 failed=0
+[ChronosView] pid=55 cpu_bp=363 private=17215488
+[ChronosView] ms=753600 guests=1 frames=778 queries=4151 live=10 bytes=1077174 failed=0
+[ChronosView] pid=55 cpu_bp=712 private=17215488
+[ChronosView] ms=758770 guests=0 frames=788 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=55 cpu_bp=90 private=17215488
+[ChronosView] ms=763930 guests=0 frames=789 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=55 cpu_bp=9 private=17215488
+[ChronosView] ms=768930 guests=0 frames=789 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=55 cpu_bp=8 private=17215488
+[ChronosView] ms=773930 guests=0 frames=789 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=55 cpu_bp=8 private=17215488
+[ChronosView] ms=778940 guests=0 frames=789 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=55 cpu_bp=7 private=17215488
+[ChronosView] ms=784100 guests=0 frames=791 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=56 cpu_bp=0 private=9498624
+[ChronosView] pid=55 cpu_bp=9 private=17215488
+[ChronosView] ms=789140 guests=0 frames=791 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=56 cpu_bp=828 private=9498624
+[ChronosView] pid=55 cpu_bp=7 private=17215488
+[ChronosView] ms=794150 guests=0 frames=791 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=56 cpu_bp=917 private=9498624
+[ChronosView] pid=55 cpu_bp=5 private=17215488
+[ChronosView] ms=799150 guests=0 frames=791 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=56 cpu_bp=1042 private=9498624
+[ChronosView] pid=55 cpu_bp=5 private=17215488
+[ChronosView] ms=804150 guests=0 frames=791 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=56 cpu_bp=1051 private=9498624
+[ChronosView] pid=55 cpu_bp=6 private=17215488
+[ChronosView] ms=809190 guests=0 frames=791 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=56 cpu_bp=984 private=9498624
+[ChronosView] pid=55 cpu_bp=5 private=17215488
+[ChronosView] ms=814200 guests=0 frames=791 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=56 cpu_bp=1101 private=9498624
+[ChronosView] pid=55 cpu_bp=6 private=17215488
+[ChronosView] ms=819200 guests=0 frames=791 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=56 cpu_bp=1060 private=9498624
+[ChronosView] pid=55 cpu_bp=5 private=17215488
+[ChronosView] ms=824200 guests=0 frames=791 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=56 cpu_bp=1048 private=9498624
+[ChronosView] pid=55 cpu_bp=5 private=17215488
+[APP_LIFECYCLE] app_last_window_closed pid=56 name=DOS Navigator 1.51 policy=ExitOnLastWindowClosed
+[SCHED] process_reaped pid=56 name='sunlight-chronos' user_frames=2319 page_tables=13 swap_blocks=0 ipc_cleared=0
+[ChronosView] ms=829360 guests=0 frames=792 queries=0 live=0 bytes=0 failed=0
+[ChronosView] pid=55 cpu_bp=8 private=17215488
+[ChronosView] ms=834370 guests=1 frames=799 queries=0 live=158 bytes=3609976 failed=0
+[ChronosView] pid=55 cpu_bp=463 private=17215488
+[ChronosView] ms=839390 guests=1 frames=818 queries=0 live=162 bytes=3610832 failed=0
+[ChronosView] pid=55 cpu_bp=900 private=17215488
+[ChronosView] ms=844400 guests=1 frames=829 queries=0 live=162 bytes=3610832 failed=0
+[ChronosView] pid=55 cpu_bp=840 private=17215488
+[ChronosView] ms=849760 guests=1 frames=837 queries=0 live=162 bytes=3610832 failed=0
+[ChronosView] pid=55 cpu_bp=879 private=17215488
+[ChronosView] ms=854770 guests=1 frames=851 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=706 private=17215488
+[ChronosView] ms=859810 guests=1 frames=861 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=793 private=17215488
+[ChronosView] ms=864810 guests=1 frames=871 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=987 private=17215488
+[ChronosView] ms=869840 guests=1 frames=881 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=975 private=17215488
+[ChronosView] ms=874850 guests=1 frames=891 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=1140 private=17215488
+[ChronosView] ms=879850 guests=1 frames=901 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=925 private=17215488
+[ChronosView] ms=884860 guests=1 frames=911 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=1164 private=17215488
+[DISPLAY-RESIZE] win=6 client=1278x735 generation=2 surface_bytes=3757320
+[ChronosView] ms=889900 guests=1 frames=921 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=685 private=17215488
+[ChronosView] ms=894910 guests=1 frames=931 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=828 private=17215488
+[ChronosView] ms=899920 guests=1 frames=941 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=887 private=17215488
+[ChronosView] ms=904930 guests=1 frames=951 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=811 private=17215488
+[ChronosView] ms=909930 guests=1 frames=961 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=798 private=17215488
+[ChronosView] ms=914930 guests=1 frames=971 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=877 private=17215488
+[ChronosView] ms=919930 guests=1 frames=981 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=862 private=17215488
+[ChronosView] ms=925100 guests=1 frames=992 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=661 private=17215488
+[DISPLAY-RESIZE] win=6 client=960x540 generation=3 surface_bytes=2073600
+[ChronosView] ms=930120 guests=1 frames=1004 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=729 private=17215488
+[ChronosView] ms=935130 guests=1 frames=1014 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=1331 private=17215488
+[ChronosView] ms=940130 guests=1 frames=1024 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=1042 private=17215488
+[ChronosView] ms=945170 guests=1 frames=1033 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=1219 private=17215488
+[ChronosView] ms=950180 guests=1 frames=1044 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=1460 private=17215488
+[ChronosView] ms=955180 guests=1 frames=1054 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=950 private=17215488
+[ChronosView] ms=960330 guests=1 frames=1064 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=796 private=17215488
+[ChronosView] ms=965330 guests=1 frames=1074 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=988 private=17215488
+[ChronosView] ms=970330 guests=1 frames=1084 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=1018 private=17215488
+[ChronosView] ms=975330 guests=1 frames=1095 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=972 private=17215488
+[ChronosView] ms=980330 guests=1 frames=1105 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=1146 private=17215488
+[ChronosView] ms=985330 guests=1 frames=1115 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=1134 private=17215488
+[ChronosView] ms=990330 guests=1 frames=1125 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=1121 private=17215488
+[ChronosView] ms=995330 guests=1 frames=1135 queries=0 live=163 bytes=3610840 failed=0
+[ChronosView] pid=55 cpu_bp=1083 private=17215488
+[ChronosView] ms=1000340 guests=1 frames=1151 queries=0 live=164 bytes=3610430 failed=0
+[ChronosView] pid=55 cpu_bp=909 private=17215488
+[ChronosView] ms=1005420 guests=1 frames=1161 queries=0 live=164 bytes=3610430 failed=0
+[ChronosView] pid=55 cpu_bp=1060 private=17215488
+[ChronosView] ms=1010420 guests=1 frames=1171 queries=0 live=164 bytes=3610430 failed=0
+[ChronosView] pid=55 cpu_bp=1244 private=17215488
+[ChronosView] ms=1015430 guests=1 frames=1183 queries=0 live=164 bytes=3610430 failed=0
+[ChronosView] pid=55 cpu_bp=1036 private=17215488
+[ChronosView] ms=1020430 guests=1 frames=1201 queries=0 live=167 bytes=3615198 failed=0
+[ChronosView] pid=55 cpu_bp=940 private=17215488
+[ChronosView] ms=1025430 guests=1 frames=1214 queries=0 live=165 bytes=3614814 failed=0
+[ChronosView] pid=55 cpu_bp=766 private=17215488
+[ChronosView] ms=1030430 guests=1 frames=1230 queries=0 live=169 bytes=3615254 failed=0
+[ChronosView] pid=55 cpu_bp=772 private=17215488
+[ChronosView] ms=1035430 guests=1 frames=1244 queries=0 live=166 bytes=3611143 failed=0
+[ChronosView] pid=55 cpu_bp=905 private=17215488
+[ChronosView] ms=1040430 guests=1 frames=1254 queries=0 live=166 bytes=3611143 failed=0
+[ChronosView] pid=55 cpu_bp=1232 private=17215488
+[ChronosView] ms=1045640 guests=1 frames=1264 queries=0 live=166 bytes=3611143 failed=0
+[ChronosView] pid=55 cpu_bp=1444 private=17215488
+[ChronosView] ms=1050740 guests=1 frames=1275 queries=0 live=166 bytes=3611143 failed=0
+[ChronosView] pid=55 cpu_bp=941 private=17215488
+[ChronosView] ms=1055780 guests=1 frames=1286 queries=0 live=166 bytes=3611143 failed=0
+[ChronosView] pid=55 cpu_bp=1059 private=17215488
+[ChronosView] ms=1060780 guests=1 frames=1296 queries=0 live=166 bytes=3611143 failed=0
+[ChronosView] pid=55 cpu_bp=1128 private=17215488
+[ChronosView] ms=1065810 guests=1 frames=1306 queries=0 live=166 bytes=3611143 failed=0
+[ChronosView] pid=55 cpu_bp=1100 private=17215488
+[ChronosView] ms=1070820 guests=1 frames=1316 queries=0 live=166 bytes=3611143 failed=0
+[ChronosView] pid=55 cpu_bp=1151 private=17215488
+[ChronosView] ms=1075960 guests=1 frames=1326 queries=0 live=166 bytes=3611143 failed=0
+[ChronosView] pid=55 cpu_bp=1118 private=17215488
+[ChronosView] ms=1080970 guests=1 frames=1336 queries=0 live=166 bytes=3611143 failed=0
+[ChronosView] pid=55 cpu_bp=1092 private=17215488
+[ChronosView] ms=1086030 guests=1 frames=1346 queries=0 live=166 bytes=3611143 failed=0
+[ChronosView] pid=55 cpu_bp=1090 private=17215488
+[APP_LIFECYCLE] app_last_window_closed pid=55 name=ChronosView Demo policy=ExitOnLastWindowClosed
+[SCHED] process_reaped pid=55 name='sunlight-terminal' user_frames=4203 page_tables=19 swap_blocks=0 ipc_cleared=0
+[DEV-APP] /bin/sunlight-terminal pid=59 sha256=433444ebf9be6c1343a629473de632c0061a4346c8626780138a349fc1a16e52
+[APP_LIFECYCLE] app_last_window_closed pid=59 name=ChronosView Demo policy=ExitOnLastWindowClosed
+[SCHED] process_reaped pid=59 name='sunlight-terminal' user_frames=4168 page_tables=17 swap_blocks=0 ipc_cleared=0
+[DEV-APP] /bin/sunlight-terminal pid=63 sha256=be11c8b945524a9c3b675d414e41ded0f915c7468816696784bcb11f3a60c90b
+[APP_LIFECYCLE] app_last_window_closed pid=63 name=Sunlight Terminal policy=ExitOnLastWindowClosed
+[SCHED] process_reaped pid=63 name='sunlight-terminal' user_frames=4834 page_tables=18 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] acpi_button at_ms=1147250
+[SHUTDOWN] host_received at_ms=1147250
+[SHUTDOWN] session_drain_begin at_ms=1147250
+[SHUTDOWN] application_close at_ms=1147410 owners=[]
+[SHUTDOWN] applications_settled at_ms=1147410
+[SHUTDOWN] session_logout_requested at_ms=1147430
+[SHUTDOWN] session_settled at_ms=1147530
+[SHUTDOWN] kernel_entry at_ms=1147530
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=1147530
+[VFS-SHUTDOWN] synchronized lease=1
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] service settlement complete
+[SHUTDOWN] kernel_entry at_ms=1147530
+[SHUTDOWN] storage_reply at_ms=1147530 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[SHUTDOWN] acpi_s5 at_ms=1147530
+{"boot": {"pid": 3704452, "source": "[BOOT-SOURCE] media=0 installation=6305b81d-5f3f-4a7e-903d-29a557fe106c", "images": ["disk.qcow2", "../ssh/state.raw", "/usr/share/edk2/x64/OVMF_CODE.4m.fd", "vars.fd"], "kvm": false}, "generation": 1, "build": "c607637b11505de37ec4cc0d538a0dfff23f367f16ccef7e8071aed5d942bab0", "listener_reachable": true, "authenticated": true, "native_shell": true, "desktop_ready_at_probe": true, "post_desktop_ssh": true}
+{"app": "sunlight-terminal", "expected": "332edb7e675066dc6f48b66a2d16ff7307bbf664e9e1a5baed9ddcfeb5f8cb7d", "base": "be11c8b945524a9c3b675d414e41ded0f915c7468816696784bcb11f3a60c90b", "deployed": "332edb7e675066dc6f48b66a2d16ff7307bbf664e9e1a5baed9ddcfeb5f8cb7d", "bank": 2, "running": {"55": "332edb7e675066dc6f48b66a2d16ff7307bbf664e9e1a5baed9ddcfeb5f8cb7d"}}
+{"app": "sunlight-terminal", "expected": "332edb7e675066dc6f48b66a2d16ff7307bbf664e9e1a5baed9ddcfeb5f8cb7d", "base": "be11c8b945524a9c3b675d414e41ded0f915c7468816696784bcb11f3a60c90b", "deployed": "433444ebf9be6c1343a629473de632c0061a4346c8626780138a349fc1a16e52", "bank": 1, "running": {"59": "433444ebf9be6c1343a629473de632c0061a4346c8626780138a349fc1a16e52"}}
+{"app": "sunlight-terminal", "expected": "332edb7e675066dc6f48b66a2d16ff7307bbf664e9e1a5baed9ddcfeb5f8cb7d", "base": "be11c8b945524a9c3b675d414e41ded0f915c7468816696784bcb11f3a60c90b", "deployed": "be11c8b945524a9c3b675d414e41ded0f915c7468816696784bcb11f3a60c90b", "bank": 0, "running": {"63": "be11c8b945524a9c3b675d414e41ded0f915c7468816696784bcb11f3a60c90b"}}

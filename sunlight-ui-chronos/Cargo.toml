@@ -1,0 +1,23 @@
+[package]
+name = "sunlight-ui-chronos"
+version = "0.3.12438-alpha.3"
+edition = "2021"
+publish = false
+
+[features]
+demo = ["dep:sunlight-libc", "dep:sunlight-ipc", "dep:sunlight-telemetry"]
+hosted = ["demo", "sunlight-ui/wayland-keyboard"]
+
+[dependencies]
+chronos-core = { path = "../chronos-core" }
+sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
+
+[target.'cfg(target_os = "none")'.dependencies]
+sunlight-ipc = { path = "../ipc", optional = true }
+sunlight-telemetry = { path = "../sunlight-telemetry", optional = true }
+sunlight-libc = { path = "../sunlight-libc", features = ["global-alloc", "dynamic-heap-16m"], optional = true }
+
+[[bin]]
+name = "chronos-view-demo"
+path = "src/demo.rs"
+required-features = ["demo"]

@@ -1,0 +1,257 @@
+{
+  "milestone": "SUNTERM-01B",
+  "date": "2026-12-29",
+  "status": "PARTIAL",
+  "sunterm02": "HOLD",
+  "devvm": {
+    "root": ".sunterm-01b-vm",
+    "uuid": "0d9e6484-16fa-41be-a20a-f903020a0dab",
+    "installation": "6305b81d-5f3f-4a7e-903d-29a557fe106c",
+    "generation": 1,
+    "media": 0,
+    "ssh_port": 22952,
+    "display": "VirtIO scene 1280x800",
+    "accelerator": "tcg",
+    "protected_vm_modified": false,
+    "snapshot": "installed",
+    "state": "stopped"
+  },
+  "guest": {
+    "name": "DOS Navigator 1.51",
+    "manifest": "docs/audit/chronos-dn/dn-27/package.sha256",
+    "verified_files": 66,
+    "entry": "DN.COM",
+    "storage": "per-session memory only"
+  },
+  "builds": {
+    "first_demo_pid": 52,
+    "first_demo_sha256": "433444ebf9be6c1343a629473de632c0061a4346c8626780138a349fc1a16e52",
+    "standalone_pids": [
+      49,
+      56
+    ],
+    "system": {
+      "version": "0.3.12438-alpha.3",
+      "revision": "670df4247880ef7e96afb131a560cc648070e512",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "e204661f6a4d595d4524f5e3dcb328655ebaf1cefccd7fe664a78ee71e732abb",
+        "boot/sunlight-resources.bin": "2cbcadd09c6d28bfb3dbf588421e925745bd01651db89ca1cb9ecffd16610de7"
+      },
+      "id": "c607637b11505de37ec4cc0d538a0dfff23f367f16ccef7e8071aed5d942bab0"
+    },
+    "final_demo": {
+      "app": "sunlight-terminal",
+      "expected": "332edb7e675066dc6f48b66a2d16ff7307bbf664e9e1a5baed9ddcfeb5f8cb7d",
+      "base": "be11c8b945524a9c3b675d414e41ded0f915c7468816696784bcb11f3a60c90b",
+      "deployed": "332edb7e675066dc6f48b66a2d16ff7307bbf664e9e1a5baed9ddcfeb5f8cb7d",
+      "bank": 2,
+      "running": {
+        "55": "332edb7e675066dc6f48b66a2d16ff7307bbf664e9e1a5baed9ddcfeb5f8cb7d"
+      }
+    },
+    "rollback": {
+      "app": "sunlight-terminal",
+      "expected": "332edb7e675066dc6f48b66a2d16ff7307bbf664e9e1a5baed9ddcfeb5f8cb7d",
+      "base": "be11c8b945524a9c3b675d414e41ded0f915c7468816696784bcb11f3a60c90b",
+      "deployed": "be11c8b945524a9c3b675d414e41ded0f915c7468816696784bcb11f3a60c90b",
+      "bank": 0,
+      "running": {
+        "63": "be11c8b945524a9c3b675d414e41ded0f915c7468816696784bcb11f3a60c90b"
+      }
+    }
+  },
+  "gates": {
+    "audit": "PASS",
+    "native_installation_identity": "PASS",
+    "vm_isolation": "PASS",
+    "session_and_widget_separation": "PASS",
+    "borderless_embedding": "PASS",
+    "native_navigator_panels_cp437_colors": "PASS",
+    "native_keyboard_navigation_menu": "PASS",
+    "directory_round_trip": "PARTIAL",
+    "native_guest_mouse_mines": "PASS",
+    "navigator_mouse": "BLOCKED",
+    "host_mouse_mapping_all_modes": "PASS",
+    "original_center_clip": "PASS",
+    "integer_scaling": "PASS",
+    "native_integer_above_1x": "BLOCKED",
+    "native_fit_compact_standard_maximized": "PASS",
+    "native_resize_smoothness": "PARTIAL",
+    "fullscreen": "BLOCKED",
+    "adaptive_text": "BLOCKED",
+    "adaptive_fit_fallback": "PASS",
+    "host_cursor_blink_and_retained_updates": "PASS",
+    "host_graphics_transitions": "PASS",
+    "native_mode13h": "NOT_RUN",
+    "dual_session_focus_and_scaling": "PASS",
+    "hide_restore": "PASS",
+    "natural_exit_prompt_relaunch": "PARTIAL",
+    "host_lifecycle_stress": "PASS",
+    "native_cleanup": "PASS",
+    "native_100_cycles": "NOT_RUN",
+    "native_200_resizes": "NOT_RUN",
+    "host_failure_pending_updates": "PASS",
+    "hosted_wayland": "PARTIAL",
+    "physical_wayland_input": "NOT_RUN",
+    "native_performance": "PARTIAL",
+    "native_input_and_resize_latency": "NOT_RUN",
+    "standalone_regression": "PASS",
+    "terminal_regression": "PASS",
+    "hig": "PARTIAL",
+    "rollback_and_shutdown": "PASS"
+  },
+  "native": {
+    "scale": {
+      "original": [
+        720,
+        400
+      ],
+      "integer": [
+        720,
+        400
+      ],
+      "fit": [
+        960,
+        533
+      ]
+    },
+    "client_sizes": [
+      [
+        672,
+        300
+      ],
+      [
+        888,
+        468
+      ],
+      [
+        960,
+        540
+      ],
+      [
+        1278,
+        735
+      ]
+    ],
+    "standalone": {
+      "private_bytes": 9498624,
+      "sample_cpu_bp_idle": 1051,
+      "sample_cpu_bp_navigation": 1101,
+      "released_frames": 2319
+    },
+    "demo": {
+      "private_bytes_single": 17195008,
+      "private_bytes_dual": 17215488,
+      "sample_cpu_bp_idle": 889,
+      "sample_cpu_bp_navigation": 1039,
+      "sample_cpu_bp_dual": 1568,
+      "requested_bytes_single": 3610832,
+      "requested_bytes_dual": 7221262,
+      "requested_bytes_after_close": 0,
+      "allocation_failures": 0,
+      "hidden_sample_ms": [
+        632080,
+        637080
+      ],
+      "hidden_frame_counts": [
+        104,
+        104
+      ],
+      "navigator_mouse_state_queries": 0,
+      "released_frames": 4203
+    }
+  },
+  "host": {
+    "view_bytes_inline": 192,
+    "session_bytes_inline": 32,
+    "runtime_bytes_inline": 4752,
+    "text_cache_bytes": 16000,
+    "vga_cache_bytes": 192000,
+    "navigator_startup_ms": 85.22981,
+    "execution_10000_slices_ms": 401.458562,
+    "full_100_frames_ms": 166.692354,
+    "retained_100_frames_ms": 1.328026,
+    "resize_median_p95_us": [
+      1118,
+      1608
+    ],
+    "input_to_canvas_median_p95_us": [
+      635,
+      644
+    ],
+    "dn_create_attach_detach_cycles": 100,
+    "interactive_exit_cycles": 100,
+    "resize_and_scale_transitions": 400,
+    "focus_switches": 200,
+    "rss_kib_each_tenth_cycle": 6696,
+    "descriptors_each_tenth_cycle": 4,
+    "wayland_frames": 10,
+    "wayland_events": 2600,
+    "passed": {
+      "chronos_core": 205,
+      "standalone": 38,
+      "terminal": 31,
+      "terminal_view": 13,
+      "chronos_view": 9,
+      "explicit_profile_and_wayland": 2,
+      "ui_wayland": 2
+    },
+    "ignored": {
+      "chronos_core": 1
+    }
+  },
+  "constraints": [
+    "No genuine 80x50 or shared fullscreen action",
+    "DN kept the INT 33h pointer hidden",
+    "Returning to the parent directory did not change the displayed path",
+    "One-level EXEC requires separate shell and Navigator runtimes",
+    "Host canvas latency excludes compositor and device delivery",
+    "Wayland key releases and external resize input remain unqualified",
+    "No native stress matrix or matching standalone latency baseline"
+  ],
+  "evidence_sha256": {
+    "sunterm-01b-evidence/after-mouse.png": "36507bd5bd194123803444fd1e236fcd5cfd11e1866ec967f0ca9764616e1e85",
+    "sunterm-01b-evidence/ascent-final.png": "00bb06b8e7fd02b2bd88fb213f5f6fbb6fc148a2a4914bb0804b7b699800a14b",
+    "sunterm-01b-evidence/baseline-down.png": "3bd0237813789e6866a5f6e4000901383e923856b153fa8d26941c0599f53978",
+    "sunterm-01b-evidence/baseline.png": "af2500d5b5860781c91d77144191c3271f572ff42deadde720da6944779b4030",
+    "sunterm-01b-evidence/closed-final.png": "060fd21d52f1cb8bcb46d4d4175fcb393c0493e91699e104f8e5fab9a198a567",
+    "sunterm-01b-evidence/colors-final.png": "0414f13c2654c9a8d919d5ffbf5d37308f103f721826822b6575a3d861b10c9a",
+    "sunterm-01b-evidence/compact.png": "9fec258382db1a7b8792b4d7326a04b0b0039391a2a76461872b62c8f1faeb92",
+    "sunterm-01b-evidence/directory.png": "bdb4b9715583f1b9ef0f56600263137abcdb6e5508919f095e7029ca9e5518c5",
+    "sunterm-01b-evidence/down.png": "38cbb191ac87b5cbd642f8aafe6d0c95ffce8894d2245fa04a24d8b60c1aaf3c",
+    "sunterm-01b-evidence/dual-click.png": "c8b21470d679de1b21a6742ee0efbd491b7bb599d738eaa30e0201c78bcba481",
+    "sunterm-01b-evidence/dual-down.png": "8e182f3870663a42484a45b36e49af2bcfe8659b49ea1eddf289702859e7c331",
+    "sunterm-01b-evidence/dual-final.png": "c40c5d6ff9cf195767abd1e0989dd2fd0654d07a91cf8eee8b3085cc2d1ef9b6",
+    "sunterm-01b-evidence/dual-scale.png": "a9b8372a1045a465562524e3f6217357fa622dca28b7106d4fec1cdc03d21bb8",
+    "sunterm-01b-evidence/dual.png": "835fdbfc176818e677ca688cae15228c8633576fbe39e71b71460a07cb7980fc",
+    "sunterm-01b-evidence/entered-final.png": "7d8eebafeae50d5168dd2dba68ac4e45a5a287a5f068f62a2625f8f8a20ec8d1",
+    "sunterm-01b-evidence/fit-final.png": "bbe2cf19a8436be64ca24d8437c72dbdb219479883cafbf23546b62d318041a1",
+    "sunterm-01b-evidence/flag.png": "aaef59a89a7c5311ff668cdb7f4d7e1acefd9561f148f9fb6e87918884ba0930",
+    "sunterm-01b-evidence/focused-final.png": "6f2e8c931a78b3a4852e35183482a1e9cd2c17403c9864f99ac2ca541fef6d4c",
+    "sunterm-01b-evidence/hidden-final.png": "1afb8d720f1c0e20dec5723ee2a3a183994cb845f1526b6a07291ac86badd711",
+    "sunterm-01b-evidence/integer-final.png": "fc5bf5c3df9f61490d24b96204284b5f4eb2f89fd7486b4500e26eb4bbd5051e",
+    "sunterm-01b-evidence/max-down.png": "e3614bbf7e0728e3a98b4113cfa2c58280053fe9fffa9d18c08bb80850dbad8f",
+    "sunterm-01b-evidence/max-final.png": "fe67a89d7e5ab20555cc6ac4f511667e26f9a23e60359ae40684a671d9115e4b",
+    "sunterm-01b-evidence/menu.png": "2881c79e2451829bfa820d353a1dee7a737cf3cd4b34ab7c2f15854f9e126ff7",
+    "sunterm-01b-evidence/mines.png": "c589f98457006afce9ce75663449d4b264045c9fc0ce8cb685182d8d31f7c287",
+    "sunterm-01b-evidence/mouse.png": "bcbf4fb98a224594a86b13eeaca9d28116843b0a7c2a0b9d2254176fc066669e",
+    "sunterm-01b-evidence/native.log.txt": "fc318eb5ac8d2f6375e090e318361eca4a47d607ba98524305e9b33d18f4aa51",
+    "sunterm-01b-evidence/original-final.png": "934e1657673b4ded0f702ecce71578564c7fd80b0c666804d170b66ee179046f",
+    "sunterm-01b-evidence/parent-final.png": "f1cca92c38cc24d713df6a67bde1e65d509a700ff0939e4f85b714e1723bb83f",
+    "sunterm-01b-evidence/production.png": "da70fec931a95a11635225e76333e2d3f0255110cb7b6e14ac79c867bd3f51f2",
+    "sunterm-01b-evidence/profile.txt": "afba3085cfcf639eda2a05f3c389e138ab0d1be898d32b2306e65177cda7fa02",
+    "sunterm-01b-evidence/prompt-final.png": "5ef91d58df3dce697ba2d1034f6f53c2efbbfac9a03ffeab7fdf181f069750d0",
+    "sunterm-01b-evidence/quit.png": "54b21e6d79c21558eb868f43c6c53232a59134a9eb9f30b19e8d73e840dcd785",
+    "sunterm-01b-evidence/reopened-final.png": "f1ec6e40e6ff870e0b35b199f3009eb504872b1b1e22e372da8f2a98427c3640",
+    "sunterm-01b-evidence/restored-final.png": "31fd31eec522fe07a576706cb71968f188d86d62bfba0ea68a2d2e563143fb8e",
+    "sunterm-01b-evidence/return-final.png": "f1be8bd6e8751b2ceec17caa0fe962033ce8ac347b16f00e5f1c92a98403ff1f",
+    "sunterm-01b-evidence/return.png": "da6c157cd942f93b5152fc4dcc000d63049f6490f519914af803ea7ac507bd35",
+    "sunterm-01b-evidence/shortcut.png": "46afa3b95a67530cba4d8b6e57bf0c65aa0ea84b67c96a799d39c6c142d7d250",
+    "sunterm-01b-evidence/small.png": "6b23a1ee7b0ba0f31f3e77017bc8fa878cc1e55fd5833c4d01222eec3c73de8a",
+    "sunterm-01b-evidence/standalone-active.png": "5c1fc0f3030e2862e38b76d0934561545a6139a1d446f31a3001c887b8beaf12",
+    "sunterm-01b-evidence/tab.png": "2fd43e78bf0b02c5915fe8557b942c08f9beaa5624014fad6ba79d93e7d36dcb",
+    "sunterm-01b-evidence/tests.txt": "994bec4fba679378205dd2d4b5d4cec26cff58343cf39b591c8c44d5581cf7a8"
+  }
+}
