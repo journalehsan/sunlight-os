@@ -8,6 +8,7 @@ pub mod digital_number;
 pub mod disclosure;
 pub mod document_canvas;
 pub mod document_editor;
+pub mod editor_document;
 pub mod drive_card;
 pub mod icon_button;
 pub mod label;
@@ -28,8 +29,6 @@ pub mod solar_clock;
 pub mod status;
 pub mod tabbar;
 pub mod table;
-pub mod editor_document;
-pub use editor_document::{EditorDocument,EditorChange,Decoration,DecorationStyle};
 pub mod text_buffer;
 pub mod text_context_menu;
 pub mod text_editor;
@@ -66,6 +65,7 @@ pub use document_canvas::{
     ScenePatchOperation, ScrollView, ScrollbarGeometry, TextEditState, TextLineLayout,
 };
 pub use document_editor::{DocumentEditor, FormattingState};
+pub use editor_document::{Decoration, DecorationLayer, DecorationStyle, EditorChange, EditorDocument};
 pub use drive_card::{DriveCard, DriveCardLayout, DriveCardState};
 pub use icon_button::IconButton;
 pub use label::Label;

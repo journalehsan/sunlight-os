@@ -35,6 +35,39 @@ pub struct Decoration {
     pub style: DecorationStyle,
 }
 
+/// Owned provider result. Build on a worker and move to the UI thread.
+/// Prefix maxima preserve overlapping multiline spans during viewport lookup.
+pub struct DecorationLayer {
+    revision: u64,
+    items: Vec<Decoration>,
+    ends: Vec<usize>,
+}
+impl DecorationLayer {
+    pub fn new(revision: u64, mut items: Vec<Decoration>) -> Self {
+        items.sort_by_key(|d| d.range.start);
+        let mut last = 0;
+        let ends = items
+            .iter()
+            .map(|d| {
+                last = last.max(d.range.end.line);
+                last
+            })
+            .collect();
+        Self {
+            revision,
+            items,
+            ends,
+        }
+    }
+    pub(super) fn visible(&self, first: usize, limit: usize) -> impl Iterator<Item = &Decoration> {
+        let start = self.ends.partition_point(|&line| line < first);
+        self.items[start..]
+            .iter()
+            .take_while(move |d| d.range.start.line < limit)
+            .filter(move |d| d.range.end.line >= first)
+    }
+}
+
 type Position = (TextPosition, Option<TextPosition>);
 struct Edit {
     old: TextRange,
@@ -101,7 +134,7 @@ pub(super) struct History {
     dirty: bool,
     undo: Vec<Edit>,
     redo: Vec<Edit>,
-    pub layers: Vec<(u32, Vec<Decoration>)>,
+    pub layers: Vec<(u32, DecorationLayer)>,
 }
 
 /// One independent buffer, selection, viewport, save point and undo chain.
@@ -231,10 +264,14 @@ impl EditorDocument {
         widget.history = Some(&mut self.history);
         widget
     }
-    /// Install a completed layer on the UI thread, in ascending layer order.
-    /// Sort by start position off-thread. Empty results remove the layer.
+    /// Synchronous convenience for small layers.
     pub fn set_layer(&mut self, revision: u64, id: u32, items: Vec<Decoration>) -> bool {
-        if revision != self.revision() || !items.is_sorted_by_key(|d| d.range.start) {
+        revision == self.revision() && self.install_layer(id, DecorationLayer::new(revision, items))
+    }
+    /// Install a completed layer without sorting or waiting for the producer.
+    /// Higher IDs paint later. Empty results remove the layer.
+    pub fn install_layer(&mut self, id: u32, layer: DecorationLayer) -> bool {
+        if layer.revision != self.revision() {
             return false;
         }
         let layers = &mut self.history.layers;
@@ -242,8 +279,8 @@ impl EditorDocument {
         if layers.get(i).is_some_and(|(key, _)| *key == id) {
             layers.remove(i);
         }
-        if !items.is_empty() {
-            layers.insert(i, (id, items));
+        if !layer.items.is_empty() {
+            layers.insert(i, (id, layer));
         }
         true
     }
@@ -333,5 +370,206 @@ impl History {
         self.notify(b, old, new);
         (if redo { &mut self.undo } else { &mut self.redo }).push(edit);
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{widgets::TextCommand, Canvas, Event, Theme};
+    use alloc::vec;
+    const RECT: Rect = Rect::new(0, 0, 160, 64);
+    fn p(line: usize, col: usize) -> TextPosition {
+        TextPosition { line, col }
+    }
+    fn range(start: usize, end: usize) -> TextRange {
+        TextRange {
+            start: p(0, start),
+            end: p(0, end),
+        }
+    }
+
+    #[test]
+    fn scalar_byte_and_grapheme_units_are_distinct() {
+        let mut d = EditorDocument::new("a\u{301}🌞 سلام\r\nnext");
+        assert_eq!(d.buffer().byte_in_line(p(0, 3)), Some(7));
+        assert_eq!(d.buffer().position_at_byte(0, 7), Some(p(0, 3)));
+        assert_eq!(d.buffer().position_at_byte(0, 5), None);
+        assert!(!d.buffer().is_grapheme_boundary(p(0, 1)));
+        assert!(d.buffer().is_grapheme_boundary(p(0, 2)));
+        d.select_range(p(1, 1), p(0, 2));
+        let before = d.revision();
+        let selection = d.selection_range().unwrap();
+        assert!(d.edit(selection, "درود\r\nabc"));
+        assert_eq!(d.encoded(), "a\u{301}درود\r\nabcext");
+        let change = d.last_change().unwrap();
+        assert_eq!(change.previous, before);
+        assert_eq!(change.inserted.end, p(1, 3));
+        assert_eq!(change.replaced, selection);
+        assert!(d.step(false));
+        assert_eq!(d.selection_range(), Some(selection));
+        assert_eq!(d.buffer().cursor(), p(0, 2));
+        assert!(!d.dirty());
+        assert!(d.step(true));
+        d.mark_saved();
+        d.set_crlf(false);
+        assert!(d.dirty());
+        assert_eq!(d.encoded(), "a\u{301}درود\nabcext");
+    }
+
+    #[test]
+    fn focus_history_access_and_replacement_are_local() {
+        for _ in 0..256 {
+            let mut d = EditorDocument::new("abc");
+            let mut other = EditorDocument::new("abc");
+            d.selection.focused = true;
+            assert!(d.widget(RECT).update(Event::Key('x')).changed);
+            assert!(!other.widget(RECT).update(Event::Key('x')).changed);
+            let revision = d.revision();
+            d.read_only = true;
+            assert!(!d.edit(range(0, 1), ""));
+            assert!(
+                !d.widget(RECT)
+                    .with_editable(true)
+                    .update(Event::Key('y'))
+                    .changed
+            );
+            for command in [
+                TextCommand::Delete,
+                TextCommand::Cut,
+                TextCommand::Paste,
+                TextCommand::Undo,
+            ] {
+                assert!(!d.widget(RECT).command(command).changed);
+            }
+            assert_eq!(d.revision(), revision);
+            assert_eq!(other.encoded(), "abc");
+            assert!(!other.can_step(false));
+            d.read_only = false;
+            assert!(d.widget(RECT).command(TextCommand::Undo).changed);
+            assert!(d.widget(RECT).command(TextCommand::Redo).changed);
+            assert_eq!(d.encoded(), "xabc");
+            d.load_text("reset");
+            assert!(!d.dirty() && !d.can_step(false));
+            assert_ne!(d.revision(), revision);
+        }
+    }
+
+    #[test]
+    fn bounded_history_and_manual_save_point_restoration() {
+        let mut d = EditorDocument::default();
+        for _ in 0..140 {
+            assert!(d.edit(range(0, 0), "x"));
+        }
+        for _ in 0..128 {
+            assert!(d.step(false));
+        }
+        assert!(!d.step(false));
+        d.mark_saved();
+        assert!(d.edit(range(0, 0), "a\nb"));
+        assert!(!d.can_step(true));
+        assert!(d.edit(
+            TextRange {
+                start: p(0, 0),
+                end: p(1, 1)
+            },
+            ""
+        ));
+        assert!(!d.dirty());
+        assert!(d.edit(range(0, 0), &"x".repeat(2 * 1024 * 1024 + 1)));
+        assert!(!d.can_step(false));
+    }
+
+    #[test]
+    fn layers_follow_revision_theme_and_viewport() {
+        fn paint(d: &mut EditorDocument, theme: Theme) -> Vec<u32> {
+            let mut pixels = vec![0; 160 * 64];
+            d.widget(RECT)
+                .with_gutter_width(32)
+                .draw(&mut Canvas::new(&mut pixels, 160, 160, 64), &theme);
+            pixels
+        }
+        let mut d = EditorDocument::new(&"word\n".repeat(100));
+        let revision = d.revision();
+        let dark = paint(&mut d, Theme::sunlight_dark());
+        let mark = |style| Decoration {
+            range: range(0, 3),
+            style,
+        };
+        let red = Color::rgb(255, 0, 0);
+        assert!(d.set_layer(
+            revision,
+            2,
+            vec![mark(DecorationStyle::Search { current: true })]
+        ));
+        let search = paint(&mut d, Theme::sunlight_dark());
+        assert_ne!(dark, search);
+        assert!(d.set_layer(
+            revision,
+            1,
+            vec![
+                mark(DecorationStyle::Gutter(red)),
+                mark(DecorationStyle::Diagnostic(red)),
+                mark(DecorationStyle::Foreground(red))
+            ]
+        ));
+        let both = paint(&mut d, Theme::sunlight_dark());
+        assert_ne!(search, both);
+        assert_eq!(both[0], red.0);
+        assert_ne!(both, paint(&mut d, Theme::sunlight_light()));
+        d.widget(RECT).scroll_to(999, 10);
+        assert!(d.selection.scroll_line > 90 && d.selection.scroll_x == 10);
+        assert_ne!(paint(&mut d, Theme::sunlight_dark())[0], red.0);
+        assert!(d.edit(range(0, 1), "w!"));
+        assert!(d.history.layers.is_empty());
+        assert!(d.step(false));
+        assert!(!d.set_layer(revision, 1, vec![]));
+        assert!(!EditorDocument::default().set_layer(d.revision(), 1, vec![]));
+    }
+
+    #[test]
+    fn worker_result_keeps_overlaps_and_rejects_late_delivery() {
+        let mut d = EditorDocument::new(&"word\n".repeat(90));
+        let rev = d.revision();
+        let worker = std::thread::spawn(move || {
+            DecorationLayer::new(
+                rev,
+                [(8, 9), (0, 70), (55, 56), (80, 81)]
+                    .map(|(a, b)| Decoration {
+                        range: TextRange {
+                            start: p(a, 0),
+                            end: p(b, 1),
+                        },
+                        style: DecorationStyle::Search { current: false },
+                    })
+                    .into(),
+            )
+        });
+        d.edit(range(0, 0), "x");
+        let layer = worker.join().unwrap();
+        assert_eq!(layer.visible(50, 60).count(), 2);
+        assert!(!d.install_layer(0, layer));
+    }
+    #[cfg(all(feature = "wayland", target_os = "linux"))]
+    #[test]
+    #[ignore = "requires a disposable compositor and wl-clipboard"]
+    fn isolated_clipboard() {
+        assert_eq!(std::env::var("WAYLAND_DISPLAY").unwrap(), "sunedit-test");
+        let mut a = EditorDocument::new("سلام abc");
+        let mut b = EditorDocument::default();
+        a.widget(RECT).command(TextCommand::SelectAll);
+        assert!(a.widget(RECT).command(TextCommand::Cut).changed);
+        assert!(b.widget(RECT).command(TextCommand::Paste).changed);
+        assert_eq!(b.encoded(), "سلام abc");
+        assert!(a.step(false));
+        a.read_only = true;
+        assert!(a
+            .widget(RECT)
+            .command(TextCommand::Copy)
+            .clipboard_error
+            .is_none());
+        assert_eq!(crate::clipboard::get_text().unwrap(), b.encoded());
+        assert!(b.step(false));
+        assert_eq!(b.encoded(), "");
     }
 }

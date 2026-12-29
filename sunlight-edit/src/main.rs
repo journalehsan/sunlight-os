@@ -516,9 +516,6 @@ impl<'a> EditApp<'a> {
                 self.doc.backing_path = Some(path);
                 self.doc.user_path = None;
                 self.doc.is_temporary = true;
-                self.doc.editor.selection.scroll_line = 0;
-                self.clear_selection();
-                self.doc.editor.mark_saved();
             }
             Err(msg) => {
                 self.startup_error.set(msg);
@@ -1200,8 +1197,7 @@ impl<'a> EditApp<'a> {
         } else {
             self.find.current_match = Some(0);
             let range = self.find.matches[0];
-            self.doc.editor.set_cursor(range.end);
-            self.doc.editor.selection.anchor = Some(range.start);
+            self.doc.editor.select_range(range.start, range.end);
             self.ensure_cursor_visible();
             self.refresh_status_bars();
         }
@@ -1233,8 +1229,7 @@ impl<'a> EditApp<'a> {
         };
         self.find.current_match = Some(next);
         let range = self.find.matches[next];
-        self.doc.editor.set_cursor(range.end);
-        self.doc.editor.selection.anchor = Some(range.start);
+        self.doc.editor.select_range(range.start, range.end);
         self.ensure_cursor_visible();
         self.refresh_status_bars();
         true
@@ -1269,8 +1264,14 @@ impl<'a> EditApp<'a> {
             return false;
         }
         let replacement = String::from(self.find.replace.value());
-        let matches = self.doc.editor.buffer().find_all(&query);
-        if matches.is_empty() {
+        if !self
+            .doc
+            .editor
+            .buffer()
+            .lines()
+            .iter()
+            .any(|line| line.contains(&query))
+        {
             self.set_status_message("No matches");
             return false;
         }

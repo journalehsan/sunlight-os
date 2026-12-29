@@ -309,10 +309,8 @@ impl<'a> TextEditor<'a> {
         if let Some(history) = &self.history {
             let limit = self.state.scroll_line + self.visible_line_count();
             for (_, layer) in &history.layers {
-                for item in layer.iter().take_while(|d| d.range.start.line < limit) {
-                    if item.range.end.line >= self.state.scroll_line {
-                        self.draw_range(canvas, theme, item.range, Some(item.style));
-                    }
+                for item in layer.visible(self.state.scroll_line, limit) {
+                    self.draw_range(canvas, theme, item.range, Some(item.style));
                 }
             }
         }
