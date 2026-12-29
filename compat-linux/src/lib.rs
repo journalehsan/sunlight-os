@@ -14,6 +14,7 @@ extern crate alloc;
 pub mod abi;
 pub mod affinity;
 pub mod clone;
+pub mod credentials;
 pub mod eventfd;
 pub mod iovec;
 pub mod madvise;
@@ -388,6 +389,7 @@ pub fn translate_syscall(linux_nr: u64) -> i64 {
         SYS_RECVFROM => SHIM_RECVFROM,
         SYS_SENDTO => SHIM_SENDTO,
         SYS_SENDMSG => SHIM_SENDMSG,
+        SYS_GETSOCKOPT => SHIM_GETSOCKOPT,
         SYS_RECVMSG => SHIM_RECVMSG,
         SYS_FTRUNCATE => SHIM_FTRUNCATE,
         SYS_FSYNC | SYS_FDATASYNC => SHIM_FSYNC,
@@ -628,6 +630,7 @@ mod tests {
         assert_eq!(translate_syscall(abi::SYS_MKDIRAT), abi::SHIM_MKDIRAT);
         assert_eq!(translate_syscall(abi::SYS_CHMOD), abi::SUN_CHMOD);
         assert_eq!(translate_syscall(abi::SYS_FCHMOD), abi::SHIM_FCHMOD);
+        assert_eq!(translate_syscall(55), abi::SHIM_GETSOCKOPT);
         assert_eq!(translate_syscall(abi::SYS_FSYNC), abi::SHIM_FSYNC);
         assert_eq!(translate_syscall(abi::SYS_FDATASYNC), abi::SHIM_FSYNC);
         assert_eq!(translate_syscall(abi::SYS_GETPPID), abi::SUN_GETPPID);

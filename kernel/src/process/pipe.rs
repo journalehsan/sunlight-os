@@ -25,7 +25,14 @@ static PIPE_POOL: spin::Mutex<Vec<Option<Pipe>>> = spin::Mutex::new(Vec::new());
 
 /// A Unix stream pair uses two of the existing pipe rings, one in each
 /// direction. Endpoints retain their own status descriptions in FdTable.
+pub type SessionPeer = (u32, sunlight_ipc::account_session::SessionRef);
+
+pub fn session_peer(index: u32) -> Option<SessionPeer> {
+    SOCKET_PAIRS.lock().get(index as usize)?.as_ref()?.session_peer
+}
+
 struct SocketPair {
+    session_peer: Option<SessionPeer>,
     native_listener: bool,
     incoming: [u32; 2],
     refs: [usize; 2],
@@ -160,7 +167,7 @@ pub fn create_socketpair(
     flags: u32,
 ) -> Result<(i32, i32), PipeError> {
     use crate::process::fd_table::{CapRights, FileHandle};
-    let index = alloc_socketpair(false);
+    let index = alloc_socketpair(false, None);
     let rights = CapRights::new(CapRights::READ | CapRights::WRITE);
     let (a, b) = {
         let table = &mut sched.current_shared_process_mut().fd_table;
@@ -190,10 +197,11 @@ pub fn create_socketpair(
 /// Both endpoints start with one owner each; callers that hand an endpoint to
 /// a descriptor or a listener queue must not retain it again, and release it
 /// with `socket_close` when that owner goes away.
-pub fn alloc_socketpair(native_listener: bool) -> u32 {
+pub fn alloc_socketpair(native_listener: bool, session_peer: Option<SessionPeer>) -> u32 {
     let first = alloc_pipe();
     let second = alloc_pipe();
     let item = SocketPair {
+        session_peer,
         native_listener,
         incoming: [first, second],
         refs: [1, 1],

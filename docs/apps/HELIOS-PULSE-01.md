@@ -242,3 +242,11 @@ hardware-consumption accounting, and add mixing, resampling, per-stream gains,
 and lifecycle and failure handling inside `sunlight-audiod`. Keep discovery
 and wire translation at the gateway and keep device selection and policy at
 the native service.
+
+### Follow-up qualification
+
+The original support matrix and measurements above describe the 01 build.
+[HELIOS-PULSE-01A](HELIOS-PULSE-01A.md) tracks the new native executable,
+session transport and audio lease separately. Overall support remains
+**PARTIAL**. Authentic guest playback and discovery now work. Native negative tests and application regressions remain incomplete. See the [01A validation
+ledger](HELIOS-PULSE-01A-results.json) for each native gate.

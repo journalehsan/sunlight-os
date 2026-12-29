@@ -25,6 +25,7 @@ struct UnixSocket {
     /// True after `listen` published the path for connection lookup.
     listening: bool,
     allowed_uid: Option<u32>,
+    credential_stream: bool,
     session: Option<sunlight_ipc::account_session::SessionRef>,
     /// Pending connections as socketpair indices owned by this listener.
     pending: VecDeque<u32>,
@@ -41,6 +42,7 @@ pub fn create() -> u32 {
         path: None,
         listening: false,
         allowed_uid: None,
+        credential_stream: false,
         session: None,
         pending: VecDeque::new(),
         refs: 1,
@@ -58,9 +60,14 @@ fn insert(pool: &mut Vec<Option<UnixSocket>>, socket: UnixSocket) -> u32 {
     }
 }
 
-pub fn register_native(path: Vec<u8>, uid: u32, session: Option<sunlight_ipc::account_session::SessionRef>) -> Result<u32, u32> {
+pub fn register_native(path: Vec<u8>, uid: u32, session: Option<sunlight_ipc::account_session::SessionRef>, identity: u64) -> Result<u32, u32> {
     if let Some(reference) = session {
-        if path != alloc::format!("/run/user/{uid}/wayland-{}-{}", reference.id, reference.epoch).as_bytes() {
+        let endpoint = match identity {
+            sunlight_ipc::service_identity::WAYLAND => "wayland",
+            sunlight_ipc::service_identity::PULSE => "pulse",
+            _ => return Err(abi::EACCES),
+        };
+        if path != alloc::format!("/run/user/{uid}/{endpoint}-{}-{}", reference.id, reference.epoch).as_bytes() {
             return Err(abi::EACCES);
         }
     } else if !path.starts_with(NATIVE_PREFIX) || path.len() == NATIVE_PREFIX.len() || path.contains(&0) {
@@ -74,6 +81,7 @@ pub fn register_native(path: Vec<u8>, uid: u32, session: Option<sunlight_ipc::ac
         path: Some(path),
         listening: true,
         allowed_uid: Some(uid),
+        credential_stream: identity == sunlight_ipc::service_identity::PULSE,
         session,
         pending: VecDeque::new(),
         refs: 1,
@@ -127,7 +135,7 @@ pub fn bind(idx: u32, path: Vec<u8>) -> Result<(), u32> {
     if path.is_empty() {
         return Err(abi::EINVAL);
     }
-    if path.starts_with(NATIVE_PREFIX) || path.starts_with(b"/run/user/") && path.rsplit(|&c| c == b'/').next().is_some_and(|name| name.starts_with(b"wayland-")) {
+    if path.starts_with(NATIVE_PREFIX) || path.starts_with(b"/run/user/") && path.rsplit(|&c| c == b'/').next().is_some_and(|name| name.starts_with(b"wayland-") || name.starts_with(b"pulse-")) {
         return Err(abi::EACCES);
     }
     let mut pool = SOCKETS.lock();
@@ -188,7 +196,12 @@ pub fn connect(path: &[u8], uid: u32, session: Option<sunlight_ipc::account_sess
     if socket.pending.len() >= DEFAULT_BACKLOG {
         return Err(abi::EAGAIN);
     }
-    let pair = super::pipe::alloc_socketpair(socket.allowed_uid.is_some());
+    let peer = if socket.credential_stream {
+        Some((uid, session.ok_or(abi::ECONNREFUSED)?))
+    } else {
+        None
+    };
+    let pair = super::pipe::alloc_socketpair(socket.allowed_uid.is_some(), peer);
     socket.pending.push_back(pair);
     Ok((idx as u32, pair))
 }

@@ -39,6 +39,26 @@ impl Drop for Pty {
     }
 }
 
+// Explicit development profile only. Each authenticated shell has its own
+// Account reference. Never connect SSH clients to the desktop listener.
+struct DevAudio {
+    reference: sunlight_ipc::account_session::SessionRef,
+    uid: u32,
+    gid: u32,
+    process: Option<(u64, u64)>,
+}
+
+impl Drop for DevAudio {
+    fn drop(&mut self) {
+        if let Some((pid, generation)) = self.process {
+            if session_query_process(pid).is_some_and(|p| p.generation == generation) {
+                let _ = kill(pid, 9);
+            }
+        }
+        runtime_for_owner(self.reference, self.uid, self.gid, sunlight_ipc::VfsMsg::SESSION_RUNTIME_RETIRE);
+    }
+}
+
 struct Shell {
     owner: SessionProcessCredentials,
     pid: u64,
@@ -48,6 +68,7 @@ struct Shell {
     closed: bool,
     stopping: Option<u64>,
     pty: Pty,
+    audio: Option<DevAudio>,
     _account: PendingAccountSession,
 }
 
@@ -177,6 +198,7 @@ impl Shells {
             closed: false,
             stopping: None,
             pty,
+            audio: None,
             _account: account,
         });
         debug_assert!(pushed.is_ok());
@@ -203,6 +225,14 @@ impl Shells {
         {
             shell.closed = true;
             return None;
+        }
+        if option_env!("SUNLIGHT_DEV_SESSION_AUDIO") == Some("1")
+            && runtime_for_owner(reference, uid, gid, sunlight_ipc::VfsMsg::SESSION_RUNTIME_CREATE)
+        {
+            shell.audio = Some(DevAudio {
+                reference, uid, gid,
+                process: config_ops::spawn_optional("/sbin/sunlight-pulse", "Pulse", uid, gid, reference).ok(),
+            });
         }
         let _ = writeln!(
             line,

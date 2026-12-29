@@ -1,5 +1,18 @@
 # Kernel and user-space ownership
 
+[HELIOS-PULSE-01A](../apps/HELIOS-PULSE-01A.md) keeps the Pulse wire
+protocol and cookie verification in the session gateway. Sessiond starts
+the embedded helper and provisions the runtime directory through VFS.
+The kernel checks the listener role, session membership and Unix credential
+records. Only audiod assigns playback leases, queues PCM and accounts for
+hardware retirement. It verifies caller incarnation using the pending IPC
+reply target and tracks producer liveness across PID reuse.
+
+[SUNLIGHT-AUDIO-02](../apps/SUNLIGHT-AUDIO-02.md) extends the same pending-call
+query for audiod with process image, address-space incarnation and Account
+session facts. Only the service authorizes mixer controls, manages individual
+queues, converts samples and attributes DMA progress. Capture is unchanged.
+
 [SUNMEDIA-SESSION-01](../media/SUNMEDIA-SESSION-01.md) adds a volatile media
 directory and command mailbox to the Ring 3 SunBus process. Account members
 can discover the endpoint. ValidateSessionCaller reports ordinary application

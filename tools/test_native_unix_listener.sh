@@ -23,6 +23,8 @@ qemu-system-x86_64 -accel "${SUNLIGHT_TEST_ACCEL:-tcg}" -m 2048 -smp 2 \
 guest=$!
 trap 'kill "$guest" 2>/dev/null || true; wait "$guest" 2>/dev/null || true' EXIT
 markers=(
+    'reserved session bind denied'
+    'credential mismatch, malformed and unscoped messages denied'
     'nonroot native registration denied'
     'wrong UID Linux connect returned ECONNREFUSED'
     'denied client left queue empty'

@@ -1,0 +1,560 @@
+{
+  "milestone": "HELIOS-PULSE-01A",
+  "status": "PARTIAL",
+  "baseline": "HELIOS-PULSE-01-results.json",
+  "evidence_root": "target/helios-pulse-01a",
+  "vm": {
+    "memory": 1024,
+    "cpu": 2,
+    "firmware": "uefi",
+    "gpu": "virtio",
+    "network": "user",
+    "resolution": "auto",
+    "size": 8,
+    "profile": "alpha",
+    "accel": "tcg",
+    "uuid": "e78f8867-b817-4d80-9a27-5eea8108590a",
+    "ssh_port": 2229
+  },
+  "installation_uuid": "8be80a3d-5873-43d0-b1bd-2aee5cf96488",
+  "upstream": {
+    "repository": "https://gitlab.freedesktop.org/pulseaudio/pulseaudio",
+    "release": "17.0",
+    "protocol": 35,
+    "source_sha256": "053794d6671a3e397d849e478a80b82a63cb9d8ca296bd35b73317bb5ceb87b5",
+    "libsndfile_release": "1.2.2",
+    "libsndfile_source_sha256": "3799ca9924d3125038880367bf1468e53a1b7e3686a934f098b7e1d286cdb80e",
+    "client_source_patches": [],
+    "recipe": "tools/build_helios_pulse_clients.sh"
+  },
+  "fixture": {
+    "path": "target/helios-pulse-01/fixture.wav",
+    "format": "S16LE",
+    "channels": 2,
+    "rate_hz": 48000,
+    "frames": 96000,
+    "duration_s": 2,
+    "wav_sha256": "991d815f586b9c4fa12d0bdc9fe7c20f3b86604979aea9b8cab0db2c879cc03b",
+    "pcm_sha256": "423d614302f0a22a67bce2c8bd64c065779b71891f3639aa777afa65d7e88445"
+  },
+  "package": {
+    "baseline_sha256": "215cfb19a331dacdce7e2f9bb7853e1935aabe8e0a01d8a6b8f5291280b67f34",
+    "sha256": "6b78031b3bffe792fd603edcc6a1c9452f6b8314a9b8779565670e7e31924cf8",
+    "bytes": 2631680,
+    "installed": "/home/user/Applications/Pulse17.sunapp",
+    "files": {
+      "target/helios-pulse-01a/Pulse17.sunapp/Program/ld-musl-x86_64.so.1": "095b047c631447e4fa50401fa7ffce01f678587040d65ba18c574981dc630de5",
+      "target/helios-pulse-01a/Pulse17.sunapp/Program/pactl": "970aaefbb4bad949ee61931f949b41466551b9853c1dd4045e459d14408aafc5",
+      "target/helios-pulse-01a/Pulse17.sunapp/Program/paplay": "f491b8e684a5fabac86350c4b41e3f922daae8af53e9b943defa19d9ef6f585b",
+      "target/helios-pulse-01a/Pulse17.sunapp/pulse/libpulse-simple.so.0": "7775eb0a81dc59ec0866084146d25de185d421d8496b84a1928cbc68c8deb3f8",
+      "target/helios-pulse-01a/Pulse17.sunapp/pulse/libpulse.so.0": "a31ba120d823fc96bab6a1a09f2d0062720203373dab13a187787ea7475da287",
+      "target/helios-pulse-01a/Pulse17.sunapp/libpulsecommon-17.0.so": "c89d366efb6bc87112374398e7408cdadccd90ba1c94274d0d3dd14fff55b8ab",
+      "target/helios-pulse-01a/Pulse17.sunapp/Manifest.toml": "cc2c6a6c17481c1ebc815c345543c4a1c25ccce2925f61f0a8b950608ddf54d6"
+    }
+  },
+  "deployments": [
+    {
+      "generation": 2,
+      "build": "7e8144637139c7c12b4ad2d9e6aaf868d884957ccca8c53b1f8488dc6e6fa249",
+      "checkpoint": {
+        "tag": "dev-previous-g1",
+        "generation": 1,
+        "build_id": "b2e6345bba4d5b041bb72e379d9550a5fd75d84ac20446e38da02ea11b9027fd"
+      },
+      "verify": "verify2.log"
+    },
+    {
+      "generation": 3,
+      "build": "077fea8466168ee080dd363784a49d449321c69e3aa5482f35853570b0c713c5",
+      "checkpoint": {
+        "tag": "dev-previous-g2",
+        "generation": 2,
+        "build_id": "7e8144637139c7c12b4ad2d9e6aaf868d884957ccca8c53b1f8488dc6e6fa249"
+      },
+      "verify": "verify3.log"
+    },
+    {
+      "generation": 4,
+      "build": "0af317d27a36dd07ca672c89baff20dd014673aa4afcd08e4ea0802173ae9c14",
+      "checkpoint": {
+        "tag": "dev-pre-home",
+        "generation": 3,
+        "build_id": "077fea8466168ee080dd363784a49d449321c69e3aa5482f35853570b0c713c5"
+      },
+      "verify": "verify4.log"
+    },
+    {
+      "generation": 5,
+      "build": "2bc51061d7feb3917cfd3a9bc96c828f63bf79cc4cba3dc613d34c0451fd8f33",
+      "checkpoint": {
+        "tag": "dev-home-previous",
+        "generation": 4,
+        "build_id": "0af317d27a36dd07ca672c89baff20dd014673aa4afcd08e4ea0802173ae9c14"
+      },
+      "verify": "verify5.log"
+    },
+    {
+      "generation": 6,
+      "build": "9a4a0d059b9dc6a9c9017f2aa6b7f2206f90f6fb7691cd4641f16a86de96b0a2",
+      "checkpoint": {
+        "tag": "dev-home-previous-g5",
+        "generation": 5,
+        "build_id": "2bc51061d7feb3917cfd3a9bc96c828f63bf79cc4cba3dc613d34c0451fd8f33"
+      },
+      "verify": "verify6.log"
+    },
+    {
+      "generation": 7,
+      "build": "9339a0af840f07fbd917475d4c8e6d16caa28624476d41d62ac6c505f23b031b",
+      "checkpoint": {
+        "tag": "dev-home-previous-g6",
+        "generation": 6,
+        "build_id": "9a4a0d059b9dc6a9c9017f2aa6b7f2206f90f6fb7691cd4641f16a86de96b0a2"
+      },
+      "verify": "verify7.log"
+    },
+    {
+      "generation": 8,
+      "build": "e7f2cb14c51f03a6aae8d936e3f409c5e53190ef2a0003579ce3803e669aba85",
+      "checkpoint": {
+        "tag": "dev-home-previous-g7",
+        "generation": 7,
+        "build_id": "9339a0af840f07fbd917475d4c8e6d16caa28624476d41d62ac6c505f23b031b"
+      },
+      "verify": "verify8.log"
+    },
+    {
+      "generation": 9,
+      "build": "6379a4bd3c00714f5730cceadf98f5e7a76d0e7c2b72ed30306f46a82431abb0",
+      "checkpoint": {
+        "tag": "dev-home-previous-g8",
+        "generation": 8,
+        "build_id": "e7f2cb14c51f03a6aae8d936e3f409c5e53190ef2a0003579ce3803e669aba85"
+      },
+      "verify": "verify9.log"
+    }
+  ],
+  "validation": {
+    "installed_boot": "PASS",
+    "isolated_deployment_and_recovery_receipts": "PASS",
+    "daily_vm_untouched": "PASS",
+    "trusted_session_registration": "PASS",
+    "authentic_connect": "PASS",
+    "same_uid_other_session_refused": "PASS",
+    "session_shutdown": "PASS",
+    "desktop_idle_term_restart": "PASS",
+    "desktop_idle_kill_restart": "PASS",
+    "pulse_bind_replacement_policy_review": "PASS",
+    "pulse_bind_replacement_native": "PARTIAL",
+    "session_identity_at_accept": "PASS",
+    "credential_AUTH": "PASS",
+    "invalid_cookie_path_native": "PASS",
+    "wrong_cookie_bytes_hosted": "PASS",
+    "forged_or_malformed_credentials_unit": "PASS",
+    "forged_or_malformed_credentials_guest": "PASS",
+    "split_header_body_guest": "PASS",
+    "fragmentation_hosted": "PASS",
+    "oversize_hosted_baseline": "PASS",
+    "oversize_guest": "NOT_RUN",
+    "tcp_listener_absent_gateway": "PASS",
+    "gateway_no_capture": "PASS",
+    "native_capture_authorization": "BLOCKED",
+    "pactl_info": "PASS",
+    "short_sinks": "PASS",
+    "short_sources_empty": "PASS",
+    "short_sink_inputs_idle_empty": "PASS",
+    "repeated_control": "PASS",
+    "multiple_idle_control": "NOT_RUN",
+    "musl_dynamic_execution": "PASS",
+    "native_pcm_format_and_submission": "PASS",
+    "actual_dma_consumption": "PASS",
+    "reference_duration": "FAIL",
+    "native_pcm_hash": "NOT_RUN",
+    "independent_output_capture": "NOT_RUN",
+    "acquire_release": "PASS",
+    "duplicate_acquisition": "PASS",
+    "stale_release": "PASS",
+    "stale_submit_unit": "PASS",
+    "stale_submit_guest": "NOT_RUN",
+    "native_request_during_helios": "PASS",
+    "device_discovery": "PASS",
+    "volume_mute": "PASS",
+    "melody_myna": "NOT_RUN",
+    "scene": "NOT_RUN",
+    "rapid_rabbit": "NOT_RUN",
+    "idle_private_budget": "PASS",
+    "connected_idle_cost": "NOT_RUN",
+    "ipc_transfer_latency": "NOT_RUN",
+    "cpu_memory_samples": "PASS",
+    "hosted_regressions": "PASS",
+    "native_unix_fixture": "PASS",
+    "initial_and_50_repeats_generation7": "PASS",
+    "uninterrupted_single_session_50": "FAIL",
+    "counter_recovery": "PASS",
+    "foreground_interrupt_during_pcm": "PASS",
+    "abort_during_drain_only": "NOT_RUN",
+    "unexpected_peer_loss": "PASS",
+    "gateway_kill_while_active": "PASS",
+    "new_login_recovery": "PASS",
+    "native_after_helios": "PASS",
+    "helios_after_native": "PASS",
+    "tone_conflict": "PASS",
+    "two_helios_generation7_8": "FAIL",
+    "idle_cpu": "PASS",
+    "buffer_depth_sample": "PASS",
+    "startup_to_first_consumption_sample": "PASS",
+    "last_submission_to_release_sample": "PASS",
+    "isolated_drain_latency": "NOT_RUN",
+    "iso_impact": "NOT_RUN",
+    "two_helios_generation9": "PASS",
+    "repeated_handoffs": "PASS",
+    "wayland_two_frame_disconnect": "PASS",
+    "wayland_consistency": "PARTIAL",
+    "native_audio_regression_coverage": "PARTIAL",
+    "reserved_pulse_basename_bind_guest": "PASS",
+    "live_registration_duplicate_unix_fixture": "PASS",
+    "gateway_direct_malformed_control_injection": "NOT_RUN",
+    "session_restart_after_worker_timeout": "PASS",
+    "ssh_worker_stability": "FAIL",
+    "gateway_abrupt_disconnect_midstream": "PASS",
+    "full_wayland_desktop_suite": "NOT_RUN",
+    "legacy_native_player_integration": "NOT_RUN",
+    "per_task_handle_recovery": "NOT_RUN",
+    "pulse_client_simultaneous_loading": "PASS",
+    "repeat_50_generation9": "PASS",
+    "final_vm_shutdown": "PASS"
+  },
+  "generation7_stress": {
+    "columns": [
+      "lease_sequence",
+      "pid",
+      "gateway_frames",
+      "accepted",
+      "consumed",
+      "outstanding",
+      "elapsed_ms",
+      "exit"
+    ],
+    "initial": [1,49,96000,96000,96000,0,3130,0],
+    "cycles": [
+      [2,50,96000,96000,96000,0,3140,0],
+      [3,53,96000,96000,96000,0,3220,0],
+      [4,54,96000,96000,96000,0,3240,0],
+      [5,57,96000,96000,96000,0,3210,0],
+      [6,59,96000,96000,96000,0,3230,0],
+      [7,60,96000,96000,96000,0,3180,0],
+      [8,62,96000,96000,96000,0,3290,0],
+      [9,64,96000,96000,96000,0,3220,0],
+      [10,66,96000,96000,96000,0,3260,0],
+      [11,67,96000,96000,96000,0,3220,0],
+      [12,69,96000,96000,96000,0,3250,0],
+      [13,71,96000,96000,96000,0,3250,0],
+      [14,73,96000,96000,96000,0,3210,0],
+      [15,76,96000,96000,96000,0,3280,0],
+      [16,78,96000,96000,96000,0,3100,0],
+      [17,79,96000,96000,96000,0,3100,0],
+      [18,80,96000,96000,96000,0,3250,0],
+      [19,81,96000,96000,96000,0,3180,0],
+      [20,82,96000,96000,96000,0,3140,0],
+      [21,83,96000,96000,96000,0,3240,0],
+      [22,84,96000,96000,96000,0,3220,0],
+      [23,86,96000,96000,96000,0,3220,0],
+      [24,87,96000,96000,96000,0,3230,0],
+      [25,88,96000,96000,96000,0,3240,0],
+      [26,90,96000,96000,96000,0,3150,0],
+      [27,91,96000,96000,96000,0,3070,0],
+      [28,92,96000,96000,96000,0,3230,0],
+      [29,93,96000,96000,96000,0,3220,0],
+      [30,94,96000,96000,96000,0,3220,0],
+      [31,95,96000,96000,96000,0,3230,0],
+      [32,96,96000,96000,96000,0,3250,0],
+      [33,97,96000,96000,96000,0,3200,0],
+      [34,98,96000,96000,96000,0,3230,0],
+      [35,99,96000,96000,96000,0,3170,0],
+      [36,100,96000,96000,96000,0,3220,0],
+      [37,101,96000,96000,96000,0,3110,0],
+      [38,102,96000,96000,96000,0,3220,0],
+      [39,103,96000,96000,96000,0,3130,0],
+      [40,104,96000,96000,96000,0,3200,0],
+      [41,105,96000,96000,96000,0,3190,0],
+      [42,106,96000,96000,96000,0,3260,0],
+      [43,107,96000,96000,96000,0,3190,0],
+      [44,108,96000,96000,96000,0,3190,0],
+      [45,110,96000,96000,96000,0,3230,0],
+      [46,115,96000,96000,96000,0,3300,0],
+      [47,118,96000,96000,96000,0,3220,0],
+      [48,120,96000,96000,96000,0,3220,0],
+      [49,121,96000,96000,96000,0,3180,0],
+      [50,122,96000,96000,96000,0,3250,0],
+      [51,123,96000,96000,96000,0,3220,0]
+    ]
+  },
+  "payload7": {
+    "version": "0.3.12364-alpha.3",
+    "revision": "b9c89c4bd65b4c6388db3b05d25e714db0164f25",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "76286327d5bd446e325a6372bae6734661900cb11da596e124d75c7ae9339b9e",
+      "boot/sunlight-resources.bin": "c4cf8a6afdf2addca7febcb321f8bc746ba114be1f365a1029dffb7ec6d3418d",
+      "target/x86_64-unknown-none/release/sunlight-pulse": "bf58ee7d9efb5d9974e943c76d5281228953336ab0910ba2bf554ab058bec74e",
+      "target/x86_64-unknown-none/release/audiod": "a0cd860db22d489bf995cb5401556fee45f51fa5ef6276453eabda0633c6691c",
+      "target/x86_64-unknown-none/release/audioctl": "7f32b72d4b0dd4a7243569619e4f73df04b3aa1b803eed50e855d18c6f686a9d"
+    },
+    "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+    "id": "9339a0af840f07fbd917475d4c8e6d16caa28624476d41d62ac6c505f23b031b",
+    "inputs": "4238918589ebc87035b6748b598555679fc1f7b204f76a2430958c5139617ea1",
+    "gateway_bytes": 45616
+  },
+  "payload8": {
+    "version": "0.3.12364-alpha.3",
+    "revision": "b9c89c4bd65b4c6388db3b05d25e714db0164f25",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "7628b999a4eaca13125a21815aedadf9ac1534aaa5c6b60e5202d6819b5f7009",
+      "boot/sunlight-resources.bin": "c4cf8a6afdf2addca7febcb321f8bc746ba114be1f365a1029dffb7ec6d3418d",
+      "target/x86_64-unknown-none/release/sunlight-pulse": "c1a57c9d3ebf1182ee610a8dc889b829908593408ce633b8e8b1c4e15de9c55c",
+      "target/x86_64-unknown-none/release/audiod": "a0cd860db22d489bf995cb5401556fee45f51fa5ef6276453eabda0633c6691c",
+      "target/x86_64-unknown-none/release/audioctl": "7f32b72d4b0dd4a7243569619e4f73df04b3aa1b803eed50e855d18c6f686a9d"
+    },
+    "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+    "id": "e7f2cb14c51f03a6aae8d936e3f409c5e53190ef2a0003579ce3803e669aba85",
+    "inputs": "403e4483b6c62e17c366e4271c1c25ec2617fffb37baa009ecddf084ecff9696",
+    "gateway_bytes": 49712
+  },
+  "measurements": {
+    "generation": 7,
+    "repeat_mean_ms": 3208.4,
+    "repeat_min_ms": 3070,
+    "repeat_max_ms": 3300,
+    "all_51_frames": 4896000,
+    "hda_cumulative_underruns_after_51": 54,
+    "gateway_idle_private_kib": 316,
+    "gateway_active_private_kib": 316,
+    "gateway_active_shared_kib": 4,
+    "audiod_private_kib": 900,
+    "audiod_shared_kib": 16,
+    "system_samples": [
+      {
+        "tick": 4921,
+        "tasks": 44,
+        "fds": 128
+      },
+      {
+        "tick": 76183,
+        "tasks": 44,
+        "fds": 128
+      }
+    ]
+  },
+  "evidence": {
+    "original": "../helios-pulse-01/",
+    "tests": [
+      "regression.log",
+      "compat6.log",
+      "hosted.log",
+      "unix.serial.log",
+      "wayland/tcg-v2-repeat/serial.log",
+      "wayland-repeat.log",
+      "unix9.log",
+      "unix9.serial.log"
+    ],
+    "native": [
+      "ssh4b.log",
+      "ssh5.log",
+      "ssh6.log",
+      "ssh7-initial.log",
+      "ssh7-control.log",
+      "ssh7-control2.log",
+      "matrix.log",
+      "resume.log",
+      "stress.serial.log",
+      "top.log",
+      "ssh7-recovery.log",
+      "ssh7-transfer.log",
+      "samples8.log",
+      "ssh8.log",
+      "ssh9-contention.log",
+      "ssh9-sink.log",
+      "matrix9.log",
+      "resume9.log",
+      "stress9.serial.log",
+      "ssh9-after.log",
+      "stopped9.json"
+    ],
+    "deployment": "versionN.json, verifyN.log, genN.serial.log (4a and 4b for Home), previousN.json (previous-snapshot.json for 2)",
+    "sha256": {
+      "stress9.serial.log": "93d4237bdf689588e5d1ca5319592ef2af2df0d0869daad4ae4514e205280199",
+      "gen9.serial.log": "2f3b4e94a20a57b9a76ebda9b8765c0ace7ab98e7fd495d8d1b83b501056066c",
+      "stress.serial.log": "5ae2bb30288153cc2d638bb7c8cf806b9a6a2a82d49e1f0ede66b6209090b8dd",
+      "gen7.serial.log": "7dba2eabdeebe664238dddecde43c3dbce0e8f8bc5b50c5b4ee1a48292bc6f08",
+      "gen8.serial.log": "3ccc7330dbaa93b4e685e9c5273f5df0d31e0432ddacba27aaa23d56c02dd90a",
+      "unix9.serial.log": "de74e50c5037b7279bfe230055f3adb2c36bf97164b46ed1f96b1d91f3c92634"
+    }
+  },
+  "payload9": {
+    "version": "0.3.12364-alpha.3",
+    "revision": "b9c89c4bd65b4c6388db3b05d25e714db0164f25",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "54ab123db54536ffd3c0af95d33c107229c282cec3bf7284f42a54a5e5e279c3",
+      "boot/sunlight-resources.bin": "c4cf8a6afdf2addca7febcb321f8bc746ba114be1f365a1029dffb7ec6d3418d",
+      "target/x86_64-unknown-none/release/sunlight-pulse": "c1a57c9d3ebf1182ee610a8dc889b829908593408ce633b8e8b1c4e15de9c55c",
+      "target/x86_64-unknown-none/release/audiod": "a0cd860db22d489bf995cb5401556fee45f51fa5ef6276453eabda0633c6691c",
+      "target/x86_64-unknown-none/release/audioctl": "7f32b72d4b0dd4a7243569619e4f73df04b3aa1b803eed50e855d18c6f686a9d"
+    },
+    "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+    "id": "6379a4bd3c00714f5730cceadf98f5e7a76d0e7c2b72ed30306f46a82431abb0",
+    "inputs": "e2294f1724c00eb73478ea3e041c617433fcde47319997c9638d1cb59525e972",
+    "gateway_bytes": 49712
+  },
+  "events": {
+    "generation7": [
+      "SSH readiness timeout between leases 45 and 46, new PTY on same installation",
+      "Lease 55 ended early under concurrent loading",
+      "Lease 58 interrupted at 43412 submitted and 36011 retired",
+      "Gateway PID 114 killed during playback, native then Helios recovery"
+    ],
+    "generation8": [
+      "Diagnostic lease 4 ended early at 52509 after repeated timeouts",
+      "Concurrent DSO mapping rejected"
+    ],
+    "generation9": [
+      "PID 51 busy while PID 50 consumed 96000",
+      "PID 52 then PID 53 drained successively",
+      "Audioctl stale release rejected and 1024 frames drained",
+      "Readiness timeout between repeat 14 and 15. Final incomplete matrix9.log prompt reused the prior serial tail, excluded from counts."
+    ]
+  },
+  "hosted_tests": {
+    "audiod": 26,
+    "compat_linux": 34,
+    "protocol": 2,
+    "transport": 3
+  },
+  "safeguards": {
+    "daily_vm": "untouched",
+    "reinstall": false,
+    "rollback": false,
+    "home_added_before": 4,
+    "authentication": "UID 1000, GID 1000, pinned SSH config under vm-helios-pulse-01/ssh",
+    "installation_scope": "user",
+    "system_install": "automatic review denied",
+    "environment_dump": "automatic review denied"
+  },
+  "generation9_stress": {
+    "columns": [
+      "lease_sequence",
+      "pid",
+      "gateway_frames",
+      "accepted",
+      "consumed",
+      "outstanding",
+      "elapsed_ms",
+      "first_consumption_ms",
+      "last_submission_to_release_ms",
+      "peak_buffered_frames",
+      "exit"
+    ],
+    "stats": {
+      "elapsed_ms": {
+        "min": 3140,
+        "mean": 3267.6,
+        "max": 3610
+      },
+      "first_consumption_ms": {
+        "min": 60,
+        "mean": 89.6,
+        "max": 150
+      },
+      "last_submission_to_release_ms": {
+        "min": 110,
+        "mean": 253.2,
+        "max": 330
+      },
+      "peak_buffered_frames": {
+        "min": 8192,
+        "mean": 8192,
+        "max": 8192
+      }
+    },
+    "cycles": [
+      [6,56,96000,96000,96000,0,3210,70,240,8192,0],
+      [7,57,96000,96000,96000,0,3300,80,260,8192,0],
+      [8,58,96000,96000,96000,0,3260,90,260,8192,0],
+      [9,59,96000,96000,96000,0,3210,80,270,8192,0],
+      [10,60,96000,96000,96000,0,3190,70,250,8192,0],
+      [11,61,96000,96000,96000,0,3320,140,280,8192,0],
+      [12,62,96000,96000,96000,0,3250,70,260,8192,0],
+      [13,63,96000,96000,96000,0,3260,110,260,8192,0],
+      [14,64,96000,96000,96000,0,3140,70,270,8192,0],
+      [15,65,96000,96000,96000,0,3170,90,160,8192,0],
+      [16,66,96000,96000,96000,0,3520,80,330,8192,0],
+      [17,67,96000,96000,96000,0,3300,150,280,8192,0],
+      [18,68,96000,96000,96000,0,3280,70,270,8192,0],
+      [19,69,96000,96000,96000,0,3480,100,110,8192,0],
+      [20,74,96000,96000,96000,0,3290,110,260,8192,0],
+      [21,75,96000,96000,96000,0,3610,70,280,8192,0],
+      [22,76,96000,96000,96000,0,3290,90,240,8192,0],
+      [23,77,96000,96000,96000,0,3350,80,270,8192,0],
+      [24,78,96000,96000,96000,0,3400,100,120,8192,0],
+      [25,79,96000,96000,96000,0,3250,70,260,8192,0],
+      [26,80,96000,96000,96000,0,3220,80,240,8192,0],
+      [27,81,96000,96000,96000,0,3220,60,240,8192,0],
+      [28,82,96000,96000,96000,0,3160,70,240,8192,0],
+      [29,83,96000,96000,96000,0,3140,90,260,8192,0],
+      [30,84,96000,96000,96000,0,3260,110,260,8192,0],
+      [31,85,96000,96000,96000,0,3310,110,280,8192,0],
+      [32,86,96000,96000,96000,0,3210,90,240,8192,0],
+      [33,87,96000,96000,96000,0,3230,80,280,8192,0],
+      [34,88,96000,96000,96000,0,3280,100,270,8192,0],
+      [35,89,96000,96000,96000,0,3490,150,270,8192,0],
+      [36,90,96000,96000,96000,0,3310,120,250,8192,0],
+      [37,91,96000,96000,96000,0,3190,90,260,8192,0],
+      [38,92,96000,96000,96000,0,3170,100,260,8192,0],
+      [39,93,96000,96000,96000,0,3200,70,250,8192,0],
+      [40,94,96000,96000,96000,0,3220,70,250,8192,0],
+      [41,95,96000,96000,96000,0,3250,100,270,8192,0],
+      [42,96,96000,96000,96000,0,3190,80,280,8192,0],
+      [43,97,96000,96000,96000,0,3180,70,270,8192,0],
+      [44,98,96000,96000,96000,0,3270,90,290,8192,0],
+      [45,99,96000,96000,96000,0,3140,70,270,8192,0],
+      [46,100,96000,96000,96000,0,3230,110,230,8192,0],
+      [47,101,96000,96000,96000,0,3360,80,240,8192,0],
+      [48,102,96000,96000,96000,0,3280,80,240,8192,0],
+      [49,103,96000,96000,96000,0,3180,90,240,8192,0],
+      [50,104,96000,96000,96000,0,3340,110,260,8192,0],
+      [51,105,96000,96000,96000,0,3240,70,270,8192,0],
+      [52,106,96000,96000,96000,0,3260,90,260,8192,0],
+      [53,107,96000,96000,96000,0,3280,100,240,8192,0],
+      [54,108,96000,96000,96000,0,3270,70,260,8192,0],
+      [55,109,96000,96000,96000,0,3220,90,260,8192,0]
+    ],
+    "system_samples": [
+      {
+        "tick": 8186,
+        "tasks": 42,
+        "fds": 121
+      },
+      {
+        "tick": 65561,
+        "tasks": 42,
+        "fds": 121
+      }
+    ],
+    "frames": 4800000,
+    "post_gateway_mapped_kib": 324,
+    "post_audiod_mapped_kib": 916,
+    "hda_cumulative_underruns": 103,
+    "post_native_lease_consumed": 1024
+  },
+  "gates": {
+    "A": "PARTIAL",
+    "B": "PARTIAL",
+    "C": "PARTIAL",
+    "native_end_to_end": "PASS",
+    "full_regression_matrix": "PARTIAL"
+  }
+}

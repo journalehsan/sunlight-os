@@ -39,6 +39,7 @@ impl Drop for RetainedFile {
 
 struct Transaction {
     caller: Caller,
+    started_tick: u64,
     file: RetainedFile,
     args: [u64; 6],
     base: u64,
@@ -252,6 +253,7 @@ impl Transaction {
         retain_service(entry.handle);
         Ok(Self {
             caller,
+            started_tick: sched.global_tick,
             file: RetainedFile {
                 handle: entry.handle,
                 token,
@@ -468,7 +470,16 @@ fn step(args: [u64; 6], sched: &mut Scheduler) -> Result<Option<u64>, MmapError>
     let previous = {
         let mut pending = PENDING.lock();
         match pending.as_ref() {
-            Some(tx) if tx.caller != caller => return Err(MmapError::Unsupported),
+            // Concurrent dynamic loaders contend for the single staging slot.
+            // Replay via the existing reschedule path, without taking another
+            // caller's reply, retaining a file or allocating staging pages.
+            // Preserve the old refusal if the transaction stops progressing.
+            Some(tx) if tx.caller != caller => {
+                if sched.global_tick.saturating_sub(tx.started_tick) < 2 * crate::timekeeping::TICK_HZ {
+                    return Ok(None);
+                }
+                return Err(MmapError::Unsupported);
+            }
             _ => pending.take(),
         }
     };

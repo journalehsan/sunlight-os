@@ -70,7 +70,7 @@ use sunlight_vfs_server::directory::attachment::{RetainedStorage, StorageDevice}
 struct State {
     #[cfg(feature = "vfs-consent")]
     consent: Option<vfs_consent::Fixture>,
-    desktop_runtime: Option<(u64, u64, u32)>,
+    session_runtimes: alloc::vec::Vec<(u64, u64, u32)>,
     #[cfg(feature = "stat-failure-test")]
     stat_failure: stat_failure_probe::Probe,
     // Bound only through the service-only kernel snapshot syscall. Ordinary
@@ -237,7 +237,7 @@ pub extern "C" fn _start() -> ! {
     let mut state = State {
         #[cfg(feature = "vfs-consent")]
         consent,
-        desktop_runtime: None,
+        session_runtimes: alloc::vec::Vec::new(),
         #[cfg(feature = "stat-failure-test")]
         stat_failure: stat_failure_probe::Probe::default(),
         retention: sunlight_vfs_server::runtime::Runtime::new(),
@@ -1094,24 +1094,52 @@ fn handle_request(state: &mut State, msg: IpcMsg) -> IpcMsg {
                 return error_reply(FsError::InvalidPath);
             };
             let owner = (msg.words[0], msg.words[1], uid);
-            if msg.label == VfsMsg::SESSION_RUNTIME_CREATE && state.desktop_runtime.is_none() {
-                match state
-                    .vfs
-                    .lock()
-                    .mkdir(&alloc::format!("/run/user/{uid}"), uid, gid, 0o700)
-                {
+            if msg.label == VfsMsg::SESSION_RUNTIME_CREATE && !state.session_runtimes.contains(&owner) {
+                let mut vfs = state.vfs.lock();
+                let created = if state.session_runtimes.iter().any(|entry| entry.2 == uid) {
+                    Ok(())
+                } else {
+                    vfs.mkdir(&alloc::format!("/run/user/{uid}"), uid, gid, 0o700)
+                };
+                match created {
                     Ok(()) => {
-                        state.desktop_runtime = Some(owner);
+                        // Only sessiond may populate the protected runtime tree.
+                        // A missing or incomplete secret disables only the gateway.
+                        if msg.cap_count == 1 {
+                            if let Ok(ptr) = shm_map(msg.caps[0]) {
+                                let path = alloc::format!("/run/user/{uid}/pulse-{}-{}.cookie", owner.0, owner.1);
+                                if let Ok(file) = vfs.create_file_exclusive(&path, uid, gid, 0o600) {
+                                    let cookie = unsafe { core::slice::from_raw_parts(ptr, 256) };
+                                    let written = vfs.write(file, 0, cookie);
+                                    let closed = vfs.close(file);
+                                    if !matches!(written, Ok(256)) || closed.is_err() {
+                                        let _ = vfs.unlink(&path);
+                                    }
+                                }
+                                let _ = shm_free(msg.caps[0]);
+                            }
+                        }
+                        state.session_runtimes.push(owner);
                         ok_reply()
                     }
                     Err(error) => error_reply(error),
                 }
             } else if msg.label == VfsMsg::SESSION_RUNTIME_RETIRE
-                && state.desktop_runtime == Some(owner)
+                && state.session_runtimes.contains(&owner)
             {
-                match state.vfs.lock().retire_session_directory(uid) {
+                // Only the authenticated session manager can retire this
+                // exact generation. Its gateway has already exited.
+                let mut vfs = state.vfs.lock();
+                let cookie = alloc::format!("/run/user/{uid}/pulse-{}-{}.cookie", owner.0, owner.1);
+                let _ = vfs.unlink(&cookie);
+                let retired = if state.session_runtimes.iter().any(|entry| entry.2 == uid && *entry != owner) {
+                    Ok(())
+                } else {
+                    vfs.retire_session_directory(uid)
+                };
+                match retired {
                     Ok(()) => {
-                        state.desktop_runtime = None;
+                        state.session_runtimes.retain(|entry| *entry != owner);
                         ok_reply()
                     }
                     Err(error) => error_reply(error),

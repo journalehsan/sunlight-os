@@ -635,6 +635,7 @@ Capability=logging
 Capability=spawn-user
 Capability=session-lock
 Capability=vfs
+Capability=secure-random
 {}StandardOutput=journal
 StandardError=journal
 

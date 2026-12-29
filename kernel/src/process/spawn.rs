@@ -109,6 +109,7 @@ pub fn is_trusted_clipboard_service_path(path: &str) -> bool {
 /// load/exec time from the exact embedded executable path.
 pub fn trusted_service_identity_for_path(path: &str) -> u64 {
     match path {
+        "/sbin/audiod" | "/usr/sbin/audiod" => sunlight_ipc::service_identity::AUDIOD,
         "/sbin/sunbus" => sunlight_ipc::service_identity::SUNBUS,
         "/sbin/sunlight-gpu-comp" => sunlight_ipc::service_identity::GPU_COMP,
         "/sbin/sunlight-kbd" | "/usr/sbin/sunlight-kbd" => sunlight_ipc::service_identity::KEYBOARD,
@@ -146,6 +147,7 @@ pub fn trusted_service_identity_for_path(path: &str) -> u64 {
 pub(crate) fn session_image_identity(sessiond: bool, path: &str) -> u64 {
     match (sessiond, path) {
         (true, "/bin/sunlight-vortex-shell") => sunlight_ipc::service_identity::VORTEX_SHELL,
+        (true, "/sbin/sunlight-pulse") => sunlight_ipc::service_identity::PULSE,
         (true, "/bin/wayland") => sunlight_ipc::service_identity::WAYLAND,
         _ => 0,
     }
@@ -1870,10 +1872,14 @@ pub(crate) fn prepare_capability_child(
     // USER, HOME, SHELL). Username resolution from /etc/passwd happens in
     // userspace via VFS; the kernel only knows the uid here.
     process.env = env.unwrap_or_else(|| super::env::EnvMap::with_defaults(uid, ""));
-    if session_image_identity(sched.current_process().trusted_session_service, path) != 0 {
+    if session_image_identity(sched.current_process().trusted_session_service, path) != 0
+        || (pty_bootstrap.is_some() && option_env!("SUNLIGHT_DEV_SESSION_AUDIO") == Some("1")) {
         if let Some(attachment) = attachment {
             let reference = attachment.reference();
             process.env.set("XDG_RUNTIME_DIR", &alloc::format!("/run/user/{uid}"));
+            let base = alloc::format!("/run/user/{uid}/pulse-{}-{}", reference.id, reference.epoch);
+            process.env.set("PULSE_SERVER", &alloc::format!("unix:{base}"));
+            process.env.set("PULSE_COOKIE", &alloc::format!("{base}.cookie"));
             process.env.set("WAYLAND_DISPLAY", &alloc::format!("wayland-{}-{}", reference.id, reference.epoch));
         }
     }
@@ -2255,6 +2261,7 @@ pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> 
             Ok(crate::SUNAPP_INSTALLER_ELF_BYTES)
         }
         "/sbin/block-probe" | "/sbin/block-denied" => Ok(crate::BLOCK_PROBE_ELF_BYTES),
+        "/sbin/sunlight-pulse" => Ok(crate::PULSE_ELF_BYTES),
         "/bin/wayland" => Ok(crate::WAYLAND_ELF_BYTES),
         // Solar HTTP server with SBSP scripting engine.
         "/sbin/solar" | "/usr/sbin/solar" => Ok(crate::SOLAR_ELF_BYTES),

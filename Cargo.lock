@@ -3551,6 +3551,9 @@ dependencies = [
  "libc",
  "sha2",
  "subtle",
+ "sunlight-audiod",
+ "sunlight-ipc",
+ "sunlight-libc",
 ]
 
 [[package]]

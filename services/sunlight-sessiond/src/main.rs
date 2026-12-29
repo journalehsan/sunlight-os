@@ -110,6 +110,8 @@ impl SessionStats {
 
 struct ActiveSession {
     wayland: Option<(u64, u64)>,
+    pulse: Option<(u64, u64)>,
+    pulse_retry_ms: u64,
     record: SessionRecord,
     username: [u8; USERNAME_MAX],
     username_len: usize,
@@ -699,7 +701,7 @@ fn begin_stop(session: &mut ActiveSession, now: u64) {
         }
     }
     session.record.state = SessionState::Stopping;
-    if let Some((pid, generation)) = session.wayland {
+    for (pid, generation) in [session.wayland, session.pulse].into_iter().flatten() {
         if session_query_process(pid).is_some_and(|process| process.generation == generation) {
             let _ = kill(pid, 9);
         }
@@ -718,7 +720,7 @@ fn begin_stop(session: &mut ActiveSession, now: u64) {
 
 fn finalize_stop(state: &mut ServiceState) {
     if let Some(active) = state.active.as_ref() {
-        if active.wayland.is_some_and(|(pid, generation)| {
+        if [active.wayland, active.pulse].into_iter().flatten().any(|(pid, generation)| {
             session_query_process(pid).is_some_and(|process| process.generation == generation)
                 && process_is_alive(pid)
         }) || !runtime_directory(&active.record, sunlight_ipc::VfsMsg::SESSION_RUNTIME_RETIRE)
@@ -801,6 +803,21 @@ fn supervise(state: &mut ServiceState) {
         }
         let session_state = active.record.state;
         let stopping = session_state == SessionState::Stopping;
+        if session_state == SessionState::Running && now >= active.pulse_retry_ms {
+            active.pulse_retry_ms = now.saturating_add(5000);
+            if active.pulse.is_none_or(|(pid, generation)| {
+                !process_is_alive(pid) || session_query_process(pid)
+                    .is_some_and(|process| process.generation != generation)
+            }) {
+                active.pulse = config_ops::spawn_optional(
+                    "/sbin/sunlight-pulse",
+                    "Pulse",
+                    active.record.uid,
+                    active.record.gid,
+                    account_session_reference(&active.record),
+                ).ok();
+            }
+        }
         if let (Some(frozen), profile) = (active.frozen.as_mut(), &mut active.profile) {
             supervise_optionals(
                 frozen,
@@ -1243,6 +1260,8 @@ fn create_session(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
     let _ = record.transition(SessionState::StartingRequiredComponents);
     let mut active = ActiveSession {
         wayland: None,
+        pulse: None,
+        pulse_retry_ms: 0,
         record,
         username,
         username_len,
@@ -1280,18 +1299,35 @@ fn create_session(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
 }
 
 fn runtime_directory(record: &SessionRecord, operation: u64) -> bool {
-    let reference = account_session_reference(record);
+    runtime_for_owner(account_session_reference(record), record.uid, record.gid, operation)
+}
+
+fn runtime_for_owner(reference: sunlight_ipc::account_session::SessionRef, uid: u32, gid: u32, operation: u64) -> bool {
     nameserver_lookup("vfs").is_some_and(|endpoint| {
-        ipc_call_timeout(
-            endpoint,
-            IpcMsg::with_label(operation)
-                .word(0, reference.id)
-                .word(1, reference.epoch)
-                .word(2, record.uid as u64)
-                .word(3, record.gid as u64),
-            2000,
-        )
-        .is_ok_and(|reply| reply.label == sunlight_ipc::VfsMsg::REPLY && reply.words[0] == 0)
+        let mut request = IpcMsg::with_label(operation)
+            .word(0, reference.id)
+            .word(1, reference.epoch)
+            .word(2, uid as u64)
+            .word(3, gid as u64);
+        // Keep desktop login independent of optional audio availability.
+        // Transfer one freshly allocated page only to the runtime owner.
+        let mut grant = None;
+        if operation == sunlight_ipc::VfsMsg::SESSION_RUNTIME_CREATE {
+            if let Ok((ptr, token)) = sunlight_ipc::shm_alloc() {
+                grant = Some(token);
+                let cookie = unsafe { core::slice::from_raw_parts_mut(ptr, 256) };
+                if sunlight_libc::getrandom(cookie, 0) == 256 {
+                    request = request.with_cap(0, token);
+                } else {
+                    write_log("[PULSE] secure cookie unavailable\n");
+                }
+            }
+        }
+        let result = ipc_call_timeout(endpoint, request, 2000);
+        if let Some(token) = grant {
+            let _ = sunlight_ipc::shm_free(token);
+        }
+        result.is_ok_and(|reply| reply.label == sunlight_ipc::VfsMsg::REPLY && reply.words[0] == 0)
     })
 }
 

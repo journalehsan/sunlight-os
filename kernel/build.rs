@@ -587,6 +587,7 @@ fn main() {
     let build_timestamp = build_timestamp();
     println!("cargo:rustc-env=SUNLIGHT_BUILD_TIMESTAMP={build_timestamp}");
     println!("cargo:rerun-if-env-changed=SUNLIGHT_APP_OBSERVE");
+    println!("cargo:rerun-if-env-changed=SUNLIGHT_DEV_SESSION_AUDIO");
     println!("cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH");
 
     let service_rustflags = "-C link-arg=-Tservices/user-space.ld -C relocation-model=static";
@@ -967,6 +968,18 @@ fn main() {
             output: "thermalctl",
             rustflags: service_rustflags,
             args: &["--release", "--bin", "thermalctl"],
+        },
+        EmbeddedBinary {
+            package: "sunlight-audiod",
+            output: "audiod",
+            rustflags: service_rustflags,
+            args: &["--release", "--features", "sunlight-libc/global-alloc", "--bin", "audiod"],
+        },
+        EmbeddedBinary {
+            package: "sunlight-audiod",
+            output: "audioctl",
+            rustflags: service_rustflags,
+            args: &["--release", "--features", "sunlight-libc/global-alloc", "--bin", "audioctl"],
         },
         // vfs-server (pulls in sunlight-fs which seeds /etc/locale.conf, /etc/locale.gen etc.)
         EmbeddedBinary {
@@ -1490,6 +1503,12 @@ fn main() {
             args: &["--bin", "su2", "--release"],
         },
         EmbeddedBinary {
+            package: "sunlight-pulse",
+            output: "sunlight-pulse",
+            rustflags: service_rustflags,
+            args: &["--bin", "sunlight-pulse", "--features", "native", "--release"],
+        },
+        EmbeddedBinary {
             package: "helios-wayland-fixture",
             output: "wayland",
             rustflags: service_rustflags,
@@ -1925,6 +1944,9 @@ fn main() {
                 | "block-probe"
                 | "sunlight-display"
                 | "mezzo"
+                | "audiod"
+                | "audioctl"
+                | "sunlight-pulse"
                 | "wayland"
                 | "sunlight-kbd"
                 | "sunbus"

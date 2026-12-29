@@ -125,12 +125,50 @@ static long connect_wait(const char *path)
     return fd;
 }
 
+static void check_credentials(long fd)
+{
+    /* A rejected control record must not deliver even a prefix to the
+       fixture. The server still expects 'Q' as the very first byte. */
+    char byte = 'X';
+    long vector[] = {(long)&byte, 1};
+    struct {
+        unsigned long length;
+        int level, type, pid, uid, gid, padding;
+    } control_record = {28, 1, 2, call(39, 0, 0, 0), 1000, call(104, 0, 0, 0), 0};
+    long message[] = {0, 0, (long)vector, 1, (long)&control_record, 32, 0};
+    _Static_assert(sizeof control_record == 32, "x86-64 credential alignment");
+    require(control_record.pid > 0 && control_record.gid >= 0,
+            "[UNIX-FIX] FAIL credential identity");
+    control_record.uid++;
+    require(call(46, fd, (long)message, 0) == -13, "[UNIX-FIX] FAIL incorrect UID");
+    control_record.uid--;
+    control_record.pid++;
+    require(call(46, fd, (long)message, 0) == -13, "[UNIX-FIX] FAIL incorrect PID");
+    control_record.pid--;
+    control_record.gid++;
+    require(call(46, fd, (long)message, 0) == -13, "[UNIX-FIX] FAIL incorrect GID");
+    control_record.gid--;
+    control_record.length = 29;
+    require(call(46, fd, (long)message, 0) == -13, "[UNIX-FIX] FAIL bad cmsg_len");
+    control_record.length = 28;
+    message[5] = 27;
+    require(call(46, fd, (long)message, 0) < 0, "[UNIX-FIX] FAIL short control");
+    message[5] = 33;
+    require(call(46, fd, (long)message, 0) < 0, "[UNIX-FIX] FAIL oversized control");
+    message[5] = 32;
+    require(call(46, fd, (long)message, 0) < 0, "[UNIX-FIX] FAIL no live session");
+    log_line("[UNIX-FIX] credential mismatch, malformed and unscoped messages denied");
+}
+
 static void run(void)
 {
     long uid = call(102, 0, 0, 0);
     if (uid == 1001) {
         long fd = socket();
         require(attempt(fd, name, 49) == -13, "[UNIX-FIX] FAIL Linux bind reserved name");
+        require(attempt(fd, "/run/user/1001/pulse-1-1", 49) == -13,
+                "[UNIX-FIX] FAIL reserved session bind");
+        log_line("[UNIX-FIX] reserved session bind denied");
         long gate = connect_wait(control);
         require(attempt(fd, name, 42) == -111, "[UNIX-FIX] FAIL wrong UID connect");
         log_line("[UNIX-FIX] wrong UID Linux connect returned ECONNREFUSED");
@@ -142,6 +180,7 @@ static void run(void)
     long gate = connect_wait("/sunlight/native-unix/ready");
     expect_byte(gate, 'G');
     long fd = connect_wait(name);
+    check_credentials(fd);
     send_byte(fd, 'Q');
     expect_byte(fd, 'R');
     expect_byte(fd, 'C');
