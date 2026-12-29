@@ -87,6 +87,12 @@ fn main() {
         ""
     };
     println!("cargo:rerun-if-changed=packs/rabbit.txt");
+    println!("cargo:rerun-if-changed=packs/edit.txt");
+    let edit = if cfg!(feature = "edit") {
+        include_str!("packs/edit.txt")
+    } else {
+        ""
+    };
     let rabbit = if cfg!(feature = "rabbit") {
         include_str!("packs/rabbit.txt")
     } else {
@@ -102,6 +108,7 @@ fn main() {
         .lines()
         .chain(vortex.lines())
         .chain(rabbit.lines())
+        .chain(edit.lines())
         .chain(owl.lines())
     {
         let mut fields = line.split_whitespace();

@@ -3189,9 +3189,9 @@ version = "0.3.11776-alpha.3"
 name = "sunlight-edit"
 version = "0.3.11776-alpha.3"
 dependencies = [
- "fontdue",
  "sun-font",
  "sunlight-dialogs",
+ "sunlight-icons",
  "sunlight-ipc",
  "sunlight-libc",
  "sunlight-ui",

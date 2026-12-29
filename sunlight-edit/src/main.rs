@@ -6,17 +6,21 @@ extern crate alloc;
 
 use alloc::string::String;
 use alloc::vec::Vec;
-use core::alloc::GlobalAlloc;
+mod chrome;
+mod typography;
+use sunlight_ui::font::VecText;
+use typography::EditorFont;
+mod document;
+use chrome::{label, PopupMenu, Target};
+use document::Document;
+use sunlight_ui::WindowAction;
 
-use sun_font::{
-    draw_text, draw_text_vcenter, line_height, measure_text, FontRole, TextStyle, VecFont,
-};
+use sun_font::{draw_text, draw_text_vcenter, measure_text, FontRole, TextStyle, VecFont};
 use sunlight_dialogs::{
-    decode_result, encode_request, ConfirmRequest, ConfirmStyle,
-    DialogButton as DialogChoiceButton, DialogCommonOptions, DialogError, DialogMsg, DialogRequest,
-    DialogResult, OpenFileRequest, SaveFileRequest,
+    decode_result, encode_request, DialogError, DialogMsg, DialogRequest, DialogResult,
+    OpenFileRequest, SaveFileRequest,
 };
-use sunlight_edit::args::extract_first_real_file_path;
+use sunlight_edit::args::is_ignored_launch_arg;
 use sunlight_edit::text_buffer::{TextBuffer, TextRange};
 use sunlight_ipc::{
     debug_log, ipc_call,
@@ -25,10 +29,8 @@ use sunlight_ipc::{
     shm_free, shm_map, CapabilityToken, IpcMsg, ProcessExit, SHM_PAGE,
 };
 use sunlight_libc::{self as libc, crt0};
-use sunlight_ui::image::TgaImage;
-use sunlight_ui::widgets::button::ButtonState;
 use sunlight_ui::widgets::{
-    StatusBar, TextCommand, TextEditor, TextEditorResponse, TextEditorState, TextInput,
+    TextCommand, TextEditor, TextEditorResponse, TextEditorState, TextInput,
 };
 use sunlight_ui::{
     request_close, App, AxisSizing, Canvas, Color, Column, Event, LayoutBox, LayoutInvalidation,
@@ -39,7 +41,7 @@ const WIN_W: u32 = 900;
 const WIN_H: u32 = 640;
 const HEADER_H: u32 = 34;
 const TOOLBAR_H: u32 = 38;
-const STATUS_H: u32 = 22;
+const STATUS_H: u32 = 28;
 const GUTTER_W: u32 = 56;
 const PAD: i32 = 8;
 const PATH_LEN: usize = 256;
@@ -49,10 +51,7 @@ const MAX_ARGC: usize = 8;
 const UNTITLED_DISPLAY: &str = "Untitled";
 const FIND_QUERY_MAX: usize = 128;
 const FIND_REPLACE_MAX: usize = 128;
-const TOOLBAR_ICON: u32 = 16;
-const TOOLBAR_BTN_W: u32 = 40;
-const TOOLBAR_GAP: i32 = 4;
-const MENU_W: u32 = 184;
+const MENU_W: u32 = 210;
 const MENU_ITEM_H: u32 = 24;
 const FIND_PANEL_H: u32 = 76;
 const CLIP_SOURCE_APP: &[u8] = b"sunlight-edit";
@@ -84,47 +83,6 @@ const DIALOG_BTN_W: u32 = 88;
 const DIALOG_BTN_H: u32 = 28;
 const DIALOG_BTN_GAP: u32 = 10;
 const DIALOG_PAD: i32 = 16;
-
-// Icons now generated at build time from the Material Icons font (see build.rs).
-// This replaces the checked-in symbolic TGAs with minitype-rasterised glyphs
-// (smaller, consistent, lower RAM). All are white+alpha so they tint naturally.
-static ICON_NEW_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_new.tga"));
-static ICON_OPEN_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_open.tga"));
-static ICON_SAVE_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_save.tga"));
-static ICON_SAVE_AS_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_save_as.tga"));
-static ICON_FIND_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_find.tga"));
-static ICON_REPLACE_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_replace.tga"));
-static ICON_CUT_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_cut.tga"));
-static ICON_COPY_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_copy.tga"));
-static ICON_PASTE_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_paste.tga"));
-static ICON_SELECT_ALL_TGA: &[u8] =
-    include_bytes!(concat!(env!("OUT_DIR"), "/icon_select_all.tga"));
-static ICON_NEXT_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_next.tga"));
-static ICON_PREV_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_prev.tga"));
-// Hamburger replaces the text "Menu" label on the toolbar.
-static ICON_MENU_TGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icon_menu.tga"));
-
-#[cfg(not(test))]
-struct BumpAllocator;
-#[cfg(not(test))]
-unsafe impl GlobalAlloc for BumpAllocator {
-    unsafe fn alloc(&self, layout: core::alloc::Layout) -> *mut u8 {
-        static mut HEAP: [u8; 2 * 1024 * 1024] = [0; 2 * 1024 * 1024];
-        static mut NEXT: usize = 0;
-        let aligned = (NEXT + layout.align() - 1) & !(layout.align() - 1);
-        let end = aligned + layout.size();
-        if end > HEAP.len() {
-            return core::ptr::null_mut();
-        }
-        NEXT = end;
-        HEAP.as_mut_ptr().add(aligned)
-    }
-    unsafe fn dealloc(&self, _: *mut u8, _: core::alloc::Layout) {}
-}
-
-#[cfg(not(test))]
-#[global_allocator]
-static ALLOC: BumpAllocator = BumpAllocator;
 
 #[cfg(not(test))]
 #[panic_handler]
@@ -194,7 +152,7 @@ impl TextSlot {
 
     fn set(&mut self, text: &str) {
         let bytes = text.as_bytes();
-        self.len = bytes.len().min(MSG_LEN);
+        self.len = text.floor_char_boundary(MSG_LEN.min(text.len()));
         self.buf[..self.len].copy_from_slice(&bytes[..self.len]);
     }
 
@@ -251,39 +209,11 @@ enum EditorAction {
     Copy,
     Paste,
     About,
-}
-
-#[derive(Clone, Copy)]
-struct MenuItemSpec {
-    action: EditorAction,
-    label: &'static str,
-    icon: Option<&'static [u8]>,
-}
-
-#[derive(Clone, Copy)]
-struct MenuItem {
-    spec: MenuItemSpec,
-    rect: Rect,
-    enabled: bool,
-}
-
-#[derive(Clone, Copy)]
-struct PopupMenu {
-    rect: Rect,
-    items: [MenuItem; 12],
-    count: usize,
-}
-
-#[derive(Clone, Copy)]
-struct ToolbarButtonSpec {
-    action: EditorAction,
-    label: &'static str,
-}
-
-#[derive(Clone, Copy)]
-struct ToolbarButton {
-    spec: ToolbarButtonSpec,
-    rect: Rect,
+    CloseTab,
+    Undo,
+    Redo,
+    Sidebar,
+    Appearance,
 }
 
 #[derive(Clone, Copy)]
@@ -292,120 +222,75 @@ struct MatchHighlight {
     current: bool,
 }
 
-struct FindState {
+struct FindState<'a> {
+    font: Option<&'a dyn VecText>,
     visible: bool,
     replace_visible: bool,
     focus: FocusTarget,
-    query: TextInput<'static, FIND_QUERY_MAX>,
-    replace: TextInput<'static, FIND_REPLACE_MAX>,
+    query: TextInput<'a, FIND_QUERY_MAX>,
+    replace: TextInput<'a, FIND_REPLACE_MAX>,
     matches: Vec<TextRange>,
     current_match: Option<usize>,
     doc_revision: u64,
-    query_revision: u64,
 }
 
-impl FindState {
-    fn new() -> Self {
-        let mut query = TextInput::new(Rect::new(0, 0, 0, 0));
-        let replace = TextInput::new(Rect::new(0, 0, 0, 0));
-        query.active = false;
+impl<'a> FindState<'a> {
+    fn new(font: Option<&'a dyn VecText>) -> Self {
+        let input = || {
+            let field = TextInput::new(Rect::default());
+            match font {
+                Some(font) => field
+                    .with_advanced_font(font)
+                    .expect("bounded search input"),
+                None => field,
+            }
+        };
         Self {
+            font,
             visible: false,
             replace_visible: false,
             focus: FocusTarget::Editor,
-            query,
-            replace,
+            query: input(),
+            replace: input(),
             matches: Vec::new(),
             current_match: None,
             doc_revision: 0,
-            query_revision: 0,
         }
     }
 }
 
-struct EditorIcons {
-    open: Option<TgaImage>,
-    save: Option<TgaImage>,
-    save_as: Option<TgaImage>,
-    find: Option<TgaImage>,
-    replace: Option<TgaImage>,
-    cut: Option<TgaImage>,
-    copy: Option<TgaImage>,
-    paste: Option<TgaImage>,
-    select_all: Option<TgaImage>,
-    new_doc: Option<TgaImage>,
-    next: Option<TgaImage>,
-    prev: Option<TgaImage>,
-    // Material hamburger for the toolbar menu button (was text "Menu").
-    menu: Option<TgaImage>,
-}
-
-impl EditorIcons {
-    fn load() -> Self {
-        Self {
-            open: TgaImage::parse(ICON_OPEN_TGA).ok(),
-            save: TgaImage::parse(ICON_SAVE_TGA).ok(),
-            save_as: TgaImage::parse(ICON_SAVE_AS_TGA).ok(),
-            find: TgaImage::parse(ICON_FIND_TGA).ok(),
-            replace: TgaImage::parse(ICON_REPLACE_TGA).ok(),
-            cut: TgaImage::parse(ICON_CUT_TGA).ok(),
-            copy: TgaImage::parse(ICON_COPY_TGA).ok(),
-            paste: TgaImage::parse(ICON_PASTE_TGA).ok(),
-            select_all: TgaImage::parse(ICON_SELECT_ALL_TGA).ok(),
-            new_doc: TgaImage::parse(ICON_NEW_TGA).ok(),
-            next: TgaImage::parse(ICON_NEXT_TGA).ok(),
-            prev: TgaImage::parse(ICON_PREV_TGA).ok(),
-            menu: TgaImage::parse(ICON_MENU_TGA).ok(),
-        }
-    }
-
-    fn icon_for(&self, action: EditorAction) -> Option<&TgaImage> {
-        match action {
-            EditorAction::New => self.new_doc.as_ref(),
-            EditorAction::Open => self.open.as_ref(),
-            EditorAction::Save => self.save.as_ref(),
-            EditorAction::SaveAs => self.save_as.as_ref(),
-            EditorAction::Find => self.find.as_ref(),
-            EditorAction::Replace => self.replace.as_ref(),
-            EditorAction::FindNext => self.next.as_ref(),
-            EditorAction::FindPrev => self.prev.as_ref(),
-            EditorAction::ReplaceCurrent => self.replace.as_ref(),
-            EditorAction::ReplaceAll => self.replace.as_ref(),
-            EditorAction::SelectAll => self.select_all.as_ref(),
-            EditorAction::Cut => self.cut.as_ref(),
-            EditorAction::Copy => self.copy.as_ref(),
-            EditorAction::Paste => self.paste.as_ref(),
-            // About action on the toolbar is the hamburger / menu button.
-            EditorAction::About => self.menu.as_ref(),
-        }
-    }
-}
-
-struct EditApp {
-    buffer: TextBuffer,
-    backing_path: Option<PathBuf>,
-    user_path: Option<PathBuf>,
-    is_temporary: bool,
+struct EditApp<'a> {
+    font: EditorFont,
+    doc: Document,
+    others: Vec<Document>,
+    active: usize,
+    serial: usize,
+    quitting: bool,
+    sidebar: Option<bool>,
+    light: bool,
+    focused: bool,
+    maximized: bool,
+    window_action: Option<WindowAction>,
+    last_drag: Option<(u64, Point)>,
+    hover: Option<Target>,
+    pressed: Option<Target>,
     startup_error: TextSlot,
     status_left: TextSlot,
     status_center: TextSlot,
     status_right: TextSlot,
-    header_title: TextSlot,
-    scroll_line: usize,
     caret_visible: bool,
     caret_ticks: u8,
     status_msg_ticks: u16,
-    toolbar_hover: Option<usize>,
-    toolbar_pressed: Option<usize>,
-    pending_user_path: Option<PathBuf>,
+    pending_user_paths: Vec<PathBuf>,
     document_ready: bool,
     active_dialog: ActiveDialog,
     dialog_buttons: [DialogButton; 3],
     dialog_button_count: usize,
-    selection: TextEditorState,
+    dialog_focus: usize,
+
     menu: Option<PopupMenu>,
-    find: FindState,
-    icons: EditorIcons,
+    find: FindState<'a>,
+
     focus: FocusTarget,
     document_revision: u64,
     client_bounds: Rect,
@@ -419,29 +304,36 @@ struct EditLayout {
     header: Rect,
     toolbar: Rect,
     find: Rect,
+    sidebar: Rect,
     editor: Rect,
     status: Rect,
 }
 
-impl EditApp {
-    fn new(pending_user_path: Option<PathBuf>) -> Self {
+impl<'a> EditApp<'a> {
+    fn new(search_font: Option<&'a dyn VecText>) -> Self {
         let mut app = Self {
-            buffer: TextBuffer::new(),
-            backing_path: None,
-            user_path: None,
-            is_temporary: false,
+            font: EditorFont::default(),
+            doc: Document::new(1),
+            others: Vec::new(),
+            active: 0,
+            serial: 1,
+            quitting: false,
+            sidebar: None,
+            light: false,
+            focused: true,
+            maximized: false,
+            window_action: None,
+            last_drag: None,
+            hover: None,
+            pressed: None,
             startup_error: TextSlot::empty(),
             status_left: TextSlot::empty(),
             status_center: TextSlot::empty(),
             status_right: TextSlot::empty(),
-            header_title: TextSlot::empty(),
-            scroll_line: 0,
             caret_visible: true,
             caret_ticks: 0,
             status_msg_ticks: 0,
-            toolbar_hover: None,
-            toolbar_pressed: None,
-            pending_user_path,
+            pending_user_paths: Vec::new(),
             document_ready: false,
             active_dialog: ActiveDialog::None,
             dialog_buttons: [DialogButton {
@@ -450,17 +342,18 @@ impl EditApp {
                 label: "",
             }; 3],
             dialog_button_count: 0,
-            selection: TextEditorState::new(),
+            dialog_focus: 0,
+
             menu: None,
-            find: FindState::new(),
-            icons: EditorIcons::load(),
+            find: FindState::new(search_font),
+
             focus: FocusTarget::Editor,
             document_revision: 0,
             client_bounds: Rect::new(0, 0, WIN_W, WIN_H),
             layout_invalidation: LayoutInvalidation::new(),
             layout: EditLayout::default(),
         };
-        app.refresh_header_title();
+
         app.refresh_status_right();
         app.refresh_status_left();
         let _ = app.ensure_layout();
@@ -488,6 +381,7 @@ impl EditApp {
             header: children[0].bounds(),
             toolbar: children[1].bounds(),
             find: children[2].bounds(),
+            sidebar: Rect::default(),
             editor: children[3].bounds(),
             status: children[4].bounds(),
         }
@@ -498,6 +392,16 @@ impl EditApp {
             return false;
         }
         self.layout = Self::compute_layout(self.client_bounds, self.find.visible);
+        if self.sidebar.unwrap_or(self.client_bounds.w >= 540) && self.client_bounds.w >= 360 {
+            let e = &mut self.layout.editor;
+            let width = (e.w * 18 / 100).clamp(156, 220);
+            self.layout.sidebar = Rect::new(e.x, e.y, width, e.h);
+            e.x += width as i32;
+            e.w -= width;
+        }
+        self.close_menu();
+        self.pressed = None;
+        self.hover = None;
         true
     }
 
@@ -524,40 +428,19 @@ impl EditApp {
     fn revalidate_editor_scroll(&mut self) {
         self.ensure_cursor_visible();
         let max_scroll = self
+            .doc
             .buffer
             .line_count()
             .saturating_sub(self.visible_line_count());
-        self.scroll_line = self.scroll_line.min(max_scroll);
-        self.selection.scroll_line = self.scroll_line;
-    }
-
-    fn display_name(&self) -> &str {
-        if let Some(path) = &self.user_path {
-            return path.file_name();
-        }
-        if self.is_temporary {
-            return UNTITLED_DISPLAY;
-        }
-        self.backing_path
-            .as_ref()
-            .map(PathBuf::file_name)
-            .unwrap_or(UNTITLED_DISPLAY)
-    }
-
-    fn refresh_header_title(&mut self) {
-        let mut title = String::from("\u{1F31E} ");
-        title.push_str(self.display_name());
-        if self.buffer.is_dirty() {
-            title.push('*');
-        }
-        self.header_title.set(&title);
+        self.doc.scroll_line = self.doc.scroll_line.min(max_scroll);
+        self.doc.selection.scroll_line = self.doc.scroll_line;
     }
 
     fn refresh_status_left(&mut self) {
         let mut text = String::from("Ln ");
-        push_usize(&mut text, self.buffer.cursor_line + 1);
+        push_usize(&mut text, self.doc.buffer.cursor_line + 1);
         text.push_str(", Col ");
-        push_usize(&mut text, self.buffer.cursor_col + 1);
+        push_usize(&mut text, self.doc.buffer.cursor_col + 1);
         if let Some(range) = self.selection_range() {
             text.push_str(" | Sel ");
             push_usize(&mut text, self.range_char_count(range));
@@ -567,28 +450,23 @@ impl EditApp {
 
     fn refresh_status_right(&mut self) {
         let mut text = String::new();
-        push_usize(&mut text, self.buffer.char_count());
-        text.push_str(" chars | ");
-        push_usize(&mut text, self.buffer.word_count());
-        text.push_str(" words | ");
-        push_usize(&mut text, self.buffer.line_count());
-        text.push_str(" lines | UTF-8 | ");
-        if self.is_temporary {
-            text.push_str("Temporary · ");
+        if self.doc.read_only {
+            text.push_str("Read-only   |   ")
         }
-        if self.buffer.is_dirty() {
-            text.push_str("Modified via VFS");
+        if self.doc.dirty {
+            text.push_str("Modified   |   ")
+        }
+        text.push_str(if self.doc.crlf {
+            "UTF-8   |   CRLF   |   Plain Text"
         } else {
-            text.push_str("Saved via VFS");
-        }
-        text.push_str(" | SunlightOS");
+            "UTF-8   |   LF   |   Plain Text"
+        });
         self.status_right.set(&text);
     }
 
     fn refresh_status_bars(&mut self) {
         self.refresh_status_left();
         self.refresh_status_right();
-        self.refresh_header_title();
     }
 
     fn set_status_message(&mut self, text: &str) {
@@ -597,51 +475,60 @@ impl EditApp {
     }
 
     fn note_document_changed(&mut self) {
+        self.startup_error.clear();
+        self.doc.record();
         self.document_revision = self.document_revision.wrapping_add(1);
-        self.selection.preferred_col = None;
+        self.doc.selection.preferred_col = None;
         self.refresh_status_bars();
         self.invalidate_find_matches();
     }
 
     fn invalidate_find_matches(&mut self) {
         self.find.doc_revision = 0;
+        self.find.matches.clear();
+        self.find.current_match = None;
     }
 
     fn open_real_file(&mut self, path: PathBuf) {
-        self.startup_error.clear();
+        if let Some(i) = (0..self.count()).find(|&i| {
+            self.at(i)
+                .user_path
+                .is_some_and(|p| p.as_str() == path.as_str())
+        }) {
+            self.select(i);
+            return;
+        }
         match read_utf8_file(path.as_bytes()) {
             Ok(content) => {
-                self.buffer = TextBuffer::from_utf8(&content);
-                self.backing_path = Some(path);
-                self.user_path = Some(path);
-                self.is_temporary = false;
-                self.scroll_line = 0;
-                self.clear_selection();
-                self.buffer.mark_saved();
-                self.document_revision = self.document_revision.wrapping_add(1);
-                self.focus = FocusTarget::Editor;
-                self.find.current_match = None;
+                if self.doc.backing_path.is_some() || self.doc.dirty {
+                    self.append()
+                }
+                let read_only = libc::stat(path.as_bytes())
+                    .is_ok_and(|st| st.mode & 0o222 == 0 && st.mode != 0);
+                self.doc.load(&content, path, read_only);
+                self.switched();
                 self.set_status_message("Opened");
             }
             Err(msg) => {
-                self.startup_error.set(msg);
-                self.set_status_message(msg);
+                if self.doc.backing_path.is_none() {
+                    self.startup_error.set(msg)
+                }
+                self.set_status_message(msg)
             }
         }
-        self.refresh_status_bars();
     }
 
     fn create_temp_document(&mut self) {
         self.startup_error.clear();
         match create_temp_backing_path() {
             Ok(path) => {
-                self.buffer = TextBuffer::new();
-                self.backing_path = Some(path);
-                self.user_path = None;
-                self.is_temporary = true;
-                self.scroll_line = 0;
+                self.doc.buffer = TextBuffer::new();
+                self.doc.backing_path = Some(path);
+                self.doc.user_path = None;
+                self.doc.is_temporary = true;
+                self.doc.scroll_line = 0;
                 self.clear_selection();
-                self.buffer.mark_saved();
+                self.doc.mark_saved();
                 self.document_revision = self.document_revision.wrapping_add(1);
             }
             Err(msg) => {
@@ -657,27 +544,31 @@ impl EditApp {
             return;
         }
         self.document_ready = true;
-        if let Some(path) = self.pending_user_path.take() {
-            self.open_real_file(path);
-        } else {
+        self.document_revision = 1;
+        if self.pending_user_paths.is_empty() {
             self.create_temp_document();
+            return;
         }
+        for path in core::mem::take(&mut self.pending_user_paths) {
+            self.open_real_file(path)
+        }
+        self.select(0);
     }
 
     fn save_to_backing(&mut self) -> Result<(), &'static str> {
-        let backing = self.backing_path.ok_or("No save path")?;
-        let content = self.buffer.to_utf8_string();
+        let backing = self.doc.backing_path.ok_or("No save path")?;
+        let content = self.doc.encoded();
         write_utf8_file(backing.as_bytes(), content.as_bytes())
     }
 
     fn save(&mut self) {
-        if self.is_temporary {
-            let _ = self.save_as(false);
+        if self.doc.is_temporary || self.doc.read_only {
+            let _ = self.save_as();
             return;
         }
         match self.save_to_backing() {
             Ok(()) => {
-                self.buffer.mark_saved();
+                self.doc.mark_saved();
                 self.set_status_message("Saved");
             }
             Err(msg) => self.set_status_message(msg),
@@ -685,7 +576,7 @@ impl EditApp {
         self.refresh_status_bars();
     }
 
-    fn save_as(&mut self, close_after_save: bool) -> bool {
+    fn save_as(&mut self) -> bool {
         let request = DialogRequest::SaveFile(SaveFileRequest {
             title: String::from("Save File"),
             initial_dir: self.dialog_initial_dir(),
@@ -705,9 +596,6 @@ impl EditApp {
                     Ok(()) => {
                         self.set_status_message("Saved");
                         self.refresh_status_bars();
-                        if close_after_save {
-                            request_close();
-                        }
                         true
                     }
                     Err(msg) => {
@@ -736,38 +624,47 @@ impl EditApp {
     }
 
     fn save_to_final_path(&mut self, path: PathBuf) -> Result<(), &'static str> {
-        let content = self.buffer.to_utf8_string();
-        write_utf8_file(path.as_bytes(), content.as_bytes())?;
-        self.backing_path = Some(path);
-        self.user_path = Some(path);
-        self.is_temporary = false;
-        self.buffer.mark_saved();
-        Ok(())
-    }
-
-    fn needs_close_prompt(&self) -> bool {
-        if self.is_temporary {
-            !self.buffer.is_content_empty() || self.buffer.is_dirty()
-        } else {
-            self.buffer.is_dirty()
+        if self
+            .others
+            .iter()
+            .any(|d| d.user_path.is_some_and(|p| p.as_str() == path.as_str()))
+        {
+            return Err("File already open");
         }
+        let content = self.doc.encoded();
+        write_utf8_file(path.as_bytes(), content.as_bytes())?;
+        self.doc.backing_path = Some(path);
+        self.doc.user_path = Some(path);
+        self.doc.is_temporary = false;
+        self.doc.read_only = false;
+        self.doc.mark_saved();
+        Ok(())
     }
 
     fn try_close(&mut self) {
         if self.active_dialog != ActiveDialog::None {
             return;
         }
-        if !self.needs_close_prompt() {
-            request_close();
+        self.close_menu();
+        if self.quitting && !self.doc.dirty {
+            if let Some(index) = (0..self.count()).find(|&i| self.at(i).dirty) {
+                self.select(index)
+            } else {
+                request_close();
+                return;
+            }
+        }
+        if !self.doc.dirty {
+            self.finish_close();
             return;
         }
-        if self.is_temporary {
-            self.active_dialog = ActiveDialog::SaveBeforeCloseTemporary;
-            self.layout_dialog_buttons();
+        self.dialog_focus = 0;
+        self.active_dialog = if self.doc.is_temporary {
+            ActiveDialog::SaveBeforeCloseTemporary
         } else {
-            self.active_dialog = ActiveDialog::SaveBeforeClose;
-            self.layout_dialog_buttons();
-        }
+            ActiveDialog::SaveBeforeClose
+        };
+        self.layout_dialog_buttons();
     }
 
     fn dismiss_dialog(&mut self) {
@@ -776,41 +673,23 @@ impl EditApp {
     }
 
     fn dialog_action(&mut self, action: DialogAction) -> bool {
-        match (self.active_dialog, action) {
-            (ActiveDialog::SaveBeforeClose, DialogAction::Save) => {
-                if self.save_to_backing().is_ok() {
-                    self.buffer.mark_saved();
-                    self.dismiss_dialog();
-                    request_close();
-                    return true;
-                }
-                self.set_status_message("Save failed");
-                false
-            }
-            (ActiveDialog::SaveBeforeClose, DialogAction::Discard) => {
-                self.dismiss_dialog();
-                request_close();
-                true
-            }
-            (ActiveDialog::SaveBeforeClose, DialogAction::Cancel) => {
-                self.dismiss_dialog();
-                true
-            }
-            (ActiveDialog::SaveBeforeCloseTemporary, DialogAction::Save) => {
-                self.dismiss_dialog();
-                self.save_as(true)
-            }
-            (ActiveDialog::SaveBeforeCloseTemporary, DialogAction::Discard) => {
-                self.dismiss_dialog();
-                request_close();
-                true
-            }
-            (ActiveDialog::SaveBeforeCloseTemporary, DialogAction::Cancel) => {
-                self.dismiss_dialog();
-                true
-            }
-            _ => false,
+        if self.active_dialog == ActiveDialog::None {
+            return false;
         }
+        self.dismiss_dialog();
+        match action {
+            DialogAction::Cancel => self.quitting = false,
+            DialogAction::Discard => self.finish_close(),
+            DialogAction::Save => {
+                self.save();
+                if self.doc.dirty {
+                    self.quitting = false
+                } else {
+                    self.finish_close()
+                }
+            }
+        }
+        true
     }
 
     fn dialog_panel_rect(&self) -> Rect {
@@ -876,7 +755,12 @@ impl EditApp {
         }
         match keycode {
             KEY_ESC => self.dialog_action(DialogAction::Cancel),
-            KEY_ENTER => self.dialog_action(DialogAction::Save),
+            KEY_ENTER => self.dialog_action(self.dialog_buttons[self.dialog_focus].action),
+            KEY_LEFT | KEY_RIGHT | 0x0f => {
+                self.dialog_focus =
+                    (self.dialog_focus + if keycode == KEY_LEFT { 2 } else { 1 }) % 3;
+                true
+            }
             _ => false,
         }
     }
@@ -891,44 +775,51 @@ impl EditApp {
 
     fn visible_line_count(&self) -> usize {
         let rect = self.editor_rect();
-        let lh = line_height(FontRole::MonoRegular).max(1) as u32;
+        let lh = self.font.line_height();
         (rect.h / lh).max(1) as usize
     }
 
     fn ensure_cursor_visible(&mut self) {
+        let rect = self.editor_rect();
+        TextEditor::new(rect, &mut self.doc.buffer, &mut self.doc.selection)
+            .with_font(&self.font)
+            .with_gutter_width(GUTTER_W)
+            .reveal_column();
         let visible = self.visible_line_count();
-        if self.buffer.cursor_line < self.scroll_line {
-            self.scroll_line = self.buffer.cursor_line;
-        } else if self.buffer.cursor_line >= self.scroll_line + visible {
-            self.scroll_line = self.buffer.cursor_line + 1 - visible;
+        if self.doc.buffer.cursor_line < self.doc.scroll_line {
+            self.doc.scroll_line = self.doc.buffer.cursor_line;
+        } else if self.doc.buffer.cursor_line >= self.doc.scroll_line + visible {
+            self.doc.scroll_line = self.doc.buffer.cursor_line + 1 - visible;
         }
     }
 
     fn update_shared_editor(&mut self, event: Event) -> bool {
-        self.selection.scroll_line = self.scroll_line;
-        self.selection.focused = self.focus == FocusTarget::Editor;
+        self.doc.selection.scroll_line = self.doc.scroll_line;
+        self.doc.selection.focused = self.focus == FocusTarget::Editor;
         let rect = self.editor_rect();
-        let response = TextEditor::new(rect, &mut self.buffer, &mut self.selection)
-            .with_font(&F_MONO)
+        let response = TextEditor::new(rect, &mut self.doc.buffer, &mut self.doc.selection)
+            .with_font(&self.font)
             .with_gutter_width(GUTTER_W)
             .with_menu_bounds(self.layout.root)
+            .with_editable(!self.doc.read_only)
             .with_clipboard_source(CLIP_SOURCE_APP)
             .update(event);
-        self.scroll_line = self.selection.scroll_line;
+        self.doc.scroll_line = self.doc.selection.scroll_line;
         self.apply_editor_response(response)
     }
 
     fn run_shared_editor_command(&mut self, command: TextCommand) -> bool {
-        self.selection.scroll_line = self.scroll_line;
-        self.selection.focused = true;
+        self.doc.selection.scroll_line = self.doc.scroll_line;
+        self.doc.selection.focused = true;
         let rect = self.editor_rect();
-        let response = TextEditor::new(rect, &mut self.buffer, &mut self.selection)
-            .with_font(&F_MONO)
+        let response = TextEditor::new(rect, &mut self.doc.buffer, &mut self.doc.selection)
+            .with_font(&self.font)
             .with_gutter_width(GUTTER_W)
             .with_menu_bounds(self.layout.root)
+            .with_editable(!self.doc.read_only)
             .with_clipboard_source(CLIP_SOURCE_APP)
             .command(command);
-        self.scroll_line = self.selection.scroll_line;
+        self.doc.scroll_line = self.doc.selection.scroll_line;
         self.apply_editor_response(response)
     }
 
@@ -942,8 +833,8 @@ impl EditApp {
                 TextCommand::Paste => "Pasted",
                 TextCommand::Delete => "Deleted",
                 TextCommand::SelectAll => "Selected all",
-                TextCommand::Undo => "Undo unavailable",
-                TextCommand::Redo => "Redo unavailable",
+                TextCommand::Undo => return self.dispatch_action(EditorAction::Undo),
+                TextCommand::Redo => return self.dispatch_action(EditorAction::Redo),
             };
             self.set_status_message(status);
         }
@@ -955,73 +846,9 @@ impl EditApp {
         response.consumed || response.changed || response.selection_changed
     }
 
-    fn toolbar_rect(&self) -> Rect {
-        self.layout.toolbar
-    }
-
-    fn toolbar_buttons(&self) -> [ToolbarButton; 6] {
-        let left = [
-            ToolbarButtonSpec {
-                action: EditorAction::Open,
-                label: "Open",
-            },
-            ToolbarButtonSpec {
-                action: EditorAction::Save,
-                label: "Save",
-            },
-            ToolbarButtonSpec {
-                action: EditorAction::SaveAs,
-                label: "Save As",
-            },
-            ToolbarButtonSpec {
-                action: EditorAction::Find,
-                label: "Find",
-            },
-            ToolbarButtonSpec {
-                action: EditorAction::Replace,
-                label: "Replace",
-            },
-            ToolbarButtonSpec {
-                action: EditorAction::About,
-                label: "", // now rendered as hamburger Material icon
-            },
-        ];
-        let rect = self.toolbar_rect();
-        let y = rect.y + (rect.h as i32 - TOOLBAR_BTN_W as i32) / 2;
-        let mut buttons = [ToolbarButton {
-            spec: left[0],
-            rect: Rect::new(0, 0, 0, 0),
-        }; 6];
-        let mut x = rect.x + PAD;
-        for (idx, spec) in left.iter().enumerate().take(5) {
-            buttons[idx] = ToolbarButton {
-                spec: *spec,
-                rect: Rect::new(x, y, TOOLBAR_BTN_W, TOOLBAR_BTN_W),
-            };
-            x += TOOLBAR_BTN_W as i32 + TOOLBAR_GAP;
-        }
-        buttons[5] = ToolbarButton {
-            spec: left[5],
-            rect: Rect::new(
-                rect.right() - PAD - TOOLBAR_BTN_W as i32,
-                y,
-                TOOLBAR_BTN_W,
-                TOOLBAR_BTN_W,
-            ),
-        };
-        buttons
-    }
-
-    fn toolbar_hit(&self, x: i32, y: i32) -> Option<usize> {
-        let point = Point::new(x, y);
-        self.toolbar_buttons()
-            .iter()
-            .position(|button| button.rect.contains(point))
-    }
-
     fn layout_find_panel(&mut self) {
         let panel = self.find_panel_rect();
-        let input_w = 240u32;
+        let input_w = panel.w.saturating_sub(210).min(240);
         let input_h = 28u32;
         let y = panel.y + 10;
         self.find.query.rect = Rect::new(80, y, input_w, input_h);
@@ -1038,120 +865,16 @@ impl EditApp {
         let query_changed = self.find.query.update(event);
         let replace_changed = self.find.replace_visible && self.find.replace.update(event);
         if query_changed {
-            self.find.query_revision = self.find.query_revision.wrapping_add(1);
+            self.find.doc_revision = 0;
             self.sync_find_matches();
         }
         query_changed || replace_changed
     }
 
-    fn menu_specs() -> &'static [MenuItemSpec] {
-        const HAMBURGER: &[MenuItemSpec] = &[
-            MenuItemSpec {
-                action: EditorAction::New,
-                label: "New",
-                icon: Some(ICON_NEW_TGA),
-            },
-            MenuItemSpec {
-                action: EditorAction::Open,
-                label: "Open",
-                icon: Some(ICON_OPEN_TGA),
-            },
-            MenuItemSpec {
-                action: EditorAction::Save,
-                label: "Save",
-                icon: Some(ICON_SAVE_TGA),
-            },
-            MenuItemSpec {
-                action: EditorAction::SaveAs,
-                label: "Save As",
-                icon: Some(ICON_SAVE_AS_TGA),
-            },
-            MenuItemSpec {
-                action: EditorAction::Find,
-                label: "Find",
-                icon: Some(ICON_FIND_TGA),
-            },
-            MenuItemSpec {
-                action: EditorAction::Replace,
-                label: "Replace",
-                icon: Some(ICON_REPLACE_TGA),
-            },
-            MenuItemSpec {
-                action: EditorAction::SelectAll,
-                label: "Select All",
-                icon: Some(ICON_SELECT_ALL_TGA),
-            },
-            MenuItemSpec {
-                action: EditorAction::Cut,
-                label: "Cut",
-                icon: Some(ICON_CUT_TGA),
-            },
-            MenuItemSpec {
-                action: EditorAction::Copy,
-                label: "Copy",
-                icon: Some(ICON_COPY_TGA),
-            },
-            MenuItemSpec {
-                action: EditorAction::Paste,
-                label: "Paste",
-                icon: Some(ICON_PASTE_TGA),
-            },
-            MenuItemSpec {
-                action: EditorAction::About,
-                label: "Editor Info",
-                icon: None,
-            },
-        ];
-        HAMBURGER
-    }
-
-    fn open_menu(&mut self, x: i32, y: i32) {
-        let specs = Self::menu_specs();
-        let menu_h = MENU_ITEM_H * specs.len() as u32 + 8;
-        let max_x = self.layout.root.right() - MENU_W as i32 - 6;
-        let max_y = self.layout.status.y - menu_h as i32 - 6;
-        let rect = Rect::new(
-            x.clamp(6, max_x.max(6)),
-            y.clamp(6, max_y.max(6)),
-            MENU_W,
-            menu_h,
-        );
-        let mut items = [MenuItem {
-            spec: MenuItemSpec {
-                action: EditorAction::About,
-                label: "",
-                icon: None,
-            },
-            rect: Rect::new(0, 0, 0, 0),
-            enabled: false,
-        }; 12];
-        for (i, spec) in specs.iter().enumerate() {
-            items[i] = MenuItem {
-                spec: *spec,
-                rect: Rect::new(
-                    rect.x + 4,
-                    rect.y + 4 + i as i32 * MENU_ITEM_H as i32,
-                    MENU_W - 8,
-                    MENU_ITEM_H,
-                ),
-                enabled: self.action_enabled(spec.action),
-            };
-        }
-        self.menu = Some(PopupMenu {
-            rect,
-            items,
-            count: specs.len(),
-        });
-    }
-
-    fn close_menu(&mut self) {
-        self.menu = None;
-    }
-
     fn selection_range(&self) -> Option<TextRange> {
-        let anchor = self.selection.anchor?;
-        let caret = self.buffer.cursor();
-        let range = self.buffer.normalized_range(anchor, caret);
+        let anchor = self.doc.selection.anchor?;
+        let caret = self.doc.buffer.cursor();
+        let range = self.doc.buffer.normalized_range(anchor, caret);
         if range.start == range.end {
             None
         } else {
@@ -1160,9 +883,9 @@ impl EditApp {
     }
 
     fn clear_selection(&mut self) {
-        self.selection.anchor = None;
-        self.selection.drag_anchor = None;
-        self.selection.drag_active = false;
+        self.doc.selection.anchor = None;
+        self.doc.selection.drag_anchor = None;
+        self.doc.selection.drag_active = false;
     }
 
     fn has_selection(&self) -> bool {
@@ -1170,7 +893,8 @@ impl EditApp {
     }
 
     fn range_char_count(&self, range: TextRange) -> usize {
-        self.buffer
+        self.doc
+            .buffer
             .extract_range(range.start, range.end)
             .chars()
             .count()
@@ -1180,7 +904,7 @@ impl EditApp {
         let Some(range) = self.selection_range() else {
             return false;
         };
-        let changed = self.buffer.delete_range(range.start, range.end);
+        let changed = self.doc.buffer.delete_range(range.start, range.end);
         if changed {
             self.clear_selection();
             self.note_document_changed();
@@ -1191,26 +915,54 @@ impl EditApp {
 
     fn selected_text(&self) -> Option<String> {
         self.selection_range()
-            .map(|range| self.buffer.extract_range(range.start, range.end))
+            .map(|range| self.doc.buffer.extract_range(range.start, range.end))
     }
 
     fn action_enabled(&self, action: EditorAction) -> bool {
         match action {
-            EditorAction::Cut | EditorAction::Copy => self.has_selection(),
-            EditorAction::ReplaceCurrent => self.find.current_match.is_some(),
-            EditorAction::ReplaceAll => !self.find.query.value().is_empty(),
+            EditorAction::Sidebar => self.client_bounds.w >= 360,
+            EditorAction::Copy => self.has_selection(),
+            EditorAction::Cut => self.has_selection() && !self.doc.read_only,
+            EditorAction::Undo => self.doc.can_step(false),
+            EditorAction::Redo => self.doc.can_step(true),
+            EditorAction::Paste | EditorAction::Replace => !self.doc.read_only,
+            EditorAction::ReplaceCurrent => {
+                !self.doc.read_only && self.find.current_match.is_some()
+            }
+            EditorAction::ReplaceAll => !self.doc.read_only && !self.find.query.value().is_empty(),
             EditorAction::FindNext | EditorAction::FindPrev => !self.find.query.value().is_empty(),
             _ => true,
         }
     }
 
     fn dispatch_action(&mut self, action: EditorAction) -> bool {
+        if !self.action_enabled(action) {
+            return false;
+        }
+        self.close_menu();
         match action {
-            EditorAction::New => {
-                if self.has_unsaved_content() && !self.confirm_discard_for_open() {
-                    self.set_status_message("New cancelled");
-                    return false;
+            EditorAction::CloseTab => {
+                self.close_tab(self.active);
+                true
+            }
+            EditorAction::Sidebar => {
+                self.sidebar = Some(self.layout.sidebar.w == 0);
+                self.invalidate_structure();
+                true
+            }
+            EditorAction::Appearance => {
+                self.light = !self.light;
+                true
+            }
+            EditorAction::Undo | EditorAction::Redo => {
+                if self.doc.step(action == EditorAction::Redo) {
+                    self.note_document_changed();
+                    self.ensure_cursor_visible();
                 }
+                true
+            }
+            EditorAction::New => {
+                self.append();
                 self.create_temp_document();
                 self.find.visible = false;
                 self.invalidate_structure();
@@ -1230,7 +982,7 @@ impl EditApp {
             }
             EditorAction::SaveAs => {
                 self.close_menu();
-                let _ = self.save_as(false);
+                let _ = self.save_as();
                 true
             }
             EditorAction::Find => {
@@ -1265,65 +1017,83 @@ impl EditApp {
             }
             EditorAction::About => {
                 self.close_menu();
-                self.set_status_message("Sunlight Edit · UTF-8 text editor");
+                self.set_status_message(&alloc::format!(
+                    "Sunlight Edit   |   {} chars   {} words   {} lines",
+                    self.doc.buffer.char_count(),
+                    self.doc.buffer.word_count(),
+                    self.doc.buffer.line_count()
+                ));
                 true
             }
         }
     }
 
     fn handle_navigation(&mut self, keycode: u8, shift: bool, ctrl: bool) -> bool {
-        let anchor_before = self.buffer.cursor();
+        let anchor_before = self.doc.buffer.cursor();
         let changed = if ctrl {
             match keycode {
-                KEY_LEFT => self.buffer.move_word_left(),
-                KEY_RIGHT => self.buffer.move_word_right(),
-                KEY_HOME => self.buffer.move_document_home(),
-                KEY_END => self.buffer.move_document_end(),
+                KEY_LEFT => self.doc.buffer.move_word_left(),
+                KEY_RIGHT => self.doc.buffer.move_word_right(),
+                KEY_HOME => self.doc.buffer.move_document_home(),
+                KEY_END => self.doc.buffer.move_document_end(),
                 _ => false,
             }
         } else {
             match keycode {
-                KEY_LEFT => self.buffer.move_left(),
-                KEY_RIGHT => self.buffer.move_right(),
+                KEY_LEFT => self.doc.buffer.move_left(),
+                KEY_RIGHT => self.doc.buffer.move_right(),
                 KEY_UP => {
                     let preferred = self
+                        .doc
                         .selection
                         .preferred_col
-                        .unwrap_or(self.buffer.cursor_col);
-                    let moved = self.buffer.move_up();
+                        .unwrap_or(self.doc.buffer.cursor_col);
+                    let moved = self.doc.buffer.move_up();
                     if moved {
-                        self.buffer.cursor_col =
-                            preferred.min(self.buffer.line_len_chars(self.buffer.cursor_line));
-                        self.selection.preferred_col = Some(preferred);
+                        self.doc.buffer.cursor_col = preferred
+                            .min(self.doc.buffer.line_len_chars(self.doc.buffer.cursor_line));
+                        self.doc.selection.preferred_col = Some(preferred);
                     }
                     moved
                 }
                 KEY_DOWN => {
                     let preferred = self
+                        .doc
                         .selection
                         .preferred_col
-                        .unwrap_or(self.buffer.cursor_col);
-                    let moved = self.buffer.move_down();
+                        .unwrap_or(self.doc.buffer.cursor_col);
+                    let moved = self.doc.buffer.move_down();
                     if moved {
-                        self.buffer.cursor_col =
-                            preferred.min(self.buffer.line_len_chars(self.buffer.cursor_line));
-                        self.selection.preferred_col = Some(preferred);
+                        self.doc.buffer.cursor_col = preferred
+                            .min(self.doc.buffer.line_len_chars(self.doc.buffer.cursor_line));
+                        self.doc.selection.preferred_col = Some(preferred);
                     }
                     moved
                 }
-                KEY_HOME => self.buffer.move_home(),
-                KEY_END => self.buffer.move_end(),
+                KEY_HOME => self.doc.buffer.move_home(),
+                KEY_END => self.doc.buffer.move_end(),
                 _ => false,
             }
         };
         if !changed {
+            if !shift
+                && self.has_selection()
+                && matches!(
+                    keycode,
+                    KEY_HOME | KEY_END | KEY_LEFT | KEY_RIGHT | KEY_UP | KEY_DOWN
+                )
+            {
+                self.clear_selection();
+                self.refresh_status_bars();
+                return true;
+            }
             return false;
         }
         if !matches!(keycode, KEY_UP | KEY_DOWN) {
-            self.selection.preferred_col = None;
+            self.doc.selection.preferred_col = None;
         }
         if shift {
-            self.selection.anchor.get_or_insert(anchor_before);
+            self.doc.selection.anchor.get_or_insert(anchor_before);
         } else {
             self.clear_selection();
         }
@@ -1339,15 +1109,23 @@ impl EditApp {
         if !pressed {
             return false;
         }
+        if self.menu_key(keycode) {
+            return true;
+        }
+        if keycode == 0x44 {
+            self.first_menu();
+            return true;
+        }
         if keycode == KEY_ESC {
-            if self.menu.is_some() {
-                self.close_menu();
+            if self.doc.selection.context_menu_open() {
+                self.doc.selection.close_context_menu();
                 return true;
             }
             if self.find.visible {
                 self.hide_find();
                 return true;
             }
+            self.quitting = true;
             self.try_close();
             return true;
         }
@@ -1380,8 +1158,12 @@ impl EditApp {
                 KEY_C => Some(EditorAction::Copy),
                 KEY_X => Some(EditorAction::Cut),
                 KEY_V => Some(EditorAction::Paste),
-                KEY_Y => None,
-                KEY_Z => None,
+                KEY_Y => Some(EditorAction::Redo),
+                KEY_Z => Some(if shift {
+                    EditorAction::Redo
+                } else {
+                    EditorAction::Undo
+                }),
                 _ => None,
             };
             if let Some(action) = action {
@@ -1392,11 +1174,11 @@ impl EditApp {
             return true;
         }
         match keycode {
-            KEY_DELETE => {
+            KEY_DELETE if !self.doc.read_only => {
                 if self.delete_selection() {
                     return true;
                 }
-                let changed = self.buffer.delete_forward();
+                let changed = self.doc.buffer.delete_forward();
                 if changed {
                     self.note_document_changed();
                     self.ensure_cursor_visible();
@@ -1437,6 +1219,7 @@ impl EditApp {
                 } else {
                     FocusTarget::Find
                 };
+                self.find.focus = self.focus;
                 self.layout_find_panel();
                 true
             }
@@ -1457,7 +1240,7 @@ impl EditApp {
                 };
                 if changed {
                     if self.focus == FocusTarget::Find {
-                        self.find.query_revision = self.find.query_revision.wrapping_add(1);
+                        self.find.doc_revision = 0;
                     }
                     self.sync_find_matches();
                 }
@@ -1478,7 +1261,7 @@ impl EditApp {
             };
             if changed {
                 if self.focus == FocusTarget::Find {
-                    self.find.query_revision = self.find.query_revision.wrapping_add(1);
+                    self.find.doc_revision = 0;
                     self.sync_find_matches();
                 }
                 return true;
@@ -1495,7 +1278,7 @@ impl EditApp {
         if let Some(text) = self.selected_text() {
             if !text.is_empty() && !text.contains('\n') && text.len() < FIND_QUERY_MAX {
                 self.find.query.set_text(&text);
-                self.find.query_revision = self.find.query_revision.wrapping_add(1);
+                self.find.doc_revision = 0;
             }
         }
         self.focus = FocusTarget::Find;
@@ -1533,7 +1316,7 @@ impl EditApp {
         if self.find.doc_revision == self.document_revision {
             return;
         }
-        self.find.matches = self.buffer.find_all(query);
+        self.find.matches = self.doc.buffer.find_all(query);
         self.find.doc_revision = self.document_revision;
         if self.find.matches.is_empty() {
             self.find.current_match = None;
@@ -1541,9 +1324,10 @@ impl EditApp {
         } else {
             self.find.current_match = Some(0);
             let range = self.find.matches[0];
-            self.buffer.set_cursor(range.end);
-            self.selection.anchor = Some(range.start);
+            self.doc.buffer.set_cursor(range.end);
+            self.doc.selection.anchor = Some(range.start);
             self.ensure_cursor_visible();
+            self.refresh_status_bars();
         }
     }
 
@@ -1556,7 +1340,6 @@ impl EditApp {
             self.set_status_message("Find query is empty");
             return false;
         }
-        self.find.doc_revision = 0;
         self.sync_find_matches();
         if self.find.matches.is_empty() {
             return false;
@@ -1574,15 +1357,14 @@ impl EditApp {
         };
         self.find.current_match = Some(next);
         let range = self.find.matches[next];
-        self.buffer.set_cursor(range.end);
-        self.selection.anchor = Some(range.start);
+        self.doc.buffer.set_cursor(range.end);
+        self.doc.selection.anchor = Some(range.start);
         self.ensure_cursor_visible();
         self.refresh_status_bars();
         true
     }
 
     fn replace_current_match(&mut self) -> bool {
-        self.find.doc_revision = 0;
         self.sync_find_matches();
         let Some(index) = self.find.current_match else {
             self.set_status_message("No match selected");
@@ -1594,6 +1376,7 @@ impl EditApp {
         let replacement = String::from(self.find.replace.value());
         let range = self.find.matches[index];
         let changed = self
+            .doc
             .buffer
             .replace_range(range.start, range.end, &replacement);
         if changed {
@@ -1613,13 +1396,17 @@ impl EditApp {
             return false;
         }
         let replacement = String::from(self.find.replace.value());
-        let matches = self.buffer.find_all(&query);
+        let matches = self.doc.buffer.find_all(&query);
         if matches.is_empty() {
             self.set_status_message("No matches");
             return false;
         }
-        let text = self.buffer.to_utf8_string().replace(&query, &replacement);
-        self.buffer = TextBuffer::from_utf8(&text);
+        let text = self
+            .doc
+            .buffer
+            .to_utf8_string()
+            .replace(&query, &replacement);
+        self.doc.buffer = TextBuffer::from_utf8(&text);
         self.clear_selection();
         self.note_document_changed();
         self.find.doc_revision = 0;
@@ -1628,114 +1415,27 @@ impl EditApp {
         true
     }
 
-    fn draw_header(&self, canvas: &mut Canvas, theme: &Theme) {
-        let rect = self.layout.header;
-        canvas.fill_rect(rect, theme.panel);
-        canvas.hbar(rect.x, rect.bottom() - 1, rect.w, 1, theme.border);
-        draw_text_vcenter(
-            canvas,
-            self.header_title.as_str(),
-            PAD,
-            rect.y,
-            rect.h,
-            &TextStyle::new(FontRole::UiMedium, theme.text),
-        );
-        draw_text_vcenter(
-            canvas,
-            "Sunlight Edit",
-            rect.right() - 120,
-            rect.y,
-            rect.h,
-            &TextStyle::new(FontRole::UiSmall, theme.text_dim),
-        );
-    }
-
-    fn draw_toolbar_button(
-        &self,
-        canvas: &mut Canvas,
-        theme: &Theme,
-        idx: usize,
-        button: ToolbarButton,
-    ) {
-        let state = if self.toolbar_pressed == Some(idx) {
-            ButtonState::Pressed
-        } else if self.toolbar_hover == Some(idx) {
-            ButtonState::Hovered
-        } else {
-            ButtonState::Normal
-        };
-        let bg = match state {
-            ButtonState::Hovered => theme.panel_alt,
-            ButtonState::Pressed => theme.border,
-            _ => theme.panel,
-        };
-        canvas.fill_rounded_rect(button.rect, 6, bg);
-        canvas.stroke_rounded_rect(button.rect, 6, 1, theme.border);
-        if let Some(icon) = self.icons.icon_for(button.spec.action) {
-            // Use tinted monochrome Material icon so it matches theme (monochrome action icons).
-            canvas.draw_tga_icon_tinted(
-                icon,
-                Rect::new(
-                    button.rect.x + 12,
-                    button.rect.y + 12,
-                    TOOLBAR_ICON,
-                    TOOLBAR_ICON,
-                ),
-                theme.icon_foreground,
-            );
-        } else {
-            draw_text_vcenter(
-                canvas,
-                button.spec.label,
-                button.rect.x + 6,
-                button.rect.y,
-                button.rect.h,
-                &TextStyle::new(FontRole::UiSmall, theme.text),
-            );
-        }
-    }
-
-    fn draw_toolbar(&self, canvas: &mut Canvas, theme: &Theme) {
-        let rect = self.toolbar_rect();
-        canvas.fill_rect(rect, theme.panel);
-        canvas.hbar(rect.x, rect.bottom() - 1, rect.w, 1, theme.border);
-        for (idx, button) in self.toolbar_buttons().iter().enumerate() {
-            self.draw_toolbar_button(canvas, theme, idx, *button);
-        }
-    }
-
     fn draw_match_highlight(&self, canvas: &mut Canvas, theme: &Theme, highlight: MatchHighlight) {
         let rect = self.editor_rect();
         let gutter = Rect::new(rect.x, rect.y, GUTTER_W, rect.h);
-        let text_x = gutter.right() + PAD;
-        let lh = line_height(FontRole::MonoRegular).max(1) as i32;
+        let text_x = gutter.right() + PAD - self.doc.selection.scroll_x as i32;
+        let lh = self.font.line_height().max(1) as i32;
         if highlight.range.start.line != highlight.range.end.line {
             return;
         }
         let line_idx = highlight.range.start.line;
-        if line_idx < self.scroll_line {
+        if line_idx < self.doc.scroll_line {
             return;
         }
-        let row = line_idx - self.scroll_line;
+        let row = line_idx - self.doc.scroll_line;
         let y = rect.y + row as i32 * lh;
         if y >= rect.bottom() {
             return;
         }
-        let line = self.buffer.line(line_idx).unwrap_or("");
-        let prefix: String = line.chars().take(highlight.range.start.col).collect();
-        let selected: String = line
-            .chars()
-            .skip(highlight.range.start.col)
-            .take(
-                highlight
-                    .range
-                    .end
-                    .col
-                    .saturating_sub(highlight.range.start.col),
-            )
-            .collect();
-        let sx = text_x + measure_text(&prefix, FontRole::MonoRegular).w as i32;
-        let sw = measure_text(&selected, FontRole::MonoRegular).w.max(4) as i32;
+        let line = self.doc.buffer.line(line_idx).unwrap_or("");
+        let byte = |col| line.char_indices().nth(col).map_or(line.len(), |(i, _)| i);
+        let start = byte(highlight.range.start.col);
+        let end = byte(highlight.range.end.col);
         let fill = if highlight.current {
             Color::rgba(theme.accent.r(), theme.accent.g(), theme.accent.b(), 110)
         } else {
@@ -1746,28 +1446,53 @@ impl EditApp {
                 60,
             )
         };
-        for py in y..(y + lh - 1).min(rect.bottom()) {
-            for px in sx..sx + sw {
-                canvas.blend_pixel(px, py, fill);
+        let mut paint = |offset: i32, width: u32| {
+            let sx = text_x + offset;
+            for py in y..(y + lh - 1).min(rect.bottom()) {
+                for px in sx.max(gutter.right() + PAD)..(sx + width as i32).min(rect.right()) {
+                    canvas.blend_pixel(px, py, fill);
+                }
             }
+        };
+        if let Some(layout) = self.font.editing_line(line) {
+            layout.highlight(start..end, &mut paint);
+        } else {
+            paint(
+                F_MONO.measure_w(&line[..start]) as i32,
+                F_MONO.measure_w(&line[start..end]).max(4),
+            );
         }
     }
 
     fn draw_editor(&mut self, canvas: &mut Canvas, theme: &Theme) {
         let rect = self.editor_rect();
-        self.selection.scroll_line = self.scroll_line;
-        self.selection.focused = self.focus == FocusTarget::Editor;
+        self.doc.selection.scroll_line = self.doc.scroll_line;
+        self.doc.selection.focused = self.focus == FocusTarget::Editor;
         {
-            let editor = TextEditor::new(rect, &mut self.buffer, &mut self.selection)
-                .with_font(&F_MONO)
-                .with_caret_visible(self.caret_visible)
+            let editor = TextEditor::new(rect, &mut self.doc.buffer, &mut self.doc.selection)
+                .with_font(&self.font)
+                .with_current_line()
+                .with_caret_visible(self.caret_visible && self.focused && self.menu.is_none())
                 .with_gutter_width(GUTTER_W)
                 .with_menu_bounds(self.layout.root)
+                .with_editable(!self.doc.read_only)
                 .with_clipboard_source(CLIP_SOURCE_APP);
             editor.draw_surface(canvas, theme);
         }
         if self.find.visible {
-            for (idx, range) in self.find.matches.iter().enumerate() {
+            let first = self
+                .find
+                .matches
+                .partition_point(|range| range.start.line < self.doc.scroll_line);
+            let limit = self.doc.scroll_line + self.visible_line_count();
+            for (idx, range) in self
+                .find
+                .matches
+                .iter()
+                .enumerate()
+                .skip(first)
+                .take_while(|(_, range)| range.start.line < limit)
+            {
                 self.draw_match_highlight(
                     canvas,
                     theme,
@@ -1782,10 +1507,11 @@ impl EditApp {
 
     fn draw_editor_context_menu(&mut self, canvas: &mut Canvas, theme: &Theme) {
         let rect = self.editor_rect();
-        let editor = TextEditor::new(rect, &mut self.buffer, &mut self.selection)
-            .with_font(&F_MONO)
+        let editor = TextEditor::new(rect, &mut self.doc.buffer, &mut self.doc.selection)
+            .with_font(&self.font)
             .with_gutter_width(GUTTER_W)
             .with_menu_bounds(self.layout.root)
+            .with_editable(!self.doc.read_only)
             .with_clipboard_source(CLIP_SOURCE_APP);
         editor.draw_context_menu(canvas, theme);
     }
@@ -1805,7 +1531,7 @@ impl EditApp {
             self.find.query.rect.h,
             &TextStyle::new(FontRole::UiSmall, theme.text),
         );
-        self.find.query.draw(canvas, theme);
+        self.find.query.draw_field(canvas, theme);
         if self.find.replace_visible {
             draw_text_vcenter(
                 canvas,
@@ -1815,7 +1541,7 @@ impl EditApp {
                 self.find.replace.rect.h,
                 &TextStyle::new(FontRole::UiSmall, theme.text),
             );
-            self.find.replace.draw(canvas, theme);
+            self.find.replace.draw_field(canvas, theme);
         }
         let mut info = String::new();
         if self.find.query.value().is_empty() {
@@ -1824,25 +1550,27 @@ impl EditApp {
             push_usize(&mut info, self.find.matches.len());
             info.push_str(" matches");
         }
-        draw_text_vcenter(
-            canvas,
-            &info,
-            self.find.query.rect.right() + 12,
-            self.find.query.rect.y,
-            self.find.query.rect.h,
-            &TextStyle::new(FontRole::UiSmall, theme.text_dim),
-        );
+        if rect.w > 610 {
+            draw_text_vcenter(
+                canvas,
+                &info,
+                self.find.query.rect.right() + 12,
+                self.find.query.rect.y,
+                self.find.query.rect.h,
+                &TextStyle::new(FontRole::UiSmall, theme.text_dim),
+            );
+        }
         self.draw_find_action_button(
             canvas,
             theme,
             EditorAction::FindPrev,
-            Rect::new(rect.right() - 180, self.find.query.rect.y, 28, 28),
+            Rect::new(rect.right() - 76, self.find.query.rect.y, 28, 28),
         );
         self.draw_find_action_button(
             canvas,
             theme,
             EditorAction::FindNext,
-            Rect::new(rect.right() - 148, self.find.query.rect.y, 28, 28),
+            Rect::new(rect.right() - 44, self.find.query.rect.y, 28, 28),
         );
         if self.find.replace_visible {
             self.draw_find_action_button(
@@ -1878,12 +1606,17 @@ impl EditApp {
             },
         );
         canvas.stroke_rounded_rect(rect, 6, 1, theme.border);
-        if let Some(icon) = self.icons.icon_for(action) {
-            canvas.draw_tga_icon_tinted(
-                icon,
-                Rect::new(rect.x + ((rect.w as i32 - 16) / 2), rect.y + 6, 16, 16),
+        if matches!(action, EditorAction::FindNext | EditorAction::FindPrev) {
+            chrome::icon(
+                canvas,
+                rect,
+                if action == EditorAction::FindNext {
+                    sunlight_icons::Symbol::Next
+                } else {
+                    sunlight_icons::Symbol::Previous
+                },
                 if enabled {
-                    theme.icon_foreground
+                    theme.text
                 } else {
                     theme.icon_disabled
                 },
@@ -1940,7 +1673,12 @@ impl EditApp {
             theme.panel
         };
         canvas.fill_rounded_rect(btn.rect, 5, fill);
-        canvas.stroke_rounded_rect(btn.rect, 5, 1, theme.border);
+        canvas.stroke_rounded_rect(
+            btn.rect,
+            5,
+            1,
+            if hovered { theme.accent } else { theme.border },
+        );
         draw_text_vcenter(
             canvas,
             btn.label,
@@ -1959,82 +1697,52 @@ impl EditApp {
         let panel = self.dialog_panel_rect();
         canvas.fill_rounded_rect_with_border(panel, 8, theme.panel, theme.border, 1);
 
-        let title = match self.active_dialog {
-            ActiveDialog::SaveBeforeClose => "Save changes before closing?",
-            ActiveDialog::SaveBeforeCloseTemporary => {
-                "Save changes before closing this temporary document?"
-            }
-            ActiveDialog::None => "",
-        };
-        draw_text(
+        label(
             canvas,
-            title,
-            panel.x + DIALOG_PAD,
-            panel.y + DIALOG_PAD,
-            &TextStyle::new(FontRole::UiMedium, theme.text),
+            Rect::new(panel.x + 16, panel.y + 12, panel.w.saturating_sub(32), 26),
+            "Save changes before closing?",
+            theme.text,
+            FontRole::UiMedium,
         );
-
-        for btn in &self.dialog_buttons[..self.dialog_button_count] {
-            self.draw_dialog_button(canvas, theme, *btn, false);
+        self.document_label(
+            canvas,
+            Rect::new(panel.x + 16, panel.y + 40, panel.w.saturating_sub(32), 24),
+            self.doc.label(),
+            theme.text_dim,
+            FontRole::UiRegular,
+        );
+        for (i, btn) in self.dialog_buttons[..self.dialog_button_count]
+            .iter()
+            .enumerate()
+        {
+            self.draw_dialog_button(canvas, theme, *btn, i == self.dialog_focus);
         }
     }
 
-    fn draw_popup_menu(&self, canvas: &mut Canvas, theme: &Theme) {
-        let Some(menu) = self.menu else {
-            return;
-        };
-        canvas.fill_rounded_rect(menu.rect, 8, theme.panel);
-        canvas.stroke_rounded_rect(menu.rect, 8, 1, theme.border);
-        for item in &menu.items[..menu.count] {
-            let item_bg = if item.enabled {
-                theme.panel_alt
-            } else {
-                theme.panel
-            };
-            canvas.fill_rect(item.rect, item_bg);
-            if let Some(icon) = item
-                .spec
-                .icon
-                .and_then(|_| self.icons.icon_for(item.spec.action))
-            {
-                let col = if item.enabled {
-                    theme.icon_foreground
-                } else {
-                    theme.icon_disabled
-                };
-                canvas.draw_tga_icon_tinted(
-                    icon,
-                    Rect::new(item.rect.x + 4, item.rect.y + 4, 16, 16),
-                    col,
-                );
-            }
-            draw_text_vcenter(
-                canvas,
-                item.spec.label,
-                item.rect.x + 24,
-                item.rect.y,
-                item.rect.h,
-                &TextStyle::new(
-                    FontRole::UiRegular,
-                    if item.enabled {
-                        theme.text
-                    } else {
-                        theme.text_dim
-                    },
-                ),
+    fn draw_status(&self, c: &mut Canvas, t: &Theme) {
+        let r = self.layout.status;
+        c.fill_rect(r, t.panel);
+        c.hbar(r.x, r.y, r.w, 1, t.border);
+        let role = FontRole::UiSmall;
+        let right = self.status_right.as_str();
+        let left = self.status_left.as_str();
+        let info = alloc::format!("{left}   |   {right}");
+        let w = measure_text(&info, role).w + 12;
+        let x = r.w.saturating_sub(w) as i32;
+        let msg = self.status_center.as_str();
+        if !msg.is_empty() {
+            label(
+                c,
+                Rect::new(10, r.y, if x < 150 { r.w } else { x as u32 - 16 }, r.h),
+                msg,
+                t.text,
+                role,
             );
+            if x < 150 {
+                return;
+            }
         }
-    }
-
-    fn draw_status(&self, canvas: &mut Canvas, theme: &Theme) {
-        let rect = self.layout.status;
-        StatusBar::new(
-            rect,
-            self.status_left.as_str(),
-            self.status_center.as_str(),
-            self.status_right.as_str(),
-        )
-        .draw(canvas, theme);
+        label(c, Rect::new(x.max(6), r.y, w, r.h), &info, t.text, role);
     }
 
     fn handle_find_panel_click(&mut self, x: i32, y: i32) -> bool {
@@ -2042,13 +1750,13 @@ impl EditApp {
             return false;
         }
         let prev = Rect::new(
-            self.find_panel_rect().right() - 180,
+            self.find_panel_rect().right() - 76,
             self.find.query.rect.y,
             28,
             28,
         );
         let next = Rect::new(
-            self.find_panel_rect().right() - 148,
+            self.find_panel_rect().right() - 44,
             self.find.query.rect.y,
             28,
             28,
@@ -2080,21 +1788,46 @@ impl EditApp {
         }
         false
     }
-
-    fn show_menu_from_toolbar(&mut self) {
-        let button = self.toolbar_buttons()[5];
-        self.open_menu(button.rect.x - 120, button.rect.bottom() + 4);
-    }
 }
-
-impl App for EditApp {
+impl App for EditApp<'_> {
+    fn take_window_action(&mut self) -> Option<WindowAction> {
+        let action = self.window_action.take();
+        if action == Some(WindowAction::MaximizeToggle) {
+            self.maximized = !self.maximized
+        }
+        action
+    }
     fn close_requested(&mut self) -> bool {
-        self.try_close();
+        if self.active_dialog == ActiveDialog::None {
+            self.quitting = true;
+            self.try_close();
+        }
         true
     }
 
     fn desktop_shortcut(&mut self, shortcut: sunlight_ui::DesktopShortcut) -> Option<bool> {
+        use sunlight_ui::DesktopShortcut::*;
+        if self.active_dialog != ActiveDialog::None {
+            return Some(false);
+        }
         match shortcut {
+            NewTab => Some(self.dispatch_action(EditorAction::New)),
+            CloseTab => {
+                self.close_tab(self.active);
+                Some(true)
+            }
+            NextTab | PreviousTab => {
+                self.select(
+                    (self.active
+                        + if shortcut == NextTab {
+                            1
+                        } else {
+                            self.count() - 1
+                        })
+                        % self.count(),
+                );
+                Some(true)
+            }
             sunlight_ui::DesktopShortcut::Quit => Some(self.close_requested()),
             sunlight_ui::DesktopShortcut::NewWindow => {
                 if self.active_dialog == ActiveDialog::None
@@ -2110,6 +1843,8 @@ impl App for EditApp {
     }
 
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
+        let light = Theme::sunlight_light();
+        let theme = if self.light { &light } else { theme };
         if self.client_bounds.size() != Size::new(canvas.width, canvas.height) {
             let _ = self.set_client_bounds(canvas.width, canvas.height);
         } else {
@@ -2117,14 +1852,19 @@ impl App for EditApp {
         }
         self.layout_find_panel();
         canvas.fill_rect(self.layout.root, theme.bg);
-        self.draw_header(canvas, theme);
-        self.draw_toolbar(canvas, theme);
+        self.draw_chrome(canvas, theme);
         self.draw_find_panel(canvas, theme);
         self.draw_editor(canvas, theme);
         self.draw_startup_error(canvas, theme);
         self.draw_status(canvas, theme);
-        self.draw_popup_menu(canvas, theme);
         self.draw_editor_context_menu(canvas, theme);
+        if self.find.visible {
+            self.find.query.draw_context_menu(canvas, theme);
+            if self.find.replace_visible {
+                self.find.replace.draw_context_menu(canvas, theme)
+            }
+        }
+        self.draw_popup_menu(canvas, theme);
         self.draw_active_dialog(canvas, theme);
     }
 
@@ -2134,11 +1874,49 @@ impl App for EditApp {
     }
 
     fn update(&mut self, event: Event) -> bool {
+        self.doc.remember_position();
+        if matches!(event, Event::Key(_) | Event::KeyPress { pressed: true, .. }) {
+            self.caret_visible = true;
+            self.caret_ticks = 0;
+        }
+        if matches!(event, Event::Key('\n'))
+            && (self.menu.is_some()
+                || self.active_dialog != ActiveDialog::None
+                || self.focus != FocusTarget::Editor)
+        {
+            return self.handle_key_press(KEY_ENTER, true, false, false);
+        }
+        if let Event::FocusChanged { focused } = event {
+            self.focused = focused;
+            if !focused {
+                self.close_menu();
+                self.pressed = None;
+                self.last_drag = None;
+            }
+        }
+        if self.menu.is_some() {
+            match event {
+                Event::Key(_) | Event::MouseDown { .. } => return false,
+                Event::MouseMove { x, y } => return self.menu_move(Point::new(x, y), false),
+                Event::Click { x, y } => return self.menu_move(Point::new(x, y), true),
+                Event::MouseWheel { delta, .. } => {
+                    return self.menu_key(if delta > 0 { KEY_DOWN } else { KEY_UP })
+                }
+                _ => {}
+            }
+        }
+
         match event {
             Event::Tick => {
                 let mut redraw = false;
                 self.caret_ticks = self.caret_ticks.wrapping_add(1);
-                if self.caret_ticks % 5 == 0 {
+                if self.focused
+                    && self.focus == FocusTarget::Editor
+                    && self.active_dialog == ActiveDialog::None
+                    && self.menu.is_none()
+                    && !self.doc.read_only
+                    && self.caret_ticks % 5 == 0
+                {
                     self.caret_visible = !self.caret_visible;
                     redraw = true;
                 }
@@ -2152,14 +1930,14 @@ impl App for EditApp {
                 redraw
             }
             Event::Click { x, y } => {
-                self.toolbar_pressed = None;
+                self.hover = None;
                 if self.active_dialog != ActiveDialog::None {
                     if let Some(action) = self.dialog_button_hit(x, y) {
                         return self.dialog_action(action);
                     }
                     return false;
                 }
-                if self.selection.context_menu_open() {
+                if self.doc.selection.context_menu_open() {
                     return self.update_shared_editor(Event::Click { x, y });
                 }
                 if self.find.visible
@@ -2168,27 +1946,12 @@ impl App for EditApp {
                 {
                     return self.update_find_inputs(Event::Click { x, y });
                 }
-                if let Some(menu) = self.menu {
-                    let p = Point::new(x, y);
-                    if menu.rect.contains(p) {
-                        if let Some(item) = menu.items[..menu.count]
-                            .iter()
-                            .find(|item| item.rect.contains(p) && item.enabled)
-                        {
-                            return self.dispatch_action(item.spec.action);
-                        }
-                        return true;
+                let hit = self.hit(Point::new(x, y));
+                if let Some(pressed) = self.pressed.take() {
+                    if hit == Some(pressed) {
+                        self.activate(pressed)
                     }
-                    self.close_menu();
                     return true;
-                }
-                if let Some(idx) = self.toolbar_hit(x, y) {
-                    if idx == 5 {
-                        self.show_menu_from_toolbar();
-                        return true;
-                    }
-                    let buttons = self.toolbar_buttons();
-                    return self.dispatch_action(buttons[idx].spec.action);
                 }
                 if self.handle_find_panel_click(x, y) {
                     return true;
@@ -2218,8 +1981,13 @@ impl App for EditApp {
                 if self.active_dialog != ActiveDialog::None {
                     return false;
                 }
-                if button == 0 {
-                    self.toolbar_pressed = self.toolbar_hit(x, y);
+                if button == 0
+                    && !self.doc.selection.context_menu_open()
+                    && !self.find.query.context_menu_open()
+                    && !self.find.replace.context_menu_open()
+                    && self.press(Point::new(x, y), monotonic_millis())
+                {
+                    return true;
                 }
                 if self.editor_rect().contains(Point::new(x, y)) {
                     self.focus = FocusTarget::Editor;
@@ -2254,16 +2022,26 @@ impl App for EditApp {
                 if self.update_shared_editor(Event::MouseMove { x, y }) {
                     return true;
                 }
-                let hover = self.toolbar_hit(x, y);
-                if hover != self.toolbar_hover {
-                    self.toolbar_hover = hover;
+                let hover = self.hit(Point::new(x, y));
+                if hover != self.hover {
+                    self.hover = hover;
                     return true;
                 }
                 find_redraw
             }
-            Event::MouseWheel { .. } => {
+            Event::MouseWheel { x, y, delta } => {
                 if self.active_dialog != ActiveDialog::None || self.menu.is_some() {
                     return false;
+                }
+                let p = Point::new(x, y);
+                if self.layout.toolbar.contains(p) || self.layout.sidebar.contains(p) {
+                    let i = if delta > 0 {
+                        (self.active + 1).min(self.count() - 1)
+                    } else {
+                        self.active.saturating_sub(1)
+                    };
+                    self.select(i);
+                    return true;
                 }
                 self.update_shared_editor(event)
             }
@@ -2277,7 +2055,7 @@ impl App for EditApp {
             } => self.handle_key_press(keycode, pressed, shift, ctrl),
             Event::FocusChanged { focused: false }
             | Event::PointerOwnership { owned: false, .. } => {
-                self.toolbar_pressed = None;
+                self.hover = None;
                 let find_changed = self.update_find_inputs(event);
                 find_changed | self.update_shared_editor(event)
             }
@@ -2294,15 +2072,16 @@ impl App for EditApp {
     }
 }
 
-impl EditApp {
+impl<'a> EditApp<'a> {
     fn dialog_initial_dir(&self) -> Option<String> {
-        self.user_path
+        self.doc
+            .user_path
             .and_then(path_parent_string)
             .or_else(libc::file_ops::documents)
     }
 
     fn dialog_suggested_name(&self) -> String {
-        if let Some(path) = self.user_path {
+        if let Some(path) = self.doc.user_path {
             return String::from(path.file_name());
         }
         String::from("untitled.txt")
@@ -2322,19 +2101,7 @@ impl EditApp {
         }
     }
 
-    fn has_unsaved_content(&self) -> bool {
-        if self.is_temporary {
-            !self.buffer.is_content_empty() || self.buffer.is_dirty()
-        } else {
-            self.buffer.is_dirty()
-        }
-    }
-
     fn open_with_dialog(&mut self) {
-        if self.has_unsaved_content() && !self.confirm_discard_for_open() {
-            self.set_status_message("Open cancelled");
-            return;
-        }
         let request = DialogRequest::OpenFile(OpenFileRequest {
             title: String::from("Open File"),
             initial_dir: self.dialog_initial_dir(),
@@ -2360,33 +2127,7 @@ impl EditApp {
             Err(message) => self.set_status_message(message),
         }
     }
-
-    fn confirm_discard_for_open(&mut self) -> bool {
-        let request = DialogRequest::Confirm(ConfirmRequest {
-            common: DialogCommonOptions {
-                title: String::from("Discard Changes?"),
-                message: String::from("Opening another file will discard unsaved changes."),
-                severity: sunlight_dialogs::DialogSeverity::Question,
-                silent: false,
-            },
-            style: ConfirmStyle::OkCancel,
-            default_button: DialogChoiceButton::Cancel,
-        });
-        match show_dialog(&request) {
-            Ok(DialogResult::Ok | DialogResult::Yes) => true,
-            Ok(DialogResult::Error(message)) => {
-                self.set_status_message(&message);
-                false
-            }
-            Err(message) => {
-                self.set_status_message(message);
-                false
-            }
-            _ => false,
-        }
-    }
 }
-
 fn push_usize(out: &mut String, mut n: usize) {
     if n == 0 {
         out.push('0');
@@ -2428,7 +2169,10 @@ fn read_utf8_file(path: &[u8]) -> Result<String, &'static str> {
     let mut out = Vec::with_capacity(4096);
     let mut chunk = [0u8; 4096];
     loop {
-        let n = libc::read(fd, &mut chunk).map_err(|_| "Read failed")?;
+        let n = libc::read(fd, &mut chunk).map_err(|_| {
+            let _ = libc::close(fd);
+            "Read failed"
+        })?;
         if n == 0 {
             break;
         }
@@ -2439,25 +2183,16 @@ fn read_utf8_file(path: &[u8]) -> Result<String, &'static str> {
         out.extend_from_slice(&chunk[..n]);
     }
     let _ = libc::close(fd);
-    core::str::from_utf8(&out)
-        .map(String::from)
-        .map_err(|_| "Invalid UTF-8")
+    String::from_utf8(out).map_err(|_| "Invalid UTF-8")
 }
 
 fn write_utf8_file(path: &[u8], data: &[u8]) -> Result<(), &'static str> {
     let fd = libc::open_with_flags(path, libc::O_WRONLY | libc::O_CREAT | libc::O_TRUNC)
         .map_err(|_| "Could not open for writing")?;
-    let mut offset = 0usize;
-    while offset < data.len() {
-        let n = libc::write(fd, &data[offset..]).map_err(|_| "Write failed")?;
-        if n == 0 {
-            let _ = libc::close(fd);
-            return Err("Write stalled");
-        }
-        offset += n;
-    }
-    let _ = libc::close(fd);
-    Ok(())
+    let result = libc::write_all(fd, data);
+    let closed = libc::close(fd);
+    result.map_err(|_| "Write failed")?;
+    closed.map_err(|_| "Close failed")
 }
 
 fn touch_empty_file(path: &[u8]) -> Result<(), &'static str> {
@@ -2509,13 +2244,6 @@ fn collect_argv(argc: u64, argv: *const *const u8) -> ([String; MAX_ARGC], usize
         }
     }
     (out, kept)
-}
-
-fn parse_user_path_arg(argc: u64, argv: *const *const u8) -> Option<PathBuf> {
-    let (args, count) = collect_argv(argc, argv);
-    let slice: Vec<&str> = args[..count].iter().map(String::as_str).collect();
-    let user_args = if count > 0 { &slice[1..] } else { &[][..] };
-    extract_first_real_file_path(user_args).and_then(PathBuf::from_str)
 }
 
 fn path_parent_string(path: PathBuf) -> Option<String> {
@@ -2612,14 +2340,22 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, envp: *const *const 
         Some(sunlight_ipc::getpid()),
     );
 
-    let pending_user_path = parse_user_path_arg(argc, argv);
-    let mut app = EditApp::new(pending_user_path);
+    let (args, count) = collect_argv(argc, argv);
+    let search_fonts = EditorFont::default();
+    let search = search_fonts.localized();
+    let mut app = EditApp::new(Some(&search));
+    app.pending_user_paths = args[..count]
+        .iter()
+        .skip(1)
+        .filter(|arg| !is_ignored_launch_arg(arg))
+        .filter_map(|arg| PathBuf::from_str(arg))
+        .collect();
 
     let mut window = match Window::connect(WindowConfig {
         width: WIN_W,
         height: WIN_H,
         title: "Sunlight Edit",
-        decoration: WindowDecoration::Normal,
+        decoration: WindowDecoration::Client,
     }) {
         Some(w) => w,
         None => {
@@ -2630,6 +2366,7 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, envp: *const *const 
         }
     };
 
+    app.light = libc::env::getenv(b"SUNLIGHT_THEME") == Some("light");
     window.run(&mut app);
     ProcessExit::exit(0);
 }
@@ -2692,40 +2429,41 @@ mod tests {
     #[test]
     fn resize_clamps_scroll_without_resetting_valid_position() {
         let mut app = EditApp::new(None);
-        app.buffer = document(80);
-        app.buffer.cursor_line = 40;
-        app.scroll_line = 35;
-        app.selection.scroll_line = 35;
+        app.doc.buffer = document(80);
+        app.doc.buffer.cursor_line = 40;
+        app.doc.scroll_line = 35;
+        app.doc.selection.scroll_line = 35;
         assert!(app.set_client_bounds(700, 300));
-        assert!(app.scroll_line > 0);
-        let preserved = app.scroll_line;
+        assert!(app.doc.scroll_line > 0);
+        let preserved = app.doc.scroll_line;
         assert!(!app.set_client_bounds(700, 300));
-        assert_eq!(app.scroll_line, preserved);
+        assert_eq!(app.doc.scroll_line, preserved);
 
-        app.buffer.cursor_line = 79;
-        app.scroll_line = 79;
+        app.doc.buffer.cursor_line = 79;
+        app.doc.scroll_line = 79;
         assert!(app.set_client_bounds(1200, 900));
         let max_scroll = app
+            .doc
             .buffer
             .line_count()
             .saturating_sub(app.visible_line_count());
-        assert_eq!(app.scroll_line, max_scroll);
+        assert_eq!(app.doc.scroll_line, max_scroll);
     }
 
     #[test]
     fn resize_preserves_logical_caret_and_selection() {
         let mut app = EditApp::new(None);
-        app.buffer = document(30);
-        app.buffer.cursor_line = 18;
-        app.buffer.cursor_col = 1;
-        app.selection.anchor = Some(TextPosition { line: 2, col: 0 });
-        let caret = app.buffer.cursor();
-        let anchor = app.selection.anchor;
+        app.doc.buffer = document(30);
+        app.doc.buffer.cursor_line = 18;
+        app.doc.buffer.cursor_col = 1;
+        app.doc.selection.anchor = Some(TextPosition { line: 2, col: 0 });
+        let caret = app.doc.buffer.cursor();
+        let anchor = app.doc.selection.anchor;
         app.set_client_bounds(520, 220);
-        assert_eq!(app.buffer.cursor(), caret);
-        assert_eq!(app.selection.anchor, anchor);
-        assert!(app.buffer.cursor_line >= app.scroll_line);
-        assert!(app.buffer.cursor_line < app.scroll_line + app.visible_line_count());
+        assert_eq!(app.doc.buffer.cursor(), caret);
+        assert_eq!(app.doc.selection.anchor, anchor);
+        assert!(app.doc.buffer.cursor_line >= app.doc.scroll_line);
+        assert!(app.doc.buffer.cursor_line < app.doc.scroll_line + app.visible_line_count());
     }
 
     #[test]
@@ -2744,5 +2482,144 @@ mod tests {
         let first = EditApp::compute_layout(large, false);
         let _ = EditApp::compute_layout(Rect::new(0, 0, 430, 180), false);
         assert_eq!(first, EditApp::compute_layout(large, false));
+    }
+}
+
+#[cfg(test)]
+mod regression {
+    use super::*;
+    use sunlight_ui::DesktopShortcut::*;
+
+    fn type_text(app: &mut EditApp, text: &str) {
+        for ch in text.chars() {
+            assert!(app.update(Event::Key(ch)));
+        }
+    }
+
+    #[test]
+    fn tab_order_selection_history_and_saved_revision() {
+        let mut a = EditApp::new(None);
+        type_text(&mut a, "سلام");
+        a.doc.mark_saved();
+        a.doc.selection.anchor = Some(sunlight_edit::text_buffer::TextPosition { line: 0, col: 0 });
+        type_text(&mut a, "x");
+        a.append();
+        type_text(&mut a, "B");
+        a.append();
+        type_text(&mut a, "C");
+        a.desktop_shortcut(NextTab);
+        assert!(a.dispatch_action(EditorAction::Undo));
+        assert_eq!(a.selected_text().as_deref(), Some("سلام"));
+        assert!(!a.doc.dirty);
+        a.desktop_shortcut(PreviousTab);
+        assert_eq!(a.doc.encoded(), "C");
+        a.select(1);
+        assert_eq!(a.doc.encoded(), "B");
+        a.select(0);
+        assert!(a.dispatch_action(EditorAction::Redo));
+        assert_eq!(a.doc.encoded(), "x");
+        assert!(a.doc.dirty);
+        a.close_tab(1);
+        a.dialog_action(DialogAction::Cancel);
+        assert_eq!(a.count(), 3);
+        a.close_tab(1);
+        a.dialog_action(DialogAction::Discard);
+        assert_eq!(a.count(), 2);
+        assert_eq!(a.at(0).encoded(), "x");
+        assert_eq!(a.at(1).encoded(), "C");
+        a.close_requested();
+        a.dialog_action(DialogAction::Discard);
+        assert!(a.active_dialog != ActiveDialog::None);
+        a.dialog_action(DialogAction::Cancel);
+        assert_eq!(a.doc.encoded(), "x");
+    }
+
+    #[test]
+    fn read_only_unicode_and_crlf() {
+        let mut a = EditApp::new(None);
+        let text = "درود 🌞\r\nHello\r\n";
+        a.doc
+            .load(text, PathBuf::from_str("/tmp/یادداشت.txt").unwrap(), true);
+        assert_eq!(a.doc.label(), "یادداشت.txt");
+        a.update(Event::Key('A'));
+        a.handle_key_press(KEY_DELETE, true, false, false);
+        assert!(!a.dispatch_action(EditorAction::Replace));
+        assert_eq!(a.doc.encoded(), text);
+        a.run_shared_editor_command(TextCommand::SelectAll);
+        assert!(a.has_selection());
+        assert!(!a.doc.dirty);
+    }
+
+    #[test]
+    fn menu_and_csd_regions_are_exclusive() {
+        let mut a = EditApp::new(None);
+        let p = Point::new(54, 16);
+        assert!(a.press(p, 100));
+        assert_eq!(a.take_window_action(), None);
+        a.update(Event::click(p.x, p.y));
+        assert!(a.menu.is_some());
+        a.menu_key(KEY_RIGHT);
+        a.menu_key(KEY_RIGHT);
+        a.menu_key(KEY_DOWN);
+        a.menu_key(KEY_ENTER);
+        assert!(a.light);
+        assert!(a.menu.is_none());
+        let title = Point::new(420, 15);
+        a.press(title, 200);
+        assert_eq!(a.take_window_action(), Some(WindowAction::Drag));
+        a.press(title, 480);
+        assert_eq!(a.take_window_action(), Some(WindowAction::MaximizeToggle));
+        a.set_client_bounds(390, 260);
+        assert_eq!(a.layout.sidebar.w, 0);
+        a.first_menu();
+        a.menu_key(KEY_UP);
+        a.menu_key(KEY_ENTER);
+        assert!(a.status_center.as_str().contains("Sunlight"));
+        a.first_menu();
+        a.update(Event::FocusChanged { focused: false });
+        assert!(a.menu.is_none());
+    }
+
+    #[test]
+    fn search_revisions_replacement_and_undo() {
+        let fonts = EditorFont::default();
+        let search = fonts.localized();
+        let mut a = EditApp::new(Some(&search));
+        type_text(&mut a, "ab ac ab");
+        a.show_find(true);
+        type_text(&mut a, "ab");
+        assert_eq!(a.find.matches.len(), 2);
+        a.find_next(false);
+        assert_eq!(a.doc.buffer.cursor_col, 8);
+        a.find.replace.set_text("سلام");
+        assert!(a.replace_current_match());
+        assert_eq!(a.doc.encoded(), "ab ac سلام");
+        assert!(a.replace_all_matches());
+        assert_eq!(a.doc.encoded(), "سلام ac سلام");
+        a.dispatch_action(EditorAction::Undo);
+        assert_eq!(a.doc.encoded(), "ab ac سلام");
+    }
+
+    #[test]
+    fn large_file_and_bounded_history() {
+        let mut a = EditApp::new(None);
+        let text = "0123456789abcde\n".repeat(MAX_FILE_BYTES / 16);
+        a.doc
+            .load(&text, PathBuf::from_str("/tmp/large.txt").unwrap(), false);
+        a.doc.buffer.move_document_end();
+        a.ensure_cursor_visible();
+        let scroll = a.doc.scroll_line;
+        assert!(scroll > 32000);
+        type_text(&mut a, "abcdefghi");
+        a.append();
+        assert_eq!(a.doc.scroll_line, 0);
+        a.select(0);
+        assert_eq!(a.doc.scroll_line, scroll);
+        assert!(a.doc.step(false));
+        assert!(a.doc.encoded().ends_with("abcdefgh"));
+        for _ in 0..5 {
+            a.doc.step(false);
+        }
+        assert!(!a.doc.can_step(false));
     }
 }

@@ -297,7 +297,7 @@ impl<'a> TextEditor<'a> {
                 && line_index == self.buffer.cursor_line
             {
                 let prefix = prefix_chars(line, self.buffer.cursor_col);
-                let x = self.measure(prefix) as i32 - self.state.scroll_x as i32;
+                let x = self.caret_x(line, prefix) as i32 - self.state.scroll_x as i32;
                 row_canvas.vline(x, 0, self.line_height().saturating_sub(2), theme.text);
             }
         }
@@ -334,24 +334,30 @@ impl<'a> TextEditor<'a> {
             };
             let before = prefix_chars(line, start_col);
             let selected = char_slice(line, start_col, end_col);
-            let start = text_x + self.measure(before) as i32 - self.state.scroll_x as i32;
-            let x = start.max(text_x);
-            let end = (start + self.measure(selected).max(4) as i32).min(self.rect.right());
-            if end <= x {
+            let mut paint = |offset: i32, width: u32| {
+                let start = text_x + offset - self.state.scroll_x as i32;
+                let x = start.max(text_x);
+                let end = (start + width.max(4) as i32).min(self.rect.right());
+                if end > x {
+                    canvas.fill_rect(
+                        Rect::new(
+                            x,
+                            y,
+                            (end - x) as u32,
+                            self.line_height()
+                                .saturating_sub(1)
+                                .min(self.rect.bottom().saturating_sub(y) as u32),
+                        ),
+                        theme.chrome.selection,
+                    );
+                }
+            };
+            #[cfg(feature = "rich-label")]
+            if let Some(layout) = self.font.and_then(|font| font.editing_line(line)) {
+                layout.highlight(before.len()..before.len() + selected.len(), &mut paint);
                 continue;
             }
-            let width = (end - x) as u32;
-            canvas.fill_rect(
-                Rect::new(
-                    x,
-                    y,
-                    width,
-                    self.line_height()
-                        .saturating_sub(1)
-                        .min(self.rect.bottom().saturating_sub(y) as u32),
-                ),
-                theme.chrome.selection,
-            );
+            paint(self.measure(before) as i32, self.measure(selected));
         }
     }
 
@@ -752,9 +758,22 @@ impl<'a> TextEditor<'a> {
         }
     }
 
+    fn caret_x(&self, _line: &str, prefix: &str) -> u32 {
+        #[cfg(feature = "rich-label")]
+        if let Some(layout) = self.font.and_then(|font| font.editing_line(_line)) {
+            if let Some((_, x)) = (0..layout.stops())
+                .map(|i| layout.stop(i))
+                .find(|&(byte, _)| byte == prefix.len())
+            {
+                return x.max(0) as u32;
+            }
+        }
+        self.measure(prefix)
+    }
+
     pub fn reveal_column(&mut self) {
         let line = self.buffer.line(self.buffer.cursor_line).unwrap_or("");
-        let x = self.measure(prefix_chars(line, self.buffer.cursor_col));
+        let x = self.caret_x(line, prefix_chars(line, self.buffer.cursor_col));
         let width = (self.rect.right() - self.text_x()).max(1) as u32;
         self.state.scroll_x = self.state.scroll_x.clamp(x.saturating_sub(width - 1), x);
     }
@@ -775,6 +794,18 @@ impl<'a> TextEditor<'a> {
         let line = (self.state.scroll_line + row).min(self.buffer.line_count().saturating_sub(1));
         let relative_x = (x - self.text_x()).max(0) as u32 + self.state.scroll_x;
         let text = self.buffer.line(line).unwrap_or("");
+        #[cfg(feature = "rich-label")]
+        if let Some(layout) = self.font.and_then(|font| font.editing_line(text)) {
+            if layout.stops() > 0 {
+                let (byte, _) = layout.stop(layout.hit(relative_x as i32));
+                if let Some(prefix) = text.get(..byte) {
+                    return TextPosition {
+                        line,
+                        col: prefix.chars().count(),
+                    };
+                }
+            }
+        }
         let mut col = 0usize;
         for (index, ch) in text.char_indices() {
             let end = index + ch.len_utf8();

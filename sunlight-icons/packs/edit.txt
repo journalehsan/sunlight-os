@@ -1,0 +1,1 @@
+16 File Sidebar Expand Close NewFile Open Save SaveAs Undo Redo Cut Copy Paste SelectAll Find Replace Sun Information Menu Previous Next
