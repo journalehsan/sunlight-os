@@ -27,9 +27,8 @@ pub fn micros(ms: u64) -> i64 {
     ms.saturating_mul(1000).min(i64::MAX as u64) as i64
 }
 
-#[derive(Default)]
-pub struct Provider {
-    client: Client,
+pub struct Provider<T: Transport = Native> {
+    client: Client<T>,
     handle: Option<Handle>,
     published: Option<State>,
     epoch: u64,
@@ -37,7 +36,23 @@ pub struct Provider {
     recover: bool,
     retry_after: u64,
 }
-impl Provider {
+impl Default for Provider {
+    fn default() -> Self {
+        Self::new(Client::default())
+    }
+}
+impl<T: Transport> Provider<T> {
+    pub(super) fn new(client: Client<T>) -> Self {
+        Self {
+            client,
+            handle: None,
+            published: None,
+            epoch: 0,
+            sequence: 0,
+            recover: false,
+            retry_after: 0,
+        }
+    }
     pub fn close(&mut self) {
         if let Some(h) = self.handle.take() {
             let _ = self.client.unregister(h.id);
@@ -63,9 +78,14 @@ impl Provider {
                 self.retry_after = 0;
                 command
             }
-            Err(Error::Offline | Error::Conflict) => {
+            Err(error @ (Error::Offline | Error::Conflict)) => {
+                // Retry a discarded endpoint once. A sustained outage waits for READY.
+                self.retry_after = if self.recover && error == Error::Offline {
+                    u64::MAX
+                } else {
+                    now.saturating_add(500_000)
+                };
                 self.recover = true;
-                self.retry_after = now.saturating_add(500_000);
                 None
             }
             Err(_) => {
@@ -74,7 +94,12 @@ impl Provider {
             }
         }
     }
-    fn reconcile(&mut self, state: State, epoch: u64, wake: bool) -> Result<Option<Command>> {
+    pub(super) fn reconcile(
+        &mut self,
+        state: State,
+        epoch: u64,
+        wake: bool,
+    ) -> Result<Option<Command>> {
         let mut drain = wake;
         if self.recover {
             // Recover an ambiguous commit by owner and track before registering.
@@ -131,7 +156,7 @@ impl Provider {
         Ok(None)
     }
 }
-impl Drop for Provider {
+impl<T: Transport> Drop for Provider<T> {
     fn drop(&mut self) {
         self.close()
     }

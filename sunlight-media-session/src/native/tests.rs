@@ -321,3 +321,56 @@ fn cli_edges_coalesce_and_delivery_is_owner_bound() {
     assert_eq!(provider::label("https://user:pw@example.com"), "");
     assert_eq!(provider::label("سلام\u{202e}\n🎵"), "سلام🎵");
 }
+
+#[test]
+fn provider_tracks_and_restarts_without_position_traffic() {
+    struct Count<'a>(Link<'a>, &'a std::cell::Cell<u64>);
+    impl Transport for Count<'_> {
+        fn call(&mut self, m: IpcMsg) -> Result<IpcMsg> {
+            self.1.set(self.1.get() + 1);
+            self.0.call(m)
+        }
+    }
+    let b = RefCell::new(Registry::new(12));
+    let calls = std::cell::Cell::new(0);
+    let mut provider =
+        provider::Provider::new(Client(Count(Link(&b, peer(7, auth::APPLICATION)), &calls)));
+    let mut cli = Client(Link(&b, peer(4, auth::CONTROLLER)));
+    let mut s = state();
+    s.status = PlaybackStatus::Playing;
+    cli.subscribe().unwrap();
+    provider.reconcile(s.clone(), 0, true).unwrap();
+    let h = cli.enumerate(0).unwrap().unwrap();
+    assert_eq!(cli.subscribe(), Ok(Change::Event(h, REGISTERED)));
+    calls.set(0);
+    for n in 1..=999 {
+        s.position = n;
+        s.sampled_at = n as u64;
+        provider.reconcile(s.clone(), 0, false).unwrap();
+    }
+    assert_eq!(calls.get(), 0);
+    cli.send(h.id, Command::Seek(-10)).unwrap();
+    assert_eq!(
+        provider.reconcile(s.clone(), 0, true),
+        Ok(Some(Command::SetPosition(8, 989)))
+    );
+    s.position = 989;
+    provider.reconcile(s.clone(), 1, false).unwrap();
+    assert!(matches!(
+        cli.subscribe(),
+        Ok(Change::Event(Handle { revision: 2, .. }, DISCONTINUITY))
+    ));
+    cli.send(h.id, Command::SetPosition(8, 10)).unwrap();
+    s.metadata.track = 9;
+    assert_eq!(
+        provider.reconcile(s.clone(), 1, true),
+        Err(Error::StaleTrack)
+    );
+    *b.borrow_mut() = Registry::new(13);
+    provider.reconcile(s, 1, true).unwrap();
+    let new = cli.enumerate(0).unwrap().unwrap();
+    assert_ne!(h.id, new.id);
+    assert_eq!(cli.send(h.id, Command::Play), Err(Error::Missing));
+    drop(provider);
+    assert_eq!(cli.enumerate(0), Ok(None));
+}
