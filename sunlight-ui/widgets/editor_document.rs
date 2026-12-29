@@ -456,6 +456,20 @@ mod tests {
     }
 
     #[test]
+    fn identical_replacement_collapses_selection_without_a_revision() {
+        let mut d = EditorDocument::new("x");
+        d.selection.focused = true;
+        d.select_range(p(0, 1), p(0, 0));
+        let rev = d.revision();
+        let response = d.widget(RECT).update(Event::Key('x'));
+        assert!(response.selection_changed && !response.changed);
+        assert_eq!(rev, d.revision());
+        assert!(!d.can_step(false));
+        d.widget(RECT).update(Event::Key('y'));
+        assert_eq!(d.encoded(), "xy");
+    }
+
+    #[test]
     fn bounded_history_and_manual_save_point_restoration() {
         let mut d = EditorDocument::default();
         for _ in 0..140 {

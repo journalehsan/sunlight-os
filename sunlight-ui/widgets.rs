@@ -8,8 +8,8 @@ pub mod digital_number;
 pub mod disclosure;
 pub mod document_canvas;
 pub mod document_editor;
-pub mod editor_document;
 pub mod drive_card;
+pub mod editor_document;
 pub mod icon_button;
 pub mod label;
 #[cfg(feature = "rich-label")]
@@ -65,8 +65,10 @@ pub use document_canvas::{
     ScenePatchOperation, ScrollView, ScrollbarGeometry, TextEditState, TextLineLayout,
 };
 pub use document_editor::{DocumentEditor, FormattingState};
-pub use editor_document::{Decoration, DecorationLayer, DecorationStyle, EditorChange, EditorDocument};
 pub use drive_card::{DriveCard, DriveCardLayout, DriveCardState};
+pub use editor_document::{
+    Decoration, DecorationLayer, DecorationStyle, EditorChange, EditorDocument,
+};
 pub use icon_button::IconButton;
 pub use label::Label;
 pub use owl_avatar::{OwlAvatar, OwlAvatarState};

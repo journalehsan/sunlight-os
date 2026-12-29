@@ -774,6 +774,7 @@ impl<'a> TextEditor<'a> {
     }
 
     fn handle_text(&mut self, ch: char) -> TextEditorResponse {
+        let anchor = self.state.anchor;
         let changed = match ch {
             '\u{8}' => self.delete_adjacent(true),
             '\n' => self.replace_selection_with("\n"),
@@ -787,6 +788,8 @@ impl<'a> TextEditor<'a> {
         if changed {
             self.state.preferred_col = None;
             TextEditorResponse::changed()
+        } else if anchor != self.state.anchor {
+            TextEditorResponse::selection()
         } else {
             TextEditorResponse::default()
         }
@@ -828,7 +831,11 @@ impl<'a> TextEditor<'a> {
             {
                 #[cfg(feature = "app")]
                 match crate::clipboard::get_text() {
-                    Ok(text) => response.changed = self.replace_selection_with(&text),
+                    Ok(text) => {
+                        let anchor = self.state.anchor;
+                        response.changed = self.replace_selection_with(&text);
+                        response.selection_changed = anchor != self.state.anchor;
+                    }
                     Err(error) => response.clipboard_error = Some(error),
                 }
             }
@@ -892,7 +899,15 @@ impl<'a> TextEditor<'a> {
             .state
             .selection_range(self.buffer)
             .unwrap_or(TextRange { start, end: start });
-        self.replace(range, text)
+        let changed = self.replace(range, text);
+        // Retyping the selected text still collapses the selection. It
+        // does not invalidate provider results or consume an undo entry.
+        if !changed && range.start != range.end {
+            self.buffer.set_cursor(range.end);
+            self.state.clear_selection();
+            self.state.preferred_col = None;
+        }
+        changed
     }
 
     fn replace(&mut self, range: TextRange, text: &str) -> bool {
