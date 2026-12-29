@@ -1,0 +1,490 @@
+{
+  "milestone": "VORTEX-MEDIA-01",
+  "status": "PARTIAL",
+  "prerequisite": "SUNMEDIA-BUS-01 at ac5ec818b, partial native qualification",
+  "architecture": {
+    "owner": "Vortex Smart Bar",
+    "transport": "SunBus authenticated native media session v1 with optional thumbnail upload and read",
+    "selection": "manual ID while available, then playing, latest sampled_at, largest ID",
+    "sync": "sequence invalidation and revision-checked directory, monotonic local progress",
+    "thumbnail": {
+      "pixels": [
+        24,
+        24
+      ],
+      "format": "RGB565",
+      "bytes_per_broker_slot": 1152,
+      "shell_pixel_bytes": 2304,
+      "browser_pixels": false
+    },
+    "dbus": false,
+    "helios_translation": false
+  },
+  "controls": {
+    "Melody Mina": [
+      "play",
+      "pause",
+      "stop",
+      "previous",
+      "next",
+      "seek",
+      "volume",
+      "shuffle",
+      "repeat"
+    ],
+    "Sunlight Scene": [
+      "play",
+      "pause",
+      "stop"
+    ],
+    "Rapid Rabbit": [
+      "foreground play",
+      "pause",
+      "stop"
+    ]
+  },
+  "hosted": {
+    "media_session": {
+      "passed": 9,
+      "failed": 0
+    },
+    "sunbus": {
+      "passed": 4,
+      "ignored": 1
+    },
+    "keyboard": {
+      "passed": 18,
+      "ignored": 1
+    },
+    "video_link": {
+      "passed": 1
+    },
+    "display_overlay_keyboard_shortcut": {
+      "passed": 10,
+      "feature": "sunlight-ui/app"
+    },
+    "vortex_focused": {
+      "passed": 4,
+      "media": 3,
+      "calendar": 1
+    },
+    "vortex_broader": {
+      "passed": 72,
+      "failed": [
+        "sidebar::tests::telemetry_missing_before_first_sample_is_unavailable"
+      ]
+    },
+    "melody_library": {
+      "passed": 25,
+      "failed": [
+        "bundled_mp3_examples_appear_in_music_scan_and_show_their_covers",
+        "recursively_discovers_valid_media_and_sorts_deterministically"
+      ]
+    }
+  },
+  "guest": {
+    "installation": "b000271f-3556-41a5-850a-24dd6966668c",
+    "accelerator": "TCG",
+    "cpus": 4,
+    "audio": "HDA null sink",
+    "diagnostics": "SUNLIGHT_UI_AUDIO_DIAGNOSTICS=1",
+    "builds": [
+      {
+        "generation": 3,
+        "memory_mib": 2048,
+        "resolution": "1280x800",
+        "verified": true,
+        "version": "0.3.12303-alpha.3",
+        "revision": "6b3648ad0556733e2db7fba2308f63b4c08d0194",
+        "dirty": false,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "fc1772d3884b2e19ecb90b48b24c74aa034b5dfea71f0849b1a67ddfb4bcafdb",
+          "boot/sunlight-resources.bin": "df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c"
+        },
+        "id": "8665e7eb805736d091e4a075442560189cbea936d62a681680728cb817184e59"
+      },
+      {
+        "generation": 4,
+        "memory_mib": 512,
+        "resolution": "800x600",
+        "verified": true,
+        "version": "0.3.12303-alpha.3",
+        "revision": "dfce4b08e9907ed485d4c52d352bed37fb8239e5",
+        "dirty": false,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "8d4444597367eab9bb2ca4c67598203018dfc115dbb990bca2308469927a6cf5",
+          "boot/sunlight-resources.bin": "df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c"
+        },
+        "id": "39d94d687d2aefcb88ed93b08b3c68ac0aa62dc37c39daa5e605087e1fb20c9b"
+      },
+      {
+        "generation": 5,
+        "memory_mib": 512,
+        "resolution": "800x600",
+        "verified": true,
+        "version": "0.3.12303-alpha.3",
+        "revision": "2a0a42ee657f0018db041bbb370988cbe1e861a0",
+        "dirty": false,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "6ea75a371f6603d52c317836d1edfb0d8654f70a3a4437f706ee8605e5d3b406",
+          "boot/sunlight-resources.bin": "df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c"
+        },
+        "id": "57576a17c31debd72d6f020b62c4bbad3ce2883a2daa1528083fa57a5f3748a5"
+      },
+      {
+        "generation": 6,
+        "memory_mib": 512,
+        "resolution": "800x600",
+        "verified": true,
+        "version": "0.3.12303-alpha.3",
+        "revision": "0ca439ad2ba51338398c609c48250ea5d9707fe6",
+        "dirty": false,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "ee4fb3e974b31fca55e7d7ef0a29a8c3c531fcd81e1ff0eadf2ba1674e262353",
+          "boot/sunlight-resources.bin": "df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c"
+        },
+        "id": "276b7938129d62f84751f3ba0fced833cdf4f37b9996189883c1082017a9024a"
+      }
+    ],
+    "generation3": {
+      "melody_volume_percent": [
+        68,
+        44
+      ],
+      "melody_pcm_timeouts": true,
+      "scene_pause_us": 2042000,
+      "rabbit_tab_pause_us": [
+        2708000,
+        4458000
+      ],
+      "rabbit_second_tab_completion": {
+        "decoded": 360,
+        "published": 356,
+        "dropped": 4,
+        "painted": 45
+      },
+      "rabbit_replay_pause": {
+        "decoded": 108,
+        "published": 104,
+        "dropped": 4,
+        "painted": 9
+      },
+      "manual_selection": "Scene with two paused Rabbit tabs",
+      "broker_pids": [
+        38,
+        73
+      ],
+      "recovered_ids": [
+        313532612610,
+        313532612612,
+        313532612614
+      ],
+      "recovered_playback": "Rabbit resumed from the popup",
+      "reaped": [
+        "Melody Mina",
+        "Sunlight Scene",
+        "Rapid Rabbit"
+      ],
+      "indicator_after_last_exit": false
+    },
+    "generation4": {
+      "keys_set1_extended_hex": [
+        "10",
+        "19",
+        "22",
+        "24"
+      ],
+      "physical_hardware": null,
+      "modes": [
+        "compact",
+        "title",
+        "hidden",
+        "restored"
+      ],
+      "themes": [
+        "inherited dark",
+        "popup light"
+      ],
+      "adjacent_popups_opened": [
+        "Sound",
+        "Calendar",
+        "Notifications",
+        "Keyboard"
+      ],
+      "melody": [
+        "Next",
+        "PlayPause",
+        "Previous",
+        "Stop",
+        "SetLoopStatus(Playlist)",
+        "SetShuffle(true)"
+      ]
+    },
+    "generation5": {
+      "seek_drag_requests": 1,
+      "target_us": 4026315,
+      "acknowledged_revision": 3,
+      "elapsed_seconds": 4,
+      "automatic_advance": "Sunlight Audio Sample to Catch the Sunlight",
+      "source_activation": "Display raised window, late reply left popup visible"
+    },
+    "generation6": {
+      "source_activation": "Display raised Melody and popup dismissed",
+      "wav_elapsed_seconds": 2,
+      "player_reaped": true,
+      "shutdown": "ACPI S5"
+    }
+  },
+  "measurements": {
+    "clock_granularity_ms": 10,
+    "generation3": {
+      "open_to_draw_ms": [
+        20,
+        10,
+        20,
+        30,
+        30,
+        10,
+        190
+      ],
+      "observed_edge_to_draw_ms": [
+        130,
+        150,
+        260,
+        130,
+        20,
+        120,
+        30,
+        180,
+        40,
+        10,
+        10,
+        20,
+        940,
+        40,
+        170,
+        20
+      ],
+      "confirmed_command_to_revision_draw_ms": {
+        "melody_pause": 3510,
+        "melody_volume": 610,
+        "scene_play": 530,
+        "scene_pause": 350,
+        "rabbit_replay": 2290,
+        "rabbit_pause": 1340,
+        "rabbit_after_restart": 810
+      },
+      "jpeg_inspect_decode_ms": [
+        20,
+        10,
+        10,
+        10,
+        10
+      ],
+      "thumbnail_read_expand_ms": [
+        10,
+        110,
+        10,
+        10,
+        10,
+        20
+      ],
+      "desktop_before_after": {
+        "ticks": [
+          15052,
+          79939
+        ],
+        "tasks": [
+          43,
+          43
+        ],
+        "fds": [
+          124,
+          124
+        ],
+        "guest_private_bytes": [
+          106713088,
+          106713088
+        ],
+        "shell_heap_requested_bytes": [
+          411462,
+          448721
+        ]
+      }
+    },
+    "generation4": {
+      "shell_closed_paused_cpu_basis_points": [
+        46,
+        46,
+        42,
+        42,
+        51,
+        51,
+        50,
+        37,
+        37,
+        40
+      ],
+      "shell_cpu_mean_percent": 0.442,
+      "shell_sample_range_ms": [
+        160530,
+        169610
+      ],
+      "five_open_draw_ms": [
+        20,
+        10,
+        10,
+        10,
+        10
+      ],
+      "shell_heap_before_open_after_bytes": [
+        425153,
+        427457,
+        425153
+      ],
+      "guest_private_bytes": 102662144,
+      "tasks": 45,
+      "fds": 131,
+      "repeat_revision_draw_ms": 550,
+      "shuffle_revision_draw_ms": 540
+    },
+    "generation5": {
+      "wav_seek_revision_draw_ms": 380,
+      "wav_play_revision_draw_ms": 490
+    },
+    "widget_only_cpu": null,
+    "shell_private_bytes": null,
+    "private_counter_reason": "zero reported throughout, whole-guest and requested heap amounts recorded separately",
+    "scanout_latency": null,
+    "generation6": {
+      "open_to_draw_ms": [
+        10,
+        10
+      ],
+      "wav_play_pause_revision_draw_ms": [
+        490,
+        640
+      ]
+    }
+  },
+  "unqualified": [
+    "audible continuity",
+    "physical consumer keys",
+    "isolated CPU and private memory",
+    "simultaneous three-player session",
+    "complete matrix on last build",
+    "real Helios application",
+    "forced subscriber eviction",
+    "full Tasks interaction"
+  ],
+  "screenshots": {
+    "final-ack.png": {
+      "generation": 5,
+      "sha256": "751e122c0cbaca23cbdbb6590d40a53c2d455a720b0dc478acfffc020d515699"
+    },
+    "final-play.png": {
+      "generation": 5,
+      "sha256": "67aee6fe5adae87d0fc812121b48a8e141c84c5052fb7abe6a3c0535762e49f7"
+    },
+    "final-wav.png": {
+      "generation": 5,
+      "sha256": "e726fcb9774d4dd63005888cd4df0321a2e83708c4771fad75f618bab64dacbd"
+    },
+    "hidden.png": {
+      "generation": 4,
+      "sha256": "79227fcdba1b7770cb7615271a3c17623e3319014de52f315b5689ce48fc468f"
+    },
+    "indicator.png": {
+      "generation": 3,
+      "sha256": "1e04e4b8ace95d7669a01c64fc04585638ccc2d65635bc918708fc94f50a7c23"
+    },
+    "keyprev.png": {
+      "generation": 4,
+      "sha256": "75a9c6292626dc81efd14c7169648b72ad7b33ee5f9e079a96d6e925272723fe"
+    },
+    "last-activated.png": {
+      "generation": 6,
+      "sha256": "5957b410166c098cf29a660f748fe71950969a2de41f2adbaeed09653535b081"
+    },
+    "last-header.png": {
+      "generation": 6,
+      "sha256": "11f5e9f26dcd8c70202392b9101a337cb8b75923e2051affdfe1a95b1a1c0f52"
+    },
+    "last-light.png": {
+      "generation": 6,
+      "sha256": "f571fb7e0eb5ea949ff6e8e68bbc2e9158a31a07288c27b1cab77f0df9f6b1e4"
+    },
+    "last-play.png": {
+      "generation": 6,
+      "sha256": "76ce9520825fbf0e4b856978eab0d486a60ac5e61204ea44fa47bd6788e0698b"
+    },
+    "light-art.png": {
+      "generation": 4,
+      "sha256": "86334d6a561179eda5c9827fc69f31e7071dc8929675f05305f660a51d23eb57"
+    },
+    "manual2.png": {
+      "generation": 3,
+      "sha256": "528fe348bea452a4329fea80fd9391ebea349b48bab9357686b291d9074ef94c"
+    },
+    "melody-check.png": {
+      "generation": 3,
+      "sha256": "b3f47b4cfa9bddfbc766254432e94c580d67dd8798d1645f0091de783e0adb01"
+    },
+    "melody-paused.png": {
+      "generation": 3,
+      "sha256": "0c80c208b2e042c54569eb976affd28620ef5a54199f5dc537c65b9efb83a30f"
+    },
+    "melody-resumed.png": {
+      "generation": 3,
+      "sha256": "bb058394f17e69af13b6caff51452d78546248817e4f990421cb3a3a156ed8fc"
+    },
+    "next.png": {
+      "generation": 4,
+      "sha256": "838f417783d0efb33f05b82bd98260462bdf19f52fa944f473ae189aa15c593f"
+    },
+    "post4.png": {
+      "generation": 3,
+      "sha256": "d34b7d649c496db63871f4b66e68630c3c7e37508be1f504c44c73176cca900e"
+    },
+    "preview.png": {
+      "generation": 5,
+      "sha256": "cf1a9bcc64d7da21234b4c618e1c0079151109b2e1c1345838aea283693c1d90"
+    },
+    "rabbit-paused.png": {
+      "generation": 3,
+      "sha256": "74b827310b1664a6934317522a9d2ce5fc5b1bad13e531667be78da98b197492"
+    },
+    "rabbit-playing.png": {
+      "generation": 3,
+      "sha256": "97bd7f8e99a80ffc2a42fce9d5c395178a0d5b4bebd3dda8a1fa6725b37c4a52"
+    },
+    "remove.png": {
+      "generation": 3,
+      "sha256": "f1ac107431e03654487739f9a1079a12059c8f109c7146f6e30e33479e18dd7d"
+    },
+    "restart.png": {
+      "generation": 3,
+      "sha256": "8c59bd1b162ee38616320a02de88c1e5a9b89053de6df4936ec591e6f7322c35"
+    },
+    "scene-pause.png": {
+      "generation": 3,
+      "sha256": "bd56434cf2d23ec5ec63756c07232ed4ba527b60b20db5808f6f6a9c691851f8"
+    },
+    "scene-run.png": {
+      "generation": 3,
+      "sha256": "8bc86ad79664758687cb3b80c01b70142079dae45889771c200e7974daa30bb0"
+    },
+    "small-pop.png": {
+      "generation": 4,
+      "sha256": "5714cd4b53ef06b488674fe06b3d08a162892e9d6fd56e03dc52ae324b6e95c8"
+    },
+    "visible.png": {
+      "generation": 4,
+      "sha256": "34f222efb1f10855f04112283bcffa4f7c2f74761448bb46e20e11e613fa454d"
+    }
+  }
+}
