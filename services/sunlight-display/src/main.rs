@@ -4549,14 +4549,49 @@ fn hit_test_chrome(win: &Window, cx: u32, cy: u32, fb_w: u32, fb_h: u32) -> HitZ
     let no_border =
         win.config.client_decorated || win.config.border == BorderStyle::None || fullscreen;
 
-    // Completely outside this window?
+    // CSD owns every pixel inside its surface. Use the adjacent shadow
+    // for native resize grabs, leaving shaped input regions and the
+    // transparent arcs beside rounded corners click-through.
     if cx < wx || cy < wy || cx >= wx + chrome_w || cy >= wy + chrome_h {
+        if win.config.client_decorated
+            && win.input_region.is_none()
+            && floating_application_window(win)
+            && (wx.saturating_sub(RESIZE_BORDER)..wx + chrome_w + RESIZE_BORDER).contains(&cx)
+            && (wy.saturating_sub(RESIZE_BORDER)..wy + chrome_h + RESIZE_BORDER).contains(&cy)
+        {
+            let right = wx + chrome_w;
+            let bottom = wy + chrome_h;
+            return match (cx < wx, cx >= right, cy < wy, cy >= bottom) {
+                (true, _, true, _) => HitZone::CornerTL,
+                (_, true, true, _) => HitZone::CornerTR,
+                (true, _, _, true) => HitZone::CornerBL,
+                (_, true, _, true) => HitZone::CornerBR,
+                (left, _, false, false)
+                    if (wy + CHROME_RADIUS..bottom.saturating_sub(CHROME_RADIUS)).contains(&cy) =>
+                {
+                    if left {
+                        HitZone::EdgeLeft
+                    } else {
+                        HitZone::EdgeRight
+                    }
+                }
+                (false, false, top, _)
+                    if (wx + CHROME_RADIUS..right.saturating_sub(CHROME_RADIUS)).contains(&cx) =>
+                {
+                    if top {
+                        HitZone::EdgeTop
+                    } else {
+                        HitZone::EdgeBottom
+                    }
+                }
+                _ => HitZone::Miss,
+            };
+        }
         return HitZone::Miss;
     }
 
     let rel_x = cx - wx;
     let rel_y = cy - wy;
-
     if win.config.client_decorated && floating_application_window(win) {
         let outer = Rect::new(wx as i32, wy as i32, chrome_w, chrome_h);
         let (left, right) = decoration::span(outer, CHROME_RADIUS, cy as i32, false);
@@ -8660,6 +8695,31 @@ mod tests {
                 HitZone::ClientArea
             );
         }
+    }
+
+    #[test]
+    fn client_resize_uses_only_the_floating_outer_margin() {
+        let mut window = management_window(1, 1);
+        window.config.client_decorated = true;
+        for (x, y, zone) in [
+            (30, 100, HitZone::EdgeLeft),
+            (515, 100, HitZone::EdgeRight),
+            (100, 60, HitZone::EdgeTop),
+            (100, 335, HitZone::EdgeBottom),
+            (30, 60, HitZone::CornerTL),
+            (514, 60, HitZone::CornerTR),
+            (30, 335, HitZone::CornerBL),
+            (514, 335, HitZone::CornerBR),
+            (518, 100, HitZone::Miss),
+            (511, 100, HitZone::ClientArea),
+        ] {
+            assert_eq!(hit_test_window(&window, x, y, 800, 600), zone);
+        }
+        window.input_region = Some(vec![[0, 0, 20, 20]]);
+        assert_eq!(hit_test_window(&window, 515, 100, 800, 600), HitZone::Miss);
+        window.input_region = None;
+        window.config.client_decorated = false;
+        assert_eq!(hit_test_window(&window, 520, 100, 800, 600), HitZone::Miss);
     }
 
     #[test]
