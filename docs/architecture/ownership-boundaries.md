@@ -265,3 +265,15 @@ current synchronous UAC peer using the session credential query. The account
 broker binds a distinct RemoveSystemApp operation to the existing nested
 request. The caller retains its VFS credentials for Home mutations. SM alone
 performs protected SunApp retirement.
+
+## Media session delivery
+
+[SUNMEDIA-BUS-01](../media/SUNMEDIA-BUS-01.md) keeps the directory, command
+slot, subscriptions and visibility checks in SunBus. The kernel alone can
+atomically compare an observed sequence and park the caller under the
+scheduler lock, wake a specific incarnation and attest which immutable
+executable was loaded. The bus_peer operations on ValidateSessionCaller
+expose these mechanisms. They transfer no media data. A provider exit
+invalidates listeners in its Account session. A new broker announces
+readiness to listeners so they can rediscover the endpoint. Applications
+retain exclusive ownership of their media controllers.

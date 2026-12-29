@@ -252,3 +252,20 @@ costs. Neither run measures time to an unsolicited consumer wake.
 The native positive path uses a provider and controller in the same process.
 Independent controller processes with desktop roles, browser integration,
 audible output and delivery to a sleeping player remain unqualified.
+
+## SUNMEDIA-BUS-01 follow-up
+
+The original measurements and qualification limits above describe the
+original build. See [the integration report](SUNMEDIA-BUS-01.md) and its
+[separate ledger](SUNMEDIA-BUS-01-results.json) for the application links,
+native controller, delivery changes and current limits.
+
+Two compatible operations extend the register protocol. IMAGE (14) takes
+id, revision, 0, 0 and returns the verified embedded basename padded to 24
+bytes in three little-endian words, then zero. An unverified image returns
+zero bytes. PENDING (15) takes id, 0, 0, 0 and reports whether the caller
+itself still owns the queued command. It grants no access to another
+sender's request. Both operations check session visibility. Artwork value
+3 denotes an existing provider-local cover for the current session and
+track. It carries no path or right to fetch bytes. Old decoders may reject
+this new enum variant. Deploy clients and broker together.

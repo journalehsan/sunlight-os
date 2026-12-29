@@ -1,0 +1,378 @@
+{
+  "milestone": "SUNMEDIA-BUS-01",
+  "status": "PARTIAL",
+  "date": "2026-12-29",
+  "baseline_revision": "55c5b4250",
+  "integrated_revision": "9b28435eb",
+  "controller": "sunlightctl media",
+  "hosted": {
+    "media_session_debug": {
+      "passed": 8,
+      "position_samples_without_broker_calls": 999,
+      "controller_cycles": 20
+    },
+    "sunbus_release": {
+      "passed": 5
+    },
+    "registry_release": {
+      "bytes": 11040,
+      "prior_bytes": 11016,
+      "cycles": 1000,
+      "total_ns": {
+        "register": 685167,
+        "four_sends": 268186,
+        "drain": 37605,
+        "post_commit_drains": 47424
+      },
+      "scope": "Synthetic peers, no scheduler or IPC latency"
+    },
+    "melody_lib": {
+      "before": {
+        "passed": 25,
+        "failed": 2
+      },
+      "after": {
+        "passed": 25,
+        "failed": 2
+      },
+      "failures": [
+        "recursively_discovers_valid_media_and_sorts_deterministically",
+        "bundled_mp3_examples_appear_in_music_scan_and_show_their_covers"
+      ],
+      "inspection": "ffprobe found the embedded WAV title Sunlight Audio Sample and no video or cover streams in either MP3"
+    },
+    "catalog": {
+      "passed": 1,
+      "negative": "Alias, path and unknown program rejected"
+    },
+    "video_link": {
+      "passed": 1,
+      "negative": "No document fields, background Play denied, unsupported video controls denied"
+    },
+    "rabbit": {
+      "passed": 69,
+      "ignored": 0,
+      "loopback": true,
+      "initial_sandbox_listener_denials": 6
+    },
+    "scene": {
+      "passed": 8,
+      "cycles": 20,
+      "tasks_idle_live_closed": [
+        2,
+        3,
+        2
+      ],
+      "fds_idle_live_closed": [
+        4,
+        5,
+        4
+      ],
+      "private_kib_idle_live_closed": [
+        2048,
+        2696,
+        2660
+      ]
+    },
+    "scene_canvas_comparison": {
+      "fixture": "First Light.avi",
+      "sha256": "3e41b78caeedd0f31bb83c9abf356cbde4ee5993edadae166571cd0027d2f1f2",
+      "scope": "Two Linux debug test executables on a busy host. Earlier cached build lacks revision provenance. Native IPC is disabled on Linux.",
+      "sample_period_ms": 100,
+      "clock_ticks_per_second": 100,
+      "before": {
+        "binary_sha256": "21e3473a3e09f285928360dbf9ebe1b51c51dde740b4f8ed01380134a5dee64b",
+        "elapsed_s": 14.999488322,
+        "painted": 360,
+        "dropped": 0,
+        "sampled_peak_private_kib": 4104,
+        "user_ticks": 88,
+        "system_ticks": 2
+      },
+      "after": {
+        "binary_sha256": "3231f0eb6ad17f402572740fea5ff8e5f681cc8f33abebf9d880315c473980bd",
+        "elapsed_s": 15.001423993,
+        "painted": 360,
+        "dropped": 0,
+        "sampled_peak_private_kib": 4132,
+        "user_ticks": 80,
+        "system_ticks": 2
+      }
+    },
+    "golden_fish": {
+      "supported_passed": 17,
+      "video_dimensions": [
+        320,
+        180
+      ]
+    }
+  },
+  "guest": {
+    "installation_uuid": "b000271f-3556-41a5-850a-24dd6966668c",
+    "vm_uuid": "2f7bd80e-347d-454b-833a-a1a5e58e41b7",
+    "accel": "tcg",
+    "vcpu": 4,
+    "audio": "HDA null sink",
+    "baseline": {
+      "memory_mib": 2048,
+      "kernel_sha256": "6f51799c62087ea4d88c64583dd47019a8c78ddb42f40150d8ec39cb20e3904b",
+      "probe": "melody-mina --session-test",
+      "playing_ms": [
+        384,
+        405
+      ],
+      "paused_ms": 427,
+      "seek_ms": 3000,
+      "ready_ms": 0,
+      "released_user_frames": 531,
+      "released_page_tables": 10,
+      "shutdown": "ACPI S5"
+    },
+    "generation1": {
+      "payload": {
+        "version": "0.3.12303-alpha.3",
+        "revision": "95b99fb45da4ce09b7f8b06d96a6881879b115f1",
+        "dirty": true,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "ebeca52504dafa3052e03f4a9aae62a224f0b3500587360acdb197547563d79f",
+          "boot/sunlight-resources.bin": "df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c"
+        },
+        "id": "fefe84d9c5cfa790bc83a0e1d41283728b6943eeb2a1184b727b05486bd4ccdd"
+      },
+      "memory_mib": 2048,
+      "launch_to_window_ms": {
+        "melody": 2400,
+        "scene": 1280,
+        "rabbit": 1960
+      },
+      "scene": {
+        "local_pause_us": 708000,
+        "remote_play": true,
+        "remote_pause_us": 2583000,
+        "next": "Unsupported"
+      },
+      "concurrent": {
+        "scene": 115964117000,
+        "rabbit_tabs": [
+          115964117012,
+          115964117015
+        ],
+        "first_pause_ms": 10500,
+        "first_remote_resume_observed_ms": 10750,
+        "second_closed": true,
+        "second_frames": {
+          "decoded": 360,
+          "published": 359,
+          "dropped": 1,
+          "painted": 81
+        },
+        "first_resumed_drops": 5
+      },
+      "uid1000_to_root": {
+        "scene_status": "Missing",
+        "rabbit_play": "Missing"
+      },
+      "desktop_before_after": {
+        "tasks": [
+          43,
+          43
+        ],
+        "descriptors": [
+          124,
+          124
+        ],
+        "private_bytes": [
+          106618880,
+          106622976
+        ],
+        "pending": [
+          1,
+          1
+        ],
+        "deferred": [
+          1,
+          1
+        ]
+      },
+      "issues": [
+        "stalled sender and watch",
+        "PCM timeout"
+      ],
+      "shutdown": "ACPI S5"
+    },
+    "generation2": {
+      "payload": {
+        "version": "0.3.12303-alpha.3",
+        "revision": "9b28435eb16936ab7612d1d61e274ff57cf5b1f8",
+        "dirty": true,
+        "profile": "alpha-ssh",
+        "sha256": {
+          "boot/sunlight-kernel.elf": "bd339c0fda5b291cd0d68627bfd85f92b49fcfb4ead21239988ec52cac313e3c",
+          "boot/sunlight-resources.bin": "df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c"
+        },
+        "id": "79d4295ccdd9a5963a78c38a95c79d69ac74bde7e1775f008554db897614be70"
+      },
+      "verified_memory_mib": [
+        512,
+        2048
+      ],
+      "low_memory": {
+        "protocol_cycles": 20,
+        "reaped": 20,
+        "unicode": "protocol",
+        "register_four_sends_drain_ns": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            10000000,
+            0,
+            0
+          ],
+          [
+            0,
+            10000000,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            10000000,
+            0,
+            0
+          ],
+          [
+            0,
+            10000000,
+            0
+          ],
+          [
+            10000000,
+            0,
+            0
+          ],
+          [
+            10000000,
+            10000000,
+            0
+          ],
+          [
+            10000000,
+            0,
+            0
+          ],
+          [
+            10000000,
+            0,
+            0
+          ],
+          [
+            10000000,
+            10000000,
+            0
+          ],
+          [
+            10000000,
+            0,
+            0
+          ],
+          [
+            20000000,
+            0,
+            0
+          ],
+          [
+            10000000,
+            0,
+            0
+          ]
+        ],
+        "resolution_ns": 10000000,
+        "terminal_mapping_pages": 3871,
+        "requested_pages": 4096,
+        "melody_local_advance": true,
+        "shutdown": "ACPI S5"
+      },
+      "desktop": {
+        "watch_pid": 52,
+        "melody_pid": 55,
+        "controller_pids": [
+          63,
+          64
+        ],
+        "pause_us": 58478000,
+        "seek_us": 10000000,
+        "after_seek_us": 68478000,
+        "ui": "1:08",
+        "broker_pids": [
+          28,
+          66
+        ],
+        "ready_ms": 50,
+        "old_id": 120259084296,
+        "new_id": 283467841538,
+        "recovered_track": 8,
+        "recovered_position_us": 42459000,
+        "removal_revision": 4,
+        "old_id_after_close": "Missing",
+        "melody_released_frames": 468,
+        "watch_reaped": true,
+        "shutdown": "ACPI S5",
+        "issues": [
+          "PCM timeout",
+          "delayed watch output",
+          "lost injected keys"
+        ]
+      }
+    }
+  },
+  "unqualified": [
+    "full remote control matrix",
+    "three applications simultaneously",
+    "native navigation, replacement and forced browser death",
+    "Scene and Rabbit on generation 2",
+    "20 GUI cycles",
+    "Unicode and stale track with real files",
+    "512 MiB desktop controller",
+    "subscription occupancy",
+    "matched native A/B costs and timing",
+    "audible continuity"
+  ],
+  "screenshots": "SUNMEDIA-BUS-01/"
+}

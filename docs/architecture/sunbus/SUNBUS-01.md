@@ -226,3 +226,22 @@ seat. Cross-epoch event rejection was tested with hosted peers. Independent
 graphical seats and an instrumented native cross-session subscription denial
 remain unqualified. The run did not exercise physical keyboards, live custom
 maps, a keyboard driver crash, hardware USB detach or protected UAC input.
+
+## SUNMEDIA-BUS-01 follow-up
+
+The [native media integration](../../media/SUNMEDIA-BUS-01.md) adds
+edge-triggered invalidation to the media registry. Keyboard roles, masks,
+revision semantics and transport remain unchanged. No callback endpoint or
+payload is accepted from a publisher. On a quiet-to-pending transition
+SunBus signals the authorized subscriber. SEND signals the owner, TAKE or
+removal signals the sender. These are hints. Retain the sequence before
+draining and wait only if it still matches. A race with commit causes the
+wait to return immediately. Multiple sessions can share one process edge.
+
+The kernel checks the broker service identity and target generation for
+signal, provider enrollment and embedded image queries. Sequence and wait
+operate on self. On provider exit, the next authenticated call reaps stale
+slots before dispatch, including when that call is a listener's JOIN.
+After a restart, READY invalidates prior listeners. Clients must rediscover
+and reconcile with fresh handles. The media controller role has no keyboard
+subscription or publishing rights.

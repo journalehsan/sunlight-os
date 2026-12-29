@@ -6,8 +6,8 @@ The normative references are the freedesktop.org [entry point](https://specifica
 
 | Standard member | v1 projection |
 | --- | --- |
-| Identity s | Snapshot::identity(), generic authenticated application instance label |
-| DesktopEntry s | Omit optional value until a verified catalog binding exists. The native icon is a generic fallback |
+| Identity s | Verified embedded application display name where available, otherwise Snapshot::identity() |
+| DesktopEntry s | Native catalog ID and icon reference are available for known images. Omit DesktopEntry without a matching desktop file |
 | CanQuit, CanRaise, HasTrackList b | false |
 | Quit(), Raise() | Unsupported. Leave window and process lifecycle to Display and Session Manager |
 | Fullscreen, CanSetFullscreen b | Omit optional properties |
@@ -39,7 +39,7 @@ a different queue entry. Imported paths require a per-owner lookup table.
 Map duration to mpris:length (x, microseconds), title to xesam:title (s),
 artist to a singleton xesam:artist (as) and album to xesam:album (s).
 Omit absent keys. Multi-artist round trips are lossy in v1. Omit mpris:artUrl
-and xesam:url. Native artwork is an enum of public placeholders.
+and xesam:url. Native artwork is a public placeholder or a local cover reference scoped to the session and track. Neither conveys a URI.
 
 ## Signals and errors for a future adapter
 
@@ -65,6 +65,16 @@ retain provider acknowledgements and ordered seek records before export.
 Errors use the org.freedesktop.DBus.Error namespace. Native send acknowledges
 queue admission only. A bridge must correlate completion with provider
 acceptance before treating a property write as committed.
+
+## Native application coverage
+
+[SUNMEDIA-BUS-01](SUNMEDIA-BUS-01.md) connects Melody transport, queue,
+per-stream gain, repeat, shuffle and seek to the controller used by its UI.
+The native MJPEG sessions expose transport and a fixed rate of one. They
+have no gain, playlist or seek controls. Browser sessions publish no URL,
+origin, tab title or page metadata. Background tabs retain the existing
+pause policy. The CLI waits for mailbox consumption. A subsequent snapshot
+or event is needed to confirm the resulting engine state.
 
 ## Roadmap
 
