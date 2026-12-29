@@ -2,10 +2,8 @@
 
 use crate::AppId;
 
-pub(crate) const RABBIT_REGULAR: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/scalable/rappid-rabbit.svg");
-pub(crate) const MELODY_MINA_REGULAR: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/melody-mina.svg");
+pub(crate) const RABBIT_REGULAR: &[u8] = crate::audio_mixer::RABBIT;
+pub(crate) const MELODY_MINA_REGULAR: &[u8] = crate::audio_mixer::MELODY;
 pub(crate) const WISE_OWL_REGULAR: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/scalable/wise-owl.svg");
 

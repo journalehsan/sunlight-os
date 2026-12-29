@@ -13,6 +13,8 @@ pub const DRAIN: u64 = 5;
 pub const FLUSH: u64 = 6;
 /// Opt into sparse checks of audioctl's fixed stimulus before first write.
 pub const VERIFY_TONE: u64 = 7;
+/// Discard pre-seek samples but retain the paused lease and its mixer settings.
+pub const FLUSH_PAUSED: u64 = 8;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Peer {
@@ -399,14 +401,18 @@ impl<'a> Engine<'a> {
                 t.state = State::Draining;
                 t.finish();
             }
-            (FLUSH, 0) => {
+            (FLUSH | FLUSH_PAUSED, 0) => {
                 self.queues[i].clear();
                 t.phase = 0;
                 t.history = None;
                 t.tags.fill(Span::default());
                 t.completed = 0;
                 t.submitted = 0;
-                t.state = State::Ready;
+                t.state = if w[2] == FLUSH_PAUSED {
+                    State::Paused
+                } else {
+                    State::Ready
+                };
                 t.starved = false;
             }
             _ => return Err(Msg::ERR_BAD_REQUEST),
@@ -560,6 +566,25 @@ impl AudioClient {
                 .word(3, value),
         )?;
         Ok(())
+    }
+    /// Revision scoped by service incarnation and active controller session.
+    pub fn mixer_stamp(&self) -> Result<[u64; 4], AudioClientError> {
+        let m = self.call(IpcMsg::with_label(Msg::MIX_REVISION).word(0, 1))?;
+        if m.word_count != 4 {
+            return Err(AudioClientError::Transport);
+        }
+        Ok([m.words[0], m.words[1], m.words[2], m.words[3]])
+    }
+    /// Atomically snapshot progress and release only this explicit lease.
+    pub fn stop_pcm(&self, key: Lease) -> Result<AudioStreamStatus, AudioClientError> {
+        let reply = self.call(
+            IpcMsg::with_label(Msg::STOP)
+                .word(0, key.service)
+                .word(1, key.sequence),
+        )?;
+        let status = self.decode_stream_reply(&reply)?;
+        self.stream_id.set(None);
+        Ok(status)
     }
     pub fn mixer_revision(&self) -> Result<u64, AudioClientError> {
         Ok(self.call(IpcMsg::with_label(Msg::MIX_REVISION))?.words[0])

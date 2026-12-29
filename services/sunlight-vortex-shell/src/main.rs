@@ -228,7 +228,7 @@ static ICON_VOICE_RECORDER_SVG: &[u8] =
 static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/mupdf.svg");
 static ICON_SUNLIGHT_SCENE_SVG: &[u8] =
-    include_bytes!("../../../SunlightScene.sunapp/Resources/icon.svg");
+    audio_mixer::SCENE;
 static MENU_NEW_FOLDER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/actions/16/folder-new.svg");
 static MENU_NEW_TEXT_SVG: &[u8] =
@@ -1553,6 +1553,8 @@ impl PanelCivilTime {
     }
 }
 
+#[path = "../../audio_mixer.rs"]
+mod audio_mixer;
 mod language;
 struct VortexShell {
     media: media::Media,
@@ -1598,6 +1600,7 @@ struct VortexShell {
     locale_needs_refresh: bool,
     /// Cached bounded summary of the primary Ethernet state.
     network: NetworkShellState,
+    mixer: audio_mixer::Mixer,
     audio: AudioShellState,
     /// Next monotonic deadline for best-effort status polling.
     next_status_poll_ms: u64,
@@ -1841,6 +1844,7 @@ impl VortexShell {
             locale_len: 7,
             locale_needs_refresh: true,
             network: NetworkShellState::new(),
+            mixer: Default::default(),
             audio: AudioShellState::new(),
             next_status_poll_ms: 0,
             next_network_poll_ms: 0,
@@ -2148,9 +2152,11 @@ impl VortexShell {
         if !self.sound_slider.dragging {
             if let Some(snap) = self.audio.snapshot {
                 self.sound_slider.set_value(snap.volume as u32);
+                self.last_sound_volume_sent = Some(snap.volume);
             }
         }
-        self.audio != previous
+        let changed = self.show_sound_popover && self.mixer.refresh();
+        changed || self.audio != previous
     }
 
     fn refresh_audio_state_if_due(&mut self, now: u64) -> bool {
@@ -2911,7 +2917,7 @@ impl VortexShell {
         self.show_calendar_popover = false;
         self.show_network_popover = false;
         self.network_settings_focused = false;
-        self.show_sound_popover = false;
+        self.close_sound_popover();
         self.sound_settings_focused = false;
         self.show_notif_panel = false;
         self.show_logout_confirm = false;
@@ -2932,7 +2938,7 @@ impl VortexShell {
         self.show_notif_panel = false;
         self.show_logout_confirm = false;
         self.show_datetime_tooltip = false;
-        self.show_sound_popover = false;
+        self.close_sound_popover();
         self.sound_settings_focused = false;
         self.network_settings_focused = false;
         self.show_network_popover = !self.show_network_popover;
@@ -2963,6 +2969,13 @@ impl VortexShell {
         self.launch_control_panel_page(b"network", LaunchSource::Shell)
     }
 
+    fn close_sound_popover(&mut self) {
+        self.show_sound_popover = false;
+        self.sound_slider.dragging = false;
+        self.sound_settings_focused = false;
+        self.mixer = Default::default();
+    }
+
     fn toggle_sound_popover(&mut self) -> bool {
         self.show_calendar_popover = false;
         self.show_notif_panel = false;
@@ -2971,17 +2984,20 @@ impl VortexShell {
         self.show_network_popover = false;
         self.network_settings_focused = false;
         self.sound_settings_focused = false;
-        self.show_sound_popover = !self.show_sound_popover;
+        self.sound_slider.dragging = false;
         if self.show_sound_popover {
-            self.next_audio_poll_ms = 0;
-            let _ = self.refresh_audio_state();
-            self.next_audio_poll_ms = monotonic_millis().saturating_add(AUDIO_POPOVER_POLL_MS);
+            self.close_sound_popover();
+            return true;
         }
+        self.show_sound_popover = true;
+        self.mixer.attach();
+        let _ = self.refresh_audio_state();
+        self.next_audio_poll_ms = monotonic_millis().saturating_add(AUDIO_POPOVER_POLL_MS);
         true
     }
 
     fn open_sound_settings(&mut self) -> bool {
-        self.show_sound_popover = false;
+        self.close_sound_popover();
         self.sound_settings_focused = false;
         self.launch_control_panel_page(b"sound", LaunchSource::Shell)
     }
@@ -3050,7 +3066,7 @@ impl VortexShell {
                 self.show_calendar_popover = false;
                 self.show_network_popover = false;
                 self.network_settings_focused = false;
-                self.show_sound_popover = false;
+                self.close_sound_popover();
                 self.sound_settings_focused = false;
                 self.show_notif_panel = false;
                 self.show_logout_confirm = false;
@@ -3069,7 +3085,7 @@ impl VortexShell {
                 self.show_datetime_tooltip = false;
                 self.show_network_popover = false;
                 self.network_settings_focused = false;
-                self.show_sound_popover = false;
+                self.close_sound_popover();
                 self.sound_settings_focused = false;
                 self.show_notif_panel = false;
                 self.show_logout_confirm = false;
@@ -3083,7 +3099,7 @@ impl VortexShell {
             TOP_ITEM_MEDIA => {
                 self.show_calendar_popover = false;
                 self.show_network_popover = false;
-                self.show_sound_popover = false;
+                self.close_sound_popover();
                 self.show_notif_panel = false;
                 self.show_logout_confirm = false;
                 self.language.open = false;
@@ -3095,7 +3111,7 @@ impl VortexShell {
                 self.show_calendar_popover = false;
                 self.show_network_popover = false;
                 self.network_settings_focused = false;
-                self.show_sound_popover = false;
+                self.close_sound_popover();
                 self.sound_settings_focused = false;
                 self.show_logout_confirm = false;
                 if secondary {
@@ -7428,8 +7444,8 @@ impl VortexShell {
     }
 
     fn sound_popover_rect(&self, cw: u32, ch: u32) -> Rect {
-        let pw = 292u32.min(cw.saturating_sub(16));
-        let ph = 168u32.min(ch.saturating_sub(TOP_H + 20));
+        let pw = 374u32.min(cw.saturating_sub(24));
+        let ph = (168 + self.mixer.height()).min(ch.saturating_sub(TOP_H + 48));
         let preferred_x = self.sound_zone.right() - pw as i32;
         let min_x = if self.top_panel_presentation.integrated() {
             8
@@ -7445,6 +7461,10 @@ impl VortexShell {
 
     fn media_setting_rect(panel: Rect) -> Rect {
         Rect::new(panel.right() - 132, panel.y + 6, 120, 26)
+    }
+
+    fn mixer_rect(panel: Rect) -> Rect {
+        Rect::new(panel.x + 8, panel.y + 114, panel.w.saturating_sub(16), panel.h.saturating_sub(168))
     }
 
     fn draw_sound_popover(&mut self, canvas: &mut Canvas, theme: &Theme, cw: u32, ch: u32) {
@@ -7467,7 +7487,7 @@ impl VortexShell {
         }
         draw_text_vcenter(
             canvas,
-            "Sound",
+            self.mixer.label("Sound", "صدا"),
             panel.x + 40,
             panel.y + 8,
             24,
@@ -7478,7 +7498,7 @@ impl VortexShell {
         canvas.fill_rounded_rect(media, 6, theme.panel_alt);
         draw_text_vcenter(
             canvas,
-            if self.media.hidden { "Show media in bar" } else { "Hide media in bar" },
+            if self.media.hidden { self.mixer.label("Show media in bar", "نمایش رسانه") } else { self.mixer.label("Hide media in bar", "پنهان کردن رسانه") },
             media.x + 10, media.y, media.h,
             &TextStyle::new(FontRole::UiSmall, theme.text),
         );
@@ -7497,7 +7517,7 @@ impl VortexShell {
 
         draw_text_vcenter(
             canvas,
-            "Output",
+            self.mixer.label("Output", "خروجی"),
             panel.x + 14,
             panel.y + 72,
             18,
@@ -7512,6 +7532,7 @@ impl VortexShell {
             &TextStyle::new(FontRole::UiRegular, theme.text),
         );
 
+        self.mixer.draw(canvas, theme, Self::mixer_rect(panel));
         self.sound_settings_btn = Rect::new(
             panel.x + 12,
             panel.bottom() - 40,
@@ -7529,7 +7550,7 @@ impl VortexShell {
         );
         draw_text_vcenter(
             canvas,
-            "Sound Settings >",
+            self.mixer.label("Sound Settings >", "< تنظیمات صدا"),
             self.sound_settings_btn.x + 10,
             self.sound_settings_btn.y,
             self.sound_settings_btn.h,
@@ -8395,6 +8416,8 @@ impl App for VortexShell {
             && (self.cal_last_loaded_key_len == 0 || self.cal_scan_day != 0)
         {
             1
+        } else if self.show_sound_popover {
+            self.transfer.poll_timeout().min(AUDIO_POPOVER_POLL_MS)
         } else {
             self.transfer.poll_timeout()
         }
@@ -8656,6 +8679,31 @@ impl App for VortexShell {
 
     fn update(&mut self, event: Event) -> bool {
         self.note_event_progress(event);
+        if self.show_sound_popover {
+            if matches!(event, Event::KeyPress { keycode: 1, pressed: true, .. }) {
+                self.close_sound_popover();
+                return true;
+            }
+            let panel = self.sound_popover_rect(self.screen_w, self.screen_h);
+            if self.mixer.event(event, Self::mixer_rect(panel)) {
+                self.sound_settings_focused = false;
+                return true;
+            }
+            if let Event::KeyPress { keycode, pressed: true, ctrl: false, alt: false, super_key: false, .. } = event {
+                if self.audio.available() && !self.sound_settings_focused {
+                    let client = AudioClient::new();
+                    match keycode {
+                        0x4b => { let _ = client.set_volume(self.audio.volume().saturating_sub(5)); }
+                        0x4d => { let _ = client.set_volume((self.audio.volume()+5).min(100)); }
+                        KEY_SPACE => { let _ = client.set_mute(!self.audio.muted()); }
+                        _ => {}
+                    }
+                    if matches!(keycode, 0x4b | 0x4d | KEY_SPACE) {
+                        return self.refresh_audio_state();
+                    }
+                }
+            }
+        }
         if let Some(changed) = self.media_event(event) {
             return changed;
         }
@@ -9208,7 +9256,7 @@ impl App for VortexShell {
                         .sound_popover_rect(self.screen_w, self.screen_h)
                         .contains(point)
                     {
-                        self.show_sound_popover = false;
+                        self.close_sound_popover();
                         self.sound_settings_focused = false;
                     }
                 }
@@ -9503,7 +9551,7 @@ impl App for VortexShell {
                     did = true;
                 }
                 if self.show_sound_popover {
-                    self.show_sound_popover = false;
+                    self.close_sound_popover();
                     self.sound_settings_focused = false;
                     did = true;
                 }

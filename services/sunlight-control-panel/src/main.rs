@@ -34,6 +34,8 @@ mod network;
 mod online_accounts;
 mod power_thermal;
 mod session;
+#[path = "../../audio_mixer.rs"]
+mod audio_mixer;
 mod sound;
 mod sysinfo;
 

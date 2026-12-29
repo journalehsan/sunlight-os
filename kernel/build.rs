@@ -326,6 +326,7 @@ fn main() {
         "sunlight-ui",
         "sunlight-libc",
         "sunlight-files",
+        "services/audio_mixer.rs",
         "services/sunlight-vortex-shell",
         "services/sunlight-dialogd",
         "services/sunlight-control-panel",

@@ -255,3 +255,38 @@ fn fenced_submit_rejects_replay_and_skips() {
         assert!(e.check_offset(p, key, 0).is_err());
     });
 }
+
+#[test]
+fn paused_seek_keeps_identity_controls_and_restarts_offset() {
+    run(|e| {
+        let owner = peer(1);
+        let panel = Peer {
+            controller: true,
+            ..peer(2)
+        };
+        let key = e.create(owner, 42, 48000, 2, true).unwrap();
+        e.submit(owner, 42, Some(key), &[1; 4096]).unwrap();
+        e.request(panel, &control(key, GAIN, 41)).unwrap();
+        e.request(panel, &control(key, MUTE, 1)).unwrap();
+        e.request(owner, &control(key, PAUSE, 0)).unwrap();
+        assert!(e.request(panel, &control(key, FLUSH_PAUSED, 0)).is_err());
+        e.request(owner, &control(key, FLUSH_PAUSED, 0)).unwrap();
+        assert!(e.check_offset(owner, key, 1024).is_err());
+        e.check_offset(owner, key, 0).unwrap();
+        let info = IpcMsg::with_label(Msg::MIX_INFO)
+            .word(0, key.service)
+            .word(1, key.sequence)
+            .word(2, 0);
+        let state = e.request(panel, &info).unwrap();
+        assert_eq!(
+            state.words[2],
+            41 | (1 << 8) | ((State::Paused as u64) << 16)
+        );
+        assert_eq!(state.words[3], 0);
+        e.request(owner, &control(key, RESUME, 0)).unwrap();
+        e.submit(owner, 42, Some(key), &[1; 4096]).unwrap();
+        let status = e.release(owner, Some(key)).unwrap();
+        assert_eq!(status.submitted_frames, 1024);
+        assert!(e.request(panel, &info).is_err());
+    });
+}

@@ -29,6 +29,8 @@ pub enum SoundAction {
 }
 
 pub struct SoundPageState {
+    mixer: crate::audio_mixer::Mixer,
+    mixing: bool,
     view: SoundPageView,
     slider: Slider,
     input_gain_slider: Slider,
@@ -44,6 +46,7 @@ pub struct SoundPageState {
     next_refresh_ms: u64,
     failures: usize,
     input_available: bool,
+    input_error: bool,
     input_controls: bool,
     input_line_in: bool,
     input_muted: bool,
@@ -55,6 +58,8 @@ impl SoundPageState {
     pub fn new() -> Self {
         let view = map_page_state(Err(AudioClientError::ServiceUnavailable));
         Self {
+            mixer: Default::default(),
+            mixing: false,
             view,
             slider: Slider::horizontal(Rect::default())
                 .with_range(0, 100)
@@ -77,6 +82,7 @@ impl SoundPageState {
             next_refresh_ms: 0,
             failures: 0,
             input_available: false,
+            input_error: false,
             input_controls: false,
             input_line_in: false,
             input_muted: false,
@@ -85,7 +91,33 @@ impl SoundPageState {
         }
     }
 
+    pub fn show_mixer(&mut self) {
+        self.capture = None;
+        self.input_level = 0;
+        self.mixing = true;
+        self.mixer.attach();
+    }
+
+    fn mixer_rect(w: u32, h: u32) -> Rect {
+        Rect::new(14, 246, w.saturating_sub(28), h.saturating_sub(326))
+    }
+    fn tab(w: u32) -> Rect {
+        Rect::new(w as i32 - 192, 7, 178, 30)
+    }
+
     pub fn refresh(&mut self) -> bool {
+        let first = self.next_refresh_ms == 0;
+        if first {
+            self.mixer.load_locale();
+        }
+        let changed = self.mixing && self.mixer.refresh();
+        let previous_error = self.input_error;
+        let previous = (
+            self.view,
+            self.input_available,
+            self.input_level,
+            self.status,
+        );
         let now = monotonic_millis();
         if let Some(capture) = self.capture.as_mut() {
             match capture.status() {
@@ -95,8 +127,10 @@ impl SoundPageState {
                     self.input_level = 0;
                 }
             }
-        } else {
-            self.input_available = CaptureClient::new().input_available().unwrap_or(false);
+        } else if !self.mixing {
+            let input = CaptureClient::new().input_available();
+            self.input_error = input.is_err();
+            self.input_available = input.unwrap_or(false);
         }
         match AudioClient::new().snapshot() {
             Ok(snapshot) => {
@@ -108,9 +142,11 @@ impl SoundPageState {
                     );
                 if !self.slider.dragging {
                     self.slider.set_value(self.view.volume as u32);
+                    self.last_sent = Some(self.view.volume);
                 }
                 self.system_toggle.checked = self.view.system_sounds_enabled;
                 if !self.system_slider.dragging {
+                    self.last_system_sent = Some(self.view.system_sounds_volume);
                     self.system_slider
                         .set_value(self.view.system_sounds_volume as u32);
                 }
@@ -128,7 +164,13 @@ impl SoundPageState {
                 self.status.set(error_label(error));
             }
         }
-        true
+        first
+            || changed
+            || previous_error != self.input_error
+            || previous.0 != self.view
+            || previous.1 != self.input_available
+            || previous.2 != self.input_level
+            || previous.3.as_str() != self.status.as_str()
     }
 
     pub fn refresh_due(&self) -> bool {
@@ -141,21 +183,32 @@ impl SoundPageState {
         let header = Rect::new(0, 0, win_w, 44);
         canvas.fill_rect(header, theme.bg);
         canvas.draw_rect(Rect::new(0, 43, win_w, 1), theme.chrome.subtle_border);
-        draw_text(canvas, "Sound", 18, 10, 24, FontRole::UiTitle, theme.text);
+        draw_text(
+            canvas,
+            self.mixer.label("Sound", "صدا"),
+            18,
+            10,
+            24,
+            FontRole::UiTitle,
+            theme.text,
+        );
 
-        Button::secondary(back_rect(win_h), "Back")
+        Button::secondary(back_rect(win_h), self.mixer.label("Back", "بازگشت"))
             .with_font(&Typography::UI_MEDIUM)
             .draw(canvas, theme);
-        Button::secondary(refresh_rect(win_w, win_h), "Refresh")
-            .with_font(&Typography::UI_MEDIUM)
-            .draw(canvas, theme);
+        Button::secondary(
+            refresh_rect(win_w, win_h),
+            self.mixer.label("Refresh", "بازخوانی"),
+        )
+        .with_font(&Typography::UI_MEDIUM)
+        .draw(canvas, theme);
 
         let card = Rect::new(14, 54, win_w.saturating_sub(28), 100);
         canvas.fill_material(card, materials.card_glass.with_radius(10));
         canvas.stroke_rounded_rect(card, 7, 1, theme.chrome.subtle_border);
         draw_text(
             canvas,
-            "Output",
+            self.mixer.label("Output", "خروجی"),
             card.x + 12,
             card.y + 10,
             18,
@@ -211,7 +264,7 @@ impl SoundPageState {
         canvas.stroke_rounded_rect(vol, 7, 1, theme.chrome.subtle_border);
         draw_text(
             canvas,
-            "Volume",
+            self.mixer.label("Volume", "بلندی صدا"),
             vol.x + 12,
             vol.y + 10,
             18,
@@ -219,17 +272,19 @@ impl SoundPageState {
             theme.text,
         );
         let mute_rect = Rect::new(vol.x + 12, vol.y + 36, 72, 28);
-        Button::secondary(mute_rect, if self.view.muted { "Unmute" } else { "Mute" })
-            .with_font(&Typography::UI_SMALL)
-            .draw(canvas, theme);
-        let slider = Slider::horizontal(Rect::new(
-            mute_rect.right() + 10,
-            vol.y + 38,
-            vol.w.saturating_sub(160),
-            24,
-        ))
-        .with_range(0, 100)
-        .with_value(self.slider.value);
+        Button::secondary(
+            mute_rect,
+            if self.view.muted {
+                self.mixer.label("Unmute", "وصل")
+            } else {
+                self.mixer.label("Mute", "قطع")
+            },
+        )
+        .with_font(&Typography::UI_SMALL)
+        .draw(canvas, theme);
+        let slider = Slider::horizontal(slider_hit(win_w))
+            .with_range(0, 100)
+            .with_value(self.slider.value);
         slider.draw(canvas, theme);
         let mut pct = FixedStr::<8>::empty();
         let _ = write!(&mut pct, "{}%", self.slider.value);
@@ -243,26 +298,43 @@ impl SoundPageState {
             theme.text,
         );
 
+        let tab = if self.mixing {
+            self.mixer.label("Devices & sounds", "دستگاه‌ها و صداها")
+        } else {
+            self.mixer.label("Application mixer", "میکسر برنامه‌ها")
+        };
+        Button::secondary(Self::tab(win_w), tab)
+            .with_font(&Typography::UI_MEDIUM)
+            .draw(canvas, theme);
+        if self.mixing {
+            self.mixer
+                .draw(canvas, theme, Self::mixer_rect(win_w, win_h));
+            return;
+        }
+
         let system_card = system_card_rect(win_w);
         canvas.fill_material(system_card, materials.card_glass.with_radius(10));
         canvas.stroke_rounded_rect(system_card, 7, 1, theme.chrome.subtle_border);
         draw_text(
             canvas,
-            "System Sounds",
+            self.mixer.label("System Sounds", "صداهای سیستم"),
             system_card.x + 12,
             system_card.y + 8,
             18,
             FontRole::UiMedium,
             theme.text,
         );
-        let mut toggle = Checkbox::new(system_toggle_rect(win_w), "Play system sounds")
-            .with_font(&Typography::UI_REGULAR);
+        let mut toggle = Checkbox::new(
+            system_toggle_rect(win_w),
+            self.mixer.label("Play system sounds", "پخش صداهای سیستم"),
+        )
+        .with_font(&Typography::UI_REGULAR);
         toggle.checked = self.system_toggle.checked;
         toggle.active = self.system_toggle.active;
         toggle.draw(canvas, theme);
         draw_text(
             canvas,
-            "Event volume",
+            self.mixer.label("Event volume", "صدای رویداد"),
             system_card.x + 12,
             system_card.y + 54,
             16,
@@ -286,7 +358,7 @@ impl SoundPageState {
         );
         draw_text(
             canvas,
-            "Preview",
+            self.mixer.label("Preview", "پیش‌نمایش"),
             system_card.x + 12,
             system_card.y + 88,
             16,
@@ -304,7 +376,7 @@ impl SoundPageState {
         canvas.stroke_rounded_rect(test_card, 7, 1, theme.chrome.subtle_border);
         draw_text(
             canvas,
-            "Test",
+            self.mixer.label("Test", "آزمایش"),
             test_card.x + 12,
             test_card.y + 10,
             18,
@@ -313,7 +385,8 @@ impl SoundPageState {
         );
         draw_text(
             canvas,
-            "Device output test tone.",
+            self.mixer
+                .label("Device output test tone.", "آزمایش صدای خروجی"),
             test_card.x + 12,
             test_card.y + 32,
             16,
@@ -322,11 +395,11 @@ impl SoundPageState {
         );
         let test = test_button_rect(win_w);
         if self.view.available {
-            Button::new(test, "Test Sound")
+            Button::new(test, self.mixer.label("Test Sound", "آزمایش صدا"))
                 .with_font(&Typography::UI_MEDIUM)
                 .draw(canvas, theme);
         } else {
-            Button::secondary(test, "Test Sound")
+            Button::secondary(test, self.mixer.label("Test Sound", "آزمایش صدا"))
                 .with_font(&Typography::UI_MEDIUM)
                 .draw(canvas, theme);
         }
@@ -336,7 +409,7 @@ impl SoundPageState {
         canvas.stroke_rounded_rect(input, 7, 1, theme.chrome.subtle_border);
         draw_text(
             canvas,
-            "Input / Microphone",
+            self.mixer.label("Input / Microphone", "ورودی و میکروفون"),
             input.x + 12,
             input.y + 8,
             18,
@@ -345,14 +418,18 @@ impl SoundPageState {
         );
         draw_text(
             canvas,
-            if self.input_available {
+            if self.input_error {
+                self.mixer
+                    .label("Input service inaccessible", "سرویس ورودی در دسترس نیست")
+            } else if self.input_available {
                 if self.input_controls {
                     "ES1371 microphone / line input"
                 } else {
                     "QEMU HD Audio microphone"
                 }
             } else {
-                "No microphone available"
+                self.mixer
+                    .label("No microphone available", "میکروفون در دسترس نیست")
             },
             input.x + 12,
             input.y + 34,
@@ -360,42 +437,47 @@ impl SoundPageState {
             FontRole::UiRegular,
             theme.text_dim,
         );
-        Button::secondary(
-            input_button_rect(win_w),
-            if self.capture.is_some() {
-                "Stop monitoring"
-            } else {
-                "Monitor input"
-            },
-        )
-        .with_font(&Typography::UI_SMALL)
-        .draw(canvas, theme);
-        draw_text(
-            canvas,
-            "Level",
-            input.x + 12,
-            input.y + 106,
-            16,
-            FontRole::UiSmall,
-            theme.text_dim,
-        );
-        let width = (input.w.saturating_sub(90) as u64 * self.input_level as u64 / 32768) as u32;
-        canvas.draw_rect(
-            Rect::new(input.x + 62, input.y + 109, input.w.saturating_sub(78), 8),
-            theme.chrome.subtle_border,
-        );
-        if width > 0 {
-            canvas.draw_rect(
-                Rect::new(
-                    input.x + 62,
-                    input.y + 109,
-                    width.min(input.w.saturating_sub(78)),
-                    8,
-                ),
-                theme.ok,
-            );
+        if self.input_available {
+            Button::secondary(
+                input_button_rect(win_w),
+                if self.capture.is_some() {
+                    self.mixer.label("Stop monitoring", "توقف پایش")
+                } else {
+                    self.mixer.label("Monitor input", "پایش ورودی")
+                },
+            )
+            .with_font(&Typography::UI_SMALL)
+            .draw(canvas, theme);
         }
-        if self.input_controls {
+        if self.capture.is_some() {
+            draw_text(
+                canvas,
+                self.mixer.label("Level", "سطح"),
+                input.x + 12,
+                input.y + 141,
+                16,
+                FontRole::UiSmall,
+                theme.text_dim,
+            );
+            let width =
+                (input.w.saturating_sub(90) as u64 * self.input_level as u64 / 32768) as u32;
+            canvas.draw_rect(
+                Rect::new(input.x + 62, input.y + 144, input.w.saturating_sub(78), 8),
+                theme.chrome.subtle_border,
+            );
+            if width > 0 {
+                canvas.draw_rect(
+                    Rect::new(
+                        input.x + 62,
+                        input.y + 144,
+                        width.min(input.w.saturating_sub(78)),
+                        8,
+                    ),
+                    theme.ok,
+                );
+            }
+        }
+        if self.input_controls && self.capture.is_some() {
             Button::secondary(
                 input_source_rect(),
                 if self.input_line_in {
@@ -413,19 +495,22 @@ impl SoundPageState {
             Button::secondary(
                 input_mute_rect(win_w),
                 if self.input_muted {
-                    "Unmute input"
+                    self.mixer.label("Unmute input", "وصل ورودی")
                 } else {
-                    "Mute input"
+                    self.mixer.label("Mute input", "قطع ورودی")
                 },
             )
             .with_font(&Typography::UI_SMALL)
             .draw(canvas, theme);
-        } else {
+        } else if self.input_available && !self.input_controls {
             draw_text(
                 canvas,
-                "Hardware gain/mute unavailable",
+                self.mixer.label(
+                    "Hardware gain/mute unavailable",
+                    "کنترل سخت‌افزاری در دسترس نیست",
+                ),
                 input.x + 12,
-                input.y + 102,
+                input.y + 78,
                 15,
                 FontRole::UiSmall,
                 theme.text_dim,
@@ -455,6 +540,32 @@ impl SoundPageState {
             let _ = self.refresh();
             return SoundAction::None;
         }
+        if matches!(event,Event::Click{x,y} if Self::tab(win_w).contains(Point::new(x,y)))
+            || matches!(
+                event,
+                Event::KeyPress {
+                    keycode: 0x32,
+                    pressed: true,
+                    ctrl: false,
+                    alt: false,
+                    super_key: false,
+                    ..
+                }
+            )
+        {
+            if self.mixing {
+                self.mixing = false;
+                self.mixer = Default::default();
+                self.mixer.load_locale();
+            } else {
+                self.show_mixer();
+            }
+            self.refresh();
+            return SoundAction::None;
+        }
+        if self.mixing && self.mixer.event(event, Self::mixer_rect(win_w, win_h)) {
+            return SoundAction::None;
+        }
         match event {
             Event::KeyPress {
                 keycode: KEY_ESC,
@@ -475,6 +586,9 @@ impl SoundPageState {
                     let _ = self.refresh();
                     return SoundAction::None;
                 }
+                if self.mixing {
+                    return SoundAction::None;
+                }
                 if test_button_rect(win_w).contains(pt) {
                     self.play_test_sound();
                     return SoundAction::None;
@@ -492,7 +606,8 @@ impl SoundPageState {
                     }
                     return SoundAction::None;
                 }
-                if self.input_controls && input_source_rect().contains(pt) {
+                if self.input_controls && self.capture.is_some() && input_source_rect().contains(pt)
+                {
                     if let Some(capture) = self.capture.as_ref() {
                         match capture.set_source(!self.input_line_in) {
                             Ok(_) => self.input_line_in = !self.input_line_in,
@@ -503,7 +618,10 @@ impl SoundPageState {
                     }
                     return SoundAction::None;
                 }
-                if self.input_controls && input_mute_rect(win_w).contains(pt) {
+                if self.input_controls
+                    && self.capture.is_some()
+                    && input_mute_rect(win_w).contains(pt)
+                {
                     if let Some(capture) = self.capture.as_ref() {
                         match capture.set_muted(!self.input_muted) {
                             Ok(_) => self.input_muted = !self.input_muted,
@@ -560,6 +678,9 @@ impl SoundPageState {
             }
         }
 
+        if self.mixing {
+            return SoundAction::None;
+        }
         self.system_toggle.rect = system_toggle_rect(win_w);
         let previous_toggle = self.system_toggle.checked;
         if self.view.available && self.system_toggle.update(event) {
@@ -588,7 +709,7 @@ impl SoundPageState {
         }
         self.input_gain_slider.rect = input_gain_rect(win_w);
         let was_input_dragging = self.input_gain_slider.dragging;
-        if self.input_controls && self.input_gain_slider.update(event) {
+        if self.input_controls && self.capture.is_some() && self.input_gain_slider.update(event) {
             let now = monotonic_millis();
             let value = self.input_gain_slider.value as u8;
             if let Some(capture) = self.capture.as_ref() {
@@ -734,22 +855,22 @@ fn test_card_rect(win_w: u32) -> Rect {
 }
 
 fn input_card_rect(win_w: u32) -> Rect {
-    Rect::new(14, 508, win_w.saturating_sub(28), 154)
+    Rect::new(14, 508, win_w.saturating_sub(28), 176)
 }
 fn input_button_rect(win_w: u32) -> Rect {
     Rect::new(win_w as i32 - 164, 543, 136, 28)
 }
 
 fn input_mute_rect(_win_w: u32) -> Rect {
-    Rect::new(26, 543, 104, 28)
-}
-
-fn input_source_rect() -> Rect {
     Rect::new(26, 570, 104, 28)
 }
 
+fn input_source_rect() -> Rect {
+    Rect::new(26, 604, 104, 28)
+}
+
 fn input_gain_rect(win_w: u32) -> Rect {
-    Rect::new(148, 572, win_w.saturating_sub(176), 24)
+    Rect::new(148, 606, win_w.saturating_sub(176), 24)
 }
 
 fn test_button_rect(win_w: u32) -> Rect {

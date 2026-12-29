@@ -634,11 +634,13 @@ fn mixer_command(c: &AudioClient, args: &[&str]) -> Result<(), AudioClientError>
     }
     let mut last = None;
     loop {
+        let start = monotonic_millis();
         let revision = c.mixer_revision()?;
+        let latency = monotonic_millis().saturating_sub(start);
         if last != Some(revision) {
             println!(
-                "revision={} render(count,total_ns,max_ns,late)={:?}",
-                revision,
+                "revision={} revision_ms={} render(count,total_ns,max_ns,late)={:?}",
+                revision, latency,
                 c.mixer_timing()?
             );
             println!(

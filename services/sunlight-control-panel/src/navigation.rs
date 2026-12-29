@@ -27,6 +27,7 @@ struct Hit {
     label: &'static str,
     top: u32,
 }
+const MIXER_TOP: u32 = 246;
 const SETTINGS: &[(Page, &str, &str, u32)] = &[
     (
         Wallpaper,
@@ -67,6 +68,7 @@ const SETTINGS: &[(Page, &str, &str, u32)] = &[
         "monitor screen size display mode",
         145,
     ),
+    (Sound, "Application mixer", "audio streams gain mute میکسر صدا", MIXER_TOP),
     (Sound, "Volume", "audio output speakers mute", 198),
     (Sound, "System sounds", "play alerts", 276),
     (Sound, "Event volume", "system sounds", 308),
@@ -355,6 +357,9 @@ impl ControlPanelApp {
         self.date_time.deactivate();
         self.network = NetworkPageState::new();
         self.sound = SoundPageState::new();
+        if page == Sound && top == MIXER_TOP {
+            self.sound.show_mixer();
+        }
         self.power_thermal = PowerThermalPageState::new();
         self.about = AboutPageState::new();
         self.page = page;
@@ -387,7 +392,7 @@ impl ControlPanelApp {
     pub fn content_height(&self) -> u32 {
         self.nav.height.max(match self.page {
             Wallpaper => self.bing_rect().bottom() as u32 + 86,
-            Sound => 730,
+            Sound => 792,
             PowerThermal | LoginSession => 705,
             Grid => 660,
             DateTime => 570,
@@ -546,6 +551,8 @@ mod tests {
         assert!(matches("24-hour")[0].page == DateTime);
         assert_eq!(matches("24-hour")[0].label, "Clock format");
         assert_eq!(matches("volume")[0].label, "Volume");
+        assert_eq!(matches("mixer")[0].top, MIXER_TOP);
+        assert_eq!(matches("میکسر")[0].top, MIXER_TOP);
         assert!(matches("impossible-query").is_empty());
         for &(page, name, _) in PAGES {
             assert!(matches(name)[0].page == page);

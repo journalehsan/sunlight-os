@@ -7,8 +7,20 @@ pub(super) fn playback(state: &mut ServiceState, msg: &IpcMsg) -> Result<IpcMsg,
     let w = msg.words;
     let reply = IpcMsg::with_label(M::REPLY);
     match (msg.label, msg.word_count, msg.cap_count) {
+        (M::MIX_REVISION, 1, 0) if w[0] == 1 && p.controller => Ok(reply
+            .word(0, state.mixer.revision)
+            .word(1, sunlight_ipc::current_process_generation())
+            .word(2, p.session[0])
+            .word(3, p.session[1])),
         (M::GET_STREAM_STATUS, 0, 0) => Ok(pack_audio_stream_status(state.mixer.status(p))),
         (M::STOP, 0, 0) => Ok(pack_audio_stream_status(state.mixer.release(p, None)?)),
+        (M::STOP, 2, 0) => Ok(pack_audio_stream_status(state.mixer.release(
+            p,
+            Some(Lease {
+                service: w[0],
+                sequence: w[1],
+            }),
+        )?)),
         (M::RELEASE_PCM, 2, 0) => {
             state.mixer.release(
                 p,

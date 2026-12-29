@@ -616,8 +616,7 @@ fn run_worker(shared: &Shared) {
                 }
                 return;
             }
-            let was_playing = PlaybackState::from_u8(shared.state.load(Ordering::Acquire))
-                == PlaybackState::Playing;
+            let previous = PlaybackState::from_u8(shared.state.load(Ordering::Acquire));
             if let Err(error) = handle_command(command, shared, &mut loaded, &mut sink) {
                 if error.kind == MediaErrorKind::Allocation {
                     if let Some(output) = sink.as_mut() {
@@ -628,7 +627,11 @@ fn run_worker(shared: &Shared) {
                     packetizer.clear();
                 }
                 shared.publish_error(error);
-            } else if command != COMMAND_PLAY || !was_playing {
+            } else if command != COMMAND_PAUSE
+                && !(command == COMMAND_PLAY
+                    && matches!(previous, PlaybackState::Playing | PlaybackState::Paused))
+            {
+                // Pause retains both the queue and partial decoded packet.
                 packetizer.clear();
                 if command == COMMAND_OPEN {
                     resampler = LinearResampler::new(
@@ -882,7 +885,12 @@ fn handle_command(
             let current = PlaybackState::from_u8(shared.state.load(Ordering::Acquire));
             let next = transition(current, PlaybackAction::Play)?;
             match current {
-                PlaybackState::Ready | PlaybackState::Paused => {}
+                PlaybackState::Ready => {}
+                PlaybackState::Paused => {
+                    sink.as_ref()
+                        .ok_or_else(|| MediaError::new(MediaErrorKind::InvalidState, 34))?
+                        .transport(sunlight_audiod::mixer::RESUME)?;
+                }
                 PlaybackState::Ended => {
                     let media = loaded
                         .as_mut()
@@ -908,21 +916,16 @@ fn handle_command(
             {
                 return Ok(());
             }
-            let media = loaded
-                .as_mut()
-                .ok_or_else(|| MediaError::new(MediaErrorKind::InvalidState, 33))?;
             let output = sink
                 .as_mut()
                 .ok_or_else(|| MediaError::new(MediaErrorKind::InvalidState, 34))?;
-            output.flush()?;
+            output.transport(sunlight_audiod::mixer::PAUSE)?;
             let consumed = output.position_frames()?;
-            let position = MediaTime::from_frames(consumed, sunlight_audio::NATIVE_RATE_HZ);
-            let actual = media.decoder.seek(position)?;
-            output.set_position_frames(actual.frames_at(sunlight_audio::NATIVE_RATE_HZ));
             shared.clear_visualization();
-            shared
-                .position_ms
-                .store(actual.as_millis(), Ordering::Release);
+            shared.position_ms.store(
+                MediaTime::from_frames(consumed, sunlight_audio::NATIVE_RATE_HZ).as_millis(),
+                Ordering::Release,
+            );
             let next = transition(PlaybackState::Playing, PlaybackAction::Pause)?;
             shared.state.store(next as u8, Ordering::Release);
             Ok(())
@@ -955,7 +958,11 @@ fn handle_command(
             let output = sink
                 .as_mut()
                 .ok_or_else(|| MediaError::new(MediaErrorKind::InvalidState, 36))?;
-            output.flush()?;
+            output.transport(if state == PlaybackState::Paused {
+                sunlight_audiod::mixer::FLUSH_PAUSED
+            } else {
+                sunlight_audiod::mixer::FLUSH
+            })?;
             let target = MediaTime::from_millis(shared.seek_ms.load(Ordering::Acquire));
             let actual = media.decoder.seek(target)?;
             output.set_position_frames(actual.frames_at(sunlight_audio::NATIVE_RATE_HZ));

@@ -82,6 +82,7 @@ fn exercise() -> Result<()> {
             SetPosition(1, state.metadata.duration.ok_or(Error::Invalid)? / 2),
             PlaybackStatus::Paused,
         ),
+        (Play, PlaybackStatus::Playing),
         (Stop, PlaybackStatus::Stopped),
     ] {
         bus.send(h.id, command)?;
@@ -100,7 +101,7 @@ fn exercise() -> Result<()> {
         state = sample(&mut player)?;
         let seeked = matches!(action, SetPosition(..));
         if state.status != expected
-            || (command == Play && state.position == 0)
+            || (command == Play && state.position <= live.position)
             || (seeked
                 && (player.interaction().seek_commit_pending
                     || Some(state.position * 2) != state.metadata.duration))

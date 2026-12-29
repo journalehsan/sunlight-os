@@ -343,7 +343,9 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(root.join("Album")).unwrap();
         let ogg = include_bytes!("../../assets/sounds/melody-mina-test-48k-stereo.ogg");
-        let wav = include_bytes!("../../assets/sounds/melody-mina-sample-48k-stereo.wav");
+        // An untagged PCM frame exercises filename fallback. The album
+        // sample carries a title which must take precedence when present.
+        let wav = b"RIFF\x28\0\0\0WAVEfmt \x10\0\0\0\x01\0\x02\0\x80\xbb\0\0\0\xee\x02\0\x04\0\x10\0data\x04\0\0\0\0\0\0\0";
         fs::write(root.join("zeta.ogg"), ogg).unwrap();
         fs::write(root.join("Album/alpha.WAV"), wav).unwrap();
         fs::write(root.join("notes.txt"), b"ignore").unwrap();
@@ -353,6 +355,9 @@ mod tests {
         assert_eq!(entries[0].display_title, "alpha");
         assert_eq!(entries[1].display_title, "zeta");
         assert_eq!(entries[0].format, MediaFormat::WavPcm);
+        let sample = include_bytes!("../../assets/sounds/melody-mina-sample-48k-stereo.wav");
+        fs::write(root.join("Album/alpha.WAV"), sample).unwrap();
+        assert_eq!(scan_music_directory(&root)[0].display_title, "Sunlight Audio Sample");
         let _ = fs::remove_dir_all(root);
     }
 

@@ -67,6 +67,7 @@ pub trait AudioSink {
 
 pub struct SunlightAudioSink {
     client: sunlight_audiod::AudioClient,
+    lease: Option<sunlight_audiod::lease::Lease>,
     startup: [[u8; sunlight_ipc::SHM_PAGE]; STARTUP_PERIODS],
     startup_lengths: [usize; STARTUP_PERIODS],
     startup_count: usize,
@@ -88,7 +89,12 @@ pub struct SunlightAudioSink {
 impl SunlightAudioSink {
     pub fn open(volume: u8) -> Result<Self, MediaError> {
         let client = sunlight_audiod::AudioClient::new();
-        let snapshot = client.snapshot().map_err(|error| {
+        // This read is idempotent. Do not retry unkeyed opens or mutations.
+        let snapshot = match client.snapshot() {
+            Err(sunlight_audiod::AudioClientError::Timeout) => client.snapshot(),
+            result => result,
+        }
+        .map_err(|error| {
             if audio_trace_enabled() {
                 sunlight_ipc::debug_log(&alloc::format!("[MEDIA][output-open] error={error:?}\n"));
             }
@@ -103,6 +109,7 @@ impl SunlightAudioSink {
         }
         Ok(Self {
             client,
+            lease: None,
             startup: [[0; sunlight_ipc::SHM_PAGE]; STARTUP_PERIODS],
             startup_lengths: [0; STARTUP_PERIODS],
             startup_count: 0,
@@ -137,6 +144,34 @@ impl SunlightAudioSink {
         } else {
             Ok(())
         }
+    }
+
+    #[cfg(target_os = "none")]
+    pub(crate) fn transport(&self, action: u64) -> Result<(), MediaError> {
+        if let Some(key) = self.lease {
+            self.client.control_stream(key, action, 0).map_err(|e| {
+                MediaError::new(MediaErrorKind::AudioOutput, status_error_detail(e))
+            })?;
+        }
+        Ok(())
+    }
+
+    fn release(&mut self) -> Result<sunlight_ipc::AudioStreamStatus, MediaError> {
+        let Some(key) = self.lease else {
+            return Ok(sunlight_ipc::AudioStreamStatus {
+                stream_id: 0,
+                submitted_frames: 0,
+                consumed_frames: 0,
+                buffered_frames: 0,
+                underruns: 0,
+            });
+        };
+        let status = self
+            .client
+            .stop_pcm(key)
+            .map_err(|e| MediaError::new(MediaErrorKind::AudioOutput, stop_error_detail(e)))?;
+        self.lease = None;
+        Ok(status)
     }
 
     fn consumed_session_frames(&self) -> Result<u64, MediaError> {
@@ -178,9 +213,26 @@ impl SunlightAudioSink {
         gained[..pcm.len()].copy_from_slice(pcm);
         sunlight_audio::pcm::apply_gain_s16le(&mut gained[..pcm.len()], self.volume);
         let deadline = started_ms.saturating_add(OUTPUT_PROGRESS_TIMEOUT_MS);
+        // Acquire lazily so loading a playlist consumes no playback slot.
+        let key = match self.lease {
+            Some(key) => key,
+            None => {
+                let key = self
+                    .client
+                    .open_s16(sunlight_audio::NATIVE_RATE_HZ, 2)
+                    .map_err(|e| {
+                        MediaError::new(MediaErrorKind::AudioOutput, submit_error_detail(e))
+                    })?;
+                self.lease = Some(key);
+                key
+            }
+        };
         let status = loop {
             self.check_open()?;
-            match self.client.submit_pcm_chunk(&gained[..pcm.len()]) {
+            match self
+                .client
+                .submit_at(key, self.submitted_frames, &gained[..pcm.len()])
+            {
                 Ok(status) => break status,
                 Err(sunlight_audiod::AudioClientError::Overflow) => {
                     if sunlight_ipc::monotonic_millis() >= deadline {
@@ -252,7 +304,7 @@ impl SunlightAudioSink {
             if sunlight_ipc::monotonic_millis() >= deadline {
                 return Err(MediaError::new(MediaErrorKind::AudioOutput, 9));
             }
-            sunlight_ipc::process_yield();
+            let _ = sunlight_ipc::sleep_for_ns(4_000_000);
         }
     }
 
@@ -272,6 +324,14 @@ impl SunlightAudioSink {
         self.last_submit_finished_ms = None;
         self.submit_max_ms = 0;
         self.producer_gap_max_ms = 0;
+    }
+}
+
+impl Drop for SunlightAudioSink {
+    fn drop(&mut self) {
+        if let Some(key) = self.lease.take() {
+            let _ = self.client.release_pcm(key);
+        }
     }
 }
 
@@ -306,9 +366,7 @@ impl AudioSink for SunlightAudioSink {
         loop {
             let consumed = self.consumed_session_frames()?;
             if consumed >= self.submitted_frames {
-                let status = self.client.stop_stream().map_err(|error| {
-                    MediaError::new(MediaErrorKind::AudioOutput, stop_error_detail(error))
-                })?;
+                let status = self.release()?;
                 self.trace_boundary("drain", &status);
                 let consumed = status.consumed_frames.min(self.submitted_frames);
                 self.timeline_frames = self.timeline_frames.saturating_add(consumed);
@@ -328,9 +386,7 @@ impl AudioSink for SunlightAudioSink {
     fn flush(&mut self) -> Result<(), MediaError> {
         self.startup_count = 0;
         self.started = false;
-        let status = self.client.stop_stream().map_err(|error| {
-            MediaError::new(MediaErrorKind::AudioOutput, stop_error_detail(error))
-        })?;
+        let status = self.release()?;
         self.trace_boundary("flush", &status);
         let consumed = status.consumed_frames.min(self.submitted_frames);
         self.timeline_frames = self.timeline_frames.saturating_add(consumed);
