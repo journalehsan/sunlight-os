@@ -1,0 +1,26 @@
+
+running 1 test
+tabs=1 open=2.999628ms first_text_and_paint=9.053927ms rss_kib_fd=(5916, 5)
+tabs=2 open=1.799136ms first_text_and_paint=8.725821ms rss_kib_fd=(8968, 6)
+tabs=3 open=1.549791ms first_text_and_paint=7.693451ms rss_kib_fd=(9928, 7)
+tabs=4 open=1.381689ms first_text_and_paint=7.196613ms rss_kib_fd=(10888, 8)
+tabs=5 open=1.826812ms first_text_and_paint=9.039018ms rss_kib_fd=(11852, 9)
+tabs=6 open=1.331293ms first_text_and_paint=7.089306ms rss_kib_fd=(12808, 10)
+tabs=7 open=1.283832ms first_text_and_paint=7.047673ms rss_kib_fd=(13768, 11)
+tabs=8 open=1.176109ms first_text_and_paint=6.705885ms rss_kib_fd=(14728, 12)
+100 switches with paint 138.463332ms
+echo and paint 3.634312ms
+cycle=10 rss_kib_fd=(14732, 5)
+cycle=20 rss_kib_fd=(14736, 5)
+cycle=30 rss_kib_fd=(14736, 5)
+cycle=40 rss_kib_fd=(14736, 5)
+cycle=50 rss_kib_fd=(14736, 5)
+cycle=60 rss_kib_fd=(14736, 5)
+cycle=70 rss_kib_fd=(14736, 5)
+cycle=80 rss_kib_fd=(14736, 5)
+cycle=90 rss_kib_fd=(14736, 5)
+cycle=100 rss_kib_fd=(14736, 5)
+total 751.522707ms
+test chrome::tests::profile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.75s

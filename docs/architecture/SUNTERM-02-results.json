@@ -1,0 +1,172 @@
+{
+  "milestone": "SUNTERM-02",
+  "status": "PARTIAL",
+  "release_ready": false,
+  "date": "2026-12-29",
+  "revision": "f925f1423c847fd3dc0187861e0e6342810fff64",
+  "workspace_changes": true,
+  "rustc": "1.98.0-nightly (8954863c8 2026-06-05)",
+  "version": "0.3.12438-alpha.3",
+  "vm": {
+    "installation": "8e5d2848-c29e-48b4-85e2-861406ec1b15",
+    "generation": 1,
+    "cpus": 2,
+    "ram_mib": 4096,
+    "acceleration": "TCG",
+    "display": [
+      1280,
+      800
+    ],
+    "ssh_port": 22953,
+    "desktop": "root fixture, ordinary Run",
+    "ssh_uid": 1000,
+    "protected_vm_modified": false,
+    "storage_settled": true,
+    "state": "stopped"
+  },
+  "sha256": {
+    "baseline_iso": "b7e9ef2425e523ef23dbb3041f30daee6e4c672b3c778933fba9b64fb5d3df21",
+    "baseline_kernel": "eb7976e83dac75c7fbefb157d41b3cb391d516a252e3da54d5f51afd9ee75443",
+    "build_id": "5d7722bfd816f1a82d810ac3c352009c2d49e78e552b43c4f717c9c12f500dfe",
+    "kernel": "588c3b4b5b7d89a2ddba0a30894aa9aa0de211737dfdc1cc9372f4bcde68afb2",
+    "resources": "2cbcadd09c6d28bfb3dbf588421e925745bd01651db89ca1cb9ecffd16610de7",
+    "terminal_base": "693398b8c2f56772ce74d2d21ed54d1106628b6f4306dfdab8aae975966a9fd5",
+    "bank1_pid52": "b8fa592bb7c24e348cb0ee74eac6d26e69db20f20b0041d40c32403b7590abf7",
+    "bank2_pid72": "2c7682f65470e4ef6e2b7023783df2b41c952b8318b35dd7e56ea833e00754b0",
+    "linux_debug": "7bd3da5bcebbf1ab0468eaf953b024653ff4fde8a9fdc95e17152927b3467ed2"
+  },
+  "gates": {
+    "prerequisites": "PARTIAL",
+    "isolation": "PASS",
+    "running_identity": "PASS",
+    "A_native": "PARTIAL",
+    "csd_single_header": "PASS",
+    "shell_owned_stream_editor": "PASS",
+    "foreground_interrupt_130": "PASS",
+    "selection_copy_paste": "PASS",
+    "native_master_event_driven": "BLOCKED",
+    "early_input_race": "NOT_RUN",
+    "B_mixed": "PARTIAL",
+    "navigator_keyboard_state": "PASS",
+    "navigator_pointer_selection": "BLOCKED",
+    "native_multiple_guests": "NOT_RUN",
+    "hosted_multiple_guests": "PASS",
+    "C_portability": "PARTIAL",
+    "tty_history": "PASS",
+    "tty_editor_parity": "PARTIAL",
+    "ssh_ordinary": "PASS",
+    "ssh_eight_local_ptys": "FAIL",
+    "redirected_pwd": "PASS",
+    "D_appearance": "PARTIAL",
+    "light_dark_toggle": "PASS",
+    "overflow": "PASS",
+    "native_reorder": "NOT_RUN",
+    "hosted_reorder": "PASS",
+    "system_theme_switch": "NOT_RUN",
+    "high_dpi": "NOT_RUN",
+    "settings_parser": "PASS",
+    "settings_across_reboot": "NOT_RUN",
+    "E_lifecycle": "PARTIAL",
+    "native_exit_and_reap": "PASS",
+    "native_failure_injection": "NOT_RUN",
+    "hosted_failure_recovery": "PASS",
+    "standalone_chronos_smoke": "PASS",
+    "nonroot_desktop": "NOT_RUN",
+    "wayland": "PARTIAL",
+    "wayland_clipboard_probe": "PASS",
+    "performance": "PARTIAL",
+    "native_idle_cpu": "NOT_RUN",
+    "native_first_prompt_latency": "NOT_RUN",
+    "native_switch_latency": "NOT_RUN",
+    "native_input_to_render": "NOT_RUN",
+    "stress": "PARTIAL",
+    "hosted_churn": "PASS",
+    "hosted_mixed_switches": "PASS",
+    "hosted_canvas_transitions": "PASS",
+    "compositor_200_resizes": "NOT_RUN",
+    "native_100_cycles": "NOT_RUN",
+    "focused_regressions": "PASS"
+  },
+  "baseline": {
+    "generation": 0,
+    "tab_to_frame_guest_ms": 290,
+    "released_user_frames": [
+      4834,
+      401
+    ],
+    "host_test_max_rss_kib": 17124
+  },
+  "native": {
+    "bank1": {
+      "visible_ms": 800,
+      "shell_open_ms": [
+        50,
+        40,
+        30,
+        20,
+        60,
+        100,
+        110,
+        90
+      ],
+      "navigator_open_ms": [
+        600,
+        810
+      ],
+      "dos_shell_open_ms": 50,
+      "live_requested_bytes_by_shell_count": {
+        "1": 959576,
+        "4": 4550059,
+        "8": 9325627
+      },
+      "two_shells_with_navigator_bytes": 5524347,
+      "before_teardown_bytes": 10880
+    },
+    "bank2": {
+      "visible_ms": 500,
+      "shell_open_ms": [
+        70,
+        30
+      ],
+      "navigator_open_ms": 940,
+      "live_requested_bytes_in_sequence": [
+        959584,
+        1926112,
+        5526693,
+        1936430,
+        970632,
+        5472
+      ]
+    },
+    "free_ptys_at_end": 16
+  },
+  "hosted": {
+    "shell": "/bin/sh -i",
+    "rss_kib_by_shell_count": {
+      "1": 5916,
+      "4": 10888,
+      "8": 14728
+    },
+    "first_text_paint_ms": 9.053927,
+    "echo_paint_ms": 3.634312,
+    "switches_100_paint_ms": 138.463332,
+    "cycles": 100,
+    "canvas_size_changes": 200,
+    "mixed_switches": 400,
+    "dropdown_cycles": 100,
+    "settled_fds": 5,
+    "rss_kib_cycles_20_to_100": 14736,
+    "wayland_frames": 9,
+    "idle_sample_seconds": 5,
+    "idle_cpu_tick_delta": 0
+  },
+  "limitations": [
+    "Native PTY master polls. TTY retains its editor.",
+    "SSH admission fails at eight local PTYs under existing broker policy.",
+    "Navigator click did not move selection. Directory ascent remains unverified.",
+    "Bank 2 repeated a subset after tab numbering and exit text changed.",
+    "Canvas timings exclude scanout. Baseline timing endpoints differ."
+  ],
+  "evidence": "sunterm-02-evidence/",
+  "next": "SUNTERM-02A"
+}

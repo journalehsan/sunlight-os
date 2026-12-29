@@ -1,0 +1,433 @@
+[BOOT-SOURCE] media=0 installation=8e5d2848-c29e-48b4-85e2-861406ec1b15
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SSH2D] launched pid=44 generation=102 uid=1000 gid=1000 session=1 epoch=1
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SSH2D] retired pid=44 status=0 sessions=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SSH2D] launched pid=49 generation=110 uid=1000 gid=1000 session=3 epoch=1
+launch[59390] source=runner Sunlight Terminal phase=display_connect_start timestamp_ms=59540 delta=150ms pid=52
+launch[59390] source=runner Sunlight Terminal phase=display_connect_done timestamp_ms=59550 delta=160ms pid=52
+launch[59390] source=runner Sunlight Terminal phase=window_create_request_sent timestamp_ms=59550 delta=160ms pid=52
+launch[59390] source=runner Sunlight Terminal phase=window_registered timestamp_ms=59570 delta=180ms pid=52
+launch[59390] source=runner Sunlight Terminal phase=first_frame_or_first_draw timestamp_ms=59580 delta=190ms pid=52
+launch[59390] source=runner Sunlight Terminal phase=on_ready_start timestamp_ms=59880 delta=490ms pid=52
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=0 cols=106 rows=25 closing=false
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[SUNTERM02] shell opened=50ms tabs=1 live=959576
+launch[59390] source=runner Sunlight Terminal phase=window_visible_on_screen timestamp_ms=60190 delta=800ms pid=52
+launch[59390] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=60190 delta=800ms pid=52
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=1
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[SSH2D] retired pid=49 status=0 sessions=0
+[SUNTERM02] navigator opened=600ms tabs=2 live=4558131
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=0 cols=106 rows=25 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=106 rows=25 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[SUNTERM02] shell opened=40ms tabs=3 live=5524347
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=106 rows=25 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=106 rows=25 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[SSH2D] launched pid=55 generation=120 uid=1000 gid=1000 session=4 epoch=1
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=1
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=106 rows=25 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=106 rows=25 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[SSH2D] retired pid=55 status=0 sessions=0
+[SCHED] process_mark_finished pid=56 name='top' reason=exit code=130
+[SCHED] process_reaped pid=56 name='top' user_frames=117 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DISPLAY-RESIZE] win=3 client=1280x764 generation=2 surface_bytes=3911680
+[SUNTERM02] closed tabs=2 live=1943648
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[SUNTERM02] chronos opened=50ms tabs=3 live=3298748
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[SSH2D] launched pid=57 generation=124 uid=1000 gid=1000 session=5 epoch=1
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=1
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[SSH2D] retired pid=57 status=0 sessions=0
+[SUNTERM02] closed tabs=2 live=2171336
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=0 cols=141 rows=36 closing=false
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[SUNTERM02] shell opened=30ms tabs=3 live=3357527
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=0 cols=141 rows=36 closing=false
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[SUNTERM02] shell opened=20ms tabs=4 live=4550059
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=0 cols=141 rows=36 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[SUNTERM02] shell opened=60ms tabs=5 live=5748031
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=0 cols=141 rows=36 closing=false
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[SUNTERM02] shell opened=100ms tabs=6 live=6940563
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=0 cols=141 rows=36 closing=false
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=141 rows=36 closing=false
+[SUNTERM02] shell opened=110ms tabs=7 live=8133095
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=141 rows=36 closing=false
+[PTY-SLOT] id=8 gen=1 uid=0 creator=52:110 master=52:110 fg=0 cols=141 rows=36 closing=false
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=141 rows=36 closing=false
+[PTY-SLOT] id=8 gen=1 uid=0 creator=52:110 master=52:110 fg=64 cols=141 rows=36 closing=false
+[SUNTERM02] shell opened=90ms tabs=8 live=9325627
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=141 rows=36 closing=false
+[PTY-SLOT] id=8 gen=1 uid=0 creator=52:110 master=52:110 fg=64 cols=141 rows=36 closing=false
+[SSH2D-DEV] session ended: Disconnected
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=1
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=141 rows=36 closing=false
+[PTY-SLOT] id=8 gen=1 uid=0 creator=52:110 master=52:110 fg=64 cols=141 rows=36 closing=true
+[SCHED] process_mark_finished pid=64 name='sshl136' reason=exit code=0
+[SCHED] process_reaped pid=64 name='sshl136' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=141 rows=36 closing=false
+[SUNTERM02] closed tabs=7 live=8139723
+[DISPLAY-RESIZE] win=3 client=960x560 generation=3 surface_bytes=2150400
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=106 rows=25 closing=false
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=106 rows=25 closing=false
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=106 rows=25 closing=false
+[SSH2D] launched pid=65 generation=140 uid=1000 gid=1000 session=7 epoch=1
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=1
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=106 rows=25 closing=false
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=106 rows=25 closing=false
+[SSH2D] retired pid=65 status=0 sessions=0
+[DISPLAY-RESIZE] win=3 client=936x544 generation=4 surface_bytes=2036736
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=103 rows=25 closing=false
+[DISPLAY-RESIZE] win=3 client=912x520 generation=5 surface_bytes=1896960
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=100 rows=23 closing=false
+[DISPLAY-RESIZE] win=3 client=888x496 generation=6 surface_bytes=1761792
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=98 rows=22 closing=false
+[DISPLAY-RESIZE] win=3 client=864x472 generation=7 surface_bytes=1631232
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=95 rows=21 closing=false
+[DISPLAY-RESIZE] win=3 client=840x448 generation=8 surface_bytes=1505280
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=92 rows=20 closing=false
+[DISPLAY-RESIZE] win=3 client=816x424 generation=9 surface_bytes=1383936
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=90 rows=19 closing=false
+[DISPLAY-RESIZE] win=3 client=792x400 generation=10 surface_bytes=1267200
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=87 rows=17 closing=false
+[DISPLAY-RESIZE] win=3 client=768x376 generation=11 surface_bytes=1155072
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=84 rows=16 closing=false
+[DISPLAY-RESIZE] win=3 client=744x352 generation=12 surface_bytes=1047552
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=82 rows=15 closing=false
+[DISPLAY-RESIZE] win=3 client=720x328 generation=13 surface_bytes=944640
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=79 rows=14 closing=false
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=52:110 master=52:110 fg=62 cols=79 rows=14 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=79 rows=14 closing=false
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[SCHED] process_mark_finished pid=62 name='sshl134' reason=exit code=129
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=141 rows=36 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=79 rows=14 closing=false
+[SCHED] process_reaped pid=62 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=6 live=6567910
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[PTY-SLOT] id=2 gen=1 uid=0 creator=52:110 master=52:110 fg=53 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=79 rows=14 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=79 rows=14 closing=false
+[SUNTERM02] navigator opened=810ms tabs=7 live=9777109
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=1 gen=3 uid=0 creator=52:110 master=52:110 fg=54 cols=141 rows=36 closing=false
+[SCHED] process_mark_finished pid=53 name='sshl130' reason=exit code=129
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=79 rows=14 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=79 rows=14 closing=false
+[SCHED] process_reaped pid=53 name='sshl130' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=3 gen=3 uid=0 creator=52:110 master=52:110 fg=59 cols=79 rows=14 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=79 rows=14 closing=false
+[SCHED] process_mark_finished pid=54 name='sshl129' reason=exit code=129
+[SCHED] process_reaped pid=54 name='sshl129' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-SLOT] id=4 gen=1 uid=0 creator=52:110 master=52:110 fg=60 cols=141 rows=36 closing=false
+[SCHED] process_mark_finished pid=59 name='sshl131' reason=exit code=129
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=79 rows=14 closing=false
+[SCHED] process_reaped pid=59 name='sshl131' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SCHED] process_mark_finished pid=60 name='sshl132' reason=exit code=129
+[PTY-SLOT] id=5 gen=1 uid=0 creator=52:110 master=52:110 fg=61 cols=141 rows=36 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=79 rows=14 closing=false
+[SCHED] process_mark_finished pid=61 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-SLOT] id=7 gen=1 uid=0 creator=52:110 master=52:110 fg=63 cols=79 rows=14 closing=false
+[SCHED] process_reaped pid=60 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=61 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SCHED] process_mark_finished pid=63 name='sshl135' reason=exit code=129
+[SUNTERM02] closed tabs=0 live=10880
+[SCHED] process_reaped pid=63 name='sshl135' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=52 name='sunlight-terminal' reason=exit code=0
+[SCHED] process_reaped pid=52 name='sunlight-terminal' user_frames=4595 page_tables=17 swap_blocks=0 ipc_cleared=0
+launch[762660] source=runner Sunlight Terminal phase=display_connect_start timestamp_ms=762770 delta=110ms pid=72
+launch[762660] source=runner Sunlight Terminal phase=display_connect_done timestamp_ms=762770 delta=110ms pid=72
+launch[762660] source=runner Sunlight Terminal phase=window_create_request_sent timestamp_ms=762770 delta=110ms pid=72
+launch[762660] source=runner Sunlight Terminal phase=window_registered timestamp_ms=762780 delta=120ms pid=72
+launch[762660] source=runner Sunlight Terminal phase=first_frame_or_first_draw timestamp_ms=762780 delta=120ms pid=72
+launch[762660] source=runner Sunlight Terminal phase=on_ready_start timestamp_ms=762790 delta=130ms pid=72
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-SLOT] id=1 gen=4 uid=0 creator=72:156 master=72:156 fg=0 cols=106 rows=25 closing=false
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-SLOT] id=1 gen=4 uid=0 creator=72:156 master=72:156 fg=73 cols=106 rows=25 closing=false
+[SUNTERM02] shell opened=70ms tabs=1 live=959584
+launch[762660] source=runner Sunlight Terminal phase=window_visible_on_screen timestamp_ms=763160 delta=500ms pid=72
+launch[762660] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=763760 delta=1100ms pid=72
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-SLOT] id=1 gen=4 uid=0 creator=72:156 master=72:156 fg=73 cols=106 rows=25 closing=false
+[PTY-SLOT] id=2 gen=2 uid=0 creator=72:156 master=72:156 fg=0 cols=106 rows=25 closing=false
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-SLOT] id=1 gen=4 uid=0 creator=72:156 master=72:156 fg=73 cols=106 rows=25 closing=false
+[PTY-SLOT] id=2 gen=2 uid=0 creator=72:156 master=72:156 fg=74 cols=106 rows=25 closing=false
+[SUNTERM02] shell opened=30ms tabs=2 live=1926112
+[SUNTERM02] navigator opened=940ms tabs=3 live=5526693
+[SUNTERM02] closed tabs=2 live=1936430
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=1
+[PTY-SLOT] id=1 gen=4 uid=0 creator=72:156 master=72:156 fg=73 cols=106 rows=25 closing=false
+[PTY-SLOT] id=2 gen=2 uid=0 creator=72:156 master=72:156 fg=74 cols=106 rows=25 closing=true
+[SCHED] process_mark_finished pid=74 name='sshl130' reason=exit code=0
+[SCHED] process_reaped pid=74 name='sshl130' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-SLOT] id=1 gen=4 uid=0 creator=72:156 master=72:156 fg=73 cols=106 rows=25 closing=false
+[SUNTERM02] closed tabs=1 live=970632
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[PTY-SLOT] id=1 gen=4 uid=0 creator=72:156 master=72:156 fg=73 cols=106 rows=25 closing=true
+[SCHED] process_mark_finished pid=73 name='sshl129' reason=exit code=0
+[SCHED] process_reaped pid=73 name='sshl129' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SUNTERM02] closed tabs=0 live=5472
+[SCHED] process_mark_finished pid=72 name='sunlight-terminal' reason=exit code=0
+[SCHED] process_reaped pid=72 name='sunlight-terminal' user_frames=4595 page_tables=17 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=78 name='sunlight-chronos' reason=exit code=0
+[SCHED] process_reaped pid=78 name='sunlight-chronos' user_frames=2319 page_tables=13 swap_blocks=0 ipc_cleared=0
+[TTY]  Built-in shell ready
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SSH2D] launched pid=80 generation=166 uid=1000 gid=1000 session=9 epoch=1
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SSH2D] retired pid=80 status=0 sessions=0
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604

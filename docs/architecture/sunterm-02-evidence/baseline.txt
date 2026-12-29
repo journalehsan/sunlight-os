@@ -1,0 +1,4 @@
+[TERM][TAB] tab=1 phase=tab_create_clicked t=79560ms
+[TERM][TAB] tab=1 phase=first_tab_frame t=79850ms
+[SCHED] process_reaped pid=51 name='sshl129' user_frames=401 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=50 name='sunlight-terminal' user_frames=4834 page_tables=18 swap_blocks=0 ipc_cleared=0

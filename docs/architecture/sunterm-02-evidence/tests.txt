@@ -1,0 +1,50 @@
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunshell-7196bd83f83a7962)
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunshell-e45d0f3a0752cd55)
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sshl-3e42109ed0fd0bab)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/chronos_core-c63061b7bfdd27f3)
+test result: ok. 205 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/pty_server-336f1c6aca35f1de)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_chronos-f7f35c31666a21e2)
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_tty-82887ce670c432b0)
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ui_chronos-4c3a6042c1ee3c3b)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/demo.rs (target/x86_64-unknown-linux-gnu/debug/deps/chronos_view_demo-e90c7c1ef5bf64e1)
+test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/view.rs (target/x86_64-unknown-linux-gnu/debug/deps/view-5cd9bea1852207db)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ui_terminal-f3177d554144efaa)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/hosted.rs (target/x86_64-unknown-linux-gnu/debug/deps/hosted-0393e9cd81bd48c7)
+test result: ok. 2 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/terminal.rs (target/x86_64-unknown-linux-gnu/debug/deps/terminal-327727c542bdb47a)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_terminal-194782740cbded1a)
+test chrome::tests::profile ... ignored, run serialized for Linux process metrics
+test chrome::tests::ssh_stream ... ignored, requires the isolated, running SUNTERM-02 VM
+test chrome::tests::wayland ... ignored, requires a Wayland compositor
+test chrome::tests::settings ... ok
+test chrome::tests::overflow_and_menu ... ok
+test chrome::tests::failure_and_recovery ... ok
+test chrome::tests::mixed_tabs ... ok
+test chrome::tests::simultaneous_guests_and_termination ... ok
+test result: ok. 5 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.89s
+     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_terminal-194782740cbded1a)
+frames=9
+test chrome::tests::wayland ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.40s
+     Running tests/hosted.rs (target/x86_64-unknown-linux-gnu/debug/deps/hosted-7a23213565bb79b2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.02s
+     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_terminal-194782740cbded1a)
+test chrome::tests::ssh_stream ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 1.25s

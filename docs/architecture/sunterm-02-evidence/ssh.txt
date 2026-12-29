@@ -1,0 +1,26 @@
+pd<ESC>[1Dwd<ESC>[K<ESC>[1D
+/home/user
+
+user@sunlight:~$ pwd
+/home/user
+
+user@sunlight:~$ prompt set sunrise
+
+* user@sunlight ~ + 19:46 > pwd
+/home/user
+
+* user@sunlight ~ + 19:46 > exit
+exit
+Connection to 127.0.0.1 closed.
+
+sshl -c pwd > /tmp/sunterm02-output
+<ESC>]9001;app_start;sshl<BEL><ESC>]9001;app_done<BEL>
+user@sunlight:~$ cat /tmp/sunterm02-output
+<ESC>]9001;app_start;cat<BEL>/home/user
+<ESC>]9001;app_done<BEL>
+user@sunlight:~$ wc -c /tmp/sunterm02-output
+<ESC>]9001;app_start;wc<BEL>      11 /tmp/sunterm02-output
+<ESC>]9001;app_done<BEL>
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.
