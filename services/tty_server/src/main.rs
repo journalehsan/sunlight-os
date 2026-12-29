@@ -2218,9 +2218,8 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             break 'kbd;
                         }
 
-                        // Special navigation keys arrive as bare keycodes with no
-                        // ASCII (the keyboard driver doesn't decode the 0xE0 prefix),
-                        // so they never reach the line-editor ASCII path below:
+                        // Numeric keypad positions share these codes. Prefer a
+                        // produced scalar over the navigation action:
                         //   Up=0x48 Down=0x50 Left=0x4B Right=0x4D
                         //   PageUp=0x49 PageDown=0x51 Home=0x47 End=0x4F
                         let fg_active = active_shell_tab(&tabs, active_tab)
@@ -2353,6 +2352,24 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                         }
                                     }
                                 }
+                                0x53 => {
+                                    if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
+                                        let start = tab.input_cursor;
+                                        if start < tab.input_line_len {
+                                            let mut end = start + 1;
+                                            while end < tab.input_line_len
+                                                && tab.input_line[end] & 0xc0 == 0x80
+                                            {
+                                                end += 1;
+                                            }
+                                            tab.input_line
+                                                .copy_within(end..tab.input_line_len, start);
+                                            tab.input_line_len -= end - start;
+                                            tab.hist_pos = 0;
+                                            needs_render = true;
+                                        }
+                                    }
+                                }
                                 _ => {}
                             }
                         } else if pressed && fg_active && local_text.is_none() {
@@ -2360,7 +2377,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             // escape sequences and push them directly into the fg
                             // process's stdin ring.
                             let seq: &[u8] = match keycode {
-                                0x01 => b"\x1b",    // Escape
+                                0x53 => b"\x1b[3~", // Delete. Escape already has a control byte.
                                 0x48 => b"\x1b[A",  // Up
                                 0x50 => b"\x1b[B",  // Down
                                 0x4D => b"\x1b[C",  // Right
@@ -3369,6 +3386,15 @@ fn resolve_active_shell(
 
 fn key_ascii_from_msg(msg: &IpcMsg, active_vt: VirtualTerminal) -> Option<u8> {
     if msg.label != KbdMsg::KEY_EVENT {
+        return None;
+    }
+    // A printable hint on a shortcut or keypad make is not a second
+    // character. Only legacy packets may insert printable ASCII here.
+    if msg.words[0] & sunlight_ipc::KEY_SEPARATE_TEXT != 0
+        && unpack_key_event(msg.words[0])
+            .6
+            .is_some_and(|c| !c.is_ascii_control())
+    {
         return None;
     }
     sunlight_tty::session_keys::native_ascii(

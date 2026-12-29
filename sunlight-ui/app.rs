@@ -144,6 +144,17 @@ fn decode_key_event_word_with_controls(key_word: u64, physical_controls: bool) -
     }
     if pressed && !ctrl && !alt && !super_key {
         if let Some(ch) = ascii {
+            // Keypad digits share Set 1 positions with navigation. When
+            // Num Lock produced text, default widgets must not also move the
+            // cursor or delete a selection. Raw clients retain the transition.
+            if !physical_controls
+                && key_word & sunlight_ipc::KEY_EXTENDED == 0
+                && key_word & sunlight_ipc::KEY_SEPARATE_TEXT != 0
+                && (0x47..=0x53).contains(&keycode)
+                && (ch.is_ascii_digit() || ch == b'.')
+            {
+                return None;
+            }
             match ch {
                 0x20..=0x7E if key_word & sunlight_ipc::KEY_SEPARATE_TEXT == 0 => {
                     return Some(Event::key(ch as char))
@@ -1399,6 +1410,22 @@ mod tests {
             decode_key_event_word(raw),
             Some(Event::KeyPress { .. })
         ));
+    }
+
+    #[test]
+    fn keypad_commit_does_not_also_navigate() {
+        let digit =
+            sunlight_ipc::pack_key_event(0x4b, true, false, false, false, false, Some(b'4'))
+                | sunlight_ipc::KEY_SEPARATE_TEXT;
+        assert_eq!(decode_key_event_word(digit), None);
+        assert!(matches!(
+            super::decode_key_event_word_with_controls(digit, true),
+            Some(Event::KeyPress { keycode: 0x4b, .. })
+        ));
+        assert_eq!(
+            decode_key_event_word(sunlight_ipc::pack_text_commit('4')),
+            Some(Event::Key('4'))
+        );
     }
 
     #[test]

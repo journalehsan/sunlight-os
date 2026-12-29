@@ -2156,6 +2156,21 @@ mod tests {
     }
 
     #[test]
+    fn mixed_keyboard_commits_edit_at_scalar_boundaries() {
+        let mut tab = test_tab(1, b"Tab 1");
+        for ch in "abcشضйé".chars() {
+            assert!(tab.handle_char(ch));
+        }
+        tab.footer.move_left();
+        tab.footer.delete_fwd();
+        tab.footer.backspace();
+        assert_eq!(tab.footer.input_str(), "abcشض");
+        tab.footer.move_left();
+        assert!(tab.handle_char('ü'));
+        assert_eq!(tab.footer.input_str(), "abcشüض");
+    }
+
+    #[test]
     fn insert_tab_creates_first_tab() {
         let mut app = test_app();
         assert!(app.insert_tab(test_tab(1, b"Tab 1")));
