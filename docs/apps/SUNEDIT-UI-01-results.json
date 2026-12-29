@@ -1,0 +1,190 @@
+{
+  "milestone": "SUNEDIT-UI-01",
+  "qualification": "partial",
+  "environment": {
+    "vm": "/tmp/sunlight-devvm03-isolated",
+    "accelerator": "KVM",
+    "desktop_pixels": [
+      1280,
+      720
+    ],
+    "scale": "default",
+    "cpu_count": 4,
+    "memory_mib": 2048,
+    "capture": "QMP screendump on scene, lossless PNG",
+    "canonical_vm_changed": false
+  },
+  "hosted": {
+    "editor": {
+      "pass": 17
+    },
+    "sunlight_ui": {
+      "features": [
+        "app",
+        "rich-label",
+        "svg"
+      ],
+      "pass": 303
+    },
+    "display": {
+      "features": [
+        "sunlight-ui/app"
+      ],
+      "pass": 134,
+      "ignored": 6
+    },
+    "rabbit_binary": {
+      "pass": 64
+    }
+  },
+  "baseline": {
+    "editor_revision": "f470798b3",
+    "generation": 65,
+    "pid": 51,
+    "system_build": "b97c72ed0d555230039b90bdae4be49a3cb09fac5f19faaea3f9da0bf92abc0d",
+    "live_sha256": "632c16aa540ec421f962407d812e8bd79b18291c8c835d1879419c878190c797",
+    "bytes": 1053304,
+    "run_to_visible_ms": 70,
+    "private_mib_rounded": 3.0,
+    "idle_cpu_percent": "<0.1",
+    "burst_first_frame_line": 43,
+    "burst_settled_line": 44,
+    "wheel_rows": 3
+  },
+  "independent_editor": {
+    "generation": 66,
+    "bank": 1,
+    "pid_for_metrics": 92,
+    "system_build": "4a33505eddc31bfc5c4e8be4b3cd160c24b2d5f73e2bf510c91deceac9abc536",
+    "live_sha256": "7664df49e048119f4399ef4ed49d5fc1e3513581803f4717500321845c7e6e41",
+    "bytes": 2388600,
+    "run_to_visible_ms": 100,
+    "private_mib_rounded": 2.5,
+    "idle_cpu_percent": "<0.1",
+    "burst_first_frame_line": 43,
+    "burst_settled_line": 44,
+    "wheel_rows": 3,
+    "window_detached_and_process_reaped": [
+      89,
+      92,
+      96,
+      112
+    ],
+    "user_frames_reaped": [
+      659,
+      659,
+      724,
+      1883
+    ],
+    "native_checks": {
+      "multi_path_launch": "pass",
+      "drag": "pass",
+      "double_click_maximize_restore": "pass",
+      "live_view_theme_toggle": "pass",
+      "open_dialog": "pass",
+      "utf8_edit_save": "pass",
+      "large_file_open_edit_save": "pass",
+      "find_8192_matches": "pass",
+      "horizontal_caret_reveal": "pass",
+      "cancel_dirty_tab_close": "pass",
+      "alt_f4": "pass",
+      "native_persian_readback": "سلام دنیا!!",
+      "large_file_bytes": 524288,
+      "large_file_last_line_prefix": "x234567890"
+    }
+  },
+  "intermediate_editor": {
+    "generation": 66,
+    "live_sha256": "618f43aab84bcba0dc740e271ac0fb6d1534eeae4f0e0e1d3902e4eaf8f403eb",
+    "checks": [
+      "Ctrl+T",
+      "Ctrl+Tab",
+      "Ctrl+Shift+Tab",
+      "Ctrl+W",
+      "Ctrl+Q",
+      "Ctrl+A",
+      "copy",
+      "paste",
+      "undo",
+      "redo",
+      "save",
+      "save_as",
+      "cancel"
+    ],
+    "independent_ssh_cat": {
+      "/tmp/notes.txt": "HelloHello\n\n",
+      "/tmp/copy.txt": "HelloHello\n\n"
+    }
+  },
+  "measurements": {
+    "samples_per_build": 1,
+    "startup": "Run request to window_visible_on_screen",
+    "memory_cpu": "Sunlight Top over SSH, empty editor",
+    "burst": "43 a/Enter pairs, 18 ms key holds, 45 ms send interval plus QMP overhead, first capture requested after 60 ms extra",
+    "wheel": "one upward detent, settled gutter delta",
+    "input_to_photon_ms": null
+  },
+  "not_qualified": [
+    "nondefault scale",
+    "global live desktop theme broadcast",
+    "all bidi navigation cases",
+    "general resource leak freedom",
+    "native read-only denial"
+  ],
+  "final_system": {
+    "generation": 67,
+    "revision": "1f0b6be1e3533477e19eca6991c487a7ee380a74",
+    "system_build": "fc5698856fcf51842f48988bb56d3753e88c0b21cbc17f9ae4b18bda55d05398",
+    "kernel_sha256": "8aee50dee936234519010bcf663804c217113a44c9e455bf24e0c161e75b259f",
+    "resources_sha256": "530bd085dcf6d0f7af347df208ec50df2cd25c31e90cf7843b9b5875646f5305",
+    "verified_editor_sha256": "7664df49e048119f4399ef4ed49d5fc1e3513581803f4717500321845c7e6e41",
+    "editor_pids": [
+      51,
+      61
+    ],
+    "rabbit_pid": 54,
+    "post_desktop_ssh": true,
+    "vm_final_state": "stopped",
+    "checks_passed": [
+      "editor right edge 900 to 444 to 900",
+      "hamburger F10 and Enter",
+      "cancel modified tab close",
+      "undo and redo",
+      "copy and paste",
+      "minimize and dock restore",
+      "managed CSD close",
+      "read-only selection and blocked edits",
+      "Save As editable copy",
+      "Save As cancellation",
+      "Alt+F4",
+      "Rabbit left edge resize, new tab, close tab and quit",
+      "window detachment and process reaping"
+    ],
+    "independent_readback": {
+      "file": "/tmp/edit.txt",
+      "after_save_as": "Sunlight\n",
+      "after_save": "Sunlight\n!",
+      "original_after_chmod": "SSH cat could not open the original"
+    },
+    "first_empty_run_visible_ms": 80
+  },
+  "screenshots": {
+    "before": "sunedit-ui-01/before.png",
+    "dark": "sunedit-ui-01/dark.png",
+    "light": "sunedit-ui-01/light.png",
+    "narrow": "sunedit-ui-01/narrow.png",
+    "persian": "sunedit-ui-01/persian.png",
+    "rabbit-resize": "sunedit-ui-01/rabbit-resize.png",
+    "rabbit": "sunedit-ui-01/rabbit.png",
+    "read-only": "sunedit-ui-01/read-only.png",
+    "search": "sunedit-ui-01/search.png"
+  },
+  "known_limits": [
+    "Persian filename in separate dialog shows missing glyphs",
+    "4096 byte shaping limit per line",
+    "scalar-based logical movement",
+    "horizontal scrolling follows caret",
+    "restore glyph tracks requested toggles",
+    "history bounded by 128 entries and 2 MiB per document"
+  ]
+}
