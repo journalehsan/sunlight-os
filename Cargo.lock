@@ -1568,6 +1568,7 @@ dependencies = [
  "sunlight-ipc",
  "sunlight-libc",
  "sunlight-media",
+ "sunlight-media-session",
  "sunlight-ui",
 ]
 
@@ -2934,6 +2935,7 @@ name = "sunbus"
 version = "0.3.12303-alpha.3"
 dependencies = [
  "sunlight-ipc",
+ "sunlight-media-session",
 ]
 
 [[package]]
@@ -3461,6 +3463,14 @@ dependencies = [
  "sunlight-ipc",
  "sunlight-libc",
  "sunlight-ui",
+]
+
+[[package]]
+name = "sunlight-media-session"
+version = "0.1.0"
+dependencies = [
+ "heapless",
+ "sunlight-ipc",
 ]
 
 [[package]]
@@ -4055,6 +4065,7 @@ dependencies = [
  "heapless",
  "sunlight-ipc",
  "sunlight-libc",
+ "sunlight-media-session",
 ]
 
 [[package]]

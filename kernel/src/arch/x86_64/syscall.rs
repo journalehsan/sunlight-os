@@ -2800,6 +2800,9 @@ fn sys_validate_session_caller(frame: &mut SyscallFrame) -> u64 {
         if p.service_identity == service::VORTEX_SHELL {
             return peer::SHELL;
         }
+        if caller.service_identity == service::SUNBUS {
+            return peer::APPLICATION;
+        }
         return 0;
     }
     let keyboard_checks_usb = caller.service_identity == ::sunlight_ipc::service_identity::KEYBOARD

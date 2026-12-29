@@ -236,6 +236,7 @@ name = "melody-mina"
 path = "src/main.rs"
 
 [dependencies]
+sunlight-media-session = { path = "../sunlight-media-session", features = ["native"] }
 sunlight-ipc = { path = "../ipc" }
 sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
 sun-font = { path = "../sun-font" }

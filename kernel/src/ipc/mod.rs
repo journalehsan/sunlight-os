@@ -1884,6 +1884,7 @@ fn mediate_nameserver_lookup(
         use sunlight_ipc::service_identity as role;
         return if (process.trusted_display_service || process.trusted_control_panel
             || (bus && sched.active_manager(process))
+            || (bus && process.account_membership.is_some())
             || process.service_identity == role::VORTEX_SHELL
             || process.service_identity == if bus { role::KEYBOARD } else { role::USB_MOUSE })
             && !process.is_exiting()

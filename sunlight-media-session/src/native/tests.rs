@@ -1,0 +1,221 @@
+extern crate std;
+use super::*;
+use std::{cell::RefCell, println, time::Instant};
+use sunlight_ipc::{
+    account_session::SessionRef,
+    bus_peer::{self as auth, Peer},
+};
+
+struct Link<'a>(&'a RefCell<Registry>, Peer);
+impl Transport for Link<'_> {
+    fn call(&mut self, m: IpcMsg) -> Result<IpcMsg> {
+        Ok(self.0.borrow_mut().handle(self.1, m))
+    }
+}
+fn peer(pid: u64, role: u64) -> Peer {
+    Peer {
+        pid,
+        role,
+        generation: 1,
+        session: SessionRef { id: 2, epoch: 1 },
+    }
+}
+fn state() -> State {
+    State {
+        kind: Kind::Browser,
+        metadata: Metadata {
+            track: 8,
+            title: Text::try_from("日本語").unwrap(),
+            artist: Text::try_from("Å").unwrap(),
+            album: Text::try_from("گل").unwrap(),
+            artwork: Artwork::Film,
+            duration: Some(1000),
+        },
+        can: Capabilities {
+            control: true,
+            play: true,
+            pause: true,
+            seek: true,
+            volume: true,
+            rate: true,
+            shuffle: true,
+            looping: true,
+            ..Default::default()
+        },
+        minimum_rate: -2.,
+        maximum_rate: 2.,
+        ..Default::default()
+    }
+}
+#[test]
+fn shared_probe_and_settlement() {
+    let b = RefCell::new(Registry::new(5));
+    let now = Instant::now();
+    let mut totals = [0; 3];
+    for pid in 1..=1000 {
+        let mut c = Client(Link(&b, peer(pid, auth::APPLICATION)));
+        let times = probe::exercise(&mut c, || now.elapsed().as_nanos() as u64).unwrap();
+        for (x, y) in totals.iter_mut().zip(times) {
+            *x += y
+        }
+        b.borrow_mut().retain(|_| false);
+    }
+    println!(
+        "1000 iterations totals ns {:?}, registry bytes {}",
+        totals,
+        core::mem::size_of::<Registry>()
+    );
+}
+#[test]
+fn identity_isolation_and_exit() {
+    let b = RefCell::new(Registry::new(1));
+    let app = peer(10, auth::APPLICATION);
+    let shell = peer(11, auth::SHELL);
+    let mut a = Client(Link(&b, app));
+    let mut c = Client(Link(&b, shell));
+    c.subscribe().unwrap();
+    let h = a.register(&state()).unwrap();
+    assert_eq!(c.subscribe(), Ok(Change::Event(h, REGISTERED)));
+    let snapshot = c.snapshot(h).unwrap();
+    assert_eq!(snapshot.owner.pid, 10);
+    assert_eq!(snapshot.state, state());
+    assert_eq!(c.update(h, &state(), false), Err(Error::Denied));
+    assert_eq!(c.unregister(h.id), Err(Error::Denied));
+    assert_eq!(c.take(h.id), Err(Error::Denied));
+    for foreign in [
+        Peer {
+            session: SessionRef { id: 3, epoch: 1 },
+            ..shell
+        },
+        Peer {
+            session: SessionRef { id: 2, epoch: 2 },
+            ..shell
+        },
+        Peer {
+            generation: 2,
+            ..app
+        },
+        peer(22, auth::APPLICATION),
+    ] {
+        let mut other = Client(Link(&b, foreign));
+        assert_eq!(other.enumerate(0), Ok(None));
+        assert_eq!(other.snapshot(h), Err(Error::Missing));
+        assert_eq!(other.send(h.id, Command::Play), Err(Error::Missing));
+        other.subscribe().unwrap();
+    }
+    c.send(h.id, Command::Play).unwrap();
+    assert_eq!(c.send(h.id, Command::Stop), Err(Error::Busy));
+    assert_eq!(a.take(h.id), Ok(Some(Command::Play)));
+    c.send(h.id, Command::Pause).unwrap();
+    b.borrow_mut().retain(|p| p != shell);
+    assert_eq!(a.take(h.id), Ok(None));
+    assert_eq!(c.subscribe(), Ok(Change::Joined));
+    b.borrow_mut().retain(|p| p != app);
+    assert_eq!(
+        c.subscribe(),
+        Ok(Change::Event(
+            Handle {
+                id: h.id,
+                revision: 2
+            },
+            REMOVED
+        ))
+    );
+    assert_eq!(c.enumerate(0), Ok(None));
+    assert_eq!(
+        Client(Link(&b, peer(22, auth::APPLICATION))).subscribe(),
+        Ok(Change::Quiet)
+    );
+}
+#[test]
+fn restart_reconcile_and_coalesce() {
+    let b = RefCell::new(Registry::new(7));
+    let mut a = Client(Link(&b, peer(1, auth::APPLICATION)));
+    let mut s = state();
+    s.status = PlaybackStatus::Playing;
+    s.sampled_at = 10;
+    let h = a.register(&s).unwrap();
+    a.subscribe().unwrap();
+    s.position = 2;
+    s.sampled_at = 12;
+    assert_eq!(a.update(h, &s, false), Ok(h));
+    assert_eq!(a.subscribe(), Ok(Change::Quiet));
+    a.send(h.id, Command::SetPosition(8, 9)).unwrap();
+    s.metadata.track = 9;
+    let h2 = a.update(h, &s, false).unwrap();
+    assert_eq!(a.take(h.id), Err(Error::StaleTrack));
+    assert_eq!(a.update(h, &s, false), Err(Error::Conflict));
+    s.shuffle = true;
+    let h3 = a.update(h2, &s, false).unwrap();
+    assert_eq!(a.subscribe(), Ok(Change::Event(h3, METADATA | PROPERTIES)));
+    a.register(&s).unwrap();
+    a.register(&s).unwrap();
+    assert_eq!(a.subscribe(), Ok(Change::Resync));
+    b.replace(Registry::new(8));
+    assert_eq!(s.position_at(22), 12);
+    assert_eq!(a.subscribe(), Ok(Change::Joined));
+    assert_eq!(a.snapshot(h3), Err(Error::Missing));
+    let fresh = a.register(&s).unwrap();
+    assert_ne!(fresh.id, h.id);
+    assert_eq!(a.snapshot(fresh).unwrap().state, s);
+}
+#[test]
+fn semantics_and_malformed_input() {
+    use Command::*;
+    let mut s = state();
+    for cmd in [
+        Play,
+        Pause,
+        PlayPause,
+        Stop,
+        Next,
+        Previous,
+        Seek(-5),
+        SetPosition(8, 17),
+        SetVolume(1.5),
+        SetRate(-1.),
+        SetShuffle(true),
+        SetLoopStatus(LoopStatus::Playlist),
+    ] {
+        assert_eq!(unpack(pack(cmd)), Ok(cmd))
+    }
+    assert_eq!(s.resolve(PlayPause, 0), Ok(Play));
+    assert_eq!(s.resolve(Seek(i64::MIN), 0), Ok(SetPosition(8, 0)));
+    assert_eq!(s.resolve(Seek(1001), 0), Ok(Stop));
+    s.can.next = true;
+    assert_eq!(s.resolve(Seek(1001), 0), Ok(Next));
+    assert_eq!(s.resolve(SetRate(0.), 0), Ok(Pause));
+    assert_eq!(s.resolve(SetVolume(-2.), 0), Ok(SetVolume(0.)));
+    for cmd in [
+        SetVolume(f64::NAN),
+        SetRate(3.),
+        SetPosition(8, -1),
+        SetPosition(8, 1001),
+    ] {
+        assert_eq!(s.authorize(cmd), Err(Error::Invalid))
+    }
+    s.status = PlaybackStatus::Playing;
+    s.rate = 2.;
+    assert_eq!(s.position_at(100), 200);
+    assert_eq!(s.position_at(u64::MAX), 1000);
+    for bad in ["/home/private", "https://secret", "x\n", "\u{202e}abc"] {
+        s.metadata.title = Text::try_from(bad).unwrap();
+        assert_eq!(s.validate(), Err(Error::Invalid))
+    }
+    let mut w = encode(&state());
+    w[12] = 255;
+    assert_eq!(decode(&w), Err(Error::Invalid));
+    assert_eq!(unpack([1, 0, 9]), Err(Error::Invalid));
+    let mut r = Registry::new(1);
+    let p = peer(1, auth::APPLICATION);
+    let mut m = message(BEGIN, [0; 4]);
+    m.cap_count = 1;
+    assert_eq!(r.handle(p, m).label, FAIL);
+    let token = r.handle(p, message(BEGIN, [0; 4])).words[0];
+    assert_eq!(r.handle(p, message(COMMIT, [token, 0, 0, 0])).label, FAIL);
+    assert_eq!(
+        r.handle(peer(4, auth::DISPLAY), message(LIST, [0; 4]))
+            .label,
+        FAIL
+    );
+}

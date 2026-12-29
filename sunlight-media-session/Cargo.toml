@@ -1,0 +1,12 @@
+[package]
+name = "sunlight-media-session"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+heapless = "0.8"
+sunlight-ipc = { path = "../ipc", optional = true }
+
+[features]
+native = ["dep:sunlight-ipc"]

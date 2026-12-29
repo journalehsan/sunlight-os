@@ -1875,6 +1875,7 @@ fn main() {
             for source in [
                 "../melody-mina",
                 "../sunlight-media",
+                "../sunlight-media-session",
                 "../sunlight-libc",
                 "../sunlight-ui",
             ] {

@@ -18,6 +18,7 @@ pub extern "C" fn _start() -> ! {
         ProcessExit::exit(1)
     }
     let mut broker = sunbus::Broker::default();
+    let mut media = sunlight_media_session::native::Registry::new(sunlight_ipc::getpid() as u32);
     debug_log("[sunbus] topic broker ready\n");
     loop {
         let m = ipc_recv(ep);
@@ -34,6 +35,11 @@ pub extern "C" fn _start() -> ! {
             ProcessExit::exit(0);
         }
         broker.retain(|p| auth::observe(p.pid, auth::LIVE) == Some(p));
+        media.retain(|p| auth::observe(p.pid, auth::LIVE) == Some(p));
+        if sunlight_media_session::native::accepts(m.label) {
+            ipc_reply(media.handle(peer, m));
+            continue;
+        }
         ipc_reply(broker.handle(peer, m, auth::active));
     }
 }

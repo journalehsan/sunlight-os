@@ -54,6 +54,7 @@ macro_rules! println {
 }
 
 mod usb_storage;
+mod media_test;
 
 // ── IPC opcodes (must match sunlightd/src/ipc.rs) ────────────────────────────
 const OP_START: u64 = 1;
@@ -652,6 +653,7 @@ fn print_usage() {
     println!("Commands:");
     println!("  list                       List all managed services");
     println!("  usb <command>              Read-only USB storage diagnostics");
+    println!("  media-test [hold|inspect ID]  Exercise media sessions");
     println!("  status <service>           Show detailed service status");
     println!("  dependencies <service>     Show declared dependencies and availability");
     println!("  start <service>            Start a service (even if disabled)");
@@ -722,6 +724,10 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
     if cmd == "--help" || cmd == "-h" || cmd == "help" || cmd.is_empty() {
         print_usage();
         sunlight_libc::exit(0);
+    }
+
+    if cmd == "media-test" {
+        sunlight_libc::exit(media_test::run(&args[2..]));
     }
 
     if cmd == "usb" {

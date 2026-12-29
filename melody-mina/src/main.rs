@@ -2,6 +2,7 @@
 #![no_main]
 
 extern crate alloc;
+mod session_probe;
 
 use alloc::{format, string::String, vec, vec::Vec};
 
@@ -1813,6 +1814,9 @@ fn media_path_arg(argc: u64, argv: *const *const u8) -> Option<String> {
         };
         // The launcher prepends this bookkeeping argument to GUI processes.
         // It is not a media path and must never be handed to MediaPlayer.
+        if argument == "--session-test" {
+            session_probe::run();
+        }
         if argument.starts_with("--sunlight-launch=") {
             continue;
         }
