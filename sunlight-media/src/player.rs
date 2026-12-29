@@ -39,6 +39,15 @@ const COMMAND_SHUTDOWN: u8 = 6;
 #[cfg(target_os = "none")]
 pub(crate) const NATIVE_AUDIO_TRACE: bool = option_env!("SUNLIGHT_MEDIA_AUDIO_TRACE").is_some();
 
+#[cfg(target_os = "none")]
+pub(crate) fn trace_ms() -> u64 {
+    if NATIVE_AUDIO_TRACE {
+        sunlight_ipc::monotonic_millis()
+    } else {
+        0
+    }
+}
+
 #[cfg(any(target_os = "none", test))]
 fn validate_output_contract(info: AudioStreamInfo) -> Result<(), MediaError> {
     if !(8_000..=192_000).contains(&info.sample_rate_hz)
@@ -711,9 +720,16 @@ fn run_worker(shared: &Shared) {
             if decoded_frames >= next_trace_frame || result.end_of_stream {
                 let (read_count, read_max_ms) = match &media.decoder {
                     LoadedDecoder::Wav(decoder) => decoder.native_read_trace(),
-                    LoadedDecoder::Buffered(_)
-                    | LoadedDecoder::Mp3(_)
-                    | LoadedDecoder::Vorbis(_) => (0, 0),
+                    LoadedDecoder::Mp3(mp3) => {
+                        let file = &mp3.source.source;
+                        sunlight_ipc::debug_log(&alloc::format!(
+                            "[MEDIA][mp3] at_ms={} frames={} codec_ms={} reads={} bytes={} read_ms={} max_read_ms={} block={}\n",
+                            trace_ms(), decoded_frames, mp3.codec_ms, file.read_count,
+                            file.read_bytes, file.read_ms, file.read_max_ms, result.frames
+                        ));
+                        (0, 0)
+                    }
+                    LoadedDecoder::Buffered(_) | LoadedDecoder::Vorbis(_) => (0, 0),
                 };
                 sunlight_ipc::debug_log(&alloc::format!(
                     "[MEDIA][decode] generated_frames={decoded_frames} decode_ms={decoded_ms} decode_max_ms={decode_max_ms} wav_reads={read_count} wav_read_max_ms={read_max_ms}\n"

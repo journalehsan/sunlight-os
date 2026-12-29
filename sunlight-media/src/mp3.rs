@@ -87,7 +87,9 @@ fn audio_start(source: &[u8], length: usize) -> Result<usize, MediaError> {
 }
 
 pub struct Mp3Decoder<S> {
-    source: S,
+    pub(crate) source: S,
+    #[cfg(target_os = "none")]
+    pub(crate) codec_ms: u64,
     start: usize,
     end: usize,
     cursor: usize,
@@ -137,6 +139,8 @@ impl<S: WavSource> Mp3Decoder<S> {
         };
         Ok(Self {
             source,
+            #[cfg(target_os = "none")]
+            codec_ms: 0,
             start,
             end: cursor,
             cursor: start,
@@ -214,7 +218,13 @@ impl<S: WavSource> AudioDecoder for Mp3Decoder<S> {
             self.source
                 .read_at(self.cursor, &mut input[..header.bytes])?;
             let mut pcm = [0.0f32; MAX_SAMPLES];
+            #[cfg(target_os = "none")]
+            let start = crate::player::trace_ms();
             let (consumed, frame) = self.decoder.decode(&input[..header.bytes], &mut pcm);
+            #[cfg(target_os = "none")]
+            if crate::player::NATIVE_AUDIO_TRACE {
+                self.codec_ms += crate::player::trace_ms().saturating_sub(start);
+            }
             if consumed != header.bytes {
                 return Err(MediaError::new(MediaErrorKind::Decode, 53));
             }

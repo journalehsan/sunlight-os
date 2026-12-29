@@ -127,8 +127,10 @@ impl<S: WavSource> AudioDecoder for WavDecoder<S> {
 pub(crate) struct NativeWavSource {
     fd: sunlight_libc::Fd,
     size: usize,
-    read_count: u64,
-    read_max_ms: u64,
+    pub(crate) read_count: u64,
+    pub(crate) read_bytes: u64,
+    pub(crate) read_ms: u64,
+    pub(crate) read_max_ms: u64,
     closing: Option<alloc::sync::Arc<core::sync::atomic::AtomicBool>>,
 }
 
@@ -155,6 +157,8 @@ impl NativeWavSource {
             fd,
             size,
             read_count: 0,
+            read_bytes: 0,
+            read_ms: 0,
             read_max_ms: 0,
             closing: None,
         })
@@ -211,6 +215,8 @@ impl WavSource for NativeWavSource {
         }
         if crate::player::NATIVE_AUDIO_TRACE {
             self.read_count += 1;
+            self.read_bytes += position as u64;
+            self.read_ms += sunlight_ipc::monotonic_millis().saturating_sub(started);
             self.read_max_ms = self
                 .read_max_ms
                 .max(sunlight_ipc::monotonic_millis().saturating_sub(started));

@@ -78,6 +78,9 @@ pub struct SunlightAudioSink {
     next_progress_log_frames: u64,
     playback_started_ms: Option<u64>,
     last_submit_finished_ms: Option<u64>,
+    ipc_ms: u64,
+    overflows: u64,
+    pacing_ms: u64,
     submit_max_ms: u64,
     producer_gap_max_ms: u64,
     low_water_events: u64,
@@ -120,6 +123,9 @@ impl SunlightAudioSink {
             next_progress_log_frames: 48_000,
             playback_started_ms: None,
             last_submit_finished_ms: None,
+            ipc_ms: 0,
+            overflows: 0,
+            pacing_ms: 0,
             submit_max_ms: 0,
             producer_gap_max_ms: 0,
             low_water_events: 0,
@@ -227,6 +233,11 @@ impl SunlightAudioSink {
                 key
             }
         };
+        let ipc_start = if audio_trace_enabled() {
+            sunlight_ipc::monotonic_millis()
+        } else {
+            0
+        };
         let status = loop {
             self.check_open()?;
             match self
@@ -235,6 +246,7 @@ impl SunlightAudioSink {
             {
                 Ok(status) => break status,
                 Err(sunlight_audiod::AudioClientError::Overflow) => {
+                    self.overflows += 1;
                     if sunlight_ipc::monotonic_millis() >= deadline {
                         return Err(MediaError::new(MediaErrorKind::AudioOutput, 9));
                     }
@@ -249,6 +261,9 @@ impl SunlightAudioSink {
             }
         };
         let finished_ms = sunlight_ipc::monotonic_millis();
+        if audio_trace_enabled() {
+            self.ipc_ms += finished_ms.saturating_sub(ipc_start);
+        }
         if audio_trace_enabled() && self.submitted_frames == 0 {
             sunlight_ipc::debug_log(&alloc::format!(
                 "[MEDIA][first-submit] request_ms={started_ms} reply_ms={finished_ms}\n"
@@ -271,6 +286,13 @@ impl SunlightAudioSink {
             *high = (*high).max(count);
         }
         if self.submitted_frames >= self.next_progress_log_frames {
+            if audio_trace_enabled() {
+                sunlight_ipc::debug_log(&alloc::format!(
+                    "[MEDIA][transport] at_ms={} stream={}/{} frames={} accepted={} ipc_ms={} overflow={} pacing_ms={} range={:?}\n",
+                    finished_ms, key.service, key.sequence, self.submitted_frames, status.submitted_frames,
+                    self.ipc_ms, self.overflows, self.pacing_ms, self.trace_buffer_range
+                ));
+            }
             log_playback_progress(
                 self.submitted_frames,
                 status.consumed_frames,
@@ -299,6 +321,9 @@ impl SunlightAudioSink {
         loop {
             let consumed = self.consumed_session_frames()?;
             if self.submitted_frames.saturating_sub(consumed) <= 8 * PERIOD_FRAMES as u64 {
+                if audio_trace_enabled() {
+                    self.pacing_ms += sunlight_ipc::monotonic_millis().saturating_sub(finished_ms);
+                }
                 return Ok(self.timeline_frames.saturating_add(consumed));
             }
             if sunlight_ipc::monotonic_millis() >= deadline {

@@ -11,7 +11,7 @@ pub const DEFAULT_INPUT_BUFFER_BYTES: usize = MAX_INPUT_BUFFER_BYTES;
 
 #[cfg(any(target_os = "none", test))]
 pub(crate) struct ReadAhead<S> {
-    source: S,
+    pub(crate) source: S,
     bytes: [u8; DEFAULT_INPUT_BUFFER_BYTES],
     start: usize,
     len: usize,
