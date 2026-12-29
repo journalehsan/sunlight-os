@@ -2103,6 +2103,25 @@ impl Scheduler {
         });
     }
 
+    pub(crate) fn bus_signal(&mut self, idx: usize) {
+        let p = &mut self.processes[idx];
+        p.bus_sequence = p.bus_sequence.wrapping_add(1).max(1);
+        if core::mem::take(&mut p.bus_waiting) {
+            self.wake_ipc_index(idx);
+        }
+    }
+
+    pub(crate) fn bus_invalidate(&mut self, session: Option<sunlight_ipc::account_session::SessionRef>) {
+        for i in 0..self.processes.len() {
+            let p = &self.processes[i];
+            if p.bus_sequence != 0 && !p.is_exiting()
+                && (session.is_none() || p.account_membership == session)
+            {
+                self.bus_signal(i);
+            }
+        }
+    }
+
     pub(crate) fn wake_ipc_index(&mut self, idx: usize) {
         if self.processes[idx].state == ProcessState::BlockedOnIpc {
             #[cfg(feature = "scheduler_timer_trace")]
@@ -2499,6 +2518,7 @@ impl Scheduler {
             | ProcessState::BlockedOnTimer
             | ProcessState::BlockedOnIo
             | ProcessState::Suspended => {
+                self.processes[idx].bus_waiting = false;
                 self.processes[idx].tty_write_wait = None;
                 self.processes[idx].tty_read_wait = None;
                 if let Some(state) = self.processes[idx].linux_state_mut() {
@@ -3220,6 +3240,9 @@ impl Scheduler {
         self.processes[idx].clear_futex_wait();
         self.retire_absolute_deadline(idx);
         self.processes[idx].state = ProcessState::Finished;
+        if self.processes[idx].bus_provider {
+            self.bus_invalidate(self.processes[idx].account_membership);
+        }
         #[cfg(all(debug_assertions, feature = "quota_lifecycle_test"))]
         crate::memory::quota_lifecycle::process(&self.processes[idx], "termination-committed");
         self.processes[idx].slice_credit = None;
@@ -3306,6 +3329,9 @@ impl Scheduler {
         self.processes[idx].clear_futex_wait();
         self.retire_absolute_deadline(idx);
         self.processes[idx].state = ProcessState::Finished;
+        if self.processes[idx].bus_provider {
+            self.bus_invalidate(self.processes[idx].account_membership);
+        }
         #[cfg(all(debug_assertions, feature = "quota_lifecycle_test"))]
         crate::memory::quota_lifecycle::process(&self.processes[idx], "termination-committed");
         self.processes[idx].slice_credit = None;

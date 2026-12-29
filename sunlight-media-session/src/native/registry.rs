@@ -21,22 +21,34 @@ struct Subscription {
 }
 /// Ring 3, serialized by the SunBus receive loop. No endpoint or heap ownership.
 pub struct Registry {
+    signal: fn(Peer),
+    pub provider: fn(Peer),
+    pub image: fn(u64, u64) -> [u8; 24],
     serial: u64,
     entries: [Option<Entry>; LIMIT],
     uploads: [Option<Upload>; 8],
     subs: [Option<Subscription>; LIMIT],
 }
 fn visible(p: Peer, owner: Peer) -> bool {
-    p == owner || (p.session == owner.session && matches!(p.role, auth::SHELL | auth::PANEL))
+    p == owner
+        || (p.session == owner.session
+            && matches!(p.role, auth::SHELL | auth::PANEL | auth::CONTROLLER))
 }
 impl Registry {
     pub const fn new(broker_pid: u32) -> Self {
         Self {
+            signal: |_| {},
+            provider: |_| {},
+            image: |_, _| [0; 24],
             serial: (broker_pid as u64) << 32,
             entries: [const { None }; LIMIT],
             uploads: [const { None }; 8],
             subs: [const { None }; LIMIT],
         }
+    }
+    pub fn with_notifications(mut self, signal: fn(Peer)) -> Self {
+        self.signal = signal;
+        self
     }
     fn serial(&mut self) -> Result<u64> {
         if self.serial as u32 == u32::MAX {
@@ -55,6 +67,9 @@ impl Registry {
             .flatten()
             .filter(|s| visible(s.peer, owner))
         {
+            if sub.change == Change::Quiet {
+                (self.signal)(sub.peer);
+            }
             sub.change = match sub.change {
                 Change::Quiet => Change::Event(h, mask),
                 Change::Event(old, bits) if old.id == h.id => Change::Event(h, bits | mask),
@@ -64,6 +79,9 @@ impl Registry {
     }
     fn remove(&mut self, i: usize) {
         if let Some(e) = self.entries[i].take() {
+            if let Some((sender, _)) = e.pending {
+                (self.signal)(sender);
+            }
             self.event(
                 e.owner,
                 Handle {
@@ -127,8 +145,10 @@ impl Registry {
         Ok(i)
     }
     fn dispatch(&mut self, p: Peer, op: u64, w: Frame) -> Result<Frame> {
-        if !matches!(p.role, auth::APPLICATION | auth::PANEL | auth::SHELL)
-            || p.session.id == 0
+        if !matches!(
+            p.role,
+            auth::APPLICATION | auth::PANEL | auth::SHELL | auth::CONTROLLER
+        ) || p.session.id == 0
             || p.session.epoch == 0
         {
             return Err(Error::Denied);
@@ -212,6 +232,7 @@ impl Registry {
                         state,
                         pending: None,
                     });
+                    (self.provider)(p);
                     (h, REGISTERED)
                 } else {
                     let i = self.check_owner(p, u.h)?;
@@ -293,11 +314,27 @@ impl Registry {
                     return Ok([1, 0, 0, 0]);
                 }
             }
-            READ | OWNER | SEND | TAKE | REMOVE => {
+            PENDING | IMAGE | READ | OWNER | SEND | TAKE | REMOVE => {
                 let i = self.index(p, id)?;
                 let e = self.entries[i].as_mut().unwrap();
                 match op {
-                    READ | OWNER if e.h.revision != b => return Err(Error::Conflict),
+                    IMAGE | READ | OWNER if e.h.revision != b => return Err(Error::Conflict),
+                    IMAGE if c | d == 0 => {
+                        let bytes = (self.image)(e.owner.pid, e.owner.generation);
+                        let mut out = [0; 4];
+                        for (word, chunk) in out.iter_mut().zip(bytes.chunks_exact(8)) {
+                            *word = u64::from_le_bytes(chunk.try_into().unwrap());
+                        }
+                        return Ok(out);
+                    }
+                    PENDING if b | c | d == 0 => {
+                        return Ok([
+                            e.pending.is_some_and(|(sender, _)| sender == p) as u64,
+                            0,
+                            0,
+                            0,
+                        ])
+                    }
                     OWNER if c | d == 0 => {
                         return Ok([
                             e.owner.pid,
@@ -316,10 +353,12 @@ impl Registry {
                             return Err(Error::Busy);
                         }
                         e.pending = Some((p, cmd));
+                        (self.signal)(e.owner);
                     }
                     TAKE | REMOVE if e.owner != p => return Err(Error::Denied),
                     TAKE if b | c | d == 0 => {
-                        if let Some((_, cmd)) = e.pending.take() {
+                        if let Some((sender, cmd)) = e.pending.take() {
+                            (self.signal)(sender);
                             let [a, b, c] = pack(e.state.authorize(cmd)?);
                             return Ok([a, b, c, 0]);
                         }

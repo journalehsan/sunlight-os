@@ -2,6 +2,7 @@
 use super::*;
 use sunlight_ipc::{CapabilityToken, IpcMsg, SunBusMsg};
 mod registry;
+pub mod provider;
 pub use registry::Registry;
 const BASE: u64 = 0x534d_0100;
 const BEGIN: u64 = BASE + 1;
@@ -15,10 +16,12 @@ const TAKE: u64 = BASE + 8;
 const JOIN: u64 = BASE + 9;
 const LEAVE: u64 = BASE + 10;
 const REMOVE: u64 = BASE + 11;
+const IMAGE: u64 = BASE + 14;
+const PENDING: u64 = BASE + 15;
 const OK: u64 = BASE + 12;
 const FAIL: u64 = BASE + 13;
 pub fn accepts(label: u64) -> bool {
-    (BEGIN..=REMOVE).contains(&label)
+    (BEGIN..=REMOVE).contains(&label) || matches!(label, IMAGE | PENDING)
 }
 type Words = [u64; 36];
 type Frame = [u64; 4];
@@ -161,6 +164,7 @@ fn decode(w: &Words) -> Result<State> {
                 0 => Artwork::None,
                 1 => Artwork::Music,
                 2 => Artwork::Film,
+                3 => Artwork::EmbeddedCover,
                 _ => return Err(Error::Invalid),
             },
         },
@@ -226,6 +230,17 @@ impl Transport for Native {
 #[derive(Default)]
 pub struct Client<T = Native>(pub T);
 impl<T: Transport> Client<T> {
+    pub fn image(&mut self, h: Handle) -> Result<[u8; 24]> {
+        let words = self.rpc(IMAGE, [h.id, h.revision, 0, 0])?;
+        let mut bytes = [0; 24];
+        for (out, word) in bytes.chunks_exact_mut(8).zip(words) {
+            out.copy_from_slice(&word.to_le_bytes());
+        }
+        Ok(bytes)
+    }
+    pub fn pending(&mut self, id: u64) -> Result<bool> {
+        Ok(self.rpc(PENDING, [id, 0, 0, 0])?[0] != 0)
+    }
     fn rpc(&mut self, op: u64, w: Frame) -> Result<Frame> {
         let r = self.0.call(message(op, w))?;
         if r.cap_count != 0 || r.word_count != 4 {

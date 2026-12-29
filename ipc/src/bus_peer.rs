@@ -29,7 +29,11 @@ pub fn observe(pid: u64, kind: u64) -> Option<Peer> {
             0,
         )
     };
-    matches!(role, KEYBOARD | DISPLAY | PANEL | SHELL | MANAGER | APPLICATION).then_some(Peer {
+    matches!(
+        role,
+        KEYBOARD | DISPLAY | PANEL | SHELL | MANAGER | APPLICATION | CONTROLLER
+    )
+    .then_some(Peer {
         pid,
         generation: m.words[0],
         role,
@@ -53,4 +57,52 @@ pub fn active(s: SessionRef) -> bool {
         )
     };
     r == 1
+}
+
+pub const CONTROLLER: u64 = 7;
+pub const SEQUENCE: u64 = 0x534204;
+pub const WAIT: u64 = 0x534205;
+pub const SIGNAL: u64 = 0x534206;
+pub const READY: u64 = 0x534207;
+pub const IMAGE: u64 = 0x534208;
+pub const PROVIDER: u64 = 0x534209;
+
+fn hint(pid: u64, op: u64, arg: u64) -> (u64, super::IpcMsg) {
+    unsafe {
+        raw_syscall(
+            SunlightSyscall::ValidateSessionCaller,
+            pid,
+            op,
+            arg,
+            0,
+            0,
+            0,
+            0,
+        )
+    }
+}
+pub fn sequence() -> u64 {
+    hint(0, SEQUENCE, 0).0
+}
+pub fn wait(sequence: u64) {
+    hint(0, WAIT, sequence);
+}
+pub fn signal(peer: Peer) {
+    hint(peer.pid, SIGNAL, peer.generation);
+}
+pub fn provider(peer: Peer) {
+    hint(peer.pid, PROVIDER, peer.generation);
+}
+pub fn ready() {
+    hint(0, READY, 0);
+}
+pub fn image(pid: u64, generation: u64) -> [u8; 24] {
+    let (ok, m) = hint(pid, IMAGE, generation);
+    let mut name = [0; 24];
+    if ok == 1 {
+        for (out, w) in name.chunks_exact_mut(8).zip(m.words) {
+            out.copy_from_slice(&w.to_le_bytes());
+        }
+    }
+    name
 }

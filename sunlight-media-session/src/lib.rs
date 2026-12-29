@@ -60,6 +60,8 @@ pub enum Artwork {
     None,
     Music,
     Film,
+    /// Local decoded cover, scoped to this session and track. No read authority.
+    EmbeddedCover,
 }
 pub type Text = heapless::String<64>;
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

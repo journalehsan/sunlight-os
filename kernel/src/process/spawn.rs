@@ -281,6 +281,8 @@ fn exec_into_process_inner(
     let old_trusted_session_service = process.trusted_session_service;
     let old_trusted_wiseowl_braind = process.trusted_wiseowl_braind;
     let old_trusted_wiseowl_console = process.trusted_wiseowl_console;
+    let old_image = process.embedded_image;
+    process.embedded_image = [0; 24];
     let old_trusted_control_panel = process.trusted_control_panel;
     let old_trusted_account_broker = process.trusted_account_broker;
     let old_personality = process.personality;
@@ -365,6 +367,7 @@ fn exec_into_process_inner(
             process.trusted_session_service = old_trusted_session_service;
             process.trusted_wiseowl_braind = old_trusted_wiseowl_braind;
             process.trusted_wiseowl_console = old_trusted_wiseowl_console;
+            process.embedded_image = old_image;
             process.trusted_control_panel = old_trusted_control_panel;
             process.trusted_account_broker = old_trusted_account_broker;
             process.personality = old_personality;
@@ -1941,6 +1944,7 @@ pub(crate) fn prepare_capability_child(
     }
     process.trusted_wiseowl_braind = is_trusted_wiseowl_braind_path(path);
     process.trusted_wiseowl_console = is_trusted_wiseowl_console_path(path);
+    process.embedded_image = embedded_image(path);
     process.trusted_control_panel = is_trusted_control_panel_path(path);
     // The account broker may resolve caller roles and owns `account-broker:*`.
     process.trusted_account_broker = uid == 0 && is_trusted_account_broker_path(path);
@@ -2500,4 +2504,15 @@ fn split_leading_u64(s: &str) -> Option<(u64, &str)> {
         return None;
     }
     Some((parse_u64(&s[..end])?, &s[end..]))
+}
+
+/// Only immutable program entries, never argv, task labels or bundle claims.
+pub fn embedded_image(path: &str) -> [u8; 24] {
+    let mut image = [0; 24];
+    if let Some(name) = path.strip_prefix("/bin/").or_else(|| path.strip_prefix("/usr/bin/")) {
+        if name.len() <= image.len() && embedded_bytes_for_path(path).is_ok() {
+            image[..name.len()].copy_from_slice(name.as_bytes());
+        }
+    }
+    image
 }

@@ -18,7 +18,11 @@ pub extern "C" fn _start() -> ! {
         ProcessExit::exit(1)
     }
     let mut broker = sunbus::Broker::default();
-    let mut media = sunlight_media_session::native::Registry::new(sunlight_ipc::getpid() as u32);
+    let mut media = sunlight_media_session::native::Registry::new(sunlight_ipc::getpid() as u32)
+        .with_notifications(auth::signal);
+    media.provider = auth::provider;
+    media.image = auth::image;
+    auth::ready();
     debug_log("[sunbus] topic broker ready\n");
     loop {
         let m = ipc_recv(ep);

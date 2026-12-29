@@ -273,3 +273,51 @@ fn changed_notification_latency() {
     }
     println!("1000 post-commit drains total ns {}", elapsed);
 }
+
+#[test]
+fn cli_edges_coalesce_and_delivery_is_owner_bound() {
+    use core::sync::atomic::{AtomicU64, Ordering};
+    static EDGES: AtomicU64 = AtomicU64::new(0);
+    let b = RefCell::new(Registry::new(47).with_notifications(|p| {
+        EDGES.fetch_or(1 << p.pid, Ordering::SeqCst);
+    }));
+    let app = peer(1, auth::APPLICATION);
+    let ctl = peer(2, auth::CONTROLLER);
+    let mut player = Client(Link(&b, app));
+    let mut cli = Client(Link(&b, ctl));
+    let mut other = Client(Link(
+        &b,
+        Peer {
+            pid: 3,
+            session: SessionRef { id: 2, epoch: 2 },
+            ..ctl
+        },
+    ));
+    cli.subscribe().unwrap();
+    other.subscribe().unwrap();
+    for _ in 0..20 {
+        let mut s = state();
+        s.metadata.artwork = Artwork::EmbeddedCover;
+        let h = player.register(&s).unwrap();
+        assert_eq!(cli.snapshot(h).unwrap().state, s);
+        assert_eq!(other.image(h), Err(Error::Missing));
+        assert_eq!(other.send(h.id, Command::Play), Err(Error::Missing));
+        assert_eq!(EDGES.swap(0, Ordering::SeqCst), 4);
+        s.position = 23;
+        assert_eq!(player.update(h, &s, false), Ok(h));
+        assert_eq!(cli.subscribe(), Ok(Change::Event(h, REGISTERED)));
+        cli.send(h.id, Command::Play).unwrap();
+        assert_eq!(cli.pending(h.id), Ok(true));
+        assert_eq!(EDGES.swap(0, Ordering::SeqCst), 2);
+        assert_eq!(player.take(h.id), Ok(Some(Command::Play)));
+        assert_eq!(cli.pending(h.id), Ok(false));
+        assert_eq!(EDGES.swap(0, Ordering::SeqCst), 4);
+        player.unregister(h.id).unwrap();
+        assert_eq!(cli.send(h.id, Command::Stop), Err(Error::Missing));
+        assert_eq!(EDGES.swap(0, Ordering::SeqCst), 4);
+        assert!(matches!(cli.subscribe(), Ok(Change::Event(_, REMOVED))));
+    }
+    assert_eq!(other.subscribe(), Ok(Change::Quiet));
+    assert_eq!(provider::label("https://user:pw@example.com"), "");
+    assert_eq!(provider::label("سلام\u{202e}\n🎵"), "سلام🎵");
+}

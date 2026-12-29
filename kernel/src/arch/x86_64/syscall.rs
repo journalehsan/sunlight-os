@@ -2741,6 +2741,47 @@ fn sys_validate_session_caller(frame: &mut SyscallFrame) -> u64 {
     }
     let caller = sched.current_process();
     use ::sunlight_ipc::{bus_peer as peer, service_identity as service};
+    // A generation-checked edge only. The broker owns all payloads and policy.
+    if kind == peer::SEQUENCE {
+        let p = sched.current_process_mut();
+        p.bus_waiting = false;
+        p.bus_sequence = p.bus_sequence.max(1);
+        return p.bus_sequence;
+    }
+    if kind == peer::WAIT {
+        if caller.bus_sequence != frame.rdx || frame.rdx == 0 {
+            return 0;
+        }
+        let Some(idx) = sched.current_process_index() else { return 0 };
+        sched.account_and_apply_churn_penalty();
+        sched.processes[idx].bus_waiting = true;
+        sched.processes[idx].block_start_tick = sched.global_tick;
+        sched.set_state(idx, ProcessState::BlockedOnIpc);
+        drop(sched);
+        sched::request_reschedule();
+        return 0;
+    }
+    if kind == peer::READY && caller.service_identity == service::SUNBUS {
+        sched.bus_invalidate(None);
+        return 1;
+    }
+    if matches!(kind, peer::SIGNAL | peer::PROVIDER | peer::IMAGE) {
+        if caller.service_identity != service::SUNBUS { return 0; }
+        let Some(i) = sched.processes.iter().position(|p| p.pid == target_pid
+            && !p.is_exiting() && p.address_space.identity().generation == frame.rdx)
+        else { return 0 };
+        match kind {
+            peer::SIGNAL => sched.bus_signal(i),
+            peer::PROVIDER => sched.processes[i].bus_provider = true,
+            _ => {
+                let name = sched.processes[i].embedded_image;
+                frame.r8 = u64::from_le_bytes(name[..8].try_into().unwrap());
+                frame.r9 = u64::from_le_bytes(name[8..16].try_into().unwrap());
+                frame.r10 = u64::from_le_bytes(name[16..].try_into().unwrap());
+            }
+        }
+        return 1;
+    }
     if matches!(kind, peer::CALLER | peer::LIVE | peer::ACTIVE) {
         if !matches!(caller.service_identity, service::SUNBUS | service::KEYBOARD)
             && !(kind == peer::CALLER && caller.trusted_display_service)
@@ -2801,6 +2842,10 @@ fn sys_validate_session_caller(frame: &mut SyscallFrame) -> u64 {
             return peer::SHELL;
         }
         if caller.service_identity == service::SUNBUS {
+            if p.embedded_image.split(|&b| b == 0).next() == Some(b"sunlightctl".as_slice())
+            {
+                return peer::CONTROLLER;
+            }
             return peer::APPLICATION;
         }
         return 0;
@@ -5157,6 +5202,10 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
         &envp_refs,
         true,
     );
+    let verified_image = match &source_bytes {
+        alloc::borrow::Cow::Borrowed(_) => crate::process::spawn::embedded_image(path_str),
+        alloc::borrow::Cow::Owned(_) => [0; 24],
+    };
     drop(source_bytes);
     #[cfg(feature = "vfs_c2e_candidate")]
     source.release_loaded_input();
@@ -5188,6 +5237,7 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
             process.trusted_lock_service =
                 crate::process::spawn::is_trusted_lock_service_path(path_str)
                     && crate::process::spawn::embedded_bytes_for_path(path_str).is_ok();
+            process.embedded_image = verified_image;
             process.trusted_control_panel =
                 crate::process::spawn::is_trusted_control_panel_path(path_str)
                     && crate::process::spawn::embedded_bytes_for_path(path_str).is_ok();
@@ -5844,6 +5894,10 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     if loaded.is_ok() {
         child.sunapp_key = ::sunlight_ipc::sunapp_install::bundle_key(path_str);
     }
+    let verified_image = match &source_bytes {
+        alloc::borrow::Cow::Borrowed(_) => crate::process::spawn::embedded_image(path_str),
+        alloc::borrow::Cow::Owned(_) => [0; 24],
+    };
     drop(source_bytes);
     #[cfg(feature = "vfs_c2e_candidate")]
     source.release_loaded_input();
@@ -5902,6 +5956,7 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
             child.trusted_wiseowl_console =
                 crate::process::spawn::is_trusted_wiseowl_console_path(path_str)
                     && crate::process::spawn::embedded_bytes_for_path(path_str).is_ok();
+            child.embedded_image = verified_image;
             child.trusted_control_panel =
                 crate::process::spawn::is_trusted_control_panel_path(path_str)
                     && crate::process::spawn::embedded_bytes_for_path(path_str).is_ok();
