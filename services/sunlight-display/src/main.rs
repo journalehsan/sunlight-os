@@ -11912,6 +11912,21 @@ pub extern "C" fn _start() -> ! {
                         state.windows[index].pending_keys.push(packed);
                     }
                     consumed = true;
+                } else if state.session_active
+                    && sunlight_ipc::is_media_key(keycode, packed & sunlight_ipc::KEY_EXTENDED != 0)
+                {
+                    if pressed && !was_down {
+                        if let Some(desktop) = state.windows.iter_mut().find(|win| {
+                            win.config.window_type == WindowType::Desktop
+                                && sunlight_ipc::validate_session_caller(
+                                    win.owner_pid,
+                                    sunlight_ipc::SESSION_CALLER_VORTEX_SHELL,
+                                )
+                        }) {
+                            desktop.pending_keys.push(packed);
+                        }
+                    }
+                    consumed = true;
                 } else if cfg!(feature = "gpu-comp-test")
                     && ctrl_down
                     && alt_down

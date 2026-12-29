@@ -847,11 +847,19 @@ impl MelodyMinaApp {
                     _ => None,
                 };
                 self.artwork = tags.cover.as_deref().or(companion).and_then(|cover| {
+                    let start = sunlight_media_session::native::provider::now_us();
                     let (width, height) =
                         sunlight_ui::image::inspect_image_dimensions(cover).ok()?;
-                    (u64::from(width) * u64::from(height) <= 1024 * 1024)
-                        .then(|| decode_image(cover).ok())
-                        .flatten()
+                    if u64::from(width) * u64::from(height) > 1024 * 1024 {
+                        return None;
+                    }
+                    let image = decode_image(cover).ok()?;
+                    if option_env!("SUNLIGHT_UI_AUDIO_DIAGNOSTICS").is_some() {
+                        debug_log("[MELODY-MINA] cover_decode_us=");
+                        debug_log_u64(sunlight_media_session::native::provider::now_us() - start);
+                        debug_log("\n");
+                    }
+                    Some(image)
                 });
                 self.has_active_source = true;
                 self.status = "Loading audio...";

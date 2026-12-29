@@ -1,4 +1,4 @@
 14 Memory Processor
-16 Battery Ethernet Volume VolumeMuted Notifications NotificationsOff
-18 Sun
-20 Applications Overview Sidebar Search Power Delete Trash
+16 Play Pause Stop Battery Ethernet Volume VolumeMuted Notifications NotificationsOff
+18 Sun Music PreviousTrack NextTrack Volume
+20 Play Pause Music Videos Applications Overview Sidebar Search Power Delete Trash

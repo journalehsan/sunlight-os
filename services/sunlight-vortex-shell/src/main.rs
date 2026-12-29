@@ -15,6 +15,7 @@ mod transfer_window;
 mod app_icons;
 mod calendar_math;
 mod lock_presenter;
+mod media;
 mod search_palette;
 mod sidebar;
 mod start_menu;
@@ -993,7 +994,8 @@ const TOP_BRAND_PAD_X: i32 = 8;
 const TOP_BRAND_GAP: i32 = 6;
 const TOP_ITEM_RADIUS: u32 = 6;
 const WS_INDICATOR_COUNT: usize = 4;
-const TOP_PANEL_ITEM_COUNT: usize = 7 + WS_INDICATOR_COUNT;
+const TOP_ITEM_MEDIA: usize = TOP_ITEM_LANGUAGE + 1;
+const TOP_PANEL_ITEM_COUNT: usize = 8 + WS_INDICATOR_COUNT;
 const TOP_ITEM_BRAND: usize = 0;
 const TOP_ITEM_WS_FIRST: usize = 1;
 const TOP_ITEM_DATETIME: usize = TOP_ITEM_WS_FIRST + WS_INDICATOR_COUNT;
@@ -1553,6 +1555,7 @@ impl PanelCivilTime {
 
 mod language;
 struct VortexShell {
+    media: media::Media,
     wallpaper: Option<Wallpaper>,
     display_ep: CapabilityToken,
     desktop_paths: DesktopPaths,
@@ -1822,6 +1825,7 @@ impl VortexShell {
             search_pressed: false,
             trash_hover: false,
             trash_full: false,
+            media: media::Media::new(),
             language: Default::default(),
             input_label: String::new(),
             status_time: None,
@@ -2028,6 +2032,20 @@ impl VortexShell {
                     .map(|percent| percent.min(100) as u8);
                 (Some(cpu), ram)
             });
+        if option_env!("SUNLIGHT_UI_AUDIO_DIAGNOSTICS").is_some() {
+            if let Some(snapshot) = self.telemetry.as_ref().map(|t| t.snapshot()) {
+                let pid = sunlight_ipc::getpid() as u64;
+                if let Some(task) = snapshot.procs.iter().take(snapshot.proc_count)
+                    .find(|task| task.pid as u64 == pid)
+                {
+                    debug_log(&alloc::format!(
+                        "[VORTEX-MEDIA] ms={} open={} private={} cpu_bp={} heap={}\n",
+                        monotonic_millis(), self.media.open, task.metrics.private_bytes,
+                        task.cpu_bp, libc::alloc::heap_stats().requested_user_bytes,
+                    ));
+                }
+            }
+        }
         let battery = read_panel_battery();
         if usage != self.panel_usage || battery != self.battery_percent {
             self.panel_usage = usage;
@@ -2837,6 +2855,7 @@ impl VortexShell {
             2,
             3,
             4,
+            TOP_ITEM_MEDIA,
             TOP_ITEM_NOTIFICATIONS,
             TOP_ITEM_NETWORK,
             TOP_ITEM_SOUND,
@@ -3018,6 +3037,9 @@ impl VortexShell {
 
     fn activate_top_panel_item(&mut self, item: usize, secondary: bool) -> bool {
         self.top_panel_focus = Some(item);
+        if item != TOP_ITEM_MEDIA {
+            self.media.close();
+        }
         if item != TOP_ITEM_BRAND {
             self.show_system_menu = false;
             self.system_menu_hover = None;
@@ -3058,6 +3080,16 @@ impl VortexShell {
                 true
             }
             TOP_ITEM_NETWORK => self.toggle_network_popover(),
+            TOP_ITEM_MEDIA => {
+                self.show_calendar_popover = false;
+                self.show_network_popover = false;
+                self.show_sound_popover = false;
+                self.show_notif_panel = false;
+                self.show_logout_confirm = false;
+                self.language.open = false;
+                self.media.toggle();
+                true
+            }
             TOP_ITEM_SOUND => self.toggle_sound_popover(),
             TOP_ITEM_NOTIFICATIONS => {
                 self.show_calendar_popover = false;
@@ -5047,6 +5079,7 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
         if dnd { theme.warn } else { theme.text_muted },
     );
 
+    shell.media_indicator(canvas, theme, right, item_y);
     shell.sound_zone = sound;
     shell.net_zone = network;
     shell.notif_zone = notifications;
@@ -8326,6 +8359,7 @@ impl App for VortexShell {
             system_menu,
             network,
             sound,
+            self.media.open.then(|| self.media_rect()),
             notifications,
             logout,
         ]
@@ -8458,6 +8492,10 @@ impl App for VortexShell {
         }
         if self.show_sound_popover {
             self.draw_sound_popover(canvas, theme, cw, ch);
+        }
+
+        if self.media.open {
+            self.draw_media(canvas, theme);
         }
 
         // Notif placeholder panel
@@ -8605,6 +8643,9 @@ impl App for VortexShell {
 
     fn update(&mut self, event: Event) -> bool {
         self.note_event_progress(event);
+        if let Some(changed) = self.media_event(event) {
+            return changed;
+        }
         if self.language.open && self.language_event(event) {
             return true;
         }
@@ -9663,6 +9704,7 @@ impl App for VortexShell {
                 }
                 let now = monotonic_millis();
                 let mut dirty = self.advance_calendar_load() || wallpaper_worker::pending();
+                dirty |= self.media.tick(now);
                 #[cfg(feature = "stress")]
                 self.run_stress_cycle();
                 if self.sync_app_registry(now, false) {

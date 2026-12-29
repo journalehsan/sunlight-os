@@ -3996,6 +3996,7 @@ dependencies = [
  "sunlight-kbd",
  "sunlight-libc",
  "sunlight-locale",
+ "sunlight-media-session",
  "sunlight-networkd",
  "sunlight-reminders",
  "sunlight-shell-appstate",

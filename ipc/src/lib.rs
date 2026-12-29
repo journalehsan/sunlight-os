@@ -5033,6 +5033,11 @@ pub const TEXT_COMMIT_TAG: u64 = 1 << 63;
 pub const KEY_SEPARATE_TEXT: u64 = 1 << 56;
 /// Set-1 E0 prefix: distinguishes right modifiers and navigation from keypad keys.
 pub const KEY_EXTENDED: u64 = 1 << 57;
+
+/// Set 1 E0 Previous, Next, Play/Pause and Stop. Bare codes are letters.
+pub const fn is_media_key(code: u8, extended: bool) -> bool {
+    extended && matches!(code, 0x10 | 0x19 | 0x22 | 0x24)
+}
 /// Private preedit key: applications must not execute its default action.
 pub const KEY_COMPOSING: u64 = 1 << 58;
 pub const KEY_REPEAT: u64 = 1 << 59;
