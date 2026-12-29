@@ -39,6 +39,12 @@ impl KeyboardPage {
             status: String::new(),
         }
     }
+    pub fn deactivate(&mut self) {
+        self.desktop.disconnect();
+        self.dialog = None;
+        self.query.clear();
+        self.pending_add = None;
+    }
     pub fn activate(&mut self) {
         self.keyboard = Keyboard::load(self.uid);
         self.refresh();

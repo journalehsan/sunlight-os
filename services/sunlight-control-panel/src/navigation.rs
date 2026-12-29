@@ -348,6 +348,9 @@ impl ControlPanelApp {
         }
     }
     fn navigate(&mut self, page: Page, top: u32) {
+        if self.page == Keyboard && page != Keyboard {
+            self.keyboard.deactivate();
+        }
         self.accounts.clear_secrets();
         self.date_time.deactivate();
         self.network = NetworkPageState::new();

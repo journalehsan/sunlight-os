@@ -205,6 +205,14 @@ impl Desktop {
         }
         changed
     }
+    pub fn disconnect(&mut self) {
+        if self.revision != 0 {
+            for topic in sunbus::TOPICS {
+                self.bus.unsubscribe(topic);
+            }
+        }
+        *self = Self::default();
+    }
     pub fn notify_display(&self) {
         if let Some(ep) = nameserver_lookup_timeout("display_server", 10) {
             let _ = ipc_call_timeout(ep, IpcMsg::with_label(REFRESH), 60);

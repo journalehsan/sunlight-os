@@ -1,5 +1,6 @@
 #![no_std]
 //! Version one invalidations. Subscribe also drains the latest pending revision.
+mod trace;
 use sunlight_ipc::{
     account_session::SessionRef,
     bus_peer::{self as auth, Peer},
@@ -160,7 +161,14 @@ impl Client {
         reply
     }
     pub fn subscribe(&mut self, topic: Topic) -> Option<Change> {
+        let start = trace::clock();
         let r = self.request(IpcMsg::with_label(M::SUBSCRIBE).word(0, topic as u64))?;
+        if r.label == M::EVENT {
+            trace::record("event", r.words[3], start);
+        }
+        if r.label == M::ACK && r.word_count == 1 {
+            trace::record("join", 0, start);
+        }
         match (r.label, r.word_count) {
             (M::ACK, 1) if r.words[0] == 1 => Some(Change::Joined),
             (M::ACK, 0) => Some(Change::Quiet),
@@ -171,11 +179,21 @@ impl Client {
         }
     }
     pub fn unsubscribe(&mut self, topic: Topic) -> bool {
-        self.request(IpcMsg::with_label(M::UNSUBSCRIBE).word(0, topic as u64))
-            .is_some_and(|r| r.label == M::ACK)
+        let start = trace::clock();
+        let ok = self
+            .request(IpcMsg::with_label(M::UNSUBSCRIBE).word(0, topic as u64))
+            .is_some_and(|r| r.label == M::ACK);
+        if ok {
+            trace::record("leave", 0, start)
+        }
+        ok
     }
     pub fn publish(&mut self, event: Event) -> Option<u64> {
+        let start = trace::clock();
         let r = self.request(event.encode(M::PUBLISH))?;
+        if r.label == M::ACK {
+            trace::record("publish", event.revision, start)
+        }
         (r.label == M::ACK && r.word_count == 1).then_some(r.words[0])
     }
 }

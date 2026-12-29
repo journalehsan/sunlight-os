@@ -2106,6 +2106,17 @@ fn inspect_lifecycle(msg: &IpcMsg, services: &ServiceTable) -> Option<IpcMsg> {
                 None => return Some(IpcMsg::with_label(REPLY_ERR)),
             };
             let entry = services.get(idx).unwrap();
+            #[cfg(feature = "ssh-dev")]
+            if lifecycle_endpoint(&entry.unit) == Some("sunbus") {
+                if let Some(instance) = entry.instance() {
+                    if let Some(sample) = demand_wire::instance_account(instance.pid as u32,instance.generation) {
+                        serial_println!(
+                            "[SUNBUS-ACCOUNT] pid={} ms={} runtime_ns={} mapped_pages={} shared_pages={}",
+                            instance.pid, monotonic_millis(), sample[0], sample[1], sample[2]
+                        );
+                    }
+                }
+            }
             let startup = match (entry.unit.activation, entry.enabled) {
                 (ActivationPolicy::OnDemand, true) => 2,
                 (ActivationPolicy::Resident, true) => 1,
@@ -2333,7 +2344,7 @@ fn handle_control_message(
                     ))
                     || (cfg!(feature = "ssh-dev")
                         && entry.unit.exec_start == "/sbin/ssh-dev-worker");
-                if !pilot && !scoped_fixture {
+                if !pilot && !scoped_fixture && lifecycle_endpoint(&entry.unit) != Some("sunbus") {
                     reply.label = REPLY_ERR;
                     pack_control_err(
                         &mut reply,
