@@ -173,7 +173,9 @@ def run(iso, out, accel, mode):
     locate = input_pattern if interactive else lambda image, frame: pattern(image, frame, canvas)
     (out / "result.json").unlink(missing_ok=True)
     phase = "boot ordering"
-    guest = Guest(iso, out, vga="std", accel=accel, serial_control=not interactive)
+    # The fixture is compiled for x86-64-v2. TCG's default qemu64 lacks POPCNT.
+    guest = Guest(iso, out, vga="std", accel=accel, serial_control=not interactive,
+                  extra_qemu_args=("-cpu", "Nehalem") if accel == "tcg" else ())
     try:
         handshake = None if interactive else Handshake(guest, iso, mode, accel)
         stall = os.environ.get("HELIOS_WAYLAND_STALL_CAPTURE") == "1"
