@@ -55,6 +55,7 @@ macro_rules! println {
 
 mod usb_storage;
 mod media_test;
+mod media;
 
 // ── IPC opcodes (must match sunlightd/src/ipc.rs) ────────────────────────────
 const OP_START: u64 = 1;
@@ -653,6 +654,7 @@ fn print_usage() {
     println!("Commands:");
     println!("  list                       List all managed services");
     println!("  usb <command>              Read-only USB storage diagnostics");
+    println!("  media list|watch|status ID|play ID|pause ID|play-pause ID|stop ID|next ID|previous ID|seek ID US|position ID TRACK US|volume ID LEVEL|shuffle ID BOOL|repeat ID off/one/all");
     println!("  media-test [idle|hold|inspect ID]  Exercise media sessions");
     println!("  status <service>           Show detailed service status");
     println!("  dependencies <service>     Show declared dependencies and availability");
@@ -726,6 +728,9 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
         sunlight_libc::exit(0);
     }
 
+    if cmd == "media" {
+        sunlight_libc::exit(media::run(&args[2..]));
+    }
     if cmd == "media-test" {
         sunlight_libc::exit(media_test::run(&args[2..]));
     }

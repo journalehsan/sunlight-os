@@ -424,3 +424,28 @@ pub fn snapshot<T>(uid: u64, selected: Option<Scope>, visit: impl FnOnce(&[Entry
     entries.sort_unstable_by_key(|e| e.id);
     Some(visit(&entries))
 }
+
+/// Resolve a kernel-attested embedded basename. Never match an alias, user
+/// bundle, command line or process display name. Icons are references only.
+pub fn embedded_brand(image: &[u8]) -> Option<(&'static str, &'static str, &'static str)> {
+    let matches = |path: &[u8]| path.strip_prefix(b"/bin/") == Some(image);
+    // Scene is installed both as a native program and as a system SunApp.
+    if let Ok(app) = bundle_inspection::metadata(include_bytes!("../../SunlightScene.sunapp/Manifest.toml")) {
+        if matches(app.entry.as_bytes()) {
+            return Some((app.id, app.name, app.icon?));
+        }
+    }
+    let entry = crate::sun_exec::application_registry().iter().find(|e| matches(e.executable()))?;
+    Some((entry.canonical_id(), entry.display_name(), entry.canonical_id()))
+}
+
+#[cfg(test)]
+#[test]
+fn embedded_brands_require_exact_program_names() {
+    assert_eq!(embedded_brand(b"melody-mina").unwrap().1,"Melody Mina");
+    assert_eq!(embedded_brand(b"sunlight-scene").unwrap().2,"Resources/icon.svg");
+    assert_eq!(embedded_brand(b"rappid-rabbit").unwrap().2,"rappid-rabbit");
+    for name in [b"rabbit".as_slice(),b"melody",b"../melody-mina",b"private-app"] {
+        assert_eq!(embedded_brand(name),None);
+    }
+}
