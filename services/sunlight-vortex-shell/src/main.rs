@@ -7442,6 +7442,10 @@ impl VortexShell {
         Rect::new(x, top.min(max_y), pw, ph)
     }
 
+    fn media_setting_rect(panel: Rect) -> Rect {
+        Rect::new(panel.right() - 132, panel.y + 6, 120, 26)
+    }
+
     fn draw_sound_popover(&mut self, canvas: &mut Canvas, theme: &Theme, cw: u32, ch: u32) {
         let panel = self.sound_popover_rect(cw, ch);
         canvas.fill_material(
@@ -7469,6 +7473,14 @@ impl VortexShell {
             &TextStyle::new(FontRole::UiMedium, theme.text),
         );
 
+        let media = Self::media_setting_rect(panel);
+        canvas.fill_rounded_rect(media, 6, theme.panel_alt);
+        draw_text_vcenter(
+            canvas,
+            if self.media.hidden { "Show media in bar" } else { "Hide media in bar" },
+            media.x + 10, media.y, media.h,
+            &TextStyle::new(FontRole::UiSmall, theme.text),
+        );
         self.sound_slider.rect =
             Rect::new(panel.x + 40, panel.y + 40, panel.w.saturating_sub(96), 24);
         self.sound_slider.draw(canvas, theme);
@@ -9096,6 +9108,11 @@ impl App for VortexShell {
                     }
                 }
                 if self.show_sound_popover {
+                    let panel = self.sound_popover_rect(self.screen_w, self.screen_h);
+                    if Self::media_setting_rect(panel).contains(point) {
+                        self.media.toggle_visibility();
+                        return true;
+                    }
                     let mute_icon = Rect::new(
                         self.sound_popover_rect(self.screen_w, self.screen_h).x + 14,
                         self.sound_popover_rect(self.screen_w, self.screen_h).y + 12,

@@ -71,6 +71,7 @@ enum Action {
     Select(u64),
     Page,
     Compact,
+    Appearance,
 }
 #[derive(Clone, Copy)]
 struct Target {
@@ -112,7 +113,8 @@ pub(super) struct Media {
     retry: Option<u64>,
     manual: Option<u64>,
     pub open: bool,
-    hidden: bool,
+    pub hidden: bool,
+    light: bool,
     compact: bool,
     page: usize,
     targets: Vec<Target>,
@@ -140,6 +142,23 @@ impl Media {
             compact: mode == "compact",
             ..Self::default()
         }
+    }
+    pub fn toggle_visibility(&mut self) {
+        self.hidden = !self.hidden;
+        if self.hidden {
+            self.close()
+        }
+        self.persist();
+    }
+    fn persist(&self) {
+        let mode: &[u8] = if self.hidden {
+            b"hidden"
+        } else if self.compact {
+            b"compact"
+        } else {
+            b"title"
+        };
+        let _ = sunlight_wallpaper::save_preference(PREF, mode);
     }
     fn active(&self) -> Option<&Player> {
         self.players.iter().max_by_key(|p| {
@@ -463,7 +482,7 @@ impl Media {
         if can_focus {
             button(
                 c,
-                Rect::new(x - 5, y + 7, w.saturating_sub(115), 32),
+                Rect::new(x - 5, y + 7, w.saturating_sub(144), 32),
                 Action::Focus,
                 false,
             )
@@ -471,11 +490,14 @@ impl Media {
         p.icon(c, Rect::new(x, y + 12, 22, 22), t);
         label(
             c,
-            Rect::new(x + 30, y + 8, w.saturating_sub(150), 30),
+            Rect::new(x + 30, y + 8, w.saturating_sub(174), 30),
             &p.name,
             FontRole::UiMedium,
             t.text,
         );
+        let appearance = Rect::new(right - 94, y + 9, 28, 28);
+        button(c, appearance, Action::Appearance, self.light);
+        draw_shell_symbol(c, Symbol::Sun, appearance, 18, t.text_muted);
         let mode = Rect::new(right - 62, y + 9, 66, 28);
         button(c, mode, Action::Compact, false);
         label(
@@ -490,7 +512,7 @@ impl Media {
             t.text_muted,
         );
         if self.players.len() > 3 {
-            let r = Rect::new(right - 116, y + 9, 48, 28);
+            let r = Rect::new(right - 143, y + 9, 46, 28);
             button(c, r, Action::Page, true);
             label(
                 c,
@@ -751,8 +773,10 @@ impl VortexShell {
             .map(|w| w.id)
     }
     pub(super) fn draw_media(&mut self, c: &mut Canvas, t: &Theme) {
+        let light = Theme::sunlight_light();
+        let theme = if self.media.light { &light } else { t };
         self.media
-            .draw(c, t, self.media_rect(), self.media_window().is_some());
+            .draw(c, theme, self.media_rect(), self.media_window().is_some());
     }
     fn media_action(&mut self, a: Action) {
         match a {
@@ -766,15 +790,9 @@ impl VortexShell {
             }
             Action::Compact => {
                 self.media.compact = !self.media.compact;
-                let _ = sunlight_wallpaper::save_preference(
-                    PREF,
-                    if self.media.compact {
-                        b"compact"
-                    } else {
-                        b"title"
-                    },
-                );
+                self.media.persist();
             }
+            Action::Appearance => self.media.light = !self.media.light,
             Action::Focus => {
                 if let (Some(win), Some(p)) = (self.media_window(), self.media.active()) {
                     let o = p.snapshot.owner;
@@ -864,6 +882,11 @@ impl VortexShell {
                     if media.pressed.take() == Some((id, track, action)) {
                         self.media_action(action)
                     }
+                }
+            }
+            Event::Key('\n') => {
+                if let Some(target) = media.focus.and_then(|i| media.targets.get(i)).copied() {
+                    self.media_action(target.action);
                 }
             }
             Event::KeyPress {
