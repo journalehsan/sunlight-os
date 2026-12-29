@@ -1,0 +1,39 @@
+{
+  "expected": {
+    "version": "0.3.12438-alpha.3",
+    "revision": "7f62717b3c2cbf8de46b65836881fd1ba11b717e",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "78b7483fea012cae607e02f998abebfbe145b85f101333760f4ad1c3831f62d2",
+      "boot/sunlight-resources.bin": "6d3089209a3d7f04eb280500a538b25f1db0e8c84b9d2465d612c04d0851ec40"
+    },
+    "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+    "id": "866435e4151548f35f08e02a3f82205a242bac6de1f4d9c1d39394a4a38c45a6"
+  },
+  "installed": {
+    "version": "0.3.12438-alpha.3",
+    "revision": "7f62717b3c2cbf8de46b65836881fd1ba11b717e",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "78b7483fea012cae607e02f998abebfbe145b85f101333760f4ad1c3831f62d2",
+      "boot/sunlight-resources.bin": "6d3089209a3d7f04eb280500a538b25f1db0e8c84b9d2465d612c04d0851ec40"
+    },
+    "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+    "id": "866435e4151548f35f08e02a3f82205a242bac6de1f4d9c1d39394a4a38c45a6"
+  },
+  "generation": 16,
+  "running": {
+    "version": "0.3.12438-alpha.3",
+    "revision": "7f62717b3c2cbf8de46b65836881fd1ba11b717e",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "78b7483fea012cae607e02f998abebfbe145b85f101333760f4ad1c3831f62d2",
+      "boot/sunlight-resources.bin": "6d3089209a3d7f04eb280500a538b25f1db0e8c84b9d2465d612c04d0851ec40"
+    },
+    "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+    "id": "866435e4151548f35f08e02a3f82205a242bac6de1f4d9c1d39394a4a38c45a6"
+  }
+}

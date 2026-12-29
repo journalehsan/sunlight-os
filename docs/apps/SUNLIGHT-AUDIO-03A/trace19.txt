@@ -1,0 +1,1543 @@
+time: clocksource=lapic-periodic tick_hz=100 lapic_frequency_hz=62839800 lapic_initial_count=628398 calibration_reference=pit-calibrated-tsc tsc_frequency_hz=2489372595
+[BOOT-SOURCE] media=0 installation=8be80a3d-5873-43d0-b1bd-2aee5cf96488
+[DEV-BUILD] 0.3.12438-alpha.3 c29a7e92b0b1476b780dcf09b1887741e630c27c0e896e918d2b09de5c307cff profile=alpha-ssh
+[DEV-RESOURCES] 6d3089209a3d7f04eb280500a538b25f1db0e8c84b9d2465d612c04d0851ec40
+[AUDIOD] sunlight-audiod starting
+[AUDIOD] registered as 'audiod.capture'
+[AUDIOD] registered as 'audiod'
+[AUDIOD] output QEMU HD Audio (8086:2668)
+[AUDIOD] ready volume=65 muted=0 device=QEMU HD Audio
+[AUDIOD] system-sounds theme=Sunlight Default enabled=1 volume=60 queue_cap=4
+[AUDIOD] state Ready
+[PULSE] session peer accepted
+[DEV-RESOURCES] ticks=3706 fds=141 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=3706 used=287891456 private=112234496 shared=4804608 pt=2023424 fs=0 graphics=0 tasks=48 users=48 heap=5331664 reusable=11445552 ramfs=0 unknown=0
+[PULSE] session peer accepted
+[AUDIOD] state Playing
+[AUDIOD] dma-progress frames=24629 lpib=103
+[AUDIOD][starvation] timestamp_ms=44550 underruns=1 poll_gap_max_ms=20 queue_frames=0
+[PULSE] released=1 frames=96000 accepted=96000 consumed=96000 outstanding=0 elapsed_ms=2350 first_consumption_ms=Some(160) tail_ms=140 peak_frames=8192
+[AUDIOD] state Ready
+[PULSE] session peer accepted
+[DEV-RESOURCES] ticks=6707 fds=141 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=6707 used=289689600 private=112771072 shared=6053888 pt=2035712 fs=0 graphics=0 tasks=48 users=48 heap=5360248 reusable=11416968 ramfs=0 unknown=0
+[MEDIA][format] input_rate_hz=
+48000
+ input_channels=
+2
+ output_rate_hz=
+48000
+[MEDIA][format] input_rate_hz=
+48000
+ input_channels=
+2
+ output_rate_hz=
+48000
+[MEDIA][pcm-first] frame_count=
+1024
+ sample_count=
+2048
+ byte_count=
+4096
+ nonzero=
+0
+ min=
+0
+ max=
+0
+ peak=
+0
+ consumed_frames=
+0
+[AUDIOD] state Playing
+[AUDIOD][starvation] timestamp_ms=94480 underruns=2 poll_gap_max_ms=40 queue_frames=0
+[MEDIA][playback] submitted_frames=48128 consumed_frames=43676 buffered_frames=4452 buffer_ms=92 write_frames=1024 underruns=0 position_ms=909
+[MEDIA][timing] elapsed_ms=980 submit_max_ms=20 producer_gap_max_ms=140 low_water_events=0
+[MEDIA][playback] submitted_frames=96256 consumed_frames=87561 buffered_frames=8695 buffer_ms=181 write_frames=1024 underruns=0 position_ms=1824
+[MEDIA][timing] elapsed_ms=1820 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[DEV-RESOURCES] ticks=9658 fds=142 pending=5 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=9658 used=290213888 private=113291264 shared=6057984 pt=2035712 fs=0 graphics=0 tasks=48 users=48 heap=5360776 reusable=11416440 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=144384 consumed_frames=135418 buffered_frames=8966 buffer_ms=186 write_frames=1024 underruns=0 position_ms=2821
+[MEDIA][timing] elapsed_ms=2830 submit_max_ms=20 producer_gap_max_ms=90 low_water_events=0
+[MEDIA][playback] submitted_frames=192512 consumed_frames=183713 buffered_frames=8799 buffer_ms=183 write_frames=1024 underruns=0 position_ms=3827
+[MEDIA][timing] elapsed_ms=3830 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=240640 consumed_frames=231886 buffered_frames=8754 buffer_ms=182 write_frames=1024 underruns=0 position_ms=4830
+[MEDIA][timing] elapsed_ms=4840 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=288768 consumed_frames=279636 buffered_frames=9132 buffer_ms=190 write_frames=1024 underruns=0 position_ms=5825
+[MEDIA][timing] elapsed_ms=5840 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=336896 consumed_frames=327900 buffered_frames=8996 buffer_ms=187 write_frames=1024 underruns=0 position_ms=6831
+[MEDIA][timing] elapsed_ms=6840 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=384000 consumed_frames=375643 buffered_frames=8357 buffer_ms=174 write_frames=1024 underruns=0 position_ms=7825
+[MEDIA][timing] elapsed_ms=7840 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=432128 consumed_frames=422968 buffered_frames=9160 buffer_ms=190 write_frames=1024 underruns=0 position_ms=8811
+[MEDIA][timing] elapsed_ms=8830 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=480256 consumed_frames=471712 buffered_frames=8544 buffer_ms=178 write_frames=1024 underruns=0 position_ms=9827
+[MEDIA][timing] elapsed_ms=9850 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=528384 consumed_frames=520428 buffered_frames=7956 buffer_ms=165 write_frames=1024 underruns=0 position_ms=10842
+[MEDIA][timing] elapsed_ms=10880 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=576512 consumed_frames=568252 buffered_frames=8260 buffer_ms=172 write_frames=1024 underruns=0 position_ms=11838
+[MEDIA][timing] elapsed_ms=11860 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=624640 consumed_frames=616012 buffered_frames=8628 buffer_ms=179 write_frames=1024 underruns=0 position_ms=12833
+[MEDIA][timing] elapsed_ms=12860 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=672768 consumed_frames=663802 buffered_frames=8966 buffer_ms=186 write_frames=1024 underruns=0 position_ms=13829
+[MEDIA][timing] elapsed_ms=13870 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=720896 consumed_frames=712523 buffered_frames=8373 buffer_ms=174 write_frames=1024 underruns=0 position_ms=14844
+[MEDIA][timing] elapsed_ms=14880 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=768000 consumed_frames=758892 buffered_frames=9108 buffer_ms=189 write_frames=1024 underruns=0 position_ms=15810
+[MEDIA][timing] elapsed_ms=15850 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=816128 consumed_frames=807661 buffered_frames=8467 buffer_ms=176 write_frames=1024 underruns=0 position_ms=16826
+[MEDIA][timing] elapsed_ms=16870 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=864256 consumed_frames=855482 buffered_frames=8774 buffer_ms=182 write_frames=1024 underruns=0 position_ms=17822
+[MEDIA][timing] elapsed_ms=17860 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=912384 consumed_frames=903220 buffered_frames=9164 buffer_ms=190 write_frames=1024 underruns=0 position_ms=18817
+[MEDIA][timing] elapsed_ms=18870 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=960512 consumed_frames=951460 buffered_frames=9052 buffer_ms=188 write_frames=1024 underruns=0 position_ms=19822
+[MEDIA][timing] elapsed_ms=19880 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1008640 consumed_frames=1000623 buffered_frames=8017 buffer_ms=167 write_frames=1024 underruns=0 position_ms=20846
+[MEDIA][timing] elapsed_ms=20900 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=1056768 consumed_frames=1047998 buffered_frames=8770 buffer_ms=182 write_frames=1024 underruns=0 position_ms=21833
+[MEDIA][timing] elapsed_ms=21890 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1104896 consumed_frames=1096224 buffered_frames=8672 buffer_ms=180 write_frames=1024 underruns=0 position_ms=22838
+[MEDIA][timing] elapsed_ms=22890 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1152000 consumed_frames=1143130 buffered_frames=8870 buffer_ms=184 write_frames=1024 underruns=0 position_ms=23815
+[MEDIA][timing] elapsed_ms=23830 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1200128 consumed_frames=1191822 buffered_frames=8306 buffer_ms=173 write_frames=1024 underruns=0 position_ms=24829
+[MEDIA][timing] elapsed_ms=24850 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1248256 consumed_frames=1239195 buffered_frames=9061 buffer_ms=188 write_frames=1024 underruns=0 position_ms=25816
+[MEDIA][timing] elapsed_ms=25850 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=1296384 consumed_frames=1287435 buffered_frames=8949 buffer_ms=186 write_frames=1024 underruns=0 position_ms=26821
+[MEDIA][timing] elapsed_ms=26860 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=1344512 consumed_frames=1335701 buffered_frames=8811 buffer_ms=183 write_frames=1024 underruns=0 position_ms=27827
+[MEDIA][timing] elapsed_ms=27850 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=1392640 consumed_frames=1383480 buffered_frames=9160 buffer_ms=190 write_frames=1024 underruns=0 position_ms=28822
+[MEDIA][timing] elapsed_ms=28850 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1440768 consumed_frames=1431778 buffered_frames=8990 buffer_ms=187 write_frames=1024 underruns=0 position_ms=29828
+[MEDIA][timing] elapsed_ms=29860 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1488896 consumed_frames=1480047 buffered_frames=8849 buffer_ms=184 write_frames=1024 underruns=0 position_ms=30834
+[MEDIA][timing] elapsed_ms=30880 submit_max_ms=30 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=1536000 consumed_frames=1527748 buffered_frames=8252 buffer_ms=171 write_frames=1024 underruns=0 position_ms=31828
+[MEDIA][timing] elapsed_ms=31870 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[DEV-RESOURCES] ticks=12659 fds=145 pending=1 replies=0 deferred=0 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=12659 used=290742272 private=113770496 shared=6057984 pt=2084864 fs=0 graphics=0 tasks=49 users=49 heap=5395928 reusable=11381288 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=1584128 consumed_frames=1575491 buffered_frames=8637 buffer_ms=179 write_frames=1024 underruns=0 position_ms=32822
+[MEDIA][timing] elapsed_ms=32860 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1632256 consumed_frames=1623313 buffered_frames=8943 buffer_ms=186 write_frames=1024 underruns=0 position_ms=33819
+[MEDIA][timing] elapsed_ms=33860 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1680384 consumed_frames=1671607 buffered_frames=8777 buffer_ms=182 write_frames=1024 underruns=0 position_ms=34825
+[MEDIA][timing] elapsed_ms=34870 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1728512 consumed_frames=1719566 buffered_frames=8946 buffer_ms=186 write_frames=1024 underruns=0 position_ms=35824
+[MEDIA][timing] elapsed_ms=35880 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1776640 consumed_frames=1768096 buffered_frames=8544 buffer_ms=178 write_frames=1024 underruns=0 position_ms=36835
+[MEDIA][timing] elapsed_ms=36890 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1824768 consumed_frames=1815930 buffered_frames=8838 buffer_ms=184 write_frames=1024 underruns=0 position_ms=37831
+[MEDIA][timing] elapsed_ms=37880 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1872896 consumed_frames=1864169 buffered_frames=8727 buffer_ms=181 write_frames=1024 underruns=0 position_ms=38836
+[MEDIA][timing] elapsed_ms=38890 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=1920000 consumed_frames=1910959 buffered_frames=9041 buffer_ms=188 write_frames=1024 underruns=0 position_ms=39811
+[MEDIA][timing] elapsed_ms=39890 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=1968128 consumed_frames=1959189 buffered_frames=8939 buffer_ms=186 write_frames=1024 underruns=0 position_ms=40816
+[MEDIA][timing] elapsed_ms=40890 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=2016256 consumed_frames=2007562 buffered_frames=8694 buffer_ms=181 write_frames=1024 underruns=0 position_ms=41824
+[MEDIA][timing] elapsed_ms=41890 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=2064384 consumed_frames=2055238 buffered_frames=9146 buffer_ms=190 write_frames=1024 underruns=0 position_ms=42817
+[MEDIA][timing] elapsed_ms=42880 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=2112512 consumed_frames=2103599 buffered_frames=8913 buffer_ms=185 write_frames=1024 underruns=0 position_ms=43824
+[MEDIA][timing] elapsed_ms=43900 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=2160640 consumed_frames=2152340 buffered_frames=8300 buffer_ms=172 write_frames=1024 underruns=0 position_ms=44840
+[MEDIA][timing] elapsed_ms=44920 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=2208768 consumed_frames=2200070 buffered_frames=8698 buffer_ms=181 write_frames=1024 underruns=0 position_ms=45834
+[MEDIA][timing] elapsed_ms=45920 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=2256896 consumed_frames=2247880 buffered_frames=9016 buffer_ms=187 write_frames=1024 underruns=0 position_ms=46830
+[MEDIA][timing] elapsed_ms=46910 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=2304000 consumed_frames=2295145 buffered_frames=8855 buffer_ms=184 write_frames=1024 underruns=0 position_ms=47815
+[MEDIA][timing] elapsed_ms=47890 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=2352128 consumed_frames=2343401 buffered_frames=8727 buffer_ms=181 write_frames=1024 underruns=0 position_ms=48820
+[MEDIA][timing] elapsed_ms=48900 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=2400256 consumed_frames=2391142 buffered_frames=9114 buffer_ms=189 write_frames=1024 underruns=0 position_ms=49815
+[MEDIA][timing] elapsed_ms=49900 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=2448384 consumed_frames=2439498 buffered_frames=8886 buffer_ms=185 write_frames=1024 underruns=0 position_ms=50822
+[MEDIA][timing] elapsed_ms=50920 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=2496512 consumed_frames=2487689 buffered_frames=8823 buffer_ms=183 write_frames=1024 underruns=0 position_ms=51826
+[MEDIA][timing] elapsed_ms=51930 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=2544640 consumed_frames=2536354 buffered_frames=8286 buffer_ms=172 write_frames=1024 underruns=0 position_ms=52840
+[MEDIA][timing] elapsed_ms=52930 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=2592768 consumed_frames=2583679 buffered_frames=9089 buffer_ms=189 write_frames=1024 underruns=0 position_ms=53826
+[MEDIA][timing] elapsed_ms=53920 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=2640896 consumed_frames=2631757 buffered_frames=9139 buffer_ms=190 write_frames=1024 underruns=0 position_ms=54828
+[MEDIA][timing] elapsed_ms=54920 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=2688000 consumed_frames=2679293 buffered_frames=8707 buffer_ms=181 write_frames=1024 underruns=0 position_ms=55818
+[MEDIA][timing] elapsed_ms=55920 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=2736128 consumed_frames=2727114 buffered_frames=9014 buffer_ms=187 write_frames=1024 underruns=0 position_ms=56814
+[MEDIA][timing] elapsed_ms=56920 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=2784256 consumed_frames=2775773 buffered_frames=8483 buffer_ms=176 write_frames=1024 underruns=0 position_ms=57828
+[MEDIA][timing] elapsed_ms=57940 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[AUDIOD] dma-progress frames=2905397 lpib=11356
+[MEDIA][playback] submitted_frames=2832384 consumed_frames=2823576 buffered_frames=8808 buffer_ms=183 write_frames=1024 underruns=0 position_ms=58824
+[MEDIA][timing] elapsed_ms=58940 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=2880512 consumed_frames=2871358 buffered_frames=9154 buffer_ms=190 write_frames=1024 underruns=0 position_ms=59819
+[MEDIA][timing] elapsed_ms=59930 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=2928640 consumed_frames=2919759 buffered_frames=8881 buffer_ms=185 write_frames=1024 underruns=0 position_ms=60828
+[MEDIA][timing] elapsed_ms=60940 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=2976768 consumed_frames=2967934 buffered_frames=8834 buffer_ms=184 write_frames=1024 underruns=0 position_ms=61831
+[MEDIA][timing] elapsed_ms=61950 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[DEV-RESOURCES] ticks=15659 fds=161 pending=2 replies=0 deferred=0 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=15659 used=293195776 private=116002816 shared=6074368 pt=2289664 fs=0 graphics=0 tasks=54 users=54 heap=5624632 reusable=11152584 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=3024896 consumed_frames=3016212 buffered_frames=8684 buffer_ms=180 write_frames=1024 underruns=0 position_ms=62837
+[MEDIA][timing] elapsed_ms=62960 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=3072000 consumed_frames=3062943 buffered_frames=9057 buffer_ms=188 write_frames=1024 underruns=0 position_ms=63811
+[MEDIA][timing] elapsed_ms=63930 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=3120128 consumed_frames=3111218 buffered_frames=8910 buffer_ms=185 write_frames=1024 underruns=0 position_ms=64817
+[MEDIA][timing] elapsed_ms=64940 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=3168256 consumed_frames=3159495 buffered_frames=8761 buffer_ms=182 write_frames=1024 underruns=0 position_ms=65822
+[MEDIA][timing] elapsed_ms=65960 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=3216384 consumed_frames=3207284 buffered_frames=9100 buffer_ms=189 write_frames=1024 underruns=0 position_ms=66818
+[MEDIA][timing] elapsed_ms=66950 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=3264512 consumed_frames=3255779 buffered_frames=8733 buffer_ms=181 write_frames=1024 underruns=0 position_ms=67828
+[MEDIA][timing] elapsed_ms=67970 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=3312640 consumed_frames=3303810 buffered_frames=8830 buffer_ms=183 write_frames=1024 underruns=0 position_ms=68829
+[MEDIA][timing] elapsed_ms=68970 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=3360768 consumed_frames=3352024 buffered_frames=8744 buffer_ms=182 write_frames=1024 underruns=0 position_ms=69833
+[MEDIA][timing] elapsed_ms=69970 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=3408896 consumed_frames=3399913 buffered_frames=8983 buffer_ms=187 write_frames=1024 underruns=0 position_ms=70831
+[MEDIA][timing] elapsed_ms=70970 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=3456000 consumed_frames=3447415 buffered_frames=8585 buffer_ms=178 write_frames=1024 underruns=0 position_ms=71821
+[MEDIA][timing] elapsed_ms=72010 submit_max_ms=20 producer_gap_max_ms=220 low_water_events=0
+[MEDIA][playback] submitted_frames=3504128 consumed_frames=3495085 buffered_frames=9043 buffer_ms=188 write_frames=1024 underruns=0 position_ms=72814
+[MEDIA][timing] elapsed_ms=72920 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=3552256 consumed_frames=3543339 buffered_frames=8917 buffer_ms=185 write_frames=1024 underruns=0 position_ms=73819
+[MEDIA][timing] elapsed_ms=73920 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=3600384 consumed_frames=3591544 buffered_frames=8840 buffer_ms=184 write_frames=1024 underruns=0 position_ms=74823
+[MEDIA][timing] elapsed_ms=74940 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=3648512 consumed_frames=3639317 buffered_frames=9195 buffer_ms=191 write_frames=1024 underruns=0 position_ms=75819
+[MEDIA][timing] elapsed_ms=75930 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=3696640 consumed_frames=3687709 buffered_frames=8931 buffer_ms=186 write_frames=1024 underruns=0 position_ms=76827
+[MEDIA][timing] elapsed_ms=76900 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=3744768 consumed_frames=3735628 buffered_frames=9140 buffer_ms=190 write_frames=1024 underruns=0 position_ms=77825
+[MEDIA][timing] elapsed_ms=77900 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=3792896 consumed_frames=3784201 buffered_frames=8695 buffer_ms=181 write_frames=1024 underruns=0 position_ms=78837
+[MEDIA][timing] elapsed_ms=78910 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=3840000 consumed_frames=3831170 buffered_frames=8830 buffer_ms=183 write_frames=1024 underruns=0 position_ms=79816
+[MEDIA][timing] elapsed_ms=79890 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=3888128 consumed_frames=3879367 buffered_frames=8761 buffer_ms=182 write_frames=1024 underruns=0 position_ms=80820
+[MEDIA][timing] elapsed_ms=80900 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=3936256 consumed_frames=3927143 buffered_frames=9113 buffer_ms=189 write_frames=1024 underruns=0 position_ms=81815
+[MEDIA][timing] elapsed_ms=81900 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=3984384 consumed_frames=3975311 buffered_frames=9073 buffer_ms=189 write_frames=1024 underruns=0 position_ms=82818
+[MEDIA][timing] elapsed_ms=82910 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=4032512 consumed_frames=4023625 buffered_frames=8887 buffer_ms=185 write_frames=1024 underruns=0 position_ms=83825
+[MEDIA][timing] elapsed_ms=83910 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=4080640 consumed_frames=4071542 buffered_frames=9098 buffer_ms=189 write_frames=1024 underruns=0 position_ms=84823
+[MEDIA][timing] elapsed_ms=84910 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=4128768 consumed_frames=4120081 buffered_frames=8687 buffer_ms=180 write_frames=1024 underruns=0 position_ms=85835
+[MEDIA][timing] elapsed_ms=85930 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=4176896 consumed_frames=4168418 buffered_frames=8478 buffer_ms=176 write_frames=1024 underruns=0 position_ms=86842
+[MEDIA][timing] elapsed_ms=86940 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=4224000 consumed_frames=4215233 buffered_frames=8767 buffer_ms=182 write_frames=1024 underruns=0 position_ms=87817
+[MEDIA][timing] elapsed_ms=87920 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=4272128 consumed_frames=4263017 buffered_frames=9111 buffer_ms=189 write_frames=1024 underruns=0 position_ms=88812
+[MEDIA][timing] elapsed_ms=88910 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=4320256 consumed_frames=4311464 buffered_frames=8792 buffer_ms=183 write_frames=1024 underruns=0 position_ms=89822
+[MEDIA][timing] elapsed_ms=89840 submit_max_ms=80 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=4368384 consumed_frames=4359685 buffered_frames=8699 buffer_ms=181 write_frames=1024 underruns=0 position_ms=90826
+[MEDIA][timing] elapsed_ms=90850 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=4416512 consumed_frames=4407541 buffered_frames=8971 buffer_ms=186 write_frames=1024 underruns=0 position_ms=91823
+[MEDIA][timing] elapsed_ms=91850 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[DEV-RESOURCES] ticks=18659 fds=155 pending=4 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=18659 used=292536320 private=115437568 shared=6070272 pt=2199552 fs=0 graphics=0 tasks=52 users=52 heap=5554080 reusable=11223136 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=4464640 consumed_frames=4455944 buffered_frames=8696 buffer_ms=181 write_frames=1024 underruns=0 position_ms=92832
+[MEDIA][timing] elapsed_ms=92860 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=4512768 consumed_frames=4504007 buffered_frames=8761 buffer_ms=182 write_frames=1024 underruns=0 position_ms=93833
+[MEDIA][timing] elapsed_ms=93870 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=4560896 consumed_frames=4551871 buffered_frames=9025 buffer_ms=188 write_frames=1024 underruns=0 position_ms=94830
+[MEDIA][timing] elapsed_ms=94860 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=4608000 consumed_frames=4599181 buffered_frames=8819 buffer_ms=183 write_frames=1024 underruns=0 position_ms=95816
+[MEDIA][timing] elapsed_ms=95850 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=4656128 consumed_frames=4647383 buffered_frames=8745 buffer_ms=182 write_frames=1024 underruns=0 position_ms=96820
+[MEDIA][timing] elapsed_ms=96860 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=4704256 consumed_frames=4695158 buffered_frames=9098 buffer_ms=189 write_frames=1024 underruns=0 position_ms=97815
+[MEDIA][timing] elapsed_ms=97860 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=4752384 consumed_frames=4743432 buffered_frames=8952 buffer_ms=186 write_frames=1024 underruns=0 position_ms=98821
+[MEDIA][timing] elapsed_ms=98860 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=4800512 consumed_frames=4791672 buffered_frames=8840 buffer_ms=184 write_frames=1024 underruns=0 position_ms=99826
+[MEDIA][timing] elapsed_ms=99870 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=4848640 consumed_frames=4839507 buffered_frames=9133 buffer_ms=190 write_frames=1024 underruns=0 position_ms=100823
+[MEDIA][timing] elapsed_ms=100870 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=4896768 consumed_frames=4887713 buffered_frames=9055 buffer_ms=188 write_frames=1024 underruns=0 position_ms=101827
+[MEDIA][timing] elapsed_ms=101880 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=4944896 consumed_frames=4935980 buffered_frames=8916 buffer_ms=185 write_frames=1024 underruns=0 position_ms=102832
+[MEDIA][timing] elapsed_ms=102890 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=4992000 consumed_frames=4982947 buffered_frames=9053 buffer_ms=188 write_frames=1024 underruns=0 position_ms=103811
+[MEDIA][timing] elapsed_ms=103820 submit_max_ms=20 producer_gap_max_ms=210 low_water_events=0
+[MEDIA][playback] submitted_frames=5040128 consumed_frames=5031212 buffered_frames=8916 buffer_ms=185 write_frames=1024 underruns=0 position_ms=104816
+[MEDIA][timing] elapsed_ms=104830 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=5088256 consumed_frames=5080383 buffered_frames=7873 buffer_ms=164 write_frames=1024 underruns=0 position_ms=105841
+[MEDIA][timing] elapsed_ms=105860 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=5136384 consumed_frames=5127181 buffered_frames=9203 buffer_ms=191 write_frames=1024 underruns=0 position_ms=106816
+[MEDIA][timing] elapsed_ms=106840 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=5184512 consumed_frames=5175507 buffered_frames=9005 buffer_ms=187 write_frames=1024 underruns=0 position_ms=107823
+[MEDIA][timing] elapsed_ms=107850 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=5232640 consumed_frames=5224657 buffered_frames=7983 buffer_ms=166 write_frames=1024 underruns=0 position_ms=108847
+[MEDIA][timing] elapsed_ms=108880 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=5280768 consumed_frames=5271988 buffered_frames=8780 buffer_ms=182 write_frames=1024 underruns=0 position_ms=109833
+[MEDIA][timing] elapsed_ms=109860 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=5328896 consumed_frames=5320729 buffered_frames=8167 buffer_ms=170 write_frames=1024 underruns=0 position_ms=110848
+[MEDIA][timing] elapsed_ms=110880 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=5376000 consumed_frames=5367070 buffered_frames=8930 buffer_ms=186 write_frames=1024 underruns=0 position_ms=111813
+[MEDIA][timing] elapsed_ms=111850 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=5424128 consumed_frames=5415457 buffered_frames=8671 buffer_ms=180 write_frames=1024 underruns=0 position_ms=112822
+[MEDIA][timing] elapsed_ms=112820 submit_max_ms=20 producer_gap_max_ms=80 low_water_events=0
+[MEDIA][playback] submitted_frames=5472256 consumed_frames=5463688 buffered_frames=8568 buffer_ms=178 write_frames=1024 underruns=0 position_ms=113826
+[MEDIA][timing] elapsed_ms=113820 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=5520384 consumed_frames=5511792 buffered_frames=8592 buffer_ms=179 write_frames=1024 underruns=0 position_ms=114829
+[MEDIA][timing] elapsed_ms=114930 submit_max_ms=10 producer_gap_max_ms=200 low_water_events=0
+[MEDIA][playback] submitted_frames=5568512 consumed_frames=5559407 buffered_frames=9105 buffer_ms=189 write_frames=1024 underruns=0 position_ms=115820
+[MEDIA][timing] elapsed_ms=115780 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=5616640 consumed_frames=5608122 buffered_frames=8518 buffer_ms=177 write_frames=1024 underruns=0 position_ms=116835
+[MEDIA][timing] elapsed_ms=116800 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=5664768 consumed_frames=5656362 buffered_frames=8406 buffer_ms=175 write_frames=1024 underruns=0 position_ms=117840
+[MEDIA][timing] elapsed_ms=117810 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=0
+[AUDIOD] dma-progress frames=5785970 lpib=4249
+[MEDIA][playback] submitted_frames=5712896 consumed_frames=5704326 buffered_frames=8570 buffer_ms=178 write_frames=1024 underruns=0 position_ms=118840
+[MEDIA][timing] elapsed_ms=118810 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=5760000 consumed_frames=5750996 buffered_frames=9004 buffer_ms=187 write_frames=1024 underruns=0 position_ms=119812
+[MEDIA][timing] elapsed_ms=119780 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=5808128 consumed_frames=5799668 buffered_frames=8460 buffer_ms=176 write_frames=1024 underruns=0 position_ms=120826
+[MEDIA][timing] elapsed_ms=120950 submit_max_ms=10 producer_gap_max_ms=240 low_water_events=0
+[DEV-RESOURCES] ticks=21595 fds=149 pending=3 replies=0 deferred=3 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=21595 used=292286464 private=115265536 shared=6066176 pt=2125824 fs=0 graphics=0 tasks=50 users=50 heap=5483424 reusable=11293792 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=5856256 consumed_frames=5847151 buffered_frames=9105 buffer_ms=189 write_frames=1024 underruns=0 position_ms=121815
+[MEDIA][timing] elapsed_ms=121750 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=5904384 consumed_frames=5895458 buffered_frames=8926 buffer_ms=185 write_frames=1024 underruns=0 position_ms=122822
+[MEDIA][timing] elapsed_ms=122760 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=5952512 consumed_frames=5943638 buffered_frames=8874 buffer_ms=184 write_frames=1024 underruns=0 position_ms=123825
+[MEDIA][timing] elapsed_ms=123770 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=6000640 consumed_frames=5991964 buffered_frames=8676 buffer_ms=180 write_frames=1024 underruns=0 position_ms=124832
+[MEDIA][timing] elapsed_ms=124770 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=6048768 consumed_frames=6039742 buffered_frames=9026 buffer_ms=188 write_frames=1024 underruns=0 position_ms=125827
+[MEDIA][timing] elapsed_ms=125770 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=6096896 consumed_frames=6088264 buffered_frames=8632 buffer_ms=179 write_frames=1024 underruns=0 position_ms=126838
+[MEDIA][timing] elapsed_ms=126950 submit_max_ms=10 producer_gap_max_ms=240 low_water_events=0
+[MEDIA][playback] submitted_frames=6144000 consumed_frames=6134859 buffered_frames=9141 buffer_ms=190 write_frames=1024 underruns=0 position_ms=127809
+[MEDIA][timing] elapsed_ms=127720 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=6192128 consumed_frames=6183122 buffered_frames=9006 buffer_ms=187 write_frames=1024 underruns=0 position_ms=128815
+[MEDIA][timing] elapsed_ms=128720 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=6240256 consumed_frames=6231870 buffered_frames=8386 buffer_ms=174 write_frames=1024 underruns=0 position_ms=129830
+[MEDIA][timing] elapsed_ms=129740 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=6288384 consumed_frames=6279270 buffered_frames=9114 buffer_ms=189 write_frames=1024 underruns=0 position_ms=130818
+[MEDIA][timing] elapsed_ms=130690 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=6336512 consumed_frames=6327579 buffered_frames=8933 buffer_ms=186 write_frames=1024 underruns=0 position_ms=131824
+[MEDIA][timing] elapsed_ms=131700 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=6384640 consumed_frames=6376278 buffered_frames=8362 buffer_ms=174 write_frames=1024 underruns=0 position_ms=132839
+[MEDIA][timing] elapsed_ms=132720 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=6432768 consumed_frames=6424106 buffered_frames=8662 buffer_ms=180 write_frames=1024 underruns=0 position_ms=133835
+[MEDIA][timing] elapsed_ms=133710 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=6480896 consumed_frames=6472305 buffered_frames=8591 buffer_ms=178 write_frames=1024 underruns=0 position_ms=134839
+[MEDIA][timing] elapsed_ms=134730 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=6528000 consumed_frames=6520141 buffered_frames=7859 buffer_ms=163 write_frames=1024 underruns=0 position_ms=135836
+[MEDIA][timing] elapsed_ms=135720 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=6576128 consumed_frames=6567471 buffered_frames=8657 buffer_ms=180 write_frames=1024 underruns=0 position_ms=136822
+[MEDIA][timing] elapsed_ms=136710 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=6624256 consumed_frames=6615234 buffered_frames=9022 buffer_ms=187 write_frames=1024 underruns=0 position_ms=137817
+[MEDIA][timing] elapsed_ms=137710 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=6672384 consumed_frames=6663255 buffered_frames=9129 buffer_ms=190 write_frames=1024 underruns=0 position_ms=138817
+[MEDIA][timing] elapsed_ms=138910 submit_max_ms=300 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=6720512 consumed_frames=6711862 buffered_frames=8650 buffer_ms=180 write_frames=1024 underruns=0 position_ms=139830
+[MEDIA][timing] elapsed_ms=139680 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=6768640 consumed_frames=6759729 buffered_frames=8911 buffer_ms=185 write_frames=1024 underruns=0 position_ms=140827
+[MEDIA][timing] elapsed_ms=140680 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=6816768 consumed_frames=6807870 buffered_frames=8898 buffer_ms=185 write_frames=1024 underruns=0 position_ms=141830
+[MEDIA][timing] elapsed_ms=141690 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=6864896 consumed_frames=6856654 buffered_frames=8242 buffer_ms=171 write_frames=1024 underruns=0 position_ms=142846
+[MEDIA][timing] elapsed_ms=142710 submit_max_ms=30 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=6912000 consumed_frames=6902940 buffered_frames=9060 buffer_ms=188 write_frames=1024 underruns=0 position_ms=143811
+[MEDIA][timing] elapsed_ms=143670 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=6960128 consumed_frames=6950913 buffered_frames=9215 buffer_ms=191 write_frames=1024 underruns=0 position_ms=144810
+[MEDIA][timing] elapsed_ms=144750 submit_max_ms=20 producer_gap_max_ms=230 low_water_events=0
+[MEDIA][playback] submitted_frames=7008256 consumed_frames=7000096 buffered_frames=8160 buffer_ms=170 write_frames=1024 underruns=0 position_ms=145835
+[MEDIA][timing] elapsed_ms=145660 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=7056384 consumed_frames=7047410 buffered_frames=8974 buffer_ms=186 write_frames=1024 underruns=0 position_ms=146821
+[MEDIA][timing] elapsed_ms=146650 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=7104512 consumed_frames=7095610 buffered_frames=8902 buffer_ms=185 write_frames=1024 underruns=0 position_ms=147825
+[MEDIA][timing] elapsed_ms=147660 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=7152640 consumed_frames=7143839 buffered_frames=8801 buffer_ms=183 write_frames=1024 underruns=0 position_ms=148829
+[MEDIA][timing] elapsed_ms=148670 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=7200768 consumed_frames=7191691 buffered_frames=9077 buffer_ms=189 write_frames=1024 underruns=0 position_ms=149826
+[MEDIA][timing] elapsed_ms=149660 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=7248896 consumed_frames=7240355 buffered_frames=8541 buffer_ms=177 write_frames=1024 underruns=0 position_ms=150840
+[MEDIA][timing] elapsed_ms=150680 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=7296000 consumed_frames=7286904 buffered_frames=9096 buffer_ms=189 write_frames=1024 underruns=0 position_ms=151810
+[MEDIA][timing] elapsed_ms=151660 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[DEV-RESOURCES] ticks=24619 fds=149 pending=7 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=24619 used=292286464 private=115265536 shared=6066176 pt=2125824 fs=0 graphics=0 tasks=50 users=50 heap=5483520 reusable=11293696 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=7344128 consumed_frames=7335044 buffered_frames=9084 buffer_ms=189 write_frames=1024 underruns=0 position_ms=152813
+[MEDIA][timing] elapsed_ms=152660 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=7392256 consumed_frames=7383253 buffered_frames=9003 buffer_ms=187 write_frames=1024 underruns=0 position_ms=153817
+[MEDIA][timing] elapsed_ms=153670 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=7440384 consumed_frames=7431490 buffered_frames=8894 buffer_ms=185 write_frames=1024 underruns=0 position_ms=154822
+[MEDIA][timing] elapsed_ms=154670 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=7488512 consumed_frames=7480422 buffered_frames=8090 buffer_ms=168 write_frames=1024 underruns=0 position_ms=155842
+[MEDIA][timing] elapsed_ms=155690 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=7536640 consumed_frames=7528163 buffered_frames=8477 buffer_ms=176 write_frames=1024 underruns=0 position_ms=156836
+[MEDIA][timing] elapsed_ms=156700 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=7584768 consumed_frames=7575911 buffered_frames=8857 buffer_ms=184 write_frames=1024 underruns=0 position_ms=157831
+[MEDIA][timing] elapsed_ms=157700 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=7632896 consumed_frames=7624155 buffered_frames=8741 buffer_ms=182 write_frames=1024 underruns=0 position_ms=158836
+[MEDIA][timing] elapsed_ms=158690 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=7680000 consumed_frames=7670875 buffered_frames=9125 buffer_ms=190 write_frames=1024 underruns=0 position_ms=159809
+[MEDIA][timing] elapsed_ms=159680 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=7728128 consumed_frames=7719248 buffered_frames=8880 buffer_ms=185 write_frames=1024 underruns=0 position_ms=160817
+[MEDIA][timing] elapsed_ms=160690 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=7776256 consumed_frames=7768091 buffered_frames=8165 buffer_ms=170 write_frames=1024 underruns=0 position_ms=161835
+[MEDIA][timing] elapsed_ms=161700 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=7824384 consumed_frames=7815914 buffered_frames=8470 buffer_ms=176 write_frames=1024 underruns=0 position_ms=162831
+[MEDIA][timing] elapsed_ms=162700 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=7872512 consumed_frames=7865045 buffered_frames=7467 buffer_ms=155 write_frames=1024 underruns=0 position_ms=163855
+[MEDIA][timing] elapsed_ms=163730 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=7920640 consumed_frames=7911739 buffered_frames=8901 buffer_ms=185 write_frames=1024 underruns=0 position_ms=164827
+[MEDIA][timing] elapsed_ms=164700 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=7968768 consumed_frames=7959597 buffered_frames=9171 buffer_ms=191 write_frames=1024 underruns=0 position_ms=165824
+[MEDIA][timing] elapsed_ms=165700 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=8016896 consumed_frames=8007793 buffered_frames=9103 buffer_ms=189 write_frames=1024 underruns=0 position_ms=166829
+[MEDIA][timing] elapsed_ms=166710 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=8064000 consumed_frames=8055058 buffered_frames=8942 buffer_ms=186 write_frames=1024 underruns=0 position_ms=167813
+[MEDIA][timing] elapsed_ms=167700 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=8112128 consumed_frames=8104053 buffered_frames=8075 buffer_ms=168 write_frames=1024 underruns=0 position_ms=168834
+[MEDIA][timing] elapsed_ms=168720 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=8160256 consumed_frames=8151566 buffered_frames=8690 buffer_ms=181 write_frames=1024 underruns=0 position_ms=169824
+[MEDIA][timing] elapsed_ms=169710 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=8208384 consumed_frames=8199663 buffered_frames=8721 buffer_ms=181 write_frames=1024 underruns=0 position_ms=170826
+[MEDIA][timing] elapsed_ms=170710 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=8256512 consumed_frames=8247811 buffered_frames=8701 buffer_ms=181 write_frames=1024 underruns=0 position_ms=171829
+[MEDIA][timing] elapsed_ms=171720 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=8304640 consumed_frames=8295580 buffered_frames=9060 buffer_ms=188 write_frames=1024 underruns=0 position_ms=172824
+[MEDIA][timing] elapsed_ms=172740 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][playback] submitted_frames=8352768 consumed_frames=8343652 buffered_frames=9116 buffer_ms=189 write_frames=1024 underruns=0 position_ms=173826
+[MEDIA][timing] elapsed_ms=173730 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=8400896 consumed_frames=8392045 buffered_frames=8851 buffer_ms=184 write_frames=1024 underruns=0 position_ms=174834
+[MEDIA][timing] elapsed_ms=174730 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=8448000 consumed_frames=8439768 buffered_frames=8232 buffer_ms=171 write_frames=1024 underruns=0 position_ms=175828
+[MEDIA][timing] elapsed_ms=175730 submit_max_ms=30 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=8496128 consumed_frames=8491008 buffered_frames=5120 buffer_ms=106 write_frames=1024 underruns=1 position_ms=176896
+[MEDIA][timing] elapsed_ms=176890 submit_max_ms=10 producer_gap_max_ms=160 low_water_events=1
+[MEDIA][playback] submitted_frames=8544256 consumed_frames=8535502 buffered_frames=8754 buffer_ms=182 write_frames=1024 underruns=1 position_ms=177822
+[MEDIA][timing] elapsed_ms=177870 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[AUDIOD] dma-progress frames=8666378 lpib=9316
+[MEDIA][playback] submitted_frames=8592384 consumed_frames=8585049 buffered_frames=7335 buffer_ms=152 write_frames=1024 underruns=1 position_ms=178855
+[MEDIA][timing] elapsed_ms=178900 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=1
+[MEDIA][playback] submitted_frames=8640512 consumed_frames=8632029 buffered_frames=8483 buffer_ms=176 write_frames=1024 underruns=1 position_ms=179833
+[MEDIA][timing] elapsed_ms=179830 submit_max_ms=30 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][playback] submitted_frames=8688640 consumed_frames=8679964 buffered_frames=8676 buffer_ms=180 write_frames=1024 underruns=1 position_ms=180832
+[MEDIA][timing] elapsed_ms=180830 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[DEV-RESOURCES] ticks=27625 fds=152 pending=4 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=27625 used=315490304 private=136101888 shared=8339456 pt=2220032 fs=0 graphics=0 tasks=51 users=51 heap=5632232 reusable=11144984 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=8736768 consumed_frames=8727880 buffered_frames=8888 buffer_ms=185 write_frames=1024 underruns=1 position_ms=181830
+[MEDIA][timing] elapsed_ms=181920 submit_max_ms=30 producer_gap_max_ms=160 low_water_events=1
+[MEDIA][playback] submitted_frames=8784896 consumed_frames=8775936 buffered_frames=8960 buffer_ms=186 write_frames=1024 underruns=1 position_ms=182832
+[MEDIA][timing] elapsed_ms=182800 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=8832000 consumed_frames=8823346 buffered_frames=8654 buffer_ms=180 write_frames=1024 underruns=1 position_ms=183819
+[MEDIA][timing] elapsed_ms=183790 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][playback] submitted_frames=8880128 consumed_frames=8871288 buffered_frames=8840 buffer_ms=184 write_frames=1024 underruns=1 position_ms=184818
+[MEDIA][timing] elapsed_ms=184790 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=8928256 consumed_frames=8919392 buffered_frames=8864 buffer_ms=184 write_frames=1024 underruns=1 position_ms=185820
+[MEDIA][timing] elapsed_ms=185790 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=8976384 consumed_frames=8967519 buffered_frames=8865 buffer_ms=184 write_frames=1024 underruns=1 position_ms=186823
+[MEDIA][timing] elapsed_ms=186800 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=9024512 consumed_frames=9016980 buffered_frames=7532 buffer_ms=156 write_frames=1024 underruns=1 position_ms=187853
+[MEDIA][timing] elapsed_ms=187800 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=9072640 consumed_frames=9063677 buffered_frames=8963 buffer_ms=186 write_frames=1024 underruns=1 position_ms=188826
+[MEDIA][timing] elapsed_ms=188770 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=9120768 consumed_frames=9112048 buffered_frames=8720 buffer_ms=181 write_frames=1024 underruns=1 position_ms=189834
+[MEDIA][timing] elapsed_ms=189770 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=9168896 consumed_frames=9159765 buffered_frames=9131 buffer_ms=190 write_frames=1024 underruns=1 position_ms=190828
+[MEDIA][timing] elapsed_ms=190770 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=9216000 consumed_frames=9207524 buffered_frames=8476 buffer_ms=176 write_frames=1024 underruns=1 position_ms=191823
+[MEDIA][timing] elapsed_ms=191770 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=9264128 consumed_frames=9255779 buffered_frames=8349 buffer_ms=173 write_frames=1024 underruns=1 position_ms=192828
+[MEDIA][timing] elapsed_ms=192780 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][playback] submitted_frames=9312256 consumed_frames=9303165 buffered_frames=9091 buffer_ms=189 write_frames=1024 underruns=1 position_ms=193815
+[MEDIA][timing] elapsed_ms=193770 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=9360384 consumed_frames=9351359 buffered_frames=9025 buffer_ms=188 write_frames=1024 underruns=1 position_ms=194819
+[MEDIA][timing] elapsed_ms=194770 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=9408512 consumed_frames=9399652 buffered_frames=8860 buffer_ms=184 write_frames=1024 underruns=1 position_ms=195826
+[MEDIA][timing] elapsed_ms=195780 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[AUDIOD][starvation] timestamp_ms=291410 underruns=3 poll_gap_max_ms=310 queue_frames=1024
+[MEDIA][playback] submitted_frames=9456640 consumed_frames=9449472 buffered_frames=7168 buffer_ms=149 write_frames=1024 underruns=1 position_ms=196864
+[MEDIA][timing] elapsed_ms=196950 submit_max_ms=20 producer_gap_max_ms=200 low_water_events=1
+[MEDIA][playback] submitted_frames=9504768 consumed_frames=9497572 buffered_frames=7196 buffer_ms=149 write_frames=1024 underruns=1 position_ms=197866
+[MEDIA][timing] elapsed_ms=197830 submit_max_ms=30 producer_gap_max_ms=50 low_water_events=2
+[AUDIOD][starvation] timestamp_ms=292410 underruns=4 poll_gap_max_ms=30 queue_frames=4096
+[MEDIA][playback] submitted_frames=9552896 consumed_frames=9543918 buffered_frames=8978 buffer_ms=187 write_frames=1024 underruns=1 position_ms=198831
+[MEDIA][timing] elapsed_ms=198800 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9600000 consumed_frames=9591261 buffered_frames=8739 buffer_ms=182 write_frames=1024 underruns=1 position_ms=199817
+[MEDIA][timing] elapsed_ms=199780 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=9648128 consumed_frames=9638962 buffered_frames=9166 buffer_ms=190 write_frames=1024 underruns=1 position_ms=200811
+[MEDIA][timing] elapsed_ms=200780 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=9696256 consumed_frames=9687258 buffered_frames=8998 buffer_ms=187 write_frames=1024 underruns=1 position_ms=201817
+[MEDIA][timing] elapsed_ms=201790 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9744384 consumed_frames=9735578 buffered_frames=8806 buffer_ms=183 write_frames=1024 underruns=1 position_ms=202824
+[MEDIA][timing] elapsed_ms=202810 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=9792512 consumed_frames=9783756 buffered_frames=8756 buffer_ms=182 write_frames=1024 underruns=1 position_ms=203828
+[MEDIA][timing] elapsed_ms=203810 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=9840640 consumed_frames=9831588 buffered_frames=9052 buffer_ms=188 write_frames=1024 underruns=1 position_ms=204824
+[MEDIA][timing] elapsed_ms=204820 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9888768 consumed_frames=9879929 buffered_frames=8839 buffer_ms=184 write_frames=1024 underruns=1 position_ms=205831
+[MEDIA][timing] elapsed_ms=205810 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9936896 consumed_frames=9928582 buffered_frames=8314 buffer_ms=173 write_frames=1024 underruns=1 position_ms=206845
+[MEDIA][timing] elapsed_ms=206840 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=9984000 consumed_frames=9974900 buffered_frames=9100 buffer_ms=189 write_frames=1024 underruns=1 position_ms=207810
+[MEDIA][timing] elapsed_ms=207800 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10032128 consumed_frames=10023204 buffered_frames=8924 buffer_ms=185 write_frames=1024 underruns=1 position_ms=208816
+[MEDIA][timing] elapsed_ms=208810 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=10080256 consumed_frames=10071853 buffered_frames=8403 buffer_ms=175 write_frames=1024 underruns=1 position_ms=209830
+[MEDIA][timing] elapsed_ms=209830 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=10128384 consumed_frames=10120097 buffered_frames=8287 buffer_ms=172 write_frames=1024 underruns=1 position_ms=210835
+[MEDIA][timing] elapsed_ms=210830 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[DEV-RESOURCES] ticks=30629 fds=158 pending=5 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=30629 used=317636608 private=137506816 shared=9031680 pt=2269184 fs=0 graphics=0 tasks=53 users=53 heap=5702592 reusable=11074624 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=10176512 consumed_frames=10167713 buffered_frames=8799 buffer_ms=183 write_frames=1024 underruns=1 position_ms=211827
+[MEDIA][timing] elapsed_ms=211830 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10224640 consumed_frames=10216314 buffered_frames=8326 buffer_ms=173 write_frames=1024 underruns=1 position_ms=212839
+[MEDIA][timing] elapsed_ms=212840 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=10272768 consumed_frames=10263606 buffered_frames=9162 buffer_ms=190 write_frames=1024 underruns=1 position_ms=213825
+[MEDIA][timing] elapsed_ms=213830 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=10320896 consumed_frames=10311795 buffered_frames=9101 buffer_ms=189 write_frames=1024 underruns=1 position_ms=214829
+[MEDIA][timing] elapsed_ms=214840 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10368000 consumed_frames=10359251 buffered_frames=8749 buffer_ms=182 write_frames=1024 underruns=1 position_ms=215817
+[MEDIA][timing] elapsed_ms=215820 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10416128 consumed_frames=10407270 buffered_frames=8858 buffer_ms=184 write_frames=1024 underruns=1 position_ms=216818
+[MEDIA][timing] elapsed_ms=216830 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=10464256 consumed_frames=10455828 buffered_frames=8428 buffer_ms=175 write_frames=1024 underruns=1 position_ms=217829
+[MEDIA][timing] elapsed_ms=217840 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10512384 consumed_frames=10503305 buffered_frames=9079 buffer_ms=189 write_frames=1024 underruns=1 position_ms=218818
+[MEDIA][timing] elapsed_ms=218840 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=10560512 consumed_frames=10551618 buffered_frames=8894 buffer_ms=185 write_frames=1024 underruns=1 position_ms=219825
+[MEDIA][timing] elapsed_ms=219850 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=10608640 consumed_frames=10599838 buffered_frames=8802 buffer_ms=183 write_frames=1024 underruns=1 position_ms=220829
+[MEDIA][timing] elapsed_ms=220860 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+opened 56 8 rate=48000 channels=2
+opened 56 9 rate=44100 channels=1
+opened 56 10 rate=48000 channels=2
+opened 56 11 rate=44100 channels=1
+opened 56 12 rate=48000 channels=2
+opened 56 13 rate=44100 channels=1
+opened 56 14 rate=48000 channels=2
+revision=129 revision_ms=0 render(count,total_ns,max_ns,late)=[10491, 340000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 6, 0]
+last_starved_ms=271240 low_periods=27 empty_periods=6 mixed_source_frames=10632192
+56 8 pid=75 app=156 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=24576 submitted=21504 consumed=11708 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=15360
+56 9 pid=76 app=158 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=16666 submitted=21504 consumed=9953 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=13171
+56 10 pid=77 app=160 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=20480 consumed=8982 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=12288
+56 11 pid=78 app=162 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=16168 submitted=18432 consumed=7402 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=10348
+56 12 pid=79 app=164 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=18432 consumed=7082 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=10240
+56 13 pid=80 app=166 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=15834 submitted=16384 consumed=4718 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=8467
+56 14 pid=81 app=168 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=17408 consumed=5236 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=9216
+control pid=75 muted/restored=Ok((293, 100))
+control pid=76 muted/restored=Ok((293, 100))
+control pid=77 muted/restored=Ok((293, 100))
+control pid=78 muted/restored=Ok((293, 100))
+control pid=79 muted/restored=Ok((293, 100))
+control pid=80 muted/restored=Ok((293, 100))
+[MEDIA][playback] submitted_frames=10656768 consumed_frames=10648060 buffered_frames=8708 buffer_ms=181 write_frames=1024 underruns=1 position_ms=221834
+[MEDIA][timing] elapsed_ms=221860 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=10704896 consumed_frames=10698394 buffered_frames=6502 buffer_ms=135 write_frames=1024 underruns=1 position_ms=222883
+[MEDIA][timing] elapsed_ms=223030 submit_max_ms=20 producer_gap_max_ms=190 low_water_events=2
+[MEDIA][playback] submitted_frames=10752000 consumed_frames=10743255 buffered_frames=8745 buffer_ms=182 write_frames=1024 underruns=1 position_ms=223817
+[MEDIA][timing] elapsed_ms=223810 submit_max_ms=30 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=10800128 consumed_frames=10791138 buffered_frames=8990 buffer_ms=187 write_frames=1024 underruns=1 position_ms=224815
+[MEDIA][timing] elapsed_ms=224810 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=10848256 consumed_frames=10839777 buffered_frames=8479 buffer_ms=176 write_frames=1024 underruns=1 position_ms=225828
+[MEDIA][timing] elapsed_ms=225780 submit_max_ms=20 producer_gap_max_ms=170 low_water_events=2
+[MEDIA][playback] submitted_frames=10896384 consumed_frames=10888048 buffered_frames=8336 buffer_ms=173 write_frames=1024 underruns=1 position_ms=226834
+[MEDIA][timing] elapsed_ms=226780 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=10944512 consumed_frames=10935626 buffered_frames=8886 buffer_ms=185 write_frames=1024 underruns=1 position_ms=227825
+[MEDIA][timing] elapsed_ms=227780 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10992640 consumed_frames=10983844 buffered_frames=8796 buffer_ms=183 write_frames=1024 underruns=1 position_ms=228830
+[MEDIA][timing] elapsed_ms=228790 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11040768 consumed_frames=11031643 buffered_frames=9125 buffer_ms=190 write_frames=1024 underruns=1 position_ms=229825
+[MEDIA][timing] elapsed_ms=229790 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=11088896 consumed_frames=11080055 buffered_frames=8841 buffer_ms=184 write_frames=1024 underruns=1 position_ms=230834
+[MEDIA][timing] elapsed_ms=230800 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=11136000 consumed_frames=11127213 buffered_frames=8787 buffer_ms=183 write_frames=1024 underruns=1 position_ms=231816
+[MEDIA][timing] elapsed_ms=231780 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11184128 consumed_frames=11175017 buffered_frames=9111 buffer_ms=189 write_frames=1024 underruns=1 position_ms=232812
+[MEDIA][timing] elapsed_ms=232780 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11232256 consumed_frames=11223685 buffered_frames=8571 buffer_ms=178 write_frames=1024 underruns=1 position_ms=233826
+[MEDIA][timing] elapsed_ms=233800 submit_max_ms=30 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=11280384 consumed_frames=11271494 buffered_frames=8890 buffer_ms=185 write_frames=1024 underruns=1 position_ms=234822
+[MEDIA][timing] elapsed_ms=234800 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11328512 consumed_frames=11320209 buffered_frames=8303 buffer_ms=172 write_frames=1024 underruns=1 position_ms=235837
+[MEDIA][timing] elapsed_ms=235810 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11376640 consumed_frames=11367482 buffered_frames=9158 buffer_ms=190 write_frames=1024 underruns=1 position_ms=236822
+[MEDIA][timing] elapsed_ms=236810 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11424768 consumed_frames=11415692 buffered_frames=9076 buffer_ms=189 write_frames=1024 underruns=1 position_ms=237826
+[MEDIA][timing] elapsed_ms=237810 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[AUDIOD] dma-progress frames=11546871 lpib=2078
+[MEDIA][playback] submitted_frames=11472896 consumed_frames=11464039 buffered_frames=8857 buffer_ms=184 write_frames=1024 underruns=1 position_ms=238834
+[MEDIA][timing] elapsed_ms=238820 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11520000 consumed_frames=11511455 buffered_frames=8545 buffer_ms=178 write_frames=1024 underruns=1 position_ms=239821
+[MEDIA][timing] elapsed_ms=239810 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11568128 consumed_frames=11559511 buffered_frames=8617 buffer_ms=179 write_frames=1024 underruns=1 position_ms=240823
+[MEDIA][timing] elapsed_ms=240820 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11616256 consumed_frames=11607440 buffered_frames=8816 buffer_ms=183 write_frames=1024 underruns=1 position_ms=241821
+[MEDIA][timing] elapsed_ms=241810 submit_max_ms=10 producer_gap_max_ms=70 low_water_events=2
+[DEV-RESOURCES] ticks=33632 fds=176 pending=5 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=33632 used=316526592 private=136790016 shared=8368128 pt=2539520 fs=0 graphics=0 tasks=59 users=59 heap=5965672 reusable=10811544 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=11664384 consumed_frames=11655660 buffered_frames=8724 buffer_ms=181 write_frames=1024 underruns=1 position_ms=242826
+[MEDIA][timing] elapsed_ms=242820 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11712512 consumed_frames=11703430 buffered_frames=9082 buffer_ms=189 write_frames=1024 underruns=1 position_ms=243821
+[MEDIA][timing] elapsed_ms=243820 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11760640 consumed_frames=11751667 buffered_frames=8973 buffer_ms=186 write_frames=1024 underruns=1 position_ms=244826
+[MEDIA][timing] elapsed_ms=244830 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11808768 consumed_frames=11801116 buffered_frames=7652 buffer_ms=159 write_frames=1024 underruns=1 position_ms=245856
+[MEDIA][timing] elapsed_ms=245870 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=11856896 consumed_frames=11847681 buffered_frames=9215 buffer_ms=191 write_frames=1024 underruns=1 position_ms=246826
+[MEDIA][timing] elapsed_ms=246830 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=11904000 consumed_frames=11894976 buffered_frames=9024 buffer_ms=188 write_frames=1024 underruns=1 position_ms=247812
+[MEDIA][timing] elapsed_ms=247820 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11952128 consumed_frames=11943457 buffered_frames=8671 buffer_ms=180 write_frames=1024 underruns=1 position_ms=248822
+[MEDIA][timing] elapsed_ms=248860 submit_max_ms=10 producer_gap_max_ms=190 low_water_events=2
+[MEDIA][playback] submitted_frames=12000256 consumed_frames=11991638 buffered_frames=8618 buffer_ms=179 write_frames=1024 underruns=1 position_ms=249825
+[MEDIA][timing] elapsed_ms=249820 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=12048384 consumed_frames=12039607 buffered_frames=8777 buffer_ms=182 write_frames=1024 underruns=1 position_ms=250825
+[MEDIA][timing] elapsed_ms=250800 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=12096512 consumed_frames=12088124 buffered_frames=8388 buffer_ms=174 write_frames=1024 underruns=1 position_ms=251835
+[MEDIA][timing] elapsed_ms=251810 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=12144640 consumed_frames=12135857 buffered_frames=8783 buffer_ms=182 write_frames=1024 underruns=1 position_ms=252830
+[MEDIA][timing] elapsed_ms=252810 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=12192768 consumed_frames=12183723 buffered_frames=9045 buffer_ms=188 write_frames=1024 underruns=1 position_ms=253827
+[MEDIA][timing] elapsed_ms=253810 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=12240896 consumed_frames=12231990 buffered_frames=8906 buffer_ms=185 write_frames=1024 underruns=1 position_ms=254833
+[MEDIA][timing] elapsed_ms=254820 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=12288000 consumed_frames=12279168 buffered_frames=8832 buffer_ms=184 write_frames=1024 underruns=1 position_ms=255816
+[MEDIA][timing] elapsed_ms=255810 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=12336128 consumed_frames=12326994 buffered_frames=9134 buffer_ms=190 write_frames=1024 underruns=1 position_ms=256812
+[MEDIA][timing] elapsed_ms=256800 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=12384256 consumed_frames=12375825 buffered_frames=8431 buffer_ms=175 write_frames=1024 underruns=1 position_ms=257829
+[MEDIA][timing] elapsed_ms=257830 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][eof] consumed_frames=
+12420864
+ position_ms=
+258768
+ duration_ms=
+258768
+[MEDIA][wav-open] encoding=pcm-s16le rate_hz=
+48000
+ channels=
+2
+[MEDIA][format] input_rate_hz=
+48000
+ input_channels=
+2
+ output_rate_hz=
+48000
+[MEDIA][pcm-first] frame_count=
+1024
+ sample_count=
+2048
+ byte_count=
+4096
+ nonzero=
+2048
+ min=
+cycles=1 submitted=1843200 consumed=1843200 underruns=0 elapsed_ms=38490
+child=75 status=Ok(0)
+cycles=1 submitted=1843200 consumed=1843200 underruns=0 elapsed_ms=38490
+cycles=1 submitted=1843200 consumed=1843200 underruns=0 elapsed_ms=38500
+cycles=1 submitted=1843200 consumed=1843200 underruns=0 elapsed_ms=38500
+[MEDIA][playback] submitted_frames=48128 consumed_frames=40029 buffered_frames=8099 buffer_ms=168 write_frames=1024 underruns=0 position_ms=833
+[MEDIA][timing] elapsed_ms=1000 submit_max_ms=10 producer_gap_max_ms=170 low_water_events=0
+[MEDIA][playback] submitted_frames=96256 consumed_frames=88552 buffered_frames=7704 buffer_ms=160 write_frames=1024 underruns=0 position_ms=1844
+[MEDIA][timing] elapsed_ms=1900 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=144384 consumed_frames=136887 buffered_frames=7497 buffer_ms=156 write_frames=1024 underruns=0 position_ms=2851
+[MEDIA][timing] elapsed_ms=2920 submit_max_ms=10 producer_gap_max_ms=70 low_water_events=0
+cycles=1 submitted=1843200 consumed=1843200 underruns=0 elapsed_ms=41830
+child=76 status=Ok(0)
+child=77 status=Ok(0)
+cycles=1 submitted=1843200 consumed=1843200 underruns=0 elapsed_ms=41840
+child=78 status=Ok(0)
+child=79 status=Ok(0)
+cycles=1 submitted=1843200 consumed=1843200 underruns=0 elapsed_ms=41880
+child=80 status=Ok(0)
+child=81 status=Ok(0)
+revision=175 revision_ms=10 render(count,total_ns,max_ns,late)=[12448, 530000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 36, 0]
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=183296
+[MEDIA][playback] submitted_frames=192512 consumed_frames=183685 buffered_frames=8827 buffer_ms=183 write_frames=1024 underruns=0 position_ms=3826
+[MEDIA][timing] elapsed_ms=3880 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=240640 consumed_frames=232329 buffered_frames=8311 buffer_ms=173 write_frames=1024 underruns=0 position_ms=4840
+[MEDIA][timing] elapsed_ms=4900 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=288768 consumed_frames=279686 buffered_frames=9082 buffer_ms=189 write_frames=1024 underruns=0 position_ms=5826
+[MEDIA][timing] elapsed_ms=5890 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=336896 consumed_frames=327947 buffered_frames=8949 buffer_ms=186 write_frames=1024 underruns=0 position_ms=6832
+[MEDIA][timing] elapsed_ms=6900 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=384000 consumed_frames=375190 buffered_frames=8810 buffer_ms=183 write_frames=1024 underruns=0 position_ms=7816
+[MEDIA][timing] elapsed_ms=7930 submit_max_ms=10 producer_gap_max_ms=190 low_water_events=0
+[MEDIA][playback] submitted_frames=432128 consumed_frames=423603 buffered_frames=8525 buffer_ms=177 write_frames=1024 underruns=0 position_ms=8825
+[MEDIA][timing] elapsed_ms=8850 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=480256 consumed_frames=471556 buffered_frames=8700 buffer_ms=181 write_frames=1024 underruns=0 position_ms=9824
+[MEDIA][timing] elapsed_ms=9850 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=528384 consumed_frames=519652 buffered_frames=8732 buffer_ms=181 write_frames=1024 underruns=0 position_ms=10826
+[MEDIA][timing] elapsed_ms=10860 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=576512 consumed_frames=567912 buffered_frames=8600 buffer_ms=179 write_frames=1024 underruns=0 position_ms=11831
+[MEDIA][timing] elapsed_ms=11870 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[DEV-RESOURCES] ticks=36646 fds=152 pending=6 replies=0 deferred=3 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=36646 used=314974208 private=135585792 shared=8339456 pt=2220032 fs=0 graphics=0 tasks=51 users=51 heap=5689032 reusable=11088184 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=624640 consumed_frames=616651 buffered_frames=7989 buffer_ms=166 write_frames=1024 underruns=0 position_ms=12846
+[MEDIA][timing] elapsed_ms=12890 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=672768 consumed_frames=664920 buffered_frames=7848 buffer_ms=163 write_frames=1024 underruns=0 position_ms=13852
+[MEDIA][timing] elapsed_ms=13900 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=720896 consumed_frames=712707 buffered_frames=8189 buffer_ms=170 write_frames=1024 underruns=0 position_ms=14848
+[MEDIA][timing] elapsed_ms=14890 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=768000 consumed_frames=759520 buffered_frames=8480 buffer_ms=176 write_frames=1024 underruns=0 position_ms=15823
+[MEDIA][timing] elapsed_ms=15870 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=816128 consumed_frames=807749 buffered_frames=8379 buffer_ms=174 write_frames=1024 underruns=0 position_ms=16828
+[MEDIA][timing] elapsed_ms=16880 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=864000 consumed_frames=855111 buffered_frames=8889 buffer_ms=185 write_frames=768 underruns=0 position_ms=17814
+[MEDIA][timing] elapsed_ms=17880 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][eof] consumed_frames=
+864000
+ position_ms=
+18000
+ duration_ms=
+18000
+[AUDIOD] state Ready
+[DEV-RESOURCES] ticks=39660 fds=152 pending=3 replies=0 deferred=3 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=39660 used=314974208 private=135585792 shared=8339456 pt=2220032 fs=0 graphics=0 tasks=51 users=51 heap=5688936 reusable=11088280 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=42660 fds=158 pending=4 replies=0 deferred=3 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=42660 used=317120512 private=136990720 shared=9031680 pt=2269184 fs=0 graphics=0 tasks=53 users=53 heap=5763352 reusable=11013864 ramfs=0 unknown=0
+opened 56 16 rate=48000 channels=2
+[AUDIOD] state Playing
+[AUDIOD] state Ready
+opened 56 17 rate=44100 channels=1
+[AUDIOD] state Playing
+opened 56 18 rate=48000 channels=2
+opened 56 19 rate=44100 channels=1
+opened 56 20 rate=48000 channels=2
+opened 56 21 rate=44100 channels=1
+opened 56 22 rate=48000 channels=2
+opened 56 23 rate=44100 channels=1
+revision=210 revision_ms=0 render(count,total_ns,max_ns,late)=[13130, 530000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 49, 0]
+56 16 pid=88 app=180 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=27648 consumed=14475 underruns=0
+last_starved_ms=0 low_periods=1 empty_periods=0 mixed_source_frames=18432
+56 17 pid=89 app=182 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=14618 submitted=20480 consumed=9815 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=13171
+56 18 pid=90 app=184 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=21504 consumed=10878 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=14336
+56 19 pid=91 app=186 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=16666 submitted=21504 consumed=10129 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=13171
+56 20 pid=92 app=188 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=21504 consumed=10351 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=14336
+56 21 pid=93 app=190 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=14452 submitted=19456 consumed=8705 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=12230
+56 22 pid=94 app=192 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=19456 consumed=8554 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=12288
+56 23 pid=95 app=194 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=18216 submitted=19456 consumed=7055 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=10348
+control pid=88 muted/restored=Ok((293, 100))
+control pid=89 muted/restored=Ok((293, 100))
+control pid=90 muted/restored=Ok((293, 100))
+control pid=91 muted/restored=Ok((293, 100))
+control pid=92 muted/restored=Ok((293, 100))
+control pid=93 muted/restored=Ok((293, 100))
+control pid=94 muted/restored=Ok((293, 100))
+control pid=95 muted/restored=Ok((293, 100))
+[AUDIOD] dma-progress frames=14427156 lpib=2405
+[DEV-RESOURCES] ticks=45361 fds=179 pending=5 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=45361 used=316141568 private=136359936 shared=8372224 pt=2580480 fs=0 graphics=0 tasks=60 users=60 heap=6008088 reusable=10769128 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=48288 fds=179 pending=3 replies=0 deferred=3 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=48288 used=316141568 private=136359936 shared=8372224 pt=2580480 fs=0 graphics=0 tasks=60 users=60 heap=6008088 reusable=10769128 ramfs=0 unknown=0
+cycles=1 submitted=3072000 consumed=3072000 underruns=0 elapsed_ms=63820
+child=88 status=Ok(0)
+cycles=1 submitted=3072000 consumed=3072000 underruns=0 elapsed_ms=63860
+cycles=1 submitted=3072000 consumed=3072000 underruns=0 elapsed_ms=63830
+cycles=1 submitted=3072000 consumed=3072000 underruns=0 elapsed_ms=63830
+cycles=1 submitted=3072000 consumed=3072000 underruns=0 elapsed_ms=69510
+cycles=1 submitted=3072000 consumed=3072000 underruns=0 elapsed_ms=69460
+child=89 status=Ok(0)
+child=90 status=Ok(0)
+child=91 status=Ok(0)
+child=92 status=Ok(0)
+cycles=1 submitted=3072000 consumed=3072000 underruns=0 elapsed_ms=69460
+child=93 status=Ok(0)
+child=94 status=Ok(0)
+cycles=1 submitted=3072000 consumed=3072000 underruns=0 elapsed_ms=69460
+child=95 status=Ok(0)
+revision=264 revision_ms=0 render(count,total_ns,max_ns,late)=[16387, 710000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 3304, 0]
+[AUDIOD] state Ready
+[DEV-RESOURCES] ticks=51288 fds=149 pending=3 replies=0 deferred=3 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=51288 used=291766272 private=114745344 shared=6066176 pt=2125824 fs=0 graphics=0 tasks=50 users=50 heap=5660448 reusable=11116768 ramfs=0 unknown=0
+[MEDIA][format] input_rate_hz=
+48000
+ input_channels=
+2
+ output_rate_hz=
+48000
+[MEDIA][pcm-first] frame_count=
+1024
+ sample_count=
+2048
+ byte_count=
+4096
+ nonzero=
+0
+ min=
+0
+ max=
+0
+ peak=
+0
+ consumed_frames=
+0
+[AUDIOD] state Playing
+[MEDIA][playback] submitted_frames=48128 consumed_frames=45749 buffered_frames=2379 buffer_ms=49 write_frames=1024 underruns=0 position_ms=953
+[MEDIA][timing] elapsed_ms=1080 submit_max_ms=30 producer_gap_max_ms=400 low_water_events=0
+[AUDIOD][starvation] timestamp_ms=527990 underruns=5 poll_gap_max_ms=360 queue_frames=0
+[MEDIA][playback] submitted_frames=96256 consumed_frames=87460 buffered_frames=8796 buffer_ms=183 write_frames=1024 underruns=0 position_ms=1822
+[MEDIA][timing] elapsed_ms=1910 submit_max_ms=20 producer_gap_max_ms=70 low_water_events=1
+[AUDIOD][starvation] timestamp_ms=528990 underruns=8 poll_gap_max_ms=20 queue_frames=5120
+[MEDIA][playback] submitted_frames=144384 consumed_frames=135628 buffered_frames=8756 buffer_ms=182 write_frames=1024 underruns=0 position_ms=2825
+[MEDIA][timing] elapsed_ms=2930 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=192512 consumed_frames=183373 buffered_frames=9139 buffer_ms=190 write_frames=1024 underruns=0 position_ms=3820
+[MEDIA][timing] elapsed_ms=3920 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=240640 consumed_frames=231730 buffered_frames=8910 buffer_ms=185 write_frames=1024 underruns=0 position_ms=4827
+[MEDIA][timing] elapsed_ms=4930 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=288768 consumed_frames=279979 buffered_frames=8789 buffer_ms=183 write_frames=1024 underruns=0 position_ms=5832
+[MEDIA][timing] elapsed_ms=5930 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=1
+[MEDIA][playback] submitted_frames=336896 consumed_frames=327696 buffered_frames=9200 buffer_ms=191 write_frames=1024 underruns=0 position_ms=6827
+[MEDIA][timing] elapsed_ms=6930 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][playback] submitted_frames=384000 consumed_frames=375018 buffered_frames=8982 buffer_ms=187 write_frames=1024 underruns=0 position_ms=7812
+[MEDIA][timing] elapsed_ms=7920 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=432128 consumed_frames=423389 buffered_frames=8739 buffer_ms=182 write_frames=1024 underruns=0 position_ms=8820
+[MEDIA][timing] elapsed_ms=8930 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=480256 consumed_frames=471219 buffered_frames=9037 buffer_ms=188 write_frames=1024 underruns=0 position_ms=9817
+[MEDIA][timing] elapsed_ms=9920 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[AUDIOD] dma-progress frames=17307779 lpib=11494
+[MEDIA][playback] submitted_frames=528384 consumed_frames=519421 buffered_frames=8963 buffer_ms=186 write_frames=1024 underruns=0 position_ms=10821
+[MEDIA][timing] elapsed_ms=10930 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=576512 consumed_frames=568023 buffered_frames=8489 buffer_ms=176 write_frames=1024 underruns=0 position_ms=11833
+[MEDIA][timing] elapsed_ms=11950 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][playback] submitted_frames=624640 consumed_frames=615813 buffered_frames=8827 buffer_ms=183 write_frames=1024 underruns=0 position_ms=12829
+[MEDIA][timing] elapsed_ms=12950 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=672768 consumed_frames=664086 buffered_frames=8682 buffer_ms=180 write_frames=1024 underruns=0 position_ms=13835
+[MEDIA][timing] elapsed_ms=13960 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=720896 consumed_frames=713338 buffered_frames=7558 buffer_ms=157 write_frames=1024 underruns=0 position_ms=14861
+[MEDIA][timing] elapsed_ms=14980 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=1
+[DEV-RESOURCES] ticks=54213 fds=158 pending=2 replies=0 deferred=0 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=54213 used=293068800 private=115916800 shared=6070272 pt=2252800 fs=0 graphics=0 tasks=53 users=53 heap=5766576 reusable=11010640 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=768000 consumed_frames=759000 buffered_frames=9000 buffer_ms=187 write_frames=1024 underruns=0 position_ms=15812
+[MEDIA][timing] elapsed_ms=15860 submit_max_ms=10 producer_gap_max_ms=110 low_water_events=1
+[MEDIA][playback] submitted_frames=816128 consumed_frames=807633 buffered_frames=8495 buffer_ms=176 write_frames=1024 underruns=0 position_ms=16825
+[MEDIA][timing] elapsed_ms=16870 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][playback] submitted_frames=864256 consumed_frames=855524 buffered_frames=8732 buffer_ms=181 write_frames=1024 underruns=0 position_ms=17823
+[MEDIA][timing] elapsed_ms=17870 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=912384 consumed_frames=903346 buffered_frames=9038 buffer_ms=188 write_frames=1024 underruns=0 position_ms=18819
+[MEDIA][timing] elapsed_ms=18870 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=960512 consumed_frames=951619 buffered_frames=8893 buffer_ms=185 write_frames=1024 underruns=0 position_ms=19825
+[MEDIA][timing] elapsed_ms=19870 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=1008640 consumed_frames=1000204 buffered_frames=8436 buffer_ms=175 write_frames=1024 underruns=0 position_ms=20837
+[MEDIA][timing] elapsed_ms=20890 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=1056768 consumed_frames=1048118 buffered_frames=8650 buffer_ms=180 write_frames=1024 underruns=0 position_ms=21835
+[MEDIA][timing] elapsed_ms=21900 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=1
+[MEDIA][playback] submitted_frames=1104896 consumed_frames=1095905 buffered_frames=8991 buffer_ms=187 write_frames=1024 underruns=0 position_ms=22831
+[MEDIA][timing] elapsed_ms=22890 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=1152000 consumed_frames=1143079 buffered_frames=8921 buffer_ms=185 write_frames=1024 underruns=0 position_ms=23814
+[MEDIA][timing] elapsed_ms=23880 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][playback] submitted_frames=1200128 consumed_frames=1191437 buffered_frames=8691 buffer_ms=181 write_frames=1024 underruns=0 position_ms=24821
+[MEDIA][timing] elapsed_ms=24880 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=1248256 consumed_frames=1239152 buffered_frames=9104 buffer_ms=189 write_frames=1024 underruns=0 position_ms=25815
+[MEDIA][timing] elapsed_ms=25880 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=1
+[MEDIA][playback] submitted_frames=1296384 consumed_frames=1287426 buffered_frames=8958 buffer_ms=186 write_frames=1024 underruns=0 position_ms=26821
+[MEDIA][timing] elapsed_ms=26890 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][playback] submitted_frames=1344512 consumed_frames=1335757 buffered_frames=8755 buffer_ms=182 write_frames=1024 underruns=0 position_ms=27828
+[MEDIA][timing] elapsed_ms=27900 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][playback] submitted_frames=1392640 consumed_frames=1383488 buffered_frames=9152 buffer_ms=190 write_frames=1024 underruns=0 position_ms=28822
+[MEDIA][timing] elapsed_ms=28900 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][playback] submitted_frames=1440768 consumed_frames=1431706 buffered_frames=9062 buffer_ms=188 write_frames=1024 underruns=0 position_ms=29827
+[MEDIA][timing] elapsed_ms=29900 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][playback] submitted_frames=1488896 consumed_frames=1479804 buffered_frames=9092 buffer_ms=189 write_frames=1024 underruns=0 position_ms=30829
+[MEDIA][timing] elapsed_ms=30900 submit_max_ms=10 producer_gap_max_ms=70 low_water_events=1
+[MEDIA][playback] submitted_frames=1536000 consumed_frames=1527896 buffered_frames=8104 buffer_ms=168 write_frames=1024 underruns=0 position_ms=31831
+[MEDIA][timing] elapsed_ms=31910 submit_max_ms=30 producer_gap_max_ms=60 low_water_events=1
+[MEDIA][playback] submitted_frames=1584128 consumed_frames=1575571 buffered_frames=8557 buffer_ms=178 write_frames=1024 underruns=1 position_ms=32824
+[MEDIA][timing] elapsed_ms=32990 submit_max_ms=80 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=1632256 consumed_frames=1623745 buffered_frames=8511 buffer_ms=177 write_frames=1024 underruns=1 position_ms=33828
+[MEDIA][timing] elapsed_ms=34000 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=1680384 consumed_frames=1671516 buffered_frames=8868 buffer_ms=184 write_frames=1024 underruns=1 position_ms=34823
+[MEDIA][timing] elapsed_ms=35010 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=1728512 consumed_frames=1720073 buffered_frames=8439 buffer_ms=175 write_frames=1024 underruns=1 position_ms=35834
+[MEDIA][timing] elapsed_ms=36020 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=1776640 consumed_frames=1767555 buffered_frames=9085 buffer_ms=189 write_frames=1024 underruns=1 position_ms=36824
+[MEDIA][timing] elapsed_ms=37000 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=1824768 consumed_frames=1815637 buffered_frames=9131 buffer_ms=190 write_frames=1024 underruns=1 position_ms=37825
+[MEDIA][timing] elapsed_ms=38010 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=1872896 consumed_frames=1864360 buffered_frames=8536 buffer_ms=177 write_frames=1024 underruns=1 position_ms=38840
+[MEDIA][timing] elapsed_ms=39040 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=1920000 consumed_frames=1910915 buffered_frames=9085 buffer_ms=189 write_frames=1024 underruns=1 position_ms=39810
+[MEDIA][timing] elapsed_ms=40000 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=1968128 consumed_frames=1959188 buffered_frames=8940 buffer_ms=186 write_frames=1024 underruns=1 position_ms=40816
+[MEDIA][timing] elapsed_ms=41000 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=2016256 consumed_frames=2007201 buffered_frames=9055 buffer_ms=188 write_frames=1024 underruns=1 position_ms=41816
+[MEDIA][timing] elapsed_ms=42010 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[DEV-RESOURCES] ticks=56988 fds=149 pending=5 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=56988 used=292290560 private=115265536 shared=6066176 pt=2129920 fs=0 graphics=0 tasks=50 users=50 heap=5662592 reusable=11114624 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=2064384 consumed_frames=2055484 buffered_frames=8900 buffer_ms=185 write_frames=1024 underruns=1 position_ms=42822
+[MEDIA][timing] elapsed_ms=43020 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=2112512 consumed_frames=2103820 buffered_frames=8692 buffer_ms=181 write_frames=1024 underruns=1 position_ms=43829
+[MEDIA][timing] elapsed_ms=44030 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2160640 consumed_frames=2151542 buffered_frames=9098 buffer_ms=189 write_frames=1024 underruns=1 position_ms=44823
+[MEDIA][timing] elapsed_ms=45030 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2208768 consumed_frames=2199923 buffered_frames=8845 buffer_ms=184 write_frames=1024 underruns=1 position_ms=45831
+[MEDIA][timing] elapsed_ms=46030 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2256896 consumed_frames=2248045 buffered_frames=8851 buffer_ms=184 write_frames=1024 underruns=1 position_ms=46834
+[MEDIA][timing] elapsed_ms=47040 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=2304000 consumed_frames=2295341 buffered_frames=8659 buffer_ms=180 write_frames=1024 underruns=1 position_ms=47819
+[MEDIA][timing] elapsed_ms=48030 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2352128 consumed_frames=2343202 buffered_frames=8926 buffer_ms=185 write_frames=1024 underruns=1 position_ms=48816
+[MEDIA][timing] elapsed_ms=48990 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=2400256 consumed_frames=2392937 buffered_frames=7319 buffer_ms=152 write_frames=1024 underruns=1 position_ms=49852
+[MEDIA][timing] elapsed_ms=50030 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=2448384 consumed_frames=2439288 buffered_frames=9096 buffer_ms=189 write_frames=1024 underruns=1 position_ms=50818
+[MEDIA][timing] elapsed_ms=51010 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2496512 consumed_frames=2488093 buffered_frames=8419 buffer_ms=175 write_frames=1024 underruns=1 position_ms=51835
+[MEDIA][timing] elapsed_ms=52010 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2544640 consumed_frames=2536241 buffered_frames=8399 buffer_ms=174 write_frames=1024 underruns=1 position_ms=52838
+[MEDIA][timing] elapsed_ms=53030 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2592768 consumed_frames=2583746 buffered_frames=9022 buffer_ms=187 write_frames=1024 underruns=1 position_ms=53828
+[MEDIA][timing] elapsed_ms=54010 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2640896 consumed_frames=2631870 buffered_frames=9026 buffer_ms=188 write_frames=1024 underruns=1 position_ms=54830
+[MEDIA][timing] elapsed_ms=55020 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2688000 consumed_frames=2679320 buffered_frames=8680 buffer_ms=180 write_frames=1024 underruns=1 position_ms=55819
+[MEDIA][timing] elapsed_ms=56000 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=2736128 consumed_frames=2727252 buffered_frames=8876 buffer_ms=184 write_frames=1024 underruns=1 position_ms=56817
+[MEDIA][timing] elapsed_ms=57000 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2784256 consumed_frames=2775648 buffered_frames=8608 buffer_ms=179 write_frames=1024 underruns=1 position_ms=57826
+[MEDIA][timing] elapsed_ms=58020 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2832384 consumed_frames=2823464 buffered_frames=8920 buffer_ms=185 write_frames=1024 underruns=1 position_ms=58822
+[MEDIA][timing] elapsed_ms=59020 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2880512 consumed_frames=2871756 buffered_frames=8756 buffer_ms=182 write_frames=1024 underruns=1 position_ms=59828
+[MEDIA][timing] elapsed_ms=60030 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=2928640 consumed_frames=2919574 buffered_frames=9066 buffer_ms=188 write_frames=1024 underruns=1 position_ms=60824
+[MEDIA][timing] elapsed_ms=61030 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=2976768 consumed_frames=2968381 buffered_frames=8387 buffer_ms=174 write_frames=1024 underruns=1 position_ms=61841
+[MEDIA][timing] elapsed_ms=62040 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=3024896 consumed_frames=3016029 buffered_frames=8867 buffer_ms=184 write_frames=1024 underruns=1 position_ms=62833
+[MEDIA][timing] elapsed_ms=63040 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=3072000 consumed_frames=3063392 buffered_frames=8608 buffer_ms=179 write_frames=1024 underruns=1 position_ms=63820
+[MEDIA][timing] elapsed_ms=64030 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=3120128 consumed_frames=3111322 buffered_frames=8806 buffer_ms=183 write_frames=1024 underruns=1 position_ms=64819
+[MEDIA][timing] elapsed_ms=65030 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=3168256 consumed_frames=3159600 buffered_frames=8656 buffer_ms=180 write_frames=1024 underruns=1 position_ms=65825
+[MEDIA][timing] elapsed_ms=66030 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=3216384 consumed_frames=3207614 buffered_frames=8770 buffer_ms=182 write_frames=1024 underruns=1 position_ms=66825
+[MEDIA][timing] elapsed_ms=67040 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=3264512 consumed_frames=3255858 buffered_frames=8654 buffer_ms=180 write_frames=1024 underruns=1 position_ms=67830
+[MEDIA][timing] elapsed_ms=68050 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=3312640 consumed_frames=3303663 buffered_frames=8977 buffer_ms=187 write_frames=1024 underruns=1 position_ms=68826
+[MEDIA][timing] elapsed_ms=69050 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=3360768 consumed_frames=3352173 buffered_frames=8595 buffer_ms=179 write_frames=1024 underruns=1 position_ms=69836
+[MEDIA][timing] elapsed_ms=70070 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=2
+[AUDIOD] dma-progress frames=20188398 lpib=4382
+[MEDIA][playback] submitted_frames=3408896 consumed_frames=3400178 buffered_frames=8718 buffer_ms=181 write_frames=1024 underruns=1 position_ms=70837
+[MEDIA][timing] elapsed_ms=71060 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=3456000 consumed_frames=3446995 buffered_frames=9005 buffer_ms=187 write_frames=1024 underruns=1 position_ms=71812
+[MEDIA][timing] elapsed_ms=72040 submit_max_ms=40 producer_gap_max_ms=40 low_water_events=2
+[DEV-RESOURCES] ticks=59988 fds=158 pending=5 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=59988 used=292671488 private=115523584 shared=6074368 pt=2244608 fs=0 graphics=0 tasks=53 users=53 heap=5768520 reusable=11008696 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=3504128 consumed_frames=3496383 buffered_frames=7745 buffer_ms=161 write_frames=1024 underruns=1 position_ms=72841
+[MEDIA][timing] elapsed_ms=73090 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=3552256 consumed_frames=3543561 buffered_frames=8695 buffer_ms=181 write_frames=1024 underruns=1 position_ms=73824
+[MEDIA][timing] elapsed_ms=74060 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=3600384 consumed_frames=3591749 buffered_frames=8635 buffer_ms=179 write_frames=1024 underruns=1 position_ms=74828
+[MEDIA][timing] elapsed_ms=75070 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=3648512 consumed_frames=3639590 buffered_frames=8922 buffer_ms=185 write_frames=1024 underruns=1 position_ms=75824
+[MEDIA][timing] elapsed_ms=76070 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=3696640 consumed_frames=3687889 buffered_frames=8751 buffer_ms=182 write_frames=1024 underruns=1 position_ms=76831
+[MEDIA][timing] elapsed_ms=77070 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[AUDIOD][starvation] timestamp_ms=604550 underruns=9 poll_gap_max_ms=50 queue_frames=7252
+[MEDIA][playback] submitted_frames=3744768 consumed_frames=3737089 buffered_frames=7679 buffer_ms=159 write_frames=1024 underruns=1 position_ms=77856
+[MEDIA][timing] elapsed_ms=78070 submit_max_ms=70 producer_gap_max_ms=100 low_water_events=2
+[MEDIA][playback] submitted_frames=3792896 consumed_frames=3784450 buffered_frames=8446 buffer_ms=175 write_frames=1024 underruns=1 position_ms=78842
+[MEDIA][timing] elapsed_ms=79030 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=3840000 consumed_frames=3831378 buffered_frames=8622 buffer_ms=179 write_frames=1024 underruns=1 position_ms=79820
+[MEDIA][timing] elapsed_ms=80010 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=3888128 consumed_frames=3879103 buffered_frames=9025 buffer_ms=188 write_frames=1024 underruns=1 position_ms=80814
+[MEDIA][timing] elapsed_ms=81000 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=3936256 consumed_frames=3927357 buffered_frames=8899 buffer_ms=185 write_frames=1024 underruns=1 position_ms=81819
+[MEDIA][timing] elapsed_ms=82020 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=3984384 consumed_frames=3975629 buffered_frames=8755 buffer_ms=182 write_frames=1024 underruns=1 position_ms=82825
+[MEDIA][timing] elapsed_ms=83020 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4032512 consumed_frames=4023491 buffered_frames=9021 buffer_ms=187 write_frames=1024 underruns=1 position_ms=83822
+[MEDIA][timing] elapsed_ms=84020 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=4080640 consumed_frames=4072123 buffered_frames=8517 buffer_ms=177 write_frames=1024 underruns=1 position_ms=84835
+[MEDIA][timing] elapsed_ms=85040 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4128768 consumed_frames=4120364 buffered_frames=8404 buffer_ms=175 write_frames=1024 underruns=1 position_ms=85840
+[MEDIA][timing] elapsed_ms=86050 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=4176896 consumed_frames=4168189 buffered_frames=8707 buffer_ms=181 write_frames=1024 underruns=1 position_ms=86837
+[MEDIA][timing] elapsed_ms=87040 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=4224000 consumed_frames=4214990 buffered_frames=9010 buffer_ms=187 write_frames=1024 underruns=1 position_ms=87812
+[MEDIA][timing] elapsed_ms=88020 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4272128 consumed_frames=4263265 buffered_frames=8863 buffer_ms=184 write_frames=1024 underruns=1 position_ms=88818
+[MEDIA][timing] elapsed_ms=89030 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4320256 consumed_frames=4311609 buffered_frames=8647 buffer_ms=180 write_frames=1024 underruns=1 position_ms=89825
+[MEDIA][timing] elapsed_ms=90040 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=4368384 consumed_frames=4359330 buffered_frames=9054 buffer_ms=188 write_frames=1024 underruns=1 position_ms=90819
+[MEDIA][timing] elapsed_ms=91040 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4416512 consumed_frames=4407549 buffered_frames=8963 buffer_ms=186 write_frames=1024 underruns=1 position_ms=91823
+[MEDIA][timing] elapsed_ms=92040 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4464640 consumed_frames=4455808 buffered_frames=8832 buffer_ms=184 write_frames=1024 underruns=1 position_ms=92829
+[MEDIA][timing] elapsed_ms=93050 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=4512768 consumed_frames=4504107 buffered_frames=8661 buffer_ms=180 write_frames=1024 underruns=1 position_ms=93835
+[MEDIA][timing] elapsed_ms=94060 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=4560896 consumed_frames=4551863 buffered_frames=9033 buffer_ms=188 write_frames=1024 underruns=1 position_ms=94830
+[MEDIA][timing] elapsed_ms=95060 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4608000 consumed_frames=4601042 buffered_frames=6958 buffer_ms=144 write_frames=1024 underruns=1 position_ms=95855
+[MEDIA][timing] elapsed_ms=96090 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=4656128 consumed_frames=4647426 buffered_frames=8702 buffer_ms=181 write_frames=1024 underruns=1 position_ms=96821
+[MEDIA][timing] elapsed_ms=97050 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4704256 consumed_frames=4695222 buffered_frames=9034 buffer_ms=188 write_frames=1024 underruns=1 position_ms=97817
+[MEDIA][timing] elapsed_ms=98060 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4752384 consumed_frames=4743469 buffered_frames=8915 buffer_ms=185 write_frames=1024 underruns=1 position_ms=98822
+[MEDIA][timing] elapsed_ms=99060 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4800512 consumed_frames=4791863 buffered_frames=8649 buffer_ms=180 write_frames=1024 underruns=1 position_ms=99830
+[MEDIA][timing] elapsed_ms=100080 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4848640 consumed_frames=4839677 buffered_frames=8963 buffer_ms=186 write_frames=1024 underruns=1 position_ms=100826
+[MEDIA][timing] elapsed_ms=101070 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4896768 consumed_frames=4887852 buffered_frames=8916 buffer_ms=185 write_frames=1024 underruns=1 position_ms=101830
+[MEDIA][timing] elapsed_ms=102070 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[DEV-RESOURCES] ticks=62919 fds=158 pending=4 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=62919 used=292671488 private=115523584 shared=6074368 pt=2244608 fs=0 graphics=0 tasks=53 users=53 heap=5772792 reusable=11004424 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=4944896 consumed_frames=4935987 buffered_frames=8909 buffer_ms=185 write_frames=1024 underruns=1 position_ms=102833
+[MEDIA][timing] elapsed_ms=103080 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=4992000 consumed_frames=4982788 buffered_frames=9212 buffer_ms=191 write_frames=1024 underruns=1 position_ms=103808
+[MEDIA][timing] elapsed_ms=104060 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=5040128 consumed_frames=5031599 buffered_frames=8529 buffer_ms=177 write_frames=1024 underruns=1 position_ms=104824
+[MEDIA][timing] elapsed_ms=105080 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=5088256 consumed_frames=5079375 buffered_frames=8881 buffer_ms=185 write_frames=1024 underruns=1 position_ms=105820
+[MEDIA][timing] elapsed_ms=106080 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=5136384 consumed_frames=5128039 buffered_frames=8345 buffer_ms=173 write_frames=1024 underruns=1 position_ms=106834
+[MEDIA][timing] elapsed_ms=107090 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=5184512 consumed_frames=5175375 buffered_frames=9137 buffer_ms=190 write_frames=1024 underruns=1 position_ms=107820
+[MEDIA][timing] elapsed_ms=108080 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=5232640 consumed_frames=5224095 buffered_frames=8545 buffer_ms=178 write_frames=1024 underruns=1 position_ms=108835
+[MEDIA][timing] elapsed_ms=109100 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=5280768 consumed_frames=5271873 buffered_frames=8895 buffer_ms=185 write_frames=1024 underruns=1 position_ms=109830
+[MEDIA][timing] elapsed_ms=110100 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=5328896 consumed_frames=5320190 buffered_frames=8706 buffer_ms=181 write_frames=1024 underruns=1 position_ms=110837
+[MEDIA][timing] elapsed_ms=111110 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=5376000 consumed_frames=5366972 buffered_frames=9028 buffer_ms=188 write_frames=1024 underruns=1 position_ms=111811
+[MEDIA][timing] elapsed_ms=112080 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=5424128 consumed_frames=5415262 buffered_frames=8866 buffer_ms=184 write_frames=1024 underruns=1 position_ms=112817
+[MEDIA][timing] elapsed_ms=113090 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=5472256 consumed_frames=5463595 buffered_frames=8661 buffer_ms=180 write_frames=1024 underruns=1 position_ms=113824
+[MEDIA][timing] elapsed_ms=114100 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=5520384 consumed_frames=5511256 buffered_frames=9128 buffer_ms=190 write_frames=1024 underruns=1 position_ms=114817
+[MEDIA][timing] elapsed_ms=115100 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=5568512 consumed_frames=5559579 buffered_frames=8933 buffer_ms=186 write_frames=1024 underruns=1 position_ms=115824
+[MEDIA][timing] elapsed_ms=116110 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=5616640 consumed_frames=5607833 buffered_frames=8807 buffer_ms=183 write_frames=1024 underruns=1 position_ms=116829
+[MEDIA][timing] elapsed_ms=117110 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=5664768 consumed_frames=5656075 buffered_frames=8693 buffer_ms=181 write_frames=1024 underruns=1 position_ms=117834
+[MEDIA][timing] elapsed_ms=118120 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=5712896 consumed_frames=5703858 buffered_frames=9038 buffer_ms=188 write_frames=1024 underruns=1 position_ms=118830
+[MEDIA][timing] elapsed_ms=119120 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=5760000 consumed_frames=5751179 buffered_frames=8821 buffer_ms=183 write_frames=1024 underruns=1 position_ms=119816
+[MEDIA][timing] elapsed_ms=120110 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=5808128 consumed_frames=5799386 buffered_frames=8742 buffer_ms=182 write_frames=1024 underruns=1 position_ms=120820
+[MEDIA][timing] elapsed_ms=121120 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=5856256 consumed_frames=5847164 buffered_frames=9092 buffer_ms=189 write_frames=1024 underruns=1 position_ms=121815
+[MEDIA][timing] elapsed_ms=122110 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=5904384 consumed_frames=5895472 buffered_frames=8912 buffer_ms=185 write_frames=1024 underruns=1 position_ms=122822
+[MEDIA][timing] elapsed_ms=123120 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=5952512 consumed_frames=5943697 buffered_frames=8815 buffer_ms=183 write_frames=1024 underruns=1 position_ms=123827
+[MEDIA][timing] elapsed_ms=124130 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6000640 consumed_frames=5991951 buffered_frames=8689 buffer_ms=181 write_frames=1024 underruns=1 position_ms=124832
+[MEDIA][timing] elapsed_ms=125140 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6048768 consumed_frames=6039714 buffered_frames=9054 buffer_ms=188 write_frames=1024 underruns=1 position_ms=125827
+[MEDIA][timing] elapsed_ms=126150 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=6096896 consumed_frames=6087998 buffered_frames=8898 buffer_ms=185 write_frames=1024 underruns=1 position_ms=126833
+[MEDIA][timing] elapsed_ms=127150 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6144000 consumed_frames=6135324 buffered_frames=8676 buffer_ms=180 write_frames=1024 underruns=1 position_ms=127819
+[MEDIA][timing] elapsed_ms=128130 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6192128 consumed_frames=6183086 buffered_frames=9042 buffer_ms=188 write_frames=1024 underruns=1 position_ms=128814
+[MEDIA][timing] elapsed_ms=129130 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=6240256 consumed_frames=6231382 buffered_frames=8874 buffer_ms=184 write_frames=1024 underruns=1 position_ms=129820
+[MEDIA][timing] elapsed_ms=130140 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[AUDIOD] dma-progress frames=23068626 lpib=9269
+[MEDIA][playback] submitted_frames=6288384 consumed_frames=6279554 buffered_frames=8830 buffer_ms=183 write_frames=1024 underruns=1 position_ms=130824
+[MEDIA][timing] elapsed_ms=131150 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6336512 consumed_frames=6327496 buffered_frames=9016 buffer_ms=187 write_frames=1024 underruns=1 position_ms=131822
+[MEDIA][timing] elapsed_ms=132120 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[DEV-RESOURCES] ticks=65920 fds=158 pending=3 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=65920 used=292671488 private=115523584 shared=6074368 pt=2244608 fs=0 graphics=0 tasks=53 users=53 heap=5768424 reusable=11008792 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=6384640 consumed_frames=6375750 buffered_frames=8890 buffer_ms=185 write_frames=1024 underruns=1 position_ms=132828
+[MEDIA][timing] elapsed_ms=133110 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6432768 consumed_frames=6423969 buffered_frames=8799 buffer_ms=183 write_frames=1024 underruns=1 position_ms=133832
+[MEDIA][timing] elapsed_ms=134120 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6480896 consumed_frames=6472299 buffered_frames=8597 buffer_ms=179 write_frames=1024 underruns=1 position_ms=134839
+[MEDIA][timing] elapsed_ms=135130 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6528000 consumed_frames=6519096 buffered_frames=8904 buffer_ms=185 write_frames=1024 underruns=1 position_ms=135814
+[MEDIA][timing] elapsed_ms=136110 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6576128 consumed_frames=6567875 buffered_frames=8253 buffer_ms=171 write_frames=1024 underruns=1 position_ms=136830
+[MEDIA][timing] elapsed_ms=137130 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6624256 consumed_frames=6615142 buffered_frames=9114 buffer_ms=189 write_frames=1024 underruns=1 position_ms=137815
+[MEDIA][timing] elapsed_ms=138110 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6672384 consumed_frames=6663387 buffered_frames=8997 buffer_ms=187 write_frames=1024 underruns=1 position_ms=138820
+[MEDIA][timing] elapsed_ms=139120 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6720512 consumed_frames=6711686 buffered_frames=8826 buffer_ms=183 write_frames=1024 underruns=1 position_ms=139826
+[MEDIA][timing] elapsed_ms=140130 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=6768640 consumed_frames=6759943 buffered_frames=8697 buffer_ms=181 write_frames=1024 underruns=1 position_ms=140832
+[MEDIA][timing] elapsed_ms=141140 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6816768 consumed_frames=6808275 buffered_frames=8493 buffer_ms=176 write_frames=1024 underruns=1 position_ms=141839
+[MEDIA][timing] elapsed_ms=142150 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6864896 consumed_frames=6855968 buffered_frames=8928 buffer_ms=186 write_frames=1024 underruns=1 position_ms=142832
+[MEDIA][timing] elapsed_ms=143140 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6912000 consumed_frames=6903186 buffered_frames=8814 buffer_ms=183 write_frames=1024 underruns=1 position_ms=143816
+[MEDIA][timing] elapsed_ms=144130 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=6960128 consumed_frames=6951150 buffered_frames=8978 buffer_ms=187 write_frames=1024 underruns=1 position_ms=144815
+[MEDIA][timing] elapsed_ms=145130 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=7008256 consumed_frames=6999293 buffered_frames=8963 buffer_ms=186 write_frames=1024 underruns=1 position_ms=145818
+[MEDIA][timing] elapsed_ms=146140 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=7056384 consumed_frames=7047515 buffered_frames=8869 buffer_ms=184 write_frames=1024 underruns=1 position_ms=146823
+[MEDIA][timing] elapsed_ms=147150 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=7104512 consumed_frames=7095837 buffered_frames=8675 buffer_ms=180 write_frames=1024 underruns=1 position_ms=147829
+[MEDIA][timing] elapsed_ms=148150 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=7152640 consumed_frames=7143800 buffered_frames=8840 buffer_ms=184 write_frames=1024 underruns=1 position_ms=148829
+[MEDIA][timing] elapsed_ms=149160 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=7200768 consumed_frames=7191868 buffered_frames=8900 buffer_ms=185 write_frames=1024 underruns=1 position_ms=149830
+[MEDIA][timing] elapsed_ms=150160 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=7248896 consumed_frames=7240358 buffered_frames=8538 buffer_ms=177 write_frames=1024 underruns=1 position_ms=150840
+[MEDIA][timing] elapsed_ms=151170 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=7296000 consumed_frames=7287363 buffered_frames=8637 buffer_ms=179 write_frames=1024 underruns=1 position_ms=151820
+[MEDIA][timing] elapsed_ms=152160 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=7344128 consumed_frames=7335246 buffered_frames=8882 buffer_ms=185 write_frames=1024 underruns=1 position_ms=152817
+[MEDIA][timing] elapsed_ms=153150 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=7392256 consumed_frames=7383442 buffered_frames=8814 buffer_ms=183 write_frames=1024 underruns=1 position_ms=153821
+[MEDIA][timing] elapsed_ms=154170 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=7440384 consumed_frames=7432198 buffered_frames=8186 buffer_ms=170 write_frames=1024 underruns=1 position_ms=154837
+[MEDIA][timing] elapsed_ms=155180 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=7488512 consumed_frames=7479989 buffered_frames=8523 buffer_ms=177 write_frames=1024 underruns=1 position_ms=155833
+[MEDIA][timing] elapsed_ms=156180 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=7536640 consumed_frames=7528117 buffered_frames=8523 buffer_ms=177 write_frames=1024 underruns=1 position_ms=156835
+[MEDIA][timing] elapsed_ms=157190 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=7584768 consumed_frames=7576529 buffered_frames=8239 buffer_ms=171 write_frames=1024 underruns=1 position_ms=157844
+[MEDIA][timing] elapsed_ms=158190 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=7632896 consumed_frames=7623769 buffered_frames=9127 buffer_ms=190 write_frames=1024 underruns=1 position_ms=158828
+[MEDIA][timing] elapsed_ms=159180 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=7680000 consumed_frames=7671194 buffered_frames=8806 buffer_ms=183 write_frames=1024 underruns=1 position_ms=159816
+[MEDIA][timing] elapsed_ms=160170 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=7728128 consumed_frames=7719460 buffered_frames=8668 buffer_ms=180 write_frames=1024 underruns=1 position_ms=160822
+[MEDIA][timing] elapsed_ms=161190 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=7776256 consumed_frames=7767567 buffered_frames=8689 buffer_ms=181 write_frames=1024 underruns=1 position_ms=161824
+[MEDIA][timing] elapsed_ms=162190 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[DEV-RESOURCES] ticks=68921 fds=158 pending=3 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=68921 used=292671488 private=115523584 shared=6074368 pt=2244608 fs=0 graphics=0 tasks=53 users=53 heap=5768424 reusable=11008792 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=7824384 consumed_frames=7815841 buffered_frames=8543 buffer_ms=177 write_frames=1024 underruns=1 position_ms=162830
+[MEDIA][timing] elapsed_ms=163200 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=7872512 consumed_frames=7864532 buffered_frames=7980 buffer_ms=166 write_frames=1024 underruns=1 position_ms=163844
+[MEDIA][timing] elapsed_ms=164210 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=7920640 consumed_frames=7911828 buffered_frames=8812 buffer_ms=183 write_frames=1024 underruns=1 position_ms=164829
+[MEDIA][timing] elapsed_ms=165210 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=7968768 consumed_frames=7959647 buffered_frames=9121 buffer_ms=190 write_frames=1024 underruns=1 position_ms=165825
+[MEDIA][timing] elapsed_ms=166210 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=8016896 consumed_frames=8009534 buffered_frames=7362 buffer_ms=153 write_frames=1024 underruns=2 position_ms=166865
+[MEDIA][timing] elapsed_ms=167290 submit_max_ms=60 producer_gap_max_ms=110 low_water_events=2
+[MEDIA][playback] submitted_frames=8064000 consumed_frames=8055641 buffered_frames=8359 buffer_ms=174 write_frames=1024 underruns=3 position_ms=167825
+[MEDIA][timing] elapsed_ms=168290 submit_max_ms=50 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=8112128 consumed_frames=8103664 buffered_frames=8464 buffer_ms=176 write_frames=1024 underruns=3 position_ms=168826
+[MEDIA][timing] elapsed_ms=169300 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=8160256 consumed_frames=8152038 buffered_frames=8218 buffer_ms=171 write_frames=1024 underruns=3 position_ms=169834
+[MEDIA][timing] elapsed_ms=170300 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=8208384 consumed_frames=8199270 buffered_frames=9114 buffer_ms=189 write_frames=1024 underruns=3 position_ms=170818
+[MEDIA][timing] elapsed_ms=171290 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=8256512 consumed_frames=8247524 buffered_frames=8988 buffer_ms=187 write_frames=1024 underruns=3 position_ms=171823
+[MEDIA][timing] elapsed_ms=172300 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=8304640 consumed_frames=8295987 buffered_frames=8653 buffer_ms=180 write_frames=1024 underruns=3 position_ms=172833
+[MEDIA][timing] elapsed_ms=173310 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=8352768 consumed_frames=8343651 buffered_frames=9117 buffer_ms=189 write_frames=1024 underruns=3 position_ms=173826
+[MEDIA][timing] elapsed_ms=174300 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=8400896 consumed_frames=8391872 buffered_frames=9024 buffer_ms=188 write_frames=1024 underruns=3 position_ms=174830
+[MEDIA][timing] elapsed_ms=175310 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=8448000 consumed_frames=8439194 buffered_frames=8806 buffer_ms=183 write_frames=1024 underruns=3 position_ms=175816
+[MEDIA][timing] elapsed_ms=176310 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=8496128 consumed_frames=8487558 buffered_frames=8570 buffer_ms=178 write_frames=1024 underruns=3 position_ms=176824
+[MEDIA][timing] elapsed_ms=177340 submit_max_ms=30 producer_gap_max_ms=80 low_water_events=2
+[MEDIA][playback] submitted_frames=8544256 consumed_frames=8535908 buffered_frames=8348 buffer_ms=173 write_frames=1024 underruns=3 position_ms=177831
+[MEDIA][timing] elapsed_ms=178330 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=8592384 consumed_frames=8584512 buffered_frames=7872 buffer_ms=164 write_frames=1024 underruns=3 position_ms=178844
+[MEDIA][timing] elapsed_ms=179340 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=8640512 consumed_frames=8631668 buffered_frames=8844 buffer_ms=184 write_frames=1024 underruns=3 position_ms=179826
+[MEDIA][timing] elapsed_ms=180320 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=8688640 consumed_frames=8685116 buffered_frames=3524 buffer_ms=73 write_frames=1024 underruns=4 position_ms=180939
+[MEDIA][timing] elapsed_ms=181480 submit_max_ms=50 producer_gap_max_ms=70 low_water_events=2
+[MEDIA][playback] submitted_frames=8736768 consumed_frames=8727852 buffered_frames=8916 buffer_ms=185 write_frames=1024 underruns=6 position_ms=181830
+[MEDIA][timing] elapsed_ms=182470 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=8784896 consumed_frames=8776133 buffered_frames=8763 buffer_ms=182 write_frames=1024 underruns=6 position_ms=182836
+[MEDIA][timing] elapsed_ms=183470 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=8832000 consumed_frames=8822931 buffered_frames=9069 buffer_ms=188 write_frames=1024 underruns=6 position_ms=183811
+[MEDIA][timing] elapsed_ms=184450 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=8880128 consumed_frames=8871231 buffered_frames=8897 buffer_ms=185 write_frames=1024 underruns=6 position_ms=184817
+[MEDIA][timing] elapsed_ms=185460 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=8928256 consumed_frames=8919407 buffered_frames=8849 buffer_ms=184 write_frames=1024 underruns=6 position_ms=185820
+[MEDIA][timing] elapsed_ms=186460 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=8976384 consumed_frames=8967352 buffered_frames=9032 buffer_ms=188 write_frames=1024 underruns=6 position_ms=186819
+[MEDIA][timing] elapsed_ms=187460 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=9024512 consumed_frames=9015510 buffered_frames=9002 buffer_ms=187 write_frames=1024 underruns=6 position_ms=187823
+[MEDIA][timing] elapsed_ms=188480 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9072640 consumed_frames=9063747 buffered_frames=8893 buffer_ms=185 write_frames=1024 underruns=6 position_ms=188828
+[MEDIA][timing] elapsed_ms=189480 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[AUDIOD] dma-progress frames=25949323 lpib=2235
+[MEDIA][playback] submitted_frames=9120768 consumed_frames=9112394 buffered_frames=8374 buffer_ms=174 write_frames=1024 underruns=6 position_ms=189841
+[MEDIA][timing] elapsed_ms=190450 submit_max_ms=70 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9168896 consumed_frames=9160033 buffered_frames=8863 buffer_ms=184 write_frames=1024 underruns=6 position_ms=190834
+[MEDIA][timing] elapsed_ms=191440 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[DEV-RESOURCES] ticks=71921 fds=158 pending=4 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=71921 used=292671488 private=115523584 shared=6074368 pt=2244608 fs=0 graphics=0 tasks=53 users=53 heap=5768520 reusable=11008696 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=9216000 consumed_frames=9207230 buffered_frames=8770 buffer_ms=182 write_frames=1024 underruns=6 position_ms=191817
+[MEDIA][timing] elapsed_ms=192430 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9264128 consumed_frames=9255607 buffered_frames=8521 buffer_ms=177 write_frames=1024 underruns=6 position_ms=192825
+[MEDIA][timing] elapsed_ms=193450 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=9312256 consumed_frames=9303282 buffered_frames=8974 buffer_ms=186 write_frames=1024 underruns=6 position_ms=193818
+[MEDIA][timing] elapsed_ms=194440 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9360384 consumed_frames=9351634 buffered_frames=8750 buffer_ms=182 write_frames=1024 underruns=6 position_ms=194825
+[MEDIA][timing] elapsed_ms=195450 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=9408512 consumed_frames=9399403 buffered_frames=9109 buffer_ms=189 write_frames=1024 underruns=6 position_ms=195820
+[MEDIA][timing] elapsed_ms=196440 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9456640 consumed_frames=9447615 buffered_frames=9025 buffer_ms=188 write_frames=1024 underruns=6 position_ms=196825
+[MEDIA][timing] elapsed_ms=197450 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9504768 consumed_frames=9495870 buffered_frames=8898 buffer_ms=185 write_frames=1024 underruns=6 position_ms=197830
+[MEDIA][timing] elapsed_ms=198460 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9552896 consumed_frames=9544139 buffered_frames=8757 buffer_ms=182 write_frames=1024 underruns=6 position_ms=198836
+[MEDIA][timing] elapsed_ms=199480 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=9600000 consumed_frames=9590925 buffered_frames=9075 buffer_ms=189 write_frames=1024 underruns=6 position_ms=199810
+[MEDIA][timing] elapsed_ms=200440 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=9648128 consumed_frames=9639195 buffered_frames=8933 buffer_ms=186 write_frames=1024 underruns=6 position_ms=200816
+[MEDIA][timing] elapsed_ms=201450 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=9696256 consumed_frames=9687541 buffered_frames=8715 buffer_ms=181 write_frames=1024 underruns=6 position_ms=201823
+[MEDIA][timing] elapsed_ms=202460 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9744384 consumed_frames=9735197 buffered_frames=9187 buffer_ms=191 write_frames=1024 underruns=6 position_ms=202816
+[MEDIA][timing] elapsed_ms=203460 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9792512 consumed_frames=9783526 buffered_frames=8986 buffer_ms=187 write_frames=1024 underruns=6 position_ms=203823
+[MEDIA][timing] elapsed_ms=204480 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=9840640 consumed_frames=9832182 buffered_frames=8458 buffer_ms=176 write_frames=1024 underruns=6 position_ms=204837
+[MEDIA][timing] elapsed_ms=205480 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=9888768 consumed_frames=9880007 buffered_frames=8761 buffer_ms=182 write_frames=1024 underruns=6 position_ms=205833
+[MEDIA][timing] elapsed_ms=206480 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9936896 consumed_frames=9927868 buffered_frames=9028 buffer_ms=188 write_frames=1024 underruns=6 position_ms=206830
+[MEDIA][timing] elapsed_ms=207480 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=9984000 consumed_frames=9975106 buffered_frames=8894 buffer_ms=185 write_frames=1024 underruns=6 position_ms=207814
+[MEDIA][timing] elapsed_ms=208480 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10032128 consumed_frames=10024021 buffered_frames=8107 buffer_ms=168 write_frames=1024 underruns=6 position_ms=208833
+[MEDIA][timing] elapsed_ms=209500 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=10080256 consumed_frames=10071612 buffered_frames=8644 buffer_ms=180 write_frames=1024 underruns=6 position_ms=209825
+[MEDIA][timing] elapsed_ms=210480 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10128384 consumed_frames=10119381 buffered_frames=9003 buffer_ms=187 write_frames=1024 underruns=6 position_ms=210820
+[MEDIA][timing] elapsed_ms=211480 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10176512 consumed_frames=10167729 buffered_frames=8783 buffer_ms=182 write_frames=1024 underruns=6 position_ms=211827
+[MEDIA][timing] elapsed_ms=212490 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10224640 consumed_frames=10216095 buffered_frames=8545 buffer_ms=178 write_frames=1024 underruns=6 position_ms=212835
+[MEDIA][timing] elapsed_ms=213510 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=10272768 consumed_frames=10263868 buffered_frames=8900 buffer_ms=185 write_frames=1024 underruns=6 position_ms=213830
+[MEDIA][timing] elapsed_ms=214510 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10320896 consumed_frames=10311965 buffered_frames=8931 buffer_ms=186 write_frames=1024 underruns=6 position_ms=214832
+[MEDIA][timing] elapsed_ms=215510 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10368000 consumed_frames=10359717 buffered_frames=8283 buffer_ms=172 write_frames=1024 underruns=6 position_ms=215827
+[MEDIA][timing] elapsed_ms=216500 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10416128 consumed_frames=10407563 buffered_frames=8565 buffer_ms=178 write_frames=1024 underruns=6 position_ms=216824
+[MEDIA][timing] elapsed_ms=217470 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10464256 consumed_frames=10455836 buffered_frames=8420 buffer_ms=175 write_frames=1024 underruns=6 position_ms=217829
+[MEDIA][timing] elapsed_ms=218480 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=10512384 consumed_frames=10503246 buffered_frames=9138 buffer_ms=190 write_frames=1024 underruns=6 position_ms=218817
+[MEDIA][timing] elapsed_ms=219460 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10560512 consumed_frames=10551407 buffered_frames=9105 buffer_ms=189 write_frames=1024 underruns=6 position_ms=219820
+[MEDIA][timing] elapsed_ms=220470 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10608640 consumed_frames=10599718 buffered_frames=8922 buffer_ms=185 write_frames=1024 underruns=6 position_ms=220827
+[MEDIA][timing] elapsed_ms=221470 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[DEV-RESOURCES] ticks=74921 fds=158 pending=3 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=74921 used=292671488 private=115523584 shared=6074368 pt=2244608 fs=0 graphics=0 tasks=53 users=53 heap=5768424 reusable=11008792 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=10656768 consumed_frames=10647925 buffered_frames=8843 buffer_ms=184 write_frames=1024 underruns=6 position_ms=221831
+[MEDIA][timing] elapsed_ms=222480 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=10704896 consumed_frames=10696191 buffered_frames=8705 buffer_ms=181 write_frames=1024 underruns=6 position_ms=222837
+[MEDIA][timing] elapsed_ms=223490 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10752000 consumed_frames=10743289 buffered_frames=8711 buffer_ms=181 write_frames=1024 underruns=6 position_ms=223818
+[MEDIA][timing] elapsed_ms=224470 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10800128 consumed_frames=10791711 buffered_frames=8417 buffer_ms=175 write_frames=1024 underruns=6 position_ms=224827
+[MEDIA][timing] elapsed_ms=225490 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10848256 consumed_frames=10839575 buffered_frames=8681 buffer_ms=180 write_frames=1024 underruns=6 position_ms=225824
+[MEDIA][timing] elapsed_ms=226480 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10896384 consumed_frames=10887741 buffered_frames=8643 buffer_ms=180 write_frames=1024 underruns=6 position_ms=226827
+[MEDIA][timing] elapsed_ms=227490 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=10944512 consumed_frames=10935601 buffered_frames=8911 buffer_ms=185 write_frames=1024 underruns=6 position_ms=227825
+[MEDIA][timing] elapsed_ms=228490 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=10992640 consumed_frames=10983901 buffered_frames=8739 buffer_ms=182 write_frames=1024 underruns=6 position_ms=228831
+[MEDIA][timing] elapsed_ms=229500 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=11040768 consumed_frames=11032266 buffered_frames=8502 buffer_ms=177 write_frames=1024 underruns=6 position_ms=229838
+[MEDIA][timing] elapsed_ms=230510 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11088896 consumed_frames=11079909 buffered_frames=8987 buffer_ms=187 write_frames=1024 underruns=6 position_ms=230831
+[MEDIA][timing] elapsed_ms=231510 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=11136000 consumed_frames=11127356 buffered_frames=8644 buffer_ms=180 write_frames=1024 underruns=6 position_ms=231819
+[MEDIA][timing] elapsed_ms=232500 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=11184128 consumed_frames=11175909 buffered_frames=8219 buffer_ms=171 write_frames=1024 underruns=6 position_ms=232831
+[MEDIA][timing] elapsed_ms=233520 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11232256 consumed_frames=11223379 buffered_frames=8877 buffer_ms=184 write_frames=1024 underruns=6 position_ms=233820
+[MEDIA][timing] elapsed_ms=234510 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=11280384 consumed_frames=11271571 buffered_frames=8813 buffer_ms=183 write_frames=1024 underruns=6 position_ms=234824
+[MEDIA][timing] elapsed_ms=235510 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11328512 consumed_frames=11319784 buffered_frames=8728 buffer_ms=181 write_frames=1024 underruns=6 position_ms=235828
+[MEDIA][timing] elapsed_ms=236520 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=2
+[MEDIA][playback] submitted_frames=11376640 consumed_frames=11367555 buffered_frames=9085 buffer_ms=189 write_frames=1024 underruns=6 position_ms=236824
+[MEDIA][timing] elapsed_ms=237510 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11424768 consumed_frames=11415926 buffered_frames=8842 buffer_ms=184 write_frames=1024 underruns=6 position_ms=237831
+[MEDIA][timing] elapsed_ms=238520 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11472896 consumed_frames=11464030 buffered_frames=8866 buffer_ms=184 write_frames=1024 underruns=6 position_ms=238833
+[MEDIA][timing] elapsed_ms=239530 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11520000 consumed_frames=11510916 buffered_frames=9084 buffer_ms=189 write_frames=1024 underruns=6 position_ms=239810
+[MEDIA][timing] elapsed_ms=240510 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11568128 consumed_frames=11559580 buffered_frames=8548 buffer_ms=178 write_frames=1024 underruns=6 position_ms=240824
+[MEDIA][timing] elapsed_ms=241520 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11616256 consumed_frames=11607405 buffered_frames=8851 buffer_ms=184 write_frames=1024 underruns=6 position_ms=241820
+[MEDIA][timing] elapsed_ms=242520 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11664384 consumed_frames=11656076 buffered_frames=8308 buffer_ms=173 write_frames=1024 underruns=6 position_ms=242834
+[MEDIA][timing] elapsed_ms=243550 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=2
+[MEDIA][playback] submitted_frames=11712512 consumed_frames=11703394 buffered_frames=9118 buffer_ms=189 write_frames=1024 underruns=6 position_ms=243820
+[MEDIA][timing] elapsed_ms=244530 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11760640 consumed_frames=11751650 buffered_frames=8990 buffer_ms=187 write_frames=1024 underruns=6 position_ms=244826
+[MEDIA][timing] elapsed_ms=245540 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11808768 consumed_frames=11799932 buffered_frames=8836 buffer_ms=184 write_frames=1024 underruns=6 position_ms=245831
+[MEDIA][timing] elapsed_ms=246550 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=11856896 consumed_frames=11848141 buffered_frames=8755 buffer_ms=182 write_frames=1024 underruns=6 position_ms=246836
+[MEDIA][timing] elapsed_ms=247550 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=11904000 consumed_frames=11895218 buffered_frames=8782 buffer_ms=182 write_frames=1024 underruns=6 position_ms=247817
+[MEDIA][timing] elapsed_ms=248540 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=11952128 consumed_frames=11943823 buffered_frames=8305 buffer_ms=173 write_frames=1024 underruns=6 position_ms=248829
+[MEDIA][timing] elapsed_ms=249550 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[AUDIOD] dma-progress frames=28829694 lpib=7214
+[MEDIA][playback] submitted_frames=12000256 consumed_frames=11991515 buffered_frames=8741 buffer_ms=182 write_frames=1024 underruns=6 position_ms=249823
+[MEDIA][timing] elapsed_ms=250550 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=12048384 consumed_frames=12039885 buffered_frames=8499 buffer_ms=177 write_frames=1024 underruns=6 position_ms=250830
+[MEDIA][timing] elapsed_ms=251560 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[DEV-RESOURCES] ticks=77921 fds=158 pending=4 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=77921 used=292671488 private=115523584 shared=6074368 pt=2244608 fs=0 graphics=0 tasks=53 users=53 heap=5768520 reusable=11008696 ramfs=0 unknown=0
+[MEDIA][playback] submitted_frames=12096512 consumed_frames=12087635 buffered_frames=8877 buffer_ms=184 write_frames=1024 underruns=6 position_ms=251825
+[MEDIA][timing] elapsed_ms=252550 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=12144640 consumed_frames=12135820 buffered_frames=8820 buffer_ms=183 write_frames=1024 underruns=6 position_ms=252829
+[MEDIA][timing] elapsed_ms=253560 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=12192768 consumed_frames=12184141 buffered_frames=8627 buffer_ms=179 write_frames=1024 underruns=6 position_ms=253836
+[MEDIA][timing] elapsed_ms=254570 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=12240896 consumed_frames=12232333 buffered_frames=8563 buffer_ms=178 write_frames=1024 underruns=6 position_ms=254840
+[MEDIA][timing] elapsed_ms=255690 submit_max_ms=110 producer_gap_max_ms=70 low_water_events=2
+[MEDIA][playback] submitted_frames=12288000 consumed_frames=12279127 buffered_frames=8873 buffer_ms=184 write_frames=1024 underruns=6 position_ms=255815
+[MEDIA][timing] elapsed_ms=256560 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=2
+[MEDIA][playback] submitted_frames=12336128 consumed_frames=12327021 buffered_frames=9107 buffer_ms=189 write_frames=1024 underruns=6 position_ms=256812
+[MEDIA][timing] elapsed_ms=257570 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][playback] submitted_frames=12384256 consumed_frames=12375699 buffered_frames=8557 buffer_ms=178 write_frames=1024 underruns=6 position_ms=257827
+[MEDIA][timing] elapsed_ms=258570 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=2
+[MEDIA][eof] consumed_frames=
+12420864
+ position_ms=
+258768
+ duration_ms=
+258768
+[MEDIA][wav-open] encoding=pcm-s16le rate_hz=
+48000
+ channels=
+2
+[MEDIA][format] input_rate_hz=
+48000
+ input_channels=
+2
+ output_rate_hz=
+48000
+[MEDIA][pcm-first] frame_count=
+1024
+ sample_count=
+2048
+ byte_count=
+4096
+ nonzero=
+2048
+ min=
+[MEDIA][playback] submitted_frames=48128 consumed_frames=40297 buffered_frames=7831 buffer_ms=163 write_frames=1024 underruns=0 position_ms=839
+[MEDIA][timing] elapsed_ms=910 submit_max_ms=10 producer_gap_max_ms=90 low_water_events=0
+[MEDIA][playback] submitted_frames=96256 consumed_frames=87719 buffered_frames=8537 buffer_ms=177 write_frames=1024 underruns=0 position_ms=1827
+[MEDIA][timing] elapsed_ms=1910 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=144384 consumed_frames=135457 buffered_frames=8927 buffer_ms=185 write_frames=1024 underruns=0 position_ms=2822
+[MEDIA][timing] elapsed_ms=2900 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=192512 consumed_frames=183641 buffered_frames=8871 buffer_ms=184 write_frames=1024 underruns=0 position_ms=3825
+[MEDIA][timing] elapsed_ms=3910 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=240640 consumed_frames=232197 buffered_frames=8443 buffer_ms=175 write_frames=1024 underruns=0 position_ms=4837
+[MEDIA][timing] elapsed_ms=4920 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=288768 consumed_frames=279861 buffered_frames=8907 buffer_ms=185 write_frames=1024 underruns=0 position_ms=5830
+[MEDIA][timing] elapsed_ms=5910 submit_max_ms=30 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=336896 consumed_frames=328730 buffered_frames=8166 buffer_ms=170 write_frames=1024 underruns=0 position_ms=6848
+[MEDIA][timing] elapsed_ms=6940 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=384000 consumed_frames=375282 buffered_frames=8718 buffer_ms=181 write_frames=1024 underruns=0 position_ms=7818
+[MEDIA][timing] elapsed_ms=7910 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=432128 consumed_frames=424078 buffered_frames=8050 buffer_ms=167 write_frames=1024 underruns=0 position_ms=8834
+[MEDIA][timing] elapsed_ms=8940 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=480256 consumed_frames=471331 buffered_frames=8925 buffer_ms=185 write_frames=1024 underruns=0 position_ms=9819
+[MEDIA][timing] elapsed_ms=9920 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=528384 consumed_frames=520052 buffered_frames=8332 buffer_ms=173 write_frames=1024 underruns=0 position_ms=10834
+[MEDIA][timing] elapsed_ms=10930 submit_max_ms=10 producer_gap_max_ms=70 low_water_events=0
+[MEDIA][playback] submitted_frames=576512 consumed_frames=568432 buffered_frames=8080 buffer_ms=168 write_frames=1024 underruns=0 position_ms=11842
+[MEDIA][timing] elapsed_ms=11940 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=624640 consumed_frames=616581 buffered_frames=8059 buffer_ms=167 write_frames=1024 underruns=0 position_ms=12845
+[MEDIA][timing] elapsed_ms=12950 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=672768 consumed_frames=664345 buffered_frames=8423 buffer_ms=175 write_frames=1024 underruns=0 position_ms=13840
+[MEDIA][timing] elapsed_ms=13950 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][playback] submitted_frames=720896 consumed_frames=713065 buffered_frames=7831 buffer_ms=163 write_frames=1024 underruns=0 position_ms=14855
+[MEDIA][timing] elapsed_ms=14970 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=768000 consumed_frames=759427 buffered_frames=8573 buffer_ms=178 write_frames=1024 underruns=0 position_ms=15821
+[MEDIA][timing] elapsed_ms=15930 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][playback] submitted_frames=816128 consumed_frames=807713 buffered_frames=8415 buffer_ms=175 write_frames=1024 underruns=0 position_ms=16827
+[MEDIA][timing] elapsed_ms=16940 submit_max_ms=30 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][playback] submitted_frames=864000 consumed_frames=855528 buffered_frames=8472 buffer_ms=176 write_frames=768 underruns=0 position_ms=17823
+[MEDIA][timing] elapsed_ms=17940 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][eof] consumed_frames=
+864000
+ position_ms=
+18000
+ duration_ms=
+18000
+[DEV-RESOURCES] ticks=80921 fds=158 pending=5 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=80921 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5770568 reusable=11006648 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=31710394 lpib=234
+[DEV-RESOURCES] ticks=83922 fds=158 pending=3 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=83922 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5770472 reusable=11006744 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=86923 fds=158 pending=2 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=86923 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5770472 reusable=11006744 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=34590973 lpib=5421
+[DEV-RESOURCES] ticks=89924 fds=158 pending=4 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=89924 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5770568 reusable=11006648 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=92927 fds=158 pending=2 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=92927 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5770472 reusable=11006744 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=37471471 lpib=10527
+[DEV-RESOURCES] ticks=95928 fds=158 pending=3 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=95928 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5770568 reusable=11006648 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=98928 fds=158 pending=2 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=98928 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5772520 reusable=11004696 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=40351728 lpib=3104
+[DEV-RESOURCES] ticks=101928 fds=158 pending=4 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=101928 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5772616 reusable=11004600 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=104930 fds=158 pending=3 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=104930 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5772520 reusable=11004696 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=43232221 lpib=8205
+[DEV-RESOURCES] ticks=107930 fds=158 pending=2 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=107930 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5772520 reusable=11004696 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=110930 fds=158 pending=3 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=110930 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5777112 reusable=11000104 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=46113079 lpib=1433
+[DEV-RESOURCES] ticks=113930 fds=158 pending=3 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=113930 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5772616 reusable=11004600 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=116931 fds=158 pending=4 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=116931 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5774664 reusable=11002552 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=48993600 lpib=6512
+[DEV-RESOURCES] ticks=119931 fds=158 pending=2 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=119931 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5774568 reusable=11002648 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=122931 fds=158 pending=2 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=122931 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5774568 reusable=11002648 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=51874110 lpib=11630
+[DEV-RESOURCES] ticks=125931 fds=158 pending=2 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=125931 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5774568 reusable=11002648 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=128931 fds=158 pending=6 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=128931 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5779160 reusable=10998056 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=131781 fds=158 pending=4 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=131781 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5774664 reusable=11002552 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=54754315 lpib=4155
+[DEV-RESOURCES] ticks=134781 fds=158 pending=2 replies=1 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=134781 used=292155392 private=115003392 shared=6074368 pt=2248704 fs=0 graphics=0 tasks=53 users=53 heap=5776616 reusable=11000600 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=137781 fds=158 pending=3 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=137781 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5776712 reusable=11000504 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=57634805 lpib=9253
+[DEV-RESOURCES] ticks=140781 fds=158 pending=2 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=140781 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5776616 reusable=11000600 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=143707 fds=158 pending=2 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=143707 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5776616 reusable=11000600 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=60515507 lpib=2275
+[DEV-RESOURCES] ticks=146707 fds=158 pending=1 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=146707 used=292147200 private=115003392 shared=6074368 pt=2240512 fs=0 graphics=0 tasks=53 users=53 heap=5776520 reusable=11000696 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=149707 fds=155 pending=5 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=149707 used=292016128 private=114917376 shared=6070272 pt=2199552 fs=0 graphics=0 tasks=52 users=52 heap=5741632 reusable=11035584 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=63395935 lpib=7311
+[DEV-RESOURCES] ticks=152707 fds=155 pending=2 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=152707 used=292016128 private=114917376 shared=6070272 pt=2199552 fs=0 graphics=0 tasks=52 users=52 heap=5743584 reusable=11033632 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=155707 fds=155 pending=2 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=155707 used=292016128 private=114917376 shared=6070272 pt=2199552 fs=0 graphics=0 tasks=52 users=52 heap=5743584 reusable=11033632 ramfs=0 unknown=0
+[AUDIOD] dma-progress frames=66276617 lpib=313
+[AUDIOD] state Ready
+[DEV-RESOURCES] ticks=158707 fds=149 pending=3 replies=0 deferred=2 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=158707 used=291766272 private=114745344 shared=6066176 pt=2125824 fs=0 graphics=0 tasks=50 users=50 heap=5672928 reusable=11104288 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=161707 fds=135 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=161707 used=285741056 private=110829568 shared=4112384 pt=1970176 fs=0 graphics=0 tasks=46 users=46 heap=5531496 reusable=11245720 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=164486 fds=142 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=164486 used=287715328 private=112762880 shared=4112384 pt=2011136 fs=0 graphics=0 tasks=48 users=48 heap=5605896 reusable=11171320 ramfs=0 unknown=0
+[MEDIA][wav-open] encoding=pcm-s16le rate_hz=
+48000
+ channels=
+2
+[MEDIA][format] input_rate_hz=
+48000
+ input_channels=
+2
+ output_rate_hz=
+48000
+[MEDIA][pcm-first] frame_count=
+1024
+ sample_count=
+2048
+ byte_count=
+4096
+ nonzero=
+2047
+ min=
+[AUDIOD] state Playing
+[AUDIOD] state Ready
+[AUDIOD] state Playing
+[AUDIOD] state Ready
+[DEV-RESOURCES] ticks=167037 fds=135 pending=3 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=167037 used=285741056 private=110829568 shared=4112384 pt=1970176 fs=0 graphics=0 tasks=46 users=46 heap=5531400 reusable=11245816 ramfs=0 unknown=0
+[MEDIA][wav-open] encoding=pcm-s16le rate_hz=
+48000
+ channels=
+2
+[MEDIA][format] input_rate_hz=
+48000
+ input_channels=
+2
+ output_rate_hz=
+48000
+[MEDIA][pcm-first] frame_count=
+1024
+ sample_count=
+2048
+ byte_count=
+4096
+ nonzero=
+2047
+ min=
+[AUDIOD] state Playing
+[DEV-RESOURCES] ticks=169670 fds=145 pending=1 replies=1 deferred=0 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=169670 used=288006144 private=113041408 shared=4116480 pt=2019328 fs=0 graphics=0 tasks=49 users=49 heap=5636600 reusable=11140616 ramfs=0 unknown=0
+[AUDIOD] state Ready
+[AUDIOD] state Playing
+[AUDIOD] state Ready
+[AUDIOD] state Playing
+[AUDIOD] state Ready
+[DEV-RESOURCES] ticks=172596 fds=121 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=172596 used=241754112 private=71159808 shared=16384 pt=1748992 fs=0 graphics=0 tasks=42 users=42 heap=5387712 reusable=11389504 ramfs=0 unknown=0
+[SHUTDOWN] acpi_button at_ms=1735540
+[SHUTDOWN] host_received at_ms=1735540
+[SHUTDOWN] kernel_entry at_ms=1735540
+[SHUTDOWN] storage_dispatch at_ms=1735540
+[SHUTDOWN] kernel_entry at_ms=1735550
+[SHUTDOWN] storage_reply at_ms=1735550 errno=0
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[SHUTDOWN] acpi_s5 at_ms=1735550

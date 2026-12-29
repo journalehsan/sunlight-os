@@ -1,0 +1,243 @@
+/home/user/Applications/Pulse17.sunapp/Program/pactl info
+ftruncate() failed: File too large
+lock: Invalid argument
+setsockopt(SOL_SOCKET, SO_PASSCRED): Function not implemented
+Server String: unix:/run/user/1000/pulse-2-1
+Library Protocol Version: 35
+Server Protocol Version: 35
+Is Local: yes
+Client Index: 1
+Tile Size: 65472
+User Name: 1000
+Host Name: SunlightOS
+Server Name: sunlight-pulse
+Server Version: 0.3.12438-alpha.3
+Default Sample Specification: s16le 2ch 48000Hz
+Default Channel Map: front-left,front-right
+Default Sink: sunlight
+Default Source: (null)
+
+user@sunlight:~$ /home/user/Applications/Pulse17.sunapp/Program/paplay /home/user/Downloads/fixture.wav
+ftruncate() failed: File too large
+lock: Invalid argument
+setsockopt(SOL_SOCKET, SO_PASSCRED): Function not implemented
+
+user@sunlight:~$ /home/user/Applications/Pulse17.sunapp/Program/pactl list short sinks
+ftruncate() failed: File too large
+lock: Invalid argument
+setsockopt(SOL_SOCKET, SO_PASSCRED): Function not implemented
+0	sunlight	sunlight-audiod	s16le 2ch 48000Hz	IDLE
+
+user@sunlight:~$ audioctl status
+device: QEMU HD Audio
+state: Ready
+volume: 65%
+muted: no
+format: 48000 Hz 16-bit 2ch
+pci: 8086:2668
+underruns: 2
+frames: 116953
+system sounds: enabled
+system sounds volume: 60%
+system sound queue: 0
+
+user@sunlight:~$ audioctl stress 2 1800
+opened 56 3 rate=48000 channels=2
+opened 56 4 rate=44100 channels=1
+revision=54 revision_ms=0 render(count,total_ns,max_ns,late)=[2606, 50000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 0, 0]
+56 3 pid=64 app=136 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=15360 consumed=3800 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=7168
+56 4 pid=65 app=138 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=17716 submitted=16384 consumed=4701 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=8467
+control pid=64 muted/restored=Ok((293, 100))
+control pid=65 muted/restored=Ok((293, 100))
+cycles=1 submitted=1843200 consumed=1843200 underruns=0 elapsed_ms=38480
+child=64 status=Ok(0)
+cycles=1 submitted=1843200 consumed=1843200 underruns=0 elapsed_ms=41850
+child=65 status=Ok(0)
+revision=67 revision_ms=0 render(count,total_ns,max_ns,late)=[4561, 180000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 0, 0]
+
+user@sunlight:~$ audioctl stress 3 1100
+opened 56 5 rate=48000 channels=2
+opened 56 6 rate=44100 channels=1
+opened 56 7 rate=48000 channels=2
+revision=79 revision_ms=0 render(count,total_ns,max_ns,late)=[7368, 260000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 0, 0]
+56 5 pid=67 app=142 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=18432 consumed=7080 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=11264
+56 6 pid=68 app=144 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=16000 submitted=17408 consumed=5993 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=9408
+56 7 pid=69 app=146 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=19456 consumed=6720 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=10240
+control pid=67 muted/restored=Ok((293, 100))
+control pid=68 muted/restored=Ok((293, 100))
+control pid=69 muted/restored=Ok((293, 100))
+cycles=1 submitted=1126400 consumed=1126400 underruns=0 elapsed_ms=23630
+child=67 status=Ok(0)
+cycles=1 submitted=1126400 consumed=1126400 underruns=0 elapsed_ms=23620
+cycles=1 submitted=1126400 consumed=1126400 underruns=0 elapsed_ms=25680
+child=68 status=Ok(0)
+child=69 status=Ok(0)
+revision=101 revision_ms=0 render(count,total_ns,max_ns,late)=[8560, 320000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 6, 0]
+
+user@sunlight:~$ audioctl streams
+revision=175 revision_ms=0 render(count,total_ns,max_ns,late)=[12731, 530000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 36, 0]
+
+user@sunlight:~$ audioctl status
+device: QEMU HD Audio
+state: Playing
+volume: 65%
+muted: no
+format: 48000 Hz 16-bit 2ch
+pci: 8086:2668
+underruns: 4
+frames: 13240347
+system sounds: enabled
+system sounds volume: 60%
+system sound queue: 0
+
+user@sunlight:~$ audioctl streams
+revision=244 revision_ms=0 render(count,total_ns,max_ns,late)=[15888, 710000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 2807, 0]
+
+user@sunlight:~$ audioctl status
+device: QEMU HD Audio
+state: Ready
+volume: 65%
+muted: no
+format: 48000 Hz 16-bit 2ch
+pci: 8086:2668
+underruns: 4
+frames: 16817104
+system sounds: enabled
+system sounds volume: 60%
+system sound queue: 0
+
+user@sunlight:~$ audioctl stress 1 1300
+opened 56 25 rate=48000 channels=2
+revision=270 revision_ms=0 render(count,total_ns,max_ns,late)=[16759, 720000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 3304, 0]
+56 25 pid=99 app=202 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=16384 consumed=5514 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=9216
+control pid=99 muted/restored=Ok((293, 100))
+cycles=1 submitted=1331200 consumed=1331200 underruns=0 elapsed_ms=27810
+child=99 status=Ok(0)
+revision=279 revision_ms=0 render(count,total_ns,max_ns,late)=[18054, 770000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 3304, 0]
+
+user@sunlight:~$ audioctl status
+device: QEMU HD Audio
+state: Playing
+volume: 65%
+muted: no
+format: 48000 Hz 16-bit 2ch
+pci: 8086:2668
+underruns: 8
+frames: 19196651
+system sounds: enabled
+system sounds volume: 60%
+system sound queue: 0
+
+user@sunlight:~$ audioctl stress 2 42200
+opened 56 26 rate=48000 channels=2
+opened 56 27 rate=44100 channels=1
+revision=287 revision_ms=0 render(count,total_ns,max_ns,late)=[18911, 790000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 3304, 0]
+56 26 pid=103 app=210 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=16384 consumed=5263 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=9216
+56 27 pid=104 app=212 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=17384 submitted=14336 consumed=2152 underruns=0
+last_starved_ms=0 low_periods=0 empty_periods=0 mixed_source_frames=5644
+control pid=103 muted/restored=Ok((293, 100))
+control pid=104 muted/restored=Ok((293, 100))
+id=26 submitted=4194304 consumed=4182833 underruns=0 elapsed_ms=87370
+id=27 submitted=4194304 consumed=4183265 underruns=0 elapsed_ms=95100
+id=26 submitted=8388608 consumed=8377395 underruns=0 elapsed_ms=174900
+id=27 submitted=8388608 consumed=8376293 underruns=0 elapsed_ms=190400
+id=26 submitted=12582912 consumed=12571316 underruns=0 elapsed_ms=262460
+id=27 submitted=12582912 consumed=12571451 underruns=0 elapsed_ms=285640
+id=26 submitted=16777216 consumed=16764266 underruns=0 elapsed_ms=349930
+id=27 submitted=16777216 consumed=16764357 underruns=0 elapsed_ms=380850
+id=26 submitted=20971520 consumed=20958601 underruns=0 elapsed_ms=437490
+id=27 submitted=20971520 consumed=20958814 underruns=0 elapsed_ms=476210
+id=26 submitted=25165824 consumed=25153821 underruns=0 elapsed_ms=525070
+id=27 submitted=25165824 consumed=25153769 underruns=0 elapsed_ms=571540
+id=26 submitted=29360128 consumed=29348554 underruns=0 elapsed_ms=612670
+id=27 submitted=29360128 consumed=29347170 underruns=0 elapsed_ms=666880
+id=26 submitted=33554432 consumed=33541997 underruns=0 elapsed_ms=700300
+id=27 submitted=33554432 consumed=33541499 underruns=0 elapsed_ms=762240
+id=26 submitted=37748736 consumed=37736348 underruns=0 elapsed_ms=787920
+id=27 submitted=37748736 consumed=37736056 underruns=0 elapsed_ms=857530
+id=26 submitted=41943040 consumed=41930459 underruns=0 elapsed_ms=875440
+cycles=1 submitted=43212800 consumed=43212800 underruns=0 elapsed_ms=902130
+child=103 status=Ok(0)
+id=27 submitted=41943040 consumed=41929874 underruns=0 elapsed_ms=952790
+cycles=1 submitted=43212800 consumed=43212800 underruns=0 elapsed_ms=981920
+child=104 status=Ok(0)
+revision=317 revision_ms=10 render(count,total_ns,max_ns,late)=[64838, 1520000000, 30000000, 2]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 35042, 0]
+
+user@sunlight:~$ audioctl status
+device: QEMU HD Audio
+state: Ready
+volume: 65%
+muted: no
+format: 48000 Hz 16-bit 2ch
+pci: 8086:2668
+underruns: 9
+frames: 66446502
+system sounds: enabled
+system sounds volume: 60%
+system sound queue: 0
+
+user@sunlight:~$ sunlight-sessionctl list
+3 1 user running
+
+user@sunlight:~$ melody-mina --session-test
+[session] Ready 0 ms None
+[session] Ready 0 ms None
+[session] Playing 346 ms None
+[session] Playing 406 ms None
+[session] Paused 431 ms None
+[session] Paused 431 ms None
+[session] Paused 3000 ms None
+[session] Paused 3000 ms None
+[session] Playing 3260 ms None
+[session] Playing 3492 ms None
+[session] Ready 0 ms None
+[session] Ok(())
+
+user@sunlight:~$ melody-mina --session-test
+
+[host sent Ctrl+C after Playing serial marker]
+[session] Ready 0 ms None
+[session] Ready 0 ms None
+[session] Playing 369 ms None
+[session] Playing 408 ms None
+[session] Paused 442 ms None
+[session] Paused 442 ms None
+[session] Paused 3000 ms None
+[session] Paused 3000 ms None
+[session] Playing 3386 ms None
+[session] Playing 3415 ms None
+
+user@sunlight:~$ audioctl streams
+revision=329 revision_ms=0 render(count,total_ns,max_ns,late)=[64936, 1520000000, 30000000, 2]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 35042, 0]
+
+user@sunlight:~$ audioctl exercise 48000 2 120 1
+opened 56 31 rate=48000 channels=2
+cycles=1 submitted=122880 consumed=122880 underruns=0 elapsed_ms=2620
+
+user@sunlight:~$ sunlight-sessionctl logout 3
+ok
+
+user@sunlight:~$ sunlight-sessionctl list
+3 1 user stopped
+
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.

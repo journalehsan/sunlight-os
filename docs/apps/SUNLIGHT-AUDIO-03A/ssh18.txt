@@ -1,0 +1,87 @@
+audioctl streams
+revision=618 revision_ms=0 render(count,total_ns,max_ns,late)=[1766, 10000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1659, 0]
+
+user@sunlight:~$ audioctl status
+device: QEMU HD Audio
+state: Playing
+volume: 65%
+muted: no
+format: 48000 Hz 16-bit 2ch
+pci: 8086:2668
+underruns: 2
+frames: 13108227
+system sounds: enabled
+system sounds volume: 60%
+system sound queue: 0
+
+user@sunlight:~$ audioctl streams
+revision=651 revision_ms=0 render(count,total_ns,max_ns,late)=[13901, 540000000, 180000000, 2]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1869, 0]
+
+user@sunlight:~$ melody-mina --session-test
+[session] Ready 0 ms None
+[session] Ready 0 ms None
+[session] Playing 342 ms None
+[session] Playing 408 ms None
+[session] Paused 437 ms None
+[session] Paused 437 ms None
+[session] Paused 3000 ms None
+[session] Paused 3000 ms None
+[session] Playing 3286 ms None
+[session] Playing 3427 ms None
+[session] Ready 0 ms None
+[session] Ok(())
+
+user@sunlight:~$ audioctl status
+device: QEMU HD Audio
+state: Playing
+volume: 65%
+muted: no
+format: 48000 Hz 16-bit 2ch
+pci: 8086:2668
+underruns: 9
+frames: 26733412
+system sounds: enabled
+system sounds volume: 60%
+system sound queue: 0
+
+user@sunlight:~$ audioctl streams
+revision=671 revision_ms=0 render(count,total_ns,max_ns,late)=[26059, 920000000, 180000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 12890, 0]
+
+user@sunlight:~$ memoryctl accounting --tasks
+
+user@sunlight:~$ audioctl streams
+revision=673 revision_ms=10 render(count,total_ns,max_ns,late)=[32374, 970000000, 180000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 19203, 0]
+
+user@sunlight:~$ audioctl streams
+revision=673 revision_ms=0 render(count,total_ns,max_ns,late)=[41356, 1070000000, 180000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 28185, 0]
+
+user@sunlight:~$ audioctl status
+device: QEMU HD Audio
+state: Ready
+volume: 65%
+muted: no
+format: 48000 Hz 16-bit 2ch
+pci: 8086:2668
+underruns: 9
+frames: 47393713
+system sounds: enabled
+system sounds volume: 60%
+system sound queue: 0
+
+user@sunlight:~$ sunlight-sessionctl list
+3 1 user running
+
+user@sunlight:~$ sunlight-sessionctl logout 3
+ok
+
+user@sunlight:~$ sunlight-sessionctl list
+3 1 user stopped
+
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.

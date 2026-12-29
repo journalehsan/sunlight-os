@@ -1,0 +1,79 @@
+audioctl exercise 48000 2 1 100
+opened 58 1 rate=48000 channels=2
+cycles=100 submitted=1024 consumed=1024 underruns=0 elapsed_ms=6400
+
+user@sunlight:~$ audioctl status
+device: QEMU HD Audio
+state: Ready
+volume: 65%
+muted: no
+format: 48000 Hz 16-bit 2ch
+pci: 8086:2668
+underruns: 101
+frames: 318885
+system sounds: enabled
+system sounds volume: 60%
+system sound queue: 0
+
+user@sunlight:~$ sunlight-sessionctl list
+3 1 user running
+
+user@sunlight:~$ /home/user/Applications/Pulse17.sunapp/Program/pactl info
+ftruncate() failed: File too large
+lock: Invalid argument
+setsockopt(SOL_SOCKET, SO_PASSCRED): Function not implemented
+Server String: unix:/run/user/1000/pulse-2-1
+Library Protocol Version: 35
+Server Protocol Version: 35
+Is Local: yes
+Client Index: 1
+Tile Size: 65472
+User Name: 1000
+Host Name: SunlightOS
+Server Name: sunlight-pulse
+Server Version: 0.3.12438-alpha.3
+Default Sample Specification: s16le 2ch 48000Hz
+Default Channel Map: front-left,front-right
+Default Sink: sunlight
+Default Source: (null)
+
+user@sunlight:~$ /home/user/Applications/Pulse17.sunapp/Program/pactl list short sinks
+ftruncate() failed: File too large
+lock: Invalid argument
+setsockopt(SOL_SOCKET, SO_PASSCRED): Function not implemented
+0	sunlight	sunlight-audiod	s16le 2ch 48000Hz	IDLE
+
+user@sunlight:~$ /home/user/Applications/Pulse17.sunapp/Program/paplay /home/user/Downloads/fixture.wav
+ftruncate() failed: File too large
+lock: Invalid argument
+setsockopt(SOL_SOCKET, SO_PASSCRED): Function not implemented
+
+user@sunlight:~$ audioctl capture
+capture: open failed: ServiceUnavailable
+
+user@sunlight:~$ audioctl status
+device: QEMU HD Audio
+state: Ready
+volume: 65%
+muted: no
+format: 48000 Hz 16-bit 2ch
+pci: 8086:2668
+underruns: 103
+frames: 436752
+system sounds: enabled
+system sounds volume: 60%
+system sound queue: 0
+
+user@sunlight:~$ audioctl exercise 48000 2 300 1
+opened 58 102 rate=48000 channels=2
+cycles=1 submitted=307200 consumed=307200 underruns=0 elapsed_ms=6460
+
+user@sunlight:~$ audioctl capture
+capture: open failed: ServiceUnavailable
+
+user@sunlight:~$ sunlight-sessionctl logout 3
+ok
+
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.

@@ -1,0 +1,7 @@
+[UNIX-FIX] reserved session bind denied
+[UNIX-FIX] wrong UID Linux connect returned ECONNREFUSED
+[UNIX-FIX] nonroot native registration denied
+[UNIX-FIX] denied client left queue empty
+[UNIX-FIX] credential mismatch, malformed and unscoped messages denied
+[UNIX-FIX] post-close Linux connect returned ECONNREFUSED
+[UNIX-FIX] PASS exchange, close, refusal and rebind

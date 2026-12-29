@@ -1,0 +1,56 @@
+audioctl exercise 48000 2 1 100
+opened 56 1 rate=48000 channels=2
+cycles=100 submitted=1024 consumed=1024 underruns=0 elapsed_ms=6740
+
+user@sunlight:~$ audioctl status
+device: QEMU HD Audio
+state: Ready
+volume: 65%
+muted: no
+format: 48000 Hz 16-bit 2ch
+pci: 8086:2668
+underruns: 0
+frames: 317921
+system sounds: enabled
+system sounds volume: 60%
+system sound queue: 0
+
+user@sunlight:~$ audioctl stress 2 42200
+opened 56 101 rate=48000 channels=2
+opened 56 102 rate=44100 channels=1
+revision=610 revision_ms=0 render(count,total_ns,max_ns,late)=[107, 10000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1, 0]
+56 101 pid=61 app=130 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=13312 consumed=3240 underruns=1
+last_starved_ms=83280 low_periods=7 empty_periods=2 mixed_source_frames=7168
+56 102 pid=62 app=132 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=20980 submitted=14336 consumed=1024 underruns=1
+last_starved_ms=83290 low_periods=6 empty_periods=4 mixed_source_frames=4787
+control pid=61 muted/restored=Ok((293, 100))
+control pid=62 muted/restored=Ok((293, 100))
+id=101 submitted=4194304 consumed=4181311 underruns=1 elapsed_ms=91410
+id=102 submitted=4194304 consumed=4181274 underruns=1 elapsed_ms=99400
+id=101 submitted=8388608 consumed=8377235 underruns=1 elapsed_ms=182390
+id=102 submitted=8388608 consumed=8378301 underruns=1 elapsed_ms=197520
+id=101 submitted=12582912 consumed=12570632 underruns=1 elapsed_ms=268640
+id=102 submitted=12582912 consumed=12571797 underruns=2 elapsed_ms=293190
+id=101 submitted=16777216 consumed=16766182 underruns=1 elapsed_ms=356590
+id=102 submitted=16777216 consumed=16766355 underruns=2 elapsed_ms=387290
+id=101 submitted=20971520 consumed=20958765 underruns=2 elapsed_ms=443350
+id=102 submitted=20971520 consumed=20958304 underruns=2 elapsed_ms=481910
+id=101 submitted=25165824 consumed=25153628 underruns=3 elapsed_ms=531020
+id=102 submitted=25165824 consumed=25154629 underruns=2 elapsed_ms=576250
+id=101 submitted=29360128 consumed=29349094 underruns=4 elapsed_ms=617900
+id=102 submitted=29360128 consumed=29348063 underruns=2 elapsed_ms=671810
+id=101 submitted=33554432 consumed=33542651 underruns=4 elapsed_ms=707630
+id=102 submitted=33554432 consumed=33542098 underruns=2 elapsed_ms=771720
+id=101 submitted=37748736 consumed=37736363 underruns=4 elapsed_ms=799400
+id=102 submitted=37748736 consumed=37736999 underruns=2 elapsed_ms=871640
+id=101 submitted=41943040 consumed=41931599 underruns=4 elapsed_ms=891210
+cycles=1 submitted=43212800 consumed=43212800 underruns=4 elapsed_ms=919260
+child=61 status=Ok(0)
+id=102 submitted=41943040 consumed=41931648 underruns=2 elapsed_ms=971600
+cycles=1 submitted=43212800 consumed=43212800 underruns=2 elapsed_ms=1002140
+child=62 status=Ok(0)
+revision=678 revision_ms=0 render(count,total_ns,max_ns,late)=[46048, 1110000000, 180000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 29173, 0]
+
+user@sunlight:~$

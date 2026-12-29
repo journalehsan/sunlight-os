@@ -1,0 +1,26 @@
+
+target/x86_64-unknown-none/release/melody-mina:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000415ae0 <.text+0x15ae0>:
+  415ae0:	55                   	push   %rbp
+  415ae1:	41 57                	push   %r15
+  415ae3:	41 56                	push   %r14
+  415ae5:	41 55                	push   %r13
+  415ae7:	41 54                	push   %r12
+  415ae9:	53                   	push   %rbx
+  415aea:	48 81 ec 18 19 00 00 	sub    $0x1918,%rsp
+  415af1:	48 89 7c 24 10       	mov    %rdi,0x10(%rsp)
+  415af6:	48 89 15 1b d5 12 00 	mov    %rdx,0x12d51b(%rip)        # 0x543018
+  415afd:	48 c7 05 00 d5 12 00 	movq   $0x0,0x12d500(%rip)        # 0x543008
+  415b04:	00 00 00 00
+  415b08:	c6 05 f1 d4 12 00 00 	movb   $0x0,0x12d4f1(%rip)        # 0x543000
+  415b0f:	48 c7 05 f6 d4 12 00 	movq   $0x0,0x12d4f6(%rip)        # 0x543010
+  415b16:	00 00 00 00
+  415b1a:	66 0f ef c0          	pxor   %xmm0,%xmm0
+  415b1e:	66 0f 7f 84 24 a0 03 	movdqa %xmm0,0x3a0(%rsp)
+  415b25:	00 00
+  415b27:	66 0f 7f 84 24 90 03 	movdqa %xmm0,0x390(%rsp)
+  415b2e:	00 00

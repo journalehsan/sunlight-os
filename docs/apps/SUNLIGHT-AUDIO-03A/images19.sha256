@@ -1,0 +1,5 @@
+388a1c7cb342266a0efda24b4d5cb7d3cfd8291918ab541d54acd96ec9a2719d  target/x86_64-unknown-none/release/melody-mina
+29e89575f744a4ff114138503c2c78e5f3e9b980f0904ffed8ef7be928648390  target/x86_64-unknown-none/release/audiod
+80cf1c08e8300adb91ff7a661538a2060b6f1a594338aead9ba537e417db52cf  target/x86_64-unknown-none/release/audioctl
+83063c242dd77f304c370ca70e5f9d4fa505a784c806905393512de3cefbf570  target/x86_64-sunlightos/release/control-panel
+2f794cf0787be5e05cf1c3730e0fdadd202e5f2d02461fd62030c588da0414df  target/x86_64-sunlightos/release/sunlight-vortex-shell

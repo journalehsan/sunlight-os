@@ -1,0 +1,12 @@
+[SCHED] process_mark_finished pid=110 name='melody-mina' reason=exit code=130 (external)
+[SCHED] terminating pid=110 name='melody-mina' reason=exit
+[SCHED] process_mark_finished pid=112 name='melody-mina' reason=exit code=130 (external)
+[SCHED] FINISHED process pid=112 name='melody-mina'
+[SCHED] terminating pid=112 name='melody-mina' reason=exit
+[SCHED] process_reaped pid=112 name='melody-mina' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] FINISHED process pid=110 name='melody-mina'
+[SCHED] process_mark_finished pid=111 name='melody-mina' reason=exit code=130
+[SCHED] terminating pid=111 name='melody-mina' reason=exit
+[SCHED] FINISHED process pid=111 name='melody-mina'
+[SCHED] process_reaped pid=111 name='melody-mina' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=110 name='melody-mina' user_frames=540 page_tables=10 swap_blocks=0 ipc_cleared=0

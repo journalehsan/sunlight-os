@@ -1,0 +1,326 @@
+ls Music
+Recordings/           Catch the Sunlight.ogg          The Living Sunlight.wav
+The Dawn We Made.mp3  Leave a Little Sunlight On.mp3  Music Credits.txt
+
+user@sunlight:~$ sha256sum "Music/The Dawn We Made.mp3"
+sshl: command not found: sha256sum
+
+user@sunlight:~$ ps
+sshl: command not found: ps
+
+user@sunlight:~$ audioctl stress 2 1800
+opened 56 2 rate=48000 channels=2
+opened 56 3 rate=44100 channels=1
+revision=12 revision_ms=0 render(count,total_ns,max_ns,late)=[381, 40000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 3, 0]
+56 2 pid=58 app=124 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=24576 submitted=23552 consumed=11750 underruns=0
+56 3 pid=59 app=126 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=16334 submitted=19456 consumed=8291 underruns=0
+control pid=58 muted/restored=Ok((293, 100))
+control pid=59 muted/restored=Ok((293, 100))
+cycles=1 submitted=1843200 consumed=1843200 underruns=0 elapsed_ms=38510
+child=58 status=Ok(0)
+cycles=1 submitted=1843200 consumed=1843200 underruns=0 elapsed_ms=41930
+child=59 status=Ok(0)
+revision=632 revision_ms=0 render(count,total_ns,max_ns,late)=[2333, 140000000, 20000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 640, 0]
+
+user@sunlight:~$ audioctl stress 1 420
+auopened 56 4 rate=48000 channels=2
+revision=639 revision_ms=0 render(count,total_ns,max_ns,late)=[3018, 200000000, 20000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 640, 0]
+56 4 pid=61 app=130 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=20480 consumed=9576 underruns=0
+control pid=61 muted/restored=Ok((293, 100))
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9030
+child=61 status=Ok(0)
+revision=780 revision_ms=0 render(count,total_ns,max_ns,late)=[3428, 200000000, 20000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 640, 0]
+
+user@sunlight:~$ audioctl stress 3 420
+sshl: command not found: auaudioctl
+
+user@sunlight:~$ audioctl stress 7 420
+opened 56 5 rate=48000 channels=2
+opened 56 6 rate=44100 channels=1
+opened 56 7 rate=48000 channels=2
+opened 56 8 rate=44100 channels=1
+opened 56 9 rate=48000 channels=2
+opened 56 10 rate=44100 channels=1
+opened 56 11 rate=48000 channels=2
+Warning: truncated output (original token count: 614)
+Total output lines: 37
+
+revision=807 revision_ms=10 render(count,total_ns,max_ns,late)=[5077, 400000000, 20000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 646, 0]
+56 5 pid=63 app=134 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=36864 submitted=27648 consumed=15734 underruns=0
+56 6 pid=64 app=136 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=18548 submitted=21504 consumed=9928 underruns=0
+56 7 pid=65 app=138 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=21504 consumed=11047 underruns=0
+56 8 pid=66 app=140 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=16666 submitted=21504 consumed=10321 underruns=0
+56 9 pid=67 app=142 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=23552 consumed=11418 underruns=0
+56 10 pid=68 app=144 image=audioctl rate=44100 ch=1 gai…164 tokens truncated…=430080 consumed=430080 underruns=0 elapsed_ms=9160
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9160
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9120
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9990
+child=64 status=Ok(0)
+child=65 status=Ok(0)
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9950
+child=66 status=Ok(0)
+child=67 status=Ok(0)
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9930
+child=68 status=Ok(0)
+child=69 status=Ok(0)
+revision=1009 revision_ms=10 render(count,total_ns,max_ns,late)=[5525, 520000000, 20000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 851, 0]
+
+user@sunlight:~$ audioctl stress 3 420
+opened 56 12 rate=48000 channels=2
+opened 56 13 rate=44100 channels=1
+opened 56 14 rate=48000 channels=2
+revision=1022 revision_ms=0 render(count,total_ns,max_ns,late)=[5903, 550000000, 20000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 854, 0]
+56 12 pid=71 app=150 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=20480 consumed=9623 underruns=0
+56 13 pid=72 app=152 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=19764 submitted=17408 consumed=5213 underruns=0
+56 14 pid=73 app=154 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=36864 submitted=18432 consumed=5773 underruns=0
+control pid=71 muted/restored=Ok((293, 100))
+control pid=72 muted/restored=Ok((293, 100))
+control pid=73 muted/restored=Ok((293, 100))
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=8960
+child=71 status=Ok(0)
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=8990
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9790
+child=72 status=Ok(0)
+child=73 status=Ok(0)
+revision=1226 revision_ms=10 render(count,total_ns,max_ns,late)=[6357, 590000000, 20000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1082, 0]
+
+user@sunlight:~$ audioctl capture
+capture: open failed: ServiceUnavailable
+
+user@sunlight:~$ audioctl stress 7 420
+opened 56 15 rate=48000 channels=2
+opened 56 16 rate=44100 channels=1
+opened 56 17 rate=48000 channels=2
+opened 56 18 rate=44100 channels=1
+opened 56 19 rate=48000 channels=2
+opened 56 20 rate=44100 channels=1
+opened 56 21 rate=48000 channels=2
+revision=1253 revision_ms=10 render(count,total_ns,max_ns,late)=[9054, 840000000, 20000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1091, 0]
+56 15 pid=76 app=160 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=25600 consumed=15261 underruns=0
+56 16 pid=77 app=162 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=20762 submitted=23552 consumed=10485 underruns=0
+56 17 pid=78 app=164 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=36864 submitted=23552 consumed=11514 underruns=0
+56 18 pid=79 app=166 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=20430 submitted=21504 consumed=9653 underruns=0
+56 19 pid=80 app=168 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=21504 consumed=9977 underruns=0
+56 20 pid=81 app=170 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=16500 submitted=20480 consumed=8589 underruns=0
+56 21 pid=82 app=172 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=19456 consumed=8474 underruns=0
+control pid=76 muted/restored=Ok((293, 100))
+control pid=77 muted/restored=Ok((293, 100))
+control pid=78 muted/restored=Ok((293, 100))
+control pid=79 muted/restored=Ok((293, 100))
+control pid=80 muted/restored=Ok((293, 100))
+control pid=81 muted/restored=Ok((293, 100))
+control pid=82 muted/restored=Ok((293, 100))
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9100
+child=76 status=Ok(0)
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9130
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9170
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9140
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9900
+child=77 status=Ok(0)
+child=78 status=Ok(0)
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9900
+child=79 status=Ok(0)
+child=80 status=Ok(0)
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9930
+child=81 status=Ok(0)
+child=82 status=Ok(0)
+revision=1468 revision_ms=10 render(count,total_ns,max_ns,late)=[9504, 1040000000, 40000000, 2]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 10000000, 1343, 0]
+
+user@sunlight:~$ audioctl stress 1 420
+opened 56 22 rate=48000 channels=2
+revision=1477 revision_ms=0 render(count,total_ns,max_ns,late)=[9613, 1050000000, 40000000, 2]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1343, 0]
+56 22 pid=84 app=176 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=20480 consumed=9566 underruns=0
+control pid=84 muted/restored=Ok((293, 100))
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=8960
+child=84 status=Ok(0)
+revision=1634 revision_ms=0 render(count,total_ns,max_ns,late)=[10022, 1100000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1343, 0]
+
+user@sunlight:~$ audioctl stress 3 420
+opened 56 23 rate=48000 channels=2
+opened 56 24 rate=44100 channels=1
+opened 56 25 rate=48000 channels=2
+revision=1649 revision_ms=10 render(count,total_ns,max_ns,late)=[10151, 1100000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1347, 0]
+56 23 pid=86 app=180 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=36864 submitted=23552 consumed=10655 underruns=0
+56 24 pid=87 app=182 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=18048 submitted=18432 consumed=6161 underruns=0
+56 25 pid=88 app=184 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=36864 submitted=19456 consumed=7257 underruns=0
+control pid=86 muted/restored=Ok((293, 100))
+control pid=87 muted/restored=Ok((293, 100))
+control pid=88 muted/restored=Ok((293, 100))
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9020
+child=86 status=Ok(0)
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9070
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9870
+child=87 status=Ok(0)
+child=88 status=Ok(0)
+revision=1843 revision_ms=0 render(count,total_ns,max_ns,late)=[10601, 1160000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1538, 0]
+
+user@sunlight:~$ audioctl stress 1 420
+opened 56 26 rate=48000 channels=2
+Warning: truncated output (original token count: 200)
+Total output lines: 13
+
+revision=1849 revision_ms=20 render(count,total_ns,max_ns,late)=[11412, 1240000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1538, 0]
+56 26 pid=91 app=190 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=36864 submitted=20480 consumed=8091 underruns=0
+control pid=91 muted/restored=Ok((293, 100))
+cycles=1 sub…20 tokens truncated…0)
+revision=2007 revision_ms=0 render(count,total_ns,max_ns,late)=[11822, 1270000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1538, 0]
+
+user@sunlight:~$ audioctl stress 3 420
+opened 56 27 rate=48000 channels=2
+opened 56 28 rate=44100 channels=1
+opened 56 29 rate=48000 channels=2
+revision=2018 revision_ms=0 render(count,total_ns,max_ns,late)=[12146, 1270000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1543, 0]
+56 27 pid=93 app=194 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=19456 consumed=8974 underruns=0
+56 28 pid=94 app=196 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=21646 submitted=17408 consumed=4570 underruns=0
+56 29 pid=95 app=198 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=17408 consumed=5219 underruns=0
+control pid=93 muted/restored=Ok((293, 100))
+control pid=94 muted/restored=Ok((293, 100))
+control pid=95 muted/restored=Ok((293, 100))
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9010
+child=93 status=Ok(0)
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9050
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9860
+child=94 status=Ok(0)
+child=95 status=Ok(0)
+revision=2200 revision_ms=0 render(count,total_ns,max_ns,late)=[12598, 1270000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1741, 0]
+
+user@sunlight:~$ audioctl stress 7 420
+opened 56 30 rate=48000 channels=2
+opened 56 31 rate=44100 channels=1
+opened 56 32 rate=48000 channels=2
+opened 56 33 rate=44100 channels=1
+opened 56 34 rate=48000 channels=2
+opened 56 35 rate=44100 channels=1
+opened 56 36 rate=48000 channels=2
+revision=2228 revision_ms=0 render(count,total_ns,max_ns,late)=[12622, 1270000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1749, 0]
+56 30 pid=97 app=202 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=36864 submitted=26624 consumed=13985 underruns=0
+56 31 pid=98 app=204 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=16500 submitted=20480 consumed=9175 underruns=0
+56 32 pid=99 app=206 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=21504 consumed=10037 underruns=0
+56 33 pid=100 app=208 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=18382 submitted=20480 consumed=8326 underruns=0
+56 34 pid=101 app=210 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=19456 consumed=8089 underruns=0
+56 35 pid=102 app=212 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=18216 submitted=19456 consumed=7477 underruns=0
+56 36 pid=103 app=214 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=16384 consumed=6140 underruns=0
+control pid=97 muted/restored=Ok((293, 100))
+control pid=98 muted/restored=Ok((293, 100))
+control pid=99 muted/restored=Ok((293, 100))
+control pid=100 muted/restored=Ok((293, 100))
+control pid=101 muted/restored=Ok((293, 100))
+control pid=102 muted/restored=Ok((293, 100))
+control pid=103 muted/restored=Ok((293, 100))
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9030
+child=97 status=Ok(0)
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9080
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9070
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9080
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=10070
+child=98 status=Ok(0)
+child=99 status=Ok(0)
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=10040
+child=100 status=Ok(0)
+child=101 status=Ok(0)
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=10020
+child=102 status=Ok(0)
+child=103 status=Ok(0)
+revision=2439 revision_ms=10 render(count,total_ns,max_ns,late)=[13069, 1300000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1948, 0]
+
+user@sunlight:~$ audioctl stress 1 420
+opened 56 37 rate=48000 channels=2
+revision=2447 revision_ms=10 render(count,total_ns,max_ns,late)=[13306, 1340000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1948, 0]
+56 37 pid=105 app=218 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=21504 consumed=10704 underruns=0
+control pid=105 muted/restored=Ok((293, 100))
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=8960
+child=105 status=Ok(0)
+revision=2601 revision_ms=0 render(count,total_ns,max_ns,late)=[13714, 1340000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1948, 0]
+
+user@sunlight:~$ audioctl stress 3 420
+opened 56 38 rate=48000 channels=2
+opened 56 39 rate=44100 channels=1
+opened 56 40 rate=48000 channels=2
+revision=2618 revision_ms=0 render(count,total_ns,max_ns,late)=[13764, 1360000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1952, 0]
+56 38 pid=107 app=222 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=40960 submitted=23552 consumed=10802 underruns=1
+56 39 pid=108 app=224 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=21978 submitted=19456 consumed=6340 underruns=0
+56 40 pid=109 app=226 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=36864 submitted=16384 consumed=5002 underruns=0
+control pid=107 muted/restored=Ok((293, 100))
+control pid=108 muted/restored=Ok((293, 100))
+control pid=109 muted/restored=Ok((293, 100))
+cycles=1 submitted=430080 consumed=430080 underruns=1 elapsed_ms=9030
+child=107 status=Ok(0)
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9110
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9900
+child=108 status=Ok(0)
+child=109 status=Ok(0)
+revision=2808 revision_ms=0 render(count,total_ns,max_ns,late)=[14214, 1370000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 2154, 0]
+
+user@sunlight:~$ audioctl stress 7 420
+opened 56 41 rate=48000 channels=2
+opened 56 42 rate=44100 channels=1
+opened 56 43 rate=48000 channels=2
+opened 56 44 rate=44100 channels=1
+opened 56 45 rate=48000 channels=2
+opened 56 46 rate=44100 channels=1
+opened 56 47 rate=48000 channels=2
+revision=2835 revision_ms=0 render(count,total_ns,max_ns,late)=[14522, 1430000000, 40000000, 3]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 2164, 0]
+56 41 pid=111 app=230 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=28672 submitted=25600 consumed=14998 underruns=0
+56 42 pid=112 app=232 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=14618 submitted=20480 consumed=10199 underruns=0
+56 43 pid=113 app=234 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=36864 submitted=22528 consumed=10373 underruns=0
+56 44 pid=114 app=236 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=20596 submitted=22528 consumed=9710 underruns=0
+56 45 pid=115 app=238 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=36864 submitted=20480 consumed=8720 underruns=0
+56 46 pid=116 app=240 image=audioctl rate=44100 ch=1 gain=100 mute=0 state=1 queue_bytes=18048 submitted=18432 consumed=7115 underruns=0
+56 47 pid=117 app=242 image=audioctl rate=48000 ch=2 gain=100 mute=0 state=1 queue_bytes=32768 submitted=17408 consumed=6867 underruns=0
+control pid=111 muted/restored=Ok((293, 100))
+control pid=112 muted/restored=Ok((293, 100))
+control pid=113 muted/restored=Ok((293, 100))
+control pid=114 muted/restored=Ok((293, 100))
+control pid=115 muted/restored=Ok((293, 100))
+control pid=116 muted/restored=Ok((293, 100))
+control pid=117 muted/restored=Ok((293, 100))
+audioctl: Timeoutaudioctl: Timeout
+audioctl: Timeout
+audioctl: Timeoutchild=111 status=Ok(1)
+
+
+cycles=1 submitted=430080 consumed=430080 underruns=1 elapsed_ms=9290
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9200
+cycles=1 submitted=430080 consumed=430080 underruns=1 elapsed_ms=10020
+child=112 status=Ok(0)
+child=113 status=Ok(0)
+child=114 status=Ok(1)
+child=115 status=Ok(1)
+child=116 status=Ok(1)
+child=117 status=Ok(0)
+audioctl: Transport
+
+user@sunlight:~$ audioctl volume 65
+volume: 65%
+
+user@sunlight:~$ audioctl unmute
+unmuted
+
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.

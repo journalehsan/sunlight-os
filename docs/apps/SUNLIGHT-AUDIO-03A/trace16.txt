@@ -1,0 +1,40 @@
+[AUDIOD] sunlight-audiod starting
+[AUDIOD] registered as 'audiod.capture'
+[AUDIOD] registered as 'audiod'
+[AUDIOD] output QEMU HD Audio (8086:2668)
+[AUDIOD] ready volume=65 muted=0 device=QEMU HD Audio
+[AUDIOD] system-sounds theme=Sunlight Default enabled=1 volume=60 queue_cap=4
+[AUDIOD] state Ready
+[AUDIOD] state Playing
+[AUDIOD][starvation] timestamp_ms=32890 underruns=1 poll_gap_max_ms=10 queue_frames=0
+[AUDIOD] dma-progress frames=24328 lpib=12040
+[AUDIOD][starvation] timestamp_ms=33890 underruns=16 poll_gap_max_ms=20 queue_frames=0
+[AUDIOD][starvation] timestamp_ms=34890 underruns=33 poll_gap_max_ms=40 queue_frames=0
+[AUDIOD][starvation] timestamp_ms=35890 underruns=49 poll_gap_max_ms=20 queue_frames=0
+[AUDIOD][starvation] timestamp_ms=36890 underruns=64 poll_gap_max_ms=20 queue_frames=0
+[AUDIOD][starvation] timestamp_ms=37890 underruns=80 poll_gap_max_ms=20 queue_frames=0
+[AUDIOD][starvation] timestamp_ms=38890 underruns=95 poll_gap_max_ms=20 queue_frames=0
+[AUDIOD] state Ready
+[FAULT] #13 pid=56 rip=0x415b1e rsp=0x7fffffffd4c8 err=0x0
+[PULSE] session peer accepted
+[PULSE] session peer accepted
+[PULSE] session peer accepted
+[AUDIOD] state Playing
+[AUDIOD][starvation] timestamp_ms=129710 underruns=101 poll_gap_max_ms=20 queue_frames=0
+[AUDIOD][starvation] timestamp_ms=131970 underruns=102 poll_gap_max_ms=20 queue_frames=0
+[PULSE] released=101 frames=96000 accepted=96000 consumed=96000 outstanding=0 elapsed_ms=2320 first_consumption_ms=Some(100) tail_ms=120 peak_frames=8192
+[AUDIOD] state Ready
+[IPC] denied nameserver lookup pid=61 caller='audioctl' name_hash=0xf7696f3ecf389d73 mask=0x40000
+[AUDIOD] state Playing
+[AUDIOD][starvation] timestamp_ms=216460 underruns=103 poll_gap_max_ms=50 queue_frames=0
+[AUDIOD][starvation] timestamp_ms=222880 underruns=104 poll_gap_max_ms=50 queue_frames=0
+[AUDIOD] state Ready
+[IPC] denied nameserver lookup pid=65 caller='audioctl' name_hash=0xf7696f3ecf389d73 mask=0x40000
+[SCHED] process_mark_finished pid=63 name='control-panel' reason=exit code=0
+[SHUTDOWN] acpi_button at_ms=256650
+[SHUTDOWN] host_received at_ms=256650
+[SHUTDOWN] kernel_entry at_ms=256650
+[SHUTDOWN] storage_dispatch at_ms=256650
+[SHUTDOWN] kernel_entry at_ms=256660
+[SHUTDOWN] storage_reply at_ms=256660 errno=0
+[SHUTDOWN] acpi_s5 at_ms=256660

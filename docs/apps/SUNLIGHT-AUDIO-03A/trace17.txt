@@ -1,0 +1,1393 @@
+time: clocksource=lapic-periodic tick_hz=100 lapic_frequency_hz=62882100 lapic_initial_count=628821 calibration_reference=pit-calibrated-tsc tsc_frequency_hz=2487913599
+[BOOT-SOURCE] media=0 installation=8be80a3d-5873-43d0-b1bd-2aee5cf96488
+[DEV-BUILD] 0.3.12438-alpha.3 553495a242810011302075630d7c74ec197e77ca9a29021a4eeb97813b723b26 profile=alpha-ssh
+[AUDIOD] sunlight-audiod starting
+[AUDIOD] registered as 'audiod.capture'
+[AUDIOD] registered as 'audiod'
+[AUDIOD] output QEMU HD Audio (8086:2668)
+[AUDIOD] ready volume=65 muted=0 device=QEMU HD Audio
+[AUDIOD] system-sounds theme=Sunlight Default enabled=1 volume=60 queue_cap=4
+[AUDIOD] state Ready
+[PULSE] session peer accepted
+[PULSE] session peer accepted
+[PULSE] session peer accepted
+[AUDIOD] state Playing
+[AUDIOD] dma-progress frames=24619 lpib=93
+[PULSE] released=1 frames=96000 accepted=96000 consumed=96000 outstanding=0 elapsed_ms=2300 first_consumption_ms=Some(120) tail_ms=100 peak_frames=8192
+[SCHED] process_mark_finished pid=58 name='paplay' reason=exit code=0
+[AUDIOD] state Ready
+[MEDIA][format] input_rate_hz=
+[MEDIA][action] command=1 state=Ready generation=1 seek_epoch=0 position_ms=0 command_ms=890 duration_ms=194716
+[MEDIA][format] input_rate_hz=
+[MEDIA][action] command=1 state=Ready generation=2 seek_epoch=0 position_ms=0 command_ms=6070 duration_ms=258768
+[MEDIA][action] command=2 state=Playing generation=2 seek_epoch=0 position_ms=0 command_ms=0 duration_ms=258768
+[MEDIA][pcm-first] frame_count=
+[AUDIOD] state Playing
+[AUDIOD][starvation] timestamp_ms=92900 underruns=2 poll_gap_max_ms=60 queue_frames=0
+[MEDIA][first-submit] request_ms=92900 reply_ms=92900
+[MEDIA][mp3] at_ms=93730 frames=48128 codec_ms=60 reads=1339 bytes=5478084 read_ms=6040 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=48128 decode_ms=90 decode_max_ms=20 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=93760 stream=56/2 frames=48128 accepted=48128 ipc_ms=120 overflow=0 pacing_ms=700 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=48128 consumed_frames=39153 buffered_frames=8975 buffer_ms=186 write_frames=1024 underruns=0 position_ms=815
+[MEDIA][timing] elapsed_ms=860 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=94740 frames=96256 codec_ms=60 reads=1344 bytes=5498564 read_ms=6040 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=96256 decode_ms=90 decode_max_ms=20 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=94760 stream=56/2 frames=96256 accepted=96256 ipc_ms=220 overflow=0 pacing_ms=1600 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=96256 consumed_frames=87543 buffered_frames=8713 buffer_ms=181 write_frames=1024 underruns=0 position_ms=1823
+[MEDIA][timing] elapsed_ms=1860 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=95740 frames=144384 codec_ms=60 reads=1349 bytes=5519044 read_ms=6060 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=144384 decode_ms=110 decode_max_ms=20 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=95770 stream=56/2 frames=144384 accepted=144384 ipc_ms=280 overflow=0 pacing_ms=2530 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=144384 consumed_frames=135200 buffered_frames=9184 buffer_ms=191 write_frames=1024 underruns=0 position_ms=2816
+[MEDIA][timing] elapsed_ms=2870 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=96760 frames=192512 codec_ms=80 reads=1355 bytes=5543620 read_ms=6070 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=192512 decode_ms=150 decode_max_ms=20 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=96780 stream=56/2 frames=192512 accepted=192512 ipc_ms=410 overflow=0 pacing_ms=3370 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=192512 consumed_frames=184062 buffered_frames=8450 buffer_ms=176 write_frames=1024 underruns=0 position_ms=3834
+[MEDIA][timing] elapsed_ms=3880 submit_max_ms=20 producer_gap_max_ms=70 low_water_events=0
+[MEDIA][mp3] at_ms=97760 frames=240640 codec_ms=100 reads=1360 bytes=5564100 read_ms=6110 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=240640 decode_ms=210 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=97780 stream=56/2 frames=240640 accepted=240640 ipc_ms=560 overflow=0 pacing_ms=4160 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=240640 consumed_frames=231923 buffered_frames=8717 buffer_ms=181 write_frames=1024 underruns=0 position_ms=4831
+[MEDIA][timing] elapsed_ms=4880 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=98760 frames=288768 codec_ms=110 reads=1365 bytes=5584580 read_ms=6150 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=288768 decode_ms=260 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=98790 stream=56/2 frames=288768 accepted=288768 ipc_ms=670 overflow=0 pacing_ms=5010 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=288768 consumed_frames=279629 buffered_frames=9139 buffer_ms=190 write_frames=1024 underruns=0 position_ms=5825
+[MEDIA][timing] elapsed_ms=5890 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=99770 frames=336896 codec_ms=120 reads=1371 bytes=5609156 read_ms=6170 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=336896 decode_ms=290 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=99780 stream=56/2 frames=336896 accepted=336896 ipc_ms=730 overflow=0 pacing_ms=5890 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=336896 consumed_frames=327697 buffered_frames=9199 buffer_ms=191 write_frames=1024 underruns=0 position_ms=6827
+[MEDIA][timing] elapsed_ms=6880 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=100750 frames=384000 codec_ms=130 reads=1377 bytes=5633732 read_ms=6190 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=384000 decode_ms=320 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=100790 stream=56/2 frames=384000 accepted=384000 ipc_ms=860 overflow=0 pacing_ms=6740 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=384000 consumed_frames=375385 buffered_frames=8615 buffer_ms=179 write_frames=1024 underruns=0 position_ms=7820
+[MEDIA][timing] elapsed_ms=7890 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=101770 frames=432128 codec_ms=130 reads=1383 bytes=5658308 read_ms=6210 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=432128 decode_ms=350 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=101770 stream=56/2 frames=432128 accepted=432128 ipc_ms=950 overflow=0 pacing_ms=7600 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=432128 consumed_frames=423176 buffered_frames=8952 buffer_ms=186 write_frames=1024 underruns=0 position_ms=8816
+[MEDIA][timing] elapsed_ms=8870 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=102770 frames=480256 codec_ms=130 reads=1389 bytes=5682884 read_ms=6240 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=480256 decode_ms=380 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=102770 stream=56/2 frames=480256 accepted=480256 ipc_ms=1070 overflow=0 pacing_ms=8450 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=480256 consumed_frames=471159 buffered_frames=9097 buffer_ms=189 write_frames=1024 underruns=0 position_ms=9815
+[MEDIA][timing] elapsed_ms=9870 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=103780 frames=528384 codec_ms=140 reads=1395 bytes=5707460 read_ms=6280 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=528384 decode_ms=430 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=103790 stream=56/2 frames=528384 accepted=528384 ipc_ms=1130 overflow=0 pacing_ms=9360 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=528384 consumed_frames=519694 buffered_frames=8690 buffer_ms=181 write_frames=1024 underruns=0 position_ms=10826
+[MEDIA][timing] elapsed_ms=10890 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=104770 frames=576512 codec_ms=150 reads=1400 bytes=5727940 read_ms=6300 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=576512 decode_ms=460 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=104820 stream=56/2 frames=576512 accepted=576512 ipc_ms=1210 overflow=0 pacing_ms=10260 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=576512 consumed_frames=569049 buffered_frames=7463 buffer_ms=155 write_frames=1024 underruns=0 position_ms=11855
+[MEDIA][timing] elapsed_ms=11920 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=105780 frames=624640 codec_ms=170 reads=1406 bytes=5752516 read_ms=6360 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=624640 decode_ms=560 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=105800 stream=56/2 frames=624640 accepted=624640 ipc_ms=1330 overflow=0 pacing_ms=11020 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=624640 consumed_frames=615899 buffered_frames=8741 buffer_ms=182 write_frames=1024 underruns=0 position_ms=12831
+[MEDIA][timing] elapsed_ms=12900 submit_max_ms=20 producer_gap_max_ms=100 low_water_events=0
+[MEDIA][mp3] at_ms=106780 frames=672768 codec_ms=190 reads=1411 bytes=5772996 read_ms=6380 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=672768 decode_ms=600 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=106800 stream=56/2 frames=672768 accepted=672768 ipc_ms=1440 overflow=0 pacing_ms=11870 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=672768 consumed_frames=663604 buffered_frames=9164 buffer_ms=190 write_frames=1024 underruns=0 position_ms=13825
+[MEDIA][timing] elapsed_ms=13900 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=107790 frames=720896 codec_ms=220 reads=1416 bytes=5793476 read_ms=6380 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=720896 decode_ms=630 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=107810 stream=56/2 frames=720896 accepted=720896 ipc_ms=1500 overflow=0 pacing_ms=12790 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=720896 consumed_frames=711890 buffered_frames=9006 buffer_ms=187 write_frames=1024 underruns=0 position_ms=14831
+[MEDIA][timing] elapsed_ms=14910 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=108790 frames=768000 codec_ms=220 reads=1421 bytes=5813956 read_ms=6410 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=768000 decode_ms=660 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=108790 stream=56/2 frames=768000 accepted=768000 ipc_ms=1630 overflow=0 pacing_ms=13610 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=768000 consumed_frames=758866 buffered_frames=9134 buffer_ms=190 write_frames=1024 underruns=0 position_ms=15809
+[MEDIA][timing] elapsed_ms=15890 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=109780 frames=816128 codec_ms=220 reads=1426 bytes=5834436 read_ms=6430 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=816128 decode_ms=680 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=109800 stream=56/2 frames=816128 accepted=816128 ipc_ms=1710 overflow=0 pacing_ms=14510 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=816128 consumed_frames=807055 buffered_frames=9073 buffer_ms=189 write_frames=1024 underruns=0 position_ms=16813
+[MEDIA][timing] elapsed_ms=16900 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=110790 frames=864256 codec_ms=220 reads=1432 bytes=5859012 read_ms=6450 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=864256 decode_ms=710 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=110810 stream=56/2 frames=864256 accepted=864256 ipc_ms=1820 overflow=0 pacing_ms=15380 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=864256 consumed_frames=855384 buffered_frames=8872 buffer_ms=184 write_frames=1024 underruns=0 position_ms=17820
+[MEDIA][timing] elapsed_ms=17910 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=111790 frames=912384 codec_ms=230 reads=1437 bytes=5879492 read_ms=6470 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=912384 decode_ms=740 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=111820 stream=56/2 frames=912384 accepted=912384 ipc_ms=1890 overflow=0 pacing_ms=16290 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=912384 consumed_frames=903633 buffered_frames=8751 buffer_ms=182 write_frames=1024 underruns=0 position_ms=18825
+[MEDIA][timing] elapsed_ms=18920 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=112800 frames=960512 codec_ms=240 reads=1443 bytes=5904068 read_ms=6490 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=960512 decode_ms=770 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=112820 stream=56/2 frames=960512 accepted=960512 ipc_ms=1950 overflow=0 pacing_ms=17200 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=960512 consumed_frames=951487 buffered_frames=9025 buffer_ms=188 write_frames=1024 underruns=0 position_ms=19822
+[MEDIA][timing] elapsed_ms=19920 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=113820 frames=1008640 codec_ms=270 reads=1448 bytes=5924548 read_ms=6490 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1008640 decode_ms=800 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=113830 stream=56/2 frames=1008640 accepted=1008640 ipc_ms=2010 overflow=0 pacing_ms=18120 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1008640 consumed_frames=999702 buffered_frames=8938 buffer_ms=186 write_frames=1024 underruns=0 position_ms=20827
+[MEDIA][timing] elapsed_ms=20930 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=114820 frames=1056768 codec_ms=280 reads=1454 bytes=5949124 read_ms=6520 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1056768 decode_ms=840 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=114850 stream=56/2 frames=1056768 accepted=1056768 ipc_ms=2110 overflow=0 pacing_ms=19000 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1056768 consumed_frames=1048223 buffered_frames=8545 buffer_ms=178 write_frames=1024 underruns=0 position_ms=21837
+[MEDIA][timing] elapsed_ms=21950 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=115830 frames=1104896 codec_ms=310 reads=1459 bytes=5969604 read_ms=6540 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1104896 decode_ms=890 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=115850 stream=56/2 frames=1104896 accepted=1104896 ipc_ms=2230 overflow=0 pacing_ms=19830 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1104896 consumed_frames=1095982 buffered_frames=8914 buffer_ms=185 write_frames=1024 underruns=0 position_ms=22832
+[MEDIA][timing] elapsed_ms=22950 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=116800 frames=1152000 codec_ms=320 reads=1464 bytes=5990084 read_ms=6550 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1152000 decode_ms=910 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=116820 stream=56/2 frames=1152000 accepted=1152000 ipc_ms=2370 overflow=0 pacing_ms=20640 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1152000 consumed_frames=1143128 buffered_frames=8872 buffer_ms=184 write_frames=1024 underruns=0 position_ms=23815
+[MEDIA][timing] elapsed_ms=23920 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=117800 frames=1200128 codec_ms=340 reads=1469 bytes=6010564 read_ms=6560 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1200128 decode_ms=940 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=117830 stream=56/2 frames=1200128 accepted=1200128 ipc_ms=2480 overflow=0 pacing_ms=21510 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1200128 consumed_frames=1191467 buffered_frames=8661 buffer_ms=180 write_frames=1024 underruns=0 position_ms=24822
+[MEDIA][timing] elapsed_ms=24930 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=118810 frames=1248256 codec_ms=360 reads=1475 bytes=6035140 read_ms=6570 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1248256 decode_ms=970 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=118840 stream=56/2 frames=1248256 accepted=1248256 ipc_ms=2560 overflow=0 pacing_ms=22410 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1248256 consumed_frames=1239236 buffered_frames=9020 buffer_ms=187 write_frames=1024 underruns=0 position_ms=25817
+[MEDIA][timing] elapsed_ms=25940 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=119820 frames=1296384 codec_ms=370 reads=1481 bytes=6059716 read_ms=6590 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1296384 decode_ms=1000 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=119850 stream=56/2 frames=1296384 accepted=1296384 ipc_ms=2670 overflow=0 pacing_ms=23280 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1296384 consumed_frames=1288002 buffered_frames=8382 buffer_ms=174 write_frames=1024 underruns=0 position_ms=26833
+[MEDIA][timing] elapsed_ms=26950 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=120830 frames=1344512 codec_ms=370 reads=1487 bytes=6084292 read_ms=6630 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1344512 decode_ms=1040 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=120840 stream=56/2 frames=1344512 accepted=1344512 ipc_ms=2760 overflow=0 pacing_ms=24140 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1344512 consumed_frames=1335641 buffered_frames=8871 buffer_ms=184 write_frames=1024 underruns=0 position_ms=27825
+[MEDIA][timing] elapsed_ms=27940 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=121830 frames=1392640 codec_ms=380 reads=1492 bytes=6104772 read_ms=6660 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1392640 decode_ms=1080 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=121850 stream=56/2 frames=1392640 accepted=1392640 ipc_ms=2850 overflow=0 pacing_ms=25020 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1392640 consumed_frames=1383683 buffered_frames=8957 buffer_ms=186 write_frames=1024 underruns=0 position_ms=28826
+[MEDIA][timing] elapsed_ms=28950 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=122850 frames=1440768 codec_ms=390 reads=1497 bytes=6125252 read_ms=6680 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1440768 decode_ms=1130 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=122860 stream=56/2 frames=1440768 accepted=1440768 ipc_ms=2940 overflow=0 pacing_ms=25880 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1440768 consumed_frames=1431906 buffered_frames=8862 buffer_ms=184 write_frames=1024 underruns=0 position_ms=29831
+[MEDIA][timing] elapsed_ms=29960 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=123850 frames=1488896 codec_ms=410 reads=1502 bytes=6145732 read_ms=6690 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1488896 decode_ms=1160 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=123860 stream=56/2 frames=1488896 accepted=1488896 ipc_ms=3020 overflow=0 pacing_ms=26780 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1488896 consumed_frames=1479740 buffered_frames=9156 buffer_ms=190 write_frames=1024 underruns=0 position_ms=30827
+[MEDIA][timing] elapsed_ms=30960 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=124830 frames=1536000 codec_ms=430 reads=1507 bytes=6166212 read_ms=6700 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1536000 decode_ms=1190 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=124860 stream=56/2 frames=1536000 accepted=1536000 ipc_ms=3160 overflow=0 pacing_ms=27610 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1536000 consumed_frames=1527219 buffered_frames=8781 buffer_ms=182 write_frames=1024 underruns=0 position_ms=31817
+[MEDIA][timing] elapsed_ms=31960 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=125790 frames=1584128 codec_ms=450 reads=1513 bytes=6190788 read_ms=6720 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1584128 decode_ms=1230 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=125820 stream=56/2 frames=1584128 accepted=1584128 ipc_ms=3260 overflow=0 pacing_ms=28430 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1584128 consumed_frames=1575086 buffered_frames=9042 buffer_ms=188 write_frames=1024 underruns=0 position_ms=32814
+[MEDIA][timing] elapsed_ms=32920 submit_max_ms=20 producer_gap_max_ms=70 low_water_events=0
+[MEDIA][mp3] at_ms=126800 frames=1632256 codec_ms=470 reads=1518 bytes=6211268 read_ms=6740 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1632256 decode_ms=1280 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=126820 stream=56/2 frames=1632256 accepted=1632256 ipc_ms=3330 overflow=0 pacing_ms=29300 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1632256 consumed_frames=1623301 buffered_frames=8955 buffer_ms=186 write_frames=1024 underruns=0 position_ms=33818
+[MEDIA][timing] elapsed_ms=33920 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=127810 frames=1680384 codec_ms=490 reads=1523 bytes=6231748 read_ms=6750 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1680384 decode_ms=1320 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=127840 stream=56/2 frames=1680384 accepted=1680384 ipc_ms=3380 overflow=0 pacing_ms=30230 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1680384 consumed_frames=1671589 buffered_frames=8795 buffer_ms=183 write_frames=1024 underruns=0 position_ms=34824
+[MEDIA][timing] elapsed_ms=34940 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=128810 frames=1728512 codec_ms=500 reads=1528 bytes=6252228 read_ms=6760 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1728512 decode_ms=1340 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=128830 stream=56/2 frames=1728512 accepted=1728512 ipc_ms=3460 overflow=0 pacing_ms=31120 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1728512 consumed_frames=1719389 buffered_frames=9123 buffer_ms=190 write_frames=1024 underruns=0 position_ms=35820
+[MEDIA][timing] elapsed_ms=35930 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=129820 frames=1776640 codec_ms=500 reads=1533 bytes=6272708 read_ms=6810 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1776640 decode_ms=1390 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=129850 stream=56/2 frames=1776640 accepted=1776640 ipc_ms=3590 overflow=0 pacing_ms=31960 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1776640 consumed_frames=1767859 buffered_frames=8781 buffer_ms=182 write_frames=1024 underruns=0 position_ms=36830
+[MEDIA][timing] elapsed_ms=36950 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=130820 frames=1824768 codec_ms=520 reads=1538 bytes=6293188 read_ms=6840 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1824768 decode_ms=1440 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=130840 stream=56/2 frames=1824768 accepted=1824768 ipc_ms=3670 overflow=0 pacing_ms=32820 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1824768 consumed_frames=1816221 buffered_frames=8547 buffer_ms=178 write_frames=1024 underruns=0 position_ms=37837
+[MEDIA][timing] elapsed_ms=37940 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=131830 frames=1872896 codec_ms=540 reads=1543 bytes=6313668 read_ms=6850 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1872896 decode_ms=1470 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=131850 stream=56/2 frames=1872896 accepted=1872896 ipc_ms=3810 overflow=0 pacing_ms=33660 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1872896 consumed_frames=1864355 buffered_frames=8541 buffer_ms=177 write_frames=1024 underruns=0 position_ms=38840
+[MEDIA][timing] elapsed_ms=38950 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=132810 frames=1920000 codec_ms=580 reads=1549 bytes=6338244 read_ms=6900 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1920000 decode_ms=1560 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=132830 stream=56/2 frames=1920000 accepted=1920000 ipc_ms=3860 overflow=0 pacing_ms=34500 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1920000 consumed_frames=1911085 buffered_frames=8915 buffer_ms=185 write_frames=1024 underruns=0 position_ms=39814
+[MEDIA][timing] elapsed_ms=39930 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=133810 frames=1968128 codec_ms=590 reads=1555 bytes=6362820 read_ms=6950 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=1968128 decode_ms=1620 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=133850 stream=56/2 frames=1968128 accepted=1968128 ipc_ms=3940 overflow=0 pacing_ms=35380 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=1968128 consumed_frames=1959972 buffered_frames=8156 buffer_ms=169 write_frames=1024 underruns=0 position_ms=40832
+[MEDIA][timing] elapsed_ms=40950 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=134820 frames=2016256 codec_ms=600 reads=1560 bytes=6383300 read_ms=6970 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2016256 decode_ms=1650 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=134850 stream=56/2 frames=2016256 accepted=2016256 ipc_ms=3990 overflow=0 pacing_ms=36300 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=2016256 consumed_frames=2007693 buffered_frames=8563 buffer_ms=178 write_frames=1024 underruns=0 position_ms=41826
+[MEDIA][timing] elapsed_ms=41950 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=135830 frames=2064384 codec_ms=600 reads=1565 bytes=6403780 read_ms=6980 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2064384 decode_ms=1660 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=135870 stream=56/2 frames=2064384 accepted=2064384 ipc_ms=4080 overflow=0 pacing_ms=37220 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=2064384 consumed_frames=2056073 buffered_frames=8311 buffer_ms=173 write_frames=1024 underruns=0 position_ms=42834
+[MEDIA][timing] elapsed_ms=42970 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=136830 frames=2112512 codec_ms=620 reads=1570 bytes=6424260 read_ms=6980 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2112512 decode_ms=1690 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=136860 stream=56/2 frames=2112512 accepted=2112512 ipc_ms=4190 overflow=0 pacing_ms=38070 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=2112512 consumed_frames=2103771 buffered_frames=8741 buffer_ms=182 write_frames=1024 underruns=0 position_ms=43828
+[MEDIA][timing] elapsed_ms=43960 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=137840 frames=2160640 codec_ms=620 reads=1575 bytes=6444740 read_ms=6990 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2160640 decode_ms=1700 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=137870 stream=56/2 frames=2160640 accepted=2160640 ipc_ms=4270 overflow=0 pacing_ms=38970 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=2160640 consumed_frames=2151693 buffered_frames=8947 buffer_ms=186 write_frames=1024 underruns=0 position_ms=44826
+[MEDIA][timing] elapsed_ms=44970 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=138850 frames=2208768 codec_ms=640 reads=1580 bytes=6465220 read_ms=7000 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2208768 decode_ms=1730 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=138870 stream=56/2 frames=2208768 accepted=2208768 ipc_ms=4350 overflow=0 pacing_ms=39860 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=2208768 consumed_frames=2200063 buffered_frames=8705 buffer_ms=181 write_frames=1024 underruns=0 position_ms=45834
+[MEDIA][timing] elapsed_ms=45970 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=139860 frames=2256896 codec_ms=650 reads=1585 bytes=6485700 read_ms=7010 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2256896 decode_ms=1750 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=139880 stream=56/2 frames=2256896 accepted=2256896 ipc_ms=4440 overflow=0 pacing_ms=40760 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=2256896 consumed_frames=2248205 buffered_frames=8691 buffer_ms=181 write_frames=1024 underruns=0 position_ms=46837
+[MEDIA][timing] elapsed_ms=46980 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=140840 frames=2304000 codec_ms=660 reads=1591 bytes=6510276 read_ms=7020 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2304000 decode_ms=1770 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=140860 stream=56/2 frames=2304000 accepted=2304000 ipc_ms=4510 overflow=0 pacing_ms=41650 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=2304000 consumed_frames=2295078 buffered_frames=8922 buffer_ms=185 write_frames=1024 underruns=0 position_ms=47814
+[MEDIA][timing] elapsed_ms=47960 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=141840 frames=2352128 codec_ms=680 reads=1596 bytes=6530756 read_ms=7030 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2352128 decode_ms=1810 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=141880 stream=56/2 frames=2352128 accepted=2352128 ipc_ms=4550 overflow=0 pacing_ms=42590 range=Some((5328, 9216))
+[MEDIA][playback] submitted_frames=2352128 consumed_frames=2344033 buffered_frames=8095 buffer_ms=168 write_frames=1024 underruns=0 position_ms=48834
+[MEDIA][timing] elapsed_ms=48980 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=142860 frames=2400256 codec_ms=700 reads=1601 bytes=6551236 read_ms=7060 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2400256 decode_ms=1860 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=142890 stream=56/2 frames=2400256 accepted=2400256 ipc_ms=4740 overflow=0 pacing_ms=43340 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2400256 consumed_frames=2392056 buffered_frames=8200 buffer_ms=170 write_frames=1024 underruns=0 position_ms=49834
+[MEDIA][timing] elapsed_ms=49990 submit_max_ms=40 producer_gap_max_ms=110 low_water_events=0
+[MEDIA][mp3] at_ms=143860 frames=2448384 codec_ms=700 reads=1606 bytes=6571716 read_ms=7090 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2448384 decode_ms=1890 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=143880 stream=56/2 frames=2448384 accepted=2448384 ipc_ms=4820 overflow=0 pacing_ms=44230 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2448384 consumed_frames=2439508 buffered_frames=8876 buffer_ms=184 write_frames=1024 underruns=0 position_ms=50823
+[MEDIA][timing] elapsed_ms=50980 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=144860 frames=2496512 codec_ms=700 reads=1611 bytes=6592196 read_ms=7110 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2496512 decode_ms=1910 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=144880 stream=56/2 frames=2496512 accepted=2496512 ipc_ms=4920 overflow=0 pacing_ms=45110 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2496512 consumed_frames=2487709 buffered_frames=8803 buffer_ms=183 write_frames=1024 underruns=0 position_ms=51827
+[MEDIA][timing] elapsed_ms=51980 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=145860 frames=2544640 codec_ms=700 reads=1616 bytes=6612676 read_ms=7110 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2544640 decode_ms=1910 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=145890 stream=56/2 frames=2544640 accepted=2544640 ipc_ms=5060 overflow=0 pacing_ms=45970 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2544640 consumed_frames=2535971 buffered_frames=8669 buffer_ms=180 write_frames=1024 underruns=0 position_ms=52832
+[MEDIA][timing] elapsed_ms=52990 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=146880 frames=2592768 codec_ms=710 reads=1622 bytes=6637252 read_ms=7110 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2592768 decode_ms=1930 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=146890 stream=56/2 frames=2592768 accepted=2592768 ipc_ms=5150 overflow=0 pacing_ms=46870 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2592768 consumed_frames=2583804 buffered_frames=8964 buffer_ms=186 write_frames=1024 underruns=0 position_ms=53829
+[MEDIA][timing] elapsed_ms=53990 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=147890 frames=2640896 codec_ms=720 reads=1628 bytes=6661828 read_ms=7130 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2640896 decode_ms=1960 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=147890 stream=56/2 frames=2640896 accepted=2640896 ipc_ms=5220 overflow=0 pacing_ms=47770 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2640896 consumed_frames=2631744 buffered_frames=9152 buffer_ms=190 write_frames=1024 underruns=0 position_ms=54828
+[MEDIA][timing] elapsed_ms=54990 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=148860 frames=2688000 codec_ms=740 reads=1633 bytes=6682308 read_ms=7150 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2688000 decode_ms=2010 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=148880 stream=56/2 frames=2688000 accepted=2688000 ipc_ms=5340 overflow=0 pacing_ms=48590 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2688000 consumed_frames=2678981 buffered_frames=9019 buffer_ms=187 write_frames=1024 underruns=0 position_ms=55812
+[MEDIA][timing] elapsed_ms=55980 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=149870 frames=2736128 codec_ms=740 reads=1639 bytes=6706884 read_ms=7180 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2736128 decode_ms=2040 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=149890 stream=56/2 frames=2736128 accepted=2736128 ipc_ms=5430 overflow=0 pacing_ms=49470 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2736128 consumed_frames=2727243 buffered_frames=8885 buffer_ms=185 write_frames=1024 underruns=0 position_ms=56817
+[MEDIA][timing] elapsed_ms=56990 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=150880 frames=2784256 codec_ms=750 reads=1645 bytes=6731460 read_ms=7190 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2784256 decode_ms=2070 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=150900 stream=56/2 frames=2784256 accepted=2784256 ipc_ms=5530 overflow=0 pacing_ms=50350 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2784256 consumed_frames=2775609 buffered_frames=8647 buffer_ms=180 write_frames=1024 underruns=0 position_ms=57825
+[MEDIA][timing] elapsed_ms=58000 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[AUDIOD] dma-progress frames=2904839 lpib=10636
+[MEDIA][mp3] at_ms=151880 frames=2832384 codec_ms=750 reads=1650 bytes=6751940 read_ms=7210 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2832384 decode_ms=2100 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=151900 stream=56/2 frames=2832384 accepted=2832384 ipc_ms=5650 overflow=0 pacing_ms=51200 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2832384 consumed_frames=2823364 buffered_frames=9020 buffer_ms=187 write_frames=1024 underruns=0 position_ms=58820
+[MEDIA][timing] elapsed_ms=59000 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=152890 frames=2880512 codec_ms=750 reads=1655 bytes=6772420 read_ms=7210 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2880512 decode_ms=2100 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=152910 stream=56/2 frames=2880512 accepted=2880512 ipc_ms=5760 overflow=0 pacing_ms=52100 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2880512 consumed_frames=2871664 buffered_frames=8848 buffer_ms=184 write_frames=1024 underruns=0 position_ms=59826
+[MEDIA][timing] elapsed_ms=60010 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=153890 frames=2928640 codec_ms=750 reads=1661 bytes=6796996 read_ms=7240 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2928640 decode_ms=2130 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=153920 stream=56/2 frames=2928640 accepted=2928640 ipc_ms=5820 overflow=0 pacing_ms=53020 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2928640 consumed_frames=2919976 buffered_frames=8664 buffer_ms=180 write_frames=1024 underruns=0 position_ms=60832
+[MEDIA][timing] elapsed_ms=61020 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=154910 frames=2976768 codec_ms=760 reads=1666 bytes=6817476 read_ms=7280 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=2976768 decode_ms=2180 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=154930 stream=56/2 frames=2976768 accepted=2976768 ipc_ms=5950 overflow=0 pacing_ms=53850 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=2976768 consumed_frames=2967738 buffered_frames=9030 buffer_ms=188 write_frames=1024 underruns=0 position_ms=61827
+[MEDIA][timing] elapsed_ms=62030 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=155920 frames=3024896 codec_ms=790 reads=1672 bytes=6842052 read_ms=7290 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3024896 decode_ms=2220 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=155930 stream=56/2 frames=3024896 accepted=3024896 ipc_ms=6000 overflow=0 pacing_ms=54750 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3024896 consumed_frames=3016060 buffered_frames=8836 buffer_ms=184 write_frames=1024 underruns=0 position_ms=62834
+[MEDIA][timing] elapsed_ms=63030 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=156890 frames=3072000 codec_ms=790 reads=1678 bytes=6866628 read_ms=7290 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3072000 decode_ms=2230 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=156910 stream=56/2 frames=3072000 accepted=3072000 ipc_ms=6060 overflow=0 pacing_ms=55660 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3072000 consumed_frames=3062990 buffered_frames=9010 buffer_ms=187 write_frames=1024 underruns=0 position_ms=63812
+[MEDIA][timing] elapsed_ms=64010 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=157900 frames=3120128 codec_ms=800 reads=1683 bytes=6887108 read_ms=7300 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3120128 decode_ms=2250 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=157920 stream=56/2 frames=3120128 accepted=3120128 ipc_ms=6130 overflow=0 pacing_ms=56580 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3120128 consumed_frames=3111209 buffered_frames=8919 buffer_ms=185 write_frames=1024 underruns=0 position_ms=64816
+[MEDIA][timing] elapsed_ms=65020 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=158900 frames=3168256 codec_ms=800 reads=1689 bytes=6911684 read_ms=7310 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3168256 decode_ms=2270 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=158940 stream=56/2 frames=3168256 accepted=3168256 ipc_ms=6220 overflow=0 pacing_ms=57480 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3168256 consumed_frames=3160041 buffered_frames=8215 buffer_ms=171 write_frames=1024 underruns=0 position_ms=65834
+[MEDIA][timing] elapsed_ms=66040 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=159900 frames=3216384 codec_ms=800 reads=1694 bytes=6932164 read_ms=7340 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3216384 decode_ms=2300 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=159920 stream=56/2 frames=3216384 accepted=3216384 ipc_ms=6340 overflow=0 pacing_ms=58310 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3216384 consumed_frames=3207355 buffered_frames=9029 buffer_ms=188 write_frames=1024 underruns=0 position_ms=66819
+[MEDIA][timing] elapsed_ms=67020 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=160910 frames=3264512 codec_ms=830 reads=1699 bytes=6952644 read_ms=7340 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3264512 decode_ms=2330 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=160930 stream=56/2 frames=3264512 accepted=3264512 ipc_ms=6390 overflow=0 pacing_ms=59240 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3264512 consumed_frames=3255610 buffered_frames=8902 buffer_ms=185 write_frames=1024 underruns=0 position_ms=67825
+[MEDIA][timing] elapsed_ms=68030 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=161880 frames=3312640 codec_ms=870 reads=1705 bytes=6977220 read_ms=7380 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3312640 decode_ms=2410 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=161890 stream=56/2 frames=3312640 accepted=3312640 ipc_ms=6540 overflow=0 pacing_ms=59960 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3312640 consumed_frames=3303653 buffered_frames=8987 buffer_ms=187 write_frames=1024 underruns=0 position_ms=68826
+[MEDIA][timing] elapsed_ms=68990 submit_max_ms=20 producer_gap_max_ms=80 low_water_events=0
+[MEDIA][mp3] at_ms=162880 frames=3360768 codec_ms=890 reads=1710 bytes=6997700 read_ms=7420 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3360768 decode_ms=2470 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=162910 stream=56/2 frames=3360768 accepted=3360768 ipc_ms=6650 overflow=0 pacing_ms=60810 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3360768 consumed_frames=3351863 buffered_frames=8905 buffer_ms=185 write_frames=1024 underruns=0 position_ms=69830
+[MEDIA][timing] elapsed_ms=70010 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=163890 frames=3408896 codec_ms=930 reads=1716 bytes=7022276 read_ms=7450 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3408896 decode_ms=2540 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=163910 stream=56/2 frames=3408896 accepted=3408896 ipc_ms=6730 overflow=0 pacing_ms=61650 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3408896 consumed_frames=3400144 buffered_frames=8752 buffer_ms=182 write_frames=1024 underruns=0 position_ms=70836
+[MEDIA][timing] elapsed_ms=71010 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=164870 frames=3456000 codec_ms=970 reads=1721 bytes=7042756 read_ms=7480 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3456000 decode_ms=2610 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=164890 stream=56/2 frames=3456000 accepted=3456000 ipc_ms=6820 overflow=0 pacing_ms=62470 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3456000 consumed_frames=3446981 buffered_frames=9019 buffer_ms=187 write_frames=1024 underruns=0 position_ms=71812
+[MEDIA][timing] elapsed_ms=71990 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=165880 frames=3504128 codec_ms=990 reads=1727 bytes=7067332 read_ms=7520 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3504128 decode_ms=2670 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=165910 stream=56/2 frames=3504128 accepted=3504128 ipc_ms=6900 overflow=0 pacing_ms=63340 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3504128 consumed_frames=3495751 buffered_frames=8377 buffer_ms=174 write_frames=1024 underruns=0 position_ms=72828
+[MEDIA][timing] elapsed_ms=73010 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=166880 frames=3552256 codec_ms=990 reads=1732 bytes=7087812 read_ms=7550 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3552256 decode_ms=2700 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=166900 stream=56/2 frames=3552256 accepted=3552256 ipc_ms=7020 overflow=0 pacing_ms=64180 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3552256 consumed_frames=3543159 buffered_frames=9097 buffer_ms=189 write_frames=1024 underruns=0 position_ms=73815
+[MEDIA][timing] elapsed_ms=74000 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=167890 frames=3600384 codec_ms=1060 reads=1738 bytes=7112388 read_ms=7610 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3600384 decode_ms=2830 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=167920 stream=56/2 frames=3600384 accepted=3600384 ipc_ms=7110 overflow=0 pacing_ms=64960 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3600384 consumed_frames=3591405 buffered_frames=8979 buffer_ms=187 write_frames=1024 underruns=0 position_ms=74820
+[MEDIA][timing] elapsed_ms=75020 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=168900 frames=3648512 codec_ms=1080 reads=1743 bytes=7132868 read_ms=7620 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3648512 decode_ms=2860 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=168920 stream=56/2 frames=3648512 accepted=3648512 ipc_ms=7140 overflow=0 pacing_ms=65900 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3648512 consumed_frames=3639874 buffered_frames=8638 buffer_ms=179 write_frames=1024 underruns=0 position_ms=75830
+[MEDIA][timing] elapsed_ms=76020 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=169900 frames=3696640 codec_ms=1090 reads=1748 bytes=7153348 read_ms=7650 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3696640 decode_ms=2900 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=169920 stream=56/2 frames=3696640 accepted=3696640 ipc_ms=7220 overflow=0 pacing_ms=66780 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3696640 consumed_frames=3687523 buffered_frames=9117 buffer_ms=189 write_frames=1024 underruns=0 position_ms=76823
+[MEDIA][timing] elapsed_ms=77020 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=170910 frames=3744768 codec_ms=1100 reads=1753 bytes=7173828 read_ms=7680 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3744768 decode_ms=2950 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=170930 stream=56/2 frames=3744768 accepted=3744768 ipc_ms=7320 overflow=0 pacing_ms=67640 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3744768 consumed_frames=3735829 buffered_frames=8939 buffer_ms=186 write_frames=1024 underruns=0 position_ms=77829
+[MEDIA][timing] elapsed_ms=78030 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][mp3] at_ms=171920 frames=3792896 codec_ms=1120 reads=1758 bytes=7194308 read_ms=7730 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3792896 decode_ms=3030 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=171940 stream=56/2 frames=3792896 accepted=3792896 ipc_ms=7410 overflow=0 pacing_ms=68460 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3792896 consumed_frames=3784161 buffered_frames=8735 buffer_ms=181 write_frames=1024 underruns=0 position_ms=78836
+[MEDIA][timing] elapsed_ms=79040 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][mp3] at_ms=172900 frames=3840000 codec_ms=1160 reads=1763 bytes=7214788 read_ms=7760 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3840000 decode_ms=3100 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=172920 stream=56/2 frames=3840000 accepted=3840000 ipc_ms=7550 overflow=0 pacing_ms=69230 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3840000 consumed_frames=3830895 buffered_frames=9105 buffer_ms=189 write_frames=1024 underruns=0 position_ms=79810
+[MEDIA][timing] elapsed_ms=80020 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][mp3] at_ms=173920 frames=3888128 codec_ms=1190 reads=1768 bytes=7235268 read_ms=7800 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3888128 decode_ms=3170 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=173920 stream=56/2 frames=3888128 accepted=3888128 ipc_ms=7670 overflow=0 pacing_ms=70040 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3888128 consumed_frames=3879398 buffered_frames=8730 buffer_ms=181 write_frames=1024 underruns=0 position_ms=80820
+[MEDIA][timing] elapsed_ms=81020 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=174920 frames=3936256 codec_ms=1220 reads=1774 bytes=7259844 read_ms=7820 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3936256 decode_ms=3240 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=174920 stream=56/2 frames=3936256 accepted=3936256 ipc_ms=7800 overflow=0 pacing_ms=70830 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3936256 consumed_frames=3927135 buffered_frames=9121 buffer_ms=190 write_frames=1024 underruns=0 position_ms=81815
+[MEDIA][timing] elapsed_ms=82020 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=175910 frames=3984384 codec_ms=1230 reads=1779 bytes=7280324 read_ms=7840 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=3984384 decode_ms=3270 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=175930 stream=56/2 frames=3984384 accepted=3984384 ipc_ms=7900 overflow=0 pacing_ms=71710 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=3984384 consumed_frames=3975298 buffered_frames=9086 buffer_ms=189 write_frames=1024 underruns=0 position_ms=82818
+[MEDIA][timing] elapsed_ms=83030 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=176920 frames=4032512 codec_ms=1250 reads=1784 bytes=7300804 read_ms=7870 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4032512 decode_ms=3320 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=176940 stream=56/2 frames=4032512 accepted=4032512 ipc_ms=8000 overflow=0 pacing_ms=72570 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4032512 consumed_frames=4023618 buffered_frames=8894 buffer_ms=185 write_frames=1024 underruns=0 position_ms=83825
+[MEDIA][timing] elapsed_ms=84040 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=177930 frames=4080640 codec_ms=1270 reads=1790 bytes=7325380 read_ms=7900 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4080640 decode_ms=3370 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=177960 stream=56/2 frames=4080640 accepted=4080640 ipc_ms=8090 overflow=0 pacing_ms=73450 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4080640 consumed_frames=4071899 buffered_frames=8741 buffer_ms=182 write_frames=1024 underruns=0 position_ms=84831
+[MEDIA][timing] elapsed_ms=85060 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=178930 frames=4128768 codec_ms=1280 reads=1795 bytes=7345860 read_ms=7920 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4128768 decode_ms=3410 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=178950 stream=56/2 frames=4128768 accepted=4128768 ipc_ms=8170 overflow=0 pacing_ms=74320 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4128768 consumed_frames=4119783 buffered_frames=8985 buffer_ms=187 write_frames=1024 underruns=0 position_ms=85828
+[MEDIA][timing] elapsed_ms=86050 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=179940 frames=4176896 codec_ms=1290 reads=1801 bytes=7370436 read_ms=7960 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4176896 decode_ms=3460 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=179960 stream=56/2 frames=4176896 accepted=4176896 ipc_ms=8260 overflow=0 pacing_ms=75190 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4176896 consumed_frames=4168129 buffered_frames=8767 buffer_ms=182 write_frames=1024 underruns=0 position_ms=86836
+[MEDIA][timing] elapsed_ms=87060 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=180920 frames=4224000 codec_ms=1320 reads=1806 bytes=7390916 read_ms=7970 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4224000 decode_ms=3500 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=180950 stream=56/2 frames=4224000 accepted=4224000 ipc_ms=8360 overflow=0 pacing_ms=76040 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4224000 consumed_frames=4215288 buffered_frames=8712 buffer_ms=181 write_frames=1024 underruns=0 position_ms=87818
+[MEDIA][timing] elapsed_ms=88050 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=181930 frames=4272128 codec_ms=1350 reads=1812 bytes=7415492 read_ms=8030 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4272128 decode_ms=3590 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=181970 stream=56/2 frames=4272128 accepted=4272128 ipc_ms=8460 overflow=0 pacing_ms=76860 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4272128 consumed_frames=4263613 buffered_frames=8515 buffer_ms=177 write_frames=1024 underruns=0 position_ms=88825
+[MEDIA][timing] elapsed_ms=89070 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=182940 frames=4320256 codec_ms=1360 reads=1817 bytes=7435972 read_ms=8060 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4320256 decode_ms=3630 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=182970 stream=56/2 frames=4320256 accepted=4320256 ipc_ms=8530 overflow=0 pacing_ms=77750 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4320256 consumed_frames=4311935 buffered_frames=8321 buffer_ms=173 write_frames=1024 underruns=0 position_ms=89831
+[MEDIA][timing] elapsed_ms=90070 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=183950 frames=4368384 codec_ms=1380 reads=1823 bytes=7460548 read_ms=8090 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4368384 decode_ms=3680 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=183960 stream=56/2 frames=4368384 accepted=4368384 ipc_ms=8550 overflow=0 pacing_ms=78660 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4368384 consumed_frames=4359296 buffered_frames=9088 buffer_ms=189 write_frames=1024 underruns=0 position_ms=90818
+[MEDIA][timing] elapsed_ms=91060 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=184950 frames=4416512 codec_ms=1400 reads=1828 bytes=7481028 read_ms=8120 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4416512 decode_ms=3730 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=184980 stream=56/2 frames=4416512 accepted=4416512 ipc_ms=8640 overflow=0 pacing_ms=79540 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4416512 consumed_frames=4407727 buffered_frames=8785 buffer_ms=183 write_frames=1024 underruns=0 position_ms=91827
+[MEDIA][timing] elapsed_ms=92080 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=185960 frames=4464640 codec_ms=1400 reads=1834 bytes=7505604 read_ms=8150 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4464640 decode_ms=3760 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=185980 stream=56/2 frames=4464640 accepted=4464640 ipc_ms=8720 overflow=0 pacing_ms=80430 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4464640 consumed_frames=4455859 buffered_frames=8781 buffer_ms=182 write_frames=1024 underruns=0 position_ms=92830
+[MEDIA][timing] elapsed_ms=93080 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=186960 frames=4512768 codec_ms=1420 reads=1840 bytes=7530180 read_ms=8190 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4512768 decode_ms=3820 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=186980 stream=56/2 frames=4512768 accepted=4512768 ipc_ms=8750 overflow=0 pacing_ms=81340 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4512768 consumed_frames=4503603 buffered_frames=9165 buffer_ms=190 write_frames=1024 underruns=0 position_ms=93825
+[MEDIA][timing] elapsed_ms=94080 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=187970 frames=4560896 codec_ms=1420 reads=1845 bytes=7550660 read_ms=8200 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4560896 decode_ms=3830 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=188000 stream=56/2 frames=4560896 accepted=4560896 ipc_ms=8850 overflow=0 pacing_ms=82250 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4560896 consumed_frames=4551929 buffered_frames=8967 buffer_ms=186 write_frames=1024 underruns=0 position_ms=94831
+[MEDIA][timing] elapsed_ms=95100 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=188950 frames=4608000 codec_ms=1470 reads=1850 bytes=7571140 read_ms=8220 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4608000 decode_ms=3900 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=188980 stream=56/2 frames=4608000 accepted=4608000 ipc_ms=9000 overflow=0 pacing_ms=83010 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4608000 consumed_frames=4599337 buffered_frames=8663 buffer_ms=180 write_frames=1024 underruns=0 position_ms=95819
+[MEDIA][timing] elapsed_ms=96080 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=189960 frames=4656128 codec_ms=1480 reads=1856 bytes=7595716 read_ms=8230 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4656128 decode_ms=3920 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=189990 stream=56/2 frames=4656128 accepted=4656128 ipc_ms=9180 overflow=0 pacing_ms=83820 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4656128 consumed_frames=4647592 buffered_frames=8536 buffer_ms=177 write_frames=1024 underruns=0 position_ms=96824
+[MEDIA][timing] elapsed_ms=97090 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=190960 frames=4704256 codec_ms=1480 reads=1861 bytes=7616196 read_ms=8240 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4704256 decode_ms=3940 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=190980 stream=56/2 frames=4704256 accepted=4704256 ipc_ms=9280 overflow=0 pacing_ms=84690 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4704256 consumed_frames=4695381 buffered_frames=8875 buffer_ms=184 write_frames=1024 underruns=0 position_ms=97820
+[MEDIA][timing] elapsed_ms=98080 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=191960 frames=4752384 codec_ms=1480 reads=1867 bytes=7640772 read_ms=8260 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4752384 decode_ms=3960 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=191990 stream=56/2 frames=4752384 accepted=4752384 ipc_ms=9390 overflow=0 pacing_ms=85550 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4752384 consumed_frames=4743680 buffered_frames=8704 buffer_ms=181 write_frames=1024 underruns=0 position_ms=98826
+[MEDIA][timing] elapsed_ms=99090 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=192970 frames=4800512 codec_ms=1500 reads=1873 bytes=7665348 read_ms=8280 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4800512 decode_ms=4000 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=192990 stream=56/2 frames=4800512 accepted=4800512 ipc_ms=9420 overflow=0 pacing_ms=86480 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4800512 consumed_frames=4791469 buffered_frames=9043 buffer_ms=188 write_frames=1024 underruns=0 position_ms=99822
+[MEDIA][timing] elapsed_ms=100090 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=193980 frames=4848640 codec_ms=1510 reads=1878 bytes=7685828 read_ms=8280 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4848640 decode_ms=4010 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=194000 stream=56/2 frames=4848640 accepted=4848640 ipc_ms=9460 overflow=0 pacing_ms=87440 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4848640 consumed_frames=4839730 buffered_frames=8910 buffer_ms=185 write_frames=1024 underruns=0 position_ms=100827
+[MEDIA][timing] elapsed_ms=101100 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=194980 frames=4896768 codec_ms=1540 reads=1883 bytes=7706308 read_ms=8280 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4896768 decode_ms=4040 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=195020 stream=56/2 frames=4896768 accepted=4896768 ipc_ms=9630 overflow=0 pacing_ms=88250 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4896768 consumed_frames=4888451 buffered_frames=8317 buffer_ms=173 write_frames=1024 underruns=0 position_ms=101842
+[MEDIA][timing] elapsed_ms=102120 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=196010 frames=4944896 codec_ms=1550 reads=1889 bytes=7730884 read_ms=8310 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4944896 decode_ms=4080 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=196010 stream=56/2 frames=4944896 accepted=4944896 ipc_ms=9740 overflow=0 pacing_ms=89100 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4944896 consumed_frames=4935933 buffered_frames=8963 buffer_ms=186 write_frames=1024 underruns=0 position_ms=102831
+[MEDIA][timing] elapsed_ms=103110 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=196970 frames=4992000 codec_ms=1560 reads=1895 bytes=7755460 read_ms=8320 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=4992000 decode_ms=4100 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=197000 stream=56/2 frames=4992000 accepted=4992000 ipc_ms=9820 overflow=0 pacing_ms=89980 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=4992000 consumed_frames=4983192 buffered_frames=8808 buffer_ms=183 write_frames=1024 underruns=0 position_ms=103816
+[MEDIA][timing] elapsed_ms=104100 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=197980 frames=5040128 codec_ms=1560 reads=1900 bytes=7775940 read_ms=8350 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5040128 decode_ms=4140 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=198000 stream=56/2 frames=5040128 accepted=5040128 ipc_ms=9920 overflow=0 pacing_ms=90830 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5040128 consumed_frames=5030977 buffered_frames=9151 buffer_ms=190 write_frames=1024 underruns=0 position_ms=104812
+[MEDIA][timing] elapsed_ms=105100 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=199000 frames=5088256 codec_ms=1570 reads=1906 bytes=7800516 read_ms=8370 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5088256 decode_ms=4170 decode_max_ms=30 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=199010 stream=56/2 frames=5088256 accepted=5088256 ipc_ms=10010 overflow=0 pacing_ms=91720 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5088256 consumed_frames=5079276 buffered_frames=8980 buffer_ms=187 write_frames=1024 underruns=0 position_ms=105818
+[MEDIA][timing] elapsed_ms=106110 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=199990 frames=5136384 codec_ms=1610 reads=1911 bytes=7820996 read_ms=8450 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5136384 decode_ms=4290 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=200030 stream=56/2 frames=5136384 accepted=5136384 ipc_ms=10100 overflow=0 pacing_ms=92530 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5136384 consumed_frames=5128018 buffered_frames=8366 buffer_ms=174 write_frames=1024 underruns=0 position_ms=106833
+[MEDIA][timing] elapsed_ms=107130 submit_max_ms=10 producer_gap_max_ms=80 low_water_events=0
+[MEDIA][mp3] at_ms=201000 frames=5184512 codec_ms=1620 reads=1917 bytes=7845572 read_ms=8480 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5184512 decode_ms=4330 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=201020 stream=56/2 frames=5184512 accepted=5184512 ipc_ms=10180 overflow=0 pacing_ms=93400 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5184512 consumed_frames=5175555 buffered_frames=8957 buffer_ms=186 write_frames=1024 underruns=0 position_ms=107824
+[MEDIA][timing] elapsed_ms=108120 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=202010 frames=5232640 codec_ms=1650 reads=1922 bytes=7866052 read_ms=8490 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5232640 decode_ms=4380 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=202060 stream=56/2 frames=5232640 accepted=5232640 ipc_ms=10240 overflow=0 pacing_ms=94320 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5232640 consumed_frames=5224679 buffered_frames=7961 buffer_ms=165 write_frames=1024 underruns=0 position_ms=108847
+[MEDIA][timing] elapsed_ms=109160 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=203000 frames=5280768 codec_ms=1670 reads=1928 bytes=7890628 read_ms=8530 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5280768 decode_ms=4440 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=203050 stream=56/2 frames=5280768 accepted=5280768 ipc_ms=10370 overflow=0 pacing_ms=95130 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5280768 consumed_frames=5272062 buffered_frames=8706 buffer_ms=181 write_frames=1024 underruns=0 position_ms=109834
+[MEDIA][timing] elapsed_ms=110150 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=204010 frames=5328896 codec_ms=1690 reads=1933 bytes=7911108 read_ms=8530 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5328896 decode_ms=4460 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=204050 stream=56/2 frames=5328896 accepted=5328896 ipc_ms=10480 overflow=0 pacing_ms=95990 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5328896 consumed_frames=5320407 buffered_frames=8489 buffer_ms=176 write_frames=1024 underruns=0 position_ms=110841
+[MEDIA][timing] elapsed_ms=111150 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=205000 frames=5376000 codec_ms=1720 reads=1939 bytes=7935684 read_ms=8560 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5376000 decode_ms=4520 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=205020 stream=56/2 frames=5376000 accepted=5376000 ipc_ms=10560 overflow=0 pacing_ms=96830 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5376000 consumed_frames=5367225 buffered_frames=8775 buffer_ms=182 write_frames=1024 underruns=0 position_ms=111817
+[MEDIA][timing] elapsed_ms=112120 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=206000 frames=5424128 codec_ms=1720 reads=1944 bytes=7956164 read_ms=8580 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5424128 decode_ms=4540 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=206030 stream=56/2 frames=5424128 accepted=5424128 ipc_ms=10660 overflow=0 pacing_ms=97720 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5424128 consumed_frames=5415361 buffered_frames=8767 buffer_ms=182 write_frames=1024 underruns=0 position_ms=112820
+[MEDIA][timing] elapsed_ms=113130 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=207010 frames=5472256 codec_ms=1740 reads=1950 bytes=7980740 read_ms=8580 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5472256 decode_ms=4560 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=207030 stream=56/2 frames=5472256 accepted=5472256 ipc_ms=10770 overflow=0 pacing_ms=98590 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5472256 consumed_frames=5463294 buffered_frames=8962 buffer_ms=186 write_frames=1024 underruns=0 position_ms=113818
+[MEDIA][timing] elapsed_ms=114130 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=208020 frames=5520384 codec_ms=1750 reads=1955 bytes=8001220 read_ms=8590 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5520384 decode_ms=4580 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=208040 stream=56/2 frames=5520384 accepted=5520384 ipc_ms=10890 overflow=0 pacing_ms=99460 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5520384 consumed_frames=5511534 buffered_frames=8850 buffer_ms=184 write_frames=1024 underruns=0 position_ms=114823
+[MEDIA][timing] elapsed_ms=115140 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=209020 frames=5568512 codec_ms=1750 reads=1961 bytes=8025796 read_ms=8610 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5568512 decode_ms=4600 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=209050 stream=56/2 frames=5568512 accepted=5568512 ipc_ms=11050 overflow=0 pacing_ms=100290 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5568512 consumed_frames=5559304 buffered_frames=9208 buffer_ms=191 write_frames=1024 underruns=0 position_ms=115818
+[MEDIA][timing] elapsed_ms=116150 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=210030 frames=5616640 codec_ms=1770 reads=1966 bytes=8046276 read_ms=8620 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5616640 decode_ms=4630 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=210060 stream=56/2 frames=5616640 accepted=5616640 ipc_ms=11110 overflow=0 pacing_ms=101200 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5616640 consumed_frames=5608124 buffered_frames=8516 buffer_ms=177 write_frames=1024 underruns=0 position_ms=116835
+[MEDIA][timing] elapsed_ms=117160 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=211040 frames=5664768 codec_ms=1800 reads=1972 bytes=8070852 read_ms=8630 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5664768 decode_ms=4670 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=211060 stream=56/2 frames=5664768 accepted=5664768 ipc_ms=11160 overflow=0 pacing_ms=102120 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5664768 consumed_frames=5655900 buffered_frames=8868 buffer_ms=184 write_frames=1024 underruns=0 position_ms=117831
+[MEDIA][timing] elapsed_ms=118160 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[AUDIOD] dma-progress frames=5785191 lpib=3308
+[MEDIA][mp3] at_ms=212050 frames=5712896 codec_ms=1800 reads=1977 bytes=8091332 read_ms=8640 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5712896 decode_ms=4680 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=212070 stream=56/2 frames=5712896 accepted=5712896 ipc_ms=11290 overflow=0 pacing_ms=102990 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5712896 consumed_frames=5704165 buffered_frames=8731 buffer_ms=181 write_frames=1024 underruns=0 position_ms=118836
+[MEDIA][timing] elapsed_ms=119170 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=213030 frames=5760000 codec_ms=1800 reads=1983 bytes=8115908 read_ms=8680 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5760000 decode_ms=4720 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=213050 stream=56/2 frames=5760000 accepted=5760000 ipc_ms=11410 overflow=0 pacing_ms=103810 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5760000 consumed_frames=5751042 buffered_frames=8958 buffer_ms=186 write_frames=1024 underruns=0 position_ms=119813
+[MEDIA][timing] elapsed_ms=120150 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][mp3] at_ms=214040 frames=5808128 codec_ms=1810 reads=1988 bytes=8136388 read_ms=8710 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5808128 decode_ms=4760 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=214060 stream=56/2 frames=5808128 accepted=5808128 ipc_ms=11470 overflow=0 pacing_ms=104720 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5808128 consumed_frames=5799347 buffered_frames=8781 buffer_ms=182 write_frames=1024 underruns=0 position_ms=120819
+[MEDIA][timing] elapsed_ms=121160 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=215040 frames=5856256 codec_ms=1840 reads=1994 bytes=8160964 read_ms=8710 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5856256 decode_ms=4790 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=215060 stream=56/2 frames=5856256 accepted=5856256 ipc_ms=11540 overflow=0 pacing_ms=105620 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5856256 consumed_frames=5847135 buffered_frames=9121 buffer_ms=190 write_frames=1024 underruns=0 position_ms=121815
+[MEDIA][timing] elapsed_ms=122160 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=216050 frames=5904384 codec_ms=1840 reads=2000 bytes=8185540 read_ms=8710 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5904384 decode_ms=4790 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=216070 stream=56/2 frames=5904384 accepted=5904384 ipc_ms=11590 overflow=0 pacing_ms=106580 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5904384 consumed_frames=5895445 buffered_frames=8939 buffer_ms=186 write_frames=1024 underruns=0 position_ms=122821
+[MEDIA][timing] elapsed_ms=123170 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=217060 frames=5952512 codec_ms=1840 reads=2006 bytes=8210116 read_ms=8720 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=5952512 decode_ms=4820 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=217080 stream=56/2 frames=5952512 accepted=5952512 ipc_ms=11650 overflow=0 pacing_ms=107500 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=5952512 consumed_frames=5943756 buffered_frames=8756 buffer_ms=182 write_frames=1024 underruns=0 position_ms=123828
+[MEDIA][timing] elapsed_ms=124180 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=218080 frames=6000640 codec_ms=1860 reads=2012 bytes=8234692 read_ms=8760 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6000640 decode_ms=4880 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=218090 stream=56/2 frames=6000640 accepted=6000640 ipc_ms=11710 overflow=0 pacing_ms=108390 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6000640 consumed_frames=5992178 buffered_frames=8462 buffer_ms=176 write_frames=1024 underruns=0 position_ms=124837
+[MEDIA][timing] elapsed_ms=125190 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=219060 frames=6048768 codec_ms=1860 reads=2018 bytes=8259268 read_ms=8780 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6048768 decode_ms=4900 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=219080 stream=56/2 frames=6048768 accepted=6048768 ipc_ms=11800 overflow=0 pacing_ms=109270 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6048768 consumed_frames=6039890 buffered_frames=8878 buffer_ms=184 write_frames=1024 underruns=0 position_ms=125831
+[MEDIA][timing] elapsed_ms=126180 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=220080 frames=6096896 codec_ms=1870 reads=2024 bytes=8283844 read_ms=8800 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6096896 decode_ms=4930 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=220080 stream=56/2 frames=6096896 accepted=6096896 ipc_ms=11900 overflow=0 pacing_ms=110140 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6096896 consumed_frames=6087827 buffered_frames=9069 buffer_ms=188 write_frames=1024 underruns=0 position_ms=126829
+[MEDIA][timing] elapsed_ms=127180 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=221050 frames=6144000 codec_ms=1890 reads=2030 bytes=8308420 read_ms=8810 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6144000 decode_ms=4970 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=221070 stream=56/2 frames=6144000 accepted=6144000 ipc_ms=11960 overflow=0 pacing_ms=111030 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6144000 consumed_frames=6134959 buffered_frames=9041 buffer_ms=188 write_frames=1024 underruns=0 position_ms=127811
+[MEDIA][timing] elapsed_ms=128170 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=222060 frames=6192128 codec_ms=1930 reads=2035 bytes=8328900 read_ms=8820 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6192128 decode_ms=5020 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=222100 stream=56/2 frames=6192128 accepted=6192128 ipc_ms=12040 overflow=0 pacing_ms=111930 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6192128 consumed_frames=6183745 buffered_frames=8383 buffer_ms=174 write_frames=1024 underruns=0 position_ms=128828
+[MEDIA][timing] elapsed_ms=129200 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=223060 frames=6240256 codec_ms=1960 reads=2041 bytes=8353476 read_ms=8820 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6240256 decode_ms=5050 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=223090 stream=56/2 frames=6240256 accepted=6240256 ipc_ms=12130 overflow=0 pacing_ms=112800 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6240256 consumed_frames=6231531 buffered_frames=8725 buffer_ms=181 write_frames=1024 underruns=0 position_ms=129823
+[MEDIA][timing] elapsed_ms=130190 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=224070 frames=6288384 codec_ms=1990 reads=2047 bytes=8378052 read_ms=8850 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6288384 decode_ms=5110 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=224090 stream=56/2 frames=6288384 accepted=6288384 ipc_ms=12210 overflow=0 pacing_ms=113650 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6288384 consumed_frames=6279396 buffered_frames=8988 buffer_ms=187 write_frames=1024 underruns=0 position_ms=130820
+[MEDIA][timing] elapsed_ms=131190 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=225070 frames=6336512 codec_ms=2010 reads=2052 bytes=8398532 read_ms=8900 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6336512 decode_ms=5180 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=225110 stream=56/2 frames=6336512 accepted=6336512 ipc_ms=12390 overflow=0 pacing_ms=114400 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6336512 consumed_frames=6328213 buffered_frames=8299 buffer_ms=172 write_frames=1024 underruns=0 position_ms=131837
+[MEDIA][timing] elapsed_ms=132210 submit_max_ms=80 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=226080 frames=6384640 codec_ms=2040 reads=2058 bytes=8423108 read_ms=8920 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6384640 decode_ms=5230 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=226100 stream=56/2 frames=6384640 accepted=6384640 ipc_ms=12530 overflow=0 pacing_ms=115200 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6384640 consumed_frames=6375683 buffered_frames=8957 buffer_ms=186 write_frames=1024 underruns=0 position_ms=132826
+[MEDIA][timing] elapsed_ms=133200 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=227090 frames=6432768 codec_ms=2060 reads=2064 bytes=8447684 read_ms=8930 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6432768 decode_ms=5260 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=227120 stream=56/2 frames=6432768 accepted=6432768 ipc_ms=12570 overflow=0 pacing_ms=116140 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6432768 consumed_frames=6424232 buffered_frames=8536 buffer_ms=177 write_frames=1024 underruns=0 position_ms=133838
+[MEDIA][timing] elapsed_ms=134220 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=228100 frames=6480896 codec_ms=2090 reads=2070 bytes=8472260 read_ms=8930 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6480896 decode_ms=5310 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=228120 stream=56/2 frames=6480896 accepted=6480896 ipc_ms=12630 overflow=0 pacing_ms=117040 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6480896 consumed_frames=6472063 buffered_frames=8833 buffer_ms=184 write_frames=1024 underruns=0 position_ms=134834
+[MEDIA][timing] elapsed_ms=135220 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=229080 frames=6528000 codec_ms=2100 reads=2075 bytes=8492740 read_ms=8950 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6528000 decode_ms=5350 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=229110 stream=56/2 frames=6528000 accepted=6528000 ipc_ms=12710 overflow=0 pacing_ms=117890 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6528000 consumed_frames=6519350 buffered_frames=8650 buffer_ms=180 write_frames=1024 underruns=0 position_ms=135819
+[MEDIA][timing] elapsed_ms=136210 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=230090 frames=6576128 codec_ms=2100 reads=2081 bytes=8517316 read_ms=8970 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6576128 decode_ms=5370 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=230110 stream=56/2 frames=6576128 accepted=6576128 ipc_ms=12840 overflow=0 pacing_ms=118740 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6576128 consumed_frames=6567300 buffered_frames=8828 buffer_ms=183 write_frames=1024 underruns=0 position_ms=136818
+[MEDIA][timing] elapsed_ms=137210 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=231100 frames=6624256 codec_ms=2100 reads=2087 bytes=8541892 read_ms=8990 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6624256 decode_ms=5390 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=231130 stream=56/2 frames=6624256 accepted=6624256 ipc_ms=12930 overflow=0 pacing_ms=119640 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6624256 consumed_frames=6615970 buffered_frames=8286 buffer_ms=172 write_frames=1024 underruns=0 position_ms=137832
+[MEDIA][timing] elapsed_ms=138230 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=232090 frames=6672384 codec_ms=2110 reads=2092 bytes=8562372 read_ms=8990 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6672384 decode_ms=5400 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=232120 stream=56/2 frames=6672384 accepted=6672384 ipc_ms=13010 overflow=0 pacing_ms=120540 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6672384 consumed_frames=6663295 buffered_frames=9089 buffer_ms=189 write_frames=1024 underruns=0 position_ms=138818
+[MEDIA][timing] elapsed_ms=139220 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=233100 frames=6720512 codec_ms=2110 reads=2098 bytes=8586948 read_ms=9040 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6720512 decode_ms=5460 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=233130 stream=56/2 frames=6720512 accepted=6720512 ipc_ms=13120 overflow=0 pacing_ms=121370 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6720512 consumed_frames=6712122 buffered_frames=8390 buffer_ms=174 write_frames=1024 underruns=0 position_ms=139835
+[MEDIA][timing] elapsed_ms=140230 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=234110 frames=6768640 codec_ms=2130 reads=2104 bytes=8611524 read_ms=9050 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6768640 decode_ms=5490 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=234130 stream=56/2 frames=6768640 accepted=6768640 ipc_ms=13200 overflow=0 pacing_ms=122260 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6768640 consumed_frames=6759929 buffered_frames=8711 buffer_ms=181 write_frames=1024 underruns=0 position_ms=140831
+[MEDIA][timing] elapsed_ms=141230 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=235110 frames=6816768 codec_ms=2160 reads=2110 bytes=8636100 read_ms=9080 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6816768 decode_ms=5550 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=235130 stream=56/2 frames=6816768 accepted=6816768 ipc_ms=13300 overflow=0 pacing_ms=123100 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6816768 consumed_frames=6807726 buffered_frames=9042 buffer_ms=188 write_frames=1024 underruns=0 position_ms=141827
+[MEDIA][timing] elapsed_ms=142230 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=236130 frames=6864896 codec_ms=2180 reads=2116 bytes=8660676 read_ms=9110 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6864896 decode_ms=5610 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=236140 stream=56/2 frames=6864896 accepted=6864896 ipc_ms=13400 overflow=0 pacing_ms=123950 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6864896 consumed_frames=6856003 buffered_frames=8893 buffer_ms=185 write_frames=1024 underruns=0 position_ms=142833
+[MEDIA][timing] elapsed_ms=143240 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=237100 frames=6912000 codec_ms=2190 reads=2121 bytes=8681156 read_ms=9170 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6912000 decode_ms=5680 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=237130 stream=56/2 frames=6912000 accepted=6912000 ipc_ms=13480 overflow=0 pacing_ms=124790 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6912000 consumed_frames=6903301 buffered_frames=8699 buffer_ms=181 write_frames=1024 underruns=0 position_ms=143818
+[MEDIA][timing] elapsed_ms=144230 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=238120 frames=6960128 codec_ms=2190 reads=2127 bytes=8705732 read_ms=9200 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=6960128 decode_ms=5710 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=238130 stream=56/2 frames=6960128 accepted=6960128 ipc_ms=13660 overflow=0 pacing_ms=125570 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=6960128 consumed_frames=6951116 buffered_frames=9012 buffer_ms=187 write_frames=1024 underruns=0 position_ms=144814
+[MEDIA][timing] elapsed_ms=145230 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=239070 frames=7008256 codec_ms=2220 reads=2132 bytes=8726212 read_ms=9200 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7008256 decode_ms=5740 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=239100 stream=56/2 frames=7008256 accepted=7008256 ipc_ms=13730 overflow=0 pacing_ms=126440 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7008256 consumed_frames=6999703 buffered_frames=8553 buffer_ms=178 write_frames=1024 underruns=0 position_ms=145827
+[MEDIA][timing] elapsed_ms=146200 submit_max_ms=10 producer_gap_max_ms=80 low_water_events=0
+[MEDIA][mp3] at_ms=240080 frames=7056384 codec_ms=2250 reads=2138 bytes=8750788 read_ms=9220 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7056384 decode_ms=5790 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=240110 stream=56/2 frames=7056384 accepted=7056384 ipc_ms=13830 overflow=0 pacing_ms=127300 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7056384 consumed_frames=7047799 buffered_frames=8585 buffer_ms=178 write_frames=1024 underruns=0 position_ms=146829
+[MEDIA][timing] elapsed_ms=147210 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=241090 frames=7104512 codec_ms=2250 reads=2144 bytes=8775364 read_ms=9240 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7104512 decode_ms=5810 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=241110 stream=56/2 frames=7104512 accepted=7104512 ipc_ms=13970 overflow=0 pacing_ms=128140 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7104512 consumed_frames=7095648 buffered_frames=8864 buffer_ms=184 write_frames=1024 underruns=0 position_ms=147826
+[MEDIA][timing] elapsed_ms=148210 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=242090 frames=7152640 codec_ms=2270 reads=2149 bytes=8795844 read_ms=9290 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7152640 decode_ms=5880 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=242120 stream=56/2 frames=7152640 accepted=7152640 ipc_ms=14040 overflow=0 pacing_ms=129010 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7152640 consumed_frames=7143940 buffered_frames=8700 buffer_ms=181 write_frames=1024 underruns=0 position_ms=148832
+[MEDIA][timing] elapsed_ms=149220 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=243100 frames=7200768 codec_ms=2280 reads=2155 bytes=8820420 read_ms=9290 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7200768 decode_ms=5890 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=243120 stream=56/2 frames=7200768 accepted=7200768 ipc_ms=14140 overflow=0 pacing_ms=129890 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7200768 consumed_frames=7191734 buffered_frames=9034 buffer_ms=188 write_frames=1024 underruns=0 position_ms=149827
+[MEDIA][timing] elapsed_ms=150220 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=244120 frames=7248896 codec_ms=2300 reads=2161 bytes=8844996 read_ms=9300 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7248896 decode_ms=5930 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=244140 stream=56/2 frames=7248896 accepted=7248896 ipc_ms=14220 overflow=0 pacing_ms=130790 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7248896 consumed_frames=7240578 buffered_frames=8318 buffer_ms=173 write_frames=1024 underruns=0 position_ms=150845
+[MEDIA][timing] elapsed_ms=151240 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=245090 frames=7296000 codec_ms=2310 reads=2166 bytes=8865476 read_ms=9320 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7296000 decode_ms=5970 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=245110 stream=56/2 frames=7296000 accepted=7296000 ipc_ms=14310 overflow=0 pacing_ms=131630 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7296000 consumed_frames=7286835 buffered_frames=9165 buffer_ms=190 write_frames=1024 underruns=0 position_ms=151809
+[MEDIA][timing] elapsed_ms=152210 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=246090 frames=7344128 codec_ms=2330 reads=2172 bytes=8890052 read_ms=9370 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7344128 decode_ms=6040 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=246140 stream=56/2 frames=7344128 accepted=7344128 ipc_ms=14450 overflow=0 pacing_ms=132450 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7344128 consumed_frames=7335675 buffered_frames=8453 buffer_ms=176 write_frames=1024 underruns=0 position_ms=152826
+[MEDIA][timing] elapsed_ms=153240 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=247110 frames=7392256 codec_ms=2360 reads=2178 bytes=8914628 read_ms=9380 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7392256 decode_ms=6080 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=247110 stream=56/2 frames=7392256 accepted=7392256 ipc_ms=14540 overflow=0 pacing_ms=133290 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7392256 consumed_frames=7383129 buffered_frames=9127 buffer_ms=190 write_frames=1024 underruns=0 position_ms=153815
+[MEDIA][timing] elapsed_ms=154210 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=248100 frames=7440384 codec_ms=2380 reads=2184 bytes=8939204 read_ms=9380 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7440384 decode_ms=6100 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=248120 stream=56/2 frames=7440384 accepted=7440384 ipc_ms=14610 overflow=0 pacing_ms=134210 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7440384 consumed_frames=7431290 buffered_frames=9094 buffer_ms=189 write_frames=1024 underruns=0 position_ms=154818
+[MEDIA][timing] elapsed_ms=155220 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=249110 frames=7488512 codec_ms=2420 reads=2189 bytes=8959684 read_ms=9450 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7488512 decode_ms=6210 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=249180 stream=56/2 frames=7488512 accepted=7488512 ipc_ms=14770 overflow=0 pacing_ms=134960 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7488512 consumed_frames=7481955 buffered_frames=6557 buffer_ms=136 write_frames=1024 underruns=0 position_ms=155874
+[MEDIA][timing] elapsed_ms=156280 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][mp3] at_ms=250120 frames=7536640 codec_ms=2560 reads=2195 bytes=8984260 read_ms=9590 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7536640 decode_ms=6520 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=250160 stream=56/2 frames=7536640 accepted=7536640 ipc_ms=15100 overflow=0 pacing_ms=135280 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7536640 consumed_frames=7528355 buffered_frames=8285 buffer_ms=172 write_frames=1024 underruns=0 position_ms=156840
+[MEDIA][timing] elapsed_ms=157260 submit_max_ms=30 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=251120 frames=7584768 codec_ms=2630 reads=2201 bytes=9008836 read_ms=9660 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7584768 decode_ms=6660 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=251140 stream=56/2 frames=7584768 accepted=7584768 ipc_ms=15240 overflow=0 pacing_ms=135970 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7584768 consumed_frames=7575689 buffered_frames=9079 buffer_ms=189 write_frames=1024 underruns=0 position_ms=157826
+[MEDIA][timing] elapsed_ms=158240 submit_max_ms=20 producer_gap_max_ms=70 low_water_events=0
+[MEDIA][mp3] at_ms=252140 frames=7632896 codec_ms=2640 reads=2207 bytes=9033412 read_ms=9700 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7632896 decode_ms=6710 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=252150 stream=56/2 frames=7632896 accepted=7632896 ipc_ms=15350 overflow=0 pacing_ms=136820 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7632896 consumed_frames=7624009 buffered_frames=8887 buffer_ms=185 write_frames=1024 underruns=0 position_ms=158833
+[MEDIA][timing] elapsed_ms=159250 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=253110 frames=7680000 codec_ms=2670 reads=2212 bytes=9053892 read_ms=9700 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7680000 decode_ms=6750 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=253140 stream=56/2 frames=7680000 accepted=7680000 ipc_ms=15420 overflow=0 pacing_ms=137700 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7680000 consumed_frames=7671304 buffered_frames=8696 buffer_ms=181 write_frames=1024 underruns=0 position_ms=159818
+[MEDIA][timing] elapsed_ms=160240 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=254120 frames=7728128 codec_ms=2700 reads=2218 bytes=9078468 read_ms=9730 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7728128 decode_ms=6810 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=254140 stream=56/2 frames=7728128 accepted=7728128 ipc_ms=15520 overflow=0 pacing_ms=138540 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7728128 consumed_frames=7719085 buffered_frames=9043 buffer_ms=188 write_frames=1024 underruns=0 position_ms=160814
+[MEDIA][timing] elapsed_ms=161240 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=255130 frames=7776256 codec_ms=2710 reads=2224 bytes=9103044 read_ms=9790 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7776256 decode_ms=6880 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=255150 stream=56/2 frames=7776256 accepted=7776256 ipc_ms=15640 overflow=0 pacing_ms=139360 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7776256 consumed_frames=7767504 buffered_frames=8752 buffer_ms=182 write_frames=1024 underruns=0 position_ms=161823
+[MEDIA][timing] elapsed_ms=162250 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=256130 frames=7824384 codec_ms=2720 reads=2230 bytes=9127620 read_ms=9830 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7824384 decode_ms=6930 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=256160 stream=56/2 frames=7824384 accepted=7824384 ipc_ms=15780 overflow=0 pacing_ms=140180 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7824384 consumed_frames=7815222 buffered_frames=9162 buffer_ms=190 write_frames=1024 underruns=0 position_ms=162817
+[MEDIA][timing] elapsed_ms=163260 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=257140 frames=7872512 codec_ms=2720 reads=2235 bytes=9148100 read_ms=9870 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7872512 decode_ms=6970 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=257180 stream=56/2 frames=7872512 accepted=7872512 ipc_ms=15860 overflow=0 pacing_ms=141060 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7872512 consumed_frames=7864513 buffered_frames=7999 buffer_ms=166 write_frames=1024 underruns=0 position_ms=163844
+[MEDIA][timing] elapsed_ms=164280 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=258150 frames=7920640 codec_ms=2740 reads=2241 bytes=9172676 read_ms=9920 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7920640 decode_ms=7040 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=258180 stream=56/2 frames=7920640 accepted=7920640 ipc_ms=16000 overflow=0 pacing_ms=141840 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7920640 consumed_frames=7911786 buffered_frames=8854 buffer_ms=184 write_frames=1024 underruns=0 position_ms=164828
+[MEDIA][timing] elapsed_ms=165280 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=259150 frames=7968768 codec_ms=2740 reads=2247 bytes=9197252 read_ms=9950 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=7968768 decode_ms=7070 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=259170 stream=56/2 frames=7968768 accepted=7968768 ipc_ms=16100 overflow=0 pacing_ms=142690 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=7968768 consumed_frames=7959652 buffered_frames=9116 buffer_ms=189 write_frames=1024 underruns=0 position_ms=165826
+[MEDIA][timing] elapsed_ms=166270 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=260160 frames=8016896 codec_ms=2760 reads=2252 bytes=9217732 read_ms=9980 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8016896 decode_ms=7120 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=260180 stream=56/2 frames=8016896 accepted=8016896 ipc_ms=16160 overflow=0 pacing_ms=143590 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8016896 consumed_frames=8007959 buffered_frames=8937 buffer_ms=186 write_frames=1024 underruns=0 position_ms=166832
+[MEDIA][timing] elapsed_ms=167280 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=261140 frames=8064000 codec_ms=2770 reads=2257 bytes=9238212 read_ms=10000 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8064000 decode_ms=7160 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=261160 stream=56/2 frames=8064000 accepted=8064000 ipc_ms=16270 overflow=0 pacing_ms=144420 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8064000 consumed_frames=8055222 buffered_frames=8778 buffer_ms=182 write_frames=1024 underruns=0 position_ms=167817
+[MEDIA][timing] elapsed_ms=168260 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=262140 frames=8112128 codec_ms=2780 reads=2262 bytes=9258692 read_ms=10020 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8112128 decode_ms=7190 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=262180 stream=56/2 frames=8112128 accepted=8112128 ipc_ms=16420 overflow=0 pacing_ms=145260 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8112128 consumed_frames=8103080 buffered_frames=9048 buffer_ms=188 write_frames=1024 underruns=0 position_ms=168814
+[MEDIA][timing] elapsed_ms=169280 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=263150 frames=8160256 codec_ms=2820 reads=2267 bytes=9279172 read_ms=10050 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8160256 decode_ms=7260 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=263180 stream=56/2 frames=8160256 accepted=8160256 ipc_ms=16520 overflow=0 pacing_ms=146090 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8160256 consumed_frames=8151346 buffered_frames=8910 buffer_ms=185 write_frames=1024 underruns=0 position_ms=169819
+[MEDIA][timing] elapsed_ms=170280 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=264150 frames=8208384 codec_ms=2860 reads=2272 bytes=9299652 read_ms=10050 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8208384 decode_ms=7330 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=264180 stream=56/2 frames=8208384 accepted=8208384 ipc_ms=16630 overflow=0 pacing_ms=146910 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8208384 consumed_frames=8199665 buffered_frames=8719 buffer_ms=181 write_frames=1024 underruns=0 position_ms=170826
+[MEDIA][timing] elapsed_ms=171280 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][mp3] at_ms=265170 frames=8256512 codec_ms=2860 reads=2277 bytes=9320132 read_ms=10060 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8256512 decode_ms=7340 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=265180 stream=56/2 frames=8256512 accepted=8256512 ipc_ms=16740 overflow=0 pacing_ms=147790 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8256512 consumed_frames=8247445 buffered_frames=9067 buffer_ms=188 write_frames=1024 underruns=0 position_ms=171821
+[MEDIA][timing] elapsed_ms=172280 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=266170 frames=8304640 codec_ms=2880 reads=2282 bytes=9340612 read_ms=10110 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8304640 decode_ms=7410 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=266190 stream=56/2 frames=8304640 accepted=8304640 ipc_ms=16770 overflow=0 pacing_ms=148700 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8304640 consumed_frames=8295771 buffered_frames=8869 buffer_ms=184 write_frames=1024 underruns=0 position_ms=172828
+[MEDIA][timing] elapsed_ms=173290 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=267170 frames=8352768 codec_ms=2890 reads=2287 bytes=9361092 read_ms=10120 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8352768 decode_ms=7430 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=267220 stream=56/2 frames=8352768 accepted=8352768 ipc_ms=16860 overflow=0 pacing_ms=149620 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8352768 consumed_frames=8344469 buffered_frames=8299 buffer_ms=172 write_frames=1024 underruns=0 position_ms=173843
+[MEDIA][timing] elapsed_ms=174320 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=268180 frames=8400896 codec_ms=2920 reads=2292 bytes=9381572 read_ms=10170 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8400896 decode_ms=7510 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=268200 stream=56/2 frames=8400896 accepted=8400896 ipc_ms=17010 overflow=0 pacing_ms=150370 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8400896 consumed_frames=8391895 buffered_frames=9001 buffer_ms=187 write_frames=1024 underruns=0 position_ms=174831
+[MEDIA][timing] elapsed_ms=175300 submit_max_ms=20 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][mp3] at_ms=269170 frames=8448000 codec_ms=2950 reads=2296 bytes=9397956 read_ms=10170 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8448000 decode_ms=7540 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=269190 stream=56/2 frames=8448000 accepted=8448000 ipc_ms=17080 overflow=0 pacing_ms=151260 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8448000 consumed_frames=8439192 buffered_frames=8808 buffer_ms=183 write_frames=1024 underruns=0 position_ms=175816
+[MEDIA][timing] elapsed_ms=176290 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=0
+[MEDIA][mp3] at_ms=270180 frames=8496128 codec_ms=2990 reads=2301 bytes=9418436 read_ms=10190 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8496128 decode_ms=7600 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=270200 stream=56/2 frames=8496128 accepted=8496128 ipc_ms=17150 overflow=0 pacing_ms=152130 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8496128 consumed_frames=8487476 buffered_frames=8652 buffer_ms=180 write_frames=1024 underruns=0 position_ms=176822
+[MEDIA][timing] elapsed_ms=177300 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=271180 frames=8544256 codec_ms=3010 reads=2305 bytes=9434820 read_ms=10190 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8544256 decode_ms=7620 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=271230 stream=56/2 frames=8544256 accepted=8544256 ipc_ms=17260 overflow=0 pacing_ms=153010 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8544256 consumed_frames=8536340 buffered_frames=7916 buffer_ms=164 write_frames=1024 underruns=0 position_ms=177840
+[MEDIA][timing] elapsed_ms=178330 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[AUDIOD] dma-progress frames=8665495 lpib=8270
+[MEDIA][mp3] at_ms=272190 frames=8592384 codec_ms=3030 reads=2310 bytes=9455300 read_ms=10250 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8592384 decode_ms=7700 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=272220 stream=56/2 frames=8592384 accepted=8592384 ipc_ms=17390 overflow=0 pacing_ms=153800 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8592384 consumed_frames=8583981 buffered_frames=8403 buffer_ms=175 write_frames=1024 underruns=0 position_ms=178832
+[MEDIA][timing] elapsed_ms=179320 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=273190 frames=8640512 codec_ms=3030 reads=2316 bytes=9479876 read_ms=10280 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8640512 decode_ms=7740 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=273210 stream=56/2 frames=8640512 accepted=8640512 ipc_ms=17500 overflow=0 pacing_ms=154650 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8640512 consumed_frames=8631418 buffered_frames=9094 buffer_ms=189 write_frames=1024 underruns=0 position_ms=179821
+[MEDIA][timing] elapsed_ms=180310 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=274200 frames=8688640 codec_ms=3040 reads=2321 bytes=9500356 read_ms=10290 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8688640 decode_ms=7760 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=274220 stream=56/2 frames=8688640 accepted=8688640 ipc_ms=17640 overflow=0 pacing_ms=155490 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8688640 consumed_frames=8679671 buffered_frames=8969 buffer_ms=186 write_frames=1024 underruns=0 position_ms=180826
+[MEDIA][timing] elapsed_ms=181320 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=275200 frames=8736768 codec_ms=3070 reads=2327 bytes=9524932 read_ms=10310 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8736768 decode_ms=7810 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=275240 stream=56/2 frames=8736768 accepted=8736768 ipc_ms=17720 overflow=0 pacing_ms=156380 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8736768 consumed_frames=8727975 buffered_frames=8793 buffer_ms=183 write_frames=1024 underruns=0 position_ms=181832
+[MEDIA][timing] elapsed_ms=182340 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=276200 frames=8784896 codec_ms=3090 reads=2333 bytes=9549508 read_ms=10330 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8784896 decode_ms=7850 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=276240 stream=56/2 frames=8784896 accepted=8784896 ipc_ms=17790 overflow=0 pacing_ms=157270 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8784896 consumed_frames=8776321 buffered_frames=8575 buffer_ms=178 write_frames=1024 underruns=0 position_ms=182840
+[MEDIA][timing] elapsed_ms=183340 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=277200 frames=8832000 codec_ms=3110 reads=2339 bytes=9574084 read_ms=10380 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8832000 decode_ms=7920 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=277200 stream=56/2 frames=8832000 accepted=8832000 ipc_ms=17850 overflow=0 pacing_ms=158100 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8832000 consumed_frames=8822850 buffered_frames=9150 buffer_ms=190 write_frames=1024 underruns=0 position_ms=183809
+[MEDIA][timing] elapsed_ms=184300 submit_max_ms=10 producer_gap_max_ms=110 low_water_events=0
+[MEDIA][mp3] at_ms=278190 frames=8880128 codec_ms=3130 reads=2344 bytes=9594564 read_ms=10430 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8880128 decode_ms=7990 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=278220 stream=56/2 frames=8880128 accepted=8880128 ipc_ms=17950 overflow=0 pacing_ms=158950 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8880128 consumed_frames=8871383 buffered_frames=8745 buffer_ms=182 write_frames=1024 underruns=0 position_ms=184820
+[MEDIA][timing] elapsed_ms=185320 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=279210 frames=8928256 codec_ms=3150 reads=2350 bytes=9619140 read_ms=10480 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8928256 decode_ms=8060 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=279220 stream=56/2 frames=8928256 accepted=8928256 ipc_ms=18090 overflow=0 pacing_ms=159730 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8928256 consumed_frames=8919263 buffered_frames=8993 buffer_ms=187 write_frames=1024 underruns=0 position_ms=185817
+[MEDIA][timing] elapsed_ms=186320 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=280210 frames=8976384 codec_ms=3160 reads=2355 bytes=9639620 read_ms=10500 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=8976384 decode_ms=8090 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=280240 stream=56/2 frames=8976384 accepted=8976384 ipc_ms=18150 overflow=0 pacing_ms=160660 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=8976384 consumed_frames=8967563 buffered_frames=8821 buffer_ms=183 write_frames=1024 underruns=0 position_ms=186824
+[MEDIA][timing] elapsed_ms=187340 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=281210 frames=9024512 codec_ms=3210 reads=2360 bytes=9660100 read_ms=10520 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9024512 decode_ms=8160 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=281240 stream=56/2 frames=9024512 accepted=9024512 ipc_ms=18260 overflow=0 pacing_ms=161480 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9024512 consumed_frames=9015797 buffered_frames=8715 buffer_ms=181 write_frames=1024 underruns=0 position_ms=187829
+[MEDIA][timing] elapsed_ms=188340 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=282220 frames=9072640 codec_ms=3230 reads=2366 bytes=9684676 read_ms=10560 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9072640 decode_ms=8220 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=282240 stream=56/2 frames=9072640 accepted=9072640 ipc_ms=18390 overflow=0 pacing_ms=162290 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9072640 consumed_frames=9063595 buffered_frames=9045 buffer_ms=188 write_frames=1024 underruns=0 position_ms=188824
+[MEDIA][timing] elapsed_ms=189340 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=283240 frames=9120768 codec_ms=3250 reads=2372 bytes=9709252 read_ms=10560 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9120768 decode_ms=8250 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=283250 stream=56/2 frames=9120768 accepted=9120768 ipc_ms=18470 overflow=0 pacing_ms=163180 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9120768 consumed_frames=9111838 buffered_frames=8930 buffer_ms=186 write_frames=1024 underruns=0 position_ms=189829
+[MEDIA][timing] elapsed_ms=190350 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=284250 frames=9168896 codec_ms=3320 reads=2377 bytes=9729732 read_ms=10600 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9168896 decode_ms=8360 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=284250 stream=56/2 frames=9168896 accepted=9168896 ipc_ms=18510 overflow=0 pacing_ms=164040 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9168896 consumed_frames=9160016 buffered_frames=8880 buffer_ms=185 write_frames=1024 underruns=0 position_ms=190833
+[MEDIA][timing] elapsed_ms=191350 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=285220 frames=9216000 codec_ms=3340 reads=2383 bytes=9754308 read_ms=10630 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9216000 decode_ms=8410 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=285240 stream=56/2 frames=9216000 accepted=9216000 ipc_ms=18590 overflow=0 pacing_ms=164900 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9216000 consumed_frames=9207126 buffered_frames=8874 buffer_ms=184 write_frames=1024 underruns=0 position_ms=191815
+[MEDIA][timing] elapsed_ms=192340 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=286240 frames=9264128 codec_ms=3370 reads=2389 bytes=9778884 read_ms=10660 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9264128 decode_ms=8480 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=286260 stream=56/2 frames=9264128 accepted=9264128 ipc_ms=18680 overflow=0 pacing_ms=165720 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9264128 consumed_frames=9255914 buffered_frames=8214 buffer_ms=171 write_frames=1024 underruns=0 position_ms=192831
+[MEDIA][timing] elapsed_ms=193360 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=287230 frames=9312256 codec_ms=3400 reads=2394 bytes=9799364 read_ms=10740 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9312256 decode_ms=8600 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=287250 stream=56/2 frames=9312256 accepted=9312256 ipc_ms=18800 overflow=0 pacing_ms=166460 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9312256 consumed_frames=9303166 buffered_frames=9090 buffer_ms=189 write_frames=1024 underruns=0 position_ms=193815
+[MEDIA][timing] elapsed_ms=194350 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=288200 frames=9360384 codec_ms=3440 reads=2399 bytes=9819844 read_ms=10740 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9360384 decode_ms=8640 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=288230 stream=56/2 frames=9360384 accepted=9360384 ipc_ms=18910 overflow=0 pacing_ms=167290 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9360384 consumed_frames=9351527 buffered_frames=8857 buffer_ms=184 write_frames=1024 underruns=0 position_ms=194823
+[MEDIA][timing] elapsed_ms=195330 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=289190 frames=9408512 codec_ms=3470 reads=2404 bytes=9840324 read_ms=10800 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9408512 decode_ms=8740 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=289220 stream=56/2 frames=9408512 accepted=9408512 ipc_ms=19050 overflow=0 pacing_ms=168030 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9408512 consumed_frames=9399678 buffered_frames=8834 buffer_ms=184 write_frames=1024 underruns=0 position_ms=195826
+[MEDIA][timing] elapsed_ms=196320 submit_max_ms=20 producer_gap_max_ms=80 low_water_events=0
+[MEDIA][mp3] at_ms=290200 frames=9456640 codec_ms=3530 reads=2410 bytes=9864900 read_ms=10830 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9456640 decode_ms=8840 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=290240 stream=56/2 frames=9456640 accepted=9456640 ipc_ms=19160 overflow=0 pacing_ms=168840 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9456640 consumed_frames=9448275 buffered_frames=8365 buffer_ms=174 write_frames=1024 underruns=0 position_ms=196839
+[MEDIA][timing] elapsed_ms=197340 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=291210 frames=9504768 codec_ms=3560 reads=2415 bytes=9885380 read_ms=10850 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9504768 decode_ms=8890 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=291230 stream=56/2 frames=9504768 accepted=9504768 ipc_ms=19220 overflow=0 pacing_ms=169720 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9504768 consumed_frames=9496026 buffered_frames=8742 buffer_ms=182 write_frames=1024 underruns=0 position_ms=197833
+[MEDIA][timing] elapsed_ms=198330 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=292210 frames=9552896 codec_ms=3590 reads=2421 bytes=9909956 read_ms=10910 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9552896 decode_ms=8980 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=292230 stream=56/2 frames=9552896 accepted=9552896 ipc_ms=19340 overflow=0 pacing_ms=170510 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9552896 consumed_frames=9543789 buffered_frames=9107 buffer_ms=189 write_frames=1024 underruns=0 position_ms=198828
+[MEDIA][timing] elapsed_ms=199330 submit_max_ms=40 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][mp3] at_ms=293200 frames=9600000 codec_ms=3630 reads=2426 bytes=9930436 read_ms=10950 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9600000 decode_ms=9060 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=293220 stream=56/2 frames=9600000 accepted=9600000 ipc_ms=19400 overflow=0 pacing_ms=171360 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9600000 consumed_frames=9591239 buffered_frames=8761 buffer_ms=182 write_frames=1024 underruns=0 position_ms=199817
+[MEDIA][timing] elapsed_ms=200320 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=0
+[MEDIA][mp3] at_ms=294200 frames=9648128 codec_ms=3680 reads=2432 bytes=9955012 read_ms=11020 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9648128 decode_ms=9180 decode_max_ms=50 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=294230 stream=56/2 frames=9648128 accepted=9648128 ipc_ms=19490 overflow=0 pacing_ms=172140 range=Some((3731, 9216))
+[MEDIA][playback] submitted_frames=9648128 consumed_frames=9639578 buffered_frames=8550 buffer_ms=178 write_frames=1024 underruns=0 position_ms=200824
+[MEDIA][timing] elapsed_ms=201330 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][mp3] at_ms=295290 frames=9696256 codec_ms=3800 reads=2438 bytes=9979588 read_ms=11110 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9696256 decode_ms=9400 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=295330 stream=56/2 frames=9696256 accepted=9696256 ipc_ms=19670 overflow=0 pacing_ms=172780 range=Some((3721, 9216))
+[MEDIA][playback] submitted_frames=9696256 consumed_frames=9692268 buffered_frames=3988 buffer_ms=83 write_frames=1024 underruns=0 position_ms=201922
+[MEDIA][timing] elapsed_ms=202430 submit_max_ms=20 producer_gap_max_ms=90 low_water_events=0
+[MEDIA][mp3] at_ms=296450 frames=9744384 codec_ms=4050 reads=2443 bytes=10000068 read_ms=11230 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9744384 decode_ms=9860 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=296590 stream=56/2 frames=9744384 accepted=9744384 ipc_ms=20100 overflow=0 pacing_ms=173010 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=9744384 consumed_frames=9740645 buffered_frames=3739 buffer_ms=77 write_frames=1024 underruns=4 position_ms=202930
+[MEDIA][timing] elapsed_ms=203690 submit_max_ms=70 producer_gap_max_ms=120 low_water_events=1
+[MEDIA][mp3] at_ms=297460 frames=9792512 codec_ms=4190 reads=2449 bytes=10024644 read_ms=11260 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9792512 decode_ms=10040 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=297490 stream=56/2 frames=9792512 accepted=9792512 ipc_ms=20240 overflow=0 pacing_ms=173590 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=9792512 consumed_frames=9783682 buffered_frames=8830 buffer_ms=183 write_frames=1024 underruns=4 position_ms=203826
+[MEDIA][timing] elapsed_ms=204590 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=298470 frames=9840640 codec_ms=4230 reads=2454 bytes=10045124 read_ms=11310 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9840640 decode_ms=10140 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=298510 stream=56/2 frames=9840640 accepted=9840640 ipc_ms=20360 overflow=0 pacing_ms=174390 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=9840640 consumed_frames=9832360 buffered_frames=8280 buffer_ms=172 write_frames=1024 underruns=4 position_ms=204840
+[MEDIA][timing] elapsed_ms=205610 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=299470 frames=9888768 codec_ms=4240 reads=2459 bytes=10065604 read_ms=11330 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9888768 decode_ms=10180 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=299500 stream=56/2 frames=9888768 accepted=9888768 ipc_ms=20500 overflow=0 pacing_ms=175190 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=9888768 consumed_frames=9880237 buffered_frames=8531 buffer_ms=177 write_frames=1024 underruns=4 position_ms=205838
+[MEDIA][timing] elapsed_ms=206600 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=300480 frames=9936896 codec_ms=4280 reads=2464 bytes=10086084 read_ms=11340 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9936896 decode_ms=10230 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=300500 stream=56/2 frames=9936896 accepted=9936896 ipc_ms=20640 overflow=0 pacing_ms=176000 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=9936896 consumed_frames=9928181 buffered_frames=8715 buffer_ms=181 write_frames=1024 underruns=4 position_ms=206837
+[MEDIA][timing] elapsed_ms=207600 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=301430 frames=9984000 codec_ms=4300 reads=2469 bytes=10106564 read_ms=11370 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=9984000 decode_ms=10280 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=301440 stream=56/2 frames=9984000 accepted=9984000 ipc_ms=20740 overflow=0 pacing_ms=176790 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=9984000 consumed_frames=9975041 buffered_frames=8959 buffer_ms=186 write_frames=1024 underruns=4 position_ms=207813
+[MEDIA][timing] elapsed_ms=208540 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=1
+[MEDIA][mp3] at_ms=302430 frames=10032128 codec_ms=4330 reads=2474 bytes=10127044 read_ms=11400 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10032128 decode_ms=10350 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=302460 stream=56/2 frames=10032128 accepted=10032128 ipc_ms=20920 overflow=0 pacing_ms=177560 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10032128 consumed_frames=10023875 buffered_frames=8253 buffer_ms=171 write_frames=1024 underruns=4 position_ms=208830
+[MEDIA][timing] elapsed_ms=209560 submit_max_ms=50 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=303430 frames=10080256 codec_ms=4350 reads=2479 bytes=10147524 read_ms=11440 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10080256 decode_ms=10410 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=303470 stream=56/2 frames=10080256 accepted=10080256 ipc_ms=21070 overflow=0 pacing_ms=178350 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10080256 consumed_frames=10071558 buffered_frames=8698 buffer_ms=181 write_frames=1024 underruns=4 position_ms=209824
+[MEDIA][timing] elapsed_ms=210570 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=304450 frames=10128384 codec_ms=4400 reads=2484 bytes=10168004 read_ms=11470 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10128384 decode_ms=10490 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=304470 stream=56/2 frames=10128384 accepted=10128384 ipc_ms=21180 overflow=0 pacing_ms=179140 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10128384 consumed_frames=10119454 buffered_frames=8930 buffer_ms=186 write_frames=1024 underruns=4 position_ms=210821
+[MEDIA][timing] elapsed_ms=211570 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=305460 frames=10176512 codec_ms=4420 reads=2490 bytes=10192580 read_ms=11530 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10176512 decode_ms=10570 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=305470 stream=56/2 frames=10176512 accepted=10176512 ipc_ms=21260 overflow=0 pacing_ms=179960 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10176512 consumed_frames=10167713 buffered_frames=8799 buffer_ms=183 write_frames=1024 underruns=4 position_ms=211827
+[MEDIA][timing] elapsed_ms=212570 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=306480 frames=10224640 codec_ms=4430 reads=2496 bytes=10217156 read_ms=11550 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10224640 decode_ms=10610 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=306490 stream=56/2 frames=10224640 accepted=10224640 ipc_ms=21370 overflow=0 pacing_ms=180820 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10224640 consumed_frames=10216551 buffered_frames=8089 buffer_ms=168 write_frames=1024 underruns=4 position_ms=212844
+[MEDIA][timing] elapsed_ms=213590 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=307450 frames=10272768 codec_ms=4490 reads=2502 bytes=10241732 read_ms=11570 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10272768 decode_ms=10700 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=307470 stream=56/2 frames=10272768 accepted=10272768 ipc_ms=21450 overflow=0 pacing_ms=181620 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10272768 consumed_frames=10263801 buffered_frames=8967 buffer_ms=186 write_frames=1024 underruns=4 position_ms=213829
+[MEDIA][timing] elapsed_ms=214570 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=308470 frames=10320896 codec_ms=4510 reads=2507 bytes=10262212 read_ms=11630 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10320896 decode_ms=10780 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=308490 stream=56/2 frames=10320896 accepted=10320896 ipc_ms=21580 overflow=0 pacing_ms=182420 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10320896 consumed_frames=10312070 buffered_frames=8826 buffer_ms=183 write_frames=1024 underruns=4 position_ms=214834
+[MEDIA][timing] elapsed_ms=215590 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=309450 frames=10368000 codec_ms=4570 reads=2513 bytes=10286788 read_ms=11690 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10368000 decode_ms=10900 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=309460 stream=56/2 frames=10368000 accepted=10368000 ipc_ms=21740 overflow=0 pacing_ms=183100 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10368000 consumed_frames=10359032 buffered_frames=8968 buffer_ms=186 write_frames=1024 underruns=4 position_ms=215813
+[MEDIA][timing] elapsed_ms=216560 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=310450 frames=10416128 codec_ms=4590 reads=2518 bytes=10307268 read_ms=11710 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10416128 decode_ms=10940 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=310470 stream=56/2 frames=10416128 accepted=10416128 ipc_ms=21860 overflow=0 pacing_ms=183950 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10416128 consumed_frames=10407291 buffered_frames=8837 buffer_ms=184 write_frames=1024 underruns=4 position_ms=216818
+[MEDIA][timing] elapsed_ms=217570 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=311460 frames=10464256 codec_ms=4620 reads=2524 bytes=10331844 read_ms=11760 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10464256 decode_ms=11020 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=311510 stream=56/2 frames=10464256 accepted=10464256 ipc_ms=21920 overflow=0 pacing_ms=184830 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10464256 consumed_frames=10456994 buffered_frames=7262 buffer_ms=151 write_frames=1024 underruns=4 position_ms=217854
+[MEDIA][timing] elapsed_ms=218610 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=312470 frames=10512384 codec_ms=4660 reads=2530 bytes=10356420 read_ms=11810 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10512384 decode_ms=11130 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=312480 stream=56/2 frames=10512384 accepted=10512384 ipc_ms=22020 overflow=0 pacing_ms=185590 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10512384 consumed_frames=10503496 buffered_frames=8888 buffer_ms=185 write_frames=1024 underruns=4 position_ms=218822
+[MEDIA][timing] elapsed_ms=219580 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=313470 frames=10560512 codec_ms=4670 reads=2535 bytes=10376900 read_ms=11850 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10560512 decode_ms=11190 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=313490 stream=56/2 frames=10560512 accepted=10560512 ipc_ms=22120 overflow=0 pacing_ms=186430 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10560512 consumed_frames=10551652 buffered_frames=8860 buffer_ms=184 write_frames=1024 underruns=4 position_ms=219826
+[MEDIA][timing] elapsed_ms=220590 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=314470 frames=10608640 codec_ms=4690 reads=2541 bytes=10401476 read_ms=11900 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10608640 decode_ms=11270 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=314500 stream=56/2 frames=10608640 accepted=10608640 ipc_ms=22250 overflow=0 pacing_ms=187220 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10608640 consumed_frames=10600006 buffered_frames=8634 buffer_ms=179 write_frames=1024 underruns=4 position_ms=220833
+[MEDIA][timing] elapsed_ms=221600 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=315480 frames=10656768 codec_ms=4740 reads=2546 bytes=10421956 read_ms=11930 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10656768 decode_ms=11350 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=315500 stream=56/2 frames=10656768 accepted=10656768 ipc_ms=22380 overflow=0 pacing_ms=188010 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10656768 consumed_frames=10647777 buffered_frames=8991 buffer_ms=187 write_frames=1024 underruns=4 position_ms=221828
+[MEDIA][timing] elapsed_ms=222600 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=316490 frames=10704896 codec_ms=4750 reads=2552 bytes=10446532 read_ms=11950 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10704896 decode_ms=11380 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=316510 stream=56/2 frames=10704896 accepted=10704896 ipc_ms=22460 overflow=0 pacing_ms=188900 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10704896 consumed_frames=10696023 buffered_frames=8873 buffer_ms=184 write_frames=1024 underruns=4 position_ms=222833
+[MEDIA][timing] elapsed_ms=223610 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=317480 frames=10752000 codec_ms=4790 reads=2558 bytes=10471108 read_ms=11980 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10752000 decode_ms=11460 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=317490 stream=56/2 frames=10752000 accepted=10752000 ipc_ms=22570 overflow=0 pacing_ms=189690 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10752000 consumed_frames=10742983 buffered_frames=9017 buffer_ms=187 write_frames=1024 underruns=4 position_ms=223812
+[MEDIA][timing] elapsed_ms=224590 submit_max_ms=10 producer_gap_max_ms=110 low_water_events=1
+[MEDIA][mp3] at_ms=318480 frames=10800128 codec_ms=4810 reads=2563 bytes=10491588 read_ms=12010 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10800128 decode_ms=11510 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=318510 stream=56/2 frames=10800128 accepted=10800128 ipc_ms=22660 overflow=0 pacing_ms=190570 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10800128 consumed_frames=10791253 buffered_frames=8875 buffer_ms=184 write_frames=1024 underruns=4 position_ms=224817
+[MEDIA][timing] elapsed_ms=225610 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=319490 frames=10848256 codec_ms=4820 reads=2569 bytes=10516164 read_ms=12050 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10848256 decode_ms=11560 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=319510 stream=56/2 frames=10848256 accepted=10848256 ipc_ms=22760 overflow=0 pacing_ms=191420 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10848256 consumed_frames=10839473 buffered_frames=8783 buffer_ms=182 write_frames=1024 underruns=4 position_ms=225822
+[MEDIA][timing] elapsed_ms=226610 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=320490 frames=10896384 codec_ms=4820 reads=2575 bytes=10540740 read_ms=12070 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10896384 decode_ms=11580 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=320510 stream=56/2 frames=10896384 accepted=10896384 ipc_ms=22810 overflow=0 pacing_ms=192350 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10896384 consumed_frames=10887273 buffered_frames=9111 buffer_ms=189 write_frames=1024 underruns=4 position_ms=226818
+[MEDIA][timing] elapsed_ms=227610 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=321510 frames=10944512 codec_ms=4830 reads=2581 bytes=10565316 read_ms=12110 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10944512 decode_ms=11650 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=321510 stream=56/2 frames=10944512 accepted=10944512 ipc_ms=22860 overflow=0 pacing_ms=193230 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10944512 consumed_frames=10935608 buffered_frames=8904 buffer_ms=185 write_frames=1024 underruns=4 position_ms=227825
+[MEDIA][timing] elapsed_ms=228610 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=322500 frames=10992640 codec_ms=4870 reads=2586 bytes=10585796 read_ms=12110 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=10992640 decode_ms=11690 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=322520 stream=56/2 frames=10992640 accepted=10992640 ipc_ms=22990 overflow=0 pacing_ms=194070 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=10992640 consumed_frames=10983851 buffered_frames=8789 buffer_ms=183 write_frames=1024 underruns=4 position_ms=228830
+[MEDIA][timing] elapsed_ms=229620 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[AUDIOD][starvation] timestamp_ms=323120 underruns=3 poll_gap_max_ms=70 queue_frames=10343
+[MEDIA][mp3] at_ms=323480 frames=11040768 codec_ms=4920 reads=2592 bytes=10610372 read_ms=12160 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11040768 decode_ms=11790 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=323500 stream=56/2 frames=11040768 accepted=11040768 ipc_ms=23150 overflow=0 pacing_ms=194770 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11040768 consumed_frames=11031809 buffered_frames=8959 buffer_ms=186 write_frames=1024 underruns=4 position_ms=229829
+[MEDIA][timing] elapsed_ms=230600 submit_max_ms=20 producer_gap_max_ms=120 low_water_events=1
+[MEDIA][mp3] at_ms=324480 frames=11088896 codec_ms=4960 reads=2598 bytes=10634948 read_ms=12190 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11088896 decode_ms=11870 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=324510 stream=56/2 frames=11088896 accepted=11088896 ipc_ms=23280 overflow=0 pacing_ms=195570 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11088896 consumed_frames=11080153 buffered_frames=8743 buffer_ms=182 write_frames=1024 underruns=4 position_ms=230836
+[MEDIA][timing] elapsed_ms=231610 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=325480 frames=11136000 codec_ms=4970 reads=2603 bytes=10655428 read_ms=12210 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11136000 decode_ms=11910 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=325500 stream=56/2 frames=11136000 accepted=11136000 ipc_ms=23410 overflow=0 pacing_ms=196390 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11136000 consumed_frames=11127339 buffered_frames=8661 buffer_ms=180 write_frames=1024 underruns=4 position_ms=231819
+[MEDIA][timing] elapsed_ms=232600 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=326490 frames=11184128 codec_ms=5020 reads=2609 bytes=10680004 read_ms=12240 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11184128 decode_ms=11990 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=326500 stream=56/2 frames=11184128 accepted=11184128 ipc_ms=23470 overflow=0 pacing_ms=197250 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11184128 consumed_frames=11175395 buffered_frames=8733 buffer_ms=181 write_frames=1024 underruns=4 position_ms=232820
+[MEDIA][timing] elapsed_ms=233600 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=327490 frames=11232256 codec_ms=5040 reads=2615 bytes=10704580 read_ms=12260 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11232256 decode_ms=12050 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=327510 stream=56/2 frames=11232256 accepted=11232256 ipc_ms=23610 overflow=0 pacing_ms=198060 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11232256 consumed_frames=11223479 buffered_frames=8777 buffer_ms=182 write_frames=1024 underruns=4 position_ms=233822
+[MEDIA][timing] elapsed_ms=234610 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=328490 frames=11280384 codec_ms=5070 reads=2620 bytes=10725060 read_ms=12320 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11280384 decode_ms=12140 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=328530 stream=56/2 frames=11280384 accepted=11280384 ipc_ms=23760 overflow=0 pacing_ms=198840 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11280384 consumed_frames=11271680 buffered_frames=8704 buffer_ms=181 write_frames=1024 underruns=4 position_ms=234826
+[MEDIA][timing] elapsed_ms=235630 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=329500 frames=11328512 codec_ms=5100 reads=2626 bytes=10749636 read_ms=12350 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11328512 decode_ms=12200 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=329530 stream=56/2 frames=11328512 accepted=11328512 ipc_ms=23830 overflow=0 pacing_ms=199700 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11328512 consumed_frames=11320050 buffered_frames=8462 buffer_ms=176 write_frames=1024 underruns=4 position_ms=235834
+[MEDIA][timing] elapsed_ms=236630 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[AUDIOD][starvation] timestamp_ms=329820 underruns=4 poll_gap_max_ms=100 queue_frames=13856
+[MEDIA][mp3] at_ms=330550 frames=11376640 codec_ms=5120 reads=2632 bytes=10774212 read_ms=12380 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11376640 decode_ms=12260 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=330570 stream=56/2 frames=11376640 accepted=11376640 ipc_ms=23960 overflow=0 pacing_ms=200540 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11376640 consumed_frames=11367702 buffered_frames=8938 buffer_ms=186 write_frames=1024 underruns=4 position_ms=236827
+[MEDIA][timing] elapsed_ms=237670 submit_max_ms=20 producer_gap_max_ms=150 low_water_events=1
+[AUDIOD] dma-progress frames=11546084 lpib=1179
+[MEDIA][mp3] at_ms=331550 frames=11424768 codec_ms=5150 reads=2638 bytes=10798788 read_ms=12420 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11424768 decode_ms=12340 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=331590 stream=56/2 frames=11424768 accepted=11424768 ipc_ms=24070 overflow=0 pacing_ms=201370 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11424768 consumed_frames=11416110 buffered_frames=8658 buffer_ms=180 write_frames=1024 underruns=4 position_ms=237835
+[MEDIA][timing] elapsed_ms=238690 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=332560 frames=11472896 codec_ms=5160 reads=2643 bytes=10819268 read_ms=12440 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11472896 decode_ms=12370 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=332580 stream=56/2 frames=11472896 accepted=11472896 ipc_ms=24130 overflow=0 pacing_ms=202270 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11472896 consumed_frames=11463792 buffered_frames=9104 buffer_ms=189 write_frames=1024 underruns=4 position_ms=238829
+[MEDIA][timing] elapsed_ms=239680 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=333550 frames=11520000 codec_ms=5180 reads=2648 bytes=10839748 read_ms=12470 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11520000 decode_ms=12420 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=333570 stream=56/2 frames=11520000 accepted=11520000 ipc_ms=24200 overflow=0 pacing_ms=203120 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11520000 consumed_frames=11511113 buffered_frames=8887 buffer_ms=185 write_frames=1024 underruns=4 position_ms=239814
+[MEDIA][timing] elapsed_ms=240670 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=334540 frames=11568128 codec_ms=5240 reads=2653 bytes=10860228 read_ms=12520 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11568128 decode_ms=12530 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=334550 stream=56/2 frames=11568128 accepted=11568128 ipc_ms=24310 overflow=0 pacing_ms=203870 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11568128 consumed_frames=11559356 buffered_frames=8772 buffer_ms=182 write_frames=1024 underruns=4 position_ms=240819
+[MEDIA][timing] elapsed_ms=241650 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=335520 frames=11616256 codec_ms=5260 reads=2659 bytes=10884804 read_ms=12550 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11616256 decode_ms=12600 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=335550 stream=56/2 frames=11616256 accepted=11616256 ipc_ms=24450 overflow=0 pacing_ms=204670 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11616256 consumed_frames=11607367 buffered_frames=8889 buffer_ms=185 write_frames=1024 underruns=4 position_ms=241820
+[MEDIA][timing] elapsed_ms=242650 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=336740 frames=11664384 codec_ms=5280 reads=2664 bytes=10905284 read_ms=12580 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11664384 decode_ms=12660 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=336740 stream=56/2 frames=11664384 accepted=11664384 ipc_ms=24530 overflow=0 pacing_ms=205720 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11664384 consumed_frames=11655893 buffered_frames=8491 buffer_ms=176 write_frames=1024 underruns=4 position_ms=242831
+[MEDIA][timing] elapsed_ms=243840 submit_max_ms=10 producer_gap_max_ms=250 low_water_events=1
+[MEDIA][mp3] at_ms=337480 frames=11712512 codec_ms=5340 reads=2669 bytes=10925764 read_ms=12590 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11712512 decode_ms=12740 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=337520 stream=56/2 frames=11712512 accepted=11712512 ipc_ms=24610 overflow=0 pacing_ms=206300 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11712512 consumed_frames=11704519 buffered_frames=7993 buffer_ms=166 write_frames=1024 underruns=4 position_ms=243844
+[MEDIA][timing] elapsed_ms=244620 submit_max_ms=30 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=338480 frames=11760640 codec_ms=5370 reads=2675 bytes=10950340 read_ms=12620 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11760640 decode_ms=12820 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=338510 stream=56/2 frames=11760640 accepted=11760640 ipc_ms=24750 overflow=0 pacing_ms=207070 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11760640 consumed_frames=11751954 buffered_frames=8686 buffer_ms=180 write_frames=1024 underruns=4 position_ms=244832
+[MEDIA][timing] elapsed_ms=245610 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=339520 frames=11808768 codec_ms=5410 reads=2681 bytes=10974916 read_ms=12660 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11808768 decode_ms=12920 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=339520 stream=56/2 frames=11808768 accepted=11808768 ipc_ms=24850 overflow=0 pacing_ms=207880 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11808768 consumed_frames=11800096 buffered_frames=8672 buffer_ms=180 write_frames=1024 underruns=4 position_ms=245835
+[MEDIA][timing] elapsed_ms=246620 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=340510 frames=11856896 codec_ms=5430 reads=2687 bytes=10999492 read_ms=12700 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11856896 decode_ms=12980 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=340520 stream=56/2 frames=11856896 accepted=11856896 ipc_ms=24980 overflow=0 pacing_ms=208680 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11856896 consumed_frames=11847968 buffered_frames=8928 buffer_ms=186 write_frames=1024 underruns=4 position_ms=246832
+[MEDIA][timing] elapsed_ms=247620 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=341490 frames=11904000 codec_ms=5460 reads=2692 bytes=11019972 read_ms=12710 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11904000 decode_ms=13020 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=341510 stream=56/2 frames=11904000 accepted=11904000 ipc_ms=25080 overflow=0 pacing_ms=209530 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11904000 consumed_frames=11895372 buffered_frames=8628 buffer_ms=179 write_frames=1024 underruns=4 position_ms=247820
+[MEDIA][timing] elapsed_ms=248610 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=342490 frames=11952128 codec_ms=5480 reads=2698 bytes=11044548 read_ms=12750 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=11952128 decode_ms=13080 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=342510 stream=56/2 frames=11952128 accepted=11952128 ipc_ms=25150 overflow=0 pacing_ms=210400 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=11952128 consumed_frames=11943223 buffered_frames=8905 buffer_ms=185 write_frames=1024 underruns=4 position_ms=248817
+[MEDIA][timing] elapsed_ms=249610 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=343550 frames=12000256 codec_ms=5610 reads=2704 bytes=11069124 read_ms=12770 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=12000256 decode_ms=13230 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=343570 stream=56/2 frames=12000256 accepted=12000256 ipc_ms=25240 overflow=0 pacing_ms=211190 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=12000256 consumed_frames=11993953 buffered_frames=6303 buffer_ms=131 write_frames=1024 underruns=4 position_ms=249874
+[MEDIA][timing] elapsed_ms=250670 submit_max_ms=10 producer_gap_max_ms=80 low_water_events=1
+[MEDIA][mp3] at_ms=344520 frames=12048384 codec_ms=5660 reads=2709 bytes=11089604 read_ms=12830 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=12048384 decode_ms=13350 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=344530 stream=56/2 frames=12048384 accepted=12048384 ipc_ms=25340 overflow=0 pacing_ms=211920 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=12048384 consumed_frames=12039759 buffered_frames=8625 buffer_ms=179 write_frames=1024 underruns=4 position_ms=250828
+[MEDIA][timing] elapsed_ms=251630 submit_max_ms=10 producer_gap_max_ms=80 low_water_events=1
+[MEDIA][mp3] at_ms=345510 frames=12096512 codec_ms=5690 reads=2715 bytes=11114180 read_ms=12870 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=12096512 decode_ms=13420 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=345530 stream=56/2 frames=12096512 accepted=12096512 ipc_ms=25450 overflow=0 pacing_ms=212730 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=12096512 consumed_frames=12087674 buffered_frames=8838 buffer_ms=184 write_frames=1024 underruns=4 position_ms=251826
+[MEDIA][timing] elapsed_ms=252630 submit_max_ms=20 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=346510 frames=12144640 codec_ms=5710 reads=2721 bytes=11138756 read_ms=12870 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=12144640 decode_ms=13440 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=346530 stream=56/2 frames=12144640 accepted=12144640 ipc_ms=25530 overflow=0 pacing_ms=213630 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=12144640 consumed_frames=12135500 buffered_frames=9140 buffer_ms=190 write_frames=1024 underruns=4 position_ms=252822
+[MEDIA][timing] elapsed_ms=253630 submit_max_ms=20 producer_gap_max_ms=30 low_water_events=1
+[MEDIA][mp3] at_ms=347520 frames=12192768 codec_ms=5740 reads=2727 bytes=11163332 read_ms=12900 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=12192768 decode_ms=13500 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=347550 stream=56/2 frames=12192768 accepted=12192768 ipc_ms=25650 overflow=0 pacing_ms=214460 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=12192768 consumed_frames=12183681 buffered_frames=9087 buffer_ms=189 write_frames=1024 underruns=4 position_ms=253826
+[MEDIA][timing] elapsed_ms=254650 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=348530 frames=12240896 codec_ms=5770 reads=2733 bytes=11187908 read_ms=12950 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=12240896 decode_ms=13590 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=348550 stream=56/2 frames=12240896 accepted=12240896 ipc_ms=25750 overflow=0 pacing_ms=215270 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=12240896 consumed_frames=12231938 buffered_frames=8958 buffer_ms=186 write_frames=1024 underruns=4 position_ms=254832
+[MEDIA][timing] elapsed_ms=255650 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=349500 frames=12288000 codec_ms=5780 reads=2738 bytes=11208388 read_ms=12980 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=12288000 decode_ms=13630 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=349550 stream=56/2 frames=12288000 accepted=12288000 ipc_ms=25800 overflow=0 pacing_ms=216150 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=12288000 consumed_frames=12279844 buffered_frames=8156 buffer_ms=169 write_frames=1024 underruns=4 position_ms=255830
+[MEDIA][timing] elapsed_ms=256650 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][mp3] at_ms=350520 frames=12336128 codec_ms=5800 reads=2744 bytes=11232964 read_ms=13010 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=12336128 decode_ms=13680 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=350530 stream=56/2 frames=12336128 accepted=12336128 ipc_ms=25920 overflow=0 pacing_ms=216960 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=12336128 consumed_frames=12327093 buffered_frames=9035 buffer_ms=188 write_frames=1024 underruns=4 position_ms=256814
+[MEDIA][timing] elapsed_ms=257630 submit_max_ms=20 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][mp3] at_ms=351520 frames=12384256 codec_ms=5820 reads=2749 bytes=11253444 read_ms=13020 max_read_ms=200 block=1024
+[MEDIA][decode] generated_frames=12384256 decode_ms=13720 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][transport] at_ms=351550 stream=56/2 frames=12384256 accepted=12384256 ipc_ms=25980 overflow=0 pacing_ms=217870 range=Some((1024, 9216))
+[MEDIA][playback] submitted_frames=12384256 consumed_frames=12375885 buffered_frames=8371 buffer_ms=174 write_frames=1024 underruns=4 position_ms=257830
+[MEDIA][timing] elapsed_ms=258650 submit_max_ms=10 producer_gap_max_ms=30 low_water_events=1
+[MEDIA][mp3] at_ms=352290 frames=12420864 codec_ms=5820 reads=2753 bytes=11268900 read_ms=13030 max_read_ms=200 block=768
+[MEDIA][decode] generated_frames=12420864 decode_ms=13730 decode_max_ms=80 wav_reads=0 wav_read_max_ms=0
+[MEDIA][drain] accepted=12420864 consumed=12420864 buffered=0 underruns=4 steady_low=1024 steady_high=9216
+[MEDIA][eof] consumed_frames=
+[MEDIA][wav-open] encoding=pcm-s16le rate_hz=
+[MEDIA][format] input_rate_hz=
+[MEDIA][action] command=1 state=Ready generation=3 seek_epoch=0 position_ms=0 command_ms=50 duration_ms=18000
+[MEDIA][action] command=2 state=Playing generation=3 seek_epoch=0 position_ms=0 command_ms=0 duration_ms=18000
+[MEDIA][pcm-first] frame_count=
+[MEDIA][first-submit] request_ms=353270 reply_ms=353270
+[MEDIA][decode] generated_frames=48128 decode_ms=280 decode_max_ms=20 wav_reads=53 wav_read_max_ms=20
+[MEDIA][transport] at_ms=354160 stream=56/19 frames=48128 accepted=48128 ipc_ms=110 overflow=0 pacing_ms=540 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=48128 consumed_frames=39356 buffered_frames=8772 buffer_ms=182 write_frames=1024 underruns=0 position_ms=819
+[MEDIA][timing] elapsed_ms=890 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=0
+[MEDIA][decode] generated_frames=96256 decode_ms=760 decode_max_ms=30 wav_reads=100 wav_read_max_ms=30
+[MEDIA][transport] at_ms=355160 stream=56/19 frames=96256 accepted=96256 ipc_ms=200 overflow=0 pacing_ms=970 range=Some((6144, 9216))
+[MEDIA][playback] submitted_frames=96256 consumed_frames=87305 buffered_frames=8951 buffer_ms=186 write_frames=1024 underruns=0 position_ms=1818
+[MEDIA][timing] elapsed_ms=1890 submit_max_ms=10 producer_gap_max_ms=60 low_water_events=0
+[MEDIA][decode] generated_frames=144384 decode_ms=1490 decode_max_ms=100 wav_reads=147 wav_read_max_ms=100
+[MEDIA][transport] at_ms=356240 stream=56/19 frames=144384 accepted=144384 ipc_ms=400 overflow=0 pacing_ms=1020 range=Some((1865, 9216))
+[MEDIA][playback] submitted_frames=144384 consumed_frames=135765 buffered_frames=8619 buffer_ms=179 write_frames=1024 underruns=2 position_ms=2828
+[MEDIA][timing] elapsed_ms=2970 submit_max_ms=30 producer_gap_max_ms=110 low_water_events=1
+[MEDIA][decode] generated_frames=192512 decode_ms=1900 decode_max_ms=100 wav_reads=194 wav_read_max_ms=100
+[MEDIA][transport] at_ms=357240 stream=56/19 frames=192512 accepted=192512 ipc_ms=470 overflow=0 pacing_ms=1540 range=Some((1865, 9216))
+[MEDIA][playback] submitted_frames=192512 consumed_frames=183638 buffered_frames=8874 buffer_ms=184 write_frames=1024 underruns=2 position_ms=3825
+[MEDIA][timing] elapsed_ms=3970 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][decode] generated_frames=240640 decode_ms=2300 decode_max_ms=100 wav_reads=241 wav_read_max_ms=100
+[MEDIA][transport] at_ms=358260 stream=56/19 frames=240640 accepted=240640 ipc_ms=540 overflow=0 pacing_ms=2060 range=Some((1865, 9216))
+[MEDIA][playback] submitted_frames=240640 consumed_frames=232305 buffered_frames=8335 buffer_ms=173 write_frames=1024 underruns=2 position_ms=4839
+[MEDIA][timing] elapsed_ms=4990 submit_max_ms=10 producer_gap_max_ms=40 low_water_events=1
+[MEDIA][decode] generated_frames=288768 decode_ms=2610 decode_max_ms=100 wav_reads=288 wav_read_max_ms=100
+[MEDIA][transport] at_ms=359280 stream=56/19 frames=288768 accepted=288768 ipc_ms=630 overflow=0 pacing_ms=2680 range=Some((1865, 9216))
+[MEDIA][playback] submitted_frames=288768 consumed_frames=281213 buffered_frames=7555 buffer_ms=157 write_frames=1024 underruns=2 position_ms=5858
+[MEDIA][timing] elapsed_ms=6010 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][decode] generated_frames=336896 decode_ms=3030 decode_max_ms=100 wav_reads=335 wav_read_max_ms=100
+[MEDIA][transport] at_ms=360280 stream=56/19 frames=336896 accepted=336896 ipc_ms=730 overflow=0 pacing_ms=3160 range=Some((1865, 9216))
+[MEDIA][playback] submitted_frames=336896 consumed_frames=328541 buffered_frames=8355 buffer_ms=174 write_frames=1024 underruns=2 position_ms=6844
+[MEDIA][timing] elapsed_ms=7010 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[MEDIA][decode] generated_frames=384000 decode_ms=3510 decode_max_ms=100 wav_reads=381 wav_read_max_ms=100
+[MEDIA][transport] at_ms=361250 stream=56/19 frames=384000 accepted=384000 ipc_ms=760 overflow=0 pacing_ms=3610 range=Some((1865, 9216))
+[MEDIA][playback] submitted_frames=384000 consumed_frames=375925 buffered_frames=8075 buffer_ms=168 write_frames=1024 underruns=2 position_ms=7831
+[MEDIA][timing] elapsed_ms=7980 submit_max_ms=10 producer_gap_max_ms=50 low_water_events=1
+[AUDIOD][starvation] timestamp_ms=362030 underruns=5 poll_gap_max_ms=230 queue_frames=9690
+[MEDIA][flush] accepted=412672 consumed=412672 buffered=0 underruns=4 steady_low=1865 steady_high=9216
+[AUDIOD] state Ready
+[MEDIA][wav-open] encoding=pcm-s16le rate_hz=
+[MEDIA][format] input_rate_hz=
+[MEDIA][action] command=1 state=Ready generation=1 seek_epoch=0 position_ms=0 command_ms=10 duration_ms=6000
+[MEDIA][action] command=2 state=Playing generation=1 seek_epoch=0 position_ms=0 command_ms=0 duration_ms=6000
+[MEDIA][pcm-first] frame_count=
+[AUDIOD] state Playing
+[MEDIA][first-submit] request_ms=405860 reply_ms=405870
+[MEDIA][action] command=3 state=Paused generation=1 seek_epoch=0 position_ms=437 command_ms=0 duration_ms=6000
+[AUDIOD][starvation] timestamp_ms=406410 underruns=6 poll_gap_max_ms=470 queue_frames=0
+[AUDIOD] state Ready
+[MEDIA][action] command=5 state=Paused generation=1 seek_epoch=1 position_ms=3000 command_ms=0 duration_ms=6000
+[MEDIA][action] command=2 state=Playing generation=1 seek_epoch=1 position_ms=3000 command_ms=0 duration_ms=6000
+[AUDIOD] state Playing
+[MEDIA][first-submit] request_ms=407270 reply_ms=407270
+[AUDIOD][starvation] timestamp_ms=407420 underruns=14 poll_gap_max_ms=20 queue_frames=4096
+[MEDIA][flush] accepted=28672 consumed=20732 buffered=7940 underruns=0 steady_low=6144 steady_high=9216
+[MEDIA][action] command=4 state=Ready generation=1 seek_epoch=1 position_ms=0 command_ms=0 duration_ms=6000
+[AUDIOD] state Ready
+[MEDIA][cancel] at_ms=408210
+[MEDIA][worker-stop-request] at_ms=408220 last_submit_reply_ms=None accepted=0
+[MEDIA][worker-exit] at_ms=408220
+     19       56       1384 audiod
+[MEDIA][cancel] at_ms=432070
+[MEDIA][worker-stop-request] at_ms=432080 last_submit_reply_ms=None accepted=0
+[MEDIA][worker-exit] at_ms=432080

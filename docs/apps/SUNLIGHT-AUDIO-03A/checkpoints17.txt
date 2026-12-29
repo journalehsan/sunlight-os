@@ -1,0 +1,19 @@
+Snapshot list:
+ID      TAG               VM_SIZE                DATE        VM_CLOCK     ICOUNT
+1       dev-previous          0 B 2026-12-29 15:06:13  0000:00:00.000          0
+2       dev-previous-g1       0 B 2026-12-29 15:49:10  0000:00:00.000          0
+3       dev-previous-g2       0 B 2026-12-29 15:54:41  0000:00:00.000          0
+4       dev-pre-home          0 B 2026-12-29 16:01:24  0000:00:00.000          0
+5       dev-home-previous      0 B 2026-12-29 16:10:21  0000:00:00.000          0
+6       dev-home-previous-g5      0 B 2026-12-29 16:13:10  0000:00:00.000          0
+7       dev-home-previous-g6      0 B 2026-12-29 16:15:28  0000:00:00.000          0
+8       dev-home-previous-g7      0 B 2026-12-29 16:32:47  0000:00:00.000          0
+9       dev-home-previous-g8      0 B 2026-12-29 16:40:23  0000:00:00.000          0
+10      dev-home-previous-g9      0 B 2026-12-29 17:11:12  0000:00:00.000          0
+11      dev-home-previous-g10      0 B 2026-12-29 17:20:24  0000:00:00.000          0
+12      dev-home-previous-g11      0 B 2026-12-29 17:29:49  0000:00:00.000          0
+13      dev-home-previous-g12      0 B 2026-12-29 18:29:50  0000:00:00.000          0
+14      dev-home-previous-g13      0 B 2026-12-29 18:48:50  0000:00:00.000          0
+15      dev-home-previous-g14      0 B 2026-12-29 19:26:20  0000:00:00.000          0
+16      dev-home-previous-g15      0 B 2026-12-29 19:34:25  0000:00:00.000          0
+17      dev-home-previous-g16      0 B 2026-12-29 19:38:52  0000:00:00.000          0

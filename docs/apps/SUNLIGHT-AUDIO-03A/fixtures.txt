@@ -1,0 +1,9 @@
+Music/The Dawn We Made.mp3
+b196eb5d512cbe828718f44a90ec497a5648935ae795ac6e188ffc32ab315837  -
+stream|codec_name=mp3|sample_rate=48000|channels=2|duration=258.744000
+Music/The Living Sunlight.wav
+5aab71845a90ab7e48b70aacaa5dff646d105601fc3510148299ecbb721dd62f  -
+stream|codec_name=pcm_s16le|sample_rate=48000|channels=2|duration=N/A
+Downloads/fixture.wav
+991d815f586b9c4fa12d0bdc9fe7c20f3b86604979aea9b8cab0db2c879cc03b  -
+stream|codec_name=pcm_s16le|sample_rate=48000|channels=2|duration=N/A

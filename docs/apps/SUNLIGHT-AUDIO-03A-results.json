@@ -1,0 +1,239 @@
+{
+  "milestone": "SUNLIGHT-AUDIO-03A",
+  "status": "PARTIAL",
+  "installation": "8be80a3d-5873-43d0-b1bd-2aee5cf96488",
+  "baseline": {
+    "generation": 14,
+    "historical_stream_underruns": 205,
+    "repeat_with_two": 305,
+    "late_track": 1296
+  },
+  "clock_ms": 10,
+  "period_frames": 1024,
+  "output_hz": 48000,
+  "queue_bytes": 65536,
+  "codec_ms_at_384000_frames": {
+    "g15": 10870,
+    "g17": 130
+  },
+  "gates": {
+    "A": "PARTIAL",
+    "B": "PARTIAL",
+    "C": "PASS",
+    "D": "PARTIAL",
+    "E": "FAIL",
+    "F": "PARTIAL",
+    "G": "PASS",
+    "H": "PARTIAL",
+    "I": "PARTIAL",
+    "J": "PARTIAL"
+  },
+  "checks": {
+    "baseline_identity": "PASS",
+    "starvation_reproduction": "PASS",
+    "matched_pcm": "NOT_RUN",
+    "memory_control": "NOT_RUN",
+    "full_desktop_matrix": "PARTIAL",
+    "decoder_bottleneck": "PASS",
+    "elapsed_trace": "PASS",
+    "independent_wakeup_latency": "NOT_RUN",
+    "overhead_isolation": "NOT_RUN",
+    "original_two_child_repeat": "PASS",
+    "long_starvation_free": "FAIL",
+    "render_deadlines": "FAIL",
+    "device_continuity": "FAIL",
+    "diagnostic_pcm": "PASS",
+    "mp3_eof": "PASS",
+    "wav_eof": "PASS",
+    "pause_seek_resume_session_probe": "PASS",
+    "unexpected_exit_during_playback": "PARTIAL",
+    "recovery": "PARTIAL",
+    "one_hundred_lifecycles": "PASS",
+    "popup_cycles": "PASS",
+    "popup_resource_recovery": "PASS",
+    "independent_mute_restore": "PASS",
+    "ui_sync": "PARTIAL",
+    "stale_handles_hosted": "PASS",
+    "service_recovery_native": "NOT_RUN",
+    "cross_session_control_native": "PARTIAL",
+    "mic_discovery": "PARTIAL",
+    "authorized_monitor": "PARTIAL",
+    "unauthorized_lookup": "PASS",
+    "capture_signal": "BLOCKED",
+    "capture_cleanup": "PARTIAL",
+    "capture_cross_session_native": "NOT_RUN",
+    "playback_with_monitor": "PASS",
+    "sidebar": "PASS",
+    "theme_preview": "PASS",
+    "system_locale_switch": "BLOCKED",
+    "persian": "PARTIAL",
+    "narrow_display": "NOT_RUN",
+    "long_names": "NOT_RUN",
+    "pulse_auth": "PASS",
+    "pulse_info": "PASS",
+    "sink_list": "PASS",
+    "pulse_drain": "PASS",
+    "acoustic_output": "BLOCKED",
+    "scene": "BLOCKED",
+    "rapid_rabbit": "BLOCKED",
+    "daily_vm_untouched": "PASS",
+    "post_interrupt_playback": "PASS",
+    "af_unix_native": "PASS",
+    "diagnostic_priming": "PASS",
+    "seven_children": "PASS",
+    "three_children": "PASS",
+    "one_child": "PASS",
+    "panel_keyboard_scroll": "PARTIAL",
+    "native_mute_gain_sync": "PASS",
+    "clean_shutdown": "PASS",
+    "service_revision_overhead": "NOT_RUN",
+    "trace_overhead": "NOT_RUN",
+    "master_sync": "PARTIAL",
+    "device_selector": "BLOCKED",
+    "system_sounds": "PARTIAL",
+    "mixed_pcm_with_authentic_music": "NOT_RUN",
+    "push": "NOT_RUN",
+    "popup_edges": "PARTIAL",
+    "rtl_visual_integrity": "PARTIAL",
+    "repeated_eof": "PASS",
+    "capture_during_playback": "PARTIAL",
+    "pulse_stream_underruns": "NOT_RUN",
+    "native_hda_playback": "PARTIAL",
+    "deployment": "PASS"
+  },
+  "g18": {
+    "mp3_underruns_last_sample": 13,
+    "mp3_consumed": 12420864,
+    "wav_consumed": 864000,
+    "children": [
+      {
+        "hz": 48000,
+        "channels": 2,
+        "submitted": 43212800,
+        "consumed": 43212800,
+        "elapsed_ms": 919260,
+        "underruns": 4
+      },
+      {
+        "hz": 44100,
+        "channels": 1,
+        "submitted": 43212800,
+        "consumed": 43212800,
+        "elapsed_ms": 1002140,
+        "underruns": 2
+      }
+    ],
+    "device_underruns": 9,
+    "render_start_count": 107,
+    "render_end_count": 46048,
+    "late": 3,
+    "max_ms": 180,
+    "fixture_start_count": 1,
+    "fixture_end_count": 29173,
+    "mismatches": 0,
+    "popup_cycles": 100,
+    "tasks": [
+      54,
+      54,
+      54
+    ],
+    "fds": [
+      161,
+      161,
+      161
+    ],
+    "audiod_mapped_kib": 1384
+  },
+  "hosted_passed": {
+    "melody": 27,
+    "audio": 36,
+    "audiod": 36,
+    "compat_linux": 34,
+    "ipc": 203,
+    "media": 38,
+    "control_panel": 28,
+    "vortex": 77,
+    "pulse_core": 2,
+    "pulse_host": 3
+  },
+  "hosted_failed": 0,
+  "g19": {
+    "long": {
+      "command": "audioctl stress 2 42200",
+      "children": [
+        {
+          "hz": 48000,
+          "channels": 2,
+          "submitted": 43212800,
+          "consumed": 43212800,
+          "elapsed_ms": 902130,
+          "underruns": 0
+        },
+        {
+          "hz": 44100,
+          "channels": 1,
+          "submitted": 43212800,
+          "consumed": 43212800,
+          "elapsed_ms": 981920,
+          "underruns": 0
+        }
+      ],
+      "melody_underruns": [
+        1,
+        6
+      ],
+      "device_underruns": [
+        8,
+        9
+      ],
+      "render_count": [
+        18911,
+        64838
+      ],
+      "late": 2,
+      "max_ms": 30,
+      "fixture_count": [
+        3304,
+        35042
+      ],
+      "mismatches": 0,
+      "status": "FAIL"
+    },
+    "pulse": {
+      "accepted": 96000,
+      "consumed": 96000,
+      "outstanding": 0,
+      "elapsed_ms": 2350,
+      "first_ms": 160,
+      "tail_ms": 140
+    },
+    "audiod_cpu_percent_samples": {
+      "one": [
+        3.7,
+        4.6
+      ],
+      "two": [
+        4.8,
+        5.4
+      ],
+      "four": [
+        7,
+        7.5
+      ],
+      "eight": [
+        9.9,
+        10.2
+      ]
+    },
+    "probe_exit_code": 130,
+    "post_interrupt_retired": 122880
+  },
+  "builds": {
+    "14": "b632796cc6929e2ef3aa96abd71412912f4ac6b04d04d77266b1fb41719471d5",
+    "15": "9856479505d189e2ae0502efa1f970a53a69b07082078ad05e434843b2d98c02",
+    "16": "866435e4151548f35f08e02a3f82205a242bac6de1f4d9c1d39394a4a38c45a6",
+    "17": "d70bd86a93a3d697dc6717dd7dcdceeddb1c453cd9493b044c67bf41eaff4b8f",
+    "18": "421bbda83fd45e51f73da1f561be277d7445e5a40f15cfb3980cddd893ad16af",
+    "19": "4ae336d3ca34d0e1a04f8716209d38dbc161ad4670dc0132c9a3a86ce9dc85fe"
+  }
+}
