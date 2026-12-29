@@ -1,9 +1,9 @@
 use alloc::vec::Vec;
 
 use crate::lexer::{
-    MODE_BLOCK_COMMENT, MODE_JS_TEMPLATE, SpanBuilder, char_len_at, encode_state, is_ident_continue,
-    is_ident_start, is_operator_byte, is_punctuation_byte, scan_block_comment_body, scan_ident,
-    scan_number, scan_quoted_string, state_mode,
+    MODE_BLOCK_COMMENT, MODE_JS_TEMPLATE, SpanBuilder, char_len_at, encode_state,
+    is_ident_continue, is_ident_start, is_operator_byte, is_punctuation_byte,
+    scan_block_comment_body, scan_ident, scan_number, scan_quoted_string, state_mode,
 };
 use crate::token::{LineState, StyledSpan, TokenKind};
 
@@ -83,10 +83,29 @@ const TS_BUILTIN_TYPES: &[&str] = &[
 
 pub(crate) fn highlight_js_ts_line<'a>(
     line: &'a str,
-    mut state: LineState,
+    state: LineState,
     is_ts: bool,
     is_jsx: bool,
 ) -> (Vec<StyledSpan<'a>>, LineState) {
+    highlight(line, state, is_ts, is_jsx, None)
+}
+
+/// SunlightOS C and C++ adaptation of the upstream C-like scanner.
+pub fn highlight_c_line(
+    line: &str,
+    state: LineState,
+    cpp: bool,
+) -> (Vec<StyledSpan<'_>>, LineState) {
+    highlight(line, state, false, false, Some(cpp))
+}
+
+fn highlight(
+    line: &str,
+    mut state: LineState,
+    is_ts: bool,
+    is_jsx: bool,
+    cpp: Option<bool>,
+) -> (Vec<StyledSpan<'_>>, LineState) {
     let bytes = line.as_bytes();
     let len = bytes.len();
     let mut out = SpanBuilder::new(line);
@@ -139,7 +158,7 @@ pub(crate) fn highlight_js_ts_line<'a>(
         }
 
         // Template literal `...` (multi-line capable)
-        if bytes[i] == b'`' {
+        if cpp.is_none() && bytes[i] == b'`' {
             let start = i;
             let (end, closed) = scan_template_body(line, i + 1);
             out.push(start, end, TokenKind::String);
@@ -212,7 +231,31 @@ pub(crate) fn highlight_js_ts_line<'a>(
                 end += 1;
             }
             let ident = &line[start..end];
-            if JS_KEYWORDS.contains(&ident) || (is_ts && TS_KEYWORDS.contains(&ident)) {
+            if let Some(cxx) = cpp {
+                let kind = match ident {
+                    "bool" | "char" | "double" | "float" | "int" | "long" | "short" | "signed"
+                    | "unsigned" | "void" | "size_t" | "_Bool" => TokenKind::Type,
+                    "auto" | "break" | "case" | "const" | "continue" | "default" | "do"
+                    | "else" | "enum" | "extern" | "for" | "goto" | "if" | "inline"
+                    | "register" | "restrict" | "return" | "sizeof" | "static" | "struct"
+                    | "switch" | "typedef" | "union" | "volatile" | "while" | "true" | "false" => {
+                        TokenKind::Keyword
+                    }
+                    "class" | "constexpr" | "consteval" | "delete" | "explicit" | "friend"
+                    | "namespace" | "new" | "nullptr" | "operator" | "override" | "private"
+                    | "protected" | "public" | "template" | "this" | "throw" | "try" | "catch"
+                    | "typename" | "using" | "virtual"
+                        if cxx =>
+                    {
+                        TokenKind::Keyword
+                    }
+                    _ if start > 0 && bytes[start - 1] == b'#' => TokenKind::Macro,
+                    _ if bytes.get(end) == Some(&b'(') => TokenKind::Function,
+                    _ if bytes[start].is_ascii_uppercase() => TokenKind::Type,
+                    _ => TokenKind::Plain,
+                };
+                out.push(start, end, kind);
+            } else if JS_KEYWORDS.contains(&ident) || (is_ts && TS_KEYWORDS.contains(&ident)) {
                 out.push(start, end, TokenKind::Keyword);
             } else if (is_ts && TS_BUILTIN_TYPES.contains(&ident))
                 || ident.as_bytes().first().is_some_and(u8::is_ascii_uppercase)

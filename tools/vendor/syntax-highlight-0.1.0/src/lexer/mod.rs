@@ -1,4 +1,5 @@
 mod c_like;
+pub use c_like::highlight_c_line;
 mod data;
 mod markup;
 mod python;

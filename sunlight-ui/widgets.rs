@@ -10,6 +10,9 @@ pub mod document_canvas;
 pub mod document_editor;
 pub mod drive_card;
 pub mod editor_document;
+pub mod editor_scheme;
+#[cfg(feature = "editor-syntax")]
+pub mod syntax;
 pub mod icon_button;
 pub mod label;
 #[cfg(feature = "rich-label")]

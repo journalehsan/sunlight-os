@@ -142,6 +142,7 @@ pub struct TextEditor<'a> {
     editable: bool,
     highlight_line: bool,
     caret_visible: bool,
+    scheme: Option<&'a super::editor_scheme::EditorScheme>,
     gutter_width: u32,
     menu_bounds: Option<Rect>,
     clipboard_source: &'a [u8],
@@ -158,6 +159,7 @@ impl<'a> TextEditor<'a> {
             editable: true,
             highlight_line: false,
             caret_visible: true,
+            scheme: None,
             gutter_width: 0,
             menu_bounds: None,
             clipboard_source: b"sunlight-ui",
@@ -176,6 +178,11 @@ impl<'a> TextEditor<'a> {
 
     pub fn read_only(mut self) -> Self {
         self.editable = false;
+        self
+    }
+
+    pub fn with_scheme(mut self, scheme: &'a super::editor_scheme::EditorScheme) -> Self {
+        self.scheme = Some(scheme);
         self
     }
 
@@ -224,10 +231,12 @@ impl<'a> TextEditor<'a> {
     }
 
     pub fn draw_surface(&self, canvas: &mut Canvas, theme: &Theme) {
+        let surface = self.scheme.map(|s| s.surface(theme));
+        let theme = surface.as_ref().unwrap_or(theme);
         canvas.fill_rect(self.rect, theme.bg);
         if self.gutter_width > 0 {
             let gutter = Rect::new(self.rect.x, self.rect.y, self.gutter_width, self.rect.h);
-            if !self.highlight_line {
+            if !self.highlight_line || self.scheme.is_some() {
                 canvas.fill_rect(gutter, theme.panel_alt);
             }
             canvas.vline(gutter.right() - 1, gutter.y, gutter.h, theme.border);
@@ -243,7 +252,8 @@ impl<'a> TextEditor<'a> {
                             self.rect.w,
                             self.line_height().min(self.rect.h - top),
                         ),
-                        theme.bg.mix(theme.text, 18),
+                        self.scheme
+                            .map_or_else(|| theme.bg.mix(theme.text, 18), |s| s.current_line),
                     );
                 }
             }
@@ -303,7 +313,12 @@ impl<'a> TextEditor<'a> {
             {
                 let prefix = prefix_chars(line, self.buffer.cursor_col);
                 let x = self.caret_x(line, prefix) as i32 - self.state.scroll_x as i32;
-                row_canvas.vline(x, 0, self.line_height().saturating_sub(2), theme.text);
+                row_canvas.vline(
+                    x,
+                    0,
+                    self.line_height().saturating_sub(2),
+                    self.scheme.map_or(theme.text, |s| s.cursor),
+                );
             }
         }
         if let Some(history) = &self.history {
@@ -423,9 +438,9 @@ impl<'a> TextEditor<'a> {
                                 _ => {
                                     let current = matches!(style, Some(Search { current: true }));
                                     let c = if current {
-                                        theme.accent
+                                        self.scheme.map_or(theme.accent, |s| s.search_current)
                                     } else {
-                                        theme.text_dim
+                                        self.scheme.map_or(theme.text_dim, |s| s.search)
                                     };
                                     crate::Color::rgba(
                                         c.r(),
