@@ -34,6 +34,7 @@ pub struct TextEditorState {
     pub drag_active: bool,
     pub preferred_col: Option<usize>,
     pub scroll_line: usize,
+    pub scroll_x: u32,
     pub focused: bool,
     last_click_ms: u64,
     last_click_pos: Option<TextPosition>,
@@ -50,6 +51,7 @@ impl TextEditorState {
             drag_active: false,
             preferred_col: None,
             scroll_line: 0,
+            scroll_x: 0,
             focused: false,
             last_click_ms: 0,
             last_click_pos: None,
@@ -136,6 +138,7 @@ pub struct TextEditor<'a> {
     state: &'a mut TextEditorState,
     font: Option<&'a dyn VecText>,
     editable: bool,
+    highlight_line: bool,
     caret_visible: bool,
     gutter_width: u32,
     menu_bounds: Option<Rect>,
@@ -150,6 +153,7 @@ impl<'a> TextEditor<'a> {
             state,
             font: None,
             editable: true,
+            highlight_line: false,
             caret_visible: true,
             gutter_width: 0,
             menu_bounds: None,
@@ -169,6 +173,16 @@ impl<'a> TextEditor<'a> {
 
     pub fn read_only(mut self) -> Self {
         self.editable = false;
+        self
+    }
+
+    pub fn with_current_line(mut self) -> Self {
+        self.highlight_line = true;
+        self
+    }
+
+    pub fn with_editable(mut self, editable: bool) -> Self {
+        self.editable = editable;
         self
     }
 
@@ -210,8 +224,26 @@ impl<'a> TextEditor<'a> {
         canvas.fill_rect(self.rect, theme.bg);
         if self.gutter_width > 0 {
             let gutter = Rect::new(self.rect.x, self.rect.y, self.gutter_width, self.rect.h);
-            canvas.fill_rect(gutter, theme.panel_alt);
+            if !self.highlight_line {
+                canvas.fill_rect(gutter, theme.panel_alt);
+            }
             canvas.vline(gutter.right() - 1, gutter.y, gutter.h, theme.border);
+        }
+        if self.highlight_line {
+            if let Some(row) = self.buffer.cursor_line.checked_sub(self.state.scroll_line) {
+                let top = row as u32 * self.line_height();
+                if top < self.rect.h {
+                    canvas.fill_rect(
+                        Rect::new(
+                            self.rect.x,
+                            self.rect.y + top as i32,
+                            self.rect.w,
+                            self.line_height().min(self.rect.h - top),
+                        ),
+                        theme.bg.mix(theme.text, 18),
+                    );
+                }
+            }
         }
         if let Some(range) = self.state.selection_range(self.buffer) {
             self.draw_selection(canvas, theme, range);
@@ -240,15 +272,33 @@ impl<'a> TextEditor<'a> {
                     theme.text_dim,
                 );
             }
-            self.draw_text(canvas, line, text_x, y, theme.text);
+            if text_x >= self.rect.right()
+                || text_x >= canvas.width as i32
+                || y >= canvas.height as i32
+            {
+                continue;
+            }
+            let mut row_canvas = canvas.sub_canvas(Rect::new(
+                text_x,
+                y,
+                (self.rect.right() - text_x) as u32,
+                line_h as u32,
+            ));
+            self.draw_text(
+                &mut row_canvas,
+                line,
+                -(self.state.scroll_x as i32),
+                0,
+                theme.text,
+            );
             if self.state.focused
                 && self.editable
                 && self.caret_visible
                 && line_index == self.buffer.cursor_line
             {
                 let prefix = prefix_chars(line, self.buffer.cursor_col);
-                let x = text_x + self.measure(prefix) as i32;
-                canvas.vline(x, y, self.line_height().saturating_sub(2), theme.accent);
+                let x = self.measure(prefix) as i32 - self.state.scroll_x as i32;
+                row_canvas.vline(x, 0, self.line_height().saturating_sub(2), theme.text);
             }
         }
     }
@@ -284,8 +334,13 @@ impl<'a> TextEditor<'a> {
             };
             let before = prefix_chars(line, start_col);
             let selected = char_slice(line, start_col, end_col);
-            let x = text_x + self.measure(before) as i32;
-            let width = self.measure(selected).max(4);
+            let start = text_x + self.measure(before) as i32 - self.state.scroll_x as i32;
+            let x = start.max(text_x);
+            let end = (start + self.measure(selected).max(4) as i32).min(self.rect.right());
+            if end <= x {
+                continue;
+            }
+            let width = (end - x) as u32;
             canvas.fill_rect(
                 Rect::new(
                     x,
@@ -697,7 +752,15 @@ impl<'a> TextEditor<'a> {
         }
     }
 
+    pub fn reveal_column(&mut self) {
+        let line = self.buffer.line(self.buffer.cursor_line).unwrap_or("");
+        let x = self.measure(prefix_chars(line, self.buffer.cursor_col));
+        let width = (self.rect.right() - self.text_x()).max(1) as u32;
+        self.state.scroll_x = self.state.scroll_x.clamp(x.saturating_sub(width - 1), x);
+    }
+
     fn ensure_cursor_visible(&mut self) {
+        self.reveal_column();
         let visible = self.visible_line_count();
         if self.buffer.cursor_line < self.state.scroll_line {
             self.state.scroll_line = self.buffer.cursor_line;
@@ -710,7 +773,7 @@ impl<'a> TextEditor<'a> {
         let line_h = self.line_height().max(1) as i32;
         let row = ((y - self.rect.y).max(0) / line_h) as usize;
         let line = (self.state.scroll_line + row).min(self.buffer.line_count().saturating_sub(1));
-        let relative_x = (x - self.text_x()).max(0) as u32;
+        let relative_x = (x - self.text_x()).max(0) as u32 + self.state.scroll_x;
         let text = self.buffer.line(line).unwrap_or("");
         let mut col = 0usize;
         for (index, ch) in text.char_indices() {
@@ -902,6 +965,20 @@ mod tests {
         assert!(editor.state.context_menu_open());
         assert!(editor.update(Event::mouse_down(12, 12, 0)).consumed);
         assert!(editor.state.context_menu_open());
+    }
+
+    #[test]
+    fn horizontal_reveal_preserves_unicode_hit_testing() {
+        let mut buffer = TextBuffer::from_utf8("abcسلامdefghijklmnopqrstuvwxyz");
+        buffer.move_end();
+        let mut state = TextEditorState::new();
+        let mut editor = TextEditor::new(Rect::new(0, 0, 90, 50), &mut buffer, &mut state);
+        editor.reveal_column();
+        assert!(editor.state.scroll_x > 0);
+        assert_eq!(editor.position_at(89, 0), editor.buffer.cursor());
+        editor.buffer.move_home();
+        editor.reveal_column();
+        assert_eq!(editor.state.scroll_x, 0);
     }
 
     #[test]

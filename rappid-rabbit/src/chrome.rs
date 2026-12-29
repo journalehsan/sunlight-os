@@ -1,12 +1,6 @@
 use super::*;
 use sunlight_icons::{Provider, Symbol};
-use sunlight_ui::{
-    horizon::{
-        self, HorizonControl, HorizonControlState, HorizonLayout, HorizonMetrics, HorizonPalette,
-    },
-    image::IconImage,
-    DesktopShortcut, WindowAction,
-};
+use sunlight_ui::{horizon::HorizonLayout, image::IconImage, DesktopShortcut, WindowAction};
 
 const MAX_TABS: usize = 8;
 const NEW_TAB_WIDTH: u32 = 28;
@@ -49,19 +43,7 @@ impl RabbitApp {
 }
 
 pub(super) fn controls(root: Rect) -> HorizonLayout {
-    horizon::layout_controls(
-        root.x,
-        root.y,
-        root.w,
-        TAB_H,
-        HorizonMetrics {
-            button_size: 24,
-            button_spacing: 3,
-            ..Default::default()
-        },
-        false,
-        false,
-    )
+    HorizonLayout::client(Rect::new(root.x, root.y, root.w, TAB_H), false)
 }
 
 pub(super) fn icon(canvas: &mut Canvas, rect: Rect, symbol: Symbol, size: u32, color: Color) {
@@ -163,15 +145,8 @@ impl Browser {
 
     fn hit(&self, point: Point) -> Option<Target> {
         let layout = self.tabs[self.active].layout;
-        let controls = controls(layout.root);
-        for (rect, action) in [
-            (controls.minimize, WindowAction::Minimize),
-            (controls.maximize, WindowAction::MaximizeToggle),
-            (controls.close, WindowAction::Close),
-        ] {
-            if rect.contains(point) {
-                return Some(Target::Window(action));
-            }
+        if let Some(action) = controls(layout.root).client_hit(point) {
+            return Some(Target::Window(action));
         }
         for (rect, target) in [
             (layout.back, Target::Back),
@@ -365,31 +340,17 @@ impl Browser {
             },
         );
 
-        let controls = controls(layout.root);
-        let palette = HorizonPalette::from_theme(theme);
-        for (rect, kind, action) in [
-            (
-                controls.minimize,
-                HorizonControl::Minimize,
-                WindowAction::Minimize,
-            ),
-            (
-                controls.maximize,
-                HorizonControl::Maximize,
-                WindowAction::MaximizeToggle,
-            ),
-            (controls.close, HorizonControl::Close, WindowAction::Close),
-        ] {
-            let target = Some(Target::Window(action));
-            let state = if hovered != target {
-                HorizonControlState::Rest
-            } else if self.pressed == target {
-                HorizonControlState::Pressed
-            } else {
-                HorizonControlState::Hover
-            };
-            horizon::draw_control(canvas, rect, kind, state, true, false, &palette, 5);
-        }
+        let window = |target| match target {
+            Some(Target::Window(action)) => Some(action),
+            _ => None,
+        };
+        controls(layout.root).draw_client(
+            canvas,
+            theme,
+            true,
+            window(hovered),
+            window(self.pressed),
+        );
     }
 }
 

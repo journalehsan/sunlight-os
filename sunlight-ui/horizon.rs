@@ -163,6 +163,72 @@ pub struct HorizonLayout {
     pub metrics: HorizonMetrics,
 }
 
+/// Standard client-decorated window controls used by browser and editor.
+/// The owner supplies the interactive exclusions and remaining drag region.
+#[cfg(feature = "app")]
+impl HorizonLayout {
+    pub fn client(header: Rect, maximized: bool) -> Self {
+        layout_controls(
+            header.x,
+            header.y,
+            header.w,
+            header.h,
+            HorizonMetrics {
+                button_size: 24,
+                button_spacing: 3,
+                ..Default::default()
+            },
+            maximized,
+            false,
+        )
+    }
+
+    fn client_buttons(&self) -> [(Rect, HorizonControl, crate::WindowAction); 3] {
+        use crate::WindowAction;
+        [
+            (
+                self.minimize,
+                HorizonControl::Minimize,
+                WindowAction::Minimize,
+            ),
+            (
+                self.maximize,
+                self.maximize_kind,
+                WindowAction::MaximizeToggle,
+            ),
+            (self.close, HorizonControl::Close, WindowAction::Close),
+        ]
+    }
+
+    pub fn client_hit(&self, point: crate::Point) -> Option<crate::WindowAction> {
+        self.client_buttons()
+            .into_iter()
+            .find(|(rect, _, _)| rect.contains(point))
+            .map(|(_, _, action)| action)
+    }
+
+    pub fn draw_client(
+        &self,
+        canvas: &mut Canvas,
+        theme: &Theme,
+        active: bool,
+        hover: Option<crate::WindowAction>,
+        pressed: Option<crate::WindowAction>,
+    ) {
+        let palette = HorizonPalette::from_theme(theme);
+        for (rect, kind, action) in self.client_buttons() {
+            let state = if hover != Some(action) {
+                HorizonControlState::Rest
+            } else if pressed == Some(action) {
+                HorizonControlState::Pressed
+            } else {
+                HorizonControlState::Hover
+            };
+            draw_control(canvas, rect, kind, state, active, false, &palette, 5);
+        }
+    }
+}
+
 impl HorizonLayout {
     pub fn rect_for(&self, control: HorizonControl) -> Rect {
         match control {
