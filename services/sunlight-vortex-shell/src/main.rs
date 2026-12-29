@@ -7468,6 +7468,7 @@ impl VortexShell {
     }
 
     fn draw_sound_popover(&mut self, canvas: &mut Canvas, theme: &Theme, cw: u32, ch: u32) {
+        let theme = self.mixer.theme(theme);
         let panel = self.sound_popover_rect(cw, ch);
         canvas.fill_material(
             panel,
@@ -7485,7 +7486,7 @@ impl VortexShell {
         if let Some(tga) = icon {
             canvas.draw_icon_tinted(&tga, icon_rect, theme.text);
         }
-        draw_text_vcenter(
+        self.mixer.draw_label(
             canvas,
             self.mixer.label("Sound", "صدا"),
             panel.x + 40,
@@ -7496,7 +7497,7 @@ impl VortexShell {
 
         let media = Self::media_setting_rect(panel);
         canvas.fill_rounded_rect(media, 6, theme.panel_alt);
-        draw_text_vcenter(
+        self.mixer.draw_label(
             canvas,
             if self.media.hidden { self.mixer.label("Show media in bar", "نمایش رسانه") } else { self.mixer.label("Hide media in bar", "پنهان کردن رسانه") },
             media.x + 10, media.y, media.h,
@@ -7506,7 +7507,7 @@ impl VortexShell {
             Rect::new(panel.x + 40, panel.y + 40, panel.w.saturating_sub(96), 24);
         self.sound_slider.draw(canvas, theme);
         let pct = alloc::format!("{}%", self.sound_slider.value);
-        draw_text_vcenter(
+        self.mixer.draw_label(
             canvas,
             &pct,
             panel.right() - 48,
@@ -7515,7 +7516,7 @@ impl VortexShell {
             &TextStyle::new(FontRole::UiMedium, theme.text),
         );
 
-        draw_text_vcenter(
+        self.mixer.draw_label(
             canvas,
             self.mixer.label("Output", "خروجی"),
             panel.x + 14,
@@ -7523,7 +7524,7 @@ impl VortexShell {
             18,
             &TextStyle::new(FontRole::UiSmall, theme.text_dim),
         );
-        draw_text_vcenter(
+        self.mixer.draw_label(
             canvas,
             self.audio.device_name(),
             panel.x + 14,
@@ -7548,7 +7549,7 @@ impl VortexShell {
                 theme.panel_alt
             },
         );
-        draw_text_vcenter(
+        self.mixer.draw_label(
             canvas,
             self.mixer.label("Sound Settings >", "< تنظیمات صدا"),
             self.sound_settings_btn.x + 10,

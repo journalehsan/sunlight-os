@@ -387,6 +387,13 @@ impl AudioSink for SunlightAudioSink {
         if !self.started {
             self.submit_startup()?;
         }
+        // A concurrent stream may keep rendering after our last packet.
+        // Tell the owner that no more data is expected while DMA retires it.
+        if let Some(key) = self.lease {
+            self.client
+                .control_stream(key, sunlight_audiod::mixer::DRAIN, 0)
+                .map_err(|e| MediaError::new(MediaErrorKind::AudioOutput, status_error_detail(e)))?;
+        }
         let deadline = sunlight_ipc::monotonic_millis().saturating_add(OUTPUT_PROGRESS_TIMEOUT_MS);
         loop {
             let consumed = self.consumed_session_frames()?;
@@ -404,7 +411,7 @@ impl AudioSink for SunlightAudioSink {
             if sunlight_ipc::monotonic_millis() >= deadline {
                 return Err(MediaError::new(MediaErrorKind::AudioOutput, 9));
             }
-            sunlight_ipc::process_yield();
+            let _ = sunlight_ipc::sleep_for_ns(4_000_000);
         }
     }
 

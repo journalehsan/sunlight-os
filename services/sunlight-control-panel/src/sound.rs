@@ -178,6 +178,18 @@ impl SoundPageState {
     }
 
     pub fn draw(&self, canvas: &mut Canvas, theme: &Theme, win_w: u32, win_h: u32) {
+        let theme = self.mixer.theme(theme);
+        let shaped = self.mixer.button_font();
+        let font = |fallback: &'static sun_font::VecFont| -> &dyn sunlight_ui::VecText {
+            match &shaped {
+                Some(f) => f,
+                None => fallback,
+            }
+        };
+        let draw_text = |canvas: &mut Canvas, text: &str, x, y, h, role, color| {
+            self.mixer
+                .draw_label(canvas, text, x, y, h, &TextStyle::new(role, color));
+        };
         canvas.fill_rect(Rect::new(0, 0, win_w, win_h), theme.bg);
         let materials = MaterialPalette::new(theme);
         let header = Rect::new(0, 0, win_w, 44);
@@ -194,13 +206,13 @@ impl SoundPageState {
         );
 
         Button::secondary(back_rect(win_h), self.mixer.label("Back", "بازگشت"))
-            .with_font(&Typography::UI_MEDIUM)
+            .with_font(font(&Typography::UI_MEDIUM))
             .draw(canvas, theme);
         Button::secondary(
             refresh_rect(win_w, win_h),
             self.mixer.label("Refresh", "بازخوانی"),
         )
-        .with_font(&Typography::UI_MEDIUM)
+        .with_font(font(&Typography::UI_MEDIUM))
         .draw(canvas, theme);
 
         let card = Rect::new(14, 54, win_w.saturating_sub(28), 100);
@@ -280,7 +292,7 @@ impl SoundPageState {
                 self.mixer.label("Mute", "قطع")
             },
         )
-        .with_font(&Typography::UI_SMALL)
+        .with_font(font(&Typography::UI_SMALL))
         .draw(canvas, theme);
         let slider = Slider::horizontal(slider_hit(win_w))
             .with_range(0, 100)
@@ -304,7 +316,7 @@ impl SoundPageState {
             self.mixer.label("Application mixer", "میکسر برنامه‌ها")
         };
         Button::secondary(Self::tab(win_w), tab)
-            .with_font(&Typography::UI_MEDIUM)
+            .with_font(font(&Typography::UI_MEDIUM))
             .draw(canvas, theme);
         if self.mixing {
             self.mixer
@@ -328,7 +340,7 @@ impl SoundPageState {
             system_toggle_rect(win_w),
             self.mixer.label("Play system sounds", "پخش صداهای سیستم"),
         )
-        .with_font(&Typography::UI_REGULAR);
+        .with_font(font(&Typography::UI_REGULAR));
         toggle.checked = self.system_toggle.checked;
         toggle.active = self.system_toggle.active;
         toggle.draw(canvas, theme);
@@ -367,7 +379,7 @@ impl SoundPageState {
         );
         for (index, sound) in PREVIEW_SOUNDS.iter().copied().enumerate() {
             Button::secondary(preview_button_rect(win_w, index), sound.label())
-                .with_font(&Typography::UI_SMALL)
+                .with_font(font(&Typography::UI_SMALL))
                 .draw(canvas, theme);
         }
 
@@ -396,11 +408,11 @@ impl SoundPageState {
         let test = test_button_rect(win_w);
         if self.view.available {
             Button::new(test, self.mixer.label("Test Sound", "آزمایش صدا"))
-                .with_font(&Typography::UI_MEDIUM)
+                .with_font(font(&Typography::UI_MEDIUM))
                 .draw(canvas, theme);
         } else {
             Button::secondary(test, self.mixer.label("Test Sound", "آزمایش صدا"))
-                .with_font(&Typography::UI_MEDIUM)
+                .with_font(font(&Typography::UI_MEDIUM))
                 .draw(canvas, theme);
         }
 
@@ -446,7 +458,7 @@ impl SoundPageState {
                     self.mixer.label("Monitor input", "پایش ورودی")
                 },
             )
-            .with_font(&Typography::UI_SMALL)
+            .with_font(font(&Typography::UI_SMALL))
             .draw(canvas, theme);
         }
         if self.capture.is_some() {
@@ -486,7 +498,7 @@ impl SoundPageState {
                     "Microphone"
                 },
             )
-            .with_font(&Typography::UI_SMALL)
+            .with_font(font(&Typography::UI_SMALL))
             .draw(canvas, theme);
             let gain = Slider::horizontal(input_gain_rect(win_w))
                 .with_range(0, 100)
@@ -500,7 +512,7 @@ impl SoundPageState {
                     self.mixer.label("Mute input", "قطع ورودی")
                 },
             )
-            .with_font(&Typography::UI_SMALL)
+            .with_font(font(&Typography::UI_SMALL))
             .draw(canvas, theme);
         } else if self.input_available && !self.input_controls {
             draw_text(
@@ -916,18 +928,6 @@ fn preview_button_rect(win_w: u32, index: usize) -> Rect {
         width,
         28,
     )
-}
-
-fn draw_text(
-    canvas: &mut Canvas,
-    text: &str,
-    x: i32,
-    y: i32,
-    h: u32,
-    role: FontRole,
-    color: sunlight_ui::Color,
-) {
-    sun_font::draw_text_vcenter(canvas, text, x, y, h, &TextStyle::new(role, color));
 }
 
 #[cfg(test)]

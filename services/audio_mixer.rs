@@ -8,7 +8,7 @@ use sunlight_audiod::{
 use sunlight_ui::{
     image::IconImage,
     widgets::{Button, Slider},
-    Canvas, Event, Point, Rect, Theme,
+    Canvas, Event, Point, Rect, Theme, VecText,
 };
 
 pub const MELODY: &[u8] = include_bytes!("../docs/icons/SunlightOS/apps/48/melody-mina.svg");
@@ -51,9 +51,53 @@ pub struct Mixer {
     focus: Option<Lease>,
     drag: Option<(Lease, Slider, u64)>,
     pub rtl: bool,
+    preview_light: bool,
+    fonts: sun_font::advanced::InputFonts,
 }
 
 impl Mixer {
+    // Native qualification only. No settings writes or global key bindings.
+    // Exercise the real surfaces where the session has no theme/locale switch.
+    const PREVIEW: bool = option_env!("SUNLIGHT_AUDIO_MIXER_PREVIEW").is_some();
+
+    pub fn theme<'a>(&self, session: &'a Theme) -> &'a Theme {
+        static LIGHT: Theme = Theme::sunlight_light();
+        if Self::PREVIEW && self.preview_light {
+            &LIGHT
+        } else {
+            session
+        }
+    }
+
+    // The basic UI font substitutes '?' for Persian. Keep shaping lazy and
+    // scoped to the visible surface, with the toolkit's bounded glyph cache.
+    pub fn button_font(&self) -> Option<sun_font::advanced::SizedFont<'_, 'static>> {
+        self.rtl.then(|| self.fonts.sized(15))
+    }
+
+    pub fn draw_label(
+        &self,
+        canvas: &mut Canvas,
+        text: &str,
+        x: i32,
+        y: i32,
+        h: u32,
+        style: &TextStyle,
+    ) -> i32 {
+        if self.rtl && !text.is_ascii() {
+            let size = match style.role {
+                FontRole::UiSmall => 15,
+                FontRole::UiTitle => 19,
+                _ => 16,
+            };
+            self.fonts
+                .sized(size)
+                .draw_vcenter(canvas, text, x, y, h, style.color)
+        } else {
+            draw_text_vcenter(canvas, text, x, y, h, style)
+        }
+    }
+
     pub fn attach(&mut self) {
         *self = Self::default();
         self.load_locale();
@@ -146,7 +190,7 @@ impl Mixer {
         let (start, n) = self.range(p);
         let title = self.label("Application mixer", "میکسر برنامه‌ها");
         let text = |c: &mut Canvas, s: &str, x, y, color| {
-            draw_text_vcenter(c, s, x, y, 22, &TextStyle::new(FontRole::UiSmall, color))
+            self.draw_label(c, s, x, y, 22, &TextStyle::new(FontRole::UiSmall, color))
         };
         c.fill_rect(Rect::new(p.x, p.y, p.w, 1), t.border);
         text(
@@ -178,6 +222,11 @@ impl Mixer {
                 t.text_dim,
             );
         }
+        let shaped = self.button_font();
+        let font: &dyn VecText = match &shaped {
+            Some(f) => f,
+            None => &Typography::UI_SMALL,
+        };
         for (i, e) in self.entries.iter().skip(start).take(n).enumerate() {
             let [icon, label, track, mute] = self.rects(p, i);
             if let Ok(img) = IconImage::parse(e.icon) {
@@ -231,7 +280,7 @@ impl Mixer {
                     self.label("Mute", "قطع")
                 },
             )
-            .with_font(&Typography::UI_SMALL)
+            .with_font(font)
             .draw(c, t);
         }
     }
@@ -247,6 +296,29 @@ impl Mixer {
         }
     }
     pub fn event(&mut self, event: Event, p: Rect) -> bool {
+        if Self::PREVIEW && self.drag.is_none() {
+            if let Event::KeyPress {
+                keycode,
+                pressed: true,
+                ctrl: false,
+                alt: false,
+                super_key: false,
+                ..
+            } = event
+            {
+                match keycode {
+                    0x43 => {
+                        self.preview_light = !self.preview_light;
+                        return true;
+                    }
+                    0x44 => {
+                        self.rtl = !self.rtl;
+                        return true;
+                    }
+                    _ => {}
+                }
+            }
+        }
         let (start, n) = self.range(p);
         if n == 0 {
             return false;
@@ -402,6 +474,30 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn persian_labels_use_shaped_glyphs() {
+        let m = Mixer {
+            rtl: true,
+            ..Mixer::default()
+        };
+        let render = |text: &str| {
+            let mut pixels = alloc::vec![0; 128 * 32];
+            m.draw_label(
+                &mut Canvas::new(&mut pixels, 128, 128, 32),
+                text,
+                4,
+                0,
+                32,
+                &TextStyle::new(FontRole::UiSmall, Theme::sunlight_dark().text),
+            );
+            pixels
+        };
+        let sound = render("صدا");
+        assert!(sound.iter().any(|&pixel| pixel != 0));
+        assert!(sound != render("???"));
+        assert!(sound != render("قطع"));
+    }
+
     #[test]
     fn unknown_images_cannot_select_an_application_icon() {
         assert_eq!(identity([u64::MAX; 4]).1, GENERIC);

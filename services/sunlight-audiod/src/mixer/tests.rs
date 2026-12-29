@@ -123,7 +123,9 @@ fn simultaneous_rates_pause_drain_and_owner_death() {
         let a = peer(1);
         let b = peer(2);
         let key = e.create(a, 1, 44100, 1, true).unwrap();
+        assert!(!e.expects_input());
         e.submit(a, 1, Some(key), &[1; 2048]).unwrap();
+        assert!(e.expects_input());
         e.submit(b, 1, None, &[2; 4096]).unwrap();
         let mut out = [0; 4096];
         let plan = e.render(&mut out, 100);
@@ -136,6 +138,7 @@ fn simultaneous_rates_pause_drain_and_owner_death() {
         assert_eq!(e.render(&mut out, 100).bytes, 0);
         e.request(a, &control(key, RESUME, 0)).unwrap();
         e.request(a, &control(key, DRAIN, 0)).unwrap();
+        assert!(e.expects_input(), "the second producer is still running");
         assert!(e.submit(a, 1, Some(key), &[0; 2]).is_err());
         let plan = e.render(&mut out, 100);
         assert_eq!(plan.bytes, 91 * 4);
@@ -143,6 +146,7 @@ fn simultaneous_rates_pause_drain_and_owner_death() {
         e.commit(1, plan);
         assert_eq!(e.status(b).underruns, 1);
         e.reap(|pid, _| pid != b.pid);
+        assert!(!e.expects_input(), "keep the silence guard during drain");
         e.submit(peer(3), 1, None, &[4; 4096]).unwrap();
         e.observe_dma(0, 2, 2, 0);
         assert_eq!(e.status(a).consumed_frames, 1024);
@@ -288,5 +292,61 @@ fn paused_seek_keeps_identity_controls_and_restarts_offset() {
         let status = e.release(owner, Some(key)).unwrap();
         assert_eq!(status.submitted_frames, 1024);
         assert!(e.request(panel, &info).is_err());
+    });
+}
+
+#[test]
+fn draining_tail_is_silent_while_running_shortfall_is_counted_once() {
+    run(|e| {
+        let p = peer(1);
+        let other = peer(2);
+        let key = e.create(p, 1, 48000, 2, true).unwrap();
+        let mut out = [0; 4096];
+        for i in 0..4 {
+            if i == 0 || i == 2 {
+                e.submit(p, 1, Some(key), &[1; 32]).unwrap();
+            }
+            if i == 2 {
+                e.request(p, &control(key, DRAIN, 0)).unwrap();
+            }
+            e.submit(other, 1, None, &[2; 4096]).unwrap();
+            let plan = e.render(&mut out, 100);
+            e.commit_at(i, plan, 100 + i as u64 * 20);
+            assert_eq!(e.status(p).underruns, 1);
+            e.observe_dma(i, 1, i + 1, 0);
+        }
+        let info = IpcMsg::with_label(Msg::MIX_INFO)
+            .word(0, key.service)
+            .word(1, key.sequence)
+            .word(2, 4);
+        assert_eq!(&e.request(p, &info).unwrap().words[..4], &[100, 2, 1, 16]);
+        assert_eq!(e.status(p).consumed_frames, 16);
+        assert_eq!(e.status(other).underruns, 0);
+    });
+}
+
+#[test]
+fn fresh_producer_can_prime_during_other_playback() {
+    run(|e| {
+        let p = peer(1);
+        let other = peer(2);
+        let key = e.create(p, 1, 48000, 2, true).unwrap();
+        e.request(p, &control(key, FLUSH_PAUSED, 0)).unwrap();
+        let mut out = [0; 4096];
+        for i in 0..4 {
+            e.submit(p, 1, Some(key), &[1; 4096]).unwrap();
+            e.submit(other, 1, None, &[2; 4096]).unwrap();
+            let plan = e.render(&mut out, 100);
+            e.commit_at(i, plan, 100 + i as u64 * 20);
+            e.observe_dma(i, 1, i + 1, 0);
+            assert_eq!(e.status(p).consumed_frames, 0);
+            assert_eq!(e.status(other).consumed_frames, (i as u64 + 1) * 1024);
+        }
+        e.request(p, &control(key, RESUME, 0)).unwrap();
+        let plan = e.render(&mut out, 100);
+        e.commit_at(4 % PERIODS, plan, 180);
+        e.observe_dma(4 % PERIODS, 1, 5 % PERIODS, 0);
+        assert_eq!(e.status(p).consumed_frames, 1024);
+        assert_eq!(e.status(p).underruns, 0);
     });
 }

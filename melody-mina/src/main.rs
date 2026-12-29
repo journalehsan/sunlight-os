@@ -1862,7 +1862,14 @@ fn music_directory() -> String {
 }
 
 #[no_mangle]
-pub extern "C" fn _start(argc: u64, argv: *const *const u8, envp: *const *const u8) -> ! {
+#[unsafe(naked)]
+pub extern "C" fn _start(_argc: u64, _argv: *const *const u8, _envp: *const *const u8) -> ! {
+    // The loader provides a 16-byte aligned process stack without a return
+    // address. Establish the SysV call frame before any aligned SSE spills.
+    core::arch::naked_asm!("and rsp, -16", "call {start}", "ud2", start = sym melody_main);
+}
+
+extern "C" fn melody_main(argc: u64, argv: *const *const u8, envp: *const *const u8) -> ! {
     sunlight_libc::env::init(envp);
     sunlight_libc::launch_trace::init_from_argv(argc, argv);
     let trace = launch_trace::current().unwrap_or(LaunchTrace::new(0, LaunchSource::Unknown, 0));

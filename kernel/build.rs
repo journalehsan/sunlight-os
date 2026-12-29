@@ -2096,9 +2096,16 @@ fn build_package(
         bin.package
     );
 
-    let scratch_release_dir = scratch_target_dir
-        .join("x86_64-unknown-none")
-        .join("release");
+    // Melody's Layer III decoder needs hardware floating point. Build the
+    // whole user ELF (including core and alloc) with one consistent ABI.
+    // Keep the freestanding OS cfg and stay within the FXSAVE register set.
+    let melody = bin.output == "melody-mina";
+    let target = if melody {
+        "x86_64-media"
+    } else {
+        "x86_64-unknown-none"
+    };
+    let scratch_release_dir = scratch_target_dir.join(target).join("release");
     fs::create_dir_all(&scratch_release_dir).expect("failed to create scratch target dir");
 
     let mut linker_hash = DefaultHasher::new();
@@ -2129,6 +2136,15 @@ fn build_package(
         .arg("--package")
         .arg(bin.package)
         .args(bin.args);
+    if melody {
+        let spec = workspace_root.join("tools/targets/x86_64-media.json");
+        println!("cargo:rerun-if-changed={}", spec.display());
+        cmd.arg("--target").arg(spec).args([
+            "-Zjson-target-spec",
+            "-Zbuild-std=core,alloc,compiler_builtins",
+            "-Zbuild-std-features=compiler-builtins-mem",
+        ]);
+    }
     if cfg!(feature = "uac_gui_lifecycle_test")
         && matches!(
             bin.package,

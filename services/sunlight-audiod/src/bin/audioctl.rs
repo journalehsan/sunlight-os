@@ -557,6 +557,12 @@ fn mixer_command(c: &AudioClient, args: &[&str]) -> Result<(), AudioClientError>
             for cycle in 0..cycles {
                 let key = c.open_s16(rate as u32, ch as u8)?;
                 c.control_stream(key, VERIFY_TONE, 0)?;
+                // Only on a fresh lease. Another producer may already be
+                // rendering while we fill the first hardware periods.
+                const PRIME_PAGES: u64 = 4;
+                if pages >= PRIME_PAGES {
+                    c.control_stream(key, FLUSH_PAUSED, 0)?;
+                }
                 if cycle == 0 {
                     println!(
                         "opened {} {} rate={} channels={}",
@@ -579,6 +585,9 @@ fn mixer_command(c: &AudioClient, args: &[&str]) -> Result<(), AudioClientError>
                             Ok(status) => {
                                 if status.submitted_frames != (page + 1) * 1024 {
                                     return Err(AudioClientError::Transport);
+                                }
+                                if page + 1 == PRIME_PAGES {
+                                    c.control_stream(key, RESUME, 0)?;
                                 }
                                 // Leave credit for jitter. Avoid hammering the service
                                 // with full-queue retries during sustained workloads.
@@ -664,6 +673,9 @@ fn mixer_command(c: &AudioClient, args: &[&str]) -> Result<(), AudioClientError>
                     .unwrap_or("")
                     .trim_end_matches('\0');
                 println!("{} {} pid={} app={} image={} rate={} ch={} gain={} mute={} state={} queue_bytes={} submitted={} consumed={} underruns={}",key.service,key.sequence,pid,app,name,rate,ch,flags&255,(flags>>8)&1,flags>>16,queued,submitted,consumed,counts>>32);
+                if let Ok([last, low, empty, mixed]) = c.mixer_info(key, 4) {
+                    println!("last_starved_ms={last} low_periods={low} empty_periods={empty} mixed_source_frames={mixed}");
+                }
             }
             last = Some(revision);
         }

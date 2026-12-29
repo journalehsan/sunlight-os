@@ -98,6 +98,10 @@ struct Track {
     submitted: u64,
     completed: u64,
     underruns: u32,
+    last_starved_ms: u64,
+    low_periods: u64,
+    empty_periods: u64,
+    mixed_frames: u64,
     starved: bool,
     fixture: bool,
     tags: [Span; PERIODS],
@@ -155,6 +159,14 @@ impl<'a> Engine<'a> {
     }
     pub fn occupied(&self) -> bool {
         self.tracks.iter().any(Option::is_some)
+    }
+    /// Only a running producer can be late. Paused and draining leases
+    /// still own DMA tags but do not require a writable next descriptor.
+    pub fn expects_input(&self) -> bool {
+        self.tracks
+            .iter()
+            .flatten()
+            .any(|t| t.state == State::Running)
     }
     pub fn queued(&self) -> usize {
         self.tracks
@@ -250,6 +262,10 @@ impl<'a> Engine<'a> {
             submitted: 0,
             completed: 0,
             underruns: 0,
+            last_starved_ms: 0,
+            low_periods: 0,
+            empty_periods: 0,
+            mixed_frames: 0,
             starved: false,
             fixture: false,
             tags: [Span::default(); PERIODS],
@@ -382,6 +398,11 @@ impl<'a> Engine<'a> {
                     .word(0, t.owner.session[0])
                     .word(1, t.owner.session[1])
                     .word(2, MAX_QUEUE_BYTES as u64)),
+                4 => Ok(reply
+                    .word(0, t.last_starved_ms)
+                    .word(1, t.low_periods)
+                    .word(2, t.empty_periods)
+                    .word(3, t.mixed_frames)),
                 _ => Err(Msg::ERR_BAD_REQUEST),
             };
         }
@@ -485,12 +506,26 @@ impl<'a> Engine<'a> {
         plan
     }
     pub fn commit(&mut self, period: usize, plan: Plan) {
+        self.commit_at(period, plan, 0)
+    }
+
+    pub fn commit_at(&mut self, period: usize, plan: Plan, render_ms: u64) {
         for (i, t) in self.tracks.iter_mut().enumerate() {
             let Some(t) = t.as_mut().filter(|t| t.active()) else {
                 continue;
             };
             let span = plan.spans[i];
             t.tags[period] = span;
+            t.mixed_frames = t.mixed_frames.saturating_add(span.source as u64);
+            if t.state == State::Running {
+                let ready = self.queues[i].len() / t.width();
+                if ready == 0 {
+                    t.empty_periods = t.empty_periods.saturating_add(1);
+                }
+                if ready as u64 * (RATE as u64) < 2 * FRAMES as u64 * t.rate as u64 {
+                    t.low_periods = t.low_periods.saturating_add(1);
+                }
+            }
             if span.source > 0 && t.rate != RATE {
                 t.history = Some(core::array::from_fn(|ch| {
                     sample_at(&self.queues[i], span.source as usize - 1, ch, t.channels)
@@ -500,6 +535,7 @@ impl<'a> Engine<'a> {
             t.phase = span.phase + span.frames * t.rate - span.source * RATE;
             if span.frames < FRAMES as u32 && t.state == State::Running && !t.starved {
                 t.starved = true;
+                t.last_starved_ms = render_ms;
                 t.underruns = t.underruns.saturating_add(1);
                 self.revision += 1
             }

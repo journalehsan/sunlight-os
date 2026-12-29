@@ -646,7 +646,7 @@ impl ServiceState {
                             self.mismatches += (!ok) as u64;
                         }
                     }
-                    self.mixer.commit(period, plan);
+                    self.mixer.commit_at(period, plan, start / 1_000_000);
                     if let Some(active) = self.active_system_sound.as_mut() {
                         active.offset += sound_bytes;
                         if active.offset == active.pcm.len() {
@@ -658,7 +658,7 @@ impl ServiceState {
                 Ok(false) => false,
                 Err(_) => false,
             }
-        } else if self.mixer.occupied() {
+        } else if self.mixer.expects_input() {
             // The media producer may deliver its next period shortly. Keep
             // free descriptors silent but writable until their DMA deadline.
             if PERF {
