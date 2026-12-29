@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Writes the album metadata into the five source files beside this script.
-# ffmpeg preserves the encoded audio with -c:a copy and writes a replacement file atomically.
+# Requires ffmpeg and TagLib 2 (C API). Edit Vorbis comments in place on
+# a temporary copy. Remuxing Vorbis can lose the final granule trim.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ALBUM="The Light We Leave"
 ARTIST="SunlightOS Audio"
@@ -15,8 +16,44 @@ tag_file() {
     local extension="${input##*.}"
     local output="${input}.tagged.${extension}"
 
+    local mapping=(-map 0:a)
+    if [[ "$extension" == mp3 ]]; then
+        mapping=(-i "${input%.mp3}.jpeg" -map 0:a -map 1:v -c:v copy -disposition:v attached_pic)
+    elif [[ "$extension" == ogg ]]; then
+        cp "$input" "$output"
+        python3 - "$output" "$title" "$ARTIST" "$ALBUM" "$GENRE" "$YEAR" "$track" "$mood" "$bpm" "$description" "$comment" <<'PYTAG'
+import ctypes as c
+import os
+import sys
+
+lib = c.CDLL("libtag_c.so")
+lib.taglib_file_new.restype = c.c_void_p
+lib.taglib_file_new.argtypes = [c.c_char_p]
+lib.taglib_property_set.argtypes = [c.c_void_p, c.c_char_p, c.c_char_p]
+lib.taglib_property_set.restype = None
+lib.taglib_file_save.argtypes = [c.c_void_p]
+lib.taglib_file_free.argtypes = [c.c_void_p]
+lib.taglib_file_free.restype = None
+file = lib.taglib_file_new(os.fsencode(sys.argv[1]))
+if not file:
+    raise SystemExit("Cannot open Vorbis file")
+try:
+    fields = "TITLE ARTIST ALBUM GENRE DATE TRACKNUMBER MOOD BPM DESCRIPTION COMMENT"
+    tags = dict(zip(fields.split(), sys.argv[2:], strict=True))
+    tags.update(ALBUMARTIST=tags["ARTIST"], TRACKTOTAL="5", YEAR=tags["DATE"])
+    for key, value in tags.items():
+        lib.taglib_property_set(file, key.encode(), value.encode())
+    if not lib.taglib_file_save(file):
+        raise SystemExit("Cannot save Vorbis comments")
+finally:
+    lib.taglib_file_free(file)
+PYTAG
+        mv -f "$output" "$input"
+        return
+    fi
+
     ffmpeg -hide_banner -loglevel error -y -i "$input" \
-        -map 0:a -map_metadata -1 -c:a copy \
+        "${mapping[@]}" -map_metadata -1 -c:a copy \
         -metadata title="$title" \
         -metadata artist="$ARTIST" \
         -metadata album="$ALBUM" \
