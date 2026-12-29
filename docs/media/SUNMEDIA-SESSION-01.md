@@ -177,3 +177,78 @@ JOIN codes are 0 quiet, 1 joined, 2 resync and 3 event. A single pending
 event merges masks for the same ID at its newest revision. Multiple IDs
 produce resync. On join, loss, gaps or resync fetch the authorized set.
 Read the latest snapshot on change. This is a lossy invalidation protocol.
+
+## Qualification on 2026-12-29
+
+**Partial qualification.** The [ledger](SUNMEDIA-SESSION-01-results.json)
+includes raw measurements, guest identity, negative results and limits.
+The implementation under test was 013f39c73. Generation 5 of the isolated
+SUNBUS-01 guest matched expected, installed and running hashes. The guest
+used 4 vCPUs, KVM, 2 GiB and HDA with a null sink. It shut down via ACPI S5.
+The canonical VM and incident disks were left untouched.
+
+```sh
+cargo check --offline -p sunlight-media-session --no-default-features --target x86_64-unknown-linux-gnu
+cargo test --offline --release -p sunlight-media-session -p sunbus --features sunlight-media-session/native --lib --target x86_64-unknown-linux-gnu -- --nocapture --include-ignored
+cargo test --offline --target x86_64-unknown-linux-gnu -p melody-mina --lib controller::tests
+```
+
+All six media tests, five SunBus tests and seven controller tests passed.
+Hosted tests use synthetic peers with the real codec and dispatcher.
+The full Melody library suite had 25 passes and two failures. Both
+reproduced with the original fca1d3677 manifest and library source.
+The WAV title was Sunlight Audio Sample instead of alpha and an expected
+embedded MP3 cover was absent. The library and assets were unchanged.
+
+For native testing use an isolated installed guest with SUNLIGHT_VM_DIR
+set and run tools/vm/dev.sh update --headless, verify and version. Keep
+the user PTY and desktop login separate.
+
+1. Run `sunlightctl media-test` in the user PTY. It exercises two sessions,
+   Persian text and emoji, rejection, transport changes, seek, stale reads
+   and deregistration. Each process leaves a session and subscription behind.
+   Seventeen consecutive runs succeeded against 16 slots. PIDs 61 through
+   77 were reaped with 28 user frames and eight page tables each.
+2. Run `melody-mina --session-test`. The built-in six-second WAV reached
+   405 ms, paused at 448 ms, acknowledged the midpoint at 3,000 ms and
+   returned to Ready at zero. The scheduler reaped the worker group and
+   released 531 user frames and ten page tables for PID 50.
+3. Start `sunlightctl media-test hold` as UID 1000. From the root desktop
+   Terminal run `sunlightctl media-test inspect ID` with that live ID.
+   Enumeration omitted the session and Play returned Missing. This checks an
+   ordinary application across logins. Hosted tests also exercise SHELL and
+   PANEL authorization. Run `sunlightctl restart sunbus` in Terminal, then
+   press Enter in the waiting PTY. The same provider saw Joined, rejected
+   the old ID and registered a new snapshot after PID 39 became PID 59.
+4. With `sunlightctl stop sunbus` confirmed in Terminal, the Melody probe
+   reported Offline and deliberately returned failure for remote control.
+   Local playback advanced from 384 to 835 ms and stopped at zero.
+   `sunlightctl start sunbus` restored service as PID 86. A fresh user
+   probe passed. The SSH connection had closed after the cleanup series
+   and was reopened for this outage check.
+5. Run `sunlightctl media-test idle` to compare stable telemetry samples.
+   Both intervals (3.05 and 3.26 seconds) recorded zero broker CPU time
+   and a constant 13 pages. This measures the whole process while idle.
+   The hosted registry occupies 11,016 bytes, including staging and queues.
+
+### Latency
+
+Generation 4 reported Offline for both logins with a 20 ms deadline even
+though the supervisor reported ready. Its first automatic SSH verification
+timed out and the subsequent verification matched staging. Generation 5
+allows 500 ms per IPC call and distinguishes discovery and request failures.
+The earlier failure stage is unknown. Applications should run this bounded
+multi-call transport outside the audio worker and rendering hot path.
+
+Across 20 native probes, 20 registrations totaled 370 ms, 80 command
+admissions totaled 140 ms and 20 registration drains totaled 100 ms.
+The clock advanced in observed 10 ms steps. Most individual drains were
+below resolution and one measured 90 ms. Avoid inferring precise individual
+latencies from those totals. These are pull measurements after commit.
+The hosted release run measured 1,000 property drains in 156,677 ns total
+and 1,000 registrations in 4,125,922 ns total, excluding kernel and wake
+costs. Neither run measures time to an unsolicited consumer wake.
+
+The native positive path uses a provider and controller in the same process.
+Independent controller processes with desktop roles, browser integration,
+audible output and delivery to a sleeping player remain unqualified.

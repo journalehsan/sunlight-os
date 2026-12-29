@@ -1,0 +1,365 @@
+{
+  "milestone": "SUNMEDIA-SESSION-01",
+  "status": "PARTIAL",
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "portable_check": "PASS",
+    "release": {
+      "media_passed": 6,
+      "sunbus_passed": 5,
+      "includes_ignored": true,
+      "transport": "in-process Client and Registry with synthetic kernel peer observations",
+      "coverage": [
+        "audio and video provider and controller probe",
+        "Unicode and validation",
+        "browser metadata",
+        "independent queues, admission limits and slot reuse",
+        "owner and controller retirement",
+        "session ID, epoch, role and generation isolation",
+        "stale track before admission and at delivery",
+        "coalescing, revision conflicts, new broker and re-registration",
+        "malformed frames and application rejection for keyboard topics"
+      ],
+      "registry_bytes": 11016,
+      "cycles": 1000,
+      "totals_ns": {
+        "registration": 4125922,
+        "send_4000": 752767,
+        "registered_drain": 108763,
+        "properties_drain": 156677
+      }
+    },
+    "melody": {
+      "controller_passed": 7,
+      "library_passed": 25,
+      "library_failed": 2,
+      "also_failed_with_original_manifest_and_src": "fca1d3677",
+      "failures": [
+        "library::tests::bundled_mp3_examples_appear_in_music_scan_and_show_their_covers",
+        "library::tests::recursively_discovers_valid_media_and_sorts_deterministically"
+      ]
+    }
+  },
+  "native": {
+    "installation": "5b80934c-9860-47dc-b6bd-3352153d273c",
+    "config": "isolated SUNBUS-01 DevVM, alpha-ssh, KVM, 4 vCPU, 2048 MiB, virtio, HDA null sink",
+    "generation4": {
+      "version": "0.3.12303-alpha.3",
+      "revision": "3a22e34b71f9a6acb2d7ac0e8c4a234d452f5312",
+      "dirty": false,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "5f325d13d2f67ec62aa75352cbd569dcfe7318a004c1748898046fcafb545d48",
+        "boot/sunlight-resources.bin": "df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c"
+      },
+      "id": "dedbb92aafaae35e70e74a0b6eae990cee7465a27d60800c09999969e82f8dec",
+      "verification": "Initial automatic SSH deadline elapsed, subsequent dev.sh verify matched staging and authenticated uid 1000",
+      "diagnostic": "Offline with 20 ms per call in SSH and desktop, supervisor ready PID 43. Exact failed operation unavailable.",
+      "local_playback_while_unreachable": {
+        "status": "PASS",
+        "source": "Melody Mina built-in WAV",
+        "position_ms": [
+          0,
+          219,
+          725,
+          0
+        ],
+        "states": [
+          "Ready",
+          "Playing",
+          "Playing",
+          "Ready"
+        ],
+        "probe_result": "Err(Offline)",
+        "player_pid": 48,
+        "reaped": [
+          50,
+          49,
+          48
+        ],
+        "player_user_frames_reaped": 531,
+        "player_page_tables_reaped": 10
+      },
+      "idle": {
+        "pid": 43,
+        "wall_ns": 3010146349,
+        "cpu_ns": 0,
+        "mem_pages": [
+          13,
+          13
+        ]
+      },
+      "shutdown": "ACPI S5"
+    },
+    "generation5": {
+      "version": "0.3.12303-alpha.3",
+      "revision": "013f39c73d5df164e1737f2ea557a9635ce3ceaf",
+      "dirty": false,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "6d9eae783beb0c6822b54e145cdcf1a1b5eaade94a50b75edad8702bc6b50e3c",
+        "boot/sunlight-resources.bin": "df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c"
+      },
+      "id": "974a8f7a3d705f2a5c55ef3a62971b47759d213485be32c7c8fc24fc0f312126",
+      "verification": {
+        "boot": {
+          "pid": 130767,
+          "source": "[BOOT-SOURCE] media=0 installation=5b80934c-9860-47dc-b6bd-3352153d273c",
+          "images": [
+            "disk.qcow2",
+            "../ssh/state.raw",
+            "/usr/share/edk2/x64/OVMF_CODE.4m.fd",
+            "vars.fd"
+          ],
+          "kvm": true
+        },
+        "generation": 5,
+        "build": "974a8f7a3d705f2a5c55ef3a62971b47759d213485be32c7c8fc24fc0f312126",
+        "listener_reachable": true,
+        "authenticated": true,
+        "native_shell": true,
+        "desktop_ready_at_probe": false,
+        "post_desktop_ssh": null
+      },
+      "user_uid": 1000,
+      "deadline_per_call_ms": 500,
+      "probe": {
+        "status": "PASS",
+        "commands": [
+          "Play",
+          "Pause",
+          "Seek",
+          "Stop"
+        ],
+        "negative": [
+          "Next unsupported",
+          "SetPosition stale",
+          "revision conflict"
+        ],
+        "checks": [
+          "two independent sessions in one process",
+          "UTF-8 Persian and emoji",
+          "metadata update",
+          "registration, playback, properties, discontinuity delivery",
+          "explicit unregister"
+        ]
+      },
+      "melody": {
+        "status": "PASS",
+        "source": "built-in WAV",
+        "pid": 50,
+        "states": [
+          "Ready",
+          "Playing",
+          "Paused",
+          "Paused",
+          "Ready"
+        ],
+        "position_ms": [
+          0,
+          405,
+          448,
+          3000,
+          0
+        ],
+        "reaped_user_frames": 531,
+        "reaped_page_tables": 10,
+        "swap_blocks": 0
+      },
+      "idle": {
+        "pid": 39,
+        "wall_ns": 3053668555,
+        "cpu_ns": 0,
+        "mem_pages": [
+          13,
+          13
+        ]
+      },
+      "version_check": "expected = installed = running",
+      "cross_user": {
+        "status": "PASS",
+        "provider_uid": 1000,
+        "provider_pid": 56,
+        "session": 167503724561,
+        "inspector_uid": 0,
+        "inspector_pid": 57,
+        "enumeration": "invisible",
+        "send_play": "Missing",
+        "scope": "ordinary process in distinct Account login"
+      },
+      "restart": {
+        "status": "PASS",
+        "old_pid": 39,
+        "old_generation": 94,
+        "new_pid": 59,
+        "new_generation": 126,
+        "provider_pid": 56,
+        "old_handle_rejected": true,
+        "rejoined_session": 253403070466
+      },
+      "settlement": {
+        "status": "PASS",
+        "probe_pids": "61 through 77 inclusive",
+        "iterations": 17,
+        "capacity": 16,
+        "per_process_reaped": {
+          "user_frames": 28,
+          "page_tables": 8,
+          "swap_blocks": 0
+        },
+        "broker_pid": 59,
+        "broker_reaped": {
+          "private_frames": 13,
+          "page_tables": 8,
+          "exit": 0
+        }
+      },
+      "outage": {
+        "status": "PASS",
+        "broker_stopped": 59,
+        "player_pid": 82,
+        "local_position_ms": [
+          0,
+          384,
+          835,
+          0
+        ],
+        "probe_result": "Err(Offline) expected, local playback advanced and stopped",
+        "restored_broker_pid": 86,
+        "restored_generation": 174,
+        "recovery_probe_pid": 87,
+        "recovery": "Ok(())"
+      },
+      "idle_after_restart": {
+        "pid": 86,
+        "wall_ns": 3262760387,
+        "cpu_ns": 0,
+        "mem_pages": [
+          13,
+          13
+        ]
+      },
+      "timing": {
+        "units": "ms",
+        "columns": [
+          "registration",
+          "four command admissions combined",
+          "post-registration notification drain"
+        ],
+        "order": "before restart, after restart, 17 cleanup iterations, after explicit start",
+        "samples": [
+          [
+            50,
+            10,
+            0
+          ],
+          [
+            100,
+            90,
+            90
+          ],
+          [
+            50,
+            20,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0
+          ],
+          [
+            10,
+            20,
+            0
+          ],
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            10
+          ]
+        ],
+        "observed_quantum_ms": 10,
+        "zero": "unresolved within clock sample"
+      },
+      "shutdown": "ACPI S5 at_ms=392520, dev.sh status stopped"
+    }
+  },
+  "limits": [
+    "Coarse guest clock and variable host scheduling. No native end-to-end wake or playback latency bound.",
+    "Same-process native positive controller and provider. Distinct authorized controller and browser exercised in hosted tests only.",
+    "Native cross-user negative uses ordinary application credentials. Privileged controller isolation uses simulated peers.",
+    "No proof of audible output, production player migration, Linux or D-Bus interoperability.",
+    "Pull delivery requires an existing application wake. Generic authenticated instance label and icon only."
+  ]
+}
