@@ -58,6 +58,7 @@ fn video_request(initial_dir: Option<String>) -> sunlight_dialogs::OpenFileReque
 }
 
 struct SceneApp {
+    session: sunlight_ui_media::VideoSessionLink,
     bounds: Rect,
     player: MediaPlayer,
     transport: Controller,
@@ -75,6 +76,7 @@ impl SceneApp {
             bounds: Rect::new(0, 0, WIN_W, WIN_H),
             player: MediaPlayer::default(),
             transport: Controller::default(),
+            session: Default::default(),
             error: None,
             action: None,
             #[cfg(target_os = "linux")]
@@ -89,6 +91,7 @@ impl SceneApp {
     }
 
     fn start(&mut self, path: String) {
+        self.session = sunlight_ui_media::VideoSessionLink::scene(&path);
         #[cfg(any(target_os = "none", target_os = "sunlightos"))]
         let source = Source::video(move |token| {
             sunlight_media::source::NativeFile::open(path.as_bytes(), token)
@@ -105,7 +108,12 @@ impl SceneApp {
     fn poll(&mut self) -> bool {
         // Only a new load autoplays. Stop also publishes Ready.
         let loading = self.state() == State::Loading;
-        if !self.transport.poll() {
+        let changed = self.transport.poll();
+        if let Some(command) = self.session.sync(self.transport.snapshot(), true) {
+            self.send(command);
+            return true;
+        }
+        if !changed {
             return false;
         }
         if loading && self.state() == State::Ready {

@@ -8,6 +8,7 @@ license = "MIT"
 description = "Optional Sunlight UI presentation and controls for Sunlight Media"
 
 [dependencies]
+sunlight-media-session = { path = "../sunlight-media-session", features = ["native"] }
 sunlight-ui = { path = "../sunlight-ui" }
 sunlight-media = { path = "../sunlight-media" }
 spin = { version = "0.9.8", default-features = false, features = ["spin_mutex"] }

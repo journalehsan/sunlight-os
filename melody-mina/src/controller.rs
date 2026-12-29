@@ -170,6 +170,18 @@ impl MelodyMediaController {
         self.interaction.seek_preview_percent = percent.min(100);
         let target = seek_target_ms(&self.view, percent)
             .ok_or_else(|| MediaError::new(MediaErrorKind::Seek, 1))?;
+        self.seek_ms(target)
+    }
+
+    pub fn snapshot(&self) -> MediaSnapshot {
+        self.player.snapshot()
+    }
+
+    pub fn seek_ms(&mut self, target: u64) -> Result<(), MediaError> {
+        if !self.view.controls().seek || self.view.duration_ms.is_none_or(|d| target > d) {
+            return Err(MediaError::new(MediaErrorKind::Seek, 1));
+        }
+        self.interaction.seek_drag_active = false;
         self.pending_seek_ms = Some(target);
         self.seek_issued = false;
         self.interaction.seek_commit_pending = true;

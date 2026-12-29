@@ -14,3 +14,6 @@ pub use widgets::*;
 mod file;
 #[cfg(target_os = "linux")]
 pub use file::LocalFile;
+
+mod media_bus;
+pub use media_bus::VideoSessionLink;

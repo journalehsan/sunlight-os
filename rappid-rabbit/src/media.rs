@@ -62,6 +62,7 @@ pub(super) struct Videos {
 }
 
 struct Element {
+    session: Option<sunlight_ui_media::VideoSessionLink>,
     url: Option<String>,
     controls: bool,
     pending: Option<http::Request>,
@@ -114,6 +115,7 @@ impl Videos {
             let controls = dom.get_attribute(id, "controls").is_some();
             let element = if let Some(mut existing) = old.remove(&id).filter(|e| e.url == url) {
                 if existing.controls && !controls {
+                    existing.session = None;
                     existing.play_requested = false;
                     let _ = existing.player.command(Command::Pause);
                 }
@@ -129,6 +131,7 @@ impl Videos {
                     stats: stats.clone(),
                 });
                 let mut element = Element {
+                    session: None,
                     url,
                     controls,
                     pending,
@@ -178,10 +181,23 @@ impl Videos {
         })
     }
     pub fn poll(&mut self) -> bool {
+        self.poll_tab(true)
+    }
+    pub fn poll_tab(&mut self, foreground:bool) -> bool {
         let mut changed = false;
         for (&id, e) in &mut self.elements {
             let before = e.player.snapshot().state;
-            if !e.player.poll() {
+            let advanced=e.player.poll();
+            if let Some(link)=&mut e.session {
+                if let Some(command)=link.sync(e.player.snapshot(),foreground) {
+                    if command==Command::Play {e.play()} else {
+                        e.play_requested=false;
+                        let _=e.player.command(command);
+                    }
+                    changed=true;
+                }
+            }
+            if !advanced {
                 continue;
             }
             changed = true;
@@ -246,6 +262,9 @@ impl Element {
     fn play(&mut self) {
         let state = self.player.snapshot().state;
         self.play_requested = self.player.command(Command::Play).is_ok();
+        if self.play_requested && self.session.is_none() {
+            self.session=Some(sunlight_ui_media::VideoSessionLink::browser());
+        }
         if self.play_requested && state != State::Paused {
             self.started = Some(Instant::now());
             if state == State::Ended {

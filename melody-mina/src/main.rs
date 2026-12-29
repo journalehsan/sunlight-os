@@ -3,6 +3,7 @@
 
 extern crate alloc;
 mod session_probe;
+mod media_bus;
 
 use alloc::{format, string::String, vec, vec::Vec};
 
@@ -363,6 +364,7 @@ impl VisualizerView {
 }
 
 struct MelodyMinaApp {
+    session: sunlight_media_session::native::provider::Provider,
     playlist: alloc::vec::Vec<MediaEntry>,
     active_queue: Vec<usize>,
     view: MelodyView,
@@ -425,6 +427,7 @@ impl MelodyMinaApp {
             playlist_collection: 0,
             active_playlist: None,
             active_queue_pos: None,
+            session: Default::default(),
             shuffle_remaining: Vec::new(),
             shuffle_history: Vec::new(),
             shuffle: false,
@@ -1495,7 +1498,7 @@ impl MelodyMinaApp {
             return false;
         }
         self.last_visualization_ms = now;
-        self.sync_media()
+        self.sync_media() | self.sync_session()
     }
 }
 

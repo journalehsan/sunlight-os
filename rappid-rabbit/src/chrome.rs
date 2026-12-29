@@ -396,6 +396,13 @@ impl App for Browser {
     }
 
     fn update(&mut self, event: Event) -> bool {
+        if matches!(event, Event::Tick) {
+            for (index, tab) in self.tabs.iter_mut().enumerate() {
+                if index != self.active {
+                    tab.videos.poll_tab(false);
+                }
+            }
+        }
         if let Some(changed) =
             DesktopShortcut::from_event(event).and_then(|key| self.desktop_shortcut(key))
         {
