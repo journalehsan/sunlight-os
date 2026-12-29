@@ -29,6 +29,7 @@ pub const ACTION_ALIAS_MODEL_VERSION: u16 = 1;
 /// applications keep using the established executable resolver.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RuntimeKind {
+    Windows,
     Native,
     Chronos,
     Helios,
@@ -583,6 +584,7 @@ pub enum LaunchError {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LaunchResult {
+    pub foreground: bool,
     pub pid: u64,
     pub path_len: usize,
     pub path: [u8; MAX_PATH],
@@ -662,6 +664,12 @@ pub fn launch_with_environment(
         return Err(LaunchError::TooManyArgs);
     }
 
+    if is_bundle_path(request.command) {
+        if let Some(result) = launch_windows_bundle(request, environment) {
+            return result;
+        }
+    }
+
     if request.require_display && sunlight_ipc::nameserver_lookup("display_server").is_none() {
         log_error(request.trace, subject, "display_unavailable");
         return Err(LaunchError::DisplayUnavailable);
@@ -682,13 +690,12 @@ pub fn launch_with_environment(
         }
     };
     if is_bundle_path(resolved.path()) {
-        return launch_bundle(
-            LaunchRequest {
-                command: resolved.path(),
-                ..request
-            },
-            environment,
-        );
+        let request = LaunchRequest {
+            command: resolved.path(),
+            ..request
+        };
+        return launch_windows_bundle(request, environment)
+            .unwrap_or_else(|| launch_bundle(request, environment));
     }
     launch_trace::log_phase_now(request.trace, resolved.subject(), "app_resolved", None);
 
@@ -732,6 +739,7 @@ pub fn launch_with_environment(
                 Some(pid),
             );
             Ok(LaunchResult {
+                foreground: false,
                 pid,
                 path_len: resolved.path_len,
                 path: resolved.path,
@@ -789,6 +797,45 @@ pub fn open_registered_settings_page(
 const TERMINAL_PATH: &[u8] = b"/bin/sunlight-terminal";
 pub const TERMINAL_APP_ARG: &[u8] = b"--terminal-app=";
 
+// A Windows terminal bundle has two distinct paths. Only the native loader
+// goes through Spawn. Keep the PE as data and preserve the caller's PTY.
+fn launch_windows_bundle(
+    request: LaunchRequest<'_>,
+    environment: Option<&[u8]>,
+) -> Option<Result<LaunchResult, LaunchError>> {
+    let bundle = request.command;
+    let (manifest, len) = read_bundle_manifest(bundle).ok()?;
+    let metadata = bundle_inspection::metadata(&manifest[..len]).ok()?;
+    let loader = metadata.loader?;
+    Some((|| {
+        if !request.args.is_empty() {
+            return Err(LaunchError::InvalidCommand);
+        }
+        let mut path = [0; MAX_PATH];
+        let path_len =
+            join_path(&mut path, bundle, loader.as_bytes()).ok_or(LaunchError::InvalidBundle)?;
+        let mut payload = [0; MAX_PATH];
+        let len = metadata
+            .payload_path(bundle, &mut payload)
+            .map_err(|_| LaunchError::InvalidBundle)?
+            .ok_or(LaunchError::InvalidBundle)?;
+        let elf = &path[..path_len];
+        let pe = &payload[..len];
+        if !is_executable(elf) || !libc::stat(pe).is_ok_and(|s| s.file_type == libc::FT_FILE) {
+            return Err(LaunchError::MissingEntry);
+        }
+        launch_trace::log_phase_now(request.trace, metadata.id, "spawn_entered", None);
+        let pid =
+            spawn_environment(elf, &[elf, pe], environment).map_err(LaunchError::SpawnFailed)?;
+        Ok(LaunchResult {
+            foreground: true,
+            pid,
+            path,
+            path_len,
+        })
+    })())
+}
+
 fn launch_bundle(
     request: LaunchRequest<'_>,
     environment: Option<&[u8]>,
@@ -807,6 +854,7 @@ fn launch_bundle(
             let pid = spawn_environment(entry.path(), &[entry.path()], environment)
                 .map_err(LaunchError::SpawnFailed)?;
             return Ok(LaunchResult {
+                foreground: false,
                 pid,
                 path: entry.path,
                 path_len: entry.path_len,
@@ -828,6 +876,7 @@ fn launch_bundle(
         let mut path = [0; MAX_PATH];
         path[..TERMINAL_PATH.len()].copy_from_slice(TERMINAL_PATH);
         return Ok(LaunchResult {
+            foreground: false,
             pid,
             path,
             path_len: TERMINAL_PATH.len(),
@@ -884,6 +933,7 @@ fn launch_native_bundle(
     Some(
         spawn_environment(entry, &argv[..argc], environment)
             .map(|pid| LaunchResult {
+                foreground: false,
                 pid,
                 path_len: entry.len(),
                 path: {
@@ -1181,6 +1231,7 @@ fn launch_runtime(
     let mut path = [0; MAX_PATH];
     path[..CHRONOS_RUNTIME_PATH.len()].copy_from_slice(CHRONOS_RUNTIME_PATH);
     Ok(LaunchResult {
+        foreground: false,
         pid,
         path_len: CHRONOS_RUNTIME_PATH.len(),
         path,

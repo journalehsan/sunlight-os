@@ -1,0 +1,15 @@
+[bundle]
+format = 1
+
+[application]
+id = "hello-exit42"
+name = "Windows Exit 42"
+version = "1.0.0"
+kind = "terminal"
+
+[runtime]
+type = "windows"
+loader = "Program/windows-loader"
+
+[entry]
+executable = "Program/hello.exe"

@@ -534,7 +534,15 @@ fn package<'a>(
                 read_error(error)
             }
         })?;
-        if meta.runtime == RuntimeKind::Chronos {
+        if meta.runtime == RuntimeKind::Windows {
+            if read < 64 || !header.starts_with(b"MZ") {
+                return Err("missing Windows DOS header");
+            }
+            let loader = child(&mut path_buf, path, meta.loader.ok_or("missing runtime.loader")?)?;
+            let read = fs.read_prefix(loader, &mut header).map_err(read_error)?;
+            elf_architecture(&header[..read], RuntimeKind::Native)?;
+            "x86_64 (Windows loader)"
+        } else if meta.runtime == RuntimeKind::Chronos {
             if read == 0 {
                 return Err("declared DOS executable is empty");
             }
@@ -581,6 +589,7 @@ fn show(
 fn runtime_label(runtime: RuntimeKind) -> &'static str {
     match runtime {
         RuntimeKind::Helios => "helios",
+        RuntimeKind::Windows => "windows",
         RuntimeKind::Chronos => "chronos",
         RuntimeKind::Native => "native",
     }

@@ -478,6 +478,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "compat-windows"
+version = "0.1.0"
+dependencies = [
+ "sunlight-libc",
+]
+
+[[package]]
 name = "const-oid"
 version = "0.9.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3762,6 +3769,7 @@ dependencies = [
  "sunlight-tty",
  "sunlight-tui",
  "sunlight-ui",
+ "sunlight-ui-terminal",
 ]
 
 [[package]]
@@ -3914,6 +3922,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "sunlight-ui-chronos"
+version = "0.3.12438-alpha.3"
+dependencies = [
+ "chronos-core",
+ "sunlight-ipc",
+ "sunlight-libc",
+ "sunlight-telemetry",
+ "sunlight-ui",
+]
+
+[[package]]
 name = "sunlight-ui-media"
 version = "0.3.12438-alpha.3"
 dependencies = [
@@ -3922,6 +3941,18 @@ dependencies = [
  "sunlight-libc",
  "sunlight-media",
  "sunlight-media-session",
+ "sunlight-ui",
+]
+
+[[package]]
+name = "sunlight-ui-terminal"
+version = "0.3.12438-alpha.3"
+dependencies = [
+ "libc",
+ "sun-font",
+ "sunlight-ipc",
+ "sunlight-libc",
+ "sunlight-tty",
  "sunlight-ui",
 ]
 

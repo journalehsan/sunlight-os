@@ -169,6 +169,7 @@ pub fn write_json(catalog: &Catalog<'_>, output: &mut [u8]) -> Result<usize, ()>
         writer.raw(b",\"runtime\":")?;
         writer.string(match entry.runtime {
             RuntimeKind::Helios => "helios",
+            RuntimeKind::Windows => "windows",
             RuntimeKind::Chronos => "chronos",
             RuntimeKind::Native => "native",
         })?;
@@ -396,7 +397,11 @@ pub fn snapshot<T>(uid: u64, selected: Option<Scope>, visit: impl FnOnce(&[Entry
         };
         let launchable = stat(executable).is_ok_and(|s| {
             s.file_type == FT_FILE
-                && (metadata.runtime == RuntimeKind::Chronos || s.mode & 0o111 != 0)
+                && (matches!(metadata.runtime, RuntimeKind::Chronos | RuntimeKind::Windows)
+                    || s.mode & 0o111 != 0)
+        }) && metadata.loader.is_none_or(|loader| {
+            stat(format!("{path}/{loader}").as_bytes())
+                .is_ok_and(|s| s.file_type == FT_FILE && s.mode & 0o111 != 0)
         });
         if !launchable {
             continue;

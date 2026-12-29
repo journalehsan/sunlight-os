@@ -1495,6 +1495,10 @@ mod sunlight {
                     },
                     Some(&environment),
                 ) {
+                    Ok(result) if result.foreground => {
+                        self.fg_pid = Some(result.pid);
+                        debug_log(&alloc::format!("[EXEC] {} fg pid={}", cmd, result.pid));
+                    }
                     Ok(result) => {
                         debug_log(&alloc::format!("[EXEC] {} gui pid={}", cmd, result.pid));
                     }
@@ -1991,16 +1995,11 @@ mod sunlight {
             if args.len() < 2 {
                 return self.builtin_failure(b"chmod: missing operand\n");
             }
-            let vfs_cap = match nameserver_lookup("vfs") {
-                Some(c) => c,
-                None => return self.builtin_failure(b"chmod: VFS not available\n"),
+            let Some(mode) = parse_mode(args[0]) else {
+                return self.builtin_failure(b"chmod: invalid mode\n");
             };
-            let mode_str = args[0];
-            let path = args[1];
-            let mode = parse_mode(mode_str).unwrap_or(0);
-            let msg = path_msg(VfsMsg::CHMOD, path).word(4, mode as u64);
-            let reply = ipc_call(vfs_cap, msg);
-            if reply.label == VfsMsg::REPLY && reply.words[0] == 0 {
+            // Use the caller's VFS context and full path, including bundle paths.
+            if sunlight_libc::chmod(args[1].as_bytes(), mode).is_ok() {
                 b""
             } else {
                 self.builtin_failure(b"chmod: failed\n")
@@ -3234,9 +3233,9 @@ mod sunlight {
             if b < b'0' || b > b'7' {
                 return None;
             }
-            result = result * 8 + (b - b'0') as u16;
+            result = result.checked_mul(8)?.checked_add((b - b'0') as u16)?;
         }
-        Some(result)
+        (!s.is_empty() && result <= 0o7777).then_some(result)
     }
 
     fn is_gui_launch_command(cmd: &str) -> bool {
@@ -3911,6 +3910,7 @@ mod sunlight {
         slave_cap: CapabilityToken,
         terminal_app: Option<&str>,
         plain: bool,
+        local_stream: bool,
         requested: Option<&str>,
     ) -> ! {
         debug_log("[PTY-SHELL] starting PTY slave mode");
@@ -3930,6 +3930,8 @@ mod sunlight {
         }
         let mut shell = Shell::new();
         shell.init_interactive(plain, terminal_app.is_none(), requested);
+        // Local embedded terminals use stream echo without changing login policy.
+        let plain = plain || local_stream;
 
         #[cfg(feature = "graphical-sunrise")]
         if terminal_app.is_none()
@@ -4389,6 +4391,7 @@ mod sunlight {
         let mut pty_slave_cap = None;
         let mut terminal_app = None;
         let mut plain = false;
+        let mut local_stream = false;
         let mut requested = None;
 
         for (idx, ptr) in raw[..raw_count].iter().copied().enumerate() {
@@ -4413,6 +4416,8 @@ mod sunlight {
                 pty_service_cap = parse_u64_bytes(rest).map(CapabilityToken);
             } else if let Some(rest) = bytes.strip_prefix(b"--pty-slave-cap=") {
                 pty_slave_cap = parse_u64_bytes(rest).map(CapabilityToken);
+            } else if bytes == b"--local-stream" {
+                local_stream = true;
             } else if cfg!(any(feature = "ssh-shell-fixture", feature = "ssh-dev"))
                 && bytes == b"--plain-pty"
             {
@@ -4436,6 +4441,7 @@ mod sunlight {
                 slave_cap,
                 terminal_app,
                 plain,
+                local_stream,
                 requested,
             );
         }

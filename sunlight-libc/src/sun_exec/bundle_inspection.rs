@@ -16,6 +16,7 @@ pub struct Metadata<'a> {
     pub kind: &'a str,
     pub runtime: RuntimeKind,
     pub entry: &'a str,
+    pub loader: Option<&'a str>,
     pub icon: Option<&'a str>,
 }
 
@@ -65,7 +66,22 @@ pub fn metadata(source: &[u8]) -> Result<Metadata<'_>, &'static str> {
         }
     }
     let executable = entry.as_bytes();
+    let mut loader = None;
     let runtime = match string_field(source, b"runtime", b"type")? {
+        Some("windows") => {
+            let path =
+                string_field(source, b"runtime", b"loader")?.ok_or("missing runtime.loader")?;
+            if kind != "terminal"
+                || path != "Program/windows-loader"
+                || !valid_bundle_relative(executable)
+                || !entry.starts_with("Program/")
+                || !entry.ends_with(".exe")
+            {
+                return Err("invalid Windows terminal entry or loader");
+            }
+            loader = Some(path);
+            RuntimeKind::Windows
+        }
         Some("helios") => {
             parse_helios_entry(source).map_err(|_| "invalid Helios manifest or Program entry")?;
             RuntimeKind::Helios
@@ -91,6 +107,7 @@ pub fn metadata(source: &[u8]) -> Result<Metadata<'_>, &'static str> {
         kind,
         runtime,
         entry,
+        loader,
         icon,
     })
 }
@@ -151,6 +168,42 @@ impl Metadata<'_> {
             _ => join_path(out, bundle, entry)
                 .map(Some)
                 .ok_or("payload path is too long"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const WINDOWS: &str =
+        include_str!("../../../fixtures/windows/hello-exit42.sunapp/Manifest.toml");
+
+    #[test]
+    fn windows_paths() {
+        let app = metadata(WINDOWS.as_bytes()).unwrap();
+        assert_eq!(app.runtime, RuntimeKind::Windows);
+        assert_eq!(app.loader, Some("Program/windows-loader"));
+        let mut path = [0; MAX_PATH];
+        let len = app
+            .payload_path(b"/tmp/test.sunapp", &mut path)
+            .unwrap()
+            .unwrap();
+        assert_eq!(&path[..len], b"/tmp/test.sunapp/Program/hello.exe");
+    }
+
+    #[test]
+    fn windows_rejects_bad_variants() {
+        for (from, to) in [
+            ("format = 1", "format = 2"),
+            ("terminal", "gui"),
+            ("loader =", "other ="),
+            ("loader =", "loader = \"Program/windows-loader\"\nloader ="),
+            ("Program/windows-loader", "/bin/sh"),
+            ("Program/hello.exe", "/hello.exe"),
+            ("Program/hello.exe", "Program/../hello.exe"),
+            ("Program/hello.exe", "Program/hello.elf"),
+        ] {
+            assert!(metadata(WINDOWS.replace(from, to).as_bytes()).is_err());
         }
     }
 }

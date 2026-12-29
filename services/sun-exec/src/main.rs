@@ -50,6 +50,9 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
     }
     let trace = sun_exec::next_cli_trace(LaunchSource::Unknown);
     match sun_exec::launch_from_words(trace, LaunchSource::Unknown, &words[..word_count], true) {
+        Ok(result) if result.foreground => {
+            ProcessExit::exit(sunlight_libc::waitpid(result.pid).unwrap_or(126) as _);
+        }
         Ok(result) => {
             debug_log("sun-exec: spawned pid=");
             debug_log_u64(result.pid);
