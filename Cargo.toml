@@ -98,6 +98,7 @@ members = [
     "sunlight-media-session",
     "sunlight-scene",
     "services/sunlight-audiod",
+    "services/sunlight-pulse",
     "services/solar",
     "sun-font",
     "sunlight-bench",
