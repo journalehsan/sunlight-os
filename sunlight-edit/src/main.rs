@@ -21,7 +21,9 @@ use sunlight_dialogs::{
     OpenFileRequest, SaveFileRequest,
 };
 use sunlight_edit::args::is_ignored_launch_arg;
-use sunlight_edit::text_buffer::{TextBuffer, TextRange};
+#[cfg(test)]
+use sunlight_edit::text_buffer::TextBuffer;
+use sunlight_edit::text_buffer::TextRange;
 use sunlight_ipc::{
     debug_log, ipc_call,
     launch_trace::{self, LaunchSource, LaunchTrace},
@@ -29,9 +31,7 @@ use sunlight_ipc::{
     shm_free, shm_map, CapabilityToken, IpcMsg, ProcessExit, SHM_PAGE,
 };
 use sunlight_libc::{self as libc, crt0};
-use sunlight_ui::widgets::{
-    TextCommand, TextEditor, TextEditorResponse, TextEditorState, TextInput,
-};
+use sunlight_ui::widgets::{TextCommand, TextEditorResponse, TextInput};
 use sunlight_ui::{
     request_close, App, AxisSizing, Canvas, Color, Column, Event, LayoutBox, LayoutInvalidation,
     Point, Rect, Size, Sizing, Theme, Window, WindowConfig, WindowDecoration, WindowEvent,
@@ -72,8 +72,7 @@ const KEY_LEFT: u8 = 0x4B;
 const KEY_RIGHT: u8 = 0x4D;
 const KEY_UP: u8 = 0x48;
 const KEY_DOWN: u8 = 0x50;
-const KEY_HOME: u8 = 0x47;
-const KEY_END: u8 = 0x4F;
+#[cfg(test)]
 const KEY_DELETE: u8 = 0x53;
 const KEY_S: u8 = 0x1F;
 const KEY_ENTER: u8 = 0x1C;
@@ -216,12 +215,6 @@ enum EditorAction {
     Appearance,
 }
 
-#[derive(Clone, Copy)]
-struct MatchHighlight {
-    range: TextRange,
-    current: bool,
-}
-
 struct FindState<'a> {
     font: Option<&'a dyn VecText>,
     visible: bool,
@@ -292,7 +285,6 @@ struct EditApp<'a> {
     find: FindState<'a>,
 
     focus: FocusTarget,
-    document_revision: u64,
     client_bounds: Rect,
     layout_invalidation: LayoutInvalidation,
     layout: EditLayout,
@@ -348,7 +340,6 @@ impl<'a> EditApp<'a> {
             find: FindState::new(search_font),
 
             focus: FocusTarget::Editor,
-            document_revision: 0,
             client_bounds: Rect::new(0, 0, WIN_W, WIN_H),
             layout_invalidation: LayoutInvalidation::new(),
             layout: EditLayout::default(),
@@ -429,18 +420,19 @@ impl<'a> EditApp<'a> {
         self.ensure_cursor_visible();
         let max_scroll = self
             .doc
-            .buffer
+            .editor
+            .buffer()
             .line_count()
             .saturating_sub(self.visible_line_count());
-        self.doc.scroll_line = self.doc.scroll_line.min(max_scroll);
-        self.doc.selection.scroll_line = self.doc.scroll_line;
+        self.doc.editor.selection.scroll_line =
+            self.doc.editor.selection.scroll_line.min(max_scroll);
     }
 
     fn refresh_status_left(&mut self) {
         let mut text = String::from("Ln ");
-        push_usize(&mut text, self.doc.buffer.cursor_line + 1);
+        push_usize(&mut text, self.doc.editor.buffer().cursor_line + 1);
         text.push_str(", Col ");
-        push_usize(&mut text, self.doc.buffer.cursor_col + 1);
+        push_usize(&mut text, self.doc.editor.buffer().cursor_col + 1);
         if let Some(range) = self.selection_range() {
             text.push_str(" | Sel ");
             push_usize(&mut text, self.range_char_count(range));
@@ -450,13 +442,13 @@ impl<'a> EditApp<'a> {
 
     fn refresh_status_right(&mut self) {
         let mut text = String::new();
-        if self.doc.read_only {
+        if self.doc.editor.read_only {
             text.push_str("Read-only   |   ")
         }
-        if self.doc.dirty {
+        if self.doc.editor.dirty() {
             text.push_str("Modified   |   ")
         }
-        text.push_str(if self.doc.crlf {
+        text.push_str(if self.doc.editor.crlf() {
             "UTF-8   |   CRLF   |   Plain Text"
         } else {
             "UTF-8   |   LF   |   Plain Text"
@@ -476,9 +468,7 @@ impl<'a> EditApp<'a> {
 
     fn note_document_changed(&mut self) {
         self.startup_error.clear();
-        self.doc.record();
-        self.document_revision = self.document_revision.wrapping_add(1);
-        self.doc.selection.preferred_col = None;
+        self.doc.editor.selection.preferred_col = None;
         self.refresh_status_bars();
         self.invalidate_find_matches();
     }
@@ -500,7 +490,7 @@ impl<'a> EditApp<'a> {
         }
         match read_utf8_file(path.as_bytes()) {
             Ok(content) => {
-                if self.doc.backing_path.is_some() || self.doc.dirty {
+                if self.doc.backing_path.is_some() || self.doc.editor.dirty() {
                     self.append()
                 }
                 let read_only = libc::stat(path.as_bytes())
@@ -522,14 +512,13 @@ impl<'a> EditApp<'a> {
         self.startup_error.clear();
         match create_temp_backing_path() {
             Ok(path) => {
-                self.doc.buffer = TextBuffer::new();
+                self.doc.editor.load_text("");
                 self.doc.backing_path = Some(path);
                 self.doc.user_path = None;
                 self.doc.is_temporary = true;
-                self.doc.scroll_line = 0;
+                self.doc.editor.selection.scroll_line = 0;
                 self.clear_selection();
-                self.doc.mark_saved();
-                self.document_revision = self.document_revision.wrapping_add(1);
+                self.doc.editor.mark_saved();
             }
             Err(msg) => {
                 self.startup_error.set(msg);
@@ -544,7 +533,6 @@ impl<'a> EditApp<'a> {
             return;
         }
         self.document_ready = true;
-        self.document_revision = 1;
         if self.pending_user_paths.is_empty() {
             self.create_temp_document();
             return;
@@ -557,18 +545,18 @@ impl<'a> EditApp<'a> {
 
     fn save_to_backing(&mut self) -> Result<(), &'static str> {
         let backing = self.doc.backing_path.ok_or("No save path")?;
-        let content = self.doc.encoded();
+        let content = self.doc.editor.encoded();
         write_utf8_file(backing.as_bytes(), content.as_bytes())
     }
 
     fn save(&mut self) {
-        if self.doc.is_temporary || self.doc.read_only {
+        if self.doc.is_temporary || self.doc.editor.read_only {
             let _ = self.save_as();
             return;
         }
         match self.save_to_backing() {
             Ok(()) => {
-                self.doc.mark_saved();
+                self.doc.editor.mark_saved();
                 self.set_status_message("Saved");
             }
             Err(msg) => self.set_status_message(msg),
@@ -631,13 +619,13 @@ impl<'a> EditApp<'a> {
         {
             return Err("File already open");
         }
-        let content = self.doc.encoded();
+        let content = self.doc.editor.encoded();
         write_utf8_file(path.as_bytes(), content.as_bytes())?;
         self.doc.backing_path = Some(path);
         self.doc.user_path = Some(path);
         self.doc.is_temporary = false;
-        self.doc.read_only = false;
-        self.doc.mark_saved();
+        self.doc.editor.read_only = false;
+        self.doc.editor.mark_saved();
         Ok(())
     }
 
@@ -646,15 +634,15 @@ impl<'a> EditApp<'a> {
             return;
         }
         self.close_menu();
-        if self.quitting && !self.doc.dirty {
-            if let Some(index) = (0..self.count()).find(|&i| self.at(i).dirty) {
+        if self.quitting && !self.doc.editor.dirty() {
+            if let Some(index) = (0..self.count()).find(|&i| self.at(i).editor.dirty()) {
                 self.select(index)
             } else {
                 request_close();
                 return;
             }
         }
-        if !self.doc.dirty {
+        if !self.doc.editor.dirty() {
             self.finish_close();
             return;
         }
@@ -682,7 +670,7 @@ impl<'a> EditApp<'a> {
             DialogAction::Discard => self.finish_close(),
             DialogAction::Save => {
                 self.save();
-                if self.doc.dirty {
+                if self.doc.editor.dirty() {
                     self.quitting = false
                 } else {
                     self.finish_close()
@@ -781,45 +769,41 @@ impl<'a> EditApp<'a> {
 
     fn ensure_cursor_visible(&mut self) {
         let rect = self.editor_rect();
-        TextEditor::new(rect, &mut self.doc.buffer, &mut self.doc.selection)
+        self.doc
+            .editor
+            .widget(rect)
             .with_font(&self.font)
             .with_gutter_width(GUTTER_W)
-            .reveal_column();
-        let visible = self.visible_line_count();
-        if self.doc.buffer.cursor_line < self.doc.scroll_line {
-            self.doc.scroll_line = self.doc.buffer.cursor_line;
-        } else if self.doc.buffer.cursor_line >= self.doc.scroll_line + visible {
-            self.doc.scroll_line = self.doc.buffer.cursor_line + 1 - visible;
-        }
+            .ensure_cursor_visible();
     }
 
     fn update_shared_editor(&mut self, event: Event) -> bool {
-        self.doc.selection.scroll_line = self.doc.scroll_line;
-        self.doc.selection.focused = self.focus == FocusTarget::Editor;
+        self.doc.editor.selection.focused = self.focus == FocusTarget::Editor;
         let rect = self.editor_rect();
-        let response = TextEditor::new(rect, &mut self.doc.buffer, &mut self.doc.selection)
+        let response = self
+            .doc
+            .editor
+            .widget(rect)
             .with_font(&self.font)
             .with_gutter_width(GUTTER_W)
             .with_menu_bounds(self.layout.root)
-            .with_editable(!self.doc.read_only)
             .with_clipboard_source(CLIP_SOURCE_APP)
             .update(event);
-        self.doc.scroll_line = self.doc.selection.scroll_line;
         self.apply_editor_response(response)
     }
 
     fn run_shared_editor_command(&mut self, command: TextCommand) -> bool {
-        self.doc.selection.scroll_line = self.doc.scroll_line;
-        self.doc.selection.focused = true;
+        self.doc.editor.selection.focused = true;
         let rect = self.editor_rect();
-        let response = TextEditor::new(rect, &mut self.doc.buffer, &mut self.doc.selection)
+        let response = self
+            .doc
+            .editor
+            .widget(rect)
             .with_font(&self.font)
             .with_gutter_width(GUTTER_W)
             .with_menu_bounds(self.layout.root)
-            .with_editable(!self.doc.read_only)
             .with_clipboard_source(CLIP_SOURCE_APP)
             .command(command);
-        self.doc.scroll_line = self.doc.selection.scroll_line;
         self.apply_editor_response(response)
     }
 
@@ -833,8 +817,8 @@ impl<'a> EditApp<'a> {
                 TextCommand::Paste => "Pasted",
                 TextCommand::Delete => "Deleted",
                 TextCommand::SelectAll => "Selected all",
-                TextCommand::Undo => return self.dispatch_action(EditorAction::Undo),
-                TextCommand::Redo => return self.dispatch_action(EditorAction::Redo),
+                TextCommand::Undo => "Undo",
+                TextCommand::Redo => "Redo",
             };
             self.set_status_message(status);
         }
@@ -872,20 +856,10 @@ impl<'a> EditApp<'a> {
     }
 
     fn selection_range(&self) -> Option<TextRange> {
-        let anchor = self.doc.selection.anchor?;
-        let caret = self.doc.buffer.cursor();
-        let range = self.doc.buffer.normalized_range(anchor, caret);
-        if range.start == range.end {
-            None
-        } else {
-            Some(range)
-        }
+        self.doc.editor.selection_range()
     }
-
     fn clear_selection(&mut self) {
-        self.doc.selection.anchor = None;
-        self.doc.selection.drag_anchor = None;
-        self.doc.selection.drag_active = false;
+        self.doc.editor.selection.clear_selection()
     }
 
     fn has_selection(&self) -> bool {
@@ -894,42 +868,34 @@ impl<'a> EditApp<'a> {
 
     fn range_char_count(&self, range: TextRange) -> usize {
         self.doc
-            .buffer
+            .editor
+            .buffer()
             .extract_range(range.start, range.end)
             .chars()
             .count()
     }
 
-    fn delete_selection(&mut self) -> bool {
-        let Some(range) = self.selection_range() else {
-            return false;
-        };
-        let changed = self.doc.buffer.delete_range(range.start, range.end);
-        if changed {
-            self.clear_selection();
-            self.note_document_changed();
-            self.ensure_cursor_visible();
-        }
-        changed
-    }
-
     fn selected_text(&self) -> Option<String> {
-        self.selection_range()
-            .map(|range| self.doc.buffer.extract_range(range.start, range.end))
+        self.doc
+            .editor
+            .selection
+            .selected_text(self.doc.editor.buffer())
     }
 
     fn action_enabled(&self, action: EditorAction) -> bool {
         match action {
             EditorAction::Sidebar => self.client_bounds.w >= 360,
             EditorAction::Copy => self.has_selection(),
-            EditorAction::Cut => self.has_selection() && !self.doc.read_only,
-            EditorAction::Undo => self.doc.can_step(false),
-            EditorAction::Redo => self.doc.can_step(true),
-            EditorAction::Paste | EditorAction::Replace => !self.doc.read_only,
+            EditorAction::Cut => self.has_selection() && !self.doc.editor.read_only,
+            EditorAction::Undo => self.doc.editor.can_step(false),
+            EditorAction::Redo => self.doc.editor.can_step(true),
+            EditorAction::Paste | EditorAction::Replace => !self.doc.editor.read_only,
             EditorAction::ReplaceCurrent => {
-                !self.doc.read_only && self.find.current_match.is_some()
+                !self.doc.editor.read_only && self.find.current_match.is_some()
             }
-            EditorAction::ReplaceAll => !self.doc.read_only && !self.find.query.value().is_empty(),
+            EditorAction::ReplaceAll => {
+                !self.doc.editor.read_only && !self.find.query.value().is_empty()
+            }
             EditorAction::FindNext | EditorAction::FindPrev => !self.find.query.value().is_empty(),
             _ => true,
         }
@@ -955,7 +921,7 @@ impl<'a> EditApp<'a> {
                 true
             }
             EditorAction::Undo | EditorAction::Redo => {
-                if self.doc.step(action == EditorAction::Redo) {
+                if self.doc.editor.step(action == EditorAction::Redo) {
                     self.note_document_changed();
                     self.ensure_cursor_visible();
                 }
@@ -1019,87 +985,13 @@ impl<'a> EditApp<'a> {
                 self.close_menu();
                 self.set_status_message(&alloc::format!(
                     "Sunlight Edit   |   {} chars   {} words   {} lines",
-                    self.doc.buffer.char_count(),
-                    self.doc.buffer.word_count(),
-                    self.doc.buffer.line_count()
+                    self.doc.editor.buffer().char_count(),
+                    self.doc.editor.buffer().word_count(),
+                    self.doc.editor.buffer().line_count()
                 ));
                 true
             }
         }
-    }
-
-    fn handle_navigation(&mut self, keycode: u8, shift: bool, ctrl: bool) -> bool {
-        let anchor_before = self.doc.buffer.cursor();
-        let changed = if ctrl {
-            match keycode {
-                KEY_LEFT => self.doc.buffer.move_word_left(),
-                KEY_RIGHT => self.doc.buffer.move_word_right(),
-                KEY_HOME => self.doc.buffer.move_document_home(),
-                KEY_END => self.doc.buffer.move_document_end(),
-                _ => false,
-            }
-        } else {
-            match keycode {
-                KEY_LEFT => self.doc.buffer.move_left(),
-                KEY_RIGHT => self.doc.buffer.move_right(),
-                KEY_UP => {
-                    let preferred = self
-                        .doc
-                        .selection
-                        .preferred_col
-                        .unwrap_or(self.doc.buffer.cursor_col);
-                    let moved = self.doc.buffer.move_up();
-                    if moved {
-                        self.doc.buffer.cursor_col = preferred
-                            .min(self.doc.buffer.line_len_chars(self.doc.buffer.cursor_line));
-                        self.doc.selection.preferred_col = Some(preferred);
-                    }
-                    moved
-                }
-                KEY_DOWN => {
-                    let preferred = self
-                        .doc
-                        .selection
-                        .preferred_col
-                        .unwrap_or(self.doc.buffer.cursor_col);
-                    let moved = self.doc.buffer.move_down();
-                    if moved {
-                        self.doc.buffer.cursor_col = preferred
-                            .min(self.doc.buffer.line_len_chars(self.doc.buffer.cursor_line));
-                        self.doc.selection.preferred_col = Some(preferred);
-                    }
-                    moved
-                }
-                KEY_HOME => self.doc.buffer.move_home(),
-                KEY_END => self.doc.buffer.move_end(),
-                _ => false,
-            }
-        };
-        if !changed {
-            if !shift
-                && self.has_selection()
-                && matches!(
-                    keycode,
-                    KEY_HOME | KEY_END | KEY_LEFT | KEY_RIGHT | KEY_UP | KEY_DOWN
-                )
-            {
-                self.clear_selection();
-                self.refresh_status_bars();
-                return true;
-            }
-            return false;
-        }
-        if !matches!(keycode, KEY_UP | KEY_DOWN) {
-            self.doc.selection.preferred_col = None;
-        }
-        if shift {
-            self.doc.selection.anchor.get_or_insert(anchor_before);
-        } else {
-            self.clear_selection();
-        }
-        self.ensure_cursor_visible();
-        self.refresh_status_bars();
-        true
     }
 
     fn handle_key_press(&mut self, keycode: u8, pressed: bool, shift: bool, ctrl: bool) -> bool {
@@ -1117,8 +1009,8 @@ impl<'a> EditApp<'a> {
             return true;
         }
         if keycode == KEY_ESC {
-            if self.doc.selection.context_menu_open() {
-                self.doc.selection.close_context_menu();
+            if self.doc.editor.selection.context_menu_open() {
+                self.doc.editor.selection.close_context_menu();
                 return true;
             }
             if self.find.visible {
@@ -1170,23 +1062,7 @@ impl<'a> EditApp<'a> {
                 return self.dispatch_action(action);
             }
         }
-        if self.handle_navigation(keycode, shift, ctrl) {
-            return true;
-        }
-        match keycode {
-            KEY_DELETE if !self.doc.read_only => {
-                if self.delete_selection() {
-                    return true;
-                }
-                let changed = self.doc.buffer.delete_forward();
-                if changed {
-                    self.note_document_changed();
-                    self.ensure_cursor_visible();
-                }
-                changed
-            }
-            _ => false,
-        }
+        false
     }
 
     fn handle_find_keypress(&mut self, keycode: u8, shift: bool, ctrl: bool) -> bool {
@@ -1313,19 +1189,19 @@ impl<'a> EditApp<'a> {
             self.find.current_match = None;
             return;
         }
-        if self.find.doc_revision == self.document_revision {
+        if self.find.doc_revision == self.doc.editor.revision() {
             return;
         }
-        self.find.matches = self.doc.buffer.find_all(query);
-        self.find.doc_revision = self.document_revision;
+        self.find.matches = self.doc.editor.buffer().find_all(query);
+        self.find.doc_revision = self.doc.editor.revision();
         if self.find.matches.is_empty() {
             self.find.current_match = None;
             self.set_status_message("No matches");
         } else {
             self.find.current_match = Some(0);
             let range = self.find.matches[0];
-            self.doc.buffer.set_cursor(range.end);
-            self.doc.selection.anchor = Some(range.start);
+            self.doc.editor.set_cursor(range.end);
+            self.doc.editor.selection.anchor = Some(range.start);
             self.ensure_cursor_visible();
             self.refresh_status_bars();
         }
@@ -1357,8 +1233,8 @@ impl<'a> EditApp<'a> {
         };
         self.find.current_match = Some(next);
         let range = self.find.matches[next];
-        self.doc.buffer.set_cursor(range.end);
-        self.doc.selection.anchor = Some(range.start);
+        self.doc.editor.set_cursor(range.end);
+        self.doc.editor.selection.anchor = Some(range.start);
         self.ensure_cursor_visible();
         self.refresh_status_bars();
         true
@@ -1375,10 +1251,7 @@ impl<'a> EditApp<'a> {
         }
         let replacement = String::from(self.find.replace.value());
         let range = self.find.matches[index];
-        let changed = self
-            .doc
-            .buffer
-            .replace_range(range.start, range.end, &replacement);
+        let changed = self.doc.editor.edit(range, &replacement);
         if changed {
             self.clear_selection();
             self.note_document_changed();
@@ -1396,18 +1269,22 @@ impl<'a> EditApp<'a> {
             return false;
         }
         let replacement = String::from(self.find.replace.value());
-        let matches = self.doc.buffer.find_all(&query);
+        let matches = self.doc.editor.buffer().find_all(&query);
         if matches.is_empty() {
             self.set_status_message("No matches");
             return false;
         }
         let text = self
             .doc
-            .buffer
+            .editor
+            .buffer()
             .to_utf8_string()
             .replace(&query, &replacement);
-        self.doc.buffer = TextBuffer::from_utf8(&text);
-        self.clear_selection();
+        let all = self.doc.editor.buffer().select_all_range();
+        if !self.doc.editor.edit(all, &text) {
+            return false;
+        }
+        self.doc.editor.set_cursor(all.start);
         self.note_document_changed();
         self.find.doc_revision = 0;
         self.sync_find_matches();
@@ -1415,103 +1292,36 @@ impl<'a> EditApp<'a> {
         true
     }
 
-    fn draw_match_highlight(&self, canvas: &mut Canvas, theme: &Theme, highlight: MatchHighlight) {
-        let rect = self.editor_rect();
-        let gutter = Rect::new(rect.x, rect.y, GUTTER_W, rect.h);
-        let text_x = gutter.right() + PAD - self.doc.selection.scroll_x as i32;
-        let lh = self.font.line_height().max(1) as i32;
-        if highlight.range.start.line != highlight.range.end.line {
-            return;
-        }
-        let line_idx = highlight.range.start.line;
-        if line_idx < self.doc.scroll_line {
-            return;
-        }
-        let row = line_idx - self.doc.scroll_line;
-        let y = rect.y + row as i32 * lh;
-        if y >= rect.bottom() {
-            return;
-        }
-        let line = self.doc.buffer.line(line_idx).unwrap_or("");
-        let byte = |col| line.char_indices().nth(col).map_or(line.len(), |(i, _)| i);
-        let start = byte(highlight.range.start.col);
-        let end = byte(highlight.range.end.col);
-        let fill = if highlight.current {
-            Color::rgba(theme.accent.r(), theme.accent.g(), theme.accent.b(), 110)
-        } else {
-            Color::rgba(
-                theme.text_dim.r(),
-                theme.text_dim.g(),
-                theme.text_dim.b(),
-                60,
-            )
-        };
-        let mut paint = |offset: i32, width: u32| {
-            let sx = text_x + offset;
-            for py in y..(y + lh - 1).min(rect.bottom()) {
-                for px in sx.max(gutter.right() + PAD)..(sx + width as i32).min(rect.right()) {
-                    canvas.blend_pixel(px, py, fill);
-                }
-            }
-        };
-        if let Some(layout) = self.font.editing_line(line) {
-            layout.highlight(start..end, &mut paint);
-        } else {
-            paint(
-                F_MONO.measure_w(&line[..start]) as i32,
-                F_MONO.measure_w(&line[start..end]).max(4),
-            );
-        }
-    }
-
     fn draw_editor(&mut self, canvas: &mut Canvas, theme: &Theme) {
         let rect = self.editor_rect();
-        self.doc.selection.scroll_line = self.doc.scroll_line;
-        self.doc.selection.focused = self.focus == FocusTarget::Editor;
+        self.doc.editor.selection.focused = self.focus == FocusTarget::Editor;
         {
-            let editor = TextEditor::new(rect, &mut self.doc.buffer, &mut self.doc.selection)
+            let editor = self
+                .doc
+                .editor
+                .widget(rect)
                 .with_font(&self.font)
                 .with_current_line()
                 .with_caret_visible(self.caret_visible && self.focused && self.menu.is_none())
                 .with_gutter_width(GUTTER_W)
                 .with_menu_bounds(self.layout.root)
-                .with_editable(!self.doc.read_only)
                 .with_clipboard_source(CLIP_SOURCE_APP);
             editor.draw_surface(canvas, theme);
-        }
-        if self.find.visible {
-            let first = self
-                .find
-                .matches
-                .partition_point(|range| range.start.line < self.doc.scroll_line);
-            let limit = self.doc.scroll_line + self.visible_line_count();
-            for (idx, range) in self
-                .find
-                .matches
-                .iter()
-                .enumerate()
-                .skip(first)
-                .take_while(|(_, range)| range.start.line < limit)
-            {
-                self.draw_match_highlight(
-                    canvas,
-                    theme,
-                    MatchHighlight {
-                        range: *range,
-                        current: self.find.current_match == Some(idx),
-                    },
-                );
+            if self.find.visible {
+                editor.draw_search(canvas, theme, &self.find.matches, self.find.current_match);
             }
         }
     }
 
     fn draw_editor_context_menu(&mut self, canvas: &mut Canvas, theme: &Theme) {
         let rect = self.editor_rect();
-        let editor = TextEditor::new(rect, &mut self.doc.buffer, &mut self.doc.selection)
+        let editor = self
+            .doc
+            .editor
+            .widget(rect)
             .with_font(&self.font)
             .with_gutter_width(GUTTER_W)
             .with_menu_bounds(self.layout.root)
-            .with_editable(!self.doc.read_only)
             .with_clipboard_source(CLIP_SOURCE_APP);
         editor.draw_context_menu(canvas, theme);
     }
@@ -1874,7 +1684,6 @@ impl App for EditApp<'_> {
     }
 
     fn update(&mut self, event: Event) -> bool {
-        self.doc.remember_position();
         if matches!(event, Event::Key(_) | Event::KeyPress { pressed: true, .. }) {
             self.caret_visible = true;
             self.caret_ticks = 0;
@@ -1914,7 +1723,7 @@ impl App for EditApp<'_> {
                     && self.focus == FocusTarget::Editor
                     && self.active_dialog == ActiveDialog::None
                     && self.menu.is_none()
-                    && !self.doc.read_only
+                    && !self.doc.editor.read_only
                     && self.caret_ticks % 5 == 0
                 {
                     self.caret_visible = !self.caret_visible;
@@ -1937,7 +1746,7 @@ impl App for EditApp<'_> {
                     }
                     return false;
                 }
-                if self.doc.selection.context_menu_open() {
+                if self.doc.editor.selection.context_menu_open() {
                     return self.update_shared_editor(Event::Click { x, y });
                 }
                 if self.find.visible
@@ -1982,7 +1791,7 @@ impl App for EditApp<'_> {
                     return false;
                 }
                 if button == 0
-                    && !self.doc.selection.context_menu_open()
+                    && !self.doc.editor.selection.context_menu_open()
                     && !self.find.query.context_menu_open()
                     && !self.find.replace.context_menu_open()
                     && self.press(Point::new(x, y), monotonic_millis())
@@ -2429,41 +2238,50 @@ mod tests {
     #[test]
     fn resize_clamps_scroll_without_resetting_valid_position() {
         let mut app = EditApp::new(None);
-        app.doc.buffer = document(80);
-        app.doc.buffer.cursor_line = 40;
-        app.doc.scroll_line = 35;
-        app.doc.selection.scroll_line = 35;
+        app.doc.editor.load_text(&document(80).to_utf8_string());
+        app.doc
+            .editor
+            .set_cursor(sunlight_ui::widgets::TextPosition { line: 40, col: 0 });
+        app.doc.editor.selection.scroll_line = 35;
         assert!(app.set_client_bounds(700, 300));
-        assert!(app.doc.scroll_line > 0);
-        let preserved = app.doc.scroll_line;
+        assert!(app.doc.editor.selection.scroll_line > 0);
+        let preserved = app.doc.editor.selection.scroll_line;
         assert!(!app.set_client_bounds(700, 300));
-        assert_eq!(app.doc.scroll_line, preserved);
+        assert_eq!(app.doc.editor.selection.scroll_line, preserved);
 
-        app.doc.buffer.cursor_line = 79;
-        app.doc.scroll_line = 79;
+        app.doc
+            .editor
+            .set_cursor(sunlight_ui::widgets::TextPosition { line: 79, col: 0 });
+        app.doc.editor.selection.scroll_line = 79;
         assert!(app.set_client_bounds(1200, 900));
         let max_scroll = app
             .doc
-            .buffer
+            .editor
+            .buffer()
             .line_count()
             .saturating_sub(app.visible_line_count());
-        assert_eq!(app.doc.scroll_line, max_scroll);
+        assert_eq!(app.doc.editor.selection.scroll_line, max_scroll);
     }
 
     #[test]
     fn resize_preserves_logical_caret_and_selection() {
         let mut app = EditApp::new(None);
-        app.doc.buffer = document(30);
-        app.doc.buffer.cursor_line = 18;
-        app.doc.buffer.cursor_col = 1;
-        app.doc.selection.anchor = Some(TextPosition { line: 2, col: 0 });
-        let caret = app.doc.buffer.cursor();
-        let anchor = app.doc.selection.anchor;
+        app.doc.editor.load_text(&document(30).to_utf8_string());
+        app.doc
+            .editor
+            .set_cursor(sunlight_ui::widgets::TextPosition { line: 18, col: 1 });
+
+        app.doc.editor.selection.anchor = Some(TextPosition { line: 2, col: 0 });
+        let caret = app.doc.editor.buffer().cursor();
+        let anchor = app.doc.editor.selection.anchor;
         app.set_client_bounds(520, 220);
-        assert_eq!(app.doc.buffer.cursor(), caret);
-        assert_eq!(app.doc.selection.anchor, anchor);
-        assert!(app.doc.buffer.cursor_line >= app.doc.scroll_line);
-        assert!(app.doc.buffer.cursor_line < app.doc.scroll_line + app.visible_line_count());
+        assert_eq!(app.doc.editor.buffer().cursor(), caret);
+        assert_eq!(app.doc.editor.selection.anchor, anchor);
+        assert!(app.doc.editor.buffer().cursor_line >= app.doc.editor.selection.scroll_line);
+        assert!(
+            app.doc.editor.buffer().cursor_line
+                < app.doc.editor.selection.scroll_line + app.visible_line_count()
+        );
     }
 
     #[test]
@@ -2500,8 +2318,9 @@ mod regression {
     fn tab_order_selection_history_and_saved_revision() {
         let mut a = EditApp::new(None);
         type_text(&mut a, "سلام");
-        a.doc.mark_saved();
-        a.doc.selection.anchor = Some(sunlight_edit::text_buffer::TextPosition { line: 0, col: 0 });
+        a.doc.editor.mark_saved();
+        a.doc.editor.selection.anchor =
+            Some(sunlight_edit::text_buffer::TextPosition { line: 0, col: 0 });
         type_text(&mut a, "x");
         a.append();
         type_text(&mut a, "B");
@@ -2510,28 +2329,28 @@ mod regression {
         a.desktop_shortcut(NextTab);
         assert!(a.dispatch_action(EditorAction::Undo));
         assert_eq!(a.selected_text().as_deref(), Some("سلام"));
-        assert!(!a.doc.dirty);
+        assert!(!a.doc.editor.dirty());
         a.desktop_shortcut(PreviousTab);
-        assert_eq!(a.doc.encoded(), "C");
+        assert_eq!(a.doc.editor.encoded(), "C");
         a.select(1);
-        assert_eq!(a.doc.encoded(), "B");
+        assert_eq!(a.doc.editor.encoded(), "B");
         a.select(0);
         assert!(a.dispatch_action(EditorAction::Redo));
-        assert_eq!(a.doc.encoded(), "x");
-        assert!(a.doc.dirty);
+        assert_eq!(a.doc.editor.encoded(), "x");
+        assert!(a.doc.editor.dirty());
         a.close_tab(1);
         a.dialog_action(DialogAction::Cancel);
         assert_eq!(a.count(), 3);
         a.close_tab(1);
         a.dialog_action(DialogAction::Discard);
         assert_eq!(a.count(), 2);
-        assert_eq!(a.at(0).encoded(), "x");
-        assert_eq!(a.at(1).encoded(), "C");
+        assert_eq!(a.at(0).editor.encoded(), "x");
+        assert_eq!(a.at(1).editor.encoded(), "C");
         a.close_requested();
         a.dialog_action(DialogAction::Discard);
         assert!(a.active_dialog != ActiveDialog::None);
         a.dialog_action(DialogAction::Cancel);
-        assert_eq!(a.doc.encoded(), "x");
+        assert_eq!(a.doc.editor.encoded(), "x");
     }
 
     #[test]
@@ -2544,10 +2363,10 @@ mod regression {
         a.update(Event::Key('A'));
         a.handle_key_press(KEY_DELETE, true, false, false);
         assert!(!a.dispatch_action(EditorAction::Replace));
-        assert_eq!(a.doc.encoded(), text);
+        assert_eq!(a.doc.editor.encoded(), text);
         a.run_shared_editor_command(TextCommand::SelectAll);
         assert!(a.has_selection());
-        assert!(!a.doc.dirty);
+        assert!(!a.doc.editor.dirty());
     }
 
     #[test]
@@ -2590,14 +2409,14 @@ mod regression {
         type_text(&mut a, "ab");
         assert_eq!(a.find.matches.len(), 2);
         a.find_next(false);
-        assert_eq!(a.doc.buffer.cursor_col, 8);
+        assert_eq!(a.doc.editor.buffer().cursor_col, 8);
         a.find.replace.set_text("سلام");
         assert!(a.replace_current_match());
-        assert_eq!(a.doc.encoded(), "ab ac سلام");
+        assert_eq!(a.doc.editor.encoded(), "ab ac سلام");
         assert!(a.replace_all_matches());
-        assert_eq!(a.doc.encoded(), "سلام ac سلام");
+        assert_eq!(a.doc.editor.encoded(), "سلام ac سلام");
         a.dispatch_action(EditorAction::Undo);
-        assert_eq!(a.doc.encoded(), "ab ac سلام");
+        assert_eq!(a.doc.editor.encoded(), "ab ac سلام");
     }
 
     #[test]
@@ -2606,21 +2425,22 @@ mod regression {
         let text = "0123456789abcde\n".repeat(MAX_FILE_BYTES / 16);
         a.doc
             .load(&text, PathBuf::from_str("/tmp/large.txt").unwrap(), false);
-        a.doc.buffer.move_document_end();
+        let end = a.doc.editor.buffer().document_end();
+        a.doc.editor.set_cursor(end);
         a.ensure_cursor_visible();
-        let scroll = a.doc.scroll_line;
+        let scroll = a.doc.editor.selection.scroll_line;
         assert!(scroll > 32000);
         type_text(&mut a, "abcdefghi");
         a.append();
-        assert_eq!(a.doc.scroll_line, 0);
+        assert_eq!(a.doc.editor.selection.scroll_line, 0);
         a.select(0);
-        assert_eq!(a.doc.scroll_line, scroll);
-        assert!(a.doc.step(false));
-        assert!(a.doc.encoded().ends_with("abcdefgh"));
-        for _ in 0..5 {
-            a.doc.step(false);
+        assert_eq!(a.doc.editor.selection.scroll_line, scroll);
+        assert!(a.doc.editor.step(false));
+        assert!(a.doc.editor.encoded().ends_with("abcdefgh"));
+        for _ in 0..8 {
+            assert!(a.doc.editor.step(false));
         }
-        assert!(!a.doc.can_step(false));
+        assert!(!a.doc.editor.can_step(false));
     }
 }
 
@@ -2667,18 +2487,18 @@ fn editor_sample() {
             }
         });
         if size > 1024 {
-            assert_eq!(a.doc.selection.scroll_line, 300);
+            assert_eq!(a.doc.editor.selection.scroll_line, 300);
         }
         let mut edits = Vec::new();
         for line in [0, size / 128, size / 64] {
             a.doc
-                .buffer
+                .editor
                 .set_cursor(sunlight_edit::text_buffer::TextPosition { line, col: 0 });
             let (ok, insert) = timed(|| a.update(Event::Key('x')));
             assert!(ok);
             let (_, delete) = timed(|| a.update(Event::Key('\u{8}')));
-            let (ok, undo) = timed(|| a.doc.step(false));
-            let (redo_ok, redo) = timed(|| a.doc.step(true));
+            let (ok, undo) = timed(|| a.doc.editor.step(false));
+            let (redo_ok, redo) = timed(|| a.doc.editor.step(true));
             edits.push([
                 insert,
                 delete,

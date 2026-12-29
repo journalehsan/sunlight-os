@@ -308,7 +308,7 @@ impl EditApp<'_> {
                         }
                     }
                     let right = if row { 6 } else { 28 };
-                    if doc.dirty {
+                    if doc.editor.dirty() {
                         c.fill_rounded_rect(
                             Rect::new(r.right() - right - 8, r.y + 12, 6, 6),
                             3,
@@ -341,7 +341,7 @@ impl EditApp<'_> {
     }
 
     pub(super) fn open_menu(&mut self, group: usize) {
-        self.doc.selection.close_context_menu();
+        self.doc.editor.selection.close_context_menu();
         self.menu = Some(PopupMenu {
             group,
             index: 0,
