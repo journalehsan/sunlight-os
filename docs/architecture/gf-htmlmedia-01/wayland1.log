@@ -1,0 +1,18 @@
+[VIDEO] node=20 Ready position=0 duration=Some(15000) elapsed_ms=0 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=0 error=None
+[VIDEO] node=28 Ready position=0 duration=Some(15000) elapsed_ms=0 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=0 error=None
+[VIDEO] node=20 Playing position=0 duration=Some(15000) elapsed_ms=12 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=1 error=None
+[RABBIT][LAYOUT] commit gen=1 version=4 viewport=1910x1132 ui_us=18 ui_thread=yes
+[VIDEO] node=28 Playing position=0 duration=Some(15000) elapsed_ms=11 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=1 error=None
+[VIDEO] node=20 Paused position=5958 duration=Some(15000) elapsed_ms=5984 FrameCounts { decoded: 144, published: 144, dropped: 0 } painted=144 error=None
+[RABBIT][LAYOUT] commit gen=1 version=5 viewport=840x672 ui_us=29 ui_thread=yes
+[VIDEO] node=28 Ended position=15000 duration=Some(15000) elapsed_ms=15003 FrameCounts { decoded: 360, published: 360, dropped: 0 } painted=360 error=None
+[VIDEO] node=20 Playing position=5958 duration=Some(15000) elapsed_ms=26412 FrameCounts { decoded: 144, published: 144, dropped: 0 } painted=144 error=None
+[VIDEO] node=28 Playing position=0 duration=Some(15000) elapsed_ms=13 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=1 error=None
+[VIDEO] node=28 Paused position=4792 duration=Some(15000) elapsed_ms=4819 FrameCounts { decoded: 116, published: 116, dropped: 0 } painted=117 error=None
+[VIDEO] node=20 Ended position=15000 duration=Some(15000) elapsed_ms=35428 FrameCounts { decoded: 360, published: 360, dropped: 0 } painted=360 error=None
+[VIDEO] node=28 Playing position=4792 duration=Some(15000) elapsed_ms=12840 FrameCounts { decoded: 116, published: 116, dropped: 0 } painted=117 error=None
+[VIDEO] node=28 Paused position=4958 duration=Some(15000) elapsed_ms=13590 FrameCounts { decoded: 120, published: 120, dropped: 0 } painted=120 error=None
+[RABBIT][LAYOUT] commit gen=1 version=6 viewport=490x342 ui_us=23 ui_thread=yes
+[VIDEO] node=28 Playing position=4958 duration=Some(15000) elapsed_ms=27239 FrameCounts { decoded: 120, published: 120, dropped: 0 } painted=121 error=None
+[RABBIT][LAYOUT] commit gen=1 version=3 viewport=490x342 ui_us=17 ui_thread=yes
+[2943564.475][rs] -> wl_surface@6.destroy()

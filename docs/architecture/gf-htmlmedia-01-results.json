@@ -1,0 +1,314 @@
+{
+  "milestone": "GF-HTMLMEDIA-01",
+  "date": "2026-12-29",
+  "revision": "c4cf26ede792fc942338486cddd737aae22dc719",
+  "dirty": true,
+  "initial_tracked_diff_sha256": "5bb0e763186f63b5c9ff9ace8192ebbd7b0a69f823c7d532e2d28861fc88d74a",
+  "rustc": "1.98.0-nightly (8954863c8 2026-06-05)",
+  "profile": "release",
+  "assets": {
+    "directory": "target/sunscene-01b",
+    "container": "AVI",
+    "codec": "Baseline MJPEG",
+    "size": [
+      320,
+      180
+    ],
+    "pixel_format": "yuvj420p",
+    "fps": "24/1",
+    "audio_streams": 0,
+    "frames_per_file": 360,
+    "duration_ms": 15000,
+    "films": [
+      {
+        "title": "First Light",
+        "route": "/first-light.avi",
+        "bytes": 2770370,
+        "sha256": "3e41b78caeedd0f31bb83c9abf356cbde4ee5993edadae166571cd0027d2f1f2"
+      },
+      {
+        "title": "Blue World",
+        "route": "/blue-world.avi",
+        "bytes": 4576172,
+        "sha256": "f3c190f1bc4f6fb579045ed48bc227465e11c8a5070c270a18166f2abe4db786"
+      }
+    ]
+  },
+  "fixture": "tools/golden-fish-test/fixtures/media/gallery.html",
+  "bounds": {
+    "per_tab": 4,
+    "range_bytes": 131072,
+    "declared_extent_bytes": 8388608,
+    "max_requests_per_open": 128,
+    "decoder_leases": 2,
+    "picture_bytes": 230400,
+    "command_queue": 16
+  },
+  "tests": {
+    "default_rabbit": {
+      "lib": 187,
+      "bin": 68,
+      "ignored": 1
+    },
+    "fixture_rabbit": {
+      "lib": 192,
+      "bin": 71,
+      "ignored": 2
+    },
+    "focused_media_including_opt_in": {
+      "passed": 6,
+      "failed": 0
+    },
+    "golden_fish": 50,
+    "sunlight_fetch": 36,
+    "sunlight_ui_media": {
+      "passed": 8,
+      "ignored": 3
+    },
+    "sunlight_ui": {
+      "passed": 309,
+      "ignored": 1
+    },
+    "harness_sha256": "35d033e208ff13272c5bd1d22150f471b73a7caeb9a03cef367bfb831dc5a0db",
+    "supported": {
+      "status": "PASS",
+      "passed": 17
+    },
+    "media_fixtures": {
+      "status": "PASS",
+      "passed": 2
+    },
+    "wikipedia_rust": {
+      "baseline_comparison": "PASS",
+      "structure": "FAIL",
+      "interaction": "PASS",
+      "differing_percentage_point_delta": [
+        0,
+        0
+      ]
+    }
+  },
+  "compatibility": {
+    "html_video": "PASS",
+    "controls": "PASS",
+    "avi_classic_mjpg": "PASS",
+    "baseline_mjpeg": "PASS",
+    "http_same_origin_ranges": "PASS",
+    "css_replaced_layout": "PASS",
+    "native_frame_presentation": "PASS",
+    "javascript_media_api": "PARTIAL",
+    "dom_media_events": "PARTIAL",
+    "script_controlled_playback": "BLOCKED",
+    "canPlayType": "PARTIAL",
+    "audio": "BLOCKED",
+    "av_sync": "BLOCKED",
+    "seeking": "BLOCKED",
+    "advanced_formats": "NOT_RUN",
+    "adaptive_streaming": "NOT_RUN",
+    "scanout_timing": "NOT_RUN"
+  },
+  "host": {
+    "os": "Manjaro Linux 27.2 (manjaro-release 27.2-1, /etc/lsb-release, /etc/manjaro-release). /etc/os-release reports Ubuntu 24.04.",
+    "kernel": "7.2.4-1-cachyos",
+    "compositor": "Hyprland 0.57.2",
+    "url": "http://127.0.0.1:8765/",
+    "target": "x86_64-unknown-linux-gnu",
+    "cpu": "i7-1260P",
+    "status": "PASS",
+    "binary_sha256": "1ce6fab3fcb0d0029dabfaf7c9494d7b10c977ed3f18a5b8b6eb0e8ae7bcc087",
+    "gates": {
+      "http": "PASS",
+      "layout": "PASS",
+      "first_light_eof": "PASS",
+      "blue_world_eof": "PASS",
+      "play_pause_resume": "PASS",
+      "concurrent": "PASS",
+      "replay": "PASS",
+      "resize": "PASS",
+      "scroll": "PASS",
+      "tab_pause": "PASS",
+      "close_tab": "PASS",
+      "reload": "PASS",
+      "errors": "PASS",
+      "quit_during_playback": "PASS",
+      "frame_paints": "PASS",
+      "close_paused_tab": "NOT_RUN",
+      "close_active_tab": "PASS"
+    },
+    "log": "wayland2.log",
+    "screenshots": [
+      "wayland.png",
+      "ended-wayland.png",
+      "scroll2.png",
+      "errors2.png"
+    ],
+    "concurrent": [
+      {
+        "node": 20,
+        "elapsed_ms": 15005,
+        "decoded": 360,
+        "published": 360,
+        "dropped": 0,
+        "painted": 360
+      },
+      {
+        "node": 28,
+        "elapsed_ms": 15010,
+        "decoded": 360,
+        "published": 360,
+        "dropped": 0,
+        "painted": 360
+      }
+    ],
+    "resources": {
+      "sample_ms": 15777,
+      "cpu_ticks": 139,
+      "hz": 100,
+      "one_core_percent": 8.81,
+      "rss_kib": [
+        32800,
+        34596
+      ],
+      "surface_commits_delta": 464,
+      "paused_sample_ms": 1020,
+      "paused_cpu_ticks": 0,
+      "paused_commits": 0,
+      "threads_before_after_tab_close": [
+        4,
+        2
+      ],
+      "fd_count_before_after_tab_close": [
+        5,
+        5
+      ]
+    }
+  },
+  "native": {
+    "vm": "gf-htmlmedia-01.GkJhksdg",
+    "uuid": "231bad32-d76e-42a5-9b27-2c4c8bcbf51d",
+    "installation": "e826a776-00fc-4ae5-a993-0c70606338b7",
+    "url": "http://10.0.2.2:8765/",
+    "target": "x86_64-sunlightos",
+    "profile": "alpha-ssh",
+    "acceleration": "KVM",
+    "cpus": 2,
+    "display": "VirtIO 1280x720",
+    "protected_generation_60_modified": false,
+    "initial_iso": "a1117e3ea088d284f559c32310e91486f78368f5272f0feba14918dcb7a4485d",
+    "binary_sha256": "e26d5d3692926acb2aa443669635f52e1c42815c100486b38022b0606f3e88f7",
+    "generation": 2,
+    "identity": {
+      "version": "0.3.11776-alpha.3",
+      "revision": "c4cf26ede792fc942338486cddd737aae22dc719",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "d175bc3f0ffc7a5135a8e9026a291ce43dce5b3d3e94f1e802690770b0eb18a7",
+        "boot/sunlight-resources.bin": "df40eaa948217cf7996b088d9054f235fb5d92d5701f02e2850a3096c030081c"
+      },
+      "id": "54b3ecf6892247d6db5ed6f2dde6a070301c996a432d9d2d7748a029b870349f"
+    },
+    "initial_build": "bb53366d55ae7b93093d6351c0b4d6e822722e527872192a3f1536a9b87c82fa",
+    "stopped": true,
+    "staging_inputs": "ba7fa1b3f4b0bb2b61e4bac1a165dae72b5f92062d878282f12c3e9855a850a0",
+    "ram_2048_mib": {
+      "status": "PASS",
+      "gates": {
+        "http": "PASS",
+        "layout": "PASS",
+        "first_light_eof": "PASS",
+        "blue_world_eof": "PASS",
+        "play_pause_resume": "PASS",
+        "concurrent": "PASS",
+        "replay": "PASS",
+        "resize": "PASS",
+        "scroll": "PASS",
+        "tab_pause": "PASS",
+        "close_tab": "PASS",
+        "reload": "PASS",
+        "errors": "PASS",
+        "quit_during_playback": "PASS",
+        "frame_paints": "PASS",
+        "close_active_tab": "NOT_RUN",
+        "close_paused_tab": "PASS",
+        "first_light_pause": "NOT_RUN",
+        "blue_world_pause": "PASS"
+      },
+      "log": [
+        "native1.log",
+        "native2.log"
+      ],
+      "screenshots": [
+        "native-2048.png",
+        "ended-2048.png",
+        "resize.png",
+        "native-paused1.png",
+        "native-errors1.png"
+      ],
+      "concurrent": [
+        {
+          "node": 20,
+          "elapsed_ms": 15010,
+          "decoded": 360,
+          "published": 357,
+          "dropped": 3,
+          "painted": 357
+        },
+        {
+          "node": 28,
+          "elapsed_ms": 15000,
+          "decoded": 360,
+          "published": 357,
+          "dropped": 3,
+          "painted": 356
+        }
+      ],
+      "guest_used_bytes_before_during_after": [
+        279379968,
+        430850048,
+        279388160
+      ],
+      "process_cpu": "NOT_RUN"
+    },
+    "ram_512_mib": {
+      "status": "FAIL",
+      "startup": "FAIL",
+      "playback": "NOT_RUN",
+      "log": "native512.log",
+      "cause": "128 MiB mmap NoMemory before navigation, exit 101"
+    }
+  },
+  "gates": {
+    "prerequisites": "PASS",
+    "same_gallery": "PASS",
+    "isolated_server": "PASS",
+    "source_selection": "PASS",
+    "origin_and_path_denial": "PASS",
+    "redirect_denial": "PASS",
+    "bounded_buffering": "PASS",
+    "source_replacement": "PASS",
+    "removal": "PASS",
+    "network_cancellation": "PARTIAL",
+    "unsupported_codec_hint": "PASS",
+    "malformed_stream": "PASS",
+    "missing_resource": "PASS",
+    "generation_guards": "PASS",
+    "worker_settlement": "PASS",
+    "long_run_leak_freedom": "NOT_RUN",
+    "repeated_session_cleanup": "PASS",
+    "untrusted_browsing": "NOT_RUN",
+    "js_read_only_and_events": "PARTIAL",
+    "keyboard_accessibility": "PARTIAL"
+  },
+  "status": "PASS",
+  "pass_scope": "Two approved silent MJPEG AVIs, same-origin HTTP, Wayland and 2048 MiB native Display. No general HTMLMediaElement conformance.",
+  "evidence_dir": "gf-htmlmedia-01",
+  "files": {
+    "initial_tree": "before",
+    "relevant_source_sha256": "inputs",
+    "initial_build_sha256": "initial.sha",
+    "requests": "server.log",
+    "tests": "tests.log",
+    "rendering": "comparison.json"
+  }
+}

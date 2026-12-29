@@ -495,10 +495,13 @@ impl Local {
             }
         };
         for node in crate::inspect::walk(document, [document.root()]) {
-            if document.tag_name(node) == Some("img") {
-                if let Some(raw) = document.get_attribute(node, "src") {
-                    load(raw, false);
-                }
+            let attribute = match document.tag_name(node) {
+                Some("img") => "src",
+                Some("video") => "poster",
+                _ => continue,
+            };
+            if let Some(raw) = document.get_attribute(node, attribute) {
+                load(raw, false);
             }
         }
         visit_background_image_urls(document, styles, sheets, |raw| load(raw, true));

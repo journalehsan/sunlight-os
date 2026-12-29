@@ -1,0 +1,140 @@
+[
+  {
+    "id": "html-media-gallery",
+    "outcome": "PASS",
+    "checks": [
+      {
+        "detail": null,
+        "expected": 320.0,
+        "observed": 320.0,
+        "outcome": "PASS",
+        "phase": "assertion",
+        "request": {
+          "expected": 320.0,
+          "field": "width",
+          "rect": "border",
+          "selector": "#first",
+          "tolerance": 0.0,
+          "type": "geometry"
+        }
+      },
+      {
+        "detail": null,
+        "expected": 180.0,
+        "observed": 180.0,
+        "outcome": "PASS",
+        "phase": "assertion",
+        "request": {
+          "expected": 180.0,
+          "field": "height",
+          "rect": "border",
+          "selector": "#first",
+          "tolerance": 0.0,
+          "type": "geometry"
+        }
+      },
+      {
+        "detail": null,
+        "expected": 320.0,
+        "observed": 320.0,
+        "outcome": "PASS",
+        "phase": "assertion",
+        "request": {
+          "expected": 320.0,
+          "field": "width",
+          "rect": "border",
+          "selector": "#blue",
+          "tolerance": 0.0,
+          "type": "geometry"
+        }
+      },
+      {
+        "detail": null,
+        "expected": 180.0,
+        "observed": 180.0,
+        "outcome": "PASS",
+        "phase": "assertion",
+        "request": {
+          "expected": 180.0,
+          "field": "height",
+          "rect": "border",
+          "selector": "#blue",
+          "tolerance": 0.0,
+          "type": "geometry"
+        }
+      }
+    ],
+    "resources": []
+  },
+  {
+    "id": "html-media-css-poster",
+    "outcome": "PASS",
+    "checks": [
+      {
+        "detail": null,
+        "expected": "loaded",
+        "observed": [
+          "loaded"
+        ],
+        "outcome": "PASS",
+        "phase": "assertion",
+        "request": {
+          "expected": "loaded",
+          "type": "resource",
+          "url": "poster.svg"
+        }
+      },
+      {
+        "detail": null,
+        "expected": 1,
+        "observed": 1,
+        "outcome": "PASS",
+        "phase": "assertion",
+        "request": {
+          "expected": 1,
+          "kind": "image",
+          "type": "scene_count"
+        }
+      },
+      {
+        "detail": null,
+        "expected": 160.0,
+        "observed": 160.0,
+        "outcome": "PASS",
+        "phase": "assertion",
+        "request": {
+          "expected": 160.0,
+          "field": "width",
+          "rect": "border",
+          "selector": "#film",
+          "tolerance": 0.0,
+          "type": "geometry"
+        }
+      },
+      {
+        "detail": null,
+        "expected": 90.0,
+        "observed": 90.0,
+        "outcome": "PASS",
+        "phase": "assertion",
+        "request": {
+          "expected": 90.0,
+          "field": "height",
+          "rect": "border",
+          "selector": "#film",
+          "tolerance": 0.0,
+          "type": "geometry"
+        }
+      }
+    ],
+    "resources": [
+      {
+        "bytes": 195,
+        "detail": null,
+        "kind": "image",
+        "status": "loaded",
+        "url": "poster.svg"
+      }
+    ]
+  }
+]

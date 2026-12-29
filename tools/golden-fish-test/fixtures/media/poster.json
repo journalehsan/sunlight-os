@@ -1,0 +1,12 @@
+{
+  "id": "html-media-css-poster",
+  "document": "poster.html",
+  "viewport": {"width": 320, "height": 180},
+  "requires": ["local_resources"],
+  "assertions": [
+    {"type":"resource","url":"poster.svg","expected":"loaded"},
+    {"type":"scene_count","kind":"image","expected":1},
+    {"type":"geometry","selector":"#film","field":"width","expected":160},
+    {"type":"geometry","selector":"#film","field":"height","expected":90}
+  ]
+}

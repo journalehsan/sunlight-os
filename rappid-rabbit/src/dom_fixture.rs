@@ -14,6 +14,8 @@ use sunlight_js::{Context, Error, ErrorKind, Handle, HostRoot, JsResult, Limits,
 use crate::render::{DocumentRenderState, TextMeasurer};
 mod collections;
 mod fetch;
+mod media;
+pub use media::{MediaEvent, MediaObservation};
 
 const MAX_DOM_NODES: usize = 4096;
 const MAX_TEXT_BYTES: usize = 256 * 1024;
@@ -89,6 +91,7 @@ struct Listener {
 }
 
 struct DomHost {
+    media: BTreeMap<NodeId, MediaObservation>,
     dom: Arc<Document>,
     wrappers: BTreeMap<NodeId, HostRoot>,
     nodes: BTreeMap<Handle, NodeId>,
@@ -133,6 +136,7 @@ impl DomHost {
         forms.build_from_dom(&dom);
         Ok(Self {
             dom,
+            media: BTreeMap::new(),
             wrappers: BTreeMap::new(),
             nodes: BTreeMap::new(),
             element: None,
@@ -563,6 +567,9 @@ fn wrapper(js: &mut Context, host: &Rc<RefCell<DomHost>>, node: NodeId) -> JsRes
     };
     let handle = js.create_object(Some(proto))?;
     let root = js.register_root(Value::Object(handle))?;
+    if host.borrow().dom.tag_name(node) == Some("video") {
+        media::bind(js, host, handle)?;
+    }
     let mut h = host.borrow_mut();
     h.wrappers.insert(node, root);
     h.nodes.insert(handle, node);
@@ -589,6 +596,12 @@ fn attribute(h: &mut DomHost, node: NodeId, name: &str, value: Option<&str>) -> 
     let changed = Arc::make_mut(&mut h.dom)
         .set_attribute(node, name, value)
         .ok_or_else(|| type_error("invalid element"))?;
+    if changed && matches!(name, "src" | "type") {
+        h.media.remove(&node);
+        if let Some(parent) = h.dom.parent(node) {
+            h.media.remove(&parent);
+        }
+    }
     h.dirty |= changed;
     refresh_controls(h, (name == "checked").then_some(node));
     Ok(())

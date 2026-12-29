@@ -1,0 +1,26 @@
+[VIDEO] node=20 Ready position=0 duration=Some(15000) elapsed_ms=0 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=0 error=None
+[VIDEO] node=28 Ready position=0 duration=Some(15000) elapsed_ms=0 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=0 error=None
+[SCHED] process_reaped pid=46 name='rappid-rabbit' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[DEV-MEM] ticks=12078 used=430850048 private=255463424 shared=6270976 pt=2191360 fs=0 graphics=0 tasks=46 users=46 heap=6020040 reusable=10757176 ramfs=0 unknown=0
+[VIDEO] node=20 Playing position=0 duration=Some(15000) elapsed_ms=30 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=1 error=None
+[VIDEO] node=28 Playing position=0 duration=Some(15000) elapsed_ms=20 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=1 error=None
+[VIDEO] node=28 Paused position=7292 duration=Some(15000) elapsed_ms=7350 FrameCounts { decoded: 176, published: 176, dropped: 0 } painted=176 error=None
+[VIDEO] node=28 Playing position=7333 duration=Some(15000) elapsed_ms=13460 FrameCounts { decoded: 177, published: 177, dropped: 0 } painted=176 error=None
+[VIDEO] node=20 Ended position=15000 duration=Some(15000) elapsed_ms=15000 FrameCounts { decoded: 360, published: 360, dropped: 0 } painted=359 error=None
+[VIDEO] node=28 Ended position=15000 duration=Some(15000) elapsed_ms=21120 FrameCounts { decoded: 360, published: 359, dropped: 1 } painted=359 error=None
+[DEV-MEM] ticks=15778 used=430850048 private=255463424 shared=6270976 pt=2191360 fs=0 graphics=0 tasks=46 users=46 heap=6040920 reusable=10736296 ramfs=0 unknown=0
+[VIDEO] node=28 Playing position=0 duration=Some(15000) elapsed_ms=80 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=1 error=None
+[VIDEO] node=28 Paused position=333 duration=Some(15000) elapsed_ms=1260 FrameCounts { decoded: 9, published: 9, dropped: 0 } painted=10 error=None
+[SCHED] process_reaped pid=47 name='rappid-rabbit' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=48 name='rappid-rabbit' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_window_detached pid=45 win_id=1 remaining=0
+[SCHED] process_reaped pid=52 name='rappid-rabbit' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=45 name='rappid-rabbit' user_frames=36265 page_tables=81 swap_blocks=0 ipc_cleared=0
+[VIDEO] node=12 Error position=0 duration=None elapsed_ms=0 FrameCounts { decoded: 0, published: 0, dropped: 0 } painted=0 error=Some("Invalid or unsupported MJPEG AVI")
+[VIDEO] node=16 Error position=0 duration=None elapsed_ms=0 FrameCounts { decoded: 0, published: 0, dropped: 0 } painted=0 error=Some("Cannot read video source")
+[APP_LIFECYCLE] app_window_detached pid=53 win_id=3 remaining=0
+[SCHED] process_reaped pid=55 name='rappid-rabbit' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=56 name='rappid-rabbit' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=54 name='rappid-rabbit' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=53 name='rappid-rabbit' user_frames=35239 page_tables=78 swap_blocks=0 ipc_cleared=0
+[DEV-MEM] ticks=23977 used=279388160 private=106913792 shared=3702784 pt=1847296 fs=0 graphics=0 tasks=43 users=43 heap=5964536 reusable=10812680 ramfs=0 unknown=0

@@ -488,6 +488,8 @@ name = "progressive_presentation"
 required-features = ["dom"]
 
 [dependencies]
+sunlight-ui-media = { path = "../sunlight-ui-media", optional = true }
+sunlight-media = { path = "../sunlight-media", optional = true }
 sunlight-docserv = { path = "../sunlight-docserv", default-features = false, features = ["std"], optional = true }
 anyhow = { version = "1", optional = true }
 sunlight-icons = { path = "../sunlight-icons", features = ["rabbit"], optional = true }
@@ -505,6 +507,8 @@ tokio = { version = "1.48", default-features = false, features = ["rt", "sync", 
 default = ["std", "browser-app", "svg"]
 # The document pipeline can be built without window chrome, Wayland or PDF.
 browser-app = [
+    "dep:sunlight-ui-media",
+    "dep:sunlight-media",
     "dom",
     "dep:anyhow",
     "dep:sunlight-cert",

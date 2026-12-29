@@ -1,0 +1,37 @@
+[RABBIT][LAYOUT] initial gen=1 viewport=1866x1038 style_ms=8 layout_ms=0 worker=yes
+[VIDEO] node=20 Ready position=0 duration=Some(15000) elapsed_ms=0 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=0 error=None
+[VIDEO] node=28 Ready position=0 duration=Some(15000) elapsed_ms=0 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=0 error=None
+[RABBIT][LAYOUT] commit gen=1 version=5 viewport=710x612 ui_us=9 ui_thread=yes
+[VIDEO] node=20 Playing position=0 duration=Some(15000) elapsed_ms=12 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=1 error=None
+[VIDEO] node=28 Playing position=0 duration=Some(15000) elapsed_ms=3 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=1 error=None
+[VIDEO] node=20 Ended position=15000 duration=Some(15000) elapsed_ms=15005 FrameCounts { decoded: 360, published: 360, dropped: 0 } painted=360 error=None
+[VIDEO] node=28 Ended position=15000 duration=Some(15000) elapsed_ms=15010 FrameCounts { decoded: 360, published: 360, dropped: 0 } painted=360 error=None
+[VIDEO] node=20 Playing position=0 duration=Some(15000) elapsed_ms=12 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=0 error=None
+[VIDEO] node=28 Playing position=0 duration=Some(15000) elapsed_ms=9 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=0 error=None
+[VIDEO] node=20 Paused position=1250 duration=Some(15000) elapsed_ms=1306 FrameCounts { decoded: 31, published: 31, dropped: 0 } painted=31 error=None
+[VIDEO] node=28 Paused position=1958 duration=Some(15000) elapsed_ms=2013 FrameCounts { decoded: 48, published: 48, dropped: 0 } painted=48 error=None
+[VIDEO] node=20 Playing position=1292 duration=Some(15000) elapsed_ms=12649 FrameCounts { decoded: 32, published: 32, dropped: 0 } painted=31 error=None
+[VIDEO] node=28 Playing position=2000 duration=Some(15000) elapsed_ms=12645 FrameCounts { decoded: 49, published: 49, dropped: 0 } painted=48 error=None
+[RABBIT][LAYOUT] initial gen=2 viewport=710x612 style_ms=1 layout_ms=0 worker=yes
+[VIDEO] node=20 Ready position=0 duration=Some(15000) elapsed_ms=0 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=0 error=None
+[VIDEO] node=28 Ready position=0 duration=Some(15000) elapsed_ms=0 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=0 error=None
+[VIDEO] node=20 Playing position=0 duration=Some(15000) elapsed_ms=12 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=1 error=None
+[RABBIT][LAYOUT] initial gen=1 viewport=710x612 style_ms=2 layout_ms=1 worker=yes
+[VIDEO] node=20 Paused position=125 duration=Some(15000) elapsed_ms=772 FrameCounts { decoded: 4, published: 4, dropped: 0 } painted=4 error=None
+[VIDEO] node=20 Playing position=167 duration=Some(15000) elapsed_ms=1549 FrameCounts { decoded: 5, published: 5, dropped: 0 } painted=4 error=None
+[3812711.439][rs] -> wl_surface@6.destroy()
+[RABBIT][LAYOUT] initial gen=1 viewport=1866x1038 style_ms=9 layout_ms=0 worker=yes
+[VIDEO] node=20 Ready position=0 duration=Some(15000) elapsed_ms=0 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=0 error=None
+[VIDEO] node=28 Ready position=0 duration=Some(15000) elapsed_ms=0 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=0 error=None
+[RABBIT][LAYOUT] commit gen=1 version=4 viewport=1910x1132 ui_us=18 ui_thread=yes
+[RABBIT][LAYOUT] commit gen=1 version=5 viewport=710x612 ui_us=19 ui_thread=yes
+[VIDEO] node=20 Playing position=0 duration=Some(15000) elapsed_ms=12 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=1 error=None
+[VIDEO] node=28 Playing position=0 duration=Some(15000) elapsed_ms=1 FrameCounts { decoded: 1, published: 1, dropped: 0 } painted=1 error=None
+[RABBIT][LAYOUT] commit gen=1 version=6 viewport=490x342 ui_us=30 ui_thread=yes
+[3824346.401][rs] -> wl_surface@6.destroy()
+[RABBIT][LAYOUT] initial gen=1 viewport=1866x1038 style_ms=10 layout_ms=0 worker=yes
+[VIDEO] node=12 Error position=0 duration=None elapsed_ms=0 FrameCounts { decoded: 0, published: 0, dropped: 0 } painted=0 error=Some("Invalid or unsupported MJPEG AVI")
+[VIDEO] node=16 Error position=0 duration=None elapsed_ms=0 FrameCounts { decoded: 0, published: 0, dropped: 0 } painted=0 error=Some("Cannot read video source")
+[RABBIT][LAYOUT] commit gen=1 version=4 viewport=1910x1132 ui_us=26 ui_thread=yes
+[RABBIT][LAYOUT] commit gen=1 version=5 viewport=710x612 ui_us=31 ui_thread=yes
+[3835642.925][rs] -> wl_surface@6.destroy()

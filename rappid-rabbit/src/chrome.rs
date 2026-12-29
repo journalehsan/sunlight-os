@@ -178,6 +178,9 @@ impl Browser {
     }
 
     fn select(&mut self, index: usize) {
+        if index != self.active {
+            self.tabs[self.active].videos.background();
+        }
         let bounds = self.tabs[self.active].client_bounds;
         self.tabs[self.active].update(Event::FocusChanged { focused: false });
         self.active = index;
@@ -355,6 +358,15 @@ impl Browser {
 }
 
 impl App for Browser {
+    fn poll_timeout_ms(&self) -> u64 {
+        let tab = &self.tabs[self.active];
+        if tab.videos.active() {
+            12
+        } else {
+            tab.poll_timeout_ms()
+        }
+    }
+
     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
         self.tabs[self.active].view(canvas, theme);
         self.draw_header(canvas, theme);

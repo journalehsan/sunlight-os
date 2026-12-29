@@ -109,6 +109,7 @@ impl RabbitApp {
         }
     }
     pub(super) fn shield_changed(&mut self) {
+        self.videos.clear();
         self.shield.changed();
         self.shield_stats.cancelled.store(true, Ordering::Release);
         self.shield_stats = Default::default();

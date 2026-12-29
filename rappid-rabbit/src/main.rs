@@ -8,6 +8,7 @@ mod browser_ui_tests;
 mod chrome;
 #[cfg(all(feature = "dom", target_os = "linux"))]
 mod download_review;
+mod media;
 #[cfg(feature = "dom")]
 mod meta_refresh;
 mod pdf;
@@ -291,6 +292,7 @@ struct ReflowOutput {
 }
 
 struct RabbitApp {
+    videos: media::Videos,
     shield: golden_fish::shield::FilterListManager,
     shield_stats: alloc::sync::Arc<rappid_rabbit::content_shield::ShieldStats>,
     certificate_panel: sunlight_ui::widgets::CertificatePanel<'static>,
@@ -416,6 +418,7 @@ impl RabbitApp {
         );
 
         let mut app = Self {
+            videos: Default::default(),
             shield: rappid_rabbit::content_shield::bundled_manager(),
             shield_stats: Default::default(),
             certificate_panel: sunlight_ui::widgets::CertificatePanel::default().with_font(&F_UI),
@@ -547,6 +550,7 @@ impl RabbitApp {
         self.source = SourceContent::Placeholder("Loading...");
         #[cfg(feature = "dom")]
         {
+            self.videos.clear();
             self.render_state = None;
             self.resource_queue.clear();
             self.discovered_resources.clear();
@@ -607,6 +611,9 @@ impl RabbitApp {
                     #[cfg(feature = "dom")]
                     {
                         self.render_state = output.render_state;
+                        if let Some(state) = &self.render_state {
+                            self.videos.sync(state, &self.shield, &self.shield_stats);
+                        }
                     }
                     self.form_state = output.form_state;
                     self.active_navigation_request_id = output.active_navigation_request_id;
@@ -806,6 +813,7 @@ impl RabbitApp {
                 self.active_navigation_request_id = None;
                 #[cfg(feature = "dom")]
                 {
+                    self.videos.clear();
                     self.render_state = None;
                 }
                 return;
@@ -928,6 +936,7 @@ impl RabbitApp {
         self.render_status = String::from("Loading rendered document...");
         #[cfg(feature = "dom")]
         {
+            self.videos.clear();
             self.render_state = None;
             self.reflow_completion = None; // the bounded worker drops cancelled output
             self.viewport_version = self.viewport_version.wrapping_add(1);
@@ -1148,6 +1157,7 @@ impl RabbitApp {
                         self.developer_tools
                             .dom
                             .clear_with_message(format!("Parser error: {error}"));
+                        self.videos.clear();
                         self.render_state = None;
                         self.render_status = format!("Render failed: {error}");
                         self.log_heap_stage(
@@ -1166,6 +1176,7 @@ impl RabbitApp {
                 self.developer_tools
                     .dom
                     .clear_with_message("Current response is not HTML.");
+                self.videos.clear();
                 self.render_state = None;
                 self.render_status = String::from("This response is not an HTML document.");
             }
@@ -1980,6 +1991,7 @@ impl RabbitApp {
             .clear_with_message("No DOM available for the failed request.");
         #[cfg(feature = "dom")]
         {
+            self.videos.clear();
             self.render_state = None;
         }
         if let Some(request_id) = self.active_navigation_request_id {
@@ -2023,6 +2035,7 @@ impl RabbitApp {
         self.active_navigation_request_id = None;
         #[cfg(feature = "dom")]
         {
+            self.videos.clear();
             self.render_state = None;
         }
         self.developer_tools
@@ -2291,6 +2304,7 @@ impl RabbitApp {
                     self.reflow_completion = None;
                     self.render_status = String::from("Layout worker stopped");
                     // Do not retry a failed worker on every tick.
+                    self.videos.clear();
                     self.render_state = None;
                     return true;
                 }
@@ -2436,7 +2450,8 @@ impl RabbitApp {
 
     fn document_canvas(&mut self) -> DocumentCanvas<'_> {
         let rect = self.document_rect();
-        let canvas = browser_canvas(rect).with_empty_label(self.render_status.as_str());
+        let mut canvas = browser_canvas(rect).with_empty_label(self.render_status.as_str());
+        canvas.replaced = Some(&self.videos);
         #[cfg(feature = "dom")]
         if let Some(render_state) = self.render_state.as_ref() {
             return canvas
@@ -2655,6 +2670,13 @@ impl RabbitApp {
     fn handle_render_click(&mut self, point: Point) -> bool {
         if self.document_view != DocumentView::Render {
             return false;
+        }
+        let hit = self
+            .document_canvas()
+            .hit_test(point)
+            .map(|o| o.owner_node_id.0 as usize);
+        if self.videos.click(hit) {
+            return true;
         }
         let interaction = self
             .document_canvas()
@@ -3918,6 +3940,14 @@ impl RabbitApp {
         if let Event::MouseDown { x, y, button: 2 } = event {
             return self.review_download(Point::new(x, y));
         }
+        if matches!(event, Event::Key(' '))
+            && !self.url_input.active
+            && self.document_view == DocumentView::Render
+            && self.form_state.focused_control.is_none()
+            && self.videos.toggle()
+        {
+            return true;
+        }
         if self.handle_document_scroll(event) {
             return true;
         }
@@ -3972,6 +4002,8 @@ impl RabbitApp {
                     let mut changed = self.poll_images();
                     changed |= self.poll_reflow();
                     if let Some(state) = self.render_state.as_ref() {
+                        self.videos.sync(state, &self.shield, &self.shield_stats);
+                        changed |= self.videos.poll();
                         let viewport = Rect::new(
                             0,
                             self.document_scroll.offset_y,

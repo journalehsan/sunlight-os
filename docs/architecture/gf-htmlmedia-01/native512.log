@@ -1,0 +1,11 @@
+[BOOT-MEM-OOM] pid=45841 request_pages=2 installed_pages=1 free=33755 user=1 tables=4
+[DEV-MEM] ticks=1581 used=279379968 private=106905600 shared=3702784 pt=1847296 fs=0 graphics=0 tasks=43 users=43 heap=5043304 reusable=11733912 ramfs=0 unknown=0
+[SCHED] CREATED process #60 'rappid-rabbit' idx=43 burst_score=256
+[EXEC] rappid-rabbit fg pid=48
+[BOOT-MEM-OOM] pid=48 request_pages=32768 installed_pages=5025 free=0 user=32310 tables=472
+[SYSCALL] mmap failed pid=48 addr=0x0 len=0x8000000 prot=0x3 flags=0x22 fd=-1 offset=0x0 error=NoMemory regions=7 free_frames=5034 heap_free=10904688
+[SCHED] FINISHED process pid=48 name='rappid-rabbit'
+[SCHED] process_mark_finished pid=48 name='rappid-rabbit' reason=exit code=101
+[SCHED] terminating pid=48 name='rappid-rabbit' reason=exit
+[SCHED] process_reaped pid=48 name='rappid-rabbit' user_frames=1439 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-MEM] ticks=1681 used=278519808 private=105992192 shared=3702784 pt=1847296 fs=0 graphics=0 tasks=43 users=43 heap=5848040 reusable=10929176 ramfs=0 unknown=0

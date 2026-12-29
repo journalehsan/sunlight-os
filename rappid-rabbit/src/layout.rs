@@ -318,6 +318,7 @@ pub struct ResolvedStyle<'a> {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ImageResource<'a> {
+    pub video: bool,
     pub src: &'a str,
     pub alt: &'a str,
 }
@@ -1361,8 +1362,10 @@ impl<'a> LayoutEngine<'a> {
                 tag_name,
                 attributes,
                 ..
-            } if tag_name.eq_ignore_ascii_case("img") => {
-                let src = attribute_value(attributes, "src").unwrap_or("");
+            } if tag_name.eq_ignore_ascii_case("img") || tag_name.eq_ignore_ascii_case("video") => {
+                let video = tag_name.eq_ignore_ascii_case("video");
+                let src =
+                    attribute_value(attributes, if video { "poster" } else { "src" }).unwrap_or("");
                 // HTML dimensions are presentational hints, below author CSS.
                 // An explicit CSS `auto` also overrides the HTML attribute.
                 let computed = self.context.styles.computed(node_id);
@@ -1387,8 +1390,13 @@ impl<'a> LayoutEngine<'a> {
                     }
                 }
                 BoxType::Image(ImageResource {
+                    video,
                     src,
-                    alt: attribute_value(attributes, "alt").unwrap_or(""),
+                    alt: if video {
+                        "Video"
+                    } else {
+                        attribute_value(attributes, "alt").unwrap_or("")
+                    },
                 })
             }
             Node::Element {
@@ -1416,6 +1424,12 @@ impl<'a> LayoutEngine<'a> {
         };
         let id = LayoutId(self.tree.boxes.len() as u32);
         let image_size = match kind {
+            BoxType::Image(ref image) if image.video => Some(
+                self.context
+                    .images
+                    .intrinsic_size(image.src)
+                    .unwrap_or(RectSize::new(320.0, 180.0)),
+            ),
             BoxType::Image(ref image) => self.context.images.intrinsic_size(image.src),
             _ => None,
         };
@@ -1442,7 +1456,7 @@ impl<'a> LayoutEngine<'a> {
         }
         // Replaced widgets have no layout children: a `select`'s options are
         // painted by the control, not laid out as blocks.
-        if matches!(kind, BoxType::Form(_)) {
+        if matches!(kind, BoxType::Form(_) | BoxType::Image(_)) {
             return Some(id);
         }
         for &child in document.children(node_id) {

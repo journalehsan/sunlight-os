@@ -1,0 +1,11 @@
+{
+  "id": "html-media-gallery",
+  "document": "gallery.html",
+  "viewport": {"width": 640, "height": 640},
+  "assertions": [
+    {"type":"geometry","selector":"#first","field":"width","expected":320},
+    {"type":"geometry","selector":"#first","field":"height","expected":180},
+    {"type":"geometry","selector":"#blue","field":"width","expected":320},
+    {"type":"geometry","selector":"#blue","field":"height","expected":180}
+  ]
+}

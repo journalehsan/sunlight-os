@@ -9,6 +9,11 @@ use crate::{
     resources::request::{ResourcePriority, ResourceType},
 };
 
+/// Only a candidate. The demuxer must still validate the actual codec.
+pub fn supported_video_type(mime: &str) -> bool {
+    mime.trim().eq_ignore_ascii_case("video/x-msvideo")
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DiscoveryClassification {
     RenderCriticalResource,
@@ -185,6 +190,24 @@ fn candidates_for_element(
                     enqueue_for_fetch,
                 });
             }
+        }
+        "video" => {
+            push_resolved_candidate(
+                &mut out,
+                base_url,
+                attribute_value(attributes, "poster"),
+                ResourceType::Image,
+                DiscoveryClassification::EmbeddedResource,
+                false,
+            );
+            push_resolved_candidate(
+                &mut out,
+                base_url,
+                attribute_value(attributes, "src"),
+                ResourceType::Media,
+                DiscoveryClassification::EmbeddedResource,
+                false,
+            );
         }
         "img" => push_resolved_candidate(
             &mut out,

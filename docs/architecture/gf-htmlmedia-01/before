@@ -1,0 +1,27 @@
+ M Cargo.lock
+ M Cargo.toml
+ M sunlight-fs/src/ramfs.rs
+ M sunlight-libc/src/sun_open.rs
+ M sunlight-media/src/avi.rs
+ M sunlight-media/src/lib.rs
+ M sunlight-media/tests/scratch_bound.rs
+ M sunlight-scene/Cargo.toml
+ M sunlight-scene/src/main.rs
+ M tools/vm.py
+?? "assets/video/Aslan - The Keeper of Light.avi"
+?? "assets/video/Aslan: The Keeper of Light.mp4"
+?? "assets/video/Blue World.avi"
+?? "assets/video/Blue World.mp4"
+?? "assets/video/First Light.mp4"
+?? docs/architecture/sunscene-01a-results.json
+?? docs/architecture/sunscene-01a.md
+?? docs/architecture/sunscene-01b-native/
+?? docs/architecture/sunscene-01b-results.json
+?? docs/architecture/sunscene-01b.md
+?? docs/architecture/sunui-media-01-results.json
+?? docs/architecture/sunui-media-01.md
+?? sunlight-media/src/video_session.rs
+?? sunlight-media/tests/video_session.rs
+?? sunlight-scene/src/hosted.rs
+?? sunlight-scene/src/tests.rs
+?? sunlight-ui-media/
