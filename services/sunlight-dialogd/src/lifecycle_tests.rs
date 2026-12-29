@@ -40,7 +40,7 @@ fn closing_picker_keeps_host_alive_to_reply_and_open_another_dialog() {
         // Window::run removes the native window BEFORE dialogd encodes/replies.
         // A Terminate action here reproduces the SIGTERM / Err(Corrupt) failure.
         assert!(matches!(
-            tracker.unregister_window(window_id, 1000),
+            tracker.unregister_window(window_id, 1000, false),
             AppAction::None
         ));
         let received = decode_result(&encode_result(result)).unwrap();
