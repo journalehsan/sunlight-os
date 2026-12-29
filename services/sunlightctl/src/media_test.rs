@@ -58,6 +58,9 @@ pub fn run(args: &[&str]) -> u64 {
         },
         _ => Err(Error::Invalid),
     };
+    if let Some(reason) = bus.0.failure {
+        println!("transport {:?}", reason);
+    }
     println!("media-test {:?}", result);
     if result.is_ok() {
         0

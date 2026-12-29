@@ -191,18 +191,36 @@ fn decode(w: &Words) -> Result<State> {
 pub trait Transport {
     fn call(&mut self, m: IpcMsg) -> Result<IpcMsg>;
 }
+#[derive(Debug, Clone, Copy)]
+pub enum Failure {
+    Discovery,
+    Request(u64, sunlight_ipc::IpcCallError),
+}
 #[derive(Default)]
-pub struct Native(Option<CapabilityToken>);
+pub struct Native {
+    endpoint: Option<CapabilityToken>,
+    pub failure: Option<Failure>,
+}
+// Leave room for cold page faults and scheduling under desktop load.
+const DEADLINE_MS: u64 = 500;
 impl Transport for Native {
     fn call(&mut self, m: IpcMsg) -> Result<IpcMsg> {
-        let cap = match self.0 {
+        self.failure = None;
+        let cap = match self.endpoint.take() {
             Some(c) => c,
-            None => sunlight_ipc::nameserver_lookup_timeout(SunBusMsg::ENDPOINT, 20)
-                .ok_or(Error::Offline)?,
+            None => sunlight_ipc::nameserver_lookup_timeout(SunBusMsg::ENDPOINT, DEADLINE_MS)
+                .ok_or_else(|| {
+                    self.failure = Some(Failure::Discovery);
+                    Error::Offline
+                })?,
         };
-        let r = sunlight_ipc::ipc_call_timeout(cap, m, 20).map_err(|_| Error::Offline);
-        self.0 = r.as_ref().ok().map(|_| cap);
-        r
+        let op = m.label.wrapping_sub(BASE);
+        let reply = sunlight_ipc::ipc_call_timeout(cap, m, DEADLINE_MS).map_err(|why| {
+            self.failure = Some(Failure::Request(op, why));
+            Error::Offline
+        })?;
+        self.endpoint = Some(cap);
+        Ok(reply)
     }
 }
 #[derive(Default)]
