@@ -248,7 +248,7 @@ pub fn read_body_limited_with_progress(
     })
 }
 
-fn collect_body_limited(
+pub(crate) fn collect_body_limited(
     request_method: &str,
     response: &HttpResponse,
     initial_body: &[u8],

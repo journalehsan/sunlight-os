@@ -28,6 +28,7 @@ pub mod timing;
 pub mod types;
 pub mod video;
 pub mod video_clock;
+pub mod video_session;
 pub mod visualization;
 
 pub use error::{MediaError, MediaErrorKind};

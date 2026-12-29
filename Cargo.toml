@@ -76,6 +76,7 @@ members = [
     "services/sun-open",
     "services/sunlight-terminal",
     "sunlight-ui",
+    "sunlight-ui-media",
     "services/sunlight-tasks",
     "sunlight-icons",
     "services/sunlight-clock",

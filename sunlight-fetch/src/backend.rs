@@ -131,6 +131,49 @@ pub fn perform_request_filtered(
     })
 }
 
+/// One filtered range exchange. Never forward a validator to a redirect
+/// target. The owner checks cancellation between bounded receives.
+pub fn fetch_range_filtered(
+    url: &ParsedUrl,
+    request: &HttpRequest,
+    limit: usize,
+    policy: impl FnOnce(&ParsedUrl) -> FetchResult<()>,
+    cancelled: impl Fn() -> bool,
+) -> FetchResult<(HttpResponse, Vec<u8>)> {
+    policy(url)?;
+    ipc::acquire_capabilities()?;
+    let addr = ipc::dns_resolve(&url.host)?;
+    if cancelled() {
+        return Err(FetchError::Interrupted);
+    }
+    #[cfg(feature = "host-linux")]
+    let (response, mut handle, initial) = ipc::request_with_timeout(
+        &url.host,
+        &addr,
+        url.port,
+        url.uses_tls(),
+        request,
+        None,
+        Some(std::time::Duration::from_secs(2)),
+    )?;
+    #[cfg(not(feature = "host-linux"))]
+    let (response, mut handle, initial) =
+        ipc::http_request_with_proxy(&url.host, &addr, url.port, url.uses_tls(), request, None)?;
+    if response.status_code != 206
+        || response.header("transfer-encoding").is_some()
+        || response.content_length().is_none_or(|n| n > limit)
+    {
+        return Err(FetchError::RangeNotSupported);
+    }
+    let body = ipc::collect_body_limited("GET", &response, &initial, limit, || {
+        if cancelled() {
+            return Err(FetchError::Interrupted);
+        }
+        handle.recv(4096)
+    })?;
+    Ok((response, body))
+}
+
 pub(crate) fn begin_request_from_resolved(
     start_url: ParsedUrl,
     start_addr: ResolvedAddr,

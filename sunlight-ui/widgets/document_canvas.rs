@@ -1301,6 +1301,12 @@ pub enum DocumentCanvasItem<'a> {
     },
 }
 
+/// Optional live content in a retained image slot. Return true to replace
+/// ordinary raster/placeholder painting at this exact scene position.
+pub trait ReplacedPainter {
+    fn paint(&self, canvas: &mut Canvas, object: &RenderObject, bounds: Rect, clip: Rect) -> bool;
+}
+
 #[derive(Clone, Copy)]
 pub struct DocumentCanvas<'a> {
     pub rect: Rect,
@@ -1311,6 +1317,7 @@ pub struct DocumentCanvas<'a> {
     /// Optional retained scene for generic read-only document rendering.
     /// Existing Writer callers can continue supplying `items` unchanged.
     pub scene: Option<&'a DocumentScene>,
+    pub replaced: Option<&'a dyn ReplacedPainter>,
     /// Optional presentation filter. None preserves existing consumers' eager
     /// paint behavior; resource and layout state are never modified by it.
     pub admitted_images: Option<&'a BTreeSet<RenderObjectId>>,
@@ -1339,6 +1346,7 @@ impl<'a> DocumentCanvas<'a> {
             presentation: DocumentCanvasPresentation::Preview,
             items,
             scene: None,
+            replaced: None,
             admitted_images: None,
             image_pixels_written: None,
             scroll_y: 0,
@@ -1872,6 +1880,15 @@ impl<'a> DocumentCanvas<'a> {
             let Some(clipped) = paint_bounds.and_then(|bounds| bounds.intersect(content)) else {
                 continue;
             };
+            if matches!(
+                object.kind,
+                RenderObjectKind::Image { .. } | RenderObjectKind::ImagePlaceholder { .. }
+            ) && self
+                .replaced
+                .is_some_and(|p| p.paint(canvas, object, bounds, clipped))
+            {
+                continue;
+            }
             match &object.kind {
                 RenderObjectKind::Box => {}
                 RenderObjectKind::Rectangle { fill } => canvas.fill_rect(clipped, *fill),
@@ -2454,7 +2471,7 @@ fn paint_box_shadow(
     }
 }
 
-fn draw_raster_image(
+pub fn draw_raster_image(
     canvas: &mut Canvas,
     clipped: Rect,
     destination: Rect,

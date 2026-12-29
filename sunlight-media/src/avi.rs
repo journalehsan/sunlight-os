@@ -368,7 +368,7 @@ impl<S: MediaSource> AviDemuxer<S> {
         if &root[8..] == b"AVIX" {
             return Err(Extended);
         }
-        if &root[8..] != b"AVI " {
+        if !sunlight_libc::sun_open::has_avi_signature(&root) {
             return Err(Unsupported);
         }
         let end = add(8, word(&root, 4)?.into())?;

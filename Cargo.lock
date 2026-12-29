@@ -2193,7 +2193,9 @@ dependencies = [
  "sunlight-ipc",
  "sunlight-js",
  "sunlight-libc",
+ "sunlight-media",
  "sunlight-ui",
+ "sunlight-ui-media",
  "tokio",
  "unicode-segmentation",
 ]
@@ -3565,6 +3567,7 @@ dependencies = [
  "sunlight-libc",
  "sunlight-media",
  "sunlight-ui",
+ "sunlight-ui-media",
 ]
 
 [[package]]
@@ -3876,6 +3879,17 @@ dependencies = [
  "wayland-client",
  "wayland-protocols",
  "xkbcommon",
+]
+
+[[package]]
+name = "sunlight-ui-media"
+version = "0.3.11776-alpha.3"
+dependencies = [
+ "spin",
+ "sunlight-ipc",
+ "sunlight-libc",
+ "sunlight-media",
+ "sunlight-ui",
 ]
 
 [[package]]

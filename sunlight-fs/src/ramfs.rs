@@ -561,6 +561,35 @@ pub static INITRAMFS: &[RamEntry] = crate::public_utility_installations!(ramfs_w
         mode::FILE_644,
         include_bytes!("../../assets/video/sunlight-scene-sample.avi"),
     ),
+    // User video samples use the AVI/MJPEG format supported by Sunlight Scene.
+    RamEntry::file(
+        "/home/user/Videos/Blue World.avi",
+        1000,
+        1000,
+        mode::FILE_644,
+        include_bytes!("../../assets/video/Blue World.avi"),
+    ),
+    RamEntry::file(
+        "/root/Videos/Blue World.avi",
+        0,
+        0,
+        mode::FILE_644,
+        include_bytes!("../../assets/video/Blue World.avi"),
+    ),
+    RamEntry::file(
+        "/home/user/Videos/Aslan - The Keeper of Light.avi",
+        1000,
+        1000,
+        mode::FILE_644,
+        include_bytes!("../../assets/video/Aslan - The Keeper of Light.avi"),
+    ),
+    RamEntry::file(
+        "/root/Videos/Aslan - The Keeper of Light.avi",
+        0,
+        0,
+        mode::FILE_644,
+        include_bytes!("../../assets/video/Aslan - The Keeper of Light.avi"),
+    ),
     RamEntry::file(
         "/home/user/Music/Catch the Sunlight.ogg",
         1000,

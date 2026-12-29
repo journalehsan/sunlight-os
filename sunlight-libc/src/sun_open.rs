@@ -38,6 +38,12 @@ pub fn mime_from_path(path: &[u8]) -> &'static [u8] {
     mime_from_extension(&ext[..ext_len])
 }
 
+/// Container identification only. The media reader must still check RIFF
+/// lengths, stream headers and codec support before playback.
+pub fn has_avi_signature(prefix: &[u8]) -> bool {
+    prefix.starts_with(b"RIFF") && prefix.get(8..12) == Some(b"AVI ")
+}
+
 /// Look up the default application path for a MIME type.
 pub fn app_for_mime(mime: &[u8]) -> Option<&'static [u8]> {
     match mime {
@@ -47,6 +53,7 @@ pub fn app_for_mime(mime: &[u8]) -> Option<&'static [u8]> {
         b"image/x-sunlight-simg" | b"image/x-tga" | b"image/png" | b"image/jpeg" => {
             Some(b"/bin/light-lens")
         }
+        b"video/x-msvideo" | b"video/avi" => Some(b"/bin/sunlight-scene"),
         b"application/pkix-cert" => Some(b"/bin/certificate-manager"),
         b"application/pdf"
         | b"application/postscript"
@@ -244,6 +251,7 @@ fn mime_from_extension(ext: &[u8]) -> &'static [u8] {
         b"jpg" | b"jpeg" => b"image/jpeg",
         b"ogg" | b"oga" => b"audio/ogg",
         b"wav" => b"audio/wav",
+        b"avi" => b"video/x-msvideo",
         b"mp3" => b"audio/mpeg",
         _ => b"application/octet-stream",
     }
@@ -280,6 +288,37 @@ fn extension_bytes(path: &[u8], out: &mut [u8; MAX_EXT]) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::mime_from_path;
+
+    #[test]
+    fn scene_picker_and_dispatch_accept_avi() {
+        for path in [
+            b"/home/user/Videos/sunlight-scene-sample.avi".as_slice(),
+            b"First Light.AVI",
+            b"a.AvI",
+        ] {
+            let mime = mime_from_path(path);
+            assert!(
+                mime == b"video/avi" || mime == b"video/x-msvideo",
+                "{mime:?}"
+            );
+            assert_eq!(
+                super::app_for_mime(mime),
+                Some(b"/bin/sunlight-scene".as_slice())
+            );
+        }
+        assert_eq!(mime_from_path(b"a.avi/b"), b"application/octet-stream");
+    }
+
+    #[test]
+    fn avi_signature_distinguishes_riff_forms() {
+        let header = b"RIFF\x04\0\0\0AVI ";
+        for n in 0..12 {
+            assert!(!super::has_avi_signature(&header[..n]));
+        }
+        assert!(super::has_avi_signature(header));
+        assert!(!super::has_avi_signature(b"RIFF....WAVE"));
+        assert!(!super::has_avi_signature(b"....RIFFAVI "));
+    }
 
     #[test]
     fn pdf_files_resolve_to_document_viewer() {

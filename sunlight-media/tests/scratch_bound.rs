@@ -122,3 +122,71 @@ fn decoder_scratch_stays_within_declared_policy() {
     }
     println!("scratch largest={largest} policy={MAX_HEAP_SCRATCH_BYTES}");
 }
+
+fn run_video(bytes: &[u8], frames: u64) -> Measurement {
+    use sunlight_media::{
+        source::MemorySource,
+        video_clock::State,
+        video_session::{FrameCounts, VideoSession},
+    };
+    measure(|| {
+        let mut session = VideoSession::open(|_| Ok(MemorySource::new(bytes)), || 0).unwrap();
+        let token = session.frame().generation().clone();
+        let mut now = 0;
+        for ordinal in 1..=frames {
+            assert_eq!(session.frame().pts().unwrap().ticks, ordinal as i64 - 1);
+            assert!(!session.advance(|| now).unwrap());
+            now = (ordinal * 1_000_000_000).div_ceil(24);
+            assert_eq!(session.deadline_ns().unwrap(), Some(now));
+            assert!(!session.advance(|| now - 1).unwrap());
+            assert!(session.advance(|| now).unwrap());
+        }
+        assert_eq!(
+            session.counts(),
+            FrameCounts {
+                decoded: frames,
+                published: frames,
+                dropped: 0
+            }
+        );
+        assert_eq!(session.state(), State::Ended);
+        assert_eq!(session.position_ms(), now / 1_000_000);
+        assert_eq!(session.duration_ms(), session.position_ms());
+        drop(session);
+        assert!(token.is_cancelled());
+    })
+}
+
+#[test]
+fn silent_playback_settles_after_twenty_sessions() {
+    let mut peak = 0;
+    for _ in 0..20 {
+        let m = run_video(
+            include_bytes!("../../assets/video/sunlight-scene-sample.avi"),
+            120,
+        );
+        assert_eq!(m.live, 0);
+        peak = peak.max(m.peak);
+    }
+    println!("20 sessions peak={peak}");
+    assert!(peak < 1024 * 1024);
+}
+
+#[test]
+#[ignore = "requires local SUNSCENE-01A conversions in SUNSCENE_SAMPLES"]
+fn converted_samples() {
+    let dir = std::path::PathBuf::from(std::env::var_os("SUNSCENE_SAMPLES").unwrap());
+    for name in ["First Light.avi", "Blue World.avi"] {
+        let bytes = std::fs::read(dir.join(name)).unwrap();
+        let start = std::time::Instant::now();
+        let m = run_video(&bytes, 360);
+        println!(
+            "{name} peak={} live={} allocations={} elapsed={:?}",
+            m.peak,
+            m.live,
+            m.allocs,
+            start.elapsed()
+        );
+        assert_eq!(m.live, 0);
+    }
+}
