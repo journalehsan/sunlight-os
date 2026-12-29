@@ -324,6 +324,7 @@ description = "SunlightOS framebuffer widget toolkit"
 license     = "MIT"
 
 [dependencies]
+syntax-highlight = { path = "../tools/vendor/syntax-highlight-0.1.0", optional = true }
 sunlight-cert = { path = "../sunlight-cert" }
 unicode-segmentation = { version = "1.13.3", default-features = false }
 # Optional: enables the app module (event-loop wrapper over SGP protocol).
@@ -333,6 +334,7 @@ sun-img = { path = "../sun-img", default-features = false }
 resvg = { version = "=0.45.1", default-features = false, optional = true }
 
 [features]
+editor-syntax = ["dep:syntax-highlight"]
 deadline-clock = ["app"]
 rich-label = []
 default = []

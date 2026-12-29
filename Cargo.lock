@@ -3868,6 +3868,7 @@ dependencies = [
  "sun-img",
  "sunlight-cert",
  "sunlight-ipc",
+ "syntax-highlight",
  "tempfile",
  "unicode-segmentation",
  "wayland-client",
@@ -4096,6 +4097,10 @@ dependencies = [
  "quote",
  "syn 3.0.10",
 ]
+
+[[package]]
+name = "syntax-highlight"
+version = "0.1.0"
 
 [[package]]
 name = "tempfile"

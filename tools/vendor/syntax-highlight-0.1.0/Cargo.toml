@@ -1,0 +1,25 @@
+[package]
+name = "syntax-highlight"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+authors = ["SpanLane Contributors"]
+description = "Zero-dependency no_std + alloc syntax highlighter and ANSI SGR parser"
+readme = "README.md"
+repository = "https://github.com/spanlane/syntax-highlight"
+homepage = "https://github.com/spanlane/syntax-highlight"
+documentation = "https://docs.rs/syntax-highlight"
+keywords = ["syntax-highlighting", "highlighter", "ansi", "sgr", "no-std"]
+categories = ["text-processing", "no-std", "parsing"]
+exclude = [".cargo/**", "Cargo.lock"]
+autotests = false
+
+[features]
+default = []
+
+[dependencies]
+
+[[test]]
+name = "integration"
+path = "tests/integration/main.rs"

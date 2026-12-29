@@ -145,7 +145,7 @@ members = [
     "wiseowl-muscle",
     "sun-llm",
 ]
-exclude = ["sunlight-ldap"]
+exclude = ["sunlight-ldap", "tools/vendor/syntax-highlight-0.1.0"]
 
 [workspace.dependencies]
 # shared versions across all crates
