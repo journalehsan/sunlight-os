@@ -3311,7 +3311,7 @@ fn route_switcher_key(state: &mut CompositorState, packed: u64, was_down: bool, 
         state.keyboard.switcher_owned[slot] = false;
     }
     let active = state.window_switch.is_some();
-    let alt_held = state.keyboard.alt_down() || alt;
+    let alt_held = alt || (packed & sunlight_ipc::KEY_ALTGR == 0 && state.keyboard.alt_down());
     let starts = code == KEY_TAB && pressed && !was_down && alt_held;
     if !active && !starts && !swallowed {
         return false;
@@ -10260,6 +10260,10 @@ pub extern "C" fn _start() -> ! {
     let mut next_maintenance_ms: u64 = 0;
     let mut epochs = InteractiveEpoch::default();
     let mut activation = None;
+    let mut input_account = None;
+    let mut input = sunlight_kbd::Keyboard::default();
+    let mut protected_input = sunlight_kbd::Keyboard::default();
+    let mut input_focus = None;
     let mut replay_pending = option_env!("SUNLIGHT_DISPLAY_REPLAY") == Some("1");
     loop {
         #[cfg(feature = "heap-diagnostics")]
@@ -11711,7 +11715,49 @@ pub extern "C" fn _start() -> ! {
                     let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, 0));
                     continue;
                 }
-                let packed = msg.words[0];
+                let mut packed = msg.words[0];
+                let mut text = None;
+                if packed & sunlight_ipc::KEY_PHYSICAL != 0 {
+                    if !state.session_active {
+                        let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                        continue;
+                    }
+                    #[cfg(feature = "uac-gui")]
+                    let modal = state.authorization.visible();
+                    #[cfg(not(feature = "uac-gui"))]
+                    let modal = false;
+                    let protected = modal || state.lock_generation != 0 || input_account.is_none();
+                    let focus = (
+                        focused_window_id(&state),
+                        desktop_overlay_idx(&state).map(|i| state.windows[i].id),
+                        state.lock_generation,
+                        modal,
+                    );
+                    if input_focus != Some(focus) {
+                        input.reset_focus();
+                        protected_input = sunlight_kbd::Keyboard::default();
+                        input_focus = Some(focus);
+                    }
+                    let keyboard = if protected {
+                        &mut protected_input
+                    } else {
+                        &mut input
+                    };
+                    let previous = keyboard.active();
+                    let Some((raw, commit)) =
+                        keyboard.route(packed, !protected && state.window_switch.is_none())
+                    else {
+                        let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
+                        if previous != keyboard.active() {
+                            if let Some((_, uid)) = input_account {
+                                keyboard.save(uid);
+                            }
+                        }
+                        continue;
+                    };
+                    packed = raw;
+                    text = commit;
+                }
                 if sunlight_ipc::is_text_commit(packed) {
                     #[cfg(feature = "uac-gui")]
                     if state.authorization.visible() {
@@ -11749,7 +11795,8 @@ pub extern "C" fn _start() -> ! {
                 let was_down = state.keyboard.update_key(slot as u8, pressed);
                 let now = monotonic_millis();
                 let ctrl_down = state.keyboard.ctrl_down() || ctrl;
-                let alt_down = state.keyboard.alt_down() || alt;
+                let alt_down =
+                    alt || (packed & sunlight_ipc::KEY_ALTGR == 0 && state.keyboard.alt_down());
                 let super_down = state.keyboard.super_down() || super_key;
                 let mut consumed = false;
 
@@ -11777,6 +11824,11 @@ pub extern "C" fn _start() -> ! {
                             begin_protected_input(&mut state);
                         }
                         if attention.is_some() || was_visible || owned {
+                            if was_visible && !state.presentation_uncertain {
+                                if let Some(ch) = text.and_then(sunlight_ipc::unpack_text_commit) {
+                                    state.authorization.text(ch);
+                                }
+                            }
                             let update = attention.unwrap_or_else(|| {
                                 let modal_key = !ctrl_down
                                     && !super_down
@@ -11789,7 +11841,7 @@ pub extern "C" fn _start() -> ! {
                                         .key(keycode, pressed, was_down, shift, alt_down)
                             });
                             let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
-                            if update {
+                            if update || text.is_some() {
                                 mark_dirty_full(&mut state);
                                 redraw_scene(&mut state);
                             }
@@ -11938,6 +11990,25 @@ pub extern "C" fn _start() -> ! {
 
                 if !consumed && state.session_active {
                     queue_application_key(&mut state, packed, was_down);
+                }
+                // Commit in the very same dispatch as the physical transition.
+                // A pointer or focus message cannot interleave between them.
+                if state.session_active
+                    && !state.keyboard.suppress_text_commit
+                    && state.window_switch.is_none()
+                {
+                    let target = if state.lock_generation != 0 {
+                        focused_window_idx(&state)
+                    } else if let Some(i) = desktop_overlay_idx(&state) {
+                        Some(i)
+                    } else if !consumed {
+                        focused_window_idx(&state)
+                    } else {
+                        None
+                    };
+                    if let (Some(i), Some(commit)) = (target, text) {
+                        state.windows[i].pending_keys.push(commit);
+                    }
                 }
                 let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY));
             }
@@ -12621,6 +12692,16 @@ pub extern "C" fn _start() -> ! {
                         id: msg.words[0],
                         epoch: msg.words[1],
                     });
+                let account = activation
+                    .filter(|_| msg.word_count >= 3)
+                    .map(|id| (id, msg.words[2] as u32));
+                if input_account != account {
+                    input = account
+                        .map(|(_, uid)| sunlight_kbd::Keyboard::load(uid))
+                        .unwrap_or_default();
+                    input_account = account;
+                }
+                input_focus = None;
                 if state.session_active {
                     activate_virtio_scanout(&mut state);
                 }
@@ -12746,6 +12827,10 @@ pub extern "C" fn _start() -> ! {
                     state.session_active = false;
                 }
                 if msg.words[0] == SgpMsg::SESSION_ENDED {
+                    input_account = None;
+                    input = sunlight_kbd::Keyboard::default();
+                    protected_input = sunlight_kbd::Keyboard::default();
+                    input_focus = None;
                     state.shutdown_apps = None;
                     state.runner_pid = None;
                     retire_session_focus(&mut state);

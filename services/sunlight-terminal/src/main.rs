@@ -219,10 +219,6 @@ const KEY_RIGHT: u8 = 0x4D;
 const KEY_HOME: u8 = 0x47;
 const KEY_END: u8 = 0x4F;
 const KEY_DEL: u8 = 0x53;
-/// PS/2 Set-1 scancode for Tab. Unlike letter/digit keys, Tab has no ASCII
-/// mapping in `sunlight-kbd`'s `scancode_to_ascii`, so it always reaches this
-/// app as `Event::KeyPress` with accurate Ctrl/Shift bits — see the
-/// module-level doc comment for why that matters.
 const KEY_TAB: u8 = 0x0F;
 
 const INPUT_MAX: usize = 256;
@@ -1369,21 +1365,9 @@ impl TerminalTab {
             let Some(pty) = self.pty.as_ref() else {
                 return false;
             };
-            let byte = match ch {
-                '\t' => b'\t',
-                // POSIX terminals deliver Enter as carriage return in raw
-                // mode. Crossterm treats LF as a character while raw mode is
-                // active, so forwarding LF made Enter a no-op in Helios Note.
-                '\n' => b'\r',
-                '\u{8}' => 0x08,
-                c if c.is_ascii() => c as u8,
-                _ => 0,
-            };
-            if byte != 0 {
-                pty.write(&[byte]);
-                return true;
-            }
-            return false;
+            // Local Unicode commits become UTF-8 once at the PTY boundary.
+            let ch = if ch == '\n' { '\r' } else { ch };
+            return ch != '\0' && pty.write(ch.encode_utf8(&mut [0; 4]).as_bytes());
         }
         // Local footer line editor: always accept printable input even if the
         // PTY is still connecting, so typing is never "dead" while the shell
@@ -2927,12 +2911,8 @@ impl App for TerminalApp {
             Event::Key(ch) => {
                 // Same as KeyPress: key delivery implies compositor focus.
                 self.window_focused = true;
-                log_term_key(ch, false, false);
                 if let Some(tab) = self.active_tab_mut() {
                     dirty |= tab.handle_char(ch);
-                    if dirty {
-                        log_term_footer_len(tab.footer.input_len);
-                    }
                 }
             }
             Event::Click { x, y } => {
@@ -3212,118 +3192,11 @@ fn bytes_eq(mut ptr: *const u8, expected: &[u8]) -> bool {
     unsafe { *ptr == 0 }
 }
 
-// Opt-in diagnostics: serial writes must not be part of ordinary input handling.
-const INPUT_DEBUG: bool = false;
-
-fn log_term_key(ch: char, ctrl: bool, alt: bool) {
-    if !INPUT_DEBUG {
-        return;
-    }
-    // Rate-limited enough for diagnosis without flooding serial on hold-repeat.
-    static mut COUNT: u32 = 0;
-    let n = unsafe {
-        COUNT = COUNT.wrapping_add(1);
-        COUNT
-    };
-    if n > 32 && n % 16 != 0 {
-        return;
-    }
-    let mut buf = [0u8; 64];
-    let mut len = 0usize;
-    len += copy_ascii(b"[TERM] key ch=", &mut buf[len..]);
-    if ch >= ' ' && ch <= '~' {
-        if len < buf.len() {
-            buf[len] = ch as u8;
-            len += 1;
-        }
-    } else if ch == '\n' {
-        len += copy_ascii(b"\\n", &mut buf[len..]);
-    } else if ch == '\u{8}' {
-        len += copy_ascii(b"\\b", &mut buf[len..]);
-    } else {
-        len += copy_ascii(b"?", &mut buf[len..]);
-    }
-    if ctrl {
-        len += copy_ascii(b" ctrl", &mut buf[len..]);
-    }
-    if alt {
-        len += copy_ascii(b" alt", &mut buf[len..]);
-    }
-    len += copy_ascii(b"\n", &mut buf[len..]);
-    if let Ok(text) = core::str::from_utf8(&buf[..len]) {
-        debug_log(text);
-    }
-}
-
-fn log_term_footer_len(input_len: usize) {
-    if !INPUT_DEBUG {
-        return;
-    }
-    let mut buf = [0u8; 48];
-    let mut len = 0usize;
-    len += copy_ascii(b"[TERM] footer_len=", &mut buf[len..]);
-    len += fmt_u64(&mut buf[len..], input_len as u64);
-    len += copy_ascii(b"\n", &mut buf[len..]);
-    if let Ok(text) = core::str::from_utf8(&buf[..len]) {
-        debug_log(text);
-    }
-}
-
 fn log_pty_bytes(bytes: &[u8]) {
-    const LOG_LIMIT: usize = 96;
-    let mut buf = [0u8; 320];
-    let mut len = 0usize;
-    len += copy_ascii(b"[TERM][PTY] ", &mut buf[len..]);
-    for &byte in bytes.iter().take(LOG_LIMIT) {
-        len += escape_byte(byte, &mut buf[len..]);
-        if len >= buf.len().saturating_sub(5) {
-            break;
-        }
-    }
-    if bytes.len() > LOG_LIMIT {
-        len += copy_ascii(b"...", &mut buf[len..]);
-    }
-    if len < buf.len() {
-        buf[len] = b'\n';
-        len += 1;
-    }
-    if let Ok(text) = core::str::from_utf8(&buf[..len]) {
-        debug_log(text);
-    }
-}
-
-fn escape_byte(byte: u8, dst: &mut [u8]) -> usize {
-    match byte {
-        b'\n' => copy_ascii(b"\\n", dst),
-        b'\r' => copy_ascii(b"\\r", dst),
-        b'\t' => copy_ascii(b"\\t", dst),
-        0x1B => copy_ascii(b"\\x1b", dst),
-        0x20..=0x7E => {
-            if !dst.is_empty() {
-                dst[0] = byte;
-                1
-            } else {
-                0
-            }
-        }
-        _ => {
-            if dst.len() < 4 {
-                return 0;
-            }
-            dst[0] = b'\\';
-            dst[1] = b'x';
-            dst[2] = hex_digit(byte >> 4);
-            dst[3] = hex_digit(byte & 0x0F);
-            4
-        }
-    }
-}
-
-const fn hex_digit(nibble: u8) -> u8 {
-    match nibble & 0x0F {
-        0..=9 => b'0' + (nibble & 0x0F),
-        _ => b'a' + ((nibble & 0x0F) - 10),
-    }
+    debug_log(&alloc::format!(
+        "[TERM][PTY] received {} bytes\n",
+        bytes.len()
+    ));
 }
 
 const TERMINAL_TITLE: &str = "Sunlight Terminal";

@@ -732,6 +732,7 @@ heap-probe = []
 
 [dependencies]
 sunlight-ipc = { path = "../../ipc" }
+sunlight-kbd = { path = "../sunlight-kbd", features = ["settings"] }
 sunlight-fs  = { path = "../../sunlight-fs" }
 sunlight-tty = { path = "../../sunlight-tty" }
 sunlight-tui = { path = "../../sunlight-tui" }

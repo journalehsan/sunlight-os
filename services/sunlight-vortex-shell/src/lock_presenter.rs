@@ -284,7 +284,7 @@ impl LockPresenter {
         if self.password_len == 0 {
             sun_font::draw_text_vcenter(
                 canvas,
-                "Password",
+                "Password (US)",
                 field.x + 14,
                 field.y,
                 field.h,
@@ -417,7 +417,7 @@ impl App for LockPresenter {
             PresenterState::Glance => {
                 if Self::glance_to_login_input(&event) {
                     self.state = PresenterState::Login;
-                    self.message = "Enter password and press Return";
+                    self.message = "Enter password (US) and press Return";
                     return true;
                 }
                 match event {
@@ -440,7 +440,7 @@ impl App for LockPresenter {
                     match event {
                         Event::Key(_) | Event::Click { .. } | Event::MouseDown { .. } => {
                             self.state = PresenterState::Login;
-                            self.message = "Enter password and press Return";
+                            self.message = "Enter password (US) and press Return";
                         }
                         _ => {}
                     }
@@ -450,7 +450,7 @@ impl App for LockPresenter {
                     Event::Key('\u{1b}') => {
                         self.clear_password();
                         self.state = PresenterState::Glance;
-                        self.message = "Enter password and press Return";
+                        self.message = "Enter password (US) and press Return";
                         true
                     }
                     Event::Key('\n') | Event::Key('\r') if self.password_len != 0 => {
@@ -472,7 +472,7 @@ impl App for LockPresenter {
                         if self.password_len < self.password.len() {
                             self.password[self.password_len] = character as u8;
                             self.password_len += 1;
-                            self.message = "Enter password and press Return";
+                            self.message = "Enter password (US) and press Return";
                             true
                         } else {
                             false
@@ -484,7 +484,7 @@ impl App for LockPresenter {
                             if cancel_btn.contains(pt) {
                                 self.clear_password();
                                 self.state = PresenterState::Glance;
-                                self.message = "Enter password and press Return";
+                                self.message = "Enter password (US) and press Return";
                                 return true;
                             } else if unlock_btn.contains(pt) {
                                 if self.password_len != 0 {
@@ -494,7 +494,7 @@ impl App for LockPresenter {
                             } else if !panel.contains(pt) {
                                 self.clear_password();
                                 self.state = PresenterState::Glance;
-                                self.message = "Enter password and press Return";
+                                self.message = "Enter password (US) and press Return";
                                 return true;
                             }
                         }
@@ -598,7 +598,7 @@ pub fn run() -> ! {
         password: [0; MAX_PASSWORD_LEN],
         password_len: 0,
         state: PresenterState::Glance,
-        message: "Enter password and press Return",
+        message: "Enter password (US) and press Return",
         notif_count,
         wallpaper,
         width: metrics.width_px,

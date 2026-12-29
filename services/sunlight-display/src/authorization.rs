@@ -752,7 +752,7 @@ impl Surface {
             Some(Message::Unavailable) => "Request is no longer available.",
             Some(Message::Declined) => "Authorization declined or unavailable.",
             Some(Message::Approved) => "Authorization issued for one operation.",
-            None if self.armed => "Administrator password",
+            None if self.armed => "Administrator password (US)",
             None => "Administrator authentication required",
         };
         text(&mut canvas, status, left, auth_y, medium, foreground);

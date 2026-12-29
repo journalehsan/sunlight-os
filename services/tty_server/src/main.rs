@@ -403,18 +403,18 @@ fn send_display_request_inner(display_cap: &mut Option<CapabilityToken>, msg: Ip
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct DesktopSessionHandle {
+    uid: u32,
     session_id: u64,
     generation: u64,
 }
 
 fn desktop_activation(handle: Option<DesktopSessionHandle>) -> IpcMsg {
     let message = IpcMsg::with_label(SgpMsg::SESSION_ACTIVATE);
-    if cfg!(feature = "uac-gui") || option_env!("SUNLIGHT_APP_OBSERVE") == Some("1") {
-        if let Some(handle) = handle {
-            return message
-                .word(0, handle.session_id)
-                .word(1, handle.generation);
-        }
+    if let Some(handle) = handle {
+        return message
+            .word(0, handle.session_id)
+            .word(1, handle.generation)
+            .word(2, handle.uid as u64);
     }
     message
 }
@@ -874,6 +874,7 @@ fn create_desktop_session(
         return Err(CreateDesktopError::Policy(code));
     }
     Ok(DesktopSessionHandle {
+        uid,
         session_id: reply.words[0],
         generation: reply.words[1],
     })
@@ -1603,6 +1604,9 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
     };
     let mut pointer_buttons = sunlight_tty::pointer::PointerButtons::default();
     let mut phase3_6_done = false;
+    let mut local_input = sunlight_kbd::Keyboard::default();
+    let mut local_uid = None;
+    let mut local_focus = None;
     let mut session_keys = sunlight_tty::session_keys::SessionKeys::default();
     loop {
         if msg.label == MOUSE_LABEL {
@@ -1649,6 +1653,21 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
         {
             msg.label = 0;
         }
+        let mut local_text = None;
+        let shell = matches!(state, TtyState::Shell);
+        let focus = (
+            active_vt,
+            shell,
+            active_tab,
+            active_shell_tab(&tabs, active_tab).map(|t| (t.shell_id, t.fg_pid)),
+        );
+        if local_focus != Some(focus) {
+            local_input.reset_focus();
+            local_focus = Some(focus);
+            if !shell && local_uid.take().is_some() {
+                local_input = sunlight_kbd::Keyboard::default();
+            }
+        }
         if msg.label == KbdMsg::KEY_EVENT {
             let (key, pressed, _, ctrl, _, _, _) = unpack_key_event(msg.words[0]);
             if !sunlight_ipc::validate_session_caller(
@@ -1659,6 +1678,24 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
             {
                 // Still reply normally, but never route spoofed or consumed input.
                 msg.label = 0;
+            } else if active_vt == VirtualTerminal::Tty
+                && msg.words[0] & sunlight_ipc::KEY_PHYSICAL != 0
+            {
+                let previous = local_input.active();
+                if let Some((raw, commit)) = local_input.route(msg.words[0], shell) {
+                    msg.words[0] = raw;
+                    local_text = commit.and_then(sunlight_ipc::unpack_text_commit);
+                    if raw & sunlight_ipc::KEY_COMPOSING != 0 && local_text.is_none() {
+                        msg.label = 0;
+                    }
+                } else {
+                    msg.label = 0;
+                    if previous != local_input.active() {
+                        if let Some(uid) = local_uid {
+                            local_input.save(uid);
+                        }
+                    }
+                }
             }
         }
         #[cfg(feature = "input-diagnostics")]
@@ -1844,6 +1881,8 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                                 break 'kbd;
                                             }
 
+                                            local_input = sunlight_kbd::Keyboard::load(uid);
+                                            local_uid = Some(uid);
                                             state = TtyState::Shell;
                                             debug_log("[TTY]  Built-in shell ready");
                                             if has_fb {
@@ -2248,7 +2287,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     }
                                 }
                             }
-                        } else if pressed && !fg_active {
+                        } else if pressed && !fg_active && local_text.is_none() {
                             match keycode {
                                 // PageUp/PageDown: scroll the viewport by a screenful.
                                 0x49 => unsafe {
@@ -2292,6 +2331,11 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
                                         if tab.input_cursor > 0 {
                                             tab.input_cursor -= 1;
+                                            while tab.input_cursor > 0
+                                                && tab.input_line[tab.input_cursor] & 0xc0 == 0x80
+                                            {
+                                                tab.input_cursor -= 1;
+                                            }
                                             needs_render = true;
                                         }
                                     }
@@ -2300,13 +2344,18 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
                                         if tab.input_cursor < tab.input_line_len {
                                             tab.input_cursor += 1;
+                                            while tab.input_cursor < tab.input_line_len
+                                                && tab.input_line[tab.input_cursor] & 0xc0 == 0x80
+                                            {
+                                                tab.input_cursor += 1;
+                                            }
                                             needs_render = true;
                                         }
                                     }
                                 }
                                 _ => {}
                             }
-                        } else if pressed && fg_active {
+                        } else if pressed && fg_active && local_text.is_none() {
                             // Raw-mode pass-through: translate special keys to VT100
                             // escape sequences and push them directly into the fg
                             // process's stdin ring.
@@ -2341,13 +2390,10 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                     needs_render = true;
                 }
 
-                if let Some(ascii) = key_ascii_from_msg(&msg, active_vt) {
-                    if TRACE_TTY_IPC {
-                        debug_log(&alloc::format!(
-                            "[TTY-IPC] keyboard event converted to KBD_LABEL byte={}",
-                            ascii
-                        ));
-                    }
+                if let Some(ch) = local_text
+                    .filter(|_| msg.label == KbdMsg::KEY_EVENT && active_vt == VirtualTerminal::Tty)
+                    .or_else(|| key_ascii_from_msg(&msg, active_vt).map(char::from))
+                {
                     // Reset scrollback on any normal keypress (return to live view)
                     unsafe {
                         SCROLLBACK_STATE[active_tab].viewport_offset = 0;
@@ -2359,16 +2405,19 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             // shell line editor. Raw POSIX terminals deliver Enter
                             // as CR; Crossterm treats LF as an ordinary character
                             // while raw mode is active.
-                            let raw_byte = if ascii == b'\n' { b'\r' } else { ascii };
-                            let _ = tty_stdin_push(tab.shell_id as u32, &[raw_byte]);
+                            let raw = if ch == '\n' { '\r' } else { ch };
+                            let _ = tty_stdin_push(
+                                tab.shell_id as u32,
+                                raw.encode_utf8(&mut [0; 4]).as_bytes(),
+                            );
                         } else {
                             // Local line editing: the TTY owns the edit line and
                             // only flushes the completed command to the shell on
                             // Enter. The shell only acts on '\n', so its own line
                             // buffer stays in sync.
                             needs_render = true;
-                            match ascii {
-                                b'\n' | b'\r' => {
+                            match ch {
+                                '\n' | '\r' => {
                                     // Snapshot the completed line.
                                     let mut line = [0u8; INPUT_LINE_MAX];
                                     let line_len = tab.input_line_len;
@@ -2471,32 +2520,28 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                         }
                                     }
                                 }
-                                0x08 => {
-                                    // Backspace: delete the char before the cursor.
-                                    if tab.input_cursor > 0 {
-                                        let c = tab.input_cursor;
-                                        let end = tab.input_line_len;
-                                        let mut i = c - 1;
-                                        while i + 1 < end {
-                                            tab.input_line[i] = tab.input_line[i + 1];
-                                            i += 1;
+                                '\x08' => {
+                                    let end = tab.input_cursor;
+                                    if end != 0 {
+                                        let mut start = end - 1;
+                                        while start > 0 && tab.input_line[start] & 0xc0 == 0x80 {
+                                            start -= 1;
                                         }
-                                        tab.input_line_len -= 1;
-                                        tab.input_cursor -= 1;
+                                        tab.input_line.copy_within(end..tab.input_line_len, start);
+                                        tab.input_line_len -= end - start;
+                                        tab.input_cursor = start;
                                     }
                                     tab.hist_pos = 0;
                                 }
-                                c if (0x20..=0x7e).contains(&c) => {
-                                    // Insert at the cursor, shifting the tail right.
-                                    if tab.input_line_len < tab.input_line.len() {
-                                        let mut i = tab.input_line_len;
-                                        while i > tab.input_cursor {
-                                            tab.input_line[i] = tab.input_line[i - 1];
-                                            i -= 1;
-                                        }
-                                        tab.input_line[tab.input_cursor] = c;
-                                        tab.input_line_len += 1;
-                                        tab.input_cursor += 1;
+                                c if !c.is_control() => {
+                                    let n = c.len_utf8();
+                                    if tab.input_line_len + n <= tab.input_line.len() {
+                                        let start = tab.input_cursor;
+                                        tab.input_line
+                                            .copy_within(start..tab.input_line_len, start + n);
+                                        c.encode_utf8(&mut tab.input_line[start..start + n]);
+                                        tab.input_cursor += n;
+                                        tab.input_line_len += n;
                                     }
                                     tab.hist_pos = 0;
                                 }

@@ -1259,7 +1259,7 @@ pub unsafe fn render_login_grid_interactive(
     let field_top = |rect: Rect| rect.y + (rect.h - line_height(Regular)) / 2;
     draw_text(
         &mut fb,
-        "Password:",
+        "Password US",
         password.x - 96,
         field_top(password),
         TEXT_DIM,

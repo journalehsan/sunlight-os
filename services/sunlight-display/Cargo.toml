@@ -633,6 +633,7 @@ edition = "2021"
 
 [dependencies]
 sunlight-ipc = { path = "../../ipc" }
+sunlight-kbd = { path = "../sunlight-kbd", features = ["settings"] }
 sunlight-audio = { path = "../../sunlight-audio" }
 sunlight-audiod = { path = "../sunlight-audiod" }
 # Host unit tests link without global-alloc so they keep the standard
