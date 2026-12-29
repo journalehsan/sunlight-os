@@ -4,6 +4,10 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <time.h>
+#ifdef BENCHMARK_XKB
+#include <sys/resource.h>
+#endif
 
 int main(int argc, char **argv) {
     if (argc != 3) return 1;
@@ -14,6 +18,22 @@ int main(int argc, char **argv) {
     struct xkb_keymap *map = xkb_keymap_new_from_names(ctx, &names, 0);
     if (!map) return 1;
     struct xkb_state *state = xkb_state_new(map);
+    if (!state) return 1;
+#ifdef BENCHMARK_XKB
+    // Same physical position and number of pairs as measure_translation.
+    clock_t start = clock();
+    uint32_t last = 0;
+    for (unsigned i = 0; i < 1000000; ++i) {
+        xkb_state_update_key(state, 30 + 8, XKB_KEY_DOWN);
+        last = xkb_state_key_get_utf32(state, 30 + 8);
+        xkb_state_update_key(state, 30 + 8, XKB_KEY_UP);
+    }
+    double elapsed = (double)(clock() - start) / CLOCKS_PER_SEC;
+    struct rusage usage;
+    if (getrusage(RUSAGE_SELF, &usage)) return 1;
+    fprintf(stderr, "CPU %.6f s, max RSS %ld KiB, scalar %u\n",
+            elapsed, usage.ru_maxrss, last);
+#endif
     int level3 = xkb_state_key_get_one_sym(state, 100+8) == XKB_KEY_ISO_Level3_Shift;
     fwrite("SKM1", 1, 4, stdout);
     putchar(level3);
