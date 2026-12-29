@@ -201,5 +201,40 @@
     "software locks can diverge from LEDs",
     "TTY and terminal grid glyph coverage",
     "uncontrolled size baseline"
-  ]
+  ],
+  "shutdown_investigation_suninput_02": {
+    "date": "2026-12-29",
+    "evidence": "preserved evidence/settlement.log and gen2 lifecycle records",
+    "read_only": true,
+    "vm_state": "running; no forced stop or disk mutation",
+    "ssh": "public-key authentication rejected on preserved port 22291",
+    "findings": {
+      "open_descriptions": 0,
+      "descriptor_refs": 0,
+      "pending_blocks": 0,
+      "transport_pending": false,
+      "mapping_users": [
+        0,
+        0
+      ],
+      "flush_pending": false,
+      "retained_data": 0,
+      "active_committed_storage_leases": [
+        {
+          "parent": 2,
+          "committed": 2
+        },
+        {
+          "parent": 1,
+          "committed": 1
+        }
+      ],
+      "errno": 16,
+      "retained_dma_bytes_reported": 20480,
+      "retained_dma_interpretation": "fixed diagnostic estimate from kernel inventory helper; not evidence of outstanding controller DMA",
+      "exact_owner_or_refusing_settlement_step": "not established by captured logs"
+    },
+    "repair": "none; available evidence does not justify changing lease, synchronization, DMA, or shutdown policy",
+    "baseline": "no matched pre-SUNINPUT-01 VFS shutdown trace is available"
+  }
 }

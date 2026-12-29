@@ -1,0 +1,143 @@
+{
+  "milestone": "SUNINPUT-02",
+  "date": "2026-12-29",
+  "status": "partial",
+  "source_base": "c4cf26ede",
+  "implementation": {
+    "keyboard_registry": {
+      "source": "existing validated built-in SKM1 registry",
+      "layouts": [
+        "us",
+        "gb",
+        "de",
+        "fr",
+        "ir",
+        "ara",
+        "ru",
+        "dvorak",
+        "colemak"
+      ],
+      "dynamic_metadata": true,
+      "arbitrary_downloads": false
+    },
+    "settings_model": {
+      "enabled_layout_order": true,
+      "duplicate_prevention": true,
+      "final_layout_removal_guard": true,
+      "default_layout": true,
+      "model": [
+        "generic",
+        "ansi",
+        "iso",
+        "jis"
+      ],
+      "shortcut_default": "Left Alt + Shift",
+      "shortcut_alternative": "Super + Space",
+      "repeat_enabled_and_interval": true,
+      "account_kv_record_version": 2,
+      "version_1_migration": true
+    },
+    "control_panel": {
+      "keyboard_page": true,
+      "add_dialog_and_preview_source": true,
+      "search": true,
+      "session_live_apply": false,
+      "selection_confirmation": true,
+      "layout_options_action": true
+    },
+    "vortex_smart_bar": {
+      "active_two_letter_indicator": true,
+      "language_menu": false,
+      "immediate_menu_selection": false
+    },
+    "supported_records": {
+      "lock_unlock_keyboard_isolation": "retained from SUNINPUT-01 architecture",
+      "multi_user_native_requalification": "not run",
+      "graphical_uac_native_requalification": "not run"
+    }
+  },
+  "hosted": {
+    "sunlight_kbd_lib": {
+      "passed": 15,
+      "failed": 0,
+      "ignored": 1
+    },
+    "covered": [
+      "ordered layouts",
+      "duplicate prevention",
+      "remove final guard",
+      "settings round trip",
+      "model and repeat persistence encoding",
+      "Alt+Shift edge",
+      "Alt+Shift+Tab suppression",
+      "AltGr suppression",
+      "Super+Space",
+      "existing XKB mappings"
+    ],
+    "control_panel": {
+      "passed": 24,
+      "failed": 0
+    },
+    "vortex_sidebar_telemetry": {
+      "passed": false,
+      "failed": 1,
+      "reproduced_isolated": true,
+      "failure": "assertion failed: sidebar.observe_telemetry(None)",
+      "pre_existing": "yes; sidebar source unchanged in SUNINPUT-02"
+    }
+  },
+  "native": {
+    "qualification": "not run",
+    "reason": "the preserved SUNINPUT-01 VM remains running and was not stopped; SSH authentication on port 22291 rejected the configured key. No fresh isolated VM was provisioned during this implementation.",
+    "qemu_keyboard_events": "not run",
+    "physical_keyboard": "not run",
+    "clean_shutdown_reboot_cycles": 0,
+    "screenshots": [],
+    "protected_generation_60_preserved": true,
+    "shared_devvm_generation_61_touched": false
+  },
+  "shutdown_investigation": {
+    "method": "read-only local evidence inspection",
+    "vfs_errno": 16,
+    "open_descriptions": 0,
+    "descriptor_refs": 0,
+    "pending_blocks": 0,
+    "transport_pending": false,
+    "mapping_users": [
+      0,
+      0
+    ],
+    "flush_pending": false,
+    "retained_data": 0,
+    "committed_active_leases": [
+      1,
+      2
+    ],
+    "reported_retained_dma_bytes": 20480,
+    "retained_dma_is_proven_outstanding": false,
+    "exact_lease_owner_or_refusing_operation": "not established by available logs",
+    "repair": "none; no root cause demonstrated",
+    "forced_vm_stop": false,
+    "matched_pre_suninput_01_baseline": "unavailable"
+  },
+  "performance": {
+    "host_target": "x86_64-unknown-linux-gnu",
+    "keyboard_make_break_batch_ms": 35.327767,
+    "layout_selection_batch_ms": 4.989297,
+    "iterations": 1000000,
+    "keyboard_state_bytes": 1352,
+    "smart_bar_idle_cpu_delta": null,
+    "layout_switch_latency": null,
+    "settings_persistence_latency": null,
+    "input_to_text_latency": null,
+    "memory_consumption_native": null
+  },
+  "known_gaps": [
+    "Vortex language menu and Display-authorized live selection are not implemented",
+    "Control Panel Add Language selection confirmation and per-layout options are incomplete",
+    "the Control Panel page is not native-qualified and no requested screenshots were captured",
+    "no native persistence, multi-user, UAC, USB, multilingual typing, workspace, or shutdown-cycle qualification",
+    "shutdown root cause remains undetermined",
+    "SUNINPUT-01 sidebar telemetry isolated failure and first-USB-detach workspace change remain open"
+  ]
+}

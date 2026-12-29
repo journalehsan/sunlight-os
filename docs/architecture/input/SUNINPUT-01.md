@@ -230,3 +230,10 @@ hardware, a live Wayland compositor, different concurrent native users,
 custom account installation, persistence across reboot and a full
 shortcut matrix remain unqualified. The RTL check was visual plus
 logical-byte comparison, with no new shaping tests or conformance claim.
+
+
+### SUNINPUT-02 read-only shutdown follow-up
+
+The preserved guest at `~/.local/share/sunlightos/suninput-01-20261229` was still running when inspected. The SSH identity configured for port 22291 was rejected, so no additional live guest inspection was possible. No signal was sent to QEMU and no guest or disk state was changed. The captured settlement trace reports zero open descriptions and references, zero pending blocks, no transport work, zero mapping users, no pending flush, and no retained data. It reports two committed active storage leases (parents 1 and 2) and errno 16. The 20 KiB retained-DMA figure comes from the kernel inventory's fixed estimate and does not prove outstanding DMA. The logs do not name the lease owners or show which attachment settlement operation refused. A matched pre-SUNINPUT-01 shutdown trace was not available. The root cause therefore remains unresolved; no VFS or synchronization behavior was changed.
+
+The sidebar telemetry assertion `telemetry_missing_before_first_sample_is_unavailable` remains a pre-existing isolated failure from SUNINPUT-01. The unexpected workspace change after the first USB detach also remains unexplained.
