@@ -1,0 +1,205 @@
+{
+  "milestone": "SUNINPUT-01",
+  "date": "2026-12-29",
+  "status": "partial",
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "passed": {
+      "kbd": 13,
+      "usb_mouse": 84,
+      "tty": 50,
+      "kv_account": 2,
+      "control_panel": 24,
+      "display": 135,
+      "edit": 22,
+      "terminal": 31,
+      "tui": 27,
+      "ui": 321,
+      "dialogd": 15,
+      "vortex": 69
+    },
+    "ignored": {
+      "display": 6,
+      "edit": 2,
+      "ui": 1,
+      "kbd_timing_run_separately": 1
+    },
+    "failed": [
+      "sunlight-vortex-shell sidebar::tests::telemetry_missing_before_first_sample_is_unavailable"
+    ],
+    "failed_in_isolation": true,
+    "checks": [
+      "tty-server input-diagnostics + uac-gui",
+      "display uac-gui"
+    ],
+    "models": [
+      "generic",
+      "ansi",
+      "iso",
+      "jis"
+    ],
+    "reference": {
+      "xkeyboard_config": "2.49",
+      "libxkbcommon": "1.13.3",
+      "regenerated_identically": true,
+      "sha256": {
+        "ara.skm": "6ec0bc73d5661ee7764b5ecc6bf4a81452abc9ed1e9879ca708c778a598a90a2",
+        "colemak.skm": "927913bbc37f89c69af635368c9487223c7517d0d79c8753715e96b8c61da3a6",
+        "de.skm": "677c0a9cc92445e4b2f9e023007867b66396adcd83acc9275ed5d79d0b7af5f7",
+        "dvorak.skm": "f3400dd31a0d64b075608df7de5b5f7c66b4d3aedc7b5bac6314ae5c040aae83",
+        "fr.skm": "b03f001b61d07e825f20c0fbb7c692360b44ed4545f27d2cafb468d283cbe33c",
+        "gb.skm": "62db672e1ab4f8e9760d7f6698475aec7eeff7684e651af7ade3d1678ed86a03",
+        "ir.skm": "96c6c8165d3ec496e947a295d6b09e5d285a8a6753f482f2e7b68d52bf6fc131",
+        "ru.skm": "32a9b58cfa44397f661f0b2c3551337ab6c35e2888d8ebedcf6720007d9c23da",
+        "us.skm": "9e11839950a476f695c28e6efc48ad34dd30ac064cc23211261569af03c523b0"
+      }
+    }
+  },
+  "native": {
+    "directory": "~/.local/share/sunlightos/suninput-01-20261229",
+    "evidence": "evidence/",
+    "vm_uuid": "65d2c773-dbc0-4998-8748-fd3159377063",
+    "installation": "2394695f-2ac9-4b28-b181-eae7cee86960",
+    "ssh_port": 22291,
+    "source": "QMP sendkey, emulated PS/2 and USB boot HID, KVM",
+    "physical_hardware": false,
+    "payloads": [
+      {
+        "generation": 1,
+        "verified": true,
+        "running": {
+          "version": "0.3.11776-alpha.3",
+          "revision": "4439c81b6b1ea42a5b4677c91ec2bc201475c900",
+          "dirty": false,
+          "profile": "alpha-ssh",
+          "sha256": {
+            "boot/sunlight-kernel.elf": "81aef3c80cb968bb571c50b4a3cbee0479e4306fe1849a36d4c2ba2300b666a0",
+            "boot/sunlight-resources.bin": "a12e0e507a8d10d0fa671e4e583f309760e56d53d4d36be3dd650e6a2c819827"
+          },
+          "home": "4482615d-00f9-45e1-adfc-13935d34cfe6",
+          "id": "26c815f403781fcc04bb96191a97a495bf3de3f858732c20083901fb41524e54"
+        }
+      },
+      {
+        "generation": 2,
+        "verified": true,
+        "running": {
+          "version": "0.3.11776-alpha.3",
+          "revision": "0f6467f550d3f51951a6877a105bc2f9ce58c7c9",
+          "dirty": false,
+          "profile": "alpha-ssh",
+          "sha256": {
+            "boot/sunlight-kernel.elf": "4fffdde034f584ceaeac3951ff2bf1374608d35b1ccbf7b8311be0cbd1b102d4",
+            "boot/sunlight-resources.bin": "a12e0e507a8d10d0fa671e4e583f309760e56d53d4d36be3dd650e6a2c819827"
+          },
+          "home": "4482615d-00f9-45e1-adfc-13935d34cfe6",
+          "id": "cc201fabf12b3acb00cc123f06abd97958e0cf7b8420724d9da641d52012e34d"
+        }
+      }
+    ],
+    "screenshots_generation_2_sha256": {
+      "SUNINPUT-01-dialog.png": "f445928f9ff248e8b2142c797ce6a24f2202f8bdbc4e3470a879976e9ac38abe",
+      "SUNINPUT-01-editor.png": "6b42a28e64ee7ba793843ed802275730fdb78469cc5c5c104e497196da3fe093",
+      "SUNINPUT-01-panel.png": "65e27e1c6992968e52772501514abfa87b46ba07f4a2bb5a1e796e7c8228c688",
+      "SUNINPUT-01-terminal.png": "440af30be3bc0d0f770190689e61d5f9b597f89420705e8f84337f6b0107fd36"
+    },
+    "generation_1": {
+      "file": "/home/user/Documents/suninput.txt",
+      "utf8": "Hello Grüße @ français سلام دنیا مرحبا Привет\nSunlightOS سلام دنیا",
+      "bytes": 96,
+      "sha256": "ca597959ad1dcd7dbe24055c5f0123fdcb828ca68daf76e139b0bf6631e17ecd",
+      "exact_match": true,
+      "passed": [
+        "login",
+        "editor mixed RTL selection and cursor",
+        "copy and paste of typed selection",
+        "backspace and delete",
+        "save and offline byte comparison",
+        "Super+L, US password, unlock restored DE"
+      ],
+      "gaps": [
+        "Terminal and picker glyph coverage corrected in generation 2"
+      ]
+    },
+    "generation_2": {
+      "passed": [
+        "login",
+        "live forward and reverse switching",
+        "Editor and Terminal multilingual prompt",
+        "Control Panel search and Save name in Persian",
+        "Alt+F4 and reaping of three applications",
+        "TTY login and exit",
+        "Ctrl+F1/F2 isolated DE TTY and US desktop",
+        "second USB hotplug and PS/2 fallback",
+        "application and session settlement"
+      ],
+      "uncertain": [
+        "workspace change on first keyboard detach",
+        "second saved file was not read back"
+      ],
+      "shutdown": {
+        "state": "running at login",
+        "storage_errno": 16,
+        "forced": false,
+        "ssh_after_shutdown_request": "public key rejected",
+        "log": "settlement.log"
+      }
+    },
+    "unqualified": [
+      "physical devices",
+      "live graphical UAC",
+      "Wayland runtime",
+      "multi-user native isolation",
+      "custom KV install and reboot persistence",
+      "full shortcut matrix"
+    ]
+  },
+  "performance": {
+    "host": {
+      "pairs": 1000000,
+      "route_wall_ms": 39.745254,
+      "select_calls": 1000000,
+      "select_wall_ms": 3.665714,
+      "keyboard_bytes": 1320,
+      "xkb_cpu_ms": 93.771,
+      "xkb_exporter_peak_kib": 2452
+    },
+    "maps_bytes": 11061,
+    "whole_vm_idle": {
+      "elapsed_s": 5.006553496,
+      "ticks": 106,
+      "hz": 100,
+      "one_core_percent": 21.2,
+      "rss_kib": 681152
+    },
+    "qmp_tty_single_capture_upper_bound_ms": 57.945009,
+    "desktop_run_first_capture_ms": 289.993505,
+    "desktop_run_visible_in_first_capture": false,
+    "gnu_size_text_bytes": {
+      "cached_prior": {
+        "kbd": 10581,
+        "display": 1076806,
+        "tty": 3437326,
+        "usb": 68093
+      },
+      "generation_1_terminal_pilot": 1745978,
+      "generation_2": {
+        "kbd": 8603,
+        "display": 1097790,
+        "tty": 3460710,
+        "usb": 68269,
+        "terminal_pilot": 2899250,
+        "dialogd": 3253792,
+        "vortex": 6265904
+      }
+    }
+  },
+  "limitations": [
+    "one custom slot",
+    "no general dead-key composition or IME",
+    "source repeat cadence sets maximum",
+    "software locks can diverge from LEDs",
+    "TTY and terminal grid glyph coverage",
+    "uncontrolled size baseline"
+  ]
+}
