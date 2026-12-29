@@ -84,3 +84,25 @@ fn persian_caret_and_selection_use_shaped_positions() {
     assert!(width > 0);
     assert!(font.editing_line("main.rs").is_none());
 }
+
+#[test]
+fn mixed_direction_layout_maps_scalar_ranges_to_utf8_stops() {
+    use sunlight_ui::widgets::{EditorDocument, TextPosition};
+    let text = "abc سلام 123";
+    let font = EditorFont::default();
+    let line = font.editing_line(text).unwrap();
+    let d = EditorDocument::new(text);
+    for i in 0..line.stops() {
+        let byte = line.stop(i).0;
+        let pos = d.buffer().position_at_byte(0, byte).unwrap();
+        assert_eq!(d.buffer().byte_in_line(pos), Some(byte));
+    }
+    let byte = |col| {
+        d.buffer()
+            .byte_in_line(TextPosition { line: 0, col })
+            .unwrap()
+    };
+    let mut width = 0;
+    line.highlight(byte(4)..byte(8), &mut |_, w| width += w);
+    assert!(width > 0);
+}

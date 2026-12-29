@@ -2510,3 +2510,24 @@ fn editor_sample() {
         println!("SAMPLE [{size},{init},{load},{memory},{wheel},{edits:?}]");
     }
 }
+
+#[test]
+fn editor_shortcuts_preserve_selection_across_join_and_history() {
+    let mut app = EditApp::new(None);
+    app.doc.editor.load_text("سلام\nabc");
+    assert!(app.handle_key_press(0x4f, true, false, true));
+    assert!(app.handle_key_press(KEY_LEFT, true, true, true));
+    assert_eq!(app.selected_text().as_deref(), Some("abc"));
+    assert!(app.handle_key_press(KEY_DELETE, true, false, false));
+    assert!(app.update(Event::Key('\u{8}')));
+    assert_eq!(app.doc.editor.encoded(), "سلام");
+    for _ in 0..2 {
+        assert!(app.handle_key_press(KEY_Z, true, false, true));
+    }
+    assert_eq!(app.selected_text().as_deref(), Some("abc"));
+    assert!(!app.doc.editor.dirty());
+    assert!(app.handle_key_press(KEY_Z, true, true, true));
+    assert_eq!(app.doc.editor.encoded(), "سلام\n");
+    assert!(app.handle_key_press(KEY_Y, true, false, true));
+    assert_eq!(app.doc.editor.encoded(), "سلام");
+}
