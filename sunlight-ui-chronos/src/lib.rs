@@ -9,6 +9,8 @@ use chronos_core::{BiosKey, HostKeyEvent, MouseViewport};
 pub use chronos_core::{GuestState, GuestVideoMode, Runtime};
 use sunlight_ui::{Event, Rect};
 mod paint;
+#[cfg(feature="bundles")]
+pub mod bundles;
 
 /// A single runtime with its own drive table and cooperative timer.
 pub struct Session {

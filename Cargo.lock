@@ -3763,12 +3763,16 @@ dependencies = [
 name = "sunlight-terminal"
 version = "0.3.12438-alpha.3"
 dependencies = [
+ "chronos-core",
  "sun-font",
+ "sunlight-dialogs",
+ "sunlight-icons",
  "sunlight-ipc",
  "sunlight-libc",
  "sunlight-tty",
  "sunlight-tui",
  "sunlight-ui",
+ "sunlight-ui-chronos",
  "sunlight-ui-terminal",
 ]
 

@@ -4,9 +4,10 @@
 extern crate alloc;
 #[cfg(target_os = "none")]
 use alloc::format;
+#[cfg(test)]
 use alloc::vec::Vec;
-use chronos_core::{CpuProfile, DosDrive, DriveAccess};
 use sunlight_ui::{App, Canvas, Event, Rect, Theme, WindowConfig, WindowDecoration};
+use sunlight_ui_chronos::bundles::{mines, navigator as open, shell};
 use sunlight_ui_chronos::{ChronosView, GuestState, Runtime, Scale, Session};
 
 #[cfg(target_os = "none")]
@@ -19,67 +20,6 @@ fn now() -> u64 {
         .elapsed()
         .as_millis() as u64
 }
-#[cfg(target_os = "linux")]
-fn read(path: &str) -> Option<Vec<u8>> {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()?
-        .canonicalize()
-        .ok()?;
-    let file = root.join(path).canonicalize().ok()?;
-    if !file.starts_with(root) || file.metadata().ok()?.len() > 1048576 {
-        return None;
-    }
-    std::fs::read(file).ok()
-}
-#[cfg(target_os = "none")]
-fn read(path: &str) -> Option<Vec<u8>> {
-    let fd = sunlight_libc::open(format!("/Applications/{path}").as_bytes()).ok()?;
-    let result = (|| {
-        let mut bytes = Vec::new();
-        let mut buf = [0; 4096];
-        loop {
-            let n = sunlight_libc::read(fd, &mut buf).ok()?;
-            if n == 0 {
-                return Some(bytes);
-            }
-            if bytes.len() + n > 1048576 {
-                return None;
-            }
-            bytes.extend_from_slice(&buf[..n]);
-        }
-    })();
-    let _ = sunlight_libc::close(fd);
-    result
-}
-
-// Only import fixed repository fixture paths. No guest-controlled host I/O,
-// overlay persistence, documents drive or sharing between the two guests.
-fn open() -> Option<Session> {
-    let launcher = read("DosNavigator.sunapp/Program/DN.COM")?;
-    let mut r = Runtime::from_program(&launcher, b"").ok()?;
-    r.set_executable_path(b"C:\\DN.COM");
-    r.set_cpu_profile(CpuProfile::I80386RealMode);
-    #[cfg(target_os = "none")]
-    r.set_guest_unix_time(sunlight_ipc::get_time_utc());
-    let drives = r.drives_mut();
-    drives.set_access(DosDrive::D, DriveAccess::ReadOnly);
-    let mut last = "";
-    for line in include_str!("../../docs/audit/chronos-dn/dn-27/package.sha256").lines() {
-        let (_, file) = line.split_once("  ")?;
-        let Some(name) = file.strip_prefix("DosNavigator.sunapp/Program/") else {
-            continue;
-        };
-        if let Some((dir, _)) = name.split_once('/') {
-            if dir != last {
-                drives.add_base_directory(DosDrive::C, dir).ok()?;
-                last = dir
-            }
-        }
-        drives.add_base_file(DosDrive::C, name, read(file)?).ok()?;
-    }
-    Some(Session::new(r))
-}
-
 #[derive(Default)]
 struct Demo {
     views: [ChronosView; 2],
@@ -148,9 +88,7 @@ impl Demo {
             10 => view.focus(false),
             // Pointer qualification uses the existing INT 33h test guest.
             11 if view.session().is_none() => {
-                let mines = read("SunlightMines.sunapp/Program/SUNMINE.EXE")
-                    .and_then(|bytes| Runtime::from_program(&bytes, b"").ok());
-                if let Some(mut mines) = mines {
+                if let Some(mut mines) = mines() {
                     mines.set_executable_path(b"C:\\SUNMINE.EXE");
                     mines.set_application_id(b"org.sunlight.chronos.mines");
                     view.attach(Session::new(mines));
@@ -278,11 +216,8 @@ impl App for Demo {
                 // DN.PRG, so start a fresh private SUNSH after natural exit.
                 if !self.shell[i] && matches!(s.status(), GuestState::Exited { .. }) {
                     v.detach();
-                    let shell = read("ChronosDosShell.sunapp/Program/SUNSH.EXE")
-                        .and_then(|bytes| Runtime::from_program(&bytes, b"").ok());
-                    if let Some(mut shell) = shell {
-                        shell.set_executable_path(b"C:\\SUNSH.EXE");
-                        v.attach(Session::new(shell));
+                    if let Some(shell) = shell() {
+                        v.attach(shell);
                         v.focus(self.focused && i == self.active);
                         self.shell[i] = true;
                     } else {

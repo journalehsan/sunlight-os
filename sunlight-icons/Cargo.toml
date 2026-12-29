@@ -24,6 +24,7 @@ edition = "2021"
 
 [features]
 rabbit = []
+terminal = []
 edit = []
 wiseowl = []
 monitor-owl = []

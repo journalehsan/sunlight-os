@@ -5,7 +5,8 @@ edition = "2021"
 publish = false
 
 [features]
-demo = ["dep:sunlight-libc", "dep:sunlight-ipc", "dep:sunlight-telemetry"]
+bundles = ["dep:sunlight-libc", "dep:sunlight-ipc"]
+demo = ["bundles", "dep:sunlight-libc", "dep:sunlight-ipc", "dep:sunlight-telemetry"]
 hosted = ["demo", "sunlight-ui/wayland-keyboard"]
 
 [dependencies]

@@ -93,6 +93,12 @@ fn main() {
     } else {
         ""
     };
+    println!("cargo:rerun-if-changed=packs/terminal.txt");
+    let terminal = if cfg!(feature = "terminal") {
+        include_str!("packs/terminal.txt")
+    } else {
+        ""
+    };
     let rabbit = if cfg!(feature = "rabbit") {
         include_str!("packs/rabbit.txt")
     } else {
@@ -108,6 +114,7 @@ fn main() {
         .lines()
         .chain(vortex.lines())
         .chain(rabbit.lines())
+        .chain(terminal.lines())
         .chain(edit.lines())
         .chain(owl.lines())
     {
