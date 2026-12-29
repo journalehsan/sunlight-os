@@ -659,14 +659,14 @@ impl Media {
         for (left, cmd, text, on) in [
             (x - 5, Command::SetShuffle(!s.shuffle), "Shuffle", s.shuffle),
             (
-                right - 58,
+                right - 66,
                 Command::SetLoopStatus(next),
                 repeat,
                 s.looping != LoopStatus::None,
             ),
         ] {
             if s.authorize(cmd).is_ok() {
-                let r = Rect::new(left, y + 172, 63, 32);
+                let r = Rect::new(left, y + 172, 71, 32);
                 button(c, r, Action::Send(cmd), on);
                 label(
                     c,
@@ -769,7 +769,7 @@ impl VortexShell {
         let owner = self.media.active()?.snapshot.owner;
         self.window_snapshots
             .iter()
-            .find(|w| w.owner_pid == owner.pid)
+            .find(|w| w.owner_pid == owner.pid && w.window_type == ShellWindowType::Normal)
             .map(|w| w.id)
     }
     pub(super) fn draw_media(&mut self, c: &mut Canvas, t: &Theme) {
@@ -795,10 +795,22 @@ impl VortexShell {
             Action::Appearance => self.media.light = !self.media.light,
             Action::Focus => {
                 if let (Some(win), Some(p)) = (self.media_window(), self.media.active()) {
-                    let o = p.snapshot.owner;
-                    if sunlight_ipc::process_is_alive_generation(o.pid, o.generation) {
+                    // SunBus authenticates the address-space generation. A PID
+                    // liveness check alone cannot establish session ownership.
+                    let (h, owner) = (p.snapshot.handle, p.snapshot.owner);
+                    if self
+                        .media
+                        .client
+                        .snapshot(h)
+                        .is_ok_and(|s| s.owner == owner)
+                        && self.refresh_window_snapshots().is_some()
+                        && self.media_window() == Some(win)
+                        && self.activate_running_window(win, monotonic_millis())
+                    {
                         self.media.close();
-                        self.activate_running_window(win, monotonic_millis());
+                    } else {
+                        self.media.error_until = monotonic_millis() + 2000;
+                        self.media.retry = Some(0);
                     }
                 }
             }

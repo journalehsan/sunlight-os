@@ -3390,7 +3390,7 @@ impl VortexShell {
         let Some(()) = self.refresh_window_snapshots() else {
             return false;
         };
-        let mut windows = core::mem::take(&mut self.window_snapshots);
+        let windows = core::mem::take(&mut self.window_snapshots);
         let prev_top_panel_presentation = self.top_panel_presentation;
         self.top_panel_presentation = self.detect_top_panel_presentation(&windows);
         if self.top_panel_presentation != prev_top_panel_presentation {
@@ -3571,7 +3571,8 @@ impl VortexShell {
             }
         }
 
-        windows.clear();
+        // Keep the last complete Display inventory for source activation.
+        // refresh_window_snapshots clears the buffer before repopulating it.
         self.window_snapshots = windows;
 
         dirty
