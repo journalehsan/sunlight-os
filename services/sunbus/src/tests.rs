@@ -27,7 +27,13 @@ fn send(b: &mut Broker, p: Peer, m: IpcMsg) -> IpcMsg {
 fn permissions_and_malformed() {
     let mut b = Broker::default();
     let owner = peer(1, auth::KEYBOARD);
-    for role in [0, auth::DISPLAY, auth::SHELL, auth::PANEL] {
+    for role in [
+        0,
+        auth::DISPLAY,
+        auth::SHELL,
+        auth::PANEL,
+        auth::APPLICATION,
+    ] {
         assert_eq!(send(&mut b, peer(2, role), publish(1)).label, M::ERROR);
     }
     for m in [
@@ -48,6 +54,10 @@ fn permissions_and_malformed() {
         assert_eq!(send(&mut b, peer(4, auth::SHELL), m).label, M::ERROR)
     }
     assert_eq!(send(&mut b, peer(3, 0), join()).label, M::ERROR);
+    assert_eq!(
+        send(&mut b, peer(3, auth::APPLICATION), join()).label,
+        M::ERROR
+    );
 }
 #[test]
 fn routing_coalescing_and_restarts() {

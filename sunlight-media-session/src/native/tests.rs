@@ -219,3 +219,57 @@ fn semantics_and_malformed_input() {
         FAIL
     );
 }
+
+#[test]
+fn separate_players_queue_and_capacity() {
+    let b = RefCell::new(Registry::new(3));
+    let mut panel = Client(Link(&b, peer(50, auth::PANEL)));
+    let mut last = 0;
+    for pid in 1..=4 {
+        let mut player = Client(Link(&b, peer(pid, auth::APPLICATION)));
+        for _ in 0..4 {
+            let h = player.register(&state()).unwrap();
+            assert_eq!(panel.enumerate(last), Ok(Some(h)));
+            last = h.id;
+            panel
+                .send(h.id, Command::SetPosition(8, pid as i64))
+                .unwrap();
+        }
+        assert_eq!(player.register(&state()), Err(Error::Full));
+    }
+    assert_eq!(panel.register(&state()), Err(Error::Full));
+    for pid in 1..=4 {
+        let mut player = Client(Link(&b, peer(pid, auth::APPLICATION)));
+        let mut cursor = 0;
+        for _ in 0..4 {
+            let h = player.enumerate(cursor).unwrap().unwrap();
+            cursor = h.id;
+            assert_eq!(
+                player.take(cursor),
+                Ok(Some(Command::SetPosition(8, pid as i64)))
+            );
+        }
+        assert_eq!(player.enumerate(cursor), Ok(None));
+    }
+    b.borrow_mut().retain(|p| p.pid != 1);
+    panel.register(&state()).unwrap();
+}
+
+#[test]
+fn changed_notification_latency() {
+    let b = RefCell::new(Registry::new(3));
+    let mut player = Client(Link(&b, peer(1, auth::APPLICATION)));
+    let mut panel = Client(Link(&b, peer(2, auth::PANEL)));
+    let mut s = state();
+    let mut h = player.register(&s).unwrap();
+    panel.subscribe().unwrap();
+    let mut elapsed = 0;
+    for _ in 0..1000 {
+        s.shuffle = !s.shuffle;
+        h = player.update(h, &s, false).unwrap();
+        let start = Instant::now();
+        assert_eq!(panel.subscribe(), Ok(Change::Event(h, PROPERTIES)));
+        elapsed += start.elapsed().as_nanos();
+    }
+    println!("1000 post-commit drains total ns {}", elapsed);
+}

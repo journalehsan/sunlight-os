@@ -40,6 +40,7 @@ pub fn run(args: &[&str]) -> u64 {
             sunlight_ipc::monotonic::monotonic_now_ns().unwrap_or(0)
         })
         .map(|times| println!("register, four sends, drain (ns) {:?}", times)),
+        ["idle"] => idle(),
         ["hold"] => hold(&mut bus),
         ["inspect", id] => match id.parse::<u64>() {
             Ok(id) if id != 0 => {
@@ -63,4 +64,54 @@ pub fn run(args: &[&str]) -> u64 {
     } else {
         1
     }
+}
+
+// Take two stable telemetry samples without waking the broker.
+fn idle() -> Result<()> {
+    use core::ptr::addr_of;
+    use sunlight_telemetry::{TelemetryPage, MAX_PROCESSES, TELEMETRY_MAGIC};
+    let page = sunlight_libc::map_telemetry().map_err(|_| Error::Denied)? as *const TelemetryPage;
+    let sample = || {
+        // SAFETY: the kernel provides a read-only telemetry mapping for this
+        // process. Copy individual records under the page sequence counter.
+        unsafe {
+            if page.is_null() || addr_of!((*page).magic).read_volatile() != TELEMETRY_MAGIC {
+                return Err(Error::Invalid);
+            }
+            for _ in 0..3 {
+                let seq = addr_of!((*page).sequence).read_volatile();
+                if seq & 1 != 0 {
+                    continue;
+                }
+                let time = addr_of!((*page).sample_time_ns).read_volatile();
+                let n = addr_of!((*page).proc_count).read_volatile() as usize;
+                let mut found = None;
+                for i in 0..n.min(MAX_PROCESSES) {
+                    let p = addr_of!((*page).procs[i]).read_volatile();
+                    if p.name.starts_with(b"sunbus\0") {
+                        found = Some((p.pid, p.generation, time, p.cpu_ticks, p.mem_pages));
+                    }
+                }
+                if seq == addr_of!((*page).sequence).read_volatile() {
+                    return found.ok_or(Error::Missing);
+                }
+            }
+        }
+        Err(Error::Busy)
+    };
+    let a = sample()?;
+    sunlight_ipc::monotonic::sleep_for_ns(3_000_000_000).map_err(|_| Error::Offline)?;
+    let b = sample()?;
+    if a.0 != b.0 || a.1 != b.1 || b.2 <= a.2 || b.3 < a.3 {
+        return Err(Error::Conflict);
+    }
+    println!(
+        "sunbus pid={} wall_ns={} cpu_ns={} pages={} -> {}",
+        a.0,
+        b.2 - a.2,
+        b.3 - a.3,
+        a.4,
+        b.4
+    );
+    Ok(())
 }

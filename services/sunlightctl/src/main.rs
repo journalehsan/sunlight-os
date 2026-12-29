@@ -653,7 +653,7 @@ fn print_usage() {
     println!("Commands:");
     println!("  list                       List all managed services");
     println!("  usb <command>              Read-only USB storage diagnostics");
-    println!("  media-test [hold|inspect ID]  Exercise media sessions");
+    println!("  media-test [idle|hold|inspect ID]  Exercise media sessions");
     println!("  status <service>           Show detailed service status");
     println!("  dependencies <service>     Show declared dependencies and availability");
     println!("  start <service>            Start a service (even if disabled)");

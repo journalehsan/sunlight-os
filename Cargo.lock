@@ -4066,6 +4066,7 @@ dependencies = [
  "sunlight-ipc",
  "sunlight-libc",
  "sunlight-media-session",
+ "sunlight-telemetry",
 ]
 
 [[package]]
