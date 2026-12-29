@@ -68,6 +68,7 @@ members = [
     "sunlight-emoji-picker",
     "sunlight-writer",
     "services/sunlight-kbd",
+    "services/sunbus",
     "services/sunlight-mouse",
     "services/sunlight-usb-mouse",
     "services/sunlight-display",

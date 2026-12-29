@@ -921,6 +921,12 @@ fn main() {
             args: &["--release"],
         },
         EmbeddedBinary {
+            package: "sunbus",
+            output: "sunbus",
+            rustflags: service_rustflags,
+            args: &["--release"],
+        },
+        EmbeddedBinary {
             package: "sunlight-mouse",
             output: "sunlight-mouse",
             rustflags: service_rustflags,
@@ -1917,6 +1923,7 @@ fn main() {
                 | "mezzo"
                 | "wayland"
                 | "sunlight-kbd"
+                | "sunbus"
                 | "sunlight-runner"
                 | "sunlight-mouse"
                 | "sunlight-usb-mouse"

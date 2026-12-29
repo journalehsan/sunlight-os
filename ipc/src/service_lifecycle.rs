@@ -1,8 +1,9 @@
 //! Shared vocabulary for the two userspace supervisors and their status clients.
 
-pub const INIT_SERVICES: [&str; 16] = [
+pub const INIT_SERVICES: [&str; 17] = [
     "/sbin/timer_server",
     "/sbin/sunlight-kbd",
+    "/sbin/sunbus",
     "/sbin/sunlight-mouse",
     "/sbin/sunlight-usb-mouse",
     "/sbin/sunlight-swapd",

@@ -2117,6 +2117,7 @@ pub fn embedded_bytes_for_path(path: &str) -> Result<&'static [u8], SpawnError> 
         "/sbin/timer_server" | "/usr/sbin/timer_server" => Ok(crate::TIMER_SERVER_ELF_BYTES),
         "/sbin/sunlight-swapd" | "/usr/sbin/sunlight-swapd" => Ok(crate::SUNLIGHT_SWAPD_ELF_BYTES),
         "/sbin/sunlight-kbd" | "/usr/sbin/sunlight-kbd" => Ok(crate::SUNLIGHT_KBD_ELF_BYTES),
+        "/sbin/sunbus" | "/usr/sbin/sunbus" => Ok(crate::SUNBUS_ELF_BYTES),
         "/sbin/sunlight-mouse" | "/usr/sbin/sunlight-mouse" => Ok(crate::SUNLIGHT_MOUSE_ELF_BYTES),
         "/sbin/sunlight-usb-mouse" | "/usr/sbin/sunlight-usb-mouse" => {
             Ok(crate::SUNLIGHT_USB_MOUSE_ELF_BYTES)

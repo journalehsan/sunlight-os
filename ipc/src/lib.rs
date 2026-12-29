@@ -2486,6 +2486,60 @@ pub mod KbdMsg {
     pub const DRIVER_ENDPOINT: &str = "sunlight-kbd";
 }
 
+/// SunBus is the user-space topic event broker. A topic is a stable numeric
+/// ID owned by the producer/consumer protocol; SunBus routes opaque words and
+/// does not assign meaning or authority to them.
+#[allow(non_snake_case)]
+pub mod SunBusMsg {
+    /// Subscribe this caller-owned endpoint to `words[0]` topic.
+    pub const SUBSCRIBE: u64 = 1;
+    /// Remove the caller-owned endpoint from `words[0]` topic.
+    pub const UNSUBSCRIBE: u64 = 2;
+    /// Publish `words[1..3]` to topic `words[0]`; reply word 0 is delivery count.
+    pub const PUBLISH: u64 = 3;
+    /// Broker-delivered event. words[0] topic, words[1..2] payload,
+    /// words[3] publishing PID.
+    pub const EVENT: u64 = 4;
+    pub const ACK: u64 = 5;
+    pub const ERROR: u64 = 6;
+    pub const ENDPOINT: &str = "sunbus";
+}
+
+/// Stable topic identifier for a short ASCII name. Topic IDs are protocol
+/// constants, not secrets or capabilities.
+pub const fn sunbus_topic(name: &str) -> u64 {
+    let bytes = name.as_bytes();
+    let mut hash = 0xcbf2_9ce4_8422_2325u64;
+    let mut i = 0;
+    while i < bytes.len() {
+        hash ^= bytes[i] as u64;
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+        i += 1;
+    }
+    hash
+}
+
+/// Small typed wrapper for the first SunBus event envelope.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SunBusEvent {
+    pub topic: u64,
+    pub words: [u64; 2],
+    pub publisher_pid: u64,
+}
+
+impl SunBusEvent {
+    pub const fn from_message(message: IpcMsg) -> Option<Self> {
+        if message.label != SunBusMsg::EVENT {
+            return None;
+        }
+        Some(Self {
+            topic: message.words[0],
+            words: [message.words[1], message.words[2]],
+            publisher_pid: message.words[3],
+        })
+    }
+}
+
 #[allow(non_snake_case)]
 pub mod MouseMsg {
     /// Raw mouse motion event: dx(i16) | dy(i16)<<16 | buttons(u8)<<32
