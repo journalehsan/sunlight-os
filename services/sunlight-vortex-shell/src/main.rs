@@ -1579,6 +1579,7 @@ struct VortexShell {
     trash_hover: bool,
     /// True when Trash contains items (drives empty vs full monochrome glyph).
     trash_full: bool,
+    input_label: String;
     /// Last complete, validated local-civil snapshot from `timezone_service`.
     /// `None` is the typed unavailable state used before the first valid reply.
     status_time: Option<PanelCivilTime>,
@@ -1818,6 +1819,7 @@ impl VortexShell {
             search_pressed: false,
             trash_hover: false,
             trash_full: false,
+            input_label: String::new(),
             status_time: None,
             tz_id: [
                 b'U', b'T', b'C', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -4851,7 +4853,7 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
     shell.brand_zone = brand_zone;
     shell.top_panel_item_zones[TOP_ITEM_BRAND] = brand_zone;
 
-    let center_text = match shell.status_time {
+    let mut center_text = match shell.status_time {
         Some(time) => format_center_datetime(
             time.year,
             time.month,
@@ -4864,6 +4866,10 @@ fn draw_top_bar(canvas: &mut Canvas, theme: &Theme, screen_w: u32, shell: &mut V
         None => String::from("Date/time unavailable"),
     };
 
+    if !shell.input_label.is_empty() {
+        center_text.push_str("   ");
+        center_text.push_str(&shell.input_label);
+    }
     let clock_width = measure_text(&center_text, FontRole::UiSmall).w + 12;
     let item_y = bar.y + (bar.h - TOP_ICON_BTN) as i32 / 2;
     let mut right = bar.right() - TOP_RIGHT_PAD;
@@ -7988,6 +7994,7 @@ fn draw_bot_right(
     session_hover: bool,
     session_focus: bool,
     trash_full: bool,
+    input_label: String;
     trash_hover: bool,
     search_open: bool,
     search_hover: bool,
@@ -9648,6 +9655,12 @@ impl App for VortexShell {
             }
             _ => false,
         }
+    }
+
+    fn keyboard_layout_changed(&mut self, label: &str) -> bool {
+        self.input_label.clear();
+        self.input_label.push_str(label);
+        true
     }
 
     fn event_poll_counters(&mut self, counters: EventPollCounters) -> bool {

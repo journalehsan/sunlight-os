@@ -11583,8 +11583,20 @@ pub extern "C" fn _start() -> ! {
                             .pointer_other_window_count
                             .wrapping_add(1);
                     }
-                    let desktop_state = ((state.active_workspace_id as u64)
-                        << SgpMsg::EVENT_DESKTOP_ACTIVE_WORKSPACE_SHIFT)
+                    // Normal EVENT_POLL word 3 bits 32..63 are a short ASCII
+                    // layout label. Only expose it to this session's desktop.
+                    let layout = if state.session_active
+                        && !input_isolated
+                        && state.windows[win_idx].config.window_type == WindowType::Desktop
+                        && input_account.is_some()
+                    {
+                        u32::from_le_bytes(input.indicator()) as u64
+                    } else {
+                        0
+                    };
+                    let desktop_state = (layout << 32)
+                        | ((state.active_workspace_id as u64)
+                            << SgpMsg::EVENT_DESKTOP_ACTIVE_WORKSPACE_SHIFT)
                         | if integrated_top_panel_active(&state) {
                             SgpMsg::EVENT_DESKTOP_INTEGRATED_PANEL
                         } else {

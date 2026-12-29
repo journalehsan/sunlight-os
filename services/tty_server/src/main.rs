@@ -1653,6 +1653,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
         {
             msg.label = 0;
         }
+        let mut layout_changed = false;
         let mut local_text = None;
         let shell = matches!(state, TtyState::Shell);
         let focus = (
@@ -1691,6 +1692,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                 } else {
                     msg.label = 0;
                     if previous != local_input.active() {
+                        layout_changed = true;
                         if let Some(uid) = local_uid {
                             local_input.save(uid);
                         }
@@ -1716,7 +1718,15 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                         &login, fb_addr, fb32_w, fb32_h, fb32_p, &mut mouse, &login_bg,
                     ),
                     TtyState::Shell => render_active_shell_fb(
-                        fb_addr, fb32_w, fb32_h, fb32_p, &tabs, tab_count, active_tab, true,
+                        local_input.indicator(),
+                        fb_addr,
+                        fb32_w,
+                        fb32_h,
+                        fb32_p,
+                        &tabs,
+                        tab_count,
+                        active_tab,
+                        true,
                         &mut mouse,
                     ),
                 }
@@ -1757,8 +1767,16 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                         state = TtyState::Shell;
                                         if has_fb {
                                             render_active_shell_fb(
-                                                fb_addr, fb32_w, fb32_h, fb32_p, &tabs, tab_count,
-                                                active_tab, true, &mut mouse,
+                                                local_input.indicator(),
+                                                fb_addr,
+                                                fb32_w,
+                                                fb32_h,
+                                                fb32_p,
+                                                &tabs,
+                                                tab_count,
+                                                active_tab,
+                                                true,
+                                                &mut mouse,
                                             );
                                         }
                                         if switching_to_tty {
@@ -1887,8 +1905,16 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                             debug_log("[TTY]  Built-in shell ready");
                                             if has_fb {
                                                 render_active_shell_fb(
-                                                    fb_addr, fb32_w, fb32_h, fb32_p, &tabs,
-                                                    tab_count, active_tab, true, &mut mouse,
+                                                    local_input.indicator(),
+                                                    fb_addr,
+                                                    fb32_w,
+                                                    fb32_h,
+                                                    fb32_p,
+                                                    &tabs,
+                                                    tab_count,
+                                                    active_tab,
+                                                    true,
+                                                    &mut mouse,
                                                 );
                                             }
                                         }
@@ -2026,8 +2052,9 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                 }
             }
             TtyState::Shell => {
-                let header_changed = vt_is_active(active_vt, VirtualTerminal::Tty)
-                    && unsafe { refresh_header(&mut session_telemetry) };
+                let header_changed = layout_changed
+                    || (vt_is_active(active_vt, VirtualTerminal::Tty)
+                        && unsafe { refresh_header(&mut session_telemetry) });
                 let mut needs_render = header_changed;
                 let mut pointer_only_render = false;
                 let mut force_shell_render = false;
@@ -2121,8 +2148,16 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     // In Shell state, redraw the shell (not the login screen).
                                     if has_fb {
                                         render_active_shell_fb(
-                                            fb_addr, fb32_w, fb32_h, fb32_p, &tabs, tab_count,
-                                            active_tab, true, &mut mouse,
+                                            local_input.indicator(),
+                                            fb_addr,
+                                            fb32_w,
+                                            fb32_h,
+                                            fb32_p,
+                                            &tabs,
+                                            tab_count,
+                                            active_tab,
+                                            true,
+                                            &mut mouse,
                                         );
                                     }
                                     if switching_to_tty {
@@ -2166,8 +2201,16 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                             debug_log("[SESSION] F2 activation failed; TTY retains framebuffer");
                                             if has_fb {
                                                 render_active_shell_fb(
-                                                    fb_addr, fb32_w, fb32_h, fb32_p, &tabs,
-                                                    tab_count, active_tab, true, &mut mouse,
+                                                    local_input.indicator(),
+                                                    fb_addr,
+                                                    fb32_w,
+                                                    fb32_h,
+                                                    fb32_p,
+                                                    &tabs,
+                                                    tab_count,
+                                                    active_tab,
+                                                    true,
+                                                    &mut mouse,
                                                 );
                                             }
                                         }
@@ -2588,6 +2631,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                         redraw_mouse_overlay(fb_addr, fb32_w, fb32_h, fb32_p, &mut mouse);
                     } else {
                         render_active_shell_fb(
+                            local_input.indicator(),
                             fb_addr,
                             fb32_w,
                             fb32_h,
@@ -2816,13 +2860,29 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             tab.fg_capture_truncated = false;
                         }
                         render_active_shell_fb(
-                            fb_addr, fb32_w, fb32_h, fb32_p, &tabs, tab_count, active_tab, true,
+                            local_input.indicator(),
+                            fb_addr,
+                            fb32_w,
+                            fb32_h,
+                            fb32_p,
+                            &tabs,
+                            tab_count,
+                            active_tab,
+                            true,
                             &mut mouse,
                         );
                     } else if drained {
                         // Foreground app owns the screen: render without a prompt.
                         render_active_shell_fb(
-                            fb_addr, fb32_w, fb32_h, fb32_p, &tabs, tab_count, active_tab, false,
+                            local_input.indicator(),
+                            fb_addr,
+                            fb32_w,
+                            fb32_h,
+                            fb32_p,
+                            &tabs,
+                            tab_count,
+                            active_tab,
+                            false,
                             &mut mouse,
                         );
                     }
@@ -2831,6 +2891,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                 // its prompt ownership and output grid on the periodic redraw.
                 if unsafe { refresh_header(&mut session_telemetry) } {
                     render_active_shell_fb(
+                        local_input.indicator(),
                         fb_addr,
                         fb32_w,
                         fb32_h,
@@ -2984,6 +3045,7 @@ fn render_login_fb(
 }
 
 fn render_active_shell_fb(
+    input_label: [u8; 4],
     fb_addr: u64,
     fb_w: u32,
     fb_h: u32,
@@ -3074,7 +3136,14 @@ fn render_active_shell_fb(
     let term_cells = grid.to_term_cells_with_offset(&ANSI_COLORS, viewport_offset);
 
     // Copy the status prepared by maintenance; rendering performs no status IPC.
-    let (clock_buf, clock_len) = unsafe { HEADER };
+    let (clock, length) = unsafe { HEADER };
+    let mut clock_buf = [0; 70];
+    let mut clock_len = input_label.iter().take_while(|&&c| c != 0).count();
+    clock_buf[..clock_len].copy_from_slice(&input_label[..clock_len]);
+    clock_buf[clock_len..clock_len + 2].copy_from_slice(b"  ");
+    clock_len += 2;
+    clock_buf[clock_len..clock_len + length].copy_from_slice(&clock[..length]);
+    clock_len += length;
 
     // Build the dynamic tab labels: each tab shows its running app's name
     // (uppercased by the renderer) or "SHELL" when idle, plus a "*" on

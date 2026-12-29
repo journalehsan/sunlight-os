@@ -394,6 +394,7 @@ pub struct Window {
     window_close_requested: bool,
     session_shutting_down: bool,
     physical_controls: bool,
+    layout_label: [u8; 4],
 }
 
 // SAFETY: the buffer pointer is valid for the lifetime of the Window.
@@ -544,6 +545,7 @@ impl Window {
             window_close_requested: false,
             session_shutting_down: false,
             physical_controls: false,
+            layout_label: [0; 4],
         })
     }
 
@@ -630,6 +632,7 @@ impl Window {
         };
 
         let desktop_state = words[3];
+        self.layout_label = ((desktop_state >> 32) as u32).to_le_bytes();
         self.event_counters.active_workspace_id =
             ((desktop_state & SgpMsg::EVENT_DESKTOP_ACTIVE_WORKSPACE_MASK)
                 >> SgpMsg::EVENT_DESKTOP_ACTIVE_WORKSPACE_SHIFT) as u8;
@@ -1217,6 +1220,7 @@ impl Window {
             Some(sunlight_ipc::getpid()),
         );
 
+        let mut last_layout = [0; 4];
         let mut local_tick_streak = 0u8;
         let mut shortcut_keys = 0u128;
         let mut shutting_down = false;
@@ -1253,7 +1257,14 @@ impl Window {
             } else {
                 false
             };
-            let event_poll_redraw = app.event_poll_counters(self.event_counters);
+            let mut event_poll_redraw = app.event_poll_counters(self.event_counters);
+            if self.layout_label != last_layout {
+                last_layout = self.layout_label;
+                let label = core::str::from_utf8(&last_layout)
+                    .unwrap_or("")
+                    .trim_end_matches('\0');
+                event_poll_redraw |= app.keyboard_layout_changed(label);
+            }
             let window_event_redraw = self
                 .take_window_event()
                 .map(|event| app.window_event(event))
@@ -1643,6 +1654,12 @@ pub trait App {
     /// Apps should request immediate ticks only for bounded cooperative work.
     fn poll_timeout_ms(&self) -> u64 {
         POLL_TIMEOUT_MS
+    }
+
+    /// Desktop-only layout indicator from the existing event poll. Empty
+    /// when unavailable. No key contents or held-key state are included.
+    fn keyboard_layout_changed(&mut self, _label: &str) -> bool {
+        false
     }
 
     /// Receive monotonic evidence from the window event route. The default is

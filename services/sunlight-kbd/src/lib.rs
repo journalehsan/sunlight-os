@@ -98,6 +98,14 @@ impl Keyboard {
     pub fn active(&self) -> &'static str {
         self.layouts().nth(self.selected).unwrap()
     }
+    /// Short printable identifier for password prompts and shell chrome.
+    pub fn indicator(&self) -> [u8; 4] {
+        let mut bytes = [0; 4];
+        for (byte, ch) in bytes.iter_mut().zip(self.active().bytes()) {
+            *byte = ch.to_ascii_uppercase();
+        }
+        bytes
+    }
     pub fn select(&mut self, name: &str) -> bool {
         let index = self.layouts().position(|id| id == name);
         let Some(index) = index else { return false };
