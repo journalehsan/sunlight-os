@@ -1,0 +1,59 @@
+[session] Ready 0 ms None
+[session] Ready 0 ms None
+[session] Playing 408 ms None
+[session] Playing 428 ms None
+[session] Paused 460 ms None
+[session] Paused 460 ms None
+[session] Paused 3000 ms None
+[session] Paused 3000 ms None
+[session] Playing 3384 ms None
+[session] Playing 3384 ms None
+[session] Ready 0 ms None
+[session] Ok(())
+[MEDIA][playback] submitted_frames=1632256 consumed_frames=1624261 buffered_frames=7995 buffer_ms=166 write_frames=1024 underruns=0 position_ms=33838
+[AUDIOD][starvation] timestamp_ms=341110 underruns=2542 poll_gap_max_ms=300 queue_frames=0
+[MEDIA][timing] elapsed_ms=185020 submit_max_ms=20 producer_gap_max_ms=80 low_water_events=636
+[MEDIA][playback] submitted_frames=5280768 consumed_frames=5277608 buffered_frames=3160 buffer_ms=65 write_frames=1024 underruns=205 position_ms=109950
+[SCHED] process_mark_finished pid=59 name='melody-mina' reason=exit code=0
+[SCHED] process_reaped pid=59 name='melody-mina' user_frames=477 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PULSE] released=8 frames=96000 accepted=96000 consumed=96000 outstanding=0 elapsed_ms=2090 first_consumption_ms=Some(90) tail_ms=150 peak_frames=8192
+[SCHED] process_mark_finished pid=67 name='paplay' reason=exit code=0
+[SCHED] process_reaped pid=67 name='paplay' user_frames=1078 page_tables=15 swap_blocks=0 ipc_cleared=0
+revision=501 revision_ms=10 render(count,total_ns,max_ns,late)=[10014, 650000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1251, 0]
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=8980
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9030
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9030
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9030
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9840
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9820
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9860
+cycles=1 submitted=430080 consumed=430080 underruns=0 elapsed_ms=9840
+revision=554 revision_ms=0 render(count,total_ns,max_ns,late)=[10463, 660000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1698, 0]
+revision=578 revision_ms=10 render(count,total_ns,max_ns,late)=[10481, 660000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 1712, 0]
+cycles=1 submitted=696320 consumed=696320 underruns=0 elapsed_ms=14550
+cycles=1 submitted=696320 consumed=696320 underruns=0 elapsed_ms=14620
+cycles=1 submitted=696320 consumed=696320 underruns=0 elapsed_ms=14600
+cycles=1 submitted=696320 consumed=696320 underruns=0 elapsed_ms=14600
+cycles=1 submitted=696320 consumed=696320 underruns=0 elapsed_ms=15910
+cycles=1 submitted=696320 consumed=696320 underruns=0 elapsed_ms=15890
+cycles=1 submitted=696320 consumed=696320 underruns=0 elapsed_ms=15890
+cycles=1 submitted=696320 consumed=696320 underruns=0 elapsed_ms=15890
+revision=630 revision_ms=0 render(count,total_ns,max_ns,late)=[11213, 700000000, 10000000, 0]
+recent(p50_ns,p95_ns),fixture(periods,mismatches)=[0, 0, 2442, 0]
+[SCHED] process_mark_finished pid=61 name='control-panel' reason=exit code=0
+[SCHED] process_reaped pid=61 name='control-panel' user_frames=5084 page_tables=19 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] acpi_button at_ms=597670
+[SHUTDOWN] host_received at_ms=597670
+[SHUTDOWN] session_drain_begin at_ms=597670
+[SHUTDOWN] application_close at_ms=597670 owners=[]
+[SHUTDOWN] applications_settled at_ms=597670
+[SHUTDOWN] session_logout_requested at_ms=597700
+[SHUTDOWN] session_settled at_ms=597830
+[SHUTDOWN] kernel_entry at_ms=597830
+[SHUTDOWN] storage_dispatch at_ms=597830
+[SHUTDOWN] kernel_entry at_ms=597830
+[SHUTDOWN] storage_reply at_ms=597840 errno=0
+[SHUTDOWN] acpi_s5 at_ms=597840

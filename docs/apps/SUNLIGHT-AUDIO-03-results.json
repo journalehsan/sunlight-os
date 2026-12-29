@@ -1,0 +1,349 @@
+{
+  "milestone": "SUNLIGHT-AUDIO-03",
+  "status": "PARTIAL",
+  "historical_AUDIO_02": "PARTIAL",
+  "prior_gates": {
+    "hosted_media": "PASS",
+    "three_application_playback": "BLOCKED",
+    "authorized_microphone": "PARTIAL",
+    "sustained_generation12_record": "PASS",
+    "new_sustained_15min": "NOT_RUN"
+  },
+  "evidence_root": "target/audio03",
+  "installation": "8be80a3d-5873-43d0-b1bd-2aee5cf96488",
+  "vm_uuid": "e78f8867-b817-4d80-9a27-5eea8108590a",
+  "generation13": {
+    "payload_verification": "PASS",
+    "post_desktop_ssh": "PASS",
+    "devices_and_deep_link": "PASS",
+    "vortex_master_to_panel": "PASS",
+    "cli_master_to_both": "PASS",
+    "vortex_stream_to_panel": "PASS",
+    "eight_stream_popup": "PASS",
+    "panel_all_rows_native_scroll": "NOT_RUN",
+    "cross_session_list_and_gain_denied": "PASS",
+    "capture_user_cli_denied": "PASS",
+    "authorized_hda_monitor_start": "PASS",
+    "hardware_input_signal": "NOT_RUN",
+    "diagnostic_stream_cycles": {
+      "status": "PASS",
+      "cycles": 100,
+      "elapsed_ms": 6670
+    },
+    "popup_cycles": {
+      "status": "PASS",
+      "confirmed": 100,
+      "frames": 281,
+      "crop": "180x30+625+144",
+      "open_mean_threshold": 0.15
+    },
+    "resource_recovery": {
+      "status": "PARTIAL",
+      "ticks": [
+        13559,
+        61398
+      ],
+      "tasks": [
+        47,
+        47
+      ],
+      "fds": [
+        138,
+        138
+      ],
+      "private_bytes": [
+        130330624,
+        130338816
+      ],
+      "shared_bytes": [
+        6385664,
+        6389760
+      ],
+      "heap_bytes": [
+        5365584,
+        5518808
+      ]
+    },
+    "memory_kib": {
+      "audiod": 1384,
+      "vortex": 32840,
+      "panel": 22556
+    },
+    "audiod_idle_during_popup_cycles_percent": [
+      0.1,
+      0.2
+    ],
+    "desktop_stress": {
+      "status": "FAIL",
+      "children_exit_zero": 8,
+      "frames_per_child": 6144000,
+      "stream_underruns_total": 3,
+      "max_poll_gap_ms": 260,
+      "queued_at_starvation": 34178,
+      "cumulative_renders": 6618,
+      "cumulative_late": 2,
+      "cumulative_max_render_ms": 40,
+      "nominal_period_ms": 21.333333,
+      "clock_step_ms": 10,
+      "revision_request_samples_ms": [
+        0,
+        20,
+        30
+      ],
+      "mixed_periods_checked": 6533,
+      "sampled_mismatches": 0
+    },
+    "melody_session_probe": "PARTIAL",
+    "melody_graphical_pcm_timeout": "FAIL",
+    "paplay": {
+      "status": "PASS",
+      "exit": 0,
+      "accepted": 96000,
+      "consumed": 96000,
+      "elapsed_ms": 2510,
+      "first_consumption_ms": 360
+    },
+    "hosted": {
+      "panel": "PASS",
+      "vortex_mixer": "PASS",
+      "vortex_full": "FAIL",
+      "failed_test": "sidebar::tests::telemetry_missing_before_first_sample_is_unavailable"
+    },
+    "build": {
+      "version": "0.3.12438-alpha.3",
+      "revision": "692508d82bebb3f66e7fa484a067c336ff0ea360",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "ae8c43387b0d0ee6fbe053795b00f47d9c14b96b768c9262794446cd62c934bd",
+        "boot/sunlight-resources.bin": "6d3089209a3d7f04eb280500a538b25f1db0e8c84b9d2465d612c04d0851ec40"
+      },
+      "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+      "id": "9df7e9ba2e4571155369f7c494e89deaf7cc5ac9ae067770603531b50b8f303b"
+    },
+    "expected_installed_running_equal": true,
+    "checkpoint": {
+      "tag": "dev-home-previous-g12",
+      "generation": 12,
+      "build_id": "6bce3b0f3d4d85a49ad0740e1fe8458418c8cb26e68b711136279f86fd5d3087"
+    }
+  },
+  "graphics": {
+    "native_dark_english": "PARTIAL",
+    "native_light": "NOT_RUN",
+    "native_persian_rtl": "NOT_RUN",
+    "hosted_mirrored_geometry_and_themes": "PASS",
+    "native_narrow": "NOT_RUN",
+    "hot_service_restart": "NOT_RUN",
+    "subscription_leaks": "NOT_RUN",
+    "gui_delivery_latency": "NOT_RUN",
+    "iso_size_change": "NOT_RUN",
+    "system_sound_preview_and_persistence": "NOT_RUN",
+    "session_revocation": "NOT_RUN",
+    "forced_exit": "NOT_RUN",
+    "native_long_labels": "NOT_RUN",
+    "navigation_soak": "NOT_RUN",
+    "volume_update_latency": "NOT_RUN",
+    "event_traffic": "NOT_RUN"
+  },
+  "protected_vm_untouched": "PASS",
+  "HELIOS-PULSE-02": "NOT_RUN",
+  "generation12": {
+    "installed": {
+      "version": "0.3.12364-alpha.3",
+      "revision": "b9c89c4bd65b4c6388db3b05d25e714db0164f25",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "9b232d1c89f36b81cd4213a31e10ec7a9e4015dfb830a95518b0021795e39d64",
+        "boot/sunlight-resources.bin": "c4cf8a6afdf2addca7febcb321f8bc746ba114be1f365a1029dffb7ec6d3418d"
+      },
+      "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+      "id": "6bce3b0f3d4d85a49ad0740e1fe8458418c8cb26e68b711136279f86fd5d3087"
+    },
+    "state": "stopped",
+    "checkpoint": "dev-home-previous-g11"
+  },
+  "generation14": {
+    "payload_verification": "PASS",
+    "post_desktop_ssh": "PASS",
+    "final_state": "stopped",
+    "melody": {
+      "status": "PARTIAL",
+      "probe": "PASS",
+      "positions_ms": [
+        0,
+        408,
+        460,
+        3000,
+        3384,
+        0
+      ],
+      "graphical_attribution": "PASS",
+      "pause_resume_same_lease": "PASS",
+      "gain_mute": "PASS",
+      "ogg_sample": {
+        "position_ms": 33838,
+        "stream_underruns": 0
+      },
+      "mp3": {
+        "status": "FAIL",
+        "elapsed_including_pause_ms": 185020,
+        "position_ms": 109950,
+        "stream_underruns": 205,
+        "device_sample": {
+          "guest_ms": 341110,
+          "cumulative_underruns": 2542,
+          "queue_frames": 0
+        }
+      },
+      "full_track": "NOT_RUN",
+      "orderly_cleanup": "PASS",
+      "concurrent_diagnostic_frames_each": [
+        1843200,
+        1843200
+      ]
+    },
+    "panel_mute_to_tray_and_cli": "PASS",
+    "panel_all_rows_native_scroll": "PASS",
+    "pointer_drag": "PASS",
+    "escape": "PASS",
+    "short_eight_stream_runs": {
+      "status": "PASS",
+      "frames_per_child": [
+        430080,
+        696320
+      ],
+      "stream_underruns": 0,
+      "children_exit_zero": 16
+    },
+    "service_samples": {
+      "renders": 11213,
+      "total_ns": 700000000,
+      "max_ns": 10000000,
+      "late": 0,
+      "revision_ms": [
+        10,
+        0,
+        10,
+        0
+      ],
+      "diagnostic_periods": 2442,
+      "mismatches": 0
+    },
+    "memory_after_close_kib": {
+      "audiod": 1384,
+      "vortex": 32840
+    },
+    "release_text_delta_bytes_vs_loose_prebuild": {
+      "audiod": 400,
+      "melody": 8192,
+      "control_panel": 25440,
+      "vortex": 13936
+    },
+    "paplay": {
+      "status": "PASS",
+      "exit": 0,
+      "accepted": 96000,
+      "consumed": 96000,
+      "first_consumption_ms": 90,
+      "elapsed_ms": 2090,
+      "tail_ms": 150
+    },
+    "hosted": {
+      "audiod": {
+        "status": "PASS",
+        "passed": 34,
+        "total": 34
+      },
+      "audio": {
+        "status": "PASS",
+        "passed": 36,
+        "total": 36
+      },
+      "ipc": {
+        "status": "PASS",
+        "passed": 203,
+        "total": 203
+      },
+      "melody": {
+        "status": "PASS",
+        "passed": 27,
+        "total": 27
+      },
+      "media": {
+        "status": "PASS",
+        "passed": 38,
+        "total": 38
+      },
+      "panel": {
+        "status": "PASS",
+        "passed": 27,
+        "total": 27
+      },
+      "vortex": {
+        "status": "FAIL",
+        "passed": 75,
+        "total": 76
+      }
+    },
+    "build": {
+      "version": "0.3.12438-alpha.3",
+      "revision": "692508d82bebb3f66e7fa484a067c336ff0ea360",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "2671a2310117110589e6572d09743ae38b0b527d11bc7e17b836fc37f7129e0e",
+        "boot/sunlight-resources.bin": "6d3089209a3d7f04eb280500a538b25f1db0e8c84b9d2465d612c04d0851ec40"
+      },
+      "home": "44d9730d-e92d-410d-a35d-7767d87e8ffd",
+      "id": "b632796cc6929e2ef3aa96abd71412912f4ac6b04d04d77266b1fb41719471d5"
+    },
+    "expected_installed_running_equal": true,
+    "checkpoint": {
+      "tag": "dev-home-previous-g13",
+      "generation": 13,
+      "build_id": "9df7e9ba2e4571155369f7c494e89deaf7cc5ac9ae067770603531b50b8f303b"
+    }
+  },
+  "acceptance": {
+    "vortex": "PARTIAL",
+    "sound_page": "PARTIAL",
+    "shared_state": "PASS",
+    "master": "PASS",
+    "stream_gain_mute": "PASS",
+    "stream_lifecycle": "PARTIAL",
+    "identity_and_permissions": "PARTIAL",
+    "eight_stream_controls": "PARTIAL",
+    "playback_timing": "FAIL",
+    "gui_resource_bounds": "PARTIAL",
+    "themes_and_languages": "PARTIAL",
+    "daily_vm_untouched": "PASS"
+  },
+  "evidence_sha256": {
+    "bottom-eight14.png": "61e8a9865301357b3f69bf36646971f6b7e4c2d856503e9c0d5c0e3f757bf4b5",
+    "capture.png": "911fc0d3c06232329410a87a0b22b87f395b9c6b20ae14e6be304f0f12aa2a2e",
+    "cleanup14.png": "dc6b44a4cb52b6afd3facc1e6651c2d8b5b2bf2e7269c049838673312507bc68",
+    "cycles.txt": "6a2d78ea16c1e989a33bf53ef22b364034e2007eb1814f3556adaeba36e31b04",
+    "devices.png": "75cf9ca7a187867d5176e3c3a818e4a66e2850e269b18d890af6f2ffcf9634fa",
+    "drag14b.png": "5bae248b5208ef1c941b0c8d9c5fe8525152b191262650783e292075fdd56a96",
+    "eight.png": "8394057975eba96edec26e980f860c197d33f808431dde73dbf742f253f137ec",
+    "esc14.png": "89df956df51e375c3361e764ff8f7845612af467fab478acf27ca8b9745291c4",
+    "max.png": "d4fc0072efc043d93ae7cd02f471fdc76617fb7c83dd05a92a59553f2adeec35",
+    "melody2.png": "c9461292bb054a9c446262c9f9aad3c359f8c86cdc4b7acd3df637fc99b34a8f",
+    "mute.png": "1fe7e14e09674f8003d1ab24b8c48145177ec6598556eb09d9cd29415a30420f",
+    "muted14.png": "c042f2b5153d1fba166e3cb730bed9a37aa31c636c0cd79c1ce94ace80c02bfe",
+    "panel-active2.png": "f85bc5451d6cc659c757117bbc649b8e7e5ba501e2fd3aa068fc5f43f53919a8",
+    "panel-melody.png": "70c26eda8411c82ad221e1cf9eaaf4007df7a6edb16d24ad33d3df1a7d671c92",
+    "panel-mute.png": "01024bbe7373f25d5561171aae3b321e00f1b65ab37d6ebcc5524c4d9ba285cf",
+    "paused-real.png": "7befbc3d43ff49cb826b3c01b3d7595be8e4796de89caa896c1bf8c03c5735c5",
+    "playing14.png": "4f5444b9dc1d33a9f9928966454af89a3898a6247c161fceb76e36e13aa9397e",
+    "resumed14.png": "c1c050aa99ec305361f4b67ccf030bcac106b29de8be40edb173e2c605011508",
+    "serial13-excerpt.txt": "90d6bb6da44705af93a3d97b1620f356958a081842da44bcf8ca509930b0c959",
+    "serial14-excerpt.txt": "f82771bcbdd5a87d4128c54d898d23bb7ece26c35de0a8d8575d9b3593929835",
+    "settled.png": "9c323f203f850c2d161fa84cb2cce3aff192fec1389b386aea094b86c9e31dc7",
+    "ssh14-excerpt.txt": "04c41cc7b2370a023a99fb3f6b370b933a4f9f1aeeb05d0ce930d596bb962182",
+    "top.txt": "25cd34d4fab5a2ed4613f21d57bbc150e4982c78a1e6df4a7816e1d2fc8c7fed",
+    "vortex.txt": "7f0dd87ebfad255ce3dc36042dfb27d472c5c3c98b5ef08259032047879eb3db"
+  }
+}

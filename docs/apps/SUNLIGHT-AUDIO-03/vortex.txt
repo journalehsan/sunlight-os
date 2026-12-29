@@ -1,0 +1,48 @@
+15:16:20      48  B    2.1   0.0        0    32.0M    32.0M    0:38.89 sunlight-vortex-s
+15:16:20 >    46  B    0.7   0.0        0    32.0M    32.0M    0:29.71 sunlight-vortex-s
+15:16:21      48  B    2.1   0.0        0    32.0M    32.0M    0:38.89 sunlight-vortex-s
+15:16:21 >    46  B    0.7   0.0        0    32.0M    32.0M    0:29.71 sunlight-vortex-s
+15:16:22      48  B    2.1   0.0        0    32.0M    32.0M    0:38.98 sunlight-vortex-s
+15:16:22 >    46  B    1.3   0.0        0    32.0M    32.0M    0:29.76 sunlight-vortex-s
+15:16:23      48  B    0.9   0.0        0    32.0M    32.0M    0:39.00 sunlight-vortex-s
+15:16:23 >    46  B    0.9   0.0        0    32.0M    32.0M    0:29.78 sunlight-vortex-s
+15:16:24      48  B    0.9   0.0        0    32.0M    32.0M    0:39.00 sunlight-vortex-s
+15:16:24 >    46  B    0.9   0.0        0    32.0M    32.0M    0:29.78 sunlight-vortex-s
+15:16:25      48  B    2.3   0.0        0    32.0M    32.0M    0:39.09 sunlight-vortex-s
+15:16:25 >    46  B    0.5   0.0        0    32.0M    32.0M    0:29.80 sunlight-vortex-s
+15:16:26      48  B    2.1   0.0        0    32.0M    32.0M    0:39.14 sunlight-vortex-s
+15:16:26 >    46  B    1.3   0.0        0    32.0M    32.0M    0:29.83 sunlight-vortex-s
+15:16:27      48  B    2.1   0.0        0    32.0M    32.0M    0:39.14 sunlight-vortex-s
+15:16:27 >    46  B    1.3   0.0        0    32.0M    32.0M    0:29.83 sunlight-vortex-s
+15:16:28      48  B    1.6   0.0        0    32.0M    32.0M    0:39.20 sunlight-vortex-s
+15:16:28 >    46  B    0.9   0.0        0    32.0M    32.0M    0:29.87 sunlight-vortex-s
+15:16:29      48  B    1.7   0.0        0    32.0M    32.0M    0:39.24 sunlight-vortex-s
+15:16:29 >    46  B    0.9   0.0        0    32.0M    32.0M    0:29.89 sunlight-vortex-s
+15:16:30      48  B    1.7   0.0        0    32.0M    32.0M    0:39.24 sunlight-vortex-s
+15:16:30 >    46  B    0.9   0.0        0    32.0M    32.0M    0:29.89 sunlight-vortex-s
+15:16:31      48  +    1.7   0.0        0    32.0M    32.0M    0:39.31 sunlight-vortex-s
+15:16:31 >    46  B    1.5   0.0        0    32.0M    32.0M    0:29.95 sunlight-vortex-s
+15:16:32      48  B    1.1   0.0        0    32.0M    32.0M    0:39.33 sunlight-vortex-s
+15:16:32 >    46  B   21.6   0.0        0    32.0M    32.0M    0:30.38 sunlight-vortex-s
+15:16:33      48  B    1.1   0.0        0    32.0M    32.0M    0:39.33 sunlight-vortex-s
+15:16:33 >    46  B   21.6   0.0        0    32.0M    32.0M    0:30.38 sunlight-vortex-s
+15:16:34      48  B    1.7   0.0        0    32.0M    32.0M    0:39.40 sunlight-vortex-s
+15:16:34 >    46  B    2.4   0.0        0    32.0M    32.0M    0:30.48 sunlight-vortex-s
+15:16:35      48  B    1.6   0.0        0    32.0M    32.0M    0:39.44 sunlight-vortex-s
+15:16:35 >    46  R    0.6   0.0        0    32.0M    32.0M    0:30.49 sunlight-vortex-s
+15:16:36      48  B    1.6   0.0        0    32.0M    32.0M    0:39.44 sunlight-vortex-s
+15:16:36 >    46  R    0.6   0.0        0    32.0M    32.0M    0:30.49 sunlight-vortex-s
+15:16:37      48  B    1.7   0.0        0    32.0M    32.0M    0:39.51 sunlight-vortex-s
+15:16:37 >    46  B    1.3   0.0        0    32.0M    32.0M    0:30.55 sunlight-vortex-s
+15:16:38      48  B    1.9   0.0        0    32.0M    32.0M    0:39.54 sunlight-vortex-s
+15:16:38 >    46  B    2.0   0.0        0    32.0M    32.0M    0:30.59 sunlight-vortex-s
+15:16:39      48  B    1.9   0.0        0    32.0M    32.0M    0:39.54 sunlight-vortex-s
+15:16:39 >    46  B    2.0   0.0        0    32.0M    32.0M    0:30.59 sunlight-vortex-s
+15:16:40      48  B    2.0   0.0        0    32.0M    32.0M    0:39.63 sunlight-vortex-s
+15:16:40 >    46  B    1.4   0.0        0    32.0M    32.0M    0:30.64 sunlight-vortex-s
+15:16:41      48  B    1.9   0.0        0    32.0M    32.0M    0:39.67 sunlight-vortex-s
+15:16:41 >    46  B    1.4   0.0        0    32.0M    32.0M    0:30.67 sunlight-vortex-s
+15:16:42      48  B    1.9   0.0        0    32.0M    32.0M    0:39.67 sunlight-vortex-s
+15:16:42 >    46  B    1.4   0.0        0    32.0M    32.0M    0:30.67 sunlight-vortex-s
+15:16:43      48  B    1.4   0.0        0    32.0M    32.0M    0:39.73 sunlight-vortex-s
+15:16:43 >    46  B    1.4   0.0        0    32.0M    32.0M    0:30.73 sunlight-vortex-s
