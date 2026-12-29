@@ -319,3 +319,28 @@ mod tests {
         }
     }
 }
+
+/// Convert the shell's segment frame to printable stream output.
+pub fn stream(frame: &str) -> String {
+    if !frame.contains('\t') {
+        return frame.into();
+    }
+    if frame.starts_with("p\t") {
+        return alloc::format!("{} ", plain(frame));
+    }
+    let mut output = String::new();
+    for field in frame.split('\t').skip(1) {
+        let Some(value) = field.get(1..) else {
+            continue;
+        };
+        let color = match field.as_bytes()[0] {
+            b'e' | b'r' => "31",
+            b'k' => "32",
+            b'u' => "36",
+            b'a' | b'i' | b'd' => "1;33",
+            _ => "0",
+        };
+        let _ = write!(output, "\x1b[{color}m{value}\x1b[0m ");
+    }
+    output
+}

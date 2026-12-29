@@ -1,5 +1,6 @@
 //! Bounded SunShell control messages shared with the graphical footer.
 pub struct OscParser {
+    pub(crate) foreground: bool,
     state: u8,
     body: [u8; 512],
     body_len: usize,
@@ -9,6 +10,7 @@ impl OscParser {
     pub const fn new() -> Self {
         Self {
             state: 0,
+            foreground: false,
             body: [0; 512],
             body_len: 0,
         }
@@ -126,15 +128,21 @@ impl OscParser {
     /// Restore the shell before processing the bytes after its completion marker.
     pub fn feed_stream(&mut self, grid: &mut crate::TerminalCore, bytes: &[u8]) {
         let mut scratch = [0; 514];
+        let mut foreground = self.foreground;
         for chunk in bytes.chunks(512) {
             let mut used = 0;
             self.feed(chunk, &mut scratch, &mut used, |text, body| {
                 grid.feed(text);
+                if matches!(parse_osc(body), OscCmd::AppStart(_)) {
+                    foreground = true;
+                }
                 if matches!(parse_osc(body), OscCmd::AppDone) {
+                    foreground = false;
                     grid.finish_foreground_app()
                 }
             });
             grid.feed(&scratch[..used]);
+            self.foreground = foreground;
         }
     }
 }

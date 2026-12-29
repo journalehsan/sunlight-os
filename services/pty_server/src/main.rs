@@ -915,6 +915,13 @@ pub extern "C" fn _start() -> ! {
                 && reply.label == PtyMsg::REPLY
                 && unpack_payload(&current_msg).contains(&3)
             {
+                // Only an authenticated master can reach here. An idle shell
+                // waits on the slave, whereas a foreground relay waits on the
+                // kernel scope. Deliver ETX to the idle editor as ordinary input.
+                let index = current_msg.words[0] as usize - 1;
+                if readers[index].is_some_and(ipc_deferred_reply_is_live) {
+                    server.sessions[index].input.push_slice(&[3]);
+                }
                 // A cancelled relay must escape a deferred full-buffer wait even
                 // before the master drains output. Authority was checked above.
                 if let Some(wait) = waiters[current_msg.words[0] as usize - 1].take() {

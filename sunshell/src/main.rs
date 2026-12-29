@@ -3794,7 +3794,7 @@ mod sunlight {
         }
     }
 
-    fn send_osc_prompt(
+    fn send_pty_prompt(
         service_cap: CapabilityToken,
         slave_cap: CapabilityToken,
         session_id: u64,
@@ -3811,12 +3811,13 @@ mod sunlight {
         };
         let text = &frame[..frame.floor_char_boundary(480)];
         if plain {
+            let stream = sunshell::prompt::stream(text);
             let _ = pty_write(
                 service_cap,
                 slave_cap,
                 session_id,
                 generation,
-                text.as_bytes(),
+                stream.as_bytes(),
             );
         } else {
             let wire = alloc::format!("\x1b]9001;{op};{text}\x07");
@@ -3934,15 +3935,13 @@ mod sunlight {
         let plain = plain || local_stream;
 
         #[cfg(feature = "graphical-sunrise")]
-        if terminal_app.is_none()
-            && shell.env.get("TERM_PROGRAM") == Some("Sunlight Terminal")
+        if (local_stream || shell.env.get("TERM_PROGRAM") == Some("Sunlight Terminal"))
             && shell.env.get("TERM") != Some("dumb")
         {
             shell.prompt.config.theme = sunshell::prompt::Theme::Sunrise;
         }
 
-        // Send welcome banner as content output, then prompt via OSC.
-        // The terminal shows content in the scroll area and the prompt in the footer.
+        let mut editor = sunshell::stream::Editor::default();
         let mut foreground_scope = 0;
         if let Some(bundle) = terminal_app {
             let deadline = monotonic_millis().saturating_add(2000);
@@ -3982,7 +3981,7 @@ mod sunlight {
         }
         pty_write_shell_output(service_cap, slave_cap, session_id, generation, &[]);
         if shell.fg_pid.is_none() {
-            send_osc_prompt(
+            send_pty_prompt(
                 service_cap,
                 slave_cap,
                 session_id,
@@ -4025,7 +4024,7 @@ mod sunlight {
                 send_osc_app_done(service_cap, slave_cap, session_id, generation);
                 let _ = pty_write(service_cap, slave_cap, session_id, generation, b"\n");
                 shell.finish_prompt_timer();
-                send_osc_prompt(
+                send_pty_prompt(
                     service_cap,
                     slave_cap,
                     session_id,
@@ -4051,7 +4050,11 @@ mod sunlight {
                 if n > 0 {
                     for &byte in &in_buf[..n] {
                         let byte = if plain && byte == 0x7f { 0x08 } else { byte };
-                        if plain && byte == 4 && shell.line_len == 0 {
+                        if plain
+                            && byte == 4
+                            && shell.line_len == 0
+                            && matches!(shell.passwd_state, PasswdState::None)
+                        {
                             let _ = ipc_call(
                                 service_cap,
                                 IpcMsg::with_label(PtyMsg::CLOSE_SLAVE)
@@ -4061,11 +4064,57 @@ mod sunlight {
                             );
                             sunlight_libc::exit(0);
                         }
-                        if byte == 0x1f {
+                        if plain && matches!(shell.passwd_state, PasswdState::None) {
+                            if byte == 3 {
+                                shell.line_len = 0;
+                                editor.finish("");
+                                shell.env.set("?", "130");
+                                let _ = pty_write(
+                                    service_cap,
+                                    slave_cap,
+                                    session_id,
+                                    generation,
+                                    b"^C\n",
+                                );
+                                send_pty_prompt(
+                                    service_cap,
+                                    slave_cap,
+                                    session_id,
+                                    generation,
+                                    &mut shell,
+                                    plain,
+                                );
+                                continue;
+                            }
+                            if !matches!(byte, b'\r' | b'\n') {
+                                let feedback = editor.edit(
+                                    byte,
+                                    &mut shell.line,
+                                    &mut shell.line_len,
+                                    |prefix| {
+                                        sunshell::completion::suffix(prefix, &shell.cwd, &shell.env)
+                                    },
+                                );
+                                let _ = pty_write(
+                                    service_cap,
+                                    slave_cap,
+                                    session_id,
+                                    generation,
+                                    feedback.as_bytes(),
+                                );
+                                continue;
+                            }
+                            editor.finish(
+                                core::str::from_utf8(&shell.line[..shell.line_len]).unwrap_or(""),
+                            );
+                            cmd_len = shell.line_len.min(cmd_buf.len());
+                            cmd_buf[..cmd_len].copy_from_slice(&shell.line[..cmd_len]);
+                        }
+                        if !plain && byte == 0x1f {
                             completion_len = Some(0);
                             continue;
                         }
-                        if byte == 0x1e {
+                        if !plain && byte == 0x1e {
                             completion_len = None;
                             continue;
                         }
@@ -4110,7 +4159,9 @@ mod sunlight {
                         let is_enter = byte == b'\n' || byte == b'\r';
 
                         // Accumulate command name for app_start OSC.
-                        if byte == 0x08 || byte == 0x7f {
+                        if plain {
+                            // Command captured from the edited line, never password input.
+                        } else if byte == 0x08 || byte == 0x7f {
                             if cmd_len > 0 {
                                 cmd_len -= 1;
                             }
@@ -4141,21 +4192,10 @@ mod sunlight {
                         } else {
                             None
                         };
-                        let prior_len = shell.line_len;
                         let (out, out_len) = shell.handle_byte(byte);
                         if echo {
-                            let typed = [byte];
-                            let feedback: &[u8] = if is_enter {
-                                b"\n"
-                            } else if byte == 8 && shell.line_len < prior_len {
-                                b"\x08 \x08"
-                            } else if shell.line_len > prior_len {
-                                &typed
-                            } else {
-                                b""
-                            };
                             let _ =
-                                pty_write(service_cap, slave_cap, session_id, generation, feedback);
+                                pty_write(service_cap, slave_cap, session_id, generation, b"\n");
                         }
                         pty_write_shell_output(
                             service_cap,
@@ -4213,7 +4253,7 @@ mod sunlight {
                                     generation,
                                     b"\n",
                                 );
-                                send_osc_prompt(
+                                send_pty_prompt(
                                     service_cap,
                                     slave_cap,
                                     session_id,

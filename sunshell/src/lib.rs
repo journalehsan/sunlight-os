@@ -21,3 +21,4 @@ pub mod script_parser;
 pub mod shellenv;
 #[cfg(test)]
 mod sysfetch;
+pub mod stream;

@@ -342,9 +342,10 @@ pub fn spawn_shell(
         &arg_generation[..apg_len],
         &arg_service[..apc_len],
         &arg_slave[..apsl_len],
+        b"--local-stream",
         startup_app.unwrap_or_default(),
     ];
-    let argc = if startup_app.is_some() { 6 } else { 5 };
+    let argc = if startup_app.is_some() { 7 } else { 6 };
     {
         let mut env = alloc::vec::Vec::new();
         for index in 0..sunlight_ipc::spawn_env::MAX_ENTRIES {
@@ -375,12 +376,7 @@ pub fn spawn_shell(
             Some(size) => alloc::format!("Fira Code {size} px"),
             None => alloc::string::String::from("MiniType"),
         };
-        // SunShell reserves Sunrise's structured prompt for the application footer.
-        let program = if startup_app == Some(b"--local-stream") {
-            "TerminalView"
-        } else {
-            TERMINAL_TITLE
-        };
+        let program = TERMINAL_TITLE;
         env.extend_from_slice(
             alloc::format!("TERM_PROGRAM={program}\0SUNLIGHT_TERM_FONT={font}\0").as_bytes(),
         );
@@ -444,10 +440,22 @@ pub struct NativePtyBackend {
     status: Status,
 }
 impl NativePtyBackend {
+    pub fn foreground(&self) -> bool {
+        self.osc.foreground
+    }
     pub fn open(
         service: CapabilityToken,
         size: TerminalWinsize,
         pixels: Option<u8>,
+    ) -> Result<Self, Error> {
+        Self::open_with(service, size, pixels, false, None)
+    }
+    pub fn open_with(
+        service: CapabilityToken,
+        size: TerminalWinsize,
+        pixels: Option<u8>,
+        symbols: bool,
+        startup: Option<&[u8]>,
     ) -> Result<Self, Error> {
         if !size.is_valid() {
             return Err(Error::Resize);
@@ -457,7 +465,7 @@ impl NativePtyBackend {
             pty.set_mode_timeout(0, 100).map_err(|_| Error::Launch)?;
             let slave = pty.attach_slave_timeout(100).map_err(|_| Error::Launch)?;
             let id = u64::from(sunlight_ipc::PTY_TTY_TAB_BASE) + pty.id;
-            let pid = spawn_shell(&pty, slave, id, Some(b"--local-stream"), false, pixels)
+            let pid = spawn_shell(&pty, slave, id, startup, symbols, pixels)
                 .map_err(|_| Error::Launch)?;
             if pty.set_foreground_process_timeout(pid, 100).is_err() {
                 let _ = libc::kill(pid, 15);

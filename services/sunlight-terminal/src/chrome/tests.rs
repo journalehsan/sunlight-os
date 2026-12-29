@@ -1,0 +1,348 @@
+use super::*;
+use std::fs;
+use std::time::{Duration, Instant};
+
+fn paint(h: &mut Host, w: u32, height: u32) {
+    let mut pixels = vec![0; (w * height) as usize];
+    h.view(
+        &mut Canvas::new(&mut pixels, w, w, height),
+        &Theme::sunlight_dark(),
+    );
+}
+fn screen(tab: &Tab) -> String {
+    let Pane::Shell { term, .. } = &tab.pane else {
+        panic!("expected shell")
+    };
+    let g = term.core();
+    (0..g.rows)
+        .flat_map(|r| (0..g.cols).map(move |c| g.cell(r, c).ch))
+        .collect()
+}
+fn wait(h: &mut Host, ready: impl Fn(&Host) -> bool) {
+    let start = Instant::now();
+    while !ready(h) {
+        assert!(start.elapsed() < Duration::from_secs(8));
+        h.update(Event::Tick);
+        std::thread::sleep(Duration::from_millis(1));
+    }
+}
+#[test]
+fn settings() {
+    let mut s = Settings::default();
+    s.parse("default_profile=chronos\nscale=integer\ntheme=light\nscrollback=32\nfont_size=18\ncwd=/tmp");
+    assert_eq!(
+        (s.default.id, s.history, s.light, s.pixels),
+        ("chronos", 32, Some(true), Some(18))
+    );
+    assert_eq!(s.scale, sunlight_ui_chronos::Scale::Integer);
+    s.parse("default_profile=unknown\nfont_size=500\ncwd=relative");
+    assert_eq!(s.cwd.as_deref(), Some("/tmp"));
+    assert_eq!(s.pixels, Some(18));
+}
+#[test]
+fn failure_and_recovery() {
+    let mut h = Host::new(Settings {
+        cwd: Some("/missing-sunterm02".into()),
+        ..Settings::default()
+    });
+    h.on_ready();
+    assert!(matches!(h.tabs[0].pane, Pane::End(_)));
+    h.settings.cwd = None;
+    h.open(PROFILES[0]);
+    h.request(Close::Tab(0));
+    assert_eq!(h.tabs.len(), 1);
+    assert_eq!(h.active, 0);
+    h.close_requested();
+    h.update(Event::key_press(1, true, false, false, false, false));
+    assert!(h.confirm.is_none());
+    for c in "exit 7\r".chars() {
+        h.update(Event::Key(c));
+    }
+    wait(
+        &mut h,
+        |h| matches!(&h.tabs[0].pane,Pane::End(msg) if msg.contains('7')),
+    );
+}
+#[test]
+fn mixed_tabs() {
+    let mut h = Host::new(Settings::default());
+    h.on_ready();
+    h.open(PROFILES[2]);
+    h.open(PROFILES[1]);
+    for _ in 0..400 {
+        h.step(false);
+        h.update(Event::Tick);
+    }
+    h.select(0);
+    for c in "echo $((600+34))\r".chars() {
+        h.update(Event::Key(c));
+    }
+    wait(&mut h, |h| screen(&h.tabs[0]).contains("634"));
+    for _ in 0..3600 {
+        h.update(Event::Tick);
+    }
+    let Pane::Guest(dn) = &h.tabs[1].pane else {
+        panic!()
+    };
+    assert!(!dn.visible());
+    assert!(!dn.needs_paint(now()));
+    let g = dn.session().unwrap().display();
+    let row: String = (0..80).map(|x| g.cell(x, 24).character as char).collect();
+    assert!(row.contains("F10 Menu"), "{row}");
+    h.update(Event::mouse_down(60, 12, 0));
+    h.update(Event::mouse_move(265, 12));
+    h.update(Event::mouse_up(265, 12, 0));
+    assert_eq!(h.active, 1);
+    assert_eq!(h.tabs[1].number, 1);
+    assert!(screen(&h.tabs[1]).contains("634"));
+    h.request(Close::Tab(0));
+    h.update(Event::Key('y'));
+    assert_eq!(h.active, 0);
+    assert!(screen(&h.tabs[0]).contains("634"));
+}
+fn usage() -> (usize, usize) {
+    let rss = fs::read_to_string("/proc/self/status")
+        .unwrap()
+        .lines()
+        .find(|line| line.starts_with("VmRSS:"))
+        .unwrap()
+        .split_whitespace()
+        .nth(1)
+        .unwrap()
+        .parse()
+        .unwrap();
+    (rss, fs::read_dir("/proc/self/fd").unwrap().count())
+}
+#[test]
+#[ignore = "run serialized for Linux process metrics"]
+fn profile() {
+    let mut h = Host::new(Settings::default());
+    let start = Instant::now();
+    for i in 1..=8 {
+        let at = Instant::now();
+        h.open(PROFILES[0]);
+        let open = at.elapsed();
+        wait(&mut h, |h| !screen(&h.tabs[h.active]).trim().is_empty());
+        paint(&mut h, 960, 560);
+        println!(
+            "tabs={i} open={open:?} first_text_and_paint={:?} rss_kib_fd={:?}",
+            at.elapsed(),
+            usage()
+        );
+        for ch in format!("echo $(({}+1))\r", 8000 + i * 10).chars() {
+            h.update(Event::Key(ch));
+        }
+    }
+    wait(&mut h, |h| {
+        h.tabs
+            .iter()
+            .enumerate()
+            .all(|(i, t)| screen(t).contains(&(8011 + i * 10).to_string()))
+    });
+    let switch = Instant::now();
+    for _ in 0..100 {
+        h.step(false);
+        paint(&mut h, 960, 560);
+    }
+    println!("100 switches with paint {:?}", switch.elapsed());
+    while h.tabs.len() > 1 {
+        h.close(Close::Tab(1));
+    }
+    let echo = Instant::now();
+    h.update(Event::Key('Z'));
+    wait(&mut h, |h| screen(&h.tabs[0]).contains('Z'));
+    paint(&mut h, 960, 560);
+    println!("echo and paint {:?}", echo.elapsed());
+    let settled = usage().1;
+    for i in 1..=100 {
+        h.open(PROFILES[0]);
+        paint(&mut h, 480, 320);
+        paint(&mut h, 960, 560);
+        for ch in "echo pending\r".chars() {
+            h.update(Event::Key(ch));
+        }
+        h.update(Event::Tick);
+        h.request(Close::Tab(1));
+        h.update(Event::Key('y'));
+        assert_eq!(h.tabs.len(), 1);
+        assert_eq!(usage().1, settled);
+        if i % 10 == 0 {
+            println!("cycle={i} rss_kib_fd={:?}", usage());
+        }
+    }
+    println!("total {:?}", start.elapsed());
+}
+#[test]
+#[ignore = "requires a Wayland compositor"]
+fn wayland() {
+    struct Smoke(Host, usize, usize);
+    impl App for Smoke {
+        fn on_ready(&mut self) -> bool {
+            self.0.on_ready()
+        }
+        fn view(&mut self, c: &mut Canvas, t: &Theme) {
+            self.0.view(c, t);
+            self.2 += 1;
+        }
+        fn poll_timeout_ms(&self) -> u64 {
+            1
+        }
+        fn update(&mut self, e: Event) -> bool {
+            let dirty = self.0.update(e);
+            if e != Event::Tick {
+                return dirty;
+            }
+            self.1 += 1;
+            match self.1 {
+                5 => {
+                    for ch in "echo $((71+25))\r".chars() {
+                        self.0.update(Event::Key(ch));
+                    }
+                }
+                80 => {
+                    self.0.update(Event::mouse_down(270, 15, 0));
+                    assert!(self.0.menu.is_some())
+                }
+                120 => {
+                    self.0.update(Event::mouse_down(120, 88, 0));
+                    assert_eq!(self.0.tabs[1].profile.id, "chronos")
+                }
+                180 => {
+                    self.0.desktop_shortcut(DesktopShortcut::NewTab);
+                    assert_eq!(self.0.tabs.len(), 2);
+                    self.0.step(true);
+                    self.0.settings.light = Some(true);
+                }
+                240 => {
+                    assert!(screen(&self.0.tabs[0]).contains("96"));
+                    self.0.open(PROFILES[0]);
+                }
+                320 => {
+                    assert_eq!(self.0.tabs.len(), 3);
+                    assert!(self.2 >= 5);
+                    println!("frames={}", self.2);
+                    request_close()
+                }
+                _ => return dirty,
+            }
+            true
+        }
+    }
+    sunlight_ui::wayland::run(&mut Smoke(Host::new(Settings::default()), 0, 0), config()).unwrap()
+}
+#[test]
+fn overflow_and_menu() {
+    let mut h = Host::new(Settings::default());
+    for _ in 0..8 {
+        h.tabs.push(Tab {
+            number: h.tabs.len() + 1,
+            profile: PROFILES[0],
+            pane: Pane::End(String::new()),
+        })
+    }
+    h.select(7);
+    for w in [320, 480, 640, 960, 1280] {
+        paint(&mut h, w, 300);
+        let s = chrome::Strip::new(w, 8, 7);
+        assert!(s
+            .tabs()
+            .any(|(i, r, close)| i == 7 && close.right() <= r.right()));
+        assert!(s.menu.right() < s.controls.minimize.x);
+        for _ in 0..20 {
+            h.update(Event::mouse_down(s.menu.x + 1, 12, 0));
+            assert!(h.menu.is_some());
+            h.update(Event::key_press(1, true, false, false, false, false));
+            assert!(h.menu.is_none());
+        }
+    }
+}
+
+#[test]
+fn simultaneous_guests_and_termination() {
+    let mut h = Host::new(Settings::default());
+    h.open(PROFILES[2]);
+    h.open(PROFILES[2]);
+    assert_eq!(h.tabs.len(), 2);
+    for _ in 0..4000 {
+        h.update(Event::Tick);
+    }
+    let character = |t: &Tab| {
+        let Pane::Guest(view) = &t.pane else {
+            panic!("Navigator unavailable")
+        };
+        view.session().unwrap().display().cell(41, 3)
+    };
+    let initial = character(&h.tabs[0]);
+    assert_eq!(initial, character(&h.tabs[1]));
+    h.update(Event::key_press(0x50, true, false, false, false, false));
+    for _ in 0..400 {
+        h.update(Event::Tick);
+    }
+    assert_ne!(initial, character(&h.tabs[1]));
+    assert_eq!(initial, character(&h.tabs[0]));
+    h.step(false);
+    h.request(Close::Tab(1));
+    h.update(Event::Key('y'));
+    assert_eq!(initial, character(&h.tabs[0]));
+    h.open(PROFILES[1]);
+    for _ in 0..200 {
+        h.update(Event::Tick);
+    }
+    for ch in "exit".chars() {
+        h.update(Event::Key(ch));
+    }
+    h.update(Event::key_press(28, true, false, false, false, false));
+    for _ in 0..1000 {
+        h.update(Event::Tick);
+    }
+    assert!(matches!(h.tabs[1].pane, Pane::End(_)));
+}
+
+#[test]
+#[ignore = "requires the isolated, running SUNTERM-02 VM"]
+fn ssh_stream() {
+    // Exercise OpenSSH as an ordinary hosted PTY application. No SSH
+    // profile, credentials or separate protocol implementation in Terminal.
+    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .unwrap();
+    let mut h = Host::new(Settings::default());
+    h.settings.cwd = Some(repo.to_str().unwrap().into());
+    h.on_ready();
+    let type_line = |h: &mut Host, line: &str| {
+        for ch in line.chars().chain(['\r']) {
+            h.update(Event::Key(ch));
+        }
+    };
+    type_line(
+        &mut h,
+        "exec ssh -o BatchMode=yes -F .sunterm-02-vm/ssh/config sunlight-dev",
+    );
+    wait(&mut h, |h| screen(&h.tabs[0]).contains("user@sunlight:~$"));
+    type_line(&mut h, "prompt set sunrise");
+    wait(&mut h, |h| screen(&h.tabs[0]).contains("* user@sunlight"));
+    for ch in "pd".chars() {
+        h.update(Event::Key(ch));
+    }
+    h.update(Event::key_press(0x4b, true, false, false, false, false));
+    type_line(&mut h, "w");
+    wait(&mut h, |h| screen(&h.tabs[0]).contains("/home/user"));
+    h.update(Event::key_press(0x48, true, false, false, false, false));
+    type_line(&mut h, "");
+    wait(&mut h, |h| {
+        screen(&h.tabs[0]).matches("/home/user").count() == 2
+    });
+    let mut pixels = vec![0; 960 * 560];
+    h.view(
+        &mut Canvas::new(&mut pixels, 960, 960, 560),
+        &Theme::sunlight_dark(),
+    );
+    let mut ppm = b"P6\n960 560\n255\n".to_vec();
+    for pixel in pixels {
+        ppm.extend_from_slice(&pixel.to_be_bytes()[1..]);
+    }
+    fs::write(repo.join("target/sunterm02/ssh.ppm"), ppm).unwrap();
+    type_line(&mut h, "exit");
+    wait(&mut h, |h| matches!(h.tabs[0].pane, Pane::End(_)));
+}

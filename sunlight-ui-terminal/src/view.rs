@@ -23,6 +23,7 @@ pub struct TerminalView {
     dragging: bool,
     selection: Option<(usize, usize)>,
     offset: usize,
+    pub scrollback_limit: usize,
     history: u64,
     alt: bool,
     dimensions: (usize, usize),
@@ -39,6 +40,7 @@ impl TerminalView {
             dragging: false,
             selection: None,
             offset: 0,
+            scrollback_limit: usize::MAX,
             history: 0,
             alt: false,
             dimensions: (0, 0),
@@ -91,7 +93,10 @@ impl TerminalView {
             }
         }
         if self.offset != 0 {
-            self.offset = self.offset.saturating_add(delta).min(g.scrollback_len());
+            self.offset = self
+                .offset
+                .saturating_add(delta)
+                .min(g.scrollback_len().min(self.scrollback_limit));
         } else if delta != 0 {
             self.selection = None
         }
@@ -221,7 +226,7 @@ impl TerminalView {
                 self.offset = self
                     .offset
                     .saturating_add_signed(3 * delta.signum() as isize)
-                    .min(g.scrollback_len());
+                    .min(g.scrollback_len().min(self.scrollback_limit));
                 self.selection = None;
             }
             Event::Key(ch) if self.focused() => {
