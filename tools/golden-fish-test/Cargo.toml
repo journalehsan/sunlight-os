@@ -1,6 +1,7 @@
 [package]
 name = "golden-fish-test"
-version = "0.1.0"
+version = "0.3.12280-alpha.3"
+
 edition = "2021"
 publish = false
 description = "Host qualification CLI for the Golden Fish and Rapid Rabbit document pipeline"

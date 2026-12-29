@@ -3,7 +3,8 @@ uac-gui-lifecycle-test = []
 
 [package]
 name = "sunlight-sessionctl"
-version = "0.3.11776-alpha.3"
+version = "0.3.12280-alpha.3"
+
 
 
 
