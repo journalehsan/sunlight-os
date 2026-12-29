@@ -1,0 +1,564 @@
+{
+  "milestone": "SUNEDIT-ENGINE-01",
+  "source": "97ad5547a",
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "editor_pass": 19,
+    "ui_app_rich_label_svg_pass": 309,
+    "with_wayland_keyboard_pass": 311,
+    "isolated_kwin_wayland_clipboard_pass": 1,
+    "example": "pass",
+    "x86_64_unknown_none_ui_check": "pass",
+    "session_pairs": 256
+  },
+  "performance": {
+    "method": "editor_sample, single sequential release process per version, 63 ASCII bytes plus LF per line. Private KiB is process smaps_rollup after load. Positions are first, middle and trailing empty row. Null indicates no history entry. Event timing excludes paint.",
+    "baseline": "8f14630fd",
+    "before": [
+      {
+        "bytes": 1024,
+        "init_ns": 10761,
+        "load_ns": 7587,
+        "private_kib": 1668,
+        "wheel_100_ns": 1875,
+        "edit_ns": [
+          {
+            "insert": 3710,
+            "backspace": 754,
+            "undo": 3578,
+            "redo": 1115
+          },
+          {
+            "insert": 884,
+            "backspace": 1765,
+            "undo": 913,
+            "redo": 818
+          },
+          {
+            "insert": 796,
+            "backspace": 1685,
+            "undo": 908,
+            "redo": 764
+          }
+        ]
+      },
+      {
+        "bytes": 102400,
+        "init_ns": 1100,
+        "load_ns": 223834,
+        "private_kib": 2144,
+        "wheel_100_ns": 1730,
+        "edit_ns": [
+          {
+            "insert": 36882,
+            "backspace": 39740,
+            "undo": 162115,
+            "redo": 94720
+          },
+          {
+            "insert": 7267,
+            "backspace": 37870,
+            "undo": 130607,
+            "redo": 94436
+          },
+          {
+            "insert": 9107,
+            "backspace": 40551,
+            "undo": 127932,
+            "redo": 103578
+          }
+        ]
+      },
+      {
+        "bytes": 1048576,
+        "init_ns": 1843,
+        "load_ns": 1937644,
+        "private_kib": 6432,
+        "wheel_100_ns": 2054,
+        "edit_ns": [
+          {
+            "insert": 412956,
+            "backspace": 511268,
+            "undo": 1758890,
+            "redo": 952335
+          },
+          {
+            "insert": 186219,
+            "backspace": 418344,
+            "undo": 1046663,
+            "redo": 950336
+          },
+          {
+            "insert": 183139,
+            "backspace": 176148,
+            "undo": 783062,
+            "redo": 834644
+          }
+        ]
+      },
+      {
+        "bytes": 10485760,
+        "init_ns": 3418,
+        "load_ns": 12417618,
+        "private_kib": 50352,
+        "wheel_100_ns": 1466,
+        "edit_ns": [
+          {
+            "insert": 2509266,
+            "backspace": 3265939,
+            "undo": null,
+            "redo": null
+          },
+          {
+            "insert": 2384233,
+            "backspace": 2149029,
+            "undo": null,
+            "redo": null
+          },
+          {
+            "insert": 1278861,
+            "backspace": 1957933,
+            "undo": null,
+            "redo": null
+          }
+        ]
+      },
+      {
+        "bytes": 16777216,
+        "init_ns": 2670,
+        "load_ns": 14201878,
+        "private_kib": 90288,
+        "wheel_100_ns": 990,
+        "edit_ns": [
+          {
+            "insert": 3658159,
+            "backspace": 4236777,
+            "undo": null,
+            "redo": null
+          },
+          {
+            "insert": 3119340,
+            "backspace": 3440006,
+            "undo": null,
+            "redo": null
+          },
+          {
+            "insert": 1877252,
+            "backspace": 3279240,
+            "undo": null,
+            "redo": null
+          }
+        ]
+      }
+    ],
+    "after": [
+      {
+        "bytes": 1024,
+        "init_ns": 12579,
+        "load_ns": 4166,
+        "private_kib": 1588,
+        "wheel_100_ns": 1982,
+        "edit_ns": [
+          {
+            "insert": 8383,
+            "backspace": 2207,
+            "undo": 690,
+            "redo": 304
+          },
+          {
+            "insert": 980,
+            "backspace": 764,
+            "undo": 205,
+            "redo": 211
+          },
+          {
+            "insert": 2680,
+            "backspace": 773,
+            "undo": 216,
+            "redo": 228
+          }
+        ]
+      },
+      {
+        "bytes": 102400,
+        "init_ns": 1219,
+        "load_ns": 193838,
+        "private_kib": 2032,
+        "wheel_100_ns": 1618,
+        "edit_ns": [
+          {
+            "insert": 4639,
+            "backspace": 1028,
+            "undo": 273,
+            "redo": 221
+          },
+          {
+            "insert": 837,
+            "backspace": 555,
+            "undo": 166,
+            "redo": 163
+          },
+          {
+            "insert": 780,
+            "backspace": 522,
+            "undo": 170,
+            "redo": 159
+          }
+        ]
+      },
+      {
+        "bytes": 1048576,
+        "init_ns": 2102,
+        "load_ns": 1769226,
+        "private_kib": 5512,
+        "wheel_100_ns": 1314,
+        "edit_ns": [
+          {
+            "insert": 5194,
+            "backspace": 1553,
+            "undo": 2954,
+            "redo": 304
+          },
+          {
+            "insert": 1122,
+            "backspace": 613,
+            "undo": 241,
+            "redo": 200
+          },
+          {
+            "insert": 1078,
+            "backspace": 673,
+            "undo": 257,
+            "redo": 194
+          }
+        ]
+      },
+      {
+        "bytes": 10485760,
+        "init_ns": 2623,
+        "load_ns": 13374552,
+        "private_kib": 41364,
+        "wheel_100_ns": 1336,
+        "edit_ns": [
+          {
+            "insert": 2815,
+            "backspace": 1048,
+            "undo": 378,
+            "redo": 204
+          },
+          {
+            "insert": 791,
+            "backspace": 511,
+            "undo": 116,
+            "redo": 155
+          },
+          {
+            "insert": 4968,
+            "backspace": 602,
+            "undo": 120,
+            "redo": 168
+          }
+        ]
+      },
+      {
+        "bytes": 16777216,
+        "init_ns": 2269,
+        "load_ns": 16762829,
+        "private_kib": 67212,
+        "wheel_100_ns": 1015,
+        "edit_ns": [
+          {
+            "insert": 3423,
+            "backspace": 1162,
+            "undo": 406,
+            "redo": 205
+          },
+          {
+            "insert": 632,
+            "backspace": 434,
+            "undo": 123,
+            "redo": 116
+          },
+          {
+            "insert": 1210,
+            "backspace": 391,
+            "undo": 85,
+            "redo": 137
+          }
+        ]
+      }
+    ],
+    "after_revision": "d02c6a18e",
+    "final": [
+      {
+        "bytes": 1024,
+        "init_ns": 15000,
+        "load_ns": 3742,
+        "private_kib": 1596,
+        "wheel_100_ns": 2019,
+        "edit_ns": [
+          {
+            "insert": 4629,
+            "backspace": 1811,
+            "undo": 538,
+            "redo": 326
+          },
+          {
+            "insert": 988,
+            "backspace": 838,
+            "undo": 263,
+            "redo": 258
+          },
+          {
+            "insert": 3096,
+            "backspace": 835,
+            "undo": 235,
+            "redo": 232
+          }
+        ]
+      },
+      {
+        "bytes": 102400,
+        "init_ns": 1310,
+        "load_ns": 303623,
+        "private_kib": 1976,
+        "wheel_100_ns": 1400,
+        "edit_ns": [
+          {
+            "insert": 9646,
+            "backspace": 1405,
+            "undo": 520,
+            "redo": 265
+          },
+          {
+            "insert": 975,
+            "backspace": 550,
+            "undo": 220,
+            "redo": 175
+          },
+          {
+            "insert": 1095,
+            "backspace": 717,
+            "undo": 248,
+            "redo": 219
+          }
+        ]
+      },
+      {
+        "bytes": 1048576,
+        "init_ns": 1571,
+        "load_ns": 1494700,
+        "private_kib": 5456,
+        "wheel_100_ns": 961,
+        "edit_ns": [
+          {
+            "insert": 1410,
+            "backspace": 677,
+            "undo": 2555,
+            "redo": 194
+          },
+          {
+            "insert": 664,
+            "backspace": 469,
+            "undo": 117,
+            "redo": 122
+          },
+          {
+            "insert": 776,
+            "backspace": 376,
+            "undo": 149,
+            "redo": 126
+          }
+        ]
+      },
+      {
+        "bytes": 10485760,
+        "init_ns": 1821,
+        "load_ns": 13315225,
+        "private_kib": 40020,
+        "wheel_100_ns": 1134,
+        "edit_ns": [
+          {
+            "insert": 3719,
+            "backspace": 918,
+            "undo": 307,
+            "redo": 120
+          },
+          {
+            "insert": 671,
+            "backspace": 587,
+            "undo": 123,
+            "redo": 157
+          },
+          {
+            "insert": 4746,
+            "backspace": 518,
+            "undo": 190,
+            "redo": 213
+          }
+        ]
+      },
+      {
+        "bytes": 16777216,
+        "init_ns": 2357,
+        "load_ns": 15888170,
+        "private_kib": 67160,
+        "wheel_100_ns": 1062,
+        "edit_ns": [
+          {
+            "insert": 3008,
+            "backspace": 1021,
+            "undo": 318,
+            "redo": 135
+          },
+          {
+            "insert": 923,
+            "backspace": 597,
+            "undo": 197,
+            "redo": 214
+          },
+          {
+            "insert": 1131,
+            "backspace": 444,
+            "undo": 139,
+            "redo": 190
+          }
+        ]
+      }
+    ]
+  },
+  "native": {
+    "vm": "/tmp/sunlight-devvm03-isolated",
+    "canonical_vm_changed": false,
+    "display": "KVM 1280x720 default scale",
+    "historical_reference": "../apps/SUNEDIT-UI-01-results.json#independent_editor",
+    "generation_68": {
+      "version": "0.3.11776-alpha.3",
+      "revision": "d02c6a18e35a00fbb632e1c2cb5170fed351ab98",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "aa91329f8b50cddcc688dd1ad950f2d4c780e012e15a08f884b12a3a32daa12d",
+        "boot/sunlight-resources.bin": "530bd085dcf6d0f7af347df208ec50df2cd25c31e90cf7843b9b5875646f5305"
+      },
+      "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+      "id": "5f692b3c166b5012d425a94ad38750261d843b07d746582e7a4dd07d51cc3172",
+      "dirty_reason": "untracked milestone Markdown",
+      "app_sha256": "a90222a813f2d2566c2dd609694aa9d8dc3ce8a5f75024f8c1c89fb3b869b337",
+      "elf_bytes": 2392712,
+      "expected_installed_running_match": true,
+      "post_desktop_ssh": true,
+      "verified_pids": [
+        55,
+        60,
+        66
+      ],
+      "detached_reaped_removed": [
+        55,
+        60,
+        66
+      ],
+      "user_frames_reaped": [
+        660,
+        725,
+        725
+      ],
+      "remaining_instances": 0,
+      "run_to_visible_ms": 80,
+      "private_mib_rounded": 2.5,
+      "idle_cpu_percent": "<0.1",
+      "burst_first_line": 43,
+      "burst_settled_line": 44,
+      "wheel_rows": 3,
+      "reads": [
+        {
+          "path": "/tmp/engine.txt",
+          "reader": "SSH cat and wc",
+          "bytes": 44,
+          "text": "سلام دنیا abc\nRead only\n\nengine test"
+        },
+        {
+          "path": "/tmp/engine.txt",
+          "reader": "SSH cat and wc after reopen and second save",
+          "bytes": 45,
+          "text": "سلام دنیا abc!\nRead only\n\nengine test"
+        },
+        {
+          "path": "/tmp/locked.txt",
+          "reader": "desktop terminal cat, SSH ls",
+          "bytes": 10,
+          "text": "Read only\n"
+        }
+      ],
+      "screenshots": [
+        "sunedit-engine-01/dark.png",
+        "sunedit-engine-01/light.png",
+        "sunedit-engine-01/search.png",
+        "sunedit-engine-01/readonly.png",
+        "sunedit-engine-01/reopen.png",
+        "sunedit-engine-01/cat.png"
+      ]
+    },
+    "generation_69": {
+      "version": "0.3.11776-alpha.3",
+      "revision": "97ad5547aadbc55826d694de69bbbd3cfe9bd09c",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "7f2756bba39704b4bf81f10cb260289fcd5fe2bbe8e3258988d04ce58a80e79e",
+        "boot/sunlight-resources.bin": "530bd085dcf6d0f7af347df208ec50df2cd25c31e90cf7843b9b5875646f5305"
+      },
+      "home": "27071291-96d8-418a-91c4-805a150bbcb9",
+      "id": "fcabc59b57543e05c52f6d40763fcec74768a64ebb985d05983b378792a77365",
+      "dirty_reason": "untracked milestone documentation and captures",
+      "app_sha256": "74217115f4dc49dd9073fc44898904479d8f6c930261357a619c3fe7fc09c22c",
+      "elf_bytes": 2392712,
+      "expected_installed_running_match": true,
+      "post_desktop_ssh": true,
+      "verified_pids": [
+        54,
+        59
+      ],
+      "detached_reaped": [
+        54,
+        59
+      ],
+      "user_frames_reaped": [
+        725,
+        725
+      ],
+      "remaining_instances": 0,
+      "reads": [
+        {
+          "path": "/tmp/test.txt",
+          "reader": "SSH cat and wc",
+          "bytes": 25,
+          "text": "سلام abc\nRead only\nxy"
+        }
+      ],
+      "screenshots": [
+        "sunedit-engine-01/final-dark.png",
+        "sunedit-engine-01/final-light.png"
+      ],
+      "checks": [
+        "identical replacement",
+        "undo and redo",
+        "read-only copy",
+        "tab cycling",
+        "mixed script save and reopen",
+        "search",
+        "light and dark"
+      ]
+    },
+    "state": "stopped"
+  },
+  "qualification": "partial",
+  "limits": [
+    "Scalar deletion and navigation",
+    "512 KiB native open limit",
+    "Single performance samples",
+    "No system-wide leak claim",
+    "Native resize evidence inherited from SUNEDIT-UI-01",
+    "Temporary backing files can remain after close"
+  ]
+}
