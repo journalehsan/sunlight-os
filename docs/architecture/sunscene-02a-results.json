@@ -1,0 +1,66 @@
+{
+  "milestone": "SUNSCENE-02A",
+  "date": "2026-12-29",
+  "status": "PARTIAL",
+  "revision": "c4cf26ede792fc942338486cddd737aae22dc719",
+  "dirty": true,
+  "prerequisites": ["local SUNSCENE-01B", "local SUNUI-MEDIA-01", "local GF-HTMLMEDIA-01 snapshot counters"],
+  "build": {
+    "rustc": "1.98.0-nightly (8954863c8 2026-06-05)",
+    "profile": "dev",
+    "linux_sha256": "f9fbf81da03fe6051d67b420e8635b24283495e928d062620b2c4407789c88ce",
+    "none_sha256": "0d56ad1bc51a09229863725a882fbc2a67f110ef4524c7a2c99230e0d63ea514",
+    "inputs": "sunscene-02a/hashes"
+  },
+  "gates": {
+    "integration": "PASS",
+    "derivative_identity": "PASS",
+    "wayland_picker_and_playback": "PASS",
+    "wayland_resize_and_controls": "PASS",
+    "hosted_lifecycle": "PASS",
+    "fullscreen": "NOT_RUN",
+    "scanout": "NOT_RUN",
+    "native_link": "PASS",
+    "native_512_mib": "BLOCKED",
+    "native_2048_mib": "BLOCKED",
+    "native_files_and_picker": "BLOCKED",
+    "native_lifecycle": "BLOCKED",
+    "performance_comparison": "PARTIAL",
+    "scene": "PASS",
+    "ui_media": "PASS",
+    "ui_wayland_svg": "PASS",
+    "ui_default_svg": "FAIL",
+    "media_video": "PASS",
+    "media_vorbis": "FAIL",
+    "rabbit_default": "PASS",
+    "proposed_sample_budget": "FAIL",
+    "iso_delta": "NOT_RUN"
+  },
+  "sample_profile": {"container":"avi","codec":"mjpeg","profile":"Baseline","width":320,"height":180,"fps":"24/1","pixel_format":"yuvj420p","audio_streams":0},
+  "samples": [
+    {"name":"First Light","path":"target/sunscene-01b/First Light.avi","bytes":2770370,"sha256":"3e41b78caeedd0f31bb83c9abf356cbde4ee5993edadae166571cd0027d2f1f2","frames":360,"duration_ms":15000},
+    {"name":"Blue World","path":"target/sunscene-01b/Blue World.avi","bytes":4576172,"sha256":"f3c190f1bc4f6fb579045ed48bc227465e11c8a5070c270a18166f2abe4db786","frames":360,"duration_ms":15000}
+  ],
+  "distribution": {"bytes":7346542,"proposed_budget_bytes":2097152,"packaging_changed":false},
+  "wayland": {
+    "desktop":"Manjaro 27.2 Hyprland 0.57.2",
+    "elapsed_basis":"Ready paint to first Ended paint",
+    "commit_basis":"Ready inclusive to Ended exclusive, including redraws",
+    "runs":[
+      {"name":"First Light","elapsed_us":15007437,"decoded":360,"published":360,"clock_dropped":0,"distinct_paints":360,"surface_commits":361,"presented":null,"max_distinct_paint_gap_us":52938,"cpu_core_percent":15.78,"peak_private_kib":12188,"peak_rss_kib":14468,"mem_available_kib":[17795452,18342060],"tasks":2,"media_workers":1},
+      {"name":"Blue World","elapsed_us":15005159,"decoded":360,"published":360,"clock_dropped":0,"distinct_paints":360,"surface_commits":363,"presented":null,"max_distinct_paint_gap_us":53243,"cpu_core_percent":16.41,"peak_private_kib":12188,"peak_rss_kib":14468,"mem_available_kib":[17744732,18289664],"tasks":2,"media_workers":1}
+    ],
+    "screenshots":["first.png","ended.png","paused.png","blue.png","malformed.png"],
+    "evidence_directory":"sunscene-02a/",
+    "process_cycles":{"count":20,"closed_playing":10,"closed_paused":10,"surface_destroys":20,"peak_tasks":2,"peak_private_kib":11988},
+    "isolated_test":{"cycles":20,"tasks_idle_live_closed":[2,3,2],"fds_idle_live_closed":[4,5,4],"idle_private_kib":1356,"last_12_closed_private_kib":1848}
+  },
+  "first_light_canvas": {
+    "historical":{"elapsed_s":15.00023,"cpu_core_percent":12.24,"peak_private_kib":3608,"decoded":360,"painted":360,"dropped":0},
+    "before":{"elapsed_s":[15.000812631,15.000311462],"cpu_ticks":[162,192],"peak_private_kib":[3584,3608],"tasks":2},
+    "after":{"elapsed_s":[15.003654022,15.002235403],"cpu_ticks":[194,168],"peak_private_kib":[4080,4108],"tasks":3},
+    "ticks_per_second":100,"decoded_each":360,"painted_each":360,"dropped_each":0
+  },
+  "native":{"reason":"No explicitly authorized disposable identity. Protected generation 60 stopped, different revision.","deployment":false,"running_payload":null,"screenshots":[],"measurements":[]},
+  "regressions":{"scene_default_passed":6,"scene_opt_in_passed":2,"resolver_passed":6,"ui_media_default_passed":8,"ui_wayland_svg_passed":320,"media_passed":67,"rabbit_passed":307,"failures":["Horizon SVG without svg feature","Vorbis decoded 9346368 vs 9345828 expected"]}
+}

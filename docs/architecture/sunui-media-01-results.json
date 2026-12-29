@@ -1,0 +1,117 @@
+{
+  "milestone": "SUNUI-MEDIA-01",
+  "date": "2026-12-29",
+  "base": "c4cf26ede792fc942338486cddd737aae22dc719",
+  "report": "sunui-media-01.md",
+  "status": "PARTIAL",
+  "integration_prerequisite": "Uncommitted SUNSCENE-01B sunlight-media VideoSession, export and supporting AVI changes must land before or with this companion.",
+  "implementation": {
+    "crate": "sunlight-ui-media",
+    "current_paths": ["Scene -> VideoSession -> local painter", "Mina -> MediaPlayer -> audiod"],
+    "new_paths": ["Source -> Controller -> worker -> VideoSession or native MediaPlayer or hosted WavDecoder -> latest Snapshot -> MediaView / MediaPlayer -> Canvas", "DecodedFrame -> MediaView.draw_frame -> Canvas"],
+    "controller": ["load", "command", "poll", "snapshot", "cancel", "close"],
+    "commands": ["Play", "Pause", "Stop", "Seek(ms)", "Volume(0..100)", "Mute(bool)"],
+    "states": ["Idle", "Loading", "Ready", "Playing", "Paused", "Ended", "Error"],
+    "ownership": "Host owns Controller, worker owns active source and backend, widgets borrow presentation. Replacement invalidates the outgoing generation.",
+    "native": "Window, shared-descriptor worker, adaptive allocator, existing audio player and Display",
+    "linux": "Wayland SHM, local file cursor, demo-only ALSA AudioSink",
+    "bounds": {
+      "commands": 16,
+      "pending_loads": 1,
+      "latest_snapshots": 1,
+      "decoder_leases": 2,
+      "input_buffer_bytes": 4096,
+      "compressed_packet_max_bytes": 1048576,
+      "jpeg_scratch_max_bytes": 131072,
+      "async_presentation_copies_per_published_picture": 1,
+      "direct_intermediate_copies": 0,
+      "async_transient_pictures_excluding_extra_client_clones": 3,
+      "picture_bytes_320x180": 230400,
+      "pcm_packet_bytes": 4096,
+      "native_adapter_stack_kib": 512,
+      "native_audio_worker_stack_kib": 256
+    }
+  },
+  "gates": {
+    "host_build": "PASS",
+    "host_clippy_no_deps": "PASS",
+    "native_none_demo_link": "PASS",
+    "native_512_mib": "NOT_RUN",
+    "native_2048_mib": "NOT_RUN",
+    "native_identity": "BLOCKED",
+    "wayland_smoke": "PASS",
+    "manual_visual_review": "NOT_RUN",
+    "host_avi_mjpg_silent": "PASS",
+    "host_streamed_wav_pcm16_48000_stereo": "PASS",
+    "audible_device_output": "NOT_RUN",
+    "audio_seek_mute_volume_capture": "PASS",
+    "video_seek": "BLOCKED",
+    "fullscreen_request_and_exit": "PASS",
+    "window_fullscreen": "BLOCKED",
+    "synchronized_av": "BLOCKED",
+    "network_buffering": "BLOCKED",
+    "html5_design_mapping": "PASS",
+    "html_media_element_runtime": "NOT_RUN",
+    "production_readiness": "PARTIAL"
+  },
+  "guest": {
+    "reason": "No explicitly authorized disposable DevVM identity. No deployment, boot, payload verification or VM changes.",
+    "running_payload_hash": null
+  },
+  "demo": {
+    "example": "sunlight-ui-media/examples/demo/main.rs",
+    "requested_lowercase_asset_paths_present": false,
+    "inputs": [
+      {"path": "target/sunscene-01b/First Light.avi", "sha256": "3e41b78caeedd0f31bb83c9abf356cbde4ee5993edadae166571cd0027d2f1f2"},
+      {"path": "target/sunscene-01b/Blue World.avi", "sha256": "f3c190f1bc4f6fb579045ed48bc227465e11c8a5070c270a18166f2abe4db786"},
+      {"path": "assets/video/sunlight-scene-sample.avi"},
+      {"path": "assets/sounds/melody-mina-sample-48k-stereo.wav"}
+    ],
+    "wayland": {
+      "draws_at_video_checkpoint": 30,
+      "custom_paused_ms": 500,
+      "standard_playing_ms": 1208,
+      "replacement_wav_alsa_null_eof_ms": 6000,
+      "surface_commits_including_setup": 33,
+      "surface_destroy_observed": true,
+      "scanout_verified": false
+    },
+    "host_pair": {"elapsed_ms": 15002.306, "eof_positions_ms": [15000, 15000], "changed_snapshots_including_state_changes": [361, 361]}
+  },
+  "tests": {
+    "widget_default": {"status": "PASS", "passed": 8},
+    "optional_pair": {"status": "PASS", "passed": 1},
+    "isolated_resources": {"status": "PASS", "passed": 2},
+    "sunlight_ui_combined": {"status": "PASS", "passed": 315, "ignored": 1},
+    "sunlight_ui_wayland_keyboard_without_svg": {"status": "FAIL", "passed": 307, "failed": 1, "ignored": 1, "reason": "Horizon SVG unavailable"},
+    "sunlight_ui_wayland_keyboard_svg": {"status": "PASS", "passed": 309, "ignored": 1},
+    "sunlight_scene": {"status": "PASS", "passed": 6, "ignored": 1},
+    "golden_fish": {"status": "PASS", "passed": 50},
+    "gf_harness_supported": {"status": "PASS", "passed": 17},
+    "sunlight_media": {"status": "FAIL", "passed": 67, "failed": 1, "ignored": 1, "reason": "full_bundled_song_decodes_to_the_declared_frame_count", "actual": 9346368, "expected": 9345828},
+    "melody_mina_lib": {"status": "FAIL", "passed": 25, "failed": 2, "failures": ["recursively_discovers_valid_media_and_sorts_deterministically", "bundled_mp3_examples_appear_in_music_scan_and_show_their_covers"]},
+    "melody_mina_linux_bin_tests": {"status": "BLOCKED", "reason": "Native-only imports and duplicate panic_impl"}
+  },
+  "resources": {
+    "status": "PARTIAL",
+    "scope": "Single Linux optimized dev run per process. 320x180 Canvas, 5 s Scene sample, 2 s pause, approximately 10 ms procfs sampling. Closed sample after 100 ms.",
+    "inline_bytes": {"MediaView": 2, "MediaPlayer": 16, "Controller": 128, "Snapshot": 88, "VideoSession_LocalFile": 696},
+    "sample_order": ["idle", "sampled_peak", "closed"],
+    "ticks_per_second": 100,
+    "direct": {"private_kib": [1416, 2056, 1692], "rss_kib": [3416, 4120, 3756], "tasks": [2, 2, 2], "fds": [4, 5, 4], "play_ticks": 37, "paused_ticks": 0, "max_paint_us": 1170, "elapsed_ms": 7006},
+    "controller": {"private_kib": [1436, 2560, 1740], "rss_kib": [3436, 4624, 3996], "tasks": [2, 3, 2], "fds": [4, 5, 4], "play_ticks": 41, "paused_ticks": 0, "max_paint_us": 1257, "max_poll_us": 76, "elapsed_ms": 7008},
+    "additional_peak_private_growth_kib": 484,
+    "unique_physical_peak_kib": null,
+    "hidden_draw_and_detach": "PASS",
+    "hidden_playback_cpu": "NOT_RUN",
+    "native_retirement": "NOT_RUN",
+    "limitations": "RSS includes shared pages. Zero ticks is below resolution. Memory remained above idle. No long-run plateau or native settlement claim."
+  },
+  "browser": {
+    "scope": "Design only. No browser code or permissions changed.",
+    "mapping": "sunui-media-01.md#browser-design-only",
+    "browser_owned": ["source selection", "bounded authorized resources", "origin and redirects", "autoplay", "preload", "loop", "promises", "DOM events", "document generations", "layout", "fullscreen"],
+    "requires": ["capability-bound audio input", "resumable buffering", "ordered generation-checked transitions", "replaced-element rendering", "negative origin and lifecycle fixtures"]
+  },
+  "follow_up": ["Land SUNSCENE-01B and qualify borrowed presentation in Scene", "Native dual-memory and worker settlement checks", "Mina metadata, Vorbis and real audio qualification", "Frame handoff and synchronized audio/video", "Golden Fish elements and Rabbit loader integration"]
+}

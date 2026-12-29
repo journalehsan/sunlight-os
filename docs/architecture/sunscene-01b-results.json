@@ -1,0 +1,1510 @@
+{
+  "milestone": "SUNSCENE-01B",
+  "date": "2026-12-29",
+  "revision": "c4cf26ede792fc942338486cddd737aae22dc719",
+  "worktree": "main ahead 13, uncommitted. Pre-existing ramfs.rs, tools/vm.py, local videos and 01A reports preserved.",
+  "report": "sunscene-01b.md",
+  "status": "PARTIAL",
+  "gates": {
+    "baseline_and_picker_reproduction_host": "PASS",
+    "avi_mime_signature_and_filter_host": "PASS",
+    "scene_host_and_native_link": "PASS",
+    "files_dialogd_native_std_check": "PASS",
+    "shared_video_session": "PASS",
+    "scene_controls_and_canvas_host": "PASS",
+    "unsupported_seek_disabled": "PASS",
+    "cooperative_cancellation_and_error_recovery": "PARTIAL",
+    "adaptive_heap_and_resource_settlement": "PASS",
+    "sample_conversion_and_full_host_decode": "PASS",
+    "native_scene_picker": "PARTIAL",
+    "native_files_launch": "PASS",
+    "native_512_mib": "PARTIAL",
+    "native_2048_mib": "PARTIAL",
+    "two_clip_budget": "FAIL",
+    "distribution": "BLOCKED",
+    "iso_delta": "NOT_RUN",
+    "unrelated_ogg_frame_count": "FAIL",
+    "native_playback": "PARTIAL",
+    "native_duration": "PASS",
+    "native_drop_limit": "FAIL",
+    "native_display_submission": "PASS",
+    "native_resource_settlement": "PASS",
+    "native_shutdown": "PASS"
+  },
+  "host": {
+    "target": "x86_64-unknown-linux-gnu",
+    "picker_before": "application/octet-stream",
+    "picker_after": "video/x-msvideo",
+    "handler": "/bin/sunlight-scene",
+    "resolver_passed": 6,
+    "media_integration_passed": 31,
+    "scene_passed_including_opt_in": 7,
+    "media_library": {
+      "passed": 37,
+      "failed": 1,
+      "test": "decoder::tests::full_bundled_song_decodes_to_the_declared_frame_count",
+      "expected": 9345828,
+      "actual": 9346368,
+      "extra": 540
+    },
+    "fixture_virtual_clock": {
+      "sessions": 20,
+      "frames_per_session": 120,
+      "peak_session_heap_bytes": 518450,
+      "retained_bytes_each": 0,
+      "separate_linux_file_cycles": 20,
+      "matching_fds_active": 1,
+      "matching_fds_after_eof_stop_or_close": 0
+    },
+    "first_light_wall_clock": {
+      "sink": "800x520 offscreen Scene Canvas, no Display or Wayland",
+      "decoded_each": 360,
+      "published_each": 360,
+      "painted_each": 360,
+      "dropped_each": 0,
+      "elapsed_ns": [
+        15000226874,
+        15000116448
+      ],
+      "error_ns": [
+        226874,
+        116448
+      ],
+      "first_run_process": {
+        "real_s": 15.006,
+        "user_s": 1.817,
+        "system_s": 0.02,
+        "cpu_percent_one_core": 12.24,
+        "samples": 57,
+        "sampled_peak_rss_kib": 5608,
+        "sampled_peak_private_clean_plus_dirty_kib": 3608,
+        "host_mem_available_kib_range": [
+          17833220,
+          18023764
+        ],
+        "peak_threads_including_test_harness": 2
+      }
+    },
+    "linux_native_svg_dialogd_check": "FAIL",
+    "linux_native_svg_reason": "E0601, dialogd main requires target_os=sunlightos. Rechecked both GUI binaries on the pinned native std target."
+  },
+  "profile": {
+    "container": "classic AVI",
+    "codec": "MJPG",
+    "profile": "Baseline",
+    "width": 320,
+    "height": 180,
+    "fps": [
+      24,
+      1
+    ],
+    "pixel_format": "yuvj420p",
+    "audio_streams": 0,
+    "derivative_encoder": "FFmpeg n9.1 q4, SUNSCENE-01A"
+  },
+  "samples": [
+    {
+      "path": "assets/video/sunlight-scene-sample.avi",
+      "bytes": 291122,
+      "sha256": "a293c8d43393272b4aeb8f8c32139afc3b928b961447f0f83b663f0a5cb26a2d",
+      "duration_ms": 5000,
+      "decoded": 120,
+      "published_virtual": 120
+    },
+    {
+      "path": "target/sunscene-01b/First Light.avi",
+      "master_sha256": "e24042d1b317a3dce548b9d137529a7075cbacdecbd14f009dc8e52e85e46bb1",
+      "bytes": 2770370,
+      "sha256": "3e41b78caeedd0f31bb83c9abf356cbde4ee5993edadae166571cd0027d2f1f2",
+      "duration_ms": 15000,
+      "decoded": 360,
+      "published_virtual": 360,
+      "peak_session_heap_bytes": 525076,
+      "retained_session_bytes": 0
+    },
+    {
+      "path": "target/sunscene-01b/Blue World.avi",
+      "master_sha256": "2f370161c5bd542c835f6451dea2e58ffaaf78caf18dcfa8ee33f360100797ec",
+      "bytes": 4576172,
+      "sha256": "f3c190f1bc4f6fb579045ed48bc227465e11c8a5070c270a18166f2abe4db786",
+      "duration_ms": 15000,
+      "decoded": 360,
+      "published_virtual": 360,
+      "peak_session_heap_bytes": 529812,
+      "retained_session_bytes": 0
+    }
+  ],
+  "budget": {
+    "limit_bytes": 2097152,
+    "combined_bytes": 7346542,
+    "over_bytes": 5249390
+  },
+  "native": {
+    "milestone": "SUNSCENE-01B.1",
+    "status": "PARTIAL",
+    "deployed": true,
+    "build": {
+      "version": "0.3.11776-alpha.3",
+      "revision": "c4cf26ede792fc942338486cddd737aae22dc719",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "f7e679c7135f72f72f9b32c5dac1df01b44302ffe5338f1e6a8f4cd61a51bc19",
+        "boot/sunlight-resources.bin": "38cc856fe1c3a368d94150945158c1bed38fa17635cfdcbb23afc014ebf12589"
+      },
+      "home": "a61cc1e1-2599-434b-b912-a41025541115",
+      "id": "9cacf84142b744e4c9e98ff4a1cbac5a8b7f9cc3fd646aabcc80f761c07267b1"
+    },
+    "vm_uuid": "3bd89385-f957-47a8-a70b-2789e3150797",
+    "installation_uuid": "43f97e64-9d2e-47a7-8893-ba17cd7ff052",
+    "generation": 1,
+    "vm": "QEMU 11.2.0 KVM 2 vCPU VirtIO 1280x720",
+    "compiler": "rustc 1.98.0-nightly (8954863c8 2026-06-05)",
+    "input_sha256": "ad849957ee34b89e0cc3dacf7d63259fff65f67fd40df5db9bcaeaf99bf424e5",
+    "scene_elf_sha256": "383c3a984806f0fb17afe0a4f4d05ed798634f0c413d1669d6145a32c103a169",
+    "evidence": "sunscene-01b-native/README.md",
+    "method": "Guest monotonic milliseconds. Match Scene view to next same-PID Display damage submission. Count distinct Playing publications only. Duration ends at first Ended submission. Nearest-rank percentiles. CPU basis points of whole machine. No physical scanout timestamps.",
+    "criteria": {
+      "duration_ms": 15000,
+      "tolerance_ms": 42,
+      "max_drops": 3
+    },
+    "ram_mib": [
+      512,
+      2048
+    ],
+    "scenarios_each": {
+      "open_dialog_tmp": "PASS",
+      "open_dialog_home": "FAIL",
+      "files_launch": "PASS",
+      "complete_playback": "PASS",
+      "pause_resume": "PASS",
+      "stop_replay": "PASS",
+      "replay_eof": "PASS",
+      "replace": "PASS",
+      "close_active": "PASS",
+      "close_paused": "PASS",
+      "reject_bad_media": "PASS",
+      "twenty_cycles": "PASS",
+      "settle_and_replay": "PASS",
+      "responsive_desktop": "PASS",
+      "shutdown": "PASS",
+      "aspect_resize_drag": "PASS",
+      "seek_disabled": "PASS",
+      "physical_scanout": "NOT_RUN",
+      "separate_decode_latency": "NOT_RUN",
+      "audio_mem_workload": "NOT_RUN"
+    },
+    "results": {
+      "512": {
+        "status": "PARTIAL",
+        "runs": [
+          {
+            "open_ms": 31250,
+            "pid": 51,
+            "path": "/home/user/Videos/blue-world.avi",
+            "first_display_ms": 31280,
+            "ended_display_ms": 46270,
+            "duration_ms": 14990,
+            "error_ms": -10,
+            "decoded": 360,
+            "published": 359,
+            "display_unique": 359,
+            "dropped": 1,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 358,
+              "min": 10,
+              "p50": 40,
+              "p95": 60,
+              "p99": 60,
+              "max": 130,
+              "mean": 41.76
+            },
+            "paint_start_to_display_ms": {
+              "n": 359,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 10,
+              "max": 90,
+              "mean": 2.81
+            },
+            "scene_cpu_bp": {
+              "n": 9,
+              "min": 0,
+              "p50": 685,
+              "p95": 914,
+              "p99": 914,
+              "max": 914,
+              "mean": 630.11
+            },
+            "system_cpu_bp": {
+              "n": 9,
+              "min": 2514,
+              "p50": 2689,
+              "p95": 3200,
+              "p99": 3200,
+              "max": 3200,
+              "mean": 2794.33
+            },
+            "private_bytes": {
+              "n": 9,
+              "min": 1081344,
+              "p50": 1343488,
+              "p95": 1343488,
+              "p99": 1343488,
+              "max": 1343488,
+              "mean": 1285233.78
+            },
+            "free_bytes": {
+              "n": 9,
+              "min": 5668864,
+              "p50": 5668864,
+              "p95": 5935104,
+              "p99": 5935104,
+              "max": 5935104,
+              "mean": 5728028.44
+            },
+            "entry": "Files",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "PASS"
+          },
+          {
+            "open_ms": 51500,
+            "pid": 52,
+            "path": "/home/user/Videos/first-light.avi",
+            "first_display_ms": 51520,
+            "ended_display_ms": 66510,
+            "duration_ms": 14990,
+            "error_ms": -10,
+            "decoded": 360,
+            "published": 359,
+            "display_unique": 359,
+            "dropped": 1,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 358,
+              "min": 10,
+              "p50": 40,
+              "p95": 60,
+              "p99": 60,
+              "max": 110,
+              "mean": 41.76
+            },
+            "paint_start_to_display_ms": {
+              "n": 359,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 10,
+              "max": 40,
+              "mean": 1.95
+            },
+            "scene_cpu_bp": {
+              "n": 10,
+              "min": 0,
+              "p50": 641,
+              "p95": 754,
+              "p99": 754,
+              "max": 754,
+              "mean": 592
+            },
+            "system_cpu_bp": {
+              "n": 10,
+              "min": 1561,
+              "p50": 2580,
+              "p95": 2772,
+              "p99": 2772,
+              "max": 2772,
+              "mean": 2480.1
+            },
+            "private_bytes": {
+              "n": 10,
+              "min": 1343488,
+              "p50": 1343488,
+              "p95": 1343488,
+              "p99": 1343488,
+              "max": 1343488,
+              "mean": 1343488
+            },
+            "free_bytes": {
+              "n": 10,
+              "min": 5664768,
+              "p50": 5664768,
+              "p95": 5668864,
+              "p99": 5668864,
+              "max": 5668864,
+              "mean": 5665177.6
+            },
+            "entry": "Files",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "PASS"
+          },
+          {
+            "open_ms": 110010,
+            "pid": 60,
+            "path": "/tmp/first-light.avi",
+            "first_display_ms": 110020,
+            "ended_display_ms": 125020,
+            "duration_ms": 15000,
+            "error_ms": 0,
+            "decoded": 360,
+            "published": 352,
+            "display_unique": 352,
+            "dropped": 8,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 351,
+              "min": 20,
+              "p50": 40,
+              "p95": 50,
+              "p99": 60,
+              "max": 190,
+              "mean": 42.62
+            },
+            "paint_start_to_display_ms": {
+              "n": 352,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 10,
+              "max": 150,
+              "mean": 1.42
+            },
+            "scene_cpu_bp": {
+              "n": 10,
+              "min": 709,
+              "p50": 841,
+              "p95": 1220,
+              "p99": 1220,
+              "max": 1220,
+              "mean": 887.5
+            },
+            "system_cpu_bp": {
+              "n": 10,
+              "min": 2148,
+              "p50": 2451,
+              "p95": 6202,
+              "p99": 6202,
+              "max": 6202,
+              "mean": 2859.6
+            },
+            "private_bytes": {
+              "n": 10,
+              "min": 1085440,
+              "p50": 1347584,
+              "p95": 1347584,
+              "p99": 1347584,
+              "max": 1347584,
+              "mean": 1321369.6
+            },
+            "free_bytes": {
+              "n": 10,
+              "min": 22720512,
+              "p50": 22720512,
+              "p95": 22986752,
+              "p99": 22986752,
+              "max": 22986752,
+              "mean": 22747136
+            },
+            "entry": "picker",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "FAIL"
+          },
+          {
+            "open_ms": 130420,
+            "pid": 60,
+            "path": "/tmp/first-light.avi",
+            "first_display_ms": 130430,
+            "ended_display_ms": 145420,
+            "duration_ms": 14990,
+            "error_ms": -10,
+            "decoded": 360,
+            "published": 357,
+            "display_unique": 357,
+            "dropped": 3,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 356,
+              "min": 10,
+              "p50": 40,
+              "p95": 50,
+              "p99": 60,
+              "max": 160,
+              "mean": 41.99
+            },
+            "paint_start_to_display_ms": {
+              "n": 357,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 10,
+              "max": 110,
+              "mean": 1.29
+            },
+            "scene_cpu_bp": {
+              "n": 11,
+              "min": 101,
+              "p50": 843,
+              "p95": 1050,
+              "p99": 1050,
+              "max": 1050,
+              "mean": 796
+            },
+            "system_cpu_bp": {
+              "n": 11,
+              "min": 2084,
+              "p50": 2378,
+              "p95": 7676,
+              "p99": 7676,
+              "max": 7676,
+              "mean": 2883.91
+            },
+            "private_bytes": {
+              "n": 11,
+              "min": 1347584,
+              "p50": 1347584,
+              "p95": 1347584,
+              "p99": 1347584,
+              "max": 1347584,
+              "mean": 1347584
+            },
+            "free_bytes": {
+              "n": 11,
+              "min": 22708224,
+              "p50": 22708224,
+              "p95": 22708224,
+              "p99": 22708224,
+              "max": 22708224,
+              "mean": 22708224
+            },
+            "entry": "picker",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "PASS"
+          },
+          {
+            "open_ms": 150740,
+            "pid": 60,
+            "path": "/tmp/first-light.avi",
+            "first_display_ms": 150760,
+            "ended_display_ms": 165760,
+            "duration_ms": 15000,
+            "error_ms": 0,
+            "decoded": 360,
+            "published": 356,
+            "display_unique": 356,
+            "dropped": 4,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 355,
+              "min": 20,
+              "p50": 40,
+              "p95": 50,
+              "p99": 60,
+              "max": 160,
+              "mean": 42.17
+            },
+            "paint_start_to_display_ms": {
+              "n": 356,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 10,
+              "max": 120,
+              "mean": 1.38
+            },
+            "scene_cpu_bp": {
+              "n": 8,
+              "min": 574,
+              "p50": 813,
+              "p95": 1177,
+              "p99": 1177,
+              "max": 1177,
+              "mean": 831.63
+            },
+            "system_cpu_bp": {
+              "n": 8,
+              "min": 2216,
+              "p50": 2335,
+              "p95": 5799,
+              "p99": 5799,
+              "max": 5799,
+              "mean": 2830.5
+            },
+            "private_bytes": {
+              "n": 8,
+              "min": 1347584,
+              "p50": 1347584,
+              "p95": 1347584,
+              "p99": 1347584,
+              "max": 1347584,
+              "mean": 1347584
+            },
+            "free_bytes": {
+              "n": 8,
+              "min": 22708224,
+              "p50": 22708224,
+              "p95": 22708224,
+              "p99": 22708224,
+              "max": 22708224,
+              "mean": 22708224
+            },
+            "entry": "picker",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "FAIL"
+          },
+          {
+            "open_ms": 191700,
+            "pid": 60,
+            "path": "/tmp/blue-world.avi",
+            "first_display_ms": 191700,
+            "ended_display_ms": 206700,
+            "duration_ms": 15000,
+            "error_ms": 0,
+            "decoded": 360,
+            "published": 358,
+            "display_unique": 358,
+            "dropped": 2,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 357,
+              "min": 20,
+              "p50": 40,
+              "p95": 50,
+              "p99": 50,
+              "max": 160,
+              "mean": 41.9
+            },
+            "paint_start_to_display_ms": {
+              "n": 358,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 10,
+              "max": 120,
+              "mean": 0.87
+            },
+            "scene_cpu_bp": {
+              "n": 11,
+              "min": 26,
+              "p50": 883,
+              "p95": 1282,
+              "p99": 1282,
+              "max": 1282,
+              "mean": 840.36
+            },
+            "system_cpu_bp": {
+              "n": 11,
+              "min": 2172,
+              "p50": 2439,
+              "p95": 8446,
+              "p99": 8446,
+              "max": 8446,
+              "mean": 3035.64
+            },
+            "private_bytes": {
+              "n": 11,
+              "min": 1347584,
+              "p50": 1347584,
+              "p95": 1347584,
+              "p99": 1347584,
+              "max": 1347584,
+              "mean": 1347584
+            },
+            "free_bytes": {
+              "n": 11,
+              "min": 22708224,
+              "p50": 22708224,
+              "p95": 22708224,
+              "p99": 22708224,
+              "max": 22708224,
+              "mean": 22708224
+            },
+            "entry": "picker",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "PASS"
+          },
+          {
+            "open_ms": 249970,
+            "pid": 60,
+            "path": "/tmp/first-light.avi",
+            "first_display_ms": 249980,
+            "ended_display_ms": 264980,
+            "duration_ms": 15000,
+            "error_ms": 0,
+            "decoded": 360,
+            "published": 357,
+            "display_unique": 357,
+            "dropped": 3,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 356,
+              "min": 20,
+              "p50": 40,
+              "p95": 50,
+              "p99": 60,
+              "max": 190,
+              "mean": 42.02
+            },
+            "paint_start_to_display_ms": {
+              "n": 357,
+              "min": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 10,
+              "max": 10,
+              "mean": 0.34
+            },
+            "scene_cpu_bp": {
+              "n": 10,
+              "min": 398,
+              "p50": 777,
+              "p95": 842,
+              "p99": 842,
+              "max": 842,
+              "mean": 734.6
+            },
+            "system_cpu_bp": {
+              "n": 10,
+              "min": 1698,
+              "p50": 2268,
+              "p95": 2716,
+              "p99": 2716,
+              "max": 2716,
+              "mean": 2277.8
+            },
+            "private_bytes": {
+              "n": 10,
+              "min": 1347584,
+              "p50": 1347584,
+              "p95": 1347584,
+              "p99": 1347584,
+              "max": 1347584,
+              "mean": 1347584
+            },
+            "free_bytes": {
+              "n": 10,
+              "min": 23085056,
+              "p50": 23085056,
+              "p95": 23085056,
+              "p99": 23085056,
+              "max": 23085056,
+              "mean": 23085056
+            },
+            "entry": "replay",
+            "client": [
+              800,
+              400
+            ],
+            "drop_limit": "PASS"
+          }
+        ],
+        "pause": {
+          "start_ms": 209910,
+          "resumed_ms": 218750,
+          "duration_ms": 8840,
+          "settled_updates": 37,
+          "settled_interval_ms": 7640,
+          "stable_decoded_pts_ms": [
+            "26/1000"
+          ],
+          "cpu_bp": {
+            "n": 5,
+            "min": 29,
+            "p50": 42,
+            "p95": 132,
+            "p99": 132,
+            "max": 132,
+            "mean": 73
+          }
+        },
+        "cycles": {
+          "start_ms": 231820,
+          "last_stop_display_ms": 249370,
+          "count": 20,
+          "frames_before_stop": {
+            "n": 20,
+            "min": 12,
+            "p50": 13,
+            "p95": 13,
+            "p99": 13,
+            "max": 13,
+            "mean": 12.9
+          },
+          "fds": {
+            "n": 20,
+            "min": 3,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3,
+            "max": 3,
+            "mean": 3
+          },
+          "stopped_heap": {
+            "live_allocations": 1,
+            "requested_bytes": 20,
+            "high_water_bytes": 531240,
+            "failed": 0,
+            "backed_capacity": 262144,
+            "matching_stops": 20
+          }
+        },
+        "unpaired": 0,
+        "detach": [
+          [
+            49640,
+            51,
+            4
+          ],
+          [
+            67710,
+            52,
+            5
+          ],
+          [
+            268110,
+            60,
+            7
+          ]
+        ],
+        "peak_scene_private_bytes": 1609728,
+        "max_threads": 1,
+        "last_sys": [
+          278040,
+          554,
+          25780224,
+          58642432,
+          42,
+          1207,
+          0
+        ],
+        "failed_display": 0,
+        "trace": "sunscene-01b-native/native-512.log",
+        "gates": {
+          "duration": "PASS",
+          "drops": "FAIL",
+          "picker_three_run_drop_limit": "FAIL",
+          "settlement": "PASS",
+          "shutdown": "PASS"
+        },
+        "settlement": {
+          "before_after_tasks": [
+            42,
+            42
+          ],
+          "before_after_fds": [
+            121,
+            121
+          ],
+          "before_after_shared_bytes": [
+            3694592,
+            3694592
+          ],
+          "scene_pids_reaped": [
+            51,
+            52,
+            60
+          ],
+          "s5_ms": 278930
+        }
+      },
+      "2048": {
+        "status": "PARTIAL",
+        "runs": [
+          {
+            "open_ms": 112330,
+            "pid": 54,
+            "path": "/home/user/Videos/blue-world.avi",
+            "first_display_ms": 112340,
+            "ended_display_ms": 127350,
+            "duration_ms": 15010,
+            "error_ms": 10,
+            "decoded": 360,
+            "published": 358,
+            "display_unique": 358,
+            "dropped": 2,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 357,
+              "min": 10,
+              "p50": 40,
+              "p95": 60,
+              "p99": 60,
+              "max": 130,
+              "mean": 41.93
+            },
+            "paint_start_to_display_ms": {
+              "n": 358,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 10,
+              "max": 90,
+              "mean": 2.37
+            },
+            "scene_cpu_bp": {
+              "n": 13,
+              "min": 0,
+              "p50": 658,
+              "p95": 879,
+              "p99": 879,
+              "max": 879,
+              "mean": 620.38
+            },
+            "system_cpu_bp": {
+              "n": 13,
+              "min": 2067,
+              "p50": 2665,
+              "p95": 2928,
+              "p99": 2928,
+              "max": 2928,
+              "mean": 2633.23
+            },
+            "private_bytes": {
+              "n": 13,
+              "min": 1343488,
+              "p50": 1343488,
+              "p95": 1605632,
+              "p99": 1605632,
+              "max": 1605632,
+              "mean": 1444312.62
+            },
+            "free_bytes": {
+              "n": 13,
+              "min": 1609424896,
+              "p50": 1609687040,
+              "p95": 1609687040,
+              "p99": 1609687040,
+              "max": 1609687040,
+              "mean": 1609586215.38
+            },
+            "entry": "Files",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "PASS"
+          },
+          {
+            "open_ms": 170330,
+            "pid": 54,
+            "path": "/tmp/first-light.avi",
+            "first_display_ms": 170340,
+            "ended_display_ms": 185360,
+            "duration_ms": 15020,
+            "error_ms": 20,
+            "decoded": 360,
+            "published": 355,
+            "display_unique": 355,
+            "dropped": 5,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 354,
+              "min": 20,
+              "p50": 40,
+              "p95": 50,
+              "p99": 70,
+              "max": 180,
+              "mean": 42.37
+            },
+            "paint_start_to_display_ms": {
+              "n": 355,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 10,
+              "max": 90,
+              "mean": 1.49
+            },
+            "scene_cpu_bp": {
+              "n": 12,
+              "min": 333,
+              "p50": 609,
+              "p95": 983,
+              "p99": 983,
+              "max": 983,
+              "mean": 617.08
+            },
+            "system_cpu_bp": {
+              "n": 12,
+              "min": 2568,
+              "p50": 2718,
+              "p95": 5379,
+              "p99": 5379,
+              "max": 5379,
+              "mean": 2973
+            },
+            "private_bytes": {
+              "n": 12,
+              "min": 1347584,
+              "p50": 1347584,
+              "p95": 1609728,
+              "p99": 1609728,
+              "max": 1609728,
+              "mean": 1413120
+            },
+            "free_bytes": {
+              "n": 12,
+              "min": 1605087232,
+              "p50": 1605349376,
+              "p95": 1605349376,
+              "p99": 1605349376,
+              "max": 1605349376,
+              "mean": 1605283840
+            },
+            "entry": "picker",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "FAIL"
+          },
+          {
+            "open_ms": 292820,
+            "pid": 64,
+            "path": "/tmp/first-light.avi",
+            "first_display_ms": 292840,
+            "ended_display_ms": 307840,
+            "duration_ms": 15000,
+            "error_ms": 0,
+            "decoded": 360,
+            "published": 358,
+            "display_unique": 358,
+            "dropped": 2,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 357,
+              "min": 10,
+              "p50": 40,
+              "p95": 50,
+              "p99": 60,
+              "max": 110,
+              "mean": 41.9
+            },
+            "paint_start_to_display_ms": {
+              "n": 358,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 10,
+              "max": 50,
+              "mean": 3.44
+            },
+            "scene_cpu_bp": {
+              "n": 13,
+              "min": 219,
+              "p50": 780,
+              "p95": 838,
+              "p99": 838,
+              "max": 838,
+              "mean": 727.23
+            },
+            "system_cpu_bp": {
+              "n": 13,
+              "min": 2359,
+              "p50": 2498,
+              "p95": 6398,
+              "p99": 6398,
+              "max": 6398,
+              "mean": 2835.15
+            },
+            "private_bytes": {
+              "n": 13,
+              "min": 1347584,
+              "p50": 1347584,
+              "p95": 1347584,
+              "p99": 1347584,
+              "max": 1347584,
+              "mean": 1347584
+            },
+            "free_bytes": {
+              "n": 13,
+              "min": 1602318336,
+              "p50": 1602318336,
+              "p95": 1602318336,
+              "p99": 1602318336,
+              "max": 1602318336,
+              "mean": 1602318336
+            },
+            "entry": "picker",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "PASS"
+          },
+          {
+            "open_ms": 313010,
+            "pid": 64,
+            "path": "/tmp/first-light.avi",
+            "first_display_ms": 313020,
+            "ended_display_ms": 328030,
+            "duration_ms": 15010,
+            "error_ms": 10,
+            "decoded": 360,
+            "published": 360,
+            "display_unique": 360,
+            "dropped": 0,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 359,
+              "min": 10,
+              "p50": 40,
+              "p95": 50,
+              "p99": 60,
+              "max": 100,
+              "mean": 41.7
+            },
+            "paint_start_to_display_ms": {
+              "n": 360,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 20,
+              "max": 60,
+              "mean": 3.42
+            },
+            "scene_cpu_bp": {
+              "n": 14,
+              "min": 498,
+              "p50": 743,
+              "p95": 1061,
+              "p99": 1061,
+              "max": 1061,
+              "mean": 739.79
+            },
+            "system_cpu_bp": {
+              "n": 14,
+              "min": 2157,
+              "p50": 2487,
+              "p95": 5213,
+              "p99": 5213,
+              "max": 5213,
+              "mean": 2663.43
+            },
+            "private_bytes": {
+              "n": 14,
+              "min": 1347584,
+              "p50": 1347584,
+              "p95": 1347584,
+              "p99": 1347584,
+              "max": 1347584,
+              "mean": 1347584
+            },
+            "free_bytes": {
+              "n": 14,
+              "min": 1602318336,
+              "p50": 1602318336,
+              "p95": 1602318336,
+              "p99": 1602318336,
+              "max": 1602318336,
+              "mean": 1602318336
+            },
+            "entry": "picker",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "PASS"
+          },
+          {
+            "open_ms": 333200,
+            "pid": 64,
+            "path": "/tmp/first-light.avi",
+            "first_display_ms": 333210,
+            "ended_display_ms": 348220,
+            "duration_ms": 15010,
+            "error_ms": 10,
+            "decoded": 360,
+            "published": 359,
+            "display_unique": 359,
+            "dropped": 1,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 358,
+              "min": 10,
+              "p50": 40,
+              "p95": 60,
+              "p99": 60,
+              "max": 100,
+              "mean": 41.82
+            },
+            "paint_start_to_display_ms": {
+              "n": 359,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 10,
+              "max": 70,
+              "mean": 4.21
+            },
+            "scene_cpu_bp": {
+              "n": 13,
+              "min": 192,
+              "p50": 783,
+              "p95": 898,
+              "p99": 898,
+              "max": 898,
+              "mean": 741.85
+            },
+            "system_cpu_bp": {
+              "n": 13,
+              "min": 2194,
+              "p50": 2545,
+              "p95": 6238,
+              "p99": 6238,
+              "max": 6238,
+              "mean": 2813.85
+            },
+            "private_bytes": {
+              "n": 13,
+              "min": 1085440,
+              "p50": 1085440,
+              "p95": 1347584,
+              "p99": 1347584,
+              "max": 1347584,
+              "mean": 1105604.92
+            },
+            "free_bytes": {
+              "n": 13,
+              "min": 1602318336,
+              "p50": 1602584576,
+              "p95": 1602584576,
+              "p99": 1602584576,
+              "max": 1602584576,
+              "mean": 1602564096
+            },
+            "entry": "picker",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "PASS"
+          },
+          {
+            "open_ms": 362000,
+            "pid": 64,
+            "path": "/tmp/blue-world.avi",
+            "first_display_ms": 362010,
+            "ended_display_ms": 377000,
+            "duration_ms": 14990,
+            "error_ms": -10,
+            "decoded": 360,
+            "published": 359,
+            "display_unique": 359,
+            "dropped": 1,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 358,
+              "min": 20,
+              "p50": 40,
+              "p95": 50,
+              "p99": 60,
+              "max": 110,
+              "mean": 41.76
+            },
+            "paint_start_to_display_ms": {
+              "n": 359,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 10,
+              "max": 70,
+              "mean": 2.84
+            },
+            "scene_cpu_bp": {
+              "n": 14,
+              "min": 486,
+              "p50": 709,
+              "p95": 991,
+              "p99": 991,
+              "max": 991,
+              "mean": 723.93
+            },
+            "system_cpu_bp": {
+              "n": 14,
+              "min": 2000,
+              "p50": 2360,
+              "p95": 4915,
+              "p99": 4915,
+              "max": 4915,
+              "mean": 2559.93
+            },
+            "private_bytes": {
+              "n": 14,
+              "min": 1085440,
+              "p50": 1085440,
+              "p95": 1347584,
+              "p99": 1347584,
+              "max": 1347584,
+              "mean": 1160338.29
+            },
+            "free_bytes": {
+              "n": 14,
+              "min": 1602318336,
+              "p50": 1602584576,
+              "p95": 1602584576,
+              "p99": 1602584576,
+              "max": 1602584576,
+              "mean": 1602508507.43
+            },
+            "entry": "picker",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "PASS"
+          },
+          {
+            "open_ms": 386500,
+            "pid": 65,
+            "path": "/home/user/Videos/first-light.avi",
+            "first_display_ms": 386520,
+            "ended_display_ms": 401520,
+            "duration_ms": 15000,
+            "error_ms": 0,
+            "decoded": 360,
+            "published": 360,
+            "display_unique": 360,
+            "dropped": 0,
+            "repeat_playing_commits": 0,
+            "failed_display": 0,
+            "ordinal_gaps": 0,
+            "interval_ms": {
+              "n": 359,
+              "min": 10,
+              "p50": 40,
+              "p95": 50,
+              "p99": 60,
+              "max": 110,
+              "mean": 41.64
+            },
+            "paint_start_to_display_ms": {
+              "n": 360,
+              "min": 0,
+              "p50": 0,
+              "p95": 10,
+              "p99": 10,
+              "max": 70,
+              "mean": 1.53
+            },
+            "scene_cpu_bp": {
+              "n": 13,
+              "min": 0,
+              "p50": 625,
+              "p95": 802,
+              "p99": 802,
+              "max": 802,
+              "mean": 593.46
+            },
+            "system_cpu_bp": {
+              "n": 13,
+              "min": 1822,
+              "p50": 2385,
+              "p95": 2857,
+              "p99": 2857,
+              "max": 2857,
+              "mean": 2428
+            },
+            "private_bytes": {
+              "n": 13,
+              "min": 1343488,
+              "p50": 1343488,
+              "p95": 1343488,
+              "p99": 1343488,
+              "max": 1343488,
+              "mean": 1343488
+            },
+            "free_bytes": {
+              "n": 13,
+              "min": 1602322432,
+              "p50": 1602322432,
+              "p95": 1602326528,
+              "p99": 1602326528,
+              "max": 1602326528,
+              "mean": 1602322747.08
+            },
+            "entry": "Files",
+            "client": [
+              800,
+              520
+            ],
+            "drop_limit": "PASS"
+          }
+        ],
+        "pause": {
+          "start_ms": 194090,
+          "resumed_ms": 204330,
+          "duration_ms": 10240,
+          "settled_updates": 46,
+          "settled_interval_ms": 9040,
+          "stable_decoded_pts_ms": [
+            "29/1125"
+          ],
+          "cpu_bp": {
+            "n": 8,
+            "min": 9,
+            "p50": 15,
+            "p95": 28,
+            "p99": 28,
+            "max": 28,
+            "mean": 17
+          }
+        },
+        "cycles": {
+          "start_ms": 245260,
+          "last_stop_display_ms": 262800,
+          "count": 20,
+          "frames_before_stop": {
+            "n": 20,
+            "min": 8,
+            "p50": 13,
+            "p95": 13,
+            "p99": 13,
+            "max": 13,
+            "mean": 12.25
+          },
+          "fds": {
+            "n": 20,
+            "min": 3,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3,
+            "max": 3,
+            "mean": 3
+          },
+          "stopped_heap": {
+            "live_allocations": 1,
+            "requested_bytes": 20,
+            "high_water_bytes": 531248,
+            "failed": 0,
+            "backed_capacity": 262144,
+            "matching_stops": 20
+          }
+        },
+        "unpaired": 0,
+        "detach": [
+          [
+            95540,
+            49,
+            3
+          ],
+          [
+            268890,
+            54,
+            7
+          ],
+          [
+            276470,
+            63,
+            9
+          ],
+          [
+            384730,
+            64,
+            10
+          ],
+          [
+            402710,
+            65,
+            16
+          ]
+        ],
+        "peak_scene_private_bytes": 1609728,
+        "max_threads": 1,
+        "last_sys": [
+          410960,
+          820,
+          1630654464,
+          58970112,
+          42,
+          1233,
+          0
+        ],
+        "failed_display": 0,
+        "trace": "sunscene-01b-native/native-2048.log",
+        "gates": {
+          "duration": "PASS",
+          "drops": "FAIL",
+          "picker_three_run_drop_limit": "PASS",
+          "settlement": "PASS",
+          "shutdown": "PASS"
+        },
+        "settlement": {
+          "before_after_tasks": [
+            42,
+            42
+          ],
+          "before_after_fds": [
+            121,
+            121
+          ],
+          "before_after_shared_bytes": [
+            3694592,
+            3694592
+          ],
+          "scene_pids_reaped": [
+            49,
+            54,
+            63,
+            64,
+            65
+          ],
+          "s5_ms": 411200
+        }
+      }
+    }
+  },
+  "next": "Investigate picker access to mounted Home and presentation stalls. Keep distribution blocked pending separate size review and native acceptance.",
+  "distribution": {
+    "status": "BLOCKED",
+    "budget": "FAIL",
+    "release_packaging": "NOT_RUN",
+    "iso_delta": "NOT_RUN"
+  }
+}

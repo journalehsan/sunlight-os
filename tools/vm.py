@@ -383,6 +383,11 @@ def init_home():
             ("Music Credits.txt", "Music Credits.txt"),
         ):
             run("mcopy", "-i", volume, repo / "assets/sounds" / source, "::/Music/" + name)
+        for source, name in (
+            ("Blue World.avi", "Blue World.avi"),
+            ("Aslan - The Keeper of Light.avi", "Aslan - The Keeper of Light.avi"),
+        ):
+            run("mcopy", "-i", volume, repo / "assets/video" / source, "::/Videos/" + name)
         run("sfdisk", "--verify", image)
         image.chmod(0o600)
         os.link(image, HOME_DISK)

@@ -1,0 +1,510 @@
+{
+  "milestone": "SUNSCENE-01A",
+  "date": "2026-12-29",
+  "revision": "c4cf26ede792fc942338486cddd737aae22dc719",
+  "branch": "main",
+  "ahead": 13,
+  "initial_status": "clean",
+  "worktree": "Untracked MP4s appeared and changed names during inspection. Snapshot below. Audit added two documents only.",
+  "report": "sunscene-01a.md",
+  "status": "PARTIAL",
+  "release": "BLOCKED",
+  "decision": "Enable AVI MIME resolution for the native picker, use existing bounded AVI and JPEG code with a shared VideoClock session, adaptive heap and explicit teardown. Qualify one silent First Light derivative in Videos before distribution.",
+  "gates": [
+    {
+      "gate": "G1 Linux and native dev link",
+      "status": "PASS",
+      "evidence": "Both Scene binaries built"
+    },
+    {
+      "gate": "G2 Bounded fixture decode",
+      "status": "PASS",
+      "evidence": "120 frames and focused memory tests"
+    },
+    {
+      "gate": "G3 Select AVI in Scene",
+      "status": "FAIL",
+      "evidence": "Conjunctive MIME filter"
+    },
+    {
+      "gate": "G4 Launch AVI from Files",
+      "status": "FAIL",
+      "evidence": "Missing association and document handling"
+    },
+    {
+      "gate": "G5 Clocked Scene presentation",
+      "status": "PARTIAL",
+      "evidence": "Canvas wired, absolute scheduler disconnected"
+    },
+    {
+      "gate": "G6 Controls and release",
+      "status": "PARTIAL",
+      "evidence": "Pause and seek exist, replay and cleanup gaps"
+    },
+    {
+      "gate": "G7 Current native sample and resource qualification",
+      "status": "NOT_RUN",
+      "evidence": "No authorized disposable guest"
+    },
+    {
+      "gate": "G8 Release sample provisioning",
+      "status": "BLOCKED",
+      "evidence": "No qualified derivatives or measured release delta"
+    }
+  ],
+  "architecture": [
+    "Vortex → Scene → dialogd → sun_open MIME check [AVI disabled]",
+    "Files → sun_open → sun_exec [AVI mapping missing] → Scene [argv ignored]",
+    "",
+    "Given a path",
+    "VFS → NativeFile → BufferedSource → AviDemuxer → borrowed MJPG packet",
+    "    → VideoFramePool → JpegFrame → PendingFrame → DecodedFrame",
+    "    → Scene tick / relative milliseconds → Canvas → SHM → Display → desktop",
+    "native_timed only → VideoClock decisions → Canvas → observed commit",
+    "",
+    "Separate audio path",
+    "MediaPlayer → streaming decoder → S16 → resampler → packetizer",
+    "    → SunlightAudioSink → audiod FIFO / mixer → HDA or ES1371",
+    "AVI auds → presence flag only, wb skipped"
+  ],
+  "sources": {
+    "entry": "sunlight-scene/src/main.rs:688-722",
+    "open": [
+      "sunlight-scene/src/main.rs:161-213",
+      "services/sunlight-dialogd/src/main.rs:667-690",
+      "sunlight-libc/src/sun_open.rs:33-58,125-135,228-248",
+      "sunlight-files/src/main.rs:1223"
+    ],
+    "video": [
+      "sunlight-media/src/source.rs:326-400",
+      "sunlight-media/src/avi.rs:339-550",
+      "sunlight-media/src/video.rs:67-169",
+      "sun-img/src/jpeg_frame.rs:90-258",
+      "sunlight-scene/src/main.rs:320-397",
+      "sunlight-ui/app.rs:930-970",
+      "services/sunlight-display/src/main.rs:11324"
+    ],
+    "clock": [
+      "sunlight-media/src/video_clock.rs:32-160",
+      "sunlight-media/examples/native_timed.rs:289-350",
+      "ipc/src/monotonic.rs:110-124"
+    ],
+    "audio": [
+      "sunlight-media/src/player.rs:456-780",
+      "sunlight-media/src/output.rs:59-190",
+      "services/sunlight-audiod/src/main.rs:539,1183"
+    ],
+    "packaging": [
+      "tools/vm.py:356-391",
+      "services/vfs_server/src/boot_root.rs:25-136",
+      "sunlight-fs/src/ramfs.rs:527-562",
+      "tools/alpha-release.sh:96-123",
+      "sunlight-fs/examples/pack_boot_resources.rs:10-64"
+    ]
+  },
+  "scene": [
+    {
+      "feature": "Native entry",
+      "status": "PASS",
+      "evidence": "1–29,688–708 no_std _start for none/sunlightos, launch tracing, client-decorated 900×620 Window::connect/run. Only x86_64-unknown-none built."
+    },
+    {
+      "feature": "Linux",
+      "status": "PARTIAL",
+      "evidence": "711–726 wayland::run, sunlight-ui/wayland.rs:92–131,270. Host open always uses MemorySource over SAMPLE_BYTES, ignores path. Other targets empty main."
+    },
+    {
+      "feature": "Open and replace",
+      "status": "FAIL",
+      "evidence": "117–139,156–213,511–531,586–596 starts empty, idle click opens filtered dialog. Sample caption supplies no native shortcut. No replacement action with decoder present."
+    },
+    {
+      "feature": "Drop and document argv",
+      "status": "FAIL",
+      "evidence": "544–655,688–697 no drop handling, argv used for tracing only"
+    },
+    {
+      "feature": "Surface, resize and aspect",
+      "status": "PASS",
+      "evidence": "366–397,478–483,675–683 nearest-neighbor per-pixel fit centered in remaining area, fixed title/control reservations even when hidden. Assumes square pixels."
+    },
+    {
+      "feature": "Play, pause, resume",
+      "status": "PARTIAL",
+      "evidence": "213–229,320–364,597–615 autoplay and boolean toggles. Space can toggle empty state. No frozen clock rebase."
+    },
+    {
+      "feature": "Stop and replay",
+      "status": "FAIL",
+      "evidence": "No explicit stop. EOF holds decoder and last frame. Play click opens hardcoded system sample, Space leaves demuxer at EOF."
+    },
+    {
+      "feature": "Seek",
+      "status": "PARTIAL",
+      "evidence": "254–318,572–582,621–638 bar press or ±500 ms arrows regenerate, rewind and decode prefix synchronously to first PTS ≥ target or EOF. No index or input processing during scan."
+    },
+    {
+      "feature": "Duration and position",
+      "status": "PARTIAL",
+      "evidence": "86–90,219–237,399–433,471 actual packet PTS truncated to ms, declared duration with 5 s default/fallback. No start normalization or observed EOF correction."
+    },
+    {
+      "feature": "Volume and mute",
+      "status": "FAIL",
+      "evidence": "134–137,434–465,589 speaker and fixed 70 slider if audio flag, otherwise Silent sample. No sound, gain binding or mute."
+    },
+    {
+      "feature": "Fullscreen",
+      "status": "FAIL",
+      "evidence": "564–566,604–620,639–651 F, button and Escape use local hint and MaximizeToggle. Chrome persists."
+    },
+    {
+      "feature": "Errors and closure",
+      "status": "PARTIAL",
+      "evidence": "172–210,299–303,349–352,531–542,661–670 errors drawn, cancel tolerated. Failed replacement could retain canceled decoder. Ctrl+Q requests close. Window loop notifies Display on self-close, ProcessExit skips stack Drop (app.rs:1320–1344,1532). No explicit session retirement before exit."
+    }
+  ],
+  "compatibility": [
+    {
+      "format": "Baseline JPEG",
+      "recognition": "Y",
+      "metadata": "dimensions, tables",
+      "video": "one image",
+      "audio": "—",
+      "native_frame": "probe",
+      "seek": "—",
+      "end_to_end": "PASS frame only, historical 03A"
+    },
+    {
+      "format": "Independent MJPEG packets",
+      "recognition": "packet API",
+      "metadata": "JPEG + supplied PTS",
+      "video": "Y",
+      "audio": "—",
+      "native_frame": "via AVI",
+      "seek": "no raw index",
+      "end_to_end": "PARTIAL, no standalone stream reader"
+    },
+    {
+      "format": "Classic AVI MJPG",
+      "recognition": "Y",
+      "metadata": "Y",
+      "video": "Y",
+      "audio": "N",
+      "native_frame": "Scene code and probe",
+      "seek": "rewind/scan",
+      "end_to_end": "PARTIAL, historical timed probe, Scene open fails"
+    },
+    {
+      "format": "AVI MJPG + PCM",
+      "recognition": "Y",
+      "metadata": "audio presence",
+      "video": "Y",
+      "audio": "skipped",
+      "native_frame": "video only",
+      "seek": "video scan",
+      "end_to_end": "FAIL synchronized playback"
+    },
+    {
+      "format": "Raw YUV/RGB, raw AVI, other AVI codecs",
+      "recognition": "RIFF shell only for AVI",
+      "metadata": "no usable track",
+      "video": "N",
+      "audio": "N",
+      "native_frame": "N",
+      "seek": "N",
+      "end_to_end": "FAIL"
+    },
+    {
+      "format": "BGRA8 DecodedFrame",
+      "recognition": "memory layout",
+      "metadata": "stride, PTS",
+      "video": "already pixels",
+      "audio": "—",
+      "native_frame": "Y",
+      "seek": "—",
+      "end_to_end": "PASS internal transfer only"
+    },
+    {
+      "format": "SIMG v2, TGA, PNG",
+      "recognition": "Y",
+      "metadata": "dimensions",
+      "video": "still image",
+      "audio": "—",
+      "native_frame": "image tools",
+      "seek": "—",
+      "end_to_end": "PASS still path only"
+    },
+    {
+      "format": "MP4/MOV incl. AVC/AAC",
+      "recognition": "N",
+      "metadata": "N",
+      "video": "N",
+      "audio": "N",
+      "native_frame": "N",
+      "seek": "N",
+      "end_to_end": "FAIL"
+    },
+    {
+      "format": "WebM/MKV incl. VP8/9, Opus",
+      "recognition": "N",
+      "metadata": "N",
+      "video": "N",
+      "audio": "N",
+      "native_frame": "N",
+      "seek": "N",
+      "end_to_end": "FAIL"
+    },
+    {
+      "format": "RIFF WAV PCM16, supported extensible PCM",
+      "recognition": "Y",
+      "metadata": "Y",
+      "video": "—",
+      "audio": "Y",
+      "native_frame": "—",
+      "seek": "frame offset",
+      "end_to_end": "PASS historical Mina HDA"
+    },
+    {
+      "format": "Bare PCM",
+      "recognition": "no file demux",
+      "metadata": "caller format",
+      "video": "—",
+      "audio": "direct S16LE",
+      "native_frame": "—",
+      "seek": "caller",
+      "end_to_end": "PARTIAL output contract"
+    },
+    {
+      "format": "MPEG Layer III",
+      "recognition": "Y",
+      "metadata": "frame scan",
+      "video": "—",
+      "audio": "Y",
+      "native_frame": "—",
+      "seek": "restart/discard",
+      "end_to_end": "PASS historical Mina HDA"
+    },
+    {
+      "format": "Single-stream Ogg Vorbis",
+      "recognition": "Y",
+      "metadata": "pages/granules",
+      "video": "—",
+      "audio": "Y",
+      "native_frame": "—",
+      "seek": "restart/discard",
+      "end_to_end": "PARTIAL historical output, current count FAIL"
+    },
+    {
+      "format": "FLAC, AAC, Opus, chained/multiplexed Ogg",
+      "recognition": "no supported track",
+      "metadata": "N",
+      "video": "—",
+      "audio": "N",
+      "native_frame": "—",
+      "seek": "N",
+      "end_to_end": "FAIL"
+    }
+  ],
+  "historical_only": {
+    "MEDIA-03A": "PASS JPEG frame",
+    "MEDIA-03B": "PASS sequential AVI",
+    "MEDIA-04A": "PASS primary 320x240/24, 600/600",
+    "MEDIA-04B": "PARTIAL 640x360/30 stress 0/5 within tolerance",
+    "TIME-HR-03": "PASS scoped reads",
+    "TIME-HR-04": "PARTIAL periodic absolute waits",
+    "TIME-HR-06B": "PARTIAL diagnostic",
+    "AUDIO-MEM-01": "PASS scoped Mina shutdown, Ogg correlation unresolved"
+  },
+  "memory_by_mib": {
+    "512": {
+      "scene": "NOT_RUN",
+      "historical_mina_wav_shutdown_passes": 10,
+      "mina_wav_resident_mib_before_after": [
+        22.13,
+        3.66
+      ]
+    },
+    "2048": {
+      "scene": "NOT_RUN",
+      "historical_probe_solo_main_ms": 4987.73,
+      "solo_wide_ms": 5001,
+      "wide_stress_ms_range": [
+        5397.02,
+        8488.95
+      ],
+      "sustained_wide_expired": 1774,
+      "sustained_wide_frames": 1800
+    }
+  },
+  "bounds": {
+    "source_bytes": 4096,
+    "packet_bytes": 1048576,
+    "leases": 2,
+    "max_frame_bytes": 921600,
+    "scratch_bytes": 131072,
+    "scene_initial_heap_request_bytes": 16777216
+  },
+  "media_snapshot": [
+    {
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "24/1",
+          "nb_frames": "360"
+        },
+        {
+          "codec_name": "aac",
+          "r_frame_rate": "0/0",
+          "nb_frames": "705"
+        }
+      ],
+      "format": {
+        "filename": "assets/video/Aslan: The Keeper of Light.mp4",
+        "duration": "15.040000",
+        "size": "7294668"
+      },
+      "sha256": "26b6cba313fce8ce69799ff6a6d860bbad0264ccc58d0159a2038aaa7e0fa317"
+    },
+    {
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "24/1",
+          "nb_frames": "360"
+        },
+        {
+          "codec_name": "aac",
+          "r_frame_rate": "0/0",
+          "nb_frames": "646"
+        }
+      ],
+      "format": {
+        "filename": "assets/video/Blue World.mp4",
+        "duration": "15.000091",
+        "size": "6420614"
+      },
+      "sha256": "2f370161c5bd542c835f6451dea2e58ffaaf78caf18dcfa8ee33f360100797ec"
+    },
+    {
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "24/1",
+          "nb_frames": "360"
+        },
+        {
+          "codec_name": "aac",
+          "r_frame_rate": "0/0",
+          "nb_frames": "646"
+        }
+      ],
+      "format": {
+        "filename": "assets/video/First Light.mp4",
+        "duration": "15.000091",
+        "size": "2546881"
+      },
+      "sha256": "e24042d1b317a3dce548b9d137529a7075cbacdecbd14f009dc8e52e85e46bb1"
+    },
+    {
+      "streams": [
+        {
+          "codec_name": "mjpeg",
+          "width": 320,
+          "height": 180,
+          "r_frame_rate": "24/1",
+          "nb_frames": "120"
+        }
+      ],
+      "format": {
+        "filename": "assets/video/sunlight-scene-sample.avi",
+        "duration": "5.000000",
+        "size": "291122"
+      },
+      "sha256": "a293c8d43393272b4aeb8f8c32139afc3b928b961447f0f83b663f0a5cb26a2d"
+    }
+  ],
+  "profile": {
+    "conversion": "NOT_RUN",
+    "container": "classic RIFF AVI",
+    "codec": "MJPG baseline",
+    "dimensions": [
+      320,
+      180
+    ],
+    "fps": [
+      24,
+      1
+    ],
+    "pixel_format": "yuvj420p",
+    "q": 4,
+    "audio": null,
+    "command": "mkdir -p target/sunscene-samples\nfor title in 'First Light' 'Blue World'; do\n  ffmpeg -nostdin -n -i \"assets/video/$title.mp4\" -map 0:v:0 -an -sn -dn \\\n    -map_metadata -1 -vf 'fps=24,scale=320:180:out_range=full,setsar=1,format=yuvj420p' \\\n    -frames:v 360 -c:v mjpeg -threads:v 1 -q:v 4 -vtag MJPG -f avi \\\n    \"target/sunscene-samples/$title.avi\"\ndone",
+    "future_av": {
+      "status": "BLOCKED",
+      "command": "ffmpeg -nostdin -n -i 'assets/video/First Light.mp4' -map 0:v:0 -map 0:a:0 \\\n  -t 15 -map_metadata -1 -vf 'fps=24,scale=320:180:out_range=full,setsar=1,format=yuvj420p' \\\n  -c:v mjpeg -threads:v 1 -q:v 4 -vtag MJPG -c:a pcm_s16le -ar 48000 -ac 2 \\\n  -f avi 'target/sunscene-samples/First Light AV.avi'",
+      "pcm_bytes_15s": 2880000
+    }
+  },
+  "budget": {
+    "titles": [
+      "First Light",
+      "Blue World"
+    ],
+    "fixture_bytes": 291122,
+    "fixture_seconds": 5,
+    "proxy_15s_bytes": 873366,
+    "two_proxy_bytes": 1746732,
+    "three_proxy_bytes": 2620098,
+    "pack_cap_bytes": 2097152,
+    "preferred_iso_growth_bytes": 0,
+    "optional_offline_iso_delta_cap_bytes": 2097152,
+    "measured_delta_bytes": null,
+    "metadata": "Proposed versioned sidecar per pack with stable id, relative filename, title, description, duration_ms, width, height, fps_num, fps_den, container, video_codec, pixel_format, nullable audio_codec, size_bytes and sha256 of final AVI. Generate from verified outputs, keep source hashes and recipe in build records. No catalog process."
+  },
+  "verification": {
+    "commands": "git rev-parse HEAD\ngit status --short --branch\n./tools/vm/dev.sh status\nsha256sum assets/video/*\nfor f in assets/video/*; do ffprobe -v error -show_streams -show_format \"$f\"; done\nffprobe -v error -select_streams v -show_entries packet=size -of csv=p=0 assets/video/*.avi |\n  awk '{s+=$1;if($1>m)m=$1}END{print NR,s,m}'\nhost=x86_64-unknown-linux-gnu\nnative=x86_64-unknown-none\ncargo tree --locked --offline -p sunlight-scene -e features\ncargo test --locked --offline --target \"$host\" -p sunlight-media -p sunlight-audio -p sunlight-audiod -p sun-img -p sunlight-scene --tests\ncargo test --locked --offline --target \"$host\" -p sunlight-media -p sunlight-scene --tests --no-fail-fast\ncargo test --locked --offline --target \"$host\" -p sunlight-media --test scratch_bound -- --nocapture\ncargo test --locked --offline --target \"$host\" -p sunlight-libc --lib sun_open::tests\ncargo check --locked --offline --target \"$host\" -p sunlight-scene\ncargo check --locked --offline --target \"$native\" -p sunlight-scene\ncargo check --locked --offline --target \"$native\" -p sunlight-media --example native_avi --example native_video_frame --example native_foundations --example native_timed\ncargo build --locked --offline --target \"$host\" -p sunlight-scene\nRUSTFLAGS='-C link-arg=-Tservices/user-space.ld -C relocation-model=static -C target-cpu=x86-64-v2 -C no-redzone' cargo build --locked --offline --target \"$native\" -p sunlight-scene",
+    "dev_link": {
+      "linux": "PASS",
+      "native": "PASS"
+    },
+    "separate_checks": "PASS",
+    "combined_native_examples_and_bins": "FAIL host std example and global allocator conflicts",
+    "tests": {
+      "sun_img": 31,
+      "audio": 36,
+      "audiod": 25,
+      "sun_open": 4,
+      "media_integration": 26,
+      "scene": 1,
+      "media_lib_pass": 37,
+      "media_lib_fail": 1,
+      "failed": "decoder::tests::full_bundled_song_decodes_to_the_declared_frame_count",
+      "expected": 9345828,
+      "actual": 9346368
+    },
+    "scratch_peak_bytes": 100048,
+    "synthetic_avi_peak_bytes": [
+      4349,
+      4349
+    ],
+    "native": "NOT_RUN",
+    "reason": "No authorized disposable guest. Protected stopped installation generation 60 dirty 3dba64dec13aaf79500d1314825edc24bf210108, running identity unavailable.",
+    "wayland_runtime": "NOT_RUN",
+    "iso": "NOT_RUN"
+  },
+  "roadmap": [
+    "1. **01B — one silent local clip via Scene Open.** After review, create one test derivative, validate 360 complete packets and decode all with the actual library. Stage only in an authorized disposable user's Videos directory. Fix MIME and test mixed case, wrong content, inaccessible path and cancel. Resolve the user's Videos folder when readable. Keep dialogd's filter semantics.",
+    "2. Within 01B, move the small packet/clock coordination into sunlight-media. Scene supplies time and input, renders the latest accepted frame and requests the next bounded poll. Use first PTS as origin, keep at most current and pending, skip expired nonfinal frames with counters, hold the final interval, rewind the same source on replay. Make seek incremental with cancellation or disable seeking in this first profile. Reset on error, stop or close, explicitly release the source and leases before exit. Enable existing adaptive heap. No new service, kernel change, worker, format or packaging.",
+    "3. **Proposed acceptance**, on matching installed payload hashes, KVM two vCPUs, 1280×720, separately at 512 MiB and 2 GiB. Three uninterrupted runs per size must open First Light via the picker, show correct first/middle/last pictures with aspect preserved after resize, reach EOF in 15,000 ± 42 ms from first presentation, reconcile 360 unique ordered ordinals with at most three counted drops, zero duplicates/stale frames and zero failed commits. Record acknowledgements separately from screenshots, interval P95, input, decode, paint, commit and deadline tails. Reject a final-frame-only success.",
+    "4. Also require pause for 5 s with stable PTS and decode count, resume without a catch-up burst, same-file replay, malformed/truncated file recovery and clean close while playing and paused. Measure CPU during play and pause, require paused idle ≤10 polls/s after settling. Across ten open/stop cycles require zero live leases and source FDs after stop, no growing retained allocation count, no OOM or eager 16 MiB request. Verify Ctrl+Q and Alt+F4 detach and reap within 2 s, no residual SHM, and orderly desktop shutdown under the AUDIO-MEM-01 workload. Report unavailable runs as NOT_RUN.",
+    "5. **01C** — Files association, validated path arguments alongside launch tracing, define already-running instance behavior, cancellable seek if deferred, second clip and measured provisioning budget. Requalify before distribution. Later, measure 640×360/30 separately and add PCM demux, shared audio sink, consumed-frame synchronization and drift tests before enabling audio controls. True fullscreen, drag-and-drop and general MP4 support remain separate work."
+  ],
+  "implementation": "NOT_RUN"
+}

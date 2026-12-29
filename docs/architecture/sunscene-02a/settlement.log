@@ -1,0 +1,27 @@
+
+running 1 test
+tasks, descriptors, private KiB at idle (2, 4, 1356)
+0 live (3, 5, 2172) closed (2, 4, 1580)
+1 live (3, 5, 2180) closed (2, 4, 1812)
+2 live (3, 5, 2184) closed (2, 4, 1816)
+3 live (3, 5, 2192) closed (2, 4, 1824)
+4 live (3, 5, 2192) closed (2, 4, 1828)
+5 live (3, 5, 2200) closed (2, 4, 1832)
+6 live (3, 5, 2204) closed (2, 4, 1840)
+7 live (3, 5, 2212) closed (2, 4, 1844)
+8 live (3, 5, 2216) closed (2, 4, 1848)
+9 live (3, 5, 2216) closed (2, 4, 1848)
+10 live (3, 5, 2216) closed (2, 4, 1848)
+11 live (3, 5, 2216) closed (2, 4, 1848)
+12 live (3, 5, 2216) closed (2, 4, 1848)
+13 live (3, 5, 2216) closed (2, 4, 1848)
+14 live (3, 5, 2216) closed (2, 4, 1848)
+15 live (3, 5, 2216) closed (2, 4, 1848)
+16 live (3, 5, 2216) closed (2, 4, 1848)
+17 live (3, 5, 2216) closed (2, 4, 1848)
+18 live (3, 5, 2216) closed (2, 4, 1848)
+19 live (3, 5, 2216) closed (2, 4, 1848)
+test tests::settled_resources ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.69s
+

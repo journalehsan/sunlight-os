@@ -1,0 +1,12 @@
+before
+elapsed=15.000812631s painted=360 FrameCounts { decoded: 360, published: 360, dropped: 0 }
+247 samples 14967 ms 162 ticks 3584 KiB private 5584 KiB RSS
+after
+elapsed=15.003654022s painted=360 FrameCounts { decoded: 360, published: 360, dropped: 0 }
+247 samples 15018 ms 194 ticks 4080 KiB private 6144 KiB RSS
+after2
+elapsed=15.002235403s painted=360 FrameCounts { decoded: 360, published: 360, dropped: 0 }
+247 samples 14987 ms 168 ticks 4108 KiB private 6172 KiB RSS
+before2
+elapsed=15.000311462s painted=360 FrameCounts { decoded: 360, published: 360, dropped: 0 }
+246 samples 14965 ms 192 ticks 3608 KiB private 5608 KiB RSS

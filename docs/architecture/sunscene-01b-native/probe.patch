@@ -1,0 +1,101 @@
+--- a/sunlight-scene/src/main.rs
++++ b/sunlight-scene/src/main.rs
+@@ -116,6 +116,7 @@
+             |token: &sunlight_media::generation::Generation| Source::open(path.as_bytes(), token);
+         #[cfg(not(any(target_os = "none", target_os = "sunlightos")))]
+         let source = |_: &sunlight_media::generation::Generation| Source::open(&path);
++        debug_log(&alloc::format!("[SQ] open {} {} {}\n", now_ns()/1000000, sunlight_ipc::getpid(), path));
+         match VideoSession::open(source, now_ns) {
+             Ok(session) => {
+                 self.path = Some(path);
+@@ -183,6 +184,9 @@
+         let Some(session) = self.session.as_mut() else {
+             return false;
+         };
++        if session.state() == State::Paused {
++            debug_log(&alloc::format!("[SQ] paused {} {} {}\n", now_ns()/1000000, session.counts().decoded, session.position_ms()));
++        }
+         match session.advance(now_ns) {
+             Ok(redraw) => redraw,
+             Err(_) => {
+@@ -247,6 +251,26 @@
+ 
+ impl App for SceneApp {
+     fn view(&mut self, canvas: &mut Canvas, theme: &Theme) {
++        let c = self.session.as_ref().map(|s| s.counts()).unwrap_or_default();
++        if self.session.is_none() || c.published == 1 || self.state() == State::Ended {
++            if self.session.is_none() {
++                use sunlight_libc::{close, dup, Errno, Fd};
++                let mut count = 0;
++                for slot in 0..256 {
++                    match dup(Fd(slot)) {
++                        Ok(alias) if close(alias).is_ok() => count += 1,
++                        Err(Errno::BadFd) => (),
++                        _ => { count = -1; break; }
++                    }
++                }
++                debug_log(&alloc::format!("[SQ] fds {} {}\n", now_ns()/1000000, count));
++            }
++            let h = sunlight_libc::alloc::heap_stats();
++            debug_log(&alloc::format!("[SQ] heap {} {} {} {} {} {}\n", now_ns()/1000000, h.live_allocation_count, h.requested_user_bytes, h.high_water_allocated_bytes, h.failed_allocation_count, h.heap_capacity));
++        }
++        debug_log(&alloc::format!("[SQ] paint {} {} {:?} {} {} {} {} {} {}\n",
++            now_ns()/1000000, sunlight_ipc::getpid(), self.state(), c.decoded, c.published, c.dropped,
++            self.session.as_ref().map_or(0, |s| s.position_ms()), canvas.width, canvas.height));
+         self.width = canvas.width;
+         self.height = canvas.height;
+         let h = self.height.saturating_sub(CONTROL_H);
+@@ -352,6 +376,7 @@
+     fn close_requested(&mut self) -> bool {
+         self.session = None;
+         self.path = None;
++        debug_log(&alloc::format!("[SQ] close {} {}\n", now_ns()/1000000, sunlight_ipc::getpid()));
+         request_close();
+         false
+     }
+--- a/services/sunlight-display/src/main.rs
++++ b/services/sunlight-display/src/main.rs
+@@ -3480,6 +3480,9 @@
+ 
+     let old_damage = window_scene_bounds(state, &state.windows[pos]);
+     let win = state.windows.remove(pos);
++    if win.config.title.starts_with(b"Sunlight Scene") {
++        debug_log(&alloc::format!("[SQ] detach {} {} {}\n", monotonic_millis(), win.owner_pid, win_id));
++    }
+     #[cfg(feature = "helios_wayland_test")]
+     if win.owner_pid == 716 && win.config.title.starts_with(b"HeliosWL\0") {
+         debug_log(&alloc::format!("[WL-SGP] removed window={win_id}\n"));
+@@ -11400,6 +11403,10 @@
+                     latency::add(7, latency::now());
+                     if mark_surface_commit(&mut state, win_idx, first_present) {
+                         redraw_scene(&mut state);
++                        if subject == "Sunlight Scene" {
++                            debug_log(&alloc::format!("[SQ] display {} {} {} {}\n", monotonic_millis(), owner_pid, win_id,
++                                u8::from(state.session_active && !state.back_buffer.is_empty() && !state.presentation_uncertain && is_window_visible(&state, &state.windows[win_idx]))));
++                        }
+                     }
+                     #[cfg(feature = "helios_wayland_test")]
+                     if state.windows[win_idx].owner_pid == 716
+--- a/services/sunlight-vortex-shell/src/main.rs
++++ b/services/sunlight-vortex-shell/src/main.rs
+@@ -3399,7 +3399,19 @@
+ 
+         let telem_snapshot = self.telemetry.as_mut().map(|telemetry| {
+             let _ = telemetry.poll();
+-            *telemetry.snapshot()
++            let s = telemetry.snapshot();
++            static LAST: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
++            if LAST.swap(s.sequence, core::sync::atomic::Ordering::Relaxed) != s.sequence {
++                let m = &s.mem_acct;
++                let t = monotonic_millis();
++                debug_log(&alloc::format!("[SQ] sys {} {} {} {} {} {} {}\n", t, s.sequence, m.free_bytes, m.shared_memory_unique_bytes, m.active_task_count, s.cpu_used_bp, m.graphics_buffer_bytes));
++                for p in &s.procs[..s.proc_count] {
++                    if p.metrics.app_id.starts_with(b"sunlight-scene") || p.name.starts_with(b"sunlight-scene") {
++                        debug_log(&alloc::format!("[SQ] proc {} {} {} {} {} {}\n", t, p.pid, p.cpu_bp, p.metrics.private_bytes, p.metrics.shared_bytes, p.metrics.threads));
++                    }
++                }
++            }
++            *s
+         });
+         let telem_for_strip = telem_snapshot;
+ 
