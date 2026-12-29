@@ -44,6 +44,7 @@ def options():
     parser.add_argument("name")
     parser.add_argument("--yes", action="store_true", help="confirm replacement or restore")
     parser.add_argument("--headless", action="store_true")
+    parser.add_argument("--ssh-port", type=int, help="private DevVM loopback SSH port (create only)")
     for key, choices in CHOICES.items():
         parser.add_argument("--" + key, choices=choices)
     parser.add_argument("--size", help="whole GiB, create only", type=lambda value: int(value.upper().removesuffix("G")))
@@ -58,6 +59,8 @@ def options():
         parser.error("application required")
     if not re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}", args.name):
         parser.error("invalid VM name")
+    if args.ssh_port is not None and args.action != "create":
+        parser.error("SSH port is fixed at creation to match the provisioned SSH config")
     if args.size is not None and args.action != "create":
         parser.error("size is fixed at creation")
     if args.profile and args.action not in ("create", "config", "install", "reinstall"):
@@ -77,6 +80,9 @@ def validate(config):
         if type(config[key]) is not int or not low <= config[key] <= high:
             raise ValueError(f"{key} must be {low}..{high}")
     uuid.UUID(config["uuid"])
+    port = config.get("ssh_port", 2020)
+    if type(port) is not int or not 1 <= port <= 65535 or port == 8080:
+        raise ValueError("invalid SSH port")
     if config["resolution"] != "auto":
         if config["gpu"] != "virtio" or not re.fullmatch(r"[0-9]{3,4}x[0-9]{3,4}", config["resolution"]):
             raise ValueError("use auto or WIDTHxHEIGHT with VirtIO")
@@ -224,7 +230,7 @@ def launch(config, lease, headless):
         state = Path("../ssh/state.raw")
         if config["network"] != "user" or not stat.S_ISREG(state.lstat().st_mode):
             raise ValueError("development VM requires user networking and SUNSTATE")
-        network += ",hostfwd=tcp:127.0.0.1:2020-:22022"
+        network += f",hostfwd=tcp:127.0.0.1:{config.get('ssh_port', 2020)}-:22022"
         args += ["-audiodev", "none,id=snd0", "-device", "intel-hda",
                  "-device", "hda-micro,audiodev=snd0"]
         if app_enabled():
@@ -756,6 +762,8 @@ def manage(args, lease):
     action = args.action
     config = dict(DEFAULTS, uuid=str(uuid.uuid4())) if action == "create" else json.loads(CONFIG.read_text())
     config.setdefault("resolution", "auto")
+    if args.ssh_port is not None:
+        config["ssh_port"] = args.ssh_port
     updates = {key: getattr(args, key) for key in DEFAULTS if getattr(args, key) is not None}
     config.update(updates)
     validate(config)
