@@ -25,6 +25,7 @@ pub struct AttachmentRow {
     pub protected: bool,
     pub fat: bool,
     pub minix: bool,
+    pub minix_rw: bool,
     pub mountpoint: String,
 }
 
@@ -407,7 +408,10 @@ impl<D: BlockDevice> Vfs<D> {
         self.mounts
             .iter()
             .flatten()
-            .filter(|mount| mount.device_attachment.is_some())
+            .filter(|mount| {
+                mount.device_attachment.is_some()
+                    || matches!(&mount.fs,FsNode::Minix(fs) if fs.writable())
+            })
             .map(|mount| u64::from(mount.tag) + 1)
             .filter(|id| *id > previous)
             .min()
@@ -615,6 +619,7 @@ impl<D: BlockDevice> Vfs<D> {
             let protected = mount.protected;
             let fat = matches!(mount.fs, FsNode::Fat(_));
             let minix = matches!(mount.fs, FsNode::Minix(_));
+            let minix_rw=matches!(&mount.fs,FsNode::Minix(fs) if fs.writable());
             let supported =
                 minix || matches!(mount.fs, FsNode::Ram(_)) || mount.device_attachment.is_some();
             let stat = match self.stat_beneath(root, root, &mountpoint, caller) {
@@ -651,6 +656,7 @@ impl<D: BlockDevice> Vfs<D> {
                 protected,
                 fat,
                 minix,
+                minix_rw,
                 mountpoint,
             });
         }

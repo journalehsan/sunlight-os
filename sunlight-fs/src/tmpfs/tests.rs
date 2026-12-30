@@ -148,6 +148,7 @@ fn stat_reports_file_size_and_permissions() {
             gid: 0,
             mode: mode::FILE_755,
             nlinks: 1,
+            atime_ns: 0,
             mtime_ns: 0,
             ctime_ns: 0,
         })

@@ -612,7 +612,7 @@ impl<D: BlockDevice> Vfs<D> {
                     let (mount, local) = self.resolve_mount(resolved.as_str())?;
                     if matches!(
                         self.mounts[mount].as_ref().map(|m| &m.fs),
-                        Some(FsNode::Minix(_))
+                        Some(FsNode::Minix(fs)) if !fs.writable()
                     ) {
                         return Err(FsError::ReadOnlyFilesystem);
                     }

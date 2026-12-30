@@ -3,18 +3,65 @@ use crate::minix::{Inode, Kind, Volume};
 use alloc::boxed::Box;
 use core::cell::RefCell;
 
+type Settlement = Box<dyn FnMut() -> Result<(), FsError> + Send>;
 struct Open {
-    node: Inode,
+    number: u32,
     path: String,
 }
 
 pub struct MinixFs {
     volume: RefCell<Volume>,
+    pub(super) settle: Option<Settlement>,
     slots: [(u32, Option<Open>); 16],
 }
 
 impl<D: BlockDevice> Vfs<D> {
-    /// Match the exact mount incarnation before selecting lease-free teardown.
+    /// Trusted owner stages an exclusively leased device before publication.
+    pub fn prepare_minix_rw(
+        device: Box<dyn BlockDevice + Send>,
+        clock: fn() -> u64,
+        settle: Option<Settlement>,
+    ) -> Result<FsNode<D>, FsError> {
+        Ok(FsNode::Minix(Box::new(MinixFs {
+            volume: RefCell::new(Volume::mount_rw(device, clock)?),
+            slots: core::array::from_fn(|_| (0, None)),
+            settle,
+        })))
+    }
+    pub fn publish_minix_rw(
+        &mut self,
+        path: &str,
+        source: u64,
+        backend: &mut Option<FsNode<D>>,
+    ) -> Result<u64, FsError> {
+        if path != "/mnt/minix-test" || !matches!(backend,Some(FsNode::Minix(fs)) if fs.writable())
+        {
+            return Err(FsError::OperationNotPermitted);
+        }
+        self.validate_runtime_target(path, source)?;
+        let slot = self.install_mount(path, source, false, || backend.take().unwrap())?;
+        Ok(u64::from(self.mounts[slot].as_ref().unwrap().tag) + 1)
+    }
+    pub fn mount_minix_rw(
+        &mut self,
+        path: &str,
+        source: u64,
+        device: Box<dyn BlockDevice + Send>,
+        clock: fn() -> u64,
+    ) -> Result<u64, FsError> {
+        self.validate_runtime_target(path, source)?;
+        let mut backend = Some(Self::prepare_minix_rw(device, clock, None)?);
+        self.publish_minix_rw(path, source, &mut backend)
+    }
+    pub fn minix_truncate_to(&mut self, h: FileHandle, size: usize) -> Result<(), FsError> {
+        let (index, local) = self.unpack_handle(h)?;
+        let FsNode::Minix(fs) = &mut self.mounts[index].as_mut().ok_or(FsError::BadHandle)?.fs
+        else {
+            return Err(FsError::Unsupported);
+        };
+        let id = fs.get(local)?.number;
+        fs.volume.get_mut().truncate(id, size)
+    }
     pub fn is_minix_mount(&self, id: u64) -> bool {
         self.mounts
             .iter()
@@ -35,6 +82,7 @@ impl<D: BlockDevice> Vfs<D> {
         self.validate_runtime_target(path, source)?;
         let fs = MinixFs {
             volume: RefCell::new(Volume::mount(device)?),
+            settle: None,
             slots: core::array::from_fn(|_| (0, None)),
         };
         self.mount_with_metadata(path, FsNode::Minix(Box::new(fs)), source, false)
@@ -56,11 +104,30 @@ fn metadata(node: Inode) -> FileStat {
         gid: node.gid.into(),
         mode: node.mode & !0o7000,
         nlinks: node.links.into(),
+        atime_ns: u64::from(node.atime) * 1_000_000_000,
         mtime_ns: u64::from(node.mtime) * 1_000_000_000,
         ctime_ns: u64::from(node.ctime) * 1_000_000_000,
     }
 }
 impl MinixFs {
+    pub(super) fn writable(&self) -> bool {
+        self.volume.borrow().writable()
+    }
+    fn denied(&self) -> FsError {
+        if self.writable() {
+            FsError::Unsupported
+        } else {
+            FsError::ReadOnlyFilesystem
+        }
+    }
+    fn remove(&mut self, path: &str, dir: bool) -> Result<(), FsError> {
+        let slots = &self.slots;
+        self.volume.get_mut().remove(path, dir, |id| {
+            slots
+                .iter()
+                .any(|(_, s)| s.as_ref().is_some_and(|o| o.number == id))
+        })
+    }
     fn get(&self, handle: FileHandle) -> Result<&Open, FsError> {
         let (slot, generation) = split_local_handle(handle)?;
         self.slots
@@ -111,13 +178,14 @@ impl FileSystem for MinixFs {
         Ok(Some(self.volume.borrow_mut().lookup(path)?.number.into()))
     }
     fn handle_object_id(&self, h: FileHandle) -> Result<Option<u64>, FsError> {
-        Ok(Some(self.get(h)?.node.number.into()))
+        Ok(Some(self.get(h)?.number.into()))
     }
     fn stat(&mut self, path: &str) -> Result<FileStat, FsError> {
         self.volume.get_mut().lookup(path).map(metadata)
     }
     fn fstat_handle(&mut self, h: FileHandle) -> Result<FileStat, FsError> {
-        Ok(metadata(self.get(h)?.node))
+        let id = self.get(h)?.number;
+        self.volume.get_mut().inode(id).map(metadata)
     }
     fn open(&mut self, path: &str) -> Result<FileHandle, FsError> {
         let node = self.volume.get_mut().lookup(path)?;
@@ -126,7 +194,7 @@ impl FileSystem for MinixFs {
                 if let Some(next) = next_handle_generation(*gen) {
                     *gen = next;
                     *slot = Some(Open {
-                        node,
+                        number: node.number,
                         path: path.into(),
                     });
                     return Ok(make_local_handle(i, next));
@@ -141,7 +209,7 @@ impl FileSystem for MinixFs {
         Ok(())
     }
     fn read(&mut self, h: FileHandle, offset: usize, out: &mut [u8]) -> Result<usize, FsError> {
-        let number = self.get(h)?.node.number;
+        let number = self.get(h)?.number;
         self.volume.get_mut().read(number, offset, out)
     }
     fn read_dir(
@@ -161,63 +229,83 @@ impl FileSystem for MinixFs {
         Ok(path.len())
     }
     fn sync_file(&mut self, h: FileHandle) -> Result<(), FsError> {
-        self.get(h).map(|_| ())
+        self.get(h)?;
+        self.volume.get_mut().sync()
     }
     fn sync_dir(&mut self, path: &str) -> Result<(), FsError> {
         if self.stat(path)?.file_type == FileType::Directory {
-            Ok(())
+            self.volume.get_mut().sync()
         } else {
             Err(FsError::NotDir)
         }
     }
-    fn write(
-        &mut self,
-        _handle: FileHandle,
-        _offset: usize,
-        _buf: &[u8],
-    ) -> Result<usize, FsError> {
-        Err(FsError::ReadOnlyFilesystem)
+    fn write(&mut self, h: FileHandle, offset: usize, data: &[u8]) -> Result<usize, FsError> {
+        let id = self.get(h)?.number;
+        self.volume.get_mut().write(id, offset, data)
     }
-    fn reserve(&mut self, _handle: FileHandle, _size: usize) -> Result<(), FsError> {
-        Err(FsError::ReadOnlyFilesystem)
+    fn reserve(&mut self, h: FileHandle, _size: usize) -> Result<(), FsError> {
+        if !self.writable() {
+            return Err(FsError::ReadOnlyFilesystem);
+        }
+        self.get(h).map(|_| ())
     }
-    fn truncate(&mut self, _handle: FileHandle) -> Result<(), FsError> {
-        Err(FsError::ReadOnlyFilesystem)
+    fn truncate(&mut self, h: FileHandle) -> Result<(), FsError> {
+        let id = self.get(h)?.number;
+        self.volume.get_mut().truncate(id, 0)
     }
     fn create_file(
         &mut self,
-        _path: &str,
-        _uid: u32,
-        _gid: u32,
-        _mode: u16,
+        path: &str,
+        uid: u32,
+        gid: u32,
+        mode: u16,
     ) -> Result<FileHandle, FsError> {
-        Err(FsError::ReadOnlyFilesystem)
+        match self.create_file_exclusive(path, uid, gid, mode) {
+            Err(FsError::AlreadyExists) if self.stat(path)?.file_type == FileType::File => {
+                self.open(path)
+            }
+            r => r,
+        }
     }
     fn create_file_exclusive(
         &mut self,
-        _path: &str,
-        _uid: u32,
-        _gid: u32,
-        _mode: u16,
+        path: &str,
+        uid: u32,
+        gid: u32,
+        mode: u16,
     ) -> Result<FileHandle, FsError> {
-        Err(FsError::ReadOnlyFilesystem)
+        if !self.writable() {
+            return Err(FsError::ReadOnlyFilesystem);
+        }
+        if !self
+            .slots
+            .iter()
+            .any(|(g, s)| s.is_none() && next_handle_generation(*g).is_some())
+        {
+            return Err(FsError::TooManyOpenFiles);
+        }
+        self.volume.get_mut().create(path, uid, gid, mode, false)?;
+        self.open(path)
     }
-    fn mkdir(&mut self, _path: &str, _uid: u32, _gid: u32, _mode: u16) -> Result<(), FsError> {
-        Err(FsError::ReadOnlyFilesystem)
+    fn mkdir(&mut self, path: &str, uid: u32, gid: u32, mode: u16) -> Result<(), FsError> {
+        self.volume
+            .get_mut()
+            .create(path, uid, gid, mode, true)
+            .map(|_| ())
+    }
+    fn unlink(&mut self, path: &str) -> Result<(), FsError> {
+        self.remove(path, false)
+    }
+    fn rmdir(&mut self, path: &str) -> Result<(), FsError> {
+        self.remove(path, true)
     }
     fn chmod(&mut self, _path: &str, _mode: u16) -> Result<(), FsError> {
-        Err(FsError::ReadOnlyFilesystem)
+        Err(self.denied())
     }
     fn chown(&mut self, _path: &str, _uid: u32, _gid: u32) -> Result<(), FsError> {
-        Err(FsError::ReadOnlyFilesystem)
-    }
-    fn unlink(&mut self, _path: &str) -> Result<(), FsError> {
-        Err(FsError::ReadOnlyFilesystem)
-    }
-    fn rmdir(&mut self, _path: &str) -> Result<(), FsError> {
-        Err(FsError::ReadOnlyFilesystem)
+        Err(self.denied())
     }
     fn rename(&mut self, _old: &str, _new: &str) -> Result<(), FsError> {
-        Err(FsError::ReadOnlyFilesystem)
+        Err(self.denied())
     }
 }

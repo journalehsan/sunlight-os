@@ -56,7 +56,11 @@ impl<D: BlockDevice> Vfs<D> {
             };
             write!(output, "{id} {parent} {major}:{minor} / ").map_err(format_error)?;
             escape(&mut output, &row.mountpoint).map_err(format_error)?;
-            if row.minix {
+            if row.minix_rw {
+                output
+                    .write_str(" rw - minix minix rw\n")
+                    .map_err(format_error)?;
+            } else if row.minix {
                 output
                     .write_str(" ro - minix minix ro\n")
                     .map_err(format_error)?;
@@ -111,7 +115,11 @@ impl<D: BlockDevice> Vfs<D> {
             let format_error = |_| FsError::NoMemory;
             write!(output, "{id} {parent_id} {major}:{minor} / ").map_err(format_error)?;
             escape(&mut output, &mount.path).map_err(format_error)?;
-            let access = if fs_type == "minix" { "ro" } else { "rw" };
+            let access = if matches!(&mount.fs,FsNode::Minix(fs) if !fs.writable()) {
+                "ro"
+            } else {
+                "rw"
+            };
             write!(output, " {access} - {fs_type} ").map_err(format_error)?;
             if major == 0 {
                 output.write_str(fs_type).map_err(format_error)?;

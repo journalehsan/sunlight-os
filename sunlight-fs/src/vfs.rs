@@ -92,6 +92,7 @@ pub struct FileStat {
     pub gid: u32,
     pub mode: u16,
     pub nlinks: u32,
+    pub atime_ns: u64,
     pub mtime_ns: u64,
     pub ctime_ns: u64,
 }
@@ -887,6 +888,7 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
                     gid: 0,
                     mode: mode::DIR_755,
                     nlinks: 2,
+                    atime_ns: 0,
                     mtime_ns: open.mtime_ns,
                     ctime_ns: 0,
                 }
@@ -898,6 +900,7 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
                     gid: 0,
                     mode: mode::FILE_755,
                     nlinks: 1,
+                    atime_ns: 0,
                     mtime_ns: open.mtime_ns,
                     ctime_ns: 0,
                 }
@@ -923,6 +926,7 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
                     gid: 0,
                     mode: mode::DIR_755,
                     nlinks: 2,
+                    atime_ns: 0,
                     mtime_ns: stat.mtime_ns,
                     ctime_ns: 0,
                 }
@@ -934,6 +938,7 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
                     gid: 0,
                     mode: mode::FILE_755,
                     nlinks: 1,
+                    atime_ns: 0,
                     mtime_ns: stat.mtime_ns,
                     ctime_ns: 0,
                 }
@@ -1760,6 +1765,11 @@ impl<D: BlockDevice> Vfs<D> {
         // Keep the complete mount/cache installed on any barrier failure.
         if !volatile {
             mount.fs.sync_dir("/")?;
+            if let FsNode::Minix(fs) = &mut mount.fs {
+                if let Some(settle) = &mut fs.settle {
+                    settle()?
+                }
+            }
         }
         self.mounts[index] = None;
         self.count -= 1;
@@ -2943,6 +2953,7 @@ mod tests {
             gid: 0,
             mode: mode::FILE_644,
             nlinks: 1,
+            atime_ns: 0,
             mtime_ns: 0,
             ctime_ns: 0,
         };

@@ -188,6 +188,9 @@ pub extern "C" fn _start() -> ! {
     #[cfg(feature = "vfs-persistent-kv")]
     let seed = alloc::boxed::Box::leak(filtered_seed.into_boxed_slice());
     mount_from_fstab(&mut vfs, seed);
+    if option_env!("SUNLIGHT_MINIX_RW") == Some("1") {
+        vfs.mkdir("/mnt/minix-test", 0, 0, 0o755).unwrap();
+    }
     #[cfg(feature = "vfs-persistent-kv")]
     for path in sunlight_ipc::vfs_rpc::file_transport::KV_SESSION_DIRS {
         if matches!(vfs.stat(path), Err(FsError::NotFound)) {
@@ -1463,6 +1466,7 @@ fn fstat_handle(state: &mut State, raw: FileHandle) -> IpcMsg {
                 gid: stat.gid,
                 mode: stat.mode,
                 nlinks: stat.nlinks,
+                atime_ns: 0,
                 mtime_ns: 0,
                 ctime_ns: 0,
                 file_type: FileType::File,

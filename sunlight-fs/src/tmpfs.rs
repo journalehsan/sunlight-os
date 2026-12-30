@@ -959,6 +959,7 @@ impl FileSystem for Tmpfs {
             FileType::File
         };
         Ok(FileStat {
+            atime_ns: 0,
             mtime_ns: self.times(idx).mtime_ns,
             ctime_ns: self.times(idx).ctime_ns,
             file_type: ft,
@@ -996,6 +997,7 @@ impl FileSystem for Tmpfs {
         };
         let nlinks = if ft == FileType::Directory { 2 } else { 1 };
         Ok(FileStat {
+            atime_ns: 0,
             mtime_ns: self.times(entry_idx).mtime_ns,
             ctime_ns: self.times(entry_idx).ctime_ns,
             file_type: ft,
