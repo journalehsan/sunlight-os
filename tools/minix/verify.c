@@ -1,4 +1,4 @@
-// Linux initramfs PID 1, read-only VirtIO disk containing just the volume.
+// Linux initramfs PID 1, read-only VirtIO volume except explicit disposable writecopy.
 #define _GNU_SOURCE
 #include <errno.h>
 #include <sys/mount.h>
@@ -37,7 +37,8 @@ int main(int argc, char **argv) {
         require(fd >= 0 && read(fd, data, sizeof data) == 6 && !memcmp(data,"linked",6));
         require(!stat("b/d/..",&s) && !stat("b",&alias) && s.st_ino == alias.st_ino && s.st_nlink == 3);
         puts("hard link, ownership, permissions, symlink chain and moved directory OK");
-    } else if (argc == 2 && !strcmp(argv[1], "native3")) {
+    } else if (argc == 2 && (!strcmp(argv[1], "native3") || !strcmp(argv[1], "native3a")
+                             || !strcmp(argv[1], "writecopy"))) {
         struct stat alias;
         require(fd >= 0);
         close(fd);
@@ -68,6 +69,37 @@ int main(int argc, char **argv) {
         require(access("New Folder", F_OK) == -1 && errno == ENOENT);
         require(access("a/New Text File (copy).txt", F_OK) == -1 && errno == ENOENT);
         puts("native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK");
+        if (!strcmp(argv[1], "native3a")) {
+            const char *names[] = {"سلام.txt", "العربية.txt", "متن English ۱۲۳.txt",
+                                   "سَلام.txt", "می‌روم (۱).txt"};
+            const char *absent[] = {"shared03a", "alias03a", "copy03a", "stage03a", "metadata-ref", "names03a/temp"};
+            for (size_t i = 0; i < sizeof absent / sizeof *absent; i++)
+                require(lstat(absent[i], &s) == -1 && errno == ENOENT);
+            require(!lstat("ref", &s) && S_ISLNK(s.st_mode) && s.st_nlink == 1 && s.st_size == 10);
+            require(!chdir("names03a"));
+            for (size_t i = 0; i < sizeof names / sizeof *names; i++) {
+                size_t len = strlen(names[i]);
+                fd = open(names[i], O_RDONLY | O_NOFOLLOW);
+                require(fd >= 0 && !fstat(fd, &s) && S_ISREG(s.st_mode) && s.st_nlink == 1);
+                require(len <= sizeof data && s.st_size == len && read(fd, data, sizeof data) == len);
+                require(!memcmp(data, names[i], len) && !close(fd));
+                printf("native3a %s inode=%lu bytes=%zu\n", names[i], s.st_ino, len);
+                fd = -1;
+            }
+        } else if (!strcmp(argv[1], "writecopy")) {
+            require(!chdir("/") && !umount("/mnt"));
+            require(!mount("/dev/vda", "/mnt", "minix", MS_NOATIME, NULL));
+            fd = open("/mnt/linux-temp", O_WRONLY | O_CREAT | O_EXCL, 0600);
+            require(fd >= 0 && write(fd, "linux", 5) == 5 && !fsync(fd) && !close(fd));
+            require(!rename("/mnt/linux-temp", "/mnt/linux-final"));
+            require(!link("/mnt/linux-final", "/mnt/linux-alias"));
+            require(!umount("/mnt"));
+            require(!mount("/dev/vda", "/mnt", "minix", MS_RDONLY | MS_NOATIME, NULL));
+            fd = open("/mnt/linux-alias", O_RDONLY | O_NOFOLLOW);
+            require(fd >= 0 && !fstat(fd, &s) && s.st_nlink == 2);
+            require(read(fd, data, sizeof data) == 5 && !memcmp(data, "linux", 5));
+            puts("Linux disposable write, fsync, rename, link and ro remount OK");
+        }
     } else if (desktop) {
         close(fd);
         fd = open("خورشید.txt", O_RDONLY);
