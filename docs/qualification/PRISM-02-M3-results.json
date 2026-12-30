@@ -1,0 +1,75 @@
+{
+  "milestone": "PRISM-02-M3",
+  "date": "2026-12-30",
+  "implementation": "5a9f2944f",
+  "tests_first": "bfc201b00",
+  "gates": {
+    "pipeline_core": true,
+    "pipeline_where": true,
+    "pipeline_foreach": true,
+    "pipeline_sort": true,
+    "pipeline_select": true,
+    "pipeline_measure": true,
+    "pipeline_errors": true,
+    "regression": true,
+    "m2_baseline_preserved": true,
+    "console_conformance": true,
+    "console_pressure_release": true,
+    "cargo_deny": true,
+    "regex_dependency_cargo_deny": true,
+    "terminal_release_build": true,
+    "windows_bundle_broker_handoff": false,
+    "native_deployment_verified": false
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "m2_baseline": {"passed": 336, "failed": 0, "ignored": 8},
+    "suite": {"passed": 361, "failed": 0, "ignored": 8},
+    "terminal_subset": {"passed": 64, "failed": 0, "ignored": 3},
+    "m2_subset": {"passed": 19, "failed": 0, "ignored": 0},
+    "m3_subset": {"passed": 25, "failed": 0, "ignored": 0},
+    "m3_passed_by_module": {
+      "pipeline_core": 3, "pipeline_where": 3, "pipeline_foreach": 2,
+      "pipeline_sort": 3, "pipeline_select": 3, "pipeline_measure": 3,
+      "pipeline_errors": 7, "regression": 1
+    },
+    "select_early_stop": {"available": 1000000, "skip": 17, "first": 5, "pulled": 22},
+    "separate_prism_test_package": {"passed": 2, "failed": 0, "ignored": 0},
+    "scrollback_cmp": 0,
+    "interrupts": 1,
+    "console_exit_status": 42,
+    "tab_exit_status": 7,
+    "release_pressure": {"history": 64, "rss_growth_bytes": 339968, "fresh_resize_allocations": 0},
+    "retry": {
+      "test": "chrome::tests::prism_profile_builtins_child_interrupt_and_exit",
+      "observation": "One run concurrent with the release build timed out at the existing 8 second assertion. The full suite passed on rerun without code changes.",
+      "focused_repeats": {"passed": 3, "failed": 0, "ignored": 0}
+    }
+  },
+  "cargo_deny": {
+    "version": "0.22.3",
+    "package": "tools/prism-test",
+    "allow": ["MIT"],
+    "advisories": true, "bans": true, "licenses": true, "sources": true,
+    "new_terminal_direct_dependency": "regex 1.12.4",
+    "new_workspace_lock_packages": 0,
+    "isolated_regex_check": {
+      "target": "x86_64-unknown-none",
+      "configuration": "tools/prism-test/deny.toml",
+      "default_features": false,
+      "features": ["unicode-case", "unicode-perl"],
+      "packages": ["regex 1.12.4", "regex-automata 0.4.14", "regex-syntax 0.8.11"],
+      "advisories": true, "bans": true, "licenses": true, "sources": true
+    }
+  },
+  "release": {
+    "package": "sunlight-terminal",
+    "target": "x86_64-unknown-none",
+    "features": ["default-fira", "default-symbols"],
+    "sha256": "9b74c1ffaa795e3e51676228e2ededc12dfba287bab070bbf7c8d09cd7b5576e"
+  },
+  "known_gaps": [
+    "The Windows bundle broker still has no grant handoff to Prism. Hosted tests use the existing isolated Terminal namespace.",
+    "Native deployment remains unverified because DevVM generation 63 refuses filesystem synchronization on shutdown. No M3 deployment was attempted."
+  ]
+}
