@@ -74,7 +74,7 @@ def install(stage, capacity, profile):
     return assemble(stage, capacity, identity, tree)
 
 
-def assemble(stage, capacity, identity, tree):
+def assemble_raw(stage, capacity, identity, tree):
     raw = stage / "disk.raw"
     with raw.open("xb") as stream:
         stream.truncate(capacity)
@@ -101,6 +101,11 @@ start={ESP_START}, size={ESP_SECTORS}, type=U
             if digest(copy) != digest(path):
                 raise ValueError(f"failed ESP verification: {path.name}")
             copy.unlink()
+    return raw
+
+
+def assemble(stage, capacity, identity, tree):
+    raw = assemble_raw(stage, capacity, identity, tree)
     disk = stage / "disk.qcow2"
     run("qemu-img", "convert", "-f", "raw", "-O", "qcow2", raw, disk)
     run("qemu-img", "check", "-f", "qcow2", disk)
