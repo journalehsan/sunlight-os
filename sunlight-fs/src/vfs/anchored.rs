@@ -790,6 +790,8 @@ impl<D: BlockDevice> Vfs<D> {
         }
         if options.nofollow || options.exclusive {
             match self.reject_final_link(root, cwd, path, caller) {
+                // FAT canonicalization can miss a new leaf. Keep parent and creation policy checks below.
+                Err(FsError::NotFound) if options.create_mode.is_some() => (),
                 Err(FsError::OperationNotPermitted) if options.exclusive => {
                     return Err(FsError::AlreadyExists)
                 }

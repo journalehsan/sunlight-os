@@ -437,6 +437,9 @@ fn faults() {
         "chmod",
         "chown",
         "resize",
+        "rename_link",
+        "unlink_link",
+        "publish_temp",
     ] {
         for kind in [
             Fault::Read,
@@ -460,6 +463,12 @@ fn faults() {
                 };
                 let mut f = Volume::mount_rw(Box::new(d), clock).unwrap();
                 match op {
+                    "rename_link" | "unlink_link" => f.symlink("file", "/ref", 0, 0).unwrap(),
+                    "publish_temp" => {
+                        let id = f.create("/temp", 0, 0, 0o600, false).unwrap();
+                        f.write(id, 0, b"verified").unwrap();
+                        f.sync().unwrap();
+                    }
                     "last_close" => f.remove("/file", false, |_| true).unwrap(),
                     "replace" => {
                         f.create("/new", 0, 0, 0o600, false).unwrap();
@@ -489,6 +498,9 @@ fn faults() {
                     "last_close" => f.last_close(2),
                     "chmod" => f.chmod("/file", 0o644),
                     "chown" => f.chown("/file", 123, 456),
+                    "rename_link" => f.rename("/ref", "/dir/ref", |_| false).map(|_| ()),
+                    "unlink_link" => f.remove("/ref", false, |_| false),
+                    "publish_temp" => f.rename("/temp", "/final", |_| false).map(|_| ()),
                     "resize" => f.truncate(2, 513),
                     _ => f.sync(),
                 };
@@ -971,6 +983,7 @@ fn serialized_namespace_model() {
 struct Metrics {
     writes: u64,
     flushes: u64,
+    latency_us: [u64; 6],
     wait_ns: u128,
     io_ns: u128,
 }
@@ -998,7 +1011,10 @@ impl BlockDevice for Metered {
         let result = self.0.flush();
         let mut m = self.1.lock().unwrap();
         m.flushes += 1;
-        m.wait_ns += start.elapsed().as_nanos();
+        let elapsed = start.elapsed();
+        m.wait_ns += elapsed.as_nanos();
+        m.latency_us[[10, 100, 1000, 10000, 100000]
+            .partition_point(|&limit| elapsed.as_micros() >= limit)] += 1;
         result
     }
 }
@@ -1016,6 +1032,11 @@ fn barriers() {
         println!(
             "barrier {name} writes={} flushes={} wait_ns={} io_ns={} total_ns={elapsed}",
             m.writes, m.flushes, m.wait_ns, m.io_ns
+        );
+        println!(
+            "distribution {name} bytes={} buckets={:?}",
+            m.writes * 512,
+            m.latency_us
         );
         assert_eq!(
             m.flushes,
@@ -1038,6 +1059,10 @@ fn barriers() {
     v.close(h).unwrap();
     v.unlink("/mnt/minix-test/b").unwrap();
     sample("unlink");
+    let snapshot = v.minix_diagnostics(id).unwrap();
+    println!("attribution {snapshot:?}");
+    assert_eq!(snapshot.barriers.iter().sum::<u64>(), 20);
+    assert_eq!((snapshot.staged, snapshot.orphans), (0, 0));
     v.unmount(id).unwrap();
     sample("unmount");
     check(&p);
@@ -1321,6 +1346,83 @@ fn inspect_links_without_following() {
     v.unlink_beneath(root, root, &path("dangling"), admin, |_, _| Ok(()))
         .unwrap();
     assert_eq!(v.stat_beneath(root, root, FILE, admin), Ok(before));
+    v.close(root).unwrap();
+    v.unmount(mount).unwrap();
+    check(&image);
+}
+
+#[test]
+#[ignore]
+fn guarded_transfer_and_cancel() {
+    let image = small("transfer.img");
+    let mut v = namespace();
+    let admin = Credential { uid: 0, gid: 0 };
+    let mount = v.mount_minix_rw(ROOT, 42, disk(&image), clock).unwrap();
+    let root = v.open("/").unwrap();
+    let dir = v.open(ROOT).unwrap();
+    let baseline = v.minix_usage(mount).unwrap();
+    for (src, stage, dest, parent) in [
+        (FILE, "/temp", "/target", root),
+        ("/source", "/mnt/minix-test/temp", FILE, dir),
+    ] {
+        for size in [0, 3, 8193] {
+            let data: Vec<u8> = (0..size).map(|i| (i * 31) as u8).collect();
+            let source = v.create_file_exclusive(src, 0, 0, 0o600).unwrap();
+            if size > 0 {
+                assert_eq!(v.write(source, 0, &data), Ok(size));
+            }
+            let mut readback = vec![0; size];
+            assert_eq!(v.read(source, 0, &mut readback), Ok(size));
+            assert_eq!(readback, data);
+            for cancel in [true, false] {
+                let (h, _) = v
+                    .guarded_transfer_create(
+                        (root, root),
+                        (parent, stage),
+                        admin,
+                        0o600,
+                        false,
+                        |_, _| Ok(()),
+                    )
+                    .unwrap();
+                let len = if cancel { size / 2 } else { size };
+                if len > 0 {
+                    assert_eq!(v.write(h, 0, &readback[..len]), Ok(len));
+                }
+                if parent == dir {
+                    v.sync_file(h).unwrap();
+                }
+                let target = (!cancel).then_some((dest, parent));
+                v.guard_file_mutation((root, root), (h, stage), target, admin, |_, _, _| Ok(()))
+                    .unwrap();
+                v.close(h).unwrap();
+                assert_eq!(v.stat(stage), Err(NotFound));
+                if cancel {
+                    assert_eq!(v.stat(dest), Err(NotFound));
+                } else {
+                    let published = v.open(dest).unwrap();
+                    let mut bytes = vec![0; size];
+                    assert_eq!(v.read(published, 0, &mut bytes), Ok(size));
+                    assert_eq!(bytes, data);
+                    fs::write(
+                        scratch(&format!(
+                            "transfer-{}-{size}",
+                            if parent == dir { "minix" } else { "tmpfs" }
+                        )),
+                        bytes,
+                    )
+                    .unwrap();
+                    v.close(published).unwrap();
+                    v.unlink(dest).unwrap();
+                }
+                assert_eq!(v.stat(src).unwrap().size, size);
+            }
+            v.close(source).unwrap();
+            v.unlink(src).unwrap();
+            assert_eq!(v.minix_usage(mount).unwrap(), baseline);
+        }
+    }
+    v.close(dir).unwrap();
     v.close(root).unwrap();
     v.unmount(mount).unwrap();
     check(&image);
