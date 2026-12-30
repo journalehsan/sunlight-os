@@ -1128,3 +1128,83 @@ fn directory_access() {
     v.unmount(mount).unwrap();
     check(&image);
 }
+
+#[test]
+#[ignore]
+fn redirection_limits() {
+    let image = small("links.img");
+    let second = small("second.img");
+    let mut v = namespace();
+    let admin = Credential { uid: 0, gid: 0 };
+    let user = Credential { uid: 101, gid: 102 };
+    v.mkdir("/mnt/second", 0, 0, 0o755).unwrap();
+    let first = v.mount_minix_rw(ROOT, 42, disk(&image), clock).unwrap();
+    assert_eq!(
+        v.mount_minix_rw("/mnt/second", 43, disk(&second), clock),
+        Err(OperationNotPermitted)
+    );
+    // The destination stays on the root tmpfs after rejected admission.
+    let root = v.open("/").unwrap();
+    let path = |name: &str| format!("{ROOT}/{name}");
+    v.mkdir(&path("locked"), 0, 0, 0o700).unwrap();
+    for file in [path("locked/file"), "/mnt/second/file".into(), path("file")] {
+        let h = v.create_file_exclusive(&file, 0, 0, 0o644).unwrap();
+        v.close(h).unwrap();
+    }
+    let mut prev = String::from("file");
+    for i in 1..=9 {
+        let leaf = format!("link{i}");
+        v.symlink_beneath(root, root, &prev, &path(&leaf), admin, |_, _| Ok(()))
+            .unwrap();
+        let result = v
+            .stat_beneath(root, root, &path(&leaf), user)
+            .map(|s| s.stat.size);
+        assert_eq!(result, if i <= 8 { Ok(0) } else { Err(InvalidPath) });
+        prev = leaf;
+    }
+    for target in ["locked/file", "/mnt/second/file", "../second/file", "/"] {
+        let link = path("redirect");
+        v.symlink_beneath(root, root, target, &link, admin, |_, _| Ok(()))
+            .unwrap();
+        assert_eq!(
+            v.open_file_beneath(root, root, &link, user, true, false),
+            Err(PermissionDenied)
+        );
+        v.unlink_beneath(root, root, &link, admin, |_, _| Ok(()))
+            .unwrap();
+    }
+    let source = path("file");
+    assert_eq!(
+        v.link_beneath(
+            root,
+            root,
+            &source,
+            "/mnt/second/link",
+            admin,
+            |_, _, _| Ok(())
+        ),
+        Err(Unsupported)
+    );
+    assert_eq!(
+        v.rename_beneath(
+            root,
+            root,
+            &source,
+            "/mnt/second/file",
+            admin,
+            false,
+            |_, _, _| Ok(())
+        ),
+        Err(Unsupported)
+    );
+    for name in [&source[..], "/mnt/second/file"] {
+        assert_eq!(
+            v.stat_beneath(root, root, name, user).unwrap().stat.nlinks,
+            1
+        );
+    }
+    v.close(root).unwrap();
+    v.unmount(first).unwrap();
+    check(&image);
+    check(&second);
+}
