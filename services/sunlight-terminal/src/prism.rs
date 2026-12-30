@@ -1,4 +1,7 @@
 //! Prism Shell client. Console operations and process services are injected.
+#![forbid(unsafe_code)]
+mod object;
+mod format;
 use alloc::{collections::BTreeMap, format, string::String, vec::Vec};
 use sunshell::{
     parser::{parse_line, AstNode},
