@@ -444,7 +444,7 @@ impl<D: BlockDevice> Vfs<D> {
             .symlink(target, local, caller.uid, caller.gid)
     }
 
-    fn mutation_kind(&mut self, path: &str) -> Result<FileType, FsError> {
+    pub(super) fn mutation_kind(&mut self, path: &str) -> Result<FileType, FsError> {
         let (index, local) = self.resolve_mount(path)?;
         if let FsNode::Minix(fs) = &mut self.mounts[index].as_mut().unwrap().fs {
             return Ok(

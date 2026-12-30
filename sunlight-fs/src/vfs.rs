@@ -2047,7 +2047,8 @@ impl<D: BlockDevice> Vfs<D> {
 
     /// Must be called under the same VFS lock as rename so collisions cannot race.
     pub fn rename_no_replace(&mut self, old_path: &str, new_path: &str) -> Result<(), FsError> {
-        match self.stat(new_path) {
+        // A dangling link still occupies its name. Never consult the target.
+        match self.mutation_kind(new_path) {
             Ok(_) => return Err(FsError::AlreadyExists),
             Err(FsError::NotFound) => {}
             Err(error) => return Err(error),

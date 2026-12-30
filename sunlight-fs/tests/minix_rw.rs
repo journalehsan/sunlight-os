@@ -1427,3 +1427,88 @@ fn guarded_transfer_and_cancel() {
     v.unmount(mount).unwrap();
     check(&image);
 }
+
+#[test]
+#[ignore]
+fn rejected_publication_preserves_the_whole_volume() {
+    let image = small("rejected.img");
+    let mut v = namespace();
+    let admin = Credential { uid: 0, gid: 0 };
+    let other = Credential { uid: 101, gid: 102 };
+    let mount = v.mount_minix_rw(ROOT, 42, disk(&image), clock).unwrap();
+    let root = v.open("/").unwrap();
+    let parent = v.open(ROOT).unwrap();
+    let scope = (root, root);
+    let existing = v.create_file_exclusive(FILE, 0, 0, 0o600).unwrap();
+    v.write(existing, 0, b"original").unwrap();
+    v.close(existing).unwrap();
+    let link = "/mnt/minix-test/abs";
+    v.symlink_beneath(root, root, FILE, link, admin, |_, _| Ok(()))
+        .unwrap();
+    let dangling = "/mnt/minix-test/dangling";
+    v.symlink_beneath(root, root, "absent", dangling, admin, |_, _| Ok(()))
+        .unwrap();
+    let stage = "/mnt/minix-test/.stage";
+    let (pin, _) = v
+        .guarded_transfer_create(scope, (parent, stage), admin, 0o600, false, |_, _| Ok(()))
+        .unwrap();
+    v.write(pin, 0, b"replacement").unwrap();
+    v.sync_file(pin).unwrap();
+    let before = fs::read(&image).unwrap();
+    let baseline = v.minix_usage(mount).unwrap();
+    assert_eq!(v.rename_no_replace(stage, dangling), Err(AlreadyExists));
+    assert_eq!(
+        v.chmod_beneath(root, root, link, other, 0o777, |_, _| Ok(())),
+        Err(OperationNotPermitted)
+    );
+    assert_eq!(
+        v.guard_file_mutation(
+            scope,
+            (pin, stage),
+            Some((FILE, parent)),
+            admin,
+            |_, _, _| Ok(())
+        ),
+        Err(AlreadyExists)
+    );
+    assert_eq!(
+        v.guard_file_mutation(
+            scope,
+            (pin, stage),
+            Some((link, parent)),
+            admin,
+            |_, _, _| Ok(())
+        ),
+        Err(AlreadyExists)
+    );
+    assert_eq!(
+        v.guard_file_mutation(
+            scope,
+            (pin, stage),
+            Some(("/mnt/minix-test/dest", parent)),
+            admin,
+            |_, _, dest| if dest { Err(PermissionDenied) } else { Ok(()) }
+        ),
+        Err(PermissionDenied)
+    );
+    assert_eq!(
+        v.guard_file_mutation(
+            scope,
+            (pin, stage),
+            Some(("/cross", root)),
+            admin,
+            |_, _, _| Ok(())
+        ),
+        Err(Unsupported)
+    );
+    assert_eq!(v.stat("/cross"), Err(NotFound));
+    assert_eq!(v.minix_usage(mount).unwrap(), baseline);
+    assert!(before == fs::read(&image).unwrap());
+    v.guard_file_mutation(scope, (pin, stage), None, admin, |_, _, _| Ok(()))
+        .unwrap();
+    for h in [pin, parent, root] {
+        v.close(h).unwrap();
+    }
+    v.unmount(mount).unwrap();
+    check(&image);
+}
