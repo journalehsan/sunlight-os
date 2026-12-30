@@ -230,6 +230,10 @@ int main(int argc, char **argv) {
             fd = open("/mnt/linux-alias", O_RDONLY | O_NOFOLLOW);
             require(fd >= 0 && !fstat(fd, &s) && s.st_nlink == 2);
             require(read(fd, data, sizeof data) == 5 && !memcmp(data, "linux", 5));
+            if (write3b) {
+                int raw = open("/dev/vda", O_RDONLY);
+                require(raw >= 0 && verify_allocation(raw) && !close(raw));
+            }
             puts("Linux disposable write, fsync, rename, link and ro remount OK");
         }
     } else if (desktop) {

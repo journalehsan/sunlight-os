@@ -17,16 +17,41 @@ printf '%s\n' init minix.ko dev mnt | cpio -o -H newc > initrd
 sha256sum "$image" >before
 disk=$image
 readonly=on
+format=raw
+cache=${3:-}
+case "$mode:$cache" in
+    *:) ;;
+    writecopy03b:directsync|writecopy03b:writeback) format=qcow2 ;;
+    *) echo "cache comparison requires writecopy03b and directsync or writeback" >&2; exit 2 ;;
+esac
 if [[ $mode == writecopy || $mode == writecopy03b ]]; then
     disk="$d/linux-copy.img"
-    cp --reflink=auto "$image" "$disk"
+    if [[ $format == qcow2 ]]; then
+        disk="$d/linux-copy.qcow2"
+        qemu-img convert -f raw -O qcow2 "$image" "$disk"
+        qemu-img check -f qcow2 "$disk"
+        stat -f -c 'host filesystem %T' "$disk"
+        qemu-system-x86_64 --version
+    else
+        cp --reflink=auto "$image" "$disk"
+    fi
     readonly=off
     echo "Disposable Linux writer: $disk"
 fi
-timeout 90 qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot \
- -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append "console=ttyS0 quiet panic=1 -- $mode" \
- -drive file="$disk",format=raw,if=virtio,readonly=$readonly -serial file:linux.log
+guest=(qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot
+ -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append "console=ttyS0 quiet panic=1 -- $mode"
+ -drive "file=$disk,format=$format,if=virtio,readonly=$readonly${cache:+,cache=$cache}" -serial file:linux.log)
+printf '%q ' "${guest[@]}"
+echo
+timeout 90 "${guest[@]}"
 cat linux.log
 grep -q MINIX_INTEROP_OK linux.log
+if [[ $format == qcow2 ]]; then
+    grep -q 'Power down' linux.log
+    qemu-img check -f qcow2 "$disk"
+    qemu-img convert -f qcow2 -O raw "$disk" "$d/readback.img"
+    disk="$d/readback.img"
+    sha256sum "$disk"
+fi
 fsck.minix -f "$disk"
 sha256sum -c before
