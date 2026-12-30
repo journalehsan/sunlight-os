@@ -1,0 +1,18 @@
+{
+  "palette": {
+    "pale":   {"rgb":"#ffe480", "index":222, "ansi":11},
+    "amber":  {"rgb":"#ffb830", "index":214, "ansi":3},
+    "orange": {"rgb":"#ff8424", "index":208, "ansi":9},
+    "ink": {"ansi":0},
+    "bright_red": {"ansi":9},
+    "bright_green": {"ansi":10},
+    "bright_yellow": {"ansi":11},
+    "yellow": {"ansi":3}
+  },
+  "slots": {
+    "logo_bg":"pale", "user_bg":"amber", "cwd_bg":"orange",
+    "logo_separator":"pale", "user_separator":"amber", "cwd_separator":"orange",
+    "segment_fg":"ink", "error_fg":"bright_red", "success_fg":"bright_green",
+    "clock":"bright_yellow", "dim":"bright_yellow", "cursor":"yellow"
+  }
+}

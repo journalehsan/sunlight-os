@@ -3827,7 +3827,7 @@ mod sunlight {
         let text = &frame[..frame.floor_char_boundary(480)];
         if plain {
             let cols = sunlight_libc::terminal_winsize().map_or(0, |s| usize::from(s.columns));
-            let (stream, visible) = sunshell::prompt::layout(
+            let (stream, visible) = sunshell::prompt::layout_with_palette(
                 text,
                 cols,
                 shell.env.get("SUNLIGHT_SYMBOLS") == Some("material-v1"),
@@ -3837,6 +3837,7 @@ mod sunlight {
                     .env
                     .get("TERM")
                     .is_some_and(|t| t.ends_with("256color")),
+                &shell.prompt.palette,
             );
             editor.layout(cols, visible);
             let _ = pty_write(

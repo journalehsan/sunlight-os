@@ -732,6 +732,7 @@ name = "sshl"
 path = "src/main.rs"
 
 [dependencies]
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
 sunlight-tui = { path = "../sunlight-tui", default-features = false }
 sunlight-ipc = { path = "../ipc" }
 sunlight-libc = { path = "../sunlight-libc", optional = true, features = ["global-alloc", "dynamic-heap"] }

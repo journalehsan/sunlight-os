@@ -388,6 +388,20 @@ pub fn layout(
     rgb: bool,
     indexed: bool,
 ) -> (String, usize) {
+    layout_with_palette(frame, columns, symbols, rgb, indexed, &Palette::default())
+}
+
+mod palette;
+pub use palette::Palette;
+
+pub fn layout_with_palette(
+    frame: &str,
+    columns: usize,
+    symbols: bool,
+    rgb: bool,
+    indexed: bool,
+    palette: &Palette,
+) -> (String, usize) {
     use sunlight_tui::icons::{Icon, MaterialV1, SymbolProfile};
     let budget = if columns == 0 {
         80
@@ -432,25 +446,15 @@ pub fn layout(
     let mut out = String::new();
     let mut used = 0;
     let mut last = None;
-    let palette = if rgb {
-        ["2;255;228;128", "2;255;184;48", "2;255;132;36"]
-    } else if indexed {
-        ["5;222", "5;214", "5;208"]
-    } else {
-        ["", "", ""]
-    };
     let color = |index: usize, bg: bool| {
-        if rgb || indexed {
-            alloc::format!("{};{}", if bg { 48 } else { 38 }, palette[index])
+        let slot = if bg {
+            palette.backgrounds[index]
         } else {
-            (if bg {
-                ["103", "43", "101"]
-            } else {
-                ["93", "33", "91"]
-            })[index]
-                .into()
-        }
+            palette.separators[index]
+        };
+        slot.sgr(bg, rgb, indexed)
     };
+    let fg = palette.segment.sgr(false, rgb, indexed);
     let arrow = mark(Icon::PowerlineRight);
     let mut input = false;
     let sun = mark(Icon::Sunlight).to_string();
@@ -476,10 +480,12 @@ pub fn layout(
                 }
                 if used + cells(value) + 4 <= budget {
                     let style = match key {
-                        b'e' | b'r' => "91",
-                        b'k' => "92",
-                        _ => "93",
-                    };
+                        b'e' | b'r' => palette.error,
+                        b'k' => palette.success,
+                        b't' => palette.clock,
+                        _ => palette.dim,
+                    }
+                    .sgr(false, rgb, indexed);
                     let _ = write!(out, " \x1b[{style}m{value}\x1b[0m");
                     used += 1 + cells(value);
                 }
@@ -499,7 +505,7 @@ pub fn layout(
                 color(index, true)
             );
         }
-        let _ = write!(out, "\x1b[30;{}m {value} ", color(index, true));
+        let _ = write!(out, "\x1b[{fg};{}m {value} ", color(index, true));
         used += cells(value) + 3;
         last = Some(index);
     }
@@ -515,7 +521,11 @@ pub fn layout(
             out.push(' ');
             used += 1
         }
-        out.push_str("\x1b[1;33m>\x1b[0m ");
+        let _ = write!(
+            out,
+            "\x1b[1;{}m>\x1b[0m ",
+            palette.cursor.sgr(false, rgb, indexed)
+        );
         used += 2
     }
     (out, used)

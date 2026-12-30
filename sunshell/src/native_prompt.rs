@@ -5,6 +5,7 @@ use sunshell::prompt::{self, Config, Snapshot, Theme};
 #[derive(Default)]
 pub(super) struct Session {
     pub config: Config,
+    pub palette: prompt::Palette,
     started: Option<u64>,
     elapsed: Option<u64>,
     pub(super) status: Option<i32>,
@@ -25,6 +26,11 @@ impl Shell {
         let Some(home) = self.env.get("HOME") else {
             return;
         };
+        let path = format!("{home}/.config/sunlight/sunlight.json");
+        if let Ok(fd) = sunlight_libc::open(path.as_bytes()) {
+            self.prompt.palette = prompt::Palette::load(|buf| sunlight_libc::read(fd, buf).ok());
+            let _ = sunlight_libc::close(fd);
+        }
         let mut buf = [0; 64];
         let n = read(&format!("{home}/.config/sunlight/prompt"), &mut buf);
         if let Ok(theme) = core::str::from_utf8(&buf[..n]) {

@@ -4135,6 +4135,7 @@ name = "sunshell"
 version = "0.3.12438-alpha.3"
 dependencies = [
  "libm 0.2.16 (registry+https://github.com/rust-lang/crates.io-index)",
+ "serde_json",
  "sunlight-ipc",
  "sunlight-libc",
  "sunlight-locale",
