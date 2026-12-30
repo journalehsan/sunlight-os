@@ -2886,6 +2886,13 @@ fn sys_validate_session_caller(frame: &mut SyscallFrame) -> u64 {
     }
     let keyboard_checks_usb = caller.service_identity == ::sunlight_ipc::service_identity::KEYBOARD
         && kind == ::sunlight_ipc::SESSION_CALLER_USB_MOUSE;
+    // A low-ring console shell can authenticate its current IPC caller only.
+    // Do not grant access to session enumeration or arbitrary PID probes.
+    let console_request = kind == ::sunlight_ipc::SESSION_CALLER_TTY_SERVICE
+        && caller.tty_tab.is_some_and(|tab| u16::from(tab) < ::sunlight_ipc::PTY_TTY_TAB_BASE)
+        && caller.ipc_reply_target.is_some_and(|reply| {
+            reply.call.pid == target_pid && crate::ipc::reply_target_is_live(reply, &sched)
+        });
     // sessiond validates tty callers; mezzo validates sessiond on
     // SESSION_ESTABLISH_TRUSTED (trusted_lock_service).
     if !caller.trusted_session_service
@@ -2893,6 +2900,7 @@ fn sys_validate_session_caller(frame: &mut SyscallFrame) -> u64 {
         && !caller.trusted_tty_session_service
         && !caller.trusted_display_service
         && !keyboard_checks_usb
+        && !console_request
         && !(caller.trusted_vfs_service && kind == ::sunlight_ipc::SESSION_CALLER_SESSION_SERVICE)
     {
         return 0;
@@ -3968,6 +3976,12 @@ fn process_yield() -> u64 {
 /// foreground app's stdin ring. rdi=tab, rsi=buf, rdx=len. Returns bytes pushed.
 fn sys_tty_stdin_push(frame: &mut SyscallFrame) -> u64 {
     let tab = frame.rdi as usize;
+    if tab < usize::from(::sunlight_ipc::PTY_TTY_TAB_BASE)
+        && crate::process::tty_io::winsize(tab, 0).is_some()
+        && !sched::with_scheduler(|s| s.current_process().trusted_tty_session_service)
+    {
+        return 0;
+    }
     #[cfg(feature = "native_runas")]
     if tab == 0 && !sched::with_scheduler(|s| s.current_process().trusted_tty_session_service) {
         return 0;
@@ -4006,6 +4020,12 @@ fn sys_tty_stdin_push(frame: &mut SyscallFrame) -> u64 {
 /// ring to render it. rdi=tab, rsi=buf, rdx=len. Returns bytes pulled.
 fn sys_tty_stdout_pull(frame: &mut SyscallFrame) -> u64 {
     let tab = frame.rdi as usize;
+    if tab < usize::from(::sunlight_ipc::PTY_TTY_TAB_BASE)
+        && crate::process::tty_io::winsize(tab, 0).is_some()
+        && !sched::with_scheduler(|s| s.current_process().trusted_tty_session_service)
+    {
+        return 0;
+    }
     #[cfg(feature = "native_runas")]
     if tab == 0 && !sched::with_scheduler(|s| s.current_process().trusted_tty_session_service) {
         return 0;

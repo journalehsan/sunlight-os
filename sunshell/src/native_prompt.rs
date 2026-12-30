@@ -10,6 +10,7 @@ pub(super) struct Session {
     elapsed: Option<u64>,
     pub(super) status: Option<i32>,
     host: Option<String>,
+    console_stream: String,
 }
 
 fn read(path: &str, buf: &mut [u8]) -> usize {
@@ -134,6 +135,36 @@ impl Shell {
                 .is_some_and(|value| !value.is_empty());
         snapshot.render(config, if console { 12 } else { 28 }, mono)
     }
+    // A nonzero column budget negotiates the one-line framebuffer footer.
+    // Keep the snapshot stable across inline IPC chunks, including split UTF-8.
+    pub(super) fn console_chunk(&mut self, columns: usize, offset: usize) -> sunlight_ipc::IpcMsg {
+        if offset == 0 {
+            let mut config = self.prompt.config;
+            if config.theme == Theme::Sunrise {
+                config.theme = Theme::Compact;
+            }
+            let frame = self.prompt_frame(config, false);
+            self.prompt.console_stream = prompt::layout_with_palette(
+                &frame,
+                columns.min(512),
+                true,
+                true,
+                false,
+                &self.prompt.palette,
+            )
+            .0;
+        }
+        let bytes = self.prompt.console_stream.as_bytes();
+        if bytes.len() > 1024 || offset >= bytes.len() {
+            return sunlight_ipc::IpcMsg::with_label(sunlight_ipc::ShellMsg::ERROR);
+        }
+        let mut reply = sunlight_ipc::IpcMsg::with_label(sunlight_ipc::ShellMsg::PROMPT)
+            .word(0, bytes.len() as u64);
+        for (index, &byte) in bytes[offset..].iter().take(24).enumerate() {
+            reply.words[1 + index / 8] |= u64::from(byte) << (index % 8 * 8);
+        }
+        reply
+    }
     pub(super) fn console_prompt(&mut self) -> sunlight_ipc::IpcMsg {
         let config = self.prompt.config;
         let raw = self.prompt_frame(config, true);
@@ -143,7 +174,7 @@ impl Shell {
             prompt::plain(&raw)
         };
         let mut reply = sunlight_ipc::IpcMsg::with_label(sunlight_ipc::ShellMsg::PROMPT);
-        for (index, byte) in text.bytes().take(55).enumerate() {
+        for (index, byte) in text.bytes().take(24).enumerate() {
             reply.words[1 + index / 8] |= u64::from(if byte.is_ascii_graphic() || byte == b' ' {
                 byte
             } else {

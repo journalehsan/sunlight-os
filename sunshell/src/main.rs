@@ -4593,6 +4593,10 @@ mod sunlight {
         let mut shell = Shell::new();
         shell.console_transport = true;
         shell.init_interactive(false, login, requested);
+        #[cfg(feature = "graphical-sunrise")]
+        if shell.env.get("TERM") != Some("dumb") {
+            shell.prompt.config.theme = sunshell::prompt::Theme::Sunrise;
+        }
         shell.load_prompt();
 
         emit_welcome_banner();
@@ -4604,16 +4608,37 @@ mod sunlight {
         let mut msg = ipc_recv(ep);
         debug_ipc_msg("[SSHL-IPC] after first ipc_recv", &msg);
         loop {
+            if !sunlight_ipc::validate_session_caller(
+                msg.badge,
+                sunlight_ipc::SESSION_CALLER_TTY_SERVICE,
+            ) {
+                msg = ipc_reply_and_wait(ep, IpcMsg::with_label(ShellMsg::ERROR));
+                continue;
+            }
             // Spawn additional TTY tabs from this already-authenticated shell.
             // The normal spawn syscall inherits uid/gid, environment, and the
             // restricted capability profile; no login grant is reused.
             if msg.label == ShellMsg::PROMPT {
-                msg = ipc_reply_and_wait(ep, shell.console_prompt());
+                let reply = if msg.words[0] == 0 {
+                    shell.console_prompt()
+                } else {
+                    shell.console_chunk(msg.words[0] as usize, msg.words[1] as usize)
+                };
+                msg = ipc_reply_and_wait(ep, reply);
                 continue;
+            }
+            if msg.label == ShellMsg::EXIT {
+                for pid in shell.fg_pids.drain(..) {
+                    let _ = sunlight_ipc::kill(pid, 9);
+                }
+                sunlight_ipc::ipc_reply(IpcMsg::with_label(EXIT_LABEL));
+                sunlight_libc::exit(0);
             }
             if msg.label == ShellMsg::SPAWN_TAB {
                 let new_shell_id = msg.words[0];
-                let reply = if new_shell_id == 0 || new_shell_id > u8::MAX as u64 {
+                let reply = if new_shell_id == 0
+                    || new_shell_id >= u64::from(sunlight_ipc::PTY_TTY_TAB_BASE)
+                {
                     IpcMsg::with_label(ShellMsg::ERROR)
                 } else {
                     let mut path = [0u8; 32];
