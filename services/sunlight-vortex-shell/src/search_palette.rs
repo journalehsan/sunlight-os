@@ -68,7 +68,7 @@ pub(crate) static SEARCH_REGISTRY: &[SearchEntry] = &[
     },
     SearchEntry {
         app_id: AppId::Chronos,
-        title: "Sunlight DOS Terminal",
+        title: "Chronos",
         aliases: &["dos", "chronos", "msdos"],
         keywords: &["compatibility", "dos"],
         action: SearchAction::LaunchApp(AppId::Chronos),
@@ -209,27 +209,11 @@ pub(crate) static SEARCH_REGISTRY: &[SearchEntry] = &[
     },
     SearchEntry {
         app_id: AppId::Btop,
-        title: "Btop",
+        title: "btop",
         aliases: &["system monitor"],
         keywords: &["cpu", "memory", "disks", "network", "processes"],
         action: SearchAction::LaunchApp(AppId::Btop),
         category: "System",
-    },
-    SearchEntry {
-        app_id: AppId::DosNavigator,
-        title: "DOS Navigator 1.51",
-        aliases: &["dos navigator", "dn", "dos-navigator"],
-        keywords: &["file manager", "dos"],
-        action: SearchAction::LaunchApp(AppId::DosNavigator),
-        category: "Productivity",
-    },
-    SearchEntry {
-        app_id: AppId::Mines,
-        title: "Sunlight Mines",
-        aliases: &["mines", "minesweeper"],
-        keywords: &["game"],
-        action: SearchAction::LaunchApp(AppId::Mines),
-        category: "Games",
     },
     SearchEntry {
         app_id: AppId::Empires,

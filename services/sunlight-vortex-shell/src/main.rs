@@ -1904,7 +1904,7 @@ impl VortexShell {
             logout_confirm_r: Rect::new(0, 0, 0, 0),
             apps: [
                 DockAppState::new(AppId::Terminal, "Sunlight Terminal", AppId::Terminal),
-                DockAppState::new(AppId::Chronos, "Sunlight DOS Terminal", AppId::Chronos),
+                DockAppState::new(AppId::Chronos, "Chronos", AppId::Chronos),
                 DockAppState::new(AppId::Calculator, "Sunlight Calculator", AppId::Calculator),
                 DockAppState::new(AppId::Files, "Sunlight Files", AppId::Files),
                 DockAppState::new(AppId::Settings, "System Preferences", AppId::Settings),
@@ -1949,7 +1949,7 @@ impl VortexShell {
                     "DOS Navigator 1.51",
                     AppId::DosNavigator,
                 ),
-                DockAppState::new(AppId::Btop, "Btop", AppId::Btop),
+                DockAppState::new(AppId::Btop, "btop", AppId::Btop),
                 DockAppState::new(AppId::Git, "Git", AppId::Git),
                 DockAppState::new(AppId::Clock, "Sunlight Clock", AppId::Clock),
             ],
@@ -2621,7 +2621,23 @@ impl VortexShell {
                     .and_then(|icon| icon.sunapp.as_ref())
                     .is_some_and(|app| app.installed);
                 if installed {
-                    self.open_file_via_resolver(&path, LaunchSource::Shortcut)
+                    if sun_exec::console::activate(path.as_bytes()) {
+                        return true;
+                    }
+                    let trace = self.next_launch_trace(LaunchSource::Shortcut);
+                    if sun_exec::launch(sun_exec::LaunchRequest {
+                        trace,
+                        source: LaunchSource::Shortcut,
+                        command: path.as_bytes(),
+                        args: &[],
+                        require_display: true,
+                    })
+                    .is_err()
+                    {
+                        Self::desktop_file_error("Could not launch installed application");
+                        return false
+                    }
+                    true
                 } else {
                     let trace = self.next_launch_trace(LaunchSource::Shortcut);
                     match sun_exec::launch(sun_exec::LaunchRequest {
@@ -3957,6 +3973,20 @@ impl VortexShell {
     /// it does not change the spawn path or argv.
     fn open_app_from_ui(&mut self, app_id: AppId, now: u64, source: LaunchSource) -> bool {
         self.note_recent_app(app_id);
+        if sun_exec::console::activate(Self::app_launch_path(app_id).as_bytes()) {
+            return true;
+        }
+        if app_id == AppId::Chronos {
+            let trace = self.next_launch_trace(source);
+            return sun_exec::launch(sun_exec::LaunchRequest {
+                trace,
+                source,
+                command: b"terminal",
+                args: &[b"--profile=chronos"],
+                require_display: true,
+            })
+            .is_ok();
+        }
         self.handle_app_click(app_id, now, source)
     }
 
@@ -4134,10 +4164,8 @@ impl VortexShell {
             AppId::RappidRabbit => app_icons::regular(app_id),
             AppId::ApiLab => Some(ICON_API_LAB_SVG),
             AppId::Mines => Some(ICON_GENERIC_APP_SVG),
-            AppId::DosNavigator => Some(include_bytes!(
-                "../../../DosNavigator.sunapp/Resources/icon.svg"
-            )),
-            AppId::Btop => Some(include_bytes!("../../../Btop.sunapp/Resources/icon.svg")),
+            AppId::DosNavigator => None,
+            AppId::Btop => Some(include_bytes!("../../../Btop.sunapp/Resources/icon.tga")),
             AppId::Git => Some(include_bytes!("../../../Git.sunapp/Resources/icon.svg")),
             AppId::SiliconEchoes => Some(ICON_SILICON_ECHOES_SVG),
             AppId::Empires => Some(ICON_EMPIRES_SVG),
@@ -4543,7 +4571,10 @@ fn draw_app_button(
         size,
         size,
     );
-    if let Some(tga) = dock.icon_for_app(app.icon) {
+    if let Some(tga) = dock
+        .icon_for_app(app.icon)
+        .or_else(|| VortexShell::static_icon_for_app(app.icon))
+    {
         canvas.draw_icon(&tga, icon);
     } else {
         draw_icon16(canvas, icon, rows, icon_color);
@@ -6053,6 +6084,44 @@ fn load_desktop_icons(paths: &DesktopPaths) -> Vec<DesktopIcon> {
     ));
     icons.extend(load_drive_icons());
     icons.extend(load_desktop_dir_icons(&paths.desktop_dir));
+    for entry in sun_exec::application_registry() {
+        let Ok(path) = core::str::from_utf8(entry.executable()) else {
+            continue;
+        };
+        if !path.ends_with(".sunapp") {
+            continue;
+        }
+        let Some(manifest) = read_bounded_file(format!("{path}/Manifest.toml").as_bytes(), 8192)
+        else {
+            continue;
+        };
+        if !sun_exec::bundle_inspection::desktop_shortcut(&manifest) {
+            continue;
+        }
+        let Some((app, image)) = desktop_sunapp(path) else {
+            continue;
+        };
+        if !app.installed
+            || icons.iter().any(|icon| {
+                icon.name.eq_ignore_ascii_case(&app.name)
+                    || icon
+                        .sunapp
+                        .as_ref()
+                        .is_some_and(|existing| existing.id == app.id)
+            })
+        {
+            continue;
+        }
+        let mut icon = make_desktop_icon(
+            app.name.clone(),
+            "Installed application",
+            path.into(),
+            DesktopIconKind::SunApp,
+        );
+        icon.sunapp = Some(app);
+        icon.runtime_icon = Some(image);
+        icons.push(icon);
+    }
     icons
 }
 

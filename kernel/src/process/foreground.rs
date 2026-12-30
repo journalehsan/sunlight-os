@@ -17,6 +17,9 @@ pub struct Foreground {
     pub forced_exit: Option<i32>,
     pub relay_ready: u64,
     pub relay_wait: u64,
+    pub master_ready: u64,
+    pub master_waiting: bool,
+    pub master_listener: bool,
 }
 
 impl Foreground {

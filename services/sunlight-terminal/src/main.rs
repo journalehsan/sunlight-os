@@ -9,6 +9,8 @@ use sunlight_ui::{
 mod chrome;
 mod pane;
 mod profile;
+#[cfg(target_os = "none")]
+mod storage;
 use chrome::*;
 use pane::Pane;
 use profile::*;
@@ -34,6 +36,7 @@ struct Tab {
     // Stable for the life of this tab, including across drag and close.
     number: usize,
     profile: Profile,
+    console: Option<Console>,
     pane: Pane,
 }
 struct Host {
@@ -48,6 +51,10 @@ struct Host {
     drag: bool,
     hover: Option<Point>,
     action: Option<WindowAction>,
+    #[cfg(target_os = "none")]
+    switch_sample: (u64, u64, Option<u64>),
+    #[cfg(target_os = "none")]
+    queued_keys: u8,
     notice: Option<&'static str>,
 }
 #[derive(Clone, Copy)]
@@ -69,6 +76,10 @@ impl Host {
             drag: false,
             hover: None,
             action: None,
+            #[cfg(target_os = "none")]
+            switch_sample: (0, 0, None),
+            #[cfg(target_os = "none")]
+            queued_keys: 0,
             notice: None,
         }
     }
@@ -102,16 +113,49 @@ impl Host {
         }
         #[cfg(target_os = "none")]
         let start = now();
-        let pane = Pane::open(p, &self.settings, self.area, self.startup.take().as_deref())
-            .unwrap_or_else(|e| {
-                Pane::End(format!("Could not open {} ({e:?}). Try a new tab.", p.name))
-            });
+        let startup = self.startup.take();
+        let bundle = startup
+            .as_deref()
+            .and_then(|v| v.strip_prefix(sunlight_libc::sun_exec::TERMINAL_APP_ARG));
+        #[cfg(target_os = "none")]
+        let console = bundle.and_then(Console::load);
+        #[cfg(target_os = "linux")]
+        let console: Option<Console> = None;
+        let pane = if bundle.is_some() && console.is_none() {
+            Err(sunlight_ui_terminal::Error::Launch)
+        } else {
+            Pane::open(p, &self.settings, self.area, startup.as_deref())
+        }
+        .unwrap_or_else(|e| {
+            if e == sunlight_ui_terminal::Error::Capacity {
+                return Pane::End(
+                    "Local PTY capacity reached. Close a shell and open a new tab.".into(),
+                );
+            }
+            let name =
+                console
+                    .as_ref()
+                    .map(|app| app.name.as_str())
+                    .unwrap_or(if bundle.is_some() {
+                        "console application"
+                    } else {
+                        p.name
+                    });
+            Pane::End(format!(
+                "Could not open {name} ({e:?}). Check installation and storage."
+            ))
+        });
+        #[cfg(target_os = "none")]
+        if matches!(pane, Pane::End(_)) {
+            sunlight_ipc::debug_log("[SUNTERM02] backend startup failed\n");
+        }
         let number = (1..=8)
             .find(|n| self.tabs.iter().all(|tab| tab.number != *n))
             .unwrap();
         self.tabs.push(Tab {
             number,
             profile: p,
+            console,
             pane,
         });
         self.select(self.tabs.len() - 1);
@@ -139,6 +183,17 @@ impl Host {
         }
     }
     fn close(&mut self, target: Close) {
+        #[cfg(target_os = "none")]
+        for (i, tab) in self.tabs.iter().enumerate() {
+            if matches!(target, Close::Window) || matches!(target,Close::Tab(n) if n==i) {
+                if let Pane::Guest(guest) = &tab.pane {
+                    if guest.save().is_none() {
+                        self.notice = Some("Cannot save DOS workspace. Tab kept open.");
+                        return;
+                    }
+                }
+            }
+        }
         match target {
             Close::Window => self.tabs.clear(),
             Close::Tab(i) => {
@@ -163,13 +218,39 @@ impl Host {
     fn step(&mut self, back: bool) {
         let n = self.tabs.len();
         if n > 0 {
+            #[cfg(target_os = "none")]
+            if n > 1 {
+                self.switch_sample.2 = Some(now());
+            }
             self.select((self.active + if back { n - 1 } else { 1 }) % n)
         }
     }
 }
 impl App for Host {
+    fn console_activation(&mut self, key: [u64; 3]) -> bool {
+        let mut buf = [0; 48];
+        let Some(bundle) = sunlight_libc::sun_exec::console::decode(key, &mut buf) else {
+            return false;
+        };
+        if self.tabs.len() >= 8 || self.confirm.is_some() {
+            self.notice = Some("Cannot open application. Finish closing or free a tab.");
+            return true;
+        }
+        if bundle == sunlight_libc::sun_exec::console::CHRONOS {
+            self.open(PROFILES[1]);
+            return true;
+        }
+        let mut arg = sunlight_libc::sun_exec::TERMINAL_APP_ARG.to_vec();
+        arg.extend_from_slice(bundle);
+        self.startup = Some(arg);
+        self.open(PROFILES[0]);
+        true
+    }
+
     fn on_ready(&mut self) -> bool {
-        self.open(if self.startup.is_some() {
+        self.open(if self.startup.as_deref() == Some(b"--profile=chronos") {
+            PROFILES[1]
+        } else if self.startup.is_some() {
             PROFILES[0]
         } else {
             self.settings.default
@@ -209,13 +290,28 @@ impl App for Host {
         }
         Some(true)
     }
+    #[cfg(target_os = "none")]
+    fn idle_wait(&mut self, ms: u64) -> bool {
+        // An empty snapshot ends a burst immediately. The pending
+        // write is runnable, so no extra sleep is needed.
+        (self.queued_keys != 0 && ms == 1) || sunlight_ipc::pty::relay::wait_masters(ms)
+    }
     fn poll_timeout_ms(&self) -> u64 {
         let time = now();
-        self.tabs
+        let timeout = self
+            .tabs
             .iter()
             .map(|t| t.pane.timeout(time))
             .min()
-            .unwrap_or(60000)
+            .unwrap_or(60000);
+        // Display queues physical edges and text separately. If input is
+        // ready to write, drain already queued events before painting echo.
+        // Bound the burst so held keys cannot starve the other backends.
+        #[cfg(target_os = "none")]
+        if timeout == 0 && (1..16).contains(&self.queued_keys) {
+            return 1;
+        }
+        timeout
     }
     #[cfg(target_os = "linux")]
     fn wayland_inputs(&self) -> Vec<std::os::fd::BorrowedFd<'_>> {
@@ -232,9 +328,28 @@ impl App for Host {
             return false;
         }
         let time = now();
+        #[cfg(target_os = "none")]
+        {
+            self.queued_keys = match event {
+                Event::Key(_) | Event::KeyPress { .. }
+                    if matches!(self.tabs[self.active].pane, Pane::Shell { .. }) =>
+                {
+                    self.queued_keys.saturating_add(1)
+                }
+                _ => 0,
+            };
+        }
         if event == Event::Tick {
+            #[cfg(target_os = "none")]
+            let ready = sunlight_ipc::pty::relay::take_masters();
             let mut dirty = false;
             for (i, tab) in self.tabs.iter_mut().enumerate() {
+                #[cfg(target_os = "none")]
+                if let Pane::Shell { term, due, .. } = &mut tab.pane {
+                    if ready & term.backend().master_bit() != 0 {
+                        *due = 0;
+                    }
+                }
                 dirty |= tab.pane.update(event, time) && i == self.active
             }
             return dirty;
@@ -310,9 +425,29 @@ impl App for Host {
         self.area = Rect::new(0, HEIGHT, c.width, c.height.saturating_sub(HEIGHT as u32));
         c.fill_rect(Rect::new(0, 0, c.width, c.height), t.bg);
         if let Some(tab) = self.tabs.get_mut(self.active) {
-            tab.pane.draw(c, t, self.area)
+            tab.pane.draw(c, t, self.area);
+            #[cfg(target_os = "none")]
+            if let (Some(app), Pane::Shell { term, .. }) = (&mut tab.console, &tab.pane) {
+                if app.started.is_some() && term.core().in_alt_screen() {
+                    let elapsed = now().saturating_sub(app.started.take().unwrap());
+                    sunlight_ipc::debug_log(&format!(
+                        "[SUNTERM03] first alternate canvas ms={elapsed}\n"
+                    ));
+                }
+            }
         }
         self.chrome(c, t);
+        #[cfg(target_os = "none")]
+        if let Some(start) = self.switch_sample.2.take() {
+            let (count, total, _) = &mut self.switch_sample;
+            *count += 1;
+            *total += now().saturating_sub(start);
+            if *count % 20 == 0 {
+                sunlight_ipc::debug_log(&format!(
+                    "[SUNTERM02] switches={count} paint_ms={total}\n"
+                ));
+            }
+        }
     }
 }
 #[cfg(target_os = "linux")]
@@ -351,7 +486,10 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, env: *const *const u
             continue;
         }
         let arg = unsafe { core::slice::from_raw_parts(ptr, n) };
-        if arg.starts_with(libc::sun_exec::TERMINAL_APP_ARG) || arg.starts_with(b"--cwd=/") {
+        if arg == b"--profile=chronos"
+            || arg.starts_with(libc::sun_exec::TERMINAL_APP_ARG)
+            || arg.starts_with(b"--cwd=/")
+        {
             host.startup.get_or_insert_with(|| arg.to_vec());
         } else if arg.starts_with(b"--symbols=") || arg.starts_with(b"--font-pilot=") {
             if let Some(value) = core::str::from_utf8(arg).ok().filter(|v| !v.contains('\n')) {

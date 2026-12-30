@@ -43,6 +43,7 @@ pub enum Error {
     Backpressure,
     Clipboard,
     Launch,
+    Capacity,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {

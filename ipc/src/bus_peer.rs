@@ -9,6 +9,7 @@ pub const PANEL: u64 = 3;
 pub const SHELL: u64 = 4;
 pub const MANAGER: u64 = 5;
 pub const APPLICATION: u64 = 6;
+pub const TERMINAL: u64 = 8;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Peer {
     pub pid: u64,
@@ -31,7 +32,7 @@ pub fn observe(pid: u64, kind: u64) -> Option<Peer> {
     };
     matches!(
         role,
-        KEYBOARD | DISPLAY | PANEL | SHELL | MANAGER | APPLICATION | CONTROLLER
+        KEYBOARD | DISPLAY | PANEL | SHELL | MANAGER | APPLICATION | CONTROLLER | TERMINAL
     )
     .then_some(Peer {
         pid,

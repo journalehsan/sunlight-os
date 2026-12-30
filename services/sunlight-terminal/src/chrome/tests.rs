@@ -75,7 +75,7 @@ fn mixed_tabs() {
     }
     h.select(0);
     for c in "echo $((600+34))\r".chars() {
-        h.update(Event::Key(c));
+        assert!(!h.update(Event::Key(c)), "redrew before PTY echo");
     }
     wait(&mut h, |h| screen(&h.tabs[0]).contains("634"));
     for _ in 0..3600 {
@@ -91,7 +91,8 @@ fn mixed_tabs() {
     assert!(row.contains("F10 Menu"), "{row}");
     h.update(Event::mouse_down(60, 12, 0));
     h.update(Event::mouse_move(265, 12));
-    h.update(Event::mouse_up(265, 12, 0));
+    h.update(Event::click(265, 12));
+    h.update(Event::mouse_move(60, 12));
     assert_eq!(h.active, 1);
     assert_eq!(h.tabs[1].number, 1);
     assert!(screen(&h.tabs[1]).contains("634"));
@@ -100,6 +101,67 @@ fn mixed_tabs() {
     assert_eq!(h.active, 0);
     assert!(screen(&h.tabs[0]).contains("634"));
 }
+#[test]
+fn navigator_pointer_uses_only_the_visible_viewport() {
+    use sunlight_ui_chronos::Scale;
+    let mut h = Host::new(Settings::default());
+    h.on_ready();
+    h.open(PROFILES[2]);
+    for _ in 0..4000 {
+        h.update(Event::Tick);
+    }
+    for (mode, w, height, row, name) in [
+        (Scale::Fit, 960, 560, 3, "COLORS"),
+        (Scale::Original, 900, 520, 4, "ENG"),
+        (Scale::Integer, 1500, 900, 5, "RUS"),
+    ] {
+        let Pane::Guest(view) = &mut h.tabs[1].pane else {
+            panic!()
+        };
+        view.scale = mode;
+        paint(&mut h, w, height);
+        let Pane::Guest(view) = &h.tabs[1].pane else {
+            panic!()
+        };
+        let r = view.viewport().unwrap();
+        let x = r.x + (r.w * 45 / 80) as i32;
+        let y = r.y + (r.h * (2 * row + 1) / 50) as i32;
+        let original = view.session().unwrap().display().mouse().position();
+        h.update(Event::mouse_down(r.x - 1, y, 0));
+        h.update(Event::mouse_up(r.x - 1, y, 0));
+        h.select(0);
+        h.update(Event::mouse_down(x, y, 0));
+        h.update(Event::mouse_up(x, y, 0));
+        h.select(1);
+        let Pane::Guest(view) = &h.tabs[1].pane else {
+            panic!()
+        };
+        let mouse = view.session().unwrap().display().mouse();
+        assert_eq!(mouse.position(), original);
+        assert_eq!(mouse.buttons().bits(), 0);
+        for event in [
+            Event::mouse_move(x, y),
+            Event::mouse_down(x, y, 0),
+            Event::mouse_up(x, y, 0),
+        ] {
+            h.update(event);
+            for _ in 0..500 {
+                h.update(Event::Tick);
+            }
+        }
+        let Pane::Guest(view) = &h.tabs[1].pane else {
+            panic!()
+        };
+        let g = view.session().unwrap().display();
+        let line: String = (0..80).map(|x| g.cell(x, 19).character as char).collect();
+        assert!(
+            line.chars().skip(1).take(2).eq("CD".chars())
+                && line.chars().skip(41).take(name.len()).eq(name.chars()),
+            "{mode:?} {line}"
+        );
+    }
+}
+
 fn usage() -> (usize, usize) {
     let rss = fs::read_to_string("/proc/self/status")
         .unwrap()
@@ -237,6 +299,7 @@ fn overflow_and_menu() {
         h.tabs.push(Tab {
             number: h.tabs.len() + 1,
             profile: PROFILES[0],
+            console: None,
             pane: Pane::End(String::new()),
         })
     }

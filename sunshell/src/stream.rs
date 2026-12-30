@@ -11,9 +11,33 @@ pub struct Editor {
     cursor: usize,
     escape: Vec<u8>,
     pending: Vec<u8>,
+    columns: usize,
+    prompt_cells: usize,
 }
 
 impl Editor {
+    pub fn layout(&mut self, columns: usize, prompt_cells: usize) {
+        self.columns = columns;
+        self.prompt_cells = prompt_cells;
+    }
+
+    pub fn cursor(&self) -> usize {
+        self.cursor
+    }
+
+    /// The framebuffer console has no shell filesystem authority. Its
+    /// completion source is limited to this session's own history.
+    pub fn history_suffix(&self, line: &str) -> Option<String> {
+        if line.is_empty() {
+            return None;
+        }
+        self.history.iter().rev().find_map(|s| {
+            s.strip_prefix(line)
+                .filter(|s| !s.is_empty())
+                .map(String::from)
+        })
+    }
+
     pub fn finish(&mut self, line: &str) {
         if !line.trim().is_empty() && self.history.back().map(String::as_str) != Some(line) {
             if self.history.len() == 64 {
@@ -49,12 +73,12 @@ impl Editor {
                 return out;
             }
             let key = match &self.escape[..] {
-                b"\x1b[A" => 16,
-                b"\x1b[B" => 14,
-                b"\x1b[C" => 6,
-                b"\x1b[D" => 2,
-                b"\x1b[H" | b"\x1bOH" => 1,
-                b"\x1b[F" | b"\x1bOF" => 5,
+                b"\x1b[A" | b"\x1bOA" => 16,
+                b"\x1b[B" | b"\x1bOB" => 14,
+                b"\x1b[C" | b"\x1bOC" => 6,
+                b"\x1b[D" | b"\x1bOD" => 2,
+                b"\x1b[H" | b"\x1bOH" | b"\x1b[1~" | b"\x1b[7~" => 1,
+                b"\x1b[F" | b"\x1bOF" | b"\x1b[4~" | b"\x1b[8~" => 5,
                 b"\x1b[3~" => 4,
                 _ => 0,
             };
@@ -63,6 +87,9 @@ impl Editor {
         } else {
             byte
         };
+        if key.is_ascii_control() {
+            self.pending.clear();
+        }
         let before = line.clone();
         match key {
             16 | 14 => {
@@ -119,6 +146,36 @@ impl Editor {
             }
             _ => return out,
         }
+        let width = self.columns;
+        let prompt = self.prompt_cells;
+        if width > prompt && prompt + cells(&before).max(cells(&line)) >= width {
+            // Repaint from the first input cell. Pad removed rows and force
+            // delayed right-margin wrap before moving back to the caret.
+            let previous = prompt + cells(&before[..old]);
+            let target = prompt + cells(&line[..self.cursor]);
+            let end = prompt + cells(&line).max(cells(&before));
+            let position = |out: &mut String, up: usize, col: usize| {
+                out.push('\r');
+                if up != 0 {
+                    let _ = write!(out, "\x1b[{up}A");
+                }
+                if col != 0 {
+                    let _ = write!(out, "\x1b[{col}C");
+                }
+            };
+            position(&mut out, previous / width, prompt);
+            out.push_str(&line);
+            for _ in 0..end - prompt - cells(&line) {
+                out.push(' ');
+            }
+            if end % width == 0 {
+                out.push(' ');
+            }
+            position(&mut out, end / width - target / width, target % width);
+            *len = line.len();
+            buf[..*len].copy_from_slice(line.as_bytes());
+            return out;
+        }
         let start = before
             .chars()
             .zip(line.chars())
@@ -152,6 +209,22 @@ impl Editor {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn wrapped_history_and_application_arrows() {
+        let mut editor = Editor::default();
+        editor.layout(8, 3);
+        let mut buf = [0; 64];
+        let mut len = 0;
+        let mut feedback = String::new();
+        for b in b"abcde\x1bOH\x1bOC\x1b[3~\x1b[4~x" {
+            feedback.push_str(&editor.edit(*b, &mut buf, &mut len, |_| None));
+        }
+        assert_eq!(&buf[..len], b"acdex");
+        assert!(feedback.contains("\x1b[1A"));
+        editor.finish("acdex");
+        assert_eq!(editor.history_suffix("ac").as_deref(), Some("dex"));
+        assert!(Editor::default().history_suffix("ac").is_none());
+    }
     #[test]
     fn stream_editing() {
         let mut e = Editor::default();

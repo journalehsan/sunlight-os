@@ -139,3 +139,53 @@ impl Settings {
         settings
     }
 }
+
+pub struct Console {
+    #[cfg(target_os = "none")]
+    pub started: Option<u64>,
+    pub name: String,
+    pub icon: Option<sunlight_ui::image::RgbaImage>,
+}
+
+#[cfg(target_os = "none")]
+impl Console {
+    pub fn load(bundle: &[u8]) -> Option<Self> {
+        let started = Some(now());
+        use sunlight_libc as fs;
+        let mut buf = [0; 8192];
+        let request = fs::sun_exec::console::inspect(bundle, &mut buf).ok()?;
+        let icon = request.metadata.icon.and_then(|relative| {
+            if !relative.starts_with("Resources/") || !relative.ends_with(".tga") {
+                return None;
+            }
+            let path = format!("{}/{relative}", core::str::from_utf8(bundle).ok()?);
+            let fd = fs::open_with_flags(path.as_bytes(), fs::O_NOFOLLOW).ok()?;
+            let result = (|| {
+                let mut bytes = Vec::new();
+                let mut block = [0; 4096];
+                loop {
+                    let n = fs::read(fd, &mut block).ok()?;
+                    if n == 0 {
+                        break;
+                    }
+                    if bytes.len() + n > 65536 {
+                        return None;
+                    }
+                    bytes.extend_from_slice(&block[..n]);
+                }
+                if bytes.get(2) != Some(&2) {
+                    return None;
+                }
+                let image = sunlight_ui::image::decode_simg(&bytes).ok()?;
+                Some(sunlight_ui::image::scale_fit(&image, 16, 16))
+            })();
+            let _ = fs::close(fd);
+            result
+        });
+        Some(Self {
+            started,
+            name: request.metadata.name.chars().take(12).collect(),
+            icon,
+        })
+    }
+}

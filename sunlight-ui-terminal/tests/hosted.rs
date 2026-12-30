@@ -276,3 +276,28 @@ fn isolated_clipboard() {
     until(&mut destination, |t| t.status() != Status::Running);
     assert_eq!(destination.status(), Status::Exited(Some(0)));
 }
+
+#[test]
+#[ignore = "serialized process and descriptor accounting"]
+fn direct_console_cycles() {
+    let before = usage();
+    let start = Instant::now();
+    for _ in 0..100 {
+        let backend = LinuxPtyBackend::spawn(
+            Command::new("/usr/bin/printf").args(["%s", "literal ; $HOME"]),
+            SIZE,
+        )
+        .unwrap();
+        let mut term = Terminal::new(backend, SIZE).unwrap();
+        until(&mut term, |t| t.status() != Status::Running);
+        assert_eq!(line(term.core(), 0), "literal ; $HOME");
+        term.close().unwrap();
+        assert!(term.backend().descriptor().is_none());
+    }
+    let after = usage();
+    std::println!(
+        "100 direct console PTYs {:?}, (KiB, descriptors) {before:?} -> {after:?}",
+        start.elapsed()
+    );
+    assert_eq!(before.1, after.1);
+}

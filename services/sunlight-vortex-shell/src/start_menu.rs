@@ -45,7 +45,6 @@ static ICON_DEVICES_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/hwinfo.svg");
 static ICON_API_LAB_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/apifox.svg");
-static ICON_MINES_SVG: &[u8] = include_bytes!("../../../docs/icons/SunlightOS/apps/48/bomber.svg");
 static ICON_EMPIRES_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/symbolic/empires-symbolic.svg");
 static ICON_SILICON_ECHOES_SVG: &[u8] =
@@ -73,7 +72,7 @@ fn icon(bytes: &'static [u8]) -> Option<IconImage> {
     IconImage::parse(bytes).ok()
 }
 
-const APP_CATALOG_LEN: usize = 27;
+const APP_CATALOG_LEN: usize = 25;
 
 #[derive(Clone, Copy)]
 struct StartMenuIcons {
@@ -159,7 +158,7 @@ static APP_CATALOG: [AppCatalogEntry; APP_CATALOG_LEN] = [
     },
     AppCatalogEntry {
         id: CatalogId::App(AppId::Chronos),
-        name: "Sunlight DOS Terminal",
+        name: "Chronos",
         category: "Compatibility",
         icon_bytes: Some(ICON_TERMINAL_SVG),
         available: true,
@@ -257,25 +256,9 @@ static APP_CATALOG: [AppCatalogEntry; APP_CATALOG_LEN] = [
     },
     AppCatalogEntry {
         id: CatalogId::App(AppId::Btop),
-        name: "Btop",
+        name: "btop",
         category: "System",
-        icon_bytes: Some(include_bytes!("../../../Btop.sunapp/Resources/icon.svg")),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::DosNavigator),
-        name: "DOS Navigator 1.51",
-        category: "Productivity",
-        icon_bytes: Some(include_bytes!(
-            "../../../DosNavigator.sunapp/Resources/icon.svg"
-        )),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Mines),
-        name: "Sunlight Mines",
-        category: "Games",
-        icon_bytes: Some(ICON_MINES_SVG),
+        icon_bytes: Some(include_bytes!("../../../Btop.sunapp/Resources/icon.tga")),
         available: true,
     },
     AppCatalogEntry {
@@ -346,7 +329,7 @@ static DEFAULT_PINNED: [AppId; 7] = [
     AppId::Calculator,
     AppId::Settings,
     AppId::Tasks,
-    AppId::Mines,
+    AppId::Btop,
     AppId::Scene,
 ];
 
@@ -375,7 +358,7 @@ static SUGGESTED_RECENT: [AppId; 12] = [
     AppId::Calendar,
     AppId::RappidRabbit,
     AppId::Bench,
-    AppId::Mines,
+    AppId::Btop,
     AppId::ApiLab,
 ];
 

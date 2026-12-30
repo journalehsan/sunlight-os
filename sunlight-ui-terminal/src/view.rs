@@ -111,6 +111,9 @@ impl TerminalView {
     fn range(&self) -> Option<(usize, usize)> {
         self.selection.map(|(a, b)| (a.min(b), a.max(b)))
     }
+    pub fn has_selection(&self) -> bool {
+        self.selection.is_some()
+    }
     pub fn selected_text(&self, g: &TerminalCore) -> String {
         let mut text = String::new();
         if let Some((start, end)) = self.range() {
@@ -211,12 +214,16 @@ impl TerminalView {
                     self.dragging = true;
                 }
             }
-            Event::MouseMove { x, y } | Event::MouseUp { x, y, button: 0 } if self.dragging => {
+            Event::MouseMove { x, y }
+            | Event::Click { x, y }
+            | Event::MouseUp { x, y, button: 0 }
+                if self.dragging =>
+            {
                 let i = self.cell_at(x, y, g);
                 if let Some((_, end)) = &mut self.selection {
                     *end = i
                 }
-                if matches!(event, Event::MouseUp { .. }) {
+                if matches!(event, Event::MouseUp { .. } | Event::Click { .. }) {
                     self.dragging = false
                 }
             }

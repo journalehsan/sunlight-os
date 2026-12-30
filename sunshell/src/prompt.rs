@@ -1,8 +1,10 @@
-use alloc::string::String;
+use alloc::string::{String, ToString};
 use core::fmt::Write;
 use sunlight_tui::width::{cells, prefix};
 
-pub const THEMES: [&str; 4] = ["classic", "sunrise", "midnight", "minimal"];
+pub const THEMES: [&str; 6] = [
+    "classic", "sunrise", "midnight", "minimal", "compact", "plain",
+];
 pub const SEGMENTS: [&str; 10] = [
     "logo",
     "user",
@@ -23,6 +25,8 @@ pub enum Theme {
     Sunrise,
     Midnight,
     Minimal,
+    Compact,
+    Plain,
 }
 
 #[derive(Clone, Copy)]
@@ -45,12 +49,36 @@ impl Default for Config {
 }
 
 impl Config {
+    pub fn preference(self) -> String {
+        alloc::format!(
+            "{} {} {} {}\n",
+            THEMES[self.theme as usize],
+            self.threshold,
+            self.enabled,
+            self.disabled
+        )
+    }
+
+    pub fn from_preference(text: &str) -> Option<Self> {
+        let mut fields = text.split_whitespace();
+        let mut config = Self::default();
+        config.configure(&["set", fields.next()?])?;
+        config.threshold = fields.next()?.parse().ok()?;
+        config.enabled = fields.next()?.parse().ok()?;
+        config.disabled = fields.next()?.parse().ok()?;
+        (fields.next().is_none()
+            && config.enabled & config.disabled == 0
+            && (config.enabled | config.disabled) < (1 << SEGMENTS.len()))
+        .then_some(config)
+    }
+
     pub fn active(self, name: &str) -> bool {
         let Some(index) = SEGMENTS.iter().position(|segment| *segment == name) else {
             return false;
         };
         let default = match self.theme {
             Theme::Classic => false,
+            Theme::Plain => matches!(name, "user" | "host" | "cwd" | "input"),
             Theme::Minimal => matches!(name, "cwd" | "status" | "input"),
             _ => !matches!(name, "git" | "privilege"),
         };
@@ -86,6 +114,8 @@ impl Config {
                     "sunrise" => Theme::Sunrise,
                     "midnight" => Theme::Midnight,
                     "minimal" => Theme::Minimal,
+                    "compact" => Theme::Compact,
+                    "plain" => Theme::Plain,
                     _ => return None,
                 }
             }
@@ -182,11 +212,12 @@ impl Snapshot<'_> {
             };
             return alloc::format!("{}@sunlight:{}$ ", clean(self.user, 32), clean(path, 96));
         }
-        let mut result = String::from(if mono {
+        let mut result = String::from(if mono || config.theme == Theme::Plain {
             "p"
         } else {
             match config.theme {
                 Theme::Sunrise => "s",
+                Theme::Compact => "c",
                 Theme::Midnight => "m",
                 _ => "l",
             }
@@ -305,6 +336,10 @@ mod tests {
         assert!(!snapshot.render(config, 10, false).contains("!130"));
         assert!(config.configure(&["set", "bad"]).is_none());
         assert_eq!(config.theme, Theme::Sunrise);
+        let saved = config.preference();
+        let restored = Config::from_preference(&saved).unwrap();
+        assert_eq!(restored.preference(), saved);
+        assert!(Config::from_preference("classic 1000 2 2").is_none());
     }
     #[test]
     fn ordinary_heads_only() {
@@ -343,4 +378,220 @@ pub fn stream(frame: &str) -> String {
         let _ = write!(output, "\x1b[{color}m{value}\x1b[0m ");
     }
     output
+}
+
+/// Format a stream prompt and report the editable row's column, excluding SGR.
+pub fn layout(
+    frame: &str,
+    columns: usize,
+    symbols: bool,
+    rgb: bool,
+    indexed: bool,
+) -> (String, usize) {
+    use sunlight_tui::icons::{Icon, MaterialV1, SymbolProfile};
+    let budget = if columns == 0 {
+        80
+    } else {
+        columns.saturating_sub(2)
+    };
+    let mark = |icon: Icon| {
+        if symbols {
+            MaterialV1.symbol(icon).unwrap().glyph
+        } else {
+            icon.ascii().chars().next().unwrap()
+        }
+    };
+    let fallback = || {
+        let v = if frame.contains('\t') {
+            plain(frame)
+        } else {
+            frame.into()
+        };
+        let mut v = String::from(prefix(
+            v.trim_end_matches([' ', '>']),
+            budget.saturating_sub(3),
+        ));
+        if !v.is_empty() {
+            v.push(' ')
+        }
+        v.push_str("> ");
+        (v.clone(), cells(&v))
+    };
+    if !frame.starts_with("s\t") && !frame.starts_with("c\t") {
+        let width = if frame.contains('\t') {
+            cells(&plain(frame)) + 1
+        } else {
+            cells(frame)
+        };
+        return if width <= budget {
+            (stream(frame), width)
+        } else {
+            fallback()
+        };
+    }
+    let mut out = String::new();
+    let mut used = 0;
+    let mut last = None;
+    let palette = if rgb {
+        ["2;255;228;128", "2;255;184;48", "2;255;132;36"]
+    } else if indexed {
+        ["5;222", "5;214", "5;208"]
+    } else {
+        ["", "", ""]
+    };
+    let color = |index: usize, bg: bool| {
+        if rgb || indexed {
+            alloc::format!("{};{}", if bg { 48 } else { 38 }, palette[index])
+        } else {
+            (if bg {
+                ["103", "43", "101"]
+            } else {
+                ["93", "33", "91"]
+            })[index]
+                .into()
+        }
+    };
+    let arrow = mark(Icon::PowerlineRight);
+    let mut input = false;
+    let sun = mark(Icon::Sunlight).to_string();
+    for field in frame.split('\t').skip(1) {
+        let Some(mut value) = field.get(1..) else {
+            continue;
+        };
+        let key = field.as_bytes()[0];
+        let index = match key {
+            b'i' => {
+                input = true;
+                continue;
+            }
+            b'a' => {
+                value = &sun;
+                0
+            }
+            b'u' => 1,
+            b'd' => 2,
+            _ => {
+                if let Some(prev) = last.take() {
+                    let _ = write!(out, "\x1b[0;{}m{arrow}\x1b[0m", color(prev, false));
+                }
+                if used + cells(value) + 4 <= budget {
+                    let style = match key {
+                        b'e' | b'r' => "91",
+                        b'k' => "92",
+                        _ => "93",
+                    };
+                    let _ = write!(out, " \x1b[{style}m{value}\x1b[0m");
+                    used += 1 + cells(value);
+                }
+                continue;
+            }
+        };
+        let room = budget.saturating_sub(used + 6);
+        if room == 0 {
+            return fallback();
+        }
+        value = prefix(value, room);
+        if let Some(prev) = last {
+            let _ = write!(
+                out,
+                "\x1b[{};{}m{arrow}",
+                color(prev, false),
+                color(index, true)
+            );
+        }
+        let _ = write!(out, "\x1b[30;{}m {value} ", color(index, true));
+        used += cells(value) + 3;
+        last = Some(index);
+    }
+    if let Some(prev) = last {
+        let _ = write!(out, "\x1b[0;{}m{arrow}\x1b[0m", color(prev, false));
+    }
+    if frame.starts_with('s') {
+        out.push_str("\r\n");
+        used = 0
+    }
+    if input {
+        if used > 0 {
+            out.push(' ');
+            used += 1
+        }
+        out.push_str("\x1b[1;33m>\x1b[0m ");
+        used += 2
+    }
+    (out, used)
+}
+
+#[test]
+fn sunrise_columns() {
+    let start = std::time::Instant::now();
+    for _ in 0..100 {
+        let mut config = Config::default();
+        for theme in THEMES {
+            config.configure(&["set", theme]).unwrap();
+            let frame = Snapshot {
+                user: "alice",
+                host: "host",
+                cwd: "/long/四/e\u{301}",
+                status: Some(130),
+                ..Default::default()
+            }
+            .render(config, 28, false);
+            for cols in [6, 12, 24, 40, 80, 132] {
+                let (s, n) = layout(&frame, cols, true, true, false);
+                let mut visible = String::new();
+                let mut escape = false;
+                for c in s.rsplit('\n').next().unwrap().chars() {
+                    if c == '\x1b' {
+                        escape = true
+                    }
+                    if !escape {
+                        visible.push(c)
+                    }
+                    if c == 'm' {
+                        escape = false
+                    }
+                }
+                assert_eq!(cells(&visible), n, "{s:?}");
+                assert!(n < cols);
+                if theme == "plain" {
+                    assert!(!s.contains('\x1b'))
+                }
+                if theme == "sunrise" && cols >= 80 {
+                    assert_eq!(n, 2);
+                    assert!(s.contains("48;2;255"))
+                }
+                assert!(layout(&frame, cols, false, false, true)
+                    .0
+                    .chars()
+                    .all(|c| !(0xe000..=0xf8ff).contains(&(c as u32))));
+            }
+        }
+    }
+    std::println!("100 style sweeps with width checks {:?}", start.elapsed());
+}
+
+#[test]
+fn sunrise_generation() {
+    let mut config = Config::default();
+    config.configure(&["set", "sunrise"]).unwrap();
+    let snapshot = Snapshot {
+        user: "alice",
+        host: "sunlight",
+        cwd: "/home/alice/projects",
+        home: "/home/alice",
+        status: Some(0),
+        time: Some((10, 20)),
+        ..Default::default()
+    };
+    let start = std::time::Instant::now();
+    for _ in 0..10000 {
+        let frame = snapshot.render(config, 28, false);
+        let (output, n) = layout(&frame, 100, true, true, false);
+        assert_eq!(n, 2);
+        core::hint::black_box(output);
+    }
+    std::println!(
+        "10000 Sunrise generations, snapshot to stream {:?}",
+        start.elapsed()
+    );
 }

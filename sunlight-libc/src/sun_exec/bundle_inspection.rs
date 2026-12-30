@@ -125,7 +125,7 @@ fn field<'a>(
     Ok(first)
 }
 
-fn string_field<'a>(
+pub(super) fn string_field<'a>(
     source: &'a [u8],
     section: &[u8],
     key: &[u8],
@@ -206,4 +206,81 @@ mod tests {
             assert!(metadata(WINDOWS.replace(from, to).as_bytes()).is_err());
         }
     }
+}
+
+/// Format 1 console argv. Literal quoted UTF-8 only, never shell syntax.
+/// The limit leaves room for argv[0] and the syscall terminator.
+pub fn console_args(source: &[u8]) -> Result<[&str; 8], &'static str> {
+    let mut args = [""; 8];
+    let Some(raw) = field(source, b"entry", b"arguments")? else {
+        return Ok(args);
+    };
+    let mut rest = core::str::from_utf8(raw)
+        .map_err(|_| "invalid UTF-8")?
+        .strip_prefix('[')
+        .and_then(|s| s.strip_suffix(']'))
+        .ok_or("expected array")?
+        .trim();
+    if rest.is_empty() {
+        return Ok(args);
+    }
+    for slot in &mut args {
+        let (value, tail) = rest
+            .strip_prefix('"')
+            .and_then(|s| s.split_once('"'))
+            .ok_or("expected literal")?;
+        if value.is_empty()
+            || value.len() > super::MAX_ARG_LEN
+            || value.contains('\\')
+            || value.chars().any(char::is_control)
+        {
+            return Err("invalid argument");
+        }
+        *slot = value;
+        if tail.trim().is_empty() {
+            return Ok(args);
+        }
+        rest = tail
+            .trim_start()
+            .strip_prefix(',')
+            .ok_or("expected comma")?
+            .trim_start();
+    }
+    Err("too many arguments")
+}
+
+#[test]
+fn literal_console_arguments() {
+    extern crate std;
+    assert_eq!(
+        console_args(
+            br#"[entry]
+arguments = ["a b", "x,;$(y)"]"#
+        )
+        .unwrap()[..2],
+        ["a b", "x,;$(y)"]
+    );
+    for bad in [
+        "[foo]",
+        "[\"x\",]",
+        "[\"x\" \"y\"]",
+        "[]\narguments=[]",
+        "[\"a\\b\"]",
+    ] {
+        assert!(console_args(std::format!("[entry]\narguments={bad}").as_bytes()).is_err())
+    }
+    let source = include_str!("../../../Btop.sunapp/Manifest.toml");
+    assert!(metadata(
+        source
+            .replace("Resources/icon.tga", "../icon.tga")
+            .as_bytes()
+    )
+    .is_err());
+}
+
+/// Only an explicit opt-in on a system registry entry produces a virtual
+/// shortcut. Never turn arbitrary desktop files into installed shortcuts.
+pub fn desktop_shortcut(source: &[u8]) -> bool {
+    field(source, b"application", b"desktop_shortcut") == Ok(Some(b"true".as_slice()))
+        && metadata(source).is_ok_and(|m| m.runtime == RuntimeKind::Helios && m.kind == "terminal")
 }

@@ -27,7 +27,7 @@ fn panic(_info: &core::panic::PanicInfo) -> ! {
     loop {}
 }
 
-/// Six graphical tabs, eight planned remote sessions, and two recovery slots.
+/// SSH builds split the existing slots equally between local and remote masters.
 pub const MAX_SESSIONS: usize = 16;
 pub const BUFFER_CAP: usize = 8192;
 /// Register IPC leaves one payload word after a generation-qualified identity
@@ -142,9 +142,23 @@ impl Authority {
     }
 }
 
+// Only one read is outstanding per master. The caller retains its bulk
+// page until completion, so replay needs just the acknowledgement, never
+// another 4 KiB copy. Register reads retain their eight bytes inline.
+#[derive(Clone, Copy)]
+struct MasterRead {
+    sequence: u64,
+    label: u64,
+    page: CapabilityToken,
+    length: u64,
+    reply: IpcMsg,
+}
+
 #[derive(Clone, Copy)]
 struct PtySession {
     live: bool,
+    remote: bool,
+    last_read: Option<MasterRead>,
     id: u64,
     generation: u64,
     owner: PtyOwner,
@@ -168,6 +182,8 @@ impl PtySession {
     const fn empty(id: u64) -> Self {
         Self {
             live: false,
+            remote: false,
+            last_read: None,
             id,
             generation: 0,
             owner: PtyOwner::empty(),
@@ -190,6 +206,7 @@ impl PtySession {
 
     fn destroy(&mut self) {
         self.live = false;
+        self.last_read = None;
         self.owner = PtyOwner::empty();
         self.mode_flags = 0;
         self.size = DEFAULT_WINDOW_SIZE;
@@ -207,6 +224,13 @@ impl PtySession {
         }
         self.output.clear();
         self.input.clear();
+    }
+
+    fn master_levels(&self) -> u8 {
+        if !self.live || !self.slave_open || !self.master_open {
+            return 4;
+        }
+        u8::from(self.output.len() != 0) | (u8::from(self.input.len() < BUFFER_CAP) << 1)
     }
 
     const fn state_bits(&self) -> u64 {
@@ -329,6 +353,15 @@ impl PtyServer {
         Ok(index)
     }
 
+    #[cfg(any(test, feature = "ssh-shell-fixture"))]
+    fn has_capacity(&self, remote: bool) -> bool {
+        self.sessions
+            .iter()
+            .filter(|s| s.live && s.remote == remote)
+            .count()
+            < MAX_SESSIONS / 2
+    }
+
     fn create(
         &mut self,
         caller: PtyCallerCredentials,
@@ -349,6 +382,7 @@ impl PtyServer {
         let control = self.mint_token(id, generation, caller.pid, PtyRole::Control)?;
         let session = &mut self.sessions[index];
         session.live = true;
+        session.remote = false;
         session.generation = generation;
         session.owner = PtyOwner {
             uid: caller.uid,
@@ -390,6 +424,64 @@ mod tests {
         uid: 1000,
         gid: 1000,
     };
+
+    #[test]
+    fn retry_after_lost_reply_does_not_consume_the_next_chunk() {
+        let mut server = PtyServer::new();
+        let (id, generation, master, control) =
+            server.create(CALLER, 0, DEFAULT_WINDOW_SIZE).unwrap();
+        server.sessions[0].output.push_slice(b"abcd");
+        let request = IpcMsg::with_label(PtyMsg::READ_MASTER)
+            .word(0, id)
+            .word(1, generation)
+            .word(2, 2)
+            .word(3, 1)
+            .with_cap(0, master);
+        for _ in 0..2 {
+            assert_eq!(
+                master_transfer(&mut server, &request, CALLER).words[3],
+                pack_u64(b"ab")
+            );
+        }
+        assert_eq!(
+            master_transfer(&mut server, &request.with_cap(0, control), CALLER).label,
+            PtyMsg::ERROR
+        );
+        assert_eq!(
+            master_transfer(&mut server, &request.word(3, 2), CALLER).words[3],
+            pack_u64(b"cd")
+        );
+    }
+
+    #[test]
+    fn master_edges_and_reserved_classes() {
+        let mut server = PtyServer::new();
+        for i in 0..MAX_SESSIONS {
+            let remote = i >= 8;
+            assert!(server.has_capacity(remote));
+            if remote {
+                assert!(!server.has_capacity(false));
+            }
+            server.create(CALLER, 0, DEFAULT_WINDOW_SIZE).unwrap();
+            server.sessions[i].remote = remote;
+        }
+        assert!(!server.has_capacity(true));
+        let s = &mut server.sessions[0];
+        let initial = s.master_levels();
+        s.output.push_slice(b"abc");
+        assert_eq!(s.master_levels() & !initial, 1);
+        s.output.pop_slice(&mut [0; 2]);
+        assert_eq!(s.master_levels() & 1, 1);
+        s.input.push_slice(&[0; BUFFER_CAP]);
+        let full = s.master_levels();
+        s.input.pop_slice(&mut [0; 1]);
+        assert_eq!(s.master_levels() & !full, 2);
+        s.slave_open = false;
+        assert_eq!(s.master_levels(), 4);
+        s.destroy();
+        assert!(server.has_capacity(false));
+        assert!(!server.has_capacity(true));
+    }
 
     #[test]
     fn reused_pid_cannot_use_previous_role_authority() {
@@ -886,7 +978,14 @@ pub extern "C" fn _start() -> ! {
                 .ok()
                 .map(|index| {
                     let session = &server.sessions[index];
-                    (index, session.relay_owner, session.relay_levels())
+                    (
+                        index,
+                        session.relay_owner,
+                        session.relay_levels(),
+                        session.master_levels(),
+                        session.master.generation,
+                        session.remote,
+                    )
                 });
             let mut reply = handle_message(&mut server, &current_msg);
             // Claim a delegated bearer slave after its first authenticated use.
@@ -966,7 +1065,9 @@ pub extern "C" fn _start() -> ! {
                 }
             }
             if reply.label == PtyMsg::REPLY {
-                if let Some((index, old_owner, old_levels)) = relay_before {
+                if let Some((index, old_owner, old_levels, old_master, master, remote)) =
+                    relay_before
+                {
                     let session = &mut server.sessions[index];
                     match current_msg.label {
                         PtyMsg::BIND_FOREGROUND_OWNER => {
@@ -974,6 +1075,9 @@ pub extern "C" fn _start() -> ! {
                         }
                         PtyMsg::ATTACH_SLAVE => session.relay_owner = 0,
                         _ => {}
+                    }
+                    if !remote && session.master_levels() & !old_master != 0 {
+                        relay::notify_master(session.id, master);
                     }
                     let levels = session.relay_levels();
                     let control =
@@ -1057,15 +1161,7 @@ fn handle_message(server: &mut PtyServer, msg: &IpcMsg) -> IpcMsg {
                 gid: (msg.words[1] >> 32) as u32,
                 ..caller
             };
-            if owner.uid == 0
-                || owner.gid == 0
-                || server
-                    .sessions
-                    .iter()
-                    .filter(|session| session.live)
-                    .count()
-                    >= MAX_SESSIONS / 2
-            {
+            if owner.uid == 0 || owner.gid == 0 || !server.has_capacity(true) {
                 return error(PtyMsg::ERR_NO_SLOTS);
             }
             let (id, generation, master, control) = match server.create(owner, 0, size) {
@@ -1077,6 +1173,7 @@ fn handle_message(server: &mut PtyServer, msg: &IpcMsg) -> IpcMsg {
                 session.destroy();
                 return error(PtyMsg::ERR_INTERNAL);
             }
+            session.remote = true;
             session.master.pid = transport.pid;
             session.master.generation = transport.generation;
             ok_identity(id, generation)
@@ -1084,6 +1181,11 @@ fn handle_message(server: &mut PtyServer, msg: &IpcMsg) -> IpcMsg {
                 .with_cap(1, control)
         }
         PtyMsg::CREATE => {
+            #[cfg(feature = "ssh-shell-fixture")]
+            if !server.has_capacity(false) {
+                debug_log("[PTY] local limit reached, close a local session and retry\n");
+                return error(PtyMsg::ERR_NO_SLOTS);
+            }
             let size = if msg.words[1] == 0 {
                 DEFAULT_WINDOW_SIZE
             } else {
@@ -1137,9 +1239,9 @@ fn handle_message(server: &mut PtyServer, msg: &IpcMsg) -> IpcMsg {
         PtyMsg::GET_FOREGROUND_PROCESS => get_foreground_process(server, msg, caller),
         PtyMsg::WRITE_MASTER => write_master(server, msg, caller),
         PtyMsg::WRITE_SLAVE => write_slave(server, msg, caller),
-        PtyMsg::READ_MASTER => read_master(server, msg, caller),
+        PtyMsg::READ_MASTER | PtyMsg::READ_MASTER_BULK => master_transfer(server, msg, caller),
         PtyMsg::READ_SLAVE => read_slave(server, msg, caller),
-        PtyMsg::READ_MASTER_BULK | PtyMsg::WRITE_SLAVE_BULK => transfer_bulk(server, msg, caller),
+        PtyMsg::WRITE_SLAVE_BULK => transfer_bulk(server, msg, caller),
         PtyMsg::WAIT_SLAVE_WRITABLE => slave_writable(server, msg, caller),
         PtyMsg::WAIT_SLAVE_READABLE => slave_readable(server, msg, caller),
         PtyMsg::CLOSE_MASTER => close_endpoint(server, msg, caller, PtyRole::Master),
@@ -1381,6 +1483,43 @@ fn write_slave(server: &mut PtyServer, msg: &IpcMsg, caller: PtyCallerCredential
         return error(PtyMsg::ERR_WOULD_BLOCK);
     }
     ok_identity(session.id, session.generation).word(2, accepted as u64)
+}
+
+fn master_transfer(server: &mut PtyServer, msg: &IpcMsg, caller: PtyCallerCredentials) -> IpcMsg {
+    let index = match server.check(msg, caller, PtyRole::Master) {
+        Ok(i) => i,
+        Err(code) => return error(code),
+    };
+    // Word 3 is optional. Original clients, including SSH, use zero.
+    let sequence = if msg.word_count >= 4 { msg.words[3] } else { 0 };
+    if sequence != 0 {
+        if let Some(last) = server.sessions[index].last_read {
+            if sequence == last.sequence {
+                if last.label == msg.label
+                    && last.page == msg.caps[1]
+                    && last.length == msg.words[2]
+                {
+                    return last.reply;
+                }
+                return error(PtyMsg::ERR_INVALID_PTY);
+            }
+        }
+    }
+    let reply = if msg.label == PtyMsg::READ_MASTER {
+        read_master(server, msg, caller)
+    } else {
+        transfer_bulk(server, msg, caller)
+    };
+    if reply.label == PtyMsg::REPLY {
+        server.sessions[index].last_read = (sequence != 0).then_some(MasterRead {
+            sequence,
+            label: msg.label,
+            page: msg.caps[1],
+            length: msg.words[2],
+            reply,
+        });
+    }
+    reply
 }
 
 fn read_master(server: &mut PtyServer, msg: &IpcMsg, caller: PtyCallerCredentials) -> IpcMsg {

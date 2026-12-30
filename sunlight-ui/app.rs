@@ -178,11 +178,16 @@ fn decode_key_event_word_with_controls(key_word: u64, physical_controls: bool) -
 
 /// Park until the existing poll deadline. This private endpoint does not
 /// consume display replies or change the input polling cadence.
-fn idle_wait_remaining(wait_ep: sunlight_ipc::EndpointId, started_ms: u64, budget_ms: u64) {
+fn idle_wait_remaining(
+    wait_ep: sunlight_ipc::EndpointId,
+    started_ms: u64,
+    budget_ms: u64,
+    wait: impl FnOnce(u64) -> bool,
+) {
     let remaining = started_ms
         .saturating_add(budget_ms)
         .saturating_sub(monotonic_millis());
-    if remaining != 0 {
+    if remaining != 0 && !wait(remaining) {
         let _ = sunlight_ipc::ipc_recv_timeout(wait_ep, remaining);
     }
 }
@@ -391,6 +396,7 @@ pub struct Window {
     /// Last cursor shape sent to the compositor, to avoid redundant IPC.
     current_cursor: CursorShape,
     window_valid: bool,
+    console_pending: bool,
     window_close_requested: bool,
     session_shutting_down: bool,
     physical_controls: bool,
@@ -542,6 +548,7 @@ impl Window {
             },
             current_cursor: CursorShape::Pointer,
             window_valid: true,
+            console_pending: false,
             window_close_requested: false,
             session_shutting_down: false,
             physical_controls: false,
@@ -603,18 +610,23 @@ impl Window {
     }
 
     pub fn poll_event_observed(&mut self, timeout_ms: u64, snapshot_done: impl FnOnce()) -> Event {
-        self.poll_with_budget(Some(timeout_ms), snapshot_done)
+        self.poll_with_budget(Some(timeout_ms), snapshot_done, |_| false)
     }
 
     /// Take one authoritative snapshot after diagnostic readiness. Also return
     /// any second decoded event saved by the focus-edge path.
     #[cfg(feature = "deadline-clock")]
     pub fn diagnostic_input(&mut self) -> (Event, Option<Event>) {
-        let first = self.poll_with_budget(None, || {});
+        let first = self.poll_with_budget(None, || {}, |_| false);
         (first, self.pending_event.take())
     }
 
-    fn poll_with_budget(&mut self, timeout_ms: Option<u64>, snapshot_done: impl FnOnce()) -> Event {
+    fn poll_with_budget(
+        &mut self,
+        timeout_ms: Option<u64>,
+        snapshot_done: impl FnOnce(),
+        wait: impl FnOnce(u64) -> bool,
+    ) -> Event {
         if let Some(event) = self.pending_event.take() {
             return event;
         }
@@ -625,7 +637,7 @@ impl Window {
         let Some(words) = snapshot else {
             if self.pending_window_event.is_none() {
                 if let Some(ms) = idle_ms {
-                    idle_wait_remaining(self.idle_wait_ep, poll_started, ms);
+                    idle_wait_remaining(self.idle_wait_ep, poll_started, ms, wait);
                 }
             }
             return Event::Tick;
@@ -760,7 +772,7 @@ impl Window {
         // Empty snapshot: wait out the idle budget so the app loop does not
         // spin at full CPU (44k+ EVENT_POLLs per session were observed).
         if let Some(ms) = idle_ms {
-            idle_wait_remaining(self.idle_wait_ep, poll_started, ms);
+            idle_wait_remaining(self.idle_wait_ep, poll_started, ms, wait);
         }
         Event::Tick
     }
@@ -794,6 +806,7 @@ impl Window {
         self.window_valid = true;
         self.window_close_requested |= reply.words[3] & SgpMsg::EVENT_FLAG_CLOSE_REQUESTED != 0;
         if reply.words[3] & SgpMsg::EVENT_FLAG_RESIZED == 0 {
+            self.console_pending |= reply.words[3] & SgpMsg::EVENT_FLAG_CONSOLE != 0;
             self.session_shutting_down = reply.words[3] & SgpMsg::EVENT_FLAG_SESSION_SHUTDOWN != 0;
         }
 
@@ -1239,11 +1252,15 @@ impl Window {
                         self.event_counters.interleaved_polls.wrapping_add(1);
                 }
                 local_tick_streak = 0;
-                self.poll_event_timeout(if timeout_ms == 0 {
-                    RUNNABLE_EVENT_POLL_TIMEOUT_MS
-                } else {
-                    timeout_ms
-                })
+                self.poll_with_budget(
+                    Some(if timeout_ms == 0 {
+                        RUNNABLE_EVENT_POLL_TIMEOUT_MS
+                    } else {
+                        timeout_ms
+                    }),
+                    || {},
+                    |ms| app.idle_wait(ms),
+                )
             };
             if !matches!(event, Event::Tick) {
                 self.event_counters.events_available =
@@ -1270,6 +1287,12 @@ impl Window {
                 .map(|event| app.window_event(event))
                 .unwrap_or(false);
 
+            if core::mem::take(&mut self.console_pending) {
+                let reply=ipc_call(self.display_ep,IpcMsg::with_label(SgpMsg::TAKE_CONSOLE).word(0,self.win_id));
+                if reply.label==SgpMsg::REPLY && reply.words[0]!=0{
+                    event_poll_redraw |= app.console_activation([reply.words[0],reply.words[1],reply.words[2]]);
+                }
+            }
             let close_redraw = self.take_window_close_requested() && app.close_requested();
             let key_redraw = if matches!(event, Event::FocusChanged { .. }) {
                 shortcut_keys = 0;
@@ -1588,6 +1611,16 @@ impl Drop for Window {
 /// }
 /// ```
 pub trait App {
+    fn console_activation(&mut self, _key: [u64; 3]) -> bool {
+        false
+    }
+
+    /// Optionally park on a native backend after an empty Display snapshot.
+    /// Return true if the backend handled the wait within the supplied budget.
+    fn idle_wait(&mut self, _ms: u64) -> bool {
+        false
+    }
+
     fn take_window_action(&mut self) -> Option<WindowAction> {
         None
     }
@@ -1643,7 +1676,7 @@ pub trait App {
     fn update(&mut self, event: Event) -> bool;
 
     /// Additional hosted input sources. Drain ready descriptors on Tick.
-    #[cfg(all(feature="wayland",target_os="linux"))]
+    #[cfg(all(feature = "wayland", target_os = "linux"))]
     fn wayland_inputs(&self) -> alloc::vec::Vec<std::os::fd::BorrowedFd<'_>> {
         alloc::vec::Vec::new()
     }

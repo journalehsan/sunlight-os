@@ -1,7 +1,7 @@
 //! Generation-qualified PTY broker client and native shell launch.
 use sunlight_ipc::{
-    debug_log, ipc_call_timeout, monotonic_millis, process_yield, CapabilityToken, IpcCallError,
-    IpcMsg, PtyMsg, TerminalWinsize,
+    debug_log, ipc_call_timeout, monotonic_millis, CapabilityToken, IpcCallError, IpcMsg, PtyMsg,
+    TerminalWinsize,
 };
 use sunlight_libc as libc;
 const PTY_DRAIN_BUDGET_MS: u64 = 4;
@@ -18,9 +18,6 @@ const CLOSE_TIMEOUT_MS: u64 = 200;
 /// cause `write()` to give up mid-line — which previously cleared the footer
 /// via `take_line` and then dropped the bytes, so Enter looked dead.
 pub const PTY_IO_TIMEOUT_MS: u64 = 100;
-/// How many times a single PTY write chunk may retry after a timeout before
-/// the rest of the buffer is abandoned.
-const PTY_WRITE_RETRIES: usize = 4;
 
 /// Outcome of a single bounded `pty` IPC attempt. `Timeout` is retryable
 /// (the caller tries again next tick); `Rejected` is a hard failure (bad
@@ -30,6 +27,7 @@ const PTY_WRITE_RETRIES: usize = 4;
 pub enum PtyIoError {
     Timeout,
     Rejected,
+    Capacity,
 }
 
 impl From<IpcCallError> for PtyIoError {
@@ -49,6 +47,7 @@ pub struct PtySession {
     service_cap: CapabilityToken,
     master: CapabilityToken,
     control: CapabilityToken,
+    read_sequence: core::cell::Cell<u64>,
     output_buffer: Option<sunlight_ipc::pty::PtyBuffer>,
 }
 
@@ -61,6 +60,7 @@ impl PtySession {
             service_cap: CapabilityToken::INVALID,
             master: CapabilityToken::INVALID,
             control: CapabilityToken::INVALID,
+            read_sequence: core::cell::Cell::new(1),
             output_buffer: None,
         }
     }
@@ -85,6 +85,9 @@ impl PtySession {
                 .word(1, size.to_wire()),
             timeout_ms,
         )?;
+        if reply.label == PtyMsg::ERROR && reply.words[0] == PtyMsg::ERR_NO_SLOTS {
+            return Err(PtyIoError::Capacity);
+        }
         if reply.label != PtyMsg::REPLY || reply.cap_count < 2 {
             return Err(PtyIoError::Rejected);
         }
@@ -94,6 +97,7 @@ impl PtySession {
             service_cap: cap,
             master: reply.caps[0],
             control: reply.caps[1],
+            read_sequence: core::cell::Cell::new(1),
             output_buffer: sunlight_ipc::pty::PtyBuffer::new().ok(),
         })
     }
@@ -157,7 +161,7 @@ impl PtySession {
     fn transfer(&self, request: IpcMsg) -> Result<IpcMsg, Error> {
         let reply = ipc_call_timeout(self.service_cap, request, PTY_IO_TIMEOUT_MS).map_err(
             |e| match e {
-                IpcCallError::QueueFull => Error::Backpressure,
+                IpcCallError::QueueFull => Error::Timeout,
                 IpcCallError::Timeout | IpcCallError::Cancelled => Error::Timeout,
                 _ => Error::Transport,
             },
@@ -193,22 +197,21 @@ impl PtySession {
         if self.service_cap == CapabilityToken::INVALID {
             return cfg!(target_os = "linux");
         }
-        let mut attempts = 0;
+        // An expired master write may already have reached the slave.
+        // Advance only by acknowledged bytes. Never replay an ambiguous write.
         while !bytes.is_empty() {
             match self.write_once(bytes) {
-                Ok(0) => return false,
-                Ok(n) => {
-                    bytes = &bytes[n..];
-                    attempts = 0
-                }
-                Err(Error::Timeout) if attempts + 1 < PTY_WRITE_RETRIES => {
-                    attempts += 1;
-                    process_yield()
-                }
-                Err(_) => return false,
+                Ok(0) | Err(_) => return false,
+                Ok(n) => bytes = &bytes[n..],
             }
         }
         true
+    }
+    fn read_request(&self, request: IpcMsg) -> Result<IpcMsg, Error> {
+        let sequence = self.read_sequence.get();
+        let reply = self.transfer(request.word(3, sequence))?;
+        self.read_sequence.set(sequence.wrapping_add(1).max(1));
+        Ok(reply)
     }
     fn read_once(&self, out: &mut [u8]) -> Result<usize, Error> {
         if let Some(buffer) = &self.output_buffer {
@@ -219,7 +222,7 @@ impl PtySession {
                 self.master,
                 out.len().min(PtyMsg::BULK_BYTES),
             );
-            let reply = self.transfer(request)?;
+            let reply = self.read_request(request)?;
             return Ok(buffer.copy_to(out, reply.words[2] as usize));
         }
         let chunk = out.len().min(8);
@@ -228,7 +231,7 @@ impl PtySession {
             .word(1, self.generation)
             .word(2, chunk as u64)
             .with_cap(0, self.master);
-        let reply = self.transfer(request)?;
+        let reply = self.read_request(request)?;
         let n = (reply.words[2] as usize).min(chunk);
         out[..n].copy_from_slice(&reply.words[3].to_le_bytes()[..n]);
         Ok(n)
@@ -435,11 +438,21 @@ fn write_chunk(input: &[u8]) -> usize {
 pub struct NativePtyBackend {
     pty: Option<PtySession>,
     pid: u64,
+    last_read_ms: u64,
+    reads: u64,
+    bytes: u64,
     read_timeouts: u8,
     osc: crate::osc::OscParser,
     status: Status,
 }
 impl NativePtyBackend {
+    pub fn retry_read(&self) -> bool {
+        self.read_timeouts != 0
+    }
+    pub fn master_bit(&self) -> u64 {
+        self.pty.as_ref().map_or(0, |p| 1 << (p.id - 1))
+    }
+
     pub fn foreground(&self) -> bool {
         self.osc.foreground
     }
@@ -460,7 +473,13 @@ impl NativePtyBackend {
         if !size.is_valid() {
             return Err(Error::Resize);
         }
-        let pty = PtySession::create_timeout(service, size, 100).map_err(|_| Error::Launch)?;
+        let pty = PtySession::create_timeout(service, size, 500).map_err(|e| {
+            if e == PtyIoError::Capacity {
+                Error::Capacity
+            } else {
+                Error::Launch
+            }
+        })?;
         let launch = || {
             pty.set_mode_timeout(0, 100).map_err(|_| Error::Launch)?;
             let slave = pty.attach_slave_timeout(100).map_err(|_| Error::Launch)?;
@@ -477,6 +496,9 @@ impl NativePtyBackend {
             Ok(pid) => Ok(Self {
                 pty: Some(pty),
                 pid,
+                last_read_ms: 0,
+                reads: 0,
+                bytes: 0,
                 read_timeouts: 0,
                 osc: crate::osc::OscParser::new(),
                 status: Status::Running,
@@ -496,8 +518,13 @@ impl TerminalSession for NativePtyBackend {
         self.status
     }
     fn read(&mut self, out: &mut [u8]) -> Result<usize, Error> {
+        self.last_read_ms = monotonic_millis();
+        self.reads += 1;
         let result = self.pty.as_ref().ok_or(Error::Closed)?.read_once(out);
-        // Defer a transient idle poll failure to the next dispatch. Never
+        if let Ok(n) = result {
+            self.bytes += n as u64;
+        }
+        // Retry a timed-out read with its original sequence. Never
         // replay a write with unknown delivery. Surface sustained failure.
         if result == Err(Error::Timeout) && self.read_timeouts < 3 {
             self.read_timeouts += 1;
@@ -530,6 +557,14 @@ impl TerminalSession for NativePtyBackend {
     }
     fn close(&mut self) -> Result<(), Error> {
         if let Some(pty) = self.pty.take() {
+            debug_log(&alloc::format!(
+                "[PTY-MASTER] id={} reads={} bytes={} last_read_ms={} ms={}\n",
+                pty.id,
+                self.reads,
+                self.bytes,
+                self.last_read_ms,
+                monotonic_millis()
+            ));
             let ok = pty.close();
             if self.status == Status::Running {
                 if !ok {

@@ -2845,6 +2845,13 @@ fn sys_validate_session_caller(frame: &mut SyscallFrame) -> u64 {
         }
         frame.r9 = session.id;
         frame.r10 = session.epoch;
+        // Display may bind a console host only to the current authenticated
+        // IPC caller and its kernel-stamped embedded image.
+        if caller.trusted_display_service && kind == peer::CALLER
+            && p.embedded_image.split(|&b| b == 0).next() == Some(b"sunlight-terminal".as_slice())
+        {
+            return peer::TERMINAL;
+        }
         if p.trusted_control_panel {
             return peer::PANEL;
         }
@@ -6885,6 +6892,48 @@ fn sys_foreground(frame: &mut SyscallFrame) -> u64 {
     let mut sched = crate::sched::SCHEDULER.lock();
     let current = sched.current_process_index().unwrap();
     let broker = sched.processes[current].foreground.incarnation;
+    if frame.rdi == relay::MASTER_NOTIFY {
+        if !sched.processes[current].trusted_pty_service
+            || !(1..=16).contains(&frame.rsi)
+            || frame.rdx == 0
+        {
+            return u64::MAX;
+        }
+        if let Some(slot) = sched
+            .processes
+            .iter()
+            .position(|p| p.foreground.incarnation == frame.rdx && !p.is_exiting())
+        {
+            sched.notify_pty_master(slot, 1 << (frame.rsi - 1));
+        }
+        return 0;
+    }
+    if frame.rdi == relay::MASTER_TAKE {
+        let f = &mut sched.processes[current].foreground;
+        f.master_listener = true;
+        return core::mem::take(&mut f.master_ready);
+    }
+    if frame.rdi == relay::MASTER_WAIT {
+        // The restarted syscall must consume its deadline completion even
+        // when a publication raced expiration. TAKE alone clears the latch.
+        let f = &mut sched.processes[current].foreground;
+        if !f.master_waiting && f.master_ready != 0 {
+            return 0;
+        }
+        f.master_waiting = true;
+        if let Some(result) = sched.sleep_monotonic(frame.rsi.min(200) * 1_000_000, 1) {
+            sched.processes[current].foreground.master_waiting = false;
+            return if result <= 1 { 0 } else { u64::MAX };
+        }
+        frame.rcx = frame.rcx.saturating_sub(2);
+        crate::sched::request_park_after_sysret();
+        #[cfg(feature = "time_hr_oneshot")]
+        {
+            drop(sched);
+            super::clock_event::notify();
+        }
+        return frame.rax;
+    }
     if frame.rdi == relay::PUBLISH {
         if !sched.processes[current].trusted_pty_service
             || frame.r8 & !(relay::BROKER_LEVELS | relay::CONTROL) != 0

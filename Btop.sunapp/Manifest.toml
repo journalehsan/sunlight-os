@@ -3,14 +3,16 @@ format = 1
 
 [application]
 id = "org.sunlight.helios.btop"
-name = "Btop"
+name = "btop"
 description = "Monitor CPU, memory, disks, network and processes"
 version = "1.4.5"
 kind = "terminal"
-icon = "Resources/icon.svg"
+desktop_shortcut = true
+icon = "Resources/icon.tga"
 
 [runtime]
 type = "helios"
 
 [entry]
 executable = "Program/btop"
+arguments = []

@@ -1292,13 +1292,7 @@ struct ShellTab {
     /// Cursor position within input_line (0..=input_line_len) for Left/Right
     /// in-line editing.
     input_cursor: usize,
-    /// History navigation position: 0 = editing a fresh line, N = the Nth most
-    /// recent command recalled via Up. Reset to 0 on Enter.
-    hist_pos: usize,
-    /// The in-progress line stashed when history navigation begins, so Down
-    /// past the newest entry restores what the user was typing.
-    hist_stash: [u8; INPUT_LINE_MAX],
-    hist_stash_len: usize,
+    editor: sunshell::stream::Editor,
     pending: [u8; PENDING_INPUT_MAX],
     pending_len: usize,
     username: [u8; 32],
@@ -1325,134 +1319,25 @@ struct ShellTab {
 static mut SCROLLBACK_STATE: [TabScrollback; MAX_TABS] =
     [TabScrollback { viewport_offset: 0 }; MAX_TABS];
 
-/// Shell command history, shared across all tabs (like a single ~/.bash_history).
-const HIST_MAX: usize = 32;
-const HIST_LINE: usize = INPUT_LINE_MAX;
-static mut HISTORY: [[u8; HIST_LINE]; HIST_MAX] = [[0; HIST_LINE]; HIST_MAX];
-static mut HIST_LENS: [usize; HIST_MAX] = [0; HIST_MAX];
-static mut HIST_HEAD: usize = 0; // ring index of the oldest entry
-static mut HIST_COUNT: usize = 0; // number of valid entries (<= HIST_MAX)
-
-/// Number of stored history entries.
-fn history_count() -> usize {
-    unsafe { HIST_COUNT }
-}
-
-/// Append a command to history, skipping empties and consecutive duplicates.
-fn history_push(line: &[u8]) {
-    if line.is_empty() {
-        return;
-    }
-    unsafe {
-        // Skip if identical to the most recent entry.
-        if HIST_COUNT > 0 {
-            let last = (HIST_HEAD + HIST_COUNT - 1) % HIST_MAX;
-            if HIST_LENS[last] == line.len() && &HISTORY[last][..line.len()] == line {
-                return;
-            }
-        }
-        let slot = if HIST_COUNT == HIST_MAX {
-            let oldest = HIST_HEAD;
-            HIST_HEAD = (HIST_HEAD + 1) % HIST_MAX;
-            oldest
-        } else {
-            let next = (HIST_HEAD + HIST_COUNT) % HIST_MAX;
-            HIST_COUNT += 1;
-            next
-        };
-        let n = line.len().min(HIST_LINE);
-        HISTORY[slot][..n].copy_from_slice(&line[..n]);
-        HIST_LENS[slot] = n;
-    }
-}
-
-/// Copy the `n`-th most recent entry (n = 1 is newest) into `out`.
-/// Returns the byte length, or None if `n` is out of range.
-fn history_recent(n: usize, out: &mut [u8]) -> Option<usize> {
-    unsafe {
-        if n == 0 || n > HIST_COUNT {
-            return None;
-        }
-        let slot = (HIST_HEAD + HIST_COUNT - n) % HIST_MAX;
-        let len = HIST_LENS[slot].min(out.len());
-        out[..len].copy_from_slice(&HISTORY[slot][..len]);
-        Some(len)
-    }
-}
-
-/// Recall the previous (older) history entry into the active tab's edit line.
-/// The in-progress line is stashed the first time we leave it so Down can
-/// restore it. Returns true if the line changed.
-fn history_nav_up(tabs: &mut [ShellTab; MAX_TABS], active_tab: usize) -> bool {
-    let Some(tab) = active_shell_tab_mut(tabs, active_tab) else {
-        return false;
-    };
-    let count = history_count();
-    if count == 0 || tab.hist_pos >= count {
-        return false;
-    }
-    if tab.hist_pos == 0 {
-        tab.hist_stash = tab.input_line;
-        tab.hist_stash_len = tab.input_line_len;
-    }
-    tab.hist_pos += 1;
-    let mut buf = [0u8; INPUT_LINE_MAX];
-    if let Some(len) = history_recent(tab.hist_pos, &mut buf) {
-        tab.input_line = buf;
-        tab.input_line_len = len;
-        tab.input_cursor = len;
-        return true;
-    }
-    false
-}
-
-/// Recall the next (newer) history entry; stepping past the newest restores the
-/// stashed in-progress line. Returns true if the line changed.
-fn history_nav_down(tabs: &mut [ShellTab; MAX_TABS], active_tab: usize) -> bool {
-    let Some(tab) = active_shell_tab_mut(tabs, active_tab) else {
-        return false;
-    };
-    if tab.hist_pos == 0 {
-        return false;
-    }
-    tab.hist_pos -= 1;
-    if tab.hist_pos == 0 {
-        tab.input_line = tab.hist_stash;
-        tab.input_line_len = tab.hist_stash_len;
-        tab.input_cursor = tab.hist_stash_len;
-        return true;
-    }
-    let mut buf = [0u8; INPUT_LINE_MAX];
-    if let Some(len) = history_recent(tab.hist_pos, &mut buf) {
-        tab.input_line = buf;
-        tab.input_line_len = len;
-        tab.input_cursor = len;
-    }
-    true
-}
-
 impl ShellTab {
-    fn complete_history(&mut self) {
-        if self.input_cursor != self.input_line_len || self.input_cursor == 0 {
-            return;
-        }
-        let mut candidate = [0; INPUT_LINE_MAX];
-        for index in 1..=history_count() {
-            if let Some(length) = history_recent(index, &mut candidate) {
-                if length > self.input_cursor
-                    && candidate[..length].starts_with(&self.input_line[..self.input_cursor])
-                {
-                    self.input_line = candidate;
-                    self.input_line_len = length;
-                    self.input_cursor = length;
-                    self.hist_pos = 0;
-                    return;
-                }
-            }
+    fn edit(&mut self, bytes: &[u8]) {
+        for &byte in bytes {
+            let suffix = if byte == 9 && self.input_cursor == self.input_line_len {
+                self.editor.history_suffix(
+                    core::str::from_utf8(&self.input_line[..self.input_line_len]).unwrap_or(""),
+                )
+            } else {
+                None
+            };
+            self.editor
+                .edit(byte, &mut self.input_line, &mut self.input_line_len, |_| {
+                    suffix
+                });
+            self.input_cursor = self.editor.cursor();
         }
     }
 
-    const fn empty() -> Self {
+    fn empty() -> Self {
         Self {
             shell_id: 0,
             pid: 0,
@@ -1463,9 +1348,7 @@ impl ShellTab {
             input_line: [0; INPUT_LINE_MAX],
             input_line_len: 0,
             input_cursor: 0,
-            hist_pos: 0,
-            hist_stash: [0; INPUT_LINE_MAX],
-            hist_stash_len: 0,
+            editor: Default::default(),
             pending: [0; PENDING_INPUT_MAX],
             pending_len: 0,
             username: [0; 32],
@@ -2278,7 +2161,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     needs_render |= tab.shortcut_menu;
                                     tab.shortcut_menu = false;
                                     if !ctrl && keycode == 0x0f {
-                                        tab.complete_history();
+                                        tab.edit(b"\t");
                                         needs_render = true;
                                     }
                                 }
@@ -2315,7 +2198,37 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                             &mut phase3_6_done,
                                         ) {
                                             needs_render = true;
-                                        } else if fg_active {
+                                        } else if !fg_active {
+                                            if let Some(tab) =
+                                                active_shell_tab_mut(&mut tabs, active_tab)
+                                            {
+                                                match a & 31 {
+                                                    3 => {
+                                                        tab.input_line_len = 0;
+                                                        tab.input_cursor = 0;
+                                                        tab.editor.finish("");
+                                                        if let Some(cap) = tab.cap {
+                                                            send_key_to_shell(
+                                                                cap,
+                                                                3,
+                                                                &mut tab.output,
+                                                                &mut tab.output_len,
+                                                            );
+                                                            refresh_prompt(tab, cap);
+                                                        }
+                                                    }
+                                                    4 if tab.input_line_len == 0 => {
+                                                        tab.edit(b"exit");
+                                                        local_text = Some('\n');
+                                                    }
+                                                    key @ (1 | 2 | 4 | 5 | 6 | 14 | 16) => {
+                                                        tab.edit(&[key])
+                                                    }
+                                                    _ => {}
+                                                }
+                                                needs_render = true;
+                                            }
+                                        } else {
                                             // Not a tty shortcut: forward as control byte
                                             // (Ctrl+Q=0x11, Ctrl+S=0x13, Ctrl+C=0x03, …).
                                             let ctrl_byte = a & 0x1f;
@@ -2342,75 +2255,21 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     s.viewport_offset = s.viewport_offset.saturating_sub(page);
                                     needs_render = true;
                                 },
-                                // Home: jump to the oldest scrollback. End: live view.
-                                0x47 => unsafe {
-                                    SCROLLBACK_STATE[active_tab].viewport_offset = 256;
-                                    needs_render = true;
-                                },
-                                0x4F => unsafe {
-                                    SCROLLBACK_STATE[active_tab].viewport_offset = 0;
-                                    needs_render = true;
-                                },
-                                // Up/Down: walk command history into the edit line.
-                                0x48 => {
-                                    if history_nav_up(&mut tabs, active_tab) {
+                                0x47 | 0x4f | 0x48 | 0x50 | 0x4b | 0x4d | 0x53 => {
+                                    if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
+                                        tab.edit(match keycode {
+                                            0x47 => b"\x01",
+                                            0x4f => b"\x05",
+                                            0x48 => b"\x10",
+                                            0x50 => b"\x0e",
+                                            0x4b => b"\x02",
+                                            0x4d => b"\x06",
+                                            _ => b"\x04",
+                                        });
+                                        unsafe {
+                                            SCROLLBACK_STATE[active_tab].viewport_offset = 0;
+                                        }
                                         needs_render = true;
-                                    }
-                                    unsafe {
-                                        SCROLLBACK_STATE[active_tab].viewport_offset = 0;
-                                    }
-                                }
-                                0x50 => {
-                                    if history_nav_down(&mut tabs, active_tab) {
-                                        needs_render = true;
-                                    }
-                                    unsafe {
-                                        SCROLLBACK_STATE[active_tab].viewport_offset = 0;
-                                    }
-                                }
-                                // Left/Right: move the edit cursor within the line.
-                                0x4B => {
-                                    if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
-                                        if tab.input_cursor > 0 {
-                                            tab.input_cursor -= 1;
-                                            while tab.input_cursor > 0
-                                                && tab.input_line[tab.input_cursor] & 0xc0 == 0x80
-                                            {
-                                                tab.input_cursor -= 1;
-                                            }
-                                            needs_render = true;
-                                        }
-                                    }
-                                }
-                                0x4D => {
-                                    if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
-                                        if tab.input_cursor < tab.input_line_len {
-                                            tab.input_cursor += 1;
-                                            while tab.input_cursor < tab.input_line_len
-                                                && tab.input_line[tab.input_cursor] & 0xc0 == 0x80
-                                            {
-                                                tab.input_cursor += 1;
-                                            }
-                                            needs_render = true;
-                                        }
-                                    }
-                                }
-                                0x53 => {
-                                    if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
-                                        let start = tab.input_cursor;
-                                        if start < tab.input_line_len {
-                                            let mut end = start + 1;
-                                            while end < tab.input_line_len
-                                                && tab.input_line[end] & 0xc0 == 0x80
-                                            {
-                                                end += 1;
-                                            }
-                                            tab.input_line
-                                                .copy_within(end..tab.input_line_len, start);
-                                            tab.input_line_len -= end - start;
-                                            tab.hist_pos = 0;
-                                            needs_render = true;
-                                        }
                                     }
                                 }
                                 _ => {}
@@ -2505,15 +2364,15 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     append_term(&mut tab.output, &mut tab.output_len, b"\n");
 
                                     // Record in history; reset the edit state.
-                                    history_push(&line[..line_len]);
+                                    tab.editor.finish(
+                                        core::str::from_utf8(&line[..line_len]).unwrap_or(""),
+                                    );
                                     tab.fg_cmd[..line_len].copy_from_slice(&line[..line_len]);
                                     tab.fg_cmd_len = line_len;
                                     tab.fg_capture_len = 0;
                                     tab.fg_capture_truncated = false;
                                     tab.input_line_len = 0;
                                     tab.input_cursor = 0;
-                                    tab.hist_pos = 0;
-                                    tab.hist_stash_len = 0;
 
                                     if let Some(cap) = tab.cap {
                                         // Replay the line byte-by-byte, then the
@@ -2580,30 +2439,9 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                         }
                                     }
                                 }
-                                '\x08' => {
-                                    let end = tab.input_cursor;
-                                    if end != 0 {
-                                        let mut start = end - 1;
-                                        while start > 0 && tab.input_line[start] & 0xc0 == 0x80 {
-                                            start -= 1;
-                                        }
-                                        tab.input_line.copy_within(end..tab.input_line_len, start);
-                                        tab.input_line_len -= end - start;
-                                        tab.input_cursor = start;
-                                    }
-                                    tab.hist_pos = 0;
-                                }
+                                '\x08' => tab.edit(b"\x08"),
                                 c if !c.is_control() => {
-                                    let n = c.len_utf8();
-                                    if tab.input_line_len + n <= tab.input_line.len() {
-                                        let start = tab.input_cursor;
-                                        tab.input_line
-                                            .copy_within(start..tab.input_line_len, start + n);
-                                        c.encode_utf8(&mut tab.input_line[start..start + n]);
-                                        tab.input_cursor += n;
-                                        tab.input_line_len += n;
-                                    }
-                                    tab.hist_pos = 0;
+                                    tab.edit(c.encode_utf8(&mut [0; 4]).as_bytes())
                                 }
                                 _ => {}
                             }
@@ -3193,6 +3031,11 @@ fn reset_tabs(tabs: &mut [ShellTab; MAX_TABS], tab_count: &mut usize, active_tab
         if tab.pid != 0 {
             let _ = tty_publish_winsize(tab.shell_id, 0, None);
         }
+        // The sender of EXIT retires itself after replying. Logout also
+        // discards other tabs, so release them as for explicit tab close.
+        if index != *active_tab {
+            terminate_tab_session(tab.session_pid);
+        }
         *tab = ShellTab::empty();
         unsafe {
             TERMINAL_GEOMETRY[index] = TerminalGeometry::new();
@@ -3372,6 +3215,17 @@ fn handle_ctrl_key(
     false
 }
 
+fn terminate_tab_session(session_pid: u64) {
+    if session_pid != 0 {
+        if let Some(proc_cap) = nameserver_lookup("proc") {
+            let kill_msg = IpcMsg::with_label(ProcOp::TERMINATE_SESSION)
+                .word(0, session_pid)
+                .word(1, SIGKILL);
+            let _ = ipc_call(proc_cap, kill_msg);
+        }
+    }
+}
+
 fn close_active_tab(
     tabs: &mut [ShellTab; MAX_TABS],
     tab_count: &mut usize,
@@ -3386,14 +3240,7 @@ fn close_active_tab(
     if tabs[*active_tab].pid != 0 {
         let _ = tty_publish_winsize(closing_shell_id, 0, None);
     }
-    if session_pid != 0 {
-        if let Some(proc_cap) = nameserver_lookup("proc") {
-            let kill_msg = IpcMsg::with_label(ProcOp::TERMINATE_SESSION)
-                .word(0, session_pid)
-                .word(1, SIGKILL);
-            let _ = ipc_call(proc_cap, kill_msg);
-        }
-    }
+    terminate_tab_session(session_pid);
 
     for i in *active_tab..(*tab_count - 1) {
         tabs.swap(i, i + 1);

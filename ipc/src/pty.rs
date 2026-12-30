@@ -5,6 +5,34 @@ pub mod relay {
 
     pub const WAIT: u64 = 10;
     pub const PUBLISH: u64 = 11;
+    // A bit is only a hint to recheck a generation-qualified master.
+    pub const MASTER_NOTIFY: u64 = 12;
+    pub const MASTER_WAIT: u64 = 13;
+    pub const MASTER_TAKE: u64 = 14;
+
+    pub fn notify_master(id: u64, incarnation: u64) {
+        unsafe {
+            raw_syscall(
+                SunlightSyscall::Foreground,
+                MASTER_NOTIFY,
+                id,
+                incarnation,
+                0,
+                0,
+                0,
+                0,
+            );
+        }
+    }
+
+    pub fn wait_masters(ms: u64) -> bool {
+        crate::foreground(MASTER_WAIT, ms) != u64::MAX
+    }
+
+    pub fn take_masters() -> u64 {
+        crate::foreground(MASTER_TAKE, 0)
+    }
+
     pub const INPUT: u64 = 1 << 0;
     pub const OUTPUT_SPACE: u64 = 1 << 1;
     pub const CLOSED: u64 = 1 << 2;

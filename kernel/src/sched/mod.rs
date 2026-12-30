@@ -457,9 +457,30 @@ impl Scheduler {
             })
     }
 
+    /// Latch first, including between the last drain and deadline registration.
+    /// Only interrupt the specific master wait, never unrelated IPC or sleep.
+    pub(crate) fn notify_pty_master(&mut self, slot: usize, bits: u64) {
+        let f = &mut self.processes[slot].foreground;
+        f.master_ready |= bits;
+        if f.master_waiting {
+            self.interrupt_absolute_deadline(slot);
+        }
+    }
+
     pub(crate) fn notify_waiting_parent(&mut self, index: usize) {
         use ::sunlight_ipc::pty::relay;
 
+        let child = &self.processes[index];
+        let broker_exit = child.trusted_pty_service;
+        let parent = (child.ppid, child.foreground.parent_generation);
+        for slot in 0..self.processes.len() {
+            let p = &self.processes[slot];
+            if p.foreground.master_listener
+                && (broker_exit || (p.pid, p.foreground.incarnation) == parent)
+            {
+                self.notify_pty_master(slot, u16::MAX as u64);
+            }
+        }
         if self.processes[index].trusted_pty_service {
             let broker = self.processes[index].foreground.incarnation;
             for owner in 0..self.processes.len() {

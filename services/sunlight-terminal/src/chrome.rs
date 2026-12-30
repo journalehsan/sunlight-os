@@ -161,7 +161,11 @@ impl Host {
                 }
                 return Some(false);
             }
-            Event::MouseUp { .. } | Event::PointerOwnership { owned: false, .. } if self.drag => {
+            Event::Click { .. }
+            | Event::MouseUp { button: 0, .. }
+            | Event::PointerOwnership { owned: false, .. }
+                if self.drag =>
+            {
                 self.drag = false
             }
             Event::MouseMove { x, y } => {
@@ -204,34 +208,50 @@ impl Host {
                 c.fill_rounded_rect(Rect::new(r.x + 7, r.bottom() - 3, r.w - 14, 3), 1, t.accent)
             }
             let p = self.tabs[i].profile;
-            icon(
-                c,
-                p.icon,
-                r.x + 8,
-                12,
-                if active { t.accent } else { color },
-            );
-            if r.w >= 150 {
-                if self
-                    .tabs
-                    .iter()
-                    .filter(|tab| tab.profile.id == p.id)
-                    .count()
-                    > 1
-                {
-                    let short = if p.id == "shell" { "Shell" } else { p.name };
-                    text(
-                        c,
-                        &format!("{} {}", short, self.tabs[i].number),
-                        r.x + 30,
-                        12,
-                        color,
-                    )
+            if let Some(app) = &self.tabs[i].console {
+                if let Some(image) = &app.icon {
+                    c.draw_rgba_image(image, Rect::new(r.x + 8, 11, 16, 16));
                 } else {
-                    text(c, p.name, r.x + 30, 12, color)
+                    icon(c, p.icon, r.x + 8, 12, color)
                 }
-            } else if r.w >= 72 {
-                text(c, &format!("{}", self.tabs[i].number), r.x + 30, 12, color)
+                if r.w >= 72 {
+                    let name: String = app
+                        .name
+                        .chars()
+                        .take((r.w.saturating_sub(56) / 9) as usize)
+                        .collect();
+                    text(c, &name, r.x + 30, 12, color);
+                }
+            } else {
+                icon(
+                    c,
+                    p.icon,
+                    r.x + 8,
+                    12,
+                    if active { t.accent } else { color },
+                );
+                if r.w >= 150 {
+                    if self
+                        .tabs
+                        .iter()
+                        .filter(|tab| tab.console.is_none() && tab.profile.id == p.id)
+                        .count()
+                        > 1
+                    {
+                        let short = if p.id == "shell" { "Shell" } else { p.name };
+                        text(
+                            c,
+                            &format!("{} {}", short, self.tabs[i].number),
+                            r.x + 30,
+                            12,
+                            color,
+                        )
+                    } else {
+                        text(c, p.name, r.x + 30, 12, color)
+                    }
+                } else if r.w >= 72 {
+                    text(c, &format!("{}", self.tabs[i].number), r.x + 30, 12, color)
+                }
             }
             icon(
                 c,

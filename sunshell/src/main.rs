@@ -440,6 +440,12 @@ mod sunlight {
 
             // Normal command mode
             match byte {
+                3 if self.console_transport => {
+                    self.line_len = 0;
+                    self.env.set("?", "130");
+                    self.prompt.status = Some(130);
+                    copy_out(b"^C\n")
+                }
                 b'\n' | b'\r' => {
                     self.start_prompt_timer();
                     let result = self.run_line();
@@ -1513,6 +1519,12 @@ mod sunlight {
                 return b"";
             }
 
+            self.run_process(cmd, args)
+        }
+
+        // A hosted application must not re-enter desktop dispatch for .sunapp.
+        fn run_process(&mut self, cmd: &str, args: &[&str]) -> &'static [u8] {
+            use sunlight_libc as ulibc;
             let registered = || match ulibc::sun_exec::resolve_terminal_application(cmd.as_bytes())
             {
                 Ok(Some((path, length))) => core::str::from_utf8(&path[..length])
@@ -3661,6 +3673,7 @@ mod sunlight {
     fn relay_foreground(
         shell: &mut Shell,
         last_pid: u64,
+        prefetched: &[u8],
         tab: u32,
         service: CapabilityToken,
         slave: CapabilityToken,
@@ -3674,7 +3687,8 @@ mod sunlight {
         let mut cancelled = false;
         let mut input = [0; 64];
         let mut output = [0; PtyMsg::BULK_BYTES];
-        let mut input_pending = 0..0;
+        input[..prefetched.len()].copy_from_slice(prefetched);
+        let mut input_pending = 0..prefetched.len();
         let mut output_pending = 0..0;
         loop {
             let done = shell.fg_pids.is_empty();
@@ -3795,6 +3809,7 @@ mod sunlight {
     }
 
     fn send_pty_prompt(
+        editor: &mut sunshell::stream::Editor,
         service_cap: CapabilityToken,
         slave_cap: CapabilityToken,
         session_id: u64,
@@ -3811,7 +3826,19 @@ mod sunlight {
         };
         let text = &frame[..frame.floor_char_boundary(480)];
         if plain {
-            let stream = sunshell::prompt::stream(text);
+            let cols = sunlight_libc::terminal_winsize().map_or(0, |s| usize::from(s.columns));
+            let (stream, visible) = sunshell::prompt::layout(
+                text,
+                cols,
+                shell.env.get("SUNLIGHT_SYMBOLS") == Some("material-v1"),
+                shell.env.get("TERM_PROGRAM") == Some("Sunlight Terminal")
+                    || matches!(shell.env.get("COLORTERM"), Some("truecolor" | "24bit")),
+                shell
+                    .env
+                    .get("TERM")
+                    .is_some_and(|t| t.ends_with("256color")),
+            );
+            editor.layout(cols, visible);
             let _ = pty_write(
                 service_cap,
                 slave_cap,
@@ -3941,6 +3968,9 @@ mod sunlight {
             shell.prompt.config.theme = sunshell::prompt::Theme::Sunrise;
         }
 
+        if terminal_app.is_none() {
+            shell.load_prompt();
+        }
         let mut editor = sunshell::stream::Editor::default();
         let mut foreground_scope = 0;
         if let Some(bundle) = terminal_app {
@@ -3958,11 +3988,33 @@ mod sunlight {
                 sunlight_libc::exit(1);
             }
             foreground_scope = scope;
-            let args: &[&str] = match bundle {
-                "/Applications/Git.sunapp" => &["--version"],
-                _ => &[],
+            let mut manifest = [0; 8192];
+            let Ok(console) =
+                sunlight_libc::sun_exec::console::inspect(bundle.as_bytes(), &mut manifest)
+            else {
+                let _ = sunlight_ipc::foreground(2, scope);
+                let _ = pty_write(
+                    service_cap,
+                    slave_cap,
+                    session_id,
+                    generation,
+                    b"Invalid console application or missing executable\r\n",
+                );
+                sunlight_libc::exit(126);
             };
-            let output = shell.run_external(bundle, args);
+            if console.program_directory {
+                let target = alloc::format!("{bundle}/Program");
+                let Ok(cwd) = change_directory(&target) else {
+                    sunlight_libc::exit(126)
+                };
+                if cwd != target {
+                    sunlight_libc::exit(126)
+                }
+                shell.cwd = cwd;
+                shell.env.set("PWD", &shell.cwd);
+            }
+            let argc = console.args.iter().take_while(|s| !s.is_empty()).count();
+            let output = shell.run_process(bundle, &console.args[..argc]);
             pty_write_shell_output(service_cap, slave_cap, session_id, generation, output);
             if shell.fg_pid.is_some() {
                 send_osc_app_start(
@@ -3974,7 +4026,7 @@ mod sunlight {
                 );
             } else {
                 let _ = sunlight_ipc::foreground(2, scope);
-                foreground_scope = 0;
+                sunlight_libc::exit(1);
             }
         } else {
             emit_welcome_banner();
@@ -3982,6 +4034,7 @@ mod sunlight {
         pty_write_shell_output(service_cap, slave_cap, session_id, generation, &[]);
         if shell.fg_pid.is_none() {
             send_pty_prompt(
+                &mut editor,
                 service_cap,
                 slave_cap,
                 session_id,
@@ -3994,6 +4047,7 @@ mod sunlight {
 
         let shell_tab = shell_id as u32;
         let mut in_buf = [0u8; 64];
+        let mut prefetched = 0..0;
         // Track what the user is typing so we can extract the app name when it launches.
         let mut cmd_buf = [0u8; 64];
         let mut cmd_len = 0usize;
@@ -4004,6 +4058,7 @@ mod sunlight {
                 let code = relay_foreground(
                     &mut shell,
                     pid,
+                    &in_buf[core::mem::take(&mut prefetched)],
                     shell_tab,
                     service_cap,
                     slave_cap,
@@ -4023,8 +4078,12 @@ mod sunlight {
                 shell.env.set("?", &alloc::format!("{}", code));
                 send_osc_app_done(service_cap, slave_cap, session_id, generation);
                 let _ = pty_write(service_cap, slave_cap, session_id, generation, b"\n");
+                if terminal_app.is_some() {
+                    sunlight_libc::exit(code as u64);
+                }
                 shell.finish_prompt_timer();
                 send_pty_prompt(
+                    &mut editor,
                     service_cap,
                     slave_cap,
                     session_id,
@@ -4048,7 +4107,7 @@ mod sunlight {
                     pty_hangup(&shell);
                 };
                 if n > 0 {
-                    for &byte in &in_buf[..n] {
+                    for (index, &byte) in in_buf[..n].iter().enumerate() {
                         let byte = if plain && byte == 0x7f { 0x08 } else { byte };
                         if plain
                             && byte == 4
@@ -4069,6 +4128,7 @@ mod sunlight {
                                 shell.line_len = 0;
                                 editor.finish("");
                                 shell.env.set("?", "130");
+                                shell.prompt.status = Some(130);
                                 let _ = pty_write(
                                     service_cap,
                                     slave_cap,
@@ -4077,6 +4137,7 @@ mod sunlight {
                                     b"^C\n",
                                 );
                                 send_pty_prompt(
+                                    &mut editor,
                                     service_cap,
                                     slave_cap,
                                     session_id,
@@ -4230,6 +4291,13 @@ mod sunlight {
                                     generation,
                                     &name[..name_len],
                                 );
+                                // Ownership changed inside this read. Subsequent
+                                // bytes belong to the child, even if it exits
+                                // before it can consume them. Never execute them
+                                // as another command in the parent editor.
+                                prefetched = index + 1..n;
+                                cmd_len = 0;
+                                break;
                             } else if shell.fg_pid.is_none() {
                                 if exit_status.is_some()
                                     || (cmd_len == 4 && &cmd_buf[..cmd_len] == b"exit")
@@ -4254,6 +4322,7 @@ mod sunlight {
                                     b"\n",
                                 );
                                 send_pty_prompt(
+                                    &mut editor,
                                     service_cap,
                                     slave_cap,
                                     session_id,
@@ -4523,6 +4592,7 @@ mod sunlight {
         let mut shell = Shell::new();
         shell.console_transport = true;
         shell.init_interactive(false, login, requested);
+        shell.load_prompt();
 
         emit_welcome_banner();
 
@@ -4709,6 +4779,16 @@ mod sunlight {
                 IpcMsg::with_label(0)
             };
             debug_ipc_msg("[SSHL-IPC] replying", &reply);
+            if reply.label == EXIT_LABEL {
+                // Logout discards the console endpoint. Complete the last
+                // request without parking on an endpoint nobody will call.
+                if let Some(token) = shell.key_reply.take() {
+                    let _ = sunlight_ipc::ipc_complete_deferred_reply(token, reply);
+                } else {
+                    sunlight_ipc::ipc_reply(reply);
+                }
+                sunlight_libc::exit(0);
+            }
             msg = if deferred_key {
                 if let Some(token) = shell.key_reply.take() {
                     let _ = sunlight_ipc::ipc_complete_deferred_reply(token, reply);

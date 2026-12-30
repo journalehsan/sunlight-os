@@ -1811,6 +1811,9 @@ pub mod sgp {
         /// normal window is driving the shell's integrated top-panel mode.
         pub const EVENT_DESKTOP_INTEGRATED_PANEL: u64 = 1 << 24;
         pub const EVENT_FLAG_SESSION_SHUTDOWN: u64 = 1 << 25;
+        pub const ACTIVATE_CONSOLE: u64 = 0xA148;
+        pub const TAKE_CONSOLE: u64 = 0xA149;
+        pub const EVENT_FLAG_CONSOLE: u64 = 1 << 27;
         pub const EVENT_FLAG_MINIMIZED: u64 = 1 << 26;
         /// Normal window lifecycle cleanup. Clients should send this before
         /// releasing their local SHM mapping so the compositor can drop its

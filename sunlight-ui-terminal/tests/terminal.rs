@@ -58,6 +58,16 @@ fn pair(x: i32, output: &[u8]) -> (TerminalView, Terminal<Pipe>) {
     (v, t)
 }
 #[test]
+fn selection_stops_on_native_left_release() {
+    let (mut view, mut term) = pair(0, b"left");
+    view.update(Event::mouse_down(3, 3, 0), &mut term).unwrap();
+    view.update(Event::click(34, 3), &mut term).unwrap();
+    let selected = view.selected_text(term.core());
+    assert!(selected.starts_with("left"));
+    view.update(Event::mouse_move(3, 3), &mut term).unwrap();
+    assert_eq!(view.selected_text(term.core()), selected);
+}
+#[test]
 fn routed_keys_selection_and_hidden_output() {
     let (mut a, mut left) = pair(0, b"left");
     let (mut b, mut right) = pair(184, b"right");
@@ -254,4 +264,23 @@ fn oversized_osc_cannot_write_to_clipboard_or_inject_text() {
     assert_eq!(grid.cursor(), (0, 2));
     assert_eq!(grid.cell(0, 0).ch, 'O');
     assert_eq!(grid.scrollback_len(), 0);
+}
+
+#[test]
+fn segmented_rgb_indexed_and_unicode_cursor() {
+    let mut grid = TerminalCore::with_unicode_cells(32, 3);
+    for byte in "\x1b[30;48;2;255;228;128m \u{e430} \x1b[38;2;255;228;128;48;5;214m\u{e0b0}\x1b[30m四e\u{301}\x1b[0m> ".bytes(){
+        grid.feed(&[byte]);
+    }
+    assert_eq!(grid.cursor(), (0, 9));
+    assert_eq!(grid.cell(0, 3).ch, '\u{e0b0}');
+    assert_eq!(grid.cell(0, 7).ch, '>');
+    assert_eq!(
+        grid.cell(0, 0).colors(&[0; 16], false).1,
+        grid.cell(0, 3).colors(&[0; 16], false).0
+    );
+    assert_ne!(
+        grid.cell(0, 0).colors(&[0; 16], false).1,
+        grid.cell(0, 3).colors(&[0; 16], false).1
+    );
 }

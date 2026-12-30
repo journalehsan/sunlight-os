@@ -735,6 +735,7 @@ adaptive-heap = ["sunlight-libc/adaptive-tty-heap"]
 heap-probe = []
 
 [dependencies]
+sunshell = { path = "../../sunshell", default-features = false }
 sunlight-ipc = { path = "../../ipc" }
 sunlight-kbd = { path = "../sunlight-kbd", features = ["settings"] }
 sunlight-fs  = { path = "../../sunlight-fs" }

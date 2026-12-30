@@ -887,6 +887,8 @@ struct Window {
     config: WindowConfig,
     /// Cursor shape the client wants when the pointer is in its client area.
     client_cursor: CursorShape,
+    console: Option<sunlight_ipc::bus_peer::Peer>,
+    launches: alloc::collections::VecDeque<[u64; 3]>,
     pending_keys: KeyEventQueue,
     pending_pointer_buttons: PointerButtonEventQueue,
     pending_pointer_wheels: PointerWheelEventQueue,
@@ -979,6 +981,8 @@ fn basic_window(
             group_id_count: 0,
         },
         client_cursor: CursorShape::Pointer,
+        console: None,
+        launches: Default::default(),
         pending_keys: KeyEventQueue::new(),
         pending_pointer_buttons: PointerButtonEventQueue::new(),
         pending_pointer_wheels: PointerWheelEventQueue::new(),
@@ -10633,6 +10637,12 @@ pub extern "C" fn _start() -> ! {
                                 creator,
                                 config,
                                 client_cursor: CursorShape::Pointer,
+                                console: sunlight_ipc::bus_peer::observe(
+                                    owner_pid,
+                                    sunlight_ipc::bus_peer::CALLER,
+                                )
+                                .filter(|p| p.role == sunlight_ipc::bus_peer::TERMINAL),
+                                launches: Default::default(),
                                 pending_keys: KeyEventQueue::new(),
                                 pending_pointer_buttons: PointerButtonEventQueue::new(),
                                 pending_pointer_wheels: PointerWheelEventQueue::new(),
@@ -10712,6 +10722,47 @@ pub extern "C" fn _start() -> ! {
                     redraw_scene(&mut state);
                 }
                 let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, u64::from(accepted)));
+            }
+            SgpMsg::ACTIVATE_CONSOLE => {
+                let mut pid = 0;
+                if authorized_workspace_shell(&state, msg.badge) && state.shutdown_apps.is_none() {
+                    if let Some(sender) =
+                        sunlight_ipc::bus_peer::observe(msg.badge, sunlight_ipc::bus_peer::CALLER)
+                    {
+                        if let Some(host) = state.windows.iter_mut().rev().find(|w| {
+                            !w.close_requested
+                                && w.launches.len() < 8
+                                && w.console.is_some_and(|p| p.session == sender.session)
+                        }) {
+                            host.launches
+                                .push_back([msg.words[0], msg.words[1], msg.words[2]]);
+                            pid = host.owner_pid;
+                            let id = host.id;
+                            activate_window(&mut state, id);
+                        }
+                    }
+                }
+                let _ = ipc_reply(IpcMsg::with_label(SgpMsg::REPLY).word(0, pid));
+            }
+            SgpMsg::TAKE_CONSOLE => {
+                let mut reply = IpcMsg::with_label(SgpMsg::REPLY);
+                if let Some(host) = state.windows.iter_mut().find(|w| {
+                    w.id == msg.words[0] && w.owner_pid == msg.badge && w.console.is_some()
+                }) {
+                    if host.console
+                        == sunlight_ipc::bus_peer::observe(
+                            msg.badge,
+                            sunlight_ipc::bus_peer::CALLER,
+                        )
+                    {
+                        if let Some(key) = host.launches.pop_front() {
+                            reply = reply.word(0, key[0]).word(1, key[1]).word(2, key[2]);
+                        }
+                    } else {
+                        host.launches.clear();
+                    }
+                }
+                let _ = ipc_reply(reply);
             }
             SgpMsg::MANAGE_WINDOW_CLOSE => {
                 let accepted = state.windows.iter_mut().any(|window| {
@@ -11660,6 +11711,11 @@ pub extern "C" fn _start() -> ! {
                         button_word
                             | SgpMsg::EVENT_FLAG_WINDOW_VALID
                             | desktop_state
+                            | if state.windows[win_idx].launches.is_empty() {
+                                0
+                            } else {
+                                SgpMsg::EVENT_FLAG_CONSOLE
+                            }
                             | close
                             | shutdown
                             | minimized,

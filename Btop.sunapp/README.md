@@ -2,8 +2,12 @@
 
 The boot image publishes this format-1 bundle at `/Applications/Btop.sunapp`.
 Type `btop` at a SunShell prompt to run the monitor in that session, or select
-Btop in Start to open it in a new Sunlight Terminal window. When Btop exits,
-the new terminal remains available at its shell prompt.
+btop in Start or on the desktop to request a Sunlight Terminal tab.
+Each accepted activation opens a new app tab in the current desktop session.
+Exit leaves a process status pane. Close it with Ctrl+Shift+W.
+
+To reproduce the shared application and tab icon from this package, run
+`rsvg-convert -w 48 -h 48 Resources/icon.svg | magick png:- -depth 8 -type TrueColorAlpha -compress none Resources/icon.tga` in the bundle.
 
 The bundle requests no additional grants. Btop runs with the current user's
 existing Helios filesystem, process and terminal access. The bundle uses the

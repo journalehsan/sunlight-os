@@ -16,6 +16,7 @@ use sunlight_ipc::{
 use crate::{self as libc, Errno, MAX_ARGS, MAX_PATH};
 
 pub mod bundle_inspection;
+pub mod console;
 
 const MAX_ARG_LEN: usize = 96;
 const MAX_MANIFEST_BYTES: usize = 8192;
@@ -299,7 +300,7 @@ static APPLICATION_REGISTRY: &[ApplicationRegistryEntry] = &[
     },
     ApplicationRegistryEntry {
         canonical_id: "btop",
-        display_name: "Btop",
+        display_name: "btop",
         aliases: &[],
         executable: b"/Applications/Btop.sunapp",
     },
@@ -393,18 +394,6 @@ static APPLICATION_REGISTRY: &[ApplicationRegistryEntry] = &[
         display_name: "Qalculate!",
         aliases: &[],
         executable: b"/Applications/Qalculate.sunapp",
-    },
-    ApplicationRegistryEntry {
-        canonical_id: "dos-navigator",
-        display_name: "DOS Navigator 1.51",
-        aliases: aliases![],
-        executable: b"/Applications/DosNavigator.sunapp",
-    },
-    ApplicationRegistryEntry {
-        canonical_id: "mines",
-        display_name: "Sunlight Mines",
-        aliases: aliases![("en", "sunlight-mines")],
-        executable: b"/Applications/SunlightMines.sunapp",
     },
     ApplicationRegistryEntry {
         canonical_id: "melody-mina",
@@ -860,6 +849,7 @@ fn launch_bundle(
                 path_len: entry.path_len,
             });
         }
+        console::inspect(bundle,&mut [0;8192])?;
         let mut flag = [0; MAX_ARG_LEN];
         let length = TERMINAL_APP_ARG.len() + bundle.len();
         if length > flag.len().min(128) {

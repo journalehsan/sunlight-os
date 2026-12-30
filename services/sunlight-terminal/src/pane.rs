@@ -6,13 +6,37 @@ use sunlight_ui_terminal::hosted::LinuxPtyBackend as Backend;
 use sunlight_ui_terminal::native::NativePtyBackend as Backend;
 use sunlight_ui_terminal::{Error, Status, Terminal, TerminalView};
 
+pub struct Guest {
+    view: ChronosView,
+    #[cfg(target_os = "none")]
+    storage: storage::Workspace,
+    #[cfg(target_os = "none")]
+    save_failed: bool,
+}
+impl core::ops::Deref for Guest {
+    type Target = ChronosView;
+    fn deref(&self) -> &ChronosView {
+        &self.view
+    }
+}
+impl core::ops::DerefMut for Guest {
+    fn deref_mut(&mut self) -> &mut ChronosView {
+        &mut self.view
+    }
+}
+#[cfg(target_os = "none")]
+impl Guest {
+    pub fn save(&self) -> Option<()> {
+        self.storage.save(self.view.session()?)
+    }
+}
 pub enum Pane {
     Shell {
         view: TerminalView,
         term: Terminal<Backend>,
         due: u64,
     },
-    Guest(ChronosView),
+    Guest(Guest),
     End(String),
 }
 
@@ -29,7 +53,16 @@ impl Pane {
                 v.scale = settings.scale;
                 v.layout(area);
                 v.attach(open().ok_or(Error::Launch)?);
-                Ok(Self::Guest(v))
+                #[cfg(target_os = "none")]
+                let storage = storage::Workspace::acquire(v.session_mut().ok_or(Error::Launch)?)
+                    .ok_or(Error::Launch)?;
+                Ok(Self::Guest(Guest {
+                    view: v,
+                    #[cfg(target_os = "none")]
+                    storage,
+                    #[cfg(target_os = "none")]
+                    save_failed: false,
+                }))
             }
             Launch::Pty => {
                 #[cfg(feature = "font-pilot")]
@@ -106,14 +139,16 @@ impl Pane {
     pub fn timeout(&self, time: u64) -> u64 {
         match self {
             Self::Shell { term, due, .. } => {
-                if term.pending() > 0 {
+                if cfg!(target_os = "linux") && term.pending() > 0 {
                     return 1;
                 }
                 #[cfg(target_os = "linux")]
                 if term.backend().descriptor().is_some() {
                     return 60000;
                 }
-                due.saturating_sub(time)
+                // Display publishes button levels in snapshots. Preserve the
+                // previous idle input latency independently of PTY readiness.
+                due.saturating_sub(time).min(75)
             }
             Self::Guest(v) => {
                 v.session()
@@ -128,24 +163,53 @@ impl Pane {
         match self {
             Self::Shell { term, view, due } => {
                 let result = if event == Event::Tick {
-                    if cfg!(target_os = "none") && time < *due && term.pending() == 0 {
+                    if cfg!(target_os = "none") && time < *due {
                         return false;
                     }
-                    let sending = term.pending() > 0;
+                    let before = term.pending();
                     let r = term.pump();
-                    *due = time + if r == Ok(true) || sending { 4 } else { 75 };
+                    #[cfg(target_os = "none")]
+                    {
+                        // Drain until empty. A blocked input queue waits for the
+                        // full-to-writable transition instead of spinning.
+                        *due = if term.backend().retry_read() {
+                            time + 10
+                        } else if r == Ok(true) || (term.pending() != 0 && term.pending() < before)
+                        {
+                            0
+                        } else {
+                            u64::MAX
+                        };
+                    }
+                    #[cfg(target_os = "linux")]
+                    {
+                        *due = time + if r == Ok(true) || before != 0 { 4 } else { 75 };
+                    }
                     r
                 } else {
-                    view.update(event, term)
+                    let before = term.pending();
+                    // PTY echo owns the glyphs. Submitting input alone changes
+                    // no pixels unless it clears selection or scrollback.
+                    let input_only = matches!(event, Event::Key(_) | Event::KeyPress { .. })
+                        && view.offset() == 0
+                        && !view.has_selection();
+                    let r = view.update(event, term);
+                    if term.pending() > before {
+                        *due = 0;
+                        if input_only {
+                            return false;
+                        }
+                    }
+                    r
                 };
                 match term.status() {
                     Status::Running => {}
                     Status::Exited(Some(code)) => {
-                        *self = Self::End(format!("Shell exited with status {code}"));
+                        *self = Self::End(format!("Process exited with status {code}"));
                         return true;
                     }
                     _ => {
-                        *self = Self::End("Shell disconnected".into());
+                        *self = Self::End("Process disconnected".into());
                         return true;
                     }
                 }
@@ -162,6 +226,10 @@ impl Pane {
                 if event != Event::Tick {
                     return v.update(event);
                 }
+                #[cfg(target_os = "none")]
+                if v.save_failed {
+                    return false; // Retry only on explicit close.
+                }
                 let s = v.session_mut().unwrap();
                 s.pump(time);
                 let end = match s.status() {
@@ -170,6 +238,11 @@ impl Pane {
                     _ => None,
                 };
                 if let Some(reason) = end {
+                    #[cfg(target_os = "none")]
+                    if v.save().is_none() {
+                        v.save_failed = true;
+                        return false;
+                    }
                     *self = Self::End(reason);
                     true
                 } else {

@@ -7,7 +7,7 @@ pub(super) struct Session {
     pub config: Config,
     started: Option<u64>,
     elapsed: Option<u64>,
-    status: Option<i32>,
+    pub(super) status: Option<i32>,
     host: Option<String>,
 }
 
@@ -21,6 +21,47 @@ fn read(path: &str, buf: &mut [u8]) -> usize {
 }
 
 impl Shell {
+    pub(super) fn load_prompt(&mut self) {
+        let Some(home) = self.env.get("HOME") else {
+            return;
+        };
+        let mut buf = [0; 64];
+        let n = read(&format!("{home}/.config/sunlight/prompt"), &mut buf);
+        if let Ok(theme) = core::str::from_utf8(&buf[..n]) {
+            if let Some(config) = Config::from_preference(theme) {
+                self.prompt.config = config;
+            }
+        }
+    }
+
+    fn save_prompt(&self) -> Option<()> {
+        use sunlight_libc as fs;
+        let home = self.env.get("HOME")?;
+        if !home.starts_with('/') || home == "/" {
+            return None;
+        }
+        let dir = format!("{home}/.config/sunlight");
+        fs::mkdir_recursive(dir.as_bytes()).ok()?;
+        let temp = format!("{dir}/prompt-{}", fs::getpid());
+        let fd = fs::open_with_flags_mode(
+            temp.as_bytes(),
+            fs::O_CREAT | fs::O_EXCL | fs::O_WRONLY | fs::O_NOFOLLOW,
+            0o600,
+        )
+        .ok()?;
+        let write = fs::write_all(fd, self.prompt.config.preference().as_bytes());
+        let close = fs::close(fd);
+        if write
+            .and(close)
+            .and_then(|_| fs::rename(temp.as_bytes(), format!("{dir}/prompt").as_bytes()))
+            .is_err()
+        {
+            let _ = fs::unlink(temp.as_bytes());
+            return None;
+        }
+        Some(())
+    }
+
     pub(super) fn start_prompt_timer(&mut self) {
         if self.line[..self.line_len]
             .iter()
@@ -138,8 +179,8 @@ impl Shell {
                     prompt::plain(&frame)
                 };
                 let role = match config.theme {
-                    Theme::Classic => Role::Primary,
-                    Theme::Sunrise => Role::Accent,
+                    Theme::Classic | Theme::Plain => Role::Primary,
+                    Theme::Sunrise | Theme::Compact => Role::Accent,
                     Theme::Midnight => Role::Media,
                     Theme::Minimal => Role::Success,
                 };
@@ -153,6 +194,15 @@ impl Shell {
                 b"usage: prompt [list|preview|set THEME|segment NAME on|off|threshold MS|reset]\n",
             );
         };
+        if matches!(
+            args,
+            ["set", _] | ["reset"] | ["threshold", _] | ["segment", _, _]
+        ) && self.save_prompt().is_none()
+        {
+            return self.builtin_failure(
+                b"prompt: selected for this session only, could not save preference\n",
+            );
+        }
         if !output.is_empty() {
             super::long_out_replace(output.as_bytes());
         }
