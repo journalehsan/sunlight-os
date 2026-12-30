@@ -1,0 +1,13 @@
+{
+  "id": "multilingual-document",
+  "document": "multilingual.html",
+  "viewport": {"width": 640, "height": 680},
+  "requires": ["png", "local_resources", "dom"],
+  "assertions": [
+    {"type":"text","selector":"#fa","expected":"خورشید می‌تابد"},
+    {"type":"attribute","selector":"#name","name":"value","expected":"آسمان"},
+    {"type":"attribute","selector":"#wrap div","name":"dir","expected":"ltr"},
+    {"type":"geometry","selector":"#wrap","field":"width","expected":236}
+  ],
+  "render":{"reference":"multilingual-v1.png"}
+}

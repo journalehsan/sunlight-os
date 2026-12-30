@@ -3296,6 +3296,43 @@ struct InlineLine<'a> {
 }
 
 impl<'a> InlineLine<'a> {
+    /// Reposition measured fragments, keeping DOM order, source slices,
+    /// link ownership and control hit boxes intact.
+    fn position_bidi(&mut self, rtl: bool) {
+        if self.items.len() < 2
+            || (!rtl
+                && self
+                    .items
+                    .iter()
+                    .all(|item| item.text.is_none_or(str::is_ascii)))
+        {
+            return;
+        }
+        let mut parts = Vec::new();
+        let mut boxes = Vec::new();
+        let mut end = 0.0;
+        for (index, item) in self.items.iter().enumerate() {
+            let gap = item.bounds.x - end;
+            if gap > EPSILON {
+                parts.push(" ");
+                boxes.push((None, gap));
+            }
+            parts.push(item.text.unwrap_or("\u{fffc}"));
+            boxes.push((Some(index), item.bounds.width));
+            end = item.bounds.right();
+        }
+        if let Some(order) = sun_font::advanced::visual_fragments(&parts, rtl) {
+            let mut x = 0.0;
+            for index in order {
+                let (owner, width) = boxes[index];
+                if let Some(i) = owner {
+                    self.items[i].bounds.x = x;
+                }
+                x += width;
+            }
+        }
+    }
+
     fn push(
         &mut self,
         owner: LayoutId,
@@ -3657,7 +3694,13 @@ impl<'a> LayoutEngine<'a> {
         let mut y = 0.0;
         let mut widest = 0.0_f32;
         let mut owners: Vec<LayoutId> = Vec::new();
+        let computed = self
+            .context
+            .styles
+            .computed(self.tree.boxes[parent.0 as usize].dom_node);
+        let rtl = keyword(computed, Property::Direction) == "rtl";
         for (line_index, mut line) in lines.into_iter().enumerate() {
+            line.position_bidi(rtl);
             if !line.items.is_empty() {
                 line.ascent = max(line.ascent, text_baseline(&style));
                 line.descent = max(line.descent, style.line_height - text_baseline(&style));
@@ -3956,7 +3999,11 @@ fn white_space(style: Option<&ComputedStyle>) -> WhiteSpace {
 
 fn text_align(style: Option<&ComputedStyle>) -> TextAlign {
     match keyword(style, Property::TextAlign).as_str() {
-        "end" | "right" => TextAlign::End,
+        "left" => TextAlign::Start,
+        "right" => TextAlign::End,
+        "end" if keyword(style, Property::Direction) == "rtl" => TextAlign::Start,
+        "end" => TextAlign::End,
+        "start" | "normal" | "" if keyword(style, Property::Direction) == "rtl" => TextAlign::End,
         "center" => TextAlign::Center,
         "justify" => TextAlign::Justify,
         _ => TextAlign::Start,
@@ -4750,6 +4797,20 @@ mod tests {
                 assert_eq!(image.bounds.x, 82.0);
             }
         }
+    }
+
+    #[test]
+    fn direction_places_logical_words_and_links_in_visual_boxes() {
+        let result=layout("<style>body{margin:0}div{width:240px}p{direction:ltr}</style><body><div dir=rtl>یک <a href='#x'>دو</a> سه<p>one two</p></div></body>",300);
+        let runs: Vec<_> = result
+            .render_boxes
+            .iter()
+            .filter(|item| matches!(item.node_type, BoxType::TextRun(_)))
+            .collect();
+        assert_eq!(runs.len(), 5);
+        assert_eq!(runs[0].bounds.right(), 240.0);
+        assert!(runs[0].bounds.x > runs[1].bounds.x && runs[1].bounds.x > runs[2].bounds.x);
+        assert!(runs[3].bounds.x < runs[4].bounds.x);
     }
 
     #[test]

@@ -1,0 +1,9 @@
+{
+  "id":"multilingual-resource-boundary",
+  "document":{"inline":"<div dir='rtl' id='host'>خورشید<img src='file:///outside-font-root.png' alt='منع'></div>"},
+  "requires":["local_resources","dom"],
+  "assertions":[
+    {"type":"text","selector":"#host","expected":"خورشید"},
+    {"type":"resource","url":"file:///outside-font-root.png","expected":"denied"}
+  ]
+}

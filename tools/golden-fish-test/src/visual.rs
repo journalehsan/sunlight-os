@@ -55,7 +55,7 @@ pub fn run(
         "actual": output, "reference": config.reference, "diff": Value::Null,
         "viewport": report.viewport, "scroll_y": scroll_y, "device_scale": 1,
         "background": config.background, "theme": "Sunlight light",
-        "fonts": "Rabbit bundled VecFont roles UiRegular, UiSmall, UiLarge, SerifRegular, MonoRegular",
+        "fonts": "Rabbit multilingual VecFont roles (Inter, Naskh and Sun Emoji fallback) UiRegular, UiSmall, UiLarge, SerifRegular, MonoRegular",
         "pixel_format": "RGBA8, straight alpha", "canvas_format": "ARGB8888, straight alpha",
         "image_presentation": "settled retained scene",
     });

@@ -2876,7 +2876,7 @@ impl RabbitApp {
             &tab_labels,
             self.developer_tools.panel.active_tab.index(),
         );
-        tab_bar.draw(canvas, theme);
+        tab_bar.draw_with_font(canvas, theme, Some(&F_UI));
 
         let mut close_button = Button::secondary(close_button_rect, "Close").with_font(&F_UI);
         close_button.state = ButtonState::Normal;

@@ -131,6 +131,7 @@ pub enum Property {
     FontFamily,
     FontWeight,
     FontStyle,
+    Direction,
     TextAlign,
     TextDecoration,
     TextShadow,
@@ -231,6 +232,7 @@ impl Property {
             "font-family" => Self::FontFamily,
             "font-weight" => Self::FontWeight,
             "font-style" => Self::FontStyle,
+            "direction" => Self::Direction,
             "text-align" => Self::TextAlign,
             "text-decoration" => Self::TextDecoration,
             "text-shadow" => Self::TextShadow,
@@ -326,6 +328,7 @@ impl Property {
             Self::FontFamily => "font-family",
             Self::FontWeight => "font-weight",
             Self::FontStyle => "font-style",
+            Self::Direction => "direction",
             Self::TextAlign => "text-align",
             Self::TextDecoration => "text-decoration",
             Self::TextShadow => "text-shadow",
@@ -407,6 +410,7 @@ impl Property {
                 | Self::FontFamily
                 | Self::FontWeight
                 | Self::FontStyle
+                | Self::Direction
                 | Self::TextAlign
                 | Self::TextDecoration
                 | Self::TextShadow
@@ -613,6 +617,7 @@ const PROPERTY_ORDER: &[Property] = &[
     Property::FontFamily,
     Property::FontWeight,
     Property::FontStyle,
+    Property::Direction,
     Property::TextAlign,
     Property::TextDecoration,
     Property::TextShadow,
@@ -1993,6 +1998,14 @@ fn expand_declaration(
     };
     match property {
         Property::FlexGrow | Property::FlexShrink if !flex_factor(raw) => Vec::new(),
+        Property::Direction
+            if !matches!(
+                raw.to_ascii_lowercase().as_str(),
+                "rtl" | "ltr" | "inherit" | "initial" | "unset"
+            ) =>
+        {
+            Vec::new()
+        }
         Property::Width
         | Property::Height
         | Property::MinWidth
@@ -3786,6 +3799,7 @@ fn initial_value(property: &Property) -> PropertyValue {
         Property::BackgroundColor => PropertyValue::Color(Color::Transparent),
         Property::FontSize => PropertyValue::LengthPx(16),
         Property::FontFamily => PropertyValue::Keyword(String::from("serif")),
+        Property::Direction => PropertyValue::Keyword(String::from("ltr")),
         Property::FontWeight
         | Property::FontStyle
         | Property::TextAlign
@@ -3887,6 +3901,11 @@ fn presentational_hints(document: &Document, node_id: NodeId) -> Vec<Declaration
             text.push_str(&format!("{property}:{value};"));
         }
     };
+    if let Some(dir) = attribute_value(attributes, "dir")
+        .filter(|v| v.eq_ignore_ascii_case("rtl") || v.eq_ignore_ascii_case("ltr"))
+    {
+        hint("direction", dir);
+    }
     let table = matches!(tag_name.as_str(), "table" | "td" | "th");
     if table {
         for name in ["width", "height"] {

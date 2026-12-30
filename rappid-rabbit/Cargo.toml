@@ -500,7 +500,7 @@ anyhow = { version = "1", optional = true }
 sunlight-icons = { path = "../sunlight-icons", features = ["rabbit"], optional = true }
 sunlight-cert = { path = "../sunlight-cert", optional = true }
 unicode-segmentation = { version = "1.12", default-features = false }
-sun-font = { path = "../sun-font" }
+sun-font = { path = "../sun-font", features = ["multilingual"] }
 sunlight-http = { path = "../sunlight-http" }
 sunlight-ui = { path = "../sunlight-ui" }
 golden-fish = { path = "../golden-fish", optional = true }
