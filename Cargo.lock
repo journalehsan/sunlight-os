@@ -3767,6 +3767,7 @@ version = "0.3.12458-alpha.3"
 dependencies = [
  "chronos-core",
  "libc",
+ "regex",
  "sun-font",
  "sunlight-dialogs",
  "sunlight-icons",

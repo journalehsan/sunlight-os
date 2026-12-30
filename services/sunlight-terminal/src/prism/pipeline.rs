@@ -1,3 +1,4 @@
+mod filter;
 use super::{
     commands::{self, invalid, Params},
     object::{PipelineObject as Object, PropertyValue as Value},
@@ -5,6 +6,7 @@ use super::{
 };
 use alloc::{boxed::Box, vec};
 use core::cell::{Cell, RefCell};
+pub(super) use filter::predicate;
 
 type Result<T> = core::result::Result<T, Object>;
 pub(super) type Source<'a> = Box<dyn Iterator<Item = Result<Object>> + 'a>;
@@ -18,6 +20,8 @@ pub(super) fn apply<'a>(
 ) -> Result<Stream<'a>> {
     let p = Params::parse(cmd, args)?;
     match cmd {
+        "Where-Object" => filter::where_object(p, input, report),
+        "ForEach-Object" => filter::each(p, input),
         _ => Err(invalid(cmd, "Expected a pipeline processor.")),
     }
 }

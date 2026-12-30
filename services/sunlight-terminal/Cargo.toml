@@ -629,6 +629,7 @@ libc = "0.2"
 sunlight-ui-terminal = { path = "../../sunlight-ui-terminal", default-features=false, features=["hosted"] }
 
 [dependencies]
+regex = { version = "1.12.4", default-features = false, features = ["unicode-case", "unicode-perl"] }
 sunshell = { path = "../../sunshell", default-features = false }
 sunlight-ui-chronos = { path = "../../sunlight-ui-chronos", features=["bundles"] }
 chronos-core = { path = "../../chronos-core" }

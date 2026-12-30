@@ -7,6 +7,8 @@ use crate::scoped::Failure;
 use alloc::{format, string::String, vec, vec::Vec};
 type Result<T> = core::result::Result<T, Object>;
 const COMMANDS: &[(&str, &str, &str)] = &[
+    ("Where-Object", "Property Operator Value", ""),
+    ("ForEach-Object", "Process", ""),
     ("Get-Location", "", ""),
     ("Set-Location", "Path LiteralPath", ""),
     ("Resolve-Path", "Path", ""),
@@ -93,13 +95,23 @@ impl<'a> Params<'a> {
         let mut positional = Vec::new();
         let mut iter = args.iter();
         while let Some(arg) = iter.next() {
-            let Some(raw) = arg.strip_prefix('-').filter(|s| !s.starts_with(|c:char|c.is_ascii_digit())) else {
+            let Some(raw) = arg
+                .strip_prefix('-')
+                .filter(|s| !s.starts_with(|c: char| c.is_ascii_digit()))
+            else {
                 positional.push(arg.as_str());
                 continue;
             };
             let (key, inline) = raw
                 .split_once(':')
                 .map_or((raw, None), |(k, v)| (k, Some(v)));
+            if cmd == "Where-Object" && super::pipeline::predicate(key) && inline.is_none() {
+                if p.has("Operator") {
+                    return Err(invalid(key, "Duplicate parameter."));
+                }
+                p.0.push(("Operator", key));
+                continue;
+            }
             let (name, value) = if let Some(name) = switches
                 .split_whitespace()
                 .find(|n| n.eq_ignore_ascii_case(key))
@@ -145,9 +157,12 @@ impl<'a> Params<'a> {
         if p.has("Path") && p.has("LiteralPath") {
             return Err(invalid(cmd, "Path and LiteralPath cannot be combined."));
         }
-        let mut slots = values
-            .split_whitespace()
-            .filter(|n| matches!(*n, "Path" | "Value" | "Destination" | "ChildPath"));
+        let mut slots = values.split_whitespace().filter(|n| {
+            matches!(
+                *n,
+                "Property" | "Operator" | "Path" | "Value" | "Destination" | "ChildPath"
+            )
+        });
         for v in positional {
             let name = slots
                 .find(|n| !p.has(n) && !(*n == "Path" && p.has("LiteralPath")))
@@ -268,11 +283,15 @@ fn string(s: &str) -> Object {
 fn path_info(s: &str) -> Object {
     Object::new("PathInfo", [("Path", s.into()), ("ProviderPath", s.into())])
 }
-pub(super) fn child_stream<'a>(ns:&'a Namespace,cwd:&str,p:Params<'a>)->Result<super::pipeline::Source<'a>>{
- let raw=p.get("LiteralPath").or(p.get("Path")).unwrap_or(".");
- let path=normalize(cwd,raw)?;
- let paths=expand(ns,&path,p.has("LiteralPath") || !raw.contains(['*','?']))?;
- files::children(ns,paths,p)
+pub(super) fn child_stream<'a>(
+    ns: &'a Namespace,
+    cwd: &str,
+    p: Params<'a>,
+) -> Result<super::pipeline::Source<'a>> {
+    let raw = p.get("LiteralPath").or(p.get("Path")).unwrap_or(".");
+    let path = normalize(cwd, raw)?;
+    let paths = expand(ns, &path, p.has("LiteralPath") || !raw.contains(['*', '?']))?;
+    files::children(ns, paths, p)
 }
 pub fn execute(
     ns: &Namespace,
